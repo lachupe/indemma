@@ -18,6 +18,11 @@ PARTS = (
     ("rivendell_mirror_arcade", "mirror-arcade.glb", "panel", "C1"),
     ("rivendell_victory_painting", "victory-painting.glb", "panel", "C1"),
     ("rivendell_grand_chandelier", "grand-chandelier.glb", "item", "C1"),
+    ("rivendell_blue_room_table", "blue-room-table.glb", "block", "C2"),
+    ("rivendell_blue_room_chair", "blue-room-chair.glb", "block", "C2"),
+    ("rivendell_parchment_flatfile", "parchment-flatfile.glb", "block", "C2"),
+    ("rivendell_deeds_map_table", "deeds-map-table.glb", "block", "C2"),
+    ("rivendell_green_highback_chair", "green-highback-chair.glb", "block", "C2"),
 )
 
 
@@ -174,6 +179,47 @@ class RivendellResidualCTest(unittest.TestCase):
                 self.assertFalse(min(span[1], 2.20) > max(span[0], -2.20), f"105082 gate overlap: {span}")
             for wc in window_centers[side]:
                 self.assertFalse(min(span[1], wc + 1.02) > max(span[0], wc - 1.02), f"105082 {side} window {wc} overlap: {span}")
+
+    def test_c2_blue_room_and_deeds_office(self) -> None:
+        blue = self.readings["mm:104157"]
+        self.assertEqual(overlay_check.patch_error(blue), "")
+        self.assertTrue(blue["curated"])
+        self.assertEqual(blue["environment"], "interior")
+        self.assertEqual(blue["suppress"], ["table", "lamp"])
+        self.assertEqual(len(blue["hand"]), 5)
+        for item in blue["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        boxes_blue = self._world_boxes("mm:104157")
+        self._assert_no_pair_overlap(boxes_blue, "104157")
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes_blue, (0.0, 0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes_blue, (-8.0, 0.0), (0.0, 0.0)))
+        for name, lo, hi in boxes_blue:
+            self.assertGreater(float(lo[0]), -7.85, name)
+            self.assertLess(float(hi[0]), 7.85, name)
+            self.assertGreater(float(lo[2]), -7.85, name)
+            self.assertLess(float(hi[2]), 7.85, name)
+            self.assertLess(float(hi[1]), 4.15, name)
+
+        deeds = self.readings["mume:2064013"]
+        self.assertEqual(overlay_check.patch_error(deeds), "")
+        self.assertTrue(deeds["curated"])
+        self.assertEqual(deeds["environment"], "interior")
+        self.assertEqual(deeds["suppress"], ["shelf", "table"])
+        self.assertEqual(len(deeds["hand"]), 6)
+        for item in deeds["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        for scale in (1.0, None):
+            boxes_deeds = self._world_boxes("mume:2064013", dims=[1.0, 0.5], room_scale=scale)
+            self._assert_no_pair_overlap(boxes_deeds, f"114396@{scale}")
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes_deeds, (0.0, 0.0, 0.0)))
+            self.assertTrue(_way_corridor_is_free(boxes_deeds, (0.0, -4.0), (0.0, 0.0)))
+            for name, lo, hi in boxes_deeds:
+                self.assertGreater(float(lo[0]), -7.85, name)
+                self.assertLess(float(hi[0]), 7.85, name)
+                self.assertGreater(float(lo[2]), -3.85, name)
+                self.assertLess(float(hi[2]), 3.85, name)
+                if name == "rivendell_parchment_flatfile":
+                    self.assertLess(float(hi[1]), 1.15, name)
 
 
 if __name__ == "__main__":

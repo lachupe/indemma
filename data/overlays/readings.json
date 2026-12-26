@@ -5682,6 +5682,33 @@
 				{"prop": "lamp", "pieces": ["rivendell_grand_chandelier"], "anchor": "ceiling", "at": [3.4, 0.0], "drop": 0.0, "facing": 45.0, "height": 1.4, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C1, 105082 Hall of Mirrors, 2026-12-26): \"the chandeliers, the marble, the bronze, the gilding\""}
 			],
 			"note": "FEAT.633 (Rivendell C1, 2026-12-26): Hall of Mirrors (105082) lined with 9 arcaded mirror panels on solid piers between the N/S/W windows, 2 victory paintings flanking the east gate clear of the E windows, and 2 ceiling-hung gilded chandeliers; suppress generic column and lamp. Undo: drop this entry"
+		},
+		"mm:104157": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["table", "lamp"],
+			"hand": [
+				{"prop": "table", "pieces": ["rivendell_blue_room_table"], "anchor": "floor", "at": [3.2, 0.0], "facing": 0.0, "height": 1.16, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 104157 A Blue Room, 2026-12-26): \"There is no furniture but a round table and four chairs in the centre of the room... shimmering bowl of stone on the table.\""},
+				{"prop": "chair", "pieces": ["rivendell_blue_room_chair"], "anchor": "floor", "at": [1.62, 1.58], "facing": 135.0, "height": 1.06, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 104157 A Blue Room, 2026-12-26): \"a round table and four chairs in the centre of the room\""},
+				{"prop": "chair", "pieces": ["rivendell_blue_room_chair"], "anchor": "floor", "at": [1.62, -1.58], "facing": 45.0, "height": 1.06, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 104157 A Blue Room, 2026-12-26): \"a round table and four chairs in the centre of the room\""},
+				{"prop": "chair", "pieces": ["rivendell_blue_room_chair"], "anchor": "floor", "at": [4.78, 1.58], "facing": 225.0, "height": 1.06, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 104157 A Blue Room, 2026-12-26): \"a round table and four chairs in the centre of the room\""},
+				{"prop": "chair", "pieces": ["rivendell_blue_room_chair"], "anchor": "floor", "at": [4.78, -1.58], "facing": 315.0, "height": 1.06, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 104157 A Blue Room, 2026-12-26): \"a round table and four chairs in the centre of the room\""}
+			],
+			"note": "FEAT.633 (Rivendell C2, 2026-12-26): A Blue Room (104157) round polished-oak table with integrated glowing blue stone bowl and four chairs, clear of west door; suppress generic table and lamp. Undo: drop this entry"
+		},
+		"mume:2064013": {
+			"environment": "interior",
+			"curated": true,
+			"suppress": ["shelf", "table"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["rivendell_parchment_flatfile"], "anchor": "floor", "at": [-3.4, -6.7], "facing": 0.0, "height": 1.06, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 114396 Deeds, Writs and Maps, 2026-12-26): \"A flat-file shelving unit carved out of white wood... stands here against the south wall serving as a home for countless rolled parchments.\""},
+				{"prop": "table", "pieces": ["rivendell_deeds_map_table"], "anchor": "floor", "at": [3.2, -0.4], "facing": 0.0, "height": 0.92, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 114396 Deeds, Writs and Maps, 2026-12-26): \"In the middle of the room is a large table... covered with maps.\""},
+				{"prop": "chair", "pieces": ["rivendell_green_highback_chair"], "anchor": "floor", "at": [2.2, 2.8], "facing": 180.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 114396 Deeds, Writs and Maps, 2026-12-26): \"Several high-back chairs with deep green cloth cushions surround the table\""},
+				{"prop": "chair", "pieces": ["rivendell_green_highback_chair"], "anchor": "floor", "at": [4.2, 2.8], "facing": 180.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 114396 Deeds, Writs and Maps, 2026-12-26): \"Several high-back chairs with deep green cloth cushions surround the table\""},
+				{"prop": "chair", "pieces": ["rivendell_green_highback_chair"], "anchor": "floor", "at": [2.2, -3.6], "facing": 0.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 114396 Deeds, Writs and Maps, 2026-12-26): \"Several high-back chairs with deep green cloth cushions surround the table\""},
+				{"prop": "chair", "pieces": ["rivendell_green_highback_chair"], "anchor": "floor", "at": [4.2, -3.6], "facing": 0.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell C2, 114396 Deeds, Writs and Maps, 2026-12-26): \"Several high-back chairs with deep green cloth cushions surround the table\""}
+			],
+			"note": "FEAT.633 (Rivendell C2, 2026-12-26): Deeds, Writs and Maps (114396, 1x0.5) white-wood parchment flat-file below south window sill, map-spread office table, and four deep-green high-back chairs clear of north way; suppress generic shelf and table, preserve sign_trade and notice. Undo: drop this entry"
 		}
 	},
 	"schema": 2,

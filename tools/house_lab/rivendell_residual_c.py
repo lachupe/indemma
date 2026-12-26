@@ -31,6 +31,21 @@ SILVER_BRIGHT = srgb_hex("#d4dce2")
 CANDLE_WAX = srgb_hex("#f2ecdc")
 CANDLE_GLOW = srgb_hex("#ffe29a")
 CRYSTAL_PRISM = srgb_hex("#d6ecff")
+OAK_POLISH = srgb_hex("#8d613c")
+OAK_DARK = srgb_hex("#593d26")
+OAK_PALE = srgb_hex("#b5976d")
+STONE_SLATE = srgb_hex("#a8b2ba")
+BLUE_GLOW = srgb_hex("#58c4ff")
+BLUE_CORE = srgb_hex("#b8ecff")
+CUSHION_SKY = srgb_hex("#8bb6cf")
+WHITE_WOOD = srgb_hex("#eae7de")
+WHITE_SHADE = srgb_hex("#d5d0c4")
+PARCHMENT = srgb_hex("#dfd0aa")
+MAP_SAGE = srgb_hex("#6a8466")
+MAP_BLUE = srgb_hex("#5a889c")
+MAP_INK = srgb_hex("#3f3529")
+GREEN_CLOTH = srgb_hex("#204b34")
+GREEN_BRIGHT = srgb_hex("#2c6345")
 
 
 def _ring_xz(cx: float, cz: float, rx: float, rz: float, sides: int = 12) -> list[tuple[float, float]]:
@@ -155,11 +170,115 @@ def build_grand_chandelier() -> WatertightMesh:
     return mesh
 
 
+def build_blue_room_table() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-0.62, 0.0, -0.10, 0.62, 0.11, 0.10, OAK_DARK, OAK_POLISH, OAK_DARK)
+    mesh.add_box(-0.10, 0.01, -0.62, 0.10, 0.10, 0.62, OAK_DARK, OAK_POLISH, OAK_DARK)
+    _add_collar(mesh, 0.0, 0.0, 0.09, 0.72, 0.18, OAK_POLISH, 12)
+    _add_collar(mesh, 0.0, 0.0, 0.70, 0.77, 0.26, OAK_DARK, 12)
+    _add_collar(mesh, 0.0, 0.0, 0.75, 0.82, 1.02, OAK_POLISH, 16)
+    _add_collar(mesh, 0.0, 0.0, 0.81, 0.88, 0.14, STONE_SLATE, 12)
+    _add_collar(mesh, 0.0, 0.0, 0.87, 0.95, 0.28, STONE_SLATE, 12)
+    _add_collar(mesh, 0.0, 0.0, 0.94, 1.03, 0.36, MARBLE_VEIN, 14)
+    mesh.add_octa_cluster(np.array([0.0, 1.07, 0.0], dtype=np.float64), 0.24, 0.09, 0.24, BLUE_GLOW, yaw=0.2)
+    mesh.add_octa_cluster(np.array([0.0, 1.09, 0.0], dtype=np.float64), 0.14, 0.07, 0.14, BLUE_CORE, yaw=0.7)
+    return mesh
+
+
+def build_blue_room_chair() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        lx = sx * 0.28
+        mesh.add_box(lx - 0.045, 0.0, 0.245, lx + 0.045, 0.46, 0.335, OAK_DARK)
+        mesh.add_box(lx - 0.045, 0.0, -0.335, lx + 0.045, 1.00, -0.245, OAK_DARK)
+    mesh.add_box(-0.36, 0.39, -0.35, 0.36, 0.455, 0.37, OAK_POLISH)
+    mesh.add_box(-0.31, 0.442, -0.28, 0.31, 0.52, 0.32, CUSHION_SKY)
+    for idx, sx in enumerate((-0.18, 0.0, 0.18)):
+        mesh.add_box(sx - 0.04, 0.435 + 0.004 * idx, -0.325 + 0.004 * idx, sx + 0.04, 0.98, -0.255 + 0.004 * idx, OAK_POLISH)
+    mesh.add_box(-0.34, 0.96, -0.34, 0.34, 1.06, -0.24, OAK_POLISH)
+    return mesh
+
+
+def build_parchment_flatfile() -> WatertightMesh:
+    mesh = WatertightMesh()
+    mesh.add_box(-1.57, 0.0, -0.36, 1.57, 0.08, 0.36, WHITE_SHADE)
+    mesh.add_box(-1.56, 0.07, -0.375, 1.56, 1.01, -0.31, WHITE_WOOD)
+    for sx in (-1.0, 1.0):
+        mesh.add_box(sx * 1.53 - 0.05, 0.07, -0.30, sx * 1.53 + 0.05, 1.01, 0.37, WHITE_WOOD)
+    shelf_ys = (0.08, 0.31, 0.54, 0.77)
+    for sy in shelf_ys:
+        mesh.add_box(-1.47, sy, -0.29, 1.47, sy + 0.036, 0.36, WHITE_SHADE)
+        for bx in (-1.0, 0.0, 1.0):
+            mesh.add_box(bx - 0.11, sy + 0.006, 0.355, bx + 0.11, sy + 0.030, 0.382, BRONZE)
+    for dx in (-0.52, 0.52):
+        for tier in range(3):
+            mesh.add_box(dx - 0.035, shelf_ys[tier] + 0.032, -0.285, dx + 0.035, shelf_ys[tier + 1] + 0.004, 0.35, WHITE_WOOD)
+    for dx in (-0.52, 0.52):
+        mesh.add_box(dx - 0.035, 0.802, -0.285, dx + 0.035, 0.995, 0.35, WHITE_WOOD)
+    for bay_x in (-1.0, 0.0, 1.0):
+        for tier, sy in enumerate(shelf_ys):
+            base_y = sy + 0.088
+            for k in range(3):
+                sx = bay_x + (k - 1) * 0.23
+                col = PARCHMENT if (k + tier) % 2 == 0 else CANDLE_WAX
+                _add_rod(mesh, (sx, base_y + 0.008 * k, -0.22), (sx, base_y + 0.008 * k, 0.32 - 0.02 * k), 0.048, col, 8)
+                _add_rod(mesh, (sx, base_y + 0.008 * k, 0.14), (sx, base_y + 0.008 * k, 0.18), 0.052, GREEN_CLOTH if k % 2 == 0 else GILDED_GOLD, 8)
+    mesh.add_box(-1.60, 0.99, -0.39, 1.60, 1.06, 0.39, WHITE_WOOD)
+    return mesh
+
+
+def build_deeds_map_table() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            lx, lz = sx * 1.42, sz * 0.62
+            mesh.add_box(lx - 0.085, 0.0, lz - 0.085, lx + 0.085, 0.08, lz + 0.085, OAK_DARK)
+            mesh.add_box(lx - 0.065, 0.07, lz - 0.065, lx + 0.065, 0.76, lz + 0.065, OAK_PALE)
+    for sz in (-1.0, 1.0):
+        mesh.add_box(-1.36, 0.22, sz * 0.62 - 0.035, 1.36, 0.28, sz * 0.62 + 0.035, OAK_DARK)
+    for sx in (-1.0, 1.0):
+        mesh.add_box(sx * 1.42 - 0.035, 0.29, -0.56, sx * 1.42 + 0.035, 0.35, 0.56, OAK_DARK)
+    mesh.add_box(-1.54, 0.70, -0.72, 1.54, 0.78, 0.72, OAK_PALE)
+    mesh.add_box(-1.60, 0.77, -0.78, 1.60, 0.83, 0.78, OAK_POLISH)
+    mesh.add_box(-1.02, 0.826, -0.56, 0.96, 0.848, 0.56, PARCHMENT)
+    mesh.add_box(-0.84, 0.844, -0.34, -0.18, 0.862, 0.36, MAP_SAGE)
+    mesh.add_box(-0.08, 0.845, -0.16, 0.78, 0.860, 0.14, MAP_BLUE)
+    mesh.add_box(0.08, 0.846, -0.44, 0.64, 0.868, -0.24, MAP_INK)
+    mesh.add_box(-0.62, 0.846, 0.26, 0.52, 0.864, 0.44, MAP_SAGE)
+    for idx, (rx, rz0, rz1) in enumerate(((-1.26, -0.48, 0.44), (1.16, -0.52, 0.20))):
+        _add_rod(mesh, (rx, 0.872 + 0.004 * idx, rz0), (rx, 0.872 + 0.004 * idx, rz1), 0.048, PARCHMENT if idx == 0 else CANDLE_WAX, 8)
+    for sx, sz in ((-0.94, -0.48), (0.88, -0.48), (-0.94, 0.48), (0.88, 0.48)):
+        mesh.add_box(sx - 0.045, 0.844, sz - 0.045, sx + 0.045, 0.882, sz + 0.045, GILDED_GOLD)
+    _add_collar(mesh, 1.28, 0.42, 0.825, 0.90, 0.058, BRONZE, 10)
+    _add_rod(mesh, (1.28, 0.88, 0.42), (1.36, 0.92, 0.36), 0.012, CANDLE_WAX, 6)
+    return mesh
+
+
+def build_green_highback_chair() -> WatertightMesh:
+    mesh = WatertightMesh()
+    for sx in (-1.0, 1.0):
+        lx = sx * 0.26
+        mesh.add_box(lx - 0.042, 0.0, 0.228, lx + 0.042, 0.46, 0.312, OAK_DARK)
+        mesh.add_box(lx - 0.042, 0.0, -0.312, lx + 0.042, 1.20, -0.228, OAK_DARK)
+    mesh.add_box(-0.34, 0.39, -0.34, 0.34, 0.455, 0.35, OAK_PALE)
+    mesh.add_box(-0.29, 0.442, -0.27, 0.29, 0.515, 0.30, GREEN_CLOTH)
+    mesh.add_box(-0.32, 0.435, -0.35, 0.32, 1.24, -0.26, OAK_PALE)
+    mesh.add_box(-0.25, 0.54, -0.265, 0.25, 1.14, -0.205, GREEN_BRIGHT)
+    return mesh
+
+
 SPECS: dict[str, list[tuple[str, str, str, object]]] = {
     "C1": [
         ("rivendell_mirror_arcade", "mirror-arcade.glb", "panel", build_mirror_arcade),
         ("rivendell_victory_painting", "victory-painting.glb", "panel", build_victory_painting),
         ("rivendell_grand_chandelier", "grand-chandelier.glb", "item", build_grand_chandelier),
+    ],
+    "C2": [
+        ("rivendell_blue_room_table", "blue-room-table.glb", "block", build_blue_room_table),
+        ("rivendell_blue_room_chair", "blue-room-chair.glb", "block", build_blue_room_chair),
+        ("rivendell_parchment_flatfile", "parchment-flatfile.glb", "block", build_parchment_flatfile),
+        ("rivendell_deeds_map_table", "deeds-map-table.glb", "block", build_deeds_map_table),
+        ("rivendell_green_highback_chair", "green-highback-chair.glb", "block", build_green_highback_chair),
     ],
 }
 
