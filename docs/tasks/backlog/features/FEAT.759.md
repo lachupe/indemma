@@ -74,3 +74,7 @@ The button landed 2026-12-25 (7f443584cd, bd251605f8 on feat/759-look-button) an
 ## Question for the user
 
 - Press Look a few times in a real fight on the laptop; may a script then read that recording? It sends back counts only, no names and no text.
+
+## The user's answer 2026-12-26
+
+Pressing Look in a real fight: "Not done yet, we will". Ask again before a script reads the recording: the answer does not say so.
