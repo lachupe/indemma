@@ -8,7 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
-from concurrent.futures import wait
+from concurrent.futures import Future, wait
 from concurrent.futures.process import BrokenProcessPool
 from functools import partial
 from types import SimpleNamespace
@@ -561,9 +561,30 @@ class FarLevels(unittest.TestCase):
                 given_to(feed, row)
                 with open(feed.cover(row), "rb") as handle:
                     self.assertEqual(handle.read(), b"input %d" % at)
+                if row.name in feed.giving:
+                    feed.giving[row.name].result(timeout=60)
+                feed.give()
                 self.assertGreaterEqual(len(feed.given), min(at + 3, len(feed.rows)))
+                self.assertLessEqual(len(feed.giving), 3 + fl.SPARE)
                 self.assertLessEqual(len(feed.given), at + fl.AHEAD * 3)
                 feed.left.remove(row)
+
+    def test_published_inputs_still_occupy_slots_until_the_workers_answer(self):
+        with tempfile.TemporaryDirectory() as folder:
+            feed = self.fed(folder, lambda n: b"given")
+            feed.tasks = mock.Mock(workers=3, give=lambda *args: Future(), value=lambda future: future.result())
+            batch = 3 + fl.SPARE
+            feed.give()
+            for row in feed.rows[:batch]:
+                fl.publish(feed.cover(row), b"given")
+                feed.left.remove(row)
+                feed.give()
+                self.assertEqual(len(feed.given), batch)
+            for count, row in enumerate(reversed(feed.rows[:batch]), 1):
+                feed.giving[row.name].set_result((None, 0.0))
+                feed.give()
+                self.assertEqual(len(feed.giving), batch)
+                self.assertEqual(feed.given, {r.name for r in feed.rows[:batch + count]})
 
     def test_inputs_are_worked_out_while_tiles_that_have_theirs_are_drawn(self):
         with tempfile.TemporaryDirectory() as folder, workers(3):

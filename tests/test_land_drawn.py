@@ -342,8 +342,10 @@ class Resume(unittest.TestCase):
 
 
 class Drawing:
-    def __init__(self, jobs, driver):
-        self.jobs, self.stopped, self.most = jobs, False, 0
+    def __init__(self, jobs, driver, feed):
+        self.jobs, self.stopped, self.feed = jobs, False, feed
+        self.ahead = self.pending = 0
+        self.stale = set()
         with open(os.path.join(jobs, "jobs.json"), encoding="utf-8") as handle:
             self.left = json.load(handle)["tiles"]
         with open(os.path.join(jobs, "driver.json"), "w", encoding="utf-8") as handle:
@@ -353,7 +355,11 @@ class Drawing:
         self.stopped = os.path.exists(os.path.join(self.jobs, "stop"))
         if self.stopped or not self.left:
             return 1 if self.stopped else 0
-        self.most = max(self.most, sum(name.startswith("cover_") for name in os.listdir(self.jobs)))
+        self.ahead = max(self.ahead, sum(row["name"] in self.feed.given for row in self.left))
+        self.pending = max(self.pending, len(self.feed.giving))
+        live = {row.name for row in self.feed.left}
+        self.stale.update(name for name in os.listdir(self.jobs) if name.startswith("cover_") and
+                          name.removeprefix("cover_").removesuffix(".part").removesuffix(".bin") not in live)
         name = self.left[0]["name"]
         if os.path.exists(os.path.join(self.jobs, "cover_%s.bin" % name)):
             fl.publish(os.path.join(self.jobs, "drawn_%s.bin" % name), name.encode())
@@ -377,7 +383,7 @@ class Handover(unittest.TestCase):
 
     def run_on(self, driver, size=None):
         def start(command, cwd=None, env=None):
-            self.runs.append(Drawing(next(part.split("=", 1)[1] for part in command if part.startswith("--jobs=")), driver))
+            self.runs.append(Drawing(next(part.split("=", 1)[1] for part in command if part.startswith("--jobs=")), driver, feed))
             return self.runs[-1]
         rows = [fl.Row(n, "row_%d" % n, {"name": "row_%d" % n}, size or len("row_%d" % n), lambda: b"given", bytes.upper, self.kept.append) for n in range(30)]
         feed = fl.Feed(os.path.join(self.tmp.name, "jobs"), rows, "planned")
@@ -389,8 +395,10 @@ class Handover(unittest.TestCase):
         feed, (driver, failure) = self.run_on("planned")
         feed.finish()
         self.assertEqual((driver, failure, feed.left), ("planned", "", []))
-        self.assertEqual(self.kept, [b"ROW_%d" % n for n in range(30)])
-        self.assertLessEqual(self.runs[0].most, fl.AHEAD + fl.SPARE)
+        self.assertCountEqual(self.kept, [b"ROW_%d" % n for n in range(30)])
+        self.assertFalse(self.runs[0].stale)
+        self.assertLessEqual(self.runs[0].ahead, fl.AHEAD)
+        self.assertLessEqual(self.runs[0].pending, 1 + fl.SPARE)
         self.assertEqual([name for name in os.listdir(feed.folder) if name.startswith(("cover_", "drawn_"))], [])
 
     def test_a_drawing_on_another_driver_is_stopped_and_nothing_of_it_kept(self):
