@@ -45,23 +45,36 @@ var _tracking: bool = false
 ## MUME has been up under MMapper since the link came: its going is then the character's leaving.
 var _mume_up: bool = false
 
-## `handler(state: String)` reacts to the link's state in `stage`.
+var _link_order: Array[int] = []
+var _session_order: Array[int] = []
+
 func on_link_state(stage: Stage, handler: Callable) -> void:
 	_track()
 	if not _link_handlers.has(stage):
 		_link_handlers[stage] = []
-		PackageRouter.of(link).on_link_state(func(state: String) -> void: _run(_link_handlers[stage], state))
+		var slot: int = _link_handlers.size() - 1
+		PackageRouter.of(link).on_link_state(_run_link.bind(slot))
 	(_link_handlers[stage] as Array).append(handler)
 
-## `handler(payload: Dictionary)` reacts to MMapper.Session.State in `stage`.
 func on_session_state(stage: Stage, handler: Callable) -> void:
 	_track()
 	if not _session_handlers.has(stage):
 		_session_handlers[stage] = []
-		PackageRouter.of(link).on_session_state(func(payload: Dictionary) -> void: _run(_session_handlers[stage], payload))
+		var slot: int = _session_handlers.size() - 1
+		PackageRouter.of(link).on_session_state(_run_session.bind(slot))
 	(_session_handlers[stage] as Array).append(handler)
 
-func _run(handlers: Array, argument: Variant) -> void:
+func _run_link(state: String, slot: int) -> void:
+	_run(_link_handlers, _link_order, slot, state)
+
+func _run_session(payload: Dictionary, slot: int) -> void:
+	_run(_session_handlers, _session_order, slot, payload)
+
+func _run(groups: Dictionary[int, Array], order: Array[int], slot: int, argument: Variant) -> void:
+	if slot == 0:
+		order.assign(groups.keys())
+		order.sort()
+	var handlers: Array = groups[order[slot]]
 	var router: PackageRouter = PackageRouter.of(link)
 	for handler: Callable in handlers.duplicate():
 		if handler.is_valid():

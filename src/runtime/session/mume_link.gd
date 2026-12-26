@@ -243,8 +243,10 @@ func receive_package(package: String, body: String) -> void:
 	DelayMeter.note_package_ends()
 
 func dispatch(package: String, payload: Variant) -> void:
-	package_received.emit(package, payload)
 	var fields: Dictionary = payload if payload is Dictionary else {}
+	if package == Protocol.MMAPPER_SESSION_STATE:
+		role = str(fields.get("role", "observing"))
+	package_received.emit(package, payload)
 	match package:
 		Protocol.MMAPPER_TERMINAL_OUTPUT:
 			terminal_output.emit(
@@ -255,7 +257,6 @@ func dispatch(package: String, payload: Variant) -> void:
 		Protocol.MMAPPER_MAP_POSITION:
 			position_changed.emit(fields)
 		Protocol.MMAPPER_SESSION_STATE:
-			role = str(fields.get("role", "observing"))
 			session_state_changed.emit(fields)
 		Protocol.MMAPPER_SESSION_ERROR:
 			protocol_error.emit(str(fields.get("code", "error")), str(fields.get("message", "")))
