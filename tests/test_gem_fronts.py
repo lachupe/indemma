@@ -140,6 +140,13 @@ class Rule(unittest.TestCase):
         self.assertEqual(havens_small.check_existing(out, "harlond"), 0)
         self.assertEqual(havens_small.check_existing(out, "forlond"), 0)
 
+    def test_lorien_small_models_match_current_town_inputs(self):
+        from pathlib import Path
+        from tools.house_lab import lorien_small
+        out = Path(__file__).resolve().parents[1] / "assets/house_parts/small_towns"
+        self.assertEqual(lorien_small.check_existing(out), 0)
+
+
 
 if __name__ == "__main__":
     unittest.main()

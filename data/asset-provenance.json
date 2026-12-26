@@ -33830,6 +33830,23 @@
 			]
 		},
 		{
+			"id": "small-towns-lorien-1225",
+			"name": "Pre-built Caras Galadhon (Lorien) miniature icon",
+			"author": "modelled by the project with tools/house_lab/lorien_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin and edges.json.gz. Remake: python3 -m tools.house_lab.lorien_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
 			"id": "small-towns-havens-1225",
 			"name": "Pre-built Grey Havens miniature icons (Harlond and Forlond)",
 			"author": "modelled by the project with tools/house_lab/havens_small.py",

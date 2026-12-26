@@ -1151,6 +1151,27 @@
 			"request": "MAPEDIT.739"
 		},
 		{
+			"id": "gem.lorien",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:lorien-small",
+			"piece": "lorien_small",
+			"space": "space:lorien",
+			"rooms": {"mume:10036531": "away"},
+			"cells": [[440, -157]],
+			"turn": 0,
+			"size": [15.0, 15.0],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": ["sides"],
+			"reason": "Caras Galadhon (Lorien, north of 21821): pre-built single-draw miniature from space:lorien (green hill, green wall ring, south white bridge and gate, golden mallorns with flets), replacing the bought Caras_Galadhon_City.glb. Undo: drop this row.",
+			"author": "House kit, 2026-12-25",
+			"made": "2026-12-25",
+			"request": "city-icons-1225"
+		},
+		{
 			"id": "gem.grey-havens-harlond",
 			"socket": "land",
 			"gem": "instance_front",
