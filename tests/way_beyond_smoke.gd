@@ -19,6 +19,7 @@ const FRAMES_LEAST: int = 6
 const EXCEPTIONS: Dictionary[String, String] = {}
 
 var _triangles: Dictionary = {}
+var _why: String = ""
 
 func run() -> void:
 	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
@@ -49,7 +50,11 @@ func run() -> void:
 		var pieces: SidePieces = window.sides.pieces
 		if pieces != null:
 			window.sides.fill_now(Vector2(here.x + window.origin.x * Grid.SIZE, -here.z + window.origin.y * Grid.SIZE), pieces.frames.find(str(window.active_frame)))
+		for frame: int in FRAMES_LEAST:
+			await process_frame
 		await await_frames_until(func() -> bool: return window.sides._shell._asked.is_empty(), 20.0)
+		for frame: int in 2:
+			await process_frame
 		var view: MapRoomView = window.views.get(id)
 		var drawn: Array = geometry(window, view.global_position) if view != null else []
 		for way: Dictionary in asked[id]:
@@ -58,7 +63,7 @@ func run() -> void:
 				var side: int = way["side"]
 				var entry: String = "%s %s>%s %s" % [id, Grid.SIDES[side], way["far"], SidePieces.drawer_of(catalogue, id, side)]
 				bare.append(entry)
-				print("BARE %s" % entry)
+				print("BARE %s | %s" % [entry, _why])
 		walked += 1
 		if walked % 10 == 0:
 			print("LOOKED %d ways, %d of %d rooms, in %d s, pieces %d" % [looked, walked, rooms.size(), (Time.get_ticks_msec() - began) / 1000, window.sides.built.size()])
@@ -147,6 +152,7 @@ func stands_beyond(catalogue: MapCatalogue, view: MapRoomView, way: Dictionary, 
 		centre = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, view.id, view.id, side, window)
 		width = float(window["width"])
 	var held: bool = true
+	_why = ""
 	for height: float in HEIGHTS:
 		for share: float in ACROSS:
 			var wall: Vector3 = view.global_position + normal * half + along * (centre + share * width) + Vector3.UP * height
@@ -155,8 +161,12 @@ func stands_beyond(catalogue: MapCatalogue, view: MapRoomView, way: Dictionary, 
 			var past: float = STEP * 0.5
 			while past < reach and gap < 0.0:
 				var at: Vector3 = wall + normal * past
-				if is_inf(distance(drawn, at, at + Vector3.DOWN * (height + BELOW))) or is_inf(distance(drawn, at, at + Vector3.UP * ABOVE)):
+				var floorless: bool = is_inf(distance(drawn, at, at + Vector3.DOWN * (height + BELOW)))
+				var roofless: bool = is_inf(distance(drawn, at, at + Vector3.UP * ABOVE))
+				if floorless or roofless:
 					gap = past
+					if _why.is_empty():
+						_why = "%s%s at %.1f, hit %.1f" % ["nofloor " if floorless else "", "noroof" if roofless else "", past, reach]
 				past += STEP
 			if view.id in SHOWN:
 				print("SEEN %s %s height %.1f across %.1f: first hit %.2f past the wall, floor or roof missing at %.2f" % [view.id, Grid.SIDES[side], height, share, reach, gap])
