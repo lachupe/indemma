@@ -1,0 +1,91 @@
+asks: does a full session log in, trade, rent and log in again as another character with every window in the right state?
+world: stand-in
+touches: nothing outside this machine
+
+the client connects, logs in and enters Tester
+  ready
+  expect 60s By what name
+  login
+  expect Account>
+  enter
+  expect The Crown of Arnor Inn
+  is 20s session.playing true
+  is 10s character Tester
+  is 10s room.id 3926
+the inventory window shows Tester's carried torch and worn shirt
+  press Inventory
+  reads 30s InventoryWindow torch
+  has 10s equipment chain mail shirt
+buying two helmets and selling one updates carried items and the purse before the next command
+  world room 3887
+  expect 10s The King's Armoury
+  is 5s room.id 3887
+  call trade_windows.open_shop ["an armourer"]
+  reads 15s ShopWindow great helm
+  reads 15s ShopWindow fine leather helmet
+  reads 15s ShopWindow pot helm
+  send buy 101
+  expect 10s You now have a fine leather helmet
+  send buy 103
+  expect 10s You now have a pot helm
+  is 10s readers.char_items.carried_doubted false
+  reads 10s InventoryWindow pot helm
+  reads 10s InventoryWindow fine leather helmet
+  call Inventory.window.storage.pool.0.pick
+  press Sell
+  expect 10s You sell a pot helm
+  is 10s readers.char_items.carried_doubted false
+  has 5s inventory fine leather helmet
+  reads 10s InventoryWindow fine leather helmet
+  lacks 10s InventoryWindow pot helm
+  is 10s trade_windows._purse_doubted false
+  is 5s trade_windows.shop.purse_money.copper 18309
+  is 5s readers.char_sheet.sections.score.gold 9
+  is 5s readers.char_sheet.sections.score.silver 3
+  is 5s readers.char_sheet.sections.score.copper 9
+visiting the inn, trophies and skills and renting leaves no old state in any window
+  world room 3926
+  expect 10s The Crown of Arnor Inn
+  is 5s room.id 3926
+  world person a grey wolf
+  has 10s people a grey wolf
+  call trade_windows.open_inn ["an old innkeeper"]
+  press Offer
+  reads 15s InnDialog 27 copper
+  call trade_windows.open_trophies []
+  reads 15s TrophiesWindow grey wolf
+  press Skills
+  reads 10s SkillsWindow Parry
+  send rent
+  expect 10s Account>
+  is 10s session.playing false
+  is 10s inventory []
+  is 10s equipment []
+  is 10s people {}
+  is 10s readers.trade.inn_offer {}
+  is 10s readers.trade.trophies {}
+  lacks 5s * fine leather helmet|chain mail shirt|grey wolf|27 copper|great helm
+  lacks 5s SkillsWindow Parry
+a second login as Rover shows only Rover's fresh state
+  send quit
+  is 10s link.state disconnected
+  connect
+  expect 20s By what name
+  login
+  expect Account>
+  send play rover
+  expect 10s The Crown of Arnor Inn
+  is 20s session.playing true
+  is 10s character Rover
+  is 10s room.id 3926
+  is 10s people {}
+  is 10s readers.trade.inn_offer {}
+  is 10s readers.trade.trophies {}
+  call Inventory.open []
+  reads 30s InventoryWindow water skin
+  has 10s equipment forest green cloak
+  lacks 5s * Tester|grey wolf|27 copper|chain mail shirt|fine leather helmet
+  send info
+  is 10s readers.char_sheet.sections.score.gold 6
+  is 5s readers.char_sheet.sections.score.silver 3
+  is 5s readers.char_sheet.sections.score.copper 45

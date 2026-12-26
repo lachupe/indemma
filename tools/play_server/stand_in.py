@@ -26,7 +26,7 @@ GREETING = (
 )
 NAME_PROMPT = "By what name do you wish to be known? "
 PASSWORD_PROMPT = "Account password: "
-ACCOUNT, PASSWORD, CHARACTER = "standin", "stand-in-only", "Tester"
+ACCOUNT, PASSWORD, CHARACTER, CHARACTER2 = "standin", "stand-in-only", "Tester", "Rover"
 MENU = ("Available commands:\r\n"
         "  list [<sort>]                  - List the characters in this account\r\n"
         "  play <name>                    - Play character <name>\r\n"
@@ -45,6 +45,20 @@ INN_OFFER = (
 )
 GOLD, SILVER = 2000, 100
 START_COPPER = 20000
+CHARACTERS = {
+    CHARACTER.lower(): {
+        "name": CHARACTER,
+        "carried": ["a torch"],
+        "worn": [("<worn on body>", "a shining chain mail shirt (flawless)")],
+        "copper": START_COPPER,
+    },
+    CHARACTER2.lower(): {
+        "name": CHARACTER2,
+        "carried": ["a water skin"],
+        "worn": [("<worn about body>", "a forest green cloak (flawless)")],
+        "copper": 12345,
+    },
+}
 DEFAULT_SELL_COPPER = 215
 DEFAULT_PAGE_SIZE = 20
 PAGER_LINE = "*** Return: continue, b: back, r: redisplay, q: quit (%d%%) ***"
@@ -194,13 +208,20 @@ class Session:
         self.world = server.world
         self.state, self.room, self.position = "name", START_ROOM, "standing"
         self.gmcp_on = self.xml_on = False
-        self.modules, self.open_doors = set(), set()
-        self.people, self.carried, self.pile = [], ["a torch"], {}
-        self.partial, self.spam, self.word = b"", {}, ""
+        self.modules = set()
+        self.partial, self.word = b"", ""
+        self.page_size = DEFAULT_PAGE_SIZE
+        self.load_character(CHARACTERS[CHARACTER.lower()])
+
+    def load_character(self, profile):
+        self.character = profile["name"]
+        self.room, self.position = START_ROOM, "standing"
+        self.open_doors = set()
+        self.people, self.carried, self.worn, self.pile = [], list(profile["carried"]), list(profile["worn"]), {}
+        self.spam = {}
         self.held, self.held_lines = set(), []
         self.hp, self.mana, self.moves = 52, 64, 126
-        self.copper = START_COPPER
-        self.page_size = DEFAULT_PAGE_SIZE
+        self.copper = profile["copper"]
         self.pager = None
         self.practice_sessions = 5
         self.guild_progress = {
@@ -301,12 +322,15 @@ class Session:
     def in_menu(self, line):
         word, _, rest = line.strip().partition(" ")
         if word in ("list", "li"):
+            rows = "".join("%-12s man eri  02  3 days Fornost  8 mths 13 days localhost\r\n" % profile["name"]
+                           for profile in CHARACTERS.values())
             self.say('Characters in account "%s"\r\n' % ACCOUNT
                      + "Name         Rce Sub Lvl   Logon Area     Rent    Delete Host\r\n"
-                     + "%-12s man eri  02  3 days Fornost  8 mths 13 days localhost\r\n\r\n" % CHARACTER)
+                     + rows + "\r\n")
         elif word in ("play", "pl"):
-            if rest.strip().lower() == CHARACTER.lower():
-                self.enter()
+            profile = CHARACTERS.get(rest.strip().lower())
+            if profile is not None:
+                self.enter(profile)
                 return
             self.say("You have no character by that name.\r\n")
         elif word == "menu":
@@ -318,11 +342,12 @@ class Session:
             self.say("Unknown account command '%s'\r\n" % word)
         self.prompt()
 
-    def enter(self):
-        self.state, self.position = "playing", "standing"
+    def enter(self, profile=None):
+        self.load_character(profile or CHARACTERS[CHARACTER.lower()])
+        self.state = "playing"
         self.say("\r\nWelcome to the land of Middle-earth. May your visit here be... interesting.\r\n\r\n")
-        self.package("Char.Name", {"name": CHARACTER, "fullname": CHARACTER + " the Man"})
-        self.package("Char.StatusVars", {"name": CHARACTER, "level": 2, "race": "Man", "subrace": "Eriadorian"})
+        self.package("Char.Name", {"name": self.character, "fullname": self.character + " the Man"})
+        self.package("Char.StatusVars", {"name": self.character, "level": 2, "race": "Man", "subrace": "Eriadorian"})
         self.vitals()
         self.arrive()
 
@@ -744,10 +769,18 @@ class Session:
     def info(self, form):
         for sign, value in (("%l", "2"), ("%x", "4,477"), ("%X", "1,523"), ("%t", "11"), ("%T", "109")):
             form = form.replace(sign, value)
-        self.answer(form or "You are %s the Man." % CHARACTER)
+        if form:
+            self.answer(form)
+            return
+        self.answer("You are a male Man.\r\nThis ranks you as %s the Man (level 2).\r\nYou have %s." % (
+            self.character, format_coins(self.copper)))
 
     def inventory(self):
         self.answer("You are carrying:\r\n" + ("\r\n".join(self.carried) if self.carried else "Nothing."))
+
+    def equipment(self):
+        body = "\r\n".join("%-20s %s" % (slot, item) for slot, item in self.worn) if self.worn else "Nothing."
+        self.answer("You are using:\r\n" + body)
 
 
 COMMANDS = {
@@ -755,8 +788,8 @@ COMMANDS = {
     "l": lambda s, rest: s.look(),
     "inventory": lambda s, rest: s.inventory(),
     "i": lambda s, rest: s.inventory(),
-    "equipment": lambda s, rest: s.answer("You are using:\r\nNothing."),
-    "eq": lambda s, rest: s.answer("You are using:\r\nNothing."),
+    "equipment": lambda s, rest: s.equipment(),
+    "eq": lambda s, rest: s.equipment(),
     "score": lambda s, rest: s.answer("%d/52 hits, %d/64 mana, and %d/126 moves.\r\nYou have %s." % (
         s.hp, s.mana, s.moves, format_coins(s.copper))),
     "stat": lambda s, rest: s.answer("OB: 20%%, DB: 26%%, PB: 26%%, Armour: 19%%. Wimpy: 13. Mood: normal.\r\n"
