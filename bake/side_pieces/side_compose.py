@@ -145,7 +145,7 @@ WORD_KINDS = [
     ("fence", r"fences?|fenced|palisades?|stockades?|railings?"),
     ("drystone_wall", r"stone ?walls?|dry-?stone|low walls?"),
     ("dune", r"dunes?"),
-    ("gully", r"gullys?|gullies|hollows?"),
+    ("gully", r"gullys?|gullies|hollows?(?![ -](?:tree|trunk|log|stump)s?\b)"),
 ]
 WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in WORD_KINDS]
 ORNAMENTS = [("keystone", r"keystones?"), ("sign", r"signs?|signboards?"), ("lantern", r"lanterns?|lamps?"), ("skulls", r"skulls?"),
