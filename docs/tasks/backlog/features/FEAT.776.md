@@ -65,3 +65,7 @@ User 2026-12-25, after being asked whether orc caves may go before the 24 Decemb
 ## Note 2026-12-26
 
 User 2026-12-26, asked what comes next: 'Ok, start workers to finish noc, but then also start work on other orcish places too?' So the other orc places no longer wait. Five jobs run, briefs in <storage>/topics/goblin-shape/round-1226: 1 slits above openings (FEAT.754), 2 Great Hall light, stray frames, doors, 3 slave pits 9427 and chasm by 9459, 4 layout faults of the other places, 5 dressing of the Zaugurz outpost, Old Orc Caves, Urughash caves and mine. On the pictures with the six new models: 'But overall - looks nice'; one fault, a mural over the props before it, fixed on feat/orc-instruments-776-1226 @ c033fb9972, pictures of the fix not yet seen.
+
+## Note 2026-12-26 (round)
+
+Landed with nb2256 (main ca7a9daceb): the Goblin-town caves. On feat/orc-round-776-1226 @ 944f0c84c5, not landed: six orc models placed, wall paintings colour only rock, great red fire light in the Great Hall (9322), 50 props in 30 other orc rooms, no archway object in rooms the cave shell draws (built halls keep theirs), eight layout specs for other orc places (not applied). In work: rock over cave openings (feat/cave-openings-754-1226), then the slave pit (9427) and the chasm (9459). Under review; gate and pictures running.
