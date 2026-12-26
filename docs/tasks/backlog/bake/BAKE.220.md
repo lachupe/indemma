@@ -12,36 +12,26 @@ verification: {}
 # BAKE.220 — Step 5 reads the same map, rooms and world several times in one run and writes its large JSON with the slow encoder
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: the side plan of step 5 (lap `story_finish, side_compose.extras`, 21 to 28 s at one core in every bake of 12-25 and 12-26) and the load of the
+coarse bodies' world stop making what the same process has already made. Same bytes of every output.
+What is known (profile of 2026-12-26, `storage/bake-review-1221/bake-220/plan.py`, 28.8 s wall at load 7, 42 s under the profiler):
+- `room_reading.load(map)` runs 4 times in the side plan alone (7.4 s of 42), and again in the coarse bodies and the other callers of step 5.
+- `plan_world.load_world()` is made for the coarse bodies and again for the side plan, 17.7 s of 42 (9.2 of it the desolation records, which a bake reads back).
+- `write_sides()` uses `json.dump(doc, handle)`, whose encoder is Python: 3.5 s of 42; on heights.json `json.dumps` was 4 times faster with equal text.
+- `words_of()` runs 28,595 times and most of the 2.6 million pattern searches: 6.6 s of 42.
+Not in scope: `coarse_bodies.extras()`'s table copy (BAKE.219) and its marked table written and read again.
+Constraints: docs/contracts/bake-rules.md. Memory of a result only through `code_ran.memo` (no bare functools memo); a caller that writes into a
+shared result (`sky.stamp()` writes `mm[...]["sky"]`) gets its own copy or stops writing. Dependencies recorded for each step stay complete.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- sides.json, masses.json and the pieces of step 5 equal the old ones on the shipped map; each step still records the files it read.
+- Seconds of `plan.py` before and after, alternating, three runs each, with the load.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Fast: the Python tests of the touched modules, tests/test_code_ran.py, `python3 tools/ruff_check.py check`.
+Deep: `plan.py` and `storage/bake-review-1221/bake-219/coarse.py`, old and new, equal hashes. Then one independent review.
