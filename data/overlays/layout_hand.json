@@ -6,50 +6,42 @@
 		"mm:17713": {
 			"house_group": "church-of-stock",
 			"house_model": "res://data/house_kit/hobbit/stone-hall.json",
-			"house_model_by_hand": true,
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17713 Inside the Church of Stock: \"this small cozy church offers a quiet place for the local hobbits\"."
 		},
 		"mm:2176": {
 			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"house_model_by_hand": true,
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 2176 A Small Farmhouse has a plank floor; hobbit house, not a burrow."
 		},
 		"mume:10545844": {
 			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"house_model_by_hand": true,
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17711 Shirriffs' Office in Stock: \"a small building which apparently is some kind of office for the shirriffs\"."
 		},
 		"mume:14260689": {
 			"culture": "hobbit",
 			"house_group": "brandy-hall",
 			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
-			"house_model_by_hand": true,
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
 		},
 		"mume:6819468": {
 			"culture": "hobbit",
 			"house_group": "brandy-hall",
 			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
-			"house_model_by_hand": true,
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill."
 		},
 		"mume:887852": {
 			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"house_model_by_hand": true,
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 17710 The Shop in Stock: \"a nice and homey shop that supplies the people of stock\"."
 		},
 		"mume:8925077": {
 			"house_model": "res://data/house_kit/plain/farmhouse-plank-old-0.0.front.json",
-			"house_model_by_hand": true,
-			"note": "FEAT.633 (Small places Batch 1, 2026-12-26; MAPEDIT.1454, FIX.1194): 118157 Blue Trout Inn: \"made entirely out of wood and logs... windows appear to be a little more than aged\"; timber kit inn with real pitched roof."
+			"note": "FEAT.633 (Small places Batch 1, 2026-12-26; MAPEDIT.1454, FIX.1194): 118157 Blue Trout Inn: \"made entirely out of wood and logs... windows appear to be a little more than aged\"; aged plank farmhouse kit with pitched roof (log houses are plot-only)."
 		},
 		"mume:9742238": {
 			"culture": "hobbit",
 			"house_group": "brandy-hall",
 			"house_model": "res://data/house_kit/hobbit/great-burrow.json",
-			"house_model_by_hand": true,
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): 3139 \"you enter a large smial... this is the largest hobbit dwelling you have ever seen\"; Brandy Hall 3138-3140 share one great-burrow hill.",
-			"materials": {"culture": "hobbit", "tone": "green", "evidence": "FEAT.633 (3139 Inside Brandy Hall): \"a large plaque is placed on one of the green walls\"", "how": {"culture": "stated", "tone": "stated"}}
+			"materials": {"culture": "hobbit", "tone": "green", "evidence": "FEAT.633 (3139 Inside Brandy Hall): \"a large plaque is placed on one of the green walls\"", "how": {"culture": "stated"}}
 		},
 		"mume:115051": {
 			"masonry": "natural",
@@ -542,8 +534,7 @@
 			"note": "The Priest's Sleeping Chamber 17714: \"a small stained glass skylight lets in a bit of sunlight during the day\". FEAT.633 (2026-12-26): grouped under church-of-stock hobbit stone-hall, keeping roof_state unknown for the skylight.",
 			"roof_state": "unknown",
 			"house_group": "church-of-stock",
-			"house_model": "res://data/house_kit/hobbit/stone-hall.json",
-			"house_model_by_hand": true
+			"house_model": "res://data/house_kit/hobbit/stone-hall.json"
 		},
 		"mm:1776": {
 			"local": {"at": [21, -77.25, 0.0], "evidence": "FIX.59: A Luxurious Pipeweed Lounge, north of A Grand Foyer (1763), keeps the south half of its cell; Armazac's Home takes the north half (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [21.0, -77.0, 0.0]},

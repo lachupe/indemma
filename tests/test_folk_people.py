@@ -193,6 +193,23 @@ class Owner(unittest.TestCase):
         self.assertEqual(got["ids"]["7"], "elven")
         self.assertEqual(got["ids"]["5"], "mannish")
 
+    def test_transform_people_wakes_empty_area_room_across_one_way_link_to_named_room(self):
+        from types import SimpleNamespace
+        from bake.people import transform_people
+        mm = {
+            1: dict(room("", "1"), exs={"south": [2]}),
+            2: dict(room("the Shire", "2"), exs={}),
+        }
+        got = SimpleNamespace(
+            mm_rr=mm,
+            keys={1: "mume:1", 2: "mume:2"},
+            by_key={"mume:1": 1, "mume:2": 2},
+            project=folk.PROJECT,
+        )
+        woken = transform_people.wakes([("room.rr", "mume:2")], None, got)
+        self.assertIn("mume:1", woken)
+        self.assertIn("mume:2", woken)
+
     def test_a_hand_line_no_room_takes_is_reported_never_dropped_silently(self):
         mm = {1: room("", "1")}
         docs = {"data/overlays/instances_hand.json": {"spaces": {"space:nowhere": {"type": "house", "culture": "dwarven"}}},

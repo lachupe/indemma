@@ -3,10 +3,11 @@ the piece store. The rules stay bake/inputs/folk.py build_people(); this step ru
 
     python3 -m bake.people.transform_people --map=M --out=FILE [--store=P]
 
-Call = a room key. Reach (PROOF.md finding 4: people read nothing of another room): a changed `room.rr` wakes its room; a changed entry of
-a per-room section (`rooms` of layout_hand, readings_materials, readings.json, place_culture) wakes that room; any other changed entry
-(instances_hand `spaces`, readings_instances `rows`, regions.json, folk_sizes.json, found `spaces`, layout_hand's other sections) wakes
-every room. Output kind `people` keyed by room: {people, by, id}; a woken room no source names is removed.
+Call = a room key. Reach: a changed `room.rr` wakes its room (and, when it is a named-area room or an empty-area room, any empty-area
+rooms that reach it through empty-area links, including one-way links); a changed entry of a per-room section (`rooms` of layout_hand,
+readings_materials, readings.json, place_culture) wakes that room; any other changed entry (instances_hand `spaces`, readings_instances
+`rows`, regions.json, folk_sizes.json, found `spaces`, layout_hand's other sections) wakes every room. Output kind `people` keyed by room:
+{people, by, id}; a woken room no source names is removed.
 """
 from __future__ import annotations
 
@@ -78,6 +79,7 @@ def wakes(changed, tx, got):
         fronts = folk._legend_fronts(docs_of(got))
         calls.update(room for room, front in fronts.items() if front in calls)
         seed_rids = set()
+        named_woken = set()
         for k in calls:
             rid = got.by_key.get(k)
             if rid is None:
@@ -85,10 +87,17 @@ def wakes(changed, tx, got):
             if not str(got.mm_rr[rid].get("area") or ""):
                 seed_rids.add(rid)
             else:
+                named_woken.add(rid)
                 for targets in (got.mm_rr[rid].get("exs") or {}).values():
                     for t in targets or ():
                         if t in got.mm_rr and not str(got.mm_rr[t].get("area") or ""):
                             seed_rids.add(t)
+        if named_woken:
+            for erid, room in got.mm_rr.items():
+                if str(room.get("area") or ""):
+                    continue
+                if any(t in named_woken for targets in (room.get("exs") or {}).values() for t in (targets or ())):
+                    seed_rids.add(erid)
         if seed_rids:
             for rid in _empty_area_closure(got.mm_rr, seed_rids):
                 if not str(got.mm_rr[rid].get("area") or "") and rid in got.keys:

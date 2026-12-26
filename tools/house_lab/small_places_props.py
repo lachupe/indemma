@@ -115,8 +115,8 @@ def build_brandy_family_tree_wall() -> MeshBuilder:
     for sx in (-1.05, 1.05):
         _box(m, sx, 1.04, -0.11, 0.72, 0.92, 0.08, GILT)
         _box(m, sx, 1.12, -0.06, 0.58, 0.76, 0.05, OAK)
-        _cyl(m, sx, 1.48, -0.03, 0.12, 0.16, 10, CREAM)
-        _box(m, sx, 1.20, -0.025, 0.32, 0.28, 0.04, EMERALD)
+        _box(m, sx, 1.50, -0.03, 0.18, 0.22, 0.03, CREAM)
+        _box(m, sx, 1.22, -0.028, 0.34, 0.28, 0.035, EMERALD)
     return m
 
 
@@ -141,11 +141,7 @@ def build_stock_shop_counter() -> MeshBuilder:
     _box(m, 0.0, 0.80 - SEAT, 0.02, 2.30, 0.06 + SEAT, 0.74, PINE)
     _box(m, -0.62, 0.86 - SEAT, 0.04, 0.52, 0.06 + SEAT, 0.22, OAK_DARK)
     _box(m, -0.62, 0.92 - SEAT, 0.02, 0.48, 0.36 + SEAT, 0.06, PARCHMENT)
-    _cyl(m, 0.20, 0.86 - SEAT, -0.04, 0.05, 0.29 + SEAT, 8, BRASS)
-    _box(m, 0.20, 1.105, -0.04, 0.36, 0.03, 0.03, BRASS)
-    for dx in (-0.16, 0.16):
-        _cyl(m, 0.20 + dx, 0.97, -0.04, 0.012, 0.15, 6, BRASS)
-        _cyl(m, 0.20 + dx, 0.95, -0.04, 0.09, 0.03, 8, BRASS)
+    _box(m, 0.14, 0.86 - SEAT, 0.0, 0.42, 0.16 + SEAT, 0.28, PINE)
     for dx, c in ((0.68, CERAMIC), (0.90, COPPER)):
         _cyl(m, dx, 0.86 - SEAT, 0.02, 0.09, 0.18 + SEAT, 10, c)
     return m

@@ -39,6 +39,14 @@ WALL_BACK_EXPECT = {
     "small_bluetrout_bar_sign": ("north", 0.0),
 }
 
+WALL_DIR = {
+    "north": np.array((0.0, 0.0, -1.0)),
+    "south": np.array((0.0, 0.0, 1.0)),
+    "east": np.array((1.0, 0.0, 0.0)),
+    "west": np.array((-1.0, 0.0, 0.0)),
+}
+WALL_FACE = 7.5
+
 
 def _piece_bounds() -> dict:
     out = {}
@@ -47,6 +55,27 @@ def _piece_bounds() -> dict:
         verts = mesh[0]["vertices"]
         out[f"small_{name.replace('-', '_')}"] = (verts.min(axis=0), verts.max(axis=0))
     return out
+
+
+def _back_panel_areas(mesh: list[dict], facing_deg: float, side: str) -> tuple[float, float, float]:
+    """Return (back_face_area, front_face_area, local_wall_reach) for a wall piece turned by facing_deg."""
+    verts = mesh[0]["vertices"]
+    faces = mesh[0]["triangles"]
+    yaw = math.radians(180.0 - facing_deg)
+    c, s = math.cos(yaw), math.sin(yaw)
+    rot = np.column_stack((verts[:, 0] * c + verts[:, 2] * s, verts[:, 1], -verts[:, 0] * s + verts[:, 2] * c))
+    wdir = WALL_DIR[side]
+    proj = rot @ wdir
+    w_min, w_max = float(proj.min()), float(proj.max())
+    band = max(0.08, 0.15 * (w_max - w_min))
+    tris = rot[faces]
+    cross = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    areas = 0.5 * np.linalg.norm(cross, axis=1)
+    norms = cross / np.maximum(2.0 * areas[:, None], 1e-12)
+    cent_proj = tris.mean(axis=1) @ wdir
+    back_area = float(areas[(cent_proj >= w_max - band) & (norms @ wdir > 0.7)].sum())
+    front_area = float(areas[(cent_proj <= w_min + band) & (norms @ (-wdir) > 0.7)].sum())
+    return back_area, front_area, w_max
 
 
 class SmallPlacesBatch1(unittest.TestCase):
@@ -73,7 +102,7 @@ class SmallPlacesBatch1(unittest.TestCase):
             self.assertEqual(entry[2], sz, name)
             self.assertEqual(entry[3], hashlib.sha256(path.read_bytes()).hexdigest()[:16], name)
 
-    def test_readings_keys_unique_free_centre_and_exits_and_back_panel_at_wall(self):
+    def test_readings_keys_unique_free_centre_exits_and_back_panel_flush_to_wall(self):
         raw_text = (ROOT / "data/overlays/readings.json").read_text(encoding="utf-8")
         readings = json.loads(raw_text)["rooms"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
@@ -101,19 +130,14 @@ class SmallPlacesBatch1(unittest.TestCase):
                 side, expected_facing = WALL_BACK_EXPECT[pid]
                 self.assertEqual(float(it["facing"]), expected_facing, pid)
                 slug = pid.removeprefix("small_").replace("_", "-")
-                verts = part_mesh.read(small_places_props.OUT_DIR / f"{slug}.glb")[0]["vertices"]
-                yaw = math.radians(180.0 - float(it["facing"]))
-                c, s = math.cos(yaw), math.sin(yaw)
-                wx = verts[:, 0] * c + verts[:, 2] * s
-                wz = -verts[:, 0] * s + verts[:, 2] * c
-                if side == "north":
-                    self.assertLess(wz.min(), -0.1, pid)
-                elif side == "south":
-                    self.assertGreater(wz.max(), 0.1, pid)
-                elif side == "east":
-                    self.assertGreater(wx.max(), 0.1, pid)
-                elif side == "west":
-                    self.assertLess(wx.min(), -0.1, pid)
+                mesh = part_mesh.read(small_places_props.OUT_DIR / f"{slug}.glb")
+                back_area, front_area, reach = _back_panel_areas(mesh, float(it["facing"]), side)
+                self.assertGreater(back_area, front_area, f"{pid} back panel must face {side} wall")
+                flipped_back, flipped_front, _ = _back_panel_areas(mesh, (float(it["facing"]) + 180.0) % 360.0, side)
+                self.assertLess(flipped_back, flipped_front, f"{pid} 180-deg flip must fail back-at-wall check")
+                wx, wz = float(it["at"][0]), -float(it["at"][1])
+                wall_pos = float(np.array((wx, 0.0, wz)) @ WALL_DIR[side]) + reach
+                self.assertLessEqual(abs(WALL_FACE - wall_pos), 0.15, f"{pid} stands too far off {side} wall ({wall_pos:.3f})")
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), key)
             for ex in exits:
                 ex_box = {"north": (-1.5, -8.0, 1.5, -5.5), "south": (-1.5, 5.5, 1.5, 8.0),
@@ -123,20 +147,24 @@ class SmallPlacesBatch1(unittest.TestCase):
                                    or float(bmax[2]) <= ex_box[1] or float(bmin[2]) >= ex_box[3])
                     self.assertFalse(overlap, f"{key} exit {ex} blocked by {_n}")
 
-    def test_exteriors_brandy_hall_stock_blue_trout_and_2176(self):
+    def test_layout_hand_rows_pass_schema_and_great_burrow_clears_fields_quadrant(self):
         lh = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
-        for key in ("mume:14260689", "mume:9742238", "mume:6819468"):
-            self.assertEqual(lh[key]["culture"], "hobbit")
-            self.assertEqual(lh[key]["house_group"], "brandy-hall")
-            self.assertEqual(lh[key]["house_model"], "res://data/house_kit/hobbit/great-burrow.json")
-        self.assertEqual(lh["mume:9742238"]["materials"]["tone"], "green")
+        touched = ("mume:14260689", "mume:9742238", "mume:6819468", "mume:887852",
+                   "mume:10545844", "mm:17713", "mm:17714", "mm:2176", "mume:8925077")
+        for key in touched:
+            row = lh[key]
+            self.assertNotIn("house_model_by_hand", row, key)
+            self.assertEqual(overlay_check.patch_error(row), "", key)
+            self.assertTrue(overlay_check.valid_house_model(row["house_model"]), key)
         self.assertEqual(lh["mm:17714"]["roof_state"], "unknown")
-        self.assertEqual(lh["mm:17713"]["house_group"], "church-of-stock")
-        self.assertEqual(lh["mm:17714"]["house_group"], "church-of-stock")
-        self.assertEqual(lh["mume:887852"]["house_model"], "res://data/house_kit/hobbit/stone-cottage.json")
-        self.assertEqual(lh["mume:10545844"]["house_model"], "res://data/house_kit/hobbit/stone-cottage.json")
-        self.assertEqual(lh["mm:2176"]["house_model"], "res://data/house_kit/hobbit/stone-cottage.json")
-        self.assertEqual(lh["mume:8925077"]["house_model"], "res://data/house_kit/plain/farmhouse-plank-old-0.0.front.json")
+        for lvl in ("near", "middle", "far"):
+            for kind in ("roof", "walls"):
+                p = ROOT / f"assets/house_parts/hobbit/great-burrow-{kind}-{lvl}.glb"
+                mesh = part_mesh.read(p)
+                self.assertEqual(part_mesh.turned_away(mesh), 0, p.name)
+                verts = mesh[0]["vertices"]
+                ne_above = verts[(verts[:, 0] > 0.0) & (verts[:, 2] < 0.0) & (verts[:, 1] > 0.0)]
+                self.assertEqual(len(ne_above), 0, f"{p.name} intrudes into NE Fields quadrant")
         gb = json.loads((ROOT / "data/house_kit/hobbit/great-burrow.json").read_text(encoding="utf-8"))
         for row in gb["placements"]:
             if row["layer"] in ("walls", "roof") and "only" in row:

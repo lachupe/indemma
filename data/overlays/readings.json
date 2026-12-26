@@ -8,17 +8,17 @@
 			"curated": true,
 			"suppress": ["altar"],
 			"hand": [
-				{"prop": "altar", "pieces": ["small_stock_church_altar"], "anchor": "floor", "at": [5.8, 0.0], "facing": 90.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17713 Inside the Church of Stock): \"an altar at the front of the church stands only one foot in height.\""}
+				{"prop": "altar", "pieces": ["small_stock_church_altar"], "anchor": "floor", "at": [7.19, 0.0], "facing": 90.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17713 Inside the Church of Stock): \"an altar at the front of the church stands only one foot in height.\""}
 			],
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Inside the Church of Stock (17713) one-foot hobbit altar on east wall, clear of north/south exits."
 		},
 		"mm:17714": {
 			"environment": "interior",
 			"curated": true,
-			"suppress": ["table"],
+			"suppress": ["table", "shelf"],
 			"hand": [
 				{"prop": "column", "pieces": ["small_stock_priest_skylight"], "anchor": "ceiling", "drop": 0.0, "at": [0.0, 0.0], "facing": 0.0, "height": 0.16, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17714 The Priest's Sleeping Chamber and Study): \"a small stained glass skylight lets in a bit of sunlight during the day.\""},
-				{"prop": "table", "pieces": ["small_stock_priest_desk"], "anchor": "floor", "at": [0.0, -5.8], "facing": 180.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17714 The Priest's Sleeping Chamber and Study): \"a writing desk, and a small bed... cluttering the desk are a few old books.\""}
+				{"prop": "table", "pieces": ["small_stock_priest_desk"], "anchor": "floor", "at": [0.0, -7.13], "facing": 180.0, "height": 0.9, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17714 The Priest's Sleeping Chamber and Study): \"a writing desk, and a small bed... cluttering the desk are a few old books.\""}
 			],
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Priest's Study (17714) overhead stained-glass skylight and book-cluttered writing desk on south wall, clear of north exit 17713."
 		},
@@ -26,7 +26,7 @@
 			"environment": "interior",
 			"curated": true,
 			"hand": [
-				{"prop": "table", "pieces": ["small_stock_shirriffs_desk"], "anchor": "floor", "at": [-5.6, 0.0], "facing": 270.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17711 Shirriffs' Office): \"some kind of office for the shirriffs... more adept at tea-drinking than fighting.\""}
+				{"prop": "table", "pieces": ["small_stock_shirriffs_desk"], "anchor": "floor", "at": [-7.11, 0.0], "facing": 270.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17711 Shirriffs' Office): \"some kind of office for the shirriffs... more adept at tea-drinking than fighting.\""}
 			],
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Stock Shirriffs' Office (17711) tea-and-ledgers desk on west wall, clear of east exit 17709."
 		},
@@ -34,7 +34,7 @@
 			"environment": "interior",
 			"curated": true,
 			"hand": [
-				{"prop": "shelf", "pieces": ["small_brandy_feast_dressers"], "anchor": "floor", "at": [0.0, 6.2], "facing": 0.0, "height": 2.1, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 3138 Brandy Hall Kitchen): \"on some shelves a lot of dishes, cups, plates, pots and other kitchen utensils are stored.\""},
+				{"prop": "shelf", "pieces": ["small_brandy_feast_dressers"], "anchor": "floor", "at": [0.0, 7.1], "facing": 0.0, "height": 2.1, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 3138 Brandy Hall Kitchen): \"on some shelves a lot of dishes, cups, plates, pots and other kitchen utensils are stored.\""},
 				{"prop": "table", "pieces": ["small_brandy_prep_table"], "anchor": "floor", "at": [-5.2, 0.0], "facing": 270.0, "height": 1.04, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 3138 Brandy Hall Kitchen): \"large enough to prepare food for the huge feasts hosted by the brandybucks.\""}
 			],
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Brandy Hall Kitchen (3138) feast dressers and prep table, clear of centre and south exit 3139."
@@ -44,8 +44,8 @@
 			"curated": true,
 			"suppress": ["wall_painting"],
 			"hand": [
-				{"prop": "wall_painting", "pieces": ["small_brandy_family_tree_wall"], "anchor": "floor", "at": [0.0, 6.8], "facing": 0.0, "height": 2.35, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 3140 A Large Hall): \"the wall is full of pictures of important looking members of the brandybucks... among the pictures on the wall, you notice a drawing of a family tree.\""},
-				{"prop": "chair", "pieces": ["small_brandy_fine_settee"], "anchor": "floor", "at": [6.2, -2.0], "facing": 90.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 3140 A Large Hall): \"expensive furniture tells you that the brandybucks are probably the most wealthy family in the shire.\""}
+				{"prop": "wall_painting", "pieces": ["small_brandy_family_tree_wall"], "anchor": "floor", "at": [0.0, 7.29], "facing": 0.0, "height": 2.35, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 3140 A Large Hall): \"the wall is full of pictures of important looking members of the brandybucks... among the pictures on the wall, you notice a drawing of a family tree.\""},
+				{"prop": "chair", "pieces": ["small_brandy_fine_settee"], "anchor": "floor", "at": [7.06, -2.0], "facing": 90.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 3140 A Large Hall): \"expensive furniture tells you that the brandybucks are probably the most wealthy family in the shire.\""}
 			],
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Brandy Hall Large Hall (3140) Brandybuck portraits & family tree on north wall and fine settee on east wall, clear of west exit 3139."
 		},
@@ -54,8 +54,8 @@
 			"curated": true,
 			"suppress": ["counter", "signpost"],
 			"hand": [
-				{"prop": "counter", "pieces": ["small_stock_shop_counter"], "anchor": "floor", "at": [5.2, 0.0], "facing": 90.0, "height": 1.28, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17710 The Shop): \"a small cheerful halfling shopkeeper standing behind a small oaken counter... a sign rests on the counter.\""},
-				{"prop": "shelf", "pieces": ["small_stock_wares_shelves"], "anchor": "floor", "at": [0.0, 6.6], "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17710 The Shop): \"a nice and homey shop that supplies the people of stock... with the basic necessities of life.\""}
+				{"prop": "counter", "pieces": ["small_stock_shop_counter"], "anchor": "floor", "at": [7.1, 0.0], "facing": 90.0, "height": 1.28, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17710 The Shop): \"a small cheerful halfling shopkeeper standing behind a small oaken counter... a sign rests on the counter.\""},
+				{"prop": "shelf", "pieces": ["small_stock_wares_shelves"], "anchor": "floor", "at": [0.0, 7.21], "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 17710 The Shop): \"a nice and homey shop that supplies the people of stock... with the basic necessities of life.\""}
 			],
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Stock Shop (17710) oaken counter with resting sign and wares shelves; ARMOUR_SHOP rule fix removes stray anvil and shield."
 		},
@@ -64,7 +64,7 @@
 			"curated": true,
 			"suppress": ["counter"],
 			"hand": [
-				{"prop": "counter", "pieces": ["small_bluetrout_bar_sign"], "anchor": "floor", "at": [0.0, 6.2], "facing": 0.0, "height": 2.25, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 118157 Blue Trout Inn): \"made entirely out of wood and logs... a wooden sign is hung behind the bar.\""}
+				{"prop": "counter", "pieces": ["small_bluetrout_bar_sign"], "anchor": "floor", "at": [0.0, 6.92], "facing": 0.0, "height": 2.25, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 118157 Blue Trout Inn): \"made entirely out of wood and logs... a wooden sign is hung behind the bar.\""}
 			],
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Blue Trout Inn (118157) log bar counter with hanging carved blue-trout sign on north wall, clear of south exit 118133."
 		},
@@ -73,7 +73,7 @@
 			"curated": true,
 			"suppress": ["notice"],
 			"hand": [
-				{"prop": "notice", "pieces": ["small_brandy_history_plaque"], "anchor": "floor", "at": [-6.8, 0.0], "facing": 270.0, "height": 2.1, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 3139 Inside Brandy Hall): \"a large plaque is placed on one of the green walls. it can tell you about the history of this house.\""}
+				{"prop": "notice", "pieces": ["small_brandy_history_plaque"], "anchor": "floor", "at": [-7.21, 0.0], "facing": 270.0, "height": 2.1, "tint": "none", "evidence": "by hand: FEAT.633 (Small places Batch 1, 3139 Inside Brandy Hall): \"a large plaque is placed on one of the green walls. it can tell you about the history of this house.\""}
 			],
 			"note": "FEAT.633 (Small places Batch 1, 2026-12-26): Inside Brandy Hall (3139) green-walled history plaque on unbroken west wall, clear of N/E/S exits."
 		},
