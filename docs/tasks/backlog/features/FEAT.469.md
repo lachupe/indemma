@@ -5,8 +5,14 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:22ec3fba3378", "verdict": "land", "check": ["indemma-libs:TestNetRobust"], "source": "storage/small-fixes-1225/review-469.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Small fixes"]
+stage: "handed-over"
+branch: "indemma-libs:feat/469-native-fuzz-1225@22ec3fba33789903c9301790632dc3b50ee9b1d2"
+worktree: "mume3d"
+stage_note: "reviewed LAND, ASan+UBSan ctest 38/38 passed (FuzzCoreInput 26.39s, TestNetRobust 12.59s)"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d", "branch": "indemma-libs:feat/469-native-fuzz-1225@22ec3fba33789903c9301790632dc3b50ee9b1d2", "started": "2026-12-26T08:04:12Z"}
 ---
 
 # FEAT.469 — ADR 0223 slice 2: a native fuzz of the core's telnet, GMCP and MCCP input in indemma-libs
