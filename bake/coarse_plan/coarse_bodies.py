@@ -920,7 +920,6 @@ def coarse_plan(map_path, edges_table, floors, overlays_dir, out_dir, edges_dige
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned."""
     return call_cache.kept("coarse_bodies", [floors, edges_digest],
-                           [map_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_table, floors, overlays_dir, out_dir),
                            call_cache.roots(map_path=map_path, overlays_dir=overlays_dir, out_dir=out_dir))
