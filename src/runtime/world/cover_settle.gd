@@ -16,6 +16,7 @@ const RING_SIDES: int = 12
 const RING_STEP_SHARE: float = 0.5
 const DISC_GAP: float = 1.5
 const DISC_SIDES: int = 8
+const SIZE_STEP: float = 0.8
 const PATH_CLEAR_TREE: float = 0.12
 const VERGE_PIECES: Array[String] = ["apple_tree"]
 const STEEP: float = 0.7
@@ -289,6 +290,10 @@ func settle_row(row: Array) -> Array:
 				return []
 	if counted_class:
 		var spot: Vector2 = off_ways(p, reach_of(piece, look, height), trail)
+		var least: float = CoverPlan.height_of(piece, 0.0)
+		while is_nan(spot.x) and height > least:
+			height = maxf(height * SIZE_STEP, least)
+			spot = off_ways(p, reach_of(piece, look, height), trail)
 		if is_nan(spot.x):
 			return []
 		if spot != p:
