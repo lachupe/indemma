@@ -58,3 +58,7 @@ Blockers / unverified: the counts above.
 ## Note 2026-12-26
 
 way_beyond_smoke also misses every kit layer (SideKitDraw sets MultiMesh.buffer without SideDraw.META_ROW or BatchPoses), so kit doors and walls were not in its geometry: its bake counts in particular are wrong. Read multimesh.buffer for those.
+
+## Note 2026-12-26
+
+Look here too: the exits of 123176 and 123174 end flush at lit rock (the built room 123186 stands level beside them, FIX.1892), so an exit is drawn as a wall.
