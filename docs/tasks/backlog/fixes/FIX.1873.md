@@ -36,7 +36,7 @@ Surface test assertion failures in gate diagnostics. Preserve normal operation. 
 
 ## Validation
 
-tests/test_quick_gate_cache.py and Exercise failure and recovery in local fixtures and run the combined landing gate.
+Run tests/test_quick_gate_gate.py and the combined landing gate.
 
 ## Decisions and evidence
 

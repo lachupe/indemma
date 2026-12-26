@@ -36,7 +36,7 @@ Confine automated import and export to the rules folder. Preserve normal operati
 
 ## Validation
 
-tests/rules_hash_smoke.gd and Exercise failure and recovery in local fixtures and run the combined landing gate.
+Run tests/rules_roundtrip_smoke.gd and the combined landing gate.
 
 ## Decisions and evidence
 

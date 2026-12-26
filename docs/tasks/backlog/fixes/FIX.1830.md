@@ -36,7 +36,7 @@ Repair only verified oversized pipeline caches. Preserve normal operation. No pe
 
 ## Validation
 
-tests/pipeline_cache_smoke.gd and Exercise failure and recovery in local fixtures and run the combined landing gate.
+Run tests/io_queue_smoke.gd and the combined landing gate.
 
 ## Decisions and evidence
 

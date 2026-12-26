@@ -30,7 +30,7 @@ Use fixed-length comparison for administrator credentials. Preserve normal opera
 
 ## Validation
 
-tests/services/requests-worker/test/worker.test.js.gd and Exercise failure and recovery in local fixtures and run the combined landing gate.
+Run tests/test_requests_worker.py and the combined landing gate.
 
 ## Decisions and evidence
 
