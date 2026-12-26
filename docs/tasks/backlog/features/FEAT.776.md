@@ -61,3 +61,7 @@ Diagram of the Great Hall lift and all ten concept pictures: https://claude.ai/a
 ## Note 2026-12-25
 
 User 2026-12-25, after being asked whether orc caves may go before the 24 December order: 'You do what you need to do to get NOC done'. So Goblin-town (NOC) is built now, ahead of that order, and the open layout details of Goblin-town are decided by this session and recorded here. The other orc places keep waiting.
+
+## Note 2026-12-26
+
+User 2026-12-26, asked what comes next: 'Ok, start workers to finish noc, but then also start work on other orcish places too?' So the other orc places no longer wait. Five jobs run, briefs in <storage>/topics/goblin-shape/round-1226: 1 slits above openings (FEAT.754), 2 Great Hall light, stray frames, doors, 3 slave pits 9427 and chasm by 9459, 4 layout faults of the other places, 5 dressing of the Zaugurz outpost, Old Orc Caves, Urughash caves and mine. On the pictures with the six new models: 'But overall - looks nice'; one fault, a mural over the props before it, fixed on feat/orc-instruments-776-1226 @ c033fb9972, pictures of the fix not yet seen.
