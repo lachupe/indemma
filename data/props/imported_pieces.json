@@ -15433,11 +15433,12 @@
 			],
 			"width": 10.7,
 			"depth": 10.7,
-			"height": 5.126,
+			"height": 6.568,
 			"centre": false,
+			"levels_by_side": true,
 			"kit": "small-towns-lorien-1225",
 			"item": 1,
-			"what": "Caras Galadhon (Lorien) miniature rendered once from space:lorien: green hill in a fosse, green wall ring, south white bridge and gate pillars, silver-barked golden mallorn trees with flets and lamps",
+			"what": "Caras Galadhon (Lorien) miniature rendered once from space:lorien: green hill with a white path inside the city's rounded turf wall and fosse, south white bridge and gate, the city's own silver-barked golden mallorns with their flets, the tallest with the great talan, Celeborn's hall and the winding stair, and lamps",
 			"gem": {
 				"size": [
 					15.0,
