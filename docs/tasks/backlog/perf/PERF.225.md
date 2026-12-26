@@ -77,7 +77,13 @@ A second start while the first still saves can begin with an empty cache and be 
 Left from the review: a file longer than its header counts as written but the stamp records it as missing (safe, one extra
 held start, a misleading log line).
 
+Delta review of 76d3e904d4: H1 and H2 fixed. Known limits:
+- An earlier save still running is guarded by 10 s of time only (the chunk out of reach). A slower one makes the engine skip
+  the held ask, which reads as "nothing new", and a stamp can be written over the old file.
+- "Nothing new" can be said after a failed save: the engine counts it as made.
+- A save still queued counts as under way at the quit, up to 30 s, not only a write in progress.
+
 ## Handoff / resume
 
 Updated: 2026-12-26
-Next action: green smokes on the test machine, then re-review and the two-start run.
+Next action: green and red smokes on the test machine, then the two-start run.
