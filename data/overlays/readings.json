@@ -2007,6 +2007,7 @@
 		"mume:2851768": {
 			"environment": "interior",
 			"curated": true,
+			"hand": [{"prop": "lamp", "pieces": ["lorien_flet_lamp"], "anchor": "ceiling", "at": [-5.5, -5.5], "facing": 0.0, "height": 0.92, "drop": 0.0, "tint": "none", "evidence": "by hand: FEAT.633 (22046 The Tower): \"richly decorated with carvings in the wood and silver lamps to light the dark\"; hung clear of the NE down stairwell."}, {"prop": "lamp", "pieces": ["lorien_flet_lamp"], "anchor": "ceiling", "at": [5.5, -5.5], "facing": 0.0, "height": 0.92, "drop": 0.0, "tint": "none", "evidence": "by hand: FEAT.633 (22046 The Tower): \"richly decorated with carvings in the wood and silver lamps to light the dark\"; hung clear of the NE down stairwell."}, {"prop": "lamp", "pieces": ["lorien_flet_lamp"], "anchor": "ceiling", "at": [-5.5, 5.5], "facing": 0.0, "height": 0.92, "drop": 0.0, "tint": "none", "evidence": "by hand: FEAT.633 (22046 The Tower): \"richly decorated with carvings in the wood and silver lamps to light the dark\"; hung clear of the NE down stairwell."}],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Tower (22046, lorien), a building: proofreading class A1 (I1), \"narrow open windows\"; roofed and indoors."
 		},
 		"mume:10573358": {
