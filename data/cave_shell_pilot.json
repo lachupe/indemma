@@ -27,7 +27,11 @@
       "15294",
       "15285",
       "15333",
-      "119136"
+      "119136",
+      "112178",
+      "112187",
+      "112179",
+      "112196"
     ],
     "finished": [
       "101110",
@@ -37,14 +41,24 @@
       "111213",
       "111221",
       "119135",
-      "119134"
+      "119134",
+      "112174",
+      "112365",
+      "112176"
     ]
   },
   "finish_why": {
     "101110": "MAPEDIT.1199 (the user, 2026-11-25, at A Hidden Tunnel 101110: \"this is a smoothly carved tunnel in a sandy (?) soil. So, i'd like sandy colours. and i guess if its well craften we should get some much more regular room sizes and smoothness?\"): its walls run straight and even; the words: \"The tunnel has been smoothly carved into the sandy soil\". Undo: drop 101110 from finish.finished, this line and space:a-secret-cave from rock.",
     "119136": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (the user, 2026-11-28, at Stone Staircase 119136: \"this 3 rooms, move them next (up of) the actual room 1d. This all should still be one instance, right?\"; verification 2026-11-30 failed: \"the cave floor that surrounded them is gone: the built rooms float over the dark with no rock around the west and south\"). Moved over Stone Staircase 119141, the three rooms (kit dwarven_ruined, so built) have no cave room beside them on their storey, and the shell's rock reaches only points nearer a shell room than any other room (bake/frame_land.py shell_rock()); round them only the dark instance surround stood. Their words are rock, not masonry: \"The rough, natural ceiling suggests the builders simply took advantage of a natural opening in the rock\", so the shell draws it, rough, with its rock round it. Undo: drop 119136 from finish.rough and this line.",
     "119135": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (as 119136): Branching Tunnel's words are dwarves' cut rock: \"Regularly spaced steps lead upward, shallow enough to befit the strides of dwarves. The floor and walls are smooth and polished\", so the shell draws it finished (ADR 0095: the dwarves' cut rock runs clean and square), with its rock round it. Undo: drop 119135 from finish.finished and this line.",
-    "119134": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (as 119136): Befouled Chamber's words are cut rock: \"The rock of this chamber is oddly smooth, rising upward like a bowl ... the otherwise polished ceiling\", so the shell draws it finished, with its rock round it. Undo: drop 119134 from finish.finished and this line."
+    "119134": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (as 119136): Befouled Chamber's words are cut rock: \"The rock of this chamber is oddly smooth, rising upward like a bowl ... the otherwise polished ceiling\", so the shell draws it finished, with its rock round it. Undo: drop 119134 from finish.finished and this line.",
+    "112178": "FEAT.776 (the user, 2026-12-26); Underground Crossway, the words: \"This junction is wide and tall\". Undo: drop 112178 from finish.rough and this line.",
+    "112187": "FEAT.776 (the user, 2026-12-26); Wolf Cage, the words: \"A shadowed ledge has been made into a cage\". Undo: drop 112187 from finish.rough and this line.",
+    "112179": "FEAT.776 (the user, 2026-12-26); Orkish Sleeping Quarters, the words: \"this cramped barracks\". Undo: drop 112179 from finish.rough and this line.",
+    "112196": "FEAT.776 (the user, 2026-12-26); Dark Tunnel, the words: \"A small and narrow tunnel has been delved\". Undo: drop 112196 from finish.rough and this line.",
+    "112174": "FEAT.776 (the user, 2026-12-26); Nether Route, the words: \"The walls have been carefully worked to be free of protruding rocks\". Undo: drop 112174 from finish.finished and this line.",
+    "112365": "FEAT.776 (the user, 2026-12-26); Hidden Guardpost, the words: \"This large hall is equipped with a table and two beds\". Undo: drop 112365 from finish.finished and this line.",
+    "112176": "FEAT.776 (the user, 2026-12-26); Austere Chamber, the words: \"This room is a nearly perfect cube\". Undo: drop 112176 from finish.finished and this line."
   },
   "shape": {
     "111213": "circle",
@@ -78,7 +92,22 @@
     "112067": 7.0,
     "112055": 7.0,
     "112078": 2.8,
-    "112083": 2.8
+    "112083": 2.8,
+    "112146": 7.0,
+    "112147": 9.0,
+    "112149": 9.0,
+    "112150": 7.0,
+    "112154": 6.0,
+    "112173": 10.0,
+    "112192": 10.0,
+    "112191": 6.0,
+    "112172": 2.6,
+    "112171": 2.6,
+    "112170": 2.6,
+    "112177": 2.6,
+    "112174": 3.0,
+    "112176": 4.3,
+    "112178": 4.3
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -94,7 +123,22 @@
     "112067": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Broad Cavern Entrance, the words: \"the entrance to an enormous cavern\". Undo: drop 112067 from ceiling and this line.",
     "112055": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Silty Underground Pool, the words: \"the entire floor of a high-ceilinged chamber\". Undo: drop 112055 from ceiling and this line.",
     "112078": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Low Barracks, the words: \"This cavern is wide and round, though the ceiling is fairly low throughout\". Undo: drop 112078 from ceiling and this line.",
-    "112083": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Smoky Chamber, the words: \"a low chamber underground\". Undo: drop 112083 from ceiling and this line."
+    "112083": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Smoky Chamber, the words: \"a low chamber underground\". Undo: drop 112083 from ceiling and this line.",
+    "112146": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Wide Cavern, the words: \"widening to dozens of yards between the eastern and the western walls\". Undo: drop 112146 from ceiling and this line.",
+    "112147": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Large Cavern, the words: \"The cave is ovoid with considerably smooth, rock walls\". Undo: drop 112147 from ceiling and this line.",
+    "112149": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Immense Cavern, the words: \"effectively becoming a focal point of the large cave\". Undo: drop 112149 from ceiling and this line.",
+    "112150": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Vast Cavern, the words: \"stalactites grow longer and denser\". Undo: drop 112150 from ceiling and this line.",
+    "112154": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Dark, Winding Cavern, the words: \"while elsewhere they separate by dozens of yards\". Undo: drop 112154 from ceiling and this line.",
+    "112173": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Fissured Cavern, the words: \"A vast cavern opens up to the north, the east and the west\". Undo: drop 112173 from ceiling and this line.",
+    "112192": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Fissured Cavern, the words: \"in this large and murky cavern\". Undo: drop 112192 from ceiling and this line.",
+    "112191": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Fissured Cavern, the words: \"yet would still be out of reach for even the tallest of trolls\". Undo: drop 112191 from ceiling and this line.",
+    "112172": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Narrow Crawlspace, the words: \"the ceiling is no more than a few feet high\". Undo: drop 112172 from ceiling and this line.",
+    "112171": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Narrow Crawlspace, the words: \"There is little space to manoeuvre or turn around\". Undo: drop 112171 from ceiling and this line.",
+    "112170": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Narrow Crawlspace, the words: \"A narrow crawlspace leads westward\". Undo: drop 112170 from ceiling and this line.",
+    "112177": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Atop a Narrow Set of Stairs, the words: \"A low, narrow corridor meets the top of a set of stairs\". Undo: drop 112177 from ceiling and this line.",
+    "112174": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Nether Route, the words: \"The walls have been carefully worked to be free of protruding rocks\". Undo: drop 112174 from ceiling and this line.",
+    "112176": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Austere Chamber, the words: \"This room is a nearly perfect cube\". Undo: drop 112176 from ceiling and this line.",
+    "112178": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Underground Crossway, the words: \"This junction is wide and tall\". Undo: drop 112178 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {
