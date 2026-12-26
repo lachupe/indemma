@@ -138,6 +138,12 @@ CROWN_ROUND = 0.25
 TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 
+def round_arch(out):
+    """How far a round arch has come down (0 to 1) at the share `out` (0 to 1) of the way from its middle to its side, or in from its wall at
+    the share `out` of the way up from its spring."""
+    return 1.0 - np.sqrt(1.0 - out * out)
+
+
 def crowned(f, px, py, fl, ce, way=None):
     """The ceiling brought down to the crown of each framed opening (fields.crowns()), rising away from it at CROWN_SLOPE; at a brow
     (brow_cuts()) the room in front of it (outside its passage, `way`) keeps its own ceiling. Without `way` no brow is read (unparted())."""
@@ -147,7 +153,7 @@ def crowned(f, px, py, fl, ce, way=None):
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
         wide = max(x1 - x0, y1 - y0) / 2.0
         off = np.abs(px - (x0 + x1) / 2.0) if x1 - x0 > y1 - y0 else np.abs(py - (y0 + y1) / 2.0)
-        round_ = min(wide * CROWN_ROUND, height - fields.CROWN_LEAST * 0.85) * (1.0 - np.sqrt(1.0 - np.minimum(off / wide, 1.0) ** 2))
+        round_ = min(wide * CROWN_ROUND, height - fields.CROWN_LEAST * 0.85) * round_arch(np.minimum(off / wide, 1.0))
         for k, cut in enumerate(found):
             if cut.crown == ((x0, y0, x1, y1), height):
                 past = np.where((way < 0) & (room == cut.room), np.inf, past)
@@ -169,7 +175,7 @@ def rounded(f, px, py, fl, ce, way):
         tall = ce[mine] - fl[mine]
         up = np.maximum(1.0 - (1.0 - off) / ARCH_SHARE, 0.0)
         spring = np.minimum(tall * ARCH_SPRING, walls * 1.4)
-        ce[mine] -= np.clip(tall - fields.CROWN_LEAST * 0.85, 0.0, spring) * (1.0 - np.sqrt(1.0 - up ** 2))
+        ce[mine] -= np.clip(tall - fields.CROWN_LEAST * 0.85, 0.0, spring) * round_arch(up)
     return ce
 
 
@@ -794,7 +800,7 @@ def arch_push(px, py, h, fl, tall, half, seed):
     half = np.minimum(half, LEAN_SCAN)
     high = np.minimum(tall * ARCH_SPRING, half * 1.4)
     up = np.clip((h - fl - (tall - high)) / np.maximum(high, 0.1), 0.0, 1.0)
-    crown = half * ARCH_SHARE * (1.0 - np.sqrt(np.maximum(1.0 - up * up, 0.0)))
+    crown = half * ARCH_SHARE * round_arch(up)
     rough = 0.6 * value_noise(px / 1.3 + py / 1.7 + seed, h / 1.1 + 3.7) + 0.4 * value_noise(px / 0.6 - py / 0.5, h / 0.5 + seed)
     ragged = RAGGED * np.clip(rough * 1.5 - 0.3, 0.0, 1.0)
     clear = np.where(h - fl < WALK_TOP, np.maximum(half - WALK_HALF, 0.0), half * ARCH_SHARE)
@@ -1282,7 +1288,7 @@ def wall_row(f, line, seed, h):
         + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
     push = (lean + line.rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - line.notch * water_lines(h - fl)) * line.kept
     up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
-    push = drawn_in(push, line.half * TUNNEL_CURVE * (1.0 - np.sqrt(1.0 - up * up)), line.tunnel * line.kept)
+    push = drawn_in(push, line.half * TUNNEL_CURVE * round_arch(up), line.tunnel * line.kept)
     push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed), line.arch)
     push = np.minimum(np.minimum(push, line.room), line.clear)
     push = off_built_push(f, px, py, nx, ny, push)
@@ -1446,18 +1452,13 @@ def parted_at_mouths(low, high, low_n, high_n, n, rows, edges):
 def brow_wall(f, mouths, brow, stood, faces, seed):
     """(points, triangles, ([its foot on the passage's roof], [its head at the room's], a row a point of the brow's chain)) of the wall over
     a mouth: wall_row()'s, column by column along the straight line between the two ends' columns, sharing their points."""
-    cut = mouths.cuts[brow.cut]
     first, last = stood[int(brow.chain[0])], stood[int(brow.chain[-1])]
     chain = brow.chain[1:-1]
     n = len(chain)
     (px, py), (nx, ny), (low, high) = mouths.soft[chain].T, faces.normal[chain].T, faces.bounds[chain].T
     none, way = np.zeros(n), np.full(n, brow.cut)
     fl, ce = heights(f, px, py, np.full(n, -1))
-    natural, fine, notch = f.blends(px, py, ("soft", "fine", "notch"))
-    kept = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py)) * (1.0 - at_necks(f, px, py)) * (1.0 - upright_by_opening(f, px, py))
-    clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
-    line = WallLine(px, py, nx, ny, water_bed(f, px, py, fl), ce - fl, natural, fine / fields.FINISHES["natural"].fine, notch, none, none, none,
-                    kept, clear, np.minimum(lean_room(f, px, py, nx, ny), faces.room[chain]), low, high)
+    line = wall_line(f, px, py, nx, ny, water_bed(f, px, py, fl), ce - fl, [], (low, high), faces.room[chain])._replace(half=none, tunnel=none)
 
     def edge(level, passage):
         at = wall_row(f, line, seed, level)
