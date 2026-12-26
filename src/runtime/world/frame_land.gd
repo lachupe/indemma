@@ -124,6 +124,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		if sockets[k] != 0 and kinds[k] == OPEN:
 			kinds[k] = ROOM
 	var beside := join_walled(corners, gradients, heights, kinds, waters, wide, deep, Grid.SIZE / per, start, doorways)
+	var beds := corners.duplicate()
+	join_bank(corners, beside, gradients, heights, unmarked, waters, wide, deep, Grid.SIZE / per)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -139,7 +141,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				continue
 			var h: float = heights[k]
 			var w: int = waters[k]
-			var edges: PackedFloat32Array = beside if kind == OPEN else corners
+			var edges: PackedFloat32Array = beds if w != 0 else (beside if kind == OPEN else corners)
 			if tapered(edges, wide, j, i):
 				var xa: float = window_x(e, per, origin, i)
 				var xb: float = window_x(e, per, origin, i + 1)
@@ -193,7 +195,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var first := j * (wide + 1) + i + 1
 			var second := first + wide + 1
 			var walled := at_wall(corners, beside, first, second)
-			var foot := walled and (kinds[k] == OPEN) != (kinds[k + 1] == OPEN)
+			var banked := (waters[k] == 0) != (waters[k + 1] == 0) and at_wall(beds, corners, first, second)
+			var foot := banked or (walled and (kinds[k] == OPEN) != (kinds[k + 1] == OPEN))
 			if (is_zero_approx(step) and not foot) or (not blocked.is_empty() and blocked[k if step > 0.0 else k + 1] != 0):
 				continue
 			var x: float = window_x(e, per, origin, i + 1)
@@ -206,12 +209,15 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var colour := face_colour(faces[k if step > 0.0 else k + 1], families, k)
 			var normal := Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0)
 			if foot:
-				var open: int = k if kinds[k] == OPEN else k + 1
+				var open: int = k if (waters[k] == 0 if banked else kinds[k] == OPEN) else k + 1
 				var level: float = heights[k + k + 1 - open]
-				foot_face(verts, norms, cols, Vector3(x, joined(corners, first, level), za), Vector3(x, joined(corners, second, level), zb),
+				var upper: PackedFloat32Array = beds if banked else corners
+				foot_face(verts, norms, cols, Vector3(x, joined(upper, first, level), za) + shore.get(first, Vector3.ZERO),
+					Vector3(x, joined(upper, second, level), zb) + shore.get(second, Vector3.ZERO),
 					joined(beside, first, heights[open]), joined(beside, second, heights[open]), normal, colour)
 			else:
-				var sides: PackedFloat32Array = beside if kinds[k] == OPEN and kinds[k + 1] == OPEN else corners
+				var sides: PackedFloat32Array = beds if waters[k] != 0 and waters[k + 1] != 0 \
+						else (beside if kinds[k] == OPEN and kinds[k + 1] == OPEN else corners)
 				open_face(verts, norms, cols, Vector3(x, lo, za) + shore.get(first, Vector3.ZERO), Vector3(x, lo, zb) + shore.get(second, Vector3.ZERO),
 					hi, sides[first], sides[second], normal, colour, doorways.get(Vector2i(0, i + 1), []))
 			if retaining != 0:
@@ -223,7 +229,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var step: float = heights[k] - heights[k + wide]
 			var first := (j + 1) * (wide + 1) + i
 			var walled := at_wall(corners, beside, first, first + 1)
-			var foot := walled and (kinds[k] == OPEN) != (kinds[k + wide] == OPEN)
+			var banked := (waters[k] == 0) != (waters[k + wide] == 0) and at_wall(beds, corners, first, first + 1)
+			var foot := banked or (walled and (kinds[k] == OPEN) != (kinds[k + wide] == OPEN))
 			if kinds[k] == ROCK or kinds[k + wide] == ROCK or (is_zero_approx(step) and not foot) \
 					or (not blocked.is_empty() and blocked[k if step > 0.0 else k + wide] != 0):
 				i += 1
@@ -246,12 +253,15 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var colour := face_colour(faces[k if step > 0.0 else k + wide], families, k)
 			var normal := Vector3(0.0, 0.0, 1.0 if step > 0.0 else -1.0)
 			if foot:
-				var open: int = k if kinds[k] == OPEN else k + wide
+				var open: int = k if (waters[k] == 0 if banked else kinds[k] == OPEN) else k + wide
 				var level: float = heights[k + k + wide - open]
-				foot_face(verts, norms, cols, Vector3(xa, joined(corners, first, level), z), Vector3(xb, joined(corners, first + 1, level), z),
+				var upper: PackedFloat32Array = beds if banked else corners
+				foot_face(verts, norms, cols, Vector3(xa, joined(upper, first, level), z) + shore.get(first, Vector3.ZERO),
+					Vector3(xb, joined(upper, first + 1, level), z) + shore.get(first + 1, Vector3.ZERO),
 					joined(beside, first, heights[open]), joined(beside, first + 1, heights[open]), normal, colour)
 			else:
-				var sides: PackedFloat32Array = beside if kinds[k] == OPEN and kinds[k + wide] == OPEN else corners
+				var sides: PackedFloat32Array = beds if waters[k] != 0 and waters[k + wide] != 0 \
+						else (beside if kinds[k] == OPEN and kinds[k + wide] == OPEN else corners)
 				open_face(verts, norms, cols, Vector3(xa, lo, z) + shore.get(first, Vector3.ZERO), Vector3(xb, lo, z) + shore.get(first + run - i, Vector3.ZERO),
 					hi, sides[first], sides[first + run - i], normal, colour, doorways.get(Vector2i(1, j + 1), []))
 			if retaining != 0:
@@ -311,16 +321,41 @@ static func join_walled(corners: PackedFloat32Array, gradients: PackedVector3Arr
 			var count := open.count(true)
 			if not dry or count < 2 or count == 4 or (count == 2 and open[0] == open[3]):
 				continue
-			var ground := PackedFloat32Array()
-			for m: int in 4:
-				var near: Array[float] = []
-				for other: int in [m] if open[m] else [m ^ 1, m ^ 2]:
-					if open[other]:
-						near.append(heights[points[other]])
-				ground.append((near[0] + near[-1]) * 0.5)
-			if ground.count(ground[0]) < 4:
-				join_corner(beside, gradients, k + j, ground[0], ground[1], ground[2], ground[3], spacing)
+			join_land_side(beside, gradients, k + j, heights, points, open, spacing)
 	return beside
+
+static func join_bank(corners: PackedFloat32Array, beside: PackedFloat32Array, gradients: PackedVector3Array, heights: PackedFloat32Array,
+		kinds: PackedByteArray, waters: PackedByteArray, wide: int, deep: int, spacing: float) -> void:
+	for j: int in range(1, deep):
+		for i: int in range(1, wide):
+			var k := j * wide + i
+			if not is_nan(corners[k + j]):
+				continue
+			var points: Array[int] = [k - wide - 1, k - wide, k - 1, k]
+			var open: Array[bool] = []
+			var wet := false
+			var free := true
+			for point: int in points:
+				open.append(waters[point] == 0 and kinds[point] == OPEN)
+				wet = wet or waters[point] != 0
+				free = free and (waters[point] != 0 or kinds[point] == OPEN)
+			var count := open.count(true)
+			if not wet or not free or count < 2 or (count == 2 and open[0] == open[3]):
+				continue
+			join_land_side(corners, gradients, k + j, heights, points, open, spacing)
+			beside[k + j] = corners[k + j]
+
+static func join_land_side(corners: PackedFloat32Array, gradients: PackedVector3Array, at: int, heights: PackedFloat32Array,
+		points: Array[int], open: Array[bool], spacing: float) -> void:
+	var ground := PackedFloat32Array()
+	for m: int in 4:
+		var near: Array[float] = []
+		for other: int in [m] if open[m] else [m ^ 1, m ^ 2]:
+			if open[other]:
+				near.append(heights[points[other]])
+		ground.append((near[0] + near[-1]) * 0.5)
+	if ground.count(ground[0]) < 4:
+		join_corner(corners, gradients, at, ground[0], ground[1], ground[2], ground[3], spacing)
 
 static func in_doorway(doorways: Dictionary[Vector2i, Array], corner: Vector2i, at: Vector2, spacing: float) -> bool:
 	for axis: int in 2:
