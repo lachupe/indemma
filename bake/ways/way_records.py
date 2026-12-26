@@ -112,16 +112,44 @@ def side_rows(doc, rooms=None, index=None):
 def framed_windows(doc, rooms, index=None):
     """[(room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand an object in their opening: a frame
     or a leaf (the side stage's window: {"at", "width", "height", "depth"} in the room's own frame). What the cave shell closes its rock
-    round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side."""
+    round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side. A door's square opening is marked
+    `upright` in its window: the rock round it never leans in to a crown (field.throats())."""
     members, out = {str(k) for k in rooms}, []
     for _key, row in rows_of(doc, members, index):
         if not is_framed(row):
             continue
+        upright = row.get("kind") == "door" and (row.get("opening") or {}).get("shape") == "square"
         for face in (row.get("faces") or {}).values():
             window = face.get("window")
             if str(face.get("room")) in members and isinstance(window, dict) and window.get("width"):
+                window = {**window, "upright": True} if upright else window
                 out.append((str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
     return out
+
+
+def framed_faces(doc, rooms, index=None):
+    """[(row key, row, face name, face row)] of the framed faces of `rooms`, in row and face order."""
+    members, out = {str(k) for k in rooms}, []
+    for key, row in rows_of(doc, members, index):
+        if not is_framed(row):
+            continue
+        for name, face in sorted((row.get("faces") or {}).items()):
+            window = face.get("window")
+            if str(face.get("room")) in members and isinstance(window, dict) and window.get("width") and window.get("height"):
+                out.append((key, row, name, face))
+    return out
+
+
+def set_shell_supports(doc, supports):
+    """The support of each side row the cave shell holds up: {row key: {post, beam, face}}; every other row has none."""
+    for key, row in sides(doc).items():
+        row.pop("support", None)
+        held = supports.get(key)
+        if held is None:
+            continue
+        if not held.get("post") or not held.get("beam") or held.get("face") not in row.get("faces", {}):
+            raise ValueError("%s: support %r names no post, beam or face of its row" % (key, held))
+        row["support"] = {"post": held["post"], "beam": held["beam"], "face": held["face"]}
 
 
 def plain_windows(doc, rooms, index=None):
@@ -310,7 +338,7 @@ def arrow_spot(anchor, frame):
 
 
 GEM_DRAWER = "model:gem:"
-GEM_BY = "bake/sockets/socket_bed.py gates_of() and leaves_of(): the gem's palisade ring or model hangs its own leaf on this way (GemStand)"
+GEM_BY = "bake/sockets/socket_bed.py gates_of(), leaves_of() and part_leaves(): the gem's palisade ring, model or part hangs its own leaf on this way (GemStand)"
 
 
 def sockets_of(surface):
@@ -518,19 +546,23 @@ def hung_ok(hung, faces):
 
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
-    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
+    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None, "shell": bool}} as face_walls() gave them; for every
     row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover), `window.depth`, in a kit wall `window.near` (how far into the room a leaf shut in it stands) and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
     a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
-    the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
+    the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Where the answer says the cave shell takes the edge (fact side.shell_take) the leaf's `square` candidate of the edge step (way_sides.square_leaf()) is
+    the row's opening, leaf model and size; no row keeps the candidate. Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
     rows = sides(doc)
-    changed = 0
+    squares = {key: row["leaf"].pop("square") for key, row in rows.items() if isinstance(row.get("leaf"), dict) and "square" in row["leaf"]}
+    changed = len(set(squares) - set(answers))
     for key, ans in sorted(answers.items()):
         row = rows.get(key)
         if row is None:
             continue
         faces = row.get("faces") or {}
         before = json.dumps(row, sort_keys=True)
+        square = squares.get(key)
+        taken = square is not None and bool(ans.get("shell")) and not ans.get("hung")
         own = ""
         conceals = any(face.get("secret") and face.get("covered") for face in faces.values())
         for f, got in (ans.get("faces") or {}).items():
@@ -569,6 +601,11 @@ def set_walls(doc, answers):
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
         cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
             or ans.get("opening")
+        if taken:
+            cut = square["opening"]
+            leaf.pop("plain", None)
+            leaf["per_face"] = {f: {"model": dict(square["model"])} for f in leaf["per_face"]}
+            row.setdefault("by", {})["leaf_model"] = square["by"]
         if cut:
             if cut.get("shape") == HUNG_CUT_SHAPE and not ans.get("hung"):
                 cut = dict(cut, shape=CUT_SHAPES[1])
@@ -600,7 +637,7 @@ def set_walls(doc, answers):
                 if not hung_ok(ans["hung"], faces):
                     raise ValueError("%s: hung %r is not leaf.hung's shape" % (key, ans["hung"]))
                 leaf["hung"] = ans["hung"]
-        changed += json.dumps(row, sort_keys=True) != before
+        changed += json.dumps(row, sort_keys=True) != before or square is not None
     return changed
 
 

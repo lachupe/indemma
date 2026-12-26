@@ -18,23 +18,26 @@ class Errors:
 			errors += 1
 		lock.unlock()
 
-static func batch(points: int, index: Array[int], material: int = 1) -> PackedByteArray:
+static func batch(points: int, index: Array[int], material: int = 1, layer_count: int = 8, mark: int = 0) -> PackedByteArray:
 	var body := PackedByteArray()
 	body.resize(4 + TileStore.BATCH_HEAD)
 	body.encode_u32(0, 0)
 	body.encode_u16(4, TileStore.NO_ROOM)
 	body.encode_u16(6, material)
-	body[8] = 8
+	body[8] = layer_count
 	body[9] = 0
 	body.encode_u32(10, points)
 	body.encode_u32(14, index.size())
 	var planes := PackedByteArray()
-	planes.resize(points * 19)
+	planes.resize(points * (11 + layer_count))
 	for k: int in range(points):
 		planes[k] = 1
 	planes[points * 11] = 2
 	planes[points * 13] = 255
-	planes[points * 18] = 90
+	if layer_count > 7:
+		planes[points * 18] = 90
+	if layer_count > 9:
+		planes[points * 20] = mark
 	body.append_array(planes)
 	var low := PackedByteArray()
 	var high := PackedByteArray()
@@ -286,6 +289,20 @@ func run() -> void:
 	var walled: ShaderMaterial = RockMass.shell_face(walls, "7")
 	check(walled.shader == RockMass.SHELL_SHADER and int(walled.get_shader_parameter("one_surface")) == 2, "a shell room's built face is its shell rock, in its own surface")
 	check(Palette.fades(walled) and Palette.cuts(walled), "a shell room's built face fades as a wall in the way and is cut with its storey")
+	var marked_path: String = folder.path_join("marked.bin")
+	write(marked_path, shell_file(batch(3, [0, 1, 2], 1, 10, 200), fields_of(7, 3, 3)))
+	var marked: TileStore = TileStore.read(marked_path)
+	var marked_arrays: Array = batches(marked, marked.frames["space:a"]["storeys"]["0"]["0,0"])[0][2]
+	var marked_custom: PackedByteArray = marked_arrays[Mesh.ARRAY_CUSTOM2]
+	check(marked_custom.size() == 12 and marked_custom[1] == 200 and marked_custom[5] == 200 and marked_custom[9] == 200,
+		"the 10th layer byte is CUSTOM2.g")
+	var old_layers_path: String = folder.path_join("old_layers.bin")
+	write(old_layers_path, shell_file(batch(3, [0, 1, 2], 1, 9), fields_of(7, 3, 3)))
+	var old_layers: TileStore = TileStore.read(old_layers_path)
+	var old_arrays: Array = batches(old_layers, old_layers.frames["space:a"]["storeys"]["0"]["0,0"])[0][2]
+	var old_custom: PackedByteArray = old_arrays[Mesh.ARRAY_CUSTOM2]
+	check(old_custom.size() == 12 and old_custom[1] == 0 and old_custom[5] == 0 and old_custom[9] == 0,
+		"an old 9-layer tile reads mark 0 in CUSTOM2.g")
 	var other: String = folder.path_join("cave_shell.bin.part")
 	var newer := PackedByteArray()
 	newer.resize(4096)

@@ -78,9 +78,9 @@ class Plan(unittest.TestCase):
     def tearDown(self):
         rm.rr.text_hash = self.saved
 
-    def run_plan(self, mm, readings, masonry=None, area_region=None):
+    def run_plan(self, mm, readings, masonry=None, area_region=None, legend_of=None):
         return rm.plan(mm, {'k:%d' % i: i for i in mm}, {'k:%d' % i: r for i, r in readings.items()},
-                       masonry or {}, area_region or {})
+                       masonry or {}, area_region or {}, legend_of=legend_of)
 
     def test_walls_and_floor(self):
         mm = {1: room()}
@@ -246,6 +246,27 @@ class Plan(unittest.TestCase):
         self.assertEqual(rooms['k:2']['materials']['how']['walls'], 'building')
         self.assertIn('The Hall', rooms['k:2']['materials']['evidence'])
         self.assertNotIn('k:3', rooms)
+
+    def test_a_legend_home_lends_no_walls_outside_its_space(self):
+        mm = {
+            1: room([2], name="Dhufa's Hideout"),
+            2: room([1, 3], name='The Northern Last Homely Home'),
+            3: room([2], name='White Platform with a Pavilion'),
+            4: room([1], name="Dhufa's Bedroom"),
+        }
+        mm[1]['exs'] = {'n': [2, 4]}
+        readings = {
+            1: reading([('built', 'walls_inside', 'timber', 'stated', 'wooden, light-coloured room')], ground=('x', 'guess')),
+            2: reading(ground=('x', 'guess')),
+            3: reading(ground=('x', 'guess')),
+            4: reading(ground=('x', 'guess')),
+        }
+        legend = {'k:1': 'space:dhufa-s-hideout', 'k:4': 'space:dhufa-s-hideout'}
+        rooms, _ = self.run_plan(mm, readings, legend_of=legend)
+        self.assertEqual(rooms['k:1']['materials']['walls'], 'timber')
+        self.assertEqual(rooms['k:4']['materials']['walls'], 'timber')
+        self.assertNotIn('walls', rooms.get('k:2', {}).get('materials', {}))
+        self.assertNotIn('walls', rooms.get('k:3', {}).get('materials', {}))
 
     def test_a_cellar_below_lends_no_walls_to_the_room_above(self):
         def below(name):

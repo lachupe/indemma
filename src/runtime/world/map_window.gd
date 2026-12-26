@@ -981,7 +981,7 @@ func busy_hooks() -> PackedStringArray:
 	return busy
 
 func building() -> bool:
-	return not settled() or surround.building or horizon.building or hooks_building()
+	return not settled() or surround.building or surround.city.waiting() or horizon.building or hooks_building()
 
 func busy_reasons() -> PackedStringArray:
 	var out: PackedStringArray = []
