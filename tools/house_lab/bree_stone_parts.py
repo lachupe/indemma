@@ -55,7 +55,7 @@ class Build:
         if self.kind == "brick":
             for a, b in pairwise(R.seams(self.made.rng, low, high, 0, 0.9, 0.06)):
                 for x0, x1, y0, y1 in O.cut_round((a, b, 0.0, 0.5), hole):
-                    self.stone(put, x0, x1, y0, y1, R.OUTER, 0.07)
+                    self.stone(put, x0, x1, y0, y1, R.OUTER, 0.055)
             return
         y0 = 0.0
         for i, tall in enumerate(ROWS):

@@ -182,9 +182,9 @@
 			"room": "map:117610",
 			"frame": "space:bree",
 			"fields": {
-				"wall_kit": "bree_board"
+				"wall_kit": "bree_board_blind"
 			},
-			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Prancing Pony Lounge, a room of the inn. Undo: drop this line (spec bree-house-walls)."
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Prancing Pony Lounge, a room of the inn, \"the only light coming from the blazing fireplace, and a few lamps\": no window. Undo: drop this line (spec bree-house-walls)."
 		},
 		{
 			"room": "map:117611",
