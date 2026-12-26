@@ -12,8 +12,8 @@ verification: {}
 # FIX.1918 — The land round a city falls to the river's level on every side, so a dark zigzag bank runs through the field north of Tharbad
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found with FIX.1774 (left furrow north of Tharbad).
+Outcome: open country round an instance keeps the level of the open rooms it borders; low hidden rooms and water beds do not pull it down.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Only dry rooms open to the sky set the level of a frame's outer land; a cellar, a cave or a river or lake bed lies in its own hollow and never lowers the land on any side. A test holds this rule.
+- North of Tharbad (space:tharbad) the field runs on level, without the dark zigzag step; the river keeps its cut and its banks inside and out.
+- The far land's level follows the dry border; only the water's strip runs on at the water's level, with no dry sheet over a river or the sea.
+- Every frame whose outer land changes is listed with old and new level; Dunland keeps its slope down to its low open rooms.
+- Pictures before and after: Tharbad from above and from the north, dunland, moria, rivendell-2, ost-in-edhil, the-grey-havens, bree.
 
 ## Validation
 
