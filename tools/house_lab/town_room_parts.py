@@ -24,7 +24,8 @@ CURVE, CUT = 1.6, 5.0
 COURSES, BLOCKS, ARC_STEPS = 7, 3, 4
 PATTERN_WIDE, PATTERN_HIGH, REPEAT, LAYER = 14.0, 1.5, 1.4, 0.003
 FRAME_LONG, FRAME_WIDE, FRAME_HIGH = 3.3, 2.1, 1.75
-SHED_WIDE, SHED_DEEP, SHED_BACK, SHED_FRONT, SHED_EAVE = 6.0, 3.0, 3.95, 3.25, 0.25
+SHED_WIDE, SHED_HIGH_BACK, SHED_FRONT, SHED_EAVE = 6.0, 4.15, 3.25, 0.25
+SHED_REAR, SHED_FACE = -2.85, 1.35
 SHED_DOOR, SHED_LINTEL, SHED_FOOT = 2.8, 2.4, 0.4
 WEATHERED, STONE, IRON, SHINGLE = (0.2, 0.15, 0.1), (0.3, 0.29, 0.27), (0.03, 0.03, 0.035), (0.13, 0.11, 0.09)
 BOARD, INK = (0.55, 0.49, 0.36), (0.09, 0.06, 0.05)
@@ -213,11 +214,11 @@ def hammock_stand(name: str) -> Maker:
 
 def coach_shed(name: str) -> Maker:
     made = Maker(name)
-    half, back, front = SHED_WIDE / 2, -SHED_DEEP / 2, SHED_DEEP / 2
+    half, back, front, deep = SHED_WIDE / 2, SHED_REAR, SHED_FACE, SHED_FACE - SHED_REAR
     door = SHED_DOOR / 2
 
     def roof(z):
-        return SHED_BACK + (SHED_FRONT - SHED_BACK) * (z - back) / SHED_DEEP
+        return SHED_HIGH_BACK + (SHED_FRONT - SHED_HIGH_BACK) * (z - back) / deep
 
     def planks(a, b, foot, head, lay) -> None:
         marks = np.linspace(a, b, max(1, round((b - a) / 0.24)) + 1)
@@ -236,11 +237,11 @@ def coach_shed(name: str) -> Maker:
                 made.patch([(inner, foot, z), (outer, foot, z), (outer, roof(z), z), (inner, roof(z), z)], (0.0, 0.0, way), shade)
 
         planks(back, front - 0.1, SHED_FOOT, 0.0, flank)
-        made.patch([(side * (half - 0.09), SHED_FOOT, back), (side * (half - 0.09), SHED_FOOT, front - 0.1), (side * (half - 0.09), roof(front), front - 0.1), (side * (half - 0.09), SHED_BACK, back)], (side, 0.0, 0.0), IRON)
+        made.patch([(side * (half - 0.09), SHED_FOOT, back), (side * (half - 0.09), SHED_FOOT, front - 0.1), (side * (half - 0.09), roof(front), front - 0.1), (side * (half - 0.09), SHED_HIGH_BACK, back)], (side, 0.0, 0.0), IRON)
         planks(*sorted((side * (door + 0.16), side * (half - 0.09))), SHED_FOOT, SHED_FRONT, fore)
         made.patch([(side * (door + 0.1), SHED_FOOT, front - 0.08), (side * half, SHED_FOOT, front - 0.08), (side * half, SHED_FRONT, front - 0.08), (side * (door + 0.1), SHED_FRONT, front - 0.08)], (0.0, 0.0, 1.0), IRON)
-        for k in range(6):
-            made.block((side * half - 0.06, 0.0, back + k * 0.5 + 0.005), (side * half + 0.06, SHED_FOOT, back + k * 0.5 + 0.495), STONE)
+        for near, far in pairwise(np.linspace(back, front, 9)):
+            made.block((side * half - 0.06, 0.0, near + 0.005), (side * half + 0.06, SHED_FOOT, far - 0.005), STONE)
         stones = np.linspace(door + 0.16, half + 0.06, 4)
         for u, v in pairwise(stones):
             made.block((min(side * u, side * v) + 0.005, 0.0, front - 0.12), (max(side * u, side * v) - 0.005, SHED_FOOT, front + 0.05), STONE)
@@ -254,9 +255,10 @@ def coach_shed(name: str) -> Maker:
         for y in (0.4, SHED_LINTEL - 0.4):
             made.block((min(side * 0.25, side * door), y - 0.045, front - 0.012), (max(side * 0.25, side * door), y + 0.045, front + 0.012), IRON)
         made.block((side * 0.14 - 0.03, 1.05, front - 0.012), (side * 0.14 + 0.03, 1.35, front + 0.03), IRON)
+    made.patch([(-door - 0.1, 0.02, front - 0.08), (door + 0.1, 0.02, front - 0.08), (door + 0.1, SHED_LINTEL + 0.1, front - 0.08), (-door - 0.1, SHED_LINTEL + 0.1, front - 0.08)], (0.0, 0.0, 1.0), IRON)
     made.block((-door - 0.3, SHED_LINTEL, front - 0.1), (door + 0.3, SHED_LINTEL + 0.18, front + 0.08), OAK)
     planks(-door - 0.16, door + 0.16, SHED_LINTEL + 0.18, SHED_FRONT, fore)
-    made.patch([(-half, SHED_FOOT, back), (half, SHED_FOOT, back), (half, SHED_BACK, back), (-half, SHED_BACK, back)], (0.0, 0.0, -1.0), WEATHERED)
+    made.patch([(-half, SHED_FOOT, back), (half, SHED_FOOT, back), (half, SHED_HIGH_BACK, back), (-half, SHED_HIGH_BACK, back)], (0.0, 0.0, -1.0), WEATHERED)
 
     low, high, face = SHED_LINTEL + 0.22, SHED_FRONT - 0.08, front + 0.035
     made.block((-1.15, low, front - 0.02), (1.15, high, face), OAK)
@@ -277,8 +279,8 @@ def coach_shed(name: str) -> Maker:
                 ink(at, min(at + word, column + 0.29), y - 0.011, y + 0.011)
                 at += word + 0.035
 
-    slope = unit((0.0, SHED_DEEP, SHED_BACK - SHED_FRONT))
-    rows = np.linspace(back, front + SHED_EAVE, 9)
+    slope = unit((0.0, deep, SHED_HIGH_BACK - SHED_FRONT))
+    rows = np.linspace(back, front + SHED_EAVE, 11)
     for upper, lower in pairwise(rows):
         marks = np.linspace(-half - 0.2, half + 0.2, 21)
         for u, v in pairwise(marks):

@@ -10,6 +10,8 @@ from unittest import mock
 import numpy as np
 
 from bake.layout_py.overlay_check import patch_error
+from bake.shared.grid import RING_OUT
+from bake.side_pieces.city_ring import MODULE, STONE
 from tools.house_lab import bree_stone_parts as bree
 from tools.house_lab import town_room_parts as parts
 from tools.plant_levels import Model
@@ -18,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MEMOIR, MARQUEE, MAYOR = "mume:13708690", "mume:8414000", "mume:2290925"
 SHED, POST = "mume:12865757", "mume:12427992"
 DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east")}
-WALL_FACE = 0.5
+CITY_WALL = parts.CELL / 2 + RING_OUT - MODULE[STONE][3] / 2
 
 
 def read(path: str) -> dict:
@@ -83,7 +85,8 @@ class TownRoomParts(unittest.TestCase):
             half = self.inside(room)
             for line in self.rooms[room]["hand"]:
                 spots = self.placed(room, line)
-                self.assertTrue(np.all(np.abs(spots[:, :2]) <= half + 0.05), line["pieces"])
+                west = CITY_WALL + 0.1 if room in (SHED, POST) else half[0] + 0.05
+                self.assertTrue(np.all((spots[:, 0] >= -west) & (spots[:, 0] <= half[0] + 0.05) & (np.abs(spots[:, 1]) <= half[1] + 0.05)), line["pieces"])
                 for door in doors:
                     across, out = {"north": (0, 1), "south": (0, -1), "east": (1, 1)}[door]
                     lane = (np.abs(spots[:, across]) < 1.5) & (spots[:, 1 - across] * out > 1.0)
@@ -123,9 +126,7 @@ class TownRoomParts(unittest.TestCase):
         for room in (SHED, POST):
             line, = self.rooms[room]["hand"]
             spots = self.placed(room, line)
-            back = parts.CELL / 2 + spots[:, 0].min()
-            self.assertGreaterEqual(back, WALL_FACE - 0.05, room)
-            self.assertLessEqual(back, bree.CORE + 0.01, room)
+            self.assertTrue(0.0 <= -spots[:, 0].min() - CITY_WALL <= 0.1, room)
             self.assertAlmostEqual(line["height"], self.pieces[line["pieces"][0]]["height"], places=3)
         self.assertEqual(self.rooms[SHED]["hand"][0]["facing"], 90.0)
         self.assertEqual(self.rooms[POST]["hand"][0]["facing"], 180.0)
