@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "on the laptop, a walk with step timers: link.read.room_contents under 5 ms, draw.minimap_parts median under 3 ms, same names and marks drawn"}
+topic_plan: "self"
+fast_check: "fixture_verbs_smoke, minimap_lines_smoke, minimap_smoke, inventory_smoke"
+deep_check: "tools/minimap_probe.gd before and after, then the laptop walk"
 ---
 
 # PERF.249 — A step does no work twice: room contents, minimap labels and marks, HUD corners
@@ -21,8 +24,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A room listing reads no data file again: two FixedObjects share one parsed items.json (fixture_verbs_smoke).
+- The minimap writes the same names and marks as before, from those near the player only (minimap_lines_smoke, minimap_smoke).
+- HUD corners: agreed with the Codex performance session first, then no work for a ground whose own rectangle did not change.
+- In a walk on the laptop with step timers, link.read.room_contents is under 5 ms and draw.minimap_parts under 3 ms (median).
 
 ## Validation
 
