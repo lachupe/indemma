@@ -14,7 +14,7 @@
  "people_looks": {"elven": "pale_boards", "silvan": "pale_boards", "hobbit": "panelled", "orc": {"roofed": "logs", "underground": "rough_rock"}, "troll": {"roofed": "logs", "underground": "rough_rock"}},
  "men_look": "plain_masonry",
  "under_house": {"names": ["cellar", "cellars", "basement"], "look": "joists", "above": "\\b(house|houses|building|buildings|home|farm|inn|shop|tavern|cottage)\\b[^.;!?]{0,30}\\babove\\b|\\b(underneath|beneath|under)\\b[^.;!?]{0,40}\\b(buildings?|house|farm|inn|shop|tavern|cottage)\\b|\\bfloor ?boards?\\b[^.;!?]{0,40}\\b(above|overhead)\\b"},
- "stone_picture": {"layers": {"elven": "white_plaster", "silvan": "white_plaster"}, "coated": ["white_plaster"], "default": "stone", "rubble": "rubble", "rubble_walls": ["rough_stone", "earth", "fieldstone"], "rubble_kits": ["ruined"]},
+ "stone_picture": {"layers": {"elven": "white_plaster", "silvan": "white_plaster"}, "named": {"elven": "pale_ashlar", "silvan": "pale_ashlar"}, "stones": {"slate": "slate_slab", "dark_slate": "dark_slate"}, "coated": ["white_plaster", "pale_ashlar"], "default": "stone", "rubble": "rubble", "rubble_walls": ["rough_stone", "earth", "fieldstone"], "rubble_kits": ["ruined"]},
  "wood_look": "joists",
  "cave_words": "\\b(caves?(?![- ]in\\b)|caverns?|cavernous|grottos?|stalactites?|stalagmites?|flowstones?|underground lakes?)\\b",
  "cave_look": "rough_rock",

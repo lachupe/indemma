@@ -162,6 +162,8 @@ static func name_at_mark(view: MapRoomView, direction: String) -> void:
 		(holder.get_child(0) as SteadyLabel).name_only()
 
 const EXIT_POINTS: StringName = &"exit_points"
+const ARROW_REACH: float = OneWayMark.LENGTH * 0.5 + OneWayMark.RIM_GROW * 1.8
+const EDGE_REACH: float = 1.1
 
 static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direction: String, point: Vector3) -> void:
 	var points: Dictionary = view.get_meta(EXIT_POINTS, {})
@@ -226,7 +228,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	var center: Vector3 = point + Vector3.UP * 0.04
 	var turn: float = Vector3.FORWARD.signed_angle_to(normal, Vector3.UP)
 	if not arrow.is_empty():
-		var at: Vector3 = point - normal * (1.3 if edged else 0.0)
+		var at: Vector3 = held_back(view, side, point - normal * (1.3 if edged else 0.0), ARROW_REACH)
 		at.y = DrawnGround.in_room(view, Vector3(at.x, 0.0, at.z)) + 0.06
 		OneWayMark.stand(marks, arrow, at, normal)
 		if arrow == OneWayMark.LEAVE:
@@ -234,7 +236,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	if not edged:
 		return
 	var ink := MaterialLibrary.standard(mark_color(manner), Chamber.PLAIN_ROUGHNESS, MaterialLibrary.UNSHADED)
-	var edge_at: Vector3 = center - normal * 0.2 + normal * (0.75 if manner.begins_with("climb") else 0.0)
+	var edge_at: Vector3 = held_back(view, side, center, EDGE_REACH) - normal * 0.2 + normal * (0.75 if manner.begins_with("climb") else 0.0)
 	edge_at.y = DrawnGround.in_room(view, Vector3(edge_at.x, 0.0, edge_at.z)) + 0.045
 	var downhill: float = -1.0 if way == "up" else 1.0
 	mark_piece(marks, shapes.box(Vector3(1.9, 0.035, 0.09)), edge_at, ink, turn)
@@ -288,6 +290,17 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 static func has_signs(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return not sign_kinds(catalogue, id, direction).is_empty()
 
+static func before_house(view: MapRoomView, side: int, free: float) -> float:
+	var build: RoomBuild = view.room_build
+	if side < 0 or build == null or build.catalogue == null or not build.catalogue.room_table.has(view.id):
+		return free
+	return SpaceRead.way_reach(build.catalogue, view.id, side, free)
+
+static func held_back(view: MapRoomView, side: int, at: Vector3, half_length: float) -> Vector3:
+	var normal: Vector3 = view.normals[side]
+	var far: float = at.dot(normal) + half_length
+	return at - normal * (far - before_house(view, side, far))
+
 const POST_HEIGHT: float = 1.4
 const SIGN_CLEAR: float = 0.63
 const POST_ASIDE: float = SIGN_CLEAR + SignKit.BOARD_WIDTH * 0.5
@@ -306,7 +319,7 @@ static func stand_death_post(view: MapRoomView, marks: Node3D, direction: String
 		var aside: float = at.dot(along) + POST_ASIDE
 		if aside > half - POST_INSET:
 			aside = at.dot(along) - POST_ASIDE
-		at = normal * (half - POST_INSET) + along * aside
+		at = normal * before_house(view, side, half - POST_INSET) + along * aside
 		inward = -normal
 	else:
 		at.x += POST_FROM_MOUTH if at.x + POST_FROM_MOUTH <= half - POST_INSET else -POST_FROM_MOUTH
@@ -373,7 +386,7 @@ static func stand_signs(view: MapRoomView, marks: Node3D, direction: String, poi
 			var aside: float = line - SIGN_ASIDE - SIGN_SPACING * i
 			if aside < -(half - SIGN_INSET):
 				aside = line + POST_ASIDE + SIGN_SPACING * (i + 1)
-			at = normal * (half - SIGN_INSET) + along * aside
+			at = normal * before_house(view, side, half - SIGN_INSET) + along * aside
 			inward = -normal
 		else:
 			var dx: float = -(POST_FROM_MOUTH + SIGN_SPACING * i)

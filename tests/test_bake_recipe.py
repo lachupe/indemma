@@ -199,7 +199,7 @@ class ReleaseDryRun(unittest.TestCase):
 STUB_TAGS = tuple(recipe.RELEASE_STEPS)
 JUDGES = {"3y": "rooms", "7y": "land", "7sy": "sides", "7ky": "caves", "8y": "pieces", "10": "release"}
 STUB_MODULES = {**dict.fromkeys(JUDGES, "bake.tools.verify"), "7": "bake.edge_land.answered_sides", "6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "7p": "bake.paint.paint_stage",
-                "7v": "bake.ways.gate_pieces", "7c": "bake.surface.cover_stage", "7s": "bake.side_pieces.side_pieces", "7k": "bake.cave_shell.step", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
+                "7v": "bake.ways.gate_pieces", "7c": "bake.surface.cover_stage", "7s": "bake.side_pieces.side_pieces", "7k": "bake.cave_shell.step", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout", "8p": "bake.people_floor",
                 "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8g": "bake.far.far_rasters", "8f": "bake.far.far_levels", "8n": "bake.far.land_place", "8t": "bake.room_tiles.produce", "8tp": "bake.room_tiles.packed", "8te": "bake.room_tiles.export", "8u": "bake.floor_pictures.produce", "8ue": "bake.floor_pictures.export", "8c": "bake.side_chunks.produce", "8ce": "bake.side_chunks.export", "8m": "bake.rooms.map_table", "9": "bake.bake_inputs", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):
@@ -249,7 +249,7 @@ class StubRelease(unittest.TestCase):
 
     def build(self, tmp):
         self.at(tmp)
-        real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/fault.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
+        real = ("bake/release.sh", "bake/step_folders.py", "bake/step_schedule.py", "bake/steps_beside.py", "bake/shared/write_claims.py", "bake/shared/__init__.py", "bake/shared/fault.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
                 "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/keyed_table.py", "bake/shared/overlay_defaults.py", "bake/shared/pool_size.py", "bake/shared/found_facts.json", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})

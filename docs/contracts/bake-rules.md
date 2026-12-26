@@ -422,6 +422,7 @@ takes the whole map.
 | `8s` | seats every way on the finished land and fixes its heights | room |
 | `8w` | writes the ways as one file for the game, and the hand receipts | file |
 | `8` | finds the last place of every space and lays the layout out for the game | space |
+| `8p` | finds the floor of each outdoor land room that people can stand on, out to its edges, from the final heights, over the room as the layout draws it (no earlier step can hold it: `8` decides where a room is drawn and how large) | room |
 | `8o` | lists who draws the ground at every point | cell |
 | `8i` | makes the small pictures that the land shader reads | tile |
 | `8x` | writes the layout as one file for the game | file |
@@ -460,7 +461,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
 | 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
-| 2.5 | `map.var` of `8m` holds the hash of the map, by which the game knows whether the file is of the map it reads | BAKE.155 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |

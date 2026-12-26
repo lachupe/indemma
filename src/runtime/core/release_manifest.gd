@@ -80,12 +80,56 @@ var entries: Array[Entry] = []
 var problems: PackedStringArray = []
 
 
-## The manifest under `root` (a folder holding packs/), or null when there is none.
 static func read(root: String) -> ReleaseManifest:
 	var path: String = root.path_join(PATH)
 	if not FileAccess.file_exists(path):
 		return null
-	return parse(FileAccess.get_file_as_string(path), path)
+	return parse_bytes(FileAccess.get_file_as_bytes(path), path)
+
+
+static func parse_bytes(bytes: PackedByteArray, where: String = "manifest") -> ReleaseManifest:
+	if not _utf8_valid(bytes):
+		var manifest := ReleaseManifest.new()
+		manifest.problems.append("%s: not valid UTF-8" % where)
+		return manifest
+	return parse(bytes.get_string_from_utf8(), where)
+
+
+static func _utf8_valid(bytes: PackedByteArray) -> bool:
+	var at: int = 0
+	var size: int = bytes.size()
+	while at < size:
+		var lead: int = bytes[at]
+		if lead == 0:
+			return false
+		if lead < 0x80:
+			at += 1
+			continue
+		var more: int = 0
+		var low: int = 0x80
+		var high: int = 0xBF
+		if lead >= 0xC2 and lead <= 0xDF:
+			more = 1
+		elif lead >= 0xE0 and lead <= 0xEF:
+			more = 2
+			low = 0xA0 if lead == 0xE0 else 0x80
+			high = 0x9F if lead == 0xED else 0xBF
+		elif lead >= 0xF0 and lead <= 0xF4:
+			more = 3
+			low = 0x90 if lead == 0xF0 else 0x80
+			high = 0x8F if lead == 0xF4 else 0xBF
+		else:
+			return false
+		if at + more >= size:
+			return false
+		for step: int in range(1, more + 1):
+			var next: int = bytes[at + step]
+			if step == 1 and (next < low or next > high):
+				return false
+			if step > 1 and (next < 0x80 or next > 0xBF):
+				return false
+		at += more + 1
+	return true
 
 
 static func parse(text: String, where: String = "manifest") -> ReleaseManifest:

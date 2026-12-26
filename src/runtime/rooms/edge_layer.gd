@@ -218,15 +218,6 @@ static func pieces_of(node: Node) -> Array[GeometryInstance3D]:
 		out.append(child as GeometryInstance3D)
 	return out
 
-## Every node a room's pieces of its edges stand under: the room, and the layer's nodes it built or claimed (a band's trees, a run's
-## rocks, a fence: FEAT.132), for what reads them (the crowd keeping off a band's pieces: RoomMobs, NotableMobs).
-static func held_by(view: MapRoomView) -> Array[Node]:
-	var roots: Array[Node] = [view]
-	if view.edge_layer != null and is_instance_valid(view.edge_layer):
-		for claim_: Array in view.edge_layer.claimed_by(view):
-			roots.append(claim_[0])
-	return roots
-
 ## `view` is gone: its claims go. An edge another room still claims stays, held by that room as it was built (the room that built it
 ## takes it back when built again: taken()); one no room claims any more goes.
 func release(view: Object) -> void:

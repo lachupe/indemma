@@ -379,7 +379,8 @@ class Shipped(unittest.TestCase):
             rooms = json.load(f)['rooms']
         self.assertTrue(rooms)
         allowed = {'walls': rm.WALLS, 'floor': rm.FLOORS, 'culture': rm.CULTURES, 'state': rm.STATES,
-                   'family': ('natural', 'worked'), 'tone': tuple(k for k, _ in rm.TONES), 'roof': rm.ROOFS}
+                   'family': ('natural', 'worked'), 'tone': tuple(k for k, _ in rm.TONES), 'roof': rm.ROOFS,
+                   'roof_stone': rm.ROOF_STONES}
         for key, entry in rooms.items():
             self.assertEqual(set(entry), {'materials'}, key)
             m = entry['materials']
@@ -441,6 +442,85 @@ class Roofs(unittest.TestCase):
         self.assertEqual(roofs[61][:2], ('timber', 'desc'))
         self.assertEqual(roofs[51][:2], ('timber', 'implied'))
         self.assertEqual(roofs[60][:2], ('stone', 'desc'))
+
+    def test_roof_stone_named_overhead(self):
+        mm = {
+            1: room(desc='Two long columns run along the granite ceiling.'),
+            2: room(desc='A bolt of lightning is carved into the granite roof.'),
+            3: room(desc='A jet propels you up into the domed granite ceiling.'),
+            4: room(name='A Vaulted Chamber of Stone'),
+            5: room(desc='Four smooth granite walls, a squat ceiling and a grooved floor.'),
+            6: room(desc='A vaulted ceiling arches over the chapel.'),
+        }
+        roofs = rm.roof_plan(mm, {}, {})
+        self.assertEqual({k: roofs[k][:2] for k in mm}, {
+            1: ('stone', 'named'), 2: ('stone', 'named'), 3: ('stone', 'named'), 4: ('stone', 'named'),
+            5: ('stone', 'desc'), 6: ('stone', 'desc')})
+
+    def test_roof_stone_said_overhead_without_a_stone_noun(self):
+        mm = {
+            1: room(desc='The ceiling and walls of this room are covered in a shimmering white stone of unknown origin.'),
+            2: room(desc='A huge piece of slate forms the ceiling.'),
+            3: room(desc='A very narrow path runs beneath an overhanging mass of stone.'),
+            4: room(desc='The ceiling is delicately decorated with floral patterns sculpted into the rock.'),
+            5: room(desc='The ceiling is made of another massive sheet of black slate.'),
+            6: room(desc='The roof and walls are made out of stone.'),
+            7: room(desc='Rough grey rock form the walls, floor, and ceiling of this natural cavern.'),
+            8: room(desc='The stone mass of a cliff above it provides a natural roof.'),
+            9: room(desc='Four slender pillars keep a black sheet of slate, used as the ceiling, in its place.'),
+        }
+        roofs = rm.roof_plan(mm, {}, {})
+        self.assertEqual({k: roofs.get(k, ('', ''))[:2] for k in mm}, {k: ('stone', 'named') for k in mm})
+
+    def test_roof_stone_not_overhead(self):
+        mm = {
+            1: room(desc='A vast natural cavern has formed here with a tall ceiling supported by thick columns of pure granite.'),
+            2: room(desc='Looking upward, however, notably absent is the close granite roof that covered this passage.'),
+            3: room(desc='The stone roof has been decimated by time.'),
+            4: room(desc='The spikes reach both the floor and the ceiling, forming fantastic columns of granite.'),
+            5: room(desc='The roof that once was made of stone lies shattered on the floor.'),
+            6: room(desc='Smoke rises from a chimney in the middle of a dark slate roof.'),
+            7: room(desc='The ceiling is far lower than the hall and is made of oak instead of stone.'),
+            8: room(desc='From the floor all the way to the roof, carved out of stone, human figures reach out.'),
+            9: room(desc='Stalactites hang from the ceiling like thousands of stone spikes.'),
+            10: room(desc='The ceiling is high and the walls are stone.'),
+            11: room(desc='A canopy of branches and leaves forms a ceiling as dark as stone.'),
+        }
+        roofs = rm.roof_plan(mm, {}, {})
+        self.assertEqual([k for k in mm if roofs.get(k, ('', ''))[1] == 'named'], [])
+
+    def test_roof_stone_slate_overhead(self):
+        mm = {
+            1: room(desc='The pillars come to an end at the ceiling, adding support to the large sheet of black slate.'),
+            2: room(desc='The ceiling is made of another massive sheet of black slate, similar to the material used for the floor.'),
+            3: room(desc='A huge piece of slate forms the ceiling.'),
+            4: room(desc='Four slender pillars keep a black sheet of slate, used as the ceiling, in its place.'),
+            5: room(desc='The ceiling and walls of this room are covered in a shimmering white stone of unknown origin.'),
+            6: room(desc='Large hand blown glass chandeliers hang along the granite ceiling.'),
+            7: room(desc='In a dark chamber, a huge piece of slate forms the ceiling.'),
+            8: room(desc='Large slabs of slate have fallen from the ceiling, forming jagged piles.'),
+        }
+        rooms, _ = rm.plan(mm, {'k:%d' % i: i for i in mm}, {})
+        def stone_of(i):
+            return rooms.get('k:%d' % i, {}).get('materials', {}).get('roof_stone')
+        def basis_of(i):
+            return rooms.get('k:%d' % i, {}).get('materials', {}).get('how', {}).get('roof')
+        self.assertEqual({k: (basis_of(k), stone_of(k)) for k in mm}, {
+            1: ('named', 'dark_slate'),
+            2: ('named', 'dark_slate'),
+            3: ('named', 'slate'),
+            4: ('named', 'dark_slate'),
+            5: ('named', None),
+            6: ('named', None),
+            7: ('named', 'slate'),
+            8: (None, None),
+        })
+
+    def test_roof_stone_valid_materials(self):
+        from bake.layout_py import overlay_check
+        for stone in ('slate', 'dark_slate'):
+            self.assertTrue(overlay_check.valid_materials({'roof': 'stone', 'roof_stone': stone, 'how': {'roof': 'named'}}))
+        self.assertFalse(overlay_check.valid_materials({'roof': 'stone', 'roof_stone': 'obsidian', 'how': {'roof': 'named'}}))
 
     def test_reading_row(self):
         mm = {1: room(desc='A plain room.')}

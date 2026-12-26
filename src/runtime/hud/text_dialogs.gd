@@ -102,8 +102,7 @@ func _ready() -> void:
 			_hunting_info = info
 			_sync_track_pill(readers.pk_switch, hud))
 	if readers.pk_switch != null:
-		readers.pk_switch.register(&"pursue_helper", func(_on: bool) -> void:
-			_sync_track_pill(readers.pk_switch, hud))
+		readers.pk_switch.register(&"pursue_helper", _on_pk_changed)
 
 	var windows: WindowRegistry = hud.menu.windows
 	windows.add("news", "News & global boards", open_news_section.bind(""), func() -> void: global_reader.close(), is_news_open)
@@ -307,6 +306,9 @@ func _prompt(prefix: String) -> void:
 	console_panel.focus_input()
 	console_panel.input.text = prefix
 	console_panel.input.caret_column = prefix.length()
+
+func _on_pk_changed(_on: bool) -> void:
+	_sync_track_pill(ctx.session.readers.pk_switch, ctx.ui.hud)
 
 func _sync_track_pill(pk_switch: PkSwitch, hud: Hud) -> void:
 	var blocked: bool = pk_switch != null and pk_switch.active()

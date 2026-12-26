@@ -1,6 +1,7 @@
 class_name PlantColours
 extends RefCounted
 
+const MODEL: StringName = &"plant_model"
 const TABLE: JSON = preload("res://data/render/plant_colours.json")
 const SHARE: String = "share"
 const DYED: String = "dyed"
@@ -71,4 +72,6 @@ static func _group_named(model: String) -> Dictionary:
 static func _group_of(source: StandardMaterial3D) -> Dictionary:
 	if source == null:
 		return {}
+	if source.has_meta(MODEL):
+		return _group_named(str(source.get_meta(MODEL)))
 	return _group_named(source.resource_name if source.albedo_texture == null else model_in(source.albedo_texture.resource_path))

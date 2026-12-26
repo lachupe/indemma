@@ -69,6 +69,7 @@ func run() -> void:
 	put(cover, Vector2i(1, 1), base("tall_grass", "tall_grass", 1.0, "growing", 0, 0), [accent("boulders", "few"), accent("fallen_trees", "patches")])
 	put(cover, Vector2i(2, 1), base("marsh_grass", "mud", 0.8, "growing", 0, 0), [accent("reeds", "patches")])
 	put(cover, Vector2i(3, 1), base("meadow", "meadow", 1.0, "growing", 0, 0), [accent("wildflowers", "whole"), accent("brambles", "few")])
+	put(cover, Vector2i(5, 0), PackedByteArray([0, 0, 0, 0]), [accent("fallen_trees", "few")])
 	var noise: Image = LandBind.noise_image()
 	var src: CoverPlan.Source = source(cover, noise, "plans")
 	var detail: Dictionary = CoverPlan.DETAIL["normal"]
@@ -86,6 +87,9 @@ func run() -> void:
 			check(plans[c] == CoverPlan.plan_cell(src, c, detail), "cell %s plans the same each time" % c)
 			for row: Array in plans[c]:
 				check(CoverPlan.cell_box(src, c).grow(0.01).has_point(row[1]), "%s of cell %s stands in its cell" % [row[0], c])
+
+	var bank: Array = CoverPlan.plan_cell(src, Vector2i(5, 0), detail)
+	check(bank.any(func(r: Array) -> bool: return r[0] == "fallen_tree"), "a cell with no ground plans the trunk written in it")
 
 	var pieces: int = 0
 	for c: Vector2i in plans:

@@ -53,7 +53,7 @@ func _init(under: Node3D, of_side: int) -> void:
 func add(mesh: Mesh, place: Transform3D, material: ShaderMaterial, colour: Color, lift: float, accent: String, door: bool = false,
 		rock: Variant = null, shadow: int = SHADOW_DEFAULT) -> void:
 	var land: bool = bool(rock) if rock != null else accent in ROCK_ACCENTS
-	var key: String = "%d|%d|%s|%d|%d|%d" % [mesh.get_instance_id(), material.get_instance_id(), accent, int(door), int(land), shadow]
+	var key: String = "%d|%d|%s|%d|%d|%d" % [mesh.get_instance_id(), material.get_instance_id() if material != null else 0, accent, int(door), int(land), shadow]
 	if not _groups.has(key):
 		_keys.append(key)
 		_groups[key] = {"mesh": mesh, "material": material, "accent": accent, "door": door, "rock": land, "shadow": shadow,
@@ -128,8 +128,11 @@ func commit(at: int = -1) -> int:
 		var node: MultiMeshInstance3D = DrawReach.batch(many, FarLevels.bias_of(placements))
 		node.name = "Barrier%d_%s_%d" % [side, accent, index]
 		var material: ShaderMaterial = group["material"]
-		node.material_override = material
-		node.set_meta("opaque_material", material)
+		if material != null:
+			node.material_override = material
+			node.set_meta("opaque_material", material)
+		else:
+			node.set_meta("fade_hides", true)
 		var facts := BarrierFacts.new()
 		facts.accent = accent
 		facts.side = side

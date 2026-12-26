@@ -185,7 +185,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7 | answered edges, side plan | Python | 68 s | store edge kinds, `land_answer`, `side_ground`, `coarse_mark` | `edges.json.gz`/`.var`, `sides.json` **E**; store `world_edges.world` |
 | 7p | paint | Python | 29 s | 5's files; store `world_meta.world`, surface inputs, constraints, `side_row`, `exit_door` | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles, `paint.secret` |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, sides | store `way_gate` |
-| 7c | cover and ground field | Python | 55 s | 5's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
+| 7c | cover and ground field | Python | 55 s | 5's files; store `world_meta.world`, paint entry, cover tiles, `props_room` | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
 | 7y | verify of the land | Python | 53 s | 5's, 7's, 7p's and 7c's files; the hand's places and side lines | verdict pieces |
 | 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7sy | verify of the sides | Python | not timed | 7s's files, 5's and 7c's land, 7's edges | verdict pieces |
@@ -194,6 +194,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8s | ways seated | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, `props_room`, `heights_report`, 7s's receipt book, the surface piece | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
+| 8p | people's floor | Python | 90 s on a loaded machine | store `land_surface.land`, `room_fact`, `room.pm`, `entry`, baked layout and ground; the layout and play zone hand files | `people_floors.json`/`.var` **E** |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
@@ -217,7 +218,7 @@ when its code stamp changes). Its stamp rows (RTL1, 32 bytes each; the found lay
 runtime does not re-sum them. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
 Bake reshaping's decision for the user to confirm).
 
-In numbers: 45 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
+In numbers: 46 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
 until it is Python (FEAT.586). 1 and 1s are authoring tools outside the release (ADR 0352); 11 and 12 are outside the folder rule.
 
 ## 3. The steps
@@ -334,7 +335,10 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 
 - **Does**: decides every side of every room once: closed, open, opening, door, way up or down, its wall kit and door model
   (`bake/edges/transform_edges.py`; per room `bake/edges/per_room.py:392`). A side whose answer depends on the land (a
-  river's bank, a shore) is listed under every possible answer (`land_if`); 6e answers it later. Two faces of one way carry
+  river's bank, a shore) is listed under every possible answer (`land_if`). Step 6e answers it later. Within one edge,
+  answer sets that agree on every question a calculation asked give the same record and side row. Step 3 reuses that
+  calculation inside the edge's one set of reads and copies both results so each alternative can change independently.
+  A new question restarts the search, including the check against the original edge without land. Two faces of one way carry
   their window in one place (`bake/edges/way_sides.py`): the middle of the stretch two touching rooms share, else (across a
   gap or apart) the middle of the room's own side.
 - **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props; the data files of row `edges`.
@@ -375,8 +379,11 @@ the function step 5 stamps with; what the land did to them is what the next pass
 - **Redo**: the shifts of the trial passes are read back from the story cache (`bake/shared/story_cache.py`). The heights are solved in windows
   (`bake/land/solve_regions.py`), three passes: every window prepares its problem from this bake's inputs, and is solved again only where a
   value of the problem, the code that ran inside its solve, or a file that solve used (word lists and `bake.json`) moved
-  (`bake/land/window_pieces.py`). The log says per pass how many windows were prepared, solved and read back, and for each solved one the
-  field that moved or the file of code. The coarse land is laid again each run.
+  (`bake/land/window_pieces.py`). Each pass checks its own complete window first. A trial worker that runs `room_heights` keeps a copy
+  of all four results before the story adjusts them and sends it to the parent. Later misses for that block can use a fresh copy if only the
+  floor shifts differ and the code and files of the initial solve still match. The worker passes those dependencies on and runs the
+  whole adjustment with the new shifts. The final pass discards the copies. Each pass lays its own coarse land.
+  The log counts complete windows read back and initial solves reused separately, and names what changed for each solved window.
 - **What wakes step 5 after it**: a height, a row or a line of the report that moved. A run of `5h` that moves none leaves step 5 asleep.
 
 ### 5: the land
@@ -567,6 +574,19 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Hard part**: the whole map is laid out after any change; `8s` has laid out the same map before (BAKE.119).
 - **Tickets**: FEAT.599 (the port), FEAT.586.
 
+### 8p: the floor people stand on
+
+- **Does**: for every outdoor land room, the outline of the ground that people can stand on, reached on foot from the room's
+  middle or the hand's standing spot (`bake/people_floor.py`): slope and step limits, water no deeper than people wade
+  (`bake/shared/wading.py`), and a margin to the edge of the room of at most 1.0 and at most an eighth of the room's size.
+  The ground is measured in map units over the room as the game draws it (the layout's rectangle times its relief scale).
+- **Writes**: `people_floors.json`/`.var`, one outline for each room, in the room's own units: 16 across, whatever its size. A
+  room with a play zone, a room with a bridge deck, a water room and an indoor room get none; nor does a room whose stand
+  point is off the floor, under deep water or too steep (the step prints how many). The game keeps such a room's people in
+  today's area.
+- **When**: after 8, which decides where each room is drawn and how large; the land's heights are final since 5. It reads
+  pieces alone, so it can run again without the land.
+
 ### 8o, 8i, 8x: what the game reads of the layout and the land
 
 - **8o** (`bake/ground_owners/ground_owners.py`): who draws the ground at every point, as condition chains per rect
@@ -685,8 +705,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   (`src/shared/map/room_table.gd`), read through `bake/layout_py/map_catalogue.py`. It reads the seed and `map_lineage.json`.
   Only 9, 10 and 11 read its file, so it wakes no calculation. It is a step of its own for that reason: every other step that
   reads the seed also feeds later steps, and a file written there would tie the two reasons to run together.
-  The head holds the format's number and the seed's hash: the game takes the file only where both match, else it reads the
-  seed's text (an edited checkout, the bake's own Godot steps).
+  The head holds the format's number and no sum of the seed: the game takes the file only where the number is its own and step
+  9's `manifest.json` names the seed it reads and this file ([map seed](map-seed.md)), else it reads the seed's text (an edited
+  checkout, the bake's own Godot steps).
 - **Redo**: whole map after any edit of the seed, of `map_lineage.json` or of `way_shapes.json` (its reader stands in the code
   8m imports), 4.4 s (one run by hand on a busy machine), of which the parse of the seed alone takes 2.0 s. The whole map is
   needed because the answer is one file: rooms share their records, exit sets and names by number, and a new or dropped record

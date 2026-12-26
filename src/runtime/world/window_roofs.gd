@@ -549,7 +549,7 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 			roof.set_faded(window.transparent_walls and roof.front_blocks(eye, focus))
 			continue
 		var model: bool = roof.has_meta("turf_model")
-		roof.set_faded(window.transparent_walls and (roof.blocks(eye, focus) and ModelSight.covers(roof.pieces, eye, focus) if model
+		roof.set_faded(window.transparent_walls and (roof.blocks(eye, focus) and SightCone.Model.covers(roof.pieces, eye, focus) if model
 			else roof.blocks(eye, focus) or walls_faded(roof)))
 	update_shells(eye)
 	for cell: Vector3i in window.masses:
