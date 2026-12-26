@@ -12,8 +12,8 @@ import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
 from bake.cave_shell import aprons, field as fields, joins, outline, rooms, untangle
-from bake.cave_shell import trunk_hollow
 from bake.shared.noise import value_noise
+from bake.cave_shell import trunk_hollow
 
 BAND_ROWS = 7
 SINK = 0.7          # the wall's foot below the floor
