@@ -23,7 +23,7 @@ assignment: {"session": "713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "name": "Tile pr
 ## Goal and scope
 
 Request: the user, 2026-12-25 (Performance session): "Why filling room tiles takes so long during loading? How may this be improved?"
-Outcome: the walls' facts batches run while the fill makes floors, looks, pieces and props, so their span overlaps the rest of the `tiles` stage. Excluded: batch size, worker count, frame budget, what is drawn, how a fact is made (baked facts are BAKE.207).
+Outcome: the walls' facts batches run while the fill makes looks, pieces and props, once the rooms around the player are made, so their span overlaps the rest of the `tiles` stage and takes nothing from what the player sees first. Excluded: batch size, worker count, frame budget, what is drawn, how a fact is made (baked facts are BAKE.207).
 Depends on: none
 Constraints: ADR 0469 (everything ready before Play); ADR 0464 (who owns the wall facts); FIX.1609 (a step never waits for the workers).
 
@@ -31,7 +31,8 @@ Fact and owner: `room_shell.facts`, unchanged (ShellFacts); only when it is made
 
 ## Acceptance
 
-- A batch of facts is out from the first slice of MAKING, while pieces, looks and props are still to make.
+- No batch of facts starts while the rooms around the player are still being made; after that a batch is out while pieces, looks and props are still to make.
+- The `rooms` stage is not longer than on the base.
 - Every drawn room's facts are made at Loading and equal the ones made on demand, also after a new knowledge setting in the middle of the fill.
 - No step waits for the workers.
 - Measured on the laptop: `tiles` elapsed_ms from startup.jsonl, base against branch, two starts each (251.6 / 261.9 s at 7f443584cd). `facts_ms` now spans overlapped work and proves nothing.
@@ -43,15 +44,17 @@ Fast: `fill_facts_wait_smoke`, `room_tiles_smoke`. Deeper: the laptop's cold and
 ## Decisions and evidence
 
 - Before: `close_some` was the last stage of `RoomFill.step`, reached only after looks, pieces and props. One step a frame; frames 140 to 200 ms on the laptop, the fill's own main-thread work 84 to 87 s of 252 to 262 s.
-- Expected gain (inferred): about 53-56 s of `tiles` if frames cost what they did before the facts tail; only about 11 s on a warm start if the facts workers are what slowed the main thread in that tail.
+- The gain is not proved. Laptop, four warm runs off screen (`storage/topics/performance-check-1226/measure-1248/RESULTS.md`), first version (b142aea813): tiles 298.5 / 309.1 s base, 282.0 / 251.9 s new, but the rooms stage 31.7 / 33.8 s base, 87.1 / 61.0 s new. Not to land as it was.
+- Cause: the facts workers ran on every thread while the rooms around the player were built; the same floor work took 6.0 / 2.8 s against 0.8 / 0.7 s and frames were longer. The keep order in the slice is not the cause (14-16 s of collecting in the whole run). Worker contention and the earlier memory use are not separated by the logs.
+- Fix (935f6afe41): no batch while the window is not drawn whole; the early collect after floors and shells; the facts a low priority worker group. Expected, not measured: rooms stage as the base, tiles about 230-270 s.
 - Review: `storage/topics/performance-check-1226/review-222.md`, nothing that must be fixed; older unlocked catalogue metadata and `renew_house_ground` noted there.
 - Notes: `storage/topics/performance-check-1226/tiles-worker.md`.
 
 ## Handoff / resume
 
 Updated: 2026-12-26
-Commit: claude/perf-tiles-after-loading-1226-99274a @ b142aea813
-Implemented: facts batches start and are collected at the start of every MAKING slice; re-queue on a new setting
-Validation: on the test machine at b142aea813, fill_facts_wait_smoke (373 checks) and room_tiles_smoke (585 checks) ok; with room_fill.gd of b39b2e307a the two new cases fail (4 checks), the older cases pass. Logs: <storage>/perf/perf222/. No gate, no bake
-Next action: laptop measurement, arranged by the Performance session
-Blockers / unverified: the gain; thread safety beyond reading
+Commit: claude/perf-tiles-after-loading-1226-99274a @ 935f6afe41
+Implemented: facts wait for the rooms around the player, then run beside looks, pieces and props on low priority workers; re-queue on a new setting
+Validation: on the test machine at 935f6afe41, fill_facts_wait_smoke (422 checks) and room_tiles_smoke (585 checks) ok; with room_fill.gd of b142aea813 (plus the bare `rooms_waiting` variable) the new case fails (2 checks). Logs: <storage>/perf/perf222/. No gate, no bake, no laptop run of this version
+Next action: the Performance session repeats the four laptop runs
+Blockers / unverified: the gain; the rooms stage time; thread safety beyond reading
