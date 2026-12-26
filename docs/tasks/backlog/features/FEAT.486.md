@@ -6,7 +6,7 @@ priority: "P1"
 area: "gameplay/tracking"
 renamed_from: []
 owner: "unassigned"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:2b20e05c0492", "verdict": "land", "check": ["indemma-libs:TestTrackLines", "indemma-libs:TestFrontend", "indemma-libs:TestFrontendFrames", "indemma-libs:TestSpeech", "indemma-libs:TestCommandFlow"], "source": "storage/small-fixes-1225/review-486-core.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "b07c511b41c5", "verdict": "land", "check": ["track_state_smoke", "architecture_smoke", "keeper_card_smoke", "thing_card_smoke", "wave4_dialogs_smoke", "pk_switch_smoke", "scripts_compile_smoke"], "remaining": "user visual look on recaptured screenshots before PLEASE LAND; MMapper bump + protocol_vocab.json sync after indemma-libs push; live Ranger check later", "source": "storage/small-fixes-1225/review-486-client.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.486 — Hunting: track and pursue, the trail's direction on the map and in 3D, and a pursue key on the HUD
@@ -145,4 +145,16 @@ No track package is in session/protocol.gd, so the MMapper reader and its packag
 - verdict: land
 - check: indemma-libs:TestTrackLines, indemma-libs:TestFrontend, indemma-libs:TestFrontendFrames, indemma-libs:TestSpeech, indemma-libs:TestCommandFlow
 - source: storage/small-fixes-1225/review-486-core.md
+- recorded_by: unregistered
+
+## Independent review 2026-12-26 · b07c511b41c5 · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: inherit
+- day: 2026-12-26
+- sha: b07c511b41c5
+- verdict: land
+- check: track_state_smoke, architecture_smoke, keeper_card_smoke, thing_card_smoke, wave4_dialogs_smoke, pk_switch_smoke, scripts_compile_smoke
+- remaining: user visual look on recaptured screenshots before PLEASE LAND; MMapper bump + protocol_vocab.json sync after indemma-libs push; live Ranger check later
+- source: storage/small-fixes-1225/review-486-client.md
 - recorded_by: unregistered
