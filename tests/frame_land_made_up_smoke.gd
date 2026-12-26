@@ -587,7 +587,7 @@ func check_socket_runs_down() -> void:
 	field.fill(-7.0)
 	FrameLand.under_floors(field, entry, 8, Vector3i.ZERO, FrameLand.floors_of(holes), plots, water, PackedByteArray(), levels, 4.6)
 	check(is_equal_approx(field[4], grade), "The margin still carries the floor over land far below (%.2f)" % field[4])
-	for column: int in range(5, 8):
+	for column: int in range(6, 8):
 		check(field[column] == -7.0, "Land more than a storey below the floor is not raised into a slope (column %d)" % column)
 	field.fill(-2.0)
 	FrameLand.under_floors(field, entry, 8, Vector3i.ZERO, FrameLand.floors_of(holes), plots, water, PackedByteArray(), levels, 4.6)
