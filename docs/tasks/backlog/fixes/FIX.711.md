@@ -5,12 +5,8 @@ status: "needs-decision"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/711-higher-land-face-1225"
-worktree: "mume3d-bf-711"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-711", "branch": "fix/711-higher-land-face-1225", "started": "2026-12-25T13:02:59Z"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "89c8481869c9", "verdict": "hold", "check": ["frame_land_made_up_smoke", "land_holes_smoke"], "remaining": "build the sight triangles only where land is raised, on the worker thread; then pictures", "source": "storage/topics/bugfixing-1224b/review-independent-711.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
