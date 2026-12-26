@@ -471,3 +471,25 @@ test("an ambiguous attachment error keeps the committed object and retry is idem
   assert.equal((await putPicture(env, mine.id, webp(40), token)).body.bytes, 80);
   assert.equal(env.PICTURES.objects.size, 1);
 });
+
+test("administrator credentials use fixed-width comparisons for all supplied lengths", async () => {
+  const env = freshEnv();
+  const widths = [];
+  const original = Object.getOwnPropertyDescriptor(crypto.subtle, "timingSafeEqual");
+  Object.defineProperty(crypto.subtle, "timingSafeEqual", { configurable: true, value(left, right) {
+    widths.push([left.byteLength, right.byteLength]);
+    return Buffer.from(left).equals(Buffer.from(right));
+  } });
+  try {
+    for (const token of ["a", "adminmore", "Admin", "admin"]) {
+      const result = await call(env, "GET", "/v1/export", { token });
+      assert.equal(result.status, token === "admin" ? 200 : 401);
+    }
+    assert.deepEqual(widths, Array(4).fill([32, 32]));
+    env.ADMIN_TOKEN = "";
+    assert.equal((await call(env, "GET", "/v1/export")).status, 401);
+  } finally {
+    if (original) Object.defineProperty(crypto.subtle, "timingSafeEqual", original);
+    else delete crypto.subtle.timingSafeEqual;
+  }
+});

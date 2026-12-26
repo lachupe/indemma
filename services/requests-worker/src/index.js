@@ -289,9 +289,12 @@ async function getPicture(env, id) {
   return new Response(object.body, { headers: { "content-type": "image/webp" } });
 }
 
-function isAdmin(request, env) {
-  const token = bearer(request);
-  return Boolean(env.ADMIN_TOKEN) && sameText(token, env.ADMIN_TOKEN);
+async function isAdmin(request, env) {
+  if (!env.ADMIN_TOKEN) return false;
+  const [presented, expected] = await Promise.all([bearer(request), env.ADMIN_TOKEN].map(
+    (token) => crypto.subtle.digest("SHA-256", encoder.encode(token))));
+  if (crypto.subtle.timingSafeEqual) return crypto.subtle.timingSafeEqual(presented, expected);
+  return sameText(hex(presented), hex(expected));
 }
 
 async function exportRecords(url, env) {
@@ -354,9 +357,9 @@ async function answer(request, env) {
   if (picture && request.method === "PUT") return putPicture(request, env, picture[1]);
   const adminPicture = url.pathname.match(/^\/v1\/admin\/pictures\/([^/]+)$/);
   if (adminPicture && request.method === "GET")
-    return isAdmin(request, env) ? getPicture(env, adminPicture[1]) : fail(401, "admin token required");
+    return await isAdmin(request, env) ? getPicture(env, adminPicture[1]) : fail(401, "admin token required");
   const admin = { "GET /v1/export": () => exportRecords(url, env), "POST /v1/admin/block": () => block(request, env),
     "POST /v1/admin/done": () => done(request, env) }[route];
-  if (admin) return isAdmin(request, env) ? admin() : fail(401, "admin token required");
+  if (admin) return await isAdmin(request, env) ? admin() : fail(401, "admin token required");
   return fail(404, "not found");
 }
