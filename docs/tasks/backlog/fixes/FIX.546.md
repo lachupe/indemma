@@ -149,3 +149,7 @@ Pictures:
 - source: storage/topics/bugfixing-1224b/review-independent-546b.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen in the new world
+
+2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics/f*.png: 21003 S, 118119 E, 106267 W, 106266 S and E, 113986 E: no green bank stands as a wall between the open rooms (woods and growth as the words give them). 116842 E: a natural earth slope beside the road, to be compared with the room's words. 111415 N and 8865 W: rock.
