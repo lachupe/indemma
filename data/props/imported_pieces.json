@@ -902,7 +902,7 @@
 			"centre": true,
 			"kit": "medieval-rustic-decor",
 			"item": 19,
-			"what": "dark iron shackle or manacle with a chain-like pair of handles (guess: maybe a hand-mill or tongs)"
+			"what": "a squat dark iron hand-mill with a stubby handle; no shackle, though its name says so"
 		},
 		"decor_jar_speckled_cream": {
 			"path": "res://assets/props/meshy-medieval-rustic-decor/Decor_Jar_Speckled_Cream.glb",
@@ -2783,6 +2783,86 @@
 			"kit": "orcish-generated",
 			"item": 6,
 			"what": "a crooked weapon rack: leaning posts and iron bars with a scimitar, a spear, a spiked club and a round black shield with a red mark (F11)"
+		},
+		"orc_support_beam": {
+			"path": "res://assets/props/meshy-orcish/Cave_Support_Beam.glb",
+			"width": 0.9575,
+			"depth": 0.2271,
+			"height": 0.3267,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 17,
+			"what": "a charred log beam with a horned skull, ropes, iron wedges and short chains: the top of the support in an orc cave opening"
+		},
+		"orc_support_post": {
+			"path": "res://assets/props/meshy-orcish/Cave_Support_Post.glb",
+			"width": 0.2192,
+			"depth": 0.1523,
+			"height": 0.9521,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 16,
+			"what": "a charred bark log post with iron bands, a rope and a jawbone: a side of the support in an orc cave opening"
+		},
+		"orc_bone_rattle_horn_rack": {
+			"path": "res://assets/props/meshy-orcish/Bone_Rattle_Horn_Rack.glb",
+			"width": 0.9536,
+			"depth": 0.3818,
+			"height": 0.8403,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 20,
+			"what": "an orcish rack with two war horns, a rattle of long bones, two small skulls and a bunch of knuckle bones"
+		},
+		"orc_hide_partition": {
+			"path": "res://assets/props/meshy-orcish/Hide_Partition.glb",
+			"width": 0.96,
+			"depth": 0.3115,
+			"height": 0.5752,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 22,
+			"what": "a free-standing screen of stitched raw hides and furs on three charred poles, weighed down with stones"
+		},
+		"orc_shop_counter": {
+			"path": "res://assets/props/meshy-orcish/Shop_Counter.glb",
+			"width": 0.957,
+			"depth": 0.3574,
+			"height": 0.459,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 23,
+			"what": "an orcish shop counter: a split trunk on broken stone and logs, plank front with iron plates and skulls, a padlocked strongbox and a cleaver on top"
+		},
+		"orc_trophy_rack": {
+			"path": "res://assets/props/meshy-orcish/Trophy_Rack.glb",
+			"width": 0.9653,
+			"depth": 0.3403,
+			"height": 0.8643,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 21,
+			"what": "an orcish trophy rack: a split round shield, a dented tall shield, two helmets on the posts, a horned beast skull between two human skulls"
+		},
+		"orc_war_drum": {
+			"path": "res://assets/props/meshy-orcish/War_Drum.glb",
+			"width": 0.9536,
+			"depth": 0.9033,
+			"height": 0.8906,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 18,
+			"what": "an orcish war drum on three stump feet: charred staves, two iron hoops, a laced hide with a ragged edge, jawbones, two bone clubs on top"
+		},
+		"orc_war_gong": {
+			"path": "res://assets/props/meshy-orcish/War_Gong.glb",
+			"width": 0.9648,
+			"depth": 0.3765,
+			"height": 0.834,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 19,
+			"what": "an orcish war gong of riveted iron and bronze plates on two chains in a charred log frame, a horned skull on the beam"
 		},
 		"outpost_banner_skull": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb",
@@ -5848,7 +5928,27 @@
 			"kit": "openings-generated",
 			"item": 15,
 			"what": "Durin's Bridge: one slender curving span of dark grey stone without rail or kerb between two square Dwarven abutment blocks (about 16 m long)",
-			"walk": {"width": 0.92, "across": 0.006, "top": 2.293, "under": 0.315, "level": [-4.475, 4.475], "profile": [2.207, 1.977, 2.134, 2.255, 2.293, 2.247, 2.103, 1.91, 2.137]}
+			"walk": {
+				"width": 0.92,
+				"across": 0.006,
+				"top": 2.293,
+				"under": 0.315,
+				"level": [
+					-4.475,
+					4.475
+				],
+				"profile": [
+					2.207,
+					1.977,
+					2.134,
+					2.255,
+					2.293,
+					2.247,
+					2.103,
+					1.91,
+					2.137
+				]
+			}
 		},
 		"opening_field_gate_leaf": {
 			"path": "res://assets/props/meshy-openings/Field_Gate_Leaf.glb",
@@ -5899,7 +5999,27 @@
 			"kit": "openings-generated",
 			"item": 14,
 			"what": "the Last Bridge over the Mitheithel: an old Dunedain road bridge of three great round arches of grey blocks, cutwater piers, broken parapet stubs (about 27 m long, 7 wide, 9 high)",
-			"walk": {"width": 4.24, "across": -1.281, "top": 7.973, "under": 1.8, "level": [-13.505, 13.505], "profile": [7.991, 7.992, 8.006, 8.006, 7.973, 7.991, 8.01, 7.987, 8.0]}
+			"walk": {
+				"width": 4.24,
+				"across": -1.281,
+				"top": 7.973,
+				"under": 1.8,
+				"level": [
+					-13.505,
+					13.505
+				],
+				"profile": [
+					7.991,
+					7.992,
+					8.006,
+					8.006,
+					7.973,
+					7.991,
+					8.01,
+					7.987,
+					8.0
+				]
+			}
 		},
 		"opening_palisade_gate_tower": {
 			"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb",
@@ -6909,7 +7029,27 @@
 			"centre": false,
 			"kit": "house-parts-dwarven",
 			"what": "a three-way junction of a solid dwarven causeway: level paving with a low worn kerb, dust and rubble at its edges, sheer masonry sides that go black 14 below; the way along X from -8 to 8, the arm to z 8, origin on the deck's middle",
-			"walk": {"width": 6.64, "across": -2.25, "top": 14.0, "under": 0.03, "level": [-7.92, 7.92], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]}
+			"walk": {
+				"width": 6.64,
+				"across": -2.25,
+				"top": 14.0,
+				"under": 0.03,
+				"level": [
+					-7.92,
+					7.92
+				],
+				"profile": [
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0
+				]
+			}
 		},
 		"dwarven_causeway_bend": {
 			"path": "res://assets/house_parts/dwarven/causeway-bend.glb",
@@ -6923,7 +7063,27 @@
 			"centre": false,
 			"kit": "house-parts-dwarven",
 			"what": "a bend of the solid dwarven causeway: the long arm from x -8, the short arm to z 8, origin on the deck's middle",
-			"walk": {"width": 11.12, "across": -0.01, "top": 14.0, "under": 0.03, "level": [-5.693, 5.693], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.019]}
+			"walk": {
+				"width": 11.12,
+				"across": -0.01,
+				"top": 14.0,
+				"under": 0.03,
+				"level": [
+					-5.693,
+					5.693
+				],
+				"profile": [
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.019
+				]
+			}
 		},
 		"white_rock_blade": {
 			"path": "res://assets/house_parts/dwarven/white-rock.glb",
@@ -6931,7 +7091,7 @@
 				"res://assets/house_parts/dwarven/white-rock_LOD1.glb",
 				"res://assets/house_parts/dwarven/white-rock_LOD2.glb"
 			],
-			"width": 3.78,
+			"width": 4.508,
 			"depth": 4.508,
 			"height": 3.794,
 			"centre": false,
@@ -6947,7 +7107,27 @@
 			"kit": "kits-study2-props",
 			"item": 7,
 			"what": "an L corner piece of the ancient dwarven causeway: paved deck with low parapets on marble columns, fitted 2026-11-15 (tools/blender/fit_corner.py) to the cell: arms along its middle like the span, long arm from x -8 to 3.65, short arm to z 8, origin on the deck's middle",
-			"walk": {"width": 6.68, "across": 0.515, "top": 10.161, "under": 0.62, "level": [-4.49, 5.773], "profile": [10.792, 10.167, 10.166, 10.172, 10.161, 10.168, 10.162, 10.165, 10.148]}
+			"walk": {
+				"width": 6.68,
+				"across": 0.515,
+				"top": 10.161,
+				"under": 0.62,
+				"level": [
+					-4.49,
+					5.773
+				],
+				"profile": [
+					10.792,
+					10.167,
+					10.166,
+					10.172,
+					10.161,
+					10.168,
+					10.162,
+					10.165,
+					10.148
+				]
+			}
 		},
 		"ks2_dwarven_causeway_span": {
 			"path": "res://assets/props/meshy-ks2/Dwarven_Causeway_Span.glb",
@@ -6958,7 +7138,27 @@
 			"kit": "kits-study2-props",
 			"item": 6,
 			"what": "a straight span of the ancient dwarven causeway (Great Causeway, Eregion): a paved deck with a low parapet each side on a shallow arch, a pair of dark marble columns at each end; one piece 16 m long, columns at its ends so spans join end to end along the long axis (X)",
-			"walk": {"width": 5.84, "across": 0.005, "top": 10.21, "under": 0.533, "level": [-7.92, 7.92], "profile": [10.237, 10.237, 10.222, 10.207, 10.21, 10.209, 10.223, 10.219, 10.247]}
+			"walk": {
+				"width": 5.84,
+				"across": 0.005,
+				"top": 10.21,
+				"under": 0.533,
+				"level": [
+					-7.92,
+					7.92
+				],
+				"profile": [
+					10.237,
+					10.237,
+					10.222,
+					10.207,
+					10.21,
+					10.209,
+					10.223,
+					10.219,
+					10.247
+				]
+			}
 		},
 		"ks2_tower_small_elven": {
 			"path": "res://assets/props/meshy-ks2/Tower_Small_Elven.glb",
@@ -7693,7 +7893,32 @@
 									],
 									"turn": 80.0
 								}
-							]
+							],
+							"panel": {
+								"node": "castle",
+								"surface": 0,
+								"axis": "z",
+								"sign": -1,
+								"plane": 5.823,
+								"rect": [
+									-1.5,
+									1.38,
+									0.0,
+									2.32
+								],
+								"ramp": 0.0,
+								"front": 0.0,
+								"from": [
+									-3.26,
+									-1.55
+								],
+								"shift": [
+									-0.0165,
+									-0.0,
+									-0.0
+								],
+								"key": "icons_orc_war_camp back gate"
+							}
 						}
 					}
 				}
@@ -8105,7 +8330,32 @@
 									],
 									"turn": -80.0
 								}
-							]
+							],
+							"panel": {
+								"node": "castle",
+								"surface": 0,
+								"axis": "x",
+								"sign": -1,
+								"plane": 6.583,
+								"rect": [
+									3.01,
+									4.27,
+									0.0,
+									2.64
+								],
+								"ramp": 0.12,
+								"front": 0.153,
+								"from": [
+									3.68,
+									4.12
+								],
+								"shift": [
+									-0.0,
+									-0.0,
+									-0.0
+								],
+								"key": "icons_castle_ruined_broken_road the round tower's arched door, its left side"
+							}
 						}
 					}
 				}
@@ -8568,10 +8818,10 @@
 			"tree": true
 		},
 		"trees_1119_mallorn": {
-			"path": "res://assets/props/meshy-trees-1119/Tree_Mallorn.glb",
+			"path": "res://assets/house_parts/lorien/mallorn-tree.glb",
 			"lod": [
-				"res://assets/props/meshy-trees-1119/Tree_Mallorn_LOD1.glb",
-				"res://assets/props/meshy-trees-1119/Tree_Mallorn_LOD2.glb"
+				"res://assets/house_parts/lorien/mallorn-tree_LOD1.glb",
+				"res://assets/house_parts/lorien/mallorn-tree_LOD2.glb"
 			],
 			"width": 19.841,
 			"depth": 15.0539,
@@ -9168,14 +9418,14 @@
 			"tree": true
 		},
 		"m1121l_tree_mallorn": {
-			"path": "res://assets/props/meshy-models-1121-light/Light_Tree_Mallorn.glb",
-			"width": 16.4133,
-			"depth": 7.9181,
-			"height": 24,
+			"path": "res://assets/house_parts/lorien/mallorn-light.glb",
+			"width": 19.8247,
+			"depth": 15.3726,
+			"height": 30,
 			"centre": true,
 			"kit": "models-1121-light",
 			"item": 8,
-			"what": "light mallorn",
+			"what": "light mallorn: the middle form of the mallorn of Lothlorien",
 			"tree": true
 		},
 		"m1121l_tree_pine": {
@@ -9332,7 +9582,32 @@
 									],
 									"turn": -80.0
 								}
-							]
+							],
+							"panel": {
+								"node": "castle",
+								"surface": 0,
+								"axis": "z",
+								"sign": 1,
+								"plane": 2.216,
+								"rect": [
+									-1.665,
+									0.495,
+									0.0,
+									2.76
+								],
+								"ramp": 0.12,
+								"front": 0.275,
+								"from": [
+									-2.745,
+									-1.835
+								],
+								"shift": [
+									-0.0,
+									-0.0,
+									-0.0
+								],
+								"key": "houses_small_cabin the way in"
+							}
 						}
 					}
 				}
@@ -12564,7 +12839,27 @@
 			"kit": "bridges-1219",
 			"item": 6,
 			"what": "a slender high-arched elven bridge of pale white stone without pillars, carved leaf banisters, thin silver lines in the roadway (16 m long, 3.6 wide)",
-			"walk": {"width": 2.56, "across": 0.027, "top": 3.85, "under": 1.037, "level": [-0.881, 2.642], "profile": [1.206, 1.246, 1.733, 3.02, 3.85, 3.729, 2.732, 1.605, 1.222]}
+			"walk": {
+				"width": 2.56,
+				"across": 0.027,
+				"top": 3.85,
+				"under": 1.037,
+				"level": [
+					-0.881,
+					2.642
+				],
+				"profile": [
+					1.206,
+					1.246,
+					1.733,
+					3.02,
+					3.85,
+					3.729,
+					2.732,
+					1.605,
+					1.222
+				]
+			}
 		},
 		"br1219_fallen_trunk": {
 			"path": "res://assets/props/meshy-bridges/Fallen_Oak_Trunk_Bridge.glb",
@@ -12575,7 +12870,27 @@
 			"kit": "bridges-1219",
 			"item": 5,
 			"what": "one great fallen oak trunk lying level as a bridge, furrowed bark, broken ends and branch stubs (16 m long, about 3.6 thick)",
-			"walk": {"width": 1.44, "across": -0.001, "top": 2.842, "under": 1.87, "level": [-6.165, 7.926], "profile": [1.013, 2.901, 2.866, 2.857, 2.842, 2.863, 2.82, 2.863, 3.04]}
+			"walk": {
+				"width": 1.44,
+				"across": -0.001,
+				"top": 2.842,
+				"under": 1.87,
+				"level": [
+					-6.165,
+					7.926
+				],
+				"profile": [
+					1.013,
+					2.901,
+					2.866,
+					2.857,
+					2.842,
+					2.863,
+					2.82,
+					2.863,
+					3.04
+				]
+			}
 		},
 		"br1219_narrow_weathered_stone": {
 			"path": "res://assets/props/meshy-bridges/Weathered_Narrow_Bridge.glb",
@@ -12586,7 +12901,27 @@
 			"kit": "bridges-1219",
 			"item": 1,
 			"what": "a narrow ancient stone footbridge: one long run of weather-beaten grey slabs on a very low arch, no rail or kerb (16 m long, about 2 m wide)",
-			"walk": {"width": 1.96, "across": -0.04, "top": 1.574, "under": 0.856, "level": [-2.637, 2.637], "profile": [0.822, 0.985, 1.255, 1.484, 1.574, 1.495, 1.268, 1.039, 0.84]}
+			"walk": {
+				"width": 1.96,
+				"across": -0.04,
+				"top": 1.574,
+				"under": 0.856,
+				"level": [
+					-2.637,
+					2.637
+				],
+				"profile": [
+					0.822,
+					0.985,
+					1.255,
+					1.484,
+					1.574,
+					1.495,
+					1.268,
+					1.039,
+					0.84
+				]
+			}
 		},
 		"br1219_plank_rotten": {
 			"path": "res://assets/props/meshy-bridges/Rotten_Plank_Bridge.glb",
@@ -12597,7 +12932,27 @@
 			"kit": "bridges-1219",
 			"item": 4,
 			"what": "a rickety rotten plank footbridge on two beams, boards missing, cracked or sunk, one crooked pole rail, the other broken to stumps (16 m long, 3 wide)",
-			"walk": {"width": 2.56, "across": -0.056, "top": 0.738, "under": 0.697, "level": [-7.905, 7.905], "profile": [0.541, 0.623, 0.721, 0.754, 0.738, 0.759, 0.628, 0.716, 0.729]}
+			"walk": {
+				"width": 2.56,
+				"across": -0.056,
+				"top": 0.738,
+				"under": 0.697,
+				"level": [
+					-7.905,
+					7.905
+				],
+				"profile": [
+					0.541,
+					0.623,
+					0.721,
+					0.754,
+					0.738,
+					0.759,
+					0.628,
+					0.716,
+					0.729
+				]
+			}
 		},
 		"br1219_ruined_stone": {
 			"path": "res://assets/props/meshy-bridges/Crumbled_Stone_Bridge.glb",
@@ -12608,7 +12963,27 @@
 			"kit": "bridges-1219",
 			"item": 3,
 			"what": "a ruined low-arched granite bridge, still crossable: two holes in the roadway, the parapets broken to stumps, sagging slabs (16 m long)",
-			"walk": {"width": 3.52, "across": -0.001, "top": 2.284, "under": 0.473, "level": [-2.638, 2.638], "profile": [2.344, 2.31, 1.493, 2.294, 2.284, 2.288, 1.493, 2.326, 2.381]}
+			"walk": {
+				"width": 3.52,
+				"across": -0.001,
+				"top": 2.284,
+				"under": 0.473,
+				"level": [
+					-2.638,
+					2.638
+				],
+				"profile": [
+					2.344,
+					2.31,
+					1.493,
+					2.294,
+					2.284,
+					2.288,
+					1.493,
+					2.326,
+					2.381
+				]
+			}
 		},
 		"br1219_stone_arch": {
 			"path": "res://assets/props/meshy-bridges/Stone_Arch_Bridge.glb",
@@ -12619,7 +12994,27 @@
 			"kit": "bridges-1219",
 			"item": 2,
 			"what": "an old single-arch stone bridge of dressed grey stone, wedge arch stones, a low solid parapet each side with corner posts (16 m long, 4.4 wide)",
-			"walk": {"width": 2.96, "across": 0.009, "top": 3.787, "under": 1.151, "level": [-2.641, 2.641], "profile": [2.021, 2.726, 3.266, 3.629, 3.787, 3.629, 3.265, 2.725, 2.023]}
+			"walk": {
+				"width": 2.96,
+				"across": 0.009,
+				"top": 3.787,
+				"under": 1.151,
+				"level": [
+					-2.641,
+					2.641
+				],
+				"profile": [
+					2.021,
+					2.726,
+					3.266,
+					3.629,
+					3.787,
+					3.629,
+					3.265,
+					2.725,
+					2.023
+				]
+			}
 		},
 		"br1219_web": {
 			"path": "res://assets/props/meshy-bridges/Spider_Web_Bridge.glb",
@@ -12630,7 +13025,27 @@
 			"kit": "bridges-1219",
 			"item": 7,
 			"what": "a bridge spun by giant spiders: thick grey silk strands pulled taut and knotted into a walkway, drooping strands under it (16 m long, 3 wide)",
-			"walk": {"width": 1.92, "across": 0.035, "top": 3.172, "under": 1.119, "level": [-7.91, 6.152], "profile": [3.415, 3.251, 3.179, 3.231, 3.172, 3.178, 3.11, 3.228, 2.724]}
+			"walk": {
+				"width": 1.92,
+				"across": 0.035,
+				"top": 3.172,
+				"under": 1.119,
+				"level": [
+					-7.91,
+					6.152
+				],
+				"profile": [
+					3.415,
+					3.251,
+					3.179,
+					3.231,
+					3.172,
+					3.178,
+					3.11,
+					3.228,
+					2.724
+				]
+			}
 		},
 		"ruins1219_beehive_skep": {
 			"path": "res://assets/props/meshy-ruins-props/Beehive_Skep.glb",
@@ -14798,6 +15213,756 @@
 			"kit": "bree-line-1223",
 			"item": 15,
 			"what": "the left leaf of Bree's west gate: oak boards, ledges and braces behind, three strap hinges, its hinge on its -X edge; the right leaf is this model mirrored"
+		},
+		"vale_wall_a": {
+			"path": "res://assets/house_parts/vale_village/wall-a.glb",
+			"lod": [
+				"res://assets/house_parts/vale_village/wall-a_LOD1.glb",
+				"res://assets/house_parts/vale_village/wall-a_LOD2.glb"
+			],
+			"width": 5.3333,
+			"depth": 4.35,
+			"height": 5.8,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 1,
+			"what": "5.33 m of Ingrove's living wall: a tangle of thorns and briars outside, ivy, moss and small flowers inside, about 3 m deep, its crest uneven round 4.6 m; its leaves reach over the joint"
+		},
+		"vale_wall_b": {
+			"path": "res://assets/house_parts/vale_village/wall-b.glb",
+			"lod": [
+				"res://assets/house_parts/vale_village/wall-b_LOD1.glb",
+				"res://assets/house_parts/vale_village/wall-b_LOD2.glb"
+			],
+			"width": 5.3333,
+			"depth": 4.35,
+			"height": 5.8,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 2,
+			"what": "a second stretch of Ingrove's living wall"
+		},
+		"vale_wall_c": {
+			"path": "res://assets/house_parts/vale_village/wall-c.glb",
+			"lod": [
+				"res://assets/house_parts/vale_village/wall-c_LOD1.glb",
+				"res://assets/house_parts/vale_village/wall-c_LOD2.glb"
+			],
+			"width": 5.3333,
+			"depth": 4.35,
+			"height": 5.8,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 3,
+			"what": "a third stretch of Ingrove's living wall"
+		},
+		"vale_gate_leaf": {
+			"stand_in": "door_leaf",
+			"path": "res://assets/house_parts/vale_village/gate-leaf.glb",
+			"lod": [
+				"res://assets/house_parts/vale_village/gate-leaf_LOD1.glb",
+				"res://assets/house_parts/vale_village/gate-leaf_LOD2.glb"
+			],
+			"width": 3.691,
+			"depth": 3.1213,
+			"height": 5.3138,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 4,
+			"what": "the left leaf of Ingrove's gate: living wall on both faces, thorns outside and vines, moss and flowers inside, so that shut it cannot be told from the wall; the right is this model mirrored"
+		},
+		"vale_gate_shoulder_left": {
+			"path": "res://assets/house_parts/vale_village/gate-shoulder-left.glb",
+			"lod": [
+				"res://assets/house_parts/vale_village/gate-shoulder-left_LOD1.glb",
+				"res://assets/house_parts/vale_village/gate-shoulder-left_LOD2.glb"
+			],
+			"width": 4.342,
+			"depth": 4.1016,
+			"height": 5.4644,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 5,
+			"what": "the end of Ingrove's living wall left of its gate, seen from outside: the wall narrows to the depth of the gate leaf"
+		},
+		"vale_gate_shoulder_right": {
+			"path": "res://assets/house_parts/vale_village/gate-shoulder-right.glb",
+			"lod": [
+				"res://assets/house_parts/vale_village/gate-shoulder-right_LOD1.glb",
+				"res://assets/house_parts/vale_village/gate-shoulder-right_LOD2.glb"
+			],
+			"width": 4.35,
+			"depth": 4.1868,
+			"height": 5.4478,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 6,
+			"what": "the end of Ingrove's living wall right of its gate, seen from outside"
+		},
+		"vale_corner": {
+			"path": "res://assets/house_parts/vale_village/corner.glb",
+			"lod": [
+				"res://assets/house_parts/vale_village/corner_LOD1.glb",
+				"res://assets/house_parts/vale_village/corner_LOD2.glb"
+			],
+			"width": 4.35,
+			"depth": 4.35,
+			"height": 5.8,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 10,
+			"what": "the bend of Ingrove's living wall round a corner of its line: its two ends are the ends of a run"
+		},
+		"vale_fountain_basin": {
+			"path": "res://assets/house_parts/vale_village/fountain-basin.glb",
+			"width": 6.48,
+			"depth": 6.4799,
+			"height": 1.544,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 12,
+			"what": "the granite basin of the Watering Hole (9570) of Ingrove, 6.4 m across, with the water and the block the bear stands on"
+		},
+		"vale_bear_cage": {
+			"path": "res://assets/house_parts/vale_village/bear-cage.glb",
+			"width": 3.2439,
+			"depth": 3.16,
+			"height": 2.5775,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 13,
+			"what": "the Bear Trap of Ingrove (9573): ten feet by ten feet of iron bars with stains, old bones on its floor"
+		},
+		"vale_training_ring": {
+			"path": "res://assets/house_parts/vale_village/training-ring.glb",
+			"width": 8.351,
+			"depth": 8.5812,
+			"height": 1.6413,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 14,
+			"what": "the large training ring of Ingrove's yard (9563): posts and rope, 8.6 m across"
+		},
+		"vale_archery_butts": {
+			"path": "res://assets/house_parts/vale_village/archery-butts.glb",
+			"width": 12.4006,
+			"depth": 3.7047,
+			"height": 2.3629,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 15,
+			"what": "the archery range of Ingrove's yard (9563): three thatch targets behind a pole fence 12 m long"
+		},
+		"vale_washing_line": {
+			"path": "res://assets/house_parts/vale_village/washing-line.glb",
+			"width": 9.2,
+			"depth": 0.1834,
+			"height": 3.4517,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 16,
+			"what": "a clothes line 9 m long between two poles, with sheets, shirts and hose"
+		},
+		"vale_flower_bed": {
+			"path": "res://assets/house_parts/vale_village/flower-bed.glb",
+			"width": 4.3002,
+			"depth": 1.2903,
+			"height": 0.4902,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 17,
+			"what": "4 m of small flowers and grass for the roadside of 9571"
+		},
+		"vale_lane_a": {
+			"path": "res://assets/house_parts/vale_village/lane-a.glb",
+			"width": 16.0,
+			"depth": 5.0,
+			"height": 0.05,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 18,
+			"what": "16 m of Bear's Way in Ingrove: smaller, round stones with small, flat coloured rocks between them, 5 m wide"
+		},
+		"vale_lane_b": {
+			"path": "res://assets/house_parts/vale_village/lane-b.glb",
+			"width": 16.0,
+			"depth": 5.0,
+			"height": 0.05,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 19,
+			"what": "a second stretch of the same road"
+		},
+		"vale_lane_bear": {
+			"path": "res://assets/house_parts/vale_village/lane-bear.glb",
+			"width": 16.0,
+			"depth": 6.0,
+			"height": 0.05,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 20,
+			"what": "the stones of 9572 in Ingrove with the massive black bear in them, looking west with its head turned slightly upwards, 16 m by 6 m"
+		},
+		"vale_square": {
+			"path": "res://assets/house_parts/vale_village/square.glb",
+			"width": 16.0,
+			"depth": 16.0,
+			"height": 0.05,
+			"centre": false,
+			"kit": "vale-village-1224",
+			"item": 21,
+			"what": "the round stones of the Watering Hole (9570) of Ingrove, 16 m by 16 m"
+		},
+		"lorien_flet_deck": {
+			"path": "res://assets/house_parts/lorien/flet-deck.glb",
+			"width": 16.101,
+			"depth": 16.102,
+			"height": 0.555,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 1,
+			"what": "pale plank deck of a flet, eight-sided, 16 m: single boards, a carved and silver-inlaid border, joists and beams below"
+		},
+		"lorien_flet_rail": {
+			"path": "res://assets/house_parts/lorien/flet-rail.glb",
+			"width": 2.003,
+			"depth": 0.1,
+			"height": 0.847,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 3,
+			"what": "low rail of pale wood, 2 m: a bowed top with a silver line over crossing stems with silver leaves"
+		},
+		"lorien_flet_rail_post": {
+			"path": "res://assets/house_parts/lorien/flet-rail-post.glb",
+			"width": 0.156,
+			"depth": 0.156,
+			"height": 1.16,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 4,
+			"what": "slim turned post of the low rail with silver bands and a bud"
+		},
+		"lorien_flet_step": {
+			"path": "res://assets/house_parts/lorien/flet-step.glb",
+			"width": 2.014,
+			"depth": 0.467,
+			"height": 1.831,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 5,
+			"what": "one step of the stair that winds round a bole, with its bracket, string, baluster and handrail; origin on the bole's axis"
+		},
+		"lorien_flet_lamp": {
+			"path": "res://assets/house_parts/lorien/flet-lamp.glb",
+			"width": 0.283,
+			"depth": 0.247,
+			"height": 0.92,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 7,
+			"what": "silver frame of the crystal lamp that hangs from a branch; its hook at the origin"
+		},
+		"lorien_flet_crystal": {
+			"path": "res://assets/house_parts/lorien/flet-crystal.glb",
+			"width": 0.181,
+			"depth": 0.185,
+			"height": 0.34,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 8,
+			"what": "the crystal of that lamp"
+		},
+		"lorien_flet_chime": {
+			"path": "res://assets/house_parts/lorien/flet-chime.glb",
+			"width": 0.2,
+			"depth": 0.19,
+			"height": 1.01,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 9,
+			"what": "silver wind chimes; the hook at the origin"
+		},
+		"lorien_flet_boughs": {
+			"path": "res://assets/house_parts/lorien/flet-boughs.glb",
+			"width": 8.9,
+			"depth": 16.711,
+			"height": 5.628,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 17,
+			"what": "two bare boughs of a great mallorn over its deck, for lamps and chimes"
+		},
+		"lorien_mallorn_bole": {
+			"path": "res://assets/house_parts/lorien/mallorn-bole.glb",
+			"width": 20.343,
+			"depth": 13.644,
+			"height": 44.971,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 11,
+			"what": "bole and branches of the great mallorn: the wood of trees_1119_mallorn at 1.6, its bole widened and rounded"
+		},
+		"lorien_mallorn_crown": {
+			"path": "res://assets/house_parts/lorien/mallorn-crown.glb",
+			"width": 30.787,
+			"depth": 23.104,
+			"height": 25.726,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 12,
+			"what": "leaves of the great mallorn: those of trees_1119_mallorn at 1.6, unchanged"
+		},
+		"lorien_rampart_a": {
+			"path": "res://assets/house_parts/lorien/rampart-a.glb",
+			"width": 16.0,
+			"depth": 34.9,
+			"height": 12.524,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 13,
+			"what": "16 m of the green wall of Caras Galadhon: turf bank 7.4 m high, steep on both faces, low grown crest, worn path, wet fosse"
+		},
+		"lorien_rampart_b": {
+			"path": "res://assets/house_parts/lorien/rampart-b.glb",
+			"width": 16.0,
+			"depth": 34.9,
+			"height": 12.828,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 14,
+			"what": "the same wall, a second shape; its ends meet the first"
+		},
+		"lorien_rampart_blades_a": {
+			"path": "res://assets/house_parts/lorien/rampart-blades-a.glb",
+			"width": 16.41,
+			"depth": 35.517,
+			"height": 12.391,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 15,
+			"what": "grass blades on rampart-a"
+		},
+		"lorien_rampart_blades_b": {
+			"path": "res://assets/house_parts/lorien/rampart-blades-b.glb",
+			"width": 16.527,
+			"depth": 35.414,
+			"height": 12.553,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 16,
+			"what": "grass blades on rampart-b"
+		},
+		"lorien_mallorn_crown_mid": {
+			"path": "res://assets/house_parts/lorien/mallorn-crown-mid.glb",
+			"width": 31.72,
+			"depth": 24.596,
+			"height": 26.278,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 20,
+			"what": "the crown of the great mallorn, seen from 48 m"
+		},
+		"lorien_mallorn_crown_far": {
+			"path": "res://assets/house_parts/lorien/mallorn-crown-far.glb",
+			"width": 31.631,
+			"depth": 24.765,
+			"height": 26.424,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 21,
+			"what": "the crown of the great mallorn, seen from 250 m"
+		},
+		"lorien_mallorn_sprays": {
+			"path": "res://assets/house_parts/lorien/mallorn-sprays.glb",
+			"width": 31.867,
+			"depth": 25.129,
+			"height": 27.525,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 22,
+			"what": "the leaf sprays round the crown, folded cards with their own picture"
+		},
+		"lorien_lawn_grass": {
+			"path": "res://assets/house_parts/lorien/lawn-grass.glb",
+			"width": 1.893,
+			"depth": 2.177,
+			"height": 0.249,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 23,
+			"what": "a patch of grass for the lawn"
+		},
+		"lorien_lawn_elanor": {
+			"path": "res://assets/house_parts/lorien/lawn-elanor.glb",
+			"width": 2.108,
+			"depth": 1.981,
+			"height": 0.19,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 24,
+			"what": "a patch of elanor, small yellow stars"
+		},
+		"lorien_lawn_niphredil": {
+			"path": "res://assets/house_parts/lorien/lawn-niphredil.glb",
+			"width": 2.372,
+			"depth": 1.702,
+			"height": 0.179,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 25,
+			"what": "a patch of niphredil, small pale flowers"
+		},
+		"lorien_rampart_c": {
+			"path": "res://assets/house_parts/lorien/rampart-c.glb",
+			"width": 16.0,
+			"depth": 34.9,
+			"height": 12.824,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 26,
+			"what": "the same wall, a third shape"
+		},
+		"lorien_rampart_d": {
+			"path": "res://assets/house_parts/lorien/rampart-d.glb",
+			"width": 16.0,
+			"depth": 34.9,
+			"height": 12.891,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 27,
+			"what": "the same wall, a fourth shape"
+		},
+		"lorien_rampart_blades_c": {
+			"path": "res://assets/house_parts/lorien/rampart-blades-c.glb",
+			"width": 16.484,
+			"depth": 35.551,
+			"height": 12.53,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 28,
+			"what": "grass on the wall of the third shape"
+		},
+		"lorien_rampart_blades_d": {
+			"path": "res://assets/house_parts/lorien/rampart-blades-d.glb",
+			"width": 16.397,
+			"depth": 35.374,
+			"height": 12.626,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 29,
+			"what": "grass on the wall of the fourth shape"
+		},
+		"lorien_rampart_a_far": {
+			"path": "res://assets/house_parts/lorien/rampart-a-far.glb",
+			"width": 16.0,
+			"depth": 34.9,
+			"height": 12.5,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 30,
+			"what": "the wall of shape a, seen from 75 m"
+		},
+		"lorien_rampart_b_far": {
+			"path": "res://assets/house_parts/lorien/rampart-b-far.glb",
+			"width": 16.0,
+			"depth": 34.9,
+			"height": 12.824,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 31,
+			"what": "the wall of shape b, seen from 75 m"
+		},
+		"lorien_rampart_c_far": {
+			"path": "res://assets/house_parts/lorien/rampart-c-far.glb",
+			"width": 16.0,
+			"depth": 34.9,
+			"height": 12.818,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 32,
+			"what": "the wall of shape c, seen from 75 m"
+		},
+		"lorien_rampart_d_far": {
+			"path": "res://assets/house_parts/lorien/rampart-d-far.glb",
+			"width": 16.0,
+			"depth": 34.9,
+			"height": 12.886,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 33,
+			"what": "the wall of shape d, seen from 75 m"
+		},
+		"lorien_flet_bough_sprays": {
+			"path": "res://assets/house_parts/lorien/flet-bough-sprays.glb",
+			"width": 10.898,
+			"depth": 11.637,
+			"height": 2.644,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 34,
+			"what": "the leaves on the two boughs beside the deck"
+		},
+		"lorien_mallorn_grove_trunk": {
+			"path": "res://assets/house_parts/lorien/mallorn-grove-trunk.glb",
+			"width": 12.714,
+			"depth": 9.297,
+			"height": 28.107,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 35,
+			"what": "the trunk of a mallorn of the grove, 30 m, with grey bark"
+		},
+		"lorien_mallorn_grove_crown": {
+			"path": "res://assets/house_parts/lorien/mallorn-grove-crown.glb",
+			"width": 19.841,
+			"depth": 15.054,
+			"height": 16.239,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 36,
+			"what": "the crown of a mallorn of the grove, in the tileable leaf picture"
+		},
+		"lorien_mallorn_grove_sprays": {
+			"path": "res://assets/house_parts/lorien/mallorn-grove-sprays.glb",
+			"width": 21.446,
+			"depth": 15.528,
+			"height": 17.183,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 37,
+			"what": "the leaf sprays round the crown of a mallorn of the grove"
+		},
+		"lorien_mallorn_wood_trunk": {
+			"path": "res://assets/house_parts/lorien/mallorn-wood-trunk.glb",
+			"width": 10.872,
+			"depth": 9.583,
+			"height": 25.956,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 38,
+			"what": "the trunk of a mallorn of the wood, seen from 38 m"
+		},
+		"lorien_mallorn_wood_crown": {
+			"path": "res://assets/house_parts/lorien/mallorn-wood-crown.glb",
+			"width": 19.825,
+			"depth": 15.373,
+			"height": 16.424,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 39,
+			"what": "the crown of a mallorn of the wood, seen from 38 m"
+		},
+		"lorien_bole_far_stair": {
+			"path": "res://assets/house_parts/lorien/bole-far-stair.glb",
+			"width": 9.0,
+			"depth": 9.0,
+			"height": 30.07,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 40,
+			"what": "the bole of the great mallorn with its winding stair, seen from 48 m"
+		},
+		"lorien_bole_far": {
+			"path": "res://assets/house_parts/lorien/bole-far.glb",
+			"width": 7.8,
+			"depth": 7.418,
+			"height": 30.0,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 41,
+			"what": "the bole of a great mallorn, seen from 48 m"
+		},
+		"lorien_deck_far": {
+			"path": "res://assets/house_parts/lorien/deck-far.glb",
+			"width": 15.8,
+			"depth": 15.8,
+			"height": 0.48,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 42,
+			"what": "the deck of a flet in its simplest form, seen from 48 m"
+		},
+		"lorien_flet_arms": {
+			"path": "res://assets/house_parts/lorien/flet-arms.glb",
+			"width": 11.438,
+			"depth": 11.483,
+			"height": 6.182,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 43,
+			"what": "two limbs that carry one deck of a flet from the bole at the corner of its cell"
+		},
+		"lorien_flet_chain": {
+			"path": "res://assets/house_parts/lorien/flet-chain.glb",
+			"width": 2.114,
+			"depth": 0.2,
+			"height": 1.02,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 44,
+			"what": "two metres of silver chain on a black iron post, the armourers' rail"
+		},
+		"lorien_gate_landing": {
+			"path": "res://assets/house_parts/lorien/gate-landing.glb",
+			"width": 22.036,
+			"depth": 36.386,
+			"height": 8.571,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 60,
+			"what": "the white stone of the gate of Caras Galadhon: an upright front with its entablature and cheek walls at both ends of the passage, the paved lane, the landing along the wall's foot coved down to the bank, and the bridge over the fosse with low carved rails"
+		},
+		"lorien_gate_leaf": {
+			"path": "res://assets/house_parts/lorien/gate-leaf.glb",
+			"width": 2.058,
+			"depth": 0.166,
+			"height": 3.328,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 62,
+			"what": "one leaf of the Great Gates of Caras Galadhon: pale boards in a frame with half a silver tree under half a star; the other leaf is its mirror"
+		},
+		"lorien_gate_far": {
+			"path": "res://assets/house_parts/lorien/gate-far.glb",
+			"width": 22.02,
+			"depth": 36.264,
+			"height": 8.6,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 61,
+			"what": "the gate of Caras Galadhon with landing and bridge as plain faces, seen from afar"
+		},
+		"lorien_gate_frame": {
+			"path": "res://assets/house_parts/lorien/gate-frame.glb",
+			"width": 4.348,
+			"depth": 15.25,
+			"height": 3.5,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 45,
+			"what": "the passage of the gate of Caras Galadhon through the green wall: carved timber sides from front to front and a beamed timber ceiling"
+		},
+		"lorien_hall_celeborn": {
+			"path": "res://assets/house_parts/lorien/hall-celeborn.glb",
+			"width": 15.5,
+			"depth": 13.9,
+			"height": 9.45,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 46,
+			"what": "oval hall of green and silver panes under a roof of gold shingles, 15 m"
+		},
+		"lorien_hall_forge": {
+			"path": "res://assets/house_parts/lorien/hall-forge.glb",
+			"width": 10.3,
+			"depth": 10.3,
+			"height": 6.65,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 47,
+			"what": "a roof on four pale pillars for the small forge"
+		},
+		"lorien_hall_pavilion": {
+			"path": "res://assets/house_parts/lorien/hall-pavilion.glb",
+			"width": 13.5,
+			"depth": 13.5,
+			"height": 8.15,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 48,
+			"what": "small wooden pavilion with windows of coloured glass, 13 m"
+		},
+		"lorien_screen_open": {
+			"path": "res://assets/house_parts/lorien/screen-open.glb",
+			"width": 5.3,
+			"depth": 0.24,
+			"height": 3.03,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 51,
+			"what": "open-work screen for the library under the boughs, 5 m"
+		},
+		"lorien_screen_slits": {
+			"path": "res://assets/house_parts/lorien/screen-slits.glb",
+			"width": 5.24,
+			"depth": 0.24,
+			"height": 2.08,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 52,
+			"what": "carved screen with slits for archers, 5 m"
+		},
+		"lorien_stone_basin": {
+			"path": "res://assets/house_parts/lorien/stone-basin.glb",
+			"width": 1.9,
+			"depth": 1.9,
+			"height": 1.05,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 53,
+			"what": "the white pedestal and silver basin of the mirror"
+		},
+		"lorien_stone_bench": {
+			"path": "res://assets/house_parts/lorien/stone-bench.glb",
+			"width": 1.9,
+			"depth": 0.496,
+			"height": 0.556,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 54,
+			"what": "white marble bench"
+		},
+		"lorien_stone_bridge": {
+			"path": "res://assets/house_parts/lorien/stone-bridge.glb",
+			"width": 16.14,
+			"depth": 5.1,
+			"height": 3.49,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 55,
+			"what": "white stone bridge, 16 m, its deck one rising curve and solid below, silver rails",
+			"walk": {
+				"width": 4.4,
+				"across": -0.01,
+				"top": 2.138,
+				"under": 0.812,
+				"level": [
+					-2.663,
+					2.663
+				],
+				"profile": [
+					1.281,
+					1.464,
+					1.779,
+					2.042,
+					2.138,
+					2.042,
+					1.779,
+					1.464,
+					1.281
+				]
+			}
+		},
+		"lorien_stone_fountain": {
+			"path": "res://assets/house_parts/lorien/stone-fountain.glb",
+			"width": 7.0,
+			"depth": 7.0,
+			"height": 3.9,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 56,
+			"what": "white marble fountain with a small pool, two bowls and silver leaves"
+		},
+		"lorien_tower": {
+			"path": "res://assets/house_parts/lorien/tower.glb",
+			"width": 10.1,
+			"depth": 10.1,
+			"height": 7.3,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 57,
+			"what": "small round tower over the gate, pale staves with narrow open windows"
 		},
 		"tharbad_low_wall_short": {
 			"path": "res://assets/house_parts/tharbad/low-wall-short.glb",

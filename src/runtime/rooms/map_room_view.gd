@@ -51,6 +51,13 @@ var bridge: bool = false
 var shape_back := Basis.IDENTITY
 var spiral_share: Dictionary = {}
 var deck_front: Dictionary = {}
+var roof_walk: RoofWalk = null:
+	set(value):
+		roof_walk = value
+		if value == null:
+			remove_meta(DrawnGround.WALKED_FLOOR)
+		else:
+			set_meta(DrawnGround.WALKED_FLOOR, value.height)
 var aloft: bool = false
 var tree_model: String = ""
 var frontage: int = 0
@@ -130,6 +137,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	name = "MapRoom_" + id
 	_catalogue = catalogue
 	play_zone = PlayZone.of(catalogue, id)
+	roof_walk = RoofWalk.of(catalogue, id)
 	_side_records.clear()
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_above(catalogue.layout, id)
@@ -214,22 +222,27 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var tint: Color = _tint
 	FrameBudget.begin(&"room.ground", id)
 	spiral_share = RoomAnchors.spiral(catalogue, id)
-	if not spiral_share.is_empty():
+	if roof_walk != null:
+		roof_walk.build(self)
+	elif not spiral_share.is_empty():
 		SpiralStairSteps.build(RoomGroundFrame.ground_node(self), spiral_share)
 	else:
 		MapTerrain.build(self, catalogue, patch, overlay)
 		BedStair.build(self)
 	TreeWordsJob.plan(self, catalogue, patch)
-	if spiral_share.is_empty() and StoreyRead.see_through(catalogue.layout, id, catalogue.drawn):
+	if roof_walk == null and spiral_share.is_empty() and StoreyRead.see_through(catalogue.layout, id, catalogue.drawn):
 		MapTerrain.see_through_floor(self, catalogue)
 	FrameBudget.end(&"room.ground")
 	if phases != null: phases.lap(RoomPhases.GROUND)
-	if aloft:
+	var flet := MallornFrames.flet_of(id) if aloft else {}
+	if not flet.is_empty():
+		MallornFlet.build(self, flet)
+	elif aloft:
 		RoomTrees.build_deck(self)
 	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)
 	side_steps.assign(across[0])
 	side_facts.face_spans = across[1]
-	if aloft and (tree_model.is_empty() or not RoomTrees.build_tree_model(self, catalogue, tree_model, BakedRooms.number(catalogue, id, "tree_platform"))):
+	if aloft and flet.is_empty() and (tree_model.is_empty() or not RoomTrees.build_tree_model(self, catalogue, tree_model, BakedRooms.number(catalogue, id, "tree_platform"))):
 		RoomTrees.build_tree(self, catalogue)
 	TrunkOutside.build(self, catalogue)
 	for side: int in range(4):
@@ -238,7 +251,7 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 	var closed: Dictionary = shell_facts.sides[side]
-	if bool(closed[ShellFacts.SEGMENTED]):
+	if roof_walk == null and bool(closed[ShellFacts.SEGMENTED]):
 		if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
 		FrameBudget.begin(&"room.sides", id)
 		RoomSides.build_segments(self, catalogue, side, closed)
@@ -277,41 +290,49 @@ func take_side(side: int, closed: Dictionary) -> void:
 	doors_away.append(bool(closed[ShellFacts.AWAY]))
 
 func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	if roof_walk != null:
+		return
 	FrameBudget.begin(&"room.tail")
-	RoomCliffs.build_corner_masses(self)
-	ChasmWell.build(self, catalogue)
-	RoomPlinths.build_terrace(self, catalogue, overlay)
-	FrameBudget.begin(&"room.soil")
-	SoilSkirt.build(self, catalogue, overlay)
-	FrameBudget.end(&"room.soil")
-	RoomTown.build_town(self)
+	var in_city: bool = MallornFrames.laid(id)
+	if not in_city:
+		RoomCliffs.build_corner_masses(self)
+		ChasmWell.build(self, catalogue)
+		RoomPlinths.build_terrace(self, catalogue, overlay)
+		FrameBudget.begin(&"room.soil")
+		SoilSkirt.build(self, catalogue, overlay)
+		FrameBudget.end(&"room.soil")
+		RoomTown.build_town(self)
 	build_quay_edges(catalogue)
 	WatchPlatform.build(self, catalogue)
 	build_vessel_rails(catalogue)
 	build_lamp()
 	if not miniature:
 		build_mouth_lights()
-	DeckJob.plan(self, catalogue, overlay)
+	if not in_city:
+		DeckJob.plan(self, catalogue, overlay)
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
 
 func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for direction: String in vertical_exits:
-		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
+		var beside := roof_walk.way_at(direction) if roof_walk != null else Vector3.INF
+		var stepped := roof_walk == null or (roof_walk.walked() and not beside.is_finite())
+		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
 			build_vertical_exit(direction, RoomExits.hidden_down(self, catalogue, entry, direction))
 			RoomExits.build_vertical_door(self, catalogue, entry, direction)
 		else:
 			var arrow: Label3D = way_arrow(direction)
-			arrow.position = WayShape.point(anchors["exit:" + direction]) + Vector3.UP * 0.35
+			arrow.position = (beside if beside.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP * 0.35
 			RoomGroundFrame.ground_node(self).add_child(arrow)
 		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
 			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
 		elif anchors.has("exit:" + direction):
 			RoomExits.build_way_out_label(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
-	build_way_fills()
-	RoomWindows.build(self, catalogue)
-	PathClimbs.build(self, catalogue)
+	if roof_walk == null or roof_walk.walked():
+		build_way_fills()
+		RoomWindows.build(self, catalogue)
+		PathClimbs.build(self, catalogue)
 	if phases != null: phases.lap(RoomPhases.WAYS)
 	WayObject.hang_all(self, id, catalogue, overlay)
 	if RoomArea.built_interior(self):
@@ -548,16 +569,31 @@ static func envelope_place(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 	return str((envelope as Dictionary).get("place", "")) if envelope is Dictionary else ""
 
 static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, miniature: bool, aloft: bool) -> Array:
-	var result: Array[Dictionary] = []
+	var layout: MapLayout = catalogue.layout
+	var result: Array[Dictionary] = steps_across(catalogue, id, miniature)
+	if result.is_empty():
+		return [[{}, {}, {}, {}] as Array[Dictionary], []]
 	for side: int in range(4):
-		result.append({})
+		if not result[side].is_empty():
+			var gate: Dictionary = gate_against(layout, id, side)
+			if not gate.is_empty():
+				result[side]["gate_hold"] = gate_hold(layout, id, side, gate)
+			var openings: Array[Vector3] = step_openings(catalogue, id, side, result[side])
+			if not openings.is_empty():
+				result[side]["openings"] = openings
+	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, layout.in_open_space(id))
+	RoomTrees.mark_tree_steps(result, catalogue, aloft)
+	return [result, spans]
+
+static func steps_across(catalogue: MapCatalogue, id: String, miniature: bool) -> Array[Dictionary]:
+	var result: Array[Dictionary] = [{}, {}, {}, {}]
 	var layout: MapLayout = catalogue.layout
 	var open: bool = layout.in_open_space(id)
 	if not (layout.has_elevation() or layout.has_land()) or (miniature and not open):
-		return [result, []]
+		return [] as Array[Dictionary]
 	var own: float = layout.ground.open_lift(id) if open else layout.ground.raise_of(id)
 	if (ElevationRead.on_grid(layout, id) or layout.ground.on_slope(id)) and not open:
-		return [result, []]
+		return [] as Array[Dictionary]
 	for side: int in range(4):
 		var step: Dictionary = catalogue.layout.ground.across(id, side).duplicate()
 		if step.is_empty():
@@ -573,23 +609,20 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 		if bool(step["face"]):
 			step["relief"] = catalogue.layout.ground.relief(other)
 		result[side] = step
-	for side: int in range(4):
-		if not result[side].is_empty():
-			var gate: Dictionary = gate_against(layout, id, side)
-			if not gate.is_empty():
-				result[side]["gate_hold"] = gate_hold(layout, id, side, gate)
-			var openings: Array[Vector3] = []
-			var neighbours: Array = layout.beside(id, side).duplicate()
-			if not neighbours.has(result[side].get("room", "")):
-				neighbours.append(result[side].get("room", ""))
-			for neighbour: Variant in neighbours:
-				openings.append_array(openings_of(catalogue, id, side, str(neighbour)))
-			openings.append_array(own_openings(catalogue, id, side, result[side]))
-			if not openings.is_empty():
-				result[side]["openings"] = openings
-	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, open)
-	RoomTrees.mark_tree_steps(result, catalogue, aloft)
-	return [result, spans]
+	return result
+
+static func step_neighbours(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array:
+	var neighbours: Array = catalogue.layout.beside(id, side).duplicate()
+	if not neighbours.has(step.get("room", "")):
+		neighbours.append(step.get("room", ""))
+	return neighbours
+
+static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array[Vector3]:
+	var openings: Array[Vector3] = []
+	for neighbour: Variant in step_neighbours(catalogue, id, side, step):
+		openings.append_array(openings_of(catalogue, id, side, str(neighbour)))
+	openings.append_array(own_openings(catalogue, id, side, step))
+	return openings
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	for gate: Dictionary in layout.sized_portals():
@@ -673,8 +706,8 @@ static func opening_centre(layout: MapLayout, pieces: SidePieces, ways: BakedEdg
 	var theirs: Vector2 = layout.rect_of(across).get_center()
 	var at: Array = window["at"]
 	if side % 2 == 1:
-		return (theirs.x - mine.x) * Grid.SIZE + float(at[0])
-	return -(theirs.y - mine.y) * Grid.SIZE - float(at[1])
+		return (theirs.x - mine.x) * Grid.SIZE + float(at[0]) * layout.rect_of(across).size.x
+	return -(theirs.y - mine.y) * Grid.SIZE - float(at[1]) * layout.rect_of(across).size.y
 
 static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary) -> Vector3:
 	var across: String = gate["room"]
@@ -693,6 +726,8 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
 	var anchor: Dictionary = anchors["exit:" + direction]
 	well.transform = WayShape.frame(direction, anchor)
+	if roof_walk != null:
+		Placement.settle(well, roof_walk.height(well.position), well.position.y)
 	ground.add_child(well)
 	var stairs := Node3D.new()
 	stairs.name = "Pieces"
@@ -736,7 +771,7 @@ const TREE_CROWN: float = 4.4
 
 func face_material(leaves: bool = false, cliff: bool = false) -> ShaderMaterial:
 	if leaves:
-		return Palette.shade(null, kit_tint * FACE_LEAVES, kit_saturation, 0.0, Palette.DETAIL_NONE)
+		return Palette.shade(null, kit_tint * PlantColours.calmed(FACE_LEAVES), kit_saturation, 0.0, Palette.DETAIL_NONE)
 	var shell: ShaderMaterial = RockMass.shell_face(_catalogue, id)
 	if shell != null:
 		return shell
@@ -753,6 +788,8 @@ func _notification(what: int) -> void:
 		edge_layer.release(self)
 
 func floor_drawn() -> bool:
+	if roof_walk != null:
+		return roof_walk.walked() and is_visible_in_tree()
 	if ground == null or not is_instance_valid(ground):
 		return false
 	var surface := ground.get_node_or_null(RoomAttach.GROUND_NODE) as Node3D
@@ -860,7 +897,8 @@ func build_boundary(side: int, opening: bool, door: bool, across: Dictionary, no
 	shell.add_child(surface)
 	wall_groups.append(surface)
 	surface.set_meta("plane_center", normals[side] * Grid.SIZE / 2)
-	RoomSides.build_side(self, side, opening, door, shell, surface, across, nobody)
+	if roof_walk == null and not MallornFrames.laid(id):
+		RoomSides.build_side(self, side, opening, door, shell, surface, across, nobody)
 
 var soil: Dictionary = {}
 

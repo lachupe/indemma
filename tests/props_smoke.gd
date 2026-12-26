@@ -1280,8 +1280,9 @@ func check_cocoon_placement() -> void:
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
 		lowest = minf(lowest, (NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()).position.y)
-	check(lowest > 1.0 and lowest < 2.0, "The lowest cocoon hangs clear of the floor: %.2f" % lowest)
-	check(extent.end.y > 2.8 and extent.end.y < 3.3, "The web the cocoons hang from is overhead: %.2f" % extent.end.y)
+	var drawn_top: float = RoomCeilingScript.height_over(app.window.views.get("87"), app.catalogue, app.overlay, point)
+	check(lowest > PropSlots.HEAD_HEIGHT - 0.5 and lowest < drawn_top - 0.5, "The lowest cocoon hangs clear of the floor: %.2f" % lowest)
+	check(absf(extent.end.y - drawn_top) < 0.2, "The web the cocoons hang from is the drawn ceiling %.2f: %.2f" % [drawn_top, extent.end.y])
 	check(extent.size.x <= float(spec["footprint"]) * 2.0 + 0.1 and extent.size.z <= float(spec["footprint"]) * 2.0 + 0.1,
 		"The cocoons fit their footprint: %s" % str(extent.size))
 

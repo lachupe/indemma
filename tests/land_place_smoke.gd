@@ -16,6 +16,7 @@ func run() -> void:
 	check_file(good)
 	await check_states(good)
 	check_refusals(good)
+	check_split(folder)
 	print("Land place smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -115,10 +116,12 @@ func check_states(folder: String) -> void:
 	place.release()
 
 func check_refusals(folder: String) -> void:
-	var good: PackedByteArray = FileAccess.get_file_as_bytes(folder.path_join(LandPlaceFile.NAME))
+	var good: PackedByteArray = FileAccess.get_file_as_bytes(folder.path_join(LandPlaceFile.PART_NAME % 0))
 	var dir: String = folder.get_base_dir().path_join("damaged")
 	DirAccess.make_dir_recursive_absolute(dir)
 	check(LandPlace.open(dir) == null, "no file: no place and the far levels stay")
+	for index: int in range(1, 4):
+		_copy(folder.path_join(LandPlaceFile.PART_NAME % index), dir.path_join(LandPlaceFile.PART_NAME % index))
 	var cases: Dictionary = {
 		"short": good.slice(0, 40),
 		"cut": good.slice(0, good.size() / 2),
@@ -147,7 +150,44 @@ static func _with(bytes: PackedByteArray, at: int, value: int) -> PackedByteArra
 	out[at] = value
 	return out
 
+func check_split(folder: String) -> void:
+	var whole: LandPlaceFile = LandPlaceFile.open(folder.path_join(Made.LOSSY))
+	var split_dir: String = folder.path_join(Made.SPLIT)
+	var file: LandPlaceFile = LandPlaceFile.open(split_dir)
+	check(whole != null and file != null, "the split sample opens")
+	if whole == null or file == null:
+		return
+	var sizes: Array[int] = []
+	for index: int in range(4):
+		sizes.append(FileAccess.get_file_as_bytes(split_dir.path_join(LandPlaceFile.PART_NAME % index)).size())
+	check(sizes[1] > LandPlaceFile.HEAD and sizes[0] < FileAccess.get_file_as_bytes(folder.path_join(Made.LOSSY).path_join(LandPlaceFile.PART_NAME % 0)).size(), "the split sample holds tiles in more than one part")
+	check_eq(file.tiles().size(), whole.tiles().size(), "a split file holds the tiles of the whole")
+	for tile: Vector2i in Made.TILES:
+		var a: Array[Image] = whole.composed(tile, Made.all_laid(whole, tile), Made.lit_all(true))
+		var b: Array[Image] = file.composed(tile, Made.all_laid(file, tile), Made.lit_all(true))
+		check_eq(b.size(), Made.LAYERS, "a tile of a split file composes to all its layers")
+		if a.size() == b.size():
+			for n: int in range(a.size()):
+				check(a[n].get_data() == b[n].get_data(), "layer %d of tile %s is the same from parts" % [n, tile])
+	var gone: String = folder.get_base_dir().path_join("gone")
+	DirAccess.make_dir_recursive_absolute(gone)
+	for index: int in range(4):
+		if index != 1:
+			_copy(split_dir.path_join(LandPlaceFile.PART_NAME % index), gone.path_join(LandPlaceFile.PART_NAME % index))
+	check(LandPlace.open(gone) == null, "a missing part gives no place")
+	var spoiled: PackedByteArray = FileAccess.get_file_as_bytes(split_dir.path_join(LandPlaceFile.PART_NAME % 1))
+	_copy(split_dir.path_join(LandPlaceFile.PART_NAME % 0), gone.path_join(LandPlaceFile.PART_NAME % 0))
+	var handle: FileAccess = FileAccess.open(gone.path_join(LandPlaceFile.PART_NAME % 1), FileAccess.WRITE)
+	handle.store_buffer(_with(spoiled, 40, 3))
+	handle.close()
+	check(LandPlace.open(gone) == null, "a part that is not the part it stands for gives no place")
+
+static func _copy(from: String, to: String) -> void:
+	var handle: FileAccess = FileAccess.open(to, FileAccess.WRITE)
+	handle.store_buffer(FileAccess.get_file_as_bytes(from))
+	handle.close()
+
 static func _write(dir: String, bytes: PackedByteArray) -> void:
-	var handle: FileAccess = FileAccess.open(dir.path_join(LandPlaceFile.NAME), FileAccess.WRITE)
+	var handle: FileAccess = FileAccess.open(dir.path_join(LandPlaceFile.PART_NAME % 0), FileAccess.WRITE)
 	handle.store_buffer(bytes)
 	handle.close()

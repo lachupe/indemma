@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.quick_gate_support import REAL, TIERS, Scratch
+from tests.quick_gate_support import REAL, TIERS, ParallelSuite, Scratch
 from tests.status_support import board_writes, parent_board
 
 
@@ -482,11 +482,11 @@ class Gate(Scratch):
         self.assertEqual(done.returncode, 0, said)
         self.assertIn("python: 3 modules passed (3 modules, 0 failed", said)
         self.assertNotIn("quick_gate: part: ", said, "recording is off unless TEST_RECORD=1")
-        runs = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
+        runs = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m tests.python_test_timeout --plain" in line]
         self.assertEqual(sorted(line.split()[-1] for line in runs), ["test_one.py", "test_three.py", "test_two.py"])
         done = self.run_in("tests/run_all.sh", "test_two.py", "test_three.py", PATH=f"{shim}:{self.env['PATH']}")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        after = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m unittest" in line]
+        after = [line for line in (self.tmp / "python3.log").read_text().splitlines() if "-m tests.python_test_timeout --plain" in line]
         self.assertEqual(sorted(line.split()[-1] for line in after[len(runs):]), ["test_three.py", "test_two.py"])
         times = (self.repo / ".git/python-durations").read_text().split()
         self.assertIn("test_two.py", times, "the run's times are kept for the next one's order")
@@ -524,6 +524,16 @@ class AParentBoard(unittest.TestCase):
                               timeout=300)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(board_writes(board), [])
+
+
+def load_tests(loader, standard_tests, pattern):
+    return ParallelSuite(standard_tests, heavy={
+        "test_a_direct_run_with_a_simulated_main_failure_leaves_the_callers_board_alone",
+        "test_a_red_check_of_the_baked_world_waits_for_the_bake_and_any_other_red_still_fails",
+        "test_the_always_pair_runs_when_a_script_or_data_changed",
+        "test_gate_exit_uses_the_stored_main_verdict",
+        "test_a_gate_waits_for_its_token_and_a_package_member_takes_none",
+    })
 
 
 if __name__ == "__main__":

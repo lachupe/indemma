@@ -25,6 +25,8 @@ was written: a room may leave that set and never join it, unless it is new to th
 | `roof_model`, `icon_model`, `row_model` | whole named models | a house, a way in, a row beside the way | nothing until the parts beat the model side by side |
 | `roof_stays`, `icon_stays` | as above | orcish and troll places, forts, crypts, tree homes, tents, hives | nothing: not houses |
 
+The rows of `kit_portal` stand in `data/house_kit/outer_crowns.json` and in one file per batch under `data/house_kit/outer/`; a place stands in one of them only. The ratchet needs no line for a batch: rooms that leave an old drawer change nothing in it.
+
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
 
@@ -100,6 +102,41 @@ Such a leaf may list `finishes`, a colour for each metal it can be made of. The 
 the House of the Mirdain has a bronze and a silver pair of one model. A metal it does not list changes nothing, and no other leaf lists any. A secret door wears its finish like any other door; one without a finish keeps the grey of a secret leaf.
 Until it is found, the covered side shows the wall. Where the leaf itself is the cover, it is drawn without its finish.
 
+## Forts and towers of the open land
+
+`data/house_kit/forts.json` holds one entry per place: the room words it is built from (`from`) and its `shapes`, in metres. `"$BLENDER" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort` (`--only FILE` for one) models each shape stone by stone into one GLB,
+and a planked door in two hands. `python3 -m tools.house_lab.forts` then places them with their foundation, panes and door in `data/house_kit/outer/forts.json`; `--check` compares. After a new GLB run both, and `made` of its row in `parts.json` is its size.
+A key is a space, or a space and one way (`space:the-last-bridge-fortress|5567:east`) where a place has more than one outside. A place with `gem` stands on a gem's bed (`GemStand`), and that gem says `plan` in `data/overlays/gems_hand.json` and has no model or curtain wall of its own.
+The stones carry their wear, moss and rust as vertex tones over the scans that `parts.json` names (`fort_*`), and their distance in the tone's alpha: up to 0.5 near only, up to 0.9 also in the middle distance, above that at every distance. The walls behind the facing stones are of the last kind, so a fort keeps its shape and colour far off.
+A gate is always an opening in a block or a wall, and a hidden way is never drawn or written there.
+
+| Shape | Triangles near, middle, far |
+|---|---|
+| `old-watchtower` | 4,188, 2,592, 880 |
+| `ranger-house` | 10,336, 6,616, 568 |
+| `lone-lands-walls`, `-keep`, `-yard` | 55,882, 28,964, 9,080 together |
+| `river-fort` | 18,036, 9,728, 3,140 |
+
+`tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 740, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
+The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
+
+The bake levels the land under the plan's own size: `building_fronts.plan_boxes()` reads it from the built file of the forts and towers (`data/house_kit/outer/forts.json`) only, for every plan there with a `door_foot`; the homes of `outer_crowns.json` are not read by it (the bake stands those at their hand's own box). The footing of a plan with a plinth of its own is that plinth, sunk to the lowest land under it plus the game's foot sink (`ModelFooting.lay_foot()`); no crag of rock goes under it besides. A plan's new size therefore needs a bake before its foot meets the ground all round.
+What a plan holds under its doorstep is its `plinth`, which the footing leaves out: the doorstep stands on the ground and the plinth goes down into the slope. A plan on a gem's bed is sunk by the bed itself and has none.
+
+## The flets and the rampart of Caras Galadhon
+
+`tools/house_lab/lorien_parts.py` builds the parts in `assets/house_parts/lorien/` without Blender (FEAT.751): `python3 -B -m tools.house_lab.lorien_parts --out assets/house_parts/lorien`.
+The bole and the crown are cut from the installed mallorn, 1.6 times as large; the bole is thicker and rounder up to 26 m. The deck stands beside the bole, one room of 16 m, on arms from it. A step rises 0.18 and turns 4.5 degrees.
+The rampart is a stretch of 16 m with its foot on Y = 0 and the outside at +Z: walk at 4.5, crest at 5.62, bed of the fosse at -6.55, water at -6.12. The stretches a to d share the shape of their ends, so any order closes; each has blades of grass and a `-far` form. A shader bends them to the ring (`curved_run.gdshaderinc`).
+The stretch `a` carries the gate: its skin is cut before both ends of the passage, as wide as the front (`FRONT_HALF`). `gate-landing` is all the stone (an upright front with cheek walls at each end, the lane, the landing, the bridge), `gate-frame` the timber of the passage, `gate-far` both as plain faces beyond 75 m, `gate-leaf` one leaf of the Great Gates.
+Crowns change at 48 m (`mallorn-crown-mid`) and 250 m (`-far`). A tree of the forest is a real tree up to 190 m, then one of eight pictures of the mallorn (`tools/house_lab/lorien_pictures.py`), then a rolling canopy in haze.
+
+`tools/house_lab/lorien_city.py` writes where everything stands: `python3 -B -m tools.house_lab.lorien_city` makes `data/house_kit/lorien_city.json` (land, wall, stream, trees, forest) and `data/house_kit/mallorn_frames.json`.
+The second table is the short one: `frames` names each map frame the city is drawn round, where its middle lies, how far down the lawn is and which land it replaces; `flets` gives each room on a platform its bole's corner and its rail, with the room's words that call for one.
+In the same table `laid` names the rooms whose floor, walls and rails are parts of the city: the game draws no floor, side or prop of their own and the bake no side piece. `gates` hangs a way's own door in a gate of the city (`WayObject` draws it, open or shut as the door is), `walks` gives the stops of one who walks between two rooms. `clear` lists the ground of the room behind the gate that the lane's inner end takes: no prop, bush or tree stands there. The wall's line, the gate and the bridge follow from the middles of the rooms 21954 and 21955 (`BRIDGE_ROOM`, `GATE_ROOM`): a room's middle lies at its whole coordinate.
+`MallornCity` (a child of `InstanceSurround`) draws the city for those frames, `MallornFlet` the deck, arms and rail of a room; `CityBatches` reads the table on a thread. No bake is needed for any of the three.
+A platform's rail opens at each way out. A bridge carries its curve in the deck: no part of the city is an arch, and the gate is post and lintel.
+
 ## The houses of Rivendell and the Grey Havens
 
 `tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.
@@ -116,7 +153,15 @@ The three rows say `even`: a front of smooth plaster is one coat, so its bays, d
 A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, and an end standing square on the front shows through the next bay's face as a hairline.
 `pier`, `arch`, `balustrade-post`, `band`, `band-corner` and `eave-strut` are laid by nothing yet: the bake has no fact that says a court's walk is roofed.
 
-Each file carries one material with one picture and one normal map, like the elven gate: the wall drawer gives a mesh one material, so stone, window oak and pane share the picture. The normal map is worked out of the picture itself (`bent()` in `dwarven_gates.py`): carving, plaster and wood grain catch the light. How rough a part is, is one number, 0.8. The vine, the leaves and the band of the
+## The streets of Tharbad
+
+`streets` in `data/props/wall_kits.json` dresses the walls of Tharbad's own space, and no space inside it (the dungeons, the warehouse, the yard): the closed stone sides of its open street rooms, and the walls of its roofed buildings, whether a wall one owns between two rooms or a lone wall. A house named in the row's `houses` gets `tharbad_house` (stone with window pieces), everything else `tharbad_town` (the same stone, no window, tinted to the town wall), so a side that is the town wall, or has open air, rock or another wall behind it, never carries a window. `keeps` names the two river gate rooms (11590, 11598), whose walls stay as they were. A new house of the town is named in `houses`; nothing else changes. The twin in `found_gd` reads neither table.
+
+Both kits lay `street-gate` (`tools/blender/tharbad_wall_parts.py --part street-gate`: two piers under a flat lintel, a square opening 2.0 wide and 3.0 high, 0.6 deep, centred on the side line) for their gate. The Chief of Thieves' mansion wears `tharbad_town` through a hand `wall_kit` on 11568 (`tools/place_by_hand/tharbad_yard_kit.json`; the field is `wall_kit` in `overlay_schema.gd` and `overlay_check.py`), so its rooms 11568 to 11572, one house, have stone walls and a square gate where the yard meets its door. An outer crown (`data/house_kit/outer_crowns.json`) frames the way into its space with its own wall: the edge step (`kit_face.framed()`) lays no gate piece there and records the crown's plain `opening`, and the side pieces step (`bake/side_pieces/crown_cells.py`) lays no stone on a closed border that faces a cell a crown fills.
+
+The raised pavement of a street room follows the lane profile of `data/house_kit/street_widths.json` up to the lane's kerb. Where that leaves a plate (the kerb more than one strip width, 1.65 m, further in than the ordinary kerb at the wall, anywhere along the room) and the profile names no house at that flank in `fronts`, the flank keeps the ordinary strip: 1.65 m wide, kerb at the wall, flat on the room ground (`StreetDressing.keeps_width()`, `flank_edge()`). A flank cannot be listed by hand; rooms trimmed to their lane have no plate and are unchanged. The ground shader gets the same fact as `kept_sides`; a lane kept on both flanks is not given to it as `street_widths`.
+
+Each file carries one material with one picture and one normal map, like the elven gate (the corner names the wall's extracted picture by `uri` and carries none, so the two share one texture): the wall drawer gives a mesh one material, so stone, window oak and pane share the picture. The normal map is worked out of the picture itself (`bent()` in `dwarven_gates.py`): carving, plaster and wood grain catch the light. How rough a part is, is one number, 0.8. The vine, the leaves and the band of the
 arch are laid out of the kit's own `gate-open`, lightened to the white of the stone, and so is the fine grain of the plain stone; its soft clouds and the wood are drawn by the script. `closed_solids.py` beside it fills faces round holes and turns every solid outward.
 
 | Part | Size | Stands |
@@ -187,6 +232,12 @@ that hangs high over a hill path stays. The houses of men (`bree_crowns.py`, `ci
 face meets such a room stands plain, without its window or timber frame. A plot house carries the higher floor of each side in its design name (`bake/edges/plots.py`, `bake/edges/plots_beside.py:higher_sides`),
 so `tools/house_lab/plot_houses.py` builds the roof that respects it. The name knows the side, not the stretch: a room that meets a part of that side, or its corner alone, counts for all of it. A room over the house itself is no matter of this rule but of `capped`.
 `tools/roofs_through_floors.py` names every house of the baked map, of any people, whose roof still stands over such a floor.
+A house the plans leave out (a half-size one, or any room without a plan) gets the older lid, whose eaves and gable ends reach 1.3 m past a free side. The bake writes each cluster's `eaves` (`eave_reaches`: a joined side, a room beside that stops the eave, or a room on the cell above shuts a side);
+the game redraws them for rooms drawn in a place (`MapRoof.drawn_eaves()`, rooms beside on the same storey) and then, for every room of every older lid, shuts a side again where a room whose floor stands 0.5 to 2.5 storeys over its own floor meets the strip the overhang would cover
+(`MapRoof.shut_over()`, `MapLayout.stands_over_reach()`, floors from `MapLayout.floor_height()`, so a bridge raised on the same storey counts as well as a room one storey up). The strip is the side's overhang, widened along an end only where the side at that end is open too, since only there does the roof run past the wall;
+sides that a room meets over their own length are shut first; then a room met by a corner alone shuts the first side (west, north, east, south) whose widened strip reaches it, and the next side then no longer reaches into that corner. The census (`tools/roofs_through_floors.py`) measures the overhang, the verge boards and the spires of such a lid against every room beside the house with the sides the game ends with, and
+`--eaves-by-ground-only` shows the sides the bake and the game drew before this rule. A room that belongs to a planned house but has no plan row of its own is left to the plan. `tests/roof_clear_of_upper_rooms_smoke.gd` asks every cluster of the baked map for its settled sides and fails on any open side whose strip meets such a room.
+A wall of a worked room that stands lower than its ceiling (the wall of a half-size house beside it) is met by the ceiling's skirt over its whole height, so no slot lets the roofs beyond show. `MAX_SKIRT` still caps the skirt in natural rooms and on an open side of a worked room, where a low rail must stay open (`RoomCeiling.skirt_start()`).
 The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables, as `deep` as they are, so the gable's foot reaches down to the wall. A corner post taller
 than its walls does not count as the side's wall (`SidePieces.own_wall_top()`): the roof rests on the post, and the head closes the slot over the walls between;
 a plan without one is timber framed and gets a beam. A building's wall keeps its full height beside a terrace: the parapet belongs to the terrace's open sides (`LOWERED` in `bake/edges/kit_face.py`).
@@ -279,7 +330,7 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
-outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The one plan is Bree's East Gate tower:
+outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc; no far form: Tharbad has no small-town row, its gem is a composed icon). Bree's East Gate tower:
 `tools/house_lab/bree_crowns.py` writes it with the crowns, `gate_tower.py` lays the round tower (stones, iron bands, slits, sacks, open top with a
 railing at 117647's floor) and `guardhouse()` the low house of 117641, 117642 and 117643. The tower stands in the south-west corner of its cell, set into
 both house walls; a spur of its own stone, 6 m high, runs from it to the town wall on the cell's east side.
@@ -299,6 +350,20 @@ Tharbad's walls are the cut stone of `assets/house_parts/tharbad/`, made by `pyt
 
 `south-gatehouse` (14.9 x 11.7 x 7.6 m, finish `city_masonry`) and the two `south-gate-leaf-left`/`-right` (2.0 x 3.3 m each, oak with iron bands, no light between planks or at the joint) are Tharbad's south gate, made by `python3 -m tools.house_lab.south_gate --out assets/house_parts/tharbad`: two towers 5 m wide and 10 m to the parapet over a battered foot, a deep vaulted passage 4.0 m wide and 5.5 m high with a fixed timber head above the leaves with dressed voussoirs and a rib, a bridge block with a plain plaque and a lower parapet, joining the ring's wall on both sides: the passage width and the gap the ring leaves (4.2 m, its ends 0.1 m inside the towers, no kit gate piece, no lintel wall) are one row, `data/props/hand_gatehouse.json`, read by `bake/inputs/hand_gatehouse.py`, `south_gate.py` and `bree_crowns.py`. `WayObject.frame_node()` draws the gatehouse and `leaf_node()` hangs the two leaves, both named by the row of `gate_models` in `data/house_kit/bree_crowns.json`; they open and close with the way. The engine cuts their levels of detail (`ModelMeshes.leveled()`, PERF.42).
 A face whose slot (UV2.x) is 0.3 has its joints drawn by the shader: UV0 is metres along the wall and up it, and the finish's `blocks` in `data/house_kit/materials.json` is the mean length and the height of a stone.
+
+Ingrove, the Beorning village of the Vale, has its own line in `assets/house_parts/vale_village/` (gate assembly `ingrove`): `blender -b -P tools/blender/vale_green.py -- --out FOLDER`
+draws the one picture (thorn and ivy mats, sprays, four blossoms, moss, grass, bark) and its normals, with the leaf stage of `bree_line.py`, and `python3 -m tools.house_lab.ingrove_props --green FOLDER` presses them into the pack (colour as PNG of 256 tones, normals as JPG of 1024); `python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village`
+models the parts. The living wall is a closed body about 3 m deep, thorns and briars outside, ivy, moss and flowers inside; its three runs of 16/3 m (three to a cell's side) share one end section and one box, so any two meet, and
+the sprays across a joint are cut on it from one shared seed, each neighbour drawing the other half. `corner` is the same body bent through a quarter turn and stands as the assembly's `tower`. The gate is as wide as one run, so that one run hides it. It has no posts: two shoulders narrow the wall to the depth of its leaves, and a leaf is living wall on both faces. Each part has a middle and a far body (`_LOD1`, `_LOD2`: about 780 and 230 triangles a run against 3139) with the same closed heart, so runs of two levels still meet.
+A piece's `lod` row in `imported_pieces.json` holds for whatever draws its file: `NatureMeshes` for a prop, `CaveKit.loaded()` for a wall line and a gate (`ImportedPieces.leveled_row()`).
+The guardroom 9549 and the smithy 9552/103304 are log houses as the others are; the Watchtower 9550 is the tree with platform and ladder the game draws for any lone room up a tree. An open room up a tree is no roof walk of the house below it (`plot_house.roof_walk()`), and rooms at full height that fill one cell together are one plot house (`fill_one_cell()`).
+`python3 -m tools.house_lab.ingrove_props` makes what stands in the streets, each with its own picture: the round stones of Bear's Way with the black bear of 9572 laid in them, the fountain's basin, the
+bear trap, the training ring, the archery range, a clothes line and flower beds. They stand where the hand's rows of `data/overlays/readings.json` say.
+The houses of the Beornings are the plot houses in logs: `data/house_kit/log_houses.json` gives each house its roof's axis, ends, pitch, wear and the sides that see no open air; `tools/house_lab/log_houses.py` puts
+notched logs (`vale_log`), a field-stone foot, shutters and gables in the place of the timber frame, and `tools/house_lab/log_parts.py` models the logs and one thatch a house (`vale_thatch_*`), each with a middle and a far level. The middle and the far body of a thatch are closed; its near straw is open only along the cut edge at eaves and verges.
+After a change run `python3 -m tools.house_lab.log_parts` and `python3 -m tools.house_lab.plot_houses NAME...`. A Beorning design that is not in the table is refused by name: give it a row and model its thatch.
+`python3 -m tools.house_lab.vale_view --out tools/house_lab/vale_ring_view.json` writes the scene `ring_view.gd` draws (`--scene=res://tools/house_lab/vale_ring_view.json`). The eighth number of a view turns the
+gate's leaves, `trees` stands installed trees with the game's own levels, and `CHECK piece` prints the triangles of every level.
 
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
@@ -338,6 +403,13 @@ its own rubble or timber.
 The house stands on the storey of its way out. A loft, bedroom or cellar drawn at the same cell is another storey (`authored_storey`), never a neighbour; a bedroom
 above gives the house a second storey, a loft does not. Where the layout makes one building of a house and rooms that are none of it, the
 house's `leaves` row names its own `rooms`; the others keep their lid. A room whose text says it has no windows gets none.
+
+A roof the player walks is a room of its own over the house. `data/house_kit/roof_walks.json` holds one row a room: `form` (`hip`, `planks`, `cap` on a worn brick drum of the tower's own size (courses, a corbelled edge, no wall above the falls), `air` for a room that is only a fall), `rise`, `body`
+(the storey its plain walls start at, so a cell without a house is not hollow), `beams` (a side with a timber crossing over a street), `ladder`, and `ways` (where the arrow of a way beside the roof stands).
+`RoofWalk` (`src/runtime/houses/roof_walk.gd`) draws it and gives its height and its routes; figures, ghosts and the ground query ask it. The house below takes its roof from `walked` in `plot_houses.json`:
+`walkhip` (slate at the kit's lowest pitch, hipped) or `walkplanks` (flat, no parapet), with no chimney and no dormer, always under the walked surface (`tests/test_roof_walk.py`). Its lid stays while a walker stands on it.
+The bake lays no wall, gate or parapet on the sides of these rooms (`side_frames.on_walked_roof`), so an edge the text lets you fall from is open.
+A roofed house under an open room that no `walked` row names still gets no plot house.
 
 Rooms of a town that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. They cover at most two cells and
 fill one rectangle, else the step stops. The house is built as one room of that rectangle. Its design holds each room's own tiles (`1.0.1x2` covers one by two), and
@@ -382,7 +454,7 @@ the way rows, and its side to the house's key, which the row of such a house in 
 **A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
 no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
 both faces of the way. A way that one side alone hides, or that the words of one room alone name, counts as known once the player was in the room that shows it. Then, and once found, the side
-is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone. The wall asks `HouseDoor.walled_up`, which also wants a house that lays a wall there, planned or under a kit roof (`HouseDoor.house_on`): without one, without a course or under
+is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone. The wall asks `HouseDoor.walled_up`, which also wants a house that lays a wall there: planned, under a kit roof, or a room inside a house model (`HouseDoor.house_on`): without one, without a course or under
 a made model, or on the far face of a way into another frame, the hole stays and keeps its cover. Props and lamps keep clear of the door in every state, so that nothing shifts when it is found (FIX.1284).
 
 **Under a kit roof.** The walls below an elven roof are the side step's kit pieces, not a plan's. There `ClosedBays` closes the side: the doorway and the half panels beside it go, and

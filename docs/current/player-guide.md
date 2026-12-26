@@ -48,7 +48,7 @@ about first and kept as a `.bak` file.
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
 | Top right | One strip along the top edge: the sound button, MUME's time, the link mark (a click connects, or cancels a waiting connection; while you are connected it offers **Disconnect**), the report flag and, in the corner, the gear of the **game menu**. The minimap lies under it, with the room grid and the magnifier (find a room) in its upper right corner, right below the gear, and the place picture under it (offline the time, weather and ground buttons stand left of the picture) |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
-| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve slots for skills, spells, commands and aliases (F1 to F12 as shipped), and a commands row; the followers' orders above when you have any |
+| Bottom middle | The target's line (in a fight: Flee, Look), the target and door you have selected, twelve slots for skills, spells, commands and aliases (F1 to F12 as shipped), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
 
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry

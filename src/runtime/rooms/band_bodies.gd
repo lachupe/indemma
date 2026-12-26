@@ -1,18 +1,15 @@
 class_name BandBodies
 extends RefCounted
-## Which body a band gets, and on how many workers (the native-bands experiment, 2026-10-09; RoomPlans):
-## - the C++ body (native/band_body/, NativeBands: RoomBands.band_body() and SideKindBands line for line, with the ground
-##   they read, GroundHeight.room_ground_at() and drawn_height()), behind a switch: `INDEMMA_NATIVE_BANDS=0|1` or
-##   `--native-bands`, else "fast rooms" (on by default). GDScript's band_body() stays the fallback: a band whose kit's table lacked a piece
-##   on the main thread is made again by it. The library is loaded here, at runtime
-##   (GDExtensionManager), so a checkout whose .godot never listed it works alike. On by default with "fast rooms"
-##   (FastRooms, 2026-10-10), so where it does not load (no .so, another OS, a web export: only Linux x86_64 is built)
-##   the game goes on with GDScript quietly, and FastRooms' start line is the one line that says why (native_missing()).
-##   INDEMMA_NATIVE_LIBRARY=res://... names another .gdextension to load (a test hook: a path that is not there is the
-##   missing library, tests/native_fallback_smoke.gd).
-## - the number of RoomPlans' workers, 1 to 3: `INDEMMA_PLAN_WORKERS=N` or `--plan-workers=N` (2 with fast rooms, else 1). Each
-##   takes a batch of rooms; what of a plan is GDScript's (the floor's arrays, every body without the switch) still runs
-##   one at a time under RoomPlans.lane (godot#124010); the C++ body never takes it.
+## The native library (native/band_body/, NativeBands: the room tiles' mesh arrays unpacked in C++, RoomFill) and the
+## number of RoomPlans' workers:
+## - the library is behind a switch: `INDEMMA_NATIVE_BANDS=0|1` or `--native-bands`, else "fast rooms" (on by default).
+##   GDScript unpacks the same arrays without it. It is loaded here, at runtime (GDExtensionManager), so a checkout whose
+##   .godot never listed it works alike; where it does not load (no .so, another OS, a web export: only Linux x86_64 is
+##   built) the game goes on with GDScript quietly, and FastRooms' start line is the one line that says why
+##   (native_missing()). INDEMMA_NATIVE_LIBRARY=res://... names another .gdextension to load (a test hook: a path that is
+##   not there is the missing library, tests/native_fallback_smoke.gd).
+## - the workers, 1 to 3: `INDEMMA_PLAN_WORKERS=N` or `--plan-workers=N` (2 with fast rooms, else 1). Each takes a batch
+##   of rooms; the laned jobs of a plan still run one at a time under RoomPlans.lane (godot#124010).
 ## Main thread only. What it found is kept in Engine's meta (NATIVE_META), as FrameBudget keeps its one, so the library is
 ## asked for and its warning given once a process.
 
@@ -31,7 +28,7 @@ const NATIVE_META: StringName = &"MumeNativeBands"
 ## Engine's meta that keeps why it would not load (native_missing()).
 const MISSING_META: StringName = &"MumeNativeBandsMissing"
 
-## Whether the switch asks for the C++ body: its own, or "fast rooms" (FastRooms) where its own says nothing.
+## Whether the switch asks for the library: its own, or "fast rooms" (FastRooms) where its own says nothing.
 static func native_wanted() -> bool:
 	return FastRooms.part_on(NATIVE_ENV, NATIVE_FLAG)
 
@@ -45,11 +42,11 @@ static func workers_wanted() -> int:
 		return FAST_WORKERS if FastRooms.wanted() else 1
 	return clampi(int(asked), 1, WORKERS_MOST)
 
-## The C++ body where the switch asks for it and the library loads; null otherwise (GDScript's body).
+## The library's NativeBands where the switch asks for it and it loads; null otherwise (GDScript unpacks).
 static func native_if_wanted() -> Object:
 	return BandBodies.native() if BandBodies.native_wanted() else null
 
-## The C++ body, loaded once a process; null where the library will not load (why: native_missing()).
+## The library's NativeBands, loaded once a process; null where the library will not load (why: native_missing()).
 static func native() -> Object:
 	if Engine.has_meta(NATIVE_META):
 		var kept: Variant = Engine.get_meta(NATIVE_META)
@@ -87,14 +84,8 @@ static func load_native() -> Object:
 		body = ClassDB.instantiate(&"NativeBands")
 		if body == null:
 			why = "NativeBands could not be made"
-	if body != null:
-		# C++ holds no kit name: its lists come from the GDScript consts (NativeBandConfig), and its band numbers are checked.
-		var unfit: String = str(body.call(&"configure", NativeBandConfig.spec()))
-		if not unfit.is_empty():
-			why = "the native library does not fit the GDScript bands (%s); tools/build_native.sh builds it anew" % unfit
-			body = null
 	if not why.is_empty():
 		Engine.set_meta(MISSING_META, why)
 		return null
-	print("native bands: %s" % str(body.call(&"version")))
+	print("native tiles: %s" % str(body.call(&"version")))
 	return body

@@ -4,13 +4,14 @@ render_mode cull_back, diffuse_burley;
 #define PALETTE_CROWN
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
-#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);
 uniform bool from_above = true;
+uniform vec3 through = vec3(0.0);
 uniform float in_the_way : hint_range(0.0, 1.0) = 0.0;
 
 global uniform float canopy_open;
+global uniform float water_light;
 global uniform vec4 storey_room;
 global uniform float storey_floor;
 
@@ -55,6 +56,7 @@ void fragment() {
 	NORMAL = mapped_normal(NORMAL, VERTEX, UV, UV);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.15;
+	EMISSION = ALBEDO * through * water_light;
 	if (crown.w > 0.0) {
 		BACKLIGHT = backlight;
 	}

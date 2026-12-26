@@ -219,11 +219,12 @@ static func ended_run(run: Vector2, half: float, low_carries: bool, high_carries
 	var high := half + WALL_CARRY if high_carries and run.y >= half - WALL_JOIN else minf(run.y, half - WALL_TAPER)
 	return Vector2(low, high)
 
-static func wall_foot(side: int, runs: Array, lane: Vector4, across: float = 1.0) -> float:
+static func wall_foot(side: int, runs: Array, lane: Vector4, across: float = 1.0, kept: bool = false) -> float:
 	if runs.is_empty():
 		return 0.0
 	if lane.y > 0.0 and side % 2 == int(lane.w):
-		return StreetDressing.HALF * across - StreetDressing.lane_edge(lane, 0.0, across)
+		var edge := StreetDressing.lane_edge(lane, 0.0, across)
+		return StreetDressing.HALF * across - (maxf(edge, StreetDressing.ordinary_edge(across)) if kept else edge)
 	return StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5
 
 static func paved(catalogue: MapCatalogue, id: String) -> Array:
@@ -237,6 +238,7 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 	var centres := Vector4.ZERO
 	var widths := Vector4.ZERO
 	var feet := Vector4.ZERO
+	var kept_sides := Vector4.ZERO
 	var found := false
 	for side: int in Grid.SIDES.size():
 		var walls := wall_pieces(view.shell_facts.sides[side], rect, side)
@@ -259,13 +261,19 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 				runs.append(ended)
 		spans[side] = runs
 		found = found or not runs.is_empty() or access.y > 0.0
-		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2]) * search.scale
+		var flank: int = 2 if street.w > 0.5 else 0
+		var kept := side % 2 == int(street.w) and StreetDressing.keeps_width(HouseKitCrown.street_profile(view.id), street, flank, signf(RectIndex.side_normal(side)[flank]), search.units[side % 2])
+		kept_sides[side] = 1.0 if kept else 0.0
+		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2], kept) * search.scale
 	if not found and street.y == 0.0:
 		return {}
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
 	if street.y > 0.0:
-		params["street_widths"] = street
-		params["street_bend"] = StreetDressing.lane_bend(search.catalogue, view.id)
+		var bend := StreetDressing.lane_bend(search.catalogue, view.id)
+		params["kept_sides"] = kept_sides
+		if kept_sides.dot(Vector4.ONE) < 2.0 or bend != Vector2.ZERO:
+			params["street_widths"] = street
+			params["street_bend"] = bend
 	return params
 
 static func floor_shader(cut: bool = false) -> Shader:
@@ -292,23 +300,29 @@ static func set_land_fact(material: ShaderMaterial, inputs: Dictionary, name: St
 		material.set_shader_parameter(name, inputs[name])
 
 static func warm_drawn() -> Array[Dictionary]:
-	var lifted := PackedFloat32Array()
-	lifted.resize(ReliefMaths.LIFT_AT + 10)
 	var warm: Array[Dictionary] = []
 	for terrain_type: int in WARM_FLOORS:
 		warm.append({"terrain_type": terrain_type})
 	warm.append({"terrain_type": 0, "land_sides": Vector4(1.0, 0.0, 0.0, 0.0)})
 	var drawn: Array[Dictionary] = []
 	for params: Dictionary in warm:
-		for arrays: Array in [GroundProducer.flat_arrays([Rect2(0.0, 0.0, 1.0, 1.0)], 0.0),
-				GroundProducer.relief_arrays(lifted, [], 0.0, PackedFloat32Array(), PackedFloat32Array())]:
-			var mesh := ArrayMesh.new()
-			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		for mesh: ArrayMesh in warm_floor_meshes():
 			var piece := MeshInstance3D.new()
 			piece.mesh = mesh
 			piece.material_override = ground_material(null, params)
 			drawn.append({"piece": piece})
 	return drawn
+
+static func warm_floor_meshes() -> Array[ArrayMesh]:
+	var lifted := PackedFloat32Array()
+	lifted.resize(ReliefMaths.LIFT_AT + 10)
+	var meshes: Array[ArrayMesh] = []
+	for arrays: Array in [GroundProducer.flat_arrays([Rect2(0.0, 0.0, 1.0, 1.0)], 0.0),
+			GroundProducer.relief_arrays(lifted, [], 0.0, PackedFloat32Array(), PackedFloat32Array())]:
+		var mesh := ArrayMesh.new()
+		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		meshes.append(mesh)
+	return meshes
 
 static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture: FloorPicture = null) -> void:
 	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)

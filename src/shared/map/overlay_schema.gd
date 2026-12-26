@@ -61,6 +61,7 @@ const FIELDS: Dictionary = {
 	"region": "name",
 	"biome": "name",
 	"masonry": "masonry",
+	"wall_kit": "name",
 	"dressed": "flag",
 	"culture": "culture",
 	"ground_color": "color",
@@ -149,8 +150,9 @@ const MATERIAL_TONES: Array[String] = ["pale", "dark", "grey", "red", "warm", "g
 const MATERIAL_CULTURES: Array[String] = ["dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit",
 	"orcish", "trollish"]
 const MATERIAL_STATES: Array[String] = ["ruined", "forgotten", "abandoned", "neglected", "worn", "defiled"]
-const MATERIAL_BASES: Array[String] = ["stated", "implied", "lore", "desc", "building", "region", "road"]
+const MATERIAL_BASES: Array[String] = ["stated", "implied", "lore", "desc", "building", "region", "road", "named"]
 const MATERIAL_ROOFS: Array[String] = ["timber", "stone"]
+const MATERIAL_ROOF_STONES: Array[String] = ["slate", "dark_slate"]
 const ENVIRONMENTS: Array[String] = ["interior", "outdoor"]
 const SKY_NAMES: Array[String] = ["open", "roofed", "underground"]
 const ROAD_STYLES: Array[String] = ["trail", "dirt", "gravel", "paved"]
@@ -230,7 +232,7 @@ const ENVELOPE_STRENGTH_MOST: float = 2.0
 const ENVELOPE_SIDE_EDGES: Array[String] = ["wall", "rim", "drop", "open"]
 const ENVELOPE_RECESSES_MOST: int = 6
 const ENVELOPE_DOORS: Array[String] = ["boulder"]
-const LAMP_KINDS: Array[String] = ["torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches"]
+const LAMP_KINDS: Array[String] = ["torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches", "great_fire"]
 const LAMP_FROM: Array[String] = ["north", "east", "south", "west", "northeast", "northwest", "southeast", "southwest",
 	"above", "below"]
 const SPACE_KINDS: Array[String] = ["dark tower", "tower", "gate", "keep", "temple", "barrow", "mine", "cave", "inn", "hut",
@@ -762,9 +764,11 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if not value is Dictionary or not str((value as Dictionary).get("kind", "")) in LAMP_KINDS:
 				return false
 			for part: Variant in value:
-				if not part in ["kind", "from", "dark", "origin", "evidence"] \
+				if not part in ["kind", "from", "dark", "night", "tint", "origin", "evidence"] \
 						or (part == "from" and not str(value[part]) in LAMP_FROM) \
-						or (part == "dark" and not value[part] is bool) \
+						or (part == "tint" and not (value[part] is String and str(value[part]).length() == 7 and str(value[part]).begins_with("#") \
+							and Color.html_is_valid(value[part]))) \
+						or (part in ["dark", "night"] and not value[part] is bool) \
 						or (part in ["origin", "evidence"] and not value[part] is String):
 					return false
 			return true
@@ -863,7 +867,8 @@ static func valid_materials(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
 	var lists: Dictionary = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES,
-		"culture": MATERIAL_CULTURES, "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "floor_look": ["grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels"]}
+		"culture": MATERIAL_CULTURES, "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES,
+		"floor_look": ["grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels"]}
 	for part: Variant in value:
 		if lists.has(part):
 			if not value[part] in lists[part]:
@@ -1137,7 +1142,7 @@ static func exact_hand_error(line: Dictionary) -> String:
 	return ""
 
 const BAKED_KEYS: Array[String] = ["prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make",
-	"size", "state", "also", "amount", "on"]
+	"size", "state", "also", "amount", "on", "faded", "few"]
 const BAKED_AMOUNTS: Array[String] = ["one", "few", "many", "covers", "littered"]
 
 static func valid_baked(entry: Variant) -> bool:
@@ -1154,6 +1159,8 @@ static func valid_baked(entry: Variant) -> bool:
 	if baked.has("amount") and not str(baked["amount"]) in BAKED_AMOUNTS:
 		return false
 	if baked.has("on") and (not baked["on"] is String or not PropNames.has_kind(PropNames.kind_of(str(baked["on"])))):
+		return false
+	if ["faded", "few"].any(func(key: String) -> bool: return baked.has(key) and not baked[key] is bool):
 		return false
 	return not baked.has("n") or (finite_number(baked["n"]) and float(baked["n"]) >= 1.0 and float(baked["n"]) <= 99.0)
 

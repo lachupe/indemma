@@ -198,10 +198,14 @@ func run() -> void:
 	hud.layout()
 	await process_frame
 	var edge: float = hud.screen.x - Hud.EDGE_PAD
+	var purse_rect: Rect2 = hud.status_corner.purse_money.get_global_rect()
+	var progress_rect: Rect2 = hud.status_corner.progress_row.get_global_rect()
 	check(absf(hud.system.get_rect().end.x - edge) < 0.5 and absf(hud.stats.get_rect().end.x - edge) < 0.5
-		and absf(hud.mode_row.get_rect().end.x - edge) < 0.5, "system strip, modes and figures share the right edge")
-	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > hud.stats.position.y,
-		"bottom up: system strip, modes, OB/DB/PB")
+		and absf(purse_rect.end.x - edge) < 0.5 and hud.mode_row.get_global_rect().end.x <= purse_rect.position.x + 0.5,
+		"system strip, purse money and figures share the right edge, modes left of purse money")
+	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > progress_rect.position.y
+		and progress_rect.position.y > hud.stats.position.y,
+		"bottom up: system strip, modes+purse, XP/TP bars, OB/DB/PB/Arm")
 	check(hud.mode_row.get_parent() == hud.status_corner.rows and hud.mode_row.visible, "the modes stand on their own row, shown with the figures")
 	# ADR 0191: the troubles' column reaches from the minimap's foot down to the figures, its used rows at the foot; the
 	# notices stand over those rows (FIX.750).

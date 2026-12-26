@@ -10388,179 +10388,6 @@
 			]
 		},
 		{
-			"id": "meshy-orcish-generated-2026-10-08",
-			"name": "Meshy AI: orcish props (a barricade, an archway of skulls, a firepit, a pallet, a fur bed, a weapon rack, a pyramid of skulls, a Red Eye banner, a heap of loot, a cauldron, an iron cage, an altar)",
-			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana) from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2)",
-			"url": "https://www.meshy.ai",
-			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
-			"attribution_required": false,
-			"imported_formats": [
-				"glb",
-				"jpg"
-			],
-			"added": "2026-10-08",
-			"notes": [
-				"Stage 1 (walls and openings): two pictures at 3 and two image-to-3D at 15; jobs storage/meshy/props-orc/<name>; pictures orc/props/barricade and orc/props/skull-arch in the library, with their prompts.",
-				"Stage 2 (the commonest orc props, docs/meshy_moria.md F1, F8, F10, F11, F14, F15, F17, F20, F22, F28): ten pictures at 3 and ten image-to-3D on meshy-t2 at 15, 180 credits; every picture and every model kept. Pictures orc/props/<name> in the library.",
-				"2026-10-09: the orc table (F5), a picture at 3 and image-to-3D at 15.",
-				"2026-10-09: bunks (F9) and a stool (F7), two pictures at 3 and two image-to-3D at 15.",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/orcish-generated.json."
-			],
-			"imported": "assets/props/meshy-orcish",
-			"files": [
-				{
-					"path": "assets/props/meshy-orcish/Altar_Black.glb",
-					"bytes": 238084,
-					"sha256": "b857419e193bdd62017066e5d7798e8729f3cd7e42cc523cebcdd09b62c872d6"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Altar_Black_Image_0.jpg",
-					"bytes": 124809,
-					"sha256": "992073b935e720a28c3e08d9427f8793d741c64cac14a90afbb4173f7ac84c49"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Banner_Red_Eye.glb",
-					"bytes": 252916,
-					"sha256": "cb2e628da2e0da0221bd0bc2be8e8da8240bff10287f163b68c0ac4747ed6f6d"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Banner_Red_Eye_Image_0.jpg",
-					"bytes": 137517,
-					"sha256": "dc368674ebb3a0fc394cd56b7e9a9ea1e1a9c7cfbba30f77cce024d034dd2c59"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Barricade_Stakes.glb",
-					"bytes": 228112,
-					"sha256": "e660dfa7fd0c1d8f95491cd74d3a56bb08bc38280336f2d62cd58c4f04021353"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Barricade_Stakes_Image_0.jpg",
-					"bytes": 108529,
-					"sha256": "09cbde6868c88cb735b7fa1dd576c746440d1b5e1f38ab233345c6f33f4233b6"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Bunks_Hide.glb",
-					"bytes": 229548,
-					"sha256": "6d2ac39ef58ed3021e4e286aa464182dbdc523d83a188021e09e464e6f6a8703"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Bunks_Hide_Image_0.jpg",
-					"bytes": 90091,
-					"sha256": "8eea564d284440cf6fc7514f81f6acffb44fd860b0af2ff9a0c406d072ff0e1c"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Cage_Iron_Bars.glb",
-					"bytes": 320876,
-					"sha256": "3384310cef83c2e3100b7f0c1d734266c5426bd9e3ee5c1896cffa0ba7c0577e"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Cage_Iron_Bars_Image_0.jpg",
-					"bytes": 155619,
-					"sha256": "b55b7a09849daa047b6f69c1caa5aa3476cf379656eeca82df45a76b35d23eb5"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Cauldron_Black.glb",
-					"bytes": 264596,
-					"sha256": "1053238303c8ab3d0f61b826f40c131a7103be7e31d33b3e6a4a4657d537c690"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Cauldron_Black_Image_0.jpg",
-					"bytes": 139333,
-					"sha256": "e64369cfe5933b4ecc8b319117985da6cac80353139fe41e806562e76808601a"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Firepit_Skulls.glb",
-					"bytes": 231848,
-					"sha256": "439064d6b5b5359b59c448b620cac9d175811682a7c3b32ff3d024b9f286b0f6"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Firepit_Skulls_Image_0.jpg",
-					"bytes": 123965,
-					"sha256": "5fcc958dd756408f99d6a5ce665be123f2ea8ab28bf21940056240ba2cd7a3a8"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Fur_Heap.glb",
-					"bytes": 275968,
-					"sha256": "fe517ce1638c7e82021c16c546e204e53629f55d9da1bc0c3ff791610e10af4f"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Fur_Heap_Image_0.jpg",
-					"bytes": 157417,
-					"sha256": "72d18314261c8808189a58da201fa950be267ae59262eb8202dafbfc71faea31"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Junk_Heap_Loot.glb",
-					"bytes": 242644,
-					"sha256": "eb5e93a50b77adf027bb4c75e2cb1a9e10f4ce0a39d29cfa06a31063127addcd"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Junk_Heap_Loot_Image_0.jpg",
-					"bytes": 136230,
-					"sha256": "e2c04c9239d6b5a9656cf8f3a57a947c3c119bfb0a6755698cd44f30846a8978"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Pallet_Furs.glb",
-					"bytes": 222284,
-					"sha256": "84c9154072a4634a5004ce428d6da1440ebbb90afc6f62b327bb424093c98a66"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Pallet_Furs_Image_0.jpg",
-					"bytes": 98770,
-					"sha256": "1e2a36acfc3a54c0c5c00ba7916e58081a97ceb001100277efaf016a1434da95"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Skull_Arch.glb",
-					"bytes": 309464,
-					"sha256": "fa0809ca71e60da530e125218d11891f908005c4edbb60e1eaf4e95ce9910cd7"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Skull_Arch_Image_0.jpg",
-					"bytes": 190525,
-					"sha256": "88b12aa87088ec3660ab2f87c2d0c1657e4117a7c4d993985eb68fafe5a95c12"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Skull_Pyramid.glb",
-					"bytes": 276784,
-					"sha256": "2492ab41f9fb9e6d104fe8a5eb9d6f9e66fc25b42d5a3fca24bdb60fbbdc50f6"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Skull_Pyramid_Image_0.jpg",
-					"bytes": 167501,
-					"sha256": "d2e23b6c1aef470a732e025e0bac0b08058ef462ac61d22e74bc59c30fb235ec"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Stool_Crude.glb",
-					"bytes": 169116,
-					"sha256": "ef305dfda9efadc97726f09572538d768d88c87ddb264ffa53f6b3b765e497e1"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Stool_Crude_Image_0.jpg",
-					"bytes": 87281,
-					"sha256": "82a37ae54b30bfe1370d44b2b979c7ae1b4aaf9a37bbd412e66fa7d683dcab03"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Table_Rickety.glb",
-					"bytes": 258572,
-					"sha256": "4a65d73ecd8e8942adacca2af60f87de3ca38a79ea1fd4e9c7fcefb80d5b9208"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Table_Rickety_Image_0.jpg",
-					"bytes": 140722,
-					"sha256": "1c4c0de00771eebd03345c124932c177628557db1a139c826beb420ba3495d05"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked.glb",
-					"bytes": 253316,
-					"sha256": "5c445164fad664f0573e4535b39db1726fb73b30cb3669dc4bda86f560e3123a"
-				},
-				{
-					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked_Image_0.jpg",
-					"bytes": 141648,
-					"sha256": "cb5508458e2a3f6103e4a3bd53a1ee7580e37b8e2badcc3f3446d55361f1d037"
-				}
-			]
-		},
-		{
 			"id": "meshy-moria-east-gate-2026-10-09",
 			"name": "Meshy AI: the Great Gates of Moria and the marble stair before them; Durin's Tower and the tower of Durin's Chimney; the Graven Throne",
 			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana-2) from Indemma's prompts, the models by Meshy image-to-3D (latest)",
@@ -24264,13 +24091,13 @@
 			"files": [
 				{
 					"path": "assets/mountain/cave_stones_albedo_height.png",
-					"bytes": 40335895,
-					"sha256": "94dc1eb737e63d3351e558bc1536f77d8f4fb8c79c1e0e0d772aa6e5b3decc5b"
+					"bytes": 38554558,
+					"sha256": "8009a636bec59ba91147ed9ec677060765e7f7044d9ee80c295d58d2cb2ed1c4"
 				},
 				{
 					"path": "assets/mountain/cave_stones_normals.png",
-					"bytes": 31489613,
-					"sha256": "836da0557a66c0780ed7fe8c5f36dc0e135a3e2b98d75866407897ed2465250a"
+					"bytes": 30397385,
+					"sha256": "4fc13c97d9d8bf59f0a955683d9257c6afc447bcc1579f7c717ca4b1d1a36530"
 				}
 			]
 		},
@@ -33669,6 +33496,41 @@
 			]
 		},
 		{
+			"id": "house-parts-tharbad-street",
+			"name": "Stone street walls of Tharbad: wall, half wall, wall with a shuttered window, corner post, square gate",
+			"author": "modelled by the project with tools/blender/tharbad_wall_parts.py (Blender), in the stone picture of the house kit's medieval_blocks_03 layer (Poly Haven, CC0 1.0)",
+			"url": "https://polyhaven.com/a/medieval_blocks_03",
+			"license": "CC0 1.0",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/tharbad_wall_parts.py -- --out assets/house_parts/tharbad (never over an existing file; --part street-gate for the gate alone). Triangles: wall 60, half wall 60, window wall 216, corner 36, gate 160 (two piers and a lintel, an opening 2.0 wide and 3.0 high under a flat lintel, the width of the Inner Yard mansion's door)."
+			]
+		},
+		{
+			"id": "house-parts-lorien-flet",
+			"name": "Parts of Caras Galadhon: the flet with its rail, stair and lamp, the mallorns, the green wall with its fosse and gate, the white stone bridge, fountain and basin, the hall, the pavilion and the tower",
+			"author": "modelled by the project with tools/house_lab/lorien_parts.py; mallorn-bole, the crowns and the trunks are cut from the installed Tree_Mallorn.glb (meshy-trees-1119); mallorn-far.png is taken from the same tree and mallorn-leaves.png, mallorn-tree_mass.png and mallorn-bark.png are drawn by tools/house_lab/lorien_pictures.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/lorien",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien, and the same with lorien_pictures"
+			]
+		},
+		{
 			"id": "house-parts-rivendell-green",
 			"name": "The living green of Rivendell's great house: ivy, climbing roses, hanging vines, bed and box",
 			"author": "modelled and drawn by the project with tools/blender/rivendell_green.py and drawn_leaves.py (Blender)",
@@ -33687,6 +33549,40 @@
 			]
 		},
 		{
+			"id": "house-parts-fort",
+			"name": "The outsides of the forts and towers of the open land: the old watchtower and its planked door, the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/parts.json, pieces fort_*). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort"
+			]
+		},
+		{
+			"id": "house-parts-old-stone",
+			"name": "The old stone of the Dunedain's forts: wall bay, half bay, slit window, broken bay, gate, corner pier, battlement whole and ruined",
+			"author": "modelled by the project with tools/house_lab/old_stone_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/old_stone",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.old_stone_parts --out assets/house_parts/old_stone"
+			]
+		},
+		{
 			"id": "house-parts-bree-line",
 			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the palisade with its timber gate and post",
 			"author": "modelled by the project with tools/house_lab/ring_parts.py and hedge_parts.py; the leaf pictures drawn with tools/blender/bree_line.py (Blender 5.2.2)",
@@ -33702,6 +33598,25 @@
 			"added": "2026-12-23",
 			"notes": [
 				"green.png and green_normal.png are the hedge's leaves, modelled and rendered by the script; the other parts carry no picture and wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_line.py -- --out assets/house_parts/bree_line; python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line; python3 -m tools.house_lab.hedge_parts --out assets/house_parts/bree_line"
+			]
+		},
+		{
+			"id": "house-parts-vale-village",
+			"name": "Ingrove, the Beorning village: living wall, gate, logs and thatches of its houses, street stones, fountain basin, cage and yard",
+			"author": "modelled by the project with tools/house_lab/vale_parts.py, log_parts.py and ingrove_props.py; the leaf, blossom, moss and bark picture modelled and rendered by tools/blender/vale_green.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village",
+			"imported_formats": [
+				"glb",
+				"png",
+				"jpg"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Every leaf, blossom and bark is modelled and rendered by the script, no picture of another pack. The wall, gate leaf and shoulders carry the picture vale_green.png and its normal; the logs and thatches carry none and wear the scans of the houses (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/vale_green.py -- --out FOLDER; python3 -m tools.house_lab.ingrove_props --green FOLDER; python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village; python3 -m tools.house_lab.log_parts; python3 -m tools.house_lab.ingrove_props. The street, bear and prop pictures are drawn by ingrove_props.py from random numbers."
 			]
 		},
 		{
@@ -36234,6 +36149,259 @@
 					"path": "assets/texture_variants/characters/medium/creatures/tripo/Stoor_Riverfolk_Tripo_Image_0.jpg",
 					"bytes": 930363,
 					"sha256": "c3e7ada8569edef137b070d928cb0863217d37f5e501a992b2df9021a20baae0"
+				}
+			]
+		},
+		{
+			"id": "meshy-orcish-generated-2026-10-08",
+			"name": "Meshy AI: orcish props (a barricade, an archway of skulls, a firepit, a pallet, a fur bed, a weapon rack, a pyramid of skulls, a Red Eye banner, a heap of loot, a cauldron, an iron cage, an altar)",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: pictures by Meshy text-to-image (nano-banana) from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2); items 16 to 23 (2026-12-25 and 2026-12-26, FEAT.754 and FEAT.776): pictures made for us from Indemma's prompts, the models by Meshy image-to-3D (meshy-t2.5 with meshy-n1)",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-10-08",
+			"notes": [
+				"Stage 1 (walls and openings): two pictures at 3 and two image-to-3D at 15; jobs storage/meshy/props-orc/<name>; pictures orc/props/barricade and orc/props/skull-arch in the library, with their prompts.",
+				"Stage 2 (the commonest orc props, docs/meshy_moria.md F1, F8, F10, F11, F14, F15, F17, F20, F22, F28): ten pictures at 3 and ten image-to-3D on meshy-t2 at 15, 180 credits; every picture and every model kept. Pictures orc/props/<name> in the library.",
+				"2026-10-09: the orc table (F5), a picture at 3 and image-to-3D at 15.",
+				"2026-10-09: bunks (F9) and a stool (F7), two pictures at 3 and two image-to-3D at 15.",
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/orcish-generated.json."
+			],
+			"imported": "assets/props/meshy-orcish",
+			"files": [
+				{
+					"path": "assets/props/meshy-orcish/Altar_Black.glb",
+					"bytes": 238084,
+					"sha256": "b857419e193bdd62017066e5d7798e8729f3cd7e42cc523cebcdd09b62c872d6"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Altar_Black_Image_0.jpg",
+					"bytes": 124809,
+					"sha256": "992073b935e720a28c3e08d9427f8793d741c64cac14a90afbb4173f7ac84c49"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Banner_Red_Eye.glb",
+					"bytes": 252916,
+					"sha256": "cb2e628da2e0da0221bd0bc2be8e8da8240bff10287f163b68c0ac4747ed6f6d"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Banner_Red_Eye_Image_0.jpg",
+					"bytes": 137517,
+					"sha256": "dc368674ebb3a0fc394cd56b7e9a9ea1e1a9c7cfbba30f77cce024d034dd2c59"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Barricade_Stakes.glb",
+					"bytes": 228112,
+					"sha256": "e660dfa7fd0c1d8f95491cd74d3a56bb08bc38280336f2d62cd58c4f04021353"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Barricade_Stakes_Image_0.jpg",
+					"bytes": 108529,
+					"sha256": "09cbde6868c88cb735b7fa1dd576c746440d1b5e1f38ab233345c6f33f4233b6"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Bone_Rattle_Horn_Rack.glb",
+					"bytes": 233524,
+					"sha256": "e732e8b0e555002187ad3534b52f2abc04b802fd4551b3c7d31e98c6f8eecf52"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Bone_Rattle_Horn_Rack_Image_0.jpg",
+					"bytes": 116518,
+					"sha256": "3f7a9ed124b9e2917a677b256e1e60794ca5d2a77024c2723435964f2912154d"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Bunks_Hide.glb",
+					"bytes": 229548,
+					"sha256": "6d2ac39ef58ed3021e4e286aa464182dbdc523d83a188021e09e464e6f6a8703"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Bunks_Hide_Image_0.jpg",
+					"bytes": 90091,
+					"sha256": "8eea564d284440cf6fc7514f81f6acffb44fd860b0af2ff9a0c406d072ff0e1c"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cage_Iron_Bars.glb",
+					"bytes": 320876,
+					"sha256": "3384310cef83c2e3100b7f0c1d734266c5426bd9e3ee5c1896cffa0ba7c0577e"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cage_Iron_Bars_Image_0.jpg",
+					"bytes": 155619,
+					"sha256": "b55b7a09849daa047b6f69c1caa5aa3476cf379656eeca82df45a76b35d23eb5"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cauldron_Black.glb",
+					"bytes": 264596,
+					"sha256": "1053238303c8ab3d0f61b826f40c131a7103be7e31d33b3e6a4a4657d537c690"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cauldron_Black_Image_0.jpg",
+					"bytes": 139333,
+					"sha256": "e64369cfe5933b4ecc8b319117985da6cac80353139fe41e806562e76808601a"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Beam.glb",
+					"bytes": 285672,
+					"sha256": "c7b611a654df998900bb60e7d10da45d47b14b607e89c76feda09bdac6282811"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Beam_Image_0.jpg",
+					"bytes": 164678,
+					"sha256": "14cec3d0a6cfe43bbbf262a59a1b576769169625a539361f551f1d3b3225dce0"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Post.glb",
+					"bytes": 211436,
+					"sha256": "aebdd968f6b5c01208f89b9712388c78ef2df2e16a28b72a3d6b6430eb23c357"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Post_Image_0.jpg",
+					"bytes": 105220,
+					"sha256": "6a8db37716cf21c8875e3f072b5bc68eae5da804e061232ed8707bd53268a1c1"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Firepit_Skulls.glb",
+					"bytes": 231848,
+					"sha256": "439064d6b5b5359b59c448b620cac9d175811682a7c3b32ff3d024b9f286b0f6"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Firepit_Skulls_Image_0.jpg",
+					"bytes": 123965,
+					"sha256": "5fcc958dd756408f99d6a5ce665be123f2ea8ab28bf21940056240ba2cd7a3a8"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Fur_Heap.glb",
+					"bytes": 275968,
+					"sha256": "fe517ce1638c7e82021c16c546e204e53629f55d9da1bc0c3ff791610e10af4f"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Fur_Heap_Image_0.jpg",
+					"bytes": 157417,
+					"sha256": "72d18314261c8808189a58da201fa950be267ae59262eb8202dafbfc71faea31"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Hide_Partition.glb",
+					"bytes": 219604,
+					"sha256": "29983eb02da0a0172fb1bea32f38efccf29957f9663ed94d80d03968d4592bf8"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Hide_Partition_Image_0.jpg",
+					"bytes": 115596,
+					"sha256": "b470dbcbafe487130751d247e70e8db2ff3715259992dbf98de7a9c5ea1a5d59"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Junk_Heap_Loot.glb",
+					"bytes": 242644,
+					"sha256": "eb5e93a50b77adf027bb4c75e2cb1a9e10f4ce0a39d29cfa06a31063127addcd"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Junk_Heap_Loot_Image_0.jpg",
+					"bytes": 136230,
+					"sha256": "e2c04c9239d6b5a9656cf8f3a57a947c3c119bfb0a6755698cd44f30846a8978"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Pallet_Furs.glb",
+					"bytes": 222284,
+					"sha256": "84c9154072a4634a5004ce428d6da1440ebbb90afc6f62b327bb424093c98a66"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Pallet_Furs_Image_0.jpg",
+					"bytes": 98770,
+					"sha256": "1e2a36acfc3a54c0c5c00ba7916e58081a97ceb001100277efaf016a1434da95"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Shop_Counter.glb",
+					"bytes": 232284,
+					"sha256": "61c535919f698e2a3720ecb81daf90e2bd1d5a4bc51ca714d87f512324ccc995"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Shop_Counter_Image_0.jpg",
+					"bytes": 108877,
+					"sha256": "dfde3e5d4bbb2358ac134d908311e7c13d30c8d5de216f62ed66ca2c2f2159d9"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Skull_Arch.glb",
+					"bytes": 309464,
+					"sha256": "fa0809ca71e60da530e125218d11891f908005c4edbb60e1eaf4e95ce9910cd7"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Skull_Arch_Image_0.jpg",
+					"bytes": 190525,
+					"sha256": "88b12aa87088ec3660ab2f87c2d0c1657e4117a7c4d993985eb68fafe5a95c12"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Skull_Pyramid.glb",
+					"bytes": 276784,
+					"sha256": "2492ab41f9fb9e6d104fe8a5eb9d6f9e66fc25b42d5a3fca24bdb60fbbdc50f6"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Skull_Pyramid_Image_0.jpg",
+					"bytes": 167501,
+					"sha256": "d2e23b6c1aef470a732e025e0bac0b08058ef462ac61d22e74bc59c30fb235ec"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Stool_Crude.glb",
+					"bytes": 169116,
+					"sha256": "ef305dfda9efadc97726f09572538d768d88c87ddb264ffa53f6b3b765e497e1"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Stool_Crude_Image_0.jpg",
+					"bytes": 87281,
+					"sha256": "82a37ae54b30bfe1370d44b2b979c7ae1b4aaf9a37bbd412e66fa7d683dcab03"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Table_Rickety.glb",
+					"bytes": 258572,
+					"sha256": "4a65d73ecd8e8942adacca2af60f87de3ca38a79ea1fd4e9c7fcefb80d5b9208"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Table_Rickety_Image_0.jpg",
+					"bytes": 140722,
+					"sha256": "1c4c0de00771eebd03345c124932c177628557db1a139c826beb420ba3495d05"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Trophy_Rack.glb",
+					"bytes": 219656,
+					"sha256": "a7d5929484382e631151621e26077bccb8353c03a57564f07c557b38b5406966"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Trophy_Rack_Image_0.jpg",
+					"bytes": 104424,
+					"sha256": "fdf81cf53b0477785ec0ab77189aa574696eec4513d357653d3c2d92861c2912"
+				},
+				{
+					"path": "assets/props/meshy-orcish/War_Drum.glb",
+					"bytes": 225632,
+					"sha256": "f892e818fa4daaf752b157f60f615648fb7dc231da0e610d03bd2b01988d25d4"
+				},
+				{
+					"path": "assets/props/meshy-orcish/War_Drum_Image_0.jpg",
+					"bytes": 113054,
+					"sha256": "0227dc35a387129b11dd650c0f58fc6c62a92dd2dde84a1ae893ab0063655c14"
+				},
+				{
+					"path": "assets/props/meshy-orcish/War_Gong.glb",
+					"bytes": 214852,
+					"sha256": "768e5e0004ad878effb587830b6dd5c5029f5a97d1fb02b43482cbcfe9aace3d"
+				},
+				{
+					"path": "assets/props/meshy-orcish/War_Gong_Image_0.jpg",
+					"bytes": 94503,
+					"sha256": "5b6b684ff938eeaba8950de1019bc74bc5ef00587517ae727144ed4bab5cf526"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked.glb",
+					"bytes": 253316,
+					"sha256": "5c445164fad664f0573e4535b39db1726fb73b30cb3669dc4bda86f560e3123a"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked_Image_0.jpg",
+					"bytes": 141648,
+					"sha256": "cb5508458e2a3f6103e4a3bd53a1ee7580e37b8e2badcc3f3446d55361f1d037"
 				}
 			]
 		}

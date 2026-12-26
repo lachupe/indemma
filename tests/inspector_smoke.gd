@@ -237,6 +237,7 @@ func run() -> void:
 	registry.set_developer(false)
 	await commands_typed()
 	await popup_buttons()
+	await hands_controls()
 	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "options off: neither record nor phrase is kept")
 	check(not app.inspector.recording, "options off: the record is gone")
 	finish()
@@ -511,6 +512,98 @@ func popup_buttons() -> void:
 		"a popup window is named once: %s" % [open])
 	root.content_scale_factor = scale_before
 	dialog.queue_free()
+	await settle(2)
+
+func hands_controls() -> void:
+	var box := VBoxContainer.new()
+	box.position = Vector2(40, 40)
+	var line_edit := LineEdit.new()
+	line_edit.placeholder_text = "Probe line"
+	var line_events: Array[String] = []
+	line_edit.text_changed.connect(func(value: String) -> void: line_events.append("changed:" + value))
+	line_edit.text_submitted.connect(func(value: String) -> void: line_events.append("submitted:" + value))
+	var text_edit := TextEdit.new()
+	text_edit.placeholder_text = "Probe notes"
+	text_edit.custom_minimum_size = Vector2(200, 60)
+	var text_changes: Array[int] = [0]
+	text_edit.text_changed.connect(func() -> void: text_changes[0] += 1)
+	var code_edit := CodeEdit.new()
+	code_edit.placeholder_text = "Probe script"
+	code_edit.custom_minimum_size = Vector2(200, 60)
+	var code_changes: Array[int] = [0]
+	code_edit.text_changed.connect(func() -> void: code_changes[0] += 1)
+	var long_btn := Button.new()
+	long_btn.text = "Room info settings probe"
+	long_btn.custom_minimum_size = Vector2(220, 32)
+	var exact_btn := Button.new()
+	exact_btn.text = "Info"
+	exact_btn.custom_minimum_size = Vector2(220, 32)
+	var button_hits: Array[String] = []
+	long_btn.pressed.connect(func() -> void: button_hits.append("long"))
+	exact_btn.pressed.connect(func() -> void: button_hits.append("exact"))
+	for child: Control in [line_edit, text_edit, code_edit, long_btn, exact_btn]:
+		box.add_child(child)
+	app.hud.add_child(box)
+	await settle(2)
+
+	var typed_line: Dictionary = await app.game_hands.perform("type", "Probe line|hello line")
+	check(not typed_line.has("error") and line_edit.text == "hello line" and line_events == ["changed:hello line", "submitted:hello line"],
+		"type fills a visible LineEdit: %s %s" % [typed_line, line_events])
+	var typed_text: Dictionary = await app.game_hands.perform("type", "Probe notes|first\nsecond")
+	check(not typed_text.has("error") and text_edit.text == "first\nsecond" and text_changes[0] == 1,
+		"type fills a visible TextEdit: %s %s" % [typed_text, text_changes])
+	var typed_code: Dictionary = await app.game_hands.perform("type", "Probe script|#say hi")
+	check(not typed_code.has("error") and code_edit.text == "#say hi" and code_changes[0] == 1,
+		"type fills a visible CodeEdit: %s %s" % [typed_code, code_changes])
+	var bad_type: Dictionary = await app.game_hands.perform("type", "no pipe here")
+	check(bad_type.has("error"), "type without a separator fails cleanly: %s" % [bad_type])
+
+	var pressed_exact: Dictionary = await app.game_hands.perform("press", "Info")
+	await settle(2)
+	check(str(pressed_exact.get("pressed", "")) == "Info" and button_hits == ["exact"],
+		"press prefers exact button text over an earlier substring match: %s %s" % [pressed_exact, button_hits])
+	var pressed_sub: Dictionary = await app.game_hands.perform("press", "settings probe")
+	await settle(2)
+	check(str(pressed_sub.get("pressed", "")) == "Room info settings probe" and button_hits == ["exact", "long"],
+		"press falls back to substring match when no exact match exists: %s %s" % [pressed_sub, button_hits])
+
+	var menu := PopupMenu.new()
+	menu.add_item("Inspect room", 10)
+	menu.add_separator("Divider")
+	menu.add_item("Inspect", 20)
+	menu.add_item("Locked action", 30)
+	menu.set_item_disabled(3, true)
+	var menu_hits: Array[Array] = []
+	menu.index_pressed.connect(func(index: int) -> void: menu_hits.append(["index", index]))
+	menu.id_pressed.connect(func(id: int) -> void: menu_hits.append(["id", id]))
+	app.hud.add_child(menu)
+	await settle(2)
+	var hidden_list: Array = (await app.game_hands.perform("buttons", "Inspect")).get("buttons", [])
+	check(hidden_list.is_empty(), "hidden PopupMenu items are not listed: %s" % [hidden_list])
+	menu.popup(Rect2i(260, 80, 220, 140))
+	await settle(2)
+	var shown_list: Array = (await app.game_hands.perform("buttons", "")).get("buttons", [])
+	var menu_rows: Array = shown_list.filter(func(row: Dictionary) -> bool: return bool(row.get("menu", false)))
+	var menu_texts: Array = menu_rows.map(func(row: Dictionary) -> String: return str(row.get("text", "")))
+	check(menu_texts == ["Inspect room", "Inspect", "Locked action"],
+		"buttons lists visible non-separator PopupMenu items: %s" % [menu_rows])
+	var disabled_press: Dictionary = await app.game_hands.perform("press", "Locked action")
+	check(disabled_press.has("error") and str(disabled_press.get("error", "")).contains("disabled") and menu_hits.is_empty() and menu.visible,
+		"press refuses a disabled PopupMenu item: %s" % [disabled_press])
+	var exact_menu: Dictionary = await app.game_hands.perform("press", "Inspect")
+	await settle(2)
+	check(not exact_menu.has("error") and str(exact_menu.get("pressed", "")) == "Inspect" and menu_hits == [["index", 2], ["id", 20]] and not menu.visible,
+		"press prefers exact PopupMenu item, emits index_pressed and id_pressed, and hides the menu: %s %s" % [exact_menu, menu_hits])
+	menu_hits.clear()
+	menu.popup(Rect2i(260, 80, 220, 140))
+	await settle(2)
+	var sub_menu: Dictionary = await app.game_hands.perform("press", "room")
+	await settle(2)
+	check(not sub_menu.has("error") and str(sub_menu.get("pressed", "")) == "Inspect room" and menu_hits == [["index", 0], ["id", 10]] and not menu.visible,
+		"press activates a PopupMenu item by substring: %s %s" % [sub_menu, menu_hits])
+
+	menu.queue_free()
+	box.queue_free()
 	await settle(2)
 
 func slow_entries() -> Array:

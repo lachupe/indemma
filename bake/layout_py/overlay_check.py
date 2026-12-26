@@ -30,7 +30,7 @@ INT64 = 2 ** 63 - 1
 
 TERRAINS = vocab.terrain("every")
 FIELDS = {
-    "region": "name", "biome": "name", "masonry": "masonry", "dressed": "flag", "culture": "culture", "ground_color": "color", "palette": "color",
+    "region": "name", "biome": "name", "masonry": "masonry", "wall_kit": "name", "dressed": "flag", "culture": "culture", "ground_color": "color", "palette": "color",
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",
     "streets": "streets", "complex": "flag", "boundaries": "boundaries", "town_edge": "town_edge", "elven_roof": "elven_roof",
     "door_leaves": "door_leaves", "door_looks": "door_looks", "door_sizes": "door_sizes", "one_sided_doors": "one_sided_doors",
@@ -74,8 +74,9 @@ MATERIAL_FLOORS = ("flagstones", "cobbles", "tiles", "marble", "planks", "earth"
 MATERIAL_TONES = ("pale", "dark", "grey", "red", "warm", "green")
 MATERIAL_CULTURES = ("dwarven", "numenorean", "elven", "silvan", "mannish", "dunlending", "hobbit", "orcish", "trollish")
 MATERIAL_STATES = ("ruined", "forgotten", "abandoned", "neglected", "worn", "defiled")
-MATERIAL_BASES = ("stated", "implied", "lore", "desc", "building", "region", "road")
+MATERIAL_BASES = ("stated", "implied", "lore", "desc", "building", "region", "road", "named")
 MATERIAL_ROOFS = ("timber", "stone")
+MATERIAL_ROOF_STONES = ("slate", "dark_slate")
 FLOOR_LOOKS = ("grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels")
 ENVIRONMENTS = ("interior", "outdoor")
 SKY_NAMES = ("open", "roofed", "underground")
@@ -109,7 +110,7 @@ ENVELOPE_STRENGTH_MOST = 2.0
 ENVELOPE_SIDE_EDGES = ("wall", "rim", "drop", "open")
 ENVELOPE_RECESSES_MOST = 6
 ENVELOPE_DOORS = ("boulder",)
-LAMP_KINDS = ("torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches")
+LAMP_KINDS = ("torch", "fire", "campfire", "lamp", "fungus", "lava", "glow", "wall_torches", "great_fire")
 LAMP_FROM = ("north", "east", "south", "west", "northeast", "northwest", "southeast", "southwest", "above", "below")
 SPACE_KINDS = ("dark tower", "tower", "gate", "keep", "temple", "barrow", "mine", "cave", "inn", "hut", "house", "stair", "shaft", "door",
                "path", "town", "village", "wreck")
@@ -135,7 +136,7 @@ EXACT_HAND_SIDES = ("north", "east", "south", "west")
 EXACT_HAND_TALLEST = 40.0
 IN_PLACE_ICONS = ("house", "hut", "tower", "chapel")
 BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make", "size", "state", "also", "amount",
-              "on")
+              "on", "faded", "few")
 BAKED_AMOUNTS = ("one", "few", "many", "covers", "littered")
 WATERFRONT_KINDS = ("pier", "jetty", "dock", "landing", "quay", "vessel")
 WATERFRONT_PARTS = ("kind", "deck", "water_sides", "ruined", "evidence", "hull")
@@ -483,6 +484,8 @@ def valid_baked(entry):
         return False
     if "on" in entry and not known_prop(entry["on"]):
         return False
+    if any(key in entry and not isinstance(entry[key], bool) for key in ("faded", "few")):
+        return False
     return "n" not in entry or (finite_number(entry["n"]) and 1.0 <= float(entry["n"]) <= 99.0)
 
 
@@ -631,7 +634,7 @@ def valid_materials(value):
     if not isinstance(value, dict):
         return False
     lists = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES, "culture": MATERIAL_CULTURES,
-             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "floor_look": FLOOR_LOOKS}
+             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES, "floor_look": FLOOR_LOOKS}
     for part, said in value.items():
         if part in lists:
             if not among(said, lists[part]):
@@ -953,8 +956,9 @@ def valid_lamp(value):
     if not isinstance(value, dict) or not among(value.get("kind", ""), LAMP_KINDS):
         return False
     for part, said in value.items():
-        if part not in ("kind", "from", "dark", "origin", "evidence") or (part == "from" and not among(said, LAMP_FROM)) \
-                or (part == "dark" and not isinstance(said, bool)) or (part in ("origin", "evidence") and not isinstance(said, str)):
+        if part not in ("kind", "from", "dark", "night", "tint", "origin", "evidence") or (part == "from" and not among(said, LAMP_FROM)) \
+                or (part == "tint" and not (isinstance(said, str) and len(said) == 7 and said[0] == "#" and all(c in HEX for c in said[1:]))) \
+                or (part in ("dark", "night") and not isinstance(said, bool)) or (part in ("origin", "evidence") and not isinstance(said, str)):
             return False
     return True
 

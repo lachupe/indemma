@@ -25,7 +25,7 @@ static func known_face(catalogue: MapCatalogue, room: String, direction: String)
 	return {} if WayRecords.side_concealed(catalogue, room, direction) else entry_face(catalogue, room, direction)
 
 static func house_on(layout: MapLayout, id: String) -> bool:
-	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id)
+	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id) or SpaceRead.house_model(layout, layout.space_of(id))
 
 static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
 	if catalogue == null or catalogue.layout == null:
@@ -42,7 +42,7 @@ static func rock_wall_on(catalogue: MapCatalogue, id: String, side: int) -> bool
 	var edges := BakedEdges.of(catalogue)
 	var pieces := SidePieces.of(edges) if edges != null and (edges.bake_pieces != null or edges.loaded()) else null
 	var key := pieces.key_of(edges, id, side) if pieces != null else ""
-	return pieces != null and pieces.edge_index.has(key) and pieces.rock_wall(TileStore.of(catalogue), pieces.edge_index[key], catalogue)
+	return pieces != null and pieces.edge_index.has(key) and pieces.rock_wall(TileStore.of(catalogue), pieces.edge_index[key])
 
 static func wall_laid(catalogue: MapCatalogue, way: String, id: String, side: int) -> bool:
 	var edges := BakedEdges.of(catalogue)

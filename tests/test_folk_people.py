@@ -14,6 +14,7 @@ sys.path.insert(0, ROOT)
 from bake import needs
 from bake.inputs import folk
 from bake import bake_inputs  # noqa: E402
+from bake.room_rules.room_facts.people import KIT_CULTURES  # noqa: E402
 
 REGIONS = {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}},
            "regions": {"bree": {"culture": "mannish"}}}
@@ -69,6 +70,13 @@ class Owner(unittest.TestCase):
         docs = {"data/overlays/readings_instances.json": {"rows": {"space:inn": reading("inn", "dwarven", ["mume:1", "mume:2"])}},
                 "data/overlays/readings_materials.json": {"rooms": {"mume:1": {"materials": {"culture": "elven"}}}}}
         self.assertEqual(people(mm, docs)["ids"], {"1": "elven", "2": "dwarven", "3": "mannish"})
+
+    def test_a_hand_culture_row_in_the_room_readings_makes_an_orc_room_and_its_furniture_orcish(self):
+        mm = {1: room("Bree", "1"), 2: room("Bree", "2")}
+        docs = {"data/overlays/readings.json": {"rooms": {"mume:1": {"culture": "orcish", "note": "an orc crouches here"}}}}
+        made = people(mm, docs)
+        self.assertEqual(made["ids"], {"1": "orc", "2": "mannish"})
+        self.assertEqual(KIT_CULTURES[made["ids"]["1"]], "orcish")
 
     def test_a_room_or_site_named_a_hobbit_hole_is_the_hobbits_outside_the_shire(self):
         mm = {1: dict(room("Bree", "1"), name="Inside a Dim Hobbit Hole"), 2: dict(room("Bree", "2"), name="A Simple Bedroom"),
@@ -139,6 +147,24 @@ class Owner(unittest.TestCase):
         docs = {"data/overlays/instances_hand.json": {"spaces": {"space:x": {"type": "cave", "culture": "natural"}}},
                 "data/overlays/readings_instances.json": {"rows": {"space:x": reading("village", "elven", ["mume:1", "mume:2"])}}}
         self.assertEqual(people(mm, docs, {"space:x": ["mume:1"]})["ids"], {"2": "elven"})
+
+    def test_a_legend_home_with_no_people_inherits_its_front_rooms_people(self):
+        mm = {1: room("Rivendell", "1"), 2: room("", "2"), 3: room("the Shire", "3"), 4: room("", "4"), 5: room("", "5")}
+        regions = {"areas": {"Rivendell": {"culture": "elven"}, "the Shire": {"region": "shire"}}, "regions": {}}
+        hand_spaces = {
+            "space:old-hive": {"family": "legend", "front": "mume:1 south", "rooms": ["mume:2"]},
+            "space:pine-grove": {"family": "legend", "front": "mume:3 east", "rooms": ["mume:4"]},
+            "space:natural-home": {"family": "legend", "front": "mume:1 west", "rooms": ["mume:5"]},
+        }
+        docs = {
+            "data/overlays/regions.json": regions,
+            "data/overlays/layout_hand.json": {"spaces": hand_spaces, "rooms": {"mume:5": {"culture": "natural"}}},
+        }
+        got = folk.build_people(mm, docs, {})
+        self.assertEqual(got["ids"], {"1": "elven", "2": "elven", "3": "hobbit", "4": "hobbit"})
+        self.assertEqual(got["by"]["mume:2"], "legend front")
+        self.assertEqual(got["by"]["mume:4"], "legend front")
+        self.assertNotIn("5", got["ids"])
 
     def test_a_hand_line_no_room_takes_is_reported_never_dropped_silently(self):
         mm = {1: room("", "1")}

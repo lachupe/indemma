@@ -198,7 +198,9 @@ written to the overlay.
 
 `RoomOccupants` draws everyone MUME reports in the player's room; `RoomChars` owns the facts. Everyone answering to one
 keyword stands together in a group, running left to right as the player sees it, so the second from the left is
-`2.<keyword>`. The groups spread over the part of the floor the player sees (`RoomOccupantsFloor.floor_spots()`: a
+`2.<keyword>`. The room remembers each group's area, not anyone's own place: a kind that left or went to fight comes back to
+its area, and newcomers settle off the areas left empty (the last `AREAS_KEPT` of them). A player who goes by his own name
+(`RoomChars.goes_by_own_name()`) leaves no area. All areas are forgotten with the room and when the view changes. The groups spread over the part of the floor the player sees (`RoomOccupantsFloor.floor_spots()`: a
 lattice `SPOT_PITCH` apart inside the floor's margin, within `EYES_LIMIT` in first person or the map's frame ahead in the
 orbit view, off the camera's side of the player). A spot must be clear (`clear_floor()`) of the keepers' spots
 (`ROLE_CLEARANCE`) and pass the room's one floor rule, `FigureFloor.allows()` (fact `figure.spot`, FIX.806), for a person
@@ -209,6 +211,11 @@ lies there (`GroundItemsView.lying()`; a keeper keeps off their places always, `
 where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at his counter stands where
 `RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). On a play zone a figure keeps half
 its own width (`HALF_WIDTH` at its drawn size) in from the edge.
+
+The heap comes to be known after the people: MUME's position of a room comes first, its `MMapper.Room.Contents` later.
+The first listing since the room was entered lays the heap under the crowd as if it had lain there all along, so whoever
+stood on its place stands clear of it at once; a thing that comes to lie there later (`MMapper.Char.Item`, a later look)
+makes them walk aside (`RoomOccupants.take_listing()`, fact `crowd.listing`). The player's figure is never moved.
 
 Everyone fits on the floor (FEAT.757, fact `crowd.spacing`): `RoomOccupantsCrowd.lay_out()` lays the whole room, those
 fighting, the group and the riders with the rest, at a level, and takes the first level at which everyone has a legal
@@ -250,12 +257,17 @@ two things about everybody in it, and `RoomOccupantsFight.fight_places()` only f
 
 - **Side** (`camp_of()`): the player's company is ours. Working outwards along the blows (`settle()`), whoever fights
   the company or is fought by it stands opposite and whoever fights one of those stands with us, whatever
-  `FriendRules.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; the known
-  sides decide only where the company is not in the fight, where of two of one known side the lower id keeps his and the
-  other stands on the flank. Somebody of no known side stands opposite whom he fights; one who trades blows with both
-  sides is the third side, on a flank. Sides given without facts are worked out anew when the company joins in. Nothing
-  depends on the order of the list. People of a known side who take no part stand in their side's back line; people of
-  no side who take no part keep the crowd's places, off the lines.
+  `FriendRules.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; where the
+  company is not in the fight, a blow between two of different known sides settles it the same way
+  (`by_known_foes()`). Sides settled so stay while the fight lasts, also after that blow has run out (FIX.1728), until two
+  on one side trade blows, somebody turns out to be of another known side or the company joins in: then they are worked out
+  anew (`still_settled()`). Somebody whose name is lost keeps his last known side for the fight (`names_changed()`); a
+  mark taken back counts at once (`forget_sides()`). With neither, the known sides decide. Without the company, of two of
+  one known side who hit each other the lower id keeps his side and the other stands on the flank. Somebody of no known
+  side stands opposite whom he fights; one who trades blows with both sides is the third side, on a flank. Sides given
+  without facts are worked out anew when the company joins in. Nothing depends on the order of the list. People of a known
+  side who take no part stand in their side's back line; people of no side who take no part keep the crowd's places, off
+  the lines.
 - **Line** (`stands_first()`): in front whoever is being hit: somebody's `fighting` names him or a blow is aimed at him,
   and for `HOLD_MSEC` (10 s) after the last of either. Everybody else stands behind, whatever his class and whatever he
   does to others. A side where nobody is hit still sends one man forward (`leads`), so that a fight is within reach;

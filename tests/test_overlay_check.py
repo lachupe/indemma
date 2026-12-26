@@ -48,7 +48,7 @@ PATCH_VALUES = {
     "land": ({"rock": "abc", "form": {"ridge": 1.0}}, {"form": {"ridge": 3.0}}),
     "props": ([PROP, {"prop": PROP, "at": [1.0, 1.0], "n": 2.0}], [{"prop": PROP, "at": [9.0, 0.0]}]),
     "hand_props": ([PROP, EXACT], [dict(EXACT, tint="#+12345")]),
-    "baked_props": ([{"prop": PROP, "amount": "few"}], [{"prop": PROP, "colour": "red"}]),
+    "baked_props": ([{"prop": PROP, "amount": "few", "faded": True, "few": True}], [{"prop": PROP, "faded": "yes"}]),
     "removals": (["baked:%s#0" % PROP], ["list:%s#0" % PROP]),
     "fingerprints": ({"reading:x#1": "ab"}, {"reading:x#1": ""}),
     "places": ({"baked:x#0": {"at": [1.0, 1.0]}, "exit:up": {"reach": 4.0}}, {"exit:up": {"reach": 10.0}}),
@@ -138,6 +138,11 @@ class PatchChecks(unittest.TestCase):
     def test_a_front_stands_over_its_line_only_by_a_sized_front_and_a_real_distance(self):
         for said in ({"over_line": 4.0}, {"size": [0.5, 0.25], "over_line": 0.0}, {"size": [0.5, 0.25], "over_line": "4"}):
             self.assertFalse(oc.valid_portals({"front": said}), said)
+
+    def test_a_lamp_may_have_its_own_colour_and_be_a_night_light(self):
+        self.assertTrue(oc.valid_lamp({"kind": "lamp", "tint": "#7fd873", "night": True}))
+        for wrong in ({"tint": "7fd873"}, {"tint": "#7fd8"}, {"tint": "#7fd87x"}, {"tint": 7}, {"night": "yes"}):
+            self.assertFalse(oc.valid_lamp({"kind": "lamp", **wrong}), wrong)
 
     def test_a_dikes_landings_are_boxes(self):
         works = {"fosse": {"line": [[0.0, 0.0], [1.0, 1.0]], "depth": 2.0}}

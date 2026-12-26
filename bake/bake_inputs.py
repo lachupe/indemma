@@ -66,6 +66,7 @@ INPUTS = {
     keyed_table.RULES: "read",
     "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
     "data/props/aloft_tree.json": "read",
+    "data/house_kit/mallorn_frames.json": "planes",
     "data/props/side_families.json": "planes",             # FIX.963: bake/side_pieces/side_variants.py, a side piece's model by its family (side_pieces.after_planes)
     "data/props/mouth_frames.json": "planes",              # bake/planes/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
     "data/props/bridges.json": "fine_field",
@@ -85,7 +86,10 @@ INPUTS = {
     "data/house_kit/house_types.json": "planes",
     "data/house_kit/plain_houses.json": "planes",
     "data/house_kit/plot_houses.json": "planes",
+    "data/house_kit/outer/forts.json": "planes",
+    "data/house_kit/roof_walks.json": "fine_field",
     "data/house_kit/street_widths.json": "planes",
+    "data/house_kit/outer_crowns.json": "read",
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
     "data/tree_heights.json": "read",
@@ -121,6 +125,7 @@ ARGUMENT_INPUTS = {"map": "read", "arda": "fit",
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve",
 }
+MAP_TABLE_STEP = "8m"
 
 
 def source_arguments(map_path=None):
@@ -208,7 +213,11 @@ def write_release(release, out, say=None, project=PROJECT):
     from bake import recipe, step_folders
     done = os.path.join(release, step_folders.DONE_LINKS)
     code = step_folders.ran_records(done)
-    return _write(out, step_folders.sources_of(done, recipe.LAND_STEP), code, [release, out], say, project)
+    inputs = step_folders.sources_of(done, recipe.LAND_STEP)
+    if MAP_TABLE_STEP in code and step_folders.sources_of(done, MAP_TABLE_STEP).get("arg:map") != inputs.get("arg:map"):
+        raise step_folders.Broke("step %s made map.var from another map seed than the land step %s read: the seed changed during the bake, run "
+                                 "it again" % (MAP_TABLE_STEP, recipe.LAND_STEP))
+    return _write(out, inputs, code, [release, out], say, project)
 
 
 @code_ran.for_caller

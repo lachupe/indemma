@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const MapSource = preload("res://tests/map_source.gd")
+
 # Exact hand items (ADR 0210): a hand line with an `anchor` is one item, exactly where, what, how tall and what colour its line
 # says, whatever else the room holds. The schema refuses an exact line missing a field or with a bad value
 # (OverlaySchema.exact_hand_error()); PropAnchor.resolve() reads its anchor in the room's frame; MapProps.lay_exact() draws it,
@@ -45,11 +47,47 @@ func run() -> void:
 		return
 	check_schema(pieces)
 	check_resolver()
+	check_on_the_rock()
 	var lines: Array[Dictionary] = lines_of(pieces)
 	for terrain: String in ["CAVERN", "INDOORS"]:
 		for bridge: bool in [false, true]:
 			check_drawn(lines, terrain, bridge)
+	check_baked_walls()
 	end_test(1 if failed else 0)
+
+func check_baked_walls() -> void:
+	var map_path: String = MapSource.require()
+	if map_path.is_empty():
+		return
+	var opened: BakedMapLoad.Loaded = open_baked_map(map_path)
+	check(opened.error.is_empty(), "the baked map opens: " + opened.error)
+	if not opened.error.is_empty():
+		return
+	var pieces: int = 0
+	var moved: int = 0
+	var slowest: int = 0
+	for id: String in opened.catalogue.room_table.ids():
+		var hung: Array = opened.overlay.resolve(opened.catalogue, id).get("hand", []).filter(func(line: Dictionary) -> bool: return line.get("anchor", "") == "wall")
+		if hung.is_empty() or CaveRoomField.in_shell(TileStore.of(opened.catalogue), id) == null:
+			continue
+		var view := MapRoomView.new()
+		get_root().add_child(view)
+		view.build_map_room(opened.catalogue, opened.overlay, id)
+		var from: int = Time.get_ticks_usec()
+		MapProps.build(view, opened.catalogue, opened.overlay)
+		slowest = maxi(slowest, Time.get_ticks_usec() - from)
+		var field: CaveRoomField = CaveRoomField.of(view)
+		for line: Dictionary in hung:
+			var slot: Dictionary = PropAnchor.on_the_rock(PropAnchor.resolve(line), line, view)
+			var seat: Vector3 = (slot["position"] as Vector3) + Vector3.UP * (float(line["height"]) * 0.5)
+			var out: Vector3 = Basis(Vector3.UP, float(slot["yaw"]) + deg_to_rad(float(line.get("facing", 0.0)))).z
+			var met: Variant = field.rock.call(field.to_rock * (seat + out * field.clearest(seat, out)), field.to_rock * (seat - out * CaveRoomField.LOOK_MOST))
+			pieces += 1
+			moved += 1 if field.stand_off(seat, out, 1.0, 1.0) > 0.0 else 0
+			check(met != null, "%s: the drawn wall is met behind the piece hung %s" % [id, line.get("side", "")])
+		view.free()
+	print("  hung on baked cave walls: %d pieces, %d before a wall that stands proud, slowest room's props %d us" % [pieces, moved, slowest])
+	check(pieces > 0 and moved > 0, "baked cave rooms with hung pieces are found, and walls that stand proud of the plan")
 
 func check_schema(pieces: Array[String]) -> void:
 	var lines: Array[Dictionary] = lines_of(pieces)
@@ -101,6 +139,110 @@ func check_resolver() -> void:
 	var floor: Dictionary = PropAnchor.resolve({"anchor": "floor", "at": [1.5, 4.5], "facing": 270})
 	check(near.call(floor["position"], PropSlots.pinned_slot([1.5, 4.5])["position"]) and is_equal_approx(float(floor["yaw"]), Compass.yaw_of(270.0))
 		and not bool(floor["hung"]), "a floor item's `at` is a pinned `at`, its facing a compass bearing")
+
+func round_cave(radius: float) -> CaveRoomField:
+	var field := CaveRoomField.new()
+	field.columns = 25
+	field.rows = 25
+	field.west = -12.0
+	field.north = -12.0
+	field.depths.resize(25 * 25)
+	field.floors.resize(25 * 25 * 2)
+	for row: int in range(25):
+		for column: int in range(25):
+			var deep: float = radius - Vector2(column - 12.0, row - 12.0).length()
+			field.depths.encode_s8(row * 25 + column, int(clampf(deep, -15.0, 15.0) * CaveRoomField.DEPTH_STEPS))
+	return field
+
+func check_on_the_rock() -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	var line: Dictionary = {"anchor": "wall", "side": "north", "along": 0.3, "off": 0.3, "up": 2.8, "facing": 0}
+	var flat: Dictionary = PropAnchor.resolve(line, view)
+	check_eq(flat, PropAnchor.resolve(line), "a wall item of a room without a cave field stays on the flat wall")
+	CaveRoomField.attach(view, round_cave(5.0))
+	for turned: float in [0.0, 25.0]:
+		line["facing"] = turned
+		var seated: Dictionary = PropAnchor.resolve(line, view)
+		var at: Vector3 = seated["position"]
+		var from_middle := Vector2(at.x, at.z).length()
+		check(from_middle <= 4.75 and from_middle >= 4.2 and is_equal_approx(at.y, 2.8), "a wall item behind the rock stands on its face, `off` before it: %s" % [at])
+		check(at.x < 0.0 and at.z < 0.0, "it keeps to its own end of its own wall: %s" % [at])
+		var into := Vector3(-at.x, 0.0, -at.z).normalized()
+		check(absf(angle_difference(float(seated["yaw"]), atan2(into.x, into.z) - deg_to_rad(turned))) < 0.2, "it is turned with the rock, and by its own facing: %s" % [seated["yaw"]])
+	line["facing"] = 0
+	line["off"] = 6.0
+	check_eq(PropAnchor.resolve(line, view), PropAnchor.resolve(line), "a wall item that hangs in the open hollow stays where its line says")
+	check_floor_pieces(view)
+	check_hung_pieces(view)
+	view.free()
+
+func leaning_wall(low: float, high: float) -> TriangleMesh:
+	var arrays: Array
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-4.0, 0.0, low), Vector3(4.0, 0.0, low), Vector3(4.0, 4.0, high), Vector3(-4.0, 4.0, high)])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	return GpuReadback.triangles_of([arrays] as Array[Array])
+
+func hung_box(group: Node3D, up: float) -> Node3D:
+	var holder := Node3D.new()
+	group.add_child(holder)
+	holder.position = Vector3(0.0, up, -4.7)
+	var block := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(1.0, 1.0, 0.4)
+	block.mesh = box
+	block.position = Vector3(0.0, 0.5, 0.0)
+	holder.add_child(block)
+	return holder
+
+func check_hung_pieces(view: MapRoomView) -> void:
+	var group := Node3D.new()
+	view.add_child(group)
+	CaveRoomField.attach(view, round_cave(5.0))
+	var field: CaveRoomField = CaveRoomField.of(view)
+	var bare: Node3D = hung_box(group, 1.0)
+	PropAnchor.meet_the_rock(bare, "wall", view, group)
+	check(is_equal_approx(bare.position.z, -4.7), "a hung piece of a room whose drawn rock is not held stays at its seat: %s" % [bare.position])
+	for wall: Vector2 in [Vector2(-5.0, -3.5), Vector2(-3.5, -5.0), Vector2(-5.5, -5.5)]:
+		var faces: TriangleMesh = leaning_wall(wall.x, wall.y)
+		field.rock = func(from: Vector3, to: Vector3) -> Variant: return faces.intersect_segment(from, to).get("position")
+		for up: float in [0.5, 2.5]:
+			var holder: Node3D = hung_box(group, up)
+			PropAnchor.meet_the_rock(holder, "wall", view, group)
+			var front: float = lerpf(wall.x, wall.y, (up + 0.5) / 4.0)
+			var expected: float = maxf(front, -4.9) + 0.2
+			check(absf(holder.position.z - expected) < 0.01, "a hung piece is seated on the drawn wall at its own height, wall %s up %s: %s not %s" % [wall, up, holder.position.z, expected])
+			check(is_equal_approx(holder.position.y, up) and is_equal_approx(holder.position.x, 0.0), "it comes out from the wall, never along it: %s" % [holder.position])
+		var art := Node3D.new()
+		group.add_child(art)
+		art.position = Vector3(0.0, 1.0, -4.7)
+		var placed: Transform3D = art.transform * (CaveWallArt.shell_pose(art, Vector3.ZERO, Vector2.ONE) as Transform3D)
+		var proud: float = lerpf(wall.x, wall.y, 1.0 / 4.0)
+		check(absf(placed.origin.z - maxf(proud, -4.8) + CaveWallArt.REACH * 0.5) < 0.11, "a wall picture is thrown from in front of the drawn wall into it, wall %s: %s" % [wall, placed.origin])
+
+func check_floor_pieces(view: MapRoomView) -> void:
+	var group := Node3D.new()
+	view.add_child(group)
+	for stretch: Vector2 in [Vector2.ONE, Vector2(2.0, 2.0)]:
+		CaveRoomField.attach(view, round_cave(5.0), stretch)
+		var field: CaveRoomField = CaveRoomField.of(view)
+		check(is_equal_approx(field.depth_at(2.0, 0.0), 5.0 - 2.0 * stretch.x), "an enlarged room reads the rock at its own size: %s" % [stretch])
+		for at: Vector3 in [Vector3(7.0, 0.0, -7.0), Vector3(1.0, 0.0, 0.5)]:
+			var holder := Node3D.new()
+			group.add_child(holder)
+			holder.position = at
+			var block := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(1.6, 1.0, 0.8)
+			block.mesh = box
+			block.position = Vector3(0.0, 0.5, 0.0)
+			holder.add_child(block)
+			var stood_free: bool = field.least_depth(at, PropAnchor.feet_of(holder)) >= 0.0
+			PropAnchor.meet_the_rock(holder, "floor", view, group)
+			check(field.least_depth(holder.position, PropAnchor.feet_of(holder)) >= 0.0, "a floor item's whole foot stands clear of the rock: %s" % [holder.position])
+			check(holder.position.is_equal_approx(at) == stood_free, "only an item in the rock is moved: %s" % [holder.position])
+			check(absf(angle_difference(atan2(holder.position.x, holder.position.z), atan2(at.x, at.z))) < 0.01, "it stays on its own line from the middle")
 
 ## The room of `terrain` with the exact lines in its hand, everything hostile at once, built alone: each line drawn once,
 ## as its line says.

@@ -36,6 +36,10 @@ for argument in "$@"; do
 done
 (( ${#names[@]} )) || { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 dir="$(job_dir)"
+started_us="${EPOCHREALTIME/[.,]/}"
+to_us() { awk -v s="$1" 'BEGIN { printf "%.0f\n", s * 1000000 }'; }
+timeout_us="$(to_us "$timeout")"
+appear_us="$(to_us "$appear")"
 worst=0
 ended() {   # ended NAME CODE TEXT: the line, the log's end, the exit code so far
   echo "wait_for: $1 $3 (after $SECONDS s)"
@@ -71,14 +75,14 @@ while (( ${#left[@]} )); do
       "DONE 75") ended "$name" 75 "NO SLOT: exit 75 (no slot or no room came: neither pass nor failure)" ;;
       DONE*) ended "$name" 1 "FAILED: exit ${state#DONE }" ;;
       DIED*) ended "$name" 1 "FAILED: died without a status (pid ${state#DIED } is gone: killed, or the machine restarted)" ;;
-      NONE) if (( SECONDS >= appear )); then ended "$name" 4 "NO RECORD in $dir after $appear s (not started? tools/job.sh list)"; else still+=("$name"); fi ;;
+      NONE) if (( ${EPOCHREALTIME/[.,]/} - started_us >= appear_us )); then ended "$name" 4 "NO RECORD in $dir after $appear s (not started? tools/job.sh list)"; else still+=("$name"); fi ;;
       *) still+=("$name")
          [[ "$name" == package-* && "$state" == RUNNING* ]] && (( wake > 0 )) && wake_on_waits "$name" ;;
     esac
   done
   left=("${still[@]+"${still[@]}"}")
   (( ${#left[@]} )) || break
-  if (( SECONDS >= timeout )); then
+  if (( ${EPOCHREALTIME/[.,]/} - started_us >= timeout_us )); then
     echo "wait_for: TIMEOUT after $timeout s, still running: ${left[*]} (the jobs are not touched)"
     exit 124
   fi

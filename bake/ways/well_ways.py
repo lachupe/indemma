@@ -10,6 +10,7 @@ WELL_GAP = 0.2
 WELL_LANE = 3.0
 WELL_APPROACH = 3.5
 CMP_EPSILON = 0.00001
+RISE_SLACK = 0.001
 
 
 def wrapf(value, low, high):
@@ -111,6 +112,19 @@ def well_joiner(up, down):
     return "down" if down_free else ""
 
 
+def lanes(depths, doorways, frame, half_width):
+    half = ws.GRID_SIZE / 2.0
+    for side in range(4):
+        if not doorways[side]:
+            continue
+        normal = rs.NORMALS[side]
+        deep = (depths[side] + WELL_LANE) / 2.0
+        across = F(frame.along(0, deep)) if normal[0] != 0.0 else half_width
+        along = F(frame.along(1, deep)) if normal[1] != 0.0 else half_width
+        middle = (normal[0] * F(frame.along(0, half - deep)), -normal[1] * F(frame.along(1, half - deep)))
+        yield ws.rect_grow_individual((middle[0], middle[1], F(0.0), F(0.0)), across, along, across, along)
+
+
 def well_clear(direction, placed, other_direction, other, depths, doorways, frame=rs.UNIT):
     rect = ws.stairwell_rect(direction, placed, frame=frame)
     other_rect = ws.stairwell_rect(other_direction, other, frame=frame)
@@ -118,18 +132,8 @@ def well_clear(direction, placed, other_direction, other, depths, doorways, fram
         return False
     if any(ws.rect_intersects(rect, seam) for seam in rs.seams(depths, frame)):
         return False
-    half = ws.GRID_SIZE / 2.0
-    for side in range(4):
-        if not doorways[side]:
-            continue
-        normal = rs.NORMALS[side]
-        deep = (depths[side] + WELL_LANE) / 2.0
-        across = F(frame.along(0, deep)) if normal[0] != 0.0 else rs.SIDE_CLEAR
-        along = F(frame.along(1, deep)) if normal[1] != 0.0 else rs.SIDE_CLEAR
-        middle = (normal[0] * F(frame.along(0, half - deep)), -normal[1] * F(frame.along(1, half - deep)))
-        lane = ws.rect_grow_individual((middle[0], middle[1], F(0.0), F(0.0)), across, along, across, along)
-        if ws.rect_intersects(rect, lane):
-            return False
+    if any(ws.rect_intersects(rect, lane) for lane in lanes(depths, doorways, frame, rs.SIDE_CLEAR)):
+        return False
     return not in_approach(direction, placed, other_rect, frame) and not in_approach(other_direction, other, rect, frame)
 
 
@@ -148,7 +152,21 @@ def slid_south(direction, moving, corner, other_rect, depths, doorways, frame=rs
     return result
 
 
-def arrange(ways, depths_of, doorways, free, keep=None, frame=rs.UNIT):
+def climbing(direction, candidate, rise, other_direction, other, depths, free, frame=rs.UNIT):
+    if not rise or not candidate.get("shell_rule") or str(candidate["way"]) not in rs.RUNS or rise(direction, candidate) > -RISE_SLACK:
+        return candidate
+    turned = dict(candidate, facing=fposmod(float(candidate["facing"]) + 180.0, 360.0))
+    room = ws.rect_grow(rs.inner(depths, frame), 0.05)
+    for end in (direction, "down" if direction == "up" else "up"):
+        mouth = ws.in_room(end, turned, ws.mouth(turned), frame=frame)
+        if not ws.rect_has_point(room, (mouth[0], mouth[2])):
+            return candidate
+    if in_approach(direction, turned, ws.stairwell_rect(other_direction, other, frame=frame), frame) or not free(direction, turned):
+        return candidate
+    return turned
+
+
+def arrange(ways, depths_of, doorways, free, keep=None, frame=rs.UNIT, rise=None):
     up, down = ways["up"], ways["down"]
     if ws.arrow_only(up) or ws.arrow_only(down) or "ground_way" in up or "ground_way" in down:
         return
@@ -188,7 +206,7 @@ def arrange(ways, depths_of, doorways, free, keep=None, frame=rs.UNIT):
                 slid = slid_south(direction, moving, corner, other_rect, depths, doorways, frame)
                 if not slid or in_approach(other_direction, other, ws.stairwell_rect(direction, slid, frame=frame), frame) or not free(direction, slid):
                     continue
-                moving.update(slid)
+                moving.update(climbing(direction, slid, rise, other_direction, other, depths, free, frame))
                 moving["stepped"] = corner + " slid"
                 return
         candidate = merged(moving, rs.place_in_slot(str(moving["way"]), direction, slot, depths, doorways, frame))
@@ -198,6 +216,6 @@ def arrange(ways, depths_of, doorways, free, keep=None, frame=rs.UNIT):
         rect = ws.stairwell_rect(direction, candidate, frame=frame)
         if ws.rect_intersects(rect, other_rect) or not rs.fits(rect, depths, frame) or not free(direction, candidate):
             continue
-        moving.update(candidate)
+        moving.update(climbing(direction, candidate, rise, other_direction, other, depths, free, frame))
         moving["stepped"] = slot
         return

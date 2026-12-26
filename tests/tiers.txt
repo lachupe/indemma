@@ -98,6 +98,7 @@ presentation_smoke fast
 protocol_smoke fast
 link_frame_size_smoke fast
 render_layers_smoke fast
+rock_held_cut_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 room_chars_smoke fast
 creature_entrances_smoke fast
 rooster_death_smoke fast
@@ -224,6 +225,7 @@ found_family_smoke fast
 found_review_smoke fast
 found_tool_smoke fast
 shader_warmup_smoke fast
+warm_held_smoke map
 tangents_smoke map
 found_stale_smoke fast
 found_equivalence_smoke nightly
@@ -373,7 +375,6 @@ ledge_rock_smoke fast
 lockpick_examine_smoke fast
 log_rent_smoke fast
 log_settings_smoke fast
-native_bands_smoke fast
 occupant_bodies_smoke fast
 occupant_spots_smoke fast
 offline_avatar_smoke fast
@@ -584,6 +585,7 @@ arrival_spots_smoke fast
 arrival_off_wells_smoke fast
 prop_place_walls_smoke fast
 gem_leaves_smoke fast
+gem_panel_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
 capture_console_smoke fast
@@ -683,7 +685,7 @@ finger_curl_smoke@full nightly timeout=1800 -- --all
 figure_stage_smoke fast
 sound_mix_smoke fast
 material_kinds_smoke fast
-warm_kinds_smoke fast
+warm_kinds_smoke map
 warm_counter_smoke fast
 spell_sounds_smoke fast
 cast_stance_smoke fast
@@ -814,6 +816,7 @@ curtain_wall_seat_smoke fast
 dressing_field_variety_smoke fast
 side_rock_faces_smoke fast
 foot_ground_owned_smoke fast
+house_garden_gate_smoke fast
 storey_rendering_smoke fast
 rock_floor_detail_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 info_window_smoke fast
@@ -847,6 +850,7 @@ plot_house_smoke fast
 village_lids_smoke fast
 lids_ahead_smoke fast
 covered_house_lids_smoke map
+roof_clear_of_upper_rooms_smoke map
 kit_stair_smoke fast
 covered_side_leaf_smoke fast
 ledge_points_smoke fast
@@ -882,6 +886,7 @@ house_floor_map_smoke map
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
 way_rules_smoke fast
+cobweb_holds_smoke fast
 top_strip_smoke fast
 face_opening_smoke map
 bridge_air_rules_smoke fast
@@ -889,6 +894,24 @@ cave_formation_loose_smoke fast
 land_array_mips_smoke fast
 land_band_smoke fast
 ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3
+knob_seat_smoke map
 side_pieces_refused_smoke fast
 cover_house_floor_smoke map
 foliage_level_smoke fast
+heap_return_smoke fast
+profile_knowledge_invalid_smoke fast
+profile_pending_smoke fast
+stones_buried_smoke fast
+ground_entry_smoke fast
+way_models_walk_smoke map
+plan_foot_smoke fast
+roof_walk_smoke fast
+mallorn_city_smoke fast
+window_place_popup_smoke fast
+pk_switch_smoke fast
+core_fault_recovery_smoke fast own
+embedded_connecting_smoke fast own
+websocket_reconnect_smoke fast
+cave_faces_wait_smoke fast
+rock_held_cut_smoke capture
+hung_ways_smoke map

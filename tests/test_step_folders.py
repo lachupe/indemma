@@ -18,13 +18,19 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import place, recipe, step_folders  # noqa: E402
+from bake import bake_inputs, place, recipe, step_folders  # noqa: E402
 from bake.shared import manifest, paths as store_paths, pool_size, store as piece_store  # noqa: E402
 from bake.tools import step_contract  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
 GODOT_EMPTIES_ITS_LAND = ("4",)
 WORK = "/nowhere/work"
+DRY_COMMANDS = None
+
+
+def setUpModule():
+    global DRY_COMMANDS
+    DRY_COMMANDS = dry_run()
 
 
 def dry_run():
@@ -45,7 +51,7 @@ class Declared(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.commands = dry_run()
+        cls.commands = DRY_COMMANDS if DRY_COMMANDS is not None else dry_run()
 
     def test_every_checked_step_declares_its_reads_and_writes(self):
         bare = [tag for tag, code in recipe.RELEASE_STEPS.items() if tag not in UNCHECKED and not (code.reads or code.writes)]
@@ -211,7 +217,10 @@ class Declared(unittest.TestCase):
             env["MUME_BAKE_STORE"] = store_file
             env["MUME_CACHE"] = os.path.join(tmp, "cache")
             env["PYTHONPATH"] = os.path.abspath(ROOT)
+            project = os.path.join(tmp, "project")
+            os.makedirs(os.path.join(project, "data"))
             with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(manifest, "PROJECT", project), \
                     mock.patch.object(step_folders, "WORLD", os.path.join(tmp, "world")), \
                     mock.patch.object(step_folders, "ASSETS", os.path.join(tmp, "assets")), \
                     mock.patch.object(step_folders, "static_sums", return_value={"stub": "1"}), \
@@ -246,7 +255,7 @@ class Declared(unittest.TestCase):
                 self.addCleanup(held.close)
                 self.assertEqual(held.reader().keys("shell_room"), ["k"])
                 self.assertEqual(held.reader().step("t-6c")["code"], "code")
-            subprocess.run(["chmod", "-R", "u+w", tmp], check=False)
+            step_folders._writable(tmp)
 
 
 class MapStamps(unittest.TestCase):
@@ -256,7 +265,7 @@ class MapStamps(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.commands = dry_run()
+        cls.commands = DRY_COMMANDS if DRY_COMMANDS is not None else dry_run()
 
     def test_the_area_masks_are_pieces_of_step_1m_read_by_1t_1r_and_5h(self):
         steps = step_folders.order()
@@ -279,7 +288,11 @@ class MapStamps(unittest.TestCase):
     def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
         from bake import bake_inputs, needs
         from bake.shared import manifest
-        triggers, reach = bake_inputs.trigger_paths(), manifest.godot_reach()
+        rows = [name for tag in ("1m", "1r", "1t") for name in recipe.RELEASE_STEPS[tag].rows]
+        entries = [entry for name in rows for entry in manifest.CODE[name]]
+        triggers = set(bake_inputs.INPUTS) | manifest.module_trigger_paths(*entries) | bake_inputs.row_tables()
+        godot = [path for name in rows for path in manifest.step_row(name).godot]
+        reach = set(manifest.gd_files(*godot)) if godot else set()
         for tag in ("1m", "1r", "1t"):
             code = recipe.RELEASE_STEPS[tag]
             python = [code.entry] + [entry for name in code.rows for entry in manifest.step_row(name).python]
@@ -288,7 +301,9 @@ class MapStamps(unittest.TestCase):
             self.assertTrue(files, tag)
             for rel in files:
                 self.assertNotEqual(bake_inputs.kind_of_path(rel, triggers, reach), "not", (tag, rel))
-        self.assertNotIn("arg:pandora", needs.now("/nowhere/map.xml")["inputs"])
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(store_paths, "arda", return_value=os.path.join(tmp, "no-arda")):
+            self.assertNotIn("arg:pandora", needs.now("/nowhere/map.xml", project=tmp)["inputs"])
         self.assertNotIn("pandora", needs.HELD_ARGUMENTS)
 
     def test_no_release_output_is_committed(self):
@@ -319,9 +334,13 @@ class StepProject:
         env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
         env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": os.path.join(self.tmp, "bake.lock"),
                     "MUME_CACHE": os.path.join(self.tmp, "cache")})
+        whole_input_sums = bake_inputs.input_sums
         patches = [mock.patch.dict(os.environ, env, clear=True),
                    mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
                    mock.patch.object(manifest, "PROJECT", self.project),
+                   mock.patch.object(bake_inputs, "input_sums",
+                                     lambda arguments=None, project=None, *, names=None: whole_input_sums(arguments, self.project if project is None else project, names=names)),
+                   mock.patch.object(store_paths, "arda", return_value=os.path.join(self.tmp, "no-arda")),
                    mock.patch.object(step_folders, "WORLD", os.path.join(self.project, "data", "world")),
                    mock.patch.object(step_folders, "ASSETS", os.path.join(self.project, "assets")),
                    mock.patch.object(step_folders, "static_sums", side_effect=lambda tag: dict(self.sums[tag]))]
@@ -332,7 +351,7 @@ class StepProject:
 
     def writable(self):
         if os.path.isdir(self.tmp):
-            subprocess.run(["chmod", "-R", "u+w", self.tmp], check=False)
+            step_folders._writable(self.tmp)
 
     def command(self, tag, script=None):
         own = os.path.join(self.work, tag)
@@ -342,6 +361,14 @@ class StepProject:
             "c": "echo c >> %s; cat %s/in/one.txt %s/in/two.txt > %s/out/three.txt" % (self.counter, own, own, own),
         }
         return ["bash", "-c", script if script is not None else standard[tag]]
+
+    def seed_done(self):
+        outputs = {"a": ("one.txt", "one\n"), "b": ("two.txt", "one\n"), "c": ("three.txt", "one\none\n")}
+        for tag, (name, text) in outputs.items():
+            step_folders.prepare(self.work, tag, self.command(tag))
+            with open(os.path.join(self.work, tag, "out", name), "w") as handle:
+                handle.write(text)
+            step_folders.check(self.work, tag)
 
     def run_all(self, **scripts):
         codes = {}
@@ -535,8 +562,7 @@ class Runner(StepProject, unittest.TestCase):
         self.assertGreaterEqual(sum(map(float, found[0])), 0.6)
 
     def test_a_done_step_is_not_run_again_and_a_removed_one_is(self):
-        self.run_all()
-        self.ran()
+        self.seed_done()
         self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
         self.assertEqual(self.ran(), [])
         self.assertEqual(step_folders.forget(self.work, "b"), ["b", "c"])
@@ -617,22 +643,19 @@ class Runner(StepProject, unittest.TestCase):
             self.assertEqual(step_folders.why_not(self.work, "a", first["a"]), "")
 
     def test_a_changed_code_sum_runs_the_step_and_every_step_reading_what_changed(self):
-        self.run_all()
-        self.ran()
+        self.seed_done()
         self.sums["a"]["a.sh"] = "2"
         self.run_all(a="echo a >> %s; echo another > %s/a/out/one.txt" % (self.counter, self.work))
         self.assertEqual(self.ran(), ["a", "b", "c"])
 
     def test_a_step_that_makes_the_same_output_again_leaves_the_later_steps_done(self):
-        self.run_all()
-        self.ran()
+        self.seed_done()
         self.sums["a"]["a.sh"] = "2"
         self.run_all()
         self.assertEqual(self.ran(), ["a"])
 
     def test_manual_takes_the_steps_before_its_start_as_they_are(self):
-        self.run_all()
-        self.ran()
+        self.seed_done()
         self.sums["a"]["a.sh"] = "2"
         step_folders.forget(self.work, "c")
         for tag in self.steps:
@@ -640,8 +663,7 @@ class Runner(StepProject, unittest.TestCase):
         self.assertEqual(self.ran(), ["c"])
 
     def test_a_moved_work_folder_runs_nothing_and_every_link_resolves(self):
-        self.run_all()
-        self.ran()
+        self.seed_done()
         moved = os.path.join(self.tmp, "elsewhere", "work")
         os.makedirs(os.path.dirname(moved))
         shutil.move(self.work, moved)
@@ -864,8 +886,7 @@ class Runner(StepProject, unittest.TestCase):
         self.assertNotIn("warm", names)
 
     def test_a_good_run_is_kept_and_a_moved_folder_restarts_from_any_step(self):
-        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
-        self.ran()
+        self.seed_done()
         scratch = os.path.join(self.tmp, "scratch")
         with mock.patch.object(step_folders.paths, "scratch", return_value=scratch):
             kept = step_folders.keep_good(self.work, "label")
@@ -944,25 +965,35 @@ class FailureReport(StepProject, unittest.TestCase):
         self.assertNotEqual(step_folders.run("a", self.work, self.command("a", script)), 0)
         return os.path.join(self.work, "a", step_folders.LOG)
 
+    def write_log(self, text):
+        path = os.path.join(self.tmp, "step.log")
+        with open(path, "w") as handle:
+            handle.write(text)
+        return path
+
     def test_every_fail_line_and_their_number_show_when_more_lines_follow_than_the_tail_holds(self):
-        script = "echo 'FAIL: first check'; for i in $(seq 1 60); do echo filler $i; done; echo 'FAIL: second check'; for i in $(seq 1 40); do echo more $i; done; exit 1"
-        shown = step_folders.failure_report(self.failed_log(script))
+        lines = ["FAIL: first check"] + ["filler %d" % i for i in range(1, 61)] + ["FAIL: second check"] + ["more %d" % i for i in range(1, 41)]
+        shown = step_folders.failure_report(self.write_log("\n".join(lines) + "\n"))
         self.assertIn("2 checks failed", shown[0])
         self.assertEqual(shown[1:], ["FAIL: first check", "FAIL: second check"])
 
     def test_one_failed_check_is_counted_in_the_singular(self):
-        shown = step_folders.failure_report(self.failed_log("echo 'FAIL: only'; exit 1"))
+        shown = step_folders.failure_report(self.write_log("FAIL: only\n"))
         self.assertIn("1 check failed", shown[0])
 
     def test_a_step_that_dies_without_a_fail_line_shows_the_end_of_its_log(self):
-        shown = step_folders.failure_report(self.failed_log("for i in $(seq 1 60); do echo line $i; done; exit 3"))
+        shown = step_folders.failure_report(self.write_log("\n".join("line %d" % i for i in range(1, 61)) + "\n"))
         self.assertIn("the end of its log", shown[0])
         self.assertEqual(len(shown) - 1, step_folders.LOG_TAIL)
         self.assertEqual(shown[-1], "line 60")
 
     def test_fail_lines_and_then_a_crash_show_the_fail_lines_and_the_traceback(self):
-        script = "echo 'FAIL: bad check'; for i in $(seq 1 40); do echo filler $i; done; python3 -c 'raise ValueError(\"boom\")'; exit 1"
-        shown = step_folders.failure_report(self.failed_log(script))
+        lines = ["FAIL: bad check"] + ["filler %d" % i for i in range(1, 41)] + [
+            "Traceback (most recent call last):",
+            '  File "<string>", line 1, in <module>',
+            "ValueError: boom",
+        ]
+        shown = step_folders.failure_report(self.write_log("\n".join(lines) + "\n"))
         self.assertIn("1 check failed", shown[0])
         self.assertEqual(shown[1], "FAIL: bad check")
         self.assertIn("also crashed", shown[2])
@@ -970,7 +1001,8 @@ class FailureReport(StepProject, unittest.TestCase):
         self.assertEqual(shown[-1], "ValueError: boom")
 
     def test_fail_lines_without_a_crash_do_not_add_the_end_of_the_log(self):
-        shown = step_folders.failure_report(self.failed_log("echo 'FAIL: x'; for i in $(seq 1 40); do echo filler $i; done; exit 1"))
+        lines = ["FAIL: x"] + ["filler %d" % i for i in range(1, 41)]
+        shown = step_folders.failure_report(self.write_log("\n".join(lines) + "\n"))
         self.assertEqual(len(shown), 2)
 
     def test_the_subcommand_prints_the_same_lines(self):
@@ -1044,8 +1076,7 @@ class TryAll(StepProject, unittest.TestCase):
                 self.assertEqual(self.ran(), ["a", "b", "c"])
 
     def test_a_change_in_the_declared_store_inputs_or_outputs_invalidates_the_step(self):
-        self.run_try_all()
-        self.ran()
+        self.seed_done()
         self.steps["a"] = recipe.Code(reads=(("store", "room"),), writes=("one.txt",))
         self.run_try_all()
         self.assertEqual(self.ran(), ["a"])
@@ -1082,8 +1113,7 @@ class TryAll(StepProject, unittest.TestCase):
             self.assertIsNone(step_record.input_sums())
 
     def test_explicit_recalculation_is_one_step_or_the_suffix_and_never_publishes(self):
-        self.run_try_all()
-        self.ran()
+        self.seed_done()
         with mock.patch.object(step_folders, "_begin"), mock.patch.object(step_folders, "release_commands",
                                                                           return_value={t: self.command(t) for t in self.steps}):
             for flag, tags in (("--step", ["b"]), ("--from", ["b", "c"])):
@@ -1093,8 +1123,7 @@ class TryAll(StepProject, unittest.TestCase):
                 self.assertEqual(self.ran(), [])
 
     def test_a_restart_refuses_a_stale_predecessor_before_removing_anything(self):
-        self.run_try_all()
-        self.ran()
+        self.seed_done()
         self.sums["a"]["a.sh"] = "2"
         with mock.patch.object(step_folders, "_begin"), mock.patch.object(step_folders, "release_commands",
                                                                           return_value={t: self.command(t) for t in self.steps}):
@@ -1103,8 +1132,7 @@ class TryAll(StepProject, unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(self.work, "b", "done.json")))
 
     def test_changed_artifact_is_repaired_before_the_reader_can_reuse_it(self):
-        self.run_try_all()
-        self.ran()
+        self.seed_done()
         file = os.path.join(self.work, "a", "out", "one.txt")
         os.chmod(file, 0o644)
         with open(file, "w") as handle:
@@ -1132,8 +1160,7 @@ class TryAll(StepProject, unittest.TestCase):
         self.assertEqual(said.count("done, kept"), 3)
 
     def test_a_deleted_step_runs_again_and_the_steps_around_it_stay_kept_when_it_makes_the_same_bytes(self):
-        self.run_try_all()
-        self.ran()
+        self.seed_done()
         step_folders.remove(self.work, "b")
         code, said = self.run_try_all()
         self.assertEqual((code, self.ran()), (0, ["b"]))
@@ -1156,8 +1183,7 @@ class TryAll(StepProject, unittest.TestCase):
         self.assertNotIn("step a", said)
 
     def test_from_forgets_that_step_and_the_later_ones_so_they_run_again(self):
-        self.run_try_all()
-        self.ran()
+        self.seed_done()
         code, said = self.run_try_all(start="b")
         self.assertEqual((code, self.ran()), (0, ["b", "c"]))
         self.assertIn("step a", self.run_try_all()[1])
@@ -1172,7 +1198,7 @@ class TryAll(StepProject, unittest.TestCase):
 
 class Ingest(unittest.TestCase):
     def test_every_store_transformer_step_leaves_the_ingest_to_the_run(self):
-        commands = dry_run()
+        commands = DRY_COMMANDS if DRY_COMMANDS is not None else dry_run()
         for tag in ("2", "2p", "3l", "3", "3r"):
             self.assertIn("--no-ingest", commands[tag][0], tag)
 
@@ -1227,6 +1253,22 @@ class NineWritesTheManifestOnly(unittest.TestCase):
             self.assertEqual(os.listdir(out), ["manifest.json"])
             self.assertEqual(record["inputs"], {"data/s.json": "3"})
             self.assertEqual(record["code"], {recipe.LAND_STEP: {"code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}})
+
+    def test_the_release_refuses_a_map_table_of_another_seed_than_the_lands(self):
+        from bake import bake_inputs
+        with tempfile.TemporaryDirectory() as tmp:
+            release, out = os.path.join(tmp, "in"), os.path.join(tmp, "out")
+            done = os.path.join(release, step_folders.DONE_LINKS)
+            os.makedirs(done)
+            os.makedirs(out)
+            tags = [recipe.LAND_STEP, bake_inputs.MAP_TABLE_STEP]
+            for tag, seed in zip(tags, ("seed of the land", "seed edited since"), strict=True):
+                with open(os.path.join(done, tag + ".json"), "w") as handle:
+                    json.dump({"format": step_folders.FORMAT, "code": {}, "static": {}, "data": {}, "reads": [],
+                               "sources": {"arg:map": seed}}, handle)
+            with mock.patch.object(step_folders, "recorded_steps", return_value=tags), self.assertRaisesRegex(step_folders.Broke, "another map seed"):
+                bake_inputs.write_release(release, out, project=tmp)
+            self.assertEqual(os.listdir(out), [])
 
 
 class VerifyDataFiles(unittest.TestCase):
@@ -1446,7 +1488,10 @@ def release_output_paths(path):
     """[line, ...] where the module at `path` names a release output of data/world as a path: a whitespace-free literal ending 'data/world/<name>' or a join of
     'data/world' (or 'data', 'world') with <name>, <name> in manifest.OUTPUTS."""
     with open(path, encoding="utf-8") as handle:
-        tree = ast.parse(handle.read())
+        source = handle.read()
+    if "world" not in source:
+        return []
+    tree = ast.parse(source)
     names = sorted(manifest.OUTPUTS, key=len, reverse=True)
     pattern = re.compile(r"\S*data/world/(%s)" % "|".join(re.escape(name) for name in names))
     hits = set()
@@ -1608,12 +1653,16 @@ class GodotReads(unittest.TestCase):
         with open(self.run_sh, "w") as handle:
             handle.write("#!/usr/bin/env bash\nset -e\nexec bash -c \"$1\"\n")
         os.chmod(self.run_sh, 0o755)
-        self.assertEqual(step_folders.run("a", self.work, ["bash", "-c",
-            "echo one > %s/a/out/one.txt; echo secret > %s/a/out/secret.txt" % (self.work, self.work)]), 0)
+        step_folders.prepare(self.work, "a", ["bash", "-c", "true"])
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one\n")
+        with open(os.path.join(self.work, "a", "out", "secret.txt"), "w") as handle:
+            handle.write("secret\n")
+        step_folders.check(self.work, "a")
 
     def writable(self):
         if os.path.isdir(self.tmp):
-            subprocess.run(["chmod", "-R", "u+w", self.tmp], check=False)
+            step_folders._writable(self.tmp)
 
     def log(self, tag):
         with open(os.path.join(self.work, tag, step_folders.LOG)) as handle:
@@ -1689,6 +1738,9 @@ class GodotReads(unittest.TestCase):
             handle.write(
                 "import os, subprocess, sys\n"
                 "from bake.shared import paths, store\n"
+                "if sys.argv[1] == '--blocked':\n"
+                "    codes = [subprocess.run(['cat', p]).returncode for p in sys.argv[2:]]\n"
+                "    sys.exit(1 if all(codes) else 0)\n"
                 "subprocess.run(['cat', sys.argv[1]], check=True)\n"
                 "with open(sys.argv[2], 'w') as out:\n"
                 "    out.write(open(sys.argv[3]).read())\n"
@@ -1711,11 +1763,12 @@ class GodotReads(unittest.TestCase):
         release_out = os.path.join(self.world, "people.json")
         sibling_file = os.path.join(self.sibling, "secret.json")
         store_stray = os.path.join(self.store_dir, "stray.txt")
+        with mock.patch.dict(os.environ, {"PYTHONPATH": py_path}):
+            code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.godot_caller", "--blocked", secret, release_out, sibling_file])
+        self.assertNotEqual(code, 0)
+        log = self.log("b")
         for blocked in (secret, release_out, sibling_file):
-            with mock.patch.dict(os.environ, {"PYTHONPATH": py_path}):
-                code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.godot_caller", blocked, own_out, own_in])
-            self.assertNotEqual(code, 0)
-            self.assertIn(blocked, self.log("b"))
+            self.assertIn(blocked, log)
         with mock.patch.dict(os.environ, {"PYTHONPATH": py_path}):
             code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.godot_caller", own_in, own_out, own_in, store_stray])
         self.assertEqual(code, 1)
@@ -1738,6 +1791,13 @@ class GodotReads(unittest.TestCase):
             handle.write(
                 "import ctypes, os, sys\n"
                 "from bake.shared import call_cache, native_cache\n"
+                "if len(sys.argv) > 5 and sys.argv[4] == 'file':\n"
+                "    with open(sys.argv[2], 'w') as out:\n"
+                "        out.write(open(sys.argv[3]).read())\n"
+                "    os.makedirs(os.path.dirname(sys.argv[5]), exist_ok=True)\n"
+                "    with open(sys.argv[5], 'w') as stray:\n"
+                "        stray.write('nope')\n"
+                "    sys.exit(0)\n"
                 "so = native_cache.library('tiny_b6', [sys.argv[1]], kind='c')\n"
                 "assert so and ctypes.CDLL(so).add_one(41) == 42, (so, native_cache.status('tiny_b6'))\n"
                 "def compute():\n"
@@ -1748,19 +1808,8 @@ class GodotReads(unittest.TestCase):
                 "tasks = call_cache.TaskStore.open('b6_tasks', [sys.argv[3]])\n"
                 "assert tasks is not None\n"
                 "tasks.save(tasks.key('t', [b'a']), {'v': 1}, [])\n"
-                "if len(sys.argv) > 5:\n"
-                "    mode, target = sys.argv[4], sys.argv[5]\n"
-                "    if mode == 'file':\n"
-                "        os.makedirs(os.path.dirname(target), exist_ok=True)\n"
-                "        with open(target, 'w') as stray:\n"
-                "            stray.write('nope')\n"
-                "    elif mode == 'dir':\n"
-                "        os.makedirs(target, exist_ok=True)\n"
-                "    elif mode == 'link':\n"
-                "        os.makedirs(os.path.dirname(target), exist_ok=True)\n"
-                "        os.symlink(sys.argv[3], target)\n"
-                "    elif mode == 'prune':\n"
-                "        assert tasks.prune() == 1\n"
+                "if len(sys.argv) > 5 and sys.argv[4] == 'prune':\n"
+                "    assert tasks.prune() == 1\n"
             )
         self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",),
                                       files=(recipe.GODOT_RUN,), entry="foldtest.cold_cache")
@@ -1774,8 +1823,14 @@ class GodotReads(unittest.TestCase):
         self.assertTrue(any(name.endswith(".so") for name in os.listdir(os.path.join(self.cache_dir, "native"))))
         self.assertTrue(any(name.endswith(".pkl") for name in os.listdir(os.path.join(self.cache_dir, "bake-calls", "b6_demo"))))
         self.assertTrue(any(name.endswith(".pkl") for name in os.listdir(os.path.join(self.cache_dir, "bake-tasks", "b6_tasks"))))
+        first_stray = os.path.join(self.cache_dir, "native", "stray.txt")
+        step_folders.remove(self.work, "b")
+        with mock.patch.dict(os.environ, {"PYTHONPATH": py_path, "MUME_BAKE_CALL_CACHE": "on"}):
+            code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.cold_cache", src, own_out, own_in, "file", first_stray])
+        self.assertEqual(code, 1, ("file", first_stray))
+        self.assertIn(first_stray, self.log("b"))
+        os.remove(first_stray)
         cases = (
-            ("file", os.path.join(self.cache_dir, "native", "stray.txt")),
             ("dir", os.path.join(self.cache_dir, "native", "sub")),
             ("link", os.path.join(self.cache_dir, "native", "fake.so")),
             ("file", os.path.join(self.cache_dir, "bake-calls", "stray.json")),
@@ -1788,11 +1843,21 @@ class GodotReads(unittest.TestCase):
             ("file", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "half.pkl.%d.part" % (2 ** 22 + 7))),
         )
         for mode, target in cases:
-            step_folders.remove(self.work, "b")
-            with mock.patch.dict(os.environ, {"PYTHONPATH": py_path, "MUME_BAKE_CALL_CACHE": "on"}):
-                code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.cold_cache", src, own_out, own_in, mode, target])
-            self.assertEqual(code, 1, (mode, target))
-            self.assertIn(target, self.log("b"))
+            step_folders.prepare(self.work, "b", [sys.executable, "-m", "foldtest.cold_cache"])
+            with open(own_out, "w") as out:
+                out.write("one\n")
+            if mode == "file":
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(target, "w") as stray:
+                    stray.write("nope")
+            elif mode == "dir":
+                os.makedirs(target, exist_ok=True)
+            elif mode == "link":
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                os.symlink(own_in, target)
+            with self.assertRaises(step_folders.Broke) as caught:
+                step_folders.check(self.work, "b")
+            self.assertIn(target, str(caught.exception), (mode, target))
             if os.path.islink(target) or os.path.isfile(target):
                 os.remove(target)
             elif os.path.isdir(target):
@@ -1845,16 +1910,29 @@ class GodotReads(unittest.TestCase):
         code = step_folders.run("b", self.work, [self.run_sh, script])
         self.assertEqual(code, 0, self.log("b"))
         self.assertTrue(os.path.isfile(os.path.join(dot_godot, "global_script_class_cache.cfg")))
-        for cmd, target in (
-            ("echo leak > %s", os.path.join(dot_godot, "people.json")),
-            ("echo leak > %s", os.path.join(dot_godot, "imported", "people.json")),
-            ("ln -s %s/b/in/one.txt %%s" % self.work, os.path.join(dot_godot, "editor", "link")),
-            ("ln -s %s/b/in/one.txt %%s" % self.work, os.path.join(dot_godot, "imported", "a-0123456789abcdef0123456789abcdef.ctex")),
+        first_target = os.path.join(dot_godot, "people.json")
+        step_folders.remove(self.work, "b")
+        code = step_folders.run("b", self.work, [self.run_sh, "echo leak > %s && cat %s/b/in/one.txt > %s/b/out/two.txt" % (first_target, self.work, self.work)])
+        self.assertEqual(code, 1, first_target)
+        self.assertIn(first_target, self.log("b"))
+        os.remove(first_target)
+        own_out = os.path.join(self.work, "b", "out", "two.txt")
+        for kind, target in (
+            ("file", os.path.join(dot_godot, "imported", "people.json")),
+            ("link", os.path.join(dot_godot, "editor", "link")),
+            ("link", os.path.join(dot_godot, "imported", "a-0123456789abcdef0123456789abcdef.ctex")),
         ):
-            step_folders.remove(self.work, "b")
-            code = step_folders.run("b", self.work, [self.run_sh, (cmd % target) + " && cat %s/b/in/one.txt > %s/b/out/two.txt" % (self.work, self.work)])
-            self.assertEqual(code, 1, target)
-            self.assertIn(target, self.log("b"))
+            step_folders.prepare(self.work, "b", [self.run_sh, "true"])
+            with open(own_out, "w") as out:
+                out.write("one\n")
+            if kind == "file":
+                with open(target, "w") as handle:
+                    handle.write("leak\n")
+            else:
+                os.symlink(os.path.join(self.work, "b", "in", "one.txt"), target)
+            with self.assertRaises(step_folders.Broke) as caught:
+                step_folders.check(self.work, "b")
+            self.assertIn(target, str(caught.exception), target)
             os.remove(target)
 
     def test_xdg_tmpdir_scratch_are_isolated_and_shared_slot_dir_is_created_and_bound(self):
@@ -1941,15 +2019,26 @@ class GodotReads(unittest.TestCase):
     def test_non_godot_step_cannot_change_dot_godot_or_create_file_or_symlink_at_missing_roots(self):
         dot_godot = os.path.join(self.project, ".godot")
         native_dir = os.path.join(self.cache_dir, "native")
-        for kind, target in (("file", dot_godot), ("link", dot_godot), ("file", native_dir), ("link", native_dir)):
+        own_out = os.path.join(self.work, "b", "out", "two.txt")
+        code = step_folders.run("b", self.work, ["bash", "-c", "echo x > %s; cat %s/b/in/one.txt > %s/b/out/two.txt" % (shlex.quote(dot_godot), self.work, self.work)])
+        self.assertEqual(code, 1, ("file", dot_godot))
+        self.assertIn(dot_godot, self.log("b"))
+        os.remove(dot_godot)
+        for kind, target in (("link", dot_godot), ("file", native_dir), ("link", native_dir)):
             if os.path.lexists(target):
                 os.remove(target)
             os.makedirs(os.path.dirname(target), exist_ok=True)
-            cmd = ("echo x > %s" if kind == "file" else "ln -s /nonexistent %s") % shlex.quote(target)
-            step_folders.remove(self.work, "b")
-            code = step_folders.run("b", self.work, ["bash", "-c", "%s; cat %s/b/in/one.txt > %s/b/out/two.txt" % (cmd, self.work, self.work)])
-            self.assertEqual(code, 1, (kind, target))
-            self.assertIn(target, self.log("b"))
+            step_folders.prepare(self.work, "b", ["bash", "-c", "true"])
+            with open(own_out, "w") as out:
+                out.write("one\n")
+            if kind == "file":
+                with open(target, "w") as handle:
+                    handle.write("x\n")
+            else:
+                os.symlink("/nonexistent", target)
+            with self.assertRaises(step_folders.Broke) as caught:
+                step_folders.check(self.work, "b")
+            self.assertIn(target, str(caught.exception), (kind, target))
             os.remove(target)
         os.makedirs(os.path.join(dot_godot, "imported"))
         os.makedirs(os.path.join(dot_godot, "editor"))
@@ -1961,10 +2050,14 @@ class GodotReads(unittest.TestCase):
             (os.path.join(dot_godot, "editor", "filesystem_cache10"), os.path.join(dot_godot, "editor", "filesystem_cache10")),
             (os.path.join(native_dir, "stray.txt"), os.path.join(native_dir, "stray.txt")),
         ):
-            step_folders.remove(self.work, "b")
-            code = step_folders.run("b", self.work, ["bash", "-c", "echo x > %s; cat %s/b/in/one.txt > %s/b/out/two.txt" % (target, self.work, self.work)])
-            self.assertEqual(code, 1, target)
-            self.assertIn(expect, self.log("b"))
+            step_folders.prepare(self.work, "b", ["bash", "-c", "true"])
+            with open(own_out, "w") as out:
+                out.write("one\n")
+            with open(target, "w") as handle:
+                handle.write("x\n")
+            with self.assertRaises(step_folders.Broke) as caught:
+                step_folders.check(self.work, "b")
+            self.assertIn(expect, str(caught.exception), target)
             os.remove(target)
 
 
@@ -2026,8 +2119,11 @@ class BakeLock(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
         env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": self.lock,
                     "MUME_CACHE": os.path.join(self.tmp, "cache")})
+        project = os.path.join(self.tmp, "project")
+        os.makedirs(os.path.join(project, "data"))
         patches = [mock.patch.dict(os.environ, env, clear=True),
                    mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
+                   mock.patch.object(manifest, "PROJECT", project),
                    mock.patch.object(step_folders, "WORLD", os.path.join(self.tmp, "world")),
                    mock.patch.object(step_folders, "ASSETS", os.path.join(self.tmp, "assets")),
                    mock.patch.object(step_folders, "static_sums", return_value={"a.sh": "1"})]
@@ -2038,7 +2134,7 @@ class BakeLock(unittest.TestCase):
 
     def writable(self):
         if os.path.isdir(self.tmp):
-            subprocess.run(["chmod", "-R", "u+w", self.tmp], check=False)
+            step_folders._writable(self.tmp)
 
     def _is_locked(self):
         with open(self.lock, "a") as probe:

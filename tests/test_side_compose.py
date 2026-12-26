@@ -328,6 +328,26 @@ class ModelBehindASide(unittest.TestCase):
                 self.assertIn("entrance", self.lay(**case))
 
 
+class GatedHouse(unittest.TestCase):
+    def side(self, gated):
+        rooms = {"yard": room(0, 0), "in": room(0, -1, "INDOORS")}
+        portal = {"face": "a", "space": "space:h", "piece": "house", "look": "model", "by": "hand", "model": "res://x.glb"}
+        if gated:
+            portal["gated"] = True
+        edge = opening("yard", "south", "in", "north", way="portal", kind="drawn", closure_a={"kind": "fence"}, portal=portal)
+        return run(rooms, [edge])[1]["sides"][edge["key"]]
+
+    def test_a_gated_portals_fence_runs_both_ways_from_the_gate_to_the_corners(self):
+        run_ = self.side(True)["enclosure"]["run"]
+        self.assertGreater(run_["left"], 0.0)
+        self.assertGreater(run_["right"], 0.0)
+        self.assertTrue(run_["to_corner"])
+
+    def test_a_portal_with_a_model_and_no_gate_leaves_its_side_to_the_model(self):
+        run_ = self.side(False)["enclosure"]["run"]
+        self.assertEqual((run_["left"], run_["right"]), (0.0, 0.0))
+
+
 class OnFlat(unittest.TestCase):
     """S4 B1: a side re-composed where the final land shows no face (side_compose.on_flat()): no kind whose closing element is the land's step."""
     def test_a_face_kind_takes_a_kind_the_flat_closes_and_keeps_its_course(self):
@@ -894,6 +914,23 @@ class FieldRules(unittest.TestCase):
             weights, why = sc.candidates(world, edges[0], drop=0.0)
             mounds = {k for k in weights if sc.CATALOGUE[k][0] == "bank" and why.get(k) == "terrain"} if not sc.hill_edge(world, edges[0]) else set()
             self.assertEqual(mounds, set(), terrain)
+
+    def test_a_hollow_tree_asks_for_no_gully(self):
+        """FIX.546 (the user: "green shit as room separator"): "an enormous, hollow tree" is no hollow in the ground, so it lays no mound."""
+        for text in ("An enormous, hollow tree has fallen here.", "A dark hole opens up inside the hollow trunk.", "A rotting hollow-log lies here.",
+                     "Amid the debris lies a hollow, ebony log.", "The trunk is hollow.", "Nor has any trunk become hollow or disfigured.",
+                     "A fallen tree lies here, rotten and hollow inside.", "Weeds with hollow stems grow here.", "Thickets of long, hollow thorns cover the ground.",
+                     "A large trunk has rotted into hollow sections.", "A hollow oaken trunk rests here."):
+            rooms, edges = field_with_border("FIELD", text, 4)
+            world, _ = run(rooms, edges)
+            self.assertNotIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
+        for text in ("The trail has found its way into a small grassy hollow.", "Little hollows pockmark the moor to the north.", "A gully runs beside the tree.",
+                     "The old hollow road runs through the grass.", "A deep, hollow way has been carved here.", "The ground descends into a hollow, where some trees grow.",
+                     "The bottom of the hollow are brown forest soil.", "A strange hollow covered with bushes lies west.", "The trees surround a natural hollow.",
+                     "In the centre of the low green hollow stands a single white basin.", "At the bottom of the hollow the air is moist."):
+            rooms, edges = field_with_border("FIELD", text, 4)
+            world, _ = run(rooms, edges)
+            self.assertIn("gully", sc.candidates(world, edges[0], drop=0.0)[0], text)
 
     def test_no_mound_without_words_hand_or_step(self):
         """FIX.546 (the user, 2026-11-17, MAPEDIT.902: "The green crap on the ground ... REAL RED FLAG"; decided by Fable, 2026-11-17): no bank,
