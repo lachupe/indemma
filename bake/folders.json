@@ -839,7 +839,8 @@
     "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
     "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
     "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it",
-    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout"
+    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout",
+    "bake.props.pieces": "the required props pieces reader: the cover lays no second fallen trunk where a room's props already draw one"
    },
    "rows": {
     "cover_field": {
@@ -864,6 +865,8 @@
   },
   "water": {
    "modules": [
+    "bake.water.bank_backs",
+    "bake.water.bank_ways",
     "bake.water.banks",
     "bake.water.bridges_under",
     "bake.water.cell_classes",
@@ -1333,6 +1336,7 @@
     "bake.water.deck_plates": "the deck plates' fine points (the plate's rectangle on the grid): the side land owns the points a plate holds as the water does",
     "bake.water.fall_cliff": "the fall cliff's rule (fall_room, in_air, drop_sides, between_drops): a side by a fall is the water's one rule",
     "bake.water.shape_over": "how far a bank stands over the water's level (SHAPE_OVER): a frame's bank rises as the world's",
+    "bake.water.bank_ways": "the open ways into the water over a closed side (water.json open_ways): the side land holds no bank floor on one, as the banks do not",
     "bake.water.water_verdict": "the water's verdict files and rules (is_deck_room, closed sides, reach levels, the bank constants): the side land and the frames read the water's result as the water bake writes it",
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
     "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)",
@@ -1987,6 +1991,7 @@
   "bake.tools.wall_furniture_census",
   "bake.verification.checks",
   "bake.verification.place_checks",
+  "bake.verification.space_lists",
   "bake.verification.way_rules",
   "bake.verification.world_rules",
   "bake.tools.vertical_ways_census",

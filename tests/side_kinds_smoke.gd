@@ -148,7 +148,7 @@ func gate_checks() -> void:
 			check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "%s %s: and shut again the gate stands" % [pair[0], direction])
 	check(drawers <= 1, "the gate has one leaf in all, not one to each room (%d)" % drawers)
 
-## Every border piece of `side` under `node` (RoomBorders.build_land_border(); the band batches are gone where the surface owns the ground).
+## Every border piece of `side` under `node` (RoomBorders.build_land_border()).
 ## A side's batches: under its room, and those of the edge in the window's edge layer it claimed (EdgeLayer, FEAT.91 package 11:
 ## built once, by whichever of the two rooms came first).
 func gather(node: Node, side: int, out: Array[GeometryInstance3D]) -> void:
@@ -166,7 +166,4 @@ func gather_under(node: Node, side: int, out: Array[GeometryInstance3D]) -> void
 		gather_under(child, side, out)
 	var batch := node as GeometryInstance3D
 	if batch != null and BarrierFacts.of(batch) != null and BarrierFacts.side_of(batch) == side:
-		out.append(batch)
-	# A room the surface does not own (a space's, a room off the grid's storey 0) keeps its band.
-	elif batch != null and batch.has_meta("band") and int(batch.get_meta("band_side", -1)) == side:
 		out.append(batch)

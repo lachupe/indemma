@@ -149,8 +149,15 @@ func _ready() -> void:
 	var objects: GroundItems = ctx.session.room_objects
 	if objects != null:
 		objects.keeps = belongs
-		contents.contents_changed.connect(func(_server_id: int, _objects: Array) -> void:
-			objects.take_contents(contents.objects))
+		contents.contents_changed.connect(_lay_on_ground)
+
+func _lay_on_ground(_server_id: int, _objects: Array) -> void:
+	var lay: Callable = func() -> void: ctx.session.room_objects.take_contents(contents.objects)
+	var occupants: RoomOccupants = ctx.session.occupants
+	if occupants != null and belongs():
+		occupants.take_listing(not contents.from_event, lay)
+	else:
+		lay.call()
 
 func forget() -> void:
 	clear_shown()
