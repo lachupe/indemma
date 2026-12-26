@@ -66,3 +66,7 @@ Blockers / unverified: the seconds are from the study of 21 December
 ## Note 2026-12-26
 
 Independent review of 41c2689330: HOLD. A file absent when the entry was made gives a stale hit (desolation.record(): 791 records read back, 1490 fresh). Back with the worker: record failed lookups and folder listings, raise VERSION, two tests. Review: storage/bake-review-1221/review-157.md
+
+## Note 2026-12-26
+
+Real-map call_cache entry file counts before vs after (perf/bake-157-1226 @ 593111fb5a): coarse_bodies 412 -> 366 total (52 whole overlay files incl. drafts -> 7: found.json, gems_hand.json, land_hand.json, landmarks_hand.json, layout_hand.json, massifs.json, readings_land.json.gz; 108 keyed overlay parts; listed=['map/rooms']); side_compose 253 -> 207 total (52 whole overlay files incl. drafts -> 7: found.json, land_hand.json, landmarks_hand.json, layout_hand.json, massifs.json, readings_land.json.gz, sides_hand.json; 115 keyed overlay parts; listed=['map/rooms']); desolation 184 -> 183 total (1 whole overlay readings_land.json.gz; 105 keyed overlay parts; listed=['map/rooms']).
