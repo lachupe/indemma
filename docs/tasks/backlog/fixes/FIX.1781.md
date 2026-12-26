@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, left over from FIX.1763 (review storage/topics/bugfixing-1224b/review-independent-1763.md). (1) Between the rings' ready and the pictures' arrival the land has no texture: two frames, 3.8 s on the rented machine; whether the loading panel covers them was not seen in a picture. (2) Read from the code, not reproduced: MapWindow._exit_tree calls KitLoad.settle(false), which drops the waiting callbacks, so a second map loaded early keeps null pictures.
