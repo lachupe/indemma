@@ -483,11 +483,7 @@ static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 			side = other
 	return side
 
-static var ways_off: bool = false
-
 static func across_way(room: MapRoomView, at: Vector3, out: Vector3, half: float, depth: Vector2, named: int) -> bool:
-	if ways_off:
-		return false
 	for side: int in range(mini(room.open_sides.size(), room.normals.size())):
 		if room.open_sides[side] and side != named and crosses(room.normals[side], at, out, half, depth):
 			return true

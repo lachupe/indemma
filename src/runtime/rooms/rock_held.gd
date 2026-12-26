@@ -14,10 +14,6 @@ const HELD_AT: StringName = &"held_at"
 const TWIN: StringName = &"held_twin"
 const IS_TWIN: StringName = &"held_twin_self"
 
-static var spent: int = 0
-static var made_usec: int = 0
-static var made: Array[String] = []
-
 static func hold_room(room: MapRoomView) -> void:
 	_hold_holders(room, room)
 
@@ -30,11 +26,6 @@ static func _hold_holders(node: Node, room: MapRoomView) -> void:
 			_hold_holders(child, room)
 
 static func hold(holder: Node3D, room: MapRoomView) -> void:
-	var begun: int = Time.get_ticks_usec()
-	_measured(holder, room)
-	spent += Time.get_ticks_usec() - begun
-
-static func _measured(holder: Node3D, room: MapRoomView) -> void:
 	if room == null or room.miniature or not room.has_meta(CaveRoomField.SHELL) or not holder.has_meta("extent"):
 		return
 	var extent: AABB = MapProps.extent_kept(holder)
@@ -88,15 +79,6 @@ static func _twin(material: Material) -> ShaderMaterial:
 	var kept: Array = material.get_meta(TWIN, [])
 	if not kept.is_empty() and kept[0] == material.get_instance_id():
 		return kept[1]
-	var from: int = Time.get_ticks_usec()
-	var made_twin: ShaderMaterial = _make(material)
-	var took: int = Time.get_ticks_usec() - from
-	made_usec += took
-	if took > 300:
-		made.append("%s %s %d" % [material.get_class(), material.resource_path, took])
-	return made_twin
-
-static func _make(material: Material) -> ShaderMaterial:
 	var made: ShaderMaterial = null
 	var standard := material as StandardMaterial3D
 	var own := material as ShaderMaterial
