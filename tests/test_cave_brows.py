@@ -310,6 +310,15 @@ class Brows(unittest.TestCase):
                 across = np.full(len(along), (x0 + x1) / 2.0)
                 np.testing.assert_allclose(mesh.unparted(f, across, along)[1], mesh.heights(f, across, along)[1], atol=0.05, err_msg=said)
 
+    def test_a_mouth_beside_a_way_into_a_built_room_has_its_brow(self):
+        for owner in OWNERS:
+            built = room(3, 11, 10, name="Hewn Halls", owner="built")
+            p = place([room(1, 10, 10, owner=owner, ceiling=HIGH), room(2, 10, 11, owner=owner, ceiling=LOW), built], [("1", "2")])
+            p.stubs.append(("1", rooms.STEP["east"], "open", "3"))
+            f = StoreyField(p, 0)
+            self.assertEqual(len(mesh.brow_cuts(f)), 1, owner)
+            self.assertEqual([len(edges) for edges in mesh.loose_edges(f, mesh.build(f))], [0, 0], owner)
+
     def test_a_window_past_a_passage_is_built(self):
         for x, y in SPOTS:
             p = place([room(1, x, y, ceiling=HIGH), room(2, x, y + 1, ceiling=LOW)], [("1", "2")])

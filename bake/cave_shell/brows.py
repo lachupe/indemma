@@ -118,7 +118,10 @@ def hollows(f, cut, reach):
 
 
 def entry(f, framed, r, step, other, at):
-    """Where on the plan the way over the crossing `at` along `step` out of room `r` comes into the hollow of the room `other` across it."""
+    """Where on the plan the way over the crossing `at` along `step` out of room `r` comes into the hollow of the room `other` across it: a built
+    room's begins at its side."""
+    if not other.shell:
+        return at
     back = (-step[0], -step[1])
     into = mouth(f, other, back, *at, fields.window_of(framed, other.id, back, r), 0)
     return at[0] + step[0] * into, at[1] + step[1] * into
@@ -258,12 +261,14 @@ def ends_of(cut, pts, rings, stood):
 def laid(found, pts, tri, rings):
     """([Laid], the cut each plan point's roof belongs to the passage of, -1 for none, points, triangles, the triangle each was cut from):
     the storey's cuts on its plan mesh, `rings` the outline's loops. A brow runs straight between the outline's points nearest the mouth's
-    two ends, and the triangles it crosses are cut along it (outline.slit()). The points past the crossing are the passage's too, unless the
+    two ends, and the triangles it crosses are cut along it (outline.slit()); the narrowest mouth is laid first, so that a wide one that reaches
+    round a room's corner ends before the neck beside it instead of closing it off. The points past the crossing are the passage's too, unless the
     room across has a brow of its own there: read off where the walls moved them, some would stand in the high room and take its ceiling."""
     chains, from_ = [], np.arange(len(tri))
     fixed = np.zeros(len(pts), bool)
     fixed[np.concatenate(rings) if len(rings) else []] = True
-    for k, cut in enumerate(found):
+    for k in sorted(range(len(found)), key=lambda k: found[k].hi - found[k].lo):
+        cut = found[k]
         ends = ends_of(cut, pts, rings, [(chain[0], chain[-1]) for _k, chain in chains]) if len(rings) else None
         if ends is None:
             continue
@@ -272,6 +277,7 @@ def laid(found, pts, tri, rings):
         fixed = np.concatenate([fixed, np.zeros(len(pts) - len(fixed), bool)])
         fixed[chain] = True
         chains.append((k, chain))
+    chains.sort(key=lambda row: row[0])
     way = passage_at(found, pts[:, 0], pts[:, 1])
     out = []
     walls = np.concatenate([np.zeros((0, 2), int)] + [np.stack([chain[:-1], chain[1:]], axis=1) for _k, chain in chains])
