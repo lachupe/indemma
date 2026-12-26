@@ -85,3 +85,7 @@ Laptop 26 Dec: not built. The cure needs seam_across and the per-surface seam fa
 ## Note 2026-12-26
 
 26 Dec, tone at 34382 measured: the grey was the room's smooth stone; on b80818b535 the panel is rock, mean RGB 78,51,27 against shell 72,46,24 right and 50,32,16 left (shell vertex tone 1.0 right, 0.78 left; panel white). No separate tone fault. Two smooth strips there are unchanged by the cure and not identified. Pictures: <storage>/bugfix-1226/1802-pics.
+
+## Note 2026-12-26
+
+26 Dec: the flat strip right of the door at 34382 is a cave-kit half wall of the side pieces, another owner: FIX.1911. The thin band above the door is the room ceiling's lip; cure on fix/1802-lip-over-seam-1226.
