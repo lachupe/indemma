@@ -56,3 +56,7 @@ The user: "Would it be possible to reapply shader warm-up after graphics setting
 ## Dependency taken from this record's own text, after the land shader, together with PERF.200 (2026-12-25)
 
 Depends on: PERF.216
+
+## Note 2026-12-26
+
+Acceptance line 1 replaced 2026-12-26 by the Shaders track lead, after measuring (tools/feature_probe.gd, Mobile and Forward+, each way; logs storage/topics/shaders-1221/probe-200.log, probe-200b.log): anti-aliasing and debanding compile no pipeline of the drawn kinds, so they switch at once and AntiAliasing stays an allowed owner. SMAA's own first frame takes 63 to 76 ms, once: accepted. New: changing them no longer makes the next start cold (they left the warm-up's stamp).
