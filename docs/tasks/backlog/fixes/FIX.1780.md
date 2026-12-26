@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+2026-12-26, from the review of FIX.1473 (storage/topics/bugfixing-1224b/review-independent-1473b.md): the row for burned forest is not filtered by the lying-tree rule. In 106063 and 106284 the words do name standing forest, so those two are right.
