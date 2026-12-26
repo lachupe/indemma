@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No spikes of ground stand up at the water of Tharbad's docks.
+
+Capture rooms: 11597
 
 ## Validation
 

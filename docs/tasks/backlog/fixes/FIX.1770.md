@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No single raised point of ground (needle, tooth) stands beside the cave mouth of 5706 west nor at 111064 west; counted over the whole map, wanted cliff faces unchanged.
+- The opening of 5706 west is not half covered by boulders.
+
+Capture rooms: 5706, 111064
 
 ## Validation
 
