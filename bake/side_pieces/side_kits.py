@@ -102,6 +102,7 @@ SHADES = 5
 STRETCH_MOST = 1.5
 PARAPET_SINK = 0.05
 TIER_SINK = 0.35
+STACKED = "stacked"
 SEAM_SINK = 0.1
 SEAM_SHARE = 0.55
 POST_TOP = 4.4
@@ -537,15 +538,15 @@ def seat(pieces, ground):
 
 def under_lifted(ps):
     """One key's pieces `ps` (seat()): each unlifted module (TILED roles) ends TIER_SINK over the lowest foot of the lifted modules at its slot (one
-    u), as tiers() lays it on the line's own floors. Returns the ids of those left no taller than TIER_SINK: the lifted course alone walls the
-    slot."""
+    u), as tiers() lays it on the line's own floors; a lower course's STACKED ones end there too, though lifted off the land for T1. Returns the
+    ids of those left no taller than TIER_SINK: the lifted course alone walls the slot."""
     feet = {}
     for p in ps:
-        if p.role in TILED and p.lift > 0.0:
+        if p.role in TILED and p.lift > 0.0 and getattr(p, "held_up", False) != STACKED:
             feet[round(p.u, 3)] = min(feet.get(round(p.u, 3), p.z), p.z)
     gone = set()
     for p in ps:
-        top = feet.get(round(p.u, 3)) if p.role in TILED and p.lift <= 0.0 else None
+        top = feet.get(round(p.u, 3)) if p.role in TILED and (p.lift <= 0.0 or getattr(p, "held_up", False) == STACKED) else None
         if top is not None and p.z + p.h > top + TIER_SINK:
             p.h = top + TIER_SINK - p.z
             if p.h <= TIER_SINK:
@@ -577,15 +578,13 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False), 
     course under it always carries the wall down to the land. `fronted`: the bank beside (a's, b's) room is no face to show it -- it lies under the
     rock (FIX.1754), or the room across has no wall of its own, its face the plain outer one (FIX.1920): across a drop of FACE_STEP or more that
     room, if lower and built, has a course on its own floor too. `housed`: the room across (a's, b's) is a house over an open one (FIX.1907): no
-    land bank stands under its floor, so the lower built course carries the wall the whole drop up to it."""
+    land bank stands under its floor, so it has that course as well. Either carries the wall the whole drop (FIX.1977: stacked())."""
     lo, hi, low = lows[2], max(lows[:2]), min(lows[:2])
     rise = hi - lo
     if shared and hi - low >= sstand.FACE_STEP:
         upper = (hi - TIER_SINK, height + TIER_SINK, True)
         lower = 0 if lows[0] < lows[1] else 1
-        if built[lower] and housed[lower]:
-            return [(lo, hi - lo, False), upper]
-        return [(lo, min(height, hi - lo), False), upper] if built[lower] and fronted[lower] else [upper]
+        return [*stacked(lo, hi, height), upper] if built[lower] and (fronted[lower] or housed[lower]) else [upper]
     if (rise + height) / height <= STRETCH_MOST:
         return [(lo, height + rise, False)]
     if slab or (shared and hi - low > sstand.FLOOR_AGREE):
@@ -597,6 +596,14 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False), 
     if built[high] or not any(built):
         out.append((hi - TIER_SINK, height + TIER_SINK, True))
     return out
+
+
+def stacked(lo, hi, height):
+    """The courses [(foot, height, False)] of a wall from `lo` up to `hi`, as many as keep each within STRETCH_MOST of module height `height`, the
+    upper ones sunk TIER_SINK into the one below (foot_course.lay()'s stack)."""
+    count = max(1, math.ceil((hi - lo) / (height * STRETCH_MOST) - 1e-6))
+    tall = (hi - lo + (count - 1) * TIER_SINK) / count
+    return [(lo + i * (tall - TIER_SINK), tall, False) for i in range(count)]
 
 
 def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None, yielded=()):
@@ -911,7 +918,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
               for k, o in (("a", "b"), ("b", "a"))]
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
     face_yaw = math.atan2(g.nx, -g.ny)
-    out, tiered = [], False
+    out, above, tiered = [], [], False
     way = rec.get("doorway")
     low = float(rec.get("low") or 0.0)
     if low and not way:
@@ -967,10 +974,14 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
                                  lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted, 1.0))
             for p in out[laid_from:]:
                 p.held_up = footed
+            if not lifted and foot > parts[0][0]:
+                above += out[laid_from:]
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, way, course_beside(g, out)))
     if blind and fr.walled_both_sides(out, g.L / 2.0):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, course_beside(g, out), True))
+    for p in above:
+        p.held_up, p.lift = STACKED, 0.01
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
     return out
