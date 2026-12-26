@@ -12,10 +12,10 @@ fast_check: "far_levels_smoke"
 deep_check: "tree_kit_switch_smoke"
 track: "Improving visuals track"
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/794-foliage-1226"
 worktree: "mume3d-foliage794"
-stage_note: "Prepare replacements for improved variants, match foliage through zoom, keep Laptop on existing defaults during trials. ADR 0560."
+stage_note: "18 Full replacements, verified source archives. Light stock. Preserve for follow-up on 66px oak density and small-instance reach. No final laptop or continuous zoom validation yet."
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-foliage794", "branch": "feat/794-foliage-1226", "started": "2026-12-26T09:29:05Z"}
 ---
 
