@@ -27,6 +27,15 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/gpu_readback_smoke.gd
 
+class DiskProbe extends GpuReadback:
+	static func finish(path: String, aside: String, size: int, result: Error) -> Error:
+		return _finish_disk(path, aside, size, result)
+
+	static func replace_and_read(path: String, mesh: Mesh, expected: Array) -> Array:
+		if _write_disk(path, mesh.resource_path, expected) != OK:
+			return []
+		return _from_disk(mesh, 0)
+
 var failed: bool = false
 
 func run() -> void:
@@ -144,7 +153,7 @@ func check_staging(mesh: ArrayMesh, path: String, expected: Array) -> void:
 		var file := FileAccess.open(aside, FileAccess.WRITE)
 		file.store_8(1)
 		file.close()
-		var result: Error = GpuReadback._finish_disk(path, aside, 2, failure)
+		var result: Error = DiskProbe.finish(path, aside, 2, failure)
 		check(result != OK and not FileAccess.file_exists(aside) and FileAccess.get_file_as_bytes(path) == original,
 			"a failed or short write leaves the last complete disk copy and removes the partial file")
 	var blocked: String = test_path("gpu_blocked")
@@ -154,11 +163,12 @@ func check_staging(mesh: ArrayMesh, path: String, expected: Array) -> void:
 	var stage := FileAccess.open(aside, FileAccess.WRITE)
 	stage.store_8(1)
 	stage.close()
-	check(GpuReadback._finish_disk(blocked.path_join("file"), aside, 1, OK) != OK and not FileAccess.file_exists(aside),
+	check(DiskProbe.finish(blocked.path_join("file"), aside, 1, OK) != OK and not FileAccess.file_exists(aside),
 		"a rename into a file fails and removes the stage")
-	check(GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX] == expected[Mesh.ARRAY_VERTEX]
-		and GpuReadback._write_disk(path, mesh.resource_path, expected) == OK
-		and GpuReadback._from_disk(mesh, 0)[Mesh.ARRAY_VERTEX] == expected[Mesh.ARRAY_VERTEX],
+	check(GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX] == expected[Mesh.ARRAY_VERTEX],
+		"retained arrays survive staging failure")
+	var restored: Array = DiskProbe.replace_and_read(path, mesh, expected)
+	check(restored.size() == Mesh.ARRAY_MAX and restored[Mesh.ARRAY_VERTEX] == expected[Mesh.ARRAY_VERTEX],
 		"retained arrays survive staging failure and can replace the disk copy")
 
 static func read_shared(mesh: ArrayMesh, surface: int, box: Array) -> bool:
