@@ -6,11 +6,12 @@ priority: "P2"
 area: "bake/sides"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-546"]
 stage: "in-progress"
 branch: "fix/546-green-banks-separator-1226"
 worktree: "mume3d-bf-546"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-546", "branch": "fix/546-green-banks-separator-1226", "started": "2026-12-26T00:14:00Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-546"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "770d1556f330", "verdict": "hold", "check": ["test_side_compose.py"], "remaining": "other uses of the word hollow still ask for a gully on about 30 sides", "source": "storage/topics/bugfixing-1224b/review-independent-546-1513.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.546 — Green banks as default room separators between open rooms
@@ -122,3 +123,16 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: The dark tree rectangle west of room 1058's lake; rooms 1041 and 10160, which were not pictured.
 
 Pictures:
+
+## Independent review 2026-12-26 · 770d1556f330 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 770d1556f330
+- verdict: hold
+- check: test_side_compose.py
+- remaining: other uses of the word hollow still ask for a gully on about 30 sides
+- source: storage/topics/bugfixing-1224b/review-independent-546-1513.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
