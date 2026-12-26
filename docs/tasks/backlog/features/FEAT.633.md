@@ -844,3 +844,7 @@ User requested all places with old wall kits, split across Arch and laptop, incl
 ## Seven towns and miniatures, integration under review
 
 Player should see all seven towns at both scales, with doors and upper walls intact. integration/seven-towns-1226 @ 84d3eab809 pushed. All eight miniatures present, three new ones for the next bake. Hold for Ingrove upper visibility from the adjacent Fornost bedroom, model registration, remaining Bree and Fornost interiors, and matching baked checks. See storage/topics/feat-633/housekit-places-1226/old-walls/seven-town-status.md. nb1226 stays with Bake maintenance. Show five matched Rivendell views on landing.
+
+## Seven settlements and both Havens, Dec 26
+
+nb1226 landed b067bc51a2. Exact matched capture deferred until release publication per f68e2316bcc4. Follow-up integration/seven-towns-1226 includes Bree, Fornost, Tharbad, both Havens, Lórien, Rivendell and Ingrove full models and miniatures. 776/777 passed on e15294b6ea with the prior world still drawing four Stoor houses the old way. New plans checked but still need next bake. Bruinen stone mass and 12 carved statues, new civic interiors, Fornost gateway, Lórien tree and thrones, Tharbad dry landing, new Havens boats. Verification and review continue.
