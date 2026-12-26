@@ -7,6 +7,7 @@ const HEAD_ROOM: float = 3.2
 const CLIMBED: StringName = &"climbed_tree"
 const CORE: float = 0.85
 const CORE_TIP: float = 0.4
+const STANDS_FIRM: float = 1.3
 const BESIDE: float = 1.1
 const WALK_GAP: float = StandClear.BODY + 0.15
 const STAIR_GAP: float = 0.3
@@ -88,16 +89,25 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	model.set_meta("decorative", true)
 	tree.add_child(model)
 	var core: float = radius * CORE
-	var wood := SurfaceTool.new()
-	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bark := Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE)
+	var firm := SurfaceTool.new()
+	firm.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if stands > foot:
-		TerrainDressing.limb(wood, Vector3.UP * foot, Vector3.UP * stands, radius * 1.2, core)
-	TerrainDressing.limb(wood, Vector3.UP * stands, Vector3.UP * HEAD_ROOM, core, core)
-	TerrainDressing.limb(wood, Vector3.UP * HEAD_ROOM, Vector3.UP * (HEAD_ROOM + CORE_TIP), core, 0.05)
+		TerrainDressing.limb(firm, Vector3.UP * foot, Vector3.UP * stands, radius * 1.2, core)
+	TerrainDressing.limb(firm, Vector3.UP * stands, Vector3.UP * STANDS_FIRM, core, core)
+	TerrainDressing.limb(firm, Vector3.UP * STANDS_FIRM, Vector3.UP * (STANDS_FIRM + 0.05), core, 0.01)
+	add_wood(tree, "Core", firm, bark)
+	var upper := SurfaceTool.new()
+	upper.begin(Mesh.PRIMITIVE_TRIANGLES)
+	TerrainDressing.limb(upper, Vector3.UP * STANDS_FIRM, Vector3.UP * HEAD_ROOM, core, core)
+	TerrainDressing.limb(upper, Vector3.UP * HEAD_ROOM, Vector3.UP * (HEAD_ROOM + CORE_TIP), core, 0.05)
+	add_wood(tree, "Upper", upper, Palette.foliage(bark))
+
+static func add_wood(tree: Node3D, part: String, wood: SurfaceTool, material: ShaderMaterial) -> void:
 	var inner := MeshInstance3D.new()
-	inner.name = "Core"
+	inner.name = part
 	inner.mesh = GpuReadback.made(wood)
-	inner.material_override = Palette.foliage(Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE))
+	inner.material_override = material
 	inner.set_meta("decorative", true)
 	tree.add_child(inner)
 
