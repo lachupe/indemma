@@ -25,6 +25,9 @@ func run() -> void:
 		policy.visit(id)
 	var after := pictures(cases, false)
 	var elsewhere := pictures(cases, true)
+	for i: int in cases.size():
+		if cases[i][0] == "1590":
+			print("PROBE %s %s\nPROBE before %s\nPROBE after %s\nPROBE else %s" % [cases[i][0], cases[i][2], str(before[i]), str(after[i]), str(elsewhere[i])])
 	var changed: Array[String] = []
 	var still_closed := 0
 	for i: int in cases.size():
@@ -87,6 +90,10 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			draw.upload(tile)
 			draw.remask([tile])
+			if room == "1590" and draw.built.has(tile):
+				for holder: Node in (draw.built[tile] as Node3D).get_children():
+					if "1590_south" in str(holder.name):
+						print("PROBE mask %d %s %s" % [int((draw.masks[tile] as PackedByteArray)[int(holder.get_meta(SideKitDraw.EDGE_META))]), str(holder.get_meta(SideKitDraw.MASKED_META, "none")), str(holder.get_children().map(func(k: Node) -> String: return "%s %s" % [k.name, str(k.get("visible"))]))])
 			var node: Node3D = draw.built.get(tile)
 			if node == null:
 				continue
