@@ -12,9 +12,6 @@ class ReadyJob extends PlanJob:
 
 var failed: bool = false
 
-func _initialize() -> void:
-	run.call_deferred()
-
 func run() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "1", Vector3i.ZERO)
