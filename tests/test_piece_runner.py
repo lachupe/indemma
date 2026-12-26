@@ -284,13 +284,13 @@ class Runner(unittest.TestCase):
                              "        with pool_size.promised('ledger_case', 4):\n"
                              "            seen = glob.glob(os.path.join(pool_size.slot_dir(), 'pool.%%d.*' %% os.getpid()))\n"
                              "        with open(%r, 'w') as f:\n            f.write('%%s %%d' %% (pool_size.in_test_run(), len(seen)))\n" % out)
-            subprocess.run(["setsid", "-f", sys.executable, "-m", "tools.python_test_timeout", "test_ledger_probe.py", "60"],
+            subprocess.run(["setsid", "-f", sys.executable, "-m", "tests.python_test_timeout", "test_ledger_probe.py", "60"],
                            cwd=folder, env=env, check=True)
             deadline = time.time() + 60
             while not os.path.exists(out) and time.time() < deadline:
                 time.sleep(0.2)
             with open(out, encoding="utf-8") as handle:
-                self.assertEqual(handle.read(), "True 0", "a module run by tools/python_test_timeout.py, detached from this run, promises nothing")
+                self.assertEqual(handle.read(), "True 0", "a module run by tests/python_test_timeout.py, detached from this run, promises nothing")
 
     def _record(self, start=None, free=9000):
         """The path of a record holding `start`, with `free` MB beyond the reserve, 12 jobs and an empty ledger."""
