@@ -42,6 +42,11 @@ LEAF_GREEN = "4c7338"
 LEAF_BRIGHT = "668f48"
 BLOOM_GOLD = "d9a844"
 BLOOM_RED = "b8463e"
+TUNIC_BLUE = "465a73"
+TUNIC_GREEN = "4f6948"
+LEATHER_BAG = "6b442a"
+BURLAP = "9e8b67"
+BURLAP_DARK = "857352"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -352,6 +357,48 @@ def market_fence_sign() -> MeshBuilder:
     return mesh
 
 
+def pickpocket_mannequins() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -1.48, 0.0, -0.34, 1.48, 0.08, 0.34, OAK_DARK)
+    for idx, (mx, tunic) in enumerate(((-0.85, TUNIC_BLUE), (0.85, TUNIC_GREEN))):
+        _cylinder(mesh, (mx, 0.06, 0.0), (mx, 1.44, 0.0), 0.055, 0.048, WOOD, 8)
+        _box(mesh, mx - 0.24, 0.72, -0.15, mx + 0.24, 1.36, 0.15, tunic)
+        _box(mesh, mx - 0.36, 1.24, -0.07, mx + 0.36, 1.33, 0.07, WOOD_DARK)
+        _cylinder(mesh, (mx, 1.34, 0.0), (mx, 1.62, 0.0), 0.10, 0.115, ASH_PALE, 8)
+        _box(mesh, mx - 0.26, 0.84, -0.165, mx + 0.26, 0.91, 0.165, WOOD_DARK)
+        side = 1.0 if idx == 0 else -1.0
+        px = mx + side * 0.26
+        _box(mesh, px - 0.03, 0.78, -0.04, px + 0.03, 0.89, 0.04, LEATHER_BAG)
+        _box(mesh, px - 0.09, 0.56, -0.12, px + 0.09, 0.80, 0.12, LEATHER_BAG)
+        _box(mesh, px - 0.10, 0.66, -0.03, px + 0.10, 0.72, 0.03, GOLD_TRIM)
+    return mesh
+
+
+def guard_fortification() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for k, px in enumerate((-1.52, 0.0, 1.52)):
+        _box(mesh, px - 0.72, 0.0, 0.38 + 0.005 * k, px + 0.72, 1.94 + 0.008 * k, 0.49 + 0.005 * k, IRON)
+    for k, hy in enumerate((0.28, 1.02, 1.68)):
+        _box(mesh, -2.28, hy - 0.055, 0.31 + 0.004 * k, 2.28, hy + 0.055, 0.41 + 0.004 * k, STEEL)
+    for row, (y0, y1, z0, z1, count) in enumerate((
+        (0.0, 0.34, -0.46, 0.365, 6),
+        (0.31, 0.65, -0.34, 0.355, 5),
+        (0.62, 0.95, -0.22, 0.345, 4),
+    )):
+        span = 4.10 - row * 0.42
+        step = span / count
+        for i in range(count):
+            cx = -span * 0.5 + (i + 0.5) * step
+            half = step * 0.45
+            col = BURLAP if (i + row) % 2 == 0 else BURLAP_DARK
+            dy0 = 0.0 if row == 0 else 0.006 * i
+            dy1 = 0.007 * i
+            dz0 = 0.008 * i
+            dz1 = -0.005 * i
+            _box(mesh, cx - half, y0 + dy0, z0 + dz0, cx + half, y1 + dy1, z1 + dz1, col)
+    return mesh
+
+
 PARTS = {
     "archery-targets-row": archery_targets_row,
     "archery-distance-logs": archery_distance_logs,
@@ -369,6 +416,8 @@ PARTS = {
     "white-timber-ceiling": white_timber_ceiling,
     "balcony-hanging-pot": balcony_hanging_pot,
     "market-fence-sign": market_fence_sign,
+    "pickpocket-mannequins": pickpocket_mannequins,
+    "guard-fortification": guard_fortification,
 }
 
 
