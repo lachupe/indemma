@@ -211,7 +211,7 @@ func built_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 			var edge: String = key if pieces.edge_index.has(key) else pieces.key_of(edges, room, side)
 			var entrance := TypedRead.arr(pieces.entrances, edge)
 			var door: bool = entrance.size() > 4 and TypedRead.text(TypedRead.dict_of(entrance[4]), "frame") == "kit_doorway"
-			var indoors: bool = door and room in SideKitDraw.inside_rooms(pieces, catalogue, edge) \
+			var indoors: bool = door and room in pieces.inside_rooms(catalogue, edge) \
 					and HouseDoor.laid_spans(catalogue, pieces, edge).any(func(span: Dictionary) -> bool: return span["kind"] == "wall")
 			var laid: bool = door and (indoors or HouseDoor.wall_laid(catalogue, key, room, side))
 			var walled: bool = HouseDoor.walled_up(catalogue, row, room)
