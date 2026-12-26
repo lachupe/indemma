@@ -10,11 +10,12 @@ verification: {"scenario": "no bank stands before a kit wall and no bridge end g
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "picture of 116587 west"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1910-earth-wedge-1226"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1910-earth-wedge-1226", "started": "2026-12-26T19:43:48Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "be169b71ccfb", "verdict": "hold", "check": ["face_rows_smoke"], "remaining": "The drawn ground is baked by room_emit.gd without the rule.", "source": "storage/topics/bugfixing-1224b/review-independent-38.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1937 — Moria 116587 west: the lava room's own bank stands as a dark panel before the wall, and the end of the bridge sticks through it
@@ -65,3 +66,16 @@ Blockers / unverified: <explicit, or none>
 ## State, 2026-12-26 evening
 
 f24b597f25: the floor's bank before a wall that holds the drop is gone in the data (38 sides -> 0). The dark panel at 116587 west still stands in the picture: that side has wall pieces only at the higher floor until the 7s bake of FIX.1754 lays the lower course. Look again after that bake. Bridge end not changed.
+
+## Independent review 2026-12-26 · be169b71ccfb · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: be169b71ccfb
+- verdict: hold
+- check: face_rows_smoke
+- remaining: The drawn ground is baked by room_emit.gd without the rule.
+- source: storage/topics/bugfixing-1224b/review-independent-38.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
