@@ -24,6 +24,7 @@ const SINGLES: StringName = &"gpu_readback_singles"
 ## worker. Never reset: count() is read as a difference (the tests, the long-frame probe). (A RefCounted tally in
 ## Engine's meta crashed Godot on exit.)
 static var _lock := Mutex.new()
+static var _metadata := Mutex.new()
 static var _tally: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 
 ## Set to 1, every read back is printed ("READBACK mesh|image <resource> ... frame=N"): what still waits for the GPU.
@@ -59,18 +60,35 @@ static func note_ties() -> void:
 	if Threads.main():
 		_counted(18)
 
+static func _entries(mesh: Mesh, key: StringName) -> Array:
+	_metadata.lock()
+	var result: Array = mesh.get_meta(key, [])
+	_metadata.unlock()
+	return result
+
+static func _slot(mesh: Mesh, key: StringName, surface: int) -> Array:
+	var entries: Array = _entries(mesh, key)
+	return entries[surface] if surface < entries.size() and entries[surface] is Array else []
+
+static func _publish(mesh: Mesh, key: StringName, surface: int, value: Variant) -> void:
+	var entries: Array = _entries(mesh, key).duplicate()
+	if entries.size() <= surface:
+		entries.resize(surface + 1)
+	entries[surface] = value
+	mesh.set_meta(key, entries)
+
 static func surface_box(mesh: Mesh, surface: int) -> AABB:
 	if surface >= mesh.get_surface_count():
 		return mesh.get_aabb()
 	var custom: Variant = mesh.get("custom_aabb")
 	if (mesh is PrimitiveMesh or mesh.get_surface_count() == 1) and (not custom is AABB or custom == AABB()):
 		return mesh.get_aabb()
-	var boxes: Array = mesh.get_meta(BOXES) if mesh.has_meta(BOXES) else []
+	var cached: Array = _slot(mesh, BOXES, surface)
 	var count: int = (mesh as ArrayMesh).surface_get_array_len(surface) if mesh is ArrayMesh else -1
-	if surface < boxes.size() and boxes[surface] is Array and boxes[surface][1] == count:
-		return boxes[surface][0]
+	if not cached.is_empty() and cached[1] == count:
+		return cached[0]
 	var points: PackedVector3Array = PackedVector3Array()
-	var read: Array = arrays(mesh, surface)
+	var read: Array = _cpu_arrays(mesh, surface)
 	if read.size() > Mesh.ARRAY_VERTEX and read[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 		points = read[Mesh.ARRAY_VERTEX]
 	var box: AABB = mesh.get_aabb()
@@ -78,39 +96,36 @@ static func surface_box(mesh: Mesh, surface: int) -> AABB:
 		box = AABB(points[0], Vector3.ZERO)
 		for point: Vector3 in points:
 			box = box.expand(point)
-	if boxes.size() <= surface:
-		boxes.resize(surface + 1)
-	boxes[surface] = [box, count]
-	mesh.set_meta(BOXES, boxes)
+	_metadata.lock()
+	if is_same(_slot(mesh, KEPT, surface), read):
+		_publish(mesh, BOXES, surface, [box, count])
+	_metadata.unlock()
 	return box
 
 static func _forget(mesh: Mesh, surface: int) -> void:
 	if mesh.has_meta(TRIANGLES):
 		mesh.remove_meta(TRIANGLES)
-	if not mesh.has_meta(BOXES):
-		return
-	var boxes: Array = mesh.get_meta(BOXES)
-	if surface < boxes.size():
-		boxes[surface] = null
-		mesh.set_meta(BOXES, boxes)
+	if mesh.has_meta(SINGLES):
+		mesh.remove_meta(SINGLES)
+	if not _slot(mesh, BOXES, surface).is_empty():
+		_publish(mesh, BOXES, surface, null)
 
 static func arrays(mesh: Mesh, surface: int) -> Array:
 	if mesh is PrimitiveMesh and surface == 0:
 		return (mesh as PrimitiveMesh).get_mesh_arrays()
-	var held: Variant = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else null
-	if held is Array:
-		var held_list: Array = held
-		if surface < held_list.size() and held_list[surface] is Array:
-			var mine: Array = held_list[surface]
-			if _fits(mine, mesh, surface):
-				return mine.duplicate(true)
-	var made_from: Array = _from_held(mesh, surface)
+	_metadata.lock()
+	var mine: Array = _slot(mesh, KEPT, surface)
+	var held: Array = _held_at(mesh, surface) if mine.is_empty() else []
+	_metadata.unlock()
+	if _fits(mine, mesh, surface):
+		return mine.duplicate(true)
+	var made_from: Array = _from_held(mesh, surface, held)
 	if not made_from.is_empty():
 		return made_from
 	var stored: Array = _from_disk(mesh, surface)
 	if not stored.is_empty():
 		_note_main_read()
-		keep(mesh, surface, stored)
+		_retain(mesh, surface, stored)
 		return stored
 	var source: Array = _from_source(mesh, surface)
 	_note_main_read()
@@ -121,7 +136,7 @@ static func arrays(mesh: Mesh, surface: int) -> Array:
 	FrameBudget.begin(&"gpu.readback")
 	var read: Array = mesh.surface_get_arrays(surface)
 	FrameBudget.end(&"gpu.readback")
-	_to_disk(mesh, surface, keep(mesh, surface, read))
+	_to_disk(mesh, surface, _retain(mesh, surface, read))
 	return read
 
 ## Surface `surface` of an imported model's mesh read from its imported file on the CPU (ImportedSource), counted
@@ -141,7 +156,7 @@ static func _from_source(mesh: Mesh, surface: int) -> Array:
 		if not _fits(decoded, mesh, at):
 			continue
 		decoded_count += 1
-		_to_disk(mesh, at, keep(mesh, at, decoded))
+		_to_disk(mesh, at, _retain(mesh, at, decoded))
 		if at == surface:
 			wanted = decoded
 	FrameBudget.end(&"readback.source")
@@ -173,20 +188,27 @@ static func add_held(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Arr
 	if lods.is_empty() and blend_shapes.is_empty():
 		_hold(mesh, at, arrays.duplicate(true))
 	else:
-		keep(mesh, at, arrays)
+		_retain(mesh, at, arrays)
 
 static func shown(tool: SurfaceTool, onto: ArrayMesh = null) -> ArrayMesh:
 	var mesh: ArrayMesh = tool.commit(onto)
+	_metadata.lock()
 	mesh.set_meta(SHOWN, true)
+	_metadata.unlock()
 	return mesh
 
 static func add_shown(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Array, blend_shapes: Array = [],
 		lods: Dictionary = {}, flags: int = 0) -> void:
 	mesh.add_surface_from_arrays(primitive, arrays, blend_shapes, lods, flags)
+	_metadata.lock()
 	mesh.set_meta(SHOWN, true)
+	_metadata.unlock()
 
 static func is_shown(mesh: Mesh) -> bool:
-	return mesh != null and mesh.has_meta(SHOWN)
+	_metadata.lock()
+	var marked: bool = mesh != null and mesh.has_meta(SHOWN)
+	_metadata.unlock()
+	return marked
 
 static func _orphan(mesh: Mesh, what: String) -> void:
 	var line: String = "READBACK %s %s %s frame=%d%s" % ["shown mesh" if is_shown(mesh) else "mesh", _named(mesh), what,
@@ -197,24 +219,17 @@ static func _orphan(mesh: Mesh, what: String) -> void:
 		push_error("GpuReadback: a mesh with no arrays at hand is read back from the GPU (make it through made(), add_held(), commit() or add_surface()): " + line)
 
 static func _hold(mesh: ArrayMesh, surface: int, arrays: Array) -> void:
-	var held: Array = mesh.get_meta(HELD) if mesh.has_meta(HELD) else []
-	if held.size() <= surface:
-		held.resize(surface + 1)
-	held[surface] = arrays
-	mesh.set_meta(HELD, held)
+	_metadata.lock()
+	_publish(mesh, HELD, surface, arrays)
+	if not _slot(mesh, KEPT, surface).is_empty():
+		_publish(mesh, KEPT, surface, null)
 	_forget(mesh, surface)
+	_metadata.unlock()
 
 static func _held_at(mesh: Mesh, surface: int) -> Array:
-	if not mesh.has_meta(HELD) or OS.get_environment(HELD_ENV) == "0":
-		return []
-	var held: Array = mesh.get_meta(HELD)
-	if surface >= held.size() or not held[surface] is Array:
-		return []
-	var arrays: Array = held[surface]
-	return arrays
+	return [] if OS.get_environment(HELD_ENV) == "0" else _slot(mesh, HELD, surface)
 
-static func _from_held(mesh: Mesh, surface: int) -> Array:
-	var held_arrays: Array = _held_at(mesh, surface)
+static func _from_held(mesh: Mesh, surface: int, held_arrays: Array) -> Array:
 	if held_arrays.is_empty():
 		return []
 	FrameBudget.begin(&"readback.source")
@@ -222,22 +237,25 @@ static func _from_held(mesh: Mesh, surface: int) -> Array:
 	FrameBudget.end(&"readback.source")
 	if read.is_empty():
 		read = held_arrays
-	var held: Array = mesh.get_meta(HELD)
-	held[surface] = null
 	if not _fits(read, mesh, surface):
 		return []
+	_metadata.lock()
+	if not is_same(_slot(mesh, HELD, surface), held_arrays):
+		_metadata.unlock()
+		return arrays(mesh, surface)
+	_retain(mesh, surface, read)
+	_metadata.unlock()
 	_counted(11)
 	_note_main_read()
 	if logging():
 		print("READBACK held mesh %s surface=%d frame=%d" % [_named(mesh), surface, Engine.get_process_frames()])
-	keep(mesh, surface, read)
 	return read.duplicate(true)
 
 static func _born(mesh: ArrayMesh) -> Array:
 	var found: Array = []
 	if not mesh.has_meta(HELD) or mesh.get_blend_shape_count() > 0 or OS.get_environment(HELD_ENV) == "0":
 		return found
-	var kept: Array = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else []
+	var kept: Array = _entries(mesh, KEPT)
 	for surface: int in range(mesh.get_surface_count()):
 		var arrays: Array = _held_at(mesh, surface)
 		if arrays.is_empty() and surface < kept.size() and kept[surface] is Array:
@@ -256,7 +274,9 @@ static func keep_image(texture: Texture2D, picture: Image) -> void:
 		return
 	var mine: Image = ImportedSource._as_texture(picture.duplicate() as Image)
 	if mine != null:
+		_metadata.lock()
 		texture.set_meta(HELD_IMAGE, mine)
+		_metadata.unlock()
 
 ## Set to 0, imported models' meshes and pictures are read back from the GPU as before, not from their imported files.
 const SOURCE_ENV: String = "INDEMMA_READBACK_SOURCE"
@@ -271,10 +291,6 @@ static func _fits(arrays: Array, mesh: Mesh, surface: int) -> bool:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	return vertices.size() == (mesh as ArrayMesh).surface_get_array_len(surface)
 
-## Where the arrays of a model's meshes read back are kept between runs: one file a mesh's surface, named by the mesh's
-## resource path ("res://assets/x.glb::ArrayMesh_id"), holding the model file's modified time and the arrays
-## (FileAccess.store_var()). A model changed, or a surface of another size, is read back again. A mesh made at run time
-## (no resource path) is not kept here. INDEMMA_READBACK_DISK=0 turns it off.
 const DISK_DIR: String = "user://cache/readback"
 const DISK_ENV: String = "INDEMMA_READBACK_DISK"
 const DISK_VERSION: int = 1
@@ -289,7 +305,12 @@ static func _source_time(source: String) -> int:
 
 const FROM: StringName = &"gpu_readback_from"
 static func source_path(mesh: Mesh) -> String:
-	return mesh.resource_path if not mesh.resource_path.is_empty() else str(mesh.get_meta(FROM, ""))
+	if not mesh.resource_path.is_empty():
+		return mesh.resource_path
+	_metadata.lock()
+	var path: String = str(mesh.get_meta(FROM, ""))
+	_metadata.unlock()
+	return path
 
 static func _from_disk(mesh: Mesh, surface: int) -> Array:
 	var path: String = _disk_file(mesh, surface)
@@ -316,31 +337,46 @@ static func _to_disk(mesh: Mesh, surface: int, kept_arrays: Array) -> void:
 		return
 	IoQueue.in_order(_write_disk.bind(path, source_path(mesh), kept_arrays), path)
 
-static func _write_disk(path: String, source: String, kept_arrays: Array) -> void:
-	DirAccess.make_dir_recursive_absolute(DISK_DIR)
-	var aside: String = "%s.%d.part" % [path, Threads.current()]
+static func _write_disk(path: String, source: String, kept_arrays: Array) -> Error:
+	var made: Error = DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if made != OK:
+		return made
+	var aside: String = "%s.%d.%d.part" % [path, OS.get_process_id(), Threads.current()]
 	var file := FileAccess.open(aside, FileAccess.WRITE)
 	if file == null:
-		return
-	file.store_var([DISK_VERSION, source, _source_time(source), kept_arrays])
+		return FileAccess.get_open_error()
+	var bytes: PackedByteArray = var_to_bytes([DISK_VERSION, source, _source_time(source), kept_arrays])
+	var stored: bool = not bytes.is_empty() and file.store_32(bytes.size()) and file.store_buffer(bytes)
+	file.flush()
+	var result: Error = file.get_error()
 	file.close()
-	DirAccess.rename_absolute(aside, path)
+	return _finish_disk(path, aside, bytes.size() + 4, result if stored else ERR_FILE_CANT_WRITE)
+
+static func _finish_disk(path: String, aside: String, expected: int, result: Error) -> Error:
+	if result == OK and FileAccess.get_size(aside) != expected:
+		result = ERR_FILE_CANT_WRITE
+	if result == OK:
+		result = DirAccess.rename_absolute(aside, path)
+	if result != OK:
+		DirAccess.remove_absolute(aside)
+	return result
 
 const IMAGE: StringName = &"gpu_readback_image"
 static func image(texture: Texture2D) -> Image:
-	var held: Variant = texture.get_meta(IMAGE) if texture.has_meta(IMAGE) else null
-	if held is Image:
-		var held_image: Image = held
-		return held_image.duplicate() as Image
-	var made_picture: Variant = texture.get_meta(HELD_IMAGE) if texture.has_meta(HELD_IMAGE) and OS.get_environment(HELD_ENV) != "0" else null
-	if made_picture is Image:
+	_metadata.lock()
+	var cached: Image = texture.get_meta(IMAGE) if texture.has_meta(IMAGE) else null
+	var promoted: bool = cached == null and texture.has_meta(HELD_IMAGE) and OS.get_environment(HELD_ENV) != "0"
+	if promoted:
+		cached = texture.get_meta(HELD_IMAGE)
+		texture.set_meta(IMAGE, cached)
+		texture.remove_meta(HELD_IMAGE)
+	_metadata.unlock()
+	if promoted:
 		_counted(12)
 		if logging():
 			print("READBACK held image %s frame=%d" % [_named(texture), Engine.get_process_frames()])
-		texture.set_meta(IMAGE, made_picture)
-		texture.remove_meta(HELD_IMAGE)
-		var made_image: Image = made_picture
-		return made_image.duplicate() as Image
+	if cached != null:
+		return cached.duplicate() as Image
 	if OS.get_environment(SOURCE_ENV) != "0":
 		FrameBudget.begin(&"readback.source")
 		var source: Image = ImportedSource.image(texture)
@@ -350,7 +386,7 @@ static func image(texture: Texture2D) -> Image:
 			_note_main_read()
 			if logging():
 				print("READBACK source image %s frame=%d" % [_named(texture), Engine.get_process_frames()])
-			texture.set_meta(IMAGE, source.duplicate())
+			_cache_image(texture, source)
 			return source
 	_counted(1)
 	_note_main_read()
@@ -360,8 +396,15 @@ static func image(texture: Texture2D) -> Image:
 	var read: Image = texture.get_image()
 	FrameBudget.end(&"gpu.readback")
 	if read != null:
-		texture.set_meta(IMAGE, read.duplicate())
+		_cache_image(texture, read)
 	return read
+
+static func _cache_image(texture: Texture2D, picture: Image) -> void:
+	var copy: Image = picture.duplicate() as Image
+	_metadata.lock()
+	if not texture.has_meta(IMAGE) and not texture.has_meta(HELD_IMAGE):
+		texture.set_meta(IMAGE, copy)
+	_metadata.unlock()
 
 static func screen(texture: ViewportTexture) -> Image:
 	if texture == null or DisplayServer.get_name() == "headless":
@@ -380,42 +423,43 @@ static func add_surface(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: 
 		lods: Dictionary = {}, flags: int = 0) -> void:
 	var at: int = mesh.get_surface_count()
 	mesh.add_surface_from_arrays(primitive, arrays, blend_shapes, lods, flags)
-	var kept: Array = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else []
-	kept.resize(at + 1)
-	kept[at] = arrays.duplicate(true)
-	mesh.set_meta(KEPT, kept)
-	_forget(mesh, at)
-	# The levels of detail too, for copy(); a surface added otherwise (no entry) leaves the mesh to be read back.
-	var levels: Array = mesh.get_meta(WHOLE) if mesh.has_meta(WHOLE) else []
+	if mesh.get_surface_count() != at + 1:
+		return
+	_metadata.lock()
+	_retain(mesh, at, arrays)
+	var levels: Array = _entries(mesh, WHOLE)
 	if levels.size() == at:
-		levels.append(lods.duplicate(true))
-		mesh.set_meta(WHOLE, levels)
+		_publish(mesh, WHOLE, at, lods.duplicate(true))
+	_metadata.unlock()
 
 static func keep(mesh: Mesh, surface: int, arrays: Array) -> Array:
-	var kept: Array = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else []
-	if kept.size() <= surface:
-		kept.resize(surface + 1)
+	return _retain(mesh, surface, arrays).duplicate(true)
+
+static func _retain(mesh: Mesh, surface: int, arrays: Array) -> Array:
 	var mine: Array = arrays.duplicate(true)
-	kept[surface] = mine
-	mesh.set_meta(KEPT, kept)
+	_metadata.lock()
+	_publish(mesh, KEPT, surface, mine)
+	if not _slot(mesh, HELD, surface).is_empty():
+		_publish(mesh, HELD, surface, null)
 	_forget(mesh, surface)
+	_metadata.unlock()
 	return mine
 
-## Whether `mesh`'s surface `surface` reads without the GPU.
 static func kept(mesh: Mesh, surface: int = 0) -> bool:
-	var held: Variant = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else null
-	if not held is Array:
-		return false
-	var held_list: Array = held
-	return surface < held_list.size() and held_list[surface] is Array
+	return not _slot(mesh, KEPT, surface).is_empty()
 
 static func at_hand(mesh: Mesh) -> bool:
 	if mesh is PrimitiveMesh or not source_path(mesh).is_empty():
 		return true
-	var held: Array = mesh.get_meta(HELD) if mesh.has_meta(HELD) else []
+	_metadata.lock()
+	var held: Array = _entries(mesh, HELD)
+	var cached: Array = _entries(mesh, KEPT)
+	_metadata.unlock()
 	var holds: bool = OS.get_environment(HELD_ENV) != "0"
 	for surface: int in range(mesh.get_surface_count()):
-		if not kept(mesh, surface) and not (holds and surface < held.size() and held[surface] is Array):
+		if surface < cached.size() and cached[surface] is Array:
+			continue
+		if not (holds and surface < held.size() and held[surface] is Array):
 			return false
 	return true
 
@@ -451,8 +495,8 @@ static func faces(mesh: Mesh) -> PackedVector3Array:
 static func triangles(mesh: Mesh) -> TriangleMesh:
 	var at: int = Time.get_ticks_usec()
 	var sizes: PackedInt32Array = _sizes(mesh)
-	if mesh.has_meta(TRIANGLES):
-		var kept: Array = mesh.get_meta(TRIANGLES)
+	var kept: Array = _entries(mesh, TRIANGLES)
+	if not kept.is_empty():
 		var kept_sizes: PackedInt32Array = kept[1]
 		if kept_sizes == sizes:
 			var known: TriangleMesh = kept[0]
@@ -466,16 +510,21 @@ static func triangles(mesh: Mesh) -> TriangleMesh:
 	var found: TriangleMesh = CpuMesh.new(held, primitives).generate_triangle_mesh()
 	if found == null:
 		found = TriangleMesh.new()
-	mesh.set_meta(TRIANGLES, [found, sizes])
+	_metadata.lock()
+	if _current(mesh, held):
+		mesh.set_meta(TRIANGLES, [found, sizes])
 	if mesh is PrimitiveMesh and not mesh.changed.is_connected(_reshaped.bind(mesh.get_instance_id())):
 		mesh.changed.connect(_reshaped.bind(mesh.get_instance_id()), CONNECT_ONE_SHOT)
+	_metadata.unlock()
 	_timed(15, Time.get_ticks_usec() - at)
 	return found
 
 static func _reshaped(id: int) -> void:
 	var mesh: Mesh = instance_from_id(id) as Mesh
+	_metadata.lock()
 	if mesh != null and mesh.has_meta(TRIANGLES):
 		mesh.remove_meta(TRIANGLES)
+	_metadata.unlock()
 
 static func drawn_surface(mesh: Mesh, surface: int) -> Dictionary:
 	return RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
@@ -495,27 +544,41 @@ static func _sizes(mesh: Mesh) -> PackedInt32Array:
 static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
 	if mesh is PrimitiveMesh and surface == 0:
 		return (mesh as PrimitiveMesh).get_mesh_arrays()
-	if mesh.has_meta(KEPT):
-		var held: Array = mesh.get_meta(KEPT)
-		if surface < held.size() and held[surface] is Array:
-			var mine: Array = held[surface]
-			if _fits(mine, mesh, surface):
-				return mine
-	return arrays(mesh, surface)
+	var mine: Array = _slot(mesh, KEPT, surface)
+	if _fits(mine, mesh, surface):
+		return mine
+	var read: Array = arrays(mesh, surface)
+	mine = _slot(mesh, KEPT, surface)
+	return mine if _fits(mine, mesh, surface) else read
+
+static func _current(mesh: Mesh, held: Array[Array]) -> bool:
+	if mesh is PrimitiveMesh:
+		return true
+	var entries: Array = _entries(mesh, KEPT)
+	for surface: int in range(held.size()):
+		if surface >= entries.size() or not is_same(entries[surface], held[surface]):
+			return false
+	return true
 
 static func singles(mesh: Mesh) -> Array[Mesh]:
 	var parts: Array[Mesh] = []
 	if mesh.get_surface_count() == 1:
 		parts.append(mesh)
 		return parts
-	if mesh.has_meta(SINGLES):
-		parts.assign(TypedRead.arr_of(mesh.get_meta(SINGLES)))
+	var cached: Array = _entries(mesh, SINGLES)
+	if not cached.is_empty():
+		parts.assign(cached)
 		return parts
+	var held: Array[Array] = []
 	for surface: int in range(mesh.get_surface_count()):
+		held.append(_cpu_arrays(mesh, surface))
 		var single := ArrayMesh.new()
-		add_held(single, _primitive(mesh, surface), arrays(mesh, surface))
+		add_held(single, _primitive(mesh, surface), held[surface])
 		parts.append(single)
-	mesh.set_meta(SINGLES, parts)
+	_metadata.lock()
+	if _current(mesh, held):
+		mesh.set_meta(SINGLES, parts.duplicate())
+	_metadata.unlock()
 	return parts
 
 static func corners(mesh: Mesh) -> PackedVector3Array:
@@ -550,8 +613,24 @@ static func copy(mesh: Mesh) -> Mesh:
 		return mesh.duplicate()
 	var source := mesh as ArrayMesh
 	var result := ArrayMesh.new()
+	_metadata.lock()
 	var whole: bool = _whole(source)
 	var born: Array = [] if whole else _born(source)
+	var kept: Array = _entries(source, KEPT)
+	var levels: Array = _entries(source, WHOLE)
+	for key: StringName in source.get_meta_list():
+		if key == SURFACES:
+			continue
+		var value: Variant = source.get_meta(key)
+		var carried: Variant = value
+		if value is Array:
+			var value_list: Array = value
+			carried = value_list.duplicate()
+		elif value is Dictionary:
+			var value_table: Dictionary = value
+			carried = value_table.duplicate()
+		result.set_meta(key, carried)
+	_metadata.unlock()
 	_lock.lock()
 	_tally[2] += 1
 	_lock.unlock()
@@ -561,8 +640,6 @@ static func copy(mesh: Mesh) -> Mesh:
 			result.add_surface_from_arrays(source.surface_get_primitive_type(surface), born_arrays, [], {},
 				source.surface_get_format(surface) & CARRIED_FORMAT)
 	elif whole:
-		var kept: Array = source.get_meta(KEPT)
-		var levels: Array = source.get_meta(WHOLE)
 		for surface: int in range(source.get_surface_count()):
 			var kept_arrays: Array = kept[surface]
 			var kept_levels: Dictionary = levels[surface]
@@ -579,23 +656,10 @@ static func copy(mesh: Mesh) -> Mesh:
 	result.custom_aabb = source.custom_aabb
 	result.shadow_mesh = source.shadow_mesh
 	result.lightmap_size_hint = source.lightmap_size_hint
-	for key: StringName in source.get_meta_list():
-		if key == SURFACES:
-			continue
-		var value: Variant = source.get_meta(key)
-		# The kept arrays' list is the copy's own (keep() writes into it), its arrays shared: arrays() hands out copies.
-		var carried: Variant = value
-		if value is Array:
-			var value_list: Array = value
-			carried = value_list.duplicate()
-		elif value is Dictionary:
-			var value_table: Dictionary = value
-			carried = value_table.duplicate()
-		result.set_meta(key, carried)
 	return result
 
 static func surfaces_of(source: ArrayMesh) -> Array:
-	var surfaces: Variant = source.get_meta(SURFACES) if source.has_meta(SURFACES) else null
+	var surfaces: Variant = _entries(source, SURFACES)
 	if not surfaces is Array or TypedRead.arr_of(surfaces).size() != source.get_surface_count():
 		surfaces = _source_surfaces(source)
 	if not surfaces is Array or TypedRead.arr_of(surfaces).size() != source.get_surface_count():
@@ -607,9 +671,11 @@ static func surfaces_of(source: ArrayMesh) -> Array:
 		FrameBudget.begin(&"gpu.readback")
 		surfaces = source.get(&"_surfaces")
 		FrameBudget.end(&"gpu.readback")
+		_metadata.lock()
 		source.set_meta(SURFACES, surfaces)
+		_metadata.unlock()
 	var listed: Array = surfaces
-	return listed
+	return listed.duplicate(true)
 
 static func read_source(path: String, lengths: PackedInt32Array, into: Array[Array]) -> Array:
 	if OS.get_environment(SOURCE_ENV) == "0":
@@ -629,9 +695,12 @@ static func read_source(path: String, lengths: PackedInt32Array, into: Array[Arr
 	return raw
 
 static func put_surfaces(mesh: ArrayMesh, surfaces: Array) -> void:
-	_name_surfaces(mesh, surfaces)
-	mesh.set(&"_surfaces", surfaces)
-	mesh.set_meta(SURFACES, surfaces)
+	var own: Array = surfaces.duplicate(true)
+	_name_surfaces(mesh, own)
+	mesh.set(&"_surfaces", own)
+	_metadata.lock()
+	mesh.set_meta(SURFACES, own)
+	_metadata.unlock()
 
 static func _name_surfaces(mesh: ArrayMesh, surfaces: Array) -> void:
 	for surface: int in range(surfaces.size()):
@@ -658,7 +727,9 @@ static func _source_surfaces(mesh: ArrayMesh) -> Variant:
 	_lock.unlock()
 	if logging():
 		print("READBACK source copy %s surfaces=%d frame=%d" % [_named(mesh), raw.size(), Engine.get_process_frames()])
+	_metadata.lock()
 	mesh.set_meta(SURFACES, raw)
+	_metadata.unlock()
 	return raw
 
 ## Whether every surface of `mesh` was made through add_surface() (its arrays and levels kept, no blend shapes), so that

@@ -72,6 +72,7 @@ func run() -> void:
 	GpuReadback.arrays(first_run, 0)
 	var disk_file: String = GpuReadback._disk_file(first_run, 0)
 	check(not disk_file.is_empty() and FileAccess.file_exists(disk_file), "a model's mesh read back is kept on the disk: %s" % disk_file)
+	check_staging(first_run, disk_file, sphere)
 	first_run.resource_path = ""
 	var later_run := ArrayMesh.new()
 	later_run.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sphere)
@@ -101,6 +102,7 @@ func run() -> void:
 	check(GpuReadback.count()["images"] - before["images"] == 1, "a texture's picture is read back once")
 	check(again != null and again.get_width() == 8, "the kept picture is the texture's")
 
+	check_shared(box)
 	check_copies(sphere, box)
 	check_imported()
 	check_held(sphere, box)
@@ -134,6 +136,64 @@ func run() -> void:
 		NatureMeshes.trunk_at(piece, height)
 	check(GpuReadback.count()["meshes"] == before["meshes"], "a kit tree read again reads nothing back")
 	end_test(1 if failed else 0)
+
+func check_staging(mesh: ArrayMesh, path: String, expected: Array) -> void:
+	var original: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	var aside: String = test_path("gpu_stage.part")
+	for failure: Error in [ERR_FILE_CANT_WRITE, OK]:
+		var file := FileAccess.open(aside, FileAccess.WRITE)
+		file.store_8(1)
+		file.close()
+		var result: Error = GpuReadback._finish_disk(path, aside, 2, failure)
+		check(result != OK and not FileAccess.file_exists(aside) and FileAccess.get_file_as_bytes(path) == original,
+			"a failed or short write leaves the last complete disk copy and removes the partial file")
+	var blocked: String = test_path("gpu_blocked")
+	var block := FileAccess.open(blocked, FileAccess.WRITE)
+	block.store_8(1)
+	block.close()
+	var stage := FileAccess.open(aside, FileAccess.WRITE)
+	stage.store_8(1)
+	stage.close()
+	check(GpuReadback._finish_disk(blocked.path_join("file"), aside, 1, OK) != OK and not FileAccess.file_exists(aside),
+		"a rename into a file fails and removes the stage")
+	check(GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX] == expected[Mesh.ARRAY_VERTEX]
+		and GpuReadback._write_disk(path, mesh.resource_path, expected) == OK
+		and GpuReadback._from_disk(mesh, 0)[Mesh.ARRAY_VERTEX] == expected[Mesh.ARRAY_VERTEX],
+		"retained arrays survive staging failure and can replace the disk copy")
+
+static func read_shared(mesh: ArrayMesh, surface: int, box: Array) -> bool:
+	for i: int in range(32):
+		if not GpuReadback.at_hand(mesh):
+			return false
+		var other: Array = GpuReadback.arrays(mesh, 1 - surface)
+		if other.size() != Mesh.ARRAY_MAX or other[Mesh.ARRAY_VERTEX] != box[Mesh.ARRAY_VERTEX]:
+			return false
+		GpuReadback.keep(mesh, surface, box)
+		if not GpuReadback.kept(mesh, surface) or GpuReadback.surface_box(mesh, surface).size != Vector3.ONE:
+			return false
+	return true
+
+func check_shared(box: Array) -> void:
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, box)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, box)
+	var held: Array = mesh.get_meta(GpuReadback.HELD)
+	var before: Dictionary = GpuReadback.count()
+	var worker := Thread.new()
+	var started: Error = worker.start(read_shared.bind(mesh, 0, box))
+	check(started == OK, "a second mesh reader starts")
+	var main_ok: bool = read_shared(mesh, 1, box)
+	var other_ok: bool = started == OK and worker.wait_to_finish() == true
+	check(main_ok and other_ok and GpuReadback.count()["meshes"] == before["meshes"],
+		"concurrent reads and retention across two surfaces leave both available without GPU reads")
+	check(held[0] is Array and held[1] is Array, "promoting held arrays leaves earlier snapshots intact")
+	var boxes: Array = mesh.get_meta(GpuReadback.BOXES)
+	var previous: Array = mesh.get_meta(GpuReadback.KEPT)
+	var old: Array = previous[0]
+	var returned: Array = GpuReadback.keep(mesh, 0, box)
+	returned.clear()
+	check(boxes[0] is Array and is_same(previous[0], old) and GpuReadback.arrays(mesh, 0).size() == Mesh.ARRAY_MAX,
+		"earlier bounds and retained snapshots stay intact and callers cannot edit the retained arrays")
 
 ## GpuReadback.copy(): a mesh made through add_surface() is made again from its arrays and levels (no read back), any other
 ## read back once and its later copies made from what was kept; either way the copy has the source's surfaces, levels,
