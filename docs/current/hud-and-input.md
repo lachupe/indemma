@@ -107,7 +107,8 @@ The fight bar (`TargetBar`, `target_bar.gd`; FEAT.480, FEAT.592) is the MUME fig
 reads left to right the player's own hit points (a small bar and "66/66", or MUME's word where it gave no figures;
 `CharVitals`), the target and its condition (Char.Vitals `opponent-hits`, the six-step bar and MUME's word), the tank
 (`buffer`, `buffer-hits`): "→ Gandalf wounded", or "→ you" in the `danger` colour, then Rescue (the rescue pill, and Rescue
-for a group member close to death) and Flee. The opponent's and the tank's health are MUME's words only; no figure is made
+for a group member close to death), Flee and Look. Look sends one `look` a press, as its key does (`L`, Keypad 9); nothing sends one
+by itself (FEAT.759). The opponent's and the tank's health are MUME's words only; no figure is made
 up. A target who is a friend or not to be angered stands in the warning colour as "Friend: Gandalf" in place of its name
 (`FriendRules`). In a fight the bar's ground has a thin `danger` edge. Hit, Assist, labelling and the group's calls are
 commands and keys, not buttons: the attack and assist keys, `#target label` and `#target a`, `#calls` (the group's six

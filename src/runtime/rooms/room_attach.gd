@@ -300,23 +300,29 @@ static func set_land_fact(material: ShaderMaterial, inputs: Dictionary, name: St
 		material.set_shader_parameter(name, inputs[name])
 
 static func warm_drawn() -> Array[Dictionary]:
-	var lifted := PackedFloat32Array()
-	lifted.resize(ReliefMaths.LIFT_AT + 10)
 	var warm: Array[Dictionary] = []
 	for terrain_type: int in WARM_FLOORS:
 		warm.append({"terrain_type": terrain_type})
 	warm.append({"terrain_type": 0, "land_sides": Vector4(1.0, 0.0, 0.0, 0.0)})
 	var drawn: Array[Dictionary] = []
 	for params: Dictionary in warm:
-		for arrays: Array in [GroundProducer.flat_arrays([Rect2(0.0, 0.0, 1.0, 1.0)], 0.0),
-				GroundProducer.relief_arrays(lifted, [], 0.0, PackedFloat32Array(), PackedFloat32Array())]:
-			var mesh := ArrayMesh.new()
-			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		for mesh: ArrayMesh in warm_floor_meshes():
 			var piece := MeshInstance3D.new()
 			piece.mesh = mesh
 			piece.material_override = ground_material(null, params)
 			drawn.append({"piece": piece})
 	return drawn
+
+static func warm_floor_meshes() -> Array[ArrayMesh]:
+	var lifted := PackedFloat32Array()
+	lifted.resize(ReliefMaths.LIFT_AT + 10)
+	var meshes: Array[ArrayMesh] = []
+	for arrays: Array in [GroundProducer.flat_arrays([Rect2(0.0, 0.0, 1.0, 1.0)], 0.0),
+			GroundProducer.relief_arrays(lifted, [], 0.0, PackedFloat32Array(), PackedFloat32Array())]:
+		var mesh := ArrayMesh.new()
+		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		meshes.append(mesh)
+	return meshes
 
 static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture: FloorPicture = null) -> void:
 	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)

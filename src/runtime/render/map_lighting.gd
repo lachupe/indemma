@@ -208,6 +208,7 @@ func _ready() -> void:
 	lantern_spot.spot_range = LANTERN_RANGE
 	lantern_spot.spot_angle = 70.0
 	lantern_spot.rotation_degrees = Vector3(-90, 0, 0)
+	lantern_spot.visible = RenderPath.method() == "gl_compatibility"
 	add_child(lantern_spot)
 	environment.fog_enabled = true
 	environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
@@ -1278,6 +1279,14 @@ func apply_outside(shining: float, open_gain: float) -> void:
 		open_fill_light.light_color = open_now["ambient_color"]
 
 func apply_fog() -> void:
+	_lay_fog()
+	if _warm_view != null or environment.fog_density > 0.0 or environment.fog_height_density > 0.0:
+		return
+	environment.fog_mode = Environment.FOG_MODE_DEPTH
+	environment.fog_density = 0.0
+	environment.fog_aerial_perspective = ENHANCED_HAZE_AERIAL if atmosphere_enhanced else 0.0
+
+func _lay_fog() -> void:
 	var mist: float = float(shown.get("mist", 0.0))
 	environment.fog_light_color = shown["fog_color"]
 	environment.fog_sky_affect = 1.0

@@ -232,6 +232,10 @@ func stamp() -> String:
 	context.update(var_to_bytes(input))
 	return context.finish().hex_encode().substr(0, STAMP_LENGTH)
 
+func relight(kit_light: bool) -> void:
+	light = kit_light
+	input["light"] = kit_light
+
 func kit_word() -> String:
 	return "light" if light else "full"
 

@@ -1373,6 +1373,7 @@ func knots() -> void:
 		await duels_stand_apart(place, from_eyes)
 		await chain_of_three_sides(place, from_eyes)
 		await one_changes_target(place, from_eyes)
+		await look_in_a_fight(place, from_eyes)
 
 static func ring(ours: Vector2i, theirs: Vector2i) -> Array[Dictionary]:
 	return [person(ours.x, "a soldier", theirs.x), person(theirs.x, "an orc", ours.y), person(ours.y, "a soldier", theirs.y), person(theirs.y, "an orc", ours.x)]
@@ -1442,6 +1443,29 @@ func one_changes_target(place: Place, from_eyes: bool) -> void:
 	same_places(fight, before, [103], "a new target")
 	check(absf(fight.aside(103) - fight.aside(202)) < absf(fight.aside(103) - fight.aside(200)), "%s: he stands by the one he hits now; %s" % [fight.where, fight.told()])
 	await close(fight.occupants)
+
+func look_in_a_fight(place: Place, from_eyes: bool) -> void:
+	var crowd: Array[Dictionary] = []
+	for index: int in range(3):
+		crowd.append(person(OURS_FROM + index, "a soldier", THEIRS_FROM + index))
+		crowd.append(person(THEIRS_FROM + index, "an orc", OURS_FROM + index))
+	crowd.append(person(103, "a soldier", 200))
+	var fight: Battle = await battle(place, from_eyes, crowd, "a look in three duels")
+	looked_again(fight, crowd)
+	var before: Dictionary[int, Vector3] = by_id(fight.occupants)
+	var bodies: Dictionary[int, EntityView] = fight.occupants.views.duplicate()
+	looked_again(fight, crowd)
+	same_places(fight, before, [], "a look that changes nothing")
+	crowd[-1]["fighting"] = 202
+	looked_again(fight, crowd)
+	same_places(fight, before, [103], "a look that tells of a new target")
+	check(absf(fight.aside(103) - fight.aside(202)) < absf(fight.aside(103) - fight.aside(200)), "%s: after the look he stands by the one he fights; %s" % [fight.where, fight.told()])
+	check(fight.occupants.views == bodies, "%s: a look builds nobody anew" % fight.where)
+	await close(fight.occupants)
+
+func looked_again(fight: Battle, crowd: Array[Dictionary]) -> void:
+	fight.occupants.chars.receive(Protocol.ROOM_INFO, {"id": 700})
+	fight.occupants.chars.receive(Protocol.ROOM_CHARS_SET, crowd.duplicate(true))
 
 func background() -> Array[Dictionary]:
 	return soldiers(OURS_FROM, 3, 200) + soldiers(THEIRS_FROM, 3, 100)

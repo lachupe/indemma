@@ -224,6 +224,7 @@ found_family_smoke fast
 found_review_smoke fast
 found_tool_smoke fast
 shader_warmup_smoke fast
+warm_held_smoke map
 tangents_smoke map
 found_stale_smoke fast
 found_equivalence_smoke nightly
@@ -684,7 +685,7 @@ finger_curl_smoke@full nightly timeout=1800 -- --all
 figure_stage_smoke fast
 sound_mix_smoke fast
 material_kinds_smoke fast
-warm_kinds_smoke fast
+warm_kinds_smoke map
 warm_counter_smoke fast
 spell_sounds_smoke fast
 cast_stance_smoke fast
