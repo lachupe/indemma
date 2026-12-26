@@ -10,12 +10,12 @@ verification: {"scenario": "way_models_walk_smoke judges the front and the walk 
 topic_plan: "self"
 fast_check: "way_models_walk_smoke"
 deep_check: "test_way_window_gates.py"
-stage: "in-progress"
-branch: "fix/1776-walk-to-the-drawn-door-1226"
-worktree: "mume3d-bf-1776"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/1776-walk-to-the-drawn-door-1226", "started": "2026-12-26T05:32:11Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "525868097611", "verdict": "land", "check": ["way_models_walk_smoke"], "remaining": "landing; after nb1226 check 105226, 8020 and 8344; see one walk in the game", "source": "storage/topics/bugfixing-1224b/review-independent-1776.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k@f66f798a0d"
+worktree: "mume3d-bf-1776"
+stage_note: "reviewed LAND, merged on the next joint branch, not handed over"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@f66f798a0d", "started": "2026-12-26T08:30:18Z"}
 ---
 
 # FIX.1777 — House front 8344 west: the figure enters at the edge of the door, because the walk takes the middle of the model's box and not of its door leaf
