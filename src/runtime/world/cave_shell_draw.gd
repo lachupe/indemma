@@ -267,7 +267,75 @@ func dark_material() -> Material:
 		_materials["#dark"] = CaveLight.lost_ceiling()
 	return _materials["#dark"]
 
+var tmp_at := Transform3D.IDENTITY
+var tmp_still: int = 0
+
+func tmp_probe(focus: Vector3) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera == null:
+		return
+	if not camera.global_transform.is_equal_approx(tmp_at):
+		tmp_at = camera.global_transform
+		tmp_still = 0
+		return
+	tmp_still += 1
+	if tmp_still != 45:
+		return
+	print("tmp1786 view cam ", camera.global_position, " focus ", focus, " size ", get_viewport().get_visible_rect().size)
+	var spots: Array[Vector2] = [Vector2(545, 521), Vector2(600, 490), Vector2(680, 452), Vector2(710, 443), Vector2(704, 253), Vector2(705, 262)]
+	var shapes: Array[Node] = get_tree().root.find_children("*", "GeometryInstance3D", true, false)
+	for spot: Vector2 in spots:
+		var from: Vector3 = camera.project_ray_origin(spot)
+		var way: Vector3 = camera.project_ray_normal(spot)
+		var hits: Array = []
+		for node: Node in shapes:
+			var shape := node as GeometryInstance3D
+			if not shape.is_visible_in_tree():
+				continue
+			var mesh: Mesh = (shape as MeshInstance3D).mesh if shape is MeshInstance3D else null
+			var back: Transform3D = shape.global_transform.affine_inverse()
+			var at: Vector3 = back * from
+			var to: Vector3 = back.basis * way
+			if shape.get_aabb().intersects_ray(at, to) == null:
+				continue
+			if mesh == null:
+				hits.append([0.0, "%s %s (no triangles read)" % [shape.get_class(), shape.get_path()]])
+				continue
+			for surface: int in mesh.get_surface_count():
+				var arrays: Array = mesh.surface_get_arrays(surface)
+				var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+				var count: int = order.size() if not order.is_empty() else points.size()
+				for first: int in range(0, count - 2, 3):
+					var a: Vector3 = points[order[first] if not order.is_empty() else first]
+					var b: Vector3 = points[order[first + 1] if not order.is_empty() else first + 1]
+					var c: Vector3 = points[order[first + 2] if not order.is_empty() else first + 2]
+					var met: Variant = Geometry3D.ray_intersects_triangle(at, to, a, b, c)
+					if met == null:
+						continue
+					var world: Vector3 = shape.global_transform * (met as Vector3)
+					var material: Material = shape.material_override if shape.material_override != null else mesh.surface_get_material(surface)
+					var named: String = ""
+					for key: String in _materials:
+						if _materials[key] == material:
+							named = "wall-set " + key
+					for key: String in _tops:
+						if _tops[key] == material:
+							named = "top " + key
+					var normal: Vector3 = (shape.global_transform.basis * (c - a).cross(b - a)).normalized()
+					var line: Vector3 = focus - from
+					var along: float = (world - from).dot(line) / line.length()
+					var off: float = (world - (from + line * (along / line.length()))).length()
+					hits.append([from.distance_to(world), "%s %s surface %d %s front %s normal %s at %s tri %s %s %s along %.2f off %.2f len %.2f" % [shape.name,
+						shape.get_parent().name, surface, named, normal.dot(way) < 0.0, normal.snappedf(0.01), world.snappedf(0.01),
+						(shape.global_transform * a).snappedf(0.01), (shape.global_transform * b).snappedf(0.01), (shape.global_transform * c).snappedf(0.01),
+						along, off, line.length()]])
+		hits.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
+		for hit: Array in hits.slice(0, 7):
+			print("tmp1786 ", spot, " d %.2f " % float(hit[0]), hit[1])
+
 func clear_to(focus: Vector3) -> void:
+	tmp_probe(focus)
 	for colour: String in _tops:
 		_tops[colour].set_shader_parameter("cut_focus", focus)
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
