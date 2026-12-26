@@ -40,19 +40,18 @@ Tests: `test_cave_shell_shipped.py` (map), `test_cave_shell.py` (rule). Red befo
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: the cave shell took every built room of a storey and cut its footprint into the field whatever its height; a storey is a map layer and floors in it differ by many units.
+Cure: `bake/cave_shell/field.py` `built_beside`/`shut_by` (fact `cave.built_footprint`). A footprint shuts where the room is level with the cave, side by side where a house is level with one cave and above another; a cave passes under or over it with the passage height as headroom.
+Count over the whole map: 49 built rooms have a cave passing over or under them; 3 of them cut a hollow before (60221 by 60218, 96473 by 116613, 37323 by 37391), 0 after. 123176 and 123174 stand level with the built room 123186 and stay rock.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Commit: a34254ee7d631afd635aa4144828422e1bc46dac
+Implemented: see Decisions.
+Validation: test_cave_shell.py red before (080b8a30fb), green after; test_cave_shell_shipped.py and test_fact_owners.py green at beafe3433b; landing gate and review on the tip.
+Next action: land, then bake step 7k (checked by 7ky).
+Blockers / unverified: no bake and no pictures yet. The 116613 north side is also named in FIX.1791.
 
 ## Note 2026-12-26
 
