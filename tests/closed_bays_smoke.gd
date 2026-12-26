@@ -189,8 +189,8 @@ func filled_as_an_undisturbed_side() -> void:
 			var file := WallKits.kit_file(str(own))
 			if str(own).is_empty() or file == plain:
 				continue
-			var leads := not front.is_empty() and front[0] == file
-			var shown := file if leads else plain
+			var leads: bool = not front.is_empty() and front[0] == file
+			var shown: String = file if leads else plain
 			for open: bool in [false, true]:
 				check_eq(bay_beside_bay(kit, str(own), open), [file, shown, shown, file],
 					"%s: %s (%s, %s)" % [kit, "the front the bake laid goes on" if leads else "a detail bay is not laid a second time beside itself", file.get_file(), "open" if open else "roofed"])
