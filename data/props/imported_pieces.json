@@ -15809,6 +15809,17 @@
 			"kit": "rivendell-landmarks-1226",
 			"item": 26,
 			"what": "sloped carved-timber and pale-stone safety railing matching the 14.89% vineyard hillside grade for Steep Path through the Vineyards (101335)"
+		},
+		"rivendell_colonnade_pillar": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/colonnade-pillar.glb",
+			"width": 0.68,
+			"depth": 0.68,
+			"height": 4.6,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 27,
+			"what": "slender pale carved Rivendell stone colonnade pillar supporting the overhanging courtyard gallery for The Courtyard (114373)"
 		}
 	}
 }

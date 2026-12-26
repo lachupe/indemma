@@ -1432,6 +1432,18 @@
 			"suppress": ["statue"],
 			"note": "FEAT.633 (Grey Havens, 2026-12-26): Isolated House (110583) mentions small finely-carved wooden figures on the hearth mantle, not a full-size statue. Undo: drop this entry"
 		},
+		"mume:15866573": {
+			"curated": true,
+			"note": "FEAT.633 (Rivendell R9, 2026-12-26): The Courtyard (114373) covered gallery colonnade under the upper floors, flanking the central walkway and clearing all exits.",
+			"hand": [
+				{"prop": "column", "pieces": ["rivendell_colonnade_pillar"], "anchor": "floor", "at": [-3.45, -6.0], "facing": 0.0, "height": 4.6, "tint": "none", "evidence": "by hand: FEAT.633 (114373 The Courtyard): \"the upper floors are built on top of this plaza\"; west colonnade pillar."},
+				{"prop": "column", "pieces": ["rivendell_colonnade_pillar"], "anchor": "floor", "at": [-3.45, 0.0], "facing": 0.0, "height": 4.6, "tint": "none", "evidence": "by hand: FEAT.633 (114373 The Courtyard): \"the upper floors are built on top of this plaza\"; west colonnade pillar."},
+				{"prop": "column", "pieces": ["rivendell_colonnade_pillar"], "anchor": "floor", "at": [-3.45, 6.0], "facing": 0.0, "height": 4.6, "tint": "none", "evidence": "by hand: FEAT.633 (114373 The Courtyard): \"the upper floors are built on top of this plaza\"; west colonnade pillar."},
+				{"prop": "column", "pieces": ["rivendell_colonnade_pillar"], "anchor": "floor", "at": [3.45, -6.0], "facing": 180.0, "height": 4.6, "tint": "none", "evidence": "by hand: FEAT.633 (114373 The Courtyard): \"the upper floors are built on top of this plaza\"; east gallery pillar."},
+				{"prop": "column", "pieces": ["rivendell_colonnade_pillar"], "anchor": "floor", "at": [3.45, 0.0], "facing": 180.0, "height": 4.6, "tint": "none", "evidence": "by hand: FEAT.633 (114373 The Courtyard): \"the upper floors are built on top of this plaza\"; east gallery pillar."},
+				{"prop": "column", "pieces": ["rivendell_colonnade_pillar"], "anchor": "floor", "at": [3.45, 6.0], "facing": 180.0, "height": 4.6, "tint": "none", "evidence": "by hand: FEAT.633 (114373 The Courtyard): \"the upper floors are built on top of this plaza\"; east gallery pillar."}
+			]
+		},
 		"mume:7810462": {
 			"add": ["bridge:stone@east"],
 			"curated": true,
