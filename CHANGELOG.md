@@ -6,6 +6,60 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-26 — Fields show their crop rows in all directions again, puddles on dirt roads reflect the sky, and paved roads are mid-grey.
+
+## 2026-12-26 — Going up or down a stair, your figure now walks on its treads.
+
+## 2026-12-26 — No stone or timber slab hangs in the open air over a stair or ladder
+
+## 2026-12-26 — Own-cell cliffs beside tree platforms now survive the planes join without wander_off pulling their edge down to the platform's land.
+
+## 2026-12-26 — Rivers and lake shores wind instead of running ruler-straight.
+
+## 2026-12-26 — No black strip under the ceiling where a built hall opens into a cave.
+
+## 2026-12-26 — Rivers and channels wind between their banks instead of running in straight strips.
+
+## 2026-12-26 — Hold tree platform cells through the planes join passes so adjacent own-cell banks cannot spill into them.
+
+## 2026-12-26 — A small stone building on a hilltop is no longer entered through a mouth of rock.
+
+## 2026-12-26 — A great hall is now cave or masonry throughout, and its ceiling is closed where it meets bare rock.
+
+## 2026-12-26 — Cliffs and steep slopes stated beside a tree platform now rise inside their own room's edge while leaving the platform's cell free.
+
+## 2026-12-26 — Some cave mouths that hung over a slope now sit on the ground.
+
+## 2026-12-26 — Record palisade ring gates that hang their own gate (3902:west, 3933:east) as none in mouth_seats.json drawn, and add missing drawn words for secondary portal.spaces faces (including framed cave mouths 112226:west and 119310:north, which now draw as free_rock instead of falling back to inset)
+
+## 2026-12-26 — The crags under stair heads and ladder tops in the open are gone.
+
+## 2026-12-26 — A door no longer stands to one side of the opening in its wall.
+
+## 2026-12-26 — Some slopes in caves now rise toward the place they lead to, so you no longer come out facing back.
+
+## 2026-12-26 — The land round Rivendell follows its rooms' words more closely: slopes, banks and drops stand where the text puts them.
+
+## 2026-12-26 — In the Troll Warrens a hole in a cave ceiling now sits over the climb that leads up to it.
+
+## 2026-12-26 — One road of dark squared stones keeps its dark stones.
+
+## 2026-12-26 — Paved roads are the grey of their stones instead of nearly black.
+
+## 2026-12-26 — Openings between caves are rounded, ragged holes in the rock instead of square cuts, and ways from caves into built rooms are no longer squeezed narrow.
+
+## 2026-12-26 — A house roof of the older kind no longer reaches into a room standing over the ground beside it, and the ceiling of a room meets the low wall of a small house beside it.
+
+## 2026-12-26 — Openings from built rooms into caves are broken rock instead of square cuts, without a black line at the sill.
+
+## 2026-12-26 — Walls between built rooms and caves stand again, and their doors hang in openings of their own shape.
+
+## 2026-12-26 — The roofs of Tharbad can be walked: over the inn block, across a timber crossing, up a ladder to the old tower's top
+
+## 2026-12-26 — The street walls of Tharbad are stone like its houses, with shuttered windows in part.
+
+## 2026-12-26 — The Chief of Thieves' house north of Master Road in Tharbad is a stone house of two storeys instead of a plain box.
+
 ## 2026-12-25 — The fight line has a Look button: one press, one look.
 
 ## 2026-12-25 — Added three new pages to the newcomer guide: Logging off, Discovery and offline play, and Sound.
@@ -243,57 +297,3 @@ A lost armour, shield or sanctuary rings, and the cure spells, silence, colour s
 ## 2026-12-25 — the bake's receipts now say what became of every hand line about a room's props and places.
 
 ## 2026-12-25 — Floors the words call garbage or refuse no longer show heaps of stone.
-
-## 2026-12-25 — Every bake now records what became of each hand-set door look, door size, door leaf, one-sided door and wall material.
-
-## 2026-12-25 — The Mathom-house has its own floor, the way under its lane is a small wooden hatch, and Shire lanes have flowers instead of a town pavement.
-
-## 2026-12-25 — The boathouse on the Celebrant is elven inside, and no plank door stands in front of a round doorway.
-
-## 2026-12-25 — Thickets and thick forests have low growth across the floor, and forests no longer borrow bare rock from their surroundings.
-
-## 2026-12-25 — Rivendell's garden path climbs the hillside to the northern part of the house
-
-## 2026-12-25 — Rooms along a sloping town lane join where the ground joins them, even when the way is called up or down
-
-## 2026-12-25 — The vineyard lane behind the Last Homely House in Rivendell climbs a hillside and looks over the roofs of the house.
-
-## 2026-12-25 — The houses of Rivendell and the Grey Havens have doorways, doors, corner posts and pillars of their own white stone and wood
-
-## 2026-12-25 — The first time a wall or roof of some houses, caves or portals turns see-through, the game no longer pauses to prepare its shader.
-
-## 2026-12-25 — The game no longer opens folders or files; it shows the path and copies it to the clipboard.
-
-## 2026-12-25 — Walls, trunks and props in front of your figure open in soft irregular gaps instead of a grid of dots.
-
-## 2026-12-25 — Blue slits and wedges beside walls, where the ground beside a building stands over cellars or tunnels, are closed with rock.
-
-## 2026-12-25 — A web hanging across a doorway now looks like a web, with threads you can see between.
-
-## 2026-12-25 — The first cave or wall painting you meet no longer stops the game to read its pictures; they load before Play.
-
-## 2026-12-25 — Relief pictures on walls no longer glitter with black and white speckle when seen from a distance.
-
-## 2026-12-25 — A very small game window on the Mobile renderer no longer logs a glow error every frame.
-
-## 2026-12-25 — Relief pictures on walls no longer glitter with black and white speckle when seen from a distance.
-
-## 2026-12-25 — The start window now shows the address and port of a separate MMapper and lets you change them; a failed look says which address it tried.
-
-## 2026-12-25 — Offline, the buttons under the minimap open their list, and a new small button pauses and resumes the changing day and weather.
-
-## 2026-12-25 — Stairs and slopes going down, and the left-turning causeway corner, are lit from the correct side.
-
-## 2026-12-25 — The river now falls into marsh shallows instead of rising into them (after the next bake).
-
-## 2026-12-25 — Trees no longer push their crowns through the walls of small houses.
-
-## 2026-12-25 — A side described together with another one in a sentence no longer takes the other side's words; the dead end between hazels has its stone wall to the south.
-
-## 2026-12-25 — Trees no longer push their crowns through the walls of small houses.
-
-## 2026-12-25 — In Front of a Big Cliff has its hidden way as a door in the cliff's rock again.
-
-## 2026-12-25 — A side described together with another one in a sentence no longer takes the other side's words; the dead end between hazels has its stone wall to the south.
-
-## 2026-12-25 — Rooms whose words name no wear or ruin no longer show one: fishing quays, tunnels and a cave of wolves.

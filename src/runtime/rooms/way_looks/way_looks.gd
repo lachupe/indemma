@@ -117,7 +117,7 @@ static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) ->
 	return holder.get_child_count() > 0
 
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
-const STONY: Array[String] = ["stone", "marble", "granite"]
+const STONY: Array[String] = ["stone", "rock", "marble", "granite"]
 
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
 		material: String, depth: float) -> bool:
@@ -151,7 +151,9 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:
 			own = WallKits.leaf_of(kit, "", TypedRead.text(model, "gate")) if secret and not kit.is_empty() else leaf_of_row(model)
-			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
+			if own != null:
+				var cache_key: String = "%s/leaf/%s" % [kit, own.path.get_file()] if not kit.is_empty() else "leaf/%s" % own.path.trim_prefix("res://assets/")
+				mesh = CaveKit.loaded(cache_key, own.path)
 	if own != null and mesh != null:
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh, TypedRead.arr(model, "finish"))
 		return true

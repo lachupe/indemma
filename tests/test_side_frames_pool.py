@@ -3,9 +3,11 @@ process's list in the storey's order of first use, as laying one storey after an
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from bake.shared import piece_runner  # noqa: E402
 from bake.side_pieces import side_frames as sf, side_kits as sk  # noqa: E402
 
 
@@ -22,6 +24,17 @@ class RenumberLooks(unittest.TestCase):
 
     def tearDown(self):
         sk.LOOKS[:] = self.saved
+
+    def test_the_world_s_storeys_have_a_pool_name_of_their_own(self):
+        asked = []
+
+        def ran(_fn, jobs, _workers, step):
+            asked.append(step)
+            return [(None, {}, {}, {}, {}) for _job in jobs]
+        with mock.patch.object(piece_runner, "map_ordered", ran), mock.patch.object(sf, "renumber_looks", return_value=None):
+            for frame in ("", "space:cave"):
+                sf.lay_storeys({"city_rooms": frozenset()}, {}, [(frame, 0, 0, ["1"]), (frame, 1, 0, ["2"])])
+        self.assertEqual(asked, ["world_storeys", "frame_storeys"])
 
     def test_kit_pieces_move_into_the_process_list(self):
         own = [["moss", 0.2, "", [1.0, 1.0, 1.0]], ["stone", 0.5, "", [1.0, 1.0, 1.0]]]      # the worker's list: moss first, then stone

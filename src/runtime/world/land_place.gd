@@ -51,7 +51,7 @@ static func tile_of(field: Vector2) -> Vector2i:
 
 static func open(folder: String) -> LandPlace:
 	if not LandPlaceFile.exists(folder):
-		push_warning("LandPlace: no %s in %s: the near land draws from the far levels (%s)" % [LandPlaceFile.NAME, folder, LandPlaceFile.WRITER])
+		push_warning("LandPlace: no %s in %s: the near land draws from the far levels (%s)" % [LandPlaceFile.PART_NAME % 0, folder, LandPlaceFile.WRITER])
 		return null
 	var read: LandPlaceFile = LandPlaceFile.open(folder)
 	if read == null:

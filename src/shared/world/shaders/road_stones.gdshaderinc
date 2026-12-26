@@ -43,12 +43,10 @@ const float STREET_FLAG_RATIO = 0.58;
 // The flags' and the setts' mean as the floors drew them over a town's ground before.
 const vec3 STREET_FLAGS_SRGB = vec3(0.455, 0.442, 0.41);
 const vec3 STREET_SETTS_SRGB = vec3(0.45, 0.437, 0.405);
-const float STREET_TONE_POWER = 2.2;
+const vec3 STREET_DWARVEN_SRGB = vec3(0.383, 0.373, 0.354);
+const vec3 STREET_DARK_SETTS_SRGB = vec3(0.173, 0.162, 0.137);
 vec3 street_stone_srgb(int kind) {
 	return kind == ROAD_STONES_COBBLES ? STREET_SETTS_SRGB : STREET_FLAGS_SRGB;
-}
-vec3 street_tone(vec3 c) {
-	return pow(max(c, vec3(0.0)), vec3(STREET_TONE_POWER));
 }
 // The wear a town's kept street is laid with (x moss and grass in the joints, y a share cracked, z a share gone), floor and land alike.
 const vec3 STREET_STONE_WEAR = vec3(0.18, 0.08, 0.008);

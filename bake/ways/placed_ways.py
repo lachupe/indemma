@@ -62,6 +62,15 @@ def run_toward(anchor, direction, laid, rid, far):
     return float((head[0] - foot[0]) * toward[0] + (-(head[2] - foot[2])) * toward[1])
 
 
+def rising(laid, rid, fars):
+    def rise(direction, placed):
+        far = fars.get(direction, "")
+        if not far or far not in laid.rooms or laid.frame_of(far) != laid.frame_of(rid):
+            return 0.0
+        return run_toward(placed, direction, laid, rid, far)
+    return rise
+
+
 def check_records(records, catalogue, label, allow_empty=False):
     if not isinstance(records, dict) or (not allow_empty and not records):
         raise WrongRecords("%s do not fit this map" % label)
@@ -314,7 +323,8 @@ class Ways:
             if not shell_pair or ws.rect_intersects(ws.rect_grow(ws.stairwell_rect("up", result["up"], frame=frame), rs.WAY_CLEARANCE),
                                                     ws.stairwell_rect("down", result["down"], frame=frame)):
                 well_ways.arrange(result, depths_of, doorways, lambda direction, placed: not self.in_passage(rid, direction, placed),
-                                  (KEEP, KEEP) if laid.land_holds(rid) else None, frame)
+                                  (KEEP, KEEP) if laid.land_holds(rid) else None, frame,
+                                  rising(laid, rid, fars))
         room_clear.clear_of_rooms(laid, rid, result, depths_of, doorways, fars)
         way_lean.lean(self, rid, result, depths_of, doorways)
         down = result.get("down")
