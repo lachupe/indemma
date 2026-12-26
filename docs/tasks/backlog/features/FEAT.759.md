@@ -69,3 +69,7 @@ Blockers / unverified: the open points above
 - remaining: compare the look lines with Room.Chars over a real recorded fight (tools/look_compare.py on probe/759-look-compare); read the lines only if Room.Chars proves late or incomplete
 - source: storage/topics/crowd-review-1224/review-759.md
 - recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
+
+## State 2026-12-26
+
+The button landed 2026-12-25 (7f443584cd, bd251605f8 on feat/759-look-button) and is in the game folder. Open: whether a look tells more of who fights whom than Room.Chars; it needs a real recorded fight and the user's OK to read the recording (asked 2026-12-26). No branch is in work.
