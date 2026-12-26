@@ -275,8 +275,9 @@ def multi_room_house_faults(house_records, frames, ways, plates=None, rooms=None
                 break
         if overlapped:
             continue
-        uw = max(r[2] for r in rects) - min(r[0] for r in rects)
-        ud = max(r[3] for r in rects) - min(r[1] for r in rects)
+        ux0, uy0 = min(r[0] for r in rects), min(r[1] for r in rects)
+        ux1, uy1 = max(r[2] for r in rects), max(r[3] for r in rects)
+        uw, ud = ux1 - ux0, uy1 - uy0
         sum_area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects)
         if abs(sum_area - uw * ud) > 1e-2:
             out.append((anchor, "multi-room house union %.2f by %.2f has gaps (sum area %.2f)" % (uw, ud, sum_area)))
@@ -285,6 +286,12 @@ def multi_room_house_faults(house_records, frames, ways, plates=None, rooms=None
         front_room, front_dir, front_to = str(front.get("room", "")), str(front.get("dir", "")), str(front.get("to", ""))
         if front_room not in expected or front_dir not in model_doors.SIDES or not front_to or front_to in expected:
             out.append((anchor, "multi-room house has invalid outside front %s" % front))
+            continue
+        rect_by_room = dict(zip(members, rects, strict=True))
+        fr = rect_by_room[front_room]
+        edge_delta = {"west": abs(fr[0] - ux0), "south": abs(fr[1] - uy0), "east": abs(fr[2] - ux1), "north": abs(fr[3] - uy1)}[front_dir]
+        if edge_delta > SIZE_OFF:
+            out.append((front_room, "front %s:%s does not lie on an outer edge of the house union" % (front_room, front_dir)))
             continue
         size = info["size"]
         facing_ns = front_dir in ("north", "south")
@@ -340,11 +347,12 @@ def multi_room_house_faults(house_records, frames, ways, plates=None, rooms=None
             out.append((anchor, "front %s:%s->%s not present among outward ways %s" % (front_room, front_dir, front_to, sorted(outward_ways))))
         else:
             key, _way, f_in, f_out = front_hit
-            front_models = [f.get("model") for f in (f_out, f_in) if f and isinstance(f.get("model"), dict) and f.get("model")]
-            has_front = any(m.get("file") == file and m.get("face") == "front" for m in front_models)
-            bad_model = any(m.get("file") != file or m.get("face") not in ("front", "inside") for m in front_models)
-            if not has_front or bad_model:
-                out.append((front_room, "%s: front way missing %s front model (%s)" % (key, file, front_models)))
+            out_model = (f_out or {}).get("model") if isinstance((f_out or {}).get("model"), dict) else {}
+            in_model = (f_in or {}).get("model") if isinstance((f_in or {}).get("model"), dict) else {}
+            has_front = out_model.get("file") == file and out_model.get("face") == "front"
+            bad_in = bool(in_model) and (in_model.get("file") != file or in_model.get("face") not in ("front", "inside"))
+            if not has_front or bad_in:
+                out.append((front_room, "%s: exterior front face missing %s front model (out=%s in=%s)" % (key, file, out_model, in_model)))
         if len(outward_ways) > len(doorways):
             out.append((anchor, "multi-room house has %d outward fronts for %d doorways" % (len(outward_ways), len(doorways))))
     return out, grouped_rooms

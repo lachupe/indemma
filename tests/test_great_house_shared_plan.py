@@ -185,9 +185,9 @@ class MultiRoomStandingHouseVerificationTest(unittest.TestCase):
 
     def test_valid_rotated_local_frame_union_passes(self):
         frames = {"space:demo": {"rooms": {
-            "2217": [0.0, 0.0, 1.0, 0.5, 0, 0.0, 0.7071],
-            "110143": [0.0, 0.5, 1.0, 0.5, 0, 0.0, 0.7071],
-            "2219": [1.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0],
+            "2217": [1.0, 0.0, 1.0, 0.5, 0, 0.0, 0.7071],
+            "110143": [1.0, 0.5, 1.0, 0.5, 0, 0.0, 0.7071],
+            "2219": [0.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0],
         }}}
         ways = {
             "1880:west|2217:east": {
@@ -218,6 +218,22 @@ class MultiRoomStandingHouseVerificationTest(unittest.TestCase):
         faults = place_checks.standing_house_faults(*self._world_fixture(front_dir="east", frames=frames, ways=ways))
         self.assertEqual(faults, [])
 
+    def test_front_pointing_into_interior_member_fails_closed(self):
+        frames = {"space:demo": {"rooms": {
+            "2217": [0.0, 0.0, 1.0, 0.5, 0, 0.0, 0.7071],
+            "110143": [0.0, 0.5, 1.0, 0.5, 0, 0.0, 0.7071],
+            "2219": [1.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0],
+        }}}
+        faults = place_checks.standing_house_faults(*self._world_fixture(front_dir="east", frames=frames))
+        self.assertTrue(any("outer edge" in why for _, why in faults), faults)
+
+    def test_interior_only_front_model_fails_closed(self):
+        _, _, _, ways, *_ = self._world_fixture()
+        del ways["1880:south|2217:north"]["faces"]["a"]["model"]
+        ways["1880:south|2217:north"]["faces"]["b"]["model"] = {"file": GREAT_HOUSE, "face": "front"}
+        faults = place_checks.standing_house_faults(*self._world_fixture(ways=ways))
+        self.assertTrue(any("exterior front face missing" in why for _, why in faults), faults)
+
     def test_missing_ways_fails_closed(self):
         faults = place_checks.standing_house_faults(*self._world_fixture(ways={}))
         self.assertTrue(any("not connected" in why for _, why in faults), faults)
@@ -233,7 +249,7 @@ class MultiRoomStandingHouseVerificationTest(unittest.TestCase):
         _, _, _, ways, *_ = self._world_fixture()
         del ways["1880:south|2217:north"]["faces"]["a"]["model"]
         faults = place_checks.standing_house_faults(*self._world_fixture(ways=ways))
-        self.assertTrue(any("front way missing" in why for _, why in faults), faults)
+        self.assertTrue(any("exterior front face missing" in why for _, why in faults), faults)
 
     def test_internal_leaf_true_or_front_model_fails_closed(self):
         _, _, _, ways, *_ = self._world_fixture()
