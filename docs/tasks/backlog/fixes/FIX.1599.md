@@ -5,17 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedits"
+owner: "Mapedit orphans"
 verification: {"visual": "the bones at 17755 thin out when zooming out"}
 topic_plan: "self"
 fast_check: "prop_amounts_smoke"
 deep_check: "pictures after the bake"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits"]
 stage: "in-progress"
-branch: "mapedit/after-housekit-1224"
-worktree: "mume3d-take-ticket"
-stage_note: "Branch joined 2026-12-24 into mapedit/after-housekit-1224; redone on main after House kit lands"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/after-housekit-1224", "started": "2026-12-24T09:54:27Z"}
+branch: "claude/mapedit-orphans-1227-abd506"
+worktree: "mapedit-orphans-1227-abd506"
+assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:30:02Z"}
 ---
 
 # FIX.1599 — Hand prop lines cannot carry the amount word, so hand-placed bones never thin out on zooming

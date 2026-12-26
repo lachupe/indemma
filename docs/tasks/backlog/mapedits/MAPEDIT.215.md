@@ -5,15 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "Mapedit orphans"
 request_id: "acf54fb71dda4a529f4ab0d1299ff2eb"
 requested_at: "2026-10-31T13:40:46Z"
-implementers: ["64285565-0a26-4adc-8e18-fb16884710d4", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-215"]
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "64285565-0a26-4adc-8e18-fb16884710d4", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "mapedit-215"]
 stage: "in-progress"
-branch: "mapedit/me1223-c-sessions"
-worktree: "mume3d-me1223-c"
-stage_note: "fixed for the next map-edit package; in review"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:31Z"}
+branch: "claude/mapedit-orphans-1227-abd506"
+worktree: "mapedit-orphans-1227-abd506"
+assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:29:12Z"}
 ---
 
 # MAPEDIT.215 — A Bend in the Tributary #900 (exits south, west; heavy iron bridge over a small delta to the west). 
