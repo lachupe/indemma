@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import struct
 import tempfile
 import unittest
@@ -17,12 +18,27 @@ ASSETS = ROOT / "assets" / "house_parts" / "forlond_details"
 PARTS = (
     ("forlond_white_ship_mainmast", "white-ship-mainmast.glb", "post", "N1"),
     ("forlond_white_ship_mizzen", "white-ship-mizzen.glb", "post", "N1"),
-    ("forlond_white_ship_helm", "white-ship-helm.glb", "bench", "N1"),
+    ("forlond_white_ship_helm", "white-ship-helm.glb", "item", "N1"),
     ("forlond_white_ship_foremast", "white-ship-foremast.glb", "post", "N1"),
     ("forlond_white_ship_prow", "white-ship-prow.glb", "post", "N1"),
     ("forlond_crystal_tree_column", "crystal-tree-column.glb", "post", "N2"),
-    ("forlond_crystal_bench", "crystal-bench.glb", "bench", "N2"),
+    ("forlond_crystal_bench", "crystal-bench.glb", "block", "N2"),
+    ("forlond_osse_uinen_sculpture", "osse-uinen-sculpture.glb", "post", "N3"),
+    ("forlond_sea_wave_fresco", "sea-wave-fresco.glb", "panel", "N3"),
+    ("forlond_glass_map_case", "glass-map-case.glb", "block", "N3"),
+    ("forlond_fishnet_ceiling_swag", "fishnet-ceiling-swag.glb", "item", "N3"),
+    ("forlond_meeting_bench", "meeting-bench.glb", "block", "N3"),
+    ("forlond_ship_repair_hull", "ship-repair-hull.glb", "ship", "N3"),
+    ("forlond_ship_ribcage_hull", "ship-ribcage-hull.glb", "ship", "N3"),
+    ("forlond_hanging_sails_rack", "hanging-sails-rack.glb", "post", "N3"),
 )
+
+
+def _stand_in_shapes() -> set[str]:
+    text = (ROOT / "src" / "runtime" / "render" / "stand_ins.gd").read_text(encoding="utf-8")
+    match = re.search(r"const SHAPES: Dictionary\[String, String\] = \{(.*?)\n\}", text, re.S)
+    assert match is not None
+    return set(re.findall(r'"([^"]+)":\s*"[^"]+"', match.group(1)))
 
 
 def _header(path: Path) -> dict:
@@ -139,6 +155,11 @@ class ForlondDetailsTest(unittest.TestCase):
     def _world_boxes(self, room_key: str) -> list[tuple[str, object, object]]:
         boxes = []
         for item in self.readings[room_key]["hand"]:
+            holder_y = (
+                4.15 - float(item["drop"]) - float(item["height"])
+                if item.get("anchor") == "ceiling"
+                else 0.0
+            )
             boxes.extend(
                 bree_details.room_item_world_aabbs(
                     item,
@@ -146,6 +167,7 @@ class ForlondDetailsTest(unittest.TestCase):
                     self.bounds,
                     self.rules_kinds,
                     self.imported,
+                    holder_y=holder_y,
                 )
             )
         return boxes
@@ -175,12 +197,16 @@ class ForlondDetailsTest(unittest.TestCase):
                 self.assertEqual(_coplanar_overlaps(_mesh_triangles(path)), {}, fname)
 
     def test_catalogue_stand_ins_and_provenance_match_glbs(self) -> None:
+        valid_shapes = _stand_in_shapes()
         for key, fname, shape, _batch in PARTS:
             path = ASSETS / fname
             res_path = f"res://assets/house_parts/forlond_details/{fname}"
             lo, hi = part_mesh.bounds(part_mesh.read(path))
             size = hi - lo
             row = self.imported[key]
+            self.assertIn(shape, valid_shapes, key)
+            self.assertIn(row["stand_in"], valid_shapes, key)
+            self.assertEqual(row["stand_in"], shape, key)
             self.assertEqual(row["path"], res_path)
             self.assertFalse(row["centre"])
             self.assertAlmostEqual(row["width"], float(size[0]), delta=0.001)
@@ -278,6 +304,93 @@ class ForlondDetailsTest(unittest.TestCase):
             row = self.readings[key]
             self.assertEqual(overlay_check.patch_error(row), "", key)
             self.assertEqual(row["suppress"], wanted, key)
+
+    def test_n3_forlond_signature_landmarks(self) -> None:
+        expected_suppress = {
+            "mume:598433": ["statue", "wall_painting"],
+            "mume:10803936": ["bench"],
+            "mume:3651667": ["boat"],
+            "mume:1028142": ["boat"],
+        }
+        rooms = (
+            "mume:598433",
+            "mume:11396600",
+            "mume:6921107",
+            "mume:10803936",
+            "mume:3651667",
+            "mume:1028142",
+            "mume:4634633",
+        )
+        all_boxes: dict[str, list[tuple[str, object, object]]] = {}
+        for key in rooms:
+            row = self.readings[key]
+            self.assertEqual(overlay_check.patch_error(row), "", key)
+            self.assertTrue(row["curated"], key)
+            if key in expected_suppress:
+                self.assertEqual(row["suppress"], expected_suppress[key], key)
+            for item in row["hand"]:
+                self.assertEqual(overlay_check.exact_hand_error(item), "", key)
+            boxes = self._world_boxes(key)
+            self._assert_no_pair_overlap(boxes, key)
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), key)
+            all_boxes[key] = boxes
+
+        boxes_temple = all_boxes["mume:598433"]
+        self.assertTrue(_way_corridor_is_free(boxes_temple, (-8.0, 0.0), (0.0, 0.0)))
+        for name, lo, hi in boxes_temple:
+            self.assertLess(float(hi[1]), 4.15, name)
+            self.assertFalse(float(hi[0]) > 2.5 and float(lo[2]) < -2.5, f"1773 stairwell blocked by {name}")
+        fresco_items = [item for item in self.readings["mume:598433"]["hand"] if item["pieces"] == ["forlond_sea_wave_fresco"]]
+        self.assertEqual(len(fresco_items), 3)
+        fresco_boxes = {
+            item["side"]: bree_details.room_item_world_aabbs(
+                item,
+                [1.0, 1.0],
+                self.bounds,
+                self.rules_kinds,
+                self.imported,
+            )[0]
+            for item in fresco_items
+        }
+        self.assertGreater(float(fresco_boxes["south"][2][2]), 7.52)
+        self.assertGreater(float(fresco_boxes["east"][2][0]), 7.52)
+        self.assertLess(float(fresco_boxes["north"][1][2]), -7.52)
+
+        boxes_map = all_boxes["mume:11396600"]
+        self.assertEqual(len(boxes_map), 3)
+        for name, lo, hi in boxes_map:
+            self.assertLess(float(hi[1]), 4.15, name)
+            self.assertFalse(float(hi[0]) > 2.5 and float(lo[2]) < -2.5, f"1749 stairwell blocked by {name}")
+            self.assertLess(abs(float(lo[0])), 7.0, name)
+            self.assertLess(abs(float(hi[0])), 7.0, name)
+            self.assertLess(abs(float(lo[2])), 7.0, name)
+            self.assertLess(abs(float(hi[2])), 7.0, name)
+
+        boxes_inn = all_boxes["mume:6921107"]
+        self.assertEqual(len(boxes_inn), 2)
+        self.assertTrue(_way_corridor_is_free(boxes_inn, (0.0, 8.0), (0.0, 0.0)))
+        for name, lo, hi in boxes_inn:
+            self.assertGreaterEqual(float(lo[1]), 2.60, name)
+            self.assertLessEqual(float(hi[1]), 4.15, name)
+            self.assertFalse(float(hi[0]) > 2.5 and float(lo[2]) < -2.5, f"119497 stairwell blocked by {name}")
+
+        boxes_meet = all_boxes["mume:10803936"]
+        self.assertEqual(len(boxes_meet), 5)
+        self.assertTrue(_way_corridor_is_free(boxes_meet, (0.0, 8.0), (0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes_meet, (8.0, 0.0), (0.0, 0.0)))
+
+        boxes_repair = all_boxes["mume:3651667"]
+        self.assertTrue(_way_corridor_is_free(boxes_repair, (0.0, -8.0), (0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes_repair, (-8.0, 0.0), (0.0, 0.0)))
+
+        boxes_new = all_boxes["mume:1028142"]
+        self.assertTrue(_way_corridor_is_free(boxes_new, (0.0, -8.0), (0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes_new, (8.0, 0.0), (0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes_new, (-8.0, 0.0), (0.0, 0.0)))
+
+        boxes_supply = all_boxes["mume:4634633"]
+        self.assertTrue(_way_corridor_is_free(boxes_supply, (0.0, 8.0), (0.0, 0.0)))
+        self.assertTrue(_way_corridor_is_free(boxes_supply, (8.0, 0.0), (0.0, 0.0)))
 
 
 if __name__ == "__main__":

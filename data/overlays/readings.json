@@ -2341,7 +2341,12 @@
 		"mume:11396600": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Map Room (1749, grey-havens), a building: proofreading class A1 (I1), \"This small room is filled\"; roofed and indoors."
+			"hand": [
+				{"prop": "table", "pieces": ["forlond_glass_map_case"], "anchor": "floor", "at": [-4.2, 3.2], "facing": 90.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1749 Map Room, 2026-12-26): \"This small room is filled with maps. To protect them from the passage of time, they are all encased in glass.\""},
+				{"prop": "table", "pieces": ["forlond_glass_map_case"], "anchor": "floor", "at": [-4.2, -3.2], "facing": 90.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1749 Map Room, 2026-12-26): \"This small room is filled with maps. To protect them from the passage of time, they are all encased in glass.\""},
+				{"prop": "table", "pieces": ["forlond_glass_map_case"], "anchor": "floor", "at": [2.6, -4.4], "facing": 0.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1749 Map Room, 2026-12-26): \"This small room is filled with maps. To protect them from the passage of time, they are all encased in glass.\""}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Map Room (1749, grey-havens), a building: proofreading class A1 (I1), \"This small room is filled\"; roofed and indoors. FEAT.633 (Forlond N3, 2026-12-26): place three glass-encased map tables clear of centre and NE stairwell."
 		},
 		"mume:11617171": {
 			"environment": "interior",
@@ -3501,7 +3506,14 @@
 		"mume:598433": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Osse's Temple (1773, grey-havens), a building: proofreading class A1 (I1), \"depicted in this temple\"; roofed and indoors."
+			"suppress": ["statue", "wall_painting"],
+			"hand": [
+				{"prop": "statue", "pieces": ["forlond_osse_uinen_sculpture"], "anchor": "floor", "at": [2.6, -1.6], "facing": 270.0, "height": 2.65, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"In the centre of the room lies a sculpture of Osse and Uinen, husband and wife, the two faces of the coastal waters.\""},
+				{"prop": "wall_painting", "pieces": ["forlond_sea_wave_fresco"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.52, "up": 1.15, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up.\""},
+				{"prop": "wall_painting", "pieces": ["forlond_sea_wave_fresco"], "anchor": "wall", "side": "east", "along": 0.62, "off": 0.52, "up": 1.15, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up.\""},
+				{"prop": "wall_painting", "pieces": ["forlond_sea_wave_fresco"], "anchor": "wall", "side": "north", "along": 0.3, "off": 0.52, "up": 1.15, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1773 Osse's Temple, 2026-12-26): \"On the walls are frescoes of gentle ripples that the sailors pray for and love, while behind them, in a deeper blue, the stormy waves that sailors fear rise up.\""}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Osse's Temple (1773, grey-havens), a building: proofreading class A1 (I1), \"depicted in this temple\"; roofed and indoors. FEAT.633 (Forlond N3, 2026-12-26): add Osse and Uinen twin sculpture and three sea-wave wall frescoes clear of west door and NE stairwell; suppress generic statue and wall_painting."
 		},
 		"mume:6085130": {
 			"environment": "interior",
@@ -3568,7 +3580,11 @@
 		"mume:6921107": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Fishnet Inn (119497, grey-havens), a building: proofreading class A1 (I1), \"hung from the ceiling\"; roofed and indoors."
+			"hand": [
+				{"prop": "banner", "pieces": ["forlond_fishnet_ceiling_swag"], "anchor": "ceiling", "at": [-3.2, 2.2], "drop": 0.0, "facing": 0.0, "height": 1.35, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 119497 The Fishnet Inn, 2026-12-26): \"Fishing nets are hung from the ceiling and contain items like stuffed fish. In several places, nets hold up the torches which light this bar.\""},
+				{"prop": "banner", "pieces": ["forlond_fishnet_ceiling_swag"], "anchor": "ceiling", "at": [2.2, -2.6], "drop": 0.0, "facing": 90.0, "height": 1.35, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 119497 The Fishnet Inn, 2026-12-26): \"Fishing nets are hung from the ceiling and contain items like stuffed fish. In several places, nets hold up the torches which light this bar.\""}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Fishnet Inn (119497, grey-havens), a building: proofreading class A1 (I1), \"hung from the ceiling\"; roofed and indoors. FEAT.633 (Forlond N3, 2026-12-26): hang two fishing-net ceiling swags with stuffed fish and torch cradles overhead, clear of south door and NE stairwell."
 		},
 		"mume:6959880": {
 			"add": ["bridge:rope@east"],
@@ -5474,6 +5490,41 @@
 			"curated": true,
 			"suppress": ["bench"],
 			"note": "FEAT.633 (Forlond N2, 2026-12-26): Lhun Street (104476) mentions benches to the west in Outdoor Meeting Grounds (1757); suppress distant bench@west. Undo: drop this entry"
+		},
+		"mume:10803936": {
+			"curated": true,
+			"suppress": ["bench"],
+			"hand": [
+				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [0.0, 4.4], "facing": 180.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
+				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [-3.5, 3.1], "facing": 135.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
+				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [-4.4, -0.4], "facing": 90.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
+				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [-3.3, -3.5], "facing": 45.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""},
+				{"prop": "bench", "pieces": ["forlond_meeting_bench"], "anchor": "floor", "at": [3.4, 3.3], "facing": 225.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1757 Outdoor Meeting Grounds, 2026-12-26): \"Benches are arranged here in a circle for the townspeople so they can discuss important issues.\""}
+			],
+			"note": "FEAT.633 (Forlond N3, 2026-12-26): arrange five stone-and-timber council benches in an open ring clear of south and east corridors; suppress generic bench. Undo: drop this entry"
+		},
+		"mume:3651667": {
+			"curated": true,
+			"suppress": ["boat"],
+			"hand": [
+				{"prop": "boat", "pieces": ["forlond_ship_repair_hull"], "anchor": "floor", "at": [3.6, -3.4], "facing": 270.0, "height": 3.6, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1728 Shipyard, 2026-12-26): \"This is the part of Forlond's shipyard devoted to repairing damaged ships... destroyed masts or even actual hull damage.\""}
+			],
+			"note": "FEAT.633 (Forlond N3, 2026-12-26): place cradled hull under repair with patched breach, snapped mast stub, and scaffold clear of north and west ways; suppress generic boat. Undo: drop this entry"
+		},
+		"mume:1028142": {
+			"curated": true,
+			"suppress": ["boat"],
+			"hand": [
+				{"prop": "boat", "pieces": ["forlond_ship_ribcage_hull"], "anchor": "floor", "at": [0.0, -4.4], "facing": 0.0, "height": 3.1, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1729 Shipyard, 2026-12-26): \"There are several half-built ships here as well as some quite close to completion. One in particular is receiving its last touches of paint\""}
+			],
+			"note": "FEAT.633 (Forlond N3, 2026-12-26): place half-built ship ribcage hull with partial planking and painter's bench broadside clear of north, east, and west ways; suppress generic boat. Undo: drop this entry"
+		},
+		"mume:4634633": {
+			"curated": true,
+			"hand": [
+				{"prop": "banner", "pieces": ["forlond_hanging_sails_rack"], "anchor": "floor", "at": [-4.2, 2.8], "facing": 180.0, "height": 3.15, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N3, 1730 Fishermen's Supply Shop, 2026-12-26): \"There are also many sails hanging here wavering in the wind... piles of rope used for a ship's rigging\""}
+			],
+			"note": "FEAT.633 (Forlond N3, 2026-12-26): place hanging sails display rack with coiled rope and fishing poles clear of south and east ways. Undo: drop this entry"
 		}
 	},
 	"schema": 2,
