@@ -9,12 +9,17 @@ const WORST: String = "worst"
 var asked_label: String = ""
 var hurt_label: String = ""
 var pk_switch: PkSwitch = null
+var shown_on: Hud = null
 
 func bind_pk(switch: PkSwitch, hud: Hud) -> void:
 	pk_switch = switch
+	shown_on = hud
 	if pk_switch != null:
-		pk_switch.register(&"heard_rescue", func(_on: bool) -> void: tick(hud))
+		pk_switch.register(&"heard_rescue", _on_pk_changed)
 	tick(hud)
+
+func _on_pk_changed(_on: bool) -> void:
+	tick(shown_on)
 
 func pk_active() -> bool:
 	return pk_switch != null and pk_switch.active()

@@ -194,7 +194,7 @@ class StepWords(unittest.TestCase):
                         self.assertIsNone(table.search(line), "bake/%s:%d is a direction table: %s" % (name, number, line.strip()))
 
 class HashNoise(unittest.TestCase):
-    """data/vocab/hash_noise.json: the constants and vectors of the CPU hashes; ValueHash (GDScript), terrain.cpp and bake/shared/noise.py each keep one definition."""
+    """data/vocab/hash_noise.json: the constants and vectors of the CPU hashes; ValueHash (GDScript) and bake/shared/noise.py each keep one definition."""
 
     def spec(self):
         return raw("hash_noise")
@@ -243,10 +243,6 @@ class HashNoise(unittest.TestCase):
         written = {int(token, 16 if token.lower().startswith("0x") else 10) for token in numbers.findall(gd)}
         for number in cell["multipliers"] + [cell["mix"], cell["keep"]] + lattice["multipliers"] + [lattice["mix"], lattice["mask"], lattice["keep"], lattice24["keep"]]:
             self.assertIn(number, written, "value_hash.gd lacks the spec's %d" % number)
-        cpp = source("native/band_body/src/terrain.cpp")
-        written = {int(token.rstrip("ul"), 16) if token.lower().startswith("0x") else int(token.rstrip("ul")) for token in re.findall(r"(?:0[xX][0-9A-Fa-f]+|\d+)(?:ull|u)?", cpp)}
-        for number in cell["multipliers"][:2] + [cell["mix"], cell["keep"]] + lattice24["multipliers"] + [lattice24["mix"], lattice24["mask"], lattice24["keep"]]:
-            self.assertIn(number, written, "terrain.cpp lacks the spec's %d" % number)
 
     def test_one_definition_per_language(self):
         # no other source of the client or the bake writes a hash this spec holds

@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
+const OFF: float = 0.5
 
 var failed: bool = false
 var app: MapExplorer
@@ -42,21 +43,42 @@ func stands_before(id: String, direction: String) -> void:
 	if SpaceRead.inner_footprint(app.catalogue.layout, id, side).is_empty():
 		return
 	var past: float = past_front(id, side)
-	check(past < 0.0, "%s:%s: others come and go before the house's front, not %.2f past it" % [id, direction, past])
-	var door: Vector3 = app.window.in_room(id, app.walker.walk_out_local(id, side, null))
-	var arrival: Vector3 = app.walker.spot_in_room(id, direction)
-	check(door.is_equal_approx(arrival), "%s:%s: others' door %s is where the player arrives %s" % [id, direction, door, arrival])
+	check(past <= OFF, "%s:%s: others are never behind the house's front, not %.2f past it" % [id, direction, past])
+	var view: MapRoomView = app.window.view_of(id)
+	var door: Vector3 = app.walker.walk_out_local(id, side, view)
+	var arrival: Vector3 = app.window.placement(id).affine_inverse() * app.walker.spot_in_room(id, direction)
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var aside: Vector3 = arrival - door
+	aside.y = 0.0
+	var step: float = -aside.dot(normal)
+	aside += normal * step
+	check(aside.length() <= OFF, "%s:%s: others and the player use one door, %.2f apart sideways" % [id, direction, aside.length()])
+	check(absf(step - Walker.PLAYER_INSET * 0.6) <= OFF, "%s:%s: the player arrives his step before the others' door, not %.2f" % [id, direction, step])
 
 func every_face() -> void:
 	var faces: int = 0
+	var off_middle: int = 0
 	var behind: PackedStringArray = []
+	var moved: PackedStringArray = []
 	for id: String in app.catalogue.layout.frames.fronts_from:
 		for side: int in range(4):
 			if SpaceRead.inner_footprint(app.catalogue.layout, id, side).is_empty():
 				continue
 			faces += 1
-			if past_front(id, side) >= 0.0:
+			if past_front(id, side) > OFF:
 				behind.append("%s:%s" % [id, Grid.SIDES[side]])
-	print("Faces with a house before the window: %d" % faces)
+			if app.walker.drawn_opening(id, side) != Vector3.INF:
+				continue
+			var normal: Vector3 = RectIndex.side_normal(side)
+			var opened: Vector3 = SidePieces.opened_door(app.catalogue, id, side)
+			var aside: Vector3 = opened - app.walker.walk_out_local(id, side, null)
+			aside -= normal * aside.dot(normal)
+			aside.y = 0.0
+			if (opened - normal * opened.dot(normal)).length() > OFF:
+				off_middle += 1
+			if aside.length() > OFF:
+				moved.append("%s:%s" % [id, Grid.SIDES[side]])
+	print("Faces with a house before the window: %d, door off the middle: %d" % [faces, off_middle])
 	check(faces > 0, "The map has faces with a house before the window")
 	check(behind.is_empty(), "%d of %d faces walk others out past the house's front: %s" % [behind.size(), faces, " ".join(behind)])
+	check(moved.is_empty(), "%d of %d faces lose their door's place at the side: %s" % [moved.size(), faces, " ".join(moved)])

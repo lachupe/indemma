@@ -187,7 +187,7 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	var opening: Dictionary = row.get("opening", {}) if row.get("opening") is Dictionary else {}
 	var deep: float = float(window.get("depth", 0.6))
 	var past_window: bool = entered_beyond(room, other_room(room, row))
-	var front: Vector3 = Walker.footprint_front(app.catalogue.layout, room, Grid.SIDES.find(str(face.get("dir", ""))), 0.0)
+	var front: Vector3 = Walker.footprint_front(app.catalogue.layout, room, Grid.SIDES.find(str(face.get("dir", ""))))
 	if front != Vector3.INF:
 		at = at_front(at, app.window.in_room(room, front))
 		deep = 0.0
