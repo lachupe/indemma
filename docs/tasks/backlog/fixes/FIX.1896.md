@@ -10,12 +10,12 @@ verification: {"scenario": "the whole-map count of house ways without a front is
 topic_plan: "self"
 fast_check: "house_door_point_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1774-bree-fronts-gate-hut-1226"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1774-bree-fronts-gate-hut-1226", "started": "2026-12-26T12:29:05Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "3549f9cbf450", "verdict": "land", "check": ["test_way_window_clear.py", "house_door_point_smoke"], "remaining": "needs the bake (3l 8 8x 8t 8tp 8te); then test_way_window_clear.py must run, not skip; 2428 W is a map edit", "source": "storage/topics/bugfixing-1224b/review-independent-1896.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225k"
+worktree: "mume3d-bf-1776"
+stage_note: "Reviewed LAND; merged into the next joint branch"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k", "started": "2026-12-26T14:18:55Z"}
 ---
 
 # FIX.1896 — Ten house fronts in Bree are missing: the house's frame and its space disagree
