@@ -830,19 +830,28 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 				and tried_in_world(record):
 			record["display"] = "portal"
 			record["display_by"] = "a cave" if cave(record) else "not on its own cells"
-		if by == "fit" and str(record["display_by"]) in ["a delving", "behind a door", "a cave", "not on its own cells"] and best.size() == 3:
-			var deep_cells: int = mini(best[2], RuleSettings.of(layout).model_cells)
-			var right: int = mini(best[1], RuleSettings.of(layout).model_cells - 1)
-			var left: int = mini(best[0], RuleSettings.of(layout).model_cells - 1 - right)
+		if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ["fit", "a small building"]:
+			record["display"] = "portal"
+			record["display_by"] = OVER_STOREYS
+		var cut: bool = str(record["display_by"]) in ["a delving", "behind a door", "a cave", "not on its own cells"]
+		var centred: bool = record["display"] == "portal" and str(record["icon"]) in SettleRead.SETTLED_ICONS
+		if by == "fit" and (cut or centred) and best.size() == 3:
+			var left: int = best[0]
+			var right: int = best[1]
+			var deep_cells: int = best[2]
+			if cut:
+				deep_cells = mini(deep_cells, RuleSettings.of(layout).model_cells)
+				right = mini(right, RuleSettings.of(layout).model_cells - 1)
+				left = mini(left, RuleSettings.of(layout).model_cells - 1 - right)
+			if centred:
+				left = mini(left, right)
+				right = left
 			var middle: Vector2 = Vector2(normal.x, normal.y) * (1.0 + deep_cells) / 2.0 + Vector2(tangent.x, tangent.y) * (right - left) / 2.0
 			at = middle * Grid.SIZE
 			var across_units: float = (left + right + 1) * Grid.SIZE
 			var deep_units: float = deep_cells * Grid.SIZE
 			size = Vector2(across_units, deep_units) if normal.x == 0 else Vector2(deep_units, across_units)
-			record["footprint_by"] = "fit, cut to a model's"
-		if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ["fit", "a small building"]:
-			record["display"] = "portal"
-			record["display_by"] = OVER_STOREYS
+			record["footprint_by"] = "fit, cut to a model's" if cut else by
 	var stated_turn: bool = fit.has("facing")
 	if record["display"] == "miniature" and posmod(roundi(rotation / 90.0), 4) != 0 and not stated_turn and not entry.has("scale"):
 		var flat: float = minf(minf(size.x / Grid.SIZE / span.x, size.y / Grid.SIZE / span.y), 1.0)
