@@ -36901,6 +36901,23 @@
 			"notes": [
 				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, and rivendell_entrance_vineyard.py."
 			]
+		},
+		{
+			"id": "tharbad-details-1226",
+			"name": "Tharbad street and tower architectural details",
+			"author": "modelled by the project with tools/house_lab/tharbad_details.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad_details",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/tharbad_details.py."
+			]
 		}
 	],
 	"_staged": {
