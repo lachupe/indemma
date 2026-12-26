@@ -24,6 +24,36 @@ func remove_tree(path: String) -> void:
 		DirAccess.remove_absolute(path.path_join(name))
 	DirAccess.remove_absolute(path)
 
+func failures(base: String) -> void:
+	var source: String = base.path_join("mixed")
+	var destination: String = source.path_join("child")
+	write(destination.path_join("stays.txt"), "untouched")
+	write(source.path_join("moves.txt"), "moved")
+	var issues: PackedStringArray = []
+	var moved: PackedStringArray = UserDataMigration.move_over(source, destination, issues)
+	check(moved == PackedStringArray(["moves.txt"]) and issues.size() == 1 and issues[0].contains(destination),
+		"a directory cannot move inside itself, while the independent file moves")
+	check(FileAccess.get_file_as_string(destination.path_join("stays.txt")) == "untouched"
+		and FileAccess.get_file_as_string(destination.path_join("moves.txt")) == "moved",
+		"both the failed and successful inputs survive")
+	var old_dir: String = base.path_join("mume3d")
+	var new_dir: String = base.path_join("indemma")
+	var cfg: String = new_dir.path_join("renderer.cfg")
+	var section: String = "case-%d" % OS.get_process_id()
+	var original: String = "[mume3d]\nmode=1\nkept=2\n[%s]\nmode=3\n" % section
+	write(old_dir.path_join("renderer.cfg"), original)
+	DirAccess.make_dir_recursive_absolute(cfg + ".tmp")
+	var report: String = UserDataMigration.at_start(section, cfg, new_dir)
+	check(report.contains(cfg) and FileAccess.get_file_as_string(cfg) == original,
+		"startup reports the failed settings replacement and preserves the exact original")
+	DirAccess.remove_absolute(cfg + ".tmp")
+	UserDataMigration.at_start(section, cfg, new_dir)
+	var file := ConfigFile.new()
+	check(file.load(cfg) == OK and not file.has_section("mume3d") and file.get_value(section, "mode") == 3
+		and file.get_value(section, "kept") == 2, "retry keeps the new values and recovers missing settings")
+	for key: String in ["mode", "kept"]:
+		ProjectSettings.set_setting(section + "/" + key, null)
+
 func run() -> void:
 	var root: String = ProjectSettings.globalize_path("user://").path_join("user-data-migration-%d" % OS.get_process_id())
 	var old_dir: String = root.path_join("mume3d")
@@ -66,6 +96,7 @@ func run() -> void:
 
 	var line: String = UserDataMigration.at_start("indemma", cfg, root.path_join("elsewhere"))
 	check_eq(line, "", "a folder with no old name: at_start does nothing")
+	failures(root.path_join("failures"))
 	remove_tree(root)
 	if failed:
 		print("user data migration FAILED")
