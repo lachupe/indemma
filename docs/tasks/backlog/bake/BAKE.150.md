@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_edges_per_room.py, tests/test_edges_doorways.py, tests/test_edges_portals.py"
 deep_check: "old against new on a store copy; next full bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "perf/150-edges-1226"
+stage: "handed-over"
+branch: "perf/150-edges-1226@52f70a8fd1"
 worktree: "mume3d-bake150"
-stage_note: "being built"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake150", "branch": "perf/150-edges-1226", "started": "2026-12-26T00:54:31Z"}
+stage_note: "handed to the coordinator; needs a bake"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake150", "branch": "perf/150-edges-1226@52f70a8fd1", "started": "2026-12-26T04:08:41Z"}
 ---
 
 # BAKE.150 — Step 3 asks the land about sides that cannot touch it, and writes one vote on the wall style into 3,180 edges
