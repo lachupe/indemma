@@ -51,22 +51,24 @@ def decks_of(rooms):
     are on decks of their own, 0 the lowest, each with its own sides; rooms nearer than a wall's height share one plan (FIX.411). A room drawn
     on another's rectangle stands on a deck of its own where its floor is at the top of the walls of that room, at THAT ROOM'S SCALE, or over
     it (stacked(); FIX.793 r6, the coordinator's rule "two storeys keep their own walls": a miniature's storey, Grey Havens 101441 2.3 over 101440 at scale 0.5, Bree 120177 over 120174, Antti's
-    cottage 113281 over 113225 at 0.25): each deck's walls stand on its own floor (side_frames.flat_ground()), never the upper room's course
-    on the lower floor under it."""
-    at = defaultdict(list)
-    for rid, r in rooms.items():
+    cottage 113281 over 113225 at 0.25), whichever cell the wider room below is drawn from: each deck's walls stand on its own floor
+    (side_frames.flat_ground()), never the upper room's course on the lower floor under it."""
+    drawn = defaultdict(list)
+    for r in rooms.values():
         r["deck"] = 0
-        if r.get("floor") is not None:
-            at[(r["x"], r["y"], r["z"])].append(rid)
-    for ids in at.values():
-        if len(ids) < 2:
-            continue
-        deck, on = 0, []
-        for rid in sorted(ids, key=lambda i: (float(rooms[i]["floor"]), i)):
-            if any(stacked(rooms[q], rooms[rid], one_cell=True) for q in on):
-                deck, on = deck + 1, []
-            rooms[rid]["deck"] = deck
-            on.append(rid)
+    for rid in sorted((i for i, r in rooms.items() if r.get("floor") is not None), key=lambda i: (float(rooms[i]["floor"]), i)):
+        r = rooms[rid]
+        cell = (r["x"], r["y"], r["z"])
+        covered = {cell}
+        west, south, east, north = drawn_rect(r)
+        covered |= {(x, y, r["z"]) for x in range(math.floor(west), math.ceil(east)) for y in range(math.floor(south), math.ceil(north))}
+        for q in {q for c in covered for q in drawn[c]}:
+            one_cell = (rooms[q]["x"], rooms[q]["y"], rooms[q]["z"]) == cell
+            over = stacked(rooms[q], r, one_cell=one_cell)
+            if over or one_cell:
+                r["deck"] = max(r["deck"], rooms[q]["deck"] + over)
+        for c in covered:
+            drawn[c].append(rid)
     return rooms
 def wall_of(room):
     """A room's wall height: DECK_APART at the room's drawn scale (a room drawn smaller than its cell lays its walls at its scale)."""
