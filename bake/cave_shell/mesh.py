@@ -1280,7 +1280,7 @@ def walls(f, loops, own, seed):
         bottom = foot[:, 1]
         low = [foot] + [row(bottom + (top - bottom) * r / LOW_ROWS) for r in range(1, LOW_ROWS + 1)]
         low_v.append(np.concatenate(low))
-        cap = f.near_lines(lp[:, 0], lp[:, 1], getattr(f, "way_ends", [])) < CAP_ON
+        cap = f.near_lines(px, py, getattr(f, "way_ends", [])) < CAP_ON
         lit, end = at_cap(without_open(quads(low_n, LOW_ROWS, n), low_n, n, gap), low_n, cap)
         low_i.append(lit)
         low_end.append(end)
