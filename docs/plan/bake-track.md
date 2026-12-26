@@ -35,7 +35,7 @@ and every bake run, their reds, fixes and timings (row 1).
 | 4 | Wrong places on the map, one bake for all | FIX.1706, FIX.1707, FIX.1693, FIX.1694, FIX.1687, BAKE.147 | in the bake after the next, with pictures |
 | 5 | One proof on the real map: move one room, bake, compare with a clean bake, undo. It closes the finished work above and shows what is left of the queue tickets | BAKE.109, then BAKE.111, BAKE.112, BAKE.113, BAKE.114, BAKE.115, BAKE.116, BAKE.129 | equal files; the seconds of every step written down |
 | 6 | Close holes that could leave a wrong or stale world, before any alarm is made quieter | BAKE.184, BAKE.163, BAKE.161, BAKE.172, BAKE.143, BAKE.174, BAKE.192, BAKE.193 | each stops the bake by name or has a test |
-| 7 | Loading speed: the bake writes each wall's facts, the game only reads them. Performance builds the reading side | PERF.108 | the design agreed with Performance, then one bake |
+| 7 | Loading speed: the bake writes each wall's facts, the game only reads them. Performance builds the reading side | BAKE.207 | the design agreed with Performance, then one bake |
 | 8 | Less repeated work, longest steps first | BAKE.190 (8t), BAKE.150 (3), BAKE.153 and BAKE.164 (5), BAKE.170, BAKE.157, BAKE.160, BAKE.119 second part, BAKE.152, BAKE.101 (upload) | seconds before and after in each ticket |
 | 9 | The rest of the rebuild: the last files between steps become pieces; bake results leave git | FEAT.586, BAKE.130, BAKE.146, BAKE.133, BAKE.134 | no step reads another step's file |
 
