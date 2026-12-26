@@ -31,8 +31,9 @@ sampler's 245 ground tiles exactly reproduced the shipped 35,052,555-byte file. 
 
 The user asked to proceed after the study. Performance implemented all three changes, with
 two cave commits on one branch because they share `mesh.py`. Check the board and main before
-starting more work. Both branches passed independent review and landing gates. Coordinator requests
-1aa9f6e7ccc8 (land) and 6c9d4393c446 (caves) await package verification on matching inputs.
+starting more work. The land branch passed review and its landing gate and was forwarded to
+Bake maintenance for a future package (f4805cb40eea). The earlier cave branch is withdrawn
+because FEAT.754 changes the wall and outline logic (5a69a5385cbb).
 
 1. [BAKE.211, land windows](../tasks/backlog/bake/BAKE.211.md) on `perf/211-1226` at 3c1ff469ad.
    All 193 reports and results from `planes_region.run` matched by hash, comparing the original
@@ -48,7 +49,11 @@ starting more work. Both branches passed independent review and landing gates. C
 3. [BAKE.213, cave wall measurements](../tasks/backlog/bake/BAKE.213.md) on `perf/213-1226`
    at 9ad118704c, including BAKE.212. Goblin-town walls took 18.76 CPU s against 22.91 s with
    identical arrays. All 49 packed tiles across the five real storeys matched the world file.
-   The coordinator passed the pair to Bake maintenance for the next bake (9b7d8120298e).
+   These numbers predate the opening changes. The cave owner supplied the new base
+   `feat/cave-openings-754-1226` at 7709c07302 including FIX.1769 (4ea1cd67fed2).
+   Reapply against that revision. Keep column heads and the new separate roof mesh.
+   Share nearest points only when the floor and roof have the same plan and passage group.
+   Compare packed bytes against that base and repeat review and gate before resubmission.
 
 Check whole-step elapsed time and worker memory for steps 5 and 7k, cold and resumed, along
 with full file identity, openings and the affected tiles after a local edit. The measurements
@@ -57,37 +62,37 @@ for the scripts, logs and reviews, and `study/README.md` alongside it for earlie
 
 ### Height, side and edge study, 2026-12-26
 
-The user asked “Go on, study 3, 4 and 5 in parallel”. The studies took priority while the
-previous land and cave branches await their package. These are proposals, with no production
-changes. Recheck the latest package before implementation. Evidence on Arch is in
-`~/mume/storage/topics/performance-laptop-1226/study345/`.
+The user said “GO with all 3, parallel workers”. All three branches from b39b2e307a
+passed independent review and landing gates. The coordinator queued height reuse and edge
+alternatives for the bake after nb1226 (0cd15940d703 and 2dbfde0e8e99). The side rebuild
+request is 5817a538cec1. Verify the actual package before
+closing any ticket. See `~/mume/storage/topics/performance-laptop-1226/build345/` on Arch for
+implementation tests and reviews. The earlier prototypes are in `study345/` beside it.
 
-1. [BAKE.215, reuse the initial room heights](../tasks/backlog/bake/BAKE.215.md) is the
-   first experiment. On a story miss all 11 blocks in three passes matched on every input
-   signature except shifts. The initial heights agreed in each block. Every final height
-   dictionary changed. Preserve all floor adjustments, file reads and the separate land passes.
-   On block 2,-2 the first solve took 23.77 CPU s. Capturing the initial state took 0.024 s
-   for 2.16 MB. The trial took 29.58 CPU s with capture and 6.54 s from the saved state.
-   Both matched the original stored result. With the actual final adjustments the same block
-   took 23.80 CPU s fresh and 6.47 s reusing the trial snapshot. Both reproduced the final
-   stored bytes. See `verify.log`. Measure end-to-end including worker transfer.
-   A story cache hit already skips the trials.
-2. [BAKE.216, narrow side rebuilds](../tasks/backlog/bake/BAKE.216.md) is worth testing
-   on a retry. The only bake source changed between ee46219bc7 and 13ce3a38a3 was the
-   terrain fit in `building_fronts.py`. Eleven side calculations and views recorded that file.
-   All 13,631 first-pass keys and 1,779 storeys ran again. Just 44 and 22 writes changed.
-   The log calls identical writes “read back”. Separate the shared front decisions from terrain
-   fitting while keeping real placement and terrain changes visible to every consumer.
-   Coordinate with [BAKE.113, local side assembly](../tasks/backlog/bake/BAKE.113.md) on
-   phase timings. About 95 seconds fell outside logged pools. The interval sweep idea is
-   low priority at about 0.5 CPU s for reconstructed frame jobs. A packing shortcut changed
-   one result in 1,779. See `side/report.md`, `readers.log` and `fronts.log`.
-3. [BAKE.217, repeated edge alternatives](../tasks/backlog/bake/BAKE.217.md) needs a
-   production profile after BAKE.150. On 15 small fixtures, reusing paths that consulted
-   identical land answers avoided 121 of 440 evaluations and cut median CPU from 0.253
-   to 0.216 s with matching output and read tokens. Existing code already avoids reindexing
-   unchanged records on compatible indexes. Filtering before sorting saved 0.66 CPU s in a
-   synthetic test. See `edge/report.md`. Neither result predicts whole-map savings.
+1. [BAKE.215, reuse initial room heights](../tasks/backlog/bake/BAKE.215.md),
+   `perf/215-1226` at d175ab38db. A story miss prepares 11 blocks on each of three passes.
+   In the captured run only the shifts varied between passes. The implementation reuses initial
+   heights within that invocation and still applies each shift and land calculation. Two live
+   windows on the final tip matched stored payloads and reads, with identical dependency records
+   on fresh and reused results. The larger final solve went from 34.97 to 7.99 CPU s under
+   load, the smaller from 0.56 to 0.11. The two snapshots were 2.17 and 0.16 MB. Check 11
+   initial solves instead of 33 on matching misses and compare all shifts, ground.bin, actual
+   transfers, warm performance and memory on step 5h. See `live215-final.log`.
+2. [BAKE.216, narrow side rebuilds](../tasks/backlog/bake/BAKE.216.md),
+   `perf/216-1226` at a8a058ddf1. Planes and sides share front selection and dimensions.
+   On a two-frame replay the shore fitting change rebuilt zero frames instead of both. Shared
+   size changes rebuilt both. All 33 stored data rows and their change histories matched. The
+   isolated first-pass caller reused both sides in both versions. Measure actual work and packed
+   files on a whole-world retry, distinguishing recomputes from writes of identical bytes.
+   Check steps 5, 7, 7c and 7s. The separate [BAKE.113 side assembly](../tasks/backlog/bake/BAKE.113.md)
+   work should track the existing zero-valued counter difference when the first footprint appears
+   in an empty map. Both versions wrote identical game bytes. See `216.md` and `views-*.log`.
+3. [BAKE.217, repeated edge alternatives](../tasks/backlog/bake/BAKE.217.md),
+   `perf/217-1226` at c29fd26581. On 1,280 real records with BAKE.150 applied, warm median
+   record CPU went from 6.611 to 6.322 s. All 6,970 pieces and 814 downstream picks matched.
+   A second sample cut median CPU for the land alternatives from 1.986 to 1.777 s.
+   Compare full cold and resumed steps 3 and 6e, indexes, deletions and memory separately.
+   See `217.md` and `parity217.log`.
 
 ### Original bake investigation order and baselines
 
