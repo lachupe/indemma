@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no side with a kit window piece gets RoomWindows' windows, counted over the map"}
+topic_plan: "self"
+fast_check: "room_windows_smoke"
+deep_check: "picture of 1627 from the west"
 ---
 
 # FIX.1975 — Outside, shuttered square windows are drawn over a kit wall's own arched windows (1627 west)
