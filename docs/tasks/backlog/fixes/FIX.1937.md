@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 116587 west the kit wall is seen, with no dark bank before it and no bridge end through it.
+- Every lava or water room whose bank stands before a kit wall is counted and cured by one rule.
 
 ## Validation
 

@@ -17,7 +17,7 @@ worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1788-banks-and-pits-1226", "started": "2026-12-26T17:11:06Z"}
 ---
 
-# FIX.1910 — A house plot cut into a hill stands in a pit up to 8 units deep (120175)
+# FIX.1910 — A flat-topped wedge of raw earth stands between a house and the next room (120175)
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
@@ -29,8 +29,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- A house plot in a hill is not seen as a pit: the ground meets the house's margin and eases into the slope (ADR 0146).
-- Every plot below the land round it is counted, before and after.
+- No wedge or box of raw earth stands in the gap between two rooms (120175); the land eases from one floor to the other, or the higher room's wall or bank holds the step.
+- Such gaps are counted over the map, before and after.
 
 ## Validation
 
