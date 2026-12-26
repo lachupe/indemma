@@ -438,6 +438,45 @@ class Terraces(Rules, unittest.TestCase):
         self.assertTrue((self.land.storey == high).any(), "the top storey's room holds land of its own")
 
 
+class BetweenRooms(Rules, unittest.TestCase):
+    """Open land between two rooms of different floors eases from the lower one at a bank's grade, never a wedge of raw earth standing where
+    their two spreads meet (FIX.1910: 120175, a 2.3 step half way between the Kitchen and The Riding Maiden's Inn); a strip too narrow for
+    the grade keeps the step at the higher room's own side."""
+
+    GRADE = fl.LEVEL_HEIGHT / fl.TERRACE
+
+    def land(self, high):
+        rows = {"low": row(0, 0, 0, sky="roofed"), "high": high}
+        land = fl.make(rows)
+        self.assert_footing(land, rows)
+        self.assert_nothing_covered(land, rows)
+        self.assert_faces(land)
+        open_ = land.kind == fl.OPEN
+        for axis in (0, 1):
+            step = np.abs(np.diff(land.height, axis=axis))
+            both = open_[1:, :] & open_[:-1, :] if axis == 0 else open_[:, 1:] & open_[:, :-1]
+            self.assertLessEqual(float(step[both].max()), self.GRADE + 0.02, "a step in the open land between the rooms")
+        return land
+
+    def strip(self, land, high):
+        px, py = game_axes(land)
+        cols = (px > 0.5) & (px < high[0])
+        return land.height[np.ix_((py > -0.25) & (py < 0.25), cols)]
+
+    def test_a_strip_wide_enough_eases_from_one_floor_to_the_other(self):
+        high = row(1.5, 0, 0, floor=2.3, sky="roofed")
+        profile = self.strip(self.land(high), high)[0]
+        self.assertAlmostEqual(float(profile[0]), -UNDER_ROOM, delta=0.02)
+        self.assertAlmostEqual(float(profile[-1]), 2.3 - UNDER_ROOM, delta=0.02)
+        self.assertTrue(np.all(np.diff(profile) >= -0.02))
+
+    def test_a_narrow_strip_keeps_the_step_at_the_higher_rooms_side(self):
+        high = row(1.25, 0, 1, sky="roofed")
+        profile = self.strip(self.land(high), high)[0]
+        self.assertAlmostEqual(float(profile[0]), -UNDER_ROOM, delta=0.02)
+        self.assertLessEqual(float(profile.max()), len(profile) * self.GRADE, "a wedge against the higher room")
+
+
 class WallTops(Rules, unittest.TestCase):
     """A wall top (a rampart, a wall walk: bake/side_pieces/frame_land.py wall_top(), MAPEDIT.766) spreads no plateau past its sides: the open land
     next to it is a storey under it at the most, while any other raised room keeps its flat spread; a name beside or in the wall is no wall top."""
