@@ -1089,8 +1089,8 @@ def without_open(tri, first, n, gap):
 
 
 def hollow_beyond(f, side, step):
-    far = fields.STUB_PAST + CAP_WANDER
-    return f(np.array([side[0] + step[0] * far]), np.array([side[1] + step[1] * far]))[0] < 0
+    past = np.arange(fields.STUB_PAST - CAP_SHORT, fields.STUB_PAST + CAP_WANDER, GRID / 2)
+    return bool((f(side[0] + step[0] * past, side[1] + step[1] * past) < 0).all())
 
 
 def past_blind_end(f, px, py):

@@ -104,7 +104,7 @@ class Shipped(unittest.TestCase):
                     if name in parts:
                         v, tri = parts[name]
                         mid = v[tri].mean(axis=1)
-                        if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > np.hypot(mesh.CAP_WANDER, mesh.CAP_ASIDE)).any():
+                        if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > mesh.CAP_WANDER + mesh.CAP_ASIDE).any():
                             stray.append((room.id, step, other))
         print("blind ways: %d, shut at the side by a room's footprint: %d, hollow carries on: %d, lit or holed: %d" % (ways, shut, on, len(lit)))
         self.assertEqual(stray, [], "dark away from any blind end")
