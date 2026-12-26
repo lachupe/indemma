@@ -33486,13 +33486,30 @@
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
 			"redistribution_allowed": true,
-			"imported": "assets/house_parts/grey_havens",
+			"imported": "assets/house_parts/havens_harbour",
 			"imported_formats": [
 				"glb"
 			],
 			"added": "2026-12-26",
 			"notes": [
 				"Original faceted vertex-coloured geometry, material and three authored detail levels; no sourced textures. Harlond's words name bronze arms, Forlond's a solid marble pedestal. The crystal has imported emission; the room's existing lamp mechanism gives light. Remake: python3 -m tools.house_lab.havens_beacons"
+			]
+		},
+		{
+			"id": "havens-ferry-1226",
+			"name": "Furled canvas, mast and rigging for the Lhun ferry",
+			"author": "modelled by the project with tools/house_lab/havens_ferry.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour/furled-sail.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry. Regenerate with python3 -m tools.house_lab.havens_ferry."
 			]
 		},
 		{

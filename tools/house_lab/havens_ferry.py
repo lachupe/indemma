@@ -9,7 +9,7 @@ import numpy as np
 from tools.house_lab.havens_small import MeshBuilder, srgb_hex, write_glb
 
 ROOT = Path(__file__).resolve().parents[2]
-MODEL = ROOT / "assets/house_parts/grey_havens/furled-sail.glb"
+MODEL = ROOT / "assets/house_parts/havens_harbour/furled-sail.glb"
 WOOD, PALE, BRONZE = "a47747", "cdac7e", "96703e"
 ROPE, LINEN, TRIM = "705338", "e8dfbc", "387578"
 
@@ -39,7 +39,6 @@ def rigging():
         spar(mesh, (0, 7.9, 0), (sign * 3.48, 6.5, 0.2), 0.026, 0.026, ROPE, 5)
         spar(mesh, (0, 7.8, 0), (0, 0.03, sign * 2.85), 0.029, 0.029, ROPE, 5)
         spar(mesh, (0, 0, sign * 2.85), (0, 0.15, sign * 2.85), 0.105, 0.08, BRONZE)
-    # Canvas hangs in shallow folds between the lashings along the yard.
     for y, z, radius, colour in ((6.37, 0.29, 0.135, LINEN), (6.28, 0.31, 0.105, "c4ba96"), (6.22, 0.38, 0.06, TRIM)):
         rings = []
         for j in range(33):

@@ -10,7 +10,7 @@ from tools.blender import glb_share_picture
 from tools.house_lab.ring_parts import Part, BASE, unit
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/house_parts/grey_havens"
+OUT = ROOT / "assets/house_parts/havens_harbour"
 BRONZE = (0.46, 0.26, 0.115)
 GOLD = (0.73, 0.49, 0.21)
 MARBLE = (0.91, 0.89, 0.83)
