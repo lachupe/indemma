@@ -50,3 +50,11 @@ The first stamp with per-kind proofs is written by the first pass after this lan
 
 Updated: 2026-12-26
 Next action: implementation.
+
+## Proposed change to ADR 0478 (not decided; the user's)
+
+Item 8 gains: "A start whose stamp differs only in the game's version, the shipped kinds or the shaders' text holds for the
+kinds whose own shader text or code settings differ from the stamp's, and for kinds the stamp does not name; the others go
+to the tail as on a warm start." Item 7 gains: the stamp names each compiled kind with a hash of what it was compiled from.
+Why it fits the rule's intent: nothing whose text is new to this machine is let into play uncompiled. What it assumes: a
+kind whose shader text, engine, device and view are unchanged is still in the pipeline cache.
