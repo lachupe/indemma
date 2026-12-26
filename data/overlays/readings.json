@@ -5929,8 +5929,9 @@
 		},
 		"mume:3441889": {
 			"curated": true,
+			"suppress": ["crate"],
 			"hand": [
-				{"prop": "shelf", "pieces": ["bree_guard_fortification"], "anchor": "floor", "at": [-0.8, -6.95], "facing": 0.0, "height": 1.956, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B9, 117644 Base of the Guard Tower): \"reinforced with metal plates and sacks of dirt against the south and east walls.\""}
+				{"prop": "shelf", "pieces": ["bree_guard_fortification"], "anchor": "floor", "at": [-0.8, -6.95], "facing": 180.0, "height": 1.956, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B9, 117644 Base of the Guard Tower): \"reinforced with metal plates and sacks of dirt against the south and east walls.\""}
 			],
 			"note": "Bree B9: Base of the Guard Tower (117644) riveted iron plates and stacked dirt sacks reinforcing the south wall, clear of west doorway and east staircase."
 		},

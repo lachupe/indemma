@@ -341,20 +341,30 @@ class BreeLandmarksTest(unittest.TestCase):
                     self.assertGreater(x, 7.0)
 
     def test_b9_training_loft_and_guard_base(self):
+        from tools.house_lab import rivendell_landmarks
+
         keys = _room_keys({"117688", "117644"})
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+        piece_bounds = {}
+        for name in ("pickpocket-mannequins", "guard-fortification"):
+            mesh = part_mesh.read(bree_landmarks.FOLDER / f"{name}.glb")
+            verts = mesh[0]["vertices"]
+            piece_bounds[f"bree_{name.replace('-', '_')}"] = (verts.min(axis=0), verts.max(axis=0))
 
         expected = {
-            "117688": ["bree_pickpocket_mannequins", "bree_pickpocket_mannequins"],
-            "117644": ["bree_guard_fortification"],
+            "117688": (set(), ["bree_pickpocket_mannequins", "bree_pickpocket_mannequins"], []),
+            "117644": ({"crate"}, ["bree_guard_fortification"], ["west"]),
         }
-        for rid, pieces in expected.items():
+        for rid, (sups, pieces, exits) in expected.items():
             entry = readings[keys[rid]]
             self.assertEqual(overlay_check.patch_error(entry), "", rid)
+            for s in sups:
+                self.assertIn(s, entry.get("suppress", []), rid)
             hand = entry.get("hand", [])
             self.assertEqual([item["pieces"][0] for item in hand], pieces, rid)
+            boxes = []
             for item in hand:
                 self.assertEqual(overlay_check.exact_hand_error(item), "", item)
                 kind_pieces = rules[item["prop"]]["pieces"]
@@ -363,12 +373,20 @@ class BreeLandmarksTest(unittest.TestCase):
                 self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
                 row = catalogue[item["pieces"][0]]
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
-                yaw = math.radians(float(item.get("facing", 0.0)))
-                w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
-                d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
-                x, y = item["at"]
-                self.assertLessEqual(abs(x) + w_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
-                self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
+                if rid == "117644":
+                    self.assertEqual(float(item["facing"]), 180.0)
+                item_boxes = rivendell_landmarks.exact_item_world_aabbs(item, [1.0, 1.0], piece_bounds, rules, catalogue)
+                for _n, bmin, bmax in item_boxes:
+                    self.assertGreaterEqual(float(bmin[0]), -7.9, item)
+                    self.assertLessEqual(float(bmax[0]), 7.9, item)
+                    self.assertGreaterEqual(float(bmin[2]), -7.9, item)
+                    self.assertLessEqual(float(bmax[2]), 7.9, item)
+                boxes.extend(item_boxes)
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), rid)
+            for ex in exits:
+                for step in (1.5, 3.5, 5.5, 7.0):
+                    pt = (-step, 0.0, 0.0) if ex == "west" else (step, 0.0, 0.0)
+                    self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), (rid, ex, pt))
 
 
 if __name__ == "__main__":
