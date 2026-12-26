@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the test refuses an untagged burning model"}
+topic_plan: "self"
+fast_check: "props_unlit_drawn_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1897 — A new burning model can still stand for an unlit lamp: the lit kinds accept untagged models, and the dwarven stone bowl lamp is untagged
