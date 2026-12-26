@@ -134,7 +134,7 @@ TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 def crowned(f, px, py, fl, ce, way):
     """The ceiling brought down to the crown of each framed opening (fields.crowns()), rising away from it at CROWN_SLOPE; at a brow
     (brow_cuts()) the crown runs on through the whole passage (`way`) and the room in front of it keeps its own ceiling. A passage's roof is
-    round from wall to wall at its mouth, springing no lower than its walls do at an opening without a brow (arch_push()); a bare neck's
+    round between its own walls, springing no lower than its walls do at an opening without a brow (arch_push()); a bare neck's
     flattens into the farther room's by its crossing."""
     found, ce = brow_cuts(f), np.array(ce, float)
     room = fields.in_blocks(lambda x, y: own_cell(f, x, y), px, py) if any(cut.crown for cut in found) else None
@@ -1302,7 +1302,8 @@ def mouths_of(f, pts, tri, rings, loops):
 
 class Faces(NamedTuple):
     """How the wall faces along the rooms' own outlines, which run over their brows: by plan point, the way out into the rock at a brow's
-    points, and how far a point there may be pushed either way (column_bounds()), without end away from them."""
+    points, and how far a point there may be pushed either way (column_bounds()), without end away from them; `room`, how
+    far a point may lean before it meets the wall across a brow's end, without end where there is none."""
     normal: np.ndarray
     bounds: np.ndarray
     room: np.ndarray
@@ -1344,14 +1345,14 @@ def faces_of(mouths, rings, normals):
     for loop, own, higher in room_outlines(mouths, rings):
         step = np.roll(mouths.soft[loop], -1, axis=0) - mouths.soft[loop]
         side = np.stack([step[:, 1], -step[:, 0]], axis=1) / np.hypot(*step.T)[:, None]
-        out = np.where((own | higher)[:, None], side + np.roll(side, 1, axis=0), normal[loop])
-        out = out / np.hypot(*out.T)[:, None]
+        over = own | higher
+        out, square = normal[loop], (side + np.roll(side, 1, axis=0))[over]
+        out[over] = square / np.hypot(*square.T)[:, None]
         even = outline.smooth(out, RIM_EVEN)
         near = outline.smooth(own.astype(float), RIM_EVEN) > 0.0
         out = np.where(near[:, None], even / np.hypot(*even.T)[:, None], out)
         normal[loop[~higher]] = out[~higher]
         bounds[loop[~higher]] = np.stack(column_bounds(*mouths.soft[loop].T, *out.T), axis=1)[~higher]
-        over = own | higher
         for side, other in ((over, ~over), (~over, over)):
             mine = side & ~higher
             away = mouths.soft[loop[mine]][:, None] - mouths.soft[loop[other]][None, :]
