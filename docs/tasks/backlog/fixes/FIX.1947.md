@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen from inside, a roofed room whose roof is gone (fact house.roof_state) has the sky over it and no whole ceiling; holed and half show what their words leave.
+- Counted over all rooms whose roof is gone, holed or half, before and after.
 
 ## Validation
 

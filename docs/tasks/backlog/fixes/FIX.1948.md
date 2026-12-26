@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Inside a tent the walls and the roof are cloth, as the tent's own words say; no stone wall and no plank ceiling.
+- All tents of the map are counted, before and after.
 
 ## Validation
 
