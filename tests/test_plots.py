@@ -605,6 +605,66 @@ class ReadAgain(unittest.TestCase):
             laid_town.read_again(sides, records.Records(step))
         return sides
 
+    def sized(self, width, height):
+        return {"doorway": {"opening": {"width": width, "height": height, "depth": 1.2, "shape": "square"}}}
+
+    def test_the_current_emitted_opening_sizes_the_previously_measured_way(self):
+        baked = way("1", "south", "3", width=2.95, height=3.5)
+        key = baked["key"]
+        previous = {key: self.sized(2.95, 3.5)}
+        current = {key: self.sized(2.95, 6.05)}
+        baked["opening"] = dict(previous[key]["doorway"]["opening"])
+        asked = {key: copy.deepcopy(baked)}
+        for face in asked[key]["faces"].values():
+            face["window"]["depth"] = .7
+        held = mock.Mock()
+        held.paired.return_value = [{"key": key}]
+        held.emitted.return_value = current[key]
+        with mock.patch.object(laid_town.edge_step, "row_of", return_value=baked):
+            emitted = laid_town.read_again(asked, held)
+        laid_town.own_doorways(None, emitted, asked, previous)
+        self.assertEqual(asked[key]["opening"], current[key]["doorway"]["opening"])
+        for side, face in asked[key]["faces"].items():
+            self.assertEqual(face["window"], {**baked["faces"][side]["window"], "height": 6.05, "depth": .7})
+
+    def test_the_standing_model_or_a_later_measured_cut_keeps_its_window(self):
+        for model, cut in (({"file": "res://assets/gate.glb"}, 2.95), (None, 4.4)):
+            with self.subTest(model=model, cut=cut):
+                baked = way("1", "south", "3", width=cut, height=3.5)
+                key = baked["key"]
+                baked["opening"] = self.sized(cut, 3.5)["doorway"]["opening"]
+                if model:
+                    baked["faces"]["a"]["model"] = model
+                asked = {key: copy.deepcopy(baked)}
+                laid_town.own_doorways(None, {key: self.sized(2.0, 2.7)}, asked, {key: self.sized(2.95, 3.5)})
+                self.assertEqual(asked[key], baked)
+
+    def test_a_portal_model_drawer_without_a_face_model_keeps_the_entrance(self):
+        baked = way("1", "south", "3", width=4.0, height=3.5)
+        key = baked["key"]
+        baked["drawer"] = "model:space:portal"
+        asked = {key: copy.deepcopy(baked)}
+        laid_town.own_doorways(None, {key: self.sized(2.0, 2.7)}, asked, {key: self.sized(2.95, 3.5)})
+        self.assertEqual(asked[key], baked)
+
+    def test_a_disappeared_house_model_takes_the_current_even_if_the_old_measured_opening_did_not_change(self):
+        baked = way("1", "south", "3", width=1.5, height=2.2)
+        key = baked["key"]
+        baked["faces"]["a"]["model"] = {"file": laid_town.kit_house.FOLDER + "old.json"}
+        asked = {key: copy.deepcopy(baked)}
+        today = {key: self.sized(2.0, 2.7)}
+        with mock.patch.object(laid_town.houses, "record_of", return_value={}):
+            laid_town.own_doorways(None, today, asked, today)
+        self.assertTrue(all(face["window"]["width"] == 2.0 and face["window"]["height"] == 2.7 for face in asked[key]["faces"].values()))
+
+    def test_a_changed_measured_opening_keeps_the_hidden_exit_concealed(self):
+        baked = way("1", "south", "3", secret=True)
+        key = baked["key"]
+        asked = {key: copy.deepcopy(baked)}
+        laid_town.own_doorways(None, {key: self.sized(2.0, 2.7)}, asked, {key: self.sized(2.95, 3.5)})
+        self.assertTrue(all(face["secret"] and face["covered"] for face in asked[key]["faces"].values()))
+        self.assertEqual(self.doorways(asked), [])
+
     def test_a_way_the_last_bake_read_as_it_is_read_now_keeps_its_row(self):
         for baked, reading, door_flags in ((way("1", "south", "3", secret=True), self.UNSAID, ("HIDDEN",)), (way("1", "south", "3", secret=True, covered=False), self.STATED, ("HIDDEN",)),
                                            (way("1", "south", "3"), self.UNSAID, ())):

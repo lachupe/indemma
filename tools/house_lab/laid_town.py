@@ -3,7 +3,7 @@
 (bake/edges/way_sides.py centre_windows()). A room's storey, sky and terrain (bake/edges/frames.py row_of()) and whether a face is walked,
 secret or covered (bake/edges/step.py row_of()) are asked of the edge step again, over the rooms, readings and hand's rows as they are now.
 A way without a row there is left out. The rest is read from the last bake: which rooms and ways can be there, a room's floor, a way's door
-and the size of its opening; where that size was a house model's and the model stands there no more, the way's own doorway piece gives it. So the houses are planned, audited and tested before the bake that draws them."""
+and its opening. A changed measured doorway piece gives today's opening where the former edge owned the cut; a standing model or later cut keeps its own. Where a house model is gone, today's doorway gives its opening. So the houses are planned, audited and tested before the bake that draws them."""
 from __future__ import annotations
 
 import copy
@@ -69,14 +69,16 @@ def rows_in(table: dict, frame_of, frames: tuple[str, ...]) -> dict[str, dict[st
     return held
 
 
-def read_again(sides: dict, held: records.Records) -> None:
-    today = {made["key"]: edge_step.row_of(held, made) for made in held.paired() if made["key"] in sides}
+def read_again(sides: dict, held: records.Records) -> dict:
+    made = {row["key"]: row for row in held.paired() if row["key"] in sides}
+    today = {key: edge_step.row_of(held, row) for key, row in made.items()}
     for key in [key for key in sides if not today.get(key)]:
         del sides[key]
     for key, row in sides.items():
         now = today[key]["faces"]
         for name, face in row["faces"].items():
             face.update({fact: now[name][fact] for fact in READ_NOW if name in now})
+    return {key: held.emitted(made[key]) for key in sides}
 
 
 def model_gone(step, face: dict, rooms: set[str]) -> bool:
@@ -85,13 +87,34 @@ def model_gone(step, face: dict, rooms: set[str]) -> bool:
     return file.startswith(kit_house.FOLDER) and all(houses.record_of(step, room).get("model") != file for room in rooms)
 
 
-def own_doorways(step, edges: dict, sides: dict) -> None:
+def dimensions(opening: dict) -> tuple:
+    return opening.get("width"), opening.get("height")
+
+
+def own_doorways(step, edges: dict, sides: dict, previous: dict | None = None) -> None:
     for key, row in sides.items():
-        rooms = {face["room"] for face in row["faces"].values()}
-        opening = (edges[key].get("doorway") or {}).get("opening")
-        if opening and any(model_gone(step, face, rooms) for face in row["faces"].values()):
-            for face in row["faces"].values():
-                face["window"].update(width=opening["width"], height=opening["height"])
+        opening = way_sides.opening_of(edges[key])
+        if not opening:
+            continue
+        faces = row["faces"].values()
+        rooms = {face["room"] for face in faces}
+        models = [face for face in faces if (face.get("model") or {}).get("file")]
+        drawer = str(row.get("drawer", ""))
+        if any(not model_gone(step, face, rooms) for face in models):
+            continue
+        if not models and drawer.startswith("model:") and not drawer.startswith("model:kit:"):
+            continue
+        if (row.get("frame") or {}).get("kind") == "gate_towers" or (row.get("leaf") or {}).get("hung"):
+            continue
+        before = way_sides.opening_of(previous[key]) if previous is not None else opening
+        carried = row.get("opening") or {}
+        own_cut = not before or not carried or dimensions(carried) == dimensions(before)
+        changed = dimensions(opening) != dimensions(before)
+        if not models and not (changed and own_cut):
+            continue
+        row["opening"] = dict(opening)
+        for face in faces:
+            face["window"].update(width=opening["width"], height=opening["height"])
 
 
 def frame_head(world, frame: str) -> dict:
@@ -126,8 +149,8 @@ def laid_out(frames: tuple[str, ...]) -> tuple[dict, dict]:
     for key, row in sides.items():
         placed = way_sides.hand_placed(edges[key], row["faces"], "closed" in row["states"])
         way_sides.centre_windows(step, edges[key], row["faces"], placed)
-    read_again(sides, held)
-    own_doorways(held.step, edges, sides)
+    current = read_again(sides, held)
+    own_doorways(held.step, current, sides, edges)
     return towns, sides
 
 
