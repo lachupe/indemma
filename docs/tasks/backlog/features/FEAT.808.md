@@ -117,7 +117,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The card and the right-click menu of a creature offer Follow (Stop following for the one followed); not for the player's own followers or mount, nor one fighting the player.
+- When someone beckons the player (MMapper.Room.Social beckon at you) and they are in the room, the strip under the minimap offers 'Follow <name>'; a press sends `follow <target word>` once; the offer goes once the player follows them.
 
 ## Processing and acceptance
 

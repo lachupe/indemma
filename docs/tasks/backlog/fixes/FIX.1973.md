@@ -115,7 +115,7 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The card says in words that the figure is a friend or not to be angered (and whether by the player's own mark) and what that does, so a press of Mark as friend or Do not anger shows its effect.
 
 ## Processing and acceptance
 

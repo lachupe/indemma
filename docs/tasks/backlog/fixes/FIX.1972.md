@@ -113,7 +113,8 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Thurn and Vig are drawn as dwarves.
+- A creature whose database race is a player race and whose name says no race is drawn as that race, not as a townsman.
 
 ## Processing and acceptance
 

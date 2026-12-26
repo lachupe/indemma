@@ -114,7 +114,7 @@ _Read at intake on 2026-12-26 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The card and the right-click menu of a person or creature offer Nod; a press sends `nod <target word>` once, and is off where no sure target word exists or the client only observes.
 
 ## Processing and acceptance
 
