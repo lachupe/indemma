@@ -101,9 +101,52 @@ func check_hidden_ways(map: MapCatalogue, overlay: MapOverlay) -> void:
 		policy.learn(id, Grid.SIDES[side])
 		check(not RoomWindows.open_outside(map, id, side), where + ": the found way's door has no window over it")
 		check_eq(windows_on(map, overlay, id, side), 0, where + ": no window is left once the way is found")
+	check_far_covered_ways(map, overlay)
 	policy.configure(map, {}, false)
 	check(unfound_windows > 0, "some of the unfound ways' walls hold a window")
 	print("room_windows_smoke: %d covered hidden ways from inhabited rooms onto the open, %d windows on them before they are found" % [sides.size(), unfound_windows])
+
+func check_far_covered_ways(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var policy := DiscoveryPolicy.of(map)
+	var owners := BuildingIndex.resolved(map, "owners")
+	policy.configure(map, {}, true)
+	var sides: Array = []
+	for id: String in map.room_table.ids():
+		if owners.has(id) or HouseKitCrown.owns_room(id) or not MapLayout.unit_room(map.layout, id) or not RoomWindows.inhabited(map, id):
+			continue
+		for side: int in range(4):
+			var row := WayRecords.side_row(map, id, Grid.SIDES[side])
+			var faces := TypedRead.dict(row, "faces").values()
+			if not faces.any(func(face: Dictionary) -> bool:
+					return str(face.get("room", "")) == id and str(face.get("dir", "")) == Grid.SIDES[side] and DiscoveryPolicy.face_shows(face)):
+				continue
+			for face: Dictionary in faces:
+				var other := str(face.get("room", ""))
+				if other != id and DiscoveryPolicy.face_conceals(face) and map.room_table.has(other) and BakedRooms.look_sky(map, other) == BakedRooms.OPEN \
+						and HouseDoor.in_whole_wall(map, row, other):
+					sides.append([id, side, other])
+	check(sides.size() > 0, "the map has ways covered only on the side under the open sky")
+	var held: int = 0
+	for entry: Array in sides:
+		var id: String = entry[0]
+		var side: int = entry[1]
+		var where := "%s %s" % [id, Grid.SIDES[side]]
+		policy.configure(map, {}, true)
+		var unsighted := windows_on(map, overlay, id, side)
+		policy.visit(id)
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, id)
+		var slots: Array = RoomWindows.slots(view, map).filter(func(slot: Dictionary) -> bool: return TypedRead.int_of(slot, "side") == side)
+		view.free()
+		check_eq(slots.size(), unsighted, where + ": the covered side keeps its windows once the way is seen from here")
+		check(slots.all(func(slot: Dictionary) -> bool: return (slot["blind"] as PackedStringArray).has(entry[2]) and not (slot["blind"] as PackedStringArray).has(id)),
+			where + ": those windows show from the covered side and not from the door's")
+		held += slots.size()
+		policy.learn(id, Grid.SIDES[side])
+		check_eq(windows_on(map, overlay, id, side), 0, where + ": no window is left once the way is found")
+	check(held > 0, "some of those walls hold a window")
+	print("room_windows_smoke: %d ways covered only on the side under the open sky, %d windows kept on that side" % [sides.size(), held])
 
 func windows_on(map: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> int:
 	var view := MapRoomView.new()
