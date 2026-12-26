@@ -15,7 +15,7 @@ branch: "fix/1787-rock-cut-leftovers-1226"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1787-rock-cut-leftovers-1226", "started": "2026-12-26T06:16:31Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "03c6a84306ad", "verdict": "land", "check": ["rock_held_cut_smoke"], "remaining": "top_of() resets cut_near_only", "source": "storage/topics/bugfixing-1224b/review-independent-1786.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "0ee69179be9a", "verdict": "land", "check": ["rock_held_cut_smoke"], "remaining": "must be merged before the joint bake reaches step 8t (it wakes 8t); a look after the landing", "source": "storage/topics/bugfixing-1224b/review-independent-1787.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1786 — A thin pale strip of cave rock hangs across the opened room 109697
@@ -70,4 +70,16 @@ Blockers / unverified: <explicit, or none>
 - check: rock_held_cut_smoke
 - remaining: top_of() resets cut_near_only
 - source: storage/topics/bugfixing-1224b/review-independent-1786.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · 0ee69179be9a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 0ee69179be9a
+- verdict: land
+- check: rock_held_cut_smoke
+- remaining: must be merged before the joint bake reaches step 8t (it wakes 8t); a look after the landing
+- source: storage/topics/bugfixing-1224b/review-independent-1787.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
