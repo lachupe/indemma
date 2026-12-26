@@ -158,9 +158,8 @@ func own_opening(id: String, side: int, view: MapRoomView) -> Vector3:
 	var normal: Vector3 = RectIndex.side_normal(side)
 	if front == Vector3.INF or (stood != Vector3.INF and stood.dot(normal) <= front.dot(normal)):
 		return stood
-	if stood == Vector3.INF:
-		return front + door_across(id, side, view)
-	return stood + normal * (front - stood).dot(normal)
+	var along: Vector3 = door_across(id, side, view) if stood == Vector3.INF else stood - normal * stood.dot(normal)
+	return front + SpaceRead.on_front(ports.map.catalogue().layout, id, side, along)
 
 func door_across(id: String, side: int, view: MapRoomView) -> Vector3:
 	var door: Vector3 = SidePieces.opened_door(ports.map.catalogue(), id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
