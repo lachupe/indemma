@@ -321,6 +321,108 @@
    "shape": "square",
    "width": 2.0
   },
+  "house_parts/town_finish/blue-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/blue-plaster-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/drape-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/gapped-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/green-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/green-plaster-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/grimy-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/hedge-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/log-post-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/mahogany-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/ochre-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/silver-stone-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/sooty-brick-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/stall-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/wool-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/yellow-board-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
+  "house_parts/town_finish/yellow-plaster-gate": {
+   "depth": 1.28,
+   "height": 2.7,
+   "shape": "square",
+   "width": 2.0
+  },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
    "depth": 0.8,
    "height": 3.55,
