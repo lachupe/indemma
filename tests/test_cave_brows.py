@@ -281,7 +281,7 @@ class Brows(unittest.TestCase):
             with mock.patch.object(mesh, "walls", wraps=mesh.walls) as walls:
                 mesh.build(f)
             mouths = walls.call_args.args[4]
-            for brow, (_foot, head) in zip(mouths.laid, mesh.walls(*walls.call_args.args)[5], strict=True):
+            for brow, (_foot, head) in zip(mouths.laid, mesh.walls(*walls.call_args.args)[-1], strict=True):
                 ends = mouths.soft[brow.chain[[0, -1]]]
                 beside += int((mesh.own_cell(f, *ends.T) != mouths.cuts[brow.cut].room).sum())
                 self.assertGreater(head[[0, -1], 1].min(), (LOW + HIGH) / 2.0, said)

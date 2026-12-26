@@ -11,6 +11,12 @@ const PATH_SPREAD: float = 4.0
 const PATH_WAY_OFFSET: float = 16.0
 const PATH_WAY_WIDTH: float = 32.0
 const PATH_WAY_CENTRE: float = 128.0
+const PATH_FAR: float = 1.0 - 0.5 / 255.0
+const RING_SIDES: int = 12
+const RING_STEP_SHARE: float = 0.5
+const DISC_GAP: float = 1.5
+const DISC_SIDES: int = 8
+const SIZE_STEP: float = 0.8
 const PATH_CLEAR_TREE: float = 0.12
 const VERGE_PIECES: Array[String] = ["apple_tree"]
 const STEEP: float = 0.7
@@ -56,7 +62,19 @@ var dial_on: bool = false
 var looks: Dictionary = {}
 var known: Dictionary = {}
 var roofs: Array[Rect2] = []
+var way_lines: Array[WayLine] = []
 var _cells: Dictionary[Vector2i, Array] = {}
+
+class WayLine:
+	extends RefCounted
+	var from: Vector2
+	var to: Vector2
+	var half: float
+
+	func _init(start: Vector2, end: Vector2, half_width: float) -> void:
+		from = start
+		to = end
+		half = half_width
 
 class LushBuild:
 	extends RefCounted
@@ -253,11 +271,10 @@ func settle_row(row: Array) -> Array:
 	var look: Array = look_row(looks, piece, row[4], fposmod(float(row[2]) * 1.618, 1.0))
 	if look.is_empty():
 		return []
+	var counted_class: bool = str(PiecePlacer.kind_row(piece).get("class", "")) == PiecePlacer.COUNT
 	if not roofs.is_empty() and piece != "stalks":
 		var model: bool = look[1] == "model"
-		var spread: PackedFloat32Array = looks[piece]["spread" if model else "reach"]
-		var at_look: int = (looks[piece]["models"] as Array).find(look[4]) if model else int(look[4][2])
-		var reach: float = spread[at_look] * float(look[2]) * height
+		var reach: float = reach_of(piece, look, height)
 		var stood: Vector2 = stand_clear(p, reach, roofs)
 		var moved: float = p.distance_to(stood)
 		if stood != p:
@@ -271,18 +288,87 @@ func settle_row(row: Array) -> Array:
 			height *= share
 			if height <= 0.0:
 				return []
-	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR), distance)
+	if counted_class:
+		var spot: Vector2 = off_ways(p, reach_of(piece, look, height), trail)
+		var least: float = CoverPlan.height_of(piece, 0.0)
+		while is_nan(spot.x) and height > least:
+			height = maxf(height * SIZE_STEP, least)
+			spot = off_ways(p, reach_of(piece, look, height), trail)
+		if is_nan(spot.x):
+			return []
+		if spot != p:
+			p = spot
+			distance = path_distance(p, west, north, paint, paint_origin, trail)
+	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR), distance, counted_class)
 	if is_nan(y):
 		return []
 	var start: float = float(row[5]) if row.size() > 5 else 0.0
-	var counted: bool = row.size() > 6 and int(row[6]) == int(PiecePlacer.CODES[PiecePlacer.COUNT]) \
-		and str(PiecePlacer.kind_row(piece).get("class", "")) == PiecePlacer.COUNT
+	var counted: bool = counted_class and row.size() > 6 and int(row[6]) == int(PiecePlacer.CODES[PiecePlacer.COUNT])
 	var scale_y: float = float(look[2]) * height
 	var at := Vector3(p.x - origin.x * Grid.SIZE, y - origin.z * Grid.LEVEL_HEIGHT - float(look[3]) * scale_y, p.y + origin.y * Grid.SIZE)
 	var custom := Color(start, float(row[6]), float(row[7]), 0.0) if dial_on and row.size() > 7 else Color(0, 0, 0, 0)
 	var bunch: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
 	return [look[0], Transform3D(scale_basis(piece, row, float(row[2]), float(look[2]), height), at - base), custom, start, counted, look[4],
 		piece, bunch]
+
+func reach_of(piece: String, look: Array, height: float) -> float:
+	var model: bool = look[1] == "model"
+	var spread: PackedFloat32Array = looks[piece]["spread" if model else "reach"]
+	var at_look: int = (looks[piece]["models"] as Array).find(look[4]) if model else int(look[4][2])
+	return spread[at_look] * float(look[2]) * height
+
+func off_ways(p: Vector2, reach: float, trail: String) -> Vector2:
+	if spot_open(p, reach, trail):
+		return p
+	var step: float = reach * RING_STEP_SHARE
+	for ring: int in range(1, ceili(Grid.SIZE / maxf(step, 0.1)) + 1):
+		for side: int in range(RING_SIDES):
+			var at: Vector2 = p + Vector2.from_angle(TAU * side / RING_SIDES) * step * ring
+			if CoverPlan.cell_of(at) != CoverPlan.cell_of(p) or (not roofs.is_empty() and roof_share(at, reach, roofs) < 1.0):
+				continue
+			if spot_open(at, reach, trail):
+				return at
+	return Vector2(NAN, NAN)
+
+func spot_open(p: Vector2, reach: float, trail: String) -> bool:
+	return clear_of_ways(p, reach) and dry_round(p, reach) \
+		and not is_nan(ground_at(p, PATH_CLEAR, path_distance(p, west, north, paint, paint_origin, trail), true))
+
+static func disc_of(p: Vector2, reach: float) -> PackedVector2Array:
+	var out: PackedVector2Array = [p]
+	var radius: float = reach
+	while radius > 0.0:
+		var sides: int = maxi(DISC_SIDES, ceili(TAU * radius / DISC_GAP))
+		for side: int in range(sides):
+			out.append(p + Vector2.from_angle(TAU * side / sides) * radius)
+		radius -= DISC_GAP
+	return out
+
+func dry_round(p: Vector2, reach: float) -> bool:
+	for at: Vector2 in disc_of(p, reach):
+		if not dry_at(at):
+			return false
+	return true
+
+func dry_at(p: Vector2) -> bool:
+	return not wet_at(p, layout.ground.at(p.x, p.y))
+
+func wet_at(p: Vector2, y: float) -> bool:
+	var water: float = layout.ground.water_near(p.x, p.y, 0.5)
+	if not is_nan(water) and water > y - WATER_CLEAR:
+		return true
+	return water_refuses(p, west, north, width, classes) and is_nan(layout.ground.water_near(p.x, p.y, Grid.SIZE))
+
+func clear_of_ways(p: Vector2, reach: float) -> bool:
+	for line: WayLine in way_lines:
+		if Geometry2D.get_closest_point_to_segment(p, line.from, line.to).distance_to(p) < line.half + reach:
+			return false
+	if not way_open(p, reach, west, north, paint, paint_origin, ways):
+		return false
+	for at: Vector2 in disc_of(p, reach):
+		if on_painted_way(at, west, north, paint, paint_origin, ways):
+			return false
+	return true
 
 static func stand_clear(p: Vector2, reach: float, over: Array[Rect2]) -> Vector2:
 	for rect: Rect2 in over:
@@ -331,7 +417,7 @@ static func scale_basis(piece: String, row: Array, yaw: float, stand: float, hei
 	var foot: float = float(row[CoverPlan.ROW_FOOT]) if piece == "stalks" and row.size() > CoverPlan.ROW_FOOT else height
 	return Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(stand * foot, stand * height, stand * foot))
 
-func ground_at(p: Vector2, path_clear: float, path_margin: float) -> float:
+func ground_at(p: Vector2, path_clear: float, path_margin: float, large: bool = false) -> float:
 	var cell_at: Vector2i = CoverPlan.cell_of(p)
 	if not _cells.has(cell_at):
 		_cells[cell_at] = open_cell(layout, claims, cell_at)
@@ -345,6 +431,8 @@ func ground_at(p: Vector2, path_clear: float, path_margin: float) -> float:
 	var slope: float = maxf(absf(layout.ground.at(p.x + 0.5, p.y) - y), absf(layout.ground.at(p.x, p.y + 0.5) - y)) / 0.5
 	if slope > STEEP:
 		return NAN
+	if large:
+		return NAN if wet_at(p, y) or path_margin < path_clear else y
 	var water: float = layout.ground.water_near(p.x, p.y, 0.5)
 	if not is_nan(water) and water > y - WATER_CLEAR:
 		return NAN
@@ -429,26 +517,50 @@ static func wheat_path_open(p: Vector2, west: int, north: int, paint: Image, pai
 	if paint == null:
 		return true
 	var coords: Vector2 = _path_coords(p, west, north, paint_origin)
-	var fallback := Color(1.0, 1.0, 0.0, 0.0)
-	var pixel: Color = _bilinear(paint, coords.x, coords.y, fallback)
+	var pixel: Color = _bilinear(paint, coords.x, coords.y, Color(1.0, 1.0, 0.0, 0.0))
 	if pixel.b < PATH_MARKED:
 		return true
 	if pixel.g < PATH_CLEAR:
 		return false
-	var reach: float = CoverPlan.wheat_reach(foot)
+	return way_open(p, CoverPlan.wheat_reach(foot), west, north, paint, paint_origin, ways)
+
+static func way_open(p: Vector2, reach: float, west: int, north: int, paint: Image, paint_origin: Vector2i, ways: Image) -> bool:
+	if paint == null:
+		return true
+	var coords: Vector2 = _path_coords(p, west, north, paint_origin)
+	var fallback := Color(1.0, 1.0, 0.0, 0.0)
+	var pixel: Color = _bilinear(paint, coords.x, coords.y, fallback)
+	var far: bool = pixel.g >= PATH_FAR
 	if ways != null:
 		var way: Color = _bilinear(ways, coords.x, coords.y, fallback)
 		if way.a > 0.5:
 			var half_width: float = maxf(way.b * 255.0 / PATH_WAY_WIDTH, 0.05)
 			var span: float = PATH_SPREAD * maxf(half_width, 0.5)
-			var g_dist: float = pixel.g * span
-			var offset: Vector2 = _way_offset(way)
-			var dist: float = minf(offset.length(), g_dist)
+			var dist: float = _way_offset(way).length()
+			if not far:
+				dist = minf(dist, pixel.g * span)
 			var quant: float = 0.5 * sqrt(2.0) / PATH_WAY_OFFSET + 0.5 / PATH_WAY_WIDTH + span / 510.0
 			return dist >= half_width + reach + quant
-	var half_width: float = PATH_ROAD_HALF if pixel.b >= PATH_ROAD else PATH_TRAIL_HALF
-	var span: float = PATH_SPREAD * half_width
-	return pixel.g * span >= half_width + reach + span / 510.0
+	if far:
+		return true
+	var half: float = PATH_ROAD_HALF if pixel.b >= PATH_ROAD else PATH_TRAIL_HALF
+	var half_span: float = PATH_SPREAD * half
+	return pixel.g * half_span >= half + reach + half_span / 510.0
+
+static func on_painted_way(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i, ways: Image) -> bool:
+	if paint == null:
+		return false
+	var coords: Vector2 = _path_coords(p, west, north, paint_origin)
+	var fallback := Color(1.0, 1.0, 0.0, 0.0)
+	var pixel: Color = _bilinear(paint, coords.x, coords.y, fallback)
+	if pixel.g >= PATH_FAR:
+		return false
+	if ways != null:
+		var way: Color = _bilinear(ways, coords.x, coords.y, fallback)
+		if way.a > 0.5:
+			var half_width: float = way.b * 255.0 / PATH_WAY_WIDTH
+			return _way_offset(way).length() < half_width and pixel.g * PATH_SPREAD * maxf(half_width, 0.5) < half_width
+	return pixel.g * PATH_SPREAD < 1.0
 
 static func look_table() -> Dictionary:
 	var table: Dictionary = {}
