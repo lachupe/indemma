@@ -201,6 +201,25 @@ def split_one(corners, middles):
     return [(ab, b, bc), (a, ab, bc), (a, bc, c)]
 
 
+def onto_line(tri, along, off, close):
+    """Those of the points `close` that can all move square onto a line and leave every triangle the way round it was: `along` and `off` are
+    the points' places along the line and beside it."""
+    def turn(beside):
+        x, y = along[tri], beside[tri]
+        return (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (y[:, 1] - y[:, 0]) * (x[:, 2] - x[:, 0])
+
+    was = turn(off)
+    while len(close):
+        beside = off.copy()
+        beside[close] = 0.0
+        spoilt = turn(beside) * was <= 0.0
+        held = np.isin(close, tri[spoilt & np.isin(tri, close).any(axis=1)])
+        if not held.any():
+            break
+        close = close[~held]
+    return close
+
+
 def slit(pts, tri, start, end, fixed):
     """cells()' mesh cut along the straight line between its points `start` and `end`: (points, triangles, the triangle each was cut from,
     the line's points in order). A point the line passes within CLAMP of an edge's length moves onto it, unless `fixed`; any other edge it
@@ -224,7 +243,7 @@ def slit(pts, tri, start, end, fixed):
 
     cut, t, _at = crossing()
     close = np.concatenate([edges[cut & (t < CLAMP), 0], edges[cut & (t > 1.0 - CLAMP), 1]])
-    off[close[~fixed[close]]] = 0.0
+    off[onto_line(tri, along, off, np.unique(close[~fixed[close] & (along[close] > 0.0) & (along[close] < size)]))] = 0.0
     pts = pts.copy()
     onto = np.flatnonzero((off == 0.0) & (along > 0.0) & (along < size) & ~fixed)
     pts[onto] = a + along[onto][:, None] * way

@@ -1,3 +1,4 @@
+import itertools
 import os
 import sys
 import unittest
@@ -7,7 +8,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import brows, mesh, rooms, ways  # noqa: E402
+from bake.cave_shell import brows, mesh, outline, rooms, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
@@ -103,6 +104,39 @@ def clear(parts, x, y):
     return float(np.min(heights[heights > 0.5], initial=HIGH))
 
 
+def bare_neck(wall, lean, wide, half, corner=(0.0, 0.0), turns=0):
+    """outline.cells() of a room `half` to either side whose far wall runs at y `wall`, `lean` further with every unit along it, and of a
+    straight bare neck `wide` to either side that leaves through it: turned by `turns` quarters, its lowest grid point at `corner`."""
+    x, y = np.meshgrid(np.arange(0.0, 15.0), np.arange(0.0, 11.0))
+    solid = np.rot90(np.minimum(np.maximum(y - wall - lean * (x - 7.0), np.abs(x - 7.0) - half), np.abs(x - 7.0) - wide), turns)
+    return outline.cells(corner[0] + np.arange(solid.shape[1]), corner[1] + np.arange(solid.shape[0]), solid)
+
+
+def seen_pairs(pts, loops, reach):
+    """[(start, end)] of the outline's points up to `reach` apart with nothing but hollow on the straight line between them, no third
+    point of the outline either."""
+    rim, after = np.concatenate(loops), np.concatenate([np.roll(loop, -1) for loop in loops])
+    for start in rim:
+        for end in rim[np.hypot(*(pts[rim] - pts[start]).T) < reach]:
+            others = (rim != start) & (rim != end) & (after != start) & (after != end)
+            next_to = ((rim == start) & (after == end)) | ((rim == end) & (after == start))
+            inside = 0
+            middle = (pts[start] + pts[end]) / 2.0
+            for u, v in zip(pts[rim], pts[after], strict=True):
+                if (u[1] > middle[1]) != (v[1] > middle[1]):
+                    inside += int(middle[0] < u[0] + (middle[1] - u[1]) * (v[0] - u[0]) / (v[1] - u[1]))
+            way = pts[end] - pts[start]
+            ahead, beside = (pts[rim] - pts[start]) @ way, (pts[rim] - pts[start]) @ np.array([-way[1], way[0]])
+            on_it = (np.abs(beside) < 1e-9) & (ahead > 0.0) & (ahead < way @ way)
+            if start != end and not on_it.any() and not next_to.any() and inside % 2 and not brows.crossed(pts[start], pts[end], pts[rim[others]], pts[after[others]]).any():
+                yield int(start), int(end)
+
+
+def area(pts, tri):
+    a, b, c = (pts[tri[:, k]] for k in range(3))
+    return ((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])) / 2.0
+
+
 class Brows(unittest.TestCase):
     def test_the_rooms_wall_goes_on_over_a_lower_passage(self):
         for said, _f, parts, x, line in openings():
@@ -177,6 +211,20 @@ class Brows(unittest.TestCase):
             with mock.patch.object(brows, "cuts", lambda *_: []):
                 plain = mesh.build(StoreyField(f.place, 0))
             self.assertTrue(np.array_equal(np.unique(parts["floor"][0], axis=0), np.unique(plain["floor"][0], axis=0)), said)
+
+    def test_a_line_cut_through_the_plan_is_edges_of_its_mesh_from_end_to_end(self):
+        necks = ((5.15, 0.0, 3.0, 9.0), (5.1, 0.0, 2.2, 3.1), (5.85, 0.02, 2.85, 4.1))
+        for (wall, lean, wide, half), turns in itertools.product(necks, range(4)):
+            pts, tri, _cells, loops = bare_neck(wall, lean, wide, half, (5200.0, 5200.0), turns)
+            fixed = np.isin(np.arange(len(pts)), np.concatenate(loops))
+            for ends in seen_pairs(pts, loops, 8.0):
+                said = "wall at %s leaning %s, neck %s, room %s, turned %s, from %s to %s" % (wall, lean, wide, half, turns, *pts[list(ends)].tolist())
+                cut_pts, cut_tri, _parents, chain = outline.slit(pts, tri, *ends, fixed)
+                edges = brows.edges_of(cut_tri)[0]
+                shared = [int((edges == piece).all(axis=1).sum()) for piece in np.sort(np.stack([chain[:-1], chain[1:]], axis=1), axis=1)]
+                self.assertEqual(shared, [2] * len(shared), said)
+                self.assertGreater(area(cut_pts, cut_tri).min(), 0.0, said)
+                self.assertAlmostEqual(area(cut_pts, cut_tri).sum(), area(pts, tri).sum(), 6, said)
 
     def test_every_mouth_has_its_brow_where_two_meet_at_a_rooms_corner(self):
         for said, f in two_lower_rooms():
