@@ -266,7 +266,7 @@ class TreeVillageTest(unittest.TestCase):
             overlay=types.SimpleNamespace(data={"rooms": {"116487": conservatory}}),
             catalogue=types.SimpleNamespace(field=lambda rid, name, fallback="": "INDOORS" if name == "terrain" else ""),
             sky=types.SimpleNamespace(look_sky=lambda rid: "roofed"),
-            people=types.SimpleNamespace(kit_culture=lambda rid: "elven"),
+            people=types.SimpleNamespace(kit_culture=lambda rid: "mannish"),
             layout=types.SimpleNamespace(
                 house=lambda rid: [rid],
                 space_of=lambda rid: "",

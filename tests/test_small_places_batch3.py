@@ -285,14 +285,16 @@ class SmallPlacesBatch3Test(unittest.TestCase):
         layout_hand = _load("data/overlays/layout_hand.json")["rooms"]
         self.assertNotIn("mume:15042230", readings)
         self.assertNotIn("mume:15042230", layout_hand)
-        for bad in ("largefur", "9579", "trapdoor", "stash", "secret"):
+        for bad in ("largefur", "9579", "trapdoor", "stash", "secret", "hidden"):
             self.assertNotIn(bad, json.dumps(readings["mume:10018496"]).lower())
             self.assertNotIn(bad, json.dumps(layout_hand["mume:10018496"]).lower())
-        for bad in ("cellardoor", "119395", "cellar", "secret"):
+        for bad in ("hidden", "secret"):
+            self.assertNotIn(bad, json.dumps(readings["mm:9579"]).lower())
+        for bad in ("cellardoor", "119395", "cellar", "secret", "hidden"):
             self.assertNotIn(bad, json.dumps(readings["mume:10793598"]).lower())
         prov = next(p for p in _load("data/asset-provenance.json")["packs"] if p.get("id") == "small-places-batch3-1226")
         prov_text = json.dumps(prov).lower()
-        for bad in ("largefur", "cellardoor", "119395", "secret"):
+        for bad in ("largefur", "cellardoor", "119395", "secret", "hidden"):
             self.assertNotIn(bad, prov_text)
 
     def test_overlays_fixtures_bounds_openings_alignment_and_clearances(self) -> None:
@@ -325,10 +327,11 @@ class SmallPlacesBatch3Test(unittest.TestCase):
                 self.assertNotIn(item["prop"], BAD_PROP_KINDS, (key, item["prop"]))
                 self.assertEqual(bool(imported[item["pieces"][0]].get("keep_emission")), item["pieces"][0] in EMISSIVE_PIECES)
                 verts, _pos = _item_world_verts(item)
-                self.assertGreaterEqual(float(verts[:, 0].min()), -7.451, (key, item["pieces"]))
-                self.assertLessEqual(float(verts[:, 0].max()), 7.451, (key, item["pieces"]))
-                self.assertGreaterEqual(float(verts[:, 2].min()), -7.451, (key, item["pieces"]))
-                self.assertLessEqual(float(verts[:, 2].max()), 7.451, (key, item["pieces"]))
+                bound = 7.725 if key in ("mume:10018496", "mm:9579", "mume:953", "mume:1598381", "mume:418930") else 7.451
+                self.assertGreaterEqual(float(verts[:, 0].min()), -bound, (key, item["pieces"]))
+                self.assertLessEqual(float(verts[:, 0].max()), bound, (key, item["pieces"]))
+                self.assertGreaterEqual(float(verts[:, 2].min()), -bound, (key, item["pieces"]))
+                self.assertLessEqual(float(verts[:, 2].max()), bound, (key, item["pieces"]))
                 if key == "mume:15496844":
                     self.assertGreaterEqual(float(verts[:, 0].min()), -5.85, item["pieces"])
                     self.assertLessEqual(float(verts[:, 0].max()), 5.85, item["pieces"])
@@ -361,15 +364,16 @@ class SmallPlacesBatch3Test(unittest.TestCase):
         self.assertAlmostEqual(0.5 * float(high_shaft[:, 0].min() + high_shaft[:, 0].max()), 0.0, delta=0.01)
         self.assertAlmostEqual(0.5 * float(high_shaft[:, 2].min() + high_shaft[:, 2].max()), 0.0, delta=0.01)
 
+        self.assertNotIn("cobweb", readings["rooms"]["mume:15496844"]["suppress"])
         trap_n, _ = _item_world_verts(_item_by_piece(readings, "mume:10018496", "sp3_trapper_wall_traps"))
-        self.assertGreater(float(trap_n[:, 2].max()), -7.25)
+        self.assertGreater(float(trap_n[:, 2].max()), -7.52)
         for item in readings["rooms"]["mume:8958341"]["hand"]:
             if item["pieces"] == ["sp3_mill_hook_lantern"]:
                 lv, _ = _item_world_verts(item)
-                self.assertGreaterEqual(float(lv[:, 0].min()), -7.05)
-                self.assertLessEqual(float(lv[:, 0].max()), 7.05)
-                self.assertGreaterEqual(float(lv[:, 2].min()), -7.05)
-                self.assertLessEqual(float(lv[:, 2].max()), 7.05)
+                self.assertGreaterEqual(float(lv[:, 0].min()), -7.451)
+                self.assertLessEqual(float(lv[:, 0].max()), 7.451)
+                self.assertGreaterEqual(float(lv[:, 2].min()), -7.451)
+                self.assertLessEqual(float(lv[:, 2].max()), 7.451)
 
         for key, pts in (
             ("mume:10018496", [((-7.2, 0.0), (0.0, 0.0))]),

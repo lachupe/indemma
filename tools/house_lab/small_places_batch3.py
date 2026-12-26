@@ -252,8 +252,7 @@ def build_mill_ivy_window() -> WatertightMesh:
     mesh.add_box(-0.90, 1.43, -0.05, 0.90, 1.55, 0.20, STONE_MID)
     mesh.add_box(-0.86, 0.08, -0.04, -0.72, 1.47, 0.18, STONE_DARK)
     mesh.add_box(0.72, 0.08, -0.04, 0.86, 1.47, 0.18, STONE_DARK)
-    mesh.add_box(-0.74, 0.06, 0.03, 0.74, 1.49, 0.09, SKY_DIM)
-    mesh.add_box(-0.04, 0.04, 0.07, 0.04, 1.51, 0.13, OAK_DARK)
+    mesh.add_box(-0.74, 0.06, -0.032, 0.74, 1.49, 0.014, SKY_DIM)
     for li, (vx, vy, rx, ry, col) in enumerate((
         (-0.54, 1.24, 0.26, 0.22, IVY_DEEP),
         (-0.20, 1.32, 0.28, 0.18, IVY_MID),
@@ -263,7 +262,9 @@ def build_mill_ivy_window() -> WatertightMesh:
         (-0.24, 0.42, 0.26, 0.22, IVY_DEEP),
         (0.32, 0.36, 0.28, 0.26, IVY_MID),
     )):
-        _add_leaf(mesh, vx, vy, 0.166 + li * 0.010, rx, ry, 0.06, col)
+        _add_leaf(mesh, vx, vy, 0.030 + li * 0.008, rx, ry, 0.028, col)
+    mesh.add_box(-0.04, 0.04, 0.09, 0.04, 1.51, 0.16, OAK_DARK)
+    mesh.add_box(-0.76, 0.73, 0.10, 0.76, 0.81, 0.15, OAK_DARK)
     return mesh
 
 
@@ -322,8 +323,6 @@ def build_hut_mountaineer_shelter() -> WatertightMesh:
     for ax, az in ((0.64, -0.26), (0.90, -0.18), (0.86, 0.18), (0.58, 0.26)):
         _cyl_xz(mesh, ax, az, 0.02, 0.20, 0.14, STONE_DARK, 7)
     _cyl_xz(mesh, 0.74, 0.0, 0.035, 0.11, 0.24, ASH_GREY, 8)
-    _cyl_xz(mesh, -0.42, 0.46, 0.05, 0.22, 0.14, LEATHER_TAN, 8)
-    _add_rod(mesh, (0.34, 0.04, -0.44), (0.08, 0.92, -0.34), 0.036, OAK_WARM, 6)
     return mesh
 
 
@@ -431,7 +430,7 @@ SPECS = (
     _spec_single("sp3_cellar_junk_heap", "cellar-junk-heap.glb", "block", build_cellar_junk_heap, "stained cellar junk mound with broken wood, ratty rags and cobwebs for Moist Cellar (117347)", 12),
     _spec_single("sp3_cellar_stained_debris", "cellar-stained-debris.glb", "block", build_cellar_stained_debris, "low slick red-brown caked muck patch with ratty rags for Moist Cellar (117347)", 13),
     _spec_single("sp3_hut_broken_door", "hut-broken-door.glb", "panel", build_hut_broken_door, "splintered weathered plank door skewed off rusted hinge for An Old Mountain Hut (8558)", 14),
-    _spec_single("sp3_hut_mountaineer_shelter", "hut-mountaineer-shelter.glb", "block", build_hut_mountaineer_shelter, "primitive rough-log bunk, cold ash ring, waterskin and staff for An Old Mountain Hut (8558)", 15),
+    _spec_single("sp3_hut_mountaineer_shelter", "hut-mountaineer-shelter.glb", "block", build_hut_mountaineer_shelter, "primitive rough-log bunk and cold ash ring for An Old Mountain Hut (8558)", 15),
     _spec_single("sp3_stable_hitching_post", "stable-hitching-post.glb", "block", build_stable_hitching_post, "spartan weathered timber hitching rail with looped tether rope for Stables (119166)", 16),
     _spec_single("sp3_barn_chained_gate", "barn-chained-gate.glb", "panel", build_barn_chained_gate, "weathered barn gate bound with heavy rusted iron chain and padlock for Ruined Barn (119167)", 17),
     _spec_single("sp3_barn_decayed_stall", "barn-decayed-stall.glb", "block", build_barn_decayed_stall, "sagging decayed medium-timber barn partition and chaff for Ruined Barn (119167)", 18),

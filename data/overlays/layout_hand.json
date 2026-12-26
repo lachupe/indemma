@@ -10855,7 +10855,7 @@
 			"local": {"at": [215.0, -190.0, 2.0], "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): Upon the Rooftops one east, beside the Old Tower Street 11527 (its way east). Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -185.0, 0.0]}
 		},
 		"mume:7047216": {
-			"note": "Chezkla's Conservatory 116487: \"a glass room built high and nestled onto several branches\"; FEAT.633 (2026-12-26): Rivendell glass-windowed house kit (rivendell_house) from its own words so the up-a-tree rule does not turn it to timber. Undo: drop wall_kit.",
+			"note": "Chezkla's Conservatory 116487: \"a glass room built high and nestled onto several branches\"; FEAT.633 (2026-12-26): Rivendell glass-windowed house kit (rivendell_house) from its glass-room words and Rivendell place so the up-a-tree rule does not turn it to timber. Undo: drop wall_kit.",
 			"roof_state": "unknown",
 			"wall_kit": "rivendell_house"
 		},

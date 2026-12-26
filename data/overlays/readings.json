@@ -6675,7 +6675,7 @@
 					"evidence": "by hand: FEAT.633 (Farmhouse 1385, 2026-12-26): \"Rugged jackets hang on hooks by the southern wall.\""
 				}
 			],
-			"note": "FEAT.633 Road-to-Havens farmhouse Entranceway (1385): worn hallway rug, small cupboard with lit red candle and dirty shoes, south jacket peg rail keeping all doorways and hidden east/west doors clear."
+			"note": "FEAT.633 Road-to-Havens farmhouse Entranceway (1385): worn hallway rug, small cupboard with lit red candle and dirty shoes, south jacket peg rail keeping all doorways and east/west doors clear."
 		},
 		"mm:1386": {
 			"curated": true,
@@ -7213,11 +7213,11 @@
 			"materials": {"walls": "timber", "floor": "planks", "roof": "timber", "state": "neglected", "how": {"walls": "implied", "floor": "implied", "roof": "implied", "state": "stated"}},
 			"suppress": ["hide_frame", "banner", "weapon_rack"],
 			"hand": [
-				{"prop": "banner", "pieces": ["sp3_trapper_wall_furs"], "anchor": "wall", "side": "east", "along": 0.72, "up": 1.1, "off": 0.61, "facing": 0.0, "height": 1.65, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"Animal furs of all kinds line the walls of this large shack.\""},
-				{"prop": "banner", "pieces": ["sp3_trapper_wall_furs"], "anchor": "wall", "side": "south", "along": 0.3, "up": 1.1, "off": 0.61, "facing": 0.0, "height": 1.65, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"Animal furs of all kinds line the walls of this large shack.\""},
-				{"prop": "weapon_rack", "pieces": ["sp3_trapper_wall_traps"], "anchor": "wall", "side": "north", "along": 0.28, "up": 1.25, "off": 0.61, "facing": 0.0, "height": 1.35, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"Wolf and bear traps hang, uncleaned from last use, from hooks in the wall.\""},
-				{"prop": "wall_painting", "pieces": ["sp3_trapper_square_window"], "anchor": "wall", "side": "south", "along": 0.72, "up": 1.55, "off": 0.61, "facing": 0.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"A squarish hole in the wall serves as the only window.\""},
-				{"prop": "log", "pieces": ["sp3_trapper_lock_door"], "anchor": "floor", "at": [-7.12, -2.5], "facing": 90.0, "height": 2.35, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"The door hangs haphazardly on its hinges but the lock is of the finest quality.\""}
+				{"prop": "banner", "pieces": ["sp3_trapper_wall_furs"], "anchor": "wall", "side": "east", "along": 0.72, "up": 1.1, "off": 0.34, "facing": 0.0, "height": 1.65, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"Animal furs of all kinds line the walls of this large shack.\""},
+				{"prop": "banner", "pieces": ["sp3_trapper_wall_furs"], "anchor": "wall", "side": "south", "along": 0.3, "up": 1.1, "off": 0.34, "facing": 0.0, "height": 1.65, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"Animal furs of all kinds line the walls of this large shack.\""},
+				{"prop": "weapon_rack", "pieces": ["sp3_trapper_wall_traps"], "anchor": "wall", "side": "north", "along": 0.28, "up": 1.25, "off": 0.34, "facing": 0.0, "height": 1.35, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"Wolf and bear traps hang, uncleaned from last use, from hooks in the wall.\""},
+				{"prop": "wall_painting", "pieces": ["sp3_trapper_square_window"], "anchor": "wall", "side": "south", "along": 0.72, "up": 1.55, "off": 0.34, "facing": 0.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"A squarish hole in the wall serves as the only window.\""},
+				{"prop": "log", "pieces": ["sp3_trapper_lock_door"], "anchor": "floor", "at": [-7.59, -2.5], "facing": 90.0, "height": 2.35, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Lodge 9577, 2026-12-26): \"The door hangs haphazardly on its hinges but the lock is of the finest quality.\""}
 			],
 			"note": "FEAT.633 Trapper's Lodge (9577): weathered gapped-board shack walls, hanging furs and uncleaned iron traps, single squarish wall hole window, skewed locked door panel beside west exit."
 		},
@@ -7226,25 +7226,25 @@
 			"materials": {"culture": "mannish", "walls": "timber", "floor": "earth", "roof": "timber", "state": "neglected", "how": {"culture": "stated", "walls": "implied", "floor": "implied", "roof": "implied", "state": "stated"}},
 			"suppress": ["hide_frame", "banner", "weapon_rack", "rug"],
 			"hand": [
-				{"prop": "banner", "pieces": ["sp3_trapper_wall_furs"], "anchor": "wall", "side": "west", "along": 0.5, "up": 1.1, "off": 0.61, "facing": 0.0, "height": 1.65, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Stash 9579, 2026-12-26): \"Large bear furs, tanned deer skins and used animal traps cover the walls and floor.\""},
-				{"prop": "banner", "pieces": ["sp3_trapper_wall_furs"], "anchor": "wall", "side": "south", "along": 0.5, "up": 1.1, "off": 0.61, "facing": 0.0, "height": 1.65, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Stash 9579, 2026-12-26): \"Large bear furs, tanned deer skins and used animal traps cover the walls and floor.\""},
-				{"prop": "weapon_rack", "pieces": ["sp3_trapper_wall_traps"], "anchor": "wall", "side": "north", "along": 0.25, "up": 1.2, "off": 0.61, "facing": 0.0, "height": 1.35, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Stash 9579, 2026-12-26): \"used animal traps cover the walls and floor.\""},
+				{"prop": "banner", "pieces": ["sp3_trapper_wall_furs"], "anchor": "wall", "side": "west", "along": 0.5, "up": 1.1, "off": 0.34, "facing": 0.0, "height": 1.65, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Stash 9579, 2026-12-26): \"Large bear furs, tanned deer skins and used animal traps cover the walls and floor.\""},
+				{"prop": "banner", "pieces": ["sp3_trapper_wall_furs"], "anchor": "wall", "side": "south", "along": 0.5, "up": 1.1, "off": 0.34, "facing": 0.0, "height": 1.65, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Stash 9579, 2026-12-26): \"Large bear furs, tanned deer skins and used animal traps cover the walls and floor.\""},
+				{"prop": "weapon_rack", "pieces": ["sp3_trapper_wall_traps"], "anchor": "wall", "side": "north", "along": 0.25, "up": 1.2, "off": 0.34, "facing": 0.0, "height": 1.35, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Stash 9579, 2026-12-26): \"used animal traps cover the walls and floor.\""},
 				{"prop": "rug", "pieces": ["sp3_stash_fur_pile"], "anchor": "floor", "at": [-3.4, -2.6], "facing": 30.0, "height": 0.573, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Stash 9579, 2026-12-26): \"Large bear furs, tanned deer skins\""},
 				{"prop": "crate", "pieces": ["sp3_stash_floor_traps"], "anchor": "floor", "at": [3.4, -3.4], "facing": 315.0, "height": 0.72, "tint": "none", "evidence": "by hand: FEAT.633 (Trapper's Stash 9579, 2026-12-26): \"used animal traps cover the walls and floor.\""}
 			],
-			"note": "FEAT.633 Trapper's Stash (9579): timber under-floor hoard dressed with hanging furs, traps, bear/deer skin pile, and trap crate keeping NE hidden opening clear."
+			"note": "FEAT.633 Trapper's Stash (9579): timber under-floor hoard dressed with hanging furs, traps, bear/deer skin pile, and trap crate keeping the northeast corner clear."
 		},
 		"mume:8958341": {
 			"curated": true,
 			"suppress": ["lamp", "crate", "column"],
 			"hand": [
 				{"prop": "column", "pieces": ["sp3_mill_central_post"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"A thick wooden post extends from the centre of the room upward\""},
-				{"prop": "crate", "pieces": ["sp3_mill_grain_sacks"], "anchor": "floor", "at": [-6.42, -2.4], "facing": 90.0, "height": 1.099, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"small heaps of grain sacks line the western wall.\""},
-				{"prop": "crate", "pieces": ["sp3_mill_grain_sacks"], "anchor": "floor", "at": [-6.42, 0.8], "facing": 90.0, "height": 1.099, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"small heaps of grain sacks line the western wall.\""},
-				{"prop": "lamp", "pieces": ["sp3_mill_hook_lantern"], "anchor": "wall", "side": "south", "along": 0.3, "up": 2.05, "off": 1.02, "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"Four lanterns hang from hooks in the stone, left there by the inhabitants of this tower.\""},
-				{"prop": "lamp", "pieces": ["sp3_mill_hook_lantern"], "anchor": "wall", "side": "south", "along": 0.7, "up": 2.05, "off": 1.02, "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"Four lanterns hang from hooks in the stone\""},
-				{"prop": "lamp", "pieces": ["sp3_mill_hook_lantern"], "anchor": "wall", "side": "west", "along": 0.55, "up": 2.05, "off": 1.02, "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"Four lanterns hang from hooks in the stone\""},
-				{"prop": "lamp", "pieces": ["sp3_mill_hook_lantern"], "anchor": "wall", "side": "east", "along": 0.72, "up": 2.05, "off": 1.02, "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"Four lanterns hang from hooks in the stone\""}
+				{"prop": "crate", "pieces": ["sp3_mill_grain_sacks"], "anchor": "floor", "at": [-6.93, -2.4], "facing": 90.0, "height": 1.099, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"small heaps of grain sacks line the western wall.\""},
+				{"prop": "crate", "pieces": ["sp3_mill_grain_sacks"], "anchor": "floor", "at": [-6.93, 0.8], "facing": 90.0, "height": 1.099, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"small heaps of grain sacks line the western wall.\""},
+				{"prop": "lamp", "pieces": ["sp3_mill_hook_lantern"], "anchor": "wall", "side": "south", "along": 0.3, "up": 2.05, "off": 0.61, "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"Four lanterns hang from hooks in the stone, left there by the inhabitants of this tower.\""},
+				{"prop": "lamp", "pieces": ["sp3_mill_hook_lantern"], "anchor": "wall", "side": "south", "along": 0.7, "up": 2.05, "off": 0.61, "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"Four lanterns hang from hooks in the stone\""},
+				{"prop": "lamp", "pieces": ["sp3_mill_hook_lantern"], "anchor": "wall", "side": "west", "along": 0.55, "up": 2.05, "off": 0.61, "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"Four lanterns hang from hooks in the stone\""},
+				{"prop": "lamp", "pieces": ["sp3_mill_hook_lantern"], "anchor": "wall", "side": "east", "along": 0.72, "up": 2.05, "off": 0.61, "facing": 0.0, "height": 0.62, "tint": "none", "evidence": "by hand: FEAT.633 (Run-down Mill 117345, 2026-12-26): \"Four lanterns hang from hooks in the stone\""}
 			],
 			"note": "FEAT.633 Inside a Run-down Mill (117345): central oak drive post aligned with 117346 above, west grain sack heaps, four stone-hook hooded lanterns clearing east exit and NW/NE stairs."
 		},
@@ -7254,14 +7254,14 @@
 			"suppress": ["millstone", "vine", "column"],
 			"hand": [
 				{"prop": "millstone", "pieces": ["sp3_mill_upper_post_stones"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 4.15, "tint": "none", "evidence": "by hand: FEAT.633 (Upper Level of a Mill 117346, 2026-12-26): \"The wooden post from the lower level extends upward into a hole in the ceiling, straddled on both sides by two giant millstones.\""},
-				{"prop": "wall_painting", "pieces": ["sp3_mill_ivy_window"], "anchor": "wall", "side": "east", "along": 0.5, "up": 1.35, "off": 0.98, "facing": 0.0, "height": 1.55, "tint": "none", "evidence": "by hand: FEAT.633 (Upper Level of a Mill 117346, 2026-12-26): \"Dim light peeks through slight gaps in the ivy that covers the windows on the outside.\""},
-				{"prop": "wall_painting", "pieces": ["sp3_mill_ivy_window"], "anchor": "wall", "side": "south", "along": 0.5, "up": 1.35, "off": 0.98, "facing": 0.0, "height": 1.55, "tint": "none", "evidence": "by hand: FEAT.633 (Upper Level of a Mill 117346, 2026-12-26): \"ivy that covers the windows on the outside.\""}
+				{"prop": "wall_painting", "pieces": ["sp3_mill_ivy_window"], "anchor": "wall", "side": "east", "along": 0.5, "up": 1.35, "off": 0.61, "facing": 0.0, "height": 1.55, "tint": "none", "evidence": "by hand: FEAT.633 (Upper Level of a Mill 117346, 2026-12-26): \"Dim light peeks through slight gaps in the ivy that covers the windows on the outside.\""},
+				{"prop": "wall_painting", "pieces": ["sp3_mill_ivy_window"], "anchor": "wall", "side": "south", "along": 0.5, "up": 1.35, "off": 0.61, "facing": 0.0, "height": 1.55, "tint": "none", "evidence": "by hand: FEAT.633 (Upper Level of a Mill 117346, 2026-12-26): \"ivy that covers the windows on the outside.\""}
 			],
 			"note": "FEAT.633 Upper Level of a Mill (117346): continuing central oak shaft entering ceiling hole straddled by twin millstones with flour dusting, ivy-covered east/south windows, NW stair clear."
 		},
 		"mume:15496844": {
 			"curated": true,
-			"suppress": ["cobweb", "crate", "rubble"],
+			"suppress": ["crate", "rubble"],
 			"hand": [
 				{"prop": "crate", "pieces": ["sp3_cellar_junk_heap"], "anchor": "floor", "at": [-3.8, -3.6], "facing": 45.0, "height": 0.986, "tint": "none", "evidence": "by hand: FEAT.633 (Moist Cellar 117347, 2026-12-26): \"Dark stains of an unknown substance speckle the myriad of junk in this cramped, moist cellar. Old, ratty clothes are mixed with an assortment of spider webs\""},
 				{"prop": "crate", "pieces": ["sp3_cellar_junk_heap"], "anchor": "floor", "at": [3.4, -3.8], "facing": 315.0, "height": 0.986, "tint": "none", "evidence": "by hand: FEAT.633 (Moist Cellar 117347, 2026-12-26): \"Old, ratty clothes are mixed with an assortment of spider webs and mouse droppings.\""},
@@ -7274,10 +7274,10 @@
 			"materials": {"culture": "mannish", "walls": "timber", "floor": "earth", "roof": "timber", "state": "abandoned", "how": {"culture": "implied", "walls": "implied", "floor": "region", "roof": "implied", "state": "stated"}},
 			"suppress": ["bedroll", "log"],
 			"hand": [
-				{"prop": "log", "pieces": ["sp3_hut_broken_door"], "anchor": "floor", "at": [-7.1, -2.3], "facing": 90.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Old Mountain Hut 8558, 2026-12-26): \"The hut has no windows or other exits except from the broken door that you entered.\""},
-				{"prop": "bedroll", "pieces": ["sp3_hut_mountaineer_shelter"], "anchor": "floor", "at": [4.8, 4.6], "facing": 225.0, "height": 0.931, "tint": "none", "evidence": "by hand: FEAT.633 (Old Mountain Hut 8558, 2026-12-26): \"it is a very primitive hut, but still servicable for use as shelter for the night from the cold winds.\""}
+				{"prop": "log", "pieces": ["sp3_hut_broken_door"], "anchor": "floor", "at": [-7.57, -2.3], "facing": 90.0, "height": 2.05, "tint": "none", "evidence": "by hand: FEAT.633 (Old Mountain Hut 8558, 2026-12-26): \"The hut has no windows or other exits except from the broken door that you entered.\""},
+				{"prop": "bedroll", "pieces": ["sp3_hut_mountaineer_shelter"], "anchor": "floor", "at": [4.8, 4.6], "facing": 225.0, "height": 0.54, "tint": "none", "evidence": "by hand: FEAT.633 (Old Mountain Hut 8558, 2026-12-26): \"it is a very primitive hut, but still servicable for use as shelter for the night from the cold winds.\""}
 			],
-			"note": "FEAT.633 An Old Mountain Hut (8558): windowless gapped-board timber walls, earth floor, broken door panel beside west exit, primitive shelter bunk/ash ring/waterskin, zero lights."
+			"note": "FEAT.633 An Old Mountain Hut (8558): windowless gapped-board timber walls, earth floor, broken door panel beside west exit, primitive shelter bunk and ash ring, zero lights."
 		},
 		"mume:10793598": {
 			"curated": true,
@@ -7285,7 +7285,7 @@
 			"hand": [
 				{"prop": "rubble", "pieces": ["sp3_ruined_roof_collapse"], "anchor": "floor", "at": [5.0, -5.0], "facing": 315.0, "height": 1.576, "tint": "none", "evidence": "by hand: FEAT.633 (Ruined Farm 119165, 2026-12-26): \"To the south is an old structure with a collapsed straw roof, and a chimney that protrudes into the sky.\""}
 			],
-			"note": "FEAT.633 Ruined Farm yard (119165): SE collapsed roof rubble near ruined farmhouse keeping all cardinal lanes and NW hidden opening untouched and undisclosed."
+			"note": "FEAT.633 Ruined Farm yard (119165): SE collapsed roof rubble near ruined farmhouse keeping all cardinal lanes clear."
 		},
 		"mume:1598381": {
 			"curated": true,
@@ -7300,7 +7300,7 @@
 			"materials": {"culture": "mannish", "walls": "timber", "floor": "earth", "roof": "timber", "state": "ruined", "how": {"culture": "implied", "walls": "stated", "floor": "implied", "roof": "implied", "state": "stated"}},
 			"suppress": ["fence_run", "lumber"],
 			"hand": [
-				{"prop": "log", "pieces": ["sp3_barn_chained_gate"], "anchor": "floor", "at": [7.12, -2.7], "facing": 270.0, "height": 2.35, "tint": "none", "evidence": "by hand: FEAT.633 (Ruined Barn 119167, 2026-12-26): \"The barn gate swings back and forth with wind gusts. Although the barn door is securely closed by a sturdy chain wrapped around the gate's frame and an iron lock.\""},
+				{"prop": "log", "pieces": ["sp3_barn_chained_gate"], "anchor": "floor", "at": [7.45, -2.7], "facing": 270.0, "height": 2.35, "tint": "none", "evidence": "by hand: FEAT.633 (Ruined Barn 119167, 2026-12-26): \"The barn gate swings back and forth with wind gusts. Although the barn door is securely closed by a sturdy chain wrapped around the gate's frame and an iron lock.\""},
 				{"prop": "crate", "pieces": ["sp3_barn_decayed_stall"], "anchor": "floor", "at": [-4.8, 4.4], "facing": 135.0, "height": 1.42, "tint": "none", "evidence": "by hand: FEAT.633 (Ruined Barn 119167, 2026-12-26): \"As a result of time and weather, the walls now clearly show the decaying processes.\""}
 			],
 			"note": "FEAT.633 Ruined Barn (119167): decayed gapped-board timber walls, earth floor, chained and locked barn gate panel beside east exit, sagging timber stall partition."

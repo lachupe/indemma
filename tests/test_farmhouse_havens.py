@@ -287,6 +287,7 @@ class FarmhouseHavensTest(unittest.TestCase):
         }
         for key in ("mume:1891063", "mume:12812909", "mume:6230369", "mm:1386"):
             self.assertEqual(overlay_check.entry_error("rooms", key, layout_hand["rooms"][key], "layout_hand.json"), "", key)
+        self.assertNotIn("hidden", readings["rooms"]["mume:6230369"]["note"].lower())
 
         for key in FARMHOUSE_KEYS:
             entry = readings["rooms"][key]

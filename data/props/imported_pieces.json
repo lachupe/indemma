@@ -18877,11 +18877,11 @@
 			"path": "res://assets/house_parts/small_places_b3/hut-mountaineer-shelter.glb",
 			"width": 2.3,
 			"depth": 1.36,
-			"height": 0.9308,
+			"height": 0.54,
 			"centre": false,
 			"kit": "small-places-batch3-1226",
 			"item": 15,
-			"what": "primitive rough-log bunk, cold ash ring, waterskin and staff for An Old Mountain Hut (8558)"
+			"what": "primitive rough-log bunk and cold ash ring for An Old Mountain Hut (8558)"
 		},
 		"sp3_stable_hitching_post": {
 			"stand_in": "block",
