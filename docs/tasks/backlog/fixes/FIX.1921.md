@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 111187 and 111188 north the shut leaves fill their arch; open, they stand at its jambs.
+- Every pair leaf narrower than its opening is counted, before and after, and cured by one rule.
 
 ## Validation
 
