@@ -1,0 +1,19 @@
+{
+  "name": "housekit-pipeweed-1226",
+  "who": "the user, 2026-12-26: \"And keep going for all of the places, in parallel. What about single small places, huts, farms, villages?\". Fitted designs selected for FEAT.633.",
+  "rooms": [
+    {
+      "room": "map:118155",
+      "frame": "",
+      "evidence": "FEAT.633 Tool Shed, Field of Pipe-weed: roomy enclosed shed, wall-mounted tools and hay on bare floor. Replace the old single-front shed model with the closed single-front plank shed plan. The west door to 117865, room centre, footprint, elevation and miniature scale stay as placed.",
+      "fields": {"house_model": "res://data/house_kit/plain/shed-plank-kept-0.0.front.json"}
+    },
+    {
+      "room": "map:118164",
+      "frame": "",
+      "evidence": "FEAT.633 Cosy Cabin, Field of Pipe-weed: a humble cabin with a brick-lined hearth and chimney at the back, table, cot and furs. Replace the old single-front cabin model with the single-front kept plank cabin plan with chimney. The south door to 118163, room centre, footprint, elevation and miniature scale stay as placed.",
+      "fields": {"house_model": "res://data/house_kit/plain/cabin-plank-kept-0.0.front.json"}
+    }
+  ],
+  "spaces": {}
+}
