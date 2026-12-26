@@ -91,3 +91,7 @@ perf/115-tour-evidence-1226 @ fe08014d4f (eed699b896 plus origin/main 28ba318a07
 ## Shell run 2026-12-26
 
 tools/perf_tour.sh --mode=headless ran end to end on arch at fe08014d4f: two walking legs (shire, east_of_bree, --cold) exit 0 and add 3 rows to the table (discarded after, not a baseline); with a temporary missing-room leg added to tools/perf_tour.json it ends with TOUR_FAIL, exit 1, and adds no row. The checkout was restored. Still not run: a GPU run and a laptop tour.
+
+## Review findings fixed 2026-12-26
+
+perf/115-tour-evidence-1226 @ 8af3d2595d (review of fe08014d4f: review-115-169.md). The walking rate is a new column walking_fps; compare refuses to set it against the old walk_fps (the old table rows are untouched). check and add hold the plan against the tour file and --legs and check the stay rate and total; a road leg reports its end room and must end in its 'to' room. Column list and flags restored, --display=window needs the user's yes. 66 tour tests (the reviewer's three altered logs among them). Default headless tour end to end on arch through tools/perf_tour.sh: exit 0, 4 rows (discarded, not a baseline), three road legs of 123, 61 and 91 steps ending in 5549, 15932, 115460; copies of its log with a shortened plan, lost stay frames, a wrong total stay or a wrong end room are refused. Landing gate and handover_check pass. Changed since the review, not re-reviewed. Not run: GPU run, laptop tour, --every-place.
