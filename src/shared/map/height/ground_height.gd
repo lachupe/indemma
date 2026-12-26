@@ -937,6 +937,8 @@ func read_levels(folder: String) -> void:
 func baked_relief(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):
 		return PackedFloat32Array()
+	if floor_levels.has(id):
+		return floor_levels[id]
 	return _floats(id, "rl")
 
 func found_relief(id: String) -> PackedFloat32Array:
