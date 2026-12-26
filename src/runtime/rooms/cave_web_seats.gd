@@ -5,8 +5,10 @@ const META: StringName = &"web_seats"
 const DESK: StringName = &"web_desk"
 const DRAWN: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.TOP]
 const FULL: float = RoomObjectView.COBWEB_HEIGHT
-const RUNGS: Array[Vector2] = [Vector2(FULL, 0), Vector2(FULL, 1), Vector2(1.0, 1), Vector2(1.0, 0), Vector2(PropSlots.HUNG_LEAST, 1), Vector2(PropSlots.HUNG_LEAST, 0)]
-const OVER_HEAD: float = 0.1
+const SEEN_LEAST: float = 1.0
+const BRUSHED: float = RoomOccupants.PROP_CLEARANCE
+const RUNGS: Array[Vector2] = [Vector2(FULL, 0), Vector2(FULL, 1), Vector2(SEEN_LEAST, 1), Vector2(SEEN_LEAST, 0), Vector2(PropSlots.HUNG_LEAST, 1), Vector2(PropSlots.HUNG_LEAST, 0)]
+const SEEN_RUNGS: int = 4
 const ACROSS: Array[float] = [-1.0, -0.5, 0.0, 0.5, 1.0]
 const BEARINGS: int = 48
 const QUARTER: int = BEARINGS >> 2
@@ -32,6 +34,8 @@ const MOST_TRIES: int = 40
 const TAKEN_MOST: float = 0.6
 const SUNK: float = 0.12
 const STRAND_HEIGHTS: Array[float] = [0.9, 1.3, 1.7, 1.95]
+const HELD_SHARES: Array[float] = [0.25, 0.5, 0.75, 1.0]
+const STRIP: float = 0.2
 const BOX: float = Grid.SIZE
 const BOX_LOW: float = -2.0
 const BOX_HIGH: float = 9.0
@@ -155,41 +159,86 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 	var area: ActiveArea = RoomArea.dressing_of(room)
 	var wished: int = side if side >= 0 else Grid.SIDES.find(toward)
 	var named: int = wished if spans else side
-	var offered: Array[Dictionary] = job.seats
-	if wished >= 0:
-		var ranks: Array[Array] = [[], [], [], []]
-		for seat: Dictionary in job.seats:
-			var lean: float = Vector3(seat["position"].x, 0.0, seat["position"].z).normalized().dot(DressingSite.SIDE_NORMALS[wished])
-			var rank: int = 0 if spans and int(seat["crossed"]) == 1 << wished else (1 if lean > 0.6 else (2 if lean > 0.0 else 3))
-			ranks[rank].append(seat)
-		offered = []
-		for rank: Array in ranks:
-			offered.append_array(rank)
-	for seat: Dictionary in offered:
+	var over_stairs: Dictionary = {}
+	for seat: Dictionary in job._offered(wished, spans, side):
 		var position: Vector3 = seat["position"]
 		var out: Vector3 = seat["out"]
 		var height: float = seat["height"]
 		var raised: bool = seat["raised"]
 		var whole: bool = not raised and is_equal_approx(height, FULL)
+		var shift: float = 0.0
 		if not spans:
-			var behind: float = seat["behind"]
-			if behind > MIDDLE_GAP:
+			shift = seat["behind"]
+			if shift > MIDDLE_GAP:
 				continue
-			position -= out * behind
+			position -= out * shift
 			if raised:
 				position = Vector3(position.x, maxf(position.y, float(seat["sill"])), position.z)
-		if (not raised and PropSlots.across_way(room, position, out, half_of(height) if spans else radius,
-				Vector2(0.0, deep_of(height)) if spans else Vector2(-radius, radius), named)) \
-				or not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
-				or not PropSlots.unoccupied(position, radius, taken):
+		if (not raised and _in_a_way(room, position, out, half_of(height) if spans else radius,
+				Vector2(0.0, deep_of(height)) if spans else Vector2(-radius, radius), seat["span" if spans else "hung"], shift, named)) \
+				or not area.clears_swing(position, radius) or not PropSlots.unoccupied(position, radius, taken):
 			continue
 		var slot: Dictionary = {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
 			"hang_top": 0.0 if spans else EYE}
 		if not whole:
 			slot["hang_top"] = seat["top"]
 			slot["hang_clear"] = float(seat["top"]) - height
-		return slot
-	return {}
+		if not PropSlots.in_stairwell(room, position, radius):
+			return slot
+		over_stairs = slot if over_stairs.is_empty() else over_stairs
+	return over_stairs
+
+func _offered(wished: int, spans: bool, side: int) -> Array[Dictionary]:
+	var tiers: Array[Array] = [[], [], [], []]
+	for seat: Dictionary in seats:
+		var other_half: bool = false
+		var rank: int = 0
+		if wished >= 0:
+			var lean: float = Vector3(seat["position"].x, 0.0, seat["position"].z).normalized().dot(DressingSite.SIDE_NORMALS[wished])
+			other_half = side >= 0 and lean <= 0.0 and not (spans and int(seat["crossed"]) == 1 << wished)
+			rank = 0 if spans and int(seat["crossed"]) == 1 << wished else (1 if lean > 0.6 else (2 if lean > 0.0 else 3))
+		var small: bool = float(seat["height"]) < SEEN_LEAST
+		tiers[(2 if other_half else 0) + int(small)].append([rank, seat])
+	var offered: Array[Dictionary] = []
+	for tier: Array in tiers:
+		for rank: int in range(4):
+			for ranked: Array in tier:
+				if ranked[0] == rank:
+					offered.append(ranked[1])
+	return offered
+
+static func _in_a_way(room: MapRoomView, at: Vector3, out: Vector3, half: float, depth: Vector2,
+		backs: PackedFloat32Array, shift: float, named: int) -> bool:
+	for side: int in range(mini(room.open_sides.size(), room.normals.size())):
+		if room.open_sides[side] and side != named and _stands_in(room.normals[side], at, out, half, depth, backs, shift):
+			return true
+	return false
+
+static func _stands_in(normal: Vector3, at: Vector3, out: Vector3, half: float, depth: Vector2,
+		backs: PackedFloat32Array, shift: float) -> bool:
+	var along := Vector3(out.z, 0.0, -out.x) * half
+	for index: int in range(ACROSS.size()):
+		var from: float = maxf(depth.x, BRUSHED - backs[index] + shift)
+		if from < depth.y and PropSlots.crosses(normal, at + along * ACROSS[index] * (1.0 - STRIP), out, half * STRIP, Vector2(from, depth.y)):
+			return true
+	return false
+
+func _backs(seat: Dictionary, half: float) -> PackedFloat32Array:
+	var bearing: int = seat["bearing"]
+	var from: Vector2 = seat["from"]
+	var way: Vector2 = _way(bearing)
+	var along := Vector2(-way.y, way.x)
+	var position: Vector3 = seat["position"]
+	var height: float = seat["height"]
+	var reach: float = (Vector2(position.x, position.z) - from).dot(way)
+	var backs := PackedFloat32Array()
+	for share: float in ACROSS:
+		var back: float = 0.0
+		for down: float in HELD_SHARES:
+			var level: float = position.y + minf(EYE - height * down, PropSlots.HEAD_HEIGHT)
+			back = maxf(back, _cast(snappedf(level, EYE_STEP), bearing, from + along * half * share) - reach)
+		backs.append(back)
+	return backs
 
 static func half_of(height: float) -> float:
 	return height * RoomObjectView.COBWEB_ASPECT / 2.0
@@ -355,10 +404,10 @@ func _keep(a: Vector3, b: Vector3, c: Vector3) -> void:
 
 func _measure() -> void:
 	var wanted: int = 0
-	for rung: Vector2 in RUNGS:
-		_climb(rung.x, rung.y > 0.0)
+	for index: int in range(RUNGS.size()):
+		_climb(RUNGS[index].x, RUNGS[index].y > 0.0)
 		wanted = wanted if wanted > 0 else maxi(seats.size(), 1)
-		if _enough(wanted):
+		if index >= SEEN_RUNGS - 1 and _enough(wanted):
 			break
 	if bundle > 0.0:
 		_seek_bundle(wanted)
@@ -403,7 +452,7 @@ func _takes_bundle(seat: Dictionary) -> bool:
 	var out: Vector3 = seat["out"]
 	var at: Vector3 = (seat["position"] as Vector3) - out * float(seat["behind"])
 	for side: int in DressingSite.SIDE_NORMALS.size():
-		if ways & 1 << side and PropSlots.crosses(DressingSite.SIDE_NORMALS[side], at, out, bundle, Vector2(-bundle, bundle)):
+		if ways & 1 << side and _stands_in(DressingSite.SIDE_NORMALS[side], at, out, bundle, Vector2(-bundle, bundle), seat["hung"], seat["behind"]):
 			return false
 	return true
 
@@ -434,24 +483,26 @@ func _exact(candidate: Dictionary, height: float, raised: bool) -> Dictionary:
 	var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + top, candidate["floor"], height, raised)
 	if not exact.is_empty():
 		exact["behind"] = _behind(exact)
+		exact["span"] = _backs(exact, half_of(height))
+		exact["hung"] = _backs(exact, bundle if bundle > 0.0 else TAKEN_MOST)
 		exact["crossed"] = _crossed(exact)
 		exact["top"] = top
 		exact["sill"] = _sill(exact)
 	return exact
 
 static func _top_of(height: float, raised: bool) -> float:
-	return PropSlots.HEAD_HEIGHT + OVER_HEAD + height if raised else EYE
+	return PropSlots.HEAD_HEIGHT + height if raised else EYE
 
 func _climb(height: float, raised: bool) -> void:
 	var tries: int = 0
 	for candidate: Dictionary in _found(height, raised):
 		if tries >= MOST_TRIES:
 			break
-		if not _wanted(candidate["position"], _crossed(candidate)):
+		if not _wanted(candidate["position"], _crossed(candidate), height, raised):
 			continue
 		tries += 1
 		var exact: Dictionary = _exact(candidate, height, raised)
-		if not exact.is_empty() and _wanted(exact["position"], exact["crossed"]):
+		if not exact.is_empty() and _wanted(exact["position"], exact["crossed"], height, raised):
 			seats.append(exact)
 
 func _sill(seat: Dictionary) -> float:
@@ -474,7 +525,7 @@ func _behind(seat: Dictionary) -> float:
 		for up: float in STRAND_HEIGHTS:
 			var level: float = position.y + up
 			if seat["raised"]:
-				level = position.y + PropSlots.HEAD_HEIGHT + OVER_HEAD + float(seat["height"]) * up / EYE
+				level = position.y + PropSlots.HEAD_HEIGHT + float(seat["height"]) * up / EYE
 			stand = minf(stand, _cast(level, bearing, from + along * strand.x) + strand.y)
 	return stand + SUNK - (Vector2(position.x, position.z) - from).dot(way)
 
@@ -483,17 +534,18 @@ func _crossed(seat: Dictionary) -> int:
 	if seat["raised"]:
 		return found
 	var height: float = seat["height"]
+	var backs: PackedFloat32Array = seat["span"] if seat.has("span") else _backs(seat, half_of(height))
 	for side: int in DressingSite.SIDE_NORMALS.size():
-		if ways & 1 << side and PropSlots.crosses(DressingSite.SIDE_NORMALS[side], seat["position"], seat["out"], half_of(height), Vector2(0.0, deep_of(height))):
+		if ways & 1 << side and _stands_in(DressingSite.SIDE_NORMALS[side], seat["position"], seat["out"], half_of(height), Vector2(0.0, deep_of(height)), backs, 0.0):
 			found |= 1 << side
 	return found
 
-func _wanted(at: Vector3, crossed: int) -> bool:
+func _wanted(at: Vector3, crossed: int, height: float, raised: bool) -> bool:
 	if crossed & (crossed - 1) != 0:
 		return false
 	var alike: int = 0
 	for seat: Dictionary in seats:
-		if int(seat["crossed"]) != crossed:
+		if int(seat["crossed"]) != crossed or not is_equal_approx(seat["height"], height) or bool(seat["raised"]) != raised:
 			continue
 		alike += 1
 		var other: Vector3 = seat["position"]
@@ -565,8 +617,7 @@ func _seat(from: Vector2, bearing: int, eye: float, floor_y: float, height: floa
 	if raised:
 		for share: float in ACROSS:
 			var foot: Vector2 = stand + along * half * share
-			if _field.floor_at(foot.x, foot.y) > under_stand + OVER_HEAD:
-				return {}
+			under_stand = maxf(under_stand, _field.floor_at(foot.x, foot.y))
 	return {"position": Vector3(seat.x, under_stand, seat.y), "out": Vector3(-way.x, 0.0, -way.y),
 		"corner": corner, "from": from, "bearing": bearing, "floor": floor_y, "height": height, "raised": raised}
 

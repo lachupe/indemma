@@ -832,7 +832,7 @@ static func lift_over_way(room: MapRoomView, spec: Dictionary, slot: Dictionary,
 	if not PropSlots.across_way(room, slot["position"], Vector3(sin(yaw), 0.0, cos(yaw)), half,
 			Vector2(0.0, HELD_DEEP) if spans else Vector2(-radius, radius), named):
 		return
-	var clear: float = PropSlots.HEAD_HEIGHT + CaveWebSeats.OVER_HEAD
+	var clear: float = PropSlots.HEAD_HEIGHT
 	var height: float = RoomObjectView.COBWEB_HEIGHT if top <= 0.0 else minf(RoomObjectView.COBWEB_HEIGHT, top - clear)
 	if height >= PropSlots.HUNG_LEAST:
 		var at: Vector3 = slot["position"]
