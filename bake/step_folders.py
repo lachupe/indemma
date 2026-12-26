@@ -1166,17 +1166,23 @@ def wait_stopping(child, ready=None):
     the step's process group and waits, so the step commits what it finished (bake/shared/dirty.py close()); a second stop kills it."""
     from bake.shared.dirty import stop_on
     stop_on((signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
+
+    def stop_group(number):
+        try:
+            os.killpg(child.pid, number)
+        except ProcessLookupError:
+            pass
+        child.wait()
+
     try:
         if ready is not None:
             ready()
         return child.wait()
     except KeyboardInterrupt:
         try:
-            os.killpg(child.pid, signal.SIGTERM)
-            child.wait()
+            stop_group(signal.SIGTERM)
         except KeyboardInterrupt:
-            os.killpg(child.pid, signal.SIGKILL)
-            child.wait()
+            stop_group(signal.SIGKILL)
         raise
 
 

@@ -46,6 +46,19 @@ def dry_run():
     return out
 
 
+class StoppedChild(unittest.TestCase):
+    def test_reaped_group_does_not_replace_the_original_stop(self):
+        for second in (False, True):
+            child = mock.Mock(pid=123)
+            stop = KeyboardInterrupt("first")
+            child.wait.side_effect = [stop, KeyboardInterrupt(), 0] if second else [stop, 0]
+            with mock.patch("bake.shared.dirty.stop_on"), mock.patch.object(os, "killpg", side_effect=ProcessLookupError):
+                with self.assertRaises(KeyboardInterrupt) as caught:
+                    step_folders.wait_stopping(child)
+            self.assertIs(caught.exception, stop)
+            self.assertEqual(child.wait.call_count, 3 if second else 2)
+
+
 class Declared(unittest.TestCase):
     """Static: the recipe's reads and writes, and the commands release.sh prints."""
 
