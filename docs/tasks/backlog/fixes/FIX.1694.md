@@ -70,3 +70,7 @@ fix/1694-1225 @ 12e9eaec03, needs the bake (step 5). Third review LAND; bank hei
 ## Look 2026-12-26 on main d8e79d7a0e
 
 107548 north good (broad rise on the far edge). 111064 west not good: one sharp pyramid of ground mid-side, not a cliff, land falls to both sides of the point (picture <storage>/rented/results/main-1226-024312-726413/pics/e111064_270.png). Guess, not measured: one raised grid point with neighbours held by the tree platform cells. Seen by Bug fixes and Bake maintenance. Stays open for 111064.
+
+## Decisions and evidence
+
+2026-12-26, from FIX.1773: not a water bank; 111064 west is a needle at height point (7337,2083) inside the room's own kept box.
