@@ -73,6 +73,7 @@ const SHADER_CACHE: String = "user://shader_cache"
 const STAMP: String = "user://warm_up_stamp.json"
 const TEXT_UNREAD: String = "shaders_unread"
 const FEATURES_NEW: String = "features_new"
+const RECIPE: int = 1
 ## Where the engine keeps its pipeline cache (one file a renderer and device: pipelines.*.cache).
 const PIPELINE_CACHE: String = "user://vulkan"
 const PIPELINE_CACHE_SETTING: String = "rendering/rendering_device/pipeline_cache/enable"
@@ -188,7 +189,8 @@ var stamp_stale: bool = false
 var shader_text: Callable = ShaderCatalogue.text_hash
 var shader_hashes: Callable = ShaderCatalogue.kind_hashes
 var _hashes: Dictionary = {}
-var _set_ids: PackedStringArray = []
+var _drawn_ids: Dictionary[String, bool] = {}
+var _stamp_barred: bool = false
 var _text: Array[String] = []
 var _text_task: int = -1
 var _growth: Array[int] = []
@@ -1009,9 +1011,7 @@ func begin(force: bool = false) -> void:
 	_queue = parts[0]
 	dropped = int(parts[1])
 	total = _queue.size()
-	_set_ids.clear()
-	for kind: Dictionary in _queue:
-		_set_ids.append(kind_id(kind))
+	_drawn_ids.clear()
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick))
 	if pass_mode == Pass.PLAIN:
@@ -1076,6 +1076,9 @@ func _judge() -> void:
 	stage = Stage.PUMP
 	if not note_reason in ["match", "none"]:
 		pass_note.drop()
+		var fresh := WarmNote.new()
+		fresh.path = pass_note.path
+		pass_note = fresh
 	if pass_mode != Pass.BACKGROUND:
 		return
 	var proven: Dictionary[String, bool] = _proven_by_stamp()
@@ -1086,6 +1089,13 @@ func _judge() -> void:
 		_resume(proven)
 
 static func reusable(saved: Dictionary, now: Dictionary) -> bool:
+	if TypedRead.int_of(saved, "recipe", -1) != TypedRead.int_of(now, "recipe", -2):
+		return false
+	var then: PackedStringArray = TypedRead.strings(saved, "features")
+	var here: PackedStringArray = TypedRead.strings(now, "features")
+	for group: String in FeatureGroups.GROUPS:
+		if (group in then) != (group in here):
+			return false
 	var rebased: Dictionary = saved.duplicate()
 	for key: String in ["build", "shaders", "features"]:
 		rebased[key] = now.get(key)
@@ -1105,11 +1115,19 @@ func _proven_by_stamp() -> Dictionary[String, bool]:
 			found[id] = true
 	return found
 
+func _add_proven() -> void:
+	if sentinel_key.is_empty() or _saved.is_empty() or view_words() != str(_observed.get("view", "")):
+		return
+	var stamp: Dictionary = _saved.duplicate()
+	stamp["recipe"] = RECIPE
+	stamp["proven"] = _proven_now()
+	write_stamp(stamp_path, sentinel_key, stamp)
+
 func _proven_now() -> Dictionary:
 	var found: Dictionary = {}
 	for id: String in _proven_by_stamp():
 		found[id] = _hash_of(id)
-	for id: String in _set_ids:
+	for id: String in _drawn_ids:
 		if not _hash_of(id).is_empty():
 			found[id] = _hash_of(id)
 	return found
@@ -1465,6 +1483,7 @@ func _count_drawn() -> bool:
 		var kind: Dictionary = piece.get_meta(&"warm_kind")
 		_note_shown(kind)
 		_shown_ids.append(kind_id(kind))
+		_drawn_ids[kind_id(kind)] = true
 		shown += 1
 	return WarmMaterials.unfade(_unfade)
 
@@ -1832,6 +1851,8 @@ func _close() -> void:
 	if features_compiled.is_valid():
 		features_compiled.call(feature_groups)
 	stage = Stage.OFF
+	if warm_start and not stamp_stale and not capped and not _saved.has("proven"):
+		_add_proven()
 	if not capped and not sentinel_key.is_empty() and _stamps_anew() and not _stamp_saved:
 		_stamp_owed = true
 		if pipeline_cache_state(cache_file()) == "off":
@@ -1856,7 +1877,7 @@ func _stamp_through() -> bool:
 	return false
 
 func _stamps_anew() -> bool:
-	return not warm_start or stamp_stale
+	return (not warm_start or stamp_stale) and not _stamp_barred
 
 func leaving() -> bool:
 	return _leaving_since_ms >= 0
@@ -1866,7 +1887,7 @@ func keeps_compiled() -> bool:
 		return false
 	var now: int = clock_ms.call()
 	if not leaving():
-		if warm_start:
+		if _trusting():
 			_tail_compiled()
 		var compiling: bool = stage != Stage.OFF and not warm_start
 		if not (compiling or seal.running() or _stamp_owed or seal.grew()):
@@ -1925,6 +1946,8 @@ func _begin_tail() -> void:
 	_bind_ms = SLOW_MS
 	_show = 1
 	_step = 2
+	if resumed and not let_in_pressed:
+		_cache_files0 = int(cache_files.call())
 	_tail_started_ms = Time.get_ticks_msec()
 	_tail_pipelines0 = pipelines_all()
 	_wait_frames = 0
@@ -1942,7 +1965,7 @@ func unlisted(kicked: Array[String]) -> Array[String]:
 	return found
 
 func _end_tail() -> void:
-	if warm_start:
+	if _trusting():
 		_tail_compiled()
 	tail_ms = Time.get_ticks_msec() - _tail_started_ms
 	tail_pipelines = pipelines_all() - _tail_pipelines0
@@ -1958,7 +1981,7 @@ func _tail_compiled() -> bool:
 	return stamp_stale
 
 func _watch_growth() -> void:
-	if not warm_start or stamp_stale:
+	if not _trusting() or stamp_stale:
 		return
 	if _growth_task >= 0:
 		if not Workers.is_done(_growth_task):
@@ -1977,10 +2000,15 @@ func _judge_growth(files: int) -> void:
 	if not cold_by(true, _cache_files0, files):
 		return
 	stamp_stale = true
-	_stamp_owed = true
-	_kept_features = []
 	remove_stamp(stamp_path, sentinel_key)
 	pass_note.drop()
+	if not warm_start:
+		_stamp_barred = true
+		_stamp_owed = false
+		print("Shader warm-up: a kind counted as compiled here before was compiled after the view; no stamp is written and the next start holds the world.")
+		return
+	_stamp_owed = true
+	_kept_features = []
 	print("Shader warm-up: the stamp said warm but a shader was compiled in the tail; the stamp is deleted, and a true one is written once the pass is through.")
 
 ## Whether the pass is over, its tail included, or not running (before begin() too: begin() is called as the load
@@ -2026,7 +2054,7 @@ func stamp_now() -> Dictionary:
 	return {"engine": str(Engine.get_version_info().get("hash", "")), "build": build, "device": sentinel_key,
 		"view": view_words(), "shader_cache_files": cache_files.call(), "pipeline_cache": pipeline_cache_state(cache_file()),
 		"pipeline_cache_bytes": int(PipelineCacheSeal.state_of(cache_file())[0]), "kinds": total,
-		"shaders": _text_hash(), "features": _features_warmed()}
+		"shaders": _text_hash(), "features": _features_warmed(), "recipe": RECIPE}
 
 func view_words() -> String:
 	var root: Viewport = get_tree().root if is_inside_tree() else null

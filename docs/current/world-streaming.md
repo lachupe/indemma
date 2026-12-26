@@ -477,7 +477,10 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   includes and the code settings; a standard material or a node has the settings' hash alone). A start whose stamp does not
   match only for another game version, warm list or shader text sends the kinds with an unchanged hash to the tail, as a
   note's sealed kinds go, and holds for the changed and new ones (PERF.226). Another engine, device or view setting, a
-  missing or shrunk pipeline cache or a shrunk shader cache hold for every kind.
+  lighting group switched since, another `ShaderWarmup.RECIPE` (raise it by hand when the pass, target, instancing or the way
+  a kind is drawn changes), a missing or shrunk pipeline cache or a shrunk shader cache hold for every kind. A shader
+  compiled after the view on such a start is logged and leaves no stamp. A matching stamp without the list gets it once the
+  kinds are drawn.
 - A start cut short leaves a note (`WarmNote`, `user://warm_up_stamp_note.json`, written on the IO thread by a rename):
   after each batch whose wait went through, its kinds, under the fields of the stamp. A batch given up is not noted.
   A noted kind is `waiting` until its pipelines are proven to be in the engine's saved cache (two saves seen after the
