@@ -26,6 +26,7 @@ func run() -> void:
 	stands_before("104542", "west")
 	every_face()
 	hidden_until_found("12861", "south")
+	own_arrival_stands_clear()
 	print("House door point smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -101,3 +102,30 @@ func hidden_until_found(id: String, direction: String) -> void:
 	policy.learn(id, direction)
 	check(past_front(id, side) <= OFF and past_front(id, side) >= -OFF, "%s:%s: found, the walk out stands at the house's front again, not %.2f past it" % [id, direction, past_front(id, side)])
 	policy.configure(app.catalogue, {}, false)
+
+func own_arrival_stands_clear() -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
+	var hidden: int = 0
+	var inside: PackedStringArray = []
+	for id: String in app.catalogue.layout.frames.fronts_from:
+		for side: int in range(4):
+			var inner: Dictionary = SpaceRead.inner_footprint(app.catalogue.layout, id, side)
+			if inner.is_empty():
+				continue
+			policy.configure(app.catalogue, {}, true)
+			policy.visit(id)
+			if not WayRecords.side_concealed(app.catalogue, id, Grid.SIDES[side]):
+				continue
+			hidden += 1
+			var towards := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
+			var at: Vector2 = inner["at"]
+			var size: Vector2 = inner["size"]
+			var near: float = at.dot(towards) - (size.x if towards.x != 0.0 else size.y) * 0.5
+			var spot: Vector3 = app.window.placement(id).affine_inverse() * app.walker.spot_in_room(id, Grid.SIDES[side])
+			var past: float = Vector2(spot.x, -spot.z).dot(towards) - near
+			if past > 0.0:
+				inside.append("%s:%s %.2f" % [id, Grid.SIDES[side], past])
+	policy.configure(app.catalogue, {}, false)
+	print("Unfound hidden ways into a house: %d" % hidden)
+	check(hidden > 0, "The map has unfound hidden ways with a house before the window")
+	check(inside.is_empty(), "%d of %d unfound hidden ways put the player's own arrival inside the house: %s" % [inside.size(), hidden, ", ".join(inside)])
