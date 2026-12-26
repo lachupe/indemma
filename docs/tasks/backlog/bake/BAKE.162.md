@@ -10,12 +10,13 @@ verification: {"scenario": "an area in the second window is reported with its ro
 topic_plan: "self"
 fast_check: "tests/test_solve_regions.py"
 deep_check: "next normal bake"
-stage: "in-progress"
-branch: "fix/1652-pond-under-cliff-1225"
-worktree: "mume3d-bf-1652"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1652", "branch": "fix/1652-pond-under-cliff-1225", "started": "2026-12-25T18:17:22Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "c412d436e2b6", "verdict": "land", "check": ["test_solve_regions.py"], "remaining": "bake 5 5h; heights.table md5 unchanged unless another ticket moves heights; data/world/bake.json line 831 still names consumed_exits", "source": "storage/topics/bugfixing-1224b/review-independent-1652.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225j@c3415e17a2"
+worktree: "mume3d-bf-1652"
+stage_note: "in package nb1226 (13:00, 26 Dec)"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1652", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T08:29:25Z"}
 ---
 
 # BAKE.162 — The land report of an area comes from the first window, which may hold none of its rooms: redhorn and misty-block report nothing
