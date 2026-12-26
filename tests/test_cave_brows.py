@@ -39,9 +39,11 @@ def wall_from(parts, x, line, height, reach=6.0):
 
 class Brows(unittest.TestCase):
     def test_the_rooms_wall_goes_on_over_a_lower_passage(self):
-        for said, _f, parts, x, line in openings():
+        for said, f, parts, x, line in openings():
+            start = float(np.subtract(*mesh.unparted(f, np.array([x]), np.array([line]))[::-1])[0])
+            self.assertLess(start, HIGH - 2.0, said)
             for off in (-0.6, 0.0, 0.6):
-                for height in (6.5, 7.5, 8.5):
+                for height in start + (HIGH - start) * np.array([0.4, 0.6, 0.8]):
                     self.assertGreater(wall_from(parts, x + off, line, height), 0.2, "%s: open at %s, %s" % (said, off, height))
 
     def test_a_person_passes_under_the_wall(self):

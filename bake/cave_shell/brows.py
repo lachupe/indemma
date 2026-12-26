@@ -44,13 +44,14 @@ class Laid(NamedTuple):
     behind: np.ndarray
 
 
-def cuts(f, tall):
-    """[Cut] of the storey, `tall` its rooms' heights: each open level way's mouth whose passage is more than WELL_BELOW lower than the
-    room. A framed one's mouth is its band's face, a bare one's where the room's own hollow begins; a hidden way is closed rock and has
-    none, nor has a mouth no rock closes on both sides."""
+def cuts(f, tall, blend):
+    """[Cut] of the storey, `tall` its rooms' heights, `blend` the height at plan points no brow parts: each open level way's mouth whose
+    passage is more than WELL_BELOW lower than the room and which stands on the field's plan. A framed one's mouth is its band's face, a
+    bare one's where the room's own hollow begins; a hidden way is closed rock and has none, nor has a mouth no rock closes on both sides."""
     at = {r.id: i for i, r in enumerate(f.members)}
     framed = fields.framed_by_side(f.place)
     crowned = [(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), (box, height)) for box, height in f.crowns]
+    xs, ys = f.grid()
     out = []
     for k, step, other, _radius, (x, y) in fields.level_ways(f.place, f.storey):
         r, i = f.place.rooms[k], at[k]
@@ -59,10 +60,11 @@ def cuts(f, tall):
         crown = next((row for (cx, cy), row in crowned if window is not None and abs(cx - x) + abs(cy - y) < 1e-6), None)
         if crown is None and (window is not None or j < 0):
             continue
-        low = min(([] if crown is None else [crown[1]]) + ([] if j < 0 else [tall[j]]))
-        if tall[i] - low <= WELL_BELOW:
-            continue
         cut = Cut(i, j, step, x, y, mouth(f, r, step, x, y, window, j), 0.0, 0.0, crown)
+        px, py = cut.at(np.array([cut.deep, 0.0]), np.zeros(2))
+        low = float(blend(px, py)[1]) if crown is None else min([crown[1]] + ([] if j < 0 else [tall[j]]))
+        if tall[i] - low <= WELL_BELOW or not (xs[1] < px[0] < xs[-2] and ys[1] < py[0] < ys[-2]):
+            continue
         ends = open_between(f, cut, r.half[1] if step[0] else r.half[0])
         if ends is not None:
             out.append(cut._replace(lo=ends[0], hi=ends[1]))
@@ -106,12 +108,12 @@ def passage_at(found, px, py):
 
 
 def across(found, px, py, way):
-    """Plan points with those of a passage (`way`) put on the far side of their crossing, square to it: where its ceiling is read."""
+    """Plan points with those of a passage (`way`) put on their crossing, square to it: where its ceiling is read."""
     px, py = np.array(px, float), np.array(py, float)
     for k, cut in enumerate(found):
         if cut.other >= 0 and (way == k).any():
             mine = way == k
-            d = np.maximum(cut.seen(px[mine], py[mine])[0], 0.0) + SCAN
+            d = np.maximum(cut.seen(px[mine], py[mine])[0], 0.0)
             px[mine], py[mine] = px[mine] + cut.step[0] * d, py[mine] + cut.step[1] * d
     return px, py
 

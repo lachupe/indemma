@@ -104,7 +104,18 @@ def own_height(place, r):
 
 def brow_cuts(f):
     """The storey's mouths with a brow (brows.cuts()), looked for once a field."""
-    return f.kept("brows", lambda: brows.cuts(f, [room_height(f.place, r) for r in f.members]))
+    def blend(x, y):
+        fl, ce = unparted(f, x, y)
+        return ce - fl
+
+    return f.kept("brows", lambda: brows.cuts(f, [room_height(f.place, r) for r in f.members], blend))
+
+
+def unparted(f, px, py):
+    """(floor, ceiling) at plan points as the rooms alone have them, no brow parting two ceilings: what the ground, the walls' foot and a
+    passage's roof keep to."""
+    fl, ce = ramped(f, px, py, *graded(f, px, py, *blended(f, px, py)))
+    return fl, crowned(f, px, py, fl, vaulted(f, px, py, ce))
 
 
 def heights(f, px, py, way=None):
@@ -131,12 +142,12 @@ CROWN_ROUND = 0.25
 TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 
-def crowned(f, px, py, fl, ce, way):
+def crowned(f, px, py, fl, ce, way=None):
     """The ceiling brought down to the crown of each framed opening (fields.crowns()), rising away from it at CROWN_SLOPE; at a brow
     (brow_cuts()) the crown runs on through the whole passage (`way`) and the room in front of it keeps its own ceiling. A passage's roof is
     round between its own walls, springing no lower than its walls do at an opening without a brow (arch_push()); a bare neck's
-    flattens into the farther room's by its crossing."""
-    found, ce = brow_cuts(f), np.array(ce, float)
+    flattens into the farther room's by its crossing. Without `way` no brow is read (unparted())."""
+    found, ce = [] if way is None else brow_cuts(f), np.array(ce, float)
     room = fields.in_blocks(lambda x, y: own_cell(f, x, y), px, py) if any(cut.crown for cut in found) else None
     for (x0, y0, x1, y1), height in getattr(f, "crowns", []):
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
@@ -161,8 +172,9 @@ def crowned(f, px, py, fl, ce, way):
 
 
 def blended(f, px, py, way=None):
-    """(floor, ceiling) at plan points: the rooms' own, each weighed by how near it lies, under any built room of a storey above. A room
-    and the one past its brow (brow_cuts()) take no share of each other's ceiling: the passage (`way`) has the farther room's."""
+    """(floor, ceiling) at plan points: the rooms' own, each weighed by how near it lies, under any built room of a storey above. A room's
+    ceiling in front of its brows takes no share of the lower rooms' past them (shut_ceilings()); a passage (`way`) keeps, up to its mouth, the height the blend
+    has at its crossing (brows.across())."""
     floors, ceilings = f.kept("heights", lambda: fields.columns([(r.floor, r.floor + room_height(f.place, r)) for r in f.members], 2))
 
     parted = f.kept("parted", lambda: parted_floors(f))
@@ -176,33 +188,37 @@ def blended(f, px, py, way=None):
         return np.stack([fields.running(w * floors) / total, fields.running(w * ceilings) / total])
 
     fl, ce = fields.in_blocks(read, px, py)
+    if way is not None and (way >= 0).any():
+        inside = way >= 0
+        low, high = fields.in_blocks(read, *brows.across(brow_cuts(f), px[inside], py[inside], way[inside]))
+        ce[inside] = fl[inside] + high - low
     shut = f.kept("shut", lambda: shut_ceilings(f)) if way is not None else None
     if shut is not None:
         tall = f.kept("tall", lambda: fields.columns([(room_height(f.place, r),) for r in f.members], 1))[0]
 
-        others = np.array([cut.other for cut in brow_cuts(f)] + [-1])
-
-        def own_roof(x, y, way):
-            out = f.apart(x, y)
-            cell = np.where(others[way] >= 0, others[way], own_cell(f, x, y))
+        def own_roof(x, y):
+            out, cell = f.apart(x, y), own_cell(f, x, y)
             w = np.where(shut[cell].T, 0.0, 1.0 / (out * out + 1.0) ** 2)
             return np.stack([fields.running(w * tall) / fields.running(w), shut[cell].any(axis=1)])
 
-        over, apart = fields.in_blocks(own_roof, *brows.across(brow_cuts(f), px, py, way), way)
-        ce = np.where(apart > 0.0, fl + over, ce)
+        over, apart = fields.in_blocks(own_roof, px, py)
+        ce = np.where((apart > 0.0) & (way < 0), fl + over, ce)
     return fl, np.minimum(ce, fl + headroom(f, px, py))
 
 
 def shut_ceilings(f):
-    """Which two of the storey's rooms a brow parts (brow_cuts()), or a rib whose floors stand apart (parted_floors()): neither's ceiling
-    takes a share of the other's (a row and a column a room); None where no brow is."""
-    pairs = [(cut.room, cut.other) for cut in brow_cuts(f) if cut.other >= 0]
+    """Whose ceilings each of the storey's rooms with a brow takes no share of (a row a room, a column the other): the lower room's past the
+    brow (brow_cuts()) and those past a rib whose floors stand apart (parted_floors()); None where no brow is."""
+    tall = [room_height(f.place, r) for r in f.members]
+    pairs = [(cut.room, cut.other) for cut in brow_cuts(f) if cut.other >= 0 and tall[cut.other] < tall[cut.room]]
     if not pairs:
         return None
     parted = parted_floors(f)
-    out = np.zeros((len(f.members), len(f.members)), bool) if parted is None else parted
+    out = np.zeros((len(f.members), len(f.members)), bool)
     for a, b in pairs:
-        out[a, b] = out[b, a] = True
+        out[a, b] = True
+        if parted is not None:
+            out[a] |= parted[a]
     return out
 
 
@@ -762,11 +778,11 @@ def open_throats(f):
             if not any(np.allclose(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), at) for at in under)]
 
 
-def at_openings(f, px, py, nx, ny):
-    """1 in every level way's opening without a brow (open_throats()) on the walls that face each other across it (their normals `nx`, `ny` along the
+def at_openings(px, py, nx, ny, throats):
+    """1 in every one of the `throats` (open_throats(), fields.throats()) on the walls that face each other across it (their normals `nx`, `ny` along the
     side it crosses), falling to 0 at ARCH_PAST from it: where they lean in to a rounded crown and stand ragged (arch_push())."""
     out = np.zeros(np.shape(px))
-    for upright, box in f.kept("throats", lambda: open_throats(f)):
+    for upright, box in throats:
         near = np.clip(1.0 - np.maximum(fields.outline_rect(px, py, *box), 0.0) / ARCH_PAST, 0.0, 1.0)
         out = np.maximum(out, near * near * (3.0 - 2.0 * near) * np.clip(np.abs(ny if upright else nx) * 2.0 - 0.8, 0.0, 1.0))
     return out
@@ -1475,9 +1491,9 @@ def walls(f, loops, own, seed, mouths):
     stood = {}
     lines = [faced(f, lp, mine, ids) for lp, mine, ids in zip(loops, own, mouths.rings, strict=True)]
     faces = faces_of(mouths, [line[5] for line in lines], [np.stack(line[2:4], axis=1) for line in lines])
-    for px, py, _nx, _ny, mine, ids, order in lines:
-        nx, ny = faces.normal[ids].T
+    for px, py, nx, ny, mine, ids, order in lines:
         n = len(px)
+        blend = unparted(f, px, py)[1]
         fl, ce = heights(f, px, py, mouths.way[ids])
         ends = [(int(c), mouths.ends[int(ids[c])]) for c in np.flatnonzero(np.isin(ids, list(mouths.ends)))]
         # the wall rises to the rock's top, never past its cap (rock_top()): where the rock rolls down at its edge (a way leaving the shell
@@ -1490,30 +1506,44 @@ def walls(f, loops, own, seed, mouths):
         top = np.maximum(top, fl - SINK + 0.05)
         natural, fine, notch = f.blends(px, py, ("soft", "fine", "notch"))
         rough = fine / fields.FINISHES["natural"].fine
-        tall = ce - fl
         rim_kept = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py))
         kept = rim_kept * (1.0 - at_necks(f, px, py)) * (1.0 - upright_by_opening(f, px, py))
         gap = open_at(f, px, py)
-        arch = at_openings(f, px, py, nx, ny) * rim_kept * (1.0 - upright_by_opening(f, px, py))
-        arch[[c for c, _k in ends]] = 0.0
+        arched = rim_kept * (1.0 - upright_by_opening(f, px, py))
         clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
-        low_push, high_push = column_bounds(px, py, nx, ny)
-        low_push, high_push = np.maximum(low_push, faces.bounds[ids, 0]), np.minimum(high_push, faces.bounds[ids, 1])
         tunnel, half, _bowl = f.tunnelled(px, py)
 
-        line = WallLine(px, py, nx, ny, fl, tall, natural, rough, notch, half, tunnel, arch, kept, clear, np.minimum(lean_room(f, px, py, nx, ny), faces.room[ids]),
-                        low_push, high_push)
-        row = functools.partial(wall_row, f, line, seed)
+        def along(nx, ny, tall, throats, bounds, room):
+            arch = at_openings(px, py, nx, ny, throats) * arched
+            return WallLine(px, py, nx, ny, fl, tall, natural, rough, notch, half, tunnel, arch, kept, clear, np.minimum(lean_room(f, px, py, nx, ny), room),
+                            *bounds)
 
-        sunk = row(fl - SINK)        # where the foot stands in plan; it stands on the ground there, the floor's edge (FIX.796 step 3)
+        under_brows = along(nx, ny, blend - fl, f.kept("throats", lambda: fields.throats(f.place, f.storey)),
+                            column_bounds(px, py, nx, ny), np.inf)
+        line = under_brows
+        if mouths.laid:
+            nx, ny = faces.normal[ids].T
+            bounds = column_bounds(px, py, nx, ny)
+            line = along(nx, ny, ce - fl, f.kept("open_throats", lambda: open_throats(f)),
+                         (np.maximum(bounds[0], faces.bounds[ids, 0]), np.minimum(bounds[1], faces.bounds[ids, 1])), faces.room[ids])
+            line.arch[[c for c, _k in ends]] = 0.0
+        arch = line.arch
+        row, base = functools.partial(wall_row, f, line, seed), functools.partial(wall_row, f, under_brows, seed)
+
+        def lower(level, share):
+            """A row of the wall under the rock's top, turning from the foot's own line into the brows' over its height (`share` of it)."""
+            at = row(level)
+            return at if line is under_brows else at + (base(level) - at) * (1.0 - share)
+
+        sunk = base(fl - SINK)       # where the foot stands in plan; it stands on the ground there, the floor's edge (FIX.796 step 3)
         ground = floor_field(f, sunk[:, 0], -sunk[:, 2], f(sunk[:, 0], -sunk[:, 2]), seed)
         bottom = np.maximum(ground, fl - SINK)
         top = np.maximum(top, bottom + 0.05)     # where the rock's top rolled down under the ground, the wall is a sliver on it, the floor's edge
-        foot = row(bottom)           # the ground read again where the foot ended up: the floor's edge lies on the ground it meets
+        foot = base(bottom)          # the ground read again where the foot ended up: the floor's edge lies on the ground it meets
         foot[:, 1] = np.maximum(floor_field(f, foot[:, 0], -foot[:, 2], f(foot[:, 0], -foot[:, 2]), seed), fl - SINK)
         top = np.maximum(top, foot[:, 1] + 0.05)
         bottom = foot[:, 1]
-        low = [foot] + [row(bottom + (top - bottom) * r / LOW_ROWS) for r in range(1, LOW_ROWS + 1)]
+        low = [foot] + [lower(bottom + (top - bottom) * r / LOW_ROWS, r / LOW_ROWS) for r in range(1, LOW_ROWS + 1)]
         low_v.append(np.concatenate(low))
         low_i.append(without_open(quads(low_n, LOW_ROWS, n), low_n, n, gap))
         low_n += (LOW_ROWS + 1) * n
