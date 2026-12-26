@@ -48,13 +48,15 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	check(minf(wide.x, wide.z) >= Grid.SIZE - 0.01, "its crown is as wide as the room both ways (%s)" % area)
 	var core := tree.get_node(^"Core") as MeshInstance3D
 	var bark := tree.get_node(^"Trunk") as MeshInstance3D
-	check(core.mesh.get_aabb().position.y <= -Grid.LEVEL_HEIGHT and core.mesh.get_aabb().end.y >= RoomTrees.HEAD_ROOM, "its wood stands on the ground under the deck and goes up into the leaves (%s)" % area)
 	check(bark.mesh.get_surface_count() > 0, "the trunk is cut out of the tree's own model (%s)" % area)
 	var solid_bark := bark.transform * bark.mesh.get_aabb()
+	var wood := core.mesh.get_aabb()
+	check(wood.position.y <= -Grid.LEVEL_HEIGHT and wood.end.y >= solid_bark.position.y, "its wood stands on the ground under the deck and meets the trunk's foot (%s)" % area)
+	check(wood.end.y <= solid_bark.position.y + trunk, "and ends inside the foot, so none shows through the bark higher up (%s)" % area)
 	check(solid_bark.end.y >= RoomTrees.HEAD_ROOM * 0.75, "its bark goes up past the figure's head (%s)" % area)
 	check(corners_of(bark.mesh) < corners_of(whole.mesh), "and is the wood alone, without the leaves (%s)" % area)
 	var bough: float = whole.transform.origin.y + (whole.transform.basis * Vector3(0.0, whole.mesh.get_aabb().position.y + float(row["crown"]), 0.0)).y
-	check(solid_bark.end.y >= minf(bough + size, RoomTrees.TRUNK_TALL * 0.75), "the wood runs on into the crown with no gap over the trunk (%s)" % area)
+	check(solid_bark.end.y >= bough + size, "the wood runs on into the crown with no gap over the trunk (%s)" % area)
 	check((core.material_override as ShaderMaterial).shader == Palette.SHADER and (bark.get_surface_override_material(0) as ShaderMaterial).shader == Palette.SHADER, "the trunk never opens to show the figure (%s)" % area)
 	check_eq(tree.get_child_count(), 3, "one tree and no boughs of their own round the deck (%s)" % area)
 	var said: Array = row["trunk"]

@@ -70,8 +70,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var shared: Array[String] = []
 	var stood: Array = []
 	var hosts: Dictionary = {}
+	var webbed: Array[Vector3] = []
 	for item: Dictionary in exact:
-		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates)
+		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates, taken, webbed, unplaced)
 		if laid == null:
 			continue
 		if not hosts.has(str(item["prop"])):
@@ -80,6 +81,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var footprint: Array[Vector3] = PropSlots.footprints(PropNames.kind_row(laid_kind), {"position": laid.position, "yaw": laid.rotation.y})
 		taken.append_array(footprint)
 		firm.append_array(footprint)
+		if laid.has_meta(STRUNG):
+			webbed.append_array(footprint)
 		records.append({"name": item["prop"], "kind": laid_kind, "position": laid.position, "yaw": laid.rotation.y,
 			"place": item["anchor"], "index": -1, "item": item["id"], "origin": item["origin"], "pinned": true, "exact": true})
 		stood.append(PropAmounts.stood(laid, item))
@@ -129,7 +132,6 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	for next: Array[int] in [leaders, hosts_first, guests, flanks, spares]:
 		order.append_array(next)
 	each_hold_first(items, order)
-	var webbed: Array[Vector3] = []
 	var hung: Dictionary = {}
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
@@ -210,11 +212,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not on_host.is_empty() or floats:
 			pass
 		elif measured:
-			slot = CaveWebSeats.take(room, spec, taken, side, toward)
-			if slot.is_empty() and not hung.has(name):
-				slot = CaveWebSeats.take(room, spec, taken.filter(func(circle: Vector3) -> bool: return not webbed.has(circle)), side, toward)
+			slot = web_seat(room, spec, taken, webbed, not hung.has(name), side, toward)
 			if slot.is_empty():
-				fates[str(item["id"])] = CaveWebSeats.why_none(room)
+				PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room))
 				continue
 		elif fixed and seeded and not bool(item.get("by_hand", false)):
 			slot = PropSlots.tucked_slot(room, sides, item["at"], float(spec.get("footprint", 0.5)), taken)
@@ -454,7 +454,15 @@ static func each_hold_first(items: Array[Dictionary], order: Array[int]) -> void
 	for index: int in places.size():
 		order[places[index]] = firsts[index]
 
-static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary, fates: Dictionary = {}) -> Node3D:
+static func web_seat(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], webbed: Array[Vector3], share: bool, side: int, toward: String,
+		near: Vector3 = Vector3.INF) -> Dictionary:
+	var slot: Dictionary = CaveWebSeats.take(room, spec, taken, side, toward, near)
+	if slot.is_empty() and share:
+		slot = CaveWebSeats.take(room, spec, taken.filter(func(circle: Vector3) -> bool: return not webbed.has(circle)), side, toward, near)
+	return slot
+
+static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary, fates: Dictionary = {},
+		taken: Array[Vector3] = [], webbed: Array[Vector3] = [], unplaced: Array[String] = []) -> Node3D:
 	var name: String = str(item["prop"])
 	var kind: String = PropNames.kind_of(name)
 	var kind_spec: Dictionary = PropNames.kind_row(kind)
@@ -475,6 +483,13 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 		return null
 	var slot: Dictionary = {"position": resolved["position"], "yaw": resolved["yaw"], "side": resolved["side"], "exact": true, "hung": resolved["hung"]}
 	var spec: Dictionary = {"place": str(item["anchor"]), "pieces": pieces, "footprint": float(kind_spec.get("footprint", 0.5))}
+	var strung: bool = str(item["anchor"]) == "floor" and bool(kind_spec.get("holds", false)) and room != null and room.has_meta(CaveRoomField.SHELL)
+	if strung:
+		var seat_slot: Dictionary = web_seat(room, kind_spec, taken, webbed, true, -1, PropNames.side_of(name), resolved["position"])
+		if seat_slot.is_empty():
+			PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room))
+			return null
+		slot.merge(seat_slot, true)
 	var holder: Node3D = place(group, spec, "", PropLooks.tagged_slot(slot, item, room), room)
 	var extent: AABB = extent_of(holder)
 	if extent.size.y <= 0.0:
@@ -491,8 +506,24 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	holder.set_meta(ANCHOR_META, str(item["anchor"]))
 	if bool(resolved["hung"]):
 		holder.set_meta("hung", true)
-	PropAnchor.meet_the_rock(holder, str(item["anchor"]), room, group, float(item.get("facing", 0.0)))
+	if strung:
+		string_up(holder, slot, float(item["height"]))
+	else:
+		PropAnchor.meet_the_rock(holder, str(item["anchor"]), room, group, float(item.get("facing", 0.0)))
 	return holder
+
+static func string_up(holder: Node3D, slot: Dictionary, wanted: float) -> void:
+	var fitted: AABB = extent_of(holder)
+	var top: float = float(slot["hang_top"])
+	var tallest: float = top - float(slot.get("hang_clear", 0.0)) if top > 0.0 else RoomObjectView.COBWEB_HEIGHT
+	top = top if top > 0.0 else RoomObjectView.COBWEB_TOP
+	var drawn: float = minf(wanted, tallest)
+	holder.scale = Vector3.ONE * (drawn / fitted.size.y)
+	for child: Node in holder.get_children():
+		if child is Node3D:
+			(child as Node3D).position += Vector3(-fitted.get_center().x, (top - drawn) / holder.scale.y, -fitted.position.z)
+	holder.set_meta("extent", extent_of(holder))
+	holder.set_meta(STRUNG, true)
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:
 	for child: Node in holder.get_children():
@@ -501,6 +532,7 @@ static func fit_exact(holder: Node3D, extent: AABB) -> void:
 	holder.set_meta("extent", extent_of(holder))
 
 const ANCHOR_META: String = "anchor"
+const STRUNG: StringName = &"strung"
 const EXACT_PIECE_KEYS: Array[String] = ["dx", "dy", "dz", "yaw", "roll", "height", "width", "stretch", "centred"]
 
 const ROCK_KINDS: Array[String] = ["boulder"]
