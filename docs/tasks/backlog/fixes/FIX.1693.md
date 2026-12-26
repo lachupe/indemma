@@ -67,3 +67,12 @@ Blockers / unverified: <explicit, or none>
 cad6362d58 did not go into tonight's bake (reported by the session "Bake maintenance", not yet reproduced here). Beside the package's other branches test_stands_aloft_reading fails (96 != 93, 39 != 41),
 and test_cave_shell_ways and test_ground_ways break in stands_aloft: "'Sky' object has no attribute 'look_sky'" (their stand-in Sky).
 Next action: after tonight's landing merge main into fix/1693-1225, find why the two counts moved (a real change of rooms or an outdated number), give the stand-ins what stands_aloft reads, hand over again.
+
+## Cured 2026-12-26
+
+4331e2a1dddd49d0ef21113029303bd78b979ef7: the three failures reproduced on bake/nb-joint-1225 @ bc840ca423 and cured without waiting for its landing.
+- The counts were totals over the whole map: other branches added three tree rooms on the land and three in spaces, and took two from the closed tunnels. The fix itself still adds exactly 107061, 107062, 111431 and 111432 on both bases.
+  The test now holds the rule (an indoor room is aloft only under an open look_sky) and no totals; it turns red with the old rule and with no indoor rule at all.
+- The stand-in sky of test_ground_ways, which test_cave_shell_ways borrows, answers look_sky.
+On both bases OK: test_stands_aloft_reading, test_cave_shell_ways, test_ground_ways, test_way_placement; test_room_facts OK on its own base, one failure on the joint branch that is there without this fix too. No gate, no bake.
+found.json has to be refreshed with it: its list of aloft rooms lacks 107061 and 107062.
