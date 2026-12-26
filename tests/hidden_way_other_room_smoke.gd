@@ -22,7 +22,7 @@ func run() -> void:
 	check(cases.size() > 0, "the map has ways told openly on one side only")
 	var changed: Array[String] = []
 	var still_closed := 0
-	var unseen := 0
+	var bare: Array[String] = []
 	var opened := 0
 	for batch: Array in apart(cases):
 		policy.configure(map, {}, true)
@@ -37,21 +37,19 @@ func run() -> void:
 			policy.learn(one[0], one[1])
 		var found := pictures(batch, false)
 		for i: int in batch.size():
-			if before[i].size() == 1:
-				print("PROBE unseen %s %s %s" % [batch[i][0], batch[i][1], batch[i][2]])
-				unseen += 1
+			if before[i].is_empty():
+				bare.append("%s %s" % [batch[i][0], batch[i][1]])
 			if after[i] != before[i]:
-				print("PROBE %s %s gone %s new %s" % [batch[i][0], batch[i][2], str(before[i].filter(func(x: Variant) -> bool: return not x in after[i])), str(after[i].filter(func(x: Variant) -> bool: return not x in before[i]))])
 				changed.append("%s %s" % [batch[i][0], batch[i][1]])
 			if elsewhere[i] == before[i]:
 				still_closed += 1
 			if found[i] != before[i]:
 				opened += 1
-	check_eq(unseen, 0, "every walled side is pictured before the visit next door")
+	check_eq(bare.size(), 0, "every walled side is pictured before the visit next door, first: %s" % str(bare.slice(0, 8)))
 	check_eq(changed.size(), 0, "a visit next door changes nothing the walled side's own room sees, first: %s" % str(changed.slice(0, 8)))
 	check(still_closed < cases.size(), "seen from the other room the way is drawn as before")
 	check(opened > 0, "the found way is drawn from its own room")
-	print("hidden_way_other_room_smoke: %d walled sides, %d without a picture, %d changed by a visit next door, %d unchanged from the other room, %d opened once found" % [cases.size(), unseen, changed.size(), still_closed, opened])
+	print("hidden_way_other_room_smoke: %d walled sides, %d without a picture, %d changed by a visit next door, %d unchanged from the other room, %d opened once found" % [cases.size(), bare.size(), changed.size(), still_closed, opened])
 	draw.free()
 	policy.configure(map, {}, false)
 	end_test(0)
@@ -96,7 +94,7 @@ func pictures(cases: Array, from_other: bool) -> Array:
 	return out
 
 func picture(room: String, direction: String, edge: String, standing: String) -> Array:
-	var seen: Array = [["window", RoomWindows.open_outside(map, room, Grid.SIDES.find(direction))]]
+	var seen: Array = []
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, room)
@@ -121,6 +119,13 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 			for mesh: Node in way.find_children("*", "GeometryInstance3D", true, false):
 				if (mesh as Node3D).is_visible_in_tree():
 					seen.append(["way", str(mesh.name)])
+	var panes := 0
+	for window: Node in view.find_children("*", "MultiMeshInstance3D", false, false):
+		var glazed := (window as MultiMeshInstance3D).multimesh.mesh is QuadMesh and (window as MultiMeshInstance3D).multimesh.use_custom_data
+		if glazed and (window as Node3D).visible:
+			panes += (window as MultiMeshInstance3D).multimesh.instance_count
+	if panes > 0:
+		seen.append(["window", panes])
 	view.free()
 	seen.sort()
 	return seen

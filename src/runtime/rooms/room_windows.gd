@@ -35,7 +35,8 @@ static func inhabited(catalogue: MapCatalogue, id: String) -> bool:
 static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	if catalogue == null or catalogue.layout == null:
 		return false
-	if not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty() and not WayObject.reads_as_wall(catalogue, id, Grid.SIDES[side]):
+	if not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty() and not WayObject.reads_as_wall(catalogue, id, Grid.SIDES[side]) \
+			and not blind_to_way(catalogue, id, side):
 		return false
 	var neighbours: Array = catalogue.layout.beside(id, side)
 	if neighbours.is_empty():
@@ -45,6 +46,9 @@ static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool
 		if other_id != id and catalogue.room_table.has(other_id) and BakedRooms.look_sky(catalogue, other_id) == BakedRooms.OPEN:
 			return true
 	return false
+
+static func blind_to_way(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	return id in HouseDoor.walled_for(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]))
 
 static func reach_along() -> float:
 	return WINDOW_WIDTH * 0.9 + SHUTTER_GAP
@@ -91,12 +95,18 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 			if not wall_holds(facts, along, middle_y):
 				continue
 			var light: Color = WindowLight.pane(room.id, use, WindowLight.Floor.GROUND, "", "%d|%d" % [side, idx])
-			found.append({"side": side, "along": along, "at": normal * out + tangent * along + Vector3.UP * middle_y,
+			found.append({"side": side, "blind": blind_to_way(catalogue, room.id, side), "along": along, "at": normal * out + tangent * along + Vector3.UP * middle_y,
 				"yaw": atan2(normal.x, normal.z), "normal": normal, "tangent": tangent, "light": light, "sx": 1.0, "sy": 1.0})
 	return found
 
 static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var placements: Array[Dictionary] = slots(room, catalogue)
+	var blind := func(p: Dictionary) -> bool: return TypedRead.flag(p, "blind")
+	_stand(room, placements.filter(func(p: Dictionary) -> bool: return not blind.call(p)), PackedStringArray())
+	_stand(room, placements.filter(blind), PackedStringArray([room.id]) if room != null else PackedStringArray())
+
+static func _stand(room: MapRoomView, placements: Array[Dictionary], blind_rooms: PackedStringArray) -> void:
+	"""One run of windows; `blind_rooms` see it only while standing inside."""
 	var trim_xforms: Array[Transform3D] = []
 	for p: Dictionary in placements:
 		_add_window_trim(trim_xforms, Basis(Vector3.UP, TypedRead.num(p, "yaw")), p["at"], p["normal"], p["tangent"], 1.0, 1.0, true)
@@ -132,6 +142,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	frames.material_override = Palette.shade(MaterialLibrary.standard(Color(0.20, 0.15, 0.11), 0.85), Color.WHITE, 0.85, 0.0, Palette.DETAIL_TIMBER)
 	DrawReach.none(frames)
 	DrawReach.camera_end(frames, REACH)
+	InsideOnly.blind(frames, blind_rooms, true)
 	room.add_child(frames)
 	var panes: MultiMeshInstance3D = DrawReach.batch(pane_batch, FarLevels.bias_of(poses))
 	panes.name = "RoomWindowPanes"
@@ -139,10 +150,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	DrawReach.none(panes)
 	DrawReach.camera_end(panes, REACH)
 	WindowLight.follow_night(panes, laid)
+	InsideOnly.blind(panes, blind_rooms, true)
 	room.add_child(panes)
 	if not trim_xforms.is_empty():
 		var trim_mat: ShaderMaterial = Palette.shade(MaterialLibrary.standard(Color(0.23, 0.17, 0.12), 0.82), Color.WHITE, 0.85, 0.0, Palette.DETAIL_TIMBER)
-		add_batch(room, "RoomWindowShutters", MaterialLibrary.shapes().box(Vector3.ONE), trim_xforms, trim_mat)
+		add_batch(room, "RoomWindowShutters", MaterialLibrary.shapes().box(Vector3.ONE), trim_xforms, trim_mat, blind_rooms)
 
 static func warm_drawn() -> Array[Dictionary]:
 	var panes := MeshInstance3D.new()
@@ -168,7 +180,8 @@ static func _add_window_trim(out: Array[Transform3D], basis: Basis, at: Vector3,
 		var sh_basis: Basis = basis * Basis(Vector3.UP, yaw_open) * Basis.from_scale(Vector3(sw, h + 0.04, 0.08))
 		out.append(Transform3D(sh_basis, at + normal * (out_z + 0.03) + tangent * (sx_off * side_sign)))
 
-static func add_batch(room: MapRoomView, label: String, mesh: Mesh, xforms: Array[Transform3D], mat: Material) -> void:
+static func add_batch(room: MapRoomView, label: String, mesh: Mesh, xforms: Array[Transform3D], mat: Material,
+		blind_rooms := PackedStringArray()) -> void:
 	if xforms.is_empty():
 		return
 	var batch := MultiMesh.new()
@@ -182,4 +195,5 @@ static func add_batch(room: MapRoomView, label: String, mesh: Mesh, xforms: Arra
 	view.material_override = mat
 	DrawReach.none(view)
 	DrawReach.camera_end(view, REACH)
+	InsideOnly.blind(view, blind_rooms, true)
 	room.add_child(view)
