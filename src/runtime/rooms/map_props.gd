@@ -761,8 +761,11 @@ const CEILING_INTO: float = 0.15
 
 const MOUNTED_OFF: float = 0.25
 
+static func extent_kept(holder: Node3D) -> AABB:
+	return holder.get_meta("extent", AABB())
+
 static func mounted(holder: Node3D) -> bool:
-	var extent: AABB = holder.get_meta("extent", AABB())
+	var extent: AABB = extent_kept(holder)
 	return extent.size.y > 0.0 and (extent.position.y >= MOUNTED_OFF or holder.has_meta("seated"))
 
 static func floor_piece_in_air(room: MapRoomView, holder: Node3D, slot: Dictionary, radius: float) -> bool:

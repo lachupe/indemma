@@ -103,10 +103,13 @@ func _keyed(base: String, view: RoomObjectView, reads: int) -> String:
 	if reads & RoomObjectView.READ_OPENINGS:
 		key += "|o%s" % str(view.openings)
 	if reads & RoomObjectView.READ_MODEL:
-		key += "|m%d" % int(view.model != null)
+		key += "|m%d" % _model_state(view.model)
 	if reads & RoomObjectView.READ_TOP:
 		key += "|h%d|c%d" % [roundi(view.hang_top * 20.0), roundi(view.hang_clear * 20.0)]
 	return key
+
+static func _model_state(model: Mesh) -> int:
+	return 0 if model == null else 1 if KitLoad.is_stand_in(model) else 2
 
 func lay(view: RoomObjectView, prefab: Prefab) -> void:
 	view.shape_kind = prefab.shape_kind

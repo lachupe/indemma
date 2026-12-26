@@ -9,6 +9,7 @@ const SMOKE: Shader = preload("res://src/runtime/world/shaders/smoke_held.gdshad
 const FIRE: Shader = preload("res://src/runtime/world/shaders/fire_held.gdshader")
 const ICE: Shader = preload("res://src/runtime/world/shaders/ice_coat_held.gdshader")
 const LAMP: Shader = preload("res://src/runtime/world/shaders/lamp_glow.gdshader")
+const STAND_IN: Shader = preload("res://src/runtime/world/shaders/stand_in_held.gdshader")
 const HELD_AT: StringName = &"held_at"
 const TWIN: StringName = &"held_twin"
 const IS_TWIN: StringName = &"held_twin_self"
@@ -27,7 +28,7 @@ static func _hold_holders(node: Node, room: MapRoomView) -> void:
 static func hold(holder: Node3D, room: MapRoomView) -> void:
 	if room == null or room.miniature or not room.has_meta(CaveRoomField.SHELL) or not holder.has_meta("extent"):
 		return
-	var extent: AABB = holder.get_meta("extent")
+	var extent: AABB = MapProps.extent_kept(holder)
 	if not holder.has_meta("hung") and extent.position.y * holder.scale.y < MapProps.MOUNTED_OFF:
 		return
 	var top: Vector3 = extent.get_center()
@@ -45,7 +46,8 @@ static func warm_drawn() -> Array[Dictionary]:
 	var on: Array[String] = [ShaderWarmup.ON_KITS, ShaderWarmup.ON_WALKED]
 	return [{"piece": fire}, {"material": _twin(Palette.shade(null, Color.WHITE, 1.0)), "on": [Palette.SHADER.resource_path]},
 		{"material": _twin(plain), "on": on}, {"material": _twin(both), "on": on},
-		{"material": _twin(IceCoat.material(IceCoat.FLOOR_AMOUNT)), "on": on}]
+		{"material": _twin(IceCoat.material(IceCoat.FLOOR_AMOUNT)), "on": on},
+		{"material": _twin(StandInMesh.material()), "on": on}]
 
 static func _hold_under(node: Node, holder: Node3D, point: Vector3) -> void:
 	for child: Node in node.get_children():
@@ -89,6 +91,8 @@ static func _twin(material: Material) -> ShaderMaterial:
 		made = _copy(own, FIRE)
 	elif own != null and own.shader == IceCoat.SHADER:
 		made = _copy(own, ICE)
+	elif own != null and own.shader == StandInMesh.SHADER:
+		made = _copy(own, STAND_IN)
 	if made == null:
 		return null
 	if made != material:
