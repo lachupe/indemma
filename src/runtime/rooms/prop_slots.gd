@@ -790,7 +790,7 @@ const BANK: float = 3.0
 const MOORED_OUT: float = 3.1
 
 static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3],
-		rng: RandomNumberGenerator) -> Dictionary:
+		rng: RandomNumberGenerator, baked_moorings: Array = []) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var length: float = float(spec.get("length", 0.0))
 	var radius: float = float(spec.get("footprint", 0.5))
@@ -810,11 +810,19 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 			candidate["position"] = Vector3(at.x, level + DrawnGround.in_room(room, at), at.z)
 			candidate["afloat"] = room.id
 			return candidate
-	var found: Array[Dictionary] = moorings(catalogue, room.id)
-	if found.is_empty():
+	var choice: Array[Dictionary] = []
+	if not baked_moorings.is_empty():
+		for entry: Variant in baked_moorings:
+			if entry is Dictionary:
+				choice.append(entry as Dictionary)
+	else:
+		var found: Array[Dictionary] = moorings(catalogue, room.id)
+		if found.is_empty():
+			return {}
+		var best: int = int(found[0]["rank"])
+		choice = found.filter(func(entry: Dictionary) -> bool: return int(entry["rank"]) == best)
+	if choice.is_empty():
 		return {}
-	var best: int = int(found[0]["rank"])
-	var choice: Array[Dictionary] = found.filter(func(entry: Dictionary) -> bool: return int(entry["rank"]) == best)
 	shuffle(choice, rng)
 	var near: float = ActiveArea.WAY_HALF + length * 0.5 + 0.2
 	var far: float = maxf(near, half - length * 0.5 - 0.2)
@@ -826,14 +834,23 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 		var out := Vector3(offset.x, 0.0, -offset.y)
 		var along := Vector3(-out.z, 0.0, out.x)
 		var reach: float = rng.randf_range(near, far)
-		var first_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
+		var signs: Array[float] = []
+		var raw_signs: Array = TypedRead.arr(mooring, "signs")
+		if raw_signs.is_empty():
+			var first_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
+			signs = [first_sign, -first_sign]
+		else:
+			for s_val: Variant in raw_signs:
+				signs.append(float(s_val))
+			if signs.size() > 1 and rng.randf() < 0.5:
+				signs.reverse()
 		var first_yaw: float = facing(along) + (PI if rng.randf() < 0.5 else 0.0)
-		for idx: int in range(2):
-			var dir_sign: float = first_sign if idx == 0 else -first_sign
+		for idx: int in range(signs.size()):
+			var dir_sign: float = signs[idx]
 			var point: Vector3 = out * (half + MOORED_OUT) + along * reach * dir_sign
 			var yaw: float = first_yaw if idx == 0 else facing(along) + (PI if rng.randf() < 0.5 else 0.0)
 			var candidate := {"position": Vector3(point.x, float(mooring["level"]), point.z), "yaw": yaw, "side": -1,
-				"afloat": str(mooring["across"])}
+				"afloat": str(mooring.get("across", ""))}
 			var clear: float = _water_clearance(candidate, spec, taken)
 			if clear >= 0.0:
 				return candidate
@@ -955,12 +972,6 @@ static func moorings(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 				or not layout.cell_free(MapLayout.WORLD, cell) or not LandClasses.is_boat_water(LandRead.land_kind(layout, cell)):
 			continue
 		result.append({"side": side, "rank": 2, "level": layout.ground.at_cell(cell) - own, "across": ""})
-	var declared: Array = TypedRead.arr(BakedRooms.record(catalogue, id, "waterfront"), "water_sides")
-	for side_name: Variant in declared:
-		var side: int = Grid.SIDES.find(str(side_name))
-		if side < 0 or result.any(func(entry: Dictionary) -> bool: return int(entry["side"]) == side):
-			continue
-		result.append({"side": side, "rank": 3, "level": water_of(layout, id) - layout.ground.room_floor(id), "across": id})
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))
 	return result
 

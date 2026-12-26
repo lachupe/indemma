@@ -103,9 +103,15 @@ func run() -> void:
 	var instance_view := MapRoomView.new()
 	instance_view.id = "40"
 	instance_view.deck_front = instance_quay
-	var declared_slot: Dictionary = PropSlots.water_slot(instance_view, catalogue, spec, [], rng)
-	check(not declared_slot.is_empty() and absf(Vector3(declared_slot["position"]).z) > Grid.SIZE * 0.5,
-		"A quay with declared water_sides moors beyond its water edge even without an adjacent water room")
+	var no_fallback: Dictionary = PropSlots.water_slot(instance_view, catalogue, spec, [], rng)
+	check(no_fallback.is_empty(),
+		"Without an adjacent water room or baked frame-land mooring, PropSlots.moorings has no fallback")
+
+	var baked_moorings: Array = [{"side": 3, "level": -1.2, "signs": [1]}]
+	var baked_slot: Dictionary = PropSlots.water_slot(instance_view, catalogue, spec, [], rng, baked_moorings)
+	var baked_pos: Vector3 = Vector3(baked_slot.get("position", Vector3.ZERO))
+	check(not baked_slot.is_empty() and absf(baked_pos.y - (-1.2)) < 0.001 and baked_pos.z > Grid.SIZE * 0.5 and baked_pos.x < 0.0,
+		"A baked frame-land mooring places the boat at water-surface height on the wet half only")
 
 	check(OverlaySchema.patch_error({"boat_ashore": true}).is_empty()
 		and not OverlaySchema.patch_error({"boat_ashore": "yes"}).is_empty(),

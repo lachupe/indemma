@@ -234,7 +234,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			if floats:
 				slot = PropSlots.floating_slot(room, catalogue, sides, spec, taken, rng, toward, item.get("at", []))
 			elif place_kind == "water":
-				slot = PropSlots.water_slot(room, catalogue, spec, taken, rng)
+				slot = PropSlots.water_slot(room, catalogue, spec, taken, rng, TypedRead.arr(item, "moorings"))
 			elif item.has("strewn"):
 				slot = PropAmounts.strewn_on_holds(room, sides, spec, taken, item, key, spaced_memo, [catalogue, overlay] if ceiling_named(catalogue, room, items, spec, item, spaced_memo) else [])
 			elif centred:

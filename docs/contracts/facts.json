@@ -19876,19 +19876,20 @@
   {
    "id": "props.moored_boat",
    "stage": "props",
-   "sees": "whether a boat (from reading, word rules, contents or flags) on a waterfront (dock, pier, jetty, quay, wharf, landing) with at least one declared water_side floats in the water (`boat_afloat`) instead of standing on land (`boat`): decided once in the props bake (bake/props/decide.py moored_waterfront), overridden ashore only by explicit `boat_ashore: true`, skipped for roofed rooms, vessel rooms, and waterfronts with no water_sides; the client only draws `boat_afloat` through PropSlots.water_slot (falling back to declared water_sides when no adjacent water room exists)",
-   "owner": "bake/props/decide.py",
-   "record": "props_room baked_props (kind boat_afloat)",
+   "sees": "whether a boat (from reading, word rules, contents or flags) on an unroofed waterfront (dock, pier, jetty, quay, wharf, landing) with declared water_sides floats in the water (`boat_afloat`) instead of standing on land (`boat`): decided in the bake (bake/props/moorings.py resolve_overlay_moorings) only where real water lies beside the room — an adjacent water-terrain room, or baked frame_land.bin water all along the mooring spot at its water surface height; overridden ashore by explicit `boat_ashore: true`, and kept as `boat` whenever no real water spot exists. The client draws `boat_afloat` with no declared-side fallback",
+   "owner": "bake/props/moorings.py",
+   "record": "overlay.var baked_props (kind boat_afloat and optional frame-land moorings)",
    "readers": [
     "src/runtime/rooms/map_props.gd",
     "src/runtime/rooms/prop_slots.gd"
    ],
    "shadows": [],
    "guards": [
+    "tests/test_moored_waterfront.py",
     "tests/test_props_bake.py",
     "tests/waterfront_boat_smoke.gd"
    ],
-   "drawn_check": "tests/waterfront_boat_smoke.gd (moored vessel/boat afloat beyond water edge, declared water_side mooring without water room, crowded fallback, OverlaySchema boat_ashore flag)",
+   "drawn_check": "tests/waterfront_boat_smoke.gd (moored vessel/boat afloat beyond water edge, baked frame-land mooring at water surface height on wet half only, no fallback without real water, OverlaySchema boat_ashore flag)",
    "ticket": "FEAT.633",
    "state": "settled"
   }

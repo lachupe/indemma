@@ -41,6 +41,7 @@ def produce(map_path, input_dir, out, props, people, front, shell, project=PROJE
     from bake.layout_py import land_input, overlay_bake
     from bake.layout_py import map_layout as ml
     from bake.layout_rooms import solve
+    from bake.props import moorings
     from bake.ways import way_records
     try:
         ends = way_records.game_ends(input_dir)
@@ -51,6 +52,7 @@ def produce(map_path, input_dir, out, props, people, front, shell, project=PROJE
     land = land_input.of_step(MODE, input_dir, ends=ends, people=people, front=front, shell=shell)
     made = solve.lay_out(map_path, land.people, props, solve.PROPS_LAYER, project, land)
     ml.put(made.state.layout, "framed_sides", framed)
+    moorings.resolve_overlay_moorings(made.state.layout, made.state.catalogue, made.state.overlay, input_dir)
     state = baked(made)
     overlay_bake.write(made.state.overlay, made.state.catalogue, out, solve.PROPS_LAYER)
     return state

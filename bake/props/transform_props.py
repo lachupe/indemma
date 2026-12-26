@@ -163,7 +163,7 @@ def export(tx, got, say=print):
     return report.get("rooms baked", 0)
 
 
-layout_fields = ("props", "add", "suppress", "environment", "sky")
+layout_fields = ("props", "add", "suppress", "environment", "sky", "waterfront", "boat_ashore")
 input_fields = {"reading": ("key", "props", "features", "exits")}
 STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
             wakes=wakes, reads_piece=reads_piece, INDEXES=INDEXES, layout_fields=layout_fields, input_fields=input_fields)

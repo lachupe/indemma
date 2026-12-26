@@ -1154,7 +1154,7 @@ static func exact_hand_error(line: Dictionary) -> String:
 	return ""
 
 const BAKED_KEYS: Array[String] = ["prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make",
-	"size", "state", "also", "amount", "on", "faded", "few"]
+	"size", "state", "also", "amount", "on", "faded", "few", "moorings"]
 const BAKED_AMOUNTS: Array[String] = ["one", "few", "many", "covers", "littered"]
 
 static func valid_baked(entry: Variant) -> bool:
