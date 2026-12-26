@@ -10,11 +10,12 @@ verification: {"scenario": "each closed water side over an empty cell has its gr
 topic_plan: "self"
 fast_check: "python3 tests/test_empty_banks.py"
 deep_check: "python3 tools/low_banks.py on the next kept bake"
-implementers: ["Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"]
 stage: "in-progress"
 branch: "claude/fix-1895-1890-water-course-fa5a6d"
 worktree: "perf-outdoor-shaders-1226-8df02f"
 assignment: {"session": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-outdoor-shaders-1226-8df02f", "branch": "claude/fix-1895-1890-water-course-fa5a6d", "started": "2026-12-26T18:06:53Z"}
+implementers: ["Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
+review: {"reviewer": "independent subagent a08ee442", "model": "claude-opus", "day": "2026-12-26", "sha": "f65812f71236", "verdict": "land", "check": ["test_mountain_banks.py", "test_mountain_native.py"], "remaining": "Part only, no Fixes line: shallow streams have banks and banks no longer fill the ground round lower rooms. Most of the 36 listed sides stay; the whole-map count and 264 W / 266 S need the next bake. No test asserts that _window() passes rooms= or fine_stamp() uses banked_rivers(); bake/folders.json's reason for land importing bake.water.marsh omits the new use.", "source": "LAND as part, nothing blocking: no other storey caps (rooms are those stamped on storey 0, no decks or aloft); the water's edge holds, land behind it toward a lower room can lie under the water. Landing gate on this SHA red only on the two known from 1226d (props_smoke 7 trees_1119, test_look_ahead 9).", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 ---
 
 # FIX.1890 — Empty land beside a river stands under the water (closed sides over empty cells)
@@ -73,3 +74,15 @@ It is not the cap and not the part-raise: it is how the measurement put the fiel
 ## Cause 1 taken as a part, 2026-12-26 (claude/fix-1890-mountain-banks-fa5a6d @ f65812f712; replaces 'WIP, not to be landed')
 
 The lead takes the shallow stream banks as a part. 264 west and 266 south read as newly low only because the measurement added the field change to a final grid the surface stage had already cut: in the field itself 264 west has land 46.31 over water 36.00, 266 south 36.16 and 35.62 over 31.75. The large falls lie away from the river's edge, toward the lower rooms. Look again after the next bake: 264 west, 266 south, 262 south, 16335 west, 16454 north, 8210, 8553 beside 8512, 263 beside 717, 16434, and the counts of tools/low_banks.py (kept bake 20261226-023043: 71 closed sides low).
+
+## Independent review 2026-12-26 · f65812f71236 · independent subagent a08ee442
+
+- reviewer: independent subagent a08ee442
+- model: claude-opus
+- day: 2026-12-26
+- sha: f65812f71236
+- verdict: land
+- check: test_mountain_banks.py, test_mountain_native.py
+- remaining: Part only, no Fixes line: shallow streams have banks and banks no longer fill the ground round lower rooms. Most of the 36 listed sides stay; the whole-map count and 264 W / 266 S need the next bake. No test asserts that _window() passes rooms= or fine_stamp() uses banked_rivers(); bake/folders.json's reason for land importing bake.water.marsh omits the new use.
+- source: LAND as part, nothing blocking: no other storey caps (rooms are those stamped on storey 0, no decks or aloft); the water's edge holds, land behind it toward a lower room can lie under the water. Landing gate on this SHA red only on the two known from 1226d (props_smoke 7 trees_1119, test_look_ahead 9).
+- recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
