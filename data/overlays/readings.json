@@ -5953,8 +5953,8 @@
 			"curated": true,
 			"suppress": ["workbench"],
 			"hand": [
-				{"prop": "shelf", "pieces": ["fornost_writing_desk"], "anchor": "floor", "at": [-2.1, 2.4], "facing": 0.0, "height": 1.0457, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 3916 The Writing Room): \"most of the people in the room are sitting at special writing-tables, copying the works of long dead masters.\""},
-				{"prop": "shelf", "pieces": ["fornost_writing_desk"], "anchor": "floor", "at": [1.1, 2.4], "facing": 0.0, "height": 1.0457, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 3916 The Writing Room): second scholar writing-table clear of east door and south hidden door."}
+				{"prop": "shelf", "pieces": ["fornost_writing_desk"], "anchor": "floor", "at": [-4.2, 5.4], "facing": 180.0, "height": 1.0457, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 3916 The Writing Room): \"most of the people in the room are sitting at special writing-tables, copying the works of long dead masters.\""},
+				{"prop": "shelf", "pieces": ["fornost_writing_desk"], "anchor": "floor", "at": [2.2, 5.4], "facing": 180.0, "height": 1.0457, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 3916 The Writing Room): second scholar writing-table clear of east door and south hidden door."}
 			],
 			"note": "Fornost F8: The Writing Room (3916) scholar writing-tables along the north side, suppressing generic workbench and preserving east and south hidden exits."
 		},
@@ -5962,7 +5962,7 @@
 			"curated": true,
 			"suppress": ["workbench"],
 			"hand": [
-				{"prop": "shelf", "pieces": ["fornost_alchemist_bench"], "anchor": "floor", "at": [0.0, -0.5], "facing": 0.0, "height": 1.414, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 95679 The Alchemist's Workroom): \"strangely shaped bottles, flasks and containers fill the large workbench in the centre of the room. some contain boiling liquids in all different colours.\""}
+				{"prop": "shelf", "pieces": ["fornost_alchemist_bench"], "anchor": "floor", "at": [0.0, -1.2], "facing": 0.0, "height": 1.414, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 95679 The Alchemist's Workroom): \"strangely shaped bottles, flasks and containers fill the large workbench in the centre of the room. some contain boiling liquids in all different colours.\""}
 			],
 			"note": "Fornost F8: The Alchemist's Workroom (95679) central workbench crowded with colourful flasks, vials and bronze alembic, suppressing generic workbench."
 		},
@@ -5970,10 +5970,10 @@
 			"curated": true,
 			"suppress": ["shelf"],
 			"hand": [
-				{"prop": "apothecary_shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [3.25, 3.8], "facing": 270.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): \"the room has the obvious furniture: shelves, shelves and more shelves, packed with books and scrolls.\""},
-				{"prop": "apothecary_shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [3.25, -3.8], "facing": 270.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): east-wall packed library bookcase."},
-				{"prop": "apothecary_shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [0.0, 7.25], "facing": 0.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): north-wall packed library bookcase."},
-				{"prop": "apothecary_shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [0.0, -7.25], "facing": 180.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): south-wall packed library bookcase."}
+				{"prop": "shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [6.8, 3.8], "facing": 270.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): \"the room has the obvious furniture: shelves, shelves and more shelves, packed with books and scrolls.\""},
+				{"prop": "shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [6.8, -3.8], "facing": 270.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): east-wall packed library bookcase."},
+				{"prop": "shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [0.0, 7.25], "facing": 180.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): north-wall packed library bookcase."},
+				{"prop": "shelf", "pieces": ["fornost_library_bookcase"], "anchor": "floor", "at": [0.0, -7.25], "facing": 0.0, "height": 2.62, "tint": "none", "evidence": "by hand: FEAT.633 (Fornost F8, 17890 Among the Bookshelves): south-wall packed library bookcase."}
 			],
 			"note": "Fornost F8: Among the Bookshelves (17890) tall packed library bookcases along east, north and south walls, keeping west continuation to 17891 and down stair clear."
 		}

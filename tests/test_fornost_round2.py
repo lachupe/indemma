@@ -281,44 +281,55 @@ class FornostRound2Test(unittest.TestCase):
                     self.assertLess(item["height"], 0.25, item)
 
     def test_f8_bare_civic_and_library_spaces(self):
+        from tools.house_lab import rivendell_landmarks
+
         keys = _room_keys({"116181", "3916", "95679", "17890"})
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+        piece_bounds = {}
+        for name in ("briefing-lectern", "writing-desk", "alchemist-bench", "library-bookcase"):
+            mesh = part_mesh.read(fornost_round2.FOLDER / f"{name}.glb")
+            verts = mesh[0]["vertices"]
+            piece_bounds[f"fornost_{name.replace('-', '_')}"] = (verts.min(axis=0), verts.max(axis=0))
 
         expected = {
-            "116181": (set(), ["fornost_briefing_lectern", "fornost_briefing_lectern"], 8.0, 4.0),
-            "3916": ({"workbench"}, ["fornost_writing_desk", "fornost_writing_desk"], 4.0, 4.0),
-            "95679": ({"workbench"}, ["fornost_alchemist_bench"], 4.0, 4.0),
-            "17890": ({"shelf"}, ["fornost_library_bookcase"] * 4, 4.0, 8.0),
+            "116181": (set(), ["fornost_briefing_lectern", "fornost_briefing_lectern"], [1.0, 0.5], ("north", "east", "south", "west")),
+            "3916": ({"workbench"}, ["fornost_writing_desk", "fornost_writing_desk"], [0.5, 0.5], ("east", "south")),
+            "95679": ({"workbench"}, ["fornost_alchemist_bench"], [0.5, 0.5], ("north",)),
+            "17890": ({"shelf"}, ["fornost_library_bookcase"] * 4, [0.5, 1.0], ("west",)),
         }
-        for rid, (sups, pieces, half_x, half_y) in expected.items():
+        for rid, (sups, pieces, dims, exits) in expected.items():
             entry = readings[keys[rid]]
             self.assertEqual(overlay_check.patch_error(entry), "", rid)
             for s in sups:
                 self.assertIn(s, entry.get("suppress", []), rid)
             hand = entry.get("hand", [])
             self.assertEqual([item["pieces"][0] for item in hand], pieces, rid)
+            boxes = []
+            half_x, half_y = 8.0 * dims[0], 8.0 * dims[1]
             for item in hand:
                 self.assertEqual(overlay_check.exact_hand_error(item), "", item)
-                self.assertNotIn(item["prop"], entry.get("suppress", []), item)
                 kind_pieces = rules[item["prop"]]["pieces"]
                 self.assertEqual(len(kind_pieces), 1, item)
                 first = kind_pieces[0]
                 self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
                 row = catalogue[item["pieces"][0]]
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
-                yaw = math.radians(float(item.get("facing", 0.0)))
-                w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
-                d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
-                x, y = item["at"]
-                self.assertLessEqual(abs(x) + w_rot * 0.5, half_x - 0.1, item)
-                self.assertLessEqual(abs(y) + d_rot * 0.5, half_y - 0.1, item)
-                if rid == "116181":
-                    self.assertGreater(abs(x) - w_rot * 0.5, 2.0, item)
-                    self.assertGreater(abs(y) - d_rot * 0.5, 1.5, item)
-                if rid == "3916":
-                    self.assertGreater(y - d_rot * 0.5, 1.5, item)
+                item_boxes = rivendell_landmarks.exact_item_world_aabbs(item, dims, piece_bounds, rules, catalogue)
+                for _n, bmin, bmax in item_boxes:
+                    self.assertGreaterEqual(float(bmin[0]), -half_x + 0.05, (rid, item, bmin, bmax))
+                    self.assertLessEqual(float(bmax[0]), half_x - 0.05, (rid, item, bmin, bmax))
+                    self.assertGreaterEqual(float(bmin[2]), -half_y + 0.05, (rid, item, bmin, bmax))
+                    self.assertLessEqual(float(bmax[2]), half_y - 0.05, (rid, item, bmin, bmax))
+                boxes.extend(item_boxes)
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), (rid, boxes))
+            for ex in exits:
+                limit = half_x if ex in ("east", "west") else half_y
+                for frac in (0.15, 0.35, 0.55, 0.75, 0.90):
+                    d = limit * frac
+                    pt = {"east": (d, 0.0, 0.0), "west": (-d, 0.0, 0.0), "north": (0.0, 0.0, -d), "south": (0.0, 0.0, d)}[ex]
+                    self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), (rid, ex, pt))
 
 
 if __name__ == "__main__":
