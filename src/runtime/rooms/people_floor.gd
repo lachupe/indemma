@@ -6,8 +6,8 @@ const EDGE_SLACK: float = 0.001
 
 static func measured(view: MapRoomView) -> ActiveArea:
 	var kept: Array = view.get_meta(META, [])
-	if kept.size() == 2 and str(kept[0]) == view.id:
-		return kept[1]
+	if kept.size() == 3 and str(kept[0]) == view.id and kept[1] == RoomArea.of(view):
+		return kept[2]
 	return keep(view, record_of(view))
 
 static func keep(view: MapRoomView, record: Dictionary) -> ActiveArea:
@@ -17,7 +17,7 @@ static func keep(view: MapRoomView, record: Dictionary) -> ActiveArea:
 		var area := ActiveArea.zoned(PlayZone.outline_of(record), today.stand, 1.0, [])
 		if area.in_zone(today.stand):
 			found = area
-	view.set_meta(META, [view.id, found])
+	view.set_meta(META, [view.id, today, found])
 	return found
 
 static func record_of(view: MapRoomView) -> Dictionary:
@@ -29,11 +29,13 @@ static func record_of(view: MapRoomView) -> Dictionary:
 
 static func takes(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = measured(view)
-	if area != null:
-		return area.in_zone(local) or area.zone_edge(local) <= EDGE_SLACK
-	var most: float = Grid.SIZE * ActiveArea.INDOOR_SHARE * 0.5 + EDGE_SLACK
-	return absf(local.x) <= most and absf(local.z) <= most and RoomArea.of(view).takes(local)
+	if area == null:
+		return RoomArea.of(view).takes(local)
+	return area.in_zone(local) or area.zone_edge(local) <= EDGE_SLACK
 
 static func hold(view: MapRoomView, local: Vector3, margin: float) -> Vector3:
 	var area: ActiveArea = measured(view)
-	return local if area == null or takes(view, local) else area.clamp_in(local, margin)
+	if area == null or takes(view, local):
+		return local
+	var held: Vector3 = area.clamp_in(local, margin)
+	return held if takes(view, held) else Vector3(area.stand.x, local.y, area.stand.z)

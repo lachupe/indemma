@@ -287,7 +287,12 @@ def land_rooms(reader):
         hand = reader.get("entry", input_view.LAYOUT_ROOM + key) or {}
         placed = hand.get("place", {}).get("spot:player")
         yield LandRoom(rid, survey[key], (east, north), height, size, float(heights[rid]["floor"]),
-                       tuple(placed["at"][:2]) if placed else (0.0, 0.0), ways_of(facts["sides"], (east, north), size), deep, bool(placed))
+                       stand_of(placed), ways_of(facts["sides"], (east, north), size), deep, bool(placed))
+
+
+def stand_of(placed):
+    """The hand's `spot:player`, east and north of the room's middle, as (x, z)."""
+    return (float(placed["at"][0]), -float(placed["at"][1])) if placed else (0.0, 0.0)
 
 
 def records(reader, limits=LIMITS):

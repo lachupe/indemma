@@ -64,7 +64,7 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_the_land_step_is_the_recipes_and_no_other_step_runs_the_land_bake(self):
         land = self.recipe_of("5", "release-land", out_of("5"))
-        self.assertEqual(self.every[5][:2], [recipe.heights_command(MAP, out_of("5h"), store_paths.arda()), land])
+        self.assertEqual(self.every[5], [recipe.heights_command(MAP, out_of("5h"), store_paths.arda()), land])
         self.assertEqual(self.steps[7], ["python3", "-m", "bake.edge_land.answered_sides", "--map=" + MAP, "--out=" + out_of("7")])
         self.assertEqual([words for commands in self.every.values() for words in commands if recipe.WORLD_BAKE in words], [land])
         self.assertEqual([words for commands in self.every.values() for words in commands if recipe.HEIGHTS_BAKE in words], self.every[5][:1])

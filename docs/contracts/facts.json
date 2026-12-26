@@ -6039,7 +6039,7 @@
   },
   {
    "id": "people.floor",
-   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), else today's active area within nine tenths of the room's drawn size; scenery keeps the active area",
+   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), else today's active area; scenery keeps the active area",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/people_floor.gd:takes",
    "record": "data/world/people_floors.json rooms[].zone (bake/people_floor.py, step 8p, from the fine land heights; in the drawn room's own units, 16 across)",

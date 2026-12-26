@@ -736,7 +736,6 @@ func measured_floors() -> void:
 	var place := Place.new(Floor.new("a measured floor", 16.0, 16.0))
 	await measured_ledge(view, place)
 	await measured_flat(view, place)
-	await half_size_room(view)
 	await stretched_ledge(view, "a half-size land room", Vector2(0.5, 0.5), Vector2(1.5, 3.6))
 	await stretched_ledge(view, "an oblong land room", Vector2(1.0, 0.5), Vector2(6.0, 1.5))
 	view.queue_free()
@@ -785,20 +784,6 @@ func measured_flat(view: MapRoomView, place: Place) -> void:
 	check(PeopleFloor.measured(view) == null, "a record that misses the stand point is not used")
 	check(outside_area(view, missed).is_empty(), "and today's area holds: %s" % [outside_area(view, missed)])
 	await close(missed)
-
-func half_size_room(view: MapRoomView) -> void:
-	view.scale = Vector3(0.5, 1.0, 0.5)
-	var place := Place.new(Floor.new("a half-size indoor room", 8.0, 8.0))
-	var half: float = Grid.SIZE * 0.5
-	var today: ActiveArea = ActiveArea.inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), ActiveArea.every_side())
-	var occupants: RoomOccupants = await stood_on(view, today, {}, place, people(MANY, "standing"))
-	var off: Array[Vector3] = beyond(view, occupants, OPEN_HALF, OPEN_HALF)
-	check(off.is_empty(), "%s: everyone is inside nine tenths of it: %s" % [place.ground.label, off])
-	var none: Array[Vector3] = []
-	check(today.takes(Vector3(0.0, 0.0, 7.5)) and not FigureFloor.allows(view, view.to_global(Vector3(0.0, 0.0, 7.5)), 0.3, none, none,
-		view.global_transform.affine_inverse()), "the way out is no floor for people past nine tenths")
-	await close(occupants)
-	view.scale = Vector3.ONE
 
 func stretched_ledge(view: MapRoomView, label: String, stretch: Vector2, ledge: Vector2) -> void:
 	view.scale = Vector3(stretch.x, 1.0, stretch.y)

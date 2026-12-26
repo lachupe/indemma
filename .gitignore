@@ -110,6 +110,7 @@ data/mapedit_requests/
 /data/world/paint_classes.bin
 /data/world/paint_ways.bin
 /data/world/people.var
+/data/world/people_floors.var
 /data/world/planes_faces.json
 /data/world/play_zones.var
 /data/world/reading_targets.json

@@ -114,6 +114,14 @@ class PeopleFloorTest(unittest.TestCase):
                          {"none": people_floor.DEEP_STAND})
 
 
+class HandSpotTest(unittest.TestCase):
+    def test_the_hands_spot_is_east_and_north_and_the_floor_is_measured_from_there(self):
+        stand = people_floor.stand_of({"at": [2.0, 5.0]})
+        self.assertEqual((stand, people_floor.stand_of(None)), ((2.0, -5.0), (0.0, 0.0)))
+        zone = people_floor.floor_of(lambda xs, zs: np.where(np.abs(zs) < 1.0, -6.0, 0.0), SIZE, 0.0, stand, [])["zone"]
+        self.assertLess(max(z for _, z in zone), 0.0)
+
+
 class RoomUnitsTest(unittest.TestCase):
     HALF_SIZE, ONE_AND_A_HALF, OBLONG = (8.0, 8.0), (24.0, 24.0), (16.0, 8.0)
 
