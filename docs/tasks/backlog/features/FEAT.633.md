@@ -809,3 +809,7 @@ The user, on the side-by-sides of barn 2389 and farmhouse 11009 (feat/outer-home
 ## Looks chosen by the user, 25 Dec
 
 Beorn's hall: look A, board roof (asked which look, the user: "A"). The Stoor village: the user, shown three looks of Men's houses: "Stoor village is hobbit"; those looks are void, its built rooms are hobbit by the hand's word.
+
+## Graphics, house detail slice only, 2026-12-26
+
+The user asked for Low, Medium and High on both kits and said 'Keep the house colours as they are.' On feat/house-detail-tiers-1225 the first review of a6716ac6ea held the getter guard, null-tolerant test and changed coat. Replaced with startup and live renderer writes, tests of delivered levels and the original paint mix. Eave moss localized. Two independent fresh reviews of e272c03585 by housecheck (GPT-6.3 Astra medium) and housefinal (GPT-6.3 Astra high) returned LAND, naming graphics_settings_smoke. These checks cover only this slice, not the wider House Kit assignment.
