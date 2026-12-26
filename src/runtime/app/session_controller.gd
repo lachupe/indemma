@@ -224,7 +224,7 @@ func setup_link() -> void:
 	ports.ui.add_node(important_log)
 	important_log.listen(ports.session.link_now())
 	ports.ui.add_node(auto_commands)
-	auto_commands.write = console.write_log_note
+	auto_commands.write = console.write_auto
 	sink.auto_commands = auto_commands
 	quiet.note = sink.note_auto
 	var auto_gate: SessionGate = ports.session.gate

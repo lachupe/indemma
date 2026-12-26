@@ -23,6 +23,8 @@ const MARKS_REPORT: String = "highlights-migration-report.txt"
 const MARKS_HEADING: String = "# Marks, from highlights.txt (FEAT.456): the last matching mark wins, so these stand in the opposite order"
 const LOG_RULES: String = "log-rules.json"
 const MARK_LEVELS: String = "rules-migrated-feat456-levels"
+const MARK_SPELL_WORDS: String = "rules-migrated-fix1971"
+const SPELL_WORDS_RULE: String = "^#action >spell\\d+ \\^&1 utters the &2 '([^']+)'=#print\\s+\\(spell: [^)]+\\)$"
 const LEVELS_REPORT: String = "log-rules-migration-report.txt"
 const LEVELS_HEADING: String = "# Log levels, from log-rules.json (FEAT.456): the last matching rule wins"
 const MOST_CHOICES: int = 16
@@ -158,6 +160,7 @@ static func run(root: String) -> PackedStringArray:
 	said.append_array(migrate_prompt_keys(root))
 	said.append_array(migrate_view_key(root))
 	said.append_array(migrate_modes(root))
+	said.append_array(migrate_spell_words(root))
 	said.append_array(migrate_highlights(root))
 	said.append_array(migrate_log_rules(root))
 	return said
@@ -212,6 +215,19 @@ static func prompt_lines(lines: PackedStringArray) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for line: String in lines:
 		out.append(prompt_line_of(line))
+	return out
+
+static func migrate_spell_words(root: String) -> PackedStringArray:
+	return config_pass(root, MARK_SPELL_WORDS, without_spell_words,
+		"the spell words rules dropped: the Log names a cast's spell itself")
+
+static func without_spell_words(lines: PackedStringArray) -> PackedStringArray:
+	var rule: RegEx = RegEx.create_from_string(SPELL_WORDS_RULE)
+	var out: PackedStringArray = []
+	for line: String in lines:
+		var found: RegExMatch = rule.search(line.strip_edges())
+		if found == null or Spells.by_words(found.get_string(1)).is_empty():
+			out.append(line)
 	return out
 
 static func migrate_view_key(root: String) -> PackedStringArray:

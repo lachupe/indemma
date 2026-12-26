@@ -141,6 +141,14 @@ func run() -> void:
 		end_test(1)
 		return
 	check(Collector.describe(target) == "examining the hardened ranger", "its look is said by the creature's name: %s" % Collector.describe(target))
+	check(not console.auto_shown(), "the automatic lines are left out of the Log until the player asks")
+	var quiet_log: int = console.lines_of("log").size()
+	var quiet_autos: AutoCommands = app.session_controller.auto_commands
+	quiet_autos.note("look", AutoCommands.SOURCE_LOOT)
+	check(console.lines_of("log").size() == quiet_log and "\n".join(console.lines_of("main")).contains("· look (auto: loot dialog)"),
+		"the line is in the Transcript and not in the Log")
+	console.set_auto_shown("", true)
+	check(console.lines_of("log").size() == quiet_log + 1, "switched on, the Log brings back the lines already written")
 	var log_before: int = console.lines_of("log").size()
 	link.sent.clear()
 	collector.ask(target)
@@ -398,13 +406,15 @@ func log_filter() -> void:
 
 	# The settings: kept, and taken back.
 	var kept: Dictionary = console.auto_filter_settings()
-	check(kept == {"all": true, "hidden": ["inventory window"]}, "kept for the settings file: %s" % [kept])
+	check(kept == {"in_log": true, "hidden": ["inventory window"]}, "kept for the settings file: %s" % [kept])
 	check(app.settings.saved().get("log_auto") == kept, "in the user settings: %s" % [app.settings.saved().get("log_auto")])
 	console.restore_auto_filter({})
-	check(count_in(log_tab(), "(auto: inventory window)") > 0, "no setting shows them all")
+	check(count_in(log_tab(), "(auto: ") == 0, "no setting leaves them all out")
+	console.restore_auto_filter({"all": true, "hidden": []})
+	check(count_in(log_tab(), "(auto: ") == 0, "the old setting, a default and no choice, leaves them out too")
 	console.restore_auto_filter(JSON.parse_string(JSON.stringify(kept)))
 	check(count_in(log_tab(), "(auto: inventory window)") == 0 and console.auto_shown(), "taken back from the file: %s" % [console.auto_filter_settings()])
-	console.restore_auto_filter({"all": false, "hidden": []})
+	console.restore_auto_filter({"in_log": false, "hidden": []})
 	check(count_in(log_tab(), "(auto: ") == 0, "all hidden, from the file")
 
 	# The Log & Transcript settings (FEAT.57; the Log's menu had these checks before): its checks, and a click on one.
@@ -421,4 +431,4 @@ func log_filter() -> void:
 	check(console.auto_shown() and count_in(log_tab(), "(auto: ") > 0, "the All check shows them again")
 	(dialog.controls.get("auto:" + AutoCommands.SOURCE_COLLECTOR) as CheckBox).button_pressed = false
 	check(not console.auto_shown(AutoCommands.SOURCE_COLLECTOR) and count_in(log_tab(), "(auto: collector)") == 0, "a source's check leaves its lines out")
-	console.restore_auto_filter({})
+	console.restore_auto_filter({"in_log": true})

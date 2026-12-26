@@ -2968,9 +2968,9 @@ an MMapper before them never sends):
 
 ```json
 MMapper.Char.Followers {"followers":[],"following":"Grayelf",
- "leader":{"name":"Grayelf","you":false},"players":["Budach"],
+ "leader":{"name":"Grayelf","you":false},"players":["Budrin"],
  "protect":{"protecting":["Kazadoe"]}}
-MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budach"]}
+MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budrin"]}
 MMapper.Char.Followers {"followers":[],"players":[],"protect":{"protecting":[]}}
 ```
 
@@ -4840,7 +4840,8 @@ cast, condition, affect, rescue, assist, refused), `combat.<outcome>` (hit, parr
 `login`, `account`, `container`, `door`, `refused`, `items`, `item`, `stat`, `score`, `info`,
 `followers`, `shop`, `guild`, `inn`, `trophies`, `comm`, `comm.<kind>` (tell, gtell, narrate, yell,
 shout, say, song, pray, emote, social), `move`, `magic`, `achievement`, `weather`, and `text` when
-nothing else claimed the line. A message of communication over several lines is one record.
+nothing else claimed the line. A message of communication over several lines is one record, and both
+`text` and `plain` join them as one line: MUME's line breaks follow the player's line width.
 An `items` line of the player's own listing (and of every container) is about `you`; one of
 someone else's (`<Name> is using:`, a peek) has the owner among its names, so it is `other` or `group`.
 

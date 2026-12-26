@@ -474,7 +474,8 @@ the table edit the picked row, and its actions are New, Save, Unbind (an empty b
 Character's own entry for that input taken away); Actions and Gags switch a labelled one on or off. Under the Bindings
 table, `KeysFoot` explains how to change the defaults. Settings also offers reset and reload.
 With the developer options off no file name, id or internal word shows in the room details, cards, link status ("Connected",
-"Watching") or Graphics notes (FIX.454); the Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay.
+"Watching") or Graphics notes (FIX.454); the room card's Drawn/Missing lines stay. The Log leaves the "(auto: ...)" lines out unless asked;
+the Transcript carries them (ADR 0565).
 
 ### Key hints
 

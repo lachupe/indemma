@@ -205,8 +205,9 @@ asked again by its window's own schedule. While a quiet read is out (`QuietRead.
 commands wait for one prompt, so an automatic `equipment` sent behind the login's `prac` took the practice table as its
 reply. `QuietRead` asks `read_wait()`, the same gate without its own read, so the reads behind it keep their queue.
 
-**Automatic commands.** An automatic sender writes one muted Log line through `AutoCommands.note()`
-("· examining the hardened ranger (auto: collector)"), repeats counted. Collector and typed looks still use the
+**Automatic commands.** An automatic sender writes one muted line through `AutoCommands.note()`
+("· examining the hardened ranger (auto: collector)"), repeats counted: in the Transcript, and in the Log only when the
+player switches those lines on (ADR 0565). Collector and typed looks still use the
 public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
 the details dialog.
 
