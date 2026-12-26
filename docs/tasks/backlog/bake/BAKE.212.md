@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance height reduction"
 verification: {"measurement": "Reduce cave outline search CPU and temporary memory without changing any geometry or packed bytes"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py and tests/test_cave_shell_closed.py with tie, zero, signed zero, empty and distant samples"
 deep_check: "Compare real unquantized positions, closed shells and complete cave_shell.bin bytes and measure step 7k and peak worker memory."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+stage: "in-progress"
+branch: "perf/212-1226"
+worktree: "mume3d-perf212-1226"
+stage_note: "User 2026-12-26 \u201cOh boy, go on\u201d on implementing BAKE.211 and BAKE.212 concurrently then BAKE.213. Focused Arch tests then package verification."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf212-1226", "branch": "perf/212-1226", "started": "2026-12-26T09:43:43Z"}
 ---
 
 # BAKE.212 — Share and spatially limit nearest outline searches for cave floors and ceilings in step 7k
