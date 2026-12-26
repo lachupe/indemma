@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 const HUNG_KINDS: Array[String] = ["lamp", "torch", "vine", "shackles"]
 const WEB_KINDS: Array[String] = ["cobweb", "cocoon"]
 const SAMPLES: int = 6
-const SEEN_UNDER: float = 2.4
+const HEAD_SLACK: float = 0.02
 
 var failed: bool = false
 
@@ -73,7 +73,7 @@ func check_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 				print("in a way: room %s %s side %d, %.2f along, at %s" % [id, child.get_meta("kind", ""), side, along, str(at)])
 
 func check_webs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var found: Dictionary = {"rooms": 0, "shell": 0, "pieces": 0, "unplaced": 0, "reaching": 0, "in_rooms": {}, "wide_only": 0}
+	var found: Dictionary = {"rooms": 0, "shell": 0, "pieces": 0, "unplaced": 0, "reaching": 0, "in_rooms": {}, "off_side": {}, "bare": {}, "held_bare": {}}
 	for id: String in catalogue.room_table.ids():
 		if not overlay.room_props(catalogue, id).any(func(name: String) -> bool: return PropNames.kind_of(name) in WEB_KINDS):
 			continue
@@ -83,63 +83,81 @@ func check_webs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		MapProps.build(view, catalogue, overlay)
 		found["rooms"] += 1
 		found["shell"] += int(view.has_meta(CaveRoomField.SHELL))
-		check_web_room(catalogue, view, id, found)
+		check_web_room(view, id, found)
 		view.free()
-	print("webs on the map: %d rooms (%d cave shells), %d pieces, %d unplaced, %d in a walked line in %d rooms, %d more higher or further out" % [found["rooms"],
-		found["shell"], found["pieces"], found["unplaced"], found["reaching"], (found["in_rooms"] as Dictionary).size(), found["wide_only"]])
+	print("webs on the map: %d rooms (%d cave shells), %d pieces, %d unplaced, %d in a walked line in %d rooms, %d rooms bare, %d of them with a measured hold, %d off the named side" % [
+		found["rooms"], found["shell"], found["pieces"], found["unplaced"], found["reaching"], (found["in_rooms"] as Dictionary).size(),
+		(found["bare"] as Dictionary).size(), (found["held_bare"] as Dictionary).size(), (found["off_side"] as Dictionary).size()])
 	check(int(found["pieces"]) > 0, "Webs stand on the map: %d" % found["pieces"])
-	check(int(found["reaching"]) == 0, "No web hangs into the walked line of a way its words do not put it across: %d do, in rooms %s" % [
+	check(int(found["reaching"]) == 0, "No web hangs a thread into the walked line of a way its words do not put it across: %d do, in rooms %s" % [
 		found["reaching"], str((found["in_rooms"] as Dictionary).keys())])
+	check((found["held_bare"] as Dictionary).is_empty(), "No cave room whose rock holds a web draws none: %s" % str((found["held_bare"] as Dictionary).keys()))
+	check((found["off_side"] as Dictionary).is_empty(), "A web the words put on a side hangs in that half of the room: %s" % str((found["off_side"] as Dictionary).keys()))
 
-func check_web_room(catalogue: MapCatalogue, view: MapRoomView, id: String, found: Dictionary) -> void:
-	if not view.has_node("Props"):
-		return
-	var props: Node = view.get_node("Props")
-	for name: Variant in props.get_meta("unplaced", []):
-		found["unplaced"] += int(PropNames.kind_of(str(name)) in WEB_KINDS)
+func check_web_room(view: MapRoomView, id: String, found: Dictionary) -> void:
+	var props: Node = view.get_node_or_null("Props")
+	var unplaced: int = 0
+	var drawn_here: int = 0
 	var field: CaveRoomField = CaveRoomField.of(view)
-	for child: Node in props.get_children():
-		var kind: String = str(child.get_meta("kind", ""))
-		if not kind in WEB_KINDS or bool(child.get_meta("pinned", false)):
+	if props != null:
+		for name: Variant in props.get_meta("unplaced", []):
+			unplaced += int(PropNames.kind_of(str(name)) in WEB_KINDS)
+		for child: Node in props.get_children():
+			if str(child.get_meta("kind", "")) not in WEB_KINDS:
+				continue
+			drawn_here += 1
+			if not bool(child.get_meta("pinned", false)):
+				check_web(view, id, child as Node3D, field, found)
+	var job: CaveWebSeats = CaveWebSeats.of(view)
+	var holds: int = -1
+	if job != null:
+		job.wait_done()
+		holds = job.seats.size()
+	found["pieces"] += drawn_here
+	found["unplaced"] += unplaced
+	if drawn_here == 0 and unplaced > 0:
+		found["bare"][id] = true
+		if holds > 0:
+			found["held_bare"][id] = true
+	print("webroom %s shell %d pieces %d unplaced %d holds %d" % [id, int(view.has_meta(CaveRoomField.SHELL)), drawn_here, unplaced, holds])
+
+func check_web(view: MapRoomView, id: String, child: Node3D, field: CaveRoomField, found: Dictionary) -> void:
+	var name: String = str(child.get_meta("name", ""))
+	var named: int = Grid.SIDES.find(PropNames.side_of(name))
+	if named >= 0 and child.position.dot(view.normals[named]) <= 0.0:
+		found["off_side"][id] = true
+		print("web off its side: room %s %s at %s" % [id, name, str(child.position)])
+	var points := PackedVector3Array()
+	for node: Node in child.find_children("*", "MeshInstance3D", true, false):
+		var drawn := node as MeshInstance3D
+		if drawn.mesh == null:
 			continue
-		found["pieces"] += 1
-		var name: String = str(child.get_meta("name", ""))
-		var points := PackedVector3Array()
-		for node: Node in child.find_children("*", "MeshInstance3D", true, false):
-			var drawn := node as MeshInstance3D
-			if drawn.mesh == null:
+		var into: Transform3D = NatureMeshes.relative_transform(drawn, view)
+		var faces: PackedVector3Array = drawn.mesh.get_faces()
+		for first: int in range(0, faces.size(), 3):
+			var a: Vector3 = into * faces[first]
+			var b: Vector3 = into * faces[first + 1]
+			var c: Vector3 = into * faces[first + 2]
+			var steps: int = clampi(ceili(maxf(a.distance_to(b), a.distance_to(c)) / 0.2), 1, SAMPLES)
+			for i: int in range(steps + 1):
+				for j: int in range(steps + 1 - i):
+					points.append(a + (b - a) * (float(i) / steps) + (c - a) * (float(j) / steps))
+	for side: int in range(4):
+		if side >= view.open_sides.size() or not view.open_sides[side] or side == named:
+			continue
+		var normal: Vector3 = view.normals[side]
+		var tangent := Vector3(-normal.z, 0.0, normal.x)
+		var nearest: float = INF
+		var low: float = INF
+		for point: Vector3 in points:
+			var height: float = point.y - (field.floor_at(point.x, point.z) if field != null else 0.0)
+			var off: float = absf(point.dot(tangent))
+			if point.dot(normal) <= 0.0 or height >= PropSlots.HEAD_HEIGHT - HEAD_SLACK or off >= PropSlots.OPENING_HALF - PropSlots.WAY_SLACK:
 				continue
-			var into: Transform3D = NatureMeshes.relative_transform(drawn, view)
-			var faces: PackedVector3Array = drawn.mesh.get_faces()
-			for first: int in range(0, faces.size(), 3):
-				var a: Vector3 = into * faces[first]
-				var b: Vector3 = into * faces[first + 1]
-				var c: Vector3 = into * faces[first + 2]
-				var steps: int = clampi(ceili(maxf(a.distance_to(b), a.distance_to(c)) / 0.2), 1, SAMPLES)
-				for i: int in range(steps + 1):
-					for j: int in range(steps + 1 - i):
-						points.append(a + (b - a) * (float(i) / steps) + (c - a) * (float(j) / steps))
-		for side: int in range(4):
-			if side >= view.open_sides.size() or not view.open_sides[side] or PropNames.side_of(name) == Grid.SIDES[side]:
-				continue
-			var normal: Vector3 = view.normals[side]
-			var tangent := Vector3(-normal.z, 0.0, normal.x)
-			var nearest: float = INF
-			var low: float = INF
-			var top: float = -INF
-			for point: Vector3 in points:
-				var height: float = point.y - (field.floor_at(point.x, point.z) if field != null else 0.0)
-				if point.dot(normal) <= 0.0 or height >= SEEN_UNDER:
-					continue
-				nearest = minf(nearest, absf(point.dot(tangent)))
-				low = minf(low, height)
-				top = maxf(top, height)
-			var wide: bool = side < view.wide_sides.size() and view.wide_sides[side]
-			if nearest < (PropSlots.WIDE_OPENING_HALF if wide else PropSlots.OPENING_HALF) - PropSlots.WAY_SLACK:
-				var walked: bool = low < PropSlots.HEAD_HEIGHT and nearest < PropSlots.OPENING_HALF - PropSlots.WAY_SLACK
-				found["reaching" if walked else "wide_only"] += 1
-				if walked:
-					found["in_rooms"][id] = true
-				print("web %s: room %s %s side %s %.2f from the middle, %.2f..%.2f high, at %s, shell %s, closure %s, wide %s, %s" % ["in a way" if walked else "near a way", id, name,
-					Grid.SIDES[side], nearest, low, top, str((child as Node3D).position), str(view.has_meta(CaveRoomField.SHELL)),
-					str(BakedEdges.closure_on(catalogue, id, side)["kind"]), str(wide), str(child.get_meta("appearance", ""))])
+			nearest = minf(nearest, off)
+			low = minf(low, height)
+		if nearest < INF:
+			found["reaching"] += 1
+			found["in_rooms"][id] = true
+			print("web in a way: room %s %s side %s %.2f from the middle, %.2f high, at %s, shell %s" % [id, name, Grid.SIDES[side], nearest, low,
+				str(child.position), str(view.has_meta(CaveRoomField.SHELL))])
