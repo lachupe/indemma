@@ -14,7 +14,7 @@ const VIEW_KEY: String = "Ctrl+T"
 const VIEW_CYCLE: String = "#cycle view"
 const MARK_MODES: String = "rules-migrated-feat778"
 const TELL_PROMPT: String = "#prompt -pick=tellers tell: tell $0"
-const REPLY_PROMPT: String = "#prompt -pick=tellers -value=$tell tell: tell $0"
+const REPLY_PROMPT: String = "#prompt -pick=tellers -value=$tell reply: tell $0"
 const SHIPPED_COPIES: PackedStringArray = ["system", "templates"]
 const HIGHLIGHTS: String = "highlights.txt"
 const HIGHLIGHTS_STATE: String = "highlights-state.json"

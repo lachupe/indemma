@@ -225,10 +225,10 @@ func prompt_migration() -> void:
 	AtomicFile.write_text(config.path_join("system/keys.txt"), "#bind R=#reply\n")
 	var said: PackedStringArray = RulesMigration.run(folder)
 	var core: String = FileAccess.get_file_as_string(ConfigTree.core_path(folder))
-	check(core.contains("#bind Alt+T=#prompt -pick=tellers tell: tell $0\n") and core.contains("#bind R=#prompt -pick=tellers -value=$tell tell: tell $0\n")
+	check(core.contains("#bind Alt+T=#prompt -pick=tellers tell: tell $0\n") and core.contains("#bind R=#prompt -pick=tellers -value=$tell reply: tell $0\n")
 		and core.contains("#alias tg=#prompt -pick=tellers -value=Gandalf tell: tell $0;say hi") and core.contains("say #replying"),
 		"#tellto [NAME] and #reply become #prompt -pick=tellers, a word that only begins so stays: %s" % core)
-	check(FileAccess.get_file_as_string(ConfigTree.character_path(folder, "bob")).contains("#bind F9=#prompt -pick=tellers -value=$tell tell: tell $0"),
+	check(FileAccess.get_file_as_string(ConfigTree.character_path(folder, "bob")).contains("#bind F9=#prompt -pick=tellers -value=$tell reply: tell $0"),
 		"a character's file too")
 	check(FileAccess.get_file_as_string(config.path_join("system/keys.txt")) == "#bind R=#reply\n", "the shipped copies are left to the release")
 	check(FileAccess.file_exists(ConfigTree.core_path(folder) + ".bak") and said.size() == 2, "the files before are kept, each said: %s" % [said])
