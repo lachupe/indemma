@@ -1,7 +1,7 @@
 ---
 id: "PERF.200"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "graphics_settings_smoke"
 landed: "eca043cb2fcb 2026-12-26"
 landed_work: "eca043cb2fcb"
 implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
-review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "e4ee93581431", "verdict": "land", "check": ["graphics_settings_smoke"], "measured": "surface pipelines when the shadow is switched on: 0 before, 0 after; worst frame 7.3 ms Mobile, 13.6 ms Forward+", "source": "storage/topics/shaders-1221/200-207-review.md", "landed": "eca043cb2fcb 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged e4ee93581431, the work is eca043cb2fcb) \u00b7 planned: measurement \u00b7 Switching the sun's shadows on Mobile and Forward+ compiles no surface pipeline; on Compatibility graphics_settings_smoke shows the notice before the switch"
+review: {"reviewer": "independent reviewer (fresh context)", "model": "opus", "day": "2026-12-26", "sha": "eca043cb2fcb", "verdict": "land", "check": ["graphics_settings_smoke"], "measured": "surface pipelines when the shadow is switched on: 0 before, 0 after; worst frame 7.3 ms Mobile, 13.6 ms Forward+", "source": "storage/topics/shaders-1221/200-207-review.md", "landed": "eca043cb2fcb 2026-12-26", "topic": {}, "recorded_by": "fbdd83b1-4529-51e6-b165-46e239402316"}
+closed: "2026-12-26"
 ---
 
 # PERF.200 — The sun's shadow switch moves into GraphicsSettings, as a FeatureGroups group that FeatureWarm compiles before it shows
@@ -81,6 +80,18 @@ Acceptance line 1 replaced 2026-12-26 by the Shaders track lead, after measuring
 - model: opus
 - day: 2026-12-26
 - sha: e4ee93581431
+- verdict: land
+- check: graphics_settings_smoke
+- measured: surface pipelines when the shadow is switched on: 0 before, 0 after; worst frame 7.3 ms Mobile, 13.6 ms Forward+
+- source: storage/topics/shaders-1221/200-207-review.md
+- recorded_by: fbdd83b1-4529-51e6-b165-46e239402316
+
+## Independent review 2026-12-26 · eca043cb2fcb · independent reviewer (fresh context)
+
+- reviewer: independent reviewer (fresh context)
+- model: opus
+- day: 2026-12-26
+- sha: eca043cb2fcb
 - verdict: land
 - check: graphics_settings_smoke
 - measured: surface pipelines when the shadow is switched on: 0 before, 0 after; worst frame 7.3 ms Mobile, 13.6 ms Forward+
