@@ -503,14 +503,22 @@ def seat(pieces, ground):
     slopes under a lifted wall). A lower course then ends at its slot's lifted course as tiers() ends it, TIER_SINK into the lifted one's foot
     wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
     from bake.side_pieces import piece_footing
-    ps = [p for key in sorted(pieces) for p in pieces[key] if p.role.startswith("kit_")]
-    if not ps:
+    stands = {}
+    for key in sorted(pieces):
+        own = ground.of(key)
+        stands.setdefault(id(own), (own, []))[1].extend(p for p in pieces[key] if p.role.startswith("kit_"))
+    lows = []
+    for own, ps in stands.values():
+        if not ps:
+            continue
+        x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])
+        t = np.array([max(p.wr, p.r) for p in ps])[:, None] * piece_footing.RING_X[None, :]
+        under = np.asarray(own.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
+        lows.extend(zip(ps, under))
+    if not lows:
         return 0
-    x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])
-    t = np.array([max(p.wr, p.r) for p in ps])[:, None] * piece_footing.RING_X[None, :]
-    under = np.asarray(ground.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
     drawn = 0
-    for p, low in zip(ps, under):
+    for p, low in lows:
         if p.z > low and not getattr(p, "held_up", False):
             p.h, p.z = p.h + p.z - float(low), round(float(low), 3)
             drawn += 1
@@ -1215,15 +1223,15 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
             corners.setdefault((round(x * 2.0) / 2.0, round(y * 2.0) / 2.0, rec.get("storey", 0)), []).append((rec["post"], key, u))
     for corner in sorted(corners):
         kit, key, u = min(corners[corner])
-        g, rec, row = geos[key], sides[key], TABLE[kit]
+        g, rec, row, stands = geos[key], sides[key], TABLE[kit], ground.of(key)
         varied = (row.get("variants") or {}).get("corner") or []
         file = wall_kits.kit_file(varied[sc.seed_of("corner", *corner) % len(varied)] if varied else row["files"]["corner"])
         s = min(min(float(scales.get(k, 1.0)) for _, k, _ in corners[corner]), 1.0)
         width, height, mx, mz = (s * v for v in bounds(file))
         x, y = corner[0] - mx, corner[1] + mz
-        lows = ground_sides(g, ground, u, width / 2.0, rec["faces"])
+        lows = ground_sides(g, stands, u, width / 2.0, rec["faces"])
         near = [(corner[0] + dx * width / 2.0, corner[1] + dy * width / 2.0) for dx in (-1, 0, 1) for dy in (-1, 0, 1)] + [(x, y)]
-        lows[2] = min(lows[2], float(min(ground.at([p[0] for p in near], [p[1] for p in near]))))
+        lows[2] = min(lows[2], float(min(stands.at([p[0] for p in near], [p[1] for p in near]))))
         built = [rec["faces"]["a"]["built"], rec["faces"]["b"]["built"]]
         posts = []
         slab = on_slab(lows, rec["faces"])
@@ -1232,7 +1240,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
             p = piece(P, g, mesh_name(file), "kit_post", u, 0.0, width, tall, 0.0, look_of(rec["faces"]["a"]["look"]), 2, foot, lifted, s)
             p.x, p.y, p.held_up = x, y, slab and lifted and len(parts) > 1
             posts.append(p)
-        if in_ways(P, g, posts, ground, index):
+        if in_ways(P, g, posts, stands, index):
             counts["kit_posts_left_for_ways"] += 1
             continue
         pieces[key] = pieces[key] + posts

@@ -93,14 +93,15 @@ PLANK_OVER = 2.5
 SURFACE_WATER = tuple(t for t in pw.WET_TERRAINS if t not in sb.UNDER_WATER)
 
 
-def flat_ground(rooms, deck=0, land=None, storey=0):
+def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     """The storey's ground as side_pieces.Ground: each room's floor under its rectangle, spreading SPREAD points past it (the lower floor where
     two reach), beyond that the frame's own land (`land`, bake/side_pieces/frame_land.py's Land of a frame with storeys, FEAT.231: off storey `storey`'s
     level), the lowest floor where the frame has none. Rooms stacked in one cell (coarse_bodies.decks_of()): the floor of deck `deck`'s room wins under its
     rectangle, so that deck's walls stand on their own floor (FEAT.67 S3.4 C1b: 110120's walls over 119851 in Rivendell stood on the lower floor).
     Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and a deathtrap
     (never drawn: a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
-    keep a frame's pieces dry and off the drop. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too, whose
+    keep a frame's pieces dry and off the drop. `over`: rooms that lie over what is laid on this ground (side_grounds()): neither their floor nor
+    their marks. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too, whose
     floor stays its deck: a house's wall beside the bridge stands level. The ground's `land` is that land alone, without the floors' spread: a
     town's hedge stands on it, a cellar's floor beside it notwithstanding."""
     from bake.side_pieces import side_pieces as sp
@@ -112,6 +113,8 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     wide, deep = east - west + 1, north - south + 1
     grid = np.full((deep * PER, wide * PER), np.nan)
     closed = np.zeros(grid.shape, np.uint8)
+    low = min(r["floor"] for r in rooms.values())
+    rooms = {rid: r for rid, r in rooms.items() if rid not in over}
     px = (west - 0.5) + (np.arange(wide * PER) + 0.5) / PER + 0.5
     py = (north + 0.5) - (np.arange(deep * PER) + 0.5) / PER + 0.5
     for rid in sorted(rooms, key=lambda r: (rooms[r].get("deck", 0) == deck, -rooms[r]["floor"])):
@@ -145,13 +148,40 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
         dug = land.dug_points(west, north, grid.shape) & (grid >= lies)
         grid = np.where(dug & ~roomed, lies, grid)
         closed[dug] = sw.PIT
-    low = min(r["floor"] for r in rooms.values())
     grid = np.where(np.isnan(grid), low, grid)
     ground = sp.Ground(grid.astype(np.float32), west, north, wide, deep, PER)
     ground.closed = closed if closed.any() else None
     ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None
     ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
+
+
+def side_grounds(rooms, deck=0, land=None, storey=0, support=None):
+    """(ground, footing) of one deck's sides: flat_ground() and, under a storey-0 room off its land, that lowered to the support (on_land.lower();
+    None without one). Each answers side_pieces.Ground.of(key) with the side's own ground: without the rooms stacked over another room
+    (pw.stacked()) that stand a storey over its highest face (pw.storey_apart()), a floor over a room and no ground under the side (FIX.1906: the
+    wall of a room beside such a floor hung half way up to it). A higher room over none is a step of the land, and keeps its course (FIX.1754)."""
+    made = {}
+    upper = {rid for rid, r in rooms.items() if any(r["floor"] > q["floor"] and pw.stacked(r, q) for q in rooms.values())}
+
+    def on(over):
+        if over not in made:
+            ground = flat_ground(rooms, deck, land, storey, over)
+            made[over] = (ground, None if support is None else on_land.lower(ground, support))
+        return made[over]
+
+    def over(key):
+        own = [rooms[r] for r, _ in side_key.sides_of(key) if r in rooms]
+        if not own:
+            return frozenset()
+        top = max(own, key=lambda r: r["floor"])
+        return frozenset(rid for rid in upper if rooms[rid]["floor"] > top["floor"] and pw.storey_apart(top, rooms[rid]))
+
+    ground, footing = on(frozenset())
+    ground.by_key = lambda key: on(over(key))[0]
+    if footing is not None:
+        footing.by_key = lambda key: on(over(key))[1]
+    return ground, footing
 
 
 def on_slope(grid, rooms, deck, land, storey, px, py, west, north):
@@ -613,8 +643,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     chosen = sc.low_town_walls(world, chosen)
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
-    ground = flat_ground(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0)
-    footing = None if support is None else on_land.lower(ground, support)
+    ground, footing = side_grounds(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0, support)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     edge_of = {e["key"]: e for e in chosen}
     drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"], land)
