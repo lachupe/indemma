@@ -90,20 +90,20 @@ func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		check((found[key] as Array).is_empty(), "No empty holder is %s: %s" % [key, str(found[key])])
 
 func empty_the_holders(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
-	var props: Array = []
-	var asked: int = 0
-	for item: Dictionary in overlay.room_items(catalogue, id, false):
-		var one: Dictionary = item.duplicate(true)
-		if PropNames.kind_of(str(one["prop"])) in ["torch", "lamp"]:
-			one["state"] = "empty"
-			asked += 1
-		for field: String in ["id", "authored", "by_hand", "stale"]:
-			one.erase(field)
-		props.append(one)
-	var entry: Dictionary = TypedRead.dict_of((overlay.data["rooms"] as Dictionary).get(id, {})).duplicate(true)
-	entry["props"] = props
+	var entry: Dictionary = overlay.resolve(catalogue, id).duplicate(true)
+	for list: String in ["props", "add", "hand"]:
+		if not entry.has(list):
+			continue
+		var values: Array = []
+		for value: Variant in entry[list]:
+			var one: Dictionary = MapOverlay.entry_of(value)
+			if PropNames.kind_of(str(one["prop"])) in ["torch", "lamp"]:
+				one["state"] = "empty"
+			values.append(one)
+		entry[list] = values
 	overlay.set_room_entry(id, entry)
-	return asked
+	return overlay.room_items(catalogue, id, false).filter(func(item: Dictionary) -> bool:
+		return PropNames.kind_of(str(item["prop"])) in ["torch", "lamp"] and str(item.get("state", "")) == "empty").size()
 
 func check_room(view: MapRoomView, catalogue: MapCatalogue, id: String, found: Dictionary) -> void:
 	var group: Node = view.get_node_or_null("Props")
