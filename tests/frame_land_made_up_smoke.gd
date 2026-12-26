@@ -413,6 +413,64 @@ func check_ground_beside_socket() -> void:
 			check_eq(hanging(ground, inside), [], "Every upright face beside a socket ends on the ground (%s)" % said)
 			check_eq(faces, 0, "The ground runs down from a socket's margin, no earth face stands (%s)" % said)
 
+func shore_file(sloping: bool, turned: bool) -> FrameLandFile:
+	var land := FrameLandFile.new()
+	check(land.from_raw(land_of(2, 1, 8, -8.0,
+			func(column: int, row: int) -> float: return -14.0 if row >= 4 else (-minf(1.8 * column, 9.0) if sloping else -9.0),
+			func(_column: int, row: int) -> int: return FrameLand.WATER if row >= 4 else FrameLand.OPEN,
+			turned)), "the shore file decodes (%s)" % land.reason)
+	var count: int = 128
+	for k: int in count:
+		if land.body[2 * count + k] == FrameLand.WATER:
+			land.body[4 * count + k] = 1
+	return land
+
+func check_ground_along_water() -> void:
+	for turned: bool in [false, true]:
+		for socket: bool in [false, true]:
+			var rect := Rect2(-8, -8, 4, 8)
+			if turned:
+				rect = Rect2(rect.position.y, rect.position.x, rect.size.y, rect.size.x)
+			var holes: Array[Dictionary] = []
+			if socket:
+				holes.append({"rect": rect, "floor": 0.0, "socket": true})
+			var ground: Array = drawn(shore_file(not socket, turned), FrameLand.floors_of(holes), turned)
+			var verts: PackedVector3Array = ground[0]
+			var norms: PackedVector3Array = ground[1]
+			var bank := Rect2(-3, -2, 22, 2)
+			var wedges: int = 0
+			var foot: float = INF
+			var bed: Dictionary = {}
+			var wall: PackedInt32Array = []
+			for start: int in range(0, verts.size(), 3):
+				var middle: Vector3 = (verts[start] + verts[start + 1] + verts[start + 2]) / 3.0
+				if absf(norms[start].y) > 0.5:
+					if middle.z > 0.0:
+						for i: int in range(start, start + 3):
+							bed[snappedf(verts[i].y, 0.01)] = true
+				elif absf(norms[start].x) > 0.5 and bank.has_point(Vector2(middle.x, middle.z)):
+					wedges += 1
+				elif absf(norms[start].z) > 0.5 and is_zero_approx(middle.z):
+					wall.append(start)
+					for i: int in range(start, start + 3):
+						foot = minf(foot, verts[i].y)
+			var gaps: Array[Vector3] = []
+			for start: int in range(0, verts.size(), 3):
+				var middle: Vector3 = (verts[start] + verts[start + 1] + verts[start + 2]) / 3.0
+				if absf(norms[start].y) <= 0.5 or not bank.has_point(Vector2(middle.x, middle.z)):
+					continue
+				for i: int in range(start, start + 3):
+					var at: Vector3 = verts[i]
+					if is_zero_approx(at.z) and not Array(wall).any(
+							func(face: int) -> bool: return on_triangle(at, verts[face], verts[face + 1], verts[face + 2])):
+						gaps.append(at.snappedf(0.01))
+			var said: String = "socket %s, turned %s" % [socket, turned]
+			check_eq(wedges, 0, "No wedge stands between the slope's points at the water (%s)" % said)
+			check_eq(bed.keys(), [-14.0], "The water's bed keeps its own height (%s)" % said)
+			check(is_equal_approx(foot, -14.0), "The bank's face reaches the bed (%s, %s)" % [foot, said])
+			check_eq(gaps, [], "The bank's face meets the land above it (%s)" % said)
+			check_eq(hanging(ground, bank), [], "Every upright face at the water ends on the ground (%s)" % said)
+
 func check_socket() -> void:
 	var plots := PackedByteArray([FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROOM, FrameLand.OPEN])
 	var heights := PackedFloat32Array([-2.0, 6.0, -0.5, 3.0])
@@ -549,6 +607,7 @@ func run() -> void:
 	check_ground_under_walls()
 	check_wall_foot_at_joined_soil()
 	check_ground_beside_socket()
+	check_ground_along_water()
 	check_plot_datum()
 	check_dry_shore()
 	check_step_seam()
