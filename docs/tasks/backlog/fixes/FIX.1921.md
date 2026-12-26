@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Seen
+
+2026-12-26, world of nb1226 (main b067bc51a2), eye level, picture storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/b111187.png. The arch and the ceiling (FIX.1702) look right. Related: FIX.922 (leaf and opening from two deciders, done), so check why it does not hold here and count the other elven ways alike. Cause not looked into.
