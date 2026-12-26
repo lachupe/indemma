@@ -5,17 +5,12 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Near terrain (Performance)"
+owner: "unassigned"
 verification: {"measurement": "Ring-0 tile meshes with their room cuts are read from the bake (0 built on the main thread after Play); the zone map image is ready when Play opens (the 393 ms first-frame cost is gone)", "scenario": "Walk and relocation in Bree and the forest: the land near the player is never built live"}
 fast_check: "Contract check forbids the runtime ring-0 tile builder when a baked tile exists; smoke that the zone map exists after the Loading step"
 deep_check: "The study probe before and after; land pictures in Bree and the forest; a coordinator bake"
 topic_plan: "docs/plan/loading-track.md"
 implementers: ["6dcf8b93-6b54-4f01-84b5-ab0b2cac9c99", "Near terrain (Performance)"]
-stage: "in-progress"
-branch: "claude/perf-near-terrain-1226-c3a5f5"
-worktree: "perf-near-terrain-1226-c3a5f5"
-stage_note: "Measure and compare; trial branch, must not land"
-assignment: {"session": "6dcf8b93-6b54-4f01-84b5-ab0b2cac9c99", "name": "Near terrain (Performance)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-near-terrain-1226-c3a5f5", "branch": "claude/perf-near-terrain-1226-c3a5f5", "started": "2026-12-26T19:32:29Z"}
 ---
 
 # PERF.142 — Ring-0 land tiles from the bake; zone map built in the Loading step
