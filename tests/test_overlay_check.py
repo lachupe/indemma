@@ -139,6 +139,11 @@ class PatchChecks(unittest.TestCase):
         for said in ({"over_line": 4.0}, {"size": [0.5, 0.25], "over_line": 0.0}, {"size": [0.5, 0.25], "over_line": "4"}):
             self.assertFalse(oc.valid_portals({"front": said}), said)
 
+    def test_a_lamp_may_have_its_own_colour_and_be_a_night_light(self):
+        self.assertTrue(oc.valid_lamp({"kind": "lamp", "tint": "#7fd873", "night": True}))
+        for wrong in ({"tint": "7fd873"}, {"tint": "#7fd8"}, {"tint": "#7fd87x"}, {"tint": 7}, {"night": "yes"}):
+            self.assertFalse(oc.valid_lamp({"kind": "lamp", **wrong}), wrong)
+
     def test_a_dikes_landings_are_boxes(self):
         works = {"fosse": {"line": [[0.0, 0.0], [1.0, 1.0]], "depth": 2.0}}
         self.assertTrue(oc.valid_earthworks(dict(works, landings=[[0.0, 0.0, 0.5, 0.25]])))
@@ -188,6 +193,10 @@ class PatchChecks(unittest.TestCase):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall", "hole": 4.6}))
         for wrong in ({"partner": "across"}, {"partner": "wall", "hole": 0.2}, {"partner": "wall", "hole": 40.0}, {"partner": "wall", "hole": "high"}):
             self.assertFalse(oc.valid_waterfall({"side": "west", "hole": 4.6, **wrong}))
+
+    def test_a_hand_roof_may_say_it_is_unknown(self):
+        self.assertTrue(oc.valid_value("roof_state", "unknown"))
+        self.assertFalse(oc.valid_value("roof_state", ""))
 
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))

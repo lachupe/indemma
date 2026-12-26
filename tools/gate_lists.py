@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parent.parent
 QUICK_LIST = "tests/quick_tests.txt"
 LAND_LIST = "tests/land_tests.txt"
 VALID_SCOPES = frozenset({
-    "any", "gd", "data", "overlay", "props", "assets",
+    "any", "gd", "data", "overlay", "props", "assets", "warm_kinds",
     "py", "bake", "workflows", "rules", "overlay_merge",
-    "slot", "landing", "gates", "hand", "readings", "made",
+    "slot", "landing", "gates", "hand", "readings", "made", "shader",
 })
 # What the text hash is made of (room_reading.text_hash): the readings test wakes when one of them changes.
 READINGS_CODE = ("bake/inputs/room_reading.py", "bake/shared/exit_rule.py", "bake/shared/mapxml.py")
@@ -33,6 +33,21 @@ ASSETS_RE = re.compile(
     r"|data/render/|src/runtime/(bodies|rooms|ground|render|features|world)/"
     r"|src/shared/(rooms|map/wall_kits)|tools/warm_kinds)"
 )
+WARM_KINDS_PREFIXES = ("assets/", "data/render/", "data/house_kit/", "src/runtime/houses/", "tools/warm_kinds")
+WARM_KINDS_DATA = frozenset({
+    "data/creature_catalogue.json",
+    "data/players/body-plan.json",
+    "data/weapons.json",
+    "data/props/wall_kits.json",
+    "data/props/imported_pieces.json",
+    "data/props/murals.json",
+    "data/props/mural_layout.json",
+    "data/props/side_families.json",
+})
+WARM_KINDS_EXTRA_CODE = frozenset({
+    "src/runtime/core/gpu_readback.gd",
+})
+WARM_DRAWN_DECL = "static func warm_drawn("
 MERGE_CODE = frozenset({
     "src/shared/map/overlay_compiled.gd",
     "src/shared/map/overlay_io.gd",
@@ -91,6 +106,17 @@ def parse_list(path: Path) -> list[tuple[str, frozenset[str]]]:
     return entries
 
 
+def _is_warm_kinds_path(path: str, root: Path) -> bool:
+    if ASSETS_RE.search(path) or path.startswith(WARM_KINDS_PREFIXES) or path in WARM_KINDS_DATA or path in WARM_KINDS_EXTRA_CODE:
+        return True
+    if path.startswith("src/") and path.endswith(".gd"):
+        full = root / path
+        if not full.is_file():
+            return True
+        return WARM_DRAWN_DECL in full.read_text(encoding="utf-8", errors="replace")
+    return False
+
+
 def scopes_of(changed: list[str], root: Path = ROOT) -> set[str]:
     active: set[str] = set()
     rules = rule_code_files(root)
@@ -104,6 +130,8 @@ def scopes_of(changed: list[str], root: Path = ROOT) -> set[str]:
         active.add("any")
         if path.endswith(".gd") or path == "project.godot":
             active.add("gd")
+        if path.endswith((".gdshader", ".gdshaderinc")):
+            active.add("shader")
         if path.endswith(".json") and path.startswith(("data/", "tests/")):
             active.add("data")
         if path.startswith("data/overlays/"):
@@ -114,6 +142,8 @@ def scopes_of(changed: list[str], root: Path = ROOT) -> set[str]:
             active.add("bake")
         if ASSETS_RE.search(path):
             active.add("assets")
+        if _is_warm_kinds_path(path, root):
+            active.add("warm_kinds")
         if path.endswith((".py", ".sh")) and path.startswith(("bake/", "tools/", "tests/")):
             active.add("py")
         if path.startswith(("bake/", "data/props/", "data/world/", "data/sides/")):

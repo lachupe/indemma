@@ -149,6 +149,7 @@ func run() -> void:
 		view.queue_free()
 
 	await lamp_checks(lighting, catalogue, overlay, shops)
+	night_light_checks(lighting, catalogue, overlay)
 	steady_checks(lighting, catalogue, overlay)
 	await mouth_checks(lighting, catalogue, overlay)
 	enclosure_checks()
@@ -264,6 +265,34 @@ func lamp_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 		steady = steady and lighting.lantern.visible and absf(lighting.environment.ambient_light_energy - ambient) < 0.001 \
 			and absf(lighting.lantern.light_energy - lantern) < 0.001
 	check(steady, "A step between two rooms under rock leaves the light as it was")
+
+func night_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	lighting.enter(catalogue, overlay, "1", true)
+	lighting.carry(Vector3.ZERO)
+	var lamps: Array[OmniLight3D] = [OmniLight3D.new(), OmniLight3D.new()]
+	for lamp: OmniLight3D in lamps:
+		RoomLamps.mark(lamp, RoomLamps.settings(BakedRooms.OPEN, {"kind": "lamp", "night": lamp == lamps[0]}, {}, MapRoomView.LAMP_HEIGHT, MapRoomView.LAMP_RANGE))
+		lamp.add_to_group(RenderLayers.LAMP_GROUP)
+		root.add_child(lamp)
+	var held_clock: WorldClock = lighting.clock
+	var held_hours: Dictionary = lighting.hours.duplicate()
+	lighting.clock = WorldClock.new()
+	lighting.clock.set_preview(12.5, 0.0)
+	lighting.hours["daylight"] = 1.0
+	lighting.snap(BakedRooms.OPEN)
+	lighting.apply_lamps(1.0)
+	check(not lamps[0].visible and is_zero_approx(lamps[0].light_energy) and lamps[1].visible, "A night light is dark by day, where another lamp burns")
+	lighting.hours["daylight"] = 0.0
+	lighting.hours["moon"] = 0.0
+	lighting.snap(BakedRooms.OPEN)
+	lighting.apply_lamps(1.0)
+	check(lamps[0].visible and lighting.night_glow() > 0.98 and is_equal_approx(lamps[0].light_energy, lamps[1].light_energy * lighting.night_glow()),
+		"and at night it burns as any other")
+	lighting.clock = held_clock
+	lighting.hours = held_hours
+	lighting.snap(BakedRooms.OPEN)
+	lamps[0].free()
+	lamps[1].free()
 
 func steady_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	lighting.frame(20.0)
@@ -890,6 +919,13 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 		and lighting.environment.ssao_enabled == (RenderPath.method() == "forward_plus"), "removing overrides restores renderer defaults")
 	check(contact_profile(lighting.environment).is_equal_approx(enhanced_contact),
 		"removing the contact shadow override restores Enhanced shading on this renderer")
+	var near_zoom: float = lighting.zoom
+	lighting.frame(MapLighting.FAR_ZOOM)
+	lighting.apply()
+	check(lighting.environment.fog_mode == Environment.FOG_MODE_DEPTH and lighting.environment.fog_aerial_perspective > 0.0
+		and is_zero_approx(lighting.environment.fog_density),
+		"PERF.18: zoomed out past the haze the fog is the same kind, with nothing to be seen of it")
+	lighting.frame(near_zoom)
 	lighting.enter(catalogue, overlay, "4", true)
 	check(lighting.environment.fog_aerial_perspective == 0.0 and lighting.environment.fog_density > 0.0,
 		"underground keeps rock haze rules under enhanced atmosphere")
@@ -910,6 +946,10 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(not lighting.atmosphere_enhanced and lighting.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR
 		and is_zero_approx(lighting.environment.fog_density),
 		"switching back to classic restores linear tone mapping and clear open fog")
+	check(lighting.environment.fog_mode == Environment.FOG_MODE_DEPTH and is_zero_approx(lighting.environment.fog_aerial_perspective),
+		"PERF.18: clear classic fog is depth fog, not a second kind")
+	check(lighting.lantern_spot.visible == RenderPath.srgb_output(),
+		"PERF.18: the lantern's spot, which lights nothing, is there only on Compatibility")
 	await choice_hold_checks(lighting)
 	await land_hold_checks()
 	warm_lights_checks(lighting, catalogue)

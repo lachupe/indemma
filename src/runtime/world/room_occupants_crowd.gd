@@ -19,8 +19,12 @@ static func take_level(occ: RoomOccupants, level: int) -> void:
 		occ.take_spots()
 
 static func lay_out(occ: RoomOccupants, laid: Array[int]) -> void:
+	if occ.ahead:
+		occ.line.refresh(occ)
 	var before: RoomOccupants.Places = occ.kept_places()
-	var few: bool = laid.size() * 4 <= occ.crowd_most * 3
+	var few: bool = occ.line.ended or laid.size() * 4 <= occ.crowd_most * 3
+	occ.line.ended = false
+	before.eased = few and occ.field != null and occ.field.close > 0
 	var start: int = 0 if few else occ.crowd_level
 	occ.crowd_strict = true
 	if lay_at(occ, laid, start, before):
@@ -58,7 +62,7 @@ static func lay_at(occ: RoomOccupants, laid: Array[int], level: int, before: Roo
 	var taken: Array[Vector3] = []
 	for corpse: Vector3 in occ.corpse_points():
 		taken.append(Vector3(corpse.x, corpse.z, RoomOccupants.CORPSE_ROOM * occ.unit()))
-	return lay_floor(occ, laid, taken, level != before.level) if occ.ahead else lay_rings(occ, laid, taken)
+	return lay_floor(occ, laid, taken, level != before.level or before.eased) if occ.ahead else lay_rings(occ, laid, taken)
 
 static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3], relevelled: bool) -> bool:
 	if not RoomOccupantsFight.fight_places(occ, laid, taken, relevelled) and occ.crowd_strict:
@@ -77,15 +81,11 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 		(by_kind[kind] as Array).append(id)
 	if occ.crowd_strict and living.size() > occ.total_spot_count():
 		return false
-	var stood: Dictionary[int, Vector3] = {}
-	if relevelled:
-		stood = occ._spot_of.duplicate()
+	var stood: Dictionary[int, Vector3] = occ._spot_of.duplicate()
 	for id: int in occ._spot_of.keys():
 		if not living.has(id):
 			occ._spot_of.erase(id)
-	for kind: String in occ._kind_centre.keys():
-		if not by_kind.has(kind):
-			occ._kind_centre.erase(kind)
+	occ.keep_areas(by_kind)
 	for kind: String in occ._kind_order:
 		for value: Variant in by_kind.get(kind, []):
 			var id: int = int(value)
@@ -102,9 +102,17 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 		var members: Array = by_kind.get(kind, [])
 		if members.is_empty():
 			continue
-		if not occ._kind_centre.has(kind):
-			occ._kind_centre[kind] = RoomOccupantsFloor.group_centre(occ, members.size(), taken)
-		var centre: Vector3 = occ._kind_centre[kind]
+		var first: int = int(members[0])
+		var named: bool = RoomChars.goes_by_own_name(occ.mob_of(first))
+		var centre: Vector3
+		if occ._kind_centre.has(kind):
+			centre = occ._kind_centre[kind]
+		elif named and stood.has(first):
+			centre = stood[first]
+		else:
+			centre = RoomOccupantsFloor.group_centre(occ, members.size(), taken)
+		if not named:
+			occ._kind_centre[kind] = centre
 		var places: Array[Vector3] = []
 		var kept: Array[float] = []
 		var first_kept: int = -1
@@ -121,7 +129,7 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 				continue
 			var prefer: int = 1 if not kept.is_empty() and index > last_kept else (-1 if not kept.is_empty() and index < first_kept else 0)
 			var room: float = occ.fight_rooms[id]
-			var spot: Vector3 = RoomOccupantsFloor.nearest_free(occ, stood.get(id, centre), taken, room, prefer, kept.max() if prefer > 0 else (kept.min() if prefer < 0 else 0.0))
+			var spot: Vector3 = RoomOccupantsFloor.nearest_free(occ, stood.get(id, centre) if relevelled else centre, taken, room, prefer, kept.max() if prefer > 0 else (kept.min() if prefer < 0 else 0.0))
 			if is_nan(spot.x):
 				continue
 			taken.append(Vector3(spot.x, spot.z, room))

@@ -1,12 +1,8 @@
 # Warrior starter. This file belongs to this character.
 
-# --- Combat keys
-# F2 to F4 use the warrior attacks on the target; edit or remove them for this character.
-#bind F2=bash
-#bind F3=bash $target
-#bind F4=bash dis $target
-
 # --- Action bar
-# Select a target with Tab, then use the bash button. Right click a slot to change what it holds.
-#button Bash=bash $target
+# Slots 2 to 4 hold the warrior starter attacks (F2 to F4); drag them to another slot or right click a slot to change it.
+#button -slot 2 Bash=bash
+#button -slot 3 Bash target=bash $target
+#button -slot 4 Bash dis=bash dis $target
 #button Flee=flee

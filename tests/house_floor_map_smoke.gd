@@ -7,12 +7,18 @@ const FOOTING: String = "HouseFooting"
 const EDGE_STEPS: int = 32
 const SAMPLED: int = 5
 const TRIED: int = 12
+const GRID: int = 9
+const ABOVE_A_FLOOR: float = 1.0
 
 func _initialize() -> void:
 	run.call_deferred()
 
 func floor_of(view: MapRoomView) -> MeshInstance3D:
 	return null if view == null or view.ground == null else view.ground.get_node_or_null(HouseInside.FLOOR) as MeshInstance3D
+
+func shaded(view: MapRoomView) -> bool:
+	var sheet := view.get_node_or_null(MapRoomView.SHADE) as MeshInstance3D
+	return sheet != null and sheet.is_visible_in_tree()
 
 func model_over(window: MapWindow, house: String) -> MapRoof:
 	for roof: MapRoof in window.roofing.roofs.values():
@@ -54,9 +60,13 @@ func walk_in(world: MapCatalogue, visuals: MapOverlay, house: String) -> bool:
 		var view: MapRoomView = window.views[house]
 		WindowRoofs.follow_way_lids(window.views, roof, false, window.catalogue)
 		check(floor_of(view) == null, "%s keeps the land under its model seen from outside" % house)
+		check(not shaded(view), "%s: its yard keeps the sun while the body is outside" % house)
 		WindowRoofs.follow_way_lids(window.views, roof, true, window.catalogue)
 		var laid := floor_of(view)
 		check(laid != null and laid.is_visible_in_tree(), "%s has a floor of its own while the body is inside" % house)
+		check(shaded(view) == view.has_node(MapRoomView.SHADE), "%s: its floor is out of the sun while the body is inside" % house)
+		if house == KNOWN:
+			check(view.has_node(MapRoomView.SHADE), "%s has a whole roof, so it has a shade to hide" % house)
 		if laid != null:
 			var middle: Vector3 = laid.global_transform.origin
 			var cuts: Array[Rect2] = HouseInside.openings(window.views).filter(func(rect: Rect2) -> bool:
@@ -71,6 +81,73 @@ func walk_in(world: MapCatalogue, visuals: MapOverlay, house: String) -> bool:
 	window.queue_free()
 	await process_frame
 	return modelled
+
+func own_floor(roof: MapRoof, room_floor: float) -> float:
+	var box: AABB = roof.turf_extent
+	var from := Vector2(box.position.x + box.size.x * 0.25, box.position.z + box.size.z * 0.25)
+	var step := Vector2(box.size.x, box.size.z) * 0.5 / float(GRID - 1)
+	var tops: Dictionary[int, float] = {}
+	for piece: MeshInstance3D in roof.pieces:
+		if not piece.has_meta(MapRoof.MODEL_FOOT):
+			continue
+		var faces: PackedVector3Array = piece.transform * piece.mesh.get_faces()
+		for first: int in range(0, faces.size(), 3):
+			var a: Vector3 = faces[first]
+			var b: Vector3 = faces[first + 1]
+			var c: Vector3 = faces[first + 2]
+			var low := Vector2(minf(a.x, minf(b.x, c.x)), minf(a.z, minf(b.z, c.z)))
+			var high := Vector2(maxf(a.x, maxf(b.x, c.x)), maxf(a.z, maxf(b.z, c.z)))
+			var first_at := Vector2i(((low - from) / step).ceil()).maxi(0)
+			var last_at := Vector2i(((high - from) / step).floor()).mini(GRID - 1)
+			for x: int in range(first_at.x, last_at.x + 1):
+				for z: int in range(first_at.y, last_at.y + 1):
+					var from_above := Vector3(from.x + x * step.x, room_floor + ABOVE_A_FLOOR, from.y + z * step.y)
+					var hit: Variant = Geometry3D.ray_intersects_triangle(from_above, Vector3.DOWN, a, b, c)
+					if hit != null:
+						var at: Vector3 = hit
+						tops[x * GRID + z] = maxf(tops.get(x * GRID + z, -INF), at.y)
+	if tops.size() * 2 < GRID * GRID:
+		return room_floor
+	var heights: Array[float] = tops.values()
+	heights.sort()
+	return heights[heights.size() >> 1]
+
+func no_model_floor_over_the_figure(world: MapCatalogue, visuals: MapOverlay) -> void:
+	var buildings := BuildingIndex.new()
+	buildings.configure(world)
+	var keys: Dictionary[String, bool] = {}
+	for id: Variant in world.room_table.ids():
+		var key: String = buildings.key_of(str(id))
+		if not key.is_empty():
+			keys[key] = true
+	var spared: float = SightCone.MIDDLE - SightCone.KNEE * SightCone.RADIUS
+	var opening: int = 0
+	for key: String in keys:
+		var record: Dictionary = buildings.building(key)
+		var levels: Dictionary[int, bool] = {}
+		for cell: Vector3i in record.get("cells", []):
+			levels[cell.z] = true
+		for level: int in levels:
+			var cluster: Dictionary = BuildingIndex.on_level(record, level, level, world.layout, null)
+			if cluster.is_empty() or MapRoof.named_model_of(cluster).is_empty():
+				continue
+			var anchor: String = str(cluster["anchor"])
+			if not TypedRead.flag(cluster.get("roof", {}), "keeps_inside") or world.layout.frame_of(anchor) != MapLayout.WORLD:
+				continue
+			var roof := MapRoof.new()
+			roof.map_catalogue = world
+			roof.map_overlay = visuals
+			root.add_child(roof)
+			roof.build(cluster, {"tint": Color.WHITE, "saturation": 1.0, "roof": Color.GRAY, "gable": Color.GRAY})
+			var cells: Array = cluster["cells"]
+			var at_anchor: Vector3i = cells[maxi((cluster["rooms"] as Array).find(anchor), 0)]
+			var room_floor: float = MapRoof.offset(roof.covered_cells[0] - at_anchor).y
+			var over: float = own_floor(roof, room_floor) - room_floor
+			check(over > -SurfaceRank.STEP and over < spared, "%s %s: its floor stands %.2f over the room floor the figure is on, the sight cone spares below %.2f" % [anchor, MapRoof.named_model_of(cluster).get_file(), over, spared])
+			opening += 1
+			roof.free()
+	check(opening > 0, "houses drawn by a model that opens were measured")
+	print("Measured the floor of %d opening model houses" % opening)
 
 func run() -> void:
 	check(HouseInside.floor_name("", "INDOORS").is_empty() and HouseInside.floor_name("planks", "FOREST") == "planks" \
@@ -105,4 +182,5 @@ func run() -> void:
 			walked.append(house)
 	check(KNOWN in walked and ON_A_SLOPE in walked, "a house on level land and one on a slope were walked into")
 	print("Walked into %s" % ", ".join(walked))
+	no_model_floor_over_the_figure(world, laid.overlay)
 	end_test(0)

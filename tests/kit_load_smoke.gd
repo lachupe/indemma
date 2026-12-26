@@ -158,7 +158,10 @@ func run() -> void:
 	KitLoad.settle(false)
 	kept_models_never_released()
 	KitLoad.settle(false)
+	idle_polls_repeat_no_work()
 	reads_after_ready_counted()
+	KitLoad.close()
+	land_bound_before_its_pictures()
 	KitLoad.close()
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
@@ -167,6 +170,29 @@ func run() -> void:
 	late_reads_watched()
 	await rig_pool_reads_through_kit_load()
 	end_test(1 if failed else 0)
+
+func land_bound_before_its_pictures() -> void:
+	var pictures: PackedStringArray = LandMaterials.pictures()
+	for path: String in pictures:
+		if not ResourceLoader.exists(path) or ResourceLoader.has_cached(ModelTextures.resolve(path)):
+			skip("a land picture is missing or already in memory")
+			return
+	var reader := HeldReader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	for path: String in pictures:
+		KitLoad.keep(path)
+	var material := ShaderMaterial.new()
+	var ring: Array[ShaderMaterial] = [material]
+	LandMaterials.bind(ring)
+	reader.done = true
+	var polls: int = 0
+	while KitLoad.in_flight() > 0 and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	check(material.get_shader_parameter(&"land_look") is Texture2DArray, "land bound while its pictures are still queued gets the look array once it arrives")
+	if LandMaterials.pictures().size() > 1:
+		check(material.get_shader_parameter(&"land_slope") is Texture2DArray, "and the slope array")
 
 func uncached(prefix: String) -> String:
 	for path: String in ModelPreload.model_files():
@@ -643,6 +669,54 @@ func kept_models_never_released() -> void:
 	KitLoad.close()
 	check_eq(KitLoad.kept_in(), Vector2i.ZERO, "the game's exit lets every kept model go")
 
+func idle_polls_repeat_no_work() -> void:
+	var paths: Array[String] = []
+	var read: Variant = JsonFile.read(KitLoad.RECORD)
+	for path: Variant in ((read as Dictionary).get("models", {}) if read is Dictionary else {}):
+		if ResourceLoader.exists(str(path)) and not ResourceLoader.has_cached(str(path)) and not ResourceLoader.has_cached(ModelTextures.resolve(str(path))):
+			paths.append(str(path))
+	if paths.size() < 6:
+		skip("fewer than six models not in memory")
+		return
+	KitLoad.close()
+	KitLoad.reader = KeptReader.new()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	KitLoad.keep(paths[0])
+	KitLoad.poll()
+	var swept: float = KitLoad.counts().get("swept", -1.0)
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check(KitLoad.counts().has("swept") and KitLoad.counts()["swept"] == swept, "with only kept models held a poll walks none of them")
+	KitLoad.ask(paths[1])
+	KitLoad.poll()
+	swept = KitLoad.counts().get("swept", 0.0)
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check_eq(KitLoad.counts().get("swept", 0.0) - swept, 1.0, "a sweep walks only the model that can be released")
+	KitLoad.keep(paths[1])
+	swept = KitLoad.counts().get("swept", 0.0)
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check(KitLoad.counts().has("swept") and KitLoad.counts()["swept"] == swept, "a model kept after it was read leaves the sweep")
+	var watched: PackedStringArray = []
+	for i: int in 600:
+		watched.append("res://not_a_model_%d.glb" % i)
+	KitLoad.models_ready(watched)
+	var looked: float = KitLoad.counts().get("watched", 0.0)
+	poll_after(20)
+	var at_once: float = KitLoad.counts().get("watched", 0.0) - looked
+	check(at_once > 0.0 and at_once < KitLoad.WATCH_SLICE, "one short frame looks at a part of the slice (%d)" % int(at_once))
+	for _i: int in 6:
+		poll_after(KitLoad.SWEEP_MSEC >> 1)
+	check(KitLoad.counts().get("watched", 0.0) - looked >= watched.size(), "the whole list is looked at in the time it took a slice per sweep")
+	KitLoad.models_ready(PackedStringArray([paths[-1]]))
+	var before: float = KitLoad.counts()["after_ready"]
+	var elsewhere: Resource = ResourceLoader.load(paths[-1])
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check(elsewhere != null and KitLoad.counts()["after_ready"] == before + 1.0, "an idle poll still notices a model file read after the step")
+	KitLoad.close()
+
+func poll_after(msec: int) -> void:
+	OS.delay_msec(msec)
+	KitLoad.poll()
+
 func reads_beside_a_busy_pool() -> void:
 	var path: String = ""
 	var read: Variant = JsonFile.read(KitLoad.RECORD)
@@ -704,6 +778,8 @@ func models_listed_and_loaded() -> void:
 	check(CaveShellDraw.pictures().size() == 2 and RockMass.pictures().size() >= 2 and CaveWallArt.pictures().size() > 2, "caves, rocks and murals on rock name their pictures")
 	var missed_rock: Array = Array(rock_pictures).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(missed_rock.is_empty(), "every cave, rock and mural picture is preloaded before play (%d missed, first %s)" % [missed_rock.size(), missed_rock.slice(0, 3)])
+	var land_pictures: Array = Array(LandMaterials.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(not LandMaterials.pictures().is_empty() and land_pictures.is_empty(), "the land's material arrays are preloaded before play (%d missed)" % land_pictures.size())
 	var placed: PackedStringArray = ModelPreload.listed_placed()
 	check(not listed.is_empty(), "the Loading step has models to load")
 	check(placed.is_empty() or listed.slice(0, 1) == placed.slice(0, 1), "the placed models come first")

@@ -15,6 +15,7 @@ const PATH_CLEAR_TREE: float = 0.12
 const VERGE_PIECES: Array[String] = ["apple_tree"]
 const STEEP: float = 0.7
 const WATER_CLEAR: float = 0.25
+const ROOF_SHARE_LEAST: float = 0.2
 const WET_REACH: float = 3.0
 const WORN_EDGE: float = 0.5
 const ROAD_STONE_REACH: float = 0.4
@@ -54,6 +55,7 @@ var base := Vector3.ZERO
 var dial_on: bool = false
 var looks: Dictionary = {}
 var known: Dictionary = {}
+var roofs: Array[Rect2] = []
 var _cells: Dictionary[Vector2i, Array] = {}
 
 class LushBuild:
@@ -251,6 +253,24 @@ func settle_row(row: Array) -> Array:
 	var look: Array = look_row(looks, piece, row[4], fposmod(float(row[2]) * 1.618, 1.0))
 	if look.is_empty():
 		return []
+	if not roofs.is_empty() and piece != "stalks":
+		var model: bool = look[1] == "model"
+		var spread: PackedFloat32Array = looks[piece]["spread" if model else "reach"]
+		var at_look: int = (looks[piece]["models"] as Array).find(look[4]) if model else int(look[4][2])
+		var reach: float = spread[at_look] * float(look[2]) * height
+		var stood: Vector2 = stand_clear(p, reach, roofs)
+		var moved: float = p.distance_to(stood)
+		if stood != p:
+			p = stood
+			distance = path_distance(p, west, north, paint, paint_origin, trail)
+		var share: float = roof_share(p, reach, roofs)
+		if model:
+			if moved > reach * 1.02 or share < 0.98:
+				return []
+		else:
+			height *= share
+			if height <= 0.0:
+				return []
 	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR), distance)
 	if is_nan(y):
 		return []
@@ -263,6 +283,36 @@ func settle_row(row: Array) -> Array:
 	var bunch: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
 	return [look[0], Transform3D(scale_basis(piece, row, float(row[2]), float(look[2]), height), at - base), custom, start, counted, look[4],
 		piece, bunch]
+
+static func stand_clear(p: Vector2, reach: float, over: Array[Rect2]) -> Vector2:
+	for rect: Rect2 in over:
+		var near: Vector2 = p.clamp(rect.position, rect.end)
+		if p.distance_to(near) >= reach:
+			continue
+		if p == near:
+			var sides: Array[float] = [p.x - rect.position.x, rect.end.x - p.x, p.y - rect.position.y, rect.end.y - p.y]
+			var side: int = sides.find(sides.min())
+			near = Vector2([rect.position.x, rect.end.x, p.x, p.x][side], [p.y, p.y, rect.position.y, rect.end.y][side])
+			p = near + [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN][side] * reach
+		else:
+			p = near + near.direction_to(p) * reach
+	return p
+
+static func roof_share(p: Vector2, reach: float, over: Array[Rect2]) -> float:
+	var share: float = 1.0
+	for rect: Rect2 in over:
+		share = minf(share, p.distance_to(p.clamp(rect.position, rect.end)) / maxf(reach, 0.001))
+	return share if share >= ROOF_SHARE_LEAST else 0.0
+
+static func reaches(clump: String) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for variant: int in range(CoverPlan.VARIANTS.size()):
+		var far: float = 0.0
+		if not clump.is_empty() and not bool((CoverPlan.CLUMPS[clump] as Dictionary).get("wheat", false)):
+			for v: Vector3 in clump_arrays(CoverPlan.CLUMPS[clump], Color.WHITE, variant)[Mesh.ARRAY_VERTEX]:
+				far = maxf(far, Vector2(v.x, v.z).length())
+		out.append(far)
+	return out
 
 static func adjust_row(piece: String, row: Array, layer: String, distance: float) -> Array:
 	var height: float = float(row[3])
@@ -402,8 +452,16 @@ static func wheat_path_open(p: Vector2, west: int, north: int, paint: Image, pai
 
 static func look_table() -> Dictionary:
 	var table: Dictionary = {}
+	var far: Dictionary = {}
 	for piece: String in PiecePlacer.kinds():
-		table[piece] = look_facts(PiecePlacer.kind_row(piece))
+		var facts: Dictionary = look_facts(PiecePlacer.kind_row(piece))
+		table[piece] = facts
+		if facts.is_empty():
+			continue
+		var clump: String = facts["clump"]
+		if not far.has(clump):
+			far[clump] = reaches(clump)
+		facts["reach"] = far[clump]
 	return table
 
 static func look_facts(spec: Dictionary) -> Dictionary:
@@ -423,7 +481,9 @@ static func look_facts(spec: Dictionary) -> Dictionary:
 			models.append(str(spec["kit"]))
 	var per := PackedFloat32Array()
 	var sink := PackedFloat32Array()
+	var spread := PackedFloat32Array()
 	for name: String in models:
+		spread.append(Vector2(NatureMeshes.drawn_width_of(name), NatureMeshes.drawn_depth_of(name)).length() * 0.5)
 		var own: bool = name.begins_with("lcplants_") or name.begins_with("desolation_models_")
 		var drawn: float = NatureKit.drawn_height(name)
 		if drawn > 0.0:
@@ -432,7 +492,7 @@ static func look_facts(spec: Dictionary) -> Dictionary:
 			per.append(float(spec.get("size", 1.0)) / middle if own else NatureKit.scale_for(name, 1.0))
 		sink.append(float(NatureKit.entry_of(name).get("sink", 0.0)) + NatureKit.base_of(name))
 	var clump: String = spec.get("clump", "")
-	return {"models": models, "per": per, "sink": sink, "clump": clump if CoverPlan.CLUMPS.has(clump) else "",
+	return {"models": models, "per": per, "sink": sink, "spread": spread, "clump": clump if CoverPlan.CLUMPS.has(clump) else "",
 		"stand_scale": float(spec.get("stand_scale", 1.0)), "reduced": bool(spec.get("reduced", false))}
 
 static func look_row(table: Dictionary, piece: String, tint: Color, pick: float) -> Array:
@@ -561,8 +621,8 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	var spread: float = float(spec["spread"]) * (1.0 / sqrt(share) if fine else 1.0)
 	var lean: float = float(spec["lean"])
 	var round_: bool = bool(spec.get("round", false))
-	var foot: Color = (spec["foot"] as Color) * tint
-	var tip: Color = (spec["tip"] as Color) * tint
+	var foot: Color = PlantColours.calmed(spec["foot"] as Color) * tint
+	var tip: Color = PlantColours.calmed(spec["tip"] as Color) * tint
 	var salt: int = variant * 17
 	var buf: Array = [[], [], [], []]
 	var heads: int = int(spec.get("heads", 0))
@@ -583,8 +643,8 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 		var c_tip: Color = tip
 		if fine:
 			if ValueHash.cell(b, blades + salt, 65) < float(spec.get("dry", 0.0)):
-				c_foot = (spec["dry_foot"] as Color) * tint
-				c_tip = (spec["dry_tip"] as Color) * tint
+				c_foot = PlantColours.calmed(spec["dry_foot"] as Color) * tint
+				c_tip = PlantColours.calmed(spec["dry_tip"] as Color) * tint
 			var hue: float = float(spec.get("hue", 0.0))
 			var lift: float = 1.0 + (ValueHash.cell(b, blades + salt, 66) - 0.5) * hue
 			var warm: float = (ValueHash.cell(b, blades + salt, 67) - 0.5) * hue * 0.5
@@ -595,7 +655,7 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 		else:
 			_quad(buf, from - side * wide, from + side * wide, top - side * narrow, top + side * narrow, n, c_foot, c_tip)
 		if b < roundi(heads * share + 0.49):
-			var colour: Color = (head_colours[posmod(b + variant, head_colours.size())] as Color) * tint
+			var colour: Color = PlantColours.calmed(head_colours[posmod(b + variant, head_colours.size())] as Color) * tint
 			var r: float = float(spec.get("head_r", 0.05))
 			var up := Vector3.UP
 			_quad(buf, top - side * r - out * r * 0.5 + up * 0.01, top + side * r - out * r * 0.5 + up * 0.01,
@@ -603,7 +663,7 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	for l: int in range(roundi(int(spec.get("leaves", 0)) * share + 0.49)):
 		var angle: float = ValueHash.cell(l, variant, 68) * TAU
 		var at_l: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * spread * 0.4 * ValueHash.cell(l, variant, 69) + Vector3.UP * lerpf(0.4, 0.9, ValueHash.cell(l, variant, 70))
-		var leaf: Color = (spec.get("leaf", foot) as Color) * tint * lerpf(0.9, 1.1, ValueHash.cell(l, variant, 71))
+		var leaf: Color = PlantColours.calmed(spec.get("leaf", spec["foot"]) as Color) * tint * lerpf(0.9, 1.1, ValueHash.cell(l, variant, 71))
 		for f: int in range(3):
 			var a: float = angle + f * TAU / 3.0
 			var out_f := Vector3(cos(a), 0.0, sin(a))
@@ -703,11 +763,11 @@ static func _wheat_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 	var leaf_width: float = float(spec.get("leaf_width", 0.036))
 	var parents: PackedInt32Array = wheat_leaf_parents(counts)
 	var palette: Array = spec.get("palette", [Color(0.85, 0.67, 0.30)])
-	var foot: Color = (spec["foot"] as Color) * tint
-	var ear_low: Color = (spec["ear_low"] as Color) * tint
-	var ear_tip: Color = (spec["ear_tip"] as Color) * tint
-	var leaf_foot: Color = (spec["leaf_foot"] as Color) * tint
-	var leaf_tip: Color = (spec["leaf_tip"] as Color) * tint
+	var foot: Color = PlantColours.calmed(spec["foot"] as Color) * tint
+	var ear_low: Color = PlantColours.calmed(spec["ear_low"] as Color) * tint
+	var ear_tip: Color = PlantColours.calmed(spec["ear_tip"] as Color) * tint
+	var leaf_foot: Color = PlantColours.calmed(spec["leaf_foot"] as Color) * tint
+	var leaf_tip: Color = PlantColours.calmed(spec["leaf_tip"] as Color) * tint
 	var wind_angle: float = ValueHash.cell(variant, 131, 109) * TAU
 	var wave_angle: float = wind_angle + 0.35
 	var wave_dir := Vector3(cos(wave_angle), 0.0, sin(wave_angle))
@@ -738,7 +798,7 @@ static func _wheat_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 		var wave: float = float(frame[6])
 		var shade: float = lerpf(0.84, 1.0, ValueHash.cell(b, stems + salt, 77))
 		var tone_index: int = clampi(int(ValueHash.cell(b, stems + salt, 78) * float(palette.size())), 0, palette.size() - 1)
-		var tone: Color = (palette[tone_index] as Color) * tint
+		var tone: Color = PlantColours.calmed(palette[tone_index] as Color) * tint
 		tone = tone.lerp(ear_tip, wave * 0.32)
 		var c_foot := Color(foot.r * shade, foot.g * shade, foot.b * shade)
 		var c_stem: Color = tone.lerp(foot, 0.18) * lerpf(0.94, 1.04, shade)
@@ -796,6 +856,11 @@ static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 	var seed_len: float = clampf(float(spec.get("seed_len", 0.28)), 0.05, 0.7)
 	var seed_r: float = float(spec.get("seed_r", 0.02))
 	var seed_colours: Array = spec.get("seed_colours", [Color.WHITE])
+	var blade_colours := PackedColorArray([
+		PlantColours.calmed(spec["foot"] as Color) * tint, PlantColours.calmed(spec["tip"] as Color) * tint,
+		PlantColours.calmed(spec.get("dry_foot", spec["foot"]) as Color) * tint, PlantColours.calmed(spec.get("dry_tip", spec["tip"]) as Color) * tint,
+	])
+	var hue: float = float(spec.get("hue", 0.0))
 	var tall_count: int = int(counts["tall"])
 	var seeded: int = int(counts["seeded"])
 	var bunches: int = maxi(int(spec.get("bunches", 4)), 1)
@@ -816,17 +881,17 @@ static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 		var vary: float = lerpf(lean_vary, 1.0, ValueHash.cell(b, tall_count + salt, 64))
 		var bend: float = lean * vary * tall
 		var bow: float = (ValueHash.cell(b, tall_count + salt, 65) - 0.5) * 0.18 * tall
-		var paired: Array = _lush_colours(spec, tint, dry, b, tall_count + salt, 66)
+		var paired: Array[Color] = _lush_colours(blade_colours, hue, dry, b, tall_count + salt, 66)
 		var shade: float = lerpf(0.78, 0.98, ValueHash.cell(b, tall_count + salt, 88))
-		var c_foot: Color = paired[0] as Color
+		var c_foot: Color = paired[0]
 		c_foot = Color(c_foot.r * shade, c_foot.g * shade, c_foot.b * shade)
-		var c_tip: Color = paired[1] as Color
+		var c_tip: Color = paired[1]
 		var streak: bool = b < seeded
 		var end_t: float = 1.0 - seed_len if streak else 1.0
 		var half_width: float = width * lerpf(0.76, 1.3, ValueHash.cell(b, tall_count + salt, 75))
 		build.blade(root, out, side, tall, bend, bow, end_t, half_width, c_foot, c_tip)
 		if streak:
-			var seed_colour: Color = (seed_colours[posmod(b + variant, seed_colours.size())] as Color) * tint
+			var seed_colour: Color = PlantColours.calmed(seed_colours[posmod(b + variant, seed_colours.size())] as Color) * tint
 			var ear_width: float = seed_r * lerpf(0.86, 1.1, ValueHash.cell(b, tall_count + salt, 76))
 			build.spike(root, out, side, tall, bend, bow, end_t, ear_width, seed_colour)
 	var under: int = int(counts["under"])
@@ -844,22 +909,19 @@ static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 		var vary: float = lerpf(lean_vary, 1.0, ValueHash.cell(u, under + salt, 64))
 		var bend: float = lean * 0.85 * vary * tall
 		var bow: float = (ValueHash.cell(u, under + salt, 65) - 0.5) * 0.2 * tall
-		var paired: Array = _lush_colours(spec, tint, dry * 0.75, u, under + salt, 84)
+		var paired: Array[Color] = _lush_colours(blade_colours, hue, dry * 0.75, u, under + salt, 84)
 		var shade: float = lerpf(0.78, 0.98, ValueHash.cell(u, under + salt, 88))
-		var c_foot: Color = (paired[0] as Color).lerp(paired[1] as Color, 0.14)
+		var c_foot: Color = paired[0].lerp(paired[1], 0.14)
 		c_foot = Color(c_foot.r * shade, c_foot.g * shade, c_foot.b * shade)
-		var c_tip: Color = (paired[0] as Color).lerp(paired[1] as Color, 0.88)
+		var c_tip: Color = paired[0].lerp(paired[1], 0.88)
 		var half_width: float = width * 1.05 * lerpf(0.85, 1.2, ValueHash.cell(u, under + salt, 87))
 		build.tuft(root, out, side, tall, bend, bow, half_width, c_foot, c_tip)
 	return build.arrays()
 
-static func _lush_colours(spec: Dictionary, tint: Color, dry: float, index: int, span: int, salt: int) -> Array:
-	var foot: Color = (spec["foot"] as Color) * tint
-	var tip: Color = (spec["tip"] as Color) * tint
-	if ValueHash.cell(index, span, salt) < dry:
-		foot = (spec["dry_foot"] as Color) * tint
-		tip = (spec["dry_tip"] as Color) * tint
-	var hue: float = float(spec.get("hue", 0.0))
+static func _lush_colours(colours: PackedColorArray, hue: float, dry: float, index: int, span: int, salt: int) -> Array[Color]:
+	var offset: int = 2 if ValueHash.cell(index, span, salt) < dry else 0
+	var foot: Color = colours[offset]
+	var tip: Color = colours[offset + 1]
 	var lift: float = 1.0 + (ValueHash.cell(index, span, salt + 1) - 0.5) * hue
 	var warm: float = (ValueHash.cell(index, span, salt + 2) - 0.5) * hue * 0.5
 	foot = Color(foot.r * lift * (1.0 + warm), foot.g * lift, foot.b * lift * (1.0 - warm))

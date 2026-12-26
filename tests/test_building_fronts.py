@@ -28,13 +28,15 @@ PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
 SHAPE = (100, 100)
 
 
-def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False):
+def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False, gated=False):
     m = {"key": "100:%s|2:x" % letter, "room": "100", "side": letter, "piece": piece, "set_into": set_into}
     if on_water:
         m["on_water"] = True
+    if gated:
+        m["gated"] = True
     if hand:
         m["hand"] = hand
-    win = ml.window_of(PLATE, letter, BOX, bf.WINDOW_IN)
+    win = bf.window(PLATE, m, BOX)
     j0, j1, i0, i1 = win
     jj, ii = np.mgrid[0:SHAPE[0], 0:SHAPE[1]]
     ex, ny = east_cells(BOX, ii), north_cells(BOX, jj)
@@ -441,6 +443,21 @@ class Fronts(unittest.TestCase):
         got = [(f["room"], f["side"], f["piece"]) for f in bf.fronts_of(edges)]
         self.assertEqual(got, [("1", "e", "tower"), ("5", "w", "town")])
 
+    def test_a_gated_front_is_no_side_model_to_beyond_and_keeps_its_hand_model(self):
+        edge = {"key": "1:south|2:north", "a": "1", "b": "2", "dir_a": "south", "dir_b": "north", "way_kind": "portal",
+                "portal": {"face": "a", "look": "model", "piece": "house", "by": "hand", "model": "res://x.glb", "gated": True}}
+        plain = {**edge, "portal": {**edge["portal"], "gated": False}}
+        self.assertIsNone(bf.beyond(edge, "1"))
+        self.assertTrue(bf.fronts_of([edge])[0]["gated"])
+        self.assertIsNotNone(bf.beyond(plain, "1"))
+        self.assertNotIn("gated", bf.fronts_of([plain])[0])
+
+    def test_a_gated_house_stands_behind_the_gap_of_a_course_gate_never_on_the_fence_line(self):
+        _l, _n, plain, _laid, _o, _a = lay("s", piece="house")
+        _l, _n, gated, _laid, _o, _a = lay("s", piece="house", gated=True)
+        self.assertFalse(plain.get("gap"), plain)
+        self.assertGreaterEqual(gated.get("gap", 0.0), bf.COURSE_GAP, gated)
+
     def test_a_rock_door_front_belongs_to_the_room_that_states_the_look(self):
         for face, room, side in (("a", "1", "n"), ("b", "2", "s")):
             edge = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "door",
@@ -470,6 +487,12 @@ class Fronts(unittest.TestCase):
             self.assertEqual(bf.census([row])["hand_ignored"], 0)
         self.assertTrue(bf.hand_ignored({"width": 8.0, "depth": 8.0, "along": 0.0}, hand))
         self.assertTrue(bf.hand_ignored({"width": 8.0, "depth": 9.5, "along": 3.0, "inside": True}, hand), "an inside row never grows past the hand")
+
+    def test_a_front_two_cells_wide_is_drawn_at_its_size_over_both_cells(self):
+        for letter in "nsew":
+            _land, _new, row, _laid, _out, _along = lay(letter, piece="house", hand={"along": 8.0, "width": 32.0, "depth": 16.0})
+            self.assertEqual((row["width"], row["depth"], row["along"]), (32.0, 16.0, 8.0), letter)
+            self.assertNotIn("unlaid", row, letter)
 
     def test_a_hand_along_stays_within_the_side(self):
         m = {"piece": "tower", "hand": {"along": 40.0}}
@@ -667,6 +690,14 @@ class ModelFit(unittest.TestCase):
         self.assertEqual(bf.size_of(out[0]), (10.0, 4.0))
         for kept in out[1:]:
             self.assertEqual(bf.size_of(kept), (10.0, 8.0), kept["key"])
+
+    def test_a_place_built_as_a_plan_is_levelled_under_that_plans_own_box(self):
+        fronts = [{"key": "a", "room": "1", "piece": "house", "space": "space:plan", "hand": {"width": 10.0, "depth": 4.0, "along": 1.0}},
+                  {"key": "b", "room": "2", "piece": "tower", "space": "space:other", "hand": {"width": 10.0, "depth": 8.0}}]
+        out = bf.fit_models(fronts, caps={}, smials=(), plans={"space:plan": (7.0, 7.5)})
+        self.assertEqual([bf.size_of(front) for front in out], [(7.0, 7.5), (10.0, 8.0)])
+        self.assertEqual(out[0]["hand"]["along"], 1.0)
+        self.assertTrue(all(min(box) > 0.0 for box in bf.plan_boxes().values()))
 
     def test_the_hand_models_file_reaches_the_front(self):
         e = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",

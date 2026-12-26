@@ -243,6 +243,8 @@ A drawn `--script` run sees the player's `user://` through links under `INDEMMA_
 never costs the player's next start its compiled shaders. `INDEMMA_PLAYERS_ROOT` names that folder, so ScriptRun still
 keeps a tool from writing the player's rules and profiles. `XDG_DATA_HOME` given by the caller wins. Everything but the
 game runs without the player's frame cap (`--max-fps 0`).
+A `--script` run and every `tools/headless_gpu_run.sh` run are silent (`--audio-driver Dummy`) unless the caller
+names an audio driver or asks the game for sound (`-- --sound`).
 
 ## Jobs: job.sh and wait_for.sh
 

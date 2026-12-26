@@ -30,6 +30,9 @@ const CORE_DARK: Color = Color(0.044, 0.044, 0.044)
 const CORE_MID: Color = Color(0.075, 0.075, 0.075)
 const CORE_LIGHT: Color = Color(0.107, 0.107, 0.107)
 const CORE_SIDES: int = 12
+const DENSE_NEAR: Vector3 = Vector3(267.0, 0.40, 0.64)
+const DENSE_MID: Vector3 = Vector3(120.0, 0.52, 0.60)
+const DENSE_FAR: Vector3 = Vector3(17.0, 0.66, 0.62)
 
 const SIDE_START: Array[float] = [0.28, 0.52, 0.76]
 const MAIN_ANCHORS_NEAR: Array[float] = [0.26, 0.40, 0.54, 0.68, 0.82, 0.95]
@@ -84,9 +87,9 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 	elif basename == THICKET_FILE:
 		var core: Array = _crown_core(frame, seed)
 		if not reduced:
-			near = _fit(_with_core(_crown_wrap(core, frame, seed, 267, true, 0.40, 0.64, dry, leaf, share, 601), core), frame)
-		mid = _fit(_with_core(_crown_wrap(core, frame, seed, 120, false, 0.52, 0.60, dry, leaf, share, 709), core), frame)
-		far = _fit(_with_core(_crown_wrap(core, frame, seed, 17, false, 0.66, 0.62, dry, leaf, share, 811), core), frame)
+			near = _fit(_with_core(_dense_wrap(core, frame, seed, DENSE_NEAR, true, dry, leaf, share, 601), core), frame)
+		mid = _fit(_stood_in(_dense_wrap(core, frame, seed, DENSE_MID, false, dry, leaf, share, 709), core, DENSE_MID), frame)
+		far = _fit(_stood_in(_dense_wrap(core, frame, seed, DENSE_FAR, false, dry, leaf, share, 811), core, DENSE_FAR), frame)
 	elif basename == THICKET_OPEN_FILE:
 		if not reduced:
 			near = _fit(_brush(frame, seed, 7, false, 3, 3, 240, 0.274, 0.64, 1.0, dry, leaf, share, true, 0.232), frame)
@@ -672,6 +675,30 @@ static func _crown_wrap(core: Array, frame: AABB, seed: int, leaf_count: int, ro
 			_add_brush_diamond(g, root, straight_tip, width, fold, leaf_normal, shade_base,
 				leaf_root_col, leaf_mid_col, leaf_tip_col, asym, margin)
 	return g.arrays()
+
+static func _dense_wrap(core: Array, frame: AABB, seed: int, leaves: Vector3, rounded: bool,
+		dry: bool, leaf: Color, share: float, salt: int) -> Array:
+	return _crown_wrap(core, frame, seed, int(leaves.x), rounded, leaves.y, leaves.z, dry, leaf, share, salt)
+
+static func _cover(leaves: Vector3) -> float:
+	return leaves.x * leaves.y * leaves.y * leaves.z
+
+static func _stood_in(shell: Array, core: Array, leaves: Vector3) -> Array:
+	var missing: float = clampf(1.0 - _cover(leaves) / _cover(DENSE_NEAR), 0.0, 1.0)
+	var lift: float = lerpf(1.0, _mean_tone(shell) / _mean_tone(core), missing)
+	var lifted: PackedColorArray = PackedColorArray()
+	for colour: Color in (core[Mesh.ARRAY_COLOR] as PackedColorArray):
+		lifted.append(_encode(_shade(colour.srgb_to_linear(), lift)))
+	var standing: Array = core.duplicate()
+	standing[Mesh.ARRAY_COLOR] = lifted
+	return _with_core(shell, standing)
+
+static func _mean_tone(arrays: Array) -> float:
+	var total: float = 0.0
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	for colour: Color in colours:
+		total += colour.srgb_to_linear().get_luminance()
+	return total / float(maxi(colours.size(), 1))
 
 static func _with_core(shell: Array, core: Array) -> Array:
 	var points: PackedVector3Array = shell[Mesh.ARRAY_VERTEX]

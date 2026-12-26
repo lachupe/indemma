@@ -12,10 +12,12 @@ import gzip
 import json
 import os
 import unittest
+from unittest import mock
 
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules import aloft_tree
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_kits as sk
@@ -263,6 +265,21 @@ class Owner(unittest.TestCase):
         answers, unseated, unlaid = walls(dict(bare, ring={"tower_gate": [KEY]}))
         self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "course:city"})
         self.assertEqual((unseated, unlaid), ([], []))
+
+    def test_a_gate_of_a_room_the_city_draws_hangs_its_leaf_in_the_citys_own_gate(self):
+        bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
+        with mock.patch.object(aloft_tree, "laid_rooms", return_value=frozenset({"b"})):
+            answers, unseated, unlaid = walls(bare)
+        self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "course:city"})
+        self.assertEqual((unseated, unlaid), ([], []))
+
+    def test_a_door_of_a_flet_with_the_citys_screens_hangs_in_the_screen(self):
+        bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
+        self.assertEqual(walls(bare)[2], [(KEY, "seat unlaid")])
+        with mock.patch.object(aloft_tree, "screened_flets", return_value=frozenset({"a"})):
+            answers, unseated, unlaid = walls(bare)
+        self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "none"})
+        self.assertEqual((answers[KEY]["hinge"], unseated, unlaid), ("a", [], []))
 
     def test_a_gate_under_a_gate_tower_hangs_in_the_room_that_holds_the_tower(self):
         res = dict(passes(), ring={"tower_gate": [KEY]})

@@ -124,10 +124,11 @@ def clause_of(text, start, finish):
 
 
 def clause_sides(text, found):
+    """The sides the words round `found` name; a direction that measures how far off something is ("a bit to the east") names none."""
     begin, stop = clause_of(text, found.start(), found.end())
-    named = []
+    named, offset = [], words.rx("map_presentation.SIDE_OFFSET")
     for seen in DIRECTION.finditer(text[begin:stop]):
-        if seen.group(1) not in named:
+        if seen.group(1) not in named and not offset.search(text[begin:begin + seen.start()]):
             named.append(seen.group(1))
     return named
 
@@ -218,7 +219,15 @@ def town_open(w, rid):
     return ""
 
 
+def open_span(w, rid):
+    return look_sky(w, rid) == "open" and town_open(w, rid) == "bridge"
+
+
 def own_side(w, rid, t, kind):
+    if kind == "none" and open_span(w, rid):
+        return {"kind": "none", "open_by": "bridge"}
+    if kind == "none" and w.floors.city_lawn(rid):
+        return {"kind": "none", "open_by": "lawn"}
     if kind != "none" or t not in TOWN_SIDE:
         return {}
     why = town_open(w, rid)
@@ -606,7 +615,7 @@ def local_boundary(w, rid, side, ignore_exit=False, land=NO_LAND):
         roofed = indoor and t not in DUG
         kind = "hedge" if made in ("growth", "log") and not indoor else "rock" if made == "rock" and not roofed \
             else "fence" if made == "fence" else "stone"
-    elif not opening and p.walled_building(w, rid):
+    elif not opening and p.walled_building(w, rid) and not open_span(w, rid):
         kind = "rock" if t in DUG else "stone"
     elif not opening:
         kind = "rock" if t == "CITY" and p.natural_city(w, rid) else shore_kind(w, rid, side, t, land)

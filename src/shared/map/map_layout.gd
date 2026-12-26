@@ -42,6 +42,7 @@ var fit_answers: Dictionary[StringName, Dictionary] = {}
 var superseded: Dictionary[StringName, StringName] = {}
 var rejected: Array[StringName] = []
 var falls: Dictionary[String, bool] = {}
+var framed_sides: Dictionary[String, int] = {}
 var in_world: Array[StringName] = []
 var apply_ms: Dictionary = {}
 var seat_ms: float = 0.0
@@ -307,6 +308,33 @@ func beside(id: String, side: int) -> Array:
 	BuildClock.leave(&"layout.beside", clock_at)
 	return result
 
+const ABOVE_STOREYS: int = 2
+const ABOVE_REACH: float = 2.5
+
+func floor_height(id: String) -> float:
+	return local_position(id).z * Grid.LEVEL_HEIGHT
+
+func stands_over_reach(id: String, side: int, depth: float, except: Array, low_extra: float, high_extra: float) -> bool:
+	var index: Dictionary = index_of(frame_of(id))
+	if index.is_empty():
+		return false
+	var region: Rect2 = RectIndex.reach_strip(rect_of(id), side, depth, low_extra, high_extra)
+	var storey: int = storey_of(id)
+	var scale: float = scale_of(id)
+	var floor_here: float = floor_height(id)
+	var seen: Dictionary[String, bool] = {}
+	for up: int in range(ABOVE_STOREYS + 1):
+		for cell: Vector3i in RectIndex.rect_cells(region, storey + up):
+			for room: String in index.get(cell, NOBODY):
+				if room == id or seen.has(room) or except.has(room):
+					continue
+				seen[room] = true
+				if RectIndex.rects_overlap(region, rect_of(room)):
+					var gap: float = floor_height(room) - floor_here
+					if gap >= Grid.LEVEL_HEIGHT * 0.5 * scale and gap < Grid.LEVEL_HEIGHT * ABOVE_REACH * scale:
+						return true
+	return false
+
 func _beside_body(id: String, side: int) -> Array:
 	if frames.frame_of.is_empty() and places.local.is_empty() and rects.sizes.is_empty() and rects.centres.is_empty():
 		return room_table.rooms_at(room_table.coordinate(id) + Grid.OFFSETS[side])
@@ -502,10 +530,8 @@ func on_its_ground(id: String) -> bool:
 func terrain_of(id: String) -> String:
 	return room_table.field(id, "terrain", "FIELD")
 
-const WATER_DOWN_GROUNDS: Array[String] = ["WATER", "RAPIDS", "UNDERWATER"]
-
 func water_down(id: String, way: String) -> bool:
-	return way == "down" and room_table.has(id) and terrain_of(id) in WATER_DOWN_GROUNDS
+	return way == "down" and room_table.has(id) and Vocab.has_terrain("water_deep_and_under", terrain_of(id))
 
 func has_elevation() -> bool:
 	return not land.elevation.is_empty()

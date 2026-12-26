@@ -9,6 +9,7 @@ var loaded_from: String = ""
 var xml_version: String = ""
 var error: String = ""
 var warnings: Array[String] = []
+var gem_drafts: Dictionary = {}
 var load_ms: int = 0
 var place_floors: Variant = null
 var open_skies: Dictionary = {}
@@ -486,7 +487,7 @@ func stable_key(id: String) -> String:
 	if not room_table.has(id):
 		return ""
 	var server: String = room_table.server_of(id)
-	return RoomKey.SERVER_PREFIX + server if not server.is_empty() else unserved_key(id)
+	return RoomKey.server(server) if not server.is_empty() else unserved_key(id)
 
 func unserved_key(id: String) -> String:
 	return lineage_key(id)

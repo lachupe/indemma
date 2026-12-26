@@ -21,6 +21,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	arch_checks()
 	imported_profile()
+	white_bridge()
 	high_span()
 	side_ways()
 	mud_crossing()
@@ -253,6 +254,21 @@ func imported_profile() -> void:
 			"profile":PackedFloat32Array([0.0, 1.5, 0.0])})
 	check(is_equal_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, -4)), 0.75), "Walk follows the sampled road")
 	check(is_zero_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, 8))), "The measured deck meets the bank")
+	deck.free()
+
+func white_bridge() -> void:
+	var key := "mume:5066816"
+	check(bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)), "The Graceful Bridge rises between its banks")
+	check(not PropLooks.bridge_fit("mume:1211593").has(BridgeModel.FIT_ARCH), "The High, White Bridge keeps its fit")
+	var piece: String = PropLooks.bridge_model(key)
+	check(piece == "lorien_stone_bridge", "The Graceful Bridge is the city's white bridge: %s" % piece)
+	if NatureMeshes.mesh(piece) == null:
+		return
+	var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, true)
+	check(deck.has_meta(BridgeModel.PROFILE), "Its roadway is measured")
+	if deck.has_meta(BridgeModel.PROFILE):
+		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
+		check(absf(profile[0]) < 0.03 and absf(profile[-1]) < 0.03 and profile[BridgeModel.INTERVALS >> 1] > 0.8, "Both ends rest on the banks, the crown stands over them: %s" % str(profile))
 	deck.free()
 
 func high_span() -> void:

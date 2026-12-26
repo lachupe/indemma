@@ -1,6 +1,9 @@
+import zlib
+
 import numpy as np
 
 from bake.far import far_levels as fl
+from bake.far import land_drawn
 
 
 class Drawer:
@@ -9,20 +12,40 @@ class Drawer:
         self.most = most
         self.named = driver
         self.drew = driver if drew is None else drew
+        self.reads = None
 
     def driver(self, folder):
         return self.named
 
-    def __call__(self, files, todo):
-        self.calls.append(list(todo))
-        for key in todo[:self.most]:
-            level = fl.LEVELS[key[0]]
-            with open(files.cover(key), "rb") as handle:
-                cover = handle.read()
-            seed = int(fl.digest_of((packet(files.reads, key, cover), self.drew))[:16], 16)
-            with open(files.drawn(key), "wb") as handle:
-                handle.write(np.random.default_rng(seed).integers(0, 256, fl.drawn_bytes(level), np.uint8).tobytes())
+    def picture(self, row, given):
+        look = packet(self.reads, row.key, given) if isinstance(row.key, tuple) else (row.key, given)
+        seed = int(fl.digest_of((look, self.drew))[:16], 16)
+        rng = np.random.default_rng(seed)
+        if "reduces" not in row.spec:
+            return rng.integers(0, 256, row.size, np.uint8).tobytes()
+        pictures = []
+        for step in row.spec["reduces"]:
+            one = rng.integers(0, 256, tuple(step["shape"]) + (4,), np.uint8)
+            if step["name"].startswith("words"):
+                one[..., :] = np.where(np.isin(step["ids"], sorted(land_drawn.MATERIALS)), one, 0)
+            pictures.append(one.tobytes())
+        return b"".join(pictures)
+
+    def __call__(self, feed):
+        self.calls.append([row.key for row in feed.rows])
+        for at, row in enumerate(feed.rows[:self.most]):
+            feed.give()
+            given = zlib.decompress(fl.consumed(feed.cover(row)))
+            fl.publish(feed.drawn(row), self.picture(row, given))
+            if at % fl.AHEAD == fl.AHEAD - 1 and self.drew == feed.driver:
+                feed.take()
         return self.drew, "" if self.most is None else "stopped after %d" % self.most
+
+
+def built(reads, draw, **options):
+    if isinstance(draw, Drawer) or hasattr(draw, "drawer"):
+        getattr(draw, "drawer", draw).reads = reads
+    return fl.build(reads, draw, **options)
 
 
 def packet(reads, key, cover=None):

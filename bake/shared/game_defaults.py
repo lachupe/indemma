@@ -8,7 +8,7 @@ WHITE = [1.0, 1.0, 1.0, 1.0]
 
 ROOM = {
     "look": {}, "masonry": "natural", "cave": False, "under_rock": False, "floor_terrain": "FIELD", "natural_terrain": "", "indoor": False,
-    "sky": "open", "look_sky": "open", "deathtrap": False, "built": False, "kit": "", "kit_roofed": False, "exits": {}, "closed": "",
+    "sky": "open", "look_sky": "open", "deathtrap": False, "built": False, "kit": "", "kit_roofed": False, "roof_state": "", "exits": {}, "closed": "",
     "wall_top": False, "earth_wall_top": False, "watch_platform": False, "wharf": False, "waterfront": {}, "waterfront_deck": {},
     "inside_landing": {}, "quay_sides": [], "natural_city": False, "roofed_city": False, "street_like": False, "many_buildings": False,
     "over_lava": False, "over_water": False, "bridge": False, "water_under": "", "water_kind": "", "water_kinds": FOUR_ZERO,

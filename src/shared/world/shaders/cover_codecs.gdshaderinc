@@ -27,7 +27,7 @@ const int COVER_ACCENT_SEEDED = 128;
 const int COVER_ACCENT_SLOTS = 4;
 const int COVER_ROAD_SURFACE_SHIFT = 4;
 const int COVER_ROAD_SURFACE_MASK = 15;
-const int COVER_ROAD_SURFACE_COUNT = 15;
+const int COVER_ROAD_SURFACE_COUNT = 16;
 const int COVER_ROAD_CONDITION_SHIFT = 5;
 const int COVER_ROAD_CONDITION_MASK = 3;
 const int COVER_EDGE_SHIFT = 5;
@@ -73,6 +73,7 @@ const int COVER_ROAD_MUD = 11;
 const int COVER_ROAD_FLAGSTONES = 12;
 const int COVER_ROAD_SETTS = 13;
 const int COVER_ROAD_DWARVEN_TILES = 14;
+const int COVER_ROAD_DARK_SETTS = 15;
 const int COVER_ROAD_KEPT = 0;
 const int COVER_ROAD_WORN = 1;
 const int COVER_ROAD_OVERGROWN = 2;
@@ -137,15 +138,20 @@ const float COVER_EDGE_OUT = 0.12;
 const float COVER_EDGE_GRAIN_SCALE = 7.0;
 const float COVER_EDGE_GRAIN_AMP = 0.35;
 const vec3 COVER_CRACKED_TINT = vec3(0.97, 0.96, 0.97);
+#ifdef LAND_TONE
+const int COVER_ROW_WAYS = 4;
+const int COVER_CROP_IDS[20] = int[20](28, 52, 56, 60, 29, 53, 57, 61, 30, 30, 30, 30, 31, 54, 58, 62, 32, 55, 59, 63);
+#endif
+#ifndef LAND_NO_TABLES
 #ifdef COVER_TABLES_HELD
-uniform float cover_held_tables[363];
+uniform float cover_held_tables[376];
 float cover_table(int row, int at) {
-	return cover_held_tables[(row == 9 ? 195 : 0) + at];
+	return cover_held_tables[(row == 9 ? 208 : 0) + at];
 }
 #elif CURRENT_RENDERER != RENDERER_COMPATIBILITY
-uniform vec4 cover_all_tables[305];
+uniform vec4 cover_all_tables[308];
 float cover_table(int row, int at) {
-	int i = (row == 1 ? 310 : (row == 2 ? 352 : (row == 3 ? 527 : (row == 4 ? 722 : (row == 5 ? 738 : (row == 6 ? 808 : (row == 7 ? 862 : (row == 8 ? 922 : (row == 9 ? 946 : (row == 10 ? 1114 : (row == 11 ? 1120 : (row == 12 ? 1135 : (row == 13 ? 1185 : 0))))))))))))) + at;
+	int i = (row == 1 ? 310 : (row == 2 ? 352 : (row == 3 ? 527 : (row == 4 ? 735 : (row == 5 ? 751 : (row == 6 ? 821 : (row == 7 ? 875 : (row == 8 ? 935 : (row == 9 ? 959 : (row == 10 ? 1127 : (row == 11 ? 1133 : (row == 12 ? 1148 : (row == 13 ? 1198 : 0))))))))))))) + at;
 	return cover_all_tables[i >> 2][i & 3];
 }
 #else
@@ -153,6 +159,7 @@ global uniform sampler2D cover_tables;
 float cover_table(int row, int at) {
 	return texelFetch(cover_tables, ivec2(at, row), 0).r;
 }
+#endif
 #endif
 const int COVER_BASE_ROW = 0;
 const int COVER_BASE_WIDTH = 10;

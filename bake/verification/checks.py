@@ -64,8 +64,14 @@ STAGES = {
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
     PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
-    RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "manifest")),
+    RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "land_place", "manifest")),
 }
+
+
+def mouth_doors(seats):
+    """The doors of mouth_seats.json (`seats`) whose land a cave mouth laid, so no threshold is asked of them. A house front and a small piece
+    (`markers`: a waymark, a thicket) lay land too, and their doors keep their thresholds: one left out gives its ground to the door next to it."""
+    return set(seats.get("laid") or {}) - set(seats.get("buildings") or {}) - set(seats.get("markers") or {})
 
 
 def verify_bands():
@@ -447,7 +453,7 @@ def _verify_fine(folder, pieces, exported=False):
                     seats = json.load(handle)
                 for row in (seats.get("buildings") or {}).values():
                     steps.update(row.get("steps") or {})
-                mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
+                mouths = mouth_doors(seats)
             from bake.edges.door_sites import game_floors
             decks = {}
             if os.path.exists(os.path.join(folder, "water.json")):
@@ -559,6 +565,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("mouth_land", lambda: verify_mouth_land(folder, w.fine(), w.world(), expect), surface=True)
     run("water_verdict", lambda: verify_water_verdict(folder, expect, sheets), surface=True)
     run("far_levels", lambda: verify_far_levels(folder, expect), surface=True)
+    run("land_place", lambda: verify_land_place(folder, expect), surface=True)
     run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
     run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
     run("ground", lambda: verify_ground(folder, expect))
@@ -659,7 +666,7 @@ def verify_way_records(w, expect):
     faults = way_rules.stand_faults(ends, rects)
     expect(not faults, told("a way in its room stands on its floor, a storey long", faults), "ways_stand", len(faults))
     carried = {room: float(row["floor"]) for room, row in floors.items() if "core" in row}
-    expect.note("ways_stand", told("a way down's lid lies at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
+    expect.note("ways_stand", told("a way down's lid and a way up's foot lie at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
     faults = way_rules.arrive_faults(ends)
     expect(not faults, told("a traveller arrives beside his way, off every way", faults), "ways_arrive", len(faults))
     faults = way_rules.column_faults(ends, rects)
@@ -796,7 +803,7 @@ def verify_masonry(w, expect):
     from bake.verification import world_rules
     frames = json.loads(pack.read_header(os.path.join(w.folder, "cave_shell.bin"))[0]).get("frames") or {}
     hand = {room: form for form, rooms in (paths.read_json(os.path.join(PROJECT, "data", "cave_shell_pilot.json")).get("finish") or {}).items() for room in rooms}
-    faults = world_rules.masonry_faults(frames, hand, masonry.forms(mapxml.default_map()))
+    faults = world_rules.masonry_faults(frames, hand, masonry.forms(w.edges(), mapxml.default_map()))
     expect(not faults, told("a cave room is drawn in its owner's form", faults), "masonry", len(faults))
 
 
@@ -826,7 +833,7 @@ SHIPPED = (
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),
     ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),
-    ("masonry", ("cave_shell.bin",), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
+    ("masonry", ("cave_shell.bin", EDGE_FILE), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
     ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes))
 
 
@@ -1301,6 +1308,25 @@ def verify_far_levels(folder, expect, store_file=None):
     kind = "%s.tile" % far_packed.PACKED
     astray = [flf.tile_name(key) for key in sorted(blobs) if tile_pieces.read_piece(path, kind, flf.tile_name(key)) != blobs[key]]
     expect(not astray, "far levels: %d tiles, %d not the store's %s pieces %s" % (len(blobs), len(astray), kind, astray[:8]), "far_levels")
+
+
+def verify_land_place(folder, expect, store_file=None):
+    from bake.far import land_place_check, land_place_file
+    from bake.shared.store import Store, store_path
+    gone = [name for name in land_place_file.NAMES if not os.path.exists(os.path.join(folder, name))]
+    present = not gone
+    expect(present, "place pictures: no %s: the near land has no pictures (python3 -m bake.far.land_place RELEASE)" % ", ".join(gone), "land_place")
+    if not present:
+        return
+    store = Store(store_file or store_path(), create=False)
+    try:
+        doc, found = land_place_check.faults(folder, store)
+    finally:
+        store.close()
+    told = {"store": "tiles are not the store's pieces", "ways": "tiles hold other ways than the paint", "pairs": "secret walks' patches are not the paint's",
+            "lines": "lines between two tiles differ by more than a step"}
+    for name, rows in found.items():
+        expect(not rows, "place pictures: %d tiles, %d %s %s" % (len(doc.tiles), len(rows), told[name], rows[:8]), "land_place")
 
 
 def verify_canyon_exits(folder, expect):

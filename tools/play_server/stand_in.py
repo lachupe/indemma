@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
+import re
 import zlib
 
 from bake.shared import map_seed
-from tools.play_server import wire
+from tools.play_server import replay, wire
 from tools.play_server.exact import FROM_MUME, TO_MUME
 
 GREETING = (
@@ -37,6 +39,55 @@ PRACTICE = "\r\n".join(("You have <status>-1</status> practice sessions left.",
                         "<header>Skill             Knowledge  Difficulty  Class</header>", "\u2500" * 48,
                         "Bandage           Bad        Easy        None", "Climb             Bad        Very easy   None",
                         "Parry             Fair       Normal      Warrior"))
+INN_OFFER = (
+    "An old innkeeper tells you 'It will cost you 1 gold coin, 2 silver pennies, and 27 copper pennies per day.'\r\n"
+    "You have enough money for at least five years!"
+)
+GOLD, SILVER = 2000, 100
+START_COPPER = 20000
+DEFAULT_SELL_COPPER = 215
+DEFAULT_PAGE_SIZE = 20
+PAGER_LINE = "*** Return: continue, b: back, r: redisplay, q: quit (%d%%) ***"
+SHOPKEEPER_WORDS = ("shopkeeper", "keeper", "armourer", "grocer", "merchant", "smith", "butcher", "weaponsmith", "trader", "vendor", "shop")
+SHOP_STOCK = (
+    {"number": 101, "count": "twelve", "plural": "fine leather helmets", "singular": "a fine leather helmet",
+     "condition": "flawless", "age": "new", "price": "4 silver 41 copper", "copper": 441, "group": 0},
+    {"number": 102, "count": "four", "plural": "great helms", "singular": "a great helm",
+     "condition": "flawless", "age": "new", "price": "4 gold 17 silver", "copper": 9700, "group": 0},
+    {"number": 103, "count": "six", "plural": "pot helms", "singular": "a pot helm",
+     "condition": "flawless", "age": "new", "price": "1 gold 5 silver", "copper": 2500, "group": 0},
+    {"number": 203, "count": "six", "plural": "iron broadswords", "singular": "an iron broadsword",
+     "condition": "flawless", "age": "new", "price": "2 gold 15 silver", "copper": 5500, "group": 1},
+    {"number": 304, "count": "nine", "plural": "strips of dried meat", "singular": "a strip of dried meat",
+     "condition": "flawless", "age": "fresh", "price": "17 copper", "copper": 17, "group": 2},
+)
+GUILD_SKILLS = (
+    {"name": "Bash", "used": 1, "most": 11, "pct": 25, "difficulty": "Hard", "advice": "Hard to improve"},
+    {"name": "Parry", "used": 3, "most": 11, "pct": 45, "difficulty": "Normal", "advice": "Learning more could help you"},
+    {"name": "Rescue", "used": 0, "most": 8, "pct": 0, "difficulty": "Easy", "advice": "Easy to improve"},
+    {"name": "Slashing", "used": 2, "most": 11, "pct": 38, "difficulty": "Normal", "advice": "Learning more could help you"},
+)
+GUILD_SPELLS = (
+    {"name": "Block door", "used": 2, "most": 11, "pct": 35, "difficulty": "Normal", "advice": "Hard to improve"},
+    {"name": "Detect magic", "used": 1, "most": 8, "pct": 51, "difficulty": "Easy", "advice": "Easy to improve"},
+    {"name": "Identify", "used": 0, "most": 16, "pct": 0, "difficulty": "Hard", "advice": "Takes some time to learn"},
+)
+TROPHY_ROWS = (
+    (2, 3, "a grey wolf"),
+    (1, 1, "an orc scout"),
+    (3, 4, "a wild boar"),
+    (1, 0, "#Ugluk"),
+)
+NEWS_POSTS = (
+    {"number": 21000, "flag": "-", "title": "Welcome to Arda", "author": "Varda",
+     "body": "Welcome to the lands of Middle-earth. Mind the roads after dusk."},
+    {"number": 21001, "flag": "+", "title": "Ranger patrols along the Greenway", "author": "Elrond",
+     "body": "Rangers report quiet crossings north of Bree and clear weather along the Greenway."},
+    {"number": 21002, "flag": "*", "title": "Bree market hours", "author": "Manwe",
+     "body": "The shops of Bree-town are open from dawn until dusk for travellers and merchants."},
+    {"number": 21003, "flag": "*", "title": "Winter roads in Eriador", "author": "Estel",
+     "body": "Frost has settled over the Downs. Carry a torch and warm provisions on the road."},
+)
 VOID = "You have been idle, and are pulled into a void."
 SELF = 1
 SPLIT_S = 0.05
@@ -44,6 +95,75 @@ SPLIT_S = 0.05
 
 def escape(words):
     return words.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def parse_numbered(query):
+    text = query.strip().lower()
+    if not text:
+        return 1, ""
+    head, dot, tail = text.partition(".")
+    if dot and head.isdigit():
+        return int(head), tail
+    return 1, text
+
+
+def item_matches(thing, needle):
+    if not needle:
+        return False
+    low = thing.lower()
+    if " " in needle:
+        return needle in low
+    words = re.findall(r"[a-z0-9]+", low)
+    return any(part.startswith(needle) for part in words)
+
+
+def pick_item(items, query):
+    number, needle = parse_numbered(query)
+    if number <= 0 or not needle:
+        return -1, None
+    seen = 0
+    for index, thing in enumerate(items):
+        if item_matches(thing, needle):
+            seen += 1
+            if seen == number:
+                return index, thing
+    return -1, None
+
+
+def format_money(copper):
+    gold, rem = divmod(max(0, copper), GOLD)
+    silver, pennies = divmod(rem, SILVER)
+    parts = []
+    if gold:
+        parts.append("%d gold" % gold)
+    if silver:
+        parts.append("%d silver" % silver)
+    if pennies or not parts:
+        parts.append("%d copper" % pennies)
+    if len(parts) == 1:
+        return parts[0]
+    if len(parts) == 2:
+        return "%s and %s" % (parts[0], parts[1])
+    return "%s, %s, and %s" % (parts[0], parts[1], parts[2])
+
+
+def format_coins(copper):
+    gold, rem = divmod(max(0, copper), GOLD)
+    silver, pennies = divmod(rem, SILVER)
+    parts = []
+    if gold:
+        parts.append("%d gold %s" % (gold, "coin" if gold == 1 else "coins"))
+    if silver:
+        parts.append("%d silver %s" % (silver, "penny" if silver == 1 else "pennies"))
+    if pennies:
+        parts.append("%d copper %s" % (pennies, "penny" if pennies == 1 else "pennies"))
+    if not parts:
+        return "0 copper"
+    if len(parts) == 1:
+        return parts[0]
+    if len(parts) == 2:
+        return "%s and %s" % (parts[0], parts[1])
+    return "%s, %s, and %s" % (parts[0], parts[1], parts[2])
 
 
 class World:
@@ -77,7 +197,16 @@ class Session:
         self.modules, self.open_doors = set(), set()
         self.people, self.carried, self.pile = [], ["a torch"], {}
         self.partial, self.spam, self.word = b"", {}, ""
+        self.held, self.held_lines = set(), []
         self.hp, self.mana, self.moves = 52, 64, 126
+        self.copper = START_COPPER
+        self.page_size = DEFAULT_PAGE_SIZE
+        self.pager = None
+        self.practice_sessions = 5
+        self.guild_progress = {
+            "skills": [dict(row) for row in GUILD_SKILLS],
+            "spells": [dict(row) for row in GUILD_SPELLS],
+        }
 
     def write(self, data):
         if not self.writer.is_closing():
@@ -254,10 +383,51 @@ class Session:
     def answer(self, words):
         ahead, behind = self.interrupt("ahead", self.word), self.interrupt("behind", self.word)
         words = ("\r\n%s\r\n" % ahead if ahead else "") + words + ("\r\n%s" % behind if behind else "")
+        lines = words.split("\r\n")
+        if self.page_size > 0 and len(lines) > self.page_size:
+            self.pager = {"lines": lines, "at": 0}
+            self.send_page()
+            return
         self.say(words + "\r\n\r\n")
         self.prompt()
 
+    def send_page(self):
+        lines, at = self.pager["lines"], self.pager["at"]
+        end = min(len(lines), at + self.page_size)
+        chunk = lines[at:end]
+        if end >= len(lines):
+            self.pager = None
+            self.say("\r\n".join(chunk) + "\r\n\r\n")
+            self.prompt()
+            return
+        self.pager["at"] = end
+        self.say("\r\n".join(chunk) + "\r\n")
+        self.end_prompt(PAGER_LINE % (end * 100 // len(lines)))
+
+    def in_pager(self, line):
+        choice = line.strip().lower()
+        if choice == "":
+            self.send_page()
+            return
+        if choice == "q":
+            self.pager = None
+            self.say("\r\n")
+            self.prompt()
+            return
+        lines = self.pager["lines"]
+        if choice == "b":
+            self.pager["at"] = max(self.page_size, self.pager["at"] - self.page_size)
+        if choice in ("r", "b"):
+            at = self.pager["at"]
+            start = max(0, at - self.page_size)
+            self.say("\r\n".join(lines[start:at]) + "\r\n")
+        at = self.pager["at"]
+        self.end_prompt(PAGER_LINE % (at * 100 // len(lines)))
+
     def in_playing(self, line):
+        if self.pager is not None:
+            self.in_pager(line)
+            return
         word, _, rest = line.strip().partition(" ")
         word = word.lower()
         rest = rest.strip() if word == "info" else rest.strip().lower()
@@ -274,6 +444,9 @@ class Session:
         act = COMMANDS.get(word)
         if act is None:
             self.answer("Arglebargle, glop-glyf!?!")
+            return
+        if word in self.held:
+            self.held_lines.append((word, rest))
             return
         act(self, rest)
 
@@ -307,12 +480,15 @@ class Session:
         self.answer(words)
 
     def move_thing(self, word, source, target, said):
-        found = next((t for t in source if word and word in t.split()), None)
+        index, found = pick_item(source, word)
         if found is None:
             self.answer("You don't have that." if source is self.carried else "You don't see that here.")
             return
-        source.remove(found)
-        target.append(found)
+        source.pop(index)
+        if target is self.carried:
+            target.insert(0, found)
+        else:
+            target.append(found)
         self.answer(said % found)
 
     def rent(self):
@@ -322,6 +498,221 @@ class Session:
         self.say("An old innkeeper stores your stuff in the safe, and helps you into your chamber.\r\n\r\n")
         self.state = "menu"
         self.prompt()
+
+    def offer(self):
+        if "RENT" not in self.world.room(self.room).all("mobflag"):
+            self.answer("There is no innkeeper here.")
+            return
+        self.answer(INN_OFFER)
+
+    def shopkeeper(self):
+        for person in self.people:
+            low = person["name"].lower()
+            if any(word in low for word in SHOPKEEPER_WORDS):
+                return person["name"].capitalize()
+        flags = self.world.room(self.room).all("mobflag")
+        if "ARMOUR_SHOP" in flags:
+            return "An armourer"
+        if "WEAPON_SHOP" in flags:
+            return "A weaponsmith"
+        if "FOOD_SHOP" in flags:
+            return "A grocer"
+        if "PET_SHOP" in flags:
+            return "A pet keeper"
+        if any(flag == "SHOP" or flag.endswith("_SHOP") for flag in flags):
+            return "A shopkeeper"
+        return ""
+
+    def shop_item(self, query):
+        cleaned = query.strip().lstrip("#")
+        if not cleaned:
+            return None
+        if cleaned.isdigit():
+            number = int(cleaned)
+            return next((item for item in SHOP_STOCK if item["number"] == number), None)
+        return next((item for item in SHOP_STOCK if cleaned in item["singular"].lower() or cleaned in item["plural"].lower()), None)
+
+    def sell_price(self, item_name):
+        match = next((item for item in SHOP_STOCK if item["singular"] == item_name), None)
+        return max(1, match["copper"] // 2) if match is not None else DEFAULT_SELL_COPPER
+
+    def shop_list(self, rest):
+        if not self.shopkeeper():
+            self.answer("There is no shopkeeper here.")
+            return
+        items = [item for item in SHOP_STOCK if not rest or rest in item["plural"].lower() or rest in item["singular"].lower()]
+        if not items:
+            self.answer("There are no such things for sale.")
+            return
+        lines = ["You can buy:", ""]
+        last_group = None
+        for item in items:
+            if last_group is not None and item["group"] != last_group:
+                lines.append("-----")
+            last_group = item["group"]
+            lines.append("%4d. %s %s (%s, %s) up to %s." % (
+                item["number"], item["count"], item["plural"], item["condition"], item["age"], item["price"]))
+        self.answer("\r\n".join(lines))
+
+    def shop_buy(self, rest):
+        keeper = self.shopkeeper()
+        if not keeper:
+            self.answer("There is no shopkeeper here.")
+            return
+        item = self.shop_item(rest)
+        if item is None:
+            self.answer("There is no such thing for sale.")
+            return
+        if self.copper < item["copper"]:
+            self.answer("%s tells you 'You can't afford it.'" % keeper)
+            return
+        self.copper -= item["copper"]
+        self.carried.insert(0, item["singular"])
+        self.answer("%s tells you 'That'll be %s, please.'\r\nYou now have %s." % (keeper, item["price"], item["singular"]))
+
+    def shop_sell(self, rest):
+        keeper = self.shopkeeper()
+        if not keeper:
+            self.answer("There is no shopkeeper here.")
+            return
+        index, found = pick_item(self.carried, rest)
+        if found is None:
+            self.answer("You don't have that.")
+            return
+        amount = self.sell_price(found)
+        self.carried.pop(index)
+        self.copper += amount
+        self.answer("%s tells you 'Here you have %s for that.'\r\nYou sell %s." % (keeper, format_money(amount), found))
+
+    def shop_value(self, rest):
+        keeper = self.shopkeeper()
+        if not keeper:
+            self.answer("There is no shopkeeper here.")
+            return
+        _, found = pick_item(self.carried, rest)
+        if found is None:
+            self.answer("You don't have that.")
+            return
+        amount = self.sell_price(found)
+        self.answer("%s tells you 'Well ... I wouldn't give more than %s for that.'" % (keeper, format_money(amount)))
+
+    def shop_show(self, rest):
+        keeper = self.shopkeeper()
+        if not keeper:
+            self.answer("There is no shopkeeper here.")
+            return
+        item = self.shop_item(rest)
+        if item is None:
+            self.answer("There is no such thing for sale.")
+            return
+        self.answer("%s shows you %s.\r\nIt is in %s condition and looks %s. The price is %s." % (
+            keeper, item["singular"], item["condition"], item["age"], item["price"]))
+
+    def guild_info(self):
+        flags = self.world.room(self.room).all("mobflag")
+        if not any(flag == "GUILD" or flag.endswith("_GUILD") for flag in flags):
+            return "", ""
+        if "MAGE_GUILD" in flags or "CLERIC_GUILD" in flags:
+            return "Erestor", "spells"
+        return "Glorfindel", "skills"
+
+    def practice(self, rest):
+        teacher, kind = self.guild_info()
+        if not teacher:
+            self.answer(PRACTICE)
+            return
+        rows = self.guild_progress[kind]
+        unit = "spell" if kind == "spells" else "skill"
+        if not rest:
+            heading = "Spell" if kind == "spells" else "Skill"
+            lines = [
+                "You have %d practice sessions left." % self.practice_sessions,
+                "%s can teach you the %s below." % (teacher, kind),
+                "",
+                "%-14sSessions  Knowledge  Difficulty  Advice" % heading,
+            ]
+            for row in rows:
+                lines.append("%-16s%2d/%2d       %3d%%  %-12s%s" % (
+                    row["name"], row["used"], row["most"], row["pct"], row["difficulty"], row["advice"]))
+            self.answer("\r\n".join(lines))
+            return
+        if self.position != "standing":
+            self.answer("You have to stand in order to practice anything.")
+            return
+        match = next((row for row in rows if row["name"].lower().startswith(rest)), None)
+        if match is None:
+            match = next((row for row in rows if rest in row["name"].lower()), None)
+        if match is None or self.practice_sessions <= 0:
+            self.answer("You do not seem to be able to practice now.")
+            return
+        if match["used"] >= match["most"]:
+            self.answer("You need to be more experienced before practicing this %s further." % unit)
+            return
+        match["used"] += 1
+        self.practice_sessions -= 1
+        match["pct"] = min(100, match["pct"] + 15)
+        self.answer("You took %d out of %d sessions in this %s. Your knowledge is now %d%%." % (
+            match["used"], match["most"], unit, match["pct"]))
+
+    def trophies(self, rest):
+        rows = [row for row in TROPHY_ROWS if not rest or rest in row[2].lower()]
+        lines = ["*** TROPHY *** (Kills, Knowledge, Name)", ""]
+        for idx in range(0, len(rows), 2):
+            pair = rows[idx:idx + 2]
+            cells = ["%4d,%3d%%,  %-25s |" % (kills, pct, name) for kills, pct, name in pair]
+            lines.append("".join(cells))
+        total = sum(row[0] for row in rows)
+        label = "Total matching kills" if rest else "Total kills"
+        lines.append("")
+        lines.append("%s: %d (%d distinct)." % (label, total, len(rows)))
+        self.answer("\r\n".join(lines))
+
+    def news(self, rest):
+        parts = rest.split()
+        if not parts or parts[0] in ("list", "ls", "unread"):
+            posts = [post for post in NEWS_POSTS if "*" in post["flag"]]
+            self.answer(self._format_news_list(posts))
+            return
+        if parts[0] == "tail":
+            limit = int(parts[1]) if len(parts) >= 2 and parts[1].isdigit() else 20
+            self.answer(self._format_news_list(NEWS_POSTS[-limit:]))
+            return
+        if parts[0] in ("whole", "all"):
+            self.answer(self._format_news_list(NEWS_POSTS))
+            return
+        if parts[0] == "search":
+            needle = " ".join(parts[1:]).strip()
+            posts = [post for post in NEWS_POSTS if not needle or needle in post["title"].lower()
+                     or needle in post["author"].lower() or needle in post["body"].lower()]
+            if not posts:
+                self.answer("News of Arda\r\nNo matching messages.")
+                return
+            self.answer(self._format_news_list(posts))
+            return
+        if parts[0] == "next":
+            unread = next((post for post in NEWS_POSTS if "*" in post["flag"]), None)
+            if unread is None:
+                self.answer("There are no unread messages.")
+                return
+            self.answer(self._format_news_post(unread))
+            return
+        ref = parts[1] if parts[0] in ("read", "view") and len(parts) >= 2 else parts[0]
+        ref = ref.lstrip("#")
+        if ref.isdigit():
+            post = next((p for p in NEWS_POSTS if p["number"] == int(ref)), None)
+            if post is not None:
+                self.answer(self._format_news_post(post))
+                return
+        self.answer("That message exists only within your imagination.")
+
+    def _format_news_list(self, posts):
+        lines = ["News of Arda"]
+        for post in posts:
+            lines.append("%d%s : %s (%s)" % (post["number"], post["flag"], post["title"], post["author"]))
+        return "\r\n".join(lines)
+
+    def _format_news_post(self, post):
+        return "Message %d : %s (%s)\r\n\r\n%s" % (post["number"], post["title"], post["author"], post["body"])
 
     def quit(self):
         if self.carried:
@@ -366,13 +757,24 @@ COMMANDS = {
     "i": lambda s, rest: s.inventory(),
     "equipment": lambda s, rest: s.answer("You are using:\r\nNothing."),
     "eq": lambda s, rest: s.answer("You are using:\r\nNothing."),
-    "score": lambda s, rest: s.answer("%d/52 hits, %d/64 mana, and %d/126 moves." % (s.hp, s.mana, s.moves)),
-    "stat": lambda s, rest: s.answer("OB: 20%, DB: 26%, PB: 26%, Armour: 19%. Wimpy: 13. Mood: normal.\r\n"
-                                     "Needed: 1,523 xp, 109 tp. Gold: 0. Alert: normal."),
+    "score": lambda s, rest: s.answer("%d/52 hits, %d/64 mana, and %d/126 moves.\r\nYou have %s." % (
+        s.hp, s.mana, s.moves, format_coins(s.copper))),
+    "stat": lambda s, rest: s.answer("OB: 20%%, DB: 26%%, PB: 26%%, Armour: 19%%. Wimpy: 13. Mood: normal.\r\n"
+                                     "Needed: 1,523 xp, 109 tp. Gold: %d. Alert: normal." % (s.copper // GOLD)),
     "info": lambda s, rest: s.info(rest),
     "change": lambda s, rest: s.answer("Ok." if rest == "viewer external" else "Arglebargle, glop-glyf!?!"),
-    "prac": lambda s, rest: s.answer(PRACTICE),
-    "practice": lambda s, rest: s.answer(PRACTICE),
+    "prac": lambda s, rest: s.practice(rest),
+    "practice": lambda s, rest: s.practice(rest),
+    "offer": lambda s, rest: s.offer(),
+    "list": lambda s, rest: s.shop_list(rest),
+    "li": lambda s, rest: s.shop_list(rest),
+    "buy": lambda s, rest: s.shop_buy(rest),
+    "sell": lambda s, rest: s.shop_sell(rest),
+    "value": lambda s, rest: s.shop_value(rest),
+    "show": lambda s, rest: s.shop_show(rest),
+    "trop": lambda s, rest: s.trophies(rest),
+    "trophy": lambda s, rest: s.trophies(rest),
+    "news": lambda s, rest: s.news(rest),
     "open": lambda s, rest: s.turn_door(rest, True),
     "close": lambda s, rest: s.turn_door(rest, False),
     "sit": lambda s, rest: s.settle("sitting", "You sit down."),
@@ -394,9 +796,19 @@ class StandIn:
     def __init__(self, folder):
         self.world = World(folder)
         self.session = None
+        self.replay_task = None
         self.refusals = 0
 
+    def cancel_replay(self):
+        task = self.replay_task
+        self.replay_task = None
+        if task is not None and not task.done():
+            task.cancel()
+            return True
+        return False
+
     async def serve(self, reader, writer, record):
+        self.cancel_replay()
         session = Session(self, _Recorded(writer, record))
         self.session = session
         inbound = wire.Splitter()
@@ -423,6 +835,7 @@ class StandIn:
                 await writer.drain()
         finally:
             if self.session is session:
+                self.cancel_replay()
                 self.session = None
 
     def status(self):
@@ -431,9 +844,13 @@ class StandIn:
             return {"client": "not connected", "refusals": self.refusals}
         room = self.world.room(session.room)
         return {"client": session.state, "room": session.room, "room_name": room.first("name", ""), "position": session.position,
-                "gmcp": session.gmcp_on, "modules": sorted(session.modules), "refusals": self.refusals}
+                "gmcp": session.gmcp_on, "modules": sorted(session.modules), "refusals": self.refusals,
+                "replaying": self.replay_task is not None and not self.replay_task.done()}
 
     def play(self, action, value):
+        if action == "replay-stop":
+            self.cancel_replay()
+            return ""
         session = self.session
         if session is None:
             return "no client is connected to the stand-in"
@@ -458,6 +875,29 @@ class StandIn:
                 return "no room %s on the map" % value
             session.room, session.people = int(value), []
             session.arrive()
+        elif action == "page":
+            if not value.isdigit():
+                return "world page N: lines per page (0 disables the pager)"
+            if session.pager is not None:
+                return "cannot change page size while the pager is waiting"
+            session.page_size = int(value)
+        elif action == "hold":
+            word = value.strip().lower()
+            if not word:
+                return "world hold COMMAND"
+            session.held.add(word)
+        elif action == "release":
+            word = value.strip().lower()
+            if word:
+                session.held.discard(word)
+                ready = [pair for pair in session.held_lines if pair[0] == word]
+                session.held_lines = [pair for pair in session.held_lines if pair[0] != word]
+            else:
+                session.held.clear()
+                ready, session.held_lines = session.held_lines, []
+            for held_word, held_rest in ready:
+                session.word = held_word
+                COMMANDS[held_word](session, held_rest)
         elif action == "void":
             session.say(VOID + "\r\n")
             session.prompt()
@@ -475,12 +915,26 @@ class StandIn:
         elif action == "replay":
             return self.replay(value)
         else:
-            return "unknown stand-in action %s (text, split, gmcp, person, room, void, raw, drop-link, replay)" % action
+            return "unknown stand-in action %s (text, split, gmcp, person, room, page, hold, release, void, raw, drop-link, replay, replay-stop)" % action
         return ""
 
-    def replay(self, path):
+    def replay(self, value):
+        try:
+            path, speed, cap = replay.parse_args(value)
+        except ValueError as error:
+            return str(error)
         if not os.path.isfile(path):
             return "no recording at %s" % path
+        self.cancel_replay()
+        if replay.is_mov(path):
+            try:
+                events = replay.parse_mov(path)
+            except ValueError as error:
+                return str(error)
+            task = asyncio.create_task(replay.run_mov(self.session, events, speed, cap))
+            self.replay_task = task
+            task.add_done_callback(lambda done: setattr(self, "replay_task", None) if self.replay_task is done else None)
+            return ""
         with open(path, encoding="utf-8") as handle:
             for line in handle:
                 entry = json.loads(line)
@@ -499,6 +953,11 @@ class StandIn:
         return "the stand-in has no player of its own: send the line through the client"
 
     async def close(self):
+        task = self.replay_task
+        self.cancel_replay()
+        if task is not None and not task.done():
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
         if self.session is not None:
             self.session.hang_up()
 
@@ -515,6 +974,10 @@ class _Recorded:
         for kind, value in self.seen.feed(data):
             self.record.add("mume", wire.describe(kind, value))
         self.writer.write(data if self.packing is None else self.packing.compress(data) + self.packing.flush(zlib.Z_SYNC_FLUSH))
+
+    async def drain(self):
+        if not self.writer.is_closing():
+            await self.writer.drain()
 
     def is_closing(self):
         return self.writer.is_closing()

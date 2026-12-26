@@ -66,6 +66,11 @@ data/mapedit_requests/
 /data/world/far_rivers.bin
 /data/world/hand_receipts.json
 
+/assets/floors/*.dds.uid
+
+# The land file in one piece, as worlds before its four parts left it here.
+/data/world/land_place.bin
+
 # STORE-PACKS: made by `tools/store.sh gitignore` from tools/store_check.py PACKS. Kept in indemma-store,
 # named in data/store.json "packs", put here by tools/store.sh pull (docs/setup.md "The shared store").
 /data/world/cave_shell.bin
@@ -91,6 +96,10 @@ data/mapedit_requests/
 /data/world/heights.var
 /data/world/land_cells.bin
 /data/world/land_inputs.bin
+/data/world/land_place.0.bin
+/data/world/land_place.1.bin
+/data/world/land_place.2.bin
+/data/world/land_place.3.bin
 /data/world/landform_groups.json
 /data/world/layout.var
 /data/world/map.var
@@ -174,6 +183,8 @@ data/mapedit_requests/
 /assets/floors/floor_normals.webp.import
 /assets/floors/floor_stain.webp
 /assets/floors/floor_stain.webp.import
+/assets/floors/land_look.dds
+/assets/floors/land_slope.dds
 /assets/house_materials/house_albedo_height.webp
 /assets/house_materials/house_albedo_height.webp.import
 /assets/house_materials/house_normal_rough.webp

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "well-kept-kitchen-8279190",
  "space": "space:well-kept-kitchen",
- "bundle_hash": "7c7859ccdad9",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small farmhouse of two rooms between a rye field and a paddock: a tidy tiled kitchen entered by a door from the rye field to the north, and a plain dining room with sleeping alcoves to the east of it, which opens by a wooden door south onto the paddock.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "on the scoured tiles"
+   "quote": "on the scoured tiles",
+   "text_hash": "d0436ebe4381"
   },
   {
    "key": "mume:15867432",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This dining room is sparsely decorated"
+   "quote": "This dining room is sparsely decorated",
+   "text_hash": "e2c3e38e5104"
   }
  ],
  "ways": [],

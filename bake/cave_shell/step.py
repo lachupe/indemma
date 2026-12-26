@@ -108,9 +108,9 @@ POOL_STEP = "cave_shell"
 
 def workers(jobs=None):
     """The pool's processes: `jobs`, else BAKE_WORKERS of machine.conf (ctx.machine_workers()), as the bake's one memory rule allows
-    (pool_size.workers_for(), keeping GODOT_SLOT_GB free for a Godot beside it)."""
+    (pool_size.workers_for())."""
     from bake.shared import ctx, pool_size
-    return pool_size.workers_for(POOL_STEP, want=jobs if jobs else ctx.machine_workers(), reserve=pool_size.godot_slot_mb())
+    return pool_size.workers_for(POOL_STEP, want=jobs if jobs else ctx.machine_workers())
 
 
 def placed(place_bytes, spots):
@@ -121,9 +121,7 @@ def placed(place_bytes, spots):
 
 
 def frame_prep(inputs):
-    """The frame of `inputs` (rooms.frame_inputs(): all the load reads, so the task store keys a prep by them) loaded: {place: the frame as loaded (pickled), info: its header's rock, stone and rooms, doors: as loaded, spots: [(storey, its ways as seated
-    then)], ways: the header's ways (all seated), secrets: {storey: [its hidden ways' places in place.secrets]}, members: {storey: its shell
-    rooms}}."""
+    """The frame loaded and seated, with its supports."""
     frame, pilot = inputs["frame"], inputs["pilot"]
     place = room_data.load_from(inputs)
     stone = tone.stone_of(place.rooms.values())
@@ -132,7 +130,8 @@ def frame_prep(inputs):
         r.tint = tone.tint_of(r, rock)
     loaded = pickle.dumps(place)
     info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
-            "forms": {r.id: r.owner for r in place.rooms.values() if r.shell}}
+            "forms": {r.id: r.owner for r in place.rooms.values() if r.shell},
+            "surfaces": {r.id: tone.surface_of(r) for r in place.rooms.values() if r.shell}}
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     ways.floor_rises(place)
@@ -141,7 +140,7 @@ def frame_prep(inputs):
     words = {step: word for word, step in room_data.STEP.items()}
     crossings = {(r.id, words[step]): r.way_frame.from_plan(point) for r in place.rooms.values() for step, point in r.crossings.items()}
     return {"frame": frame, "place": loaded, "info": info, "doors": doors, "spots": spots, "ways": ways.seated(place), "secrets": hidden,
-            "crossings": crossings,
+            "crossings": crossings, "supports": place.supports,
             "members": {storey: len(place.on(storey)) for storey, _ in spots}}
 
 
@@ -174,11 +173,11 @@ def tiles_task(place_bytes, spots, storey, aprons):
 
 
 def openings_task(place_bytes, spots, storey, aprons):
-    """A storey's openings: {halls, clears: {door: clearance} of its doors, windows: the plain windows' widths}."""
+    """A storey's openings: {halls, clears: {door: clearance} of its doors, windows: the plain windows' widths, seams: mesh.seam_roofs()}."""
     place = placed(place_bytes, spots)
     f = StoreyField(place, storey)
     f.aprons = aprons
-    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey)}
+    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f)}
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
@@ -383,12 +382,14 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     source = (ways_store,)
     bake = Bake(frames, sizes, edges, map_path, store, source)
     bake.run(count)
-    header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
+    header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS),
+                        "layer_bytes": packing.LAYER_BYTES, "formations": list(formations.INDEX), "frames": {}}, [], 0
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}
     seated = {}
     widths = {}
     crossings = {}
+    supports = {}
     loose = {}
     folds = 0
 
@@ -400,7 +401,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     for frame in frames:
         prep, done = bake.frame(frame)
         doors = copy.deepcopy(prep["doors"])
-        row = dict(prep["info"], storeys={}, halls={}, doors=doors, formations={}, secrets={})
+        row = dict(prep["info"], storeys={}, halls={}, doors=doors, formations={}, secrets={}, seams={})
+        supports.update(prep.get("supports") or {})
         maps = []
         for storey, _spots in prep["spots"]:
             part, hidden = done[storey]
@@ -414,6 +416,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
             widths.update(part.get("windows", {}))
+            for room, sides in part["seams"].items():
+                row["seams"].setdefault(room, {}).update(sides)
             triangles += part["triangles"]
             folds += part.get("folds", 0)
             if part.get("loose"):
@@ -439,7 +443,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     zones.write(out, standing)
     if ways_store is not None:
         from bake.ways import shell_pieces
-        shell_pieces.step(ways_store, seated, widths, crossings)
+        shell_pieces.step(ways_store, seated, widths, crossings, supports)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     if store is not None:
         store.prune()

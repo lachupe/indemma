@@ -169,12 +169,16 @@ passed and nothing it read has moved, and asked otherwise. There is no list kept
   (Godot tests) and `tools/part_cache.py` (the others) under `<git common dir>/test-deps/sealed`. The part's command, the settings it runs under and the gate's own tools count as read.
   The rehearsal keeps its own sum of all it copies or runs.
 - **One switch, off by default: `TEST_RECORD=1`** (an environment variable `tests/run_all.sh`, `tools/quick_gate.sh`, `tools/py_tests.sh` and `tools/part_cache.py` already read;
-  it is not a `machine.conf` key). Installing `strace` alone changes nothing: with the switch off nothing is traced, sealed or held, and the gate behaves as it did before BAKE.171.
+  it is not a `machine.conf` key). Installing `strace` alone changes nothing: with the switch off the gate records no new traces.
   Turn it on after a measured trial of the slower recorded runs; to keep it on, export it in the shell profile.
-- With the switch on, **`strace` must be installed** (`command -v strace`). Without `strace`, or with the switch off, a Python module that passed is not run again only on the identical tree
-  (`python-passes`, as on main), the side probe, the guards and the map-bound check are asked every time, a Godot test is held only on the identical tree, and the log says so.
+- With the switch on, **`strace` must be installed** (`command -v strace`). Without `strace`, or with the switch off, each selected Python module runs again.
+  A Git tree alone cannot identify untracked inputs, ignored bake outputs or the interpreter. The side probe, guards
+  and map-bound check run each time. Godot tests use their own result cache.
+- The key takes in `PATH` and `HOME` as found: `PATH` decides which interpreter or tool a name runs and which probes happen, and `HOME` decides which dotfiles and caches are read, and a list made on one value cannot predict the other. `TMPDIR` is left out: what a part makes there is its own and not read from outside, what it did not make is listed by absolute path and keyed by state, and `TMPDIR` is set per machine, so keying it would only cost holds.
+- A read the reader cannot place makes the part unrecorded, never silently left out: a file below a directory handle the trace does not name, a relative path after `chdir` in a call for which the trace names no directory, a path through a link that leads out of the repository, an existing file whose name holds a line break, a read of `.git`, a network connection, a swap of two names, and `/proc/self/cwd`, `/proc/self/root` or `/proc/self/fd/N/...`. In a Godot test also a read through a link the test made. `/proc/mounts` counts by what it says and must say the same before and after the run. The tracer runs with `-y`, so handles carry their path and every successful open counts for the file the kernel names, whatever link or handle led there. In a Godot test a second hard link to a file of the repository makes the test unrecorded.
+- A Godot test that is red under the tracer and green on the untraced rerun ends green with a `NOTE` line in the run's output and `TRACED-RED=N` in its result; that pass is never stored or held.
 - The key also takes in the Python that runs the part, `BAKE_JOBS`, `SHAPE_LAND_ONLY` and every `MUME_`, `INDEMMA_`, `PYTHON`, `LC_`, `LANG` and `GODOT_BIN` setting, a symlink's target, the exec bit
-  and a new `.uid` or `.import` file in a folder a part lists. A compiled `__pycache__/X.cpython-NN.pyc` read counts as a read of `X.py`, a read through a link the part made counts as a read of its target,
+  and a new `.uid` or `.import` file in a folder a part lists. A compiled `__pycache__/X.cpython-NN.pyc` read counts as a read of `X.py`, a read through a link the part made counts as a read of its target (a Godot test is unrecorded then),
   and a trace counts only when every process has its exit line and every line was read; otherwise the part is asked.
 - Asked every time: a red, cut-off or NO SLOT part; one that reads git, the network or another process, or whose files moved while it ran; a Python module that runs
   Godot; a side probe that said LAYOUT CHANGED; a part whose pass is older than 24 hours (the rehearsal has no such limit).
@@ -386,8 +390,12 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
   One exception the package makes itself (FIX.791 9c): a gate red that only some branches reach (tools/package_culprit.py:
   the branch that edits the red test, else those whose change picks it) drops those branches, merges land/NAME again with
   the rest and queues `--resume NAME` first (tools/landing_queue.py resume); the dropped branches go back to their sessions.
-- **No routine trial bakes** (the user, 2026-12-06). Check bake inputs, keys and post-bake tests
-  before handover. The landing package produces the release.
+- **No routine trial bakes** (the user, 2026-12-06), with one exception (the user, 2026-12-25: "If we get a machine for that..."): one trial for
+  each bake window, on the finished merge, by who builds that merge, on a machine that is free for it, never on arch beside a landing.
+  `python3 -m bake.look_ahead trial --store=<storage>/bake-store/indemma-landing/pieces.sqlite` runs the steps the merge wakes in a throwaway
+  copy (BAKE.191), names each red one and places nothing; after a mend `--go-on` runs what the mend woke. It is refused beside a package or a
+  bake, and a landing stops it. The machine must let a step run sealed (bwrap), or undeclared reads stay unseen. Check bake inputs, keys and
+  post-bake tests before handover all the same. The landing package produces the release.
 - Follow the [stage and evidence table](../agents/issue-tracker.md#evidence-and-closure). The landing routes
   test-only work to gate proof or `prove_by`. Use `capture --queue` for the oldest pending picture batch.
   A full `capture --stage=shots` is an explicit backlog pass.

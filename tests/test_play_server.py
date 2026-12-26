@@ -18,7 +18,7 @@ sys.path[:0] = [ROOT]
 from bake.shared import map_seed  # noqa: E402
 from bake.shared.map_seed import Exit, Room, Seed  # noqa: E402
 from tools import play_story  # noqa: E402
-from tools.play_server import attendance, exact, front, plans, reactions, relay, server, stand_in, way_in, wire  # noqa: E402
+from tools.play_server import attendance, exact, front, plans, reactions, relay, replay, server, stand_in, way_in, wire  # noqa: E402
 
 
 def room(number, name, exits, flags=()):
@@ -34,6 +34,9 @@ def small_world():
         room(stand_in.START_ROOM, "The Inn", [Exit("east", [("to", "2")]), Exit("north", [("to", "3")] + door)], ["RENT"]),
         room(2, "The Street", [Exit("west", [("to", str(stand_in.START_ROOM))])]),
         room(3, "The Yard", [Exit("south", [("to", str(stand_in.START_ROOM))])]),
+        room(4, "The Armoury", [], ["ARMOUR_SHOP"]),
+        room(5, "Warriors' Guild", [], ["WARRIOR_GUILD"]),
+        room(6, "Mages' Guild", [], ["MAGE_GUILD"]),
     ]
     with mock.patch.object(map_seed, "read", return_value=seed):
         return stand_in.StandIn("unused")
@@ -325,6 +328,65 @@ class Guarding(unittest.TestCase):
         self.assertIn("flood", answers[-1])
 
 
+class MovReplay(unittest.TestCase):
+    def test_parses_mov_lines_prompts_sleeps_and_ansi(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "sample.mov")
+            with open(path, "w", encoding="utf-8", newline="") as handle:
+                handle.write(
+                    "line \x1b[1;32mThe Inn\x1b[0m\n"
+                    "line \n"
+                    "sleep 250\r\n"
+                    "prompt By what name do you wish to be known? \n"
+                    "sleep 61616\n"
+                    "prompt *#> \n"
+                )
+            self.assertTrue(replay.is_mov(path))
+            events = replay.parse_mov(path)
+            self.assertEqual(
+                events,
+                [
+                    ("line", "\x1b[1;32mThe Inn\x1b[0m"),
+                    ("line", ""),
+                    ("sleep", 250),
+                    ("prompt", "By what name do you wish to be known? "),
+                    ("sleep", 61616),
+                    ("prompt", "*#> "),
+                ],
+            )
+            self.assertEqual(replay.encode_event(*events[0]), b"\x1b[1;32mThe Inn\x1b[0m\r\n")
+            self.assertEqual(replay.encode_event(*events[1]), b"\r\n")
+            self.assertEqual(
+                replay.encode_event(*events[3]),
+                b"By what name do you wish to be known? " + bytes([wire.IAC, wire.GA]),
+            )
+
+    def test_detects_mov_by_verb_without_extension_and_jsonl_by_braces(self):
+        with tempfile.TemporaryDirectory() as folder:
+            mov_path = os.path.join(folder, "session.log")
+            with open(mov_path, "w", encoding="utf-8") as handle:
+                handle.write("\nline Hello\n")
+            json_path = os.path.join(folder, "wire.jsonl")
+            with open(json_path, "w", encoding="utf-8") as handle:
+                handle.write('{"from":"mume","text":"Hi\\r\\n"}\n')
+            self.assertTrue(replay.is_mov(mov_path))
+            self.assertFalse(replay.is_mov(json_path))
+
+    def test_parses_replay_args_and_delays(self):
+        self.assertEqual(replay.parse_args("a.mov"), ("a.mov", 1.0, 0.5))
+        self.assertEqual(replay.parse_args("a.mov speed=4 cap=0.2"), ("a.mov", 4.0, 0.2))
+        self.assertEqual(replay.parse_args("a.mov speed=instant"), ("a.mov", 0.0, 0.5))
+        self.assertEqual(replay.parse_args("a.mov speed=0 cap=0"), ("a.mov", 0.0, 0.0))
+        self.assertAlmostEqual(replay.delay_seconds(1000, 2.0, 0.5), 0.5)
+        self.assertAlmostEqual(replay.delay_seconds(1000, 10.0, 0.5), 0.1)
+        self.assertAlmostEqual(replay.delay_seconds(61616, 1.0, 0.25), 0.25)
+        self.assertEqual(replay.delay_seconds(61616, 0.0, 0.5), 0.0)
+        self.assertEqual(replay.delay_seconds(61616, 1.0, 0.0), 0.0)
+        for bad in ("", "a.mov speed=-1", "a.mov cap=-0.1", "a.mov speed=fast", "a.mov extra"):
+            with self.assertRaises(ValueError):
+                replay.parse_args(bad)
+
+
 class Playing(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.folder = tempfile.mkdtemp()
@@ -460,6 +522,81 @@ class Playing(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0.3)
             self.assertTrue(one.idle())
 
+    async def test_client_life_counts_from_ready_and_stops_cleanly(self):
+        with mock.patch.object(server, "WATCH_S", 0.02), mock.patch.object(server, "CLIENT_LIMIT_S", 0.08):
+            one = await self.run_server("life", "stand-in", small_world())
+            await asyncio.sleep(0.12)
+            self.assertIsNone(one.ready_at)
+            self.assertFalse(one.expired())
+            self.assertFalse(one.stopped.is_set())
+            one.let_in({"problem": "failed to start"})
+            self.assertIsNone(one.ready_at)
+            self.assertFalse(one.expired())
+            one.let_in({})
+            self.assertIsNotNone(one.ready_at)
+            self.assertFalse(one.expired())
+            await asyncio.wait_for(one.stopped.wait(), 1.0)
+            self.assertTrue(one.expired())
+            stopped = [e.get("stopped", "") for e in one.record.entries if e["from"] == "server" and "stopped" in e]
+            self.assertTrue(any("since ready" in s for s in stopped), stopped)
+
+    async def test_joined_session_never_expires_on_client_limit(self):
+        one = server.PlayServer("j-life", server.JOINED, self.folder, client=False)
+        self.addCleanup(one.record.close)
+        self.addCleanup(one.in_game.close)
+        one.let_in({})
+        one.ready_at = time.monotonic() - (server.CLIENT_LIMIT_S + 10)
+        self.assertFalse(one.expired())
+
+    async def test_launch_gives_stand_in_ready_headroom_and_keeps_mume_limit(self):
+        captured = []
+
+        class FakeProcess:
+            returncode = None
+
+            async def wait(self):
+                await asyncio.sleep(3600)
+                return 0
+
+        async def fake_exec(*args, **kwargs):
+            captured.append((args, kwargs["env"]))
+            return FakeProcess()
+
+        with mock.patch("asyncio.create_subprocess_exec", side_effect=fake_exec):
+            stand_folder = os.path.join(self.folder, "launch-stand")
+            os.makedirs(stand_folder)
+            stand = server.PlayServer("ls", "stand-in", stand_folder, pictures=True, upstream=small_world())
+            stand.game_port = 12345
+            await stand.launch()
+            for task in list(stand.tasks):
+                task.cancel()
+            stand.record.close()
+            stand.in_game.close()
+
+            mume_folder = os.path.join(self.folder, "launch-mume")
+            os.makedirs(mume_folder)
+            live = server.PlayServer("lm", "mume", mume_folder, pictures=True, login_file="login.env", upstream=relay.Relay())
+            live.game_port = 12346
+            await live.launch()
+            for task in list(live.tasks):
+                task.cancel()
+            live.record.close()
+            live.in_game.close()
+
+        stand_args, stand_env = captured[0]
+        expected_stand = str(server.READY_S + server.CLIENT_LIMIT_S)
+        self.assertEqual(stand_env["GODOT_SLOT_TIMEOUT"], expected_stand)
+        self.assertEqual(stand_env["INDEMMA_TIMEOUT"], expected_stand)
+        self.assertIn("--timeout=" + expected_stand, stand_args)
+        self.assertEqual(stand_env["GODOT_SLOT_UNCAPPED"], "1")
+
+        mume_args, mume_env = captured[1]
+        expected_mume = str(60 * attendance.LONGEST_MINUTES)
+        self.assertEqual(mume_env["GODOT_SLOT_TIMEOUT"], expected_mume)
+        self.assertEqual(mume_env["INDEMMA_TIMEOUT"], expected_mume)
+        self.assertIn("--timeout=" + expected_mume, mume_args)
+        self.assertEqual(mume_env["GODOT_SLOT_UNCAPPED"], "1")
+
     async def test_a_wrong_word_gets_an_answer(self):
         one = await self.run_server("w", "stand-in", small_world())
         for command in ("watch limit=many", "world raw zz", "refused look"):
@@ -529,6 +666,321 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         guard.sent("secret")
         self.assertTrue(guard.refusal("secret"))
         self.assertEqual(guard.shown("secret"), "<pass phrase>")
+
+    async def test_mov_replay_respects_speed_cap_and_stays_responsive(self):
+        one = await self.run_server("mov-timed", "stand-in", small_world())
+        client = await Client(one.game_port).open()
+        await client.until(stand_in.NAME_PROMPT)
+        path = os.path.join(self.folder, "timed.mov")
+        with open(path, "w", encoding="utf-8", newline="") as handle:
+            handle.write(
+                "line \x1b[32mFirst line\x1b[0m\n"
+                "line \n"
+                "sleep 61616\n"
+                "prompt Prompt here> \n"
+            )
+        t0 = time.monotonic()
+        answer = await one.answer({"command": "world replay %s speed=1 cap=0.12" % path})
+        self.assertTrue(answer["ok"])
+        self.assertLess(time.monotonic() - t0, 0.08)
+        status = await one.answer({"command": "status"})
+        self.assertTrue(status["ok"])
+        self.assertTrue(status["other_end"]["replaying"])
+        await client.until("Prompt here> ")
+        elapsed = time.monotonic() - t0
+        self.assertGreaterEqual(elapsed, 0.1)
+        self.assertLess(elapsed, 0.8)
+        self.assertIn("\x1b[32mFirst line\x1b[0m\r\n\r\n", client.text)
+        mume_entries = [e for e in one.record.entries if e["from"] == "mume"]
+        self.assertTrue(any(e.get("telnet") == "GA" for e in mume_entries[-3:]))
+
+    async def test_mov_replay_instant_and_stop_cancels_in_flight(self):
+        one = await self.run_server("mov-stop", "stand-in", small_world())
+        client = await Client(one.game_port).open()
+        await client.until(stand_in.NAME_PROMPT)
+        instant_path = os.path.join(self.folder, "fast.mov")
+        with open(instant_path, "w", encoding="utf-8") as handle:
+            handle.write("line Instant one\nsleep 5000\nline Instant two\n")
+        t0 = time.monotonic()
+        self.assertTrue((await one.answer({"command": "world replay %s speed=instant" % instant_path}))["ok"])
+        await client.until("Instant two")
+        self.assertLess(time.monotonic() - t0, 0.3)
+
+        slow_path = os.path.join(self.folder, "slow.mov")
+        with open(slow_path, "w", encoding="utf-8") as handle:
+            handle.write("line Before pause\nsleep 5000\nline Never sent\n")
+        self.assertTrue((await one.answer({"command": "world replay %s speed=1 cap=2" % slow_path}))["ok"])
+        await client.until("Before pause")
+        self.assertTrue((await one.answer({"command": "world replay-stop"}))["ok"])
+        await asyncio.sleep(0.05)
+        status = await one.answer({"command": "status"})
+        self.assertFalse(status["other_end"]["replaying"])
+        self.assertNotIn("Never sent", client.text)
+
+    async def test_wire_jsonl_replay_still_works_unchanged(self):
+        one = await self.run_server("jsonl-replay", "stand-in", small_world())
+        client = await Client(one.game_port).open()
+        await client.until(stand_in.NAME_PROMPT)
+        path = os.path.join(self.folder, "wire.jsonl")
+        rows = [
+            {"from": "client", "text": "look\r\n"},
+            {"from": "mume", "text": "Replayed line.\r\n"},
+            {"from": "mume", "gmcp": "Char.Vitals", "payload": '{"hp":42}'},
+            {"from": "mume", "telnet": "GA"},
+        ]
+        with open(path, "w", encoding="utf-8") as handle:
+            for row in rows:
+                handle.write(json.dumps(row) + "\n")
+        self.assertTrue((await one.answer({"command": "world replay %s" % path}))["ok"])
+        await client.until("Replayed line.")
+        self.assertEqual(client.last.get("Char.Vitals"), {"hp": 42})
+        self.assertNotIn("look", client.text)
+
+    async def test_stand_in_inn_offer_in_rent_vs_non_rent_room(self):
+        one = await self.run_server("inn-offer", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.send("offer")
+        await client.until("per day.'")
+        self.assertIn("An old innkeeper tells you 'It will cost you ", client.text)
+        self.assertIn("You have enough money for ", client.text)
+        client.send("east")
+        await client.until("The Street")
+        client.send("offer")
+        await client.until("There is no innkeeper here.")
+
+    async def test_stand_in_shop_commands_in_shop_and_outside(self):
+        one = await self.run_server("shop-ops", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.send("list")
+        await client.until("There is no shopkeeper here.")
+        self.assertTrue((await one.answer({"command": "world room 4"}))["ok"])
+        await client.until("The Armoury")
+        client.send("list")
+        await client.until("102. four great helms")
+        self.assertIn("You can buy:", client.text)
+        self.assertIn("-----", client.text)
+        client.send("list helm")
+        await client.until("great helms")
+        self.assertNotIn("broadswords", client.text)
+        client.send("list dragon")
+        await client.until("There are no such things for sale.")
+        client.send("show 102")
+        await client.until("An armourer shows you a great helm.")
+        client.send("buy 102")
+        await client.until("You now have a great helm.")
+        self.assertIn("An armourer tells you 'That'll be 4 gold 17 silver, please.'", client.text)
+        client.send("buy 999")
+        await client.until("There is no such thing for sale.")
+        client.send("value helm")
+        await client.until("An armourer tells you 'Well ... I wouldn't give more than ")
+        client.send("sell helm")
+        await client.until("You sell a great helm.")
+        self.assertIn("An armourer tells you 'Here you have ", client.text)
+        self.assertTrue((await one.answer({"command": "world room 2"}))["ok"])
+        await client.until("The Street")
+        self.assertTrue((await one.answer({"command": "world person travelling merchant"}))["ok"])
+        await client.until("Travelling merchant has arrived")
+        client.send("list")
+        await client.until("You can buy:")
+
+    async def test_stand_in_carried_prepends_and_numbered_items(self):
+        one = await self.run_server("numbered-items", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        self.assertTrue((await one.answer({"command": "world room 4"}))["ok"])
+        await client.until("The Armoury")
+        client.send("buy 101")
+        await client.until("You now have a fine leather helmet.")
+        client.send("buy 102")
+        await client.until("You now have a great helm.")
+        client.send("inventory")
+        await client.until("</prompt>")
+        self.assertIn("You are carrying:\r\na great helm\r\na fine leather helmet\r\na torch", client.text)
+        client.send("value 2.helm")
+        await client.until("2 silver and 20 copper for that.'")
+        client.send("value 3.helm")
+        await client.until("You don't have that.")
+        client.send("value 0.helm")
+        await client.until("You don't have that.")
+        client.send("drop 2.helm")
+        await client.until("You drop a fine leather helmet.")
+        client.send("drop 2.helm")
+        await client.until("You don't have that.")
+        client.send("get 2.helm")
+        await client.until("You don't see that here.")
+        client.send("get helm")
+        await client.until("You get a fine leather helmet.")
+        client.send("inventory")
+        await client.until("</prompt>")
+        self.assertIn("You are carrying:\r\na fine leather helmet\r\na great helm\r\na torch", client.text)
+        client.send("sell 2.helm")
+        await client.until("You sell a great helm.")
+        client.send("sell 2.helm")
+        await client.until("You don't have that.")
+        client.send("inventory")
+        await client.until("</prompt>")
+        self.assertIn("You are carrying:\r\na fine leather helmet\r\na torch", client.text)
+
+    async def test_stand_in_shop_updates_carried_and_purse(self):
+        one = await self.run_server("shop-purse", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        self.assertTrue((await one.answer({"command": "world room 4"}))["ok"])
+        await client.until("The Armoury")
+        client.send("score")
+        await client.until("You have 10 gold coins.")
+        client.send("stat")
+        await client.until("Gold: 10.")
+        client.send("buy 102")
+        await client.until("You now have a great helm.")
+        client.send("score")
+        await client.until("You have 5 gold coins and 3 silver pennies.")
+        client.send("stat")
+        await client.until("Gold: 5.")
+        client.send("buy 102")
+        await client.until("You now have a great helm.")
+        client.send("buy 102")
+        await client.until("An armourer tells you 'You can't afford it.'")
+        client.send("sell 2.helm")
+        await client.until("You sell a great helm.")
+        self.assertIn("An armourer tells you 'Here you have 2 gold, 8 silver, and 50 copper for that.'", client.text)
+        client.send("score")
+        await client.until("You have 2 gold coins, 14 silver pennies, and 50 copper pennies.")
+        client.send("inventory")
+        await client.until("</prompt>")
+        self.assertEqual(client.text.count("a great helm"), 1)
+
+    async def test_stand_in_pager_continues_and_quits(self):
+        one = await self.run_server("pager", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        self.assertTrue((await one.answer({"command": "world room 4"}))["ok"])
+        await client.until("The Armoury")
+        self.assertTrue((await one.answer({"command": "world page 3"}))["ok"])
+        self.assertFalse((await one.answer({"command": "world page nope"}))["ok"])
+        client.send("list")
+        await client.until("*** Return: continue, b: back, r: redisplay, q: quit (33%) ***")
+        self.assertIn("101. twelve fine leather helmets", client.text)
+        self.assertNotIn("203. six iron broadswords", client.text)
+        self.assertNotIn("</prompt>", client.text)
+        self.assertFalse((await one.answer({"command": "world page 0"}))["ok"])
+        client.send("r")
+        await client.until("*** Return: continue, b: back, r: redisplay, q: quit (33%) ***")
+        self.assertIn("101. twelve fine leather helmets", client.text)
+        client.send("")
+        await client.until("*** Return: continue, b: back, r: redisplay, q: quit (66%) ***")
+        self.assertIn("103. six pot helms", client.text)
+        self.assertNotIn("304. nine strips of dried meat", client.text)
+        client.send("b")
+        await client.until("*** Return: continue, b: back, r: redisplay, q: quit (33%) ***")
+        self.assertIn("101. twelve fine leather helmets", client.text)
+        client.send("")
+        await client.until("*** Return: continue, b: back, r: redisplay, q: quit (66%) ***")
+        client.send("")
+        await client.until("</prompt>")
+        self.assertIn("304. nine strips of dried meat", client.text)
+        self.assertNotIn("Return: continue", client.text)
+        client.send("list")
+        await client.until("*** Return: continue, b: back, r: redisplay, q: quit (33%) ***")
+        client.send("q")
+        await client.until("</prompt>")
+        self.assertNotIn("203. six iron broadswords", client.text)
+        self.assertTrue((await one.answer({"command": "world page 0"}))["ok"])
+        client.send("list")
+        await client.until("</prompt>")
+        self.assertIn("304. nine strips of dried meat", client.text)
+        self.assertNotIn("Return: continue", client.text)
+        client.send("score")
+        await client.until("52/52 hits")
+
+    async def test_stand_in_hold_and_release_command_reply(self):
+        one = await self.run_server("hold-reply", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        self.assertFalse((await one.answer({"command": "world hold"}))["ok"])
+        self.assertTrue((await one.answer({"command": "world hold inventory"}))["ok"])
+        client.send("inventory")
+        await asyncio.sleep(0.1)
+        self.assertEqual(client.text, "")
+        client.send("score")
+        await client.until("52/52 hits")
+        self.assertNotIn("You are carrying:", client.text)
+        self.assertTrue((await one.answer({"command": "world release inventory"}))["ok"])
+        await client.until("You are carrying:\r\na torch")
+
+    async def test_stand_in_guild_prac_vs_general_prac(self):
+        one = await self.run_server("guild-prac", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.send("prac")
+        await client.until("Parry")
+        self.assertIn("Skill             Knowledge  Difficulty  Class", client.text)
+        self.assertTrue((await one.answer({"command": "world room 5"}))["ok"])
+        await client.until("Warriors' Guild")
+        client.send("prac")
+        await client.until("Glorfindel can teach you the skills below.")
+        self.assertIn("Skill         Sessions  Knowledge  Difficulty  Advice", client.text)
+        self.assertIn("Bash", client.text)
+        client.send("prac bash")
+        await client.until("You took 2 out of 11 sessions in this skill. Your knowledge is now 40%.")
+        client.send("prac")
+        await client.until("You have 4 practice sessions left.")
+        self.assertTrue((await one.answer({"command": "world room 6"}))["ok"])
+        await client.until("Mages' Guild")
+        client.send("prac")
+        await client.until("Erestor can teach you the spells below.")
+        client.send("prac detect")
+        await client.until("You took 2 out of 8 sessions in this spell. Your knowledge is now 66%.")
+
+    async def test_stand_in_trophies_and_news(self):
+        one = await self.run_server("trop-news", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.send("trop")
+        await client.until("Total kills: 7 (4 distinct).")
+        self.assertIn("*** TROPHY *** (Kills, Knowledge, Name)", client.text)
+        self.assertIn("#Ugluk", client.text)
+        client.send("trophy wolf")
+        await client.until("Total matching kills: 2 (1 distinct).")
+        client.send("news")
+        await client.until("21003* : Winter roads in Eriador (Estel)")
+        self.assertIn("News of Arda", client.text)
+        self.assertIn("21002* : Bree market hours (Manwe)", client.text)
+        self.assertNotIn("21000-", client.text)
+        client.send("news tail 20")
+        await client.until("21000- : Welcome to Arda (Varda)")
+        client.send("news whole")
+        await client.until("21001+ : Ranger patrols along the Greenway (Elrond)")
+        client.send("news 21002")
+        await client.until("shops of Bree-town")
+        client.send("news search ranger")
+        await client.until("21001+ : Ranger patrols along the Greenway (Elrond)")
+        self.assertNotIn("21002*", client.text)
+
+    def test_mov_replay_skips_nul_padding_lines(self):
+        path = os.path.join(self.folder, "padded.log")
+        with open(path, "wb") as handle:
+            handle.write(
+                b"\x00\x00\x00\x00\n"
+                b"\x00\x00of Middle-earth. May your visit here be... interesting.\n"
+                b"\x00\x00line First line\r\n"
+                b"\x00\x00\x00\r\n"
+                b"sleep 100\n"
+                b"\x00prompt > \n"
+                b"\x00\x00"
+            )
+        self.assertTrue(replay.is_mov(path))
+        self.assertEqual(replay.parse_mov(path), [("line", "First line"), ("sleep", 100), ("prompt", "> ")])
 
 
 class Game:
@@ -696,6 +1148,71 @@ class Plans(unittest.TestCase):
         self.assertEqual([ok for _, ok, _ in plans.run(plans.parse("x", text % "is a b"), ask)], [False])
         with self.assertRaises(plans.PlanError):
             plans.parse("x", (text % "ready").replace("goes on", "maybe"))
+
+    def test_pictures_mode_takes_a_shot_after_each_passing_step_without_one(self):
+        text = (
+            "asks: do pictures capture each passing step?\n"
+            "world: stand-in\n"
+            "touches: nothing\n"
+            "failure: goes on\n"
+            "the character is in the game\n"
+            "  ready\n"
+            "the inventory shows the torch\n"
+            "  press Inventory\n"
+            "a step that already takes a shot\n"
+            "  shot custom-name\n"
+            "a failing step takes no shot\n"
+            "  is a b\n"
+            "the skills show the practice table\n"
+            "  press Skills\n"
+        )
+        plan = plans.parse("x", text)
+        asked_without = []
+        plans.run(plan, lambda c: (asked_without.append(c), {"ok": not c.startswith("is"), "error": "nope"})[1])
+        self.assertEqual([c for c in asked_without if c.startswith("shot ")], ["shot custom-name"])
+
+        asked_with = []
+        results = plans.run(plan, lambda c: (asked_with.append(c), {"ok": not c.startswith("is"), "error": "nope"})[1], pictures=True)
+        self.assertEqual([ok for _, ok, _ in results], [True, True, True, False, True])
+        self.assertEqual(
+            [c for c in asked_with if c.startswith("shot ")],
+            [
+                "shot 01-the-character-is-in-the-game",
+                "shot 02-the-inventory-shows-the-torch",
+                "shot custom-name",
+                "shot 05-the-skills-show-the-practice-table",
+            ],
+        )
+
+    def test_pictures_mode_reports_shot_failure_and_validates_long_slugs(self):
+        self.assertEqual(plans.shot_name(1, "???"), "01-step")
+        long_name = plans.shot_name(12, "a very long step title " * 5)
+        self.assertLessEqual(len(long_name), 60)
+        self.assertRegex(long_name, r"^[A-Za-z0-9_-]{1,60}$")
+
+        plan = plans.parse("x", "asks: a?\nworld: stand-in\ntouches: nothing\nthe character is in the game\n  ready\n")
+        results = plans.run(
+            plan,
+            lambda c: {"ok": False, "error": "no gpu"} if c.startswith("shot ") else {"ok": True},
+            pictures=True,
+        )
+        self.assertEqual(results, [("the character is in the game", False, "`shot 01-the-character-is-in-the-game`: no gpu")])
+
+    def test_check_forwards_pictures_flag_to_plans_run(self):
+        plan = plans.parse("windows", "asks: a?\nworld: stand-in\ntouches: nothing\none\n  ready\n")
+        seen = {}
+
+        def fake_run(given_plan, ask, pictures=False):
+            seen["pictures"] = pictures
+            return [("one", True, "")]
+
+        with mock.patch.object(plans, "read", return_value=plan), \
+                mock.patch.object(front, "start", return_value={"ok": True, "world": "stand-in", "folder": "play-server/f"}), \
+                mock.patch.object(front, "request", return_value={"ok": True}), \
+                mock.patch.object(plans, "run", side_effect=fake_run):
+            results = front.check("windows", pictures=True)
+        self.assertTrue(seen["pictures"])
+        self.assertTrue(all(ok for _, ok, _ in results))
 
     def test_on_the_real_mume_a_reaction_only_watches(self):
         live = reactions.Reactions(live=True)

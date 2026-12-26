@@ -77,6 +77,47 @@ class RealGateLists(unittest.TestCase):
         for scope, files in gate_lists.SCOPE_FILES.items():
             for name in files:
                 self.assertTrue(list(REAL.glob(name)), "%s names %s" % (scope, name))
+        for path in sorted(gate_lists.WARM_KINDS_DATA | gate_lists.WARM_KINDS_EXTRA_CODE):
+            self.assertTrue((REAL / path).is_file(), "warm_kinds names %s" % path)
+
+    def test_warm_kinds_picks_every_real_source_and_skips_unrelated(self):
+        must_pick = (
+            "data/creature_catalogue.json",
+            "data/players/body-plan.json",
+            "assets/house_parts/bree_line/wall-a.glb",
+            "data/render/warm_kinds.json",
+            "data/props/imported_pieces.json",
+            "data/house_kit/bree_crowns.json",
+            "src/runtime/world/shaders/terrain_water.gdshader",
+            "src/runtime/world/shaders/fbm_tile.gdshaderinc",
+            "src/runtime/world/waterfalls.gd",
+            "src/runtime/houses/house_kit_crown.gd",
+            "src/runtime/houses/street_dressing.gd",
+            "src/runtime/app/world_hover.gd",
+            "src/runtime/render/shader_warmup.gd",
+            "src/runtime/render/graphics_settings.gd",
+            "src/runtime/rooms/room_ways_builder.gd",
+            "src/runtime/bodies/rig_pool.gd",
+            "src/runtime/world/cover_settle.gd",
+            "src/shared/rooms/ground_producer.gd",
+            "src/runtime/core/gpu_readback.gd",
+            "tools/warm_kinds_census.gd",
+            "src/runtime/world/deleted_former_owner.gd",
+        )
+        for path in must_pick:
+            picked, _ = gate_lists.select([path], "land", "godot", REAL)
+            self.assertIn("warm_kinds_smoke", picked, path)
+
+        must_skip = (
+            "docs/agents/skills.md",
+            "bake/cave_shell/field.py",
+            "tools/status_workers.py",
+            "src/runtime/launcher/launcher_window.gd",
+            "assets/house_parts/bree_line/green.png",
+        )
+        for path in must_skip:
+            picked, _ = gate_lists.select([path], "land", "godot", REAL)
+            self.assertNotIn("warm_kinds_smoke", picked, path)
 
 
 class GateListRules(unittest.TestCase):
@@ -89,6 +130,12 @@ class GateListRules(unittest.TestCase):
         path = self.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+
+    def test_a_changed_shader_picks_the_compile_smoke_and_the_facts_check_at_landing(self):
+        for path in ("src/runtime/world/shaders/made_up.gdshader", "src/shared/world/shaders/made_up.gdshaderinc"):
+            self.assertIn("shader_compile_smoke", gate_lists.select([path], "land", "godot", REAL)[0], path)
+            self.assertIn("tests.test_fact_owners", gate_lists.select([path], "land", "python", REAL)[0], path)
+        self.assertNotIn("shader_compile_smoke", gate_lists.select(["src/runtime/world/made_up.gd"], "land", "godot", REAL)[0])
 
     def test_deferred_headers_wait_for_landing(self):
         self.write("tests/quick_tests.txt", "test_fast.py py\n")

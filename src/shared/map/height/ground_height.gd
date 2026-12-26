@@ -13,6 +13,7 @@ var _layout: WeakRef = null
 var building_sockets: Dictionary = {}
 var building_approaches: Dictionary = {}
 var ring0_tiled: bool = false
+var ring0_step: float = 0.5
 
 func _init(layout: MapLayout = null) -> void:
 	_layout = weakref(layout) if layout != null else null
@@ -34,6 +35,8 @@ func frozen() -> GroundHeight:
 	copy.building_sockets = building_sockets
 	copy.building_approaches = building_approaches
 	copy._land_rooms = land_room_ids()
+	copy.ring0_tiled = ring0_tiled
+	copy.ring0_step = ring0_step
 	return copy
 
 func has_land() -> bool:
@@ -235,6 +238,88 @@ func land_at_point(x: float, z: float) -> float:
 		return split_height(h, cut_bits(x0, y0), cut_bits(x1, y0), cut_bits(x0, y1), f, even)
 	return triangle_height(h[0], h[1], h[2], h[3], f, even)
 
+const WINDOW_LEAST: int = 4096
+
+func land_on(world: PackedVector3Array, east_by: float, south_by: float) -> PackedVector3Array:
+	var corners := PackedVector2Array()
+	var window := Rect2i()
+	if land.source == Source.FINE:
+		corners.resize(world.size())
+		window = quads_under(world, east_by, south_by, corners)
+	var cuts_fit: bool = land.source == Source.FINE and (land.cuts == null or land.cuts.get_size() == land.image.get_size())
+	if not window.has_area() or not cuts_fit or window.get_area() > maxi(WINDOW_LEAST, world.size() * 8):
+		for i: int in range(world.size()):
+			var at: Vector3 = world[i]
+			world[i] = Vector3(at.x, land_at_point(at.x + east_by, at.z - south_by), at.z)
+		return world
+	var piece: Image = land.image.get_region(window)
+	piece.convert(Image.FORMAT_RF)
+	var heights: PackedFloat32Array = piece.get_data().to_float32_array()
+	var bits := PackedByteArray()
+	if land.cuts != null:
+		var cut_piece: Image = land.cuts.get_region(window)
+		cut_piece.convert(Image.FORMAT_R8)
+		bits = cut_piece.get_data()
+		if bits.count(0) == bits.size():
+			bits = PackedByteArray()
+	var stride: int = window.size.x
+	var last_x: int = land.wide * land.per - 1
+	var last_y: int = land.deep * land.per - 1
+	var cut_here: bool = not bits.is_empty()
+	for i: int in range(world.size()):
+		var at: Vector3 = world[i]
+		var p: Vector2 = corners[i]
+		if p.x == INF:
+			world[i] = Vector3(at.x, 0.0, at.z)
+			continue
+		var corner: Vector2 = p.floor()
+		var f: Vector2 = p - corner
+		var cx: int = int(corner.x)
+		var cy: int = int(corner.y)
+		var x0: int = clampi(cx, 0, last_x) - window.position.x
+		var x1: int = clampi(cx + 1, 0, last_x) - window.position.x
+		var row0: int = (clampi(cy, 0, last_y) - window.position.y) * stride
+		var row1: int = (clampi(cy + 1, 0, last_y) - window.position.y) * stride
+		var h00: float = heights[row0 + x0]
+		var h10: float = heights[row0 + x1]
+		var h01: float = heights[row1 + x0]
+		var h11: float = heights[row1 + x1]
+		var even: bool = ((cx + cy) & 1) == 0
+		var height: float
+		if cut_here and ((bits[row0 + x0] & (LandCodecs.CUT_EAST | LandCodecs.CUT_SOUTH)) != 0 or (bits[row1 + x0] & LandCodecs.CUT_EAST) != 0 \
+				or (bits[row0 + x1] & LandCodecs.CUT_SOUTH) != 0):
+			height = split_height(PackedFloat32Array([h00, h10, h01, h11]), bits[row0 + x0], bits[row0 + x1], bits[row1 + x0], f, even)
+		else:
+			height = triangle_height(h00, h10, h01, h11, f, even)
+		world[i] = Vector3(at.x, height, at.z)
+	return world
+
+func quads_under(world: PackedVector3Array, east_by: float, south_by: float, into: PackedVector2Array) -> Rect2i:
+	var per: float = float(land.per)
+	var half: float = 0.5
+	var west_line: float = land.west - half
+	var east_line: float = land.west + land.wide - half
+	var north_line: float = land.north + half
+	var south_line: float = land.north - land.deep + 1 - half
+	var least := Vector2(INF, INF)
+	var most := Vector2(-INF, -INF)
+	for i: int in range(world.size()):
+		var east: float = (world[i].x + east_by) / Grid.SIZE
+		var north: float = -(world[i].z - south_by) / Grid.SIZE
+		if east < west_line or east > east_line or north > north_line or north < south_line:
+			into[i] = Vector2(INF, INF)
+			continue
+		var p := Vector2((east - west_line) * per - 0.5, (north_line - north) * per - 0.5)
+		into[i] = p
+		least = least.min(p)
+		most = most.max(p)
+	if least.x == INF:
+		return Rect2i()
+	var last := Vector2i(land.wide * land.per - 1, land.deep * land.per - 1)
+	var from: Vector2i = Vector2i(least.floor()).clamp(Vector2i.ZERO, last)
+	var to: Vector2i = (Vector2i(most.floor()) + Vector2i.ONE).clamp(Vector2i.ZERO, last)
+	return Rect2i(from, to - from + Vector2i.ONE)
+
 func cut_bits(i: int, j: int) -> int:
 	if land.cuts == null or i < 0 or j < 0 or i >= land.cuts.get_width() or j >= land.cuts.get_height():
 		return 0
@@ -305,8 +390,8 @@ static func same_side(p: Vector2, a: Vector2, b: Vector2, c: Vector2) -> bool:
 	return (d.x * (p.y - a.y) - d.y * (p.x - a.x)) * (d.x * (c.y - a.y) - d.y * (c.x - a.x)) >= 0.0
 
 
-const RING0_STEP: float = 0.5
-const RING0_REACH: float = 0.7072
+const RING0_REACH_STEPS: float = 1.4144
+const RING0_SLACK: float = 1e-4
 const SIDE_READ: float = 0.005
 
 func quad_index(x: float, z: float) -> Vector2:
@@ -370,15 +455,16 @@ func ring0_vertex(x: float, z: float, snap: bool = true) -> Vector3:
 	var v := Vector2(x, z)
 	var size: float = Grid.SIZE / float(land.per)
 	var count: int = 0
+	var reach: float = ring0_step * RING0_REACH_STEPS
 	var ends: Array[Vector2] = []
 	var keep: Array[bool] = [true, true]
 	var best: float = INF
 	var nearest := v
-	for i: int in xs:
-		for j: int in zs:
+	for j: int in zs:
+		for i: int in xs:
 			var corner: Vector2 = texel_xz(i, j)
-			var low := Vector2(maxf(v.x - RING0_STEP, corner.x), maxf(v.y - RING0_STEP, corner.y))
-			var high := Vector2(minf(v.x + RING0_STEP, corner.x + size), minf(v.y + RING0_STEP, corner.y + size))
+			var low := Vector2(maxf(v.x - ring0_step, corner.x), maxf(v.y - ring0_step, corner.y))
+			var high := Vector2(minf(v.x + ring0_step, corner.x + size), minf(v.y + ring0_step, corner.y + size))
 			for line: Array in quad_cut_lines(i, j):
 				var a: Vector2 = line[0]
 				var b: Vector2 = line[1]
@@ -395,14 +481,32 @@ func ring0_vertex(x: float, z: float, snap: bool = true) -> Vector3:
 					best = v.distance_to(p)
 					nearest = p
 	if count == 0:
-		return Vector3(x, land_at_point(x, z), z)
+		return Vector3(x, ring0_height_at(x, z), z)
 	var on: Vector2 = nearest
-	if count > 1 and keep[0] and v.distance_to(ends[0]) <= RING0_REACH:
+	if count > 1 and keep[0] and v.distance_to(ends[0]) <= reach:
 		on = ends[0]
-	elif count > 1 and keep[1] and v.distance_to(ends[1]) <= RING0_REACH:
+	elif count > 1 and keep[1] and v.distance_to(ends[1]) <= reach:
 		on = ends[1]
 	var read: Vector2 = on + (v - on).normalized() * 1e-3 if v.distance_to(on) > 1e-5 else v
-	return Vector3(on.x, land_at_point(read.x, read.y), on.y)
+	return Vector3(on.x, ring0_height_at(read.x, read.y), on.y)
+
+func ring0_height_at(x: float, z: float) -> float:
+	if land.source != Source.FINE or land.image == null:
+		return land_at_point(x, z)
+	var size: float = Grid.SIZE / float(land.per)
+	var q: Vector2 = (Vector2(x, z) - Vector2.ONE) / size
+	var cell: Vector2 = (q + Vector2(1e-4, 1e-4)).floor()
+	var f: Vector2 = (q - cell).clampf(0.0, 1.0)
+	var at: Vector2 = quad_index(1.0, 1.0).round() + cell
+	var x0: int = int(at.x)
+	var y0: int = int(at.y)
+	if x0 < 0 or y0 < 0 or x0 + 1 >= land.image.get_width() or y0 + 1 >= land.image.get_height():
+		return land_at_point(x, z)
+	var h := PackedFloat32Array([land.image.get_pixel(x0, y0).r, land.image.get_pixel(x0 + 1, y0).r, land.image.get_pixel(x0, y0 + 1).r, land.image.get_pixel(x0 + 1, y0 + 1).r])
+	var even: bool = ((int(cell.x) + int(cell.y)) & 1) == 0
+	if land.cuts != null:
+		return split_height(h, cut_bits(x0, y0), cut_bits(x0 + 1, y0), cut_bits(x0, y0 + 1), f, even)
+	return triangle_height(h[0], h[1], h[2], h[3], f, even)
 
 static func segment_meets_rect(a: Vector2, b: Vector2, low: Vector2, high: Vector2) -> bool:
 	var t0: float = 0.0
@@ -412,11 +516,11 @@ static func segment_meets_rect(a: Vector2, b: Vector2, low: Vector2, high: Vecto
 		var start: float = a[axis]
 		var step: float = d[axis]
 		if absf(step) < 1e-9:
-			if start < low[axis] - 1e-6 or start > high[axis] + 1e-6:
+			if start < low[axis] - RING0_SLACK or start > high[axis] + RING0_SLACK:
 				return false
 			continue
-		var ta: float = (low[axis] - 1e-6 - start) / step
-		var tb: float = (high[axis] + 1e-6 - start) / step
+		var ta: float = (low[axis] - RING0_SLACK - start) / step
+		var tb: float = (high[axis] + RING0_SLACK - start) / step
 		t0 = maxf(t0, minf(ta, tb))
 		t1 = minf(t1, maxf(ta, tb))
 		if t0 > t1:
@@ -426,7 +530,7 @@ static func segment_meets_rect(a: Vector2, b: Vector2, low: Vector2, high: Vecto
 func drawn_ring0(x: float, z: float, snap: bool = true) -> float:
 	if ring0_tiled:
 		return drawn_tiled(x, z, snap)
-	var g := Vector2(floorf((x - 1.0) / RING0_STEP), floorf((z - 1.0) / RING0_STEP))
+	var g := Vector2(floorf((x - 1.0) / ring0_step), floorf((z - 1.0) / ring0_step))
 	var best: float = NAN
 	var target: float = land_at_point(x, z)
 	var cache: Dictionary = {}
@@ -437,9 +541,9 @@ func drawn_ring0(x: float, z: float, snap: bool = true) -> float:
 			for k: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
 				var key: Vector2 = c + k
 				if not cache.has(key):
-					cache[key] = ring0_vertex(1.0 + key.x * RING0_STEP, 1.0 + key.y * RING0_STEP, snap)
+					cache[key] = ring0_vertex(1.0 + key.x * ring0_step, 1.0 + key.y * ring0_step, snap)
 				corners.append(cache[key])
-			var centre := Vector2(1.0 + (c.x + 0.5) * RING0_STEP, 1.0 + (c.y + 0.5) * RING0_STEP)
+			var centre := Vector2(1.0 + (c.x + 0.5) * ring0_step, 1.0 + (c.y + 0.5) * ring0_step)
 			var lq: Vector2 = quad_index(centre.x, centre.y).floor()
 			var tris: Array = [[0, 1, 3], [0, 3, 2]] if ((int(lq.x) + int(lq.y)) & 1) == 0 else [[0, 1, 2], [1, 3, 2]]
 			for tri: Array in tris:
@@ -526,7 +630,7 @@ static func _tile_folded(si: int, sj: int, even: bool, open: Array) -> Vector2i:
 
 func ring0_at(x: float, z: float) -> float:
 	if land.cuts != null:
-		var reach: float = RING0_STEP + RING0_REACH
+		var reach: float = ring0_step * (1.0 + RING0_REACH_STEPS)
 		var low: Vector2 = quad_index(x - reach, z - reach).floor()
 		var high: Vector2 = quad_index(x + reach, z + reach).floor()
 		for j: int in range(int(low.y), int(high.y) + 2):

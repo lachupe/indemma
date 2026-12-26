@@ -73,6 +73,10 @@ embedded transport, has one made, called and freed on its link thread (`LinkThre
 PERF.90) with a StreamPeerTCP/StreamPeerTLS to MUME; `./run_core.sh` (or `./run.sh -- --link=embedded`)
 starts the game on it (docs/current/session-and-protocol.md, "Two transports").
 
+- **Recovery after an exception.** The binding reports the first failure once. `take_fault()` consumes the reason and
+  leaves the stream disabled. The link still calls `disconnected()` or `connection_failed()` for teardown. On reopening
+  the same core, `LinkThread` calls `begin_stream()` before draining old output and accepting new subscriptions.
+  `connected()` signals that the socket is ready and cannot clear a fault from the current attempt.
 - **One thread, one core.** The core is made on the node's first call, and every call must come from that thread: the
   link's own thread (`LinkThread`), which makes the node, calls it and frees it, never Godot's main thread. The node is
   never in the scene tree. Nothing blocks or calls back. One per process: a second node pushes an error and answers

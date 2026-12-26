@@ -34,7 +34,8 @@ var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
-var tellers: PackedStringArray = []
+var last_teller: String = ""
+var tell_candidates := LastTeller.Candidates.new()
 ## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
 var holding: HeldKeys.Hold = null
@@ -170,6 +171,13 @@ func _init(explorer_ports: Contexts) -> void:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
 	add("rescue", "#rescue [worst|WORD]: rescue the ally picked (worst: the member worst off; WORD: the one MUME knows by it)", func(args: String, _c: Dictionary) -> void:
 		input_controller.rescue(args), "Things", "Rescue")
+	add("pk", "#pk [on|off|status]: toggle PK mode (turns off client-computed actions while on)",
+		func(args: String, _c: Dictionary) -> void:
+			var readers: SessionReaders = session_controller.readers if session_controller != null else null
+			if readers == null or readers.pk_switch == null:
+				return
+			var reply: PkSwitch.Reply = readers.pk_switch.run_command(args)
+			engine.said.emit(reply.text, reply.bad), "Things", "PK mode")
 	add("dev", "#dev mobs|collector: a developer window (with %s ticked)" % MenuRegistry.DEVELOPER_PLACE, func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
@@ -336,10 +344,11 @@ func answer(text: String, command: String) -> void:
 	# An edited button given another label: the old one goes.
 	var label: String = CommandEngine.split_assignment(text)[0]
 	if client[0] == "button" and not _editing_button.is_empty() and label != _editing_button and not engine.stopped():
-		# The icon goes with the button to its new label (the Prompted field asks only label=command).
 		for layer: InputProfile in [engine.core, engine.character]:
 			if layer.buttons.has(label) and layer.button_icons.has(_editing_button) and not layer.button_icons.has(label):
 				layer.button_icons[label] = layer.button_icons[_editing_button]
+			if layer.buttons.has(label) and layer.button_slots.has(_editing_button) and not layer.button_slots.has(label):
+				layer.button_slots[label] = layer.button_slots[_editing_button]
 		engine.run_client("unbutton", client[1].trim_suffix("$0") + _editing_button)
 	_editing_button = ""
 
@@ -666,8 +675,18 @@ const STEPS: Array[String] = ["north", "west", "south", "east", "up", "down"]
 func run_cell(command: String, ask_label: String, filled: Dictionary = {}) -> void:
 	_begin()
 	var context: Dictionary = filled.duplicate()
+	var targets: TargetState = ports.ui.combat.targets if ports.ui.combat != null else null
+	var client: bool = command.strip_edges().begins_with("#")
+	var uses_target: bool = "$target" in command and not client and not context.has("target") \
+		and (_target_synced or not engine.vars.has("target")) and targets != null
+	if uses_target:
+		if targets.target_word().is_empty():
+			ports.ui.flash("No target.")
+			return
+		if targets.aim_held():
+			return
 	for name: String in engine.variables_of(command):
-		if context.has(name):
+		if context.has(name) or (name == "target" and uses_target):
 			continue
 		var value: Variant = engine.value_of(name, context)
 		if value == null or str(value).strip_edges().is_empty():
@@ -681,17 +700,16 @@ func run_cell(command: String, ask_label: String, filled: Dictionary = {}) -> vo
 			return
 		context[name] = str(value)
 	if ask_label.is_empty():
-		run(command, context)
+		run_bound(command, context)
 		return
 	prompt.ask(ask_label, command, "", func(text: String) -> void:
-		var client: Array[String] = CommandEngine.split_client(command)
-		# A definition (`#alias x=$0`) takes the text as typed, as a Prompted binding's does (answer()).
-		if not client.is_empty() and client[0] in CommandEngine.RAW and client[1].ends_with("$0"):
+		var client_parts: Array[String] = CommandEngine.split_client(command)
+		if not client_parts.is_empty() and client_parts[0] in CommandEngine.RAW and client_parts[1].ends_with("$0"):
 			answer(text, command)
 			return
 		var given: Dictionary = args_of(text)
 		given.merge(context)
-		run(command, given))
+		run_bound(command, given))
 
 ## $target follows the fight's target (TargetState: Tab, #target, a frame, the opponent taken) whenever it changed since
 ## the variable was last set, as the player's own variable `#target` sets; a `#var target=...` of the player's own
@@ -755,9 +773,9 @@ func game_var(name: String) -> Variant:
 
 func read_only_value(name: String) -> Variant:
 	if name == CommandEngine.TELLER:
-		return tellers[0] if not tellers.is_empty() else ""
+		return last_teller
 	if name == CommandEngine.TELLERS:
-		return ", ".join(tellers)
+		return ", ".join(tell_candidates.ranked(own_player_name()))
 	if session_controller == null:
 		return null
 	if GmcpValues.is_ours(name):
@@ -822,13 +840,24 @@ static func list_of(value: Variant) -> PackedStringArray:
 			out.append(part.strip_edges())
 	return out
 
+func own_player_name() -> String:
+	if ports != null and ports.session != null and ports.session.room_chars != null and not ports.session.room_chars.own_name.is_empty():
+		return ports.session.room_chars.own_name
+	return character_name
+
+func note_candidate(named: String, tier: int) -> void:
+	tell_candidates.note(named, tier, own_player_name())
+
+func forget_tellers() -> void:
+	last_teller = ""
+	tell_candidates.clear()
+
 func told_by(named: String) -> void:
-	var index: int = tellers.find(named)
-	if index >= 0:
-		tellers.remove_at(index)
-	tellers.insert(0, named)
-	if tellers.size() > 8:
-		tellers.resize(8)
+	var clean: String = LastTeller.teller(named)
+	if clean.is_empty():
+		return
+	last_teller = clean
+	note_candidate(clean, LastTeller.Tier.TELL)
 
 func close_dialog() -> bool:
 	return DialogStack.close_top(ports.ui.viewport().get_tree())
@@ -1229,10 +1258,10 @@ func door_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	if view == null:
 		return {}
 	for one: Dictionary in ports.ui.hud.doors.doors():
-		var parts: Array[MeshInstance3D] = WayLid.door_leaves(view, str(one["dir"]))
+		var parts: Array[MeshInstance3D] = WayLid.shown_leaves(view, str(one["dir"]))
 		parts.append_array(WayObject.meshes_at(view, str(one["dir"])))
 		for part: MeshInstance3D in parts:
-			if part.is_inside_tree() and part.visible and box_on_screen(part, camera).has_point(point):
+			if part.is_visible_in_tree() and box_on_screen(part, camera).has_point(point):
 				return one
 	return {}
 
@@ -1446,9 +1475,11 @@ func import_file(args: String) -> void:
 	into.actions.merge(trial.actions, true)
 	for label: String in trial.buttons:
 		into.button_icons.erase(label)
+		into.button_slots.erase(label)
 	into.buttons.merge(trial.buttons, true)
 	into.quicks.merge(trial.quicks, true)
 	into.button_icons.merge(trial.button_icons, true)
+	into.button_slots.merge(trial.button_slots, true)
 	for named: String in trial.includes:
 		if named != ConfigTree.CORE and not into.includes.has(named):
 			into.includes[named] = -1

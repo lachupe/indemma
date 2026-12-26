@@ -8,6 +8,7 @@ const KIND_TITLES: Dictionary[String, String] = {"aliases": "Aliases", "bindings
 	"buttons": "Buttons", "quicks": "Quick buttons of places", "actions": "Actions, gags, levels and marks"}
 const RULE_VERBS: Array[String] = ["action", "gag", "level", "mark", "reaction", "event"]
 const LABEL_LETTERS: int = 16
+const MAX_BUTTON_SLOT: int = 24
 const ROOT: String = "user://"
 const ADDED_HEADING: String = "# Added in the editor"
 
@@ -19,6 +20,7 @@ var vars: Dictionary[String, String] = {}
 var lists: Dictionary[String, String] = {}
 var buttons: Dictionary[String, String] = {}
 var button_icons: Dictionary[String, String] = {}
+var button_slots: Dictionary[String, int] = {}
 var quicks: Dictionary[String, QuickLine] = {}
 var actions: Dictionary[String, Dictionary] = {}
 var includes: Dictionary[String, int] = {}
@@ -55,6 +57,7 @@ func clear() -> void:
 	lists.clear()
 	buttons.clear()
 	button_icons.clear()
+	button_slots.clear()
 	quicks.clear()
 	actions.clear()
 	includes.clear()
@@ -69,6 +72,7 @@ func take(other: InputProfile) -> void:
 	lists = other.lists
 	buttons = other.buttons
 	button_icons = other.button_icons
+	button_slots = other.button_slots
 	quicks = other.quicks
 	actions = other.actions
 	includes = other.includes
@@ -94,6 +98,7 @@ func copied() -> InputProfile:
 	made.lists = lists.duplicate()
 	made.buttons = buttons.duplicate()
 	made.button_icons = button_icons.duplicate()
+	made.button_slots = button_slots.duplicate()
 	made.quicks = quicks.duplicate()
 	made.actions = actions.duplicate(true)
 	made.includes = includes.duplicate()
@@ -199,10 +204,14 @@ func define(line: String) -> String:
 	if parts[0] == "quick":
 		return define_quick(parts[1])
 	var icon: String = ""
+	var slot: int = 0
 	if parts[0] == "button":
-		var split: Array[String] = split_icon(parts[1])
-		icon = split[0]
-		parts[1] = split[1]
+		var split: Array = split_button_options(parts[1])
+		if not str(split[3]).is_empty():
+			return str(split[3])
+		icon = str(split[0])
+		slot = int(split[1])
+		parts[1] = str(split[2])
 	var assignment: Array[String] = CommandEngine.split_assignment(parts[1])
 	match parts[0]:
 		"alias":
@@ -231,12 +240,18 @@ func define(line: String) -> String:
 		"button":
 			if is_section(assignment[0]) and valid_label(assignment[0]):
 				buttons[assignment[0]] = ""
+				button_icons.erase(assignment[0])
+				button_slots.erase(assignment[0])
 			elif assignment.size() < 2 or not valid_label(assignment[0]) or assignment[1].strip_edges().is_empty():
 				return "#button wants label=command (a label of at most %d letters)" % LABEL_LETTERS
 			else:
 				buttons[assignment[0]] = assignment[1]
 				if not icon.is_empty() and icon != NO_ICON:
 					button_icons[assignment[0]] = icon
+				if slot > 0:
+					button_slots[assignment[0]] = slot
+				else:
+					button_slots.erase(assignment[0])
 			taken_key = "button|" + assignment[0]
 		_:
 			return "#%s does not belong in a rules file" % parts[0]
@@ -305,7 +320,12 @@ func line_of(key: String) -> String:
 		"button":
 			if is_section(id):
 				return "#button %s" % id
-			return "#button %s%s={%s}" % ["-icon %s " % button_icons[id] if button_icons.has(id) else "", id, buttons[id]]
+			var opts: String = ""
+			if button_slots.has(id):
+				opts += "-slot %d " % button_slots[id]
+			if button_icons.has(id):
+				opts += "-icon %s " % button_icons[id]
+			return "#button %s%s={%s}" % [opts, id, buttons[id]]
 		"quick":
 			return quicks[id].line()
 		"action":
@@ -385,12 +405,16 @@ func copy_line(from: InputProfile, key: String) -> void:
 		button_icons.erase(id)
 		if from.button_icons.has(id):
 			button_icons[id] = from.button_icons[id]
+		button_slots.erase(id)
+		if from.button_slots.has(id):
+			button_slots[id] = from.button_slots[id]
 
 func drop_line(key: String) -> void:
 	var id: String = key.substr(key.find("|") + 1)
 	held(key).erase(id)
 	if key.begins_with("button|"):
 		button_icons.erase(id)
+		button_slots.erase(id)
 
 class Line extends RefCounted:
 	var row: Variant = null
@@ -918,15 +942,29 @@ static func valid_label(text: String) -> bool:
 
 const NO_ICON: String = "none"
 
-static func split_icon(text: String) -> Array[String]:
+static func split_button_options(text: String) -> Array:
+	var icon: String = ""
+	var slot: int = 0
 	var rest: String = text.strip_edges()
-	if not rest.begins_with("-icon "):
-		return ["", text]
-	rest = rest.trim_prefix("-icon ").strip_edges()
-	var space: int = rest.find(" ")
-	if space < 0:
-		return [rest, ""]
-	return [rest.substr(0, space), rest.substr(space + 1).strip_edges()]
+	while true:
+		if rest.begins_with("-icon "):
+			rest = rest.trim_prefix("-icon ").strip_edges()
+			var space: int = rest.find(" ")
+			if space < 0:
+				return [rest, slot, "", ""]
+			icon = rest.substr(0, space)
+			rest = rest.substr(space + 1).strip_edges()
+		elif rest.begins_with("-slot "):
+			rest = rest.trim_prefix("-slot ").strip_edges()
+			var space: int = rest.find(" ")
+			var word: String = rest if space < 0 else rest.substr(0, space)
+			if not word.is_valid_int() or word.to_int() < 1 or word.to_int() > MAX_BUTTON_SLOT:
+				return [icon, 0, rest, "#button -slot wants a slot number (1 to %d)" % MAX_BUTTON_SLOT]
+			slot = word.to_int()
+			rest = "" if space < 0 else rest.substr(space + 1).strip_edges()
+		else:
+			break
+	return [icon, slot, rest, ""]
 
 static func is_section(label: String) -> bool:
 	return label.begins_with("|")

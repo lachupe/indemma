@@ -108,7 +108,8 @@ The fight bar (`TargetBar`, `target_bar.gd`; FEAT.480, FEAT.592) is the MUME fig
 reads left to right the player's own hit points (a small bar and "66/66", or MUME's word where it gave no figures;
 `CharVitals`), the target and its condition (Char.Vitals `opponent-hits`, the six-step bar and MUME's word), the tank
 (`buffer`, `buffer-hits`): "→ Gandalf wounded", or "→ you" in the `danger` colour, then Rescue (the rescue pill, and Rescue
-for a group member close to death) and Flee. The opponent's and the tank's health are MUME's words only; no figure is made
+for a group member close to death), Flee and Look. Look sends one `look` a press, as its key does (`L`, Keypad 9); nothing sends one
+by itself (FEAT.759). The opponent's and the tank's health are MUME's words only; no figure is made
 up. A target who is a friend or not to be angered stands in the warning colour as "Friend: Gandalf" in place of its name
 (`FriendRules`). In a fight the bar's ground has a thin `danger` edge. Hit, Assist, labelling and the group's calls are
 commands and keys, not buttons: the attack and assist keys, `#target label` and `#target a`, `#calls` (the group's six
@@ -251,7 +252,7 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
 - `system/keys.txt` ships every key: the keypad by compass (`Keypad 8=north`), the letters by the camera
   (`W=#walk forward`), Alt the ghost (`#ghost`), Ctrl+Shift+keypad `escape <dir>`, keypad 0 `flee`, keypad 5 `#peek exits`,
   `hold:Space=#aim flee` (run on release; held with a left click it escapes towards the room instead and does not run), Tab
-  `#target next`, keypad 9 `look`, Ctrl, Alt and Shift+keypad open, close and set `$door` that way, F1 `kill $target`, F5–F8 `$door`; the slots ship with no key (`#bind 1=#slot 1`; a key follows what stands on
+  `#target next`, keypad 9 `look`, Ctrl, Alt and Shift+keypad open, close and set `$door` that way, F1–F12 `#slot 1`–`#slot 12` (Slot 1 defaults to `kill $target`, Slots 5–8 to `open`/`close`/`unlock`/`lock $door`, plain `1–9` left unbound so macOS or other players can bind `#bind 1=#slot 1` in `core.txt`; a key follows what stands on
   the cell), the followers' orders on Ctrl+F keys (`order $follower assist`), the windows (`M=#window map`,
   `I=#window inventory`), the clicks (`Left on mob=#select $mob`), the Prompted bindings (`T=#prompt -pick=tellers tell: tell $0`).
 - The keys window, `#bind` and a hand edit write `config/core.txt` or the character's file; a later file takes an input

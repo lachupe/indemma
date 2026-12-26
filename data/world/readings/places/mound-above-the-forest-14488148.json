@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "mound-above-the-forest-14488148",
  "space": "space:mound-above-the-forest",
- "bundle_hash": "cb99e097f307",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A stony hillside rising out of the forest beside a small stream, from which a path climbs to the bare top of the hill. On top a small circle of stones with boulders to sit on and the remains of old camps lie among the rocks, all under the open sky.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "begins to rise slowly to a stony hill"
+   "quote": "begins to rise slowly to a stony hill",
+   "text_hash": "22faa7a5e522"
   },
   {
    "key": "mume:13373346",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "small circle of stones sits atop the hill"
+   "quote": "small circle of stones sits atop the hill",
+   "text_hash": "3ba0630e3072"
   }
  ],
  "ways": [

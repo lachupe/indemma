@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-dank-grotto-406831",
  "space": "space:a-dank-grotto",
- "bundle_hash": "0bd19199a357",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "A shallow dank grotto behind an arched entrance on a mountain shelf, with an icy pool in its back. The pool is a narrow flooded chamber under the grotto, and a U-shaped underwater passage leads west from it into a small blackened cavern where a shade keeps a skeleton.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "scattered on the cavern floor"
+   "quote": "scattered on the cavern floor",
+   "text_hash": "48f89d3a1e58"
   },
   {
    "key": "mume:5971723",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "this icy pool"
+   "quote": "this icy pool",
+   "text_hash": "db9bccffba0b"
   },
   {
    "key": "mume:13152626",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "the isolation of this small cavern"
+   "quote": "the isolation of this small cavern",
+   "text_hash": "29abd17ab587"
   }
  ],
  "ways": [

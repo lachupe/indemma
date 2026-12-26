@@ -88,6 +88,16 @@ static func side_strip(rect: Rect2, side: int) -> Rect2:
 			return Rect2(rect.end.x, rect.position.y, MapLayout.BESIDE_GAP, rect.size.y)
 	return Rect2(rect.position.x, rect.position.y - MapLayout.BESIDE_GAP, rect.size.x, MapLayout.BESIDE_GAP)
 
+static func reach_strip(rect: Rect2, side: int, depth: float, low_extra: float = 0.0, high_extra: float = 0.0) -> Rect2:
+	match side:
+		0:
+			return Rect2(rect.position.x - depth, rect.position.y - low_extra, depth, rect.size.y + low_extra + high_extra)
+		1:
+			return Rect2(rect.position.x - low_extra, rect.end.y, rect.size.x + low_extra + high_extra, depth)
+		2:
+			return Rect2(rect.end.x, rect.position.y - low_extra, depth, rect.size.y + low_extra + high_extra)
+	return Rect2(rect.position.x - low_extra, rect.position.y - depth, rect.size.x + low_extra + high_extra, depth)
+
 static func overlap_along(rect: Rect2, other: Rect2, side: int) -> Vector2:
 	if side % 2 == 0:
 		return Vector2(maxf(rect.position.y, other.position.y), minf(rect.end.y, other.end.y))
@@ -301,6 +311,8 @@ static func crossing_shift(layout: MapLayout, a: String, b: String, side: int, l
 	if layout.frames.fronts_from.has(a) or layout.frames.fronts_from.has(b) or layout.doors.has_side_doors(a) or layout.doors.has_side_doors(b):
 		return 0.0
 	for pair: Array in [[a, side], [b, (side + 2) % 4]]:
+		if int(layout.framed_sides.get(str(pair[0]), 0)) & (1 << int(pair[1])) != 0:
+			return 0.0
 		var entry: Dictionary = layout.room_table.exit_of(str(pair[0]), MapLayout.HORIZONTAL[int(pair[1])])
 		if "DOOR" in (entry.get("flags", []) as Array):
 			return 0.0

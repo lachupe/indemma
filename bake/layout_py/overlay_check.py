@@ -30,7 +30,7 @@ INT64 = 2 ** 63 - 1
 
 TERRAINS = vocab.terrain("every")
 FIELDS = {
-    "region": "name", "biome": "name", "masonry": "masonry", "dressed": "flag", "culture": "culture", "ground_color": "color", "palette": "color",
+    "region": "name", "biome": "name", "masonry": "masonry", "wall_kit": "name", "dressed": "flag", "culture": "culture", "ground_color": "color", "palette": "color",
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",
     "streets": "streets", "complex": "flag", "boundaries": "boundaries", "town_edge": "town_edge", "elven_roof": "elven_roof",
     "door_leaves": "door_leaves", "door_looks": "door_looks", "door_sizes": "door_sizes", "one_sided_doors": "one_sided_doors",
@@ -86,7 +86,7 @@ PATH_COURSES = ("straight",)
 BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
 TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall")
 ELVEN_ROOFS = ("white_tile",)
-ROOF_STATES = ("whole", "holed", "half", "gone")
+ROOF_STATES = ("whole", "holed", "half", "gone", "unknown")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
 SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make")
@@ -953,8 +953,9 @@ def valid_lamp(value):
     if not isinstance(value, dict) or not among(value.get("kind", ""), LAMP_KINDS):
         return False
     for part, said in value.items():
-        if part not in ("kind", "from", "dark", "origin", "evidence") or (part == "from" and not among(said, LAMP_FROM)) \
-                or (part == "dark" and not isinstance(said, bool)) or (part in ("origin", "evidence") and not isinstance(said, str)):
+        if part not in ("kind", "from", "dark", "night", "tint", "origin", "evidence") or (part == "from" and not among(said, LAMP_FROM)) \
+                or (part == "tint" and not (isinstance(said, str) and len(said) == 7 and said[0] == "#" and all(c in HEX for c in said[1:]))) \
+                or (part in ("dark", "night") and not isinstance(said, bool)) or (part in ("origin", "evidence") and not isinstance(said, str)):
             return False
     return True
 

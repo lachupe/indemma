@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from tests import part_cache_support
-from tests.quick_gate_support import TIERS, MANIFEST, Scratch, pick_tests, test_cache
+from tests.quick_gate_support import TIERS, MANIFEST, ParallelSuite, Scratch, pick_tests, test_cache
 
 
 class Runner(Scratch):
@@ -37,7 +37,7 @@ class Runner(Scratch):
         done, results = self.run_all(*names)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.engine_ran(), ["timed_smoke"])
-        self.assertTrue(all("CACHED" in results[n] for n in names if n != "timed_smoke"))
+        self.assertEqual({name for name in names if "CACHED" in results[name]}, set(names[:3]))
         self.assertIn("5 of 5 passed", done.stdout)
 
     def test_named_python_does_not_read_or_write_the_suite_pass(self):
@@ -293,13 +293,32 @@ class Resumed(Scratch):
         done, _, ran = self.land("beta_smoke")
         self.assertEqual((done.returncode, ran), (0, ["beta_smoke"]), done.stdout + done.stderr)
 
-    def test_a_test_that_is_red_only_under_the_tracer_passes_and_is_not_held_after_a_change(self):
+    def test_a_test_that_is_red_only_under_the_tracer_passes_noted_and_is_never_held(self):
         self.strace.write_text("#!/bin/sh\nexit 9\n")
-        done, _, ran = self.land("beta_smoke")
+        done, results, ran = self.land("beta_smoke")
         self.assertEqual((done.returncode, ran), (0, ["beta_smoke"]), done.stdout + done.stderr)
+        self.assertIn("beta_smoke failed under strace (exit 9) and passed without it", done.stdout)
+        self.assertIn("TRACED-RED=9", results["beta_smoke"])
+        for _ in range(2):
+            self.assertEqual(self.land("beta_smoke")[2], ["beta_smoke"])
+        self.assertFalse((self.repo / ".git/test-deps/sealed/beta_smoke").exists())
+        self.assertEqual(list((self.repo / ".git/test-results").glob("*")) if (self.repo / ".git/test-results").exists() else [], [])
+
+    def test_without_the_switch_nothing_is_traced_and_the_engine_is_not_wrapped(self):
+        del self.env["TEST_RECORD"]
+        log = self.tmp / "strace.log"
+        self.env["STRACE_LOG"] = str(log)
+        for _ in range(2):
+            done, _, ran = self.land("beta_smoke")
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertNotIn("no strace here", done.stdout)
+        self.assertFalse(log.exists())
+        self.assertEqual(ran, [])
+        self.env["TEST_RECORD"] = "1"
         (self.repo / "src/thing.gd").write_text("# another script\n")
         self.commit("elsewhere")
-        self.assertEqual(self.land("beta_smoke")[2], ["beta_smoke"])
+        self.land("beta_smoke")
+        self.assertTrue(log.exists())
 
     def test_a_pass_older_than_a_day_is_asked_again(self):
         self.land("beta_smoke")
@@ -355,6 +374,173 @@ class Trace(Scratch):
         for name in ("gone.cpython-312.pyc", "helper.pyc", "he.lper.cpython-312.pyc"):
             with self.subTest(name), self.assertRaises(ValueError):
                 pick_tests.touched(trace.replace("helper.cpython-312.pyc", name), root)
+
+    def reading(self, *lines):
+        root = self.tmp / "read-root"
+        (root / "data/sub").mkdir(parents=True, exist_ok=True)
+        text = "".join(f"1 {line.replace('ROOT', str(root))}\n" for line in lines) + "1 +++ exited with 0 +++\n"
+        self.assertEqual(pick_tests.whole(text), "", text)
+        return root, text
+
+    def test_a_read_below_a_folder_handle_is_placed_by_the_name_strace_gives_it(self):
+        root, text = self.reading('openat(5<ROOT/data>, "x.json", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "data/x.json")])
+        root, text = self.reading('openat(5, "x.json", O_RDONLY) = 3')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+        root, text = self.reading('openat(5<pipe:[9]>, "x.json", O_RDONLY) = 3')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_relative_read_is_placed_by_the_working_directory_strace_gives_it(self):
+        away = 'chdir("/home/someone/.local/share/godot/logs") = 0'
+        root, text = self.reading(away, 'openat(AT_FDCWD</home/someone/.local/share/godot/logs>, "x.json", O_RDONLY) = 3',
+                                  'openat(AT_FDCWD<ROOT/data>, "x.json", O_RDONLY) = 3', 'newfstatat(AT_FDCWD<ROOT>, "y.json", {}, 0) = 0')
+        self.assertEqual(pick_tests.touched(text, root), [("e", "y.json"), ("f", "data/x.json")])
+        root, text = self.reading(away, 'stat("y.json", {}) = 0')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_change_of_working_directory_that_is_put_back_is_recorded(self):
+        for there in ("ROOT/data", "/srv/user/.local/share/godot/logs"):
+            with self.subTest(there):
+                away = [f'chdir("{there}") = 0', 'openat(AT_FDCWD, "ROOT/data/y.json", O_RDONLY) = 3']
+                back = ['chdir("ROOT") = 0', 'openat(AT_FDCWD, "x.json", O_RDONLY) = 3']
+                root, text = self.reading(*away, *back)
+                self.assertEqual(pick_tests.touched(text, root), [("f", "data/y.json"), ("f", "x.json")])
+                root, text = self.reading(*away, back[1], back[0])
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+                root, text = self.reading(*away, back[0])
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text + '2 openat(AT_FDCWD, "x.json", O_RDONLY) = 3\n', root)
+
+    def test_a_change_of_working_directory_is_unrecorded_unless_it_stays_in_the_root(self):
+        for line in ('chdir("data") = 0', 'fchdir(5<ROOT/data>) = 0', 'fchdir(5) = 0'):
+            with self.subTest(line):
+                root, text = self.reading(line, 'openat(AT_FDCWD, "x.json", O_RDONLY) = 3')
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+        root, text = self.reading('chdir("data") = -1 ENOENT (No such file or directory)',
+                                  'chdir("ROOT") = 0', 'openat(AT_FDCWD, "x.json", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "x.json")])
+
+    def test_a_path_through_a_link_that_leaves_the_repository_is_unrecorded(self):
+        root, text = self.reading('openat(AT_FDCWD, "ROOT/data/out/x.json", O_RDONLY) = 3')
+        (self.tmp / "elsewhere").mkdir(exist_ok=True)
+        (root / "data/out").symlink_to(self.tmp / "elsewhere")
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+        (root / "data/out").unlink()
+        (root / "data/out").symlink_to(root / "data/sub")
+        self.assertEqual(pick_tests.touched(text, root), [("f", "data/out/x.json")])
+
+    def test_a_read_by_a_name_outside_that_leads_into_the_repository_is_placed(self):
+        root, text = self.reading('openat(AT_FDCWD, "ALIAS/x.json", O_RDONLY) = 3')
+        alias = self.tmp / "alias-into-root"
+        alias.symlink_to(root / "data")
+        text = text.replace("ALIAS", str(alias))
+        self.assertEqual(pick_tests.touched(text, root), [("f", "data/x.json")])
+
+    def test_a_read_through_a_link_the_test_made_is_unrecorded_wherever_the_link_is_afterwards(self):
+        read = 'openat(AT_FDCWD, "/scratch/{}/x.json", O_RDONLY) = 3'
+        for lines in (('symlink("ROOT/data", "/scratch/a") = 0', read.format("a"), 'unlink("/scratch/a") = 0'),
+                      ('symlinkat("ROOT/data", AT_FDCWD<ROOT>, "/scratch/a") = 0', read.format("a")),
+                      ('symlinkat("ROOT/data", 5</scratch>, "a") = 0', read.format("a")),
+                      ('symlink("ROOT/data", "/scratch/a") = 0', 'rename("/scratch/a", "/scratch/b") = 0', read.format("b")),
+                      ('symlink("ROOT/data", "/scratch/a/in") = 0', 'renameat2(AT_FDCWD<ROOT>, "/scratch/a", AT_FDCWD<ROOT>, "/scratch/b", 0) = 0',
+                       read.format("b/in")),
+                      ('renameat2(AT_FDCWD<ROOT>, "/scratch/a", AT_FDCWD<ROOT>, "/scratch/b", RENAME_EXCHANGE) = 0',),
+                      ('symlinkat("ROOT/data", 5, "a") = 0',)):
+            with self.subTest(lines):
+                root, text = self.reading(*lines)
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+        root, text = self.reading('symlink("ROOT/data", "/scratch/a") = -1 EEXIST (File exists)', 'rename("/scratch/c", "/scratch/d") = 0',
+                                  read.format("d"), 'openat(AT_FDCWD, "ROOT/x.json", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "x.json")])
+
+    def test_a_read_through_a_handle_of_a_process_is_unrecorded(self):
+        for path in ("/proc/self/fd/5/x.json", "/proc/self/cwd/x.json", "/proc/77/root/x.json", "/proc/self/cwd/../x.json", "/proc/./self/cwd/x.json", "//proc//self/cwd/x.json", "/dev/fd/5/x.json"):
+            with self.subTest(path):
+                root, text = self.reading(f'openat(AT_FDCWD, "{path}", O_RDONLY) = 3')
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+        root, text = self.reading('openat(AT_FDCWD, "/proc/self/fd", O_RDONLY|O_DIRECTORY) = 3', 'readlink("/proc/self/fd/5", "x", 9) = 1',
+                                  'openat(AT_FDCWD, "/proc/self/maps", O_RDONLY) = 3', 'openat(AT_FDCWD, "/dev/fd/63", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [])
+
+    def test_an_open_counts_for_the_file_the_kernel_names_whatever_way_led_there(self):
+        for line in ('openat(AT_FDCWD</>, "/scratch/gone/x.json", O_RDONLY) = 3<ROOT/data/x.json>',
+                     'open("/scratch/gone/../x.json", O_RDONLY) = 3<ROOT/data/x.json>(deleted)'):
+            with self.subTest(line):
+                root, text = self.reading(line)
+                self.assertEqual(pick_tests.touched(text, root), [("f", "data/x.json")])
+        root, text = self.reading('openat(AT_FDCWD</>, "/proc/self/cwd", O_RDONLY|O_DIRECTORY) = 3<ROOT/data>',
+                                  'openat(AT_FDCWD</>, "/scratch/a", O_RDONLY <unfinished ...>', '<... openat resumed>) = 4<ROOT/x.json>',
+                                  'openat(AT_FDCWD</>, "/scratch/b", O_RDONLY) = 5</scratch/b>')
+        self.assertEqual(pick_tests.touched(text, root), [("d", "data"), ("f", "x.json")])
+        root, text = self.reading('openat(AT_FDCWD</>, "/scratch/a", O_RDONLY) = 3<ROOT/x (deleted)>')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "x (deleted)")])
+        root, text = self.reading('openat(AT_FDCWD</>, "/scratch/a", O_RDONLY) = 3<ROOT/.git/HEAD>')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_second_name_for_a_file_of_the_repository_is_unrecorded(self):
+        root, text = self.reading('link("ROOT/x.json", "/scratch/a") = 0')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_path_that_turns_back_behind_a_link_is_unrecorded(self):
+        root, text = self.reading('openat(AT_FDCWD, "ROOT/turn/../x.json", O_RDONLY) = 3')
+        (self.tmp / "far/deep").mkdir(parents=True, exist_ok=True)
+        self.assertEqual(pick_tests.touched(text, root), [("f", "x.json")])
+        (root / "turn").symlink_to(self.tmp / "far/deep")
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_name_strace_escapes_is_the_files_own_name(self):
+        root, text = self.reading(r'openat(AT_FDCWD, "ROOT/data/\303\251.json", O_RDONLY) = 3', r'openat(5<ROOT/\303\251>, "y.json", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "data/\u00e9.json"), ("f", "\u00e9/y.json")])
+        root, text = self.reading(r'openat(AT_FDCWD, "ROOT/data/a\nb.json", O_RDONLY) = 3')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_change_of_working_directory_another_process_cuts_in_two_is_not_missed(self):
+        root, text = self.reading('chdir("ROOT/data" <unfinished ...>', 'openat(AT_FDCWD, "x.json", O_RDONLY) = 3')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_read_of_the_git_state_is_unrecorded(self):
+        for call in ('openat(AT_FDCWD, "ROOT/.git/HEAD", O_RDONLY) = 3', 'newfstatat(AT_FDCWD, ".git", {}, 0) = 0'):
+            with self.subTest(call):
+                root, text = self.reading(call)
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+
+    def test_a_network_connection_is_unrecorded_and_a_socket_outside_the_repository_is_not(self):
+        inet = 'connect(4, {sa_family=AF_INET, sin_port=htons(80), sin_addr=inet_addr("1.2.3.4")}, 16) = 0'
+        root, text = self.reading(inet)
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+        root, text = self.reading('connect(4, {sa_family=AF_UNIX, sun_path="/run/display/X99"}, 20) = 0')
+        self.assertEqual(pick_tests.touched(text, root), [])
+        root, text = self.reading('connect(4, {sa_family=AF_UNIX, sun_path="ROOT/data/s.sock"}, 20) = 0')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_an_unfinished_open_the_reader_cannot_place_is_unrecorded(self):
+        root = self.tmp / "read-root"
+        text = '1 openat(5, "x.json", O_RDONLY <unfinished ...>\n1 <... openat resumed>) = 3\n1 +++ exited with 0 +++\n'
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_the_runner_asks_strace_to_name_folder_handles_and_to_show_connections(self):
+        script = (Path(__file__).resolve().parents[1] / "tests/run_all.sh").read_text()
+        line = next(x for x in script.splitlines() if "INDEMMA_ENGINE_WRAP=strace" in x)
+        for word in (" -y ", " -q ", "%file", "fchdir", "connect"):
+            self.assertIn(word, line)
+        self.assertNotIn("-qq", line)
 
     def test_a_trace_is_kept_only_whole(self):
         whole = '1 clone(child_stack=NULL, flags=SIGCHLD) = 2\n2 openat(AT_FDCWD, "/repo/a.json", O_RDONLY) = 3\n1 +++ exited with 0 +++\n2 +++ exited with 0 +++\n'
@@ -492,16 +678,35 @@ class Fine(Scratch):
 [pid 7] statx(AT_FDCWD, "/repo/src/a.gd", AT_STATX_SYNC_AS_STAT, STATX_ALL, {...}) = 0
 1 openat(AT_FDCWD, "/repo/assets/tree.glb.import", O_RDONLY) = 7
 1 openat(AT_FDCWD, "/repo/.godot/imported/tree.glb-0123.scn", O_RDONLY) = 8
-1 openat(AT_FDCWD, "/repo/.git/HEAD", O_RDONLY) = 8
 1 openat(AT_FDCWD, "relative/file.json", O_RDONLY <unfinished ...>
-1 openat(9, "inside/an/open/folder", O_RDONLY) = 3
+1 openat(9</repo/src>, "below.gd", O_RDONLY) = 3
 1 openat(AT_FDCWD, "/etc/passwd", O_RDONLY) = 3
 1 unlink("/repo/data/removed.json") = 0
 1 openat(AT_FDCWD, "/repo/data/../data/thing.json", O_RDONLY) = 3
 """
         self.assertEqual(pick_tests.touched(trace, root), [
             ("d", "data/folder"), ("e", "assets/pack"), ("f", "assets/tree.glb"), ("f", "assets/tree.glb.import"),
-            ("f", "data/thing.json"), ("f", "relative/file.json"), ("f", "src/a.gd"), ("f", "src/missing.gd")])
+            ("f", "data/thing.json"), ("f", "relative/file.json"), ("f", "src/a.gd"), ("f", "src/below.gd"),
+            ("f", "src/missing.gd")])
+
+    def test_a_trace_that_read_the_git_state_makes_no_list(self):
+        with self.assertRaisesRegex(ValueError, "it reads the git state: .git/HEAD"):
+            pick_tests.touched('1 openat(AT_FDCWD, "/repo/.git/HEAD", O_RDONLY) = 8\n', Path("/repo"))
+
+    def test_a_path_below_a_folder_the_trace_does_not_name_makes_no_list(self):
+        with self.assertRaisesRegex(ValueError, "a folder the trace does not name"):
+            pick_tests.touched('1 openat(9, "inside/an/open/folder", O_RDONLY) = 3\n', Path("/repo"))
+
+
+def load_tests(loader, standard_tests, pattern):
+    return ParallelSuite(standard_tests, heavy={
+        "test_only_the_changed_test_and_what_reads_the_change_is_asked",
+        "test_inside_the_list_runs_and_outside_it_stays_cached",
+        "test_second_run_is_cached_and_an_input_runs_it_again",
+        "test_a_new_file_in_a_listed_folder_and_a_path_asked_about",
+        "test_the_nightly_tier_runs_only_when_asked_and_is_never_cached",
+        "test_a_test_that_is_red_only_under_the_tracer_passes_noted_and_is_never_held",
+    })
 
 
 if __name__ == "__main__":

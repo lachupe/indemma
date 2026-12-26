@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "corridor-through-dense-trees-by-a-wooden-gate-4548784",
  "space": "space:corridor-through-dense-trees-by-a-wooden-gate",
- "bundle_hash": "b7ede0e32ac4",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A guarded wooden gate between two massive trees opens from the fields to the north into a corridor through dense vegetation, with a watch platform in the treetop overhead reached by a trapdoor and rope ladder. South of it lies the hidden Elven village of Lhun: a grassy square among wooden houses and high trees, a grocer's store, a tall noble house, a street east past the Amber Inn to a glade under elms, and a street west past a fisher's house that slowly descends to a wicket and stairs down to the Amber river.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A corridor through dense walls of vegetation"
+   "quote": "A corridor through dense walls of vegetation",
+   "text_hash": "903b5eaba8f6"
   },
   {
    "key": "mume:8907203",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A square greensward is surrounded with wooden houses"
+   "quote": "A square greensward is surrounded with wooden houses",
+   "text_hash": "09b759fd06b4"
   },
   {
    "key": "mume:11184641",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "through gaps in the canopy"
+   "quote": "through gaps in the canopy",
+   "text_hash": "c93ab60733c8"
   },
   {
    "key": "mume:15109548",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "hanging just under the ceiling"
+   "quote": "hanging just under the ceiling",
+   "text_hash": "b4b932f60583"
   },
   {
    "key": "mume:2360120",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The grass-covered square extends to the north"
+   "quote": "The grass-covered square extends to the north",
+   "text_hash": "ecc77752fbbf"
   },
   {
    "key": "mume:1084701",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A paved street runs from the west"
+   "quote": "A paved street runs from the west",
+   "text_hash": "d5912997b535"
   },
   {
    "key": "mume:11087207",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The entrance hall is a square room"
+   "quote": "The entrance hall is a square room",
+   "text_hash": "5f3326a4e26c"
   },
   {
    "key": "mume:15832914",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "to the west it slowly descends"
+   "quote": "to the west it slowly descends",
+   "text_hash": "7f9f79c0b352"
   },
   {
    "key": "mume:10058288",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Lush, green grass covers a small round glade"
+   "quote": "Lush, green grass covers a small round glade",
+   "text_hash": "bc9e2362d31a"
   },
   {
    "key": "mume:8995469",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "lit by crystal balls hanging from the ceiling"
+   "quote": "lit by crystal balls hanging from the ceiling",
+   "text_hash": "6a6b5e0839cf"
   },
   {
    "key": "mume:7003207",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A short corridor leads from the front doors"
+   "quote": "A short corridor leads from the front doors",
+   "text_hash": "5f59a82f862b"
   }
  ],
  "ways": [

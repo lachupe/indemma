@@ -14,6 +14,9 @@ var _off: Array[Node] = []
 var _unshown: Array[Node] = []
 var _land_off: bool = false
 var _land_shown: bool = true
+var shell_space: StringName = &""
+var shell_plan: String = ""
+var _shell_layers: Dictionary[GeometryInstance3D, int] = {}
 
 func _init(explorer: MapExplorer) -> void:
 	app = explorer
@@ -35,6 +38,10 @@ func hide(args: PackedStringArray) -> String:
 	return ""
 
 func apply() -> void:
+	if not shell_space.is_empty():
+		var why: String = stand_shell({})
+		if not why.is_empty():
+			push_warning("#shell: " + why)
 	var off: Array[Node] = []
 	if "distant" in hidden:
 		off.append(app.window.horizon)
@@ -82,6 +89,10 @@ func apply() -> void:
 		land(true)
 
 func show_all() -> void:
+	for piece: GeometryInstance3D in _shell_layers:
+		if is_instance_valid(piece):
+			piece.layers = _shell_layers[piece]
+	_shell_layers.clear()
 	for node: Node in _off:
 		if is_instance_valid(node):
 			(node as Node3D).visible = true
@@ -146,6 +157,12 @@ func fine(args: PackedStringArray) -> String:
 	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.GROUND_FINE_KEY], args[0] == "on")
 	return ""
 
+func atlas(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0] in ["on", "off"]:
+		return "#atlas takes on or off"
+	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.ATLAS_KEY], args[0] == "on")
+	return ""
+
 ## #water plain|low|high: Graphics > Water for this run (WorldTerrain hands it to the water on the next frame).
 func water(args: PackedStringArray) -> String:
 	if args.is_empty() or not args[0] in GraphicsSettings.WATER_CHOICES:
@@ -159,6 +176,67 @@ func grid(args: PackedStringArray) -> String:
 		return "#grid takes %s" % ", ".join(MapWindow.GRID_MODES)
 	app.window.set_grid_mode(args[0])
 	return ""
+
+func shell(args: PackedStringArray, reply: Dictionary) -> String:
+	if not args.is_empty() and args[0] == "off":
+		show_all()
+		shell_space = &""
+		shell_plan = ""
+		return ""
+	if args.size() < 2:
+		return "#shell needs SPACE and the res:// path of a shell plan, or off; ROOM,... after them are measured"
+	shell_space = StringName(args[0])
+	shell_plan = args[1]
+	return stand_shell(reply, args.slice(2))
+
+func stand_shell(reply: Dictionary, measured: PackedStringArray = []) -> String:
+	var root: LocalSpaceRoot = app.window.local_spaces.space_roots.get(shell_space)
+	if root == null:
+		return "no drawn space %s: stand in a room beside it first" % shell_space
+	if root.shell == null:
+		root.record["model"] = shell_plan
+		root.build_shell()
+		if root.shell == null:
+			return "space %s drew no shell from %s (display %s)" % [shell_space, shell_plan, root.display]
+	var hidden_rows: Dictionary = {}
+	for node: Node in old_body(root):
+		var pieces_of: Array[Node] = node.find_children("*", "GeometryInstance3D", true, false)
+		pieces_of.append(node)
+		for piece_node: Node in pieces_of:
+			var piece := piece_node as GeometryInstance3D
+			if piece != null and not _shell_layers.has(piece):
+				_shell_layers[piece] = piece.layers
+				piece.layers = 0
+				var kind: String = "%s %s" % [node.get_class(), str(node.name).left(24)]
+				hidden_rows[kind] = int(hidden_rows.get(kind, 0)) + 1
+	if reply.is_empty():
+		return ""
+	var rows: Dictionary = {}
+	for name: String in measured:
+		var id: String = name if app.catalogue.room_table.has(name) else app.catalogue.room_of_key(name)
+		var view: Node3D = app.window.views.get(id) as Node3D
+		rows[name] = str(view.global_position) if view != null else "not drawn"
+	var foot: Vector3 = root.shell.get_meta(HouseKitCrown.DOOR_FOOT_META, Vector3.ZERO)
+	reply["shell"] = {"space_root": str(root.global_transform), "shell": str(root.shell.global_transform),
+		"extent_world": str(root.shell.global_transform * root.shell.extent), "door_foot_local": str(foot),
+		"door_foot_world": str(root.shell.global_transform * foot), "display": root.display, "wanted": root.wanted,
+		"front_level": root.record.get("front_level", 0), "rooms_world": rows, "shell_origin": str(root.shell.global_position), "hidden": hidden_rows}
+	return ""
+
+func old_body(root: LocalSpaceRoot) -> Array[Node]:
+	var nodes: Array[Node] = []
+	for mass: Node3D in root.masses:
+		nodes.append(mass)
+	for key: String in root.roofs:
+		nodes.append(root.roofs[key])
+	if root.cap != null:
+		nodes.append(root.cap)
+	for tile: Vector4i in app.window.sides.built:
+		for holder: Node in app.window.sides.built[tile].get_children():
+			var held: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
+			if Array(held).any(func(room: String) -> bool: return room in root.wanted):
+				nodes.append(holder)
+	return nodes
 
 func accent(args: PackedStringArray) -> String:
 	if args.is_empty() or not PropLooks.ACCENT_LOOKS.has(args[0]):
@@ -229,7 +307,26 @@ func dump(args: PackedStringArray) -> Variant:
 		return dump_ceiling(",".join(args.slice(1)).split(",", false))
 	if args.size() == 5 and args[0] == "near":
 		return dump_near(Vector2(float(args[1]), float(args[2])), Vector2(float(args[3]), float(args[4])))
-	return "#dump takes sides ID,..., ceiling ID,... or near X0 Z0 X1 Z1"
+	if args.size() >= 2 and args[0] == "nodes":
+		return dump_nodes(",".join(args.slice(1)).split(",", false))
+	return "#dump takes sides ID,..., ceiling ID,..., nodes ID,... or near X0 Z0 X1 Z1"
+
+func dump_nodes(ids: PackedStringArray) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for id: String in ids:
+		var view: MapRoomView = app.window.views.get(id) as MapRoomView
+		if view == null:
+			lines.append("nodes %s: not drawn" % id)
+			continue
+		for child: Node in view.find_children("*", "", true, false):
+			if not (child is MeshInstance3D and (child as MeshInstance3D).is_visible_in_tree() and (child as MeshInstance3D).mesh != null):
+				continue
+			var box: AABB = (child as MeshInstance3D).global_transform * (child as MeshInstance3D).mesh.get_aabb()
+			if box.size.y < 0.9 or box.size.y > 8.0:
+				continue
+			lines.append("nodes %s: %s | %s | size %.2f x %.2f x %.2f | foot %.2f at %.1f,%.1f" % [id, str(view.get_path_to(child)).left(90), str(child.name).left(30),
+				box.size.x, box.size.y, box.size.z, box.position.y, box.get_center().x, box.get_center().z])
+	return lines
 
 ## Every drawn node (and MultiMesh piece) whose place lies in the box, grouped by its path's first three parts: a count and
 ## the span it covers.

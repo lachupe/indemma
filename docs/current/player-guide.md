@@ -48,7 +48,7 @@ about first and kept as a `.bak` file.
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
 | Top right | One strip along the top edge: the sound button; the **capture** dot (lit while what MUME sends is kept) and the auto-examine **eye** (click on or off, right-click for mode and targets); frames per second with the slow-frame time under it; ping with packet loss under it; the link mark (a click connects, or cancels a waiting connection; while you are connected it offers **Disconnect**), the report flag and, in the corner, the gear of the **game menu**. Point at either pair of numbers for what they mean, click to keep that open. The minimap lies under it, with the room grid and the magnifier (find a room) in its upper right corner, right below the gear, MUME's time and moon in its lower right corner, and the place picture under it (offline the time, weather and ground buttons stand left of the picture) |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
-| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve slots for skills, spells, commands and aliases (bind your own keys to them), and a commands row; the followers' orders above when you have any |
+| Bottom middle | The target's line (in a fight: Flee, Look), the target and door you have selected, twelve slots for skills, spells, commands and aliases (F1 to F12 as shipped), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
 
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
@@ -104,7 +104,7 @@ the keys still play while it is open.
 | Right click on a figure | Examine it: the details dialog with its condition, equipment and verbs |
 | Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
 | Ctrl+Tab | Next ally |
-| F1 | `kill` your target |
+| F1 to F12 | Press action bar slots 1 to 12 (Slot 1 defaults to `kill $target`, Slots 5–8 to `open`/`close`/`unlock`/`lock $door`) |
 | Keypad 0, also while typing or with a menu open; or F | `flee` |
 | Shift+F, Ctrl+Shift + keypad 5 / Ctrl+Shift + keypad direction | Escape / escape that way |
 | Keypad 5, or Z | Peek at exits |
@@ -118,16 +118,17 @@ the keys still play while it is open.
 | O | Open or close Communications |
 
 Hit, bash and assist have no key as shipped. Bind them in [Client Settings](#keys-and-aliases). A new character's
-starter file binds F2 to F4 to attacks of its class; a mage's also binds F10 to `break door` and F12 to `block door`,
-a scout's Alt+F11 to `pick`, each on the current door.
+starter file places its class starter attacks in Slots 2 to 4 (F2 to F4); a mage's also places `break door` in Slot 10
+(F10) and `block door` in Slot 12 (F12), and a scout's binds Alt+F11 to `pick $door`.
 
 The key left of 1 is found by its place, so it is the same key on every keyboard layout. While a text field has the
 keyboard it types its symbol.
 
-The twelve slots of the action bar have no keys as shipped, but every one can be bound: `#bind 1=#slot 1`, or
-Settings › Client Settings › Bindings. A slot holds a skill, a spell, a command or one of your aliases, and its key stays with
-the slot when you change what it holds. A slot can also be an action's switch (`#slot 2 Idle=#action !idle`): it shows on or off, and a press
-turns it. The commands row's cells are slots 13 to 24, and take a key the same way.
+F1 to F12 press the twelve main slots of the action bar as shipped (on macOS, hold `Fn` or enable standard F-keys in
+System Settings, or bind `1`–`9` in `core.txt`: `#bind 1=#slot 1`). Every slot can be rebound in Settings › Client
+Settings › Bindings. A slot holds a skill, a spell, a command or one of your aliases, and its key stays with the slot
+when you change what it holds. A slot can also be an action's switch (`#slot 2 Idle=#action !idle`): it shows on or off,
+and a press turns it. The commands row's cells are slots 13 to 24, and take a key the same way.
 
 Your followers take orders on Ctrl with a function key: **Ctrl+F1** assist, **F2** hit your target, **F3** kill it,
 **F4** bash it, **F9** rescue you, **F12** stand.
@@ -149,7 +150,7 @@ One door at a time is your **current door**, `$door`.
 | Alt + keypad direction | Close the door that way |
 | Shift + keypad direction, or a click on a door | Make it the current door |
 | Ctrl / Alt + keypad 5 | Open / close the current door |
-| F5 / F6 / F7 / F8 | Open / close / unlock / lock the current door |
+| F5 / F6 / F7 / F8 | Slots 5–8: open / close / unlock / lock the current door by default |
 | X | Type the current door's word |
 | Shift + keypad 5, or Shift+X | Set the current door back to `exit` |
 | Double click / right click on a door | Open or close it / show its menu |

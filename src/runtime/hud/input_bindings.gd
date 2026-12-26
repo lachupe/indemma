@@ -182,6 +182,7 @@ var laid: int = 0
 ## key ("context|Input") -> {"command", "source", "spec"}, in the order the layers gave them.
 var _bound: Dictionary[String, Dictionary] = {}
 var _chords: Dictionary[String, Array] = {}
+var _own_chords: Dictionary[String, Array] = {}
 var _chords_laid: int = -1
 ## slot_of(key) -> the key that holds the slot now.
 var _slots: Dictionary[String, String] = {}
@@ -236,8 +237,8 @@ func lay_one(layer: InputProfile) -> void:
 		var holding: String = str(_slots.get(slot, key))
 		if _bound.has(holding) and not str(_bound[holding]["command"]).is_empty() and str(_bound[holding]["command"]) != command:
 			_taken.append({"input": shown_key(key), "from": _bound[holding]["command"], "by": command, "layer": layer.name})
-		if holding != key:
-			_bound.erase(holding)
+		_bound.erase(holding)
+		_bound.erase(key)
 		_slots[slot] = key
 		_bound[key] = {"command": command, "source": layer.name, "spec": spec, "rank": laid}
 
@@ -420,6 +421,7 @@ func chords_of(command: String) -> Array[Chord]:
 
 func index_chords() -> void:
 	_chords.clear()
+	_own_chords.clear()
 	_chords_laid = laid
 	for key: String in _bound:
 		var spec: Spec = _bound[key]["spec"]
@@ -430,8 +432,20 @@ func index_chords() -> void:
 				if not _chords.has(bound):
 					_chords[bound] = []
 				_chords[bound].append(spec.chord)
+				if str(_bound[key]["source"]) != "system":
+					if not _own_chords.has(bound):
+						_own_chords[bound] = []
+					_own_chords[bound].append(spec.chord)
 
-## What a menu entry or a cell shows beside a command: the first key bound exactly to it, or "".
+func own_hint(command: String) -> String:
+	var wanted: String = normal(command)
+	if wanted.is_empty():
+		return ""
+	if _chords_laid != laid:
+		index_chords()
+	var found: Array = _own_chords.get(wanted, [])
+	return (found[0] as Chord).shown() if not found.is_empty() else ""
+
 func hint(command: String) -> String:
 	var found: Array[Chord] = chords_of(command)
 	return found[0].shown() if not found.is_empty() else ""

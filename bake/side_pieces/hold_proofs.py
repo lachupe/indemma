@@ -1,5 +1,6 @@
+from bake.room_rules import aloft_tree
 from bake.shared import edge_way, vocab
-from bake.side_pieces import side_houses
+from bake.side_pieces import crown_cells, side_houses
 from bake.side_pieces.closer_band import COVER_MOST
 from bake.side_pieces.gap_rule import GAP_MOST, merge
 
@@ -12,7 +13,7 @@ HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twi
                "open": WAY, "open_way": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
                "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY, "course_wall": OPEN_BY,
                TOWN_OPEN: OPEN_GROUND,
-               "bridge": SPANS, "miniature": DRAWER, "house": HAND}
+               "bridge": SPANS, "miniature": DRAWER, aloft_tree.FLET: DRAWER, crown_cells.HELD: DRAWER, "house": HAND}
 HOLD_TICKETS = {}
 OPEN_HELD = "open"
 ROOM_DRAWN = ("sea_cliff",)

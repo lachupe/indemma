@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "narrow-platform-16050295",
  "space": "space:narrow-platform",
- "bundle_hash": "545a079e1d41",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A tree-dwelling of the Galadhrim in a mallorn by the Golden Forest path. From the path one climbs to a small built platform in the crook of two boughs, watched by elven archers; a rope ladder goes on up into the crown to a large flet of lashed planks with two walls under a green tarp, and from it one climbs south out onto a broad branch, a lofty perch looking east over the Anduin and south along the trail.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "platform has been built into the crook"
+   "quote": "platform has been built into the crook",
+   "text_hash": "c86e457dc802"
   },
   {
    "key": "mume:3859292",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "above which is stretched a green,"
+   "quote": "above which is stretched a green,",
+   "text_hash": "bce7f5d34613"
   },
   {
    "key": "mume:2202527",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "this lofty\nperch"
+   "quote": "this lofty\nperch",
+   "text_hash": "b96132ae43fb"
   }
  ],
  "ways": [

@@ -13,6 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
+from bake.far import land_drawn  # noqa: E402
 from bake.shared import cover_codecs as cc  # noqa: E402
 from bake.surface import cover_field as cf  # noqa: E402
 from bake.surface import land_table as lt  # noqa: E402
@@ -227,13 +228,16 @@ def shader_source():
     for name, val in float_consts():
         out.append("const float COVER_%s = %s;\n" % (name, fl(val)))
     out.append("const vec3 COVER_CRACKED_TINT = vec3(%s);\n" % v3(cc.CRACKED_TINT))
+    ids = [k for ways in land_drawn.CROP_IDS for k in ways]
+    out.append("#ifdef LAND_TONE\nconst int COVER_ROW_WAYS = %d;\nconst int COVER_CROP_IDS[%d] = int[%d](%s);\n#endif\n"
+               % (land_drawn.ROW_WAYS, len(ids), len(ids), ", ".join(str(k) for k in ids)))
     _offsets, held = held_offsets()
     names = list(tables().keys())
     _all, count = offsets_of(names)
-    out.append("#ifdef COVER_TABLES_HELD\nuniform float cover_held_tables[%d];\nfloat cover_table(int row, int at) {\n\treturn cover_held_tables[%s + at];\n}\n" % (held, row_pick(list(HELD))))
+    out.append("#ifndef LAND_NO_TABLES\n#ifdef COVER_TABLES_HELD\nuniform float cover_held_tables[%d];\nfloat cover_table(int row, int at) {\n\treturn cover_held_tables[%s + at];\n}\n" % (held, row_pick(list(HELD))))
     out.append("#elif CURRENT_RENDERER != RENDERER_COMPATIBILITY\nuniform vec4 cover_all_tables[%d];\nfloat cover_table(int row, int at) {\n\tint i = %s + at;\n\treturn cover_all_tables[i >> 2][i & 3];\n}\n#else\n" % ((count + 3) // 4, row_pick(names)))
     out.append("global uniform sampler2D cover_tables;\n")
-    out.append("float cover_table(int row, int at) {\n\treturn texelFetch(cover_tables, ivec2(at, row), 0).r;\n}\n#endif\n")
+    out.append("float cover_table(int row, int at) {\n\treturn texelFetch(cover_tables, ivec2(at, row), 0).r;\n}\n#endif\n#endif\n")
     for row, (name, rows) in enumerate(tables().items()):
         out.append("const int COVER_%s_ROW = %d;\nconst int COVER_%s_WIDTH = %d;\n" % (name, row, name, WIDTH[name]))
     out.append('''
@@ -273,8 +277,10 @@ def gd_dict(table):
 def table_source():
     return ("class_name LandTable\nextends RefCounted\n\n"
             "const FAR_METHOD: String = \"%s\"\nconst NEAR_FADE: float = %s\nconst FAR_FADE: float = %s\nconst BAKE_SET: Dictionary = {%s}\n"
-            "const FAR_SET: Dictionary = {%s}\nconst FAR_GLOBALS: Dictionary = {%s}\nconst GROUND_MAPS: Dictionary[String, String] = {%s}\n"
+            "const FAR_SET: Dictionary = {%s}\nconst FAR_GLOBALS: Dictionary = {%s}\nconst PLACE_SET: Dictionary = {%s}\n"
+            "const PLACE_GLOBALS: Dictionary = {%s}\nconst GROUND_MAPS: Dictionary[String, String] = {%s}\n"
             % (lt.FAR_METHOD, gd_value(lt.NEAR_FADE), gd_value(lt.FAR_FADE), gd_dict(lt.BAKE_SET), gd_dict(lt.FAR_SET), gd_dict(lt.FAR_GLOBALS),
+               gd_dict(lt.PLACE_SET), gd_dict(lt.PLACE_GLOBALS),
                ", ".join('"%s": "res://%s"' % (name, path) for name, path in lt.GROUND_MAPS.items())))
 
 

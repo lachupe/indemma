@@ -145,9 +145,9 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "land_mesh": "2", "fine": false, "water": "plain",
+		"tree_shadows": "off", "land": "on", "land_mesh": "2", "fine": false, "water": "plain",
 		"atmosphere": "classic", "cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, land mesh 2x2, no fine ground, plain water, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land on, land mesh 2x2, no fine ground, plain water, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
 	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
 	check(GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "2" and GraphicsSettings.model_textures_in(PATH) == "low",
 		"Laptop preset enables dynamic_scale, 2x2 land mesh and low model textures")
@@ -158,13 +158,13 @@ func check_presets() -> void:
 		and GraphicsSettings.model_textures_in(PATH) == GraphicsSettings.TEXTURES_DEFAULT,
 		"switching from Laptop to Balanced resets dynamic_scale, land_mesh and model_textures to defaults")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
-		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced",
+		"tree_shadows": "near", "land": "on", "fine": true, "water": "low", "atmosphere": "enhanced",
 		"cascades": 2, "anti_aliasing": "auto", "cache_max": 0},
-		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low, enhanced atmosphere, 2 cascades")
+		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land on, fine ground, water low, enhanced atmosphere, 2 cascades")
 	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
-		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "atmosphere": "enhanced",
+		"tree_shadows": "all", "land": "on", "fine": true, "water": "high", "atmosphere": "enhanced",
 		"cascades": 4, "anti_aliasing": "auto", "cache_max": 0},
-		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, enhanced atmosphere, 4 cascades")
+		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land on, fine ground, water high, enhanced atmosphere, 4 cascades")
 	for name: String in GraphicsSettings.PRESETS:
 		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
 		var rows: Dictionary = GraphicsSettings.preset_rows(PATH)
@@ -517,6 +517,7 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 		"light_sdfgi_sky": false, "light_sdfgi_occlusion": false, "light_sdfgi_energy": 1.0, "light_ambient_fill": 0.7}
 	var enhanced: Dictionary = GraphicsSettings.lighting_for("enhanced", "forward_plus")
 	GraphicsSettings.apply_lighting(env, enhanced)
+	check(is_equal_approx(env.adjustment_saturation, 1.0), "Enhanced uses neutral world saturation")
 	check(env.glow_enabled and env.tonemap_mode == Environment.TONE_MAPPER_AGX and env.ssao_enabled and env.ssr_enabled
 		and not env.ssil_enabled and not env.sdfgi_enabled and enhanced["land_light"] == "natural", "Enhanced defaults match the rendered effects")
 	var custom: Dictionary = GraphicsSettings.lighting_for("enhanced", "forward_plus", overrides)
@@ -528,6 +529,7 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 	fill = GraphicsSettings.apply_lighting(env, classic)
 	var fresh := Environment.new()
 	GraphicsSettings.apply_lighting(fresh, classic)
+	check(not env.adjustment_enabled and not fresh.adjustment_enabled, "Classic leaves world saturation neutral after switching presets")
 	check(env.ssao_enabled and env.ssil_enabled and not env.ssr_enabled and not env.sdfgi_enabled and not env.glow_enabled
 		and env.tonemap_mode == Environment.TONE_MAPPER_LINEAR and is_equal_approx(fill, 1.0)
 		and is_equal_approx(env.ssao_power, fresh.ssao_power) and is_equal_approx(env.ssao_detail, fresh.ssao_detail),
@@ -752,12 +754,14 @@ func check_menu() -> void:
 	for row: Dictionary in PerformanceSwitches.SWITCHES:
 		check(PerformanceSwitches.default_of(str(row["key"])), "performance switch %s is enabled by default" % row["key"])
 	check(GraphicsSettings.land_detail_in(PATH + ".none") == GraphicsSettings.LAND_DETAIL_DEFAULT
-		and GraphicsSettings.LAND_DETAIL_DEFAULT == "medium", "land detail is Medium where nothing was chosen")
+		and GraphicsSettings.LAND_DETAIL_DEFAULT == "on", "land detail is On where nothing was chosen")
+	for word: String in ["low", "medium", "high"]:
+		check(GraphicsSettings.land_word(word) == "on", "a stored land detail %s is read as On" % word)
 	check(dialog.selected("land") == GraphicsSettings.land_detail_in(PATH), "the land detail row shows what is stored")
 	dialog.picked("land", (dialog.values["land"] as Array).find("off"))
 	check(GraphicsSettings.land_detail_in(PATH) == "off", "land detail Off is stored")
-	dialog.picked("land", (dialog.values["land"] as Array).find("high"))
-	check(GraphicsSettings.land_detail_in(PATH) == "high", "land detail High is stored")
+	dialog.picked("land", (dialog.values["land"] as Array).find("on"))
+	check(GraphicsSettings.land_detail_in(PATH) == "on", "land detail On is stored")
 	check(GraphicsSettings.land_mesh_in(PATH + ".none") == "adaptive" and GraphicsSettings.LAND_MESH_DEFAULT == "adaptive",
 		"land mesh is Adaptive where nothing was chosen")
 	dialog.picked("land_mesh", (dialog.values["land_mesh"] as Array).find("2"))
@@ -835,6 +839,7 @@ func check_menu() -> void:
 	check(dialog.selected("preset") == "custom" and dialog.pickers["preset"].get_item_text(dialog.pickers["preset"].selected) == "Custom",
 		"a row changed after the preset: Custom")
 	check(app.lighting.sun.shadow_enabled and GraphicsSettings.shadows_in(PATH), "shadows on again, stored and on the sun")
+	await shadows_announced(app.lighting)
 	dialog.picked("preset", (dialog.values["preset"] as Array).find("balanced"))
 	dialog.picked("tree_shadows", (dialog.values["tree_shadows"] as Array).find("all"))
 	check(GraphicsSettings.tree_shadows_in(PATH) == "all" and dialog.selected("preset") == "custom"
@@ -868,3 +873,30 @@ func character_tiers(dialog: GraphicsDialog) -> void:
 	ProjectSettings.set_setting("indemma/character_texture_tier", original)
 	for key: String in [body, body + ".big", body + ".gap"]:
 		bodies.erase(key)
+
+func shadows_announced(lighting: MapLighting) -> void:
+	var kept: bool = lighting.shadows_compile_in_frame
+	var heard: Array[String] = []
+	var listen := func(words: String) -> void: heard.append(words)
+	lighting.said.connect(listen)
+	lighting.shadows_compile_in_frame = true
+	lighting.sun_shadows_drawn.clear()
+	lighting.set_sun_shadows(false)
+	check(heard.is_empty() and lighting.sun.shadow_enabled, "OpenGL: the dialog speaks first, the shadows wait")
+	await process_frame
+	await process_frame
+	check(heard.size() == 1 and "stands still" in heard[0] and lighting.sun.shadow_enabled,
+		"then the notice stands alone before the shadows switch: %s" % [heard])
+	for _frame: int in range(4):
+		await process_frame
+	check(not lighting.sun.shadow_enabled, "then they switch")
+	lighting.set_sun_shadows(true)
+	check(lighting.sun.shadow_enabled and heard.size() == 1, "back to what was drawn before: at once, without a word")
+	lighting.sun_shadows_drawn.clear()
+	lighting.set_sun_shadows(false)
+	lighting.set_sun_shadows(true)
+	for _frame: int in range(6):
+		await process_frame
+	check(lighting.sun.shadow_enabled, "two quick clicks: the last one holds")
+	lighting.said.disconnect(listen)
+	lighting.shadows_compile_in_frame = kept

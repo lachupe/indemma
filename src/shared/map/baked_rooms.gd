@@ -8,6 +8,7 @@ const OFFSETS: Array[Vector3i] = [Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3
 const OPEN: String = "open"
 const ROOFED: String = "roofed"
 const UNDERGROUND: String = "underground"
+const WHOLE: String = "whole"
 const VESSEL: String = "vessel"
 const TIMBER: String = "timber"
 const ROUGH: String = "rough"
@@ -96,6 +97,12 @@ static func sky(catalogue: MapCatalogue, id: String) -> String:
 static func look_sky(catalogue: MapCatalogue, id: String) -> String:
 	return word(catalogue, id, "look_sky")
 
+static func roof_state(catalogue: MapCatalogue, id: String) -> String:
+	var held: BakedRooms = of(catalogue)
+	if held == null or not held.baked(catalogue) or not held.rows.knows(TABLE, "roof_state"):
+		return ""
+	return word(catalogue, id, "roof_state")
+
 static func deathtrap(catalogue: MapCatalogue, id: String) -> bool:
 	return flag(catalogue, id, "deathtrap")
 
@@ -131,7 +138,7 @@ static func word(catalogue: MapCatalogue, id: String, key: String) -> String:
 
 static func water_terrain(catalogue: MapCatalogue, id: String, fallback: String = "") -> String:
 	var own: String = catalogue.field(id, "terrain", fallback)
-	if not own in Vocab.terrain("water"):
+	if own != "CITY" and not own in Vocab.terrain("water"):
 		return own
 	var natural: String = word(catalogue, id, "natural_terrain")
 	return own if natural.is_empty() else natural

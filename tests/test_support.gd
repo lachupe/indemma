@@ -203,6 +203,12 @@ func check(condition: bool, message: String) -> void:
 func check_eq(actual: Variant, expected: Variant, message: String) -> void:
 	check(actual == expected, "%s (got %s, expected %s)" % [message, var_to_str(actual), var_to_str(expected)])
 
+static func after_the_hold(occupants: RoomOccupants, msec: int = RoomOccupantsLine.HOLD_MSEC + 1000) -> void:
+	var was: Callable = occupants.line.clock
+	occupants.line.clock = func() -> int: return int(was.call()) + msec
+	if occupants.line.refresh(occupants):
+		occupants.relayout(true)
+
 func settle(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await process_frame
@@ -346,7 +352,7 @@ var _fast_rooms_before: Variant = null
 
 func skip(reason: String) -> void:
 	_skipped = true
-	print("skipped: " + reason)
+	print("test_support: SKIPPED " + reason)
 	end_test(0)
 
 static func fixture_layer(path: String) -> InputProfile:
@@ -409,7 +415,7 @@ func _finalize() -> void:
 	if not reasons.is_empty():
 		printerr("test_support: FAIL, exit 1 (%s; %d checks ran)" % [", ".join(reasons), checks_run])
 		end_test(1)
-	else:
+	elif not _skipped:
 		print("test_support: ok, %d checks ran" % checks_run)
 
 static func first_level_box(mesh: Mesh) -> AABB:

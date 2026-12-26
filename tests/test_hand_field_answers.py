@@ -28,7 +28,7 @@ class HandFieldAnswers(unittest.TestCase):
     def test_the_hold_smoke_reads_every_receipt_field(self):
         with open(os.path.join(ROOT, "tests", "hand_edits_hold_smoke.gd"), encoding="utf-8") as handle:
             text = handle.read()
-        block = re.search(r"const RECEIPT_FIELDS: Array\[String\] = \[(.*?)\]", text).group(1)
+        block = re.search(r"const RECEIPT_FIELDS: Array\[String\] = \[(.*?)\]", text, re.S).group(1)
         self.assertEqual(sorted(re.findall(r'"(\w+)"', block)), hr.receipt_fields())
 
     def test_every_schema_field_has_one_answer(self):
@@ -44,6 +44,13 @@ class HandFieldAnswers(unittest.TestCase):
                 self.assertRegex(by, TICKET, field)
             else:
                 self.assertTrue(by, "%s: a words answer says why" % field)
+
+    def test_the_way_export_calls_every_receipt_module(self):
+        with open(os.path.join(ROOT, "bake", "ways", "way_export.py"), encoding="utf-8") as handle:
+            called = set(re.findall(r"\b(\w+_receipts)\.carry\(", handle.read()))
+        answers = list(hr.ROOM_FIELD_ANSWERS.values()) + list(hr.LAYER_ANSWERS.values())
+        named = {os.path.basename(by)[:-3] for kind, by in answers if kind == "receipt" and by.endswith("_receipts.py")}
+        self.assertEqual(sorted(named - called), [], "modules the tables name and the export never calls")
 
     def test_open_fields_only_fall(self):
         with open(RATCHET, encoding="utf-8") as handle:

@@ -112,6 +112,7 @@ var system := SystemButtons.new()
 var status_corner := StatusCorner.new()
 var link := LinkStatus.new()
 var top_strip := TopStrip.new()
+var pk_pill: PkPill = null
 var map_row := HBoxContainer.new()
 var map_tools := PanelContainer.new()
 var variables := VariablesLine.new()
@@ -288,6 +289,7 @@ func _ready() -> void:
 		cell.button_down.connect(func() -> void: peeks.watch_button("stat", cell))
 	mode_row.visible = stats.visible
 	mode_row.minimum_size_changed.connect(queue_layout)
+	status_corner.purse_money.minimum_size_changed.connect(queue_layout)
 	stats.visibility_changed.connect(func() -> void:
 		mode_row.visible = stats.visible
 		queue_layout())
@@ -741,6 +743,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	if not group.assist_requested.is_connected(target.request_assist):
 		group.assist_requested.connect(target.request_assist)
 	stats.bind(sheet, vitals, char_modes, send, session_gate, quiet)
+	status_corner.bind(vitals, sheet)
 	status_corner.stat.bind(sheet, stats.press_stat, effects)
 	frame.wimpy_set = stats.badges.ask_wimpy
 	modes.bind(char_modes, send, session_gate, func(words: String) -> void: notice().say(words, ActionNotice.SHOW_SECONDS, HudStyle.ink(null, &"text")))
@@ -780,6 +783,16 @@ func bind_actions(model: ActionModel, session_gate: SessionGate) -> void:
 	smart.bind_actions(model)
 	effects.bind_actions(model)
 	notice().bind(model, session_gate)
+
+func bind_pk(switch: PkSwitch) -> void:
+	if switch == null:
+		return
+	if pk_pill == null:
+		pk_pill = PkPill.attach(self, switch)
+	else:
+		pk_pill.bind(switch)
+	target.bind_pk(switch)
+	group_calls().offers.bind_pk(switch, self)
 
 func add_popup(panel: Control, blocking: bool = false) -> void:
 	ensure_popup_layer()

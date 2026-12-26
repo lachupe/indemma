@@ -184,7 +184,6 @@ def main(argv=None):
     out = {'schema': 1, 'generated_by': 'tools/relief_reading_sides.py', 'least': a.least,
            'about': 'GENERATED from the stored room readings (never edited by hand): what they state of a way\'s rise or '
                     'fall, as sides for tools/relief_read.py --sides. The hand\'s file wins on a pair both name.',
-           'map': {'sha1': room_keys.file_hash(a.map, 'sha1')},
            'compared': [dict(row, room=keys[row['room']], name=mm[row['room']]['name']) for row in compared['added']], 'areas': {}}
     for name in names:
         entry = match['areas'].get(name)

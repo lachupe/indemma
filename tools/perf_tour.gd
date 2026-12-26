@@ -14,7 +14,7 @@ extends "res://tools/long_frames_probe.gd"
 #
 # TOUR <label> leg=<name> start=<room> rooms=<walked> arrive_s settle_s steps late_steps step_median step_worst
 #   walk_fps stay_fps median p90 worst over50 over250 stay_median gpu_ms draws prims kit_ms kit_worst pipelines
-#   rss_mb swap_mb majflt io_wait_s main_cpu_s worker_cpu_s land_stage held_median held_p99 held_worst held_over15
+#   rss_mb swap_mb majflt io_wait_s main_cpu_s worker_cpu_s land_settled held_median held_p99 held_worst held_over15
 #   held_over33 held_over100 owners=<frames over 50 ms summed by top owner>. held_*: how long each frame held the main
 #   thread (PERF.50, FrameBudget.held_usec()), in the walk and the stay.
 # A step's latency: from the step until the window is quiet again (HeadlessWorld.busy() false for 3 frames), or the
@@ -25,7 +25,7 @@ const SurfaceRises = preload("res://tools/lib/surface_rises.gd")
 const QUIET_RUN: int = 3
 const STATE_FRAMES: int = 180
 const LEG_SLACK_S: float = 60.0
-const LAND_KEYS: Array[String] = ["changed", "changed_local", "requeued", "chunks", "stale_chunks", "passes", "copied"]
+const LAND_KEYS: Array[String] = ["pushed_total", "pushed_usec"]
 
 var tour: Dictionary = {}
 var _leg: Dictionary = {}
@@ -80,6 +80,7 @@ func run() -> void:
 		get_root().get_visible_rect().size])
 	var warmup: ShaderWarmup = app.startup_watch.warmup
 	var rises: SurfaceRises = null
+	warmup.place = place_of
 	if timed_after_start:
 		rises = SurfaceRises.new()
 		if not await start_ended(warmup, rises):
@@ -238,9 +239,9 @@ func new_stats() -> Dictionary:
 
 func land_numbers() -> Dictionary:
 	var made: Dictionary = {}
-	var bake: Node = app.world_terrain.land_bake if app != null and app.world_terrain != null else null
+	var place: LandPlace = app.world_terrain.place if app != null and app.world_terrain != null else null
 	for key: String in LAND_KEYS:
-		made[key] = int(bake.stats.get(key, -1)) if bake != null else -1
+		made[key] = int(place.tiles.get(key)) if place != null else -1
 	return made
 
 func land_words(before: Dictionary) -> String:
@@ -457,8 +458,8 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 	var owner_words: PackedStringArray = []
 	for owner: Variant in names.slice(0, 4):
 		owner_words.append("%s:%.0f" % [owner, float(owners[owner])])
-	var bake: Node = app.world_terrain.land_bake
-	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_stage=%d %s scale_median=%.2f scale_changes=%d stay_changes=%d %s owners=%s" % [
+	var place: LandPlace = app.world_terrain.place
+	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_settled=%d %s scale_median=%.2f scale_changes=%d stay_changes=%d %s owners=%s" % [
 		label, name, start, int(s["rooms"]), float(s["arrive_s"]), float(s["settle_s"]), int(s["steps"]), int(s["late"]),
 		pct(s["lat"], 0.5), pct(s["lat"], 1.0), fps(s["walk"], float(s["walk_s"])), fps(s["stay"], float(s["stay_s"])),
 		pct(frames, 0.5), pct(frames, 0.9), pct(frames, 0.99), pct(frames, 1.0), int(s["over50"]), int(s["over250"]),
@@ -466,10 +467,10 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		int(s["kit_worst"]) / 1000.0, ProbeRoute.pipelines() - int(s["pipelines0"]), rss_mb(), swap_mb(),
 		int(proc["majflt"]) - int(proc0["majflt"]), (io_total_usec() - int(s["io0"])) / 1000000.0,
 		float(proc["main"]) - float(proc0["main"]), float(proc["workers"]) - float(proc0["workers"]),
-		int(bake.warm_stage) if bake != null else -1, held_words(s["held"]), pct(s["scale"], 0.5),
+		int(place.settled()) if place != null else -1, held_words(s["held"]), pct(s["scale"], 0.5),
 		scale_changes() - int(s["changes0"]), int(s["stay_changes"]), delay_words(s),
 		",".join(owner_words) if not owner_words.is_empty() else "-"])
-	var detail: String = GraphicsSettings.live_land_detail() if bake != null else "off"
+	var detail: String = GraphicsSettings.live_land_detail() if place != null else "off"
 	print("TOUR_LAND %s leg=%s detail=%s %s" % [label, name, detail, land_words(s["land0"])])
 	var slow: String = delay_warning(s)
 	if not slow.is_empty():
