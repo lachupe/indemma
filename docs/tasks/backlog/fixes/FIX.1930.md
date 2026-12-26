@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "an unfound hidden side is laid like its neighbours, checked over all of them by a smoke"}
+topic_plan: "self"
+fast_check: "hidden_house_side_smoke"
+deep_check: "two pictures, unfound and found"
 ---
 
 # FIX.1930 — The side of a hidden way gets no window while the walls like it do, which tells of the way
