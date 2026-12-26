@@ -12,11 +12,12 @@ fast_check: "way_looks smoke"
 deep_check: "picture of 10991 found and not found"
 requests: []
 dropped_requests: ["FIX.979"]
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1750"]
 stage: "in-progress"
 branch: "fix/1750-found-plank-door-1225"
 worktree: "mume3d-bf-1750"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1750", "branch": "fix/1750-found-plank-door-1225", "started": "2026-12-26T00:14:29Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1750"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "06c2f7d5000b", "verdict": "land", "check": ["way_object_smoke"], "remaining": "The picture of 10991, found and not found.", "source": "storage/topics/bugfixing-1224b/review-independent-1750.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1750 — A found hidden door of planks is a flat brown board without boards, straps or latch
@@ -53,3 +54,15 @@ Source: storage/topics/bugfixing-1224b/979-findings.md.
 ## Request link 2026-12-25
 
 quoted as origin only, no player camera request (requests none. dropped FIX.979, which held requests of its own that are not settled there)
+
+## Independent review 2026-12-26 · 06c2f7d5000b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 06c2f7d5000b
+- verdict: land
+- check: way_object_smoke
+- remaining: The picture of 10991, found and not found.
+- source: storage/topics/bugfixing-1224b/review-independent-1750.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
