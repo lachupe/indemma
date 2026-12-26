@@ -79,7 +79,7 @@ const SHADOW_FARTHEST: float = 180.0
 
 var environment := Environment.new()
 var feature_warm := FeatureWarm.new()
-var house_detail_hand: Callable = RenderingServer.global_shader_parameter_set
+var house_detail_hand: Callable
 var _shown_words: Dictionary = {}
 var _told_later: Dictionary[String, bool] = {}
 var sun := DirectionalLight3D.new()
@@ -242,7 +242,10 @@ static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 
 func set_house_detail(word: String) -> void:
-	house_detail_hand.call(&"house_detail", GraphicsSettings.HOUSE_DETAIL_LEVELS[word])
+	var level: int = GraphicsSettings.HOUSE_DETAIL_LEVELS[word]
+	RenderingServer.global_shader_parameter_set(&"house_detail", level)
+	if house_detail_hand.is_valid():
+		house_detail_hand.call(&"house_detail", level)
 
 func refresh_lighting() -> void:
 	var waiting: PackedStringArray = hold_choices()

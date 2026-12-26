@@ -81,6 +81,11 @@ class LandBindRules(unittest.TestCase):
         found = [rel for rel in shader_inputs_reach() if re.search(r"\bTIME\b", shader_inputs.strip_comments(text(rel)))]
         self.assertEqual(found, [])
 
+    def test_house_detail_writes_the_observed_level_to_the_renderer(self):
+        body = text("src/runtime/render/map_lighting.gd").split("func set_house_detail(", 1)[1].split("\nfunc ", 1)[0]
+        self.assertRegex(body, r'(?m)^\s*RenderingServer\.global_shader_parameter_set\(&"house_detail", level\)$')
+        self.assertRegex(body, r'(?m)^\s*house_detail_hand\.call\(&"house_detail", level\)$')
+
     def test_the_game_sets_no_land_clock(self):
         unnamed = re.compile(r"""\bglobal_shader_parameter_set\w*\b(?!\s*\(\s*[&^]?(["'])\w+\1\s*,)""")
         named = {"src/shared/map/land_table.gd": 1}
