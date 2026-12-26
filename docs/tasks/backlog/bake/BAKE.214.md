@@ -12,28 +12,32 @@ verification: {}
 # BAKE.214 — Sandbox tests go red on a machine that forbids namespaces
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25, to the bake improvements session: "less tests, faster tests, more stable tests".
+Outcome: a gate on a machine whose kernel forbids bwrap namespaces no longer goes red on the sandbox tests; it names them as tests it could not
+run, and says that they must pass on the test machine. On arch they run as today.
+Depends on: none
+Constraints: a test that did not run is never counted as passed, neither in the gate's line nor in its record; no list of test names by hand.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Cause: tests/test_look_ahead.py and tests/test_step_folders.py ask only whether bwrap is installed (`shutil.which("bwrap")`), not whether it can
+start. On vast-9950x it is installed and every start ends with "bwrap: Creating new namespace failed: Operation not permitted". On 2026-12-26 this
+turned the gates of BAKE.200 and BAKE.157 (twice) red, each repeated by hand on arch (one waited 10 min for a gate token).
+
+Fact and owner: whether this machine can sandbox a step, new; the owner is the bwrap part of bake/step_folders.py
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- One function starts bwrap once with the same namespace options a step uses and answers whether it can; the tests of both files ask it, and a step still fails loudly without a working bwrap.
+- Where it cannot start, the gate's line and gate-record.json name the modules or tests that did not run and the machine they still need; the landing check does not take such a record as a full pass.
+- On arch no test of the two files is skipped.
+- A planted fault (the function answers no on arch) shows the not-run line; a broken sandbox test still goes red on arch.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_step_folders.py, tests/test_look_ahead.py, and one landing gate of the branch on the rented machine.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Results: storage/rented/results/perf-200-steps-at-once-1225-1226-091732-3413851 and perf-bake-157-1226-1226-095157-213370.
 
 ## Handoff / resume
 
