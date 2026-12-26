@@ -198,6 +198,14 @@ func _old_drawing(row: Dictionary) -> void:
 	var under: Transform3D = GemStand.old_spot(on, Vector3i(10, -3, 0), "23")
 	check(absf(under.origin.y + float(on["sink"])) <= 1e-4, "an ON room's old model stands on its floor, let down by its sink: %.3f" % under.origin.y)
 
+func _ring_installed(culture: String) -> bool:
+	var gate: Dictionary = SettleRead.ring_gate_model(culture)
+	for path: String in [LowWallRun.PIECES["palisade"]["path"], PalisadeRing.CORNER["path"], gate["path"]]:
+		if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+			print("  SKIPPED: ring model missing: " + path)
+			return false
+	return true
+
 ## An instance front AWAY from its room: drawn by that room, the space's outside, its ring from the row with the gate where the bake put it.
 func _front() -> void:
 	var front: Dictionary = {"id": "gem.f", "gem": "instance_front", "space": "space:t", "laid": true, "drawn": true, "centre": [4.0, 1.0],
@@ -212,8 +220,9 @@ func _front() -> void:
 	check(str(surface.socket_of_space("space:t").get("id", "")) == "gem.f" and surface.socket_of_space("space:other").is_empty(),
 		"the drawn front is its space's outside, no other space's")
 	var ring: Node3D = PalisadeRing.of_row(front)
+	if _ring_installed(""):
+		check(ring != null, "installed palisade models build a ring")
 	if ring == null:
-		check(true, "the palisade models are not installed here: the ring is not built")
 		return
 	# the gem's frame is turned PI past the land's (GemStand.FRONT_YAW): the ring's own frame is the land's again
 	var land: Transform3D = Transform3D(Basis(Vector3.UP, GemStand.FRONT_YAW), Vector3.ZERO) * ring.transform
@@ -256,8 +265,9 @@ func _gate_leaves() -> void:
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "31")
-	if GemStand.hang_gates(view, map, row) != 1:
-		check(true, "the gate leaf's model set is not installed here: the leaf is not hung")
+	var hung: int = GemStand.hang_gates(view, map, row)
+	check(hung == 1, "the model or procedural fallback hangs one gate leaf")
+	if hung != 1:
 		view.queue_free()
 		return
 	var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, "south").filter(func(leaf: MeshInstance3D) -> bool:
@@ -317,8 +327,9 @@ func _leaves_in_their_gates() -> void:
 	for id: String in ["32", "34"]:
 		GemStand.hang_gates(views[id], map, row)
 	var ring: Node3D = gem.get_node_or_null("PalisadeRing") if gem != null else null
+	if _ring_installed("dunlending"):
+		check(ring != null, "installed palisade models build a ring")
 	if ring == null:
-		check(true, "the palisade models are not installed here: the ring is not built")
 		for view: Node in views.values():
 			view.queue_free()
 		return
@@ -331,8 +342,8 @@ func _leaves_in_their_gates() -> void:
 	for each: Array in [["31", "south"], ["32", "west"], ["34", "north"]]:
 		var leaves: Array[MeshInstance3D] = WayLid.door_leaves(views[each[0]], each[1]).filter(func(leaf: MeshInstance3D) -> bool:
 			return str(leaf.get_parent().name) == Door.GEM_GATE + each[1])
-		if leaves.size() != 1:
-			check(leaves.is_empty(), "the gate leaf's model set is not installed here (%s: %d)" % [each[0], leaves.size()])
+		if leaves.size() != 1 or gates.is_empty():
+			check(false, "expected a gate and one leaf (%s: %d)" % [each[0], leaves.size()])
 			continue
 		var at: Vector3 = ring.global_transform.affine_inverse() * leaves[0].global_transform * leaves[0].get_aabb().get_center()
 		var near: Vector3 = gates[0]
@@ -388,7 +399,11 @@ func _model_floors() -> void:
 		var gem: Variant = (ImportedPieces.rows()[piece] as Dictionary).get("gem")
 		if not gem is Dictionary or float((gem as Dictionary).get("floor", 0.0)) <= 0.0:
 			continue
+		var path: String = NatureMeshes.model_path(piece)
+		if path.is_empty() or not (ResourceLoader.exists(path) or FileAccess.file_exists(path)):
+			continue
 		var mesh: Mesh = NatureMeshes.mesh(piece)
+		check(mesh != null, "installed gem model loads: " + piece)
 		if mesh == null:
 			continue
 		seen += 1
@@ -396,7 +411,7 @@ func _model_floors() -> void:
 		print("gem piece %s: marked floor %.3f, the model's %.3f" % [piece, float(gem["floor"]), found])
 		check(absf(found - float(gem["floor"])) <= TOLERANCE, "%s: its marked floor %.3f is its model's %.3f" % [piece, float(gem["floor"]), found])
 	if seen == 0:
-		check(true, "no gem piece installed here: the model floors are not read")
+		print("  SKIPPED: no gem model available for floor checks")
 
 ## The height of most upward faces' area in the ring between 25% and 70% of the model's half size (its bottom at 0: NatureKit centres it).
 static func flagstones(mesh: Mesh) -> float:
