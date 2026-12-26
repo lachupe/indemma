@@ -27,7 +27,38 @@ including restart during compression. Each timing-sensitive test also passed 20 
 sampler's 245 ground tiles exactly reproduced the shipped 35,052,555-byte file. See
 [BAKE.209](../tasks/backlog/bake/BAKE.209.md) for evidence and check the board for landing status.
 
-### Bake investigations in priority order
+### Land and cave study, 2026-12-26
+
+The user said “Go on, study 1 and 2”. The first two investigations below are complete. No
+production patch or full bake was made. Three proposals are open. Start with the land window
+consumer and run the two cave experiments in sequence because they share `mesh.py`. Check first
+with the owners of BAKE.164 (joins) and FEAT.754 (cave openings).
+
+1. [BAKE.211, build only the land data planes use](../tasks/backlog/bake/BAKE.211.md).
+   Across 193 windows the original builder used 87.92 CPU s. Skipping the full-map tension grid
+   and final surface cuts after collecting portal areas took 50.33 s. Reusing the owner's fresh
+   constraints took that to 29.77 s plus 0.81 s to preload. All three produced the same retained
+   fields directly and after transfer. Mean payload fell from 5.35 to 2.07 MB. The earlier room
+   selection and river idea saved about 2.5% in a separate sample. Prioritize the smaller builder.
+   Measure full tile output, dirty sets and peak memory before accepting the additional cache.
+2. [BAKE.212, share the nearest outline search](../tasks/backlog/bake/BAKE.212.md).
+   Distance evaluations in Goblin-town fell from 659 million to 3.86 million. Share the search
+   between floor and ceiling. Keep the original point order for ties and a direct path for small
+   caves. With production-size dense batches, five storeys took 30.26 CPU s and peaked at
+   1,205 MiB in an isolated process. The indexed version took 0.094 s and peaked at 46 MiB.
+   Smaller dense batches alone took 6.73 s on a separate run. These figures vary with load.
+   Coordinate bytes matched on five unquantized inputs and 251 additional cases.
+3. [BAKE.213, reuse wall rim measurements](../tasks/backlog/bake/BAKE.213.md).
+   On Goblin-town the wall calculation saved 6.45 and 6.52 CPU s in opposite test orders.
+   Moria, Old-mine and a small bear cave also matched. Keep the final neighbour check on mixed
+   directions. Reordering triangles has lower priority, saving 4–5 CPU s across 799 storeys.
+
+These measurements cover individual calculations. The old land worker assignments suggest roughly
+6–8 s of elapsed savings for the local builds under ideal six-way division. Neither that estimate
+nor the cave timings establish whole-step savings. Prove packed file parity on the same inputs.
+See `~/mume/storage/topics/performance-laptop-1226/study/README.md` on Arch for scripts and logs.
+
+### Original bake investigation order and baselines
 
 The long and resumed nb2256 runs did different work. Times below are wall seconds unless marked.
 They rank work to investigate. They do not predict savings. On Arch see
