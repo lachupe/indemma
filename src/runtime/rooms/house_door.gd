@@ -96,6 +96,24 @@ static func unseen_from(catalogue: MapCatalogue, row: Dictionary) -> PackedStrin
 			rooms.append(room)
 	return rooms
 
+static func work_unseen_from(catalogue: MapCatalogue, row: Dictionary, f: String) -> PackedStringArray:
+	"""The rooms from which the work of the way's face `f` does not show. A face that shows an unfound way
+	also stays out of a secret face's room that closes the way with a cover of its own."""
+	var rooms := unseen_from(catalogue, row)
+	var faces := TypedRead.dict(row, "faces")
+	var own := TypedRead.dict(faces, f)
+	if TypedRead.text(own, "room") in rooms:
+		return walled_for(catalogue, row)
+	if catalogue == null or not catalogue.discovering() or DiscoveryPolicy.face_conceals(own) or DiscoveryPolicy.of(catalogue).row_found(row):
+		return rooms
+	for other: String in faces:
+		var face := TypedRead.dict(faces, other)
+		var room := TypedRead.text(face, "room")
+		var closes: bool = WayObject.covered(row, other) and (TypedRead.text(TypedRead.dict(face, "cover"), "of") != "leaf" or WayObject.hangs_leaf(row, other))
+		if DiscoveryPolicy.face_conceals(face) and closes and not room in rooms:
+			rooms.append(room)
+	return rooms
+
 static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3, side: String) -> Transform3D:
 	var opening := outside * WayObject.window_transform(face)
 	var normal := RectIndex.side_normal(Grid.SIDES.find(side))
