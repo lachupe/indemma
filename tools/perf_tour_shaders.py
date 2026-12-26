@@ -1,18 +1,25 @@
+#!/usr/bin/env python3
+"""A raw tour log's pipeline requests by phase of the start (PERF.227): exit 0 complete evidence, 1 partial.
+
+    python3 tools/perf_tour_shaders.py RUN/godot.log
+"""
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from pathlib import Path
 
-SOURCES = ("canvas", "mesh", "surface", "draw", "specialization")
+from perf_tour import PLAY_COMPILE, SOURCES, parse_line
+
 PHASES = ("before_view", "early_view", "tail", "settled_tour", "unknown")
-ROW = "SHADER phase=play_compile "
 HEADER = "Godot Engine v"
 NUMBER = re.compile(r"\d+")
+SHOWN = re.compile(r" shown=(\d+) of (\d+) ")
 
 
 def words(line: str) -> dict[str, str]:
-    return dict(re.findall(r"(\w+)=(\S+)", line.partition(" kinds=")[0]))
+    return parse_line(line.partition(" kinds=")[0])
 
 
 def number(fields: dict[str, str], word: str) -> int | None:
@@ -46,16 +53,40 @@ class Trace:
         self.start = self.boundary("START", "START ", True)
         self.warm = self.boundary("TOUR_WARM", "TOUR_WARM ", True)
         self.rows: list[dict] = []
+        self.tail_end = self.boundary("pass_end pass=tail", "SHADER phase=pass_end ", False, " pass=tail ")
+        self.check_tail()
+        self.ordered = self.check_order()
         self.check_run()
         self.read_rows()
 
-    def boundary(self, name: str, prefix: str, needed: bool) -> int | None:
-        found = [at for at, line in enumerate(self.lines) if line.startswith(prefix)]
+    def boundary(self, name: str, prefix: str, needed: bool, holding: str = "") -> int | None:
+        found = [at for at, line in enumerate(self.lines) if line.startswith(prefix) and holding in line + " "]
         if len(found) > 1:
             self.gaps.append("multi-run or repeated: %d %s lines" % (len(found), name))
         if needed and not found:
             self.gaps.append("missing: no %s line" % name)
         return found[0] if found else None
+
+    def check_tail(self) -> None:
+        ran = self.tail_end is not None
+        if self.view is not None:
+            line = self.lines[self.view] + " "
+            shown = SHOWN.search(line)
+            if shown is None:
+                self.gaps.append("malformed: view_shown does not say how many kinds it showed")
+            else:
+                skipped = sum(number(fields, "skipped") or 0 for _, fields in self.shader
+                              if fields.get("phase") == "pass_end" and fields.get("pass") == "start")
+                ran = ran or words(line).get("warm_start") == "true" or int(shown[1]) + skipped < int(shown[2])
+        if ran and self.tail is None:
+            self.gaps.append("missing: no tail line, though the log shows that a tail ran")
+
+    def check_order(self) -> bool:
+        seen = [(name, at) for name, at in (("view_shown", self.view), ("tail", self.tail), ("pass_end pass=tail", self.tail_end),
+                                            ("START", self.start), ("TOUR_WARM", self.warm)) if at is not None]
+        wrong = ["%s comes after %s" % (first, second) for (first, at), (second, later) in zip(seen, seen[1:]) if at > later]
+        self.gaps += ["out of order: %s" % line for line in wrong]
+        return not wrong
 
     def check_run(self) -> None:
         headers = sum(1 for line in self.lines if line.startswith(HEADER))
@@ -75,15 +106,16 @@ class Trace:
 
     def read_rows(self) -> None:
         for at, line in enumerate(self.lines):
-            if not line.startswith(ROW):
-                if ROW in line:
+            if not line.startswith(PLAY_COMPILE):
+                if PLAY_COMPILE in line:
                     self.gaps.append("malformed: a play_compile row inside line %d" % (at + 1))
                 continue
             fields = words(line)
             bad = [word for word in ("ms", "frame", *SOURCES) if number(fields, word) is None]
             if bad or " kinds=" not in line:
                 self.gaps.append("malformed: play_compile row at line %d lacks %s" % (at + 1, ",".join(bad) or "kinds"))
-            self.rows.append({"at": at, "phase": phase_of(at, self.view, self.tail, self.start), "fields": fields,
+            phase = phase_of(at, self.view, self.tail, self.start) if self.ordered else "unknown"
+            self.rows.append({"at": at, "phase": phase, "fields": fields,
                               "counts": {source: number(fields, source) or 0 for source in SOURCES}})
 
     def reconcile(self) -> list[str]:
@@ -98,13 +130,13 @@ class Trace:
             total = number(fields, source)
             if total is None:
                 said.append("reconcile source=%s rows=%d tour_warm=unavailable" % (source, seen))
-                if source in fields:
-                    self.gaps.append("malformed: TOUR_WARM %s is not a count" % source)
+                self.gaps.append("malformed: TOUR_WARM %s is not a count" % source if source in fields
+                                 else "missing: TOUR_WARM has no %s count" % source)
                 continue
             explained = 0
             if source == "surface":
                 explained = sum(row["counts"][source] for row in self.rows
-                                if row["at"] < self.warm and row["counts"]["draw"] > 0)
+                                if row["at"] < self.warm and row["counts"]["draw"] > 0 and row["phase"] != "settled_tour")
             if seen - total > explained:
                 self.gaps.append("inconsistent: %s rows hold %d, TOUR_WARM %d" % (source, seen, total))
             if source in ("surface", "draw") and total > seen:
@@ -178,8 +210,18 @@ def report(log: str) -> int:
     try:
         text = Path(log).read_text(errors="replace")
     except OSError as problem:
-        print("perf_tour.py: %s" % problem, file=sys.stderr)
+        print("perf_tour_shaders.py: %s" % problem, file=sys.stderr)
         return 1
     complete, said = report_of(text)
     print("\n".join(said))
     return 0 if complete else 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("log")
+    return report(parser.parse_args().log)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
