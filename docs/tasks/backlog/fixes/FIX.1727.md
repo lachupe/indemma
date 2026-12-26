@@ -13,10 +13,9 @@ deep_check: "landing gate; pictures where a room is named"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4e084c3ac590", "verdict": "land", "check": ["ground_entry_smoke"], "remaining": "a follower walking in during the 40-80 ms before the first listing can jump", "source": "storage/topics/bugfixing-1224b/review-independent-1727.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225i@9d3116e874"
+branch: "fix/bugfixing-joint-1225i@8fb36aef92"
 worktree: "mume3d-bf-1727"
-stage_note: "In the joint branch; with Bake maintenance for landing and bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1727", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:32:25Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1727", "branch": "fix/bugfixing-joint-1225i@8fb36aef92", "started": "2026-12-26T05:05:56Z"}
 ---
 
 # FIX.1727 — Entering a room with things on the floor, people walk off the heap's place in view
