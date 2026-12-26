@@ -1,0 +1,123 @@
+from __future__ import annotations
+
+import json
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import numpy as np
+
+from bake.layout_py import overlay_check
+from bake.room_rules.room_facts import presentation
+from bake.room_rules.side_records import boundary
+from bake.shared.grid import CELL_UNITS
+from tools.house_lab import havens_quays, part_mesh
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _room_keys(wanted: set[str]) -> dict[str, str]:
+    found: dict[str, str] = {}
+    for path in sorted((ROOT / "data/map/rooms").glob("*.txt")):
+        text = path.read_text(encoding="utf-8")
+        for block in text.split("\nroom ")[1:]:
+            lines = block.split("\n")
+            if not lines:
+                continue
+            key = lines[0].strip()
+            rid = next((row[3:].strip() for row in lines if row.startswith("id ")), "")
+            if rid in wanted:
+                found[rid] = key
+    return found
+
+
+def _read_single_mesh(path: Path):
+    raw = path.read_bytes()
+    length = struct.unpack_from("<I", raw, 12)[0]
+    doc, blob = json.loads(raw[20:20 + length]), raw[28 + length:]
+    prim, = doc["meshes"][0]["primitives"]
+
+    def triples(idx, dt):
+        view = doc["bufferViews"][doc["accessors"][idx]["bufferView"]]
+        return np.frombuffer(blob, dt, count=view["byteLength"] // 4, offset=view["byteOffset"]).reshape(-1, 3)
+
+    return [{"vertices": triples(prim["attributes"]["POSITION"], "<f4"),
+             "normals": triples(prim["attributes"]["NORMAL"], "<f4"),
+             "triangles": triples(prim["indices"], "<u4")}]
+
+
+class HavensQuaysH5Test(unittest.TestCase):
+    def test_barrier_and_mooring_loop_glbs_are_closed_reproducible_and_catalogued(self):
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        with tempfile.TemporaryDirectory() as folder:
+            havens_quays.write_all(Path(folder))
+            for path, piece_id in (
+                (havens_quays.BARRIER_MODEL, "havens_pier_barrier"),
+                (havens_quays.LOOP_MODEL, "havens_mooring_loop"),
+            ):
+                self.assertEqual(path.read_bytes(), (Path(folder) / path.name).read_bytes(), path.name)
+                mesh = _read_single_mesh(path)
+                self.assertEqual(part_mesh.turned_away(mesh), 0, piece_id)
+                self.assertEqual(part_mesh.open_edges(mesh), 0, piece_id)
+                low, high = part_mesh.bounds(mesh)
+                self.assertAlmostEqual(low[1], 0.0, places=3, msg=piece_id)
+                row = catalogue[piece_id]
+                np.testing.assert_allclose(high - low, [row["width"], row["height"], row["depth"]], atol=0.001)
+
+    def test_h5_waterfronts_sea_edges_and_walkway_clearances(self):
+        keys = _room_keys({"1662", "1653", "1707", "1646", "1650"})
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        sea = json.loads((ROOT / "data/overlays/sea_sides_hand.json").read_text(encoding="utf-8"))["rooms"]
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+
+        expected_wf = {
+            "1662": ("quay", "planks", ["west"]),
+            "1653": ("pier", "stone", ["north", "south"]),
+            "1707": ("pier", "stone", ["north", "south"]),
+            "1646": ("jetty", "stone", ["north", "south"]),
+            "1650": ("quay", "stone", ["west"]),
+        }
+        for rid, (kind, deck, sides) in expected_wf.items():
+            entry = readings[keys[rid]]
+            wf = entry["waterfront"]
+            self.assertTrue(overlay_check.valid_waterfront(wf), rid)
+            self.assertEqual((wf["kind"], wf["deck"], wf["water_sides"]), (kind, deck, sides), rid)
+            if rid != "1707":
+                self.assertEqual(sorted(sea[keys[rid]]["sides"]), sorted(sides), rid)
+
+            world = SimpleNamespace(resolve=lambda _r, f=wf: {"waterfront": f}, sky=SimpleNamespace(indoor=lambda _: False),
+                                    floors=SimpleNamespace(water_terrain=lambda _: "CITY"),
+                                    catalogue=SimpleNamespace(field=lambda *_: "CITY"))
+            if kind == "quay":
+                self.assertEqual(presentation.wharf(world, rid), deck == "planks")
+                with patch.object(boundary, "boundary", return_value={"kind": "none", "opening": False}):
+                    self.assertEqual(boundary.quay_sides(world, rid), [0])
+            else:
+                self.assertTrue(presentation.waterfront_deck(world, rid))
+
+        b_hand = readings[keys["1653"]].get("hand", [])
+        self.assertEqual(len(b_hand), 2)
+        for item in b_hand:
+            self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+            row = catalogue[item["pieces"][0]]
+            self.assertAlmostEqual(item["height"], row["height"])
+            x, y = item["at"]
+            self.assertLess(abs(x) + row["depth"] / 2, CELL_UNITS / 2)
+            self.assertGreater(abs(y) - row["width"] / 2, 1.5)
+
+        l_hand = readings[keys["1707"]].get("hand", [])
+        self.assertEqual(len(l_hand), 4)
+        for item in l_hand:
+            self.assertEqual(overlay_check.exact_hand_error(item), "", item)
+            row = catalogue[item["pieces"][0]]
+            self.assertAlmostEqual(item["height"], row["height"])
+            x, y = item["at"]
+            self.assertLess(abs(x) + row["width"] / 2, CELL_UNITS / 2)
+            self.assertGreater(abs(y), 5.5)
+
+
+if __name__ == "__main__":
+    unittest.main()
