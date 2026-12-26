@@ -56,6 +56,7 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		view.free()
 	CaveWebSeats.finish_all(catalogue)
 	check_let_go(catalogue, overlay, entered, jobs, costs)
+	check_unfound(catalogue, overlay, entered)
 	print("hung pieces in shell rooms: %d rooms, %d pieces, %d with no rock behind them, %d mounts" % [
 		found["rooms"], found["pieces"], (found["bare"] as Array).size(), found["mounts"]])
 	print("no rock behind: %s" % str(found["bare"]))
@@ -88,6 +89,48 @@ func enter_again(catalogue: MapCatalogue, overlay: MapOverlay, id: String, befor
 	view.free()
 	CaveWebSeats.finish_all(catalogue)
 	return seen
+
+func check_unfound(catalogue: MapCatalogue, overlay: MapOverlay, hung_rooms: Array[String]) -> void:
+	var knows: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
+	var moved: Array[String] = []
+	var beside_way: Array[String] = []
+	for id: String in hung_rooms:
+		var hidden: Array = Grid.SIDES.filter(func(direction: String) -> bool: return KnownWays.secret_of(catalogue, id, direction))
+		if hidden.is_empty():
+			continue
+		beside_way.append("%s %s" % [id, " ".join(hidden)])
+		var known: Array[String] = hung_places(catalogue, overlay, id, null)
+		knows.enabled = true
+		var unknown: Array[String] = hung_places(catalogue, overlay, id, found)
+		knows.enabled = false
+		if known != unknown:
+			moved.append("%s known %s unfound %s" % [id, str(known), str(unknown)])
+	CaveWebSeats.finish_all(catalogue)
+	print("hung pieces beside a hidden way: %d rooms, %s" % [beside_way.size(), str(beside_way)])
+	print("unfound: %d pieces, covered %s, floating %s %s, held %s" % [found["pieces"], str(found["covered"]),
+		str(found["floating"]), str(found["mounts floating"]), str(found["held"])])
+	print("placed otherwise while the way is unfound: %d, %s" % [moved.size(), str(moved)])
+	check(not beside_way.is_empty(), "Some room hangs pieces beside a hidden way")
+	for key: String in ["covered", "floating", "mounts floating", "held"]:
+		check((found[key] as Array).is_empty(), "No hung piece is %s while the way beside it is unfound: %s" % [key, str(found[key])])
+
+func hung_places(catalogue: MapCatalogue, overlay: MapOverlay, id: String, found: Variant) -> Array[String]:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(catalogue, overlay, id)
+	MapProps.build(view, catalogue, overlay)
+	if found != null:
+		check_room(view, catalogue, id, found)
+	var places: Array[String] = []
+	var group: Node = view.get_node_or_null("Props")
+	for holder: Node3D in (group.get_children() if group != null else []):
+		for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
+			if node.has_meta("hung"):
+				var at: Vector3 = NatureMeshes.relative_transform(node as Node3D, view).origin
+				places.append("%s %.2f %.2f %.2f" % [holder.get_meta("kind", ""), at.x, at.y, at.z])
+	view.free()
+	return places
 
 func check_holders(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var found: Dictionary = {"rooms": 0, "pieces": 0, "covered": [], "floating": [], "mounts": 0, "mounts floating": [], "bare": [], "held": []}
