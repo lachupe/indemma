@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance memory"
+owner: "Performance tour and memory"
 verification: {"measurement": "A table naming the loaded world's heap within 10 percent"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Equality tests of each packed part"
 deep_check: "Start memory before and after"
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance memory"]
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance memory", "Performance tour and memory"]
 stage: "in-progress"
 branch: "perf/169-world-accounting-1226"
-worktree: "mume3d-perf169-1226"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance memory", "machine": "archalpha", "worktree": "mume3d-perf169-1226", "branch": "perf/169-world-accounting-1226", "started": "2026-12-26T01:14:33Z"}
+worktree: "perf169-accounting-1226"
+stage_note: "taken over from Codex by the laptop Performance session"
+assignment: {"session": "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "name": "Performance tour and memory", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf169-accounting-1226", "branch": "perf/169-world-accounting-1226", "started": "2026-12-26T19:34:37Z"}
 ---
 
 # PERF.169 — Name what the loaded world holds beyond its dictionaries, then pack overlay, plates and heights by size (ADR world store, step 3)
