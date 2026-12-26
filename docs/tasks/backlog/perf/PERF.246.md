@@ -15,36 +15,24 @@ deep_check: "compare placements and invalidated pairs after generation changes, 
 # PERF.246 — Measure static cover candidates and land placement reverse membership
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-26, after the spatial study, “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+CoverPlan samples repeatable field, road and accent data. Compare static candidate masks per cell only after profiling. LandPlace already rebuilds small room-to-pair and miniature maps on generation changes. Time those separately before considering baked reverse spans. Retain the existing tile directory, staged uploads, watchers and FrameCache policy.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Preserve deterministic order and edits. Terrain, paint, clearances, discovery, clumps, acceptance, dial, budget and submission stay live. Keep the existing generation path if reverse membership costs too little to justify export.
+- Report candidate and generation costs, frequency, pack bytes, memory and movement tails. Adopt only with a measured gain and unchanged placements.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check with cover_plan_smoke, cover_cells_smoke and land_place_discovery_smoke with road edges, changed clearances and reveals.
+- Deeper check with compare placements and invalidated pairs after generation changes, travel, edits and dial switches.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+[Performance spatial audit](../../../plan/performance-track.md#spatial-indexing-audit-2026-12-26) at b067bc51a2. This is a proposal. Measure the baseline before changing data structures. Keep the simpler path if the benefit does not cover its costs.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.

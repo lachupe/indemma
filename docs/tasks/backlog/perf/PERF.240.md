@@ -15,36 +15,24 @@ deep_check: "compare complete house relations, horizon batches and menu hits bef
 # PERF.240 — Reuse static house reach and ordered space footprints
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-26, after the spatial study, “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+HouseReach.read_ahead rebuilds homes, sights, hearing, indoor ways and reverse membership. After measuring the effect of PERF.232 on adjacency, compare static ordered ranges from the building plan. Profile MapHorizon child scans and RectIndex.spaces_at separately. Consider ordered frame and storey spans with relative footprint cells for the horizon and a frame-local XY lookup for frequent menu queries only.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Invalidate on final owners, crowns, plots, classes, ways, layout and fronts. Preserve two-hop order, bands, lifts, exact heights and spaces without footprint cells. Apply mapped, drawn, secret, fog, outside, origin and current storey tests live.
+- Reduce measured CPU with equal results. Report each query cost, frequency, start time, packed bytes and memory.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check with local_spaces_smoke and spaces_index_smoke with lifted and stacked houses, hidden ways and missing cells.
+- Deeper check with compare complete house relations, horizon batches and menu hits before and after ownership and discovery changes.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+[Performance spatial audit](../../../plan/performance-track.md#spatial-indexing-audit-2026-12-26) at b067bc51a2. This is a proposal. Measure the baseline before changing data structures. Keep the simpler path if the benefit does not cover its costs.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.

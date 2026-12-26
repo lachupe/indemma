@@ -15,36 +15,24 @@ deep_check: "full output comparison on profile switch and level change, then col
 # PERF.235 — Prepare seed-side masks and reverse dependencies for the minimap
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-26, after the spatial study, “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+MinimapSource prepares every permitted seed room during Loading. Compare compact seed-side masks, irregular link candidates and reverse dependencies from RoomTable and baked_rooms.gd against current preparation. Count incoming sides from every occupant of adjacent seed cells. Consider static colour inputs, water tokens and service flags where useful. Keep ADR 0469 character preload and KnownExits gating.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Keep the palette, visibility, overlay, signs, reverse edges and hidden roads live even under show_all. Reveal updates the room, neighbours and remote incoming links. No final tiles on disk.
+- Reduce preparation CPU with equal output. Report pack bytes, retained memory and time to Play separately from the concurrent 28.4–28.9 s phase.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check with minimap_source_smoke and minimap_smoke with a hidden reverse door, co-located rooms, reveal, one-way and non-unit links.
+- Deeper check with full output comparison on profile switch and level change, then cold and warm starts with overlapping workers.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+[Performance spatial audit](../../../plan/performance-track.md#spatial-indexing-audit-2026-12-26) at b067bc51a2. This is a proposal. Measure the baseline before changing data structures. Keep the simpler path if the benefit does not cover its costs.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.

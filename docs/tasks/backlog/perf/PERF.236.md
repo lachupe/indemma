@@ -15,36 +15,24 @@ deep_check: "full queue order comparison over stationary waves, moves, dial chan
 # PERF.236 — Reuse frame lookups and unchanged priorities in the side tile queue
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-26, after the spatial study, “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+SideFill.start searches a frame name per tile. The local 6,494 tiles share identical frame headers, but other inputs can differ. Compare headers once and map names once on mismatch. Measure keeping the sorted queue suffix across waves while aim and membership stay unchanged. Existing directories can provide contiguous ranges by frame and storey.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Preserve missing-frame handling, exact priority ties and first useful wave. Rebuild on aim changes, requeue or dial changes. Camera priority stays live. Match by frame name and transformed bounds, never assume common numeric IDs or tile size.
+- Reduce CPU with identical delivery. Report frame lookup, sort time, first useful wave, memory and total loading.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check with side_fill_smoke and side_dial_smoke with permuted and missing frames, equal priorities and requeues.
+- Deeper check with full queue order comparison over stationary waves, moves, dial changes, jumps and negative coordinates.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+[Performance spatial audit](../../../plan/performance-track.md#spatial-indexing-audit-2026-12-26) at b067bc51a2. This is a proposal. Measure the baseline before changing data structures. Keep the simpler path if the benefit does not cover its costs.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.

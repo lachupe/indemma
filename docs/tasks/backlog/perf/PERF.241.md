@@ -15,36 +15,24 @@ deep_check: "compare drawn winners and arrows on both maps across zoom, panning,
 # PERF.241 — Limit label, entrance and marker work to eligible candidates
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-26, after the spatial study, “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+PlaceLabels.candidates sorts all room IDs for a small service subset. Measure filtering first versus exporting both priority orders and entrance records by seed level and tile. Invalidate with registry, names, flags, space hierarchy, fronts and layout. Compare visible candidate queries in Minimap and padded segment buckets for markers when measured.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Restore original rank before collision checks. Keep crossing segments with both ends outside, deduplicate and preserve drawing order. The far map uses world stands. Apply discovery, font metrics and occlusion at runtime.
+- Reduce worker or changed-view CPU without changed placement. Report candidate counts, loading, movement time, memory and pack bytes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check with place_labels_smoke, place_label_view_smoke and minimap_lines_smoke with priority ties, clipping, crossing markers and special frames.
+- Deeper check with compare drawn winners and arrows on both maps across zoom, panning, level and profile switches.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+[Performance spatial audit](../../../plan/performance-track.md#spatial-indexing-audit-2026-12-26) at b067bc51a2. This is a proposal. Measure the baseline before changing data structures. Keep the simpler path if the benefit does not cover its costs.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.
