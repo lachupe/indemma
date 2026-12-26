@@ -29,8 +29,24 @@ sampler's 245 ground tiles exactly reproduced the shipped 35,052,555-byte file. 
 
 ### Spatial indexing audit, 2026-12-26
 
+**Active work, 2026-12-26.** The user said “Each room keeps pointers to its direct neighbours.”
+and “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”. This moves the
+wall trial and direct neighbours ahead of the cave revision and tour follow-up. Keep these
+out of the first release. Use separate branches based on b067bc51a2 for clean comparisons.
+
+- [BAKE.207, static wall facts](../tasks/backlog/bake/BAKE.207.md) is now approved for measurement
+  first. Performance owns the WallColumns pair and trial reader on perf/wall-trial-1226.
+  Bake owns the recipe, export and spoiler check (abd90bf11f35). Compare against the same
+  revision without the trial file. Laptop scheduling request dea620e67a2b covers two cold
+  and two warm starts per variant. Judge end of Loading and peak memory as well as facts.
+  Report a lack of startup improvement before any production integration.
+- [PERF.232, direct neighbours](../tasks/backlog/perf/PERF.232.md) on perf/adjacent-1226
+  measures ordered references by room number on each side. The trial must establish final
+  layout parity before writing a permanent format. Keep it out of the wall measurements.
+  Arch evidence for both trials belongs in the spatial/build folder alongside the audit.
+
 The user asked for a parallel investigation of the whole codebase, including what can be baked ahead.
-This took priority over the cave revision and tour work below. No new implementation decision.
+This took priority over the cave revision and tour work below. The list below records the original audit.
 Audited client main b067bc51a2, including Python producers, shared map readers, runtime, native
 bindings and a search of tools, shaders and services. This was a targeted source and data audit.
 The laptop logs are from 7f443584cd. Arch probes use the local world files. No package or
@@ -48,7 +64,7 @@ differ. Match by frame name, storey and transformed bounds, never raw tile or fr
 **What to try first**
 
 1. [BAKE.207, static wall facts](../tasks/backlog/bake/BAKE.207.md) remains the strongest measured
-   loading lead and a proposal only. Bake with the game's ShellFacts and read packed WallColumns.
+   loading lead. Bake with the game's ShellFacts and read packed WallColumns.
    Preserve concealed exits, then update changed rooms and affected neighbours for discoveries,
    openings, footprints and edits. The earlier trial read about 0.8 MB compressed in 112 ms.
    Cold and warm wall phases took 88.235 and 89.158 s. Tiles finished 194.207 s after graphics
@@ -224,7 +240,7 @@ the main commit when landed for movement timing. On PERF.169 sample land info se
 and account for layout space data currently falling into the remainder.
 
 Correlate movement stalls with page waits and separate
-graphics from tile preparation. BAKE.207 (static wall facts) remains a proposal only. The six other
+graphics from tile preparation. BAKE.207 (static wall facts) has moved to measurement above. The six other
 AGY investigations and their acceptance checks are under [AGY review opportunities](#agy-review-opportunities).
 
 ## Laptop measurements, 2026-12-26
@@ -280,7 +296,7 @@ The user asked to proceed on all four lines. Keep command and transcript latency
   confirmed item 7 and forwarded the proposal to Bake improvements (board 6c6fb714ad0e, 61440d0aebd9).
   Bake opened [BAKE.207, static wall facts](../tasks/backlog/bake/BAKE.207.md). Design response a182088669f4
   proposes one ShellFacts implementation and WallColumns reader/writer. Preserve Discovery, listed openings,
-  overlay edits, neighbour visibility and building footprints. No implementation or bake requested at this point.
+  overlay edits, neighbour visibility and building footprints. The later measurement request above supersedes this initial scope.
   The cold wall phase ended after graphics. On the warm run graphics remained active beyond tile completion.
   PERF.108 stays closed. Elapsed time in this phase is an upper bound on the opportunity, not a saving.
   The two tours do not replace the four dedicated model and wall probes requested in PERF.131.
@@ -407,6 +423,10 @@ Wait for the tour and the user's manual test before deciding between static room
 4. **Optional follow-up — `PERF.150` part 2**: lazy-build remaining Tier-1 HUD windows (`InventoryWindow`, `CharacterSheetWindow`, `SkillsWindow`, `LogSettingsDialog`, `LineFateDialog`, `GroupWindow`) if frame 0 / startup RAM still shows them.
 
 ## Topic acceptance
+
+- Spatial changes must preserve ordered geometry for full and edited layouts, keep unknown
+  ways hidden and live changes current, and compare retained memory and end-to-end time
+  on identical inputs. Reject stale references or startup gains from skipping visible work.
 
 - Verify all six branch tips or their reviewed replacements on main before the combined tour. Reapply Laptop and confirm the effective settings. A legacy preset label alone does not establish that the new budgets ran.
 - Compare the same Mobile East of Bree walk with dynamic scaling and balanced power. Record build, switches, shader warm-up time, total Loading, FPS, frame and GPU times, triangles, peak RAM and swap change. Separate warm-up differences from runtime gains.
