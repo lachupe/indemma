@@ -317,6 +317,13 @@ func run() -> void:
 			var first: MeshInstance3D = flight.get_child(0)
 			check(last.global_position.distance_to(side) < first.global_position.distance_to(side) and last.get_aabb().size.y > first.get_aabb().size.y,
 				"its highest step at the doorway")
+	var kept_nodes: Array = feature.ways.map(func(way: Dictionary) -> int: return (way["node"] as Node3D).get_instance_id())
+	var read_before: int = feature.rooms_read
+	window.desired = window.desired.duplicate()
+	await frames(2)
+	check(not kept_nodes.is_empty() and feature.ways.map(func(way: Dictionary) -> int: return (way["node"] as Node3D).get_instance_id()) == kept_nodes,
+		"A step that changes no way keeps the ways' nodes")
+	check_eq(feature.rooms_read, read_before, "and reads no room's exits again")
 	flight_checks(feature, window)
 	walk_foot_checks(window)
 	var empty: Array[Node3D] = []

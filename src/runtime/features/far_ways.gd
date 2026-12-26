@@ -41,6 +41,10 @@ var _current: String = ""
 var _discovered: int = -1
 var _views: int = -1
 var _desired: Array[String] = []
+var rooms_read: int = 0
+var _jumps: Dictionary[String, Array] = {}
+var _jumps_of: Array = []
+var _made: Array = []
 
 func _init() -> void:
 	name = "FarWays"
@@ -157,6 +161,7 @@ func follow(window: MapWindow) -> void:
 	if not is_same(window, _window):
 		_window = window
 		_version = -1
+		_made = []
 	window.exit_lines.set_inside_places(lines_inside)
 	if stale(window):
 		rebuild(window)
@@ -178,15 +183,34 @@ func rebuild(window: MapWindow) -> void:
 	_discovered = DiscoveryPolicy.of(catalogue).map_revision
 	_views = window.views.size()
 	_desired = window.desired
+	var wanted: Array = wanted_ways(window)
+	if wanted == _made:
+		place_ways(window)
+		return
+	_made = wanted
 	for way: Dictionary in ways:
 		(way["node"] as Node3D).queue_free()
 	ways.clear()
+	for entry: Array in wanted:
+		var id: String = entry[0]
+		var way: Dictionary = entry[1]
+		var direction: String = way["direction"]
+		var to: String = way["to"]
+		var text: String = entry[2]
+		var node: Node3D = target(window, id, direction, to, text)
+		if node == null:
+			continue
+		ways.append({"room": id, "direction": direction, "to": to, "text": text, "node": node, "level": bool(way["level"])})
+
+func wanted_ways(window: MapWindow) -> Array:
+	var wanted: Array = []
 	if window.active_frame == MapLayout.WORLD:
-		return
+		return wanted
+	var catalogue: MapCatalogue = window.catalogue
 	for id: String in window.views:
 		if not catalogue.room_table.has(id) or not catalogue.mapped(id):
 			continue
-		for way: Dictionary in ways_of(catalogue, id):
+		for way: Dictionary in jumps_of(catalogue, id):
 			var direction: String = way["direction"]
 			var to: String = way["to"]
 			if BakedRooms.maze(catalogue, id) or BakedRooms.maze(catalogue, to):
@@ -194,10 +218,28 @@ func rebuild(window: MapWindow) -> void:
 			var text: String = words(catalogue, id, direction, to)
 			if text.is_empty():
 				continue
-			var node: Node3D = target(window, id, direction, to, text)
-			if node == null:
-				continue
-			ways.append({"room": id, "direction": direction, "to": to, "text": text, "node": node, "level": bool(way["level"])})
+			var view: MapRoomView = window.views[id]
+			var flight: bool = direction in Grid.SIDES and catalogue.layout.storey_of(to) != catalogue.layout.storey_of(id)
+			wanted.append([id, way, text, view, view.wall_kit if view != null else "", built(view), id == window.current,
+				catalogue.layout.version, window.revision if flight else 0])
+	return wanted
+
+func jumps_of(catalogue: MapCatalogue, id: String) -> Array:
+	var from: Array = [catalogue.layout, catalogue.layout.version]
+	if _jumps_of.size() != from.size() or not is_same(_jumps_of[0], from[0]) or _jumps_of[1] != from[1]:
+		_jumps_of = from
+		_jumps.clear()
+	if not _jumps.has(id):
+		rooms_read += 1
+		_jumps[id] = ways_of(catalogue, id)
+	return _jumps[id]
+
+func place_ways(window: MapWindow) -> void:
+	for way: Dictionary in ways:
+		var id: String = way["room"]
+		var direction: String = way["direction"]
+		var node: Node3D = way["node"]
+		node.global_transform = window.global_transform * (window.placement(id) if direction in Grid.SIDES else window.ground_placement(id))
 
 func target(window: MapWindow, id: String, direction: String, to: String, text: String) -> Node3D:
 	var node := Node3D.new()
@@ -310,6 +352,7 @@ func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, ris
 
 func _draw_again() -> void:
 	_version = -1
+	_made = []
 
 func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	var size := Vector2(wide, PASSAGE_FROM - PASSAGE_TO)
