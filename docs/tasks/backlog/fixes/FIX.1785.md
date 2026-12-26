@@ -10,11 +10,12 @@ verification: {"visual": "119035 shows broken furniture"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "prop_footprint_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1784-flames-on-torches-1226"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1784-flames-on-torches-1226", "started": "2026-12-26T04:48:13Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ac0171938617", "verdict": "land", "check": ["props_smoke"], "remaining": "landing with the branch", "source": "storage/topics/bugfixing-1224b/review-independent-1784.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1785 — Broken wooden furniture is drawn as black rock heaps: cellar 119035 has 23 of them
@@ -59,3 +60,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 2026-12-26, from FIX.1708: the reading calls the room's broken timber furniture rubble (many, littered: at least 24), and rubble is drawn as rock heaps. Whole map: timber rubble 63 items in 54 rooms, 12 of them mention furniture. Main drew 3 in 119035 only because webs filled the floor; with FIX.1708 all 23 show, one under the figure. Picture /home/aza/mume/storage/rented/results/fix-1708c-cut-with-the-rock-1226-1226-053429-2407030/pics/low_119035_225.png. Owner of the kind: the reading or the kind's look, not a room list. Best with or right after FIX.1708.
+
+## Independent review 2026-12-26 · ac0171938617 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: ac0171938617
+- verdict: land
+- check: props_smoke
+- remaining: landing with the branch
+- source: storage/topics/bugfixing-1224b/review-independent-1784.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
