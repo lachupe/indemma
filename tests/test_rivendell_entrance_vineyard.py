@@ -95,7 +95,9 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
 
         s_lo, s_hi = part_mesh.bounds(part_mesh.read(LANDMARKS / "entrance-archway-span.glb"))
         self.assertGreater(float(s_lo[1]), rivendell_landmarks.STAND_HIGH)
-        self.assertAlmostEqual(float(s_hi[1]), 5.40, places=3)
+        self.assertAlmostEqual(float(s_hi[1]), 4.15, places=3)
+        self.assertLessEqual(float(s_hi[1]), 4.48)
+        self.assertGreaterEqual(rivendell_entrance_vineyard.ENT_SOFFIT_APEX_Y, 3.30)
 
     def test_catalogue_stand_ins_and_provenance_match(self) -> None:
         pieces = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
@@ -174,8 +176,17 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
 
     def test_8037_painted_archway_stand_clear_and_corridor(self) -> None:
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
         rules_kinds = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
         imported = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        r8037 = layout["mume:10942769"]
+        r8050 = layout["mume:12052673"]
+        at37 = r8037["local"]["at"]
+        at50 = r8050["local"]["at"]
+        self.assertEqual(float(at50[2]) - float(at37[2]), 1.0)
+        sz50 = r8050["size"]["cells"]
+        self.assertLessEqual(abs(float(at37[0]) - float(at50[0])), 0.5 * float(sz50[0]))
+        self.assertLessEqual(abs(float(at37[1]) - float(at50[1])), 0.5 * float(sz50[1]))
         entry = readings["mume:10942769"]
         self.assertEqual(overlay_check.patch_error(entry), "")
         self.assertEqual(len(entry["hand"]), 1)
@@ -183,6 +194,7 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
         self.assertEqual(overlay_check.exact_hand_error(item), "")
         self.assertEqual(item["prop"], "wall_relief")
         self.assertEqual(item["pieces"], ENT_KEYS)
+        self.assertEqual(item["height"], 4.15)
         self.assertEqual(rivendell_landmarks.exact_item_piece_scales(item, rules_kinds, imported), [1.0] * len(ENT_KEYS))
         quote = re.search(r'the words: "(.+)"$', item["evidence"])
         self.assertIsNotNone(quote)
@@ -195,6 +207,7 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
             self.assertLessEqual(float(wmax[0]), 8.0)
             self.assertGreaterEqual(float(-wmax[2]), -8.0)
             self.assertLessEqual(float(-wmin[2]), 8.0)
+            self.assertLessEqual(float(wmax[1]), 4.48)
             self.assertTrue(float(wmax[0]) < -2.20 or float(wmin[0]) > 2.20)
 
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
