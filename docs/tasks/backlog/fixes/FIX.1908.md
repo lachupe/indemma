@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "every closed side of a built room shows its own wall, counted over the map; caves keep rock"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures after the bake"
 ---
 
 # FIX.1908 — Built stone rooms closed by a raw brown earth or rock face from floor to ceiling (60230 west, 60233 east, 60832 north, 37206 south)
