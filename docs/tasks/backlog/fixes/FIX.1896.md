@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+The ten are not in Bree but in hand-made miniature spaces of the Shire, Hobbiton and Bywater. Built at 559e872c80 (needs the layout bake, step 8): nine of ten cured, 23 fronts added over the map, none lost. 2428 W stays: its room lies inside hobbitonsquare's hand-set front_fit, which is a map edit, not this rule.
