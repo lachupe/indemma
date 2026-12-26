@@ -5,7 +5,13 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Log Analysis"
+implementers: ["Log Analysis", "log-analysis"]
+stage: "handed-over"
+branch: "indemma-libs:feat/543-sun-cast-quality-1225@d9e5d74"
+worktree: "mume3d"
+stage_note: "indemma-libs 37/37 ctest passed, fresh indemma-reviewer verdict LAND @ d9e5d74; ready for coordinator."
+assignment: {"session": "log-analysis", "name": "Log Analysis", "machine": "archalpha", "worktree": "mume3d", "branch": "indemma-libs:feat/543-sun-cast-quality-1225@d9e5d74", "started": "2026-12-26T09:22:09Z"}
 ---
 
 # FEAT.543 — MMapper marks the sun's casts: quality sun on 'Struggling against the Yellow Face' started and 'The cruel light of the sun' broken
