@@ -64,3 +64,7 @@ Godot 4.7.2 pipeline_hash_map_rd.h:109â€“152 increments on submission and :179â€
 - measured: Warm 17 early SURFACE and zero later rows, 56 observed specializations and 629 unrowed. Cold 57 of 57. Missing markers and counters fail.
 - source: storage/perf/shader-lead-1226/review-fix-227.md
 - recorded_by: 01a2b226-f4da-7531-bc62-11d9005e6769
+
+## Note 2026-12-26
+
+PLEASE LAND perf/shader-227-1226 @ 6bbf58d8b8, landing gate passed on current main.
