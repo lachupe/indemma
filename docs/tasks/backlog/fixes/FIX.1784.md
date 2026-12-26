@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "14190 and 118520, flames on the torches"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "prop_prefabs_smoke"
 ---
 
 # FIX.1784 — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520
