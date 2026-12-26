@@ -33,10 +33,22 @@ static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String
 	var layout := catalogue.layout
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var id := TypedRead.text(face, "room")
-		if layout.frame_of(id) == layout.frame_of(room) and (house_on(layout, id) or rock_wall_on(catalogue, id, Grid.SIDES.find(TypedRead.text(face, "dir")))) \
-				and wall_laid(catalogue, TypedRead.text(row, "key"), id, Grid.SIDES.find(TypedRead.text(face, "dir"))):
+		var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
+		if layout.frame_of(id) == layout.frame_of(room) and (house_on(layout, id) or rock_wall_on(catalogue, id, side) or own_cover_in_doorway(catalogue, face)) \
+				and wall_laid(catalogue, TypedRead.text(row, "key"), id, side):
 			return true
 	return false
+
+static func own_cover_in_doorway(catalogue: MapCatalogue, face: Dictionary) -> bool:
+	if TypedRead.text(TypedRead.dict(face, "cover"), "of") != "kit":
+		return false
+	var edges := BakedEdges.of(catalogue)
+	var pieces := SidePieces.of(edges) if edges != null and (edges.bake_pieces != null or edges.loaded()) else null
+	if pieces == null:
+		return false
+	var key := pieces.key_of(edges, TypedRead.text(face, "room"), Grid.SIDES.find(TypedRead.text(face, "dir")))
+	var entrance := TypedRead.arr(pieces.entrances, key)
+	return entrance.size() > 4 and TypedRead.text(TypedRead.dict_of(entrance[4]), "frame") == "kit_doorway"
 
 static func rock_wall_on(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var edges := BakedEdges.of(catalogue)

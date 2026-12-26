@@ -216,6 +216,10 @@ func built_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 			var cover := TypedRead.text(TypedRead.dict(face, "cover"), "of")
 			var kind := "%s/%s frame=%s doorway=%s laid=%s walled=%s" % [TypedRead.text(face, "wall").get_slice(":", 0), cover,
 					TypedRead.text(TypedRead.dict(row, "frame"), "kind"), door, laid, walled]
+			if door and not walled:
+				var spans: Array = HouseDoor.laid_spans(catalogue, pieces, edge).map(func(span: Dictionary) -> String: return span["kind"])
+				print("  stays: %s %s %s %s spans=%s roofed=%s shellgap=%s" % [key, f, catalogue.layout.space_of(room), cover, spans,
+						pieces.covered_rooms(catalogue, edge), SidePieces.shell_drawn(catalogue, room, side)])
 			tally[kind] = TypedRead.int_val(tally.get(kind, 0)) + 1
 			if laid and cover in ["kit", "course"]:
 				closed += 1
