@@ -51,16 +51,21 @@ func run() -> void:
 
 # -- Binding ----------------------------------------------------------------------------
 
+class SourceProbe extends RetargetedBody:
+	func try_source(scene: PackedScene) -> bool:
+		var original: PackedScene = _library_scene
+		_library_scene = scene
+		var loaded: bool = build_source()
+		_library_scene = original
+		return loaded
+
 func rig_inputs() -> void:
-	var rig := RetargetedBody.new()
-	var original: PackedScene = RetargetedBody._library_scene
+	var rig := SourceProbe.new()
 	for wrong: Node in [Node.new(), Node3D.new()]:
 		var broken := PackedScene.new()
 		check(broken.pack(wrong) == OK, "pack malformed rig")
 		wrong.free()
-		RetargetedBody._library_scene = broken
-		check(not rig.build_source() and rig.get_child_count() == 0, "reject malformed source without an orphan")
-	RetargetedBody._library_scene = original
+		check(not rig.try_source(broken) and rig.get_child_count() == 0, "reject malformed source without an orphan")
 	rig.source_skeleton = Skeleton3D.new()
 	rig.add_child(rig.source_skeleton)
 	check(not rig.attach("res://tests/skin_binding_smoke.gd"), "reject a non-scene model")
