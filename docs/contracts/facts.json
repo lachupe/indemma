@@ -5933,7 +5933,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "const (BAND_PIECE_HEIGHT|BAND_PIECE_RADIUS|BAND_PIECE_WIDEST|COUNTER_GAP|WALL_MARGIN|DOOR_CLEARANCE|STAIRWELL_CLEARANCE|KEEPER_ANCHORS)\\b",
+     "pattern": "const (SIDE_PIECE_HEIGHT|SIDE_PIECE_RADIUS|SIDE_PIECE_WIDEST|COUNTER_GAP|WALL_MARGIN|DOOR_CLEARANCE|STAIRWELL_CLEARANCE|KEEPER_ANCHORS)\\b",
      "allow": [
       "src/runtime/world/figure_floor.gd",
       "src/runtime/world/room_occupants.gd"
@@ -5942,7 +5942,7 @@
      "removed_by": "FIX.806 (RoomMobs and NotableMobs read FigureFloor; the keeper at its counter is RoomLayout.counter_spot)"
     },
     {
-     "pattern": "func (taken_in|counters_in|band_pieces_in|band_pieces|placed_circle)\\(",
+     "pattern": "func (taken_in|counters_in|band_pieces_in|side_obstacles|placed_circle)\\(",
      "allow": [
       "src/runtime/features/notable_mobs.gd",
       "src/runtime/world/figure_floor.gd"
