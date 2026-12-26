@@ -12,28 +12,41 @@ verification: {}
 # FIX.1895 — Water runs uphill where no flow fact says which way it goes, the stream at 118794 by 5.9
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the orchestrating session, 2026-12-26, after the climb from 118795 to 118794 was found under FIX.1845: "water that climbs 5.9 from 118795 (17.05) to 118794 (22.98) is a fault on any reading"; count the whole map and file it. Not words of the user.
+Outcome: water nowhere rises along its course. Every stretch of water gets a direction (from the map's flow facts, or from the words where there is none) before any pass lets a level down, and the passes follow that direction instead of reading the higher room as upstream. Rivers come down, banks are not raised into aqueducts. Excluded: hand heights set room by room.
+Depends on: nothing. FIX.1845's build of the stream at 118814 depends on this ticket: it needs a direction for that stream.
+Constraints: ADR 0033 (the user: "If we only raise the banks, we will get aqueduct style rooms surrounding rivers. Rivers must be dropped, where they overflow."); ADR 0050 (water levels are carved first).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: to be named at pickup (`tools/facts.py who bake/land/bank_levels.py`); the flow direction of water with no FLOW exit has no owner today: "new: water.direction".
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The whole map is counted by one written rule, before and after: water rooms within 0.3 of each other as one stretch, a stretch with 2 or more water neighbours outside it, all higher by more than 0.3. Each one left is named as a real end of water or with its cause.
+- By the words the stream 118770, 118771, 118772, 118797, 118795, 118794, 118798, 118819, 118820, 118787 falls all the way, with no fall that no words name.
+- The pairs with a FLOW fact still rise nowhere by more than 0.3.
+- A rule test on a made-up stream with no FLOW exit is red before and green after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on a made-up map, then the count over the whole map. Visual: the stream at 118797 after the bake that builds it.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Kept bake 20261226-023043, read only, 2026-12-26:
+
+| Count | Value |
+|---|---|
+| FLOW pairs rising by more than 0.3, before the plane solve and after | 0 of 989 |
+| Water exit pairs with no flow fact | 1265 of 2258 |
+| Stretches water must climb out of by more than 0.3, final levels | 61 (48 with no flow fact) |
+| Of those, climbing out by more than 1 | 18 |
+| Of the 61, already there at entry to the plane solve | 57 (3 made after it, 1 deepened) |
+
+The 61 is a lower bound and some may be real ends of water.
+
+Cause: where there is no flow fact, `bank_levels()` (`orig[n] <= orig[k]`) and `step_rivers()` (`level[b] > level[a]`) read the higher room as upstream, so a rise that is already there is never seen.
+
+The stream of 118771: levels entering the plane solve 27.59 25.19 22.80 20.39 20.39 22.98 18.19 17.88 17.88 16.64 (climbs 2.6 at 118794). Final 118797 and 118795 are 17.05, so it climbs 5.9: `step_rivers()` put 118797 0.1 under its land neighbour 118814 (solved floor 17.16), took 118795 along as joined at the same level, and left 118794 as upstream because it was higher.
 
 ## Handoff / resume
 

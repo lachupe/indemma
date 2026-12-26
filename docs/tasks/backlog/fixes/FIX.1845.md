@@ -22,7 +22,7 @@ assignment: {"session": "a7ee910a-777f-44de-a4ca-93f747924e99", "name": "Bugfixi
 
 Request: <original words and source, including later corrections>
 Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
+Depends on: FIX.1895 (the build of the stream at 118814 needs its flow direction); the 5h passes wait for joint 1225k to land.
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
