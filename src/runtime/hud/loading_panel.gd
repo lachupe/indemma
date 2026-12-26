@@ -49,7 +49,6 @@ var _details_size := Vector2.ZERO
 var summary := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var renderer_footer := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var why := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
-var headings: Dictionary[String, Label] = {}
 var rows: Dictionary[String, Dictionary] = {}
 var _tick: float = 0.0
 var _since_settled: float = -1.0
@@ -130,18 +129,14 @@ func build_details() -> void:
 	why.custom_minimum_size.x = wrap
 	why.visible = false
 	column.add_child(why)
+	column.add_child(HudStyle.rule())
 	var steps := VBoxContainer.new()
 	steps.name = "Steps"
 	steps.add_theme_constant_override("separation", 2)
 	column.add_child(steps)
-	for part: String in [StartupMonitor.LOADING, StartupMonitor.SETTLING]:
-		var heading := HudStyle.text(StartupMonitor.HEADINGS[part].to_upper(), HudStyle.TINY_SIZE, &"text_dim")
-		headings[part] = heading
-		steps.add_child(heading)
-		steps.add_child(HudStyle.rule())
-		for stage: Dictionary in StartupMonitor.STAGES:
-			if stage["part"] == part and str(stage["id"]) != StartupMonitor.RENDERER:
-				add_row(steps, stage, wrap)
+	for stage: Dictionary in StartupMonitor.STAGES:
+		if str(stage["id"]) != StartupMonitor.RENDERER:
+			add_row(steps, stage, wrap)
 	renderer_footer.name = "RendererFooter"
 	renderer_footer.mouse_filter = Control.MOUSE_FILTER_PASS
 	renderer_footer.visible = false
@@ -265,13 +260,9 @@ func refresh() -> void:
 	var loaded: bool = bool(shot["loaded"])
 	var error: String = str(shot["error"])
 	var seconds: float = float(shot["elapsed_ms"]) / 1000.0
-	var remaining: int = StartupMonitor.remaining_ms(shot)
 	_shown = maxf(_shown, StartupMonitor.progress_of(shot))
 	bar.set_value(_shown * 100.0, 100.0)
-	if not settled and remaining >= 0:
-		clock.text = "%d s · %s" % [floori(seconds), StartupMonitor.format_remaining(remaining)]
-	else:
-		clock.text = "%d s" % floori(seconds)
+	clock.text = "%d s" % floori(seconds)
 	var booted: bool = str(shot["stages"][0]["state"]) == "done"
 	if settled:
 		if _since_settled < 0.0:
@@ -289,7 +280,7 @@ func refresh() -> void:
 	else:
 		_since_settled = -1.0
 		HudStyle.tint(line, &"text_dim")
-		summary.text = "%d s elapsed · %s" % [floori(seconds), StartupMonitor.format_remaining(remaining)]
+		summary.text = "%d s elapsed" % floori(seconds)
 		var percent: int = int(floor(_shown * 100.0))
 		if loaded and TypedRead.flag(shot, "world_held", false):
 			title.text = "Preparing the view · %d %%" % percent
@@ -360,19 +351,12 @@ static func row_state_text(step: Dictionary) -> String:
 		"failed":
 			return "failed"
 		"waiting":
-			var typical: int = TypedRead.int_of(step, "typical_ms", 0)
-			if typical >= 1000:
-				return "~%d s" % roundi(float(typical) / 1000.0)
 			return ""
 	var done: int = TypedRead.int_of(step, "done", 0)
 	var total: int = TypedRead.int_of(step, "total", 0)
 	var elapsed: int = TypedRead.int_of(step, "elapsed_ms", 0)
 	if total > 0:
-		var text: String = "%s / %s" % [StartupMonitor.grouped(done), StartupMonitor.grouped(total)]
-		if done > 0 and total > done and elapsed >= 500:
-			var left_ms: int = roundi(float(elapsed) * float(total - done) / float(done))
-			text += " · ~%d s" % maxi(1, ceili(float(left_ms) / 1000.0))
-		return text
+		return "%s / %s" % [StartupMonitor.grouped(done), StartupMonitor.grouped(total)]
 	if done > 0:
 		return "%s · %.1f s" % [StartupMonitor.grouped(done), float(elapsed) / 1000.0]
 	return "%.1f s" % (float(elapsed) / 1000.0)

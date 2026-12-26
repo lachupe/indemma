@@ -84,9 +84,17 @@ func check_synthetic() -> void:
 	check(StartupMonitor.describe({"state": "running", "done": 2500, "elapsed_ms": 1200}) == "2,500 so far · 1.2 s",
 		"a counted step without a total says how many so far")
 	check(StartupMonitor.describe({"state": "waiting"}) == "waiting", "a waiting step says so")
-	check(StartupMonitor.HEADINGS[StartupMonitor.LOADING] == "Loading (you cannot move yet)"
-		and StartupMonitor.HEADINGS[StartupMonitor.SETTLING] == "Settling (you can move; frames may hitch until done)",
-		"the two headings")
+	var order: Array[String] = []
+	for stage: Dictionary in StartupMonitor.STAGES:
+		order.append(str(stage["id"]))
+	var edges_at: int = order.find("edges")
+	var models_at: int = order.find("models")
+	var graphics_at: int = order.find("graphics")
+	var view_at: int = order.find("view")
+	check(edges_at >= 0 and models_at > edges_at and graphics_at > models_at and graphics_at < view_at
+		and order.slice(view_at + 1, order.size() - 1) == ["minimap", "rooms", "tiles", "distant", "mask", "horizon"]
+		and order.back() == StartupMonitor.RENDERER,
+		"STAGES follows startup order: %s" % str(order))
 	for stage: Dictionary in StartupMonitor.STAGES:
 		check(not str(stage["explain"]).is_empty() and not str(stage["name"]).is_empty(), "%s is named and explained" % stage["id"])
 	check(not monitor.settling(), "not settling before the view is open")
@@ -444,8 +452,9 @@ func check_panel() -> void:
 	var screen: Vector2 = root.get_visible_rect().size
 	check(panel.visible and panel.title.text.contains("%") and panel.line.text.begins_with("Reading the map"),
 		"shown once a run starts, its title and the step on the line: %s / %s" % [panel.title.text, panel.line.text])
-	check(panel.clock.text.contains(" s") and panel.clock.text.contains("left") and not panel.details.visible,
-		"the clock shows elapsed and remaining, and the details start closed: %s" % panel.clock.text)
+	check(panel.clock.text.contains(" s") and not panel.clock.text.contains("left")
+		and not panel.clock.text.contains("~") and not panel.details.visible,
+		"the clock shows elapsed seconds only, and the details start closed: %s" % panel.clock.text)
 	check(panel.size.y <= LoadingPanel.LINE + 1.0 and absf(panel.size.x - (screen.x - 2.0 * LoadingPanel.MARGIN)) <= 1.0,
 		"one line across the bottom, full width less its margins: %s in %s" % [str(panel.size), str(screen)])
 	check(absf(panel.get_rect().end.y - (screen.y - LoadingPanel.MARGIN)) <= 1.0
@@ -469,43 +478,40 @@ func check_panel() -> void:
 	check((panel.rows["boot"]["mark"] as Label).text == "–" and (panel.rows["map"]["mark"] as Label).text == "▶"
 		and (panel.rows["rooms"]["mark"] as Label).text == "○",
 		"status marks show skipped, running and waiting")
-	check(not panel.rows["map"].has("short") and (panel.rows["rooms"]["state"] as Label).text == "~3 s",
-		"no inline short clutter; waiting row shows typical estimate: %s" % (panel.rows["rooms"]["state"] as Label).text)
+	check(not panel.rows["map"].has("short") and (panel.rows["rooms"]["state"] as Label).text == "",
+		"no inline short clutter; waiting row shows no estimate: %s" % (panel.rows["rooms"]["state"] as Label).text)
 	check(panel.renderer_footer.visible and panel.renderer_footer.text == "Renderer: Forward+"
 		and panel.renderer_footer.mouse_filter == Control.MOUSE_FILTER_PASS
 		and not panel.renderer_footer.tooltip_text.is_empty(),
 		"renderer sits in a hoverable footer: %s" % panel.renderer_footer.text)
-	check(panel.summary.text.contains("elapsed") and panel.summary.text.contains("left")
+	check(panel.summary.text.contains("elapsed") and not panel.summary.text.contains("left")
+		and not panel.summary.text.contains("~") and not panel.summary.text.contains("estimating")
 		and panel.summary.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART,
-		"summary shows elapsed and ETA with wrapping: %s" % panel.summary.text)
-	var eta_shot: Dictionary = {"settled": false, "stages": [
-		{"id": "map", "state": "running", "done": 50, "total": 100, "elapsed_ms": 2000, "typical_ms": 1000},
-		{"id": "rooms", "state": "waiting", "typical_ms": 3000},
-		{"id": "tiles", "state": "running", "done": 10, "total": 10, "elapsed_ms": 1000, "typical_ms": 8000},
-		{"id": "renderer", "state": "done", "typical_ms": 9999},
-	]}
-	check(StartupMonitor.remaining_ms(eta_shot) == 5000 and StartupMonitor.format_remaining(5000) == "~5 s left",
-		"remaining_ms extrapolates running rate + waiting typical and skips renderer/complete: %d" % StartupMonitor.remaining_ms(eta_shot))
-	check(StartupMonitor.remaining_ms({"settled": true, "stages": eta_shot["stages"]}) == 0
-		and StartupMonitor.format_remaining(0) == "< 1 s left"
-		and StartupMonitor.format_remaining(65000) == "~1m 5s left",
-		"format_remaining covers settled, sub-second and minute ranges")
-	var early_shot: Dictionary = {"settled": false, "stages": [
-		{"id": "map", "state": "running", "done": 1, "total": 100, "elapsed_ms": 100, "typical_ms": 1400},
-	]}
-	check(StartupMonitor.remaining_ms(early_shot) == 1300, "elapsed < 500 uses typical minus elapsed")
-	var cold_shot: Dictionary = {"settled": false, "stages": [
-		{"id": "graphics", "state": "running", "done": 0, "total": 100, "elapsed_ms": 1000, "typical_ms": 1000},
-	]}
-	var cold_uncounted: Dictionary = {"settled": false, "stages": [
-		{"id": "graphics", "state": "running", "done": 0, "total": 0, "elapsed_ms": StartupMonitor.SLOW_MS, "typical_ms": 1000},
-	]}
-	check(StartupMonitor.remaining_ms(cold_shot) == -1 and StartupMonitor.remaining_ms(cold_uncounted) == -1
-		and StartupMonitor.format_remaining(-1) == "estimating…",
-		"cold shader compilation with done == 0 returns estimating")
+		"summary shows elapsed only with wrapping: %s" % panel.summary.text)
+	var steps_box := panel.details.find_child("Steps", true, false) as VBoxContainer
+	var expected_order: Array[String] = []
+	for stage: Dictionary in StartupMonitor.STAGES:
+		if str(stage["id"]) != StartupMonitor.RENDERER:
+			expected_order.append(str(stage["id"]))
+	var shown_order: Array[String] = []
+	var has_step_headings: bool = false
+	if steps_box != null:
+		for child: Node in steps_box.get_children():
+			for step_id: String in panel.rows:
+				if panel.rows[step_id]["frame"] == child:
+					shown_order.append(step_id)
+					break
+	for node: Node in panel.details.find_children("*", "Label", true, false):
+		var label_text: String = (node as Label).text.to_lower()
+		if label_text.contains("you cannot move") or label_text.contains("you can move"):
+			has_step_headings = true
+	check(steps_box != null and steps_box.get_child_count() == expected_order.size() and shown_order == expected_order
+		and not has_step_headings,
+		"details shows one unified Steps list of 16 rows in STAGES order without section headings: %s" % str(shown_order))
 	check(LoadingPanel.status_mark("done") == "✓" and LoadingPanel.status_mark("skipped") == "–" and LoadingPanel.status_mark("failed") == "!"
+		and LoadingPanel.row_state_text({"state": "running", "done": 144, "total": 405, "elapsed_ms": 10000}) == "144 / 405"
 		and LoadingPanel.row_state_text({"state": "running", "done": 12, "total": 0, "elapsed_ms": 1500}) == "12 · 1.5 s",
-		"done/skipped/failed marks and uncounted done progress format cleanly")
+		"done/skipped/failed marks and running progress format without time-left estimates")
 	var opened: Rect2 = panel.details.get_global_rect()
 	check(opened.end.y <= screen.y - WindowPlace.bottom_band() and opened.position.y >= 0.0 and panel.size.y <= LoadingPanel.LINE + 1.0,
 		"as a window of their own above the line, the line still one line: %s" % str(opened))
