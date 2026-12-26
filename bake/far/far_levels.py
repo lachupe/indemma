@@ -48,7 +48,7 @@ HARNESS_BOOT_S = 300
 HARNESS_TILE_S = 60
 MACHINE_KEY = "FAR_TILES"
 AHEAD = 8
-ROUNDS_AHEAD = 4
+ROUNDS_AHEAD = 8
 POLL_S = 0.05
 STOP_S = 20.0
 NEAR_LAND = 3
@@ -272,6 +272,7 @@ class Feed:
         self.left = list(rows)
         self.spent = {"given": 0.0, "made": 0.0}
         self.spoiled = []
+        self.round = None
 
     def cover(self, row):
         return os.path.join(self.folder, "cover_%s.bin" % row.name)
@@ -282,17 +283,26 @@ class Feed:
     def workers(self):
         return pool_size.workers_for(STEP, len(self.rows))
 
-    def pooled(self, what, call, rows, take):
-        started = time.monotonic()
-        workers = self.workers()
-        piece_runner.as_done(call, rows, workers, take, step=STEP, isolate=workers > 1)
-        self.spent[what] += time.monotonic() - started
-
     def give(self):
-        soon = self.left[:max(AHEAD, ROUNDS_AHEAD * self.workers())]
-        wanting = [row for row in soon if not os.path.exists(self.cover(row))]
+        if self.round is not None:
+            if not self.round.over():
+                return
+            self.end_round()
+        waiting = [row for row in self.left if not os.path.exists(self.drawn(row))]
+        soon = waiting[:max(AHEAD, ROUNDS_AHEAD * self.workers())]
+        wanting = [at for at, row in enumerate(soon) if not os.path.exists(self.cover(row))]
         if wanting and 2 * len(wanting) >= len(soon):
-            self.pooled("given", lambda row: row.given(), wanting, lambda row, data: publish(self.cover(row), data))
+            self.round = piece_runner.start(STEP, wanting, lambda at: publish(self.cover(soon[at]), soon[at].given()), self.workers())
+
+    def end_round(self):
+        done, self.round = self.round, None
+        done.take()
+        self.spent["given"] += done.seconds
+
+    def close(self):
+        if self.round is not None:
+            self.round.drop()
+            self.round = None
 
     def reduced(self, row):
         raw = consumed(self.drawn(row))
@@ -311,7 +321,10 @@ class Feed:
             self.left.remove(row)
             os.remove(self.drawn(row))
             os.remove(self.cover(row))
-        self.pooled("made", self.reduced, done, held)
+        started = time.monotonic()
+        workers = self.workers()
+        piece_runner.as_done(self.reduced, done, workers, held, step=STEP, isolate=workers > 1)
+        self.spent["made"] += time.monotonic() - started
 
     def turn(self, driver):
         if driver != self.driver:
@@ -642,13 +655,16 @@ def draw_step(reads, keys, draw, folder, store=None, say=print, plan_only=False,
 
 def draw_rows(draw, feed, say):
     started = time.monotonic()
-    drew, failure = draw(feed)
+    try:
+        drew, failure = draw(feed)
+    finally:
+        feed.close()
     if drew == feed.driver:
         feed.take()
     count = len(feed.rows)
-    spent = time.monotonic() - started - sum(feed.spent.values())
+    spent = time.monotonic() - started - feed.spent["made"]
     say("  far levels: Godot and the card drew %d of %d tiles in %.1f s on %s" % (count - len(feed.left), count, spent, drew or "no driver"))
-    say("  far levels: %d near inputs worked out in %.1f s" % (sum(row.given is not None for row in feed.rows), feed.spent["given"]))
+    say("  far levels: %d near inputs worked out at the same time in %.1f s" % (sum(row.given is not None for row in feed.rows), feed.spent["given"]))
     say("  far levels: %d drawn tiles compressed in %.1f s" % (count - len(feed.left), feed.spent["made"]))
     if drew != feed.driver:
         failure = "it drew on %s, the run was planned on %s, so none of its tiles is kept" % (drew or "no driver", feed.driver)

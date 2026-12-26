@@ -1,9 +1,21 @@
+import os
+import time
 import zlib
 
 import numpy as np
 
 from bake.far import far_levels as fl
 from bake.far import land_drawn
+
+
+def given_to(feed, row, seconds=60.0):
+    end = time.monotonic() + seconds
+    feed.give()
+    while not os.path.exists(feed.cover(row)):
+        if time.monotonic() > end:
+            raise TimeoutError("no input for %s" % row.name)
+        time.sleep(0.01)
+        feed.give()
 
 
 class Drawer:
@@ -34,7 +46,7 @@ class Drawer:
     def __call__(self, feed):
         self.calls.append([row.key for row in feed.rows])
         for at, row in enumerate(feed.rows[:self.most]):
-            feed.give()
+            given_to(feed, row)
             given = zlib.decompress(fl.consumed(feed.cover(row)))
             fl.publish(feed.drawn(row), self.picture(row, given))
             if at % fl.AHEAD == fl.AHEAD - 1 and self.drew == feed.driver:

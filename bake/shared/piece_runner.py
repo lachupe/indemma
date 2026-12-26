@@ -194,6 +194,7 @@ class Pending:
         if not self.keys or in_worker() or (not isolate and (workers <= 1 or len(self.keys) < MIN_KEYS)):
             self.values = [fn(k) for k in self.keys]
             self.workers = 1
+            self.seconds = time.time() - self.t0
             return
         self.workers = workers = min(workers, workers_for(step, len(self.keys), want=workers))
         chunks = chunks_of(self.keys, workers)
@@ -209,8 +210,17 @@ class Pending:
             raise
         self.closed = weakref.finalize(self, _closed, self.pool, promise)
 
+    def over(self):
+        """Whether take() would wait for no worker."""
+        return self.values is not None or all(future.done() for future in self.futures)
+
+    def drop(self):
+        """Ends the run without its values: what no worker has begun is not begun."""
+        if self.pool is not None:
+            self.closed()
+
     def take(self):
-        """{key: fn(key)} in the keys' order."""
+        """{key: fn(key)} in the keys' order. `seconds`: how long the run took, from start() to its values."""
         peak = 0
         if self.values is None:
             try:
@@ -220,7 +230,8 @@ class Pending:
             self.values = [v for part, _ in parts for v in part]
             peak = max((mb for _, mb in parts), default=0)
             note_peak(self.step, peak)
-        RUNS.append((self.step, len(self.keys), self.workers, time.time() - self.t0, peak))
+            self.seconds = time.time() - self.t0
+        RUNS.append((self.step, len(self.keys), self.workers, self.seconds, peak))
         return dict(zip(self.keys, self.values))
 
 

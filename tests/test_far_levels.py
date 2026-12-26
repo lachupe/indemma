@@ -1,10 +1,12 @@
 import glob
 import json
+import multiprocessing
 import os
 import re
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -18,7 +20,7 @@ from bake.surface import cover_field as cf, land_table
 from bake.far import far_levels as fl, far_levels_file as flf, far_packed
 from bake.shared import keyed_table, manifest, pool_size, tile_pieces  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
-from far_draw_fake import Drawer, built, packet  # noqa: E402
+from far_draw_fake import Drawer, built, given_to, packet  # noqa: E402
 
 SMALL = (flf.level(32, 8, 2, 2), flf.level(64, 8, 2, 2))
 BOX = {"west": -23, "east": 46, "north": 9, "south": -44}
@@ -545,21 +547,38 @@ class FarLevels(unittest.TestCase):
 
     def test_inputs_are_given_in_full_rounds_and_the_next_tile_always_has_its_own(self):
         rows = [fl.Row(n, "row_%d" % n, {}, 1, lambda: b"given", lambda raw: raw, lambda data: None) for n in range(100)]
-        rounds = []
-        with tempfile.TemporaryDirectory() as folder, workers(12):
-            feed = fl.Feed(folder, rows, "test driver")
+        rounds, start = [], fl.piece_runner.start
 
-            def pooled(what, call, given, take):
-                rounds.append(len(given))
-                for row in given:
-                    take(row, call(row))
-            with mock.patch.object(feed, "pooled", pooled):
-                for row in rows:
-                    feed.give()
-                    self.assertTrue(os.path.exists(feed.cover(row)), row.name)
-                    feed.left.remove(row)
+        def started(step, keys, fn, workers):
+            rounds.append(len(keys))
+            return start(step, keys, fn, workers)
+        with tempfile.TemporaryDirectory() as folder, workers(3), mock.patch.object(fl.piece_runner, "start", started):
+            feed = fl.Feed(folder, rows, "test driver")
+            for row in rows:
+                given_to(feed, row)
+                feed.left.remove(row)
+            feed.close()
         self.assertEqual(sum(rounds), len(rows))
-        self.assertGreaterEqual(min(rounds[:-1]), 24)
+        self.assertGreaterEqual(min(rounds[:-1]), 12)
+
+    def test_a_fault_in_an_input_ends_the_drawing(self):
+        def fault():
+            raise ValueError("no such input")
+        rows = [fl.Row(n, "row_%d" % n, {}, 1, fault, lambda raw: raw, lambda data: None) for n in range(20)]
+        with tempfile.TemporaryDirectory() as folder, workers(3):
+            feed = fl.Feed(folder, rows, "test driver")
+            with self.assertRaisesRegex(ValueError, "no such input"):
+                given_to(feed, rows[0])
+            feed.close()
+
+    def test_a_closed_feed_leaves_no_worker(self):
+        rows = [fl.Row(n, "row_%d" % n, {}, 1, lambda: time.sleep(0.05) or b"given", lambda raw: raw, lambda data: None) for n in range(40)]
+        with tempfile.TemporaryDirectory() as folder, workers(3):
+            feed = fl.Feed(folder, rows, "test driver")
+            feed.give()
+            feed.close()
+            self.assertEqual(multiprocessing.active_children(), [])
+            self.assertLess(len(os.listdir(folder)), 24)
 
     def test_the_packed_tiles_read_back_through_the_format(self):
         blobs = self.base_blobs
