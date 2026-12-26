@@ -6,16 +6,17 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing laptop"
-stage: "in-progress"
-branch: "claude/fix-1757-1792-fronts-0f35dd"
-worktree: "fix-1757-1792-fronts-0f35dd"
-assignment: {"session": "02145e90-a40a-4b1b-9bf0-f117c511578b", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1757-1792-fronts-0f35dd", "branch": "claude/fix-1757-1792-fronts-0f35dd", "started": "2026-12-26T08:29:00Z"}
 verification: {"test": "tests/test_auto_display.py: a settlement drawn as its model on a fitted footprint is centred on its way"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests/test_auto_display.py"
 deep_check: "pictures of 14094 and 117802 from above after the bake"
-implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "Bugfixing laptop"]
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "36a5b42962", "verdict": "land", "check": ["test_auto_display.py", "auto_display_smoke"], "remaining": "visible only after a bake (3l, 6e, 6w, 8, 8s): pictures of 14094 and 117802; Lorien 21821 north is a hand placement (FIX.1783)", "source": "independent review 2026-12-26; 117802's reason is on the ticket (it is not turned)", "topic": {}, "recorded_by": "02145e90-a40a-4b1b-9bf0-f117c511578b"}
+implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "handed-over"
+branch: "fix/bugfixing-laptop-1226"
+worktree: "mume3d"
+stage_note: "Handed to Bake maintenance for the next bake: fix/bugfixing-laptop-1226 @ a807a710be9a8b9149f504a6cdc4ad3d9f3f6072, landing gate passed."
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226", "started": "2026-12-26T11:00:48Z"}
 ---
 
 # FIX.1757 — The village model at 14094 east stands on the room's corner, 8 units beside its road
