@@ -783,6 +783,90 @@ class GodotSlot(unittest.TestCase):
         self.assertIn("code=124", lines[1])
         self.assertRegex(lines[2], r"ran=- code=75 .* granted=- .* cmd=tests/some_smoke.gd$")
 
+    def signal_running_command(self, number, *flags):
+        pids = self.root / "child-pids"
+        pids.unlink(missing_ok=True)
+        body = 'setsid sleep 10 & child=$!; printf "%s %s\\n" "$$" "$child" > "$1"; wait "$child"'
+        timeout = "20" if number == signal.SIGTERM else "0"
+        run = self.start(*flags, "sh", "-c", body, "child", str(pids), GODOT_SLOT_TIMEOUT=timeout, GODOT_SLOT_TIMEOUT_MAX="0")
+        deadline = time.time() + 10
+        while time.time() < deadline:
+            if pids.exists() and len(pids.read_text().split()) == 2:
+                break
+            time.sleep(0.02)
+        else:
+            self.fail("command never wrote its child PID")
+        children = [int(pid) for pid in pids.read_text().split()]
+
+        def running(pid):
+            try:
+                return Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1][0] not in "ZX"
+            except FileNotFoundError:
+                return False
+
+        try:
+            deadline = time.time() + 5
+            while os.getsid(children[-1]) != children[-1]:
+                self.assertLess(time.time(), deadline, "the descendant never started its separate session")
+                time.sleep(0.02)
+            run.send_signal(number)
+            self.finish(run, within=10)
+            deadline = time.time() + 3
+            while time.time() < deadline and any(running(pid) for pid in children):
+                time.sleep(0.02)
+            self.assertFalse(any(running(pid) for pid in children), "the signalled wrapper left commands running")
+            self.assertEqual(run.returncode, 128 + number)
+            self.assertEqual(list((self.root / "run-records").glob(f"{run.pid}-*.json")), [])
+            self.assertEqual(list((self.slots / "queue").glob(f".peak.{run.pid}")), [])
+            return run
+        finally:
+            for pid in children:
+                if running(pid):
+                    os.kill(pid, signal.SIGKILL)
+
+    def test_a_signalled_slot_stops_its_command_and_cleans_the_run(self):
+        self.limit(1)
+        unrelated = subprocess.Popen(["sleep", "40"], start_new_session=True)
+        self.started.append(unrelated)
+        for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            with self.subTest(signal=number):
+                self.signal_running_command(number)
+                self.assertIsNone(unrelated.poll(), "the slot supervisor stopped an unrelated process")
+                self.assertIn(f"code={128 + number}", (self.slots / "runs.log").read_text().splitlines()[-1])
+                following = self.start("true")
+                self.finish(following)
+                self.assertEqual(following.returncode, 0)
+
+    def test_a_signalled_package_stops_its_command_and_cleans_the_mark(self):
+        for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            with self.subTest(signal=number):
+                self.signal_running_command(number, "--package=pkg")
+                self.assertFalse((self.slots / "package").exists())
+                self.assertEqual(self.status().returncode, 1)
+                following = self.start("--package=next", "true")
+                self.finish(following)
+                self.assertEqual(following.returncode, 0)
+
+    def test_an_interrupted_package_waiter_leaves_the_live_package_alone(self):
+        first = self.package_up()
+        record = (self.slots / "package").read_text()
+        waiting = self.start("--package=next", "true")
+        self.until_waiting_for(waiting, "package pkg")
+        waiting.terminate()
+        self.finish(waiting, within=10)
+        self.assertEqual(waiting.returncode, 143)
+        self.assertIsNone(first.poll())
+        self.assertEqual((self.slots / "package").read_text(), record)
+        self.assertEqual(list((self.root / "run-records").glob(f"{waiting.pid}-*.json")), [])
+        first.terminate()
+        self.finish(first, within=10)
+
+    def test_supervised_commands_keep_the_callers_input(self):
+        for flags in ((), ("--package=pkg",)):
+            run = subprocess.run([HELPER, *flags, "cat"], env=self.env, cwd=self.root, input="input to command\n",
+                                 text=True, capture_output=True, timeout=10)
+            self.assertEqual((run.returncode, run.stdout), (0, "input to command\n"), run.stderr)
+
     @unittest.skipUnless(shutil.which("choom"), "no choom (util-linux) here")
     def test_the_runs_log_holds_the_most_memory_the_command_took(self):
         """PERF.51 slot rule B: peak= is the largest resident set of the command's processes, in MB."""
@@ -1487,6 +1571,22 @@ class GodotSlot(unittest.TestCase):
         self.assertIn("HANG: stopped", (self.slots / "runs.log").read_text())
         package.kill()
 
+    def test_a_waiting_package_targets_the_command_and_not_its_older_lease_heartbeat(self):
+        self.limit(1)
+        boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+        (self.slots / "machine-lease.json").write_text(json.dumps({"package": "pkg", "who": "fixture", "why": "test",
+                                                                  "since": time.time(), "boot": boot}))
+        job = self.marked("hung", 40, MACHINE_LEASE="pkg", GODOT_SLOT_TIMEOUT_MAX="100000")
+        self.until_logged("hung", "start")
+        time.sleep(2.1)
+        package = self.package_up()
+        mine = self.marked("pkgjob", 0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_TIMEOUT_MAX="1", GODOT_SLOT_WAIT="5")
+        self.finish(job, mine, within=10)
+        self.assertEqual(job.returncode, 143, job.stderr.read())
+        self.assertEqual(mine.returncode, 0, mine.stderr.read())
+        package.terminate()
+        self.finish(package, within=10)
+
     def test_a_waiting_package_leaves_a_young_light_job_alone(self):
         self.limit(1)
         release = self.release_file("young-release")
@@ -1525,8 +1625,12 @@ class GodotSlot(unittest.TestCase):
 
     def test_a_waiting_package_stops_an_exclusive_waiter_that_holds_slots(self):
         self.limit(1)
-        holder = subprocess.Popen(["bash", "-c", f'exec 9>> "{self.slots}/slot.0"; flock -n 9; exec -a "godot_slot.sh --exclusive fake" sleep 40'],
-                                  env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        fake = self.bin / "godot_slot.sh"
+        fake.write_text('#!/usr/bin/env bash\nexec 9>> "$2"; flock -n 9; read -r -t 40\n')
+        fake.chmod(0o755)
+        holder = subprocess.Popen([str(fake), "--exclusive", str(self.slots / "slot.0")], env=self.env, stdin=subprocess.PIPE,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        self.addCleanup(holder.stdin.close)
         self.started.append(holder)
         self.until_locked(self.slots / "slot.0")
         package = self.package_up()

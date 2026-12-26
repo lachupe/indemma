@@ -156,6 +156,34 @@ if (( $# && ! show_limit && ! package_status )) && [[ "${GODOT_SLOT_HELD:-}" =~ 
   fi
 fi
 
+supervisor=(python3 -I "$(dirname "$0")/lib/peak_rss.py")
+active_child="" active_at="" stop_code=0
+request_stop() {
+  (( stop_code )) || stop_code="$1"
+  if [[ -n "$active_at" && "$(proc_start "$active_child")" == "$active_at" && "$(proc_parent "$active_child")" == "$$" ]]; then
+    kill -TERM "$active_child" 2>/dev/null || true
+  fi
+}
+watch_signals() {
+  trap 'request_stop 143' TERM
+  trap 'request_stop 130' INT
+  trap 'request_stop 129' HUP
+}
+supervise() {
+  (( ! stop_code )) || return "$stop_code"
+  local code
+  "${supervisor[@]}" "$@" <&0 & active_child=$!
+  active_at="$(proc_start "$active_child")"
+  (( ! stop_code )) || request_stop "$stop_code"
+  while true; do
+    wait "$active_child"; code=$?
+    [[ -n "$active_at" && "$(proc_start "$active_child")" == "$active_at" ]] || break
+  done
+  active_child="" active_at=""
+  (( ! stop_code )) || return "$stop_code"
+  return "$code"
+}
+
 package_file="$dir/package" package_mark="$dir/package.live" pkg_pid="" pkg_name=""
 package_live() {
   local probe at
@@ -200,18 +228,27 @@ if [[ -n "$package_wait" ]]; then
   (( $# )) || exit 0
 fi
 if [[ -n "$package" ]]; then
+  package_owned=0
+  package_cleanup() {
+    (( ! package_owned )) || rm -f "$package_file"
+    rm -f "$package_file.$$"
+    run_record ended
+  }
+  trap package_cleanup EXIT
+  watch_signals
   exec {package_lock}>> "$package_mark" || exit 1
   if ! flock -x -n "$package_lock"; then
     { read -r pkg_pid _ pkg_name < "$package_file"; } 2>/dev/null
     echo "godot_slot.sh: package ${pkg_name:-?} runs (pid ${pkg_pid:-?}); $package waits for its end" >&2
     run_record asked --kind=package "--name=$package" "--for=package ${pkg_name:-?}"
-    flock -x "$package_lock" || exit 1
+    supervise "" -- flock -x "$package_lock" || exit "$?"
   fi
+  (( ! stop_code )) || exit "$stop_code"
+  package_owned=1
   echo "$$ $(proc_start $$) $package" > "$package_file.$$" && mv "$package_file.$$" "$package_file" || exit 1
-  trap 'rm -f "$package_file"' EXIT
   run_record started --kind=package "--name=$package"
   lease_beat "$package"
-  GODOT_SLOT_PACKAGE=$$ "$@" {package_lock}>&-
+  supervise "" -- env GODOT_SLOT_PACKAGE="$$" "$@" {package_lock}>&-
   code=$?
   if [[ -e "$lease_file" ]] && python3 -B "$(dirname "$0")/machine_lease.py" holds "$package"; then python3 -B "$(dirname "$0")/machine_lease.py" renew "$package"; fi
   exit "$code"
@@ -291,11 +328,7 @@ if [[ "$godot_gb" != 0 ]] && (( ! exclusive )) && command -v python3 > /dev/null
   charge_gb="$(python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" charge "$peaks_record" "$what" "$godot_gb" 2>/dev/null)"
   [[ "$charge_gb" =~ ^[0-9]+(\.[0-9]+)?$ ]] || charge_gb="$godot_gb"
 fi
-# PERF.51 slot rule B: the most memory the command held, in KB, into this file (tools/lib/peak_rss.py); record() writes it.
 peak_file="$dir/queue/.peak.$$"
-peak=()
-command -v python3 > /dev/null 2>&1 && [[ -f "$(dirname "$0")/lib/peak_rss.py" ]] \
-  && peak=(python3 -I "$(dirname "$0")/lib/peak_rss.py" "$peak_file" --)
 # The cores below the machine's top frequency, as a taskset list; nothing where they are all alike or cannot be read.
 slow_cpus() {
   local c f top=0 list=""
@@ -343,8 +376,8 @@ run() {
   # FIX.827: in the machine's one work slice, and lowered while the user plays (tools/lib/machine.sh work_slice_prepare, work_priority).
   work_slice_prepare
   work_priority
-  if [[ "$limit" == 0 ]]; then "${work_wrap[@]}" "${peak[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" "$@"
-  else "${work_wrap[@]}" "${peak[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" timeout -k 30 "$limit" "$@"; fi
+  if [[ "$limit" == 0 ]]; then supervise "$peak_file" -- "${work_wrap[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" "$@"
+  else supervise "$peak_file" -- "${work_wrap[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" timeout -k 30 "$limit" "$@"; fi
 }
 load_ok() { awk -v max="$max_load" '{ exit !(max == 0 || $1 < max) }' /proc/loadavg 2>/dev/null; }
 mem_ok() { awk -v min="$min_mem_gb" '/^MemAvailable:/ { exit !($2 >= min * 1048576) }' "$meminfo" 2>/dev/null; }
@@ -442,24 +475,38 @@ stop_hangs() {
   (( member )) || return 0
   (( SECONDS - last_hang_look >= 10 )) || return 0
   last_hang_look=$SECONDS
-  local pid args kids age env reason target what line seen=" "
+  local pid args command_pid command_at age env reason target target_at wrapper_at what line child child_at children word argv child_argv seen=" "
   for pid in $(fuser "$dir"/slot.* 2>/dev/null); do
     pid="${pid//[^0-9]/}"
     [[ -n "$pid" && "$pid" != "$$" && "$seen" != *" $pid "* ]] || continue
     seen+="$pid "
-    args="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)"
-    [[ "$args" == *godot_slot.sh* ]] || continue
-    env="$(tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null)"
+    wrapper_at="$(born "$pid")"
+    [[ -n "$wrapper_at" ]] || continue
+    { mapfile -d '' -t argv < "/proc/$pid/cmdline"; } 2>/dev/null || continue
+    [[ "${argv[1]:-}" == */godot_slot.sh || "${argv[1]:-}" == godot_slot.sh ]] || continue
+    args="${argv[*]} "
+    env="$(tr '\0' '\n' 2>/dev/null < "/proc/$pid/environ")"
     env=$'\n'"$env"$'\n'
     [[ "$env" == *$'\nGODOT_SLOT_PACKAGE='"$pkg_pid"$'\n'* || "$env" == *$'\nGODOT_SLOT_UNCAPPED=1\n'* ]] && continue
-    kids="$(pgrep -o -P "$pid")"
+    children="$(pgrep -P "$pid")"
+    command_pid="" command_at=""
+    for child in $children; do
+      child_at="$(born "$child")"
+      [[ -n "$child_at" ]] || continue
+      { mapfile -d '' -t child_argv < "/proc/$child/cmdline"; } 2>/dev/null || continue
+      for word in "${child_argv[@]}"; do
+        [[ "$word" == "$dir/queue/.peak.$pid" ]] && { command_pid="$child"; command_at="$child_at"; break 2; }
+      done
+    done
     age=""
-    [[ -n "$kids" ]] && age="$(ps -o etimes= -p "$kids" 2>/dev/null | tr -d ' ')"
+    [[ -n "$command_pid" ]] && age="$(ps -o etimes= -p "$command_pid" 2>/dev/null | tr -d ' ')"
     reason=""
-    if [[ "$args" == *--exclusive* && -z "$kids" ]]; then reason="an --exclusive waiter holding slots"
-    elif (( cap_us > 0 )) && [[ "$age" =~ ^[0-9]+$ ]] && (( age * 1000000 > cap_us )) && [[ -n "$kids" ]]; then reason="a job running ${age} s, over the ${cap} s cap"; fi
+    if [[ "$args" == *--exclusive* && -z "$children" ]]; then reason="an --exclusive waiter holding slots"
+    elif (( cap_us > 0 )) && [[ "$age" =~ ^[0-9]+$ ]] && (( age * 1000000 > cap_us )) && [[ -n "$command_pid" ]]; then reason="a job running ${age} s, over the ${cap} s cap"; fi
     [[ -n "$reason" ]] || continue
-    target="${kids:-$pid}"
+    target="${command_pid:-$pid}" target_at="${command_at:-$wrapper_at}"
+    [[ "$(born "$pid")" == "$wrapper_at" && "$(born "$target")" == "$target_at" ]] || continue
+    [[ -z "$command_pid" || "$(proc_parent "$command_pid")" == "$pid" ]] || continue
     kill -TERM "$target" 2>/dev/null || continue
     what="${args#*godot_slot.sh }"
     line="HANG: stopped pid $pid (${what:0:80}), $reason, for package $pkg_name ($(date +%H:%M))"
@@ -625,11 +672,16 @@ tell_slot_wait() {
 micros
 asked=$now
 started_s=$EPOCHSECONDS
-(( inside )) || take_ticket
-trap 'forget_too_big; rm -f "$ticket" "$dir/queue/.new.$$"' EXIT
+slot_cleanup() {
+  forget_too_big
+  rm -f "$ticket" "$dir/queue/.new.$$" "$peak_file"
+  run_record ended
+}
+trap slot_cleanup EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
 trap 'exit 129' HUP
+(( inside )) || take_ticket
 said=$SECONDS
 while true; do
   if (( ! inside && ! user_exclusive )) && lease_refuses; then
@@ -694,7 +746,7 @@ done
 forget_too_big
 (( ! member || exclusive )) || rm -f "$package_starved"
 rm -f "$ticket"
-trap - EXIT TERM INT HUP
+watch_signals
 waited="$(seconds_since "$asked")"
 started_s=$EPOCHSECONDS
 micros
@@ -710,5 +762,4 @@ code=$?
 ran="$(seconds_since "$began")"
 record "$code"
 [[ -z "${MACHINE_LEASE:-}" ]] || lease_refuses || true
-run_record ended
 exit "$code"
