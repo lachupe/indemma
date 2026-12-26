@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"test": "test_water_bake.py"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of low banks before and after"
+implementers: ["Bugfixing laptop", "a7ee910a-777f-44de-a4ca-93f747924e99"]
+stage: "in-progress"
+branch: "claude/fix-1845-1842-river-banks-fed486"
+worktree: "fix-1845-1842-river-banks-fed486"
+assignment: {"session": "a7ee910a-777f-44de-a4ca-93f747924e99", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1845-1842-river-banks-fed486", "branch": "claude/fix-1845-1842-river-banks-fed486", "started": "2026-12-26T11:11:18Z"}
 ---
 
 # FIX.1845 — Plain 118814 lies 8 under the stream 118771 that shares its side
