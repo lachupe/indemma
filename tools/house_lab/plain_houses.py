@@ -84,7 +84,7 @@ def openings(design: kit_house.Design, kind: dict, rooms: dict) -> tuple[Opening
                 at = snapped((lo + hi) / 2)
                 out.append(Opening(held.key, side, at, "door", door.length, f"way:{face}:{cell[0]}{cell[1]}"))
                 free = [(lo + corner, at - door.length / 2), (at + door.length / 2, hi - corner)]
-            if kind["windows"] == 0 or (kind["windows"] == 1 and face == "back" and face not in design.cells[cell]):
+            if cell in design.blind or kind["windows"] == 0 or (kind["windows"] == 1 and face == "back" and face not in design.cells[cell]):
                 continue
             out += [Opening(held.key, side, at, "window", window.length, f"win:{face}:{cell[0]}{cell[1]}:{i}") for i, at in enumerate(seats(free, window.length))]
     return tuple(out)
@@ -102,6 +102,7 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     body = tuple(q(str(v)) for v in (sorted(kind["body"], reverse=wide > deep) if wide != deep else kind["body"]))
     rooms = body_rooms(design, body)
     upper = tuple(replace(r, key=r.key + "u", storey=1) for r in rooms.values() if kind.get("storeys", 1) > 1)
+    blind = {rooms[cell].key + "u" for cell in design.blind}
     size = (max(r.x1 for r in rooms.values()), max(r.z1 for r in rooms.values()))
     shared = tuple(Shared(rooms[cell].key, rooms[other].key, "open", source="one house")
                    for cell in rooms for other in ((cell[0] + 1, cell[1]), (cell[0], cell[1] + 1)) if other in rooms)
@@ -110,7 +111,8 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     along = size[0] if ridge == "x" else size[1]
     chimney = (along - q("2.2"), size[1 if ridge == "x" else 0] / 2 - q("1.6"))
     return plan.Fixture(
-        design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared, (*openings(design, kind, rooms), *lookouts(upper)), size, ridge,
+        design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared,
+        (*openings(design, kind, rooms), *lookouts(tuple(r for r in upper if r.key not in blind))), size, ridge,
         chimney=(chimney if ridge == "x" else chimney[::-1]) if kind["chimney"] else None,
         family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering),
         face=Face(pattern="" if dress["infill"] == "stone" else kind["pattern"], infill=dress["infill"], paint=dress["paint"],

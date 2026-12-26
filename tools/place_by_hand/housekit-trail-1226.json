@@ -1,0 +1,25 @@
+{
+ "name": "housekit-trail-1226",
+ "who": "the user, 2026-12-26 (FEAT.633: \"And keep going for all of the places, in parallel. What about single small places, huts, farms, villages?\")",
+ "rooms": [
+  {
+   "room": "map:17287",
+   "frame": "space:trail-to-a-farm",
+   "evidence": "17287 A Thatched-roofed House: \"this small room\", \"a small fireplace\", \"the angled ceiling is supported by several logs that serve as rafters, supporting sheets of dry, matted straw\". One fitted timber cottage, thatch, chimney, one front on its south way. Room, floor, exits and the surrounding miniature stay where they are.",
+   "fields": {
+    "house_model": "res://data/house_kit/plain/cottage-plank-kept-0.0.front.json",
+    "note": "FEAT.633 (the user, 2026-12-26: \"And keep going for all of the places, in parallel. What about single small places, huts, farms, villages?\"): fitted timber and thatch plan for 17287's explicitly thatched small house and fireplace, with its south door."
+   }
+  },
+  {
+   "room": "map:17289",
+   "frame": "space:trail-to-a-farm",
+   "evidence": "17289 A Storing Hut: \"Shadows dwell inside this small, windowless shack that is obviously used for storage\". One fitted windowless timber hut with one front on its west way. Room, floor, exits and the surrounding miniature stay where they are.",
+   "fields": {
+    "house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.blind.front.json",
+    "note": "FEAT.633 (the user, 2026-12-26: \"And keep going for all of the places, in parallel. What about single small places, huts, farms, villages?\"): fitted windowless storage hut for 17289 with its west door."
+   }
+  }
+ ],
+ "watch": [17288, 17290]
+}

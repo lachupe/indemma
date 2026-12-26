@@ -39,6 +39,13 @@ class Designs(unittest.TestCase):
         for name in STORED:
             self.assertEqual(kit_house.Design.read(name).name, name)
 
+    def test_a_windowless_cell_keeps_its_door_and_no_windows(self):
+        plain = kit_house.Design("hut", "plank", "kept", {(0, 0): ("front",)})
+        blind = kit_house.Design("hut", "plank", "kept", {(0, 0): ("front",)}, blind=frozenset({(0, 0)}))
+        self.assertEqual(kit_house.Design.read(blind.name), blind)
+        self.assertTrue(any(o.kind == "window" for o in plain_houses.fixture_of(plain).openings))
+        self.assertEqual([(o.side, o.kind) for o in plain_houses.fixture_of(blind).openings], [("south", "door")])
+
     def test_every_word_of_the_kinds_names_something_that_is_there(self):
         table = kit_house.kinds()
         self.assertLessEqual(set(table["looks"].values()), set(table["types"]))
