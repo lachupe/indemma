@@ -720,11 +720,13 @@ def banked(name: str) -> Maker:
     made = Maker(name)
 
     def far(x):
-        if x > -1.0:
+        if x > -1.0 or x < -7.5:
             return FLOOD
+        if x < -6.5:
+            return 0.3 + (FLOOD - 0.3) * (-6.5 - x)
         return 0.3 + wander(x, 0.6) if x < -3.0 else 0.3 + (FLOOD - 0.3) * (x + 3.0) / 2.0
 
-    flooded(made, [*np.linspace(-FLOOD, -3.0, 7), -2.5, -2.0, -1.5, -1.0, *np.linspace(0.5, FLOOD, 6)], lambda x: -FLOOD, far, level, (never, lambda x: x < -1.0))
+    flooded(made, [-FLOOD, -7.5, -7.2, -6.85, -6.5, *np.linspace(-5.8, -3.0, 5), -2.5, -2.0, -1.5, -1.0, *np.linspace(0.5, FLOOD, 6)], lambda x: -FLOOD, far, level, (never, lambda x: -7.5 < x < -1.0))
     return made
 
 
