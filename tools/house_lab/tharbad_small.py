@@ -10,15 +10,19 @@ from pathlib import Path
 
 import numpy as np
 
-from bake.shared import channel
+from bake.shared import channel, map_seed
 from bake.sockets.curtain_walls import ring_edges
 from tools.blender import glb_share_picture
-from tools.house_lab.havens_small import MeshBuilder, anchor_val
+from tools.house_lab import tharbad_river_bank as river
+from tools.house_lab.havens_small import MeshBuilder, anchor_val, srgb_hex
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/house_parts/small_towns"
 WORLD = ROOT / "data/world"
 GEMS = ROOT / "data/overlays/gems_hand.json"
+KIT = ROOT / "data/house_kit"
+MAP = ROOT / "data/map"
+PIECES = ROOT / "data/props/imported_pieces.json"
 FRAME = "space:tharbad"
 PIECE = "tharbad_small"
 RING = ((-15, 16), (0, 16), (0, 28.94), (13, 28.94), (13, 31.4), (16.8, 31.4), (16.8, 0), (-15, 0))
@@ -43,6 +47,57 @@ def gem_row() -> dict:
     return next(row for row in json.loads(GEMS.read_text())["gems"] if row["id"] == "gem.tharbad")
 
 
+def street_buildings(rooms: dict) -> list[dict]:
+    plots = json.loads((KIT / "street_plots.json").read_text())
+    designs = json.loads((KIT / "ring_houses.json").read_text())
+    seed = {room.key: room for room in map_seed.read_cached(MAP).rooms}
+    offsets = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
+    buildings = []
+    for key, plot in sorted(plots.items()):
+        if plot["frame"] != FRAME:
+            continue
+        owner = seed[key]
+        rid = str(owner.id)
+        x, y, width, depth, level, height, *_ = rooms[rid]
+        side = plot["side"]
+        if (width, depth, level, height) != (1, 1, 0, 0) or any(exit.dir == side and exit.to for exit in owner.exits):
+            raise ValueError(f"street plot on ineligible room {key}")
+        dx, dy = offsets[side]
+        rect = [x + dx, y + dy, x + dx + width, y + dy + depth]
+        for room in rooms.values():
+            rx, ry, rw, rd, level = room[:5]
+            if -1 <= level <= 2 and gap(rect, (rx, ry, rx + rw, ry + rd)):
+                raise ValueError(f"occupied street plot {key}")
+        design = designs[plot["design"]]
+        placements = design["placements"]
+        gables = [p for p in placements if p["part"] == "gable"]
+        gable = gables[0]
+        roof = next(p for p in placements if p["part"] == "roof_plane")
+        eave = gable["origin"][1] - gable["size"][1] / 2
+        ridge = gable["origin"][1] + gable["size"][1] / 2
+        exterior = {"wall": gable["colour"], "roof": roof["colour"], "eave": eave, "ridge": ridge,
+                    "along_x": gables[0]["origin"][0] != gables[1]["origin"][0],
+                    "windows": [p for p in placements if p["part"] in ("shutter", "blind_glass")]}
+        buildings.append({"rooms": [rid], "rect": rect, "street_plot": key, "design": plot["design"], "exterior": exterior})
+    return buildings
+
+
+def river_buildings(rooms: dict) -> list[dict]:
+    pieces = json.loads(PIECES.read_text())["pieces"]
+    seed = {room.key: room for room in map_seed.read_cached(MAP).rooms}
+    buildings = []
+    for row in json.loads(GEMS.read_text())["gems"]:
+        piece = row.get("piece", "")
+        if piece not in ("tharbad_river_wide_front", "tharbad_river_narrow_front"):
+            continue
+        rid = str(seed[next(iter(row["rooms"]))].id)
+        x, _, width, *_ = rooms[rid]
+        buildings.append({"key": row["id"], "room": rid, "span": [x, x + width],
+                          "at": row["at"], "width": pieces[piece]["width"],
+                          "broad": piece == "tharbad_river_wide_front"})
+    return buildings
+
+
 def read_town(world: Path) -> dict:
     with gzip.open(world / "edges.json.gz", "rt") as stream:
         data = json.load(stream)
@@ -60,13 +115,15 @@ def read_town(world: Path) -> dict:
     bridges = {rid: rooms[rid][:4] for rid in ("11530", "11526")}
     yard = rooms["11509"][:4]
     buildings.append({"rooms": ["11567"], "rect": [yard[0], yard[1] + yard[3], yard[0] + yard[2], yard[1] + 2 * yard[3]]})
-    return {"buildings": buildings, "bridges": bridges}
+    buildings.extend(street_buildings(rooms))
+    return {"buildings": buildings, "bridges": bridges, "river_buildings": river_buildings(rooms)}
 
 
 def fingerprint(town: dict, gem: dict) -> str:
     source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
     payload = json.dumps({"town": town, "waterway": gem["waterway"], "exits": gem["exits"], "size": gem["size"]}, sort_keys=True).encode()
-    return hashlib.sha256(source + payload).hexdigest()
+    river_source = Path(river.__file__).read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(source + river_source + payload).hexdigest()
 
 
 def gap(a, b) -> bool:
@@ -137,14 +194,50 @@ def roads(town: dict, gem: dict) -> list[tuple[float, ...]]:
 
 
 
+def bank_edge(waterway: dict, east: float, sign: int, margin: float) -> float:
+    crossings = [a[1] + (b[1] - a[1]) * (east - a[0]) / (b[0] - a[0])
+                 for a, b in itertools.pairwise(waterway["path"]) if min(a[0], b[0]) <= east <= max(a[0], b[0]) and a[0] != b[0]]
+    y = min(crossings, key=lambda n: abs(n - 8.1))
+    low, high = 0.0, waterway["width"]
+    for _ in range(24):
+        mid = (low + high) / 2
+        if channel.nearest(waterway, east, y + sign * mid)[0] < waterway["width"] / 2 + margin:
+            low = mid
+        else:
+            high = mid
+    return y + sign * high
+
+
+def river_plans(town: dict, gem: dict) -> list[dict]:
+    bridges = bridge_boxes(town, gem)
+    stone, wood = bridges["11530"], bridges["11526"]
+    mx = town["bridges"]["11530"][0] + town["bridges"]["11530"][2] / 2
+    bridge_x = (stone[0] + stone[2]) / 2
+    plans = []
+    for building in town["river_buildings"]:
+        left, right = building["span"]
+        lo = max(stone[2] + .1, bridge_x + (left - mx) * 2.0 + .07)
+        hi = min(wood[0] - .1, bridge_x + (right - mx) * 2.0 - .07)
+        centre = (lo + hi) / 2 + building["at"][0] / 16 * (hi - lo)
+        half = building["width"] / 32 * (hi - lo) - .025
+        x0, x1 = centre - half, centre + half
+        sign = 1 if building["at"][1] > 0 else -1
+        front = tuple(bank_edge(gem["waterway"], x, sign, .09) for x in (x0, x1))
+        back = tuple(y + sign * .14 for y in front)
+        rect = (x0, min(*front, *back), x1, max(*front, *back))
+        plans.append({**building, "front": front, "back": back, "box": rect, "north": sign > 0})
+    return plans
+
+
 def house_plans(town: dict, gem: dict) -> list[dict]:
     waterway = gem["waterway"]
     bridges = bridge_boxes(town, gem)
     main = town["bridges"]["11530"]
     mx, my = main[0] + main[2] / 2, main[1] + main[3] / 2
     reserved = gate_boxes(gem) + list(bridges.values()) + roads(town, gem)
+    bank_boxes = [b["box"] for b in river_plans(town, gem)]
     plans = []
-    ordered = sorted(town["buildings"], key=lambda b: (b["rooms"] != ["11491"], b["rooms"] != ["11567"], b["rooms"]))
+    ordered = sorted(town["buildings"], key=lambda b: (b["rooms"] != ["11491"], b["rooms"] != ["11567"], "street_plot" not in b, b["rooms"]))
     for building in ordered:
         x0, y0, x1, y1 = building["rect"]
         x, y = (x0 + x1) / 2, (y0 + y1) / 2
@@ -167,7 +260,8 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
             if rect[0] < -12.8 or rect[1] < 2.25 or rect[2] > 14.5 or rect[3] > 13.90:
                 continue
             padded = (rect[0] - .14, rect[1] - .14, rect[2] + .14, rect[3] + .14)
-            if on_water(waterway, padded) or any(gap(padded, taken) for taken in reserved):
+            bank_pad = (rect[0] - .025, rect[1] - .025, rect[2] + .025, rect[3] + .025)
+            if on_water(waterway, padded) or any(gap(padded, taken) for taken in reserved) or any(gap(bank_pad, bank) for bank in bank_boxes):
                 continue
             plans.append({**building, "box": rect, "tower": tower, "mansion": mansion})
             reserved.append(padded)
@@ -294,9 +388,10 @@ def add_gate(mesh: MeshBuilder, entry: dict, lod: int) -> None:
     mesh.add_fan([np.array([x - width, 5.1, -y0]), np.array([x + width, 5.1, -y0]), np.array([x + width, 5.1, -y1]), np.array([x - width, 5.1, -y1])], STONE_LIGHT)
 
 
-def gable(mesh: MeshBuilder, rect, eave: float, ridge: float, wall, roof, base: float) -> None:
+def gable(mesh: MeshBuilder, rect, eave: float, ridge: float, wall, roof, base: float, along_x: bool | None = None) -> None:
     x0, y0, x1, y1 = rect
-    along_x = x1 - x0 >= y1 - y0
+    if along_x is None:
+        along_x = x1 - x0 >= y1 - y0
     left, right = (-y1, -y0) if along_x else (x0, x1)
     start, end = (x0, x1) if along_x else (-y1, -y0)
 
@@ -317,8 +412,42 @@ def gable(mesh: MeshBuilder, rect, eave: float, ridge: float, wall, roof, base: 
         mesh.add_fan(face if along_x else face[::-1], colour)
 
 
+def add_street_building(mesh: MeshBuilder, rect, exterior: dict, lod: int) -> None:
+    x0, y0, x1, y1 = rect
+    height_scale = .30
+    wall, roof = srgb_hex(exterior["wall"]), srgb_hex(exterior["roof"])
+    gable(mesh, rect, exterior["eave"] * height_scale, exterior["ridge"] * height_scale,
+          wall, roof, 0.0, exterior["along_x"])
+    if lod == 2:
+        return
+    for window in exterior["windows"]:
+        x, h, z = window["origin"]
+        width, height, _ = window["size"]
+        low, top = (h - height / 2) * height_scale, (h + height / 2) * height_scale
+        east, north = (x0 + x1) / 2 + x / 16 * (x1 - x0), (y0 + y1) / 2 - z / 16 * (y1 - y0)
+        east_wall = abs(x) > abs(z)
+        if east_wall:
+            half = width / 32 * (y1 - y0)
+            boundary = x1 + .012 if x > 0 else x0 - .012
+            face = (boundary, north - half, boundary, north + half)
+        else:
+            half = width / 32 * (x1 - x0)
+            boundary = y0 - .012 if z > 0 else y1 + .012
+            face = (east - half, boundary, east + half, boundary)
+        a, b, c, d = face
+        points = [np.array([a, low, -b]), np.array([c, low, -d]),
+                  np.array([c, top, -d]), np.array([a, top, -b])]
+        if (x < 0 if east_wall else z < 0):
+            points.reverse()
+        colour = srgb_hex(window["colour"]) if "colour" in window else DARK
+        mesh.add_fan(points, colour)
+
+
 def add_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
     rect = building["box"]
+    if "exterior" in building:
+        add_street_building(mesh, rect, building["exterior"], lod)
+        return
     x0, y0, x1, y1 = rect
     value = anchor_val(building["rooms"][0])
     wall = STONE * (.88 + .25 * value)
@@ -346,6 +475,64 @@ def add_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
         if value > .45:
             cx, cy = x0 + .32, (y0 + y1) / 2
             box(mesh, (cx - .12, cy - .12, cx + .12, cy + .12), ridge - .32, ridge + .38, wall, STONE_LIGHT)
+
+
+def add_river_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
+    x0, _, x1, _ = building["box"]
+    depth = .14
+    front, back = building["front"], building["back"]
+    width = x1 - x0
+
+    def point(u: float, h: float, v: float) -> np.ndarray:
+        ratio = u / width
+        north = np.interp(ratio, (0, 1), front) + v / depth * np.interp(ratio, (0, 1), np.subtract(back, front))
+        return np.array([x0 + u, h, -north])
+
+    def face(points, colour):
+        mesh.add_fan([point(*p) for p in (points[::-1] if building["north"] else points)], srgb_hex(colour))
+
+    def course(low_front, low_back, top_front, top_back, body, cap=None, left=0.0, right=width, near=0.0, far=depth):
+        a, b = (left, low_front, near), (right, low_front, near)
+        c, d = (right, low_back, far), (left, low_back, far)
+        e, f = (left, top_front, near), (right, top_front, near)
+        g, h = (right, top_back, far), (left, top_back, far)
+        for corners in ((b, a, e, f), (a, d, h, e), (c, b, f, g), (d, c, g, h)):
+            face(corners, body)
+        if cap is not None:
+            face((e, h, g, f), cap)
+
+    height_scale = .24
+    bed, bank_top = river.BED * height_scale, river.BANK_TOP * height_scale
+    footing = 1.20 * height_scale
+    eave = 3.00 * height_scale
+    if lod == 0:
+        courses = 5
+        for i in range(courses):
+            bottom = bed + (footing - bed) * i / courses
+            top = bed + (footing - bed) * (i + 1) / courses
+            course(bottom, bottom, top, top, river.ASHLAR[i])
+    else:
+        course(bed, bed, footing, footing, river.STONE)
+    course(footing, footing, eave, bank_top - .035, river.PLASTER[0 if building["broad"] else 2])
+    course(eave, bank_top - .035, eave + .025, bank_top, river.ROOF_EDGE, river.ROOF)
+
+    def front_panel(lo, hi, bottom, top, colour, offset=-.008):
+        face(((hi, bottom, offset), (lo, bottom, offset), (lo, top, offset), (hi, top, offset)), colour)
+
+    for centre in (.24, .76):
+        front_panel(width * (centre - .11), width * (centre + .11), .39, .61, river.TIMBER)
+        if lod == 0:
+            front_panel(width * (centre - .075), width * (centre + .075), .42, .58, "3e3931", -.012)
+    for lo, hi in ((.02, .055), (.48, .52), (.945, .98)):
+        front_panel(width * lo, width * hi, footing, eave, river.TIMBER)
+    for fraction in ((.23, .73) if building["broad"] else (.60,)):
+        centre = width * fraction
+        pipe_half = min(.016, width * .04)
+        course(.085, .085, .22, .22, river.IRON, river.RUST,
+               centre - pipe_half, centre + pipe_half, -.10, 0.0)
+        if lod == 0:
+            course(.025, .025, .085, .085, river.RUST, river.SEWAGE,
+                   centre - pipe_half * .7, centre + pipe_half * .7, -.10, -.065)
 
 
 def add_bridge(mesh: MeshBuilder, rect, stone: bool, lod: int) -> None:
@@ -402,6 +589,9 @@ def build_lod(town: dict, gem: dict, lod: int) -> MeshBuilder:
                 mesh.add_fan([np.array([x0, .035, -y0]), np.array([x1, .035, -y0]), np.array([x1, .035, -y1]), np.array([x0, .035, -y1])], PAVING)
     for house in house_plans(town, gem):
         add_building(mesh, house, lod)
+    if lod < 2:
+        for building in river_plans(town, gem):
+            add_river_building(mesh, building, lod)
     for rid, rect in bridge_boxes(town, gem).items():
         add_bridge(mesh, rect, rid == "11530", lod)
     return mesh
@@ -431,9 +621,10 @@ def main() -> int:
     if args.check:
         return 0 if check_existing(args.out, args.world) else 1
     town, gem = read_town(args.world), gem_row()
-    extra = {"fingerprint": fingerprint(town, gem), "building_rooms": [b["rooms"] for b in town["buildings"]], "bridge_rooms": list(town["bridges"])}
+    extra = {"fingerprint": fingerprint(town, gem), "building_rooms": [b["rooms"] for b in town["buildings"]], "bridge_rooms": list(town["bridges"]),
+             "street_plots": {b["street_plot"]: b["design"] for b in town["buildings"] if "street_plot" in b}}
     for lod, path in enumerate(targets(args.out)):
-        stats = write(path, build_lod(town, gem, lod), extra)
+        stats = write(path, build_lod(town, gem, lod), {**extra, "river_buildings": [b["key"] for b in town["river_buildings"]] if lod < 2 else []})
         print(path.name, stats)
         if stats["tris"] > LOD_LIMITS[lod]:
             raise ValueError(f"{path.name} exceeds triangle budget {LOD_LIMITS[lod]}")

@@ -1,3 +1,4 @@
+import json
 import unittest
 from collections import defaultdict
 
@@ -75,6 +76,37 @@ class TharbadSmall(unittest.TestCase):
                                      "cx": x, "cy": y, "exits": [(entry["direction"], ["1"], ["EXIT"])]}
         approaches = socket_bed.approaches(row, rooms, list(rooms), center, (15.5, 16.0), [])
         self.assertEqual(waterway.approach_faults(row["exits"], rooms, approaches), [])
+
+    def test_surveyed_street_designs_are_rendered_in_each_lod(self):
+        plots = json.loads((small.KIT / "street_plots.json").read_text())
+        designs = json.loads((small.KIT / "ring_houses.json").read_text())
+        expected = {key: plot["design"] for key, plot in plots.items() if plot["frame"] == small.FRAME}
+        for lod, path in enumerate(small.targets(small.OUT)):
+            document, binary = glb_share_picture.read(path.read_bytes())
+            self.assertEqual(document["asset"]["extras"]["street_plots"], expected)
+            view = document["bufferViews"][2]
+            colours = np.frombuffer(binary, "<f4", count=document["accessors"][2]["count"] * 4,
+                                    offset=view["byteOffset"]).reshape(-1, 4)[:, :3]
+            for design in expected.values():
+                parts = ("gable", "roof_plane", "shutter") if lod < 2 else ("gable", "roof_plane")
+                for part in parts:
+                    appearance = next(p["colour"] for p in designs[design]["placements"] if p["part"] == part)
+                    self.assertTrue(np.any(np.all(np.isclose(colours, small.srgb_hex(appearance)), axis=1)),
+                                    (path.name, design, part, appearance))
+
+    def test_river_frontages_follow_full_size_bank_models_at_near_lods(self):
+        gems = json.loads(small.GEMS.read_text())["gems"]
+        expected = {row["id"] for row in gems if row.get("piece") in ("tharbad_river_wide_front", "tharbad_river_narrow_front")}
+        for lod, path in enumerate(small.targets(small.OUT)):
+            document, binary = glb_share_picture.read(path.read_bytes())
+            self.assertEqual(set(document["asset"]["extras"]["river_buildings"]), expected if lod < 2 else set())
+            if lod < 2:
+                view = document["bufferViews"][2]
+                colours = np.frombuffer(binary, "<f4", count=document["accessors"][2]["count"] * 4,
+                                        offset=view["byteOffset"]).reshape(-1, 4)[:, :3]
+                for appearance in (small.river.ROOF, small.river.TIMBER, small.river.RUST, small.river.IRON):
+                    self.assertTrue(np.any(np.all(np.isclose(colours, small.srgb_hex(appearance)), axis=1)),
+                                    (path.name, appearance))
 
     def test_single_surface_lods_keep_both_land_entrances_open(self):
         old = float("inf")

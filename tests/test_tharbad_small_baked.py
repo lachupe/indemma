@@ -2,6 +2,10 @@
 import unittest
 from itertools import combinations
 
+import numpy as np
+
+from bake.shared import channel
+
 from tools.house_lab import tharbad_small as small
 
 
@@ -26,6 +30,28 @@ class TharbadSmallBaked(unittest.TestCase):
                 self.assertFalse(small.on_water(self.gem["waterway"], box))
                 self.assertFalse(any(small.gap(box, other) for other in occupied))
         self.assertFalse(any(small.gap(a["box"], b["box"]) for a, b in combinations(self.houses, 2)))
+
+    def test_river_frontages_hold_dry_bank_and_leave_the_way_between(self):
+        plans = small.river_plans(self.town, self.gem)
+        self.assertEqual({p["key"] for p in plans}, {p["key"] for p in self.town["river_buildings"]})
+        reserved = [h["box"] for h in self.houses] + small.roads(self.town, self.gem) + small.gate_boxes(self.gem)
+        reserved.extend(small.bridge_boxes(self.town, self.gem).values())
+        water = self.gem["waterway"]
+        for p in plans:
+            with self.subTest(frontage=p["key"]):
+                x0, _, x1, _ = p["box"]
+                samples = np.linspace(0, 1, 21)
+                x = x0 + (x1 - x0) * samples
+                front, back = (np.interp(samples, (0, 1), p[k]) for k in ("front", "back"))
+                y = front + samples[:, None] * (back - front)
+                self.assertGreater(float(channel.nearest(water, x, y)[0].min()), water["width"] / 2)
+                self.assertFalse(any(small.gap(p["box"], other) for other in reserved))
+        self.assertFalse(any(small.gap(a["box"], b["box"]) for a, b in combinations(plans, 2)))
+        for left, right in combinations(plans, 2):
+            if left["room"] == right["room"] and left["north"] == right["north"] and not left["broad"] and not right["broad"]:
+                ordered = sorted((left, right), key=lambda p: p["box"][0])
+                self.assertGreater(ordered[1]["box"][0] - ordered[0]["box"][2],
+                                   max(p["box"][2] - p["box"][0] for p in ordered))
 
     def test_bridges_cross_live_channel_and_join_dry_land(self):
         for rect in small.bridge_boxes(self.town, self.gem).values():
