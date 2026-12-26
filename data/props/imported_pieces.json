@@ -16705,6 +16705,61 @@
 			"kit": "rivendell-residual-c-1226",
 			"item": 3,
 			"what": "two-tier gilded-bronze and crystal candle chandelier hanging overhead in Hall of Mirrors (105082)"
+		},
+		"rivendell_blue_room_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/blue-room-table.glb",
+			"width": 2.04,
+			"depth": 2.04,
+			"height": 1.16,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 4,
+			"what": "round polished-oak pedestal table topped with a glowing blue stone bowl for A Blue Room (104157)"
+		},
+		"rivendell_blue_room_chair": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/blue-room-chair.glb",
+			"width": 0.72,
+			"depth": 0.72,
+			"height": 1.06,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 5,
+			"what": "curved slatted polished-oak chair with sky-blue linen cushion for A Blue Room (104157)"
+		},
+		"rivendell_parchment_flatfile": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/parchment-flatfile.glb",
+			"width": 3.2,
+			"depth": 0.78,
+			"height": 1.06,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 6,
+			"what": "white-wood flat-file shelving unit packed with tied rolled parchments and bronze label plates for Deeds, Writs and Maps (114396)"
+		},
+		"rivendell_deeds_map_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/deeds-map-table.glb",
+			"width": 3.2,
+			"depth": 1.56,
+			"height": 0.9296,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 7,
+			"what": "large pale-timber office table spread with layered maps, rolled deeds, brass weights, and inkwell for Deeds, Writs and Maps (114396)"
+		},
+		"rivendell_green_highback_chair": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/green-highback-chair.glb",
+			"width": 0.68,
+			"depth": 0.7,
+			"height": 1.24,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 8,
+			"what": "pale-wood high-back office chair with deep green cloth seat and back cushions for Deeds, Writs and Maps (114396)"
 		}
 	}
 }
