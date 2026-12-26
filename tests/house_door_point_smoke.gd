@@ -25,6 +25,7 @@ func run() -> void:
 	stands_before("2224", "south")
 	stands_before("104542", "west")
 	every_face()
+	hidden_until_found("12861", "south")
 	print("House door point smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -82,3 +83,21 @@ func every_face() -> void:
 	check(faces > 0, "The map has faces with a house before the window")
 	check(behind.is_empty(), "%d of %d faces walk others out past the house's front: %s" % [behind.size(), faces, " ".join(behind)])
 	check(moved.is_empty(), "%d of %d faces lose their door's place at the side: %s" % [moved.size(), faces, " ".join(moved)])
+
+func hidden_until_found(id: String, direction: String) -> void:
+	var side: int = Grid.SIDES.find(direction)
+	check(not SpaceRead.inner_footprint(app.catalogue.layout, id, side).is_empty(), "%s:%s has a house before it" % [id, direction])
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
+	policy.configure(app.catalogue, {}, true)
+	policy.visit(id)
+	check(WayRecords.side_concealed(app.catalogue, id, direction), "%s:%s is a hidden way nobody has found" % [id, direction])
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var unworked: Vector3 = RectIndex.door_local(app.catalogue.layout, id, side)
+	unworked = unworked - normal * unworked.dot(normal) + normal * RoomOccupants.ENTRY_RADIUS
+	for view: MapRoomView in [null, app.window.view_of(id)]:
+		var told: Vector3 = app.walker.walk_out_local(id, side, view) - unworked
+		told.y = 0.0
+		check(told.length() <= OFF, "%s:%s: unfound, the walk out stops where a side without a way stops it, not %.2f along and %.2f across" % [id, direction, told.dot(normal), (told - normal * told.dot(normal)).length()])
+	policy.learn(id, direction)
+	check(past_front(id, side) <= OFF and past_front(id, side) >= -OFF, "%s:%s: found, the walk out stands at the house's front again, not %.2f past it" % [id, direction, past_front(id, side)])
+	policy.configure(app.catalogue, {}, false)
