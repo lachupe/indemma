@@ -137,6 +137,14 @@ Crowns change at 48 m (`mallorn-crown-mid`) and 250 m (`-far`). A tree of the fo
 The second table is the short one: `frames` names each map frame the city is drawn round, where its middle lies, how far down the lawn is and which land it replaces; `flets` gives each room on a platform its bole's corner and its rail, with the room's words that call for one.
 In the same table `laid` names the rooms whose floor, walls and rails are parts of the city: the game draws no floor, side or prop of their own and the bake no side piece. `gates` hangs a way's own door in a gate of the city (`WayObject` draws it, open or shut as the door is), `walks` gives the stops of one who walks between two rooms. `clear` lists the ground of the room behind the gate that the lane's inner end takes: no prop, bush or tree stands there. The wall's line, the gate and the bridge follow from the middles of the rooms 21954 and 21955 (`BRIDGE_ROOM`, `GATE_ROOM`): a room's middle lies at its whole coordinate.
 `MallornCity` (a child of `InstanceSurround`) draws the city for those frames, `MallornFlet` the deck, arms and rail of a room; `CityBatches` reads the table on a thread. No bake is needed for any of the three.
+`tools/house_lab/lorien_rooms.py` builds the single pieces that a room of the city names, in `assets/house_parts/lorien_rooms/` (kit `lorien-rooms-1226`); the hand lines of `data/overlays/readings.json` place them:
+
+| Piece | Where |
+|---|---|
+| `lorien_harp_statue` | the middle of A Vibrant Clearing 21975: the harp of Rivendell without its herb boxes, on a stepped plinth |
+| `lorien_marble_harp` | off the paths of Golden Forest 22011 |
+| `lorien_bronze_bells` | Below the Bronze Bells 21970: a tree of its own, since no tree of the forest stands at that room; its bough reaches for the path |
+
 A platform's rail opens at each way out. A bridge carries its curve in the deck: no part of the city is an arch, and the gate is post and lintel.
 
 ## The houses of Rivendell and the Grey Havens

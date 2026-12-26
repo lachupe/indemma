@@ -36942,6 +36942,23 @@
 			]
 		},
 		{
+			"id": "lorien-rooms-1226",
+			"name": "Single pieces for rooms of Caras Galadhon (two marble harps, the tree with the bronze bells)",
+			"author": "modelled by the project with tools/house_lab/lorien_rooms.py; the harps reuse the harp of tools/house_lab/rivendell_northern_open.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/lorien_rooms",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Vertex-coloured GLBs without pictures. Remake: python3 -m tools.house_lab.lorien_rooms"
+			]
+		},
+		{
 			"id": "rivendell-colonnade-pillar-1226",
 			"name": "Rivendell courtyard colonnade pillar",
 			"author": "modelled by the project with tools/house_lab/rivendell_r9.py",

@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT)]
+
+import numpy as np  # noqa: E402
+
+from tools.house_lab import lorien_rooms, part_mesh  # noqa: E402
+from tools.house_lab.rivendell_landmarks import write_glb  # noqa: E402
+
+KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
+LOW = 0.25
+OUT = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+
+
+def read(path: str) -> dict:
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def texts() -> dict[str, str]:
+    rooms = {}
+    for path in (ROOT / "data/map/rooms").glob("*.txt"):
+        for block in re.split(r"\n(?=room )", path.read_text(encoding="utf-8")):
+            rooms[block.split("\n", 1)[0].removeprefix("room ").strip()] = block
+    return rooms
+
+
+class LorienRooms(unittest.TestCase):
+    def setUp(self):
+        self.pieces = {key: row for key, row in read("data/props/imported_pieces.json")["pieces"].items() if row.get("kit") == KIT}
+        self.rooms = {room: [line for line in row.get("hand", []) if (line.get("pieces") or [""])[0] in self.pieces] for room, row in read("data/overlays/readings.json")["rooms"].items()}
+        self.rooms = {room: lines for room, lines in self.rooms.items() if lines}
+
+    def vertices(self, key: str) -> np.ndarray:
+        path = ROOT / self.pieces[key]["path"].removeprefix("res://")
+        return np.concatenate([part["vertices"] for part in part_mesh.read(path)])
+
+    def placed(self, line: dict) -> np.ndarray:
+        spots = self.vertices(line["pieces"][0])
+        turn = np.radians(180.0 - line["facing"])
+        x = spots[:, 0] * np.cos(turn) + spots[:, 2] * np.sin(turn)
+        south = -spots[:, 0] * np.sin(turn) + spots[:, 2] * np.cos(turn)
+        return np.stack([x + line["at"][0], line["at"][1] - south, spots[:, 1]], axis=1)
+
+    def test_every_model_is_the_one_its_tool_makes_and_stands_somewhere(self):
+        used = {line["pieces"][0] for lines in self.rooms.values() for line in lines}
+        self.assertEqual(used, set(self.pieces))
+        self.assertEqual({row["path"].rsplit("/", 1)[1] for row in self.pieces.values()}, {f"{name}.glb" for name in lorien_rooms.PARTS})
+        with tempfile.TemporaryDirectory() as folder:
+            for name, (make, rough) in lorien_rooms.PARTS.items():
+                write_glb(Path(folder) / f"{name}.glb", make(), name, "indemma-lorien-rooms", roughness=rough)
+                self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (lorien_rooms.FOLDER / f"{name}.glb").read_bytes(), name)
+
+    def test_a_piece_keeps_its_made_size_and_stands_on_the_floor(self):
+        for room, lines in self.rooms.items():
+            for line in lines:
+                spots = self.vertices(line["pieces"][0])
+                self.assertAlmostEqual(line["height"], np.ptp(spots[:, 1]), delta=0.01, msg=room)
+                self.assertTrue(-0.05 <= spots[:, 1].min() <= 0.001, room)
+
+    def test_a_piece_stays_in_its_room_and_leaves_the_paths_free(self):
+        blocks = texts()
+        for room, lines in self.rooms.items():
+            ways = [side for side in OUT if re.search(rf"^exit {side}$", blocks[room], re.M)]
+            for line in lines:
+                spots = self.placed(line)
+                self.assertLess(np.abs(spots[:, :2]).max(), HALF, (room, line["pieces"]))
+                body = spots[(spots[:, 2] > LOW) & (spots[:, 2] < REACH_UP)]
+                for side in ways:
+                    along, across = body[:, :2] @ np.array(OUT[side]), body[:, :2] @ np.array(OUT[side][::-1])
+                    self.assertFalse(np.any((along > 1.5) & (np.abs(across) < PATH)), (room, side, line["pieces"]))
+
+    def test_the_words_of_a_line_are_the_words_of_its_room(self):
+        blocks = {room: " ".join(re.sub(r"^\|", "", row) for row in block.split("\n")) for room, block in texts().items() if room in self.rooms}
+        for room, lines in self.rooms.items():
+            for line in lines:
+                quote = re.search(r'the words: "(.+?)"', line["evidence"])[1]
+                self.assertIn(quote, blocks[room], room)
+
+
+if __name__ == "__main__":
+    unittest.main()
