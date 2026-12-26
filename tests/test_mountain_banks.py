@@ -45,6 +45,18 @@ class Banks(unittest.TestCase):
         self.assertGreater(least[row, col[0]], 100.0, "a hollow beside the stream is raised over its water")
         self.assertEqual(least[row, col[1]], -np.inf, "the marsh stays as it is")
 
+    def test_a_high_stream_leaves_the_ground_round_a_lower_room_low(self):
+        side = 20 * mountain.MID
+        stream, low = ((6, 10, 1, 1), 100.0), ((9, 10, 1, 1), 80.0)
+        least, _ = mountain.bank_floor(BOX, 0, 0, side, side, [(*stream, "1")], 16.0 / mountain.MID, rooms=[stream, low])
+        row = int(round((BOX["north"] + 0.5 - 10.5) * mountain.MID - 0.5))
+
+        def col(x):
+            return int((x + 0.5) * mountain.MID)
+        self.assertLess(least[row, col(9) - 1], 90.0, "beside the lower room the land is not raised to the stream")
+        self.assertGreater(least[row, col(7)], 100.0, "the stream's own edge holds")
+        self.assertGreater(least[row, col(6) - 1], 100.0, "and its other side")
+
 
 if __name__ == "__main__":
     unittest.main()
