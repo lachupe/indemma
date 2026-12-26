@@ -837,3 +837,7 @@ Package nb1226 f9201d2c38 includes integration/housekit-1226, warm catalogue 468
 ## House kit package and next eleven buildings
 
 nb1226 resumed at 7560ef69b3 after both Havens miniature fingerprints were regenerated. Pending fresh package smokes for walls, entrances, ways and materials. Separate feat/housekit-next-places-1226 @ 7c7ed77230 includes two shacks, Basketmaker bedroom with recessed gable and trimmed northwest eave, and eight proposals in three hand specs to apply in a later package. Inventory in storage/topics/feat-633/housekit-places-1226/places.html, 24/218 small buildings on main and 64/218 planned in package. Rohan watchtower and east bank island tracked separately.
+
+## Old wall kit census and town split
+
+User requested all places with old wall kits, split across Arch and laptop, including status of the seven town miniatures. Manifest e82d4f5be21b checked. See storage/topics/feat-633/housekit-places-1226/old-walls/index.html, pieces.csv and towns.csv. Wallkits alone 11,188 distinct keys across 5,281 rooms. With look 13,281 across 5,750. Laptop accepted Tharbad, Fornost, Bree (1530880a088c). Arch 92b22be1788b queued Lorien, Havens, Rivendell, local Sol completed initial reviews in elven-batches.md. Ingrove 44 of 49 touch plot rooms. 07b7b7806a public arch test lifecycle merged into nb1226, pending package verification.
