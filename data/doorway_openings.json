@@ -249,6 +249,12 @@
    "shape": "square",
    "width": 2.0
   },
+  "house_parts/bree/gate-tall": {
+   "depth": 1.28,
+   "height": 6.05,
+   "shape": "square",
+   "width": 2.95
+  },
   "house_parts/bree/stone-gate": {
    "depth": 1.29,
    "height": 2.7,

@@ -145,6 +145,7 @@
 			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
+		"tall_board_opening": {"dir": "mannish", "base": "worked", "own_colour": true, "even": true, "leaf": "base", "files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/gate-tall"}, "detail_share": 0, "pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}},
 		"bree_stone": {
 			"dir": "mannish",
 			"base": "worked",

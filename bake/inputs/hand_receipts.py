@@ -66,6 +66,7 @@ ROOM_FIELD_ANSWERS = {
                                                        "ceiling_hall", "ceiling_unseen", "dome")},
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
     "wall_kit": ("held", "tests/test_wall_wear.py"),
+    "wall_kits_by_side": ("held", "tests/test_wall_wear.py"),
     "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),
     "roof_state": ("held", "tests/test_hand_roofs.py"),
     "climb": ("receipt", FRAME_RECEIPTS),

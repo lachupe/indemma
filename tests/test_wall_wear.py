@@ -100,6 +100,15 @@ def worn(w):
 
 
 class OneBuildingOneWear(unittest.TestCase):
+    def test_a_hand_side_kit_wears_only_its_face_without_voting_for_other_rooms(self):
+        hand = {"1": {"wall_kit": "finish_yellow_board", "wall_kits_by_side": {"north": "bree_stone_blind"}}}
+        w = World({**hand, "2": {}}, houses=[("1", "2")], hand=hand)
+        north = wear.of(w, "1", w.resolve("1"), "worked", side="north")
+        east = wear.of(w, "1", w.resolve("1"), "worked", side="east")
+        self.assertEqual((north["kit"], north["hand"], north["from"]), ("bree_stone_blind", True, "1"))
+        self.assertEqual(east["kit"], "finish_yellow_board")
+        self.assertEqual(wear.of(w, "2", w.resolve("2"), "worked", side="north")["kit"], "finish_yellow_board")
+
     def test_every_room_of_a_building_wears_one_kit_and_one_look(self):
         w = World({"1": timber(), "2": {}, "3": stone(), "4": timber()}, houses=[("1", "2", "3", "4")])
         got = worn(w)
@@ -395,6 +404,8 @@ class TheTownKits(unittest.TestCase):
         for key, row in rooms.items():
             if "wall_kit" in row:
                 self.assertIn(row["wall_kit"], wall_kits.kits(), key)
+            for kit in (row.get("wall_kits_by_side") or {}).values():
+                self.assertIn(kit, wall_kits.kits(), key)
 
     def test_a_hand_kit_on_a_house_room_is_worn_by_every_room_of_its_house_and_no_room_outside_it(self):
         w = World({"1": {"wall_kit": "tharbad_town"}, "2": {}, "3": {}}, houses=[("1", "2")], terrains={"1": "CITY", "2": "CITY", "3": "CITY"})

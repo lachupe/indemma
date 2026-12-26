@@ -104,6 +104,7 @@
     "res://assets/house_parts/bree/footed-gate.glb": ["block",[-2.1,0.0,-0.64],[4.2,4.15,1.2858],"ed274036b230fb55"],
     "res://assets/house_parts/bree/footed-wall-half.glb": ["wall",[-1.0,0.0,-0.6011],[2.0,4.15,0.6011],"278db511c006e20e"],
     "res://assets/house_parts/bree/footed-wall.glb": ["wall",[-2.0,0.0,-0.6062],[4.0,4.15,0.6062],"1bc2be2b90364d2c"],
+    "res://assets/house_parts/bree/gate-tall.glb": ["block",[-2.1,0.0,-0.64],[4.2,6.6,1.28],"64c7be6a92fc7af4"],
     "res://assets/house_parts/bree/gate.glb": ["block",[-2.1,0.0,-0.64],[4.2,4.15,1.28],"98c4b621bc852bbe"],
     "res://assets/house_parts/bree/stone-corner.glb": ["block",[-0.69,0.0,-0.69],[1.38,4.162,1.38],"4f5f0ecf91061584"],
     "res://assets/house_parts/bree/stone-gate.glb": ["block",[-2.1,0.0,-0.6475],[4.2,4.15,1.298],"8f6a549aeb4f0c6c"],

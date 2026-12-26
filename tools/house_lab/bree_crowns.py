@@ -505,6 +505,69 @@ def glazed(fixture: plan.Fixture, anchor_xz: tuple[float, float], rows: dict, me
     return replace(fixture, openings=tuple(opening for opening in fixture.openings if opening.kind != "window" or not dark(opening)))
 
 
+def clear_tall_ways(rows: list[dict], rooms: tuple[Ground, ...], members: list[str], ways: dict) -> list[dict]:
+    for rid, own in zip(members, rooms, strict=False):
+        for side, window in ways.get(rid, {}).items():
+            if window["height"] <= float(P.LEVEL):
+                continue
+            axis = 0 if side in ("north", "south") else 2
+            across = 2 - axis
+            centre = (float(own.east), 0.0, -float(own.north))
+            along = centre[axis] + (window["at"][0] * float(own.wide) if axis == 0 else -window["at"][1] * float(own.deep))
+            face = centre[across] + (1.0 if side in ("east", "south") else -1.0) * float(own.half("east" if across == 0 else "north"))
+            half = float(window["width"]) / 2.0
+            low, high, head = along - half, along + half, float(window["height"])
+            result, jambs = [], {}
+            for row in rows:
+                origin, size = row["origin"], row["size"]
+                turn = math.radians(row.get("yaw", 0.0))
+                horizontal = [abs(math.cos(turn)) * size[0] + abs(math.sin(turn)) * size[2], 0.0,
+                              abs(math.sin(turn)) * size[0] + abs(math.cos(turn)) * size[2]]
+                start, end = origin[axis] - horizontal[axis] / 2.0, origin[axis] + horizontal[axis] / 2.0
+                bottom, top = origin[1] - size[1] / 2.0, origin[1] + size[1] / 2.0
+                if abs(origin[across] - face) > horizontal[across] / 2.0 + 1.0 or end <= low or start >= high or bottom >= head or top < 0.0:
+                    result.append(row)
+                    continue
+                if row["shape"] == "anchor":
+                    continue
+                if row["shape"] != "box" or row.get("pitch", 0.0) or row.get("roll", 0.0) or row.get("yaw", 0.0) % 90.0:
+                    raise ValueError(f"tall way {rid}:{side} crosses non-rectangular crown piece {row['key']}")
+                local_axis = 2 - axis if row.get("yaw", 0.0) % 180.0 else axis
+                for suffix, a, b, y0, y1 in (("left", start, min(low, end), bottom, top),
+                                                ("right", max(start, high), end, bottom, top),
+                                                ("head", max(start, low), min(end, high), max(bottom, head), top)):
+                    if suffix == "head" and row["part"] == "stud" and bottom < head:
+                        y0 = max(y0, head + .2)
+                    if b - a <= .001 or y1 - y0 <= .001:
+                        continue
+                    at, span = list(origin), list(size)
+                    at[axis], at[1] = round((a + b) / 2.0, 4), round((y0 + y1) / 2.0, 4)
+                    span[local_axis], span[1] = round(b - a, 4), round(y1 - y0, 4)
+                    result.append({**row, "key": row["key"] + "/tall-" + suffix, "origin": at, "size": span})
+                    if suffix in ("left", "right") and row["part"] in framing.TIMBERS and row["material"] == "timber":
+                        level = math.floor(origin[1] / float(P.LEVEL)) * float(P.LEVEL)
+                        jambs[(level, round(origin[across], 4), bool(row.get("ground")), row.get("yaw", 0.0), suffix)] = row
+            for (level, front, ground, turn, suffix), rail in jambs.items():
+                hand = -1 if suffix == "left" else 1
+                at = [0.0, (level + min(level + float(P.LEVEL), head)) / 2.0, 0.0]
+                at[axis], at[across] = (low if hand < 0 else high) + hand * .1, front
+                size = [.2, min(float(P.LEVEL), head - level), .14]
+                result.append({"key": f"tall-way/{rid}/{side}/{level}/{front}/jamb-{suffix}", "part": "door", "shape": "box",
+                               "role": "detail", "layer": "walls", "origin": [round(v, 4) for v in at], "size": [round(v, 4) for v in size],
+                               "yaw": turn, "pitch": 0.0, "material": "timber", **({"colour": rail["colour"]} if rail.get("colour") else {}),
+                               **({"ground": True} if ground else {})})
+            lintels = {(level, front, ground, turn): rail for (level, front, ground, turn, _), rail in jambs.items() if level < head <= level + float(P.LEVEL)}
+            for (level, front, ground, turn), rail in lintels.items():
+                at = [0.0, head + .1, 0.0]
+                at[axis], at[across] = along, front
+                result.append({"key": f"tall-way/{rid}/{side}/{level}/{front}/lintel", "part": "door", "shape": "box",
+                               "role": "detail", "layer": "walls", "origin": [round(v, 4) for v in at], "size": [round(high - low + .4, 4), .2, .14],
+                               "yaw": turn, "pitch": 0.0, "material": "timber", **({"colour": rail["colour"]} if rail.get("colour") else {}),
+                               **({"ground": True} if ground else {})})
+            rows = result
+    return rows
+
+
 def with_ways(fixture: plan.Fixture, anchor_xz: tuple[float, float], rooms: tuple[Ground, ...], members: list[str], ways: dict) -> plan.Fixture:
     kept = [o for o in fixture.openings if o.kind != "door"]
     ground = [room for room in fixture.rooms if room.storey == 0]
@@ -712,7 +775,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
     foot_doc = plan.build(foot.fixture, 0) if foot else doc
     if doc["diagnostics"] or foot_doc["diagnostics"]:
         raise ValueError(f"{fixture.key}: {doc['diagnostics'] or foot_doc['diagnostics']}")
-    kept = outer_rows(doc, anchor_xz, foot, foot_doc)
+    kept = clear_tall_ways(outer_rows(doc, anchor_xz, foot, foot_doc), rooms, member_rooms, ways or {})
     linings = {p["material"] for p in doc["placements"]
                if p["role"] == "interior" and p["storey"] == 0 and p["part"] in ("wall", "wall_half")}
     if len(linings) != 1:

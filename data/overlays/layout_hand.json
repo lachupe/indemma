@@ -8986,6 +8986,8 @@
 		},
 		"mume:4956618": {
 			"wall_kit": "finish_yellow_board",
+			"wall_kits_by_side": {"north": "bree_stone_blind"},
+			"note": "FEAT.633: the north wall is grey stone, the other three finely cut yellow planks; the north face shares the stone building beside it.",
 			"elevation": 1.0,
 			"local": {"at": [240.25, -113.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane, it reaches 8 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -113.0, 0.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -10965,6 +10967,9 @@
 		},
 		"mume:7504729": {
 			"wall_kit": "finish_stall",
+			"wall_kits_by_side": {"north": "bree_board_blind", "south": "bree_board_blind"},
+			"doorway_kits": {"south": "tall_board_opening"},
+			"note": "FEAT.633: both west and east eight-foot stalls cover the entire sides; north and south preserve the entrances, plain board walls on those sides; almost twenty feet tall opening to the south, measured 6.05 m clear.",
 			"elevation": 2.2
 		},
 		"mume:7508978": {
