@@ -11,13 +11,13 @@ fast_check: "tests/startup_monitor_smoke.gd"
 deep_check: "tests/startup_in_game_smoke.gd"
 verification: {"test": "startup_monitor_smoke: ordered stages with status marks, remaining_ms ETA on bar and details, compact 1-line rows with explanations in tooltips"}
 topic_plan: "self"
-stage: "in-progress"
-branch: "feat/loading-details-1226"
-worktree: "mume3d-loading-details"
-stage_note: "Loading details redesign"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-details", "branch": "feat/loading-details-1226", "started": "2026-12-26T07:57:44Z"}
-implementers: ["Small fixes"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "3bce681a567d", "verdict": "land", "check": ["startup_monitor_smoke", "startup_in_game_smoke", "loading_panel_let_in_hidden_smoke"], "source": "storage/small-fixes-1225/review-796.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Small fixes"]
+stage: "handed-over"
+branch: "feat/loading-details-1226@3bce681a567dbc32d8de82081e0cb7d5bfe147be"
+worktree: "mume3d-loading-details"
+stage_note: "loading details checklist, ETA, tooltips, renderer footer; reviewed LAND, gated"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-details", "branch": "feat/loading-details-1226@3bce681a567dbc32d8de82081e0cb7d5bfe147be", "started": "2026-12-26T08:25:10Z"}
 ---
 
 # FEAT.796 — Loading details: clear stage order, status marks, remaining-time ETA, less clutter
