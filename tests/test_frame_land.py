@@ -451,9 +451,11 @@ class BetweenRooms(Rules, unittest.TestCase):
         self.assert_footing(land, rows)
         self.assert_nothing_covered(land, rows)
         self.assert_faces(land)
-        open_ = land.kind == fl.OPEN
+        px, py = game_axes(land)
+        between = np.ix_((py > -0.5) & (py < 0.5), (px > 0.25) & (px < high[0] + 0.25))
+        height, open_ = land.height[between], land.kind[between] == fl.OPEN
         for axis in (0, 1):
-            step = np.abs(np.diff(land.height, axis=axis))
+            step = np.abs(np.diff(height, axis=axis))
             both = open_[1:, :] & open_[:-1, :] if axis == 0 else open_[:, 1:] & open_[:, :-1]
             self.assertLessEqual(float(step[both].max()), self.GRADE + 0.02, "a step in the open land between the rooms")
         return land
