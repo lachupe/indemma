@@ -5,8 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["fixer-717"]
+owner: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-717"]
+stage: "in-progress"
+branch: "fix/808-one-sight-rule-1226"
+worktree: "mume3d-bf-808"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/808-one-sight-rule-1226", "started": "2026-12-26T00:12:55Z"}
 ---
 
 # FIX.717 — Compatibility renderer: rocks, bushes and grass tufts on the land draw black, the land's rock and colour washed out
