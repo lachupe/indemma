@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Live session bugs"
 verification: {"measurement": "on the laptop, a walk with step timers: link.read.room_contents under 5 ms, draw.minimap_parts median under 3 ms, same names and marks drawn"}
 topic_plan: "self"
 fast_check: "fixture_verbs_smoke, minimap_lines_smoke, minimap_smoke, inventory_smoke"
 deep_check: "tools/minimap_probe.gd before and after, then the laptop walk"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+stage: "in-progress"
+branch: "perf/step-work-1227"
+worktree: "step-work-1227"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "step-work-1227", "branch": "perf/step-work-1227", "started": "2026-12-26T23:46:20Z"}
 ---
 
 # PERF.249 — A step does no work twice: room contents, minimap labels and marks, HUD corners
