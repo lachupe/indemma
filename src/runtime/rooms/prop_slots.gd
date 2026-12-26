@@ -375,7 +375,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			continue
 		if walled and not MapProps.walled_slot(room, candidate):
 			continue
-		if bool(spec.get("holds", false)) and not MapProps.held_at(room, candidate, side):
+		if bool(spec.get("holds", false)) and not MapProps.held_at(room, candidate):
 			continue
 		if usable(room, candidate, spec, taken):
 			return candidate.duplicate() if place in ["corner", "approach"] else candidate
@@ -387,7 +387,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			trunks.append(Vector3(circle.x, circle.y, circle.z * TerrainPlacing.TRUNK_SHARE if circle.z > CROWN else circle.z))
 		if wooded:
 			for candidate: Dictionary in gap_slots(radius):
-				if usable(room, candidate, spec, trunks) and not (bool(spec.get("holds", false)) and not MapProps.clear_of_ways(room, candidate, side)):
+				if usable(room, candidate, spec, trunks):
 					return candidate
 	return {}
 

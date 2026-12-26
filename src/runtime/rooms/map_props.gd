@@ -303,6 +303,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			if bool(spec.get("spans", false)):
 				slot = PropSlots.corner_touched(room, slot, web_width)
 			slot = PropSlots.on_face(room, slot)
+			if not fixed:
+				lift_over_way(room, spec, slot, side if side >= 0 else Grid.SIDES.find(PropNames.side_of(name)))
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if slot.has("fresco"):
 			PropWallArt.lay_fresco(holder, float(slot["fresco"]))
@@ -819,11 +821,28 @@ static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Arr
 const HELD_ENDS: float = RoomObjectView.COBWEB_HEIGHT * RoomObjectView.COBWEB_ASPECT / 2.0
 const HELD_DEEP: float = RoomObjectView.COBWEB_HEIGHT * 0.253
 
-static func clear_of_ways(room: MapRoomView, slot: Dictionary, named: int) -> bool:
-	var at: Vector3 = slot["position"]
-	return room == null or not PropSlots.across_way(room, at, -Vector3(at.x, 0.0, at.z).normalized(), HELD_ENDS, Vector2(0.0, HELD_DEEP), named)
+static func lift_over_way(room: MapRoomView, spec: Dictionary, slot: Dictionary, named: int) -> void:
+	if room == null or slot.has("hang_clear"):
+		return
+	var yaw: float = float(slot.get("yaw", 0.0))
+	var spans: bool = bool(spec.get("spans", false))
+	var top: float = float(slot.get("hang_top", 0.0))
+	var radius: float = float(spec.get("footprint", 0.5))
+	var half: float = RoomObjectView.cobweb_height(top, 0.0) * RoomObjectView.COBWEB_ASPECT / 2.0 if spans else radius
+	if not PropSlots.across_way(room, slot["position"], Vector3(sin(yaw), 0.0, cos(yaw)), half,
+			Vector2(0.0, HELD_DEEP) if spans else Vector2(-radius, radius), named):
+		return
+	var clear: float = PropSlots.HEAD_HEIGHT + CaveWebSeats.OVER_HEAD
+	var height: float = RoomObjectView.COBWEB_HEIGHT if top <= 0.0 else minf(RoomObjectView.COBWEB_HEIGHT, top - clear)
+	if height >= PropSlots.HUNG_LEAST:
+		var at: Vector3 = slot["position"]
+		if spans and int(slot.get("side", -1)) < 0 and absf(at.x) >= 0.01 and absf(at.z) >= 0.01:
+			var out_by: float = (half - height * RoomObjectView.COBWEB_ASPECT / 2.0) / sqrt(2.0)
+			slot["position"] = at + Vector3(signf(at.x), 0.0, signf(at.z)) * out_by
+		slot["hang_top"] = clear + height
+		slot["hang_clear"] = clear
 
-static func held_at(room: MapRoomView, slot: Dictionary, named: int = -1) -> bool:
+static func held_at(room: MapRoomView, slot: Dictionary) -> bool:
 	if room == null or not slot.has("position"):
 		return true
 	if room.open_sides.is_empty() or room.has_meta(CaveRoomField.SHELL):
@@ -831,7 +850,7 @@ static func held_at(room: MapRoomView, slot: Dictionary, named: int = -1) -> boo
 	if int(slot.get("side", -1)) >= 0:
 		return walled_slot(room, slot)
 	var at: Vector3 = slot["position"]
-	return clear_of_ways(room, slot, named) and walled_slot(room, {"position": Vector3(signf(at.x), 0.0, 0.0)}) and walled_slot(room, {"position": Vector3(0.0, 0.0, signf(at.z))})
+	return walled_slot(room, {"position": Vector3(signf(at.x), 0.0, 0.0)}) and walled_slot(room, {"position": Vector3(0.0, 0.0, signf(at.z))})
 
 static func under_eaves(room: MapRoomView, holder: Node3D, size: float) -> float:
 	if room == null or not room.lidded or not holder.has_meta("extent"):

@@ -7,7 +7,6 @@ const DRAWN: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.TOP]
 const FULL: float = RoomObjectView.COBWEB_HEIGHT
 const RUNGS: Array[Vector2] = [Vector2(FULL, 0), Vector2(FULL, 1), Vector2(1.0, 1), Vector2(1.0, 0), Vector2(PropSlots.HUNG_LEAST, 1), Vector2(PropSlots.HUNG_LEAST, 0)]
 const OVER_HEAD: float = 0.1
-const ENOUGH: int = 4
 const ACROSS: Array[float] = [-1.0, -0.5, 0.0, 0.5, 1.0]
 const BEARINGS: int = 48
 const QUARTER: int = BEARINGS >> 2
@@ -167,6 +166,10 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], sid
 			if behind > MIDDLE_GAP or not (raised or whole):
 				continue
 			position -= out * behind
+			if raised:
+				var side_by: Vector3 = Vector3(out.z, 0.0, -out.x) * radius
+				for at: Vector3 in [position, position - side_by, position + side_by]:
+					position.y = maxf(position.y, job._field.floor_at(at.x, at.z))
 		if (not raised and PropSlots.across_way(room, position, out, half_of(height) if spans else radius,
 				Vector2(0.0, deep_of(height)) if spans else Vector2(-radius, radius), named)) \
 				or not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
@@ -343,16 +346,18 @@ func _keep(a: Vector3, b: Vector3, c: Vector3) -> void:
 	_facing.append(Vector2(front.x, front.z))
 
 func _measure() -> void:
+	var wanted: int = 0
 	for rung: Vector2 in RUNGS:
 		_climb(rung.x, rung.y > 0.0)
-		if _enough():
+		wanted = wanted if wanted > 0 else maxi(seats.size(), 1)
+		if _enough(wanted):
 			break
 	_points = PackedVector3Array()
 	_facing = PackedVector2Array()
 	_slices.clear()
 	_bins.clear()
 
-func _enough() -> bool:
+func _enough(wanted: int) -> bool:
 	var clear: int = 0
 	var missing: int = halves
 	for seat: Dictionary in seats:
@@ -360,7 +365,7 @@ func _enough() -> bool:
 		for side: int in DressingSite.SIDE_NORMALS.size():
 			if int(seat["crossed"]) == 1 << side or int(seat["crossed"]) == 0 and (seat["position"] as Vector3).dot(DressingSite.SIDE_NORMALS[side]) > 0.0:
 				missing &= ~(1 << side)
-	return clear >= ENOUGH and missing == 0
+	return clear >= wanted and missing == 0
 
 func _climb(height: float, raised: bool) -> void:
 	var top: float = PropSlots.HEAD_HEIGHT + OVER_HEAD + height if raised else EYE
