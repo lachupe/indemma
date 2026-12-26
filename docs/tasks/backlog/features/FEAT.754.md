@@ -12,10 +12,10 @@ fast_check: "tests/test_cave_supports.py, test_cave_throats.py, test_cave_wall_f
 deep_check: "independent review of pictures from the baked world"
 implementers: ["Orcish caves house kit", "a80945aa-f17b-526d-8a11-8388f20be118"]
 stage: "in-progress"
-branch: "feat/cave-lintels-754-1225"
+branch: "feat/cave-openings-754-1226"
 worktree: "mume3d-cave-supports"
-stage_note: "Openings, supports and folds are in feat/orc-caves-land-1225 @ 6ca0c4a878, in tonight's package; next the slits and wedges above openings."
-assignment: {"session": "a80945aa-f17b-526d-8a11-8388f20be118", "name": "Orcish caves house kit", "machine": "archalpha", "worktree": "mume3d-cave-supports", "branch": "feat/cave-lintels-754-1225", "started": "2026-12-26T00:16:55Z"}
+stage_note: "see State 2026-12-26 10:05"
+assignment: {"session": "a80945aa-f17b-526d-8a11-8388f20be118", "name": "Orcish caves house kit", "machine": "archalpha", "worktree": "mume3d-cave-supports", "branch": "feat/cave-openings-754-1226", "started": "2026-12-26T09:03:20Z"}
 ---
 
 # FEAT.754 — Cave openings and transitions look natural: no square holes, cave to tunnel and cave to room
