@@ -429,13 +429,16 @@ def write_layout(given, folder, land=None):
     return transform_layout.pack_state(state, os.path.join(folder, transform_layout.OUT))
 
 
-def _shell_rooms(land_dir):
+def _shell_rooms(land_dir, map_path):
+    from bake.cave_shell import tight_ways
     from bake.layout_py import world_surface as ws
+    from bake.shared.cave_way_size import way_radius
     from bake.tiles import pack
     path = os.path.join(land_dir, "cave_shell.bin")
     if not os.path.isfile(path):
         raise ws.NoLand("no cave_shell.bin at %s" % land_dir)
-    return [str(room) for frame in json.loads(pack.read_header(path)[0])["frames"].values() for room in frame["rooms"]]
+    tight = tight_ways.tight_rooms(map_path)
+    return {str(room): way_radius(str(room) in tight) for frame in json.loads(pack.read_header(path)[0])["frames"].values() for room in frame["rooms"]}
 
 
 def _select_land(rooms, land_dir, explicit):
@@ -496,7 +499,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
             raise ws.NoLand("%s has no front stairs rooms" % front_path)
         front = front_doc["rooms"]
         ends_pass1 = way_records.game_ends(selected_land)
-        shell = _shell_rooms(selected_land)
+        shell = _shell_rooms(selected_land, map_path)
         land_in1 = land_input.of_step("8", selected_land, heights_on=story_on, ends=ends_pass1, people=people, front=front, shell=shell)
         ground = land_layout.Land.of_surface(land_in1.surface, selected_land)
     else:
@@ -525,7 +528,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
         made = solve.Laid(state, readers, emit, world, rooms, ground, positions)
         made.front = pass_front
         seat_vertical.commit_seat(state.layout, state.overlay,
-                                  placed_ways.Ways(world, land_ask.Live(state.layout), solve.ways_laid(made), land_in.shell if land_in is not None else (),
+                                  placed_ways.Ways(world, land_ask.Live(state.layout), solve.ways_laid(made), land_in.shell if land_in is not None else {},
                                                    ground_placed.Ground(), pass_front, ends))
         return made, transform_layout.baked(made)
 

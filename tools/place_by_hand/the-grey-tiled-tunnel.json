@@ -1,0 +1,90 @@
+{
+ "name": "the-grey-tiled-tunnel",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:14191",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    336.0,
+    -218.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". today x 336.5 y -218.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:14190",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    337.5,
+    -218.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The chamber has many different levels linked by rickety wooden staircases\". today x 337.5 y -218.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:97226",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    336.5,
+    -219.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"Iron bars have been erected to isolate this part of the cavern\". today x 336.5 y -219.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:14178",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    334.0,
+    -220.0,
+    0
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"cut at an extremely steep angle\". today x 334.5 y -220.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:14179",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    335.0,
+    -220.0,
+    0
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"It hasn't been fully widened yet\". today x 335.5 y -220.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:97225",
+   "frame": "space:the-grey-tiled-tunnel",
+   "at": [
+    336.5,
+    -220.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This cavern has been only recently extended and carved\". today x 336.5 y -220.5 1x1 storey 0. Undo: drop this line"
+  }
+ ]
+}

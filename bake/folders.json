@@ -1223,6 +1223,7 @@
    "modules": [
     "bake.cave_shell",
     "bake.cave_shell.aprons",
+    "bake.cave_shell.brows",
     "bake.cave_shell.checks",
     "bake.cave_shell.field",
     "bake.cave_shell.formations",
@@ -1241,6 +1242,7 @@
     "bake.cave_shell.space",
     "bake.cave_shell.step",
     "bake.cave_shell.surface",
+    "bake.cave_shell.tight_ways",
     "bake.cave_shell.tone",
     "bake.cave_shell.untangle",
     "bake.cave_shell.ways",
