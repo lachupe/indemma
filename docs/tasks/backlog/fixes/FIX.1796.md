@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "Cave openings: FIX.1796 + FIX.1769"
 verification: {"scenario": "Way 106718 south reads as a way: a closed door when shut, the open way when the door is open"}
 topic_plan: "self"
 fast_check: "test_cave_shell"
 deep_check: "picture of 106718 south with the door open"
-stage: "in-progress"
-branch: "claude/fix-1796-1769-cave-openings-7ee385"
-worktree: "me-1466-cottage-d16270"
-assignment: {"session": "97f8905a-8b74-4ed8-ab46-f626f9a9d957", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1466-cottage-d16270", "branch": "claude/fix-1796-1769-cave-openings-7ee385", "started": "2026-12-26T08:22:42Z"}
-implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "Bugfixing laptop"]
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-26", "sha": "fc127ae8e543", "verdict": "land", "check": ["test_cave_shell_shipped.py", "test_cave_shell.py"], "source": "<storage>/bugfix-1226/1796-review.md", "topic": {}, "recorded_by": "97f8905a-8b74-4ed8-ab46-f626f9a9d957"}
+implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "Bugfixing laptop", "Cave openings: FIX.1796 + FIX.1769"]
+stage: "handed-over"
+branch: "claude/fix-1796-way-ends-1226@fc127ae8e543e066206e3c37c863e60b63da5f6b"
+worktree: "me-1466-cottage-d16270"
+stage_note: "Blind way-out ends go into the shell's unlit dark. Gate passed, review land. Needs the cave shell bake; no picture. Five ways shut by a built room's footprint are not covered (see the ticket note)."
+assignment: {"session": "97f8905a-8b74-4ed8-ab46-f626f9a9d957", "name": "Cave openings: FIX.1796 + FIX.1769", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1466-cottage-d16270", "branch": "claude/fix-1796-way-ends-1226@fc127ae8e543e066206e3c37c863e60b63da5f6b", "started": "2026-12-26T11:19:06Z"}
 ---
 
 # FIX.1796 — Way 106718 south: the framed doorway is filled by brown rock, the flat end of the cave shell's way-out stub 1.38 m past the window
