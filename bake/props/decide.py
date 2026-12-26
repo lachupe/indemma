@@ -73,7 +73,8 @@ FADED_ART = re.compile(
     + r'|\bpaint\W+(?:\w+\W+){0,2}?peeling\b',
     re.I,
 )
-FEW_ART = re.compile(r'\b(?:a few|few|couple of|some old)\W+(?:[\w-]+\W+){0,6}?' + ART_NOUN + r'\b', re.I)
+FEW_ART = re.compile(r'\b(?:a few|few|couple of|some old)\s+(?:of (?:the|these|its) )?(?:(?!(?:a|an|the|with|of)\b)[\w-]+,?\s+){0,6}?'
+                     + ART_NOUN + r'\b', re.I)
 
 
 def sentence_at(text, quote):
@@ -96,8 +97,8 @@ def apply_wall_art(item, kind, p, desc):
     text = '%s. %s' % (str(p.get('what', '')), sentence_at(desc, str(p.get('e', ''))))
     if FADED_ART.search(text):
         item['faded'] = True
-    if 'amount' not in item and FEW_ART.search(text):
-        item['amount'] = 'few'
+    if FEW_ART.search(text):
+        item['few'] = True
 
 
 RULES = pr.RULES

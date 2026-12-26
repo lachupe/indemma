@@ -203,10 +203,10 @@ func check_faded_and_few() -> void:
 	var reading: Dictionary = {"pieces": [{"medium": "fresco", "cover": "panel", "height": "eye_level", "culture": "other",
 		"picture": "dunland-cave-painting", "sides": ["all"], "quote": "paintings on them"}]}
 	var faded_items: Array[Dictionary] = PropWallArt.read_wall_art(reading, [
-		{"prop": "wall_painting", "id": "baked:wall_painting#0", "origin": "reading", "authored": false, "faded": true, "amount": "few"}])
+		{"prop": "wall_painting", "id": "baked:wall_painting#0", "origin": "reading", "authored": false, "faded": true, "few": true}])
 	check(faded_items.size() == 1 and bool((faded_items[0]["art"] as Dictionary).get("faded", false))
 		and bool((faded_items[0]["art"] as Dictionary).get("few", false)),
-		"read_wall_art carries baked faded and amount=few onto mural art: %s" % [faded_items])
+		"read_wall_art carries baked faded and few onto mural art: %s" % [faded_items])
 	var full_items: Array[Dictionary] = PropWallArt.read_wall_art(reading, [
 		{"prop": "wall_painting", "id": "baked:wall_painting#0", "origin": "reading", "authored": false, "amount": "many"}])
 	check(full_items.size() == 1 and not bool((full_items[0]["art"] as Dictionary).get("faded", false))

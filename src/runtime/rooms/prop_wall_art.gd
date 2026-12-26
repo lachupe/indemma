@@ -330,7 +330,7 @@ static func read_wall_art(entry: Dictionary, items: Array[Dictionary]) -> Array[
 		if not hands and (kind in WALL_ART_KINDS or str(item["id"]) in off):
 			if kind in WALL_ART_KINDS:
 				baked_faded = baked_faded or bool(item.get("faded", false))
-				baked_few = baked_few or str(item.get("amount", "")) == "few"
+				baked_few = baked_few or bool(item.get("few", false))
 			continue
 		if not hands and moved.has(str(item["id"])):
 			item = item.duplicate()

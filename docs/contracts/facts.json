@@ -6946,7 +6946,7 @@
   },
   {
    "id": "prop.wall_art",
-   "sees": "whether a room's wall art (mural, wall_painting, wall_relief) is faded or limited to a few places: decided from the art's words and quote sentence in the props bake (faded: true, amount: few) and carried onto PropWallArt.read_wall_art(), alongside faded/few flags in data/props/murals.json for rooms whose reading lacks a wall art item",
+   "sees": "whether a room's wall art (mural, wall_painting, wall_relief) is faded or limited to a few places: decided from the art's words and quote sentence in the props bake (faded: true, few: true; the reread's own amount is never read as few) and carried onto PropWallArt.read_wall_art(), alongside faded/few flags in data/props/murals.json for rooms whose reading lacks a wall art item",
    "stage": "props bake",
    "owner": "bake/props/decide.py:apply_wall_art",
    "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",

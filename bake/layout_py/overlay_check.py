@@ -135,7 +135,7 @@ EXACT_HAND_SIDES = ("north", "east", "south", "west")
 EXACT_HAND_TALLEST = 40.0
 IN_PLACE_ICONS = ("house", "hut", "tower", "chapel")
 BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make", "size", "state", "also", "amount",
-              "on", "faded")
+              "on", "faded", "few")
 BAKED_AMOUNTS = ("one", "few", "many", "covers", "littered")
 WATERFRONT_KINDS = ("pier", "jetty", "dock", "landing", "quay", "vessel")
 WATERFRONT_PARTS = ("kind", "deck", "water_sides", "ruined", "evidence", "hull")
@@ -483,7 +483,7 @@ def valid_baked(entry):
         return False
     if "on" in entry and not known_prop(entry["on"]):
         return False
-    if "faded" in entry and not isinstance(entry["faded"], bool):
+    if any(key in entry and not isinstance(entry[key], bool) for key in ("faded", "few")):
         return False
     return "n" not in entry or (finite_number(entry["n"]) and 1.0 <= float(entry["n"]) <= 99.0)
 

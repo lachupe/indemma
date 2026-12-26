@@ -1306,7 +1306,7 @@ class WallArt(unittest.TestCase):
             terrain='CAVERN',
         )
         item = entry['baked_props'][0]
-        self.assertEqual((item['prop'], item.get('faded'), item.get('amount')), ('wall_painting', True, 'few'))
+        self.assertEqual((item['prop'], item.get('faded'), item.get('few')), ('wall_painting', True, True))
 
     def test_a_few_faint_carvings_bake_faded_and_few(self):
         desc = 'There are a few faint carvings on the wall of the cavern, showing goblins worshipping their leaders.'
@@ -1316,7 +1316,7 @@ class WallArt(unittest.TestCase):
             terrain='CAVERN',
         )
         item = entry['baked_props'][0]
-        self.assertEqual((item['prop'], item.get('faded'), item.get('amount')), ('wall_relief', True, 'few'))
+        self.assertEqual((item['prop'], item.get('faded'), item.get('few')), ('wall_relief', True, True))
 
     def test_blurred_and_peeling_bake_faded_without_forcing_few(self):
         blurred = 'Painted images line the walls, though many are blurred with age and even more have been defaced by the orcs.'
@@ -1347,7 +1347,28 @@ class WallArt(unittest.TestCase):
         )
         item = entry['baked_props'][0]
         self.assertNotIn('faded', item)
-        self.assertNotIn('amount', item)
+        self.assertNotIn('few', item)
+
+    def test_the_rereads_amount_of_several_is_not_the_words_few(self):
+        desc = 'Large murals cover the north and south walls.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'Large murals cover the', what='large murals', where='north and south walls')],
+            desc=desc,
+            terrain='INDOORS',
+            rr7_items={'p0': {'kind': 'wall_painting', 'n': 2, 'amount': 'few'}},
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual(item.get('amount'), 'few')
+        self.assertNotIn('few', item)
+
+    def test_few_things_beside_one_tapestry_are_not_few_tapestries(self):
+        desc = 'This room has few decorative items, with a large tapestry hanging on the eastern wall.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'large tapestry hanging on the', what='large tapestry', where='eastern wall')],
+            desc=desc,
+            terrain='INDOORS',
+        )
+        self.assertNotIn('few', entry['baked_props'][0])
 
     def test_merged_faded_mention_marks_the_kept_item(self):
         desc = 'Carvings cover the walls. Faint carvings can be seen on each wall.'
