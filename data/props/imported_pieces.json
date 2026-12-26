@@ -16559,16 +16559,27 @@
 			"item": 11,
 			"what": "wall trophy board with mounted swordfish, wrought-iron anchor, draped nets, and duck-calling instruments for The Spicy Swordfish House (1701)"
 		},
-		"havens_hunters_guild_truss": {
-			"stand_in": "arch",
-			"path": "res://assets/house_parts/havens_landmarks/hunters-guild-truss.glb",
-			"width": 9.7,
-			"depth": 9.7,
-			"height": 5.78,
+		"havens_hunters_guild_post": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/havens_landmarks/hunters-guild-post.glb",
+			"width": 0.5,
+			"depth": 0.5,
+			"height": 4.12,
 			"centre": false,
 			"kit": "havens-landmarks-1226",
 			"item": 12,
-			"what": "four wooden roof-support columns with criss-crossing angled ceiling beams and round skylights for Hunter's Guild (1689)"
+			"what": "wooden roof-support column for Hunter's Guild (1689)"
+		},
+		"havens_hunters_guild_ceiling": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/havens_landmarks/hunters-guild-ceiling.glb",
+			"width": 9.6,
+			"depth": 9.52,
+			"height": 1.8,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 13,
+			"what": "overhead criss-crossing angled ceiling beams and round skylights for Hunter's Guild (1689)"
 		},
 		"forlond_osse_uinen_sculpture": {
 			"stand_in": "post",

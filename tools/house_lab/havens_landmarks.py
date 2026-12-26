@@ -211,13 +211,15 @@ def swordfish_sign() -> MeshBuilder:
         _cylinder(mesh, (hx, 2.74, 0.0), (hx, 3.12, 0.0), 0.018, 0.018, IRON, 6)
     _box(mesh, 0.28, 2.00, -0.045, 1.18, 2.76, 0.045, IRON)
     _box(mesh, 0.33, 2.05, -0.052, 1.13, 2.71, 0.052, SLATE_DARK)
-    _cylinder(mesh, (0.37, 2.14, 0.0), (0.50, 2.24, 0.0), 0.030, 0.028, BRASS_DARK, 8)
-    _cylinder(mesh, (0.44, 2.34, 0.0), (0.60, 2.12, 0.0), 0.028, 0.028, BRASS, 8)
-    _cylinder(mesh, (0.48, 2.22, 0.0), (1.06, 2.64, 0.0), 0.062, 0.018, SILVER, 8)
-    for sz in (-0.055, 0.055):
-        _cylinder(mesh, (0.54, 2.16, sz), (0.72, 2.48, sz), 0.024, 0.020, SEAWEED, 6)
-        _cylinder(mesh, (0.68, 2.52, sz), (0.86, 2.32, sz), 0.022, 0.018, SEAWEED, 6)
-        _cylinder(mesh, (0.84, 2.34, sz), (1.00, 2.62, sz), 0.022, 0.016, SEAWEED, 6)
+    for sign in (-1.0, 1.0):
+        sz = sign * 0.064
+        wz = sign * 0.088
+        _cylinder(mesh, (0.37, 2.14, sz), (0.50, 2.24, sz), 0.026, 0.024, BRASS_DARK, 8)
+        _cylinder(mesh, (0.44, 2.34, sz), (0.60, 2.12, sz), 0.024, 0.024, BRASS, 8)
+        _cylinder(mesh, (0.48, 2.22, sz), (1.06, 2.64, sz), 0.042, 0.018, SILVER, 8)
+        _cylinder(mesh, (0.54, 2.16, wz), (0.72, 2.48, wz), 0.020, 0.017, SEAWEED, 6)
+        _cylinder(mesh, (0.68, 2.52, wz), (0.86, 2.32, wz), 0.018, 0.015, SEAWEED, 6)
+        _cylinder(mesh, (0.84, 2.34, wz), (1.00, 2.62, wz), 0.018, 0.014, SEAWEED, 6)
     return mesh
 
 
@@ -351,27 +353,31 @@ def swordfish_trophies() -> MeshBuilder:
     return mesh
 
 
-def hunters_guild_truss() -> MeshBuilder:
+def hunters_guild_post() -> MeshBuilder:
     mesh = MeshBuilder()
-    for cx in (-4.6, 4.6):
-        for cz in (-4.6, 4.6):
-            _box(mesh, cx - 0.25, 0.0, cz - 0.25, cx + 0.25, 0.22, cz + 0.25, WOOD_DARK)
-            _cylinder(mesh, (cx, 0.20, cz), (cx, 3.96, cz), 0.18, 0.16, WOOD, 10)
-            _box(mesh, cx - 0.25, 3.94, cz - 0.25, cx + 0.25, 4.12, cz + 0.25, WOOD_DARK)
+    _box(mesh, -0.25, 0.0, -0.25, 0.25, 0.22, 0.25, WOOD_DARK)
+    _cylinder(mesh, (0.0, 0.20, 0.0), (0.0, 3.96, 0.0), 0.18, 0.16, WOOD, 10)
+    _box(mesh, -0.25, 3.94, -0.25, 0.25, 4.12, 0.25, WOOD_DARK)
+    return mesh
+
+
+def hunters_guild_ceiling() -> MeshBuilder:
+    mesh = MeshBuilder()
+    y0 = 3.98
     for cz in (-4.6, 4.6):
-        _box(mesh, -4.80, 4.00, cz - 0.14, 4.80, 4.22, cz + 0.14, WOOD_DARK)
+        _box(mesh, -4.80, 4.00 - y0, cz - 0.14, 4.80, 4.22 - y0, cz + 0.14, WOOD_DARK)
     for cx in (-4.6, 0.0, 4.6):
-        _box(mesh, cx - 0.12, 3.98, -4.76, cx + 0.12, 4.20, 4.76, WOOD_DARK)
-        _cylinder(mesh, (cx, 4.16, -4.6), (cx, 5.64, -0.06), 0.14, 0.13, WOOD, 8)
-        _cylinder(mesh, (cx, 4.16, 4.6), (cx, 5.64, 0.06), 0.135, 0.125, WOOD, 8)
-        _cylinder(mesh, (cx, 4.16, 0.0), (cx, 5.62, 0.0), 0.11, 0.11, WOOD_DARK, 8)
-    _box(mesh, -4.76, 5.56, -0.12, 4.76, 5.78, 0.12, WOOD_DARK)
+        _box(mesh, cx - 0.12, 3.98 - y0, -4.76, cx + 0.12, 4.20 - y0, 4.76, WOOD_DARK)
+        _cylinder(mesh, (cx, 4.16 - y0, -4.6), (cx, 5.64 - y0, -0.06), 0.14, 0.13, WOOD, 8)
+        _cylinder(mesh, (cx, 4.16 - y0, 4.6), (cx, 5.64 - y0, 0.06), 0.135, 0.125, WOOD, 8)
+        _cylinder(mesh, (cx, 4.16 - y0, 0.0), (cx, 5.62 - y0, 0.0), 0.11, 0.11, WOOD_DARK, 8)
+    _box(mesh, -4.76, 5.56 - y0, -0.12, 4.76, 5.78 - y0, 0.12, WOOD_DARK)
     for pz in (-2.3, 2.3):
-        _box(mesh, -4.72, 4.78, pz - 0.09, 4.72, 4.96, pz + 0.09, WOOD)
+        _box(mesh, -4.72, 4.78 - y0, pz - 0.09, 4.72, 4.96 - y0, pz + 0.09, WOOD)
     for sx in (-2.3, 2.3):
         for sz in (-2.3, 2.3):
-            _cylinder(mesh, (sx, 4.86, sz), (sx, 5.04, sz), 0.72, 0.72, WOOD_DARK, 12)
-            _cylinder(mesh, (sx, 4.84, sz), (sx, 5.06, sz), 0.60, 0.60, SKYLIGHT, 12)
+            _cylinder(mesh, (sx, 4.86 - y0, sz), (sx, 5.04 - y0, sz), 0.72, 0.72, WOOD_DARK, 12)
+            _cylinder(mesh, (sx, 4.84 - y0, sz), (sx, 5.06 - y0, sz), 0.60, 0.60, SKYLIGHT, 12)
     return mesh
 
 
@@ -387,7 +393,8 @@ PARTS = {
     "fishing-boat-masts": fishing_boat_masts,
     "sailmaker-bench": sailmaker_bench,
     "swordfish-trophies": swordfish_trophies,
-    "hunters-guild-truss": hunters_guild_truss,
+    "hunters-guild-post": hunters_guild_post,
+    "hunters-guild-ceiling": hunters_guild_ceiling,
 }
 
 

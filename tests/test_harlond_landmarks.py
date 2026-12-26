@@ -266,7 +266,13 @@ class HarlondLandmarksTest(unittest.TestCase):
             "1725": (None, ["havens_fishing_boat_masts"]),
             "1656": (None, ["havens_sailmaker_bench", "havens_sailmaker_bench"]),
             "1701": (None, ["havens_swordfish_trophies", "havens_swordfish_trophies"]),
-            "1689": (None, ["havens_hunters_guild_truss"]),
+            "1689": (None, [
+                "havens_hunters_guild_post",
+                "havens_hunters_guild_post",
+                "havens_hunters_guild_post",
+                "havens_hunters_guild_post",
+                "havens_hunters_guild_ceiling",
+            ]),
         }
         for rid, (sup, pieces) in expected.items():
             entry = readings[keys[rid]]
@@ -287,6 +293,9 @@ class HarlondLandmarksTest(unittest.TestCase):
                 row = catalogue[item["pieces"][0]]
                 self.assertIn(row["stand_in"], VALID_STAND_IN_SHAPES, item)
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
+                if item["anchor"] == "wall":
+                    self.assertGreaterEqual(float(item["up"]), 3.5, item)
+                    continue
                 yaw = math.radians(float(item.get("facing", 0.0)))
                 w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
                 d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
@@ -298,6 +307,8 @@ class HarlondLandmarksTest(unittest.TestCase):
                 if rid == "1701":
                     self.assertGreater(math.cos(yaw), 0.0, item)
                     self.assertLess(y * 0.5 + d_rot * 0.5, CELL_UNITS * 0.25, item)
+                if rid == "1689":
+                    self.assertGreater(math.hypot(x, y), 4.0, item)
 
 
 if __name__ == "__main__":
