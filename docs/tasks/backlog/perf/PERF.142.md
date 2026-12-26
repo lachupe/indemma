@@ -54,3 +54,7 @@ Blockers / unverified: needs a coordinator bake to land
 ## Refresh 2026-12-22
 
 The zone-map half is gone: it is made on a worker, PERF.144 (minimap and zone map ready before they show) is done, 82303cc70a. Only the land tiles near the player are left, and the track decides on them after the next laptop measurement.
+
+## Spatial audit 2026-12-26
+
+The user on 2026-12-26 asked to keep the remaining spatial proposals as tickets. Compare ready topology with sparse 18×18 halo masks derived from cuts.bin and topology prepared off the main thread. This comparison leaves the ready mesh acceptance in place. Ring0Tiles uses 32-unit tiles and the first room can shift the origin by eight fine samples on each axis. Key by absolute fine coordinates and alignment. The local four phases have 6,068 references to 5,506 distinct masks, about 249 KB before keys at 41 bytes each without deduplication. Use the shared plain lattice on a miss. Keep live house, room and discovery masks independent. Extend ring0_tiles_smoke and ring0_snap_parity_smoke with negative coordinates, four origins, seams, absent and disabled cuts, edits and settings. Compare pack size, mesh memory and movement frame tails against current cuts.bin and ready meshes. See docs/plan/performance-track.md spatial audit. The completed zone preparation remains separate.
