@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "On a warm start the first frame the player sees has both land pictures, also after a second map load"}
 topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "rented warm start with the panel's state and the land's textures frame by frame"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1781-white-land-at-start-1226"
+worktree: "mume3d-bf-1763"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1763", "branch": "fix/1781-white-land-at-start-1226", "started": "2026-12-26T03:58:04Z"}
 ---
 
 # FIX.1781 — The land is white for up to a few seconds when a start is warm, and stays white if a second map is loaded in the first seconds
