@@ -477,8 +477,15 @@ func _cut_rock() -> void:
 func proud(at: Vector3, out: Vector3) -> float:
 	if rock.is_empty():
 		return -INF
-	var lines: PackedFloat32Array = rock[clampi(roundi(at.y / HUNG_STEP) - rock_low, 0, rock.size() - 1)]
+	var step: float = clampf(at.y / HUNG_STEP - rock_low, 0.0, rock.size() - 1.0)
 	var way: Vector2 = Vector2(out.x, out.z).normalized()
+	var under: float = _proud_of(rock[floori(step)], at, way)
+	var over: float = _proud_of(rock[ceili(step)], at, way)
+	if under == -INF or over == -INF:
+		return maxf(under, over)
+	return lerpf(under, over, step - floorf(step))
+
+func _proud_of(lines: PackedFloat32Array, at: Vector3, way: Vector2) -> float:
 	var from: Vector2 = Vector2(at.x, at.z) + way * CAST_AHEAD
 	var to: Vector2 = Vector2(at.x, at.z) - way * CAST_BEHIND
 	var best: float = INF

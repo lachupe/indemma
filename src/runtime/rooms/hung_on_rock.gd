@@ -6,7 +6,6 @@ const COVERED: float = -0.08
 const FLOATING: float = 0.08
 const SUNK: float = 0.02
 const PLATE_OFF: float = 0.02
-const ARM_BACK: float = 0.04
 const ACROSS: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9]
 const UP: Array[float] = [0.1, 0.3, 0.5, 0.7, 0.9, 1.0]
 
@@ -24,40 +23,64 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 		return
 	job.wait_done()
 	var out: Vector3 = holder.basis.z.normalized()
-	var shift: float = _shift(job, holder, hung, out)
-	if shift != 0.0:
-		var reached: bool = PropSlots.reaches_way(catalogue, room, holder)
-		_move(holder, shift)
-		if not reached and PropSlots.reaches_way(catalogue, room, holder):
-			_move(holder, -shift)
-			shift = 0.0
-	holder.set_meta(SHIFT, shift)
+	var ways: Array[Vector3] = [out, -room.normals[PropSlots.nearest_side(room, holder.position)]]
+	var reached: bool = PropSlots.reaches_way(catalogue, room, holder)
+	var moved := Vector3.ZERO
+	for part: Array[Node] in _parts(holder, hung):
+		for way: Vector3 in ways:
+			var by: Vector3 = way * _shift(job, holder, part, way)
+			if by.is_zero_approx():
+				break
+			_move(holder, part, by)
+			if reached or not PropSlots.reaches_way(catalogue, room, holder):
+				moved = by if by.length() > moved.length() else moved
+				break
+			_move(holder, part, -by)
+	holder.set_meta(SHIFT, moved)
 	_mounts(job, holder, out)
 
-static func _shift(job: CaveWebSeats, holder: Node3D, hung: Array[Node], out: Vector3) -> float:
+static func _parts(holder: Node3D, hung: Array[Node]) -> Array[Array]:
+	var parts: Array[Array] = []
+	if hung.size() == 1:
+		parts.append(holder.get_children())
+		return parts
+	for mesh: Node3D in hung:
+		var part: Array[Node] = [mesh]
+		part.append_array(holder.get_children().filter(func(node: Node) -> bool:
+			return node.name.begins_with("Mount") and is_equal_approx((node as Node3D).position.x, mesh.position.x)))
+		parts.append(part)
+	return parts
+
+static func _shift(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vector3) -> float:
 	var most: float = -INF
 	var covered: bool = false
-	for node: MeshInstance3D in hung:
-		var box: AABB = NatureMeshes.relative_transform(node, holder) * node.mesh.get_aabb()
-		for u: float in ACROSS:
-			for v: float in UP:
-				most = maxf(most, job.proud(holder.transform * (box.position + Vector3(box.size.x * u, box.size.y * v, 0.0)), out))
-		var flames: Array[Node] = node.find_children("*", "FireView", true, false)
-		var head: Vector3 = box.get_center() if flames.is_empty() \
-			else NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
-		covered = covered or job.proud(holder.transform * head, out) > COVERED
+	for child: Node in part:
+		var meshes: Array[Node] = child.find_children("*", "MeshInstance3D", true, false)
+		meshes.append(child)
+		for node: Node in meshes:
+			var mesh := node as MeshInstance3D
+			if mesh == null or not mesh.has_meta("hung"):
+				continue
+			var box: AABB = NatureMeshes.relative_transform(mesh, holder) * mesh.mesh.get_aabb()
+			for u: float in ACROSS:
+				for v: float in UP:
+					most = maxf(most, job.proud(holder.transform * (box.position + Vector3(box.size.x * u, box.size.y * v, 0.0)), way))
+			var flames: Array[Node] = mesh.find_children("*", "FireView", true, false)
+			var head: Vector3 = box.get_center() if flames.is_empty() \
+				else NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
+			covered = covered or job.proud(holder.transform * head, way) > COVERED
 	if most == -INF or not (covered and most > 0.0 or most < -FLOATING):
 		return 0.0
-	return most + SUNK
+	return most - SUNK
 
-static func _move(holder: Node3D, shift: float) -> void:
-	var along: float = shift / holder.scale.z
-	for child: Node in holder.get_children():
+static func _move(holder: Node3D, part: Array[Node], by: Vector3) -> void:
+	var local: Vector3 = holder.basis.inverse() * by
+	for child: Node in part:
 		if child is Node3D:
-			(child as Node3D).position.z += along
+			(child as Node3D).position += local
 	var extent: AABB = holder.get_meta("extent", AABB())
-	extent.position.z += along
-	holder.set_meta("extent", extent)
+	var after := AABB(extent.position + local, extent.size)
+	holder.set_meta("extent", after if part.size() == holder.get_child_count() else extent.merge(after))
 
 static func _mounts(job: CaveWebSeats, holder: Node3D, out: Vector3) -> void:
 	var plates: Array[Node] = holder.get_children().filter(
