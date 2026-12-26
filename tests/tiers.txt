@@ -914,3 +914,4 @@ embedded_connecting_smoke fast own
 websocket_reconnect_smoke fast
 rock_held_cut_smoke capture
 hung_ways_smoke map
+tmp_1787_smoke@forward_plus map xvfb --rendering-method forward_plus --rendering-driver vulkan
