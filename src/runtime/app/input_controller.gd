@@ -126,6 +126,8 @@ func _input(event: InputEvent) -> void:
 ## A key press in one context through KeyPresses: what it runs run, and true when the context took it (the GUI then
 ## never sees it). `guarded`: a play key off the pad, whose press waits while a window shades the world (may_press()).
 func press_in(key: InputEventKey, context: String, guarded: bool = false) -> bool:
+	if context == InputBindings.PLAY and not answers_before_play(bindings().command_for(context, key)):
+		return false
 	var result: Dictionary = presses_of().press(key, context, keyboard_owner())
 	var runs: Array = result["run"]
 	for entry: Dictionary in runs:
@@ -136,6 +138,15 @@ func press_in(key: InputEventKey, context: String, guarded: bool = false) -> boo
 	if taken:
 		ports.ui.viewport().set_input_as_handled()
 	return taken
+
+func before_play() -> bool:
+	return ports.ui.hud != null and ports.ui.hud.gate != null and not ports.ui.hud.gate.in_game
+
+func answers_before_play(command: String) -> bool:
+	if not before_play():
+		return true
+	var group: String = bindings().group(command)
+	return group in ANSWER_BEFORE_PLAY or (group == "Text" and ports.ui.hud.gate.terminal_login)
 
 ## Runs what KeyPresses said, in order.
 func run_presses(runs: Array[Dictionary]) -> void:
@@ -447,6 +458,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# is being typed into.
 	press_in(key, InputBindings.PLAY, true)
 
+const ANSWER_BEFORE_PLAY: Array[String] = ["Sound", "Developer", "Project"]
 const ALWAYS_ANSWER: Array[String] = ["Moving", "Camera", "Windows", "Text", "Sound", "Rules", "Developer", "Project"]
 
 func may_press(command: String, key: InputEventKey) -> bool:
