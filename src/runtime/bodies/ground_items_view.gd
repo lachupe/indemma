@@ -484,7 +484,7 @@ func describe(named: PackedStringArray = items, heading: String = "On the ground
 
 ## The node the tooltip should test the mouse against, or null while nothing is lying here.
 func tooltip_target() -> Node3D:
-	return pile if pile.visible and not items.is_empty() else null
+	return pile if pile.visible and pile.has_meta("tooltip") else null
 
 ## The pictures shown now, over both markers.
 func icons() -> Array[Node3D]:
