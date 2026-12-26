@@ -33830,6 +33830,23 @@
 			]
 		},
 		{
+			"id": "small-towns-rivendell-1225",
+			"name": "Pre-built Rivendell (Last Homely House) miniature icon",
+			"author": "modelled by the project with tools/house_lab/rivendell_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris). Remake: python3 -m tools.house_lab.rivendell_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
 			"id": "small-towns-vale-1225",
 			"name": "Pre-built Ingrove (Vale of Anduin) miniature icon",
 			"author": "modelled by the project with tools/house_lab/vale_small.py",
