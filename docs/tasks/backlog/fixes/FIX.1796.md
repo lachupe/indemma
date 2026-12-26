@@ -5,24 +5,32 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-verification: {}
+owner: "Bugfixing laptop"
+verification: {"scenario": "Counted over the whole map: no flat end of a cave shell way stands in the opening of a way within the figure's reach past the window; way 106718 south reads open"}
+topic_plan: "self"
+fast_check: "test_cave_shell"
+deep_check: "door check on 106446/106718 after the bake"
+implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "claude/fix-1796-1769-cave-openings-7ee385"
+worktree: "me-1466-cottage-d16270"
+assignment: {"session": "97f8905a-8b74-4ed8-ab46-f626f9a9d957", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1466-cottage-d16270", "branch": "claude/fix-1796-1769-cave-openings-7ee385", "started": "2026-12-26T08:22:42Z"}
 ---
 
 # FIX.1796 — Way 106718 south: the framed doorway is filled by brown rock, the flat end of the cave shell's way-out stub 1.38 m past the window
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Bugfixing lead, 2026-12-26, from FIX.935's sweep (see Decisions and evidence).
+Outcome: Way 106718 south reads as a way, not a wall; every cave shell way-out end is checked the same way.
+Depends on: none
+Constraints: root cause over the whole map, no clamp or special case.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: cave shell geometry, bake/cave_shell/
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No flat end of a cave shell way stands in an opening within the figure's reach past the window, counted over the whole map.
+- A rule test is red before and green after.
 
 ## Validation
 

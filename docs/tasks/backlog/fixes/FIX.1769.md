@@ -5,24 +5,32 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-verification: {}
+owner: "Bugfixing laptop"
+verification: {"scenario": "Counted over the whole map: no rock of the cave shell stands across the opening of a way seen from a built room; hall 96469 east reads open"}
+topic_plan: "self"
+fast_check: "test_cave_shell"
+deep_check: "eye-height picture of 96469 east after the bake"
+implementers: ["97f8905a-8b74-4ed8-ab46-f626f9a9d957", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "claude/fix-1796-1769-cave-openings-7ee385"
+worktree: "me-1466-cottage-d16270"
+assignment: {"session": "97f8905a-8b74-4ed8-ab46-f626f9a9d957", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1466-cottage-d16270", "branch": "claude/fix-1796-1769-cave-openings-7ee385", "started": "2026-12-26T08:22:52Z"}
 ---
 
 # FIX.1769 — Hall 96469 looking east: a low band of rock stands across the opening to the cave
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Bugfixing lead, 2026-12-26, seen at eye height on main d8e79d7a0e.
+Outcome: Hall 96469 looking east shows no band of rock across the opening, or the band is shown to be right.
+Depends on: none
+Constraints: root cause over the whole map, no clamp or special case.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: cave shell geometry, bake/cave_shell/
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause is named from the map and the baked rows; no rock or floor of the shell stands across an opening unless the map says so.
+- A rule test is red before and green after, counted over the whole map.
 
 ## Validation
 
