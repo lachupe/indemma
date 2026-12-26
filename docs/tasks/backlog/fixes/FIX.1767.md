@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence, 26 Dec 2026
 
 instance_cache_smoke leaves 19 ObjectDB instances on the joint branch with main ca7a9daceb, 50 (the limit) and 15 resources on main d8e79d7a0e, 52 on fix/bugfixing-joint-1225g @ 2b98dfcd42 (red). Rented runs 024741, 031625, 032029 of 26 Dec. By reading, not proven by a test: text_dialogs.gd registers a lambda that captures readers in readers.pk_switch.features, so readers -> pk_switch -> features -> lambda -> readers; rescue_offers.gd registers a lambda that captures itself in the switch it holds. Both came with FEAT.490 (b7231942f2).
+
+## Validation
+
+pk_switch_smoke (red at de4853aa87, green at f7f3b51ea6) and instance_cache_smoke (52 objects left before, 19 after; limit 50 unchanged), rented machine, 2026-12-26.
