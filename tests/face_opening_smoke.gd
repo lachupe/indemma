@@ -33,6 +33,7 @@ func run() -> void:
 	check(inside == 0, "no face stands in the opening of a piece: %d points" % inside)
 	check(RoomFaces.in_piece({"face": true}, Vector2(4.0, 4.0)) == {"face": true}, "a side without openings is left as it is")
 	overlapping()
+	jambs()
 	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if result.error.is_empty():
@@ -41,7 +42,78 @@ func run() -> void:
 		undrawn_way(result.catalogue.layout)
 		land_ways(result.catalogue, result.overlay)
 		learnt_ways(result.catalogue)
+		backed_ways(result.catalogue, result.overlay)
 	end_test(0)
+
+func jambs() -> void:
+	var side: int = 1
+	var plane: Vector3 = FaceInput.NORMALS[side] * Grid.SIZE / 2
+	var openings: Array[Vector3] = [Vector3(CENTRE, HALF, LINTEL)]
+	var rows: FaceRows = RoomFaces.face_rows(FaceInput.new(), side, plane, {"rise": RISE, "ground": RISE, "face": true, "openings": openings})
+	var open: Array[String] = []
+	for edge: float in [CENTRE - HALF, CENTRE + HALF]:
+		var outward: float = signf(edge - CENTRE)
+		for spot: Vector2 in [Vector2(edge + outward * 0.01, 1.0), Vector2(edge + outward * 0.01, 4.4), Vector2(edge - outward * 0.01, 4.4)]:
+			if not covers(rows, spot):
+				open.append("%s" % spot)
+	check(open.is_empty(), "no slot stands open beside a doorway or over its corners: %s" % [open])
+
+func covers(rows: FaceRows, spot: Vector2) -> bool:
+	var points: PackedVector3Array = rows.arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = rows.arrays[Mesh.ARRAY_INDEX] if rows.arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var count: int = indices.size() if not indices.is_empty() else points.size()
+	for first: int in range(0, count, 3):
+		var corners: Array[Vector2] = []
+		for k: int in 3:
+			var at: Vector3 = points[indices[first + k] if not indices.is_empty() else first + k]
+			corners.append(Vector2(at.x, at.y))
+		if Geometry2D.point_is_inside_triangle(spot, corners[0], corners[1], corners[2]):
+			return true
+	return false
+
+func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var layout: MapLayout = catalogue.layout
+	var ways: int = 0
+	var bare: Array[String] = []
+	var narrow: Array[String] = []
+	for id: String in layout.room_table.ids():
+		if not catalogue.drawn(id) or layout.ground.surfaced(id) or BakedRooms.sky(catalogue, id) != BakedRooms.UNDERGROUND:
+			continue
+		var steps: Array = MapRoomView.steps_of(catalogue, overlay, id, layout.realised(id), BakedRooms.flag(catalogue, id, "aloft"))[0]
+		for side: int in range(4):
+			var step: Dictionary = steps[side]
+			if not bool(step.get("face", false)):
+				continue
+			for opening: Vector3 in MapRoomView.own_openings(catalogue, id, side, step):
+				ways += 1
+				var normal: Vector3 = FaceInput.NORMALS[side]
+				var rise: float = RoomFaces.blind_rise(step)
+				if not (step.get("blind", [] as Array[Vector3]) as Array).has(opening):
+					bare.append("%s %s" % [id, Grid.SIDES[side]])
+					continue
+				var box: AABB = RoomFaces.blind_box(normal, normal * Grid.SIZE / 2, opening, rise)
+				var along: int = 0 if absf(normal.z) > 0.5 else 2
+				if box.position[along] > opening.x - opening.y or box.end[along] < opening.x + opening.y \
+						or box.end.y < minf(opening.z, rise) - 0.1 or box.position.y > 0.0:
+					narrow.append("%s %s" % [id, Grid.SIDES[side]])
+	print("underground doorways to a room not across the line: %d" % ways)
+	check(ways > 0, "the map holds underground doorways to rooms not across the line")
+	check(bare.is_empty(), "no underground doorway opens onto nothing (%d of %d): %s" % [bare.size(), ways, ", ".join(bare)])
+	check(narrow.is_empty(), "the dark behind a doorway fills its opening (%d of %d): %s" % [narrow.size(), ways, ", ".join(narrow)])
+	for case: Array in [["116587", 1], ["38534", 3]]:
+		var step: Dictionary = step_at(catalogue, overlay, str(case[0]), int(case[1]))
+		check(step.has("blind"), "dark rock stands behind the doorway of room %s: %s" % [case[0], step])
+	var found: Array = way_under_face(catalogue)
+	if not found.is_empty():
+		var id: String = found[0]
+		var rect: Rect2 = layout.rect_of(id)
+		var gaps: Array = LandDoorways.gaps_of(catalogue, id)
+		var cut: Array[Dictionary] = LandDoorways.of(catalogue, id, rect, 0.0)
+		check(cut.size() == gaps.size() and not cut.is_empty(), "the land is cut at each doorway of room %s" % id)
+		for i: int in range(mini(cut.size(), gaps.size())):
+			var opening: Vector3 = gaps[i][1]
+			check(float(cut[i]["high"]) >= opening.z + RoomFaces.FACE_TOE - 0.001 and float(cut[i]["to"]) - float(cut[i]["from"]) > opening.y * 2.0,
+				"the land is cut to all the face leaves open: %s against %s" % [cut[i], opening])
 
 func real_ways(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout

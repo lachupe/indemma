@@ -581,6 +581,10 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 			var openings: Array[Vector3] = step_openings(catalogue, id, side, result[side])
 			if not openings.is_empty():
 				result[side]["openings"] = openings
+			if BakedRooms.sky(catalogue, id) == BakedRooms.UNDERGROUND:
+				var blind: Array[Vector3] = own_openings(catalogue, id, side, result[side])
+				if not blind.is_empty():
+					result[side]["blind"] = blind
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, layout.in_open_space(id))
 	RoomTrees.mark_tree_steps(result, catalogue, aloft)
 	return [result, spans]

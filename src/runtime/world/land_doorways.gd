@@ -2,6 +2,7 @@ class_name LandDoorways
 extends RefCounted
 
 const KEPT: StringName = &"land_doorways"
+const JAMB: float = 0.05
 
 static func of(catalogue: MapCatalogue, id: String, rect: Rect2, floor_y: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -10,7 +11,7 @@ static func of(catalogue: MapCatalogue, id: String, rect: Rect2, floor_y: float)
 		var opening: Vector3 = gap[1]
 		var middle: float = (rect.get_center().x if side % 2 == 1 else rect.get_center().y) + opening.x
 		out.append({"axis": side % 2, "plane": [rect.position.x, rect.position.y, rect.end.x, rect.end.y][side],
-			"from": middle - opening.y, "to": middle + opening.y, "low": floor_y, "high": floor_y + opening.z})
+			"from": middle - opening.y - JAMB, "to": middle + opening.y + JAMB, "low": floor_y, "high": floor_y + opening.z + RoomFaces.FACE_TOE})
 	return out
 
 static func gaps_of(catalogue: MapCatalogue, id: String) -> Array:

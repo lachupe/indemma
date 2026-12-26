@@ -386,6 +386,9 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		var line_at: Vector3 = plane + tangent * lines[index] if cliffed else at
 		var map_at: float = (line_at - plane).dot(tangent) * run
 		var on_line: float = middle + map_at
+		var jamb: float = RoomFaces.face_jamb(opened, (at - plane).dot(tangent))
+		if not is_nan(jamb):
+			map_along = roundi(jamb * run)
 		var own: float = owns[index]
 		var theirs: float = theirses[index]
 		var low: float = minf(own, theirs)
@@ -514,7 +517,7 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 					if first:
 						shades.append_array([CLIFF_FOOT_SHADE * 0.94, CLIFF_FOOT_SHADE * 0.97])
 				column.append(Vector3(at.x, lerpf(rock_foot, high, t), at.z) + way_out * out
-					+ tangent * run * slide * full * (0.0 if from_end < 0.5 or absf(map_at - roundf(map_at)) > 0.01 else 1.0))
+					+ tangent * run * slide * full * (0.0 if from_end < 0.5 or absf(map_at - roundf(map_at)) > 0.01 or not is_nan(jamb) else 1.0))
 				if first:
 					shades.append(lerpf(CLIFF_FOOT_SHADE, 1.0, t))
 		var ripple: float = 0.5 + 0.5 * sin(on_line * 0.33 + phases[7])
