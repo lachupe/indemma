@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #   (a) a write made in play goes to the writer: appends wait for their batch and become one write, a replace makes
 #       the replace before it pointless, an in-order call comes after the lines before it, and all of it is on disk
 #       after flush_and_wait();
-#   (b) the writer is not the main thread: a job that takes 400 ms holds no frame, and runs on another thread;
+#   (b) the writer is not the main thread: a job waiting for a signal holds no frame, and runs on another thread;
 #   (c) a database (JsonStore) with two changes in the save window saves once, at DB_SAVE_INTERVAL_MS after the
 #       first, or sooner at a quiet moment (idle), not within QUIET_SAVE_GAP_MS of its last save, and saves what is
 #       left when it is freed (the game quitting);
@@ -38,6 +38,14 @@ class CountingStore extends JsonStore:
 	func log_write(written_to: String) -> void:
 		writes.append(written_to.get_file())
 
+static func hold_job(release_job: Semaphore, result: int) -> int:
+	var deadline: int = Time.get_ticks_msec() + 5000
+	while not release_job.try_wait():
+		if Time.get_ticks_msec() >= deadline:
+			return -1
+		OS.delay_msec(1)
+	return result
+
 func scratch(stem: String) -> String:
 	var file: String = "user://io-queue-test-%s-%d.txt" % [stem, OS.get_process_id()]
 	files.append(file)
@@ -57,14 +65,6 @@ func write_cache(path: String, size: int, written: int) -> void:
 
 func text_of(file: String) -> String:
 	return FileAccess.get_file_as_string(file) if FileAccess.file_exists(file) else ""
-
-static func hold_job(release_job: Semaphore, result: int) -> int:
-	var deadline: int = Time.get_ticks_msec() + 5000
-	while not release_job.try_wait():
-		if Time.get_ticks_msec() >= deadline:
-			return -1
-		OS.delay_msec(1)
-	return result
 
 func run() -> void:
 	check(IoQueue.shared() == null, "no writer before one is installed")
