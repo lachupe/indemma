@@ -466,9 +466,9 @@ func check_panel() -> void:
 	var rooms_frame: PanelContainer = panel.rows["rooms"]["frame"]
 	check(map_frame.get_theme_stylebox("panel") is StyleBoxFlat and rooms_frame.get_theme_stylebox("panel") is StyleBoxEmpty,
 		"the running step is highlighted while upcoming steps are not")
-	check((panel.rows["boot"]["mark"] as Label).text == "✓" and (panel.rows["map"]["mark"] as Label).text == "▶"
+	check((panel.rows["boot"]["mark"] as Label).text == "–" and (panel.rows["map"]["mark"] as Label).text == "▶"
 		and (panel.rows["rooms"]["mark"] as Label).text == "○",
-		"status marks show done, running and waiting")
+		"status marks show skipped, running and waiting")
 	check(not panel.rows["map"].has("short") and (panel.rows["rooms"]["state"] as Label).text == "~3 s",
 		"no inline short clutter; waiting row shows typical estimate: %s" % (panel.rows["rooms"]["state"] as Label).text)
 	check(panel.renderer_footer.visible and panel.renderer_footer.text == "Renderer: Forward+"
@@ -503,9 +503,9 @@ func check_panel() -> void:
 	check(StartupMonitor.remaining_ms(cold_shot) == -1 and StartupMonitor.remaining_ms(cold_uncounted) == -1
 		and StartupMonitor.format_remaining(-1) == "estimating…",
 		"cold shader compilation with done == 0 returns estimating")
-	check(LoadingPanel.status_mark("skipped") == "–" and LoadingPanel.status_mark("failed") == "!"
+	check(LoadingPanel.status_mark("done") == "✓" and LoadingPanel.status_mark("skipped") == "–" and LoadingPanel.status_mark("failed") == "!"
 		and LoadingPanel.row_state_text({"state": "running", "done": 12, "total": 0, "elapsed_ms": 1500}) == "12 · 1.5 s",
-		"skipped/failed marks and uncounted done progress format cleanly")
+		"done/skipped/failed marks and uncounted done progress format cleanly")
 	var opened: Rect2 = panel.details.get_global_rect()
 	check(opened.end.y <= screen.y - WindowPlace.bottom_band() and opened.position.y >= 0.0 and panel.size.y <= LoadingPanel.LINE + 1.0,
 		"as a window of their own above the line, the line still one line: %s" % str(opened))
@@ -541,7 +541,8 @@ func check_panel() -> void:
 			monitor.end(stage["id"])
 	monitor.poll()
 	check(panel.title.text.begins_with("Loading") and panel.line.text.begins_with("Opening the view")
-		and panel.why.visible and "stand still" in panel.why.text and not panel.details.visible,
+		and panel.why.visible and "stand still" in panel.why.text and not panel.details.visible
+		and (panel.rows["map"]["mark"] as Label).text == "✓",
 		"the view's frame names it on the line; why the screen stands still is in Details only: %s / %s"
 		% [panel.line.text, panel.why.text])
 	monitor.note_frame()
