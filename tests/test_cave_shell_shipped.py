@@ -79,7 +79,7 @@ def first_hit(parts, start, end):
 class Shipped(unittest.TestCase):
     @unittest.skipUnless(os.path.exists(SHIPPED) and os.path.exists(EDGES), "no shipped cave shell")
     def test_no_blind_way_of_the_map_ends_in_lit_rock(self):
-        ways, shut, lit, stray = 0, 0, [], []
+        ways, shut, on, lit, stray = 0, 0, 0, [], []
         for frame in sorted(census.ShellFile(SHIPPED).frames):
             place = place_of(frame)
             for room, step, other in blind_ways(place):
@@ -91,16 +91,21 @@ class Shipped(unittest.TestCase):
                 parts = wall_parts(f)
                 if shut_by_a_footprint(f, room, step):
                     shut += 1
-                elif any(first_hit(parts, (sx - dx * 1.5, room.floor + h, -(sy - dy * 1.5)), (sx + dx * 3.0, room.floor + h, -(sy + dy * 3.0)))
-                         not in ("end", "end_high") for h in (1.1, 1.8)):
-                    lit.append((room.id, step, other))
+                else:
+                    hits = [first_hit(parts, (sx - dx * 1.5, room.floor + h, -(sy - dy * 1.5)), (sx + dx * 3.0, room.floor + h, -(sy + dy * 3.0)))
+                            for h in (1.1, 1.8)]
+                    hollow_past = f(np.array([sx + dx * 3.0]), np.array([sy + dy * 3.0]))[0] < 0
+                    if any(hit not in ("end", "end_high", None) or (hit is None and not hollow_past) for hit in hits):
+                        lit.append((room.id, step, other))
+                    elif None in hits:
+                        on += 1
                 for name in ("end", "end_high"):
                     if name in parts:
                         v, tri = parts[name]
                         mid = v[tri].mean(axis=1)
-                        if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > 1.5).any():
+                        if (f.near_lines(mid[:, 0], -mid[:, 2], f.way_ends) > mesh.CAP_WANDER).any():
                             stray.append((room.id, step, other))
-        print("blind ways: %d, shut at the side by a room's footprint: %d, others not ending in dark: %d" % (ways, shut, len(lit)))
+        print("blind ways: %d, shut at the side by a room's footprint: %d, hollow carries on: %d, lit or holed: %d" % (ways, shut, on, len(lit)))
         self.assertEqual(stray, [], "dark away from any blind end")
         self.assertEqual(lit, [], "cave room, direction, the room the way leads to")
 
