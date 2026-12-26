@@ -902,7 +902,7 @@
 			"centre": true,
 			"kit": "medieval-rustic-decor",
 			"item": 19,
-			"what": "dark iron shackle or manacle with a chain-like pair of handles (guess: maybe a hand-mill or tongs)"
+			"what": "a squat dark iron hand-mill with a stubby handle; no shackle, though its name says so"
 		},
 		"decor_jar_speckled_cream": {
 			"path": "res://assets/props/meshy-medieval-rustic-decor/Decor_Jar_Speckled_Cream.glb",
