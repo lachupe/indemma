@@ -4640,9 +4640,6 @@
 				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [0.0, 6.2], "facing": 180.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: Collapsed Inner Cave (17927): \"opening in the northern wall is now completely covered with debris\": the debris over the old opening. Undo: drop this line"}
 			]
 		},
-		"mume:2800341": {
-			"suppress": ["archway"]
-		},
 		"mume:7052402": {
 			"hand": [
 				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.25, "off": 0.35, "up": 1.2, "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: Torture Chamber (8610): \"Large metal hooks have been set into the wall at various heights\": a hook on a chain at one of the heights. Undo: drop this line"},
@@ -4697,12 +4694,6 @@
 				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-5.0, -5.0], "facing": 30.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: A Storeroom (15308): \"Dust and debris are everywhere\": the debris. Undo: drop this line"}
 			]
 		},
-		"mume:7727596": {
-			"suppress": ["archway"]
-		},
-		"mume:5042776": {
-			"suppress": ["archway"]
-		},
 		"mume:12126737": {
 			"suppress": ["table"],
 			"hand": [
@@ -4735,9 +4726,6 @@
 				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [5.0, 5.0], "facing": 210.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Merchant's Corner (14170): \"Various goods have been piled in this room\": piled loot. Undo: drop this line"},
 				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [-5.4, -4.6], "facing": 75.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Merchant's Corner (14170): \"Various goods have been piled in this room\": piled goods. Undo: drop this line"}
 			]
-		},
-		"mume:10516587": {
-			"suppress": ["archway"]
 		},
 		"mume:10319736": {
 			"hand": [
