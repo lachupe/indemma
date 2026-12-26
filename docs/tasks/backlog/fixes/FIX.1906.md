@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the whole-map count of walls starting above both floors is 0 or named"}
 topic_plan: "self"
 fast_check: "test_side_frames.py"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1791-open-strips-1226"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1791-open-strips-1226", "started": "2026-12-26T13:31:03Z"}
 ---
 
 # FIX.1906 — A wall between two ground rooms hangs in the air where another room stands above one of them (102808 south, 8 walls, most in Angmar)
