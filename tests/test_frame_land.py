@@ -1070,10 +1070,6 @@ class DecksOverDikes(unittest.TestCase):
 
 
 class CourseGround(unittest.TestCase):
-    """The ground between the outermost rooms or homes and a stated ring course belongs to the town: level, open, dry, grass and
-    rubble (the user's plan, 23 Dec 2026); before, the land past the rooms' spread fell to the frame's base as a hole. The low rooms stand
-    beside the probes outside the course: the ground there follows them (FIX.1918)."""
-
     COURSE = {"parts": [{"kind": "stone", "points": [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]],  # noqa: RUF012
                          "reason": "quoted from the rooms"}]}
 
