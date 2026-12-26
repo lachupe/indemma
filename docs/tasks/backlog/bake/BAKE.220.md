@@ -46,3 +46,7 @@ perf/bake-220-1226 @ 13b1552f7e delivered to af654083: rented landing gate PASSE
 ## Note 2026-12-26
 
 Review of 13b1552f7e: LAND AFTER FIXES. Wrong word match across a comma in words_of (0 differences on the shipped map, 290 of 300,000 made-up pairs); missing tests; states memo to go back. Side plan 25.1 -> 20.6 s, in one process 13.5 -> 7.8 s, equal hashes.
+
+## Note 2026-12-26
+
+perf/bake-220-1226 @ eaa78c2e2d delivered to af654083 after review-220 fixes (F1-F4); sides.json hash 8ac3aeb6b5af3127 unchanged; rented landing gate PASSED in 29s (35/35).
