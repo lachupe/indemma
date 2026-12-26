@@ -5,12 +5,8 @@ status: "open"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.297"
-owner: "Bugfixing"
+owner: "unassigned"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "tmp/look-1225"
-worktree: "mume3d-bf-look"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-look", "branch": "tmp/look-1225", "started": "2026-12-25T13:03:43Z"}
 ---
 
 # FIX.297 — 7658 A Washed-out Trail: a way over the water the map calls SHALLOW is land, not a pond of its square
