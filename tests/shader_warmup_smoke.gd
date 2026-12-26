@@ -433,7 +433,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		await process_frame
 		frames += 1
 	var anew: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
-	check(int(anew.get("shader_cache_files", -1)) == 51 and int(anew.get("pipeline_cache_bytes", -1)) == 66,
+	check(int(anew.get("shader_cache_files", -1)) == 51 and int(anew.get("pipeline_cache_bytes", -1)) == int(PipelineCacheSeal.state_of(cache)[0]),
 		"and writes a true one with the quit's save: %s" % [anew])
 	var tail_pace: Dictionary = warm.pace["tail"]
 	check(int(tail_pace["batches"]) > 2 and int(tail_pace["marks"]) == 2,
@@ -720,7 +720,12 @@ func noted_starts(make: Callable, stamp: String, text: Array[String], wanted: in
 		"it holds for the rest only: %d of %d, %d left for after the view" % [again.shown + again.skipped, wanted, saved])
 	await run_through(again)
 	check(again.tail_done and again.tail_kinds == saved and int(again.progress()["left"]) == 0, "the noted ones are drawn after the view")
-	check(ShaderWarmup.read_stamps(stamp).has("test|device") and not FileAccess.file_exists(note), "and the stamp takes the note's place")
+	check(not again.seal.running() and not ShaderWarmup.read_stamps(stamp).has("test|device"), "and nothing is saved in play")
+	frames = 0
+	while again.keeps_compiled() and frames < 4000:
+		await process_frame
+		frames += 1
+	check(ShaderWarmup.read_stamps(stamp).has("test|device") and not FileAccess.file_exists(note), "the quit's save writes the stamp, which takes the note's place")
 	var every: PackedStringArray = []
 	for kind: Dictionary in again.kinds:
 		every.append(ShaderWarmup.kind_id(kind))
