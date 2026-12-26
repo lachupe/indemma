@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-26
+
+Seen in the pictures of FIX.1929: storage/topics/bugfixing-1224b/seen-1929/sheet.png. src/runtime/rooms/room_ceiling.gd reads no roof state; fact house.ruin says the lid of a named ruin is dropped.
