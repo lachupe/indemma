@@ -4890,7 +4890,7 @@
 		"mume:8502270": {
 			"hand": [
 				{"prop": "timber_supports", "pieces": ["opening_gate_frame_timber"], "anchor": "floor", "at": [-0.75, 2.5], "facing": 0.0, "height": 4.14, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a frame of two posts and a beam that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [5.5, 1.75], "facing": 0.0, "height": 3.44, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a log post that reaches the rock over it. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [5.5, 1.75], "facing": 0.0, "height": 3.66, "tint": "none", "evidence": "FEAT.776: Irregular, Malodorous Corridor (112182): \"Scattered wooden beams seem to barely support the ceiling\": a log post that reaches the rock over it. Undo: drop this line"}
 			]
 		},
 		"mume:7166775": {
@@ -5030,8 +5030,8 @@
 			"hand": [
 				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [1.6, -1.7], "facing": 0.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"Rocks lie heaped in big piles along the rounded tunnels.\": a big pile of rocks. Undo: drop this line"},
 				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-3.6, -1.9], "facing": 100.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"Rocks lie heaped in big piles along the rounded tunnels.\": another rock pile. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.25, -1.75], "facing": 0.0, "height": 3.54, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"The ceiling and walls are supported by thick, dark logs.\": a log post that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.75, 3.25], "facing": 0.0, "height": 3.54, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"The ceiling and walls are supported by thick, dark logs.\": a log post that reaches the rock over it. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.25, -1.75], "facing": 0.0, "height": 3.77, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"The ceiling and walls are supported by thick, dark logs.\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.75, 3.25], "facing": 0.0, "height": 3.77, "tint": "none", "evidence": "FEAT.776: Twisting and Turning Tunnel (109554): \"The ceiling and walls are supported by thick, dark logs.\": a log post that reaches the rock over it. Undo: drop this line"}
 			]
 		},
 		"mume:13485264": {
@@ -5355,22 +5355,22 @@
 		},
 		"mume:5542032": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.0, -1.75], "facing": 0.0, "height": 3.65, "tint": "none", "evidence": "FEAT.776: Junction in a Rough Tunnel (107218): \"only occasionally have the builders had time and motivation to erect poles supporting the ceiling\": a log post that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [3.25, -1.75], "facing": 0.0, "height": 3.2, "tint": "none", "evidence": "FEAT.776: Junction in a Rough Tunnel (107218): \"only occasionally have the builders had time and motivation to erect poles supporting the ceiling\": a log post that reaches the rock over it. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.0, -1.75], "facing": 0.0, "height": 3.88, "tint": "none", "evidence": "FEAT.776: Junction in a Rough Tunnel (107218): \"only occasionally have the builders had time and motivation to erect poles supporting the ceiling\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [3.25, -1.75], "facing": 0.0, "height": 3.40, "tint": "none", "evidence": "FEAT.776: Junction in a Rough Tunnel (107218): \"only occasionally have the builders had time and motivation to erect poles supporting the ceiling\": a log post that reaches the rock over it. Undo: drop this line"}
 			]
 		},
 		"mume:15275839": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.0, -1.75], "facing": 0.0, "height": 3.44, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-1.5, 2.0], "facing": 0.0, "height": 3.71, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.0, -1.75], "facing": 0.0, "height": 3.43, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.25, 1.75], "facing": 0.0, "height": 3.58, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.0, -1.75], "facing": 0.0, "height": 3.66, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-1.5, 2.0], "facing": 0.0, "height": 3.95, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.0, -1.75], "facing": 0.0, "height": 3.65, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [1.25, 1.75], "facing": 0.0, "height": 3.81, "tint": "none", "evidence": "FEAT.776: Dirty Pantry (107219): \"The ceiling is upheld by several rough pillars of wood\": a log post that reaches the rock over it. Undo: drop this line"}
 			]
 		},
 		"mume:8197412": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-1.75, -4.75], "facing": 0.0, "height": 3.25, "tint": "none", "evidence": "FEAT.776: Rough Passage (107220): \"The walls and the ceiling have been reinforced with occasional logs\": a log post that reaches the rock over it. Undo: drop this line"},
-				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.0, 2.5], "facing": 0.0, "height": 4.02, "tint": "none", "evidence": "FEAT.776: Rough Passage (107220): \"The walls and the ceiling have been reinforced with occasional logs\": a log post that reaches the rock over it. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-1.75, -4.75], "facing": 0.0, "height": 3.46, "tint": "none", "evidence": "FEAT.776: Rough Passage (107220): \"The walls and the ceiling have been reinforced with occasional logs\": a log post that reaches the rock over it. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["orc_support_post"], "anchor": "floor", "at": [-2.0, 2.5], "facing": 0.0, "height": 4.28, "tint": "none", "evidence": "FEAT.776: Rough Passage (107220): \"The walls and the ceiling have been reinforced with occasional logs\": a log post that reaches the rock over it. Undo: drop this line"}
 			]
 		},
 		"mume:11523554": {
