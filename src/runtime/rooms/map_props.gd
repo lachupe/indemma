@@ -72,7 +72,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var hosts: Dictionary = {}
 	var webbed: Array[Vector3] = []
 	for item: Dictionary in exact:
-		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates, taken, webbed, unplaced)
+		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates, taken, webbed, unplaced, moved)
 		if laid == null:
 			continue
 		if not hosts.has(str(item["prop"])):
@@ -214,7 +214,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		elif measured:
 			slot = web_seat(room, spec, taken, webbed, not hung.has(name), side, toward)
 			if slot.is_empty():
-				PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room))
+				PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room, spec, side, toward))
 				continue
 		elif fixed and seeded and not bool(item.get("by_hand", false)):
 			slot = PropSlots.tucked_slot(room, sides, item["at"], float(spec.get("footprint", 0.5)), taken)
@@ -462,7 +462,7 @@ static func web_seat(room: MapRoomView, spec: Dictionary, taken: Array[Vector3],
 	return slot
 
 static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary, fates: Dictionary = {},
-		taken: Array[Vector3] = [], webbed: Array[Vector3] = [], unplaced: Array[String] = []) -> Node3D:
+		taken: Array[Vector3] = [], webbed: Array[Vector3] = [], unplaced: Array[String] = [], moved: Dictionary = {}) -> Node3D:
 	var name: String = str(item["prop"])
 	var kind: String = PropNames.kind_of(name)
 	var kind_spec: Dictionary = PropNames.kind_row(kind)
@@ -483,11 +483,11 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 		return null
 	var slot: Dictionary = {"position": resolved["position"], "yaw": resolved["yaw"], "side": resolved["side"], "exact": true, "hung": resolved["hung"]}
 	var spec: Dictionary = {"place": str(item["anchor"]), "pieces": pieces, "footprint": float(kind_spec.get("footprint", 0.5))}
-	var strung: bool = str(item["anchor"]) == "floor" and bool(kind_spec.get("holds", false)) and room != null and room.has_meta(CaveRoomField.SHELL)
+	var strung: bool = str(item["anchor"]) == "floor" and bool(kind_spec.get("holds", false)) and PropNames.appearance_of(name) != "ground" and room != null and room.has_meta(CaveRoomField.SHELL)
 	if strung:
 		var seat_slot: Dictionary = web_seat(room, kind_spec, taken, webbed, true, -1, PropNames.side_of(name), resolved["position"])
 		if seat_slot.is_empty():
-			PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room))
+			PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room, kind_spec, -1, PropNames.side_of(name), resolved["position"]))
 			return null
 		slot.merge(seat_slot, true)
 	var holder: Node3D = place(group, spec, "", PropLooks.tagged_slot(slot, item, room), room)
@@ -507,12 +507,14 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	if bool(resolved["hung"]):
 		holder.set_meta("hung", true)
 	if strung:
-		string_up(holder, slot, float(item["height"]))
+		var drawn: float = string_up(holder, slot, float(item["height"]))
+		if drawn < float(item["height"]):
+			moved[str(item["id"])] = "hung %.2f m high, authored %.2f m: its seat on the rock holds no more" % [drawn, float(item["height"])]
 	else:
 		PropAnchor.meet_the_rock(holder, str(item["anchor"]), room, group, float(item.get("facing", 0.0)))
 	return holder
 
-static func string_up(holder: Node3D, slot: Dictionary, wanted: float) -> void:
+static func string_up(holder: Node3D, slot: Dictionary, wanted: float) -> float:
 	var fitted: AABB = extent_of(holder)
 	var top: float = float(slot["hang_top"])
 	var tallest: float = top - float(slot.get("hang_clear", 0.0)) if top > 0.0 else RoomObjectView.COBWEB_HEIGHT
@@ -524,6 +526,7 @@ static func string_up(holder: Node3D, slot: Dictionary, wanted: float) -> void:
 			(child as Node3D).position += Vector3(-fitted.get_center().x, (top - drawn) / holder.scale.y, -fitted.position.z)
 	holder.set_meta("extent", extent_of(holder))
 	holder.set_meta(STRUNG, true)
+	return drawn
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:
 	for child: Node in holder.get_children():
