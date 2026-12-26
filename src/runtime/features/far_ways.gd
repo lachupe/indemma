@@ -275,7 +275,7 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 		label_at = door - normal * 1.5 + Vector3.UP * OVER_DOOR
 		var storeys: int = window.catalogue.layout.storey_of(to) - window.catalogue.layout.storey_of(id)
 		var layout := window.catalogue.layout
-		var water_sides: Array = TypedRead.array_of(BakedRooms.record(window.catalogue, id, "waterfront").get("water_sides"))
+		var water_sides: Array = TypedRead.arr(BakedRooms.record(window.catalogue, id, "waterfront"), "water_sides")
 		var river_drop: bool = storeys < 0 and (LandRead.under_bridge(layout, to) == id or (
 				BakedRooms.flag(window.catalogue, id, "bridge") and layout.rect_of(id).intersects(layout.rect_of(to))
 				and FrameLandFile.sheet_room(layout, to))
