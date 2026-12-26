@@ -12,23 +12,21 @@ verification: {}
 # FIX.1902 — Rooms whose words deny a thing get it drawn: "No torches light it" draws torches (105777)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-26 (## Found); the user, 2026-12-26: "Start misread texts", "fix bugs AT ROOT CAUSE".
+Outcome: a thing the words of a room deny is not drawn, for every prop kind and every room; no room list.
+Depends on: none; feat/orc-walls-776-1226 changes the same file bake/props/decide.py.
+Constraints: readings follow the words; one owner for reading a denial.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: what props the words of a room ask for: bake/props/decide.py, data/props/registry.json.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Room 105777 gets no torches without a hand row.
+- Over the whole map no room gets a prop its sentence denies; sentences with a negative word that do not deny the prop keep it (counted lists before and after).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_denied_props.py (new; the lead names it, the worker may rename it here): red before, green after. Whole-map count before and after. Landing gate. After the bake: 105777.
 
 ## Decisions and evidence
 

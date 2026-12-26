@@ -12,23 +12,21 @@ verification: {}
 # FIX.1914 — White ice spikes close a side because the text calls the water icy (15558 to 15607; 103 sides carry ice)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: from the worker of FIX.1893 (## Decisions and evidence); the user, 2026-12-26: "Start misread texts", "fix bugs AT ROOT CAUSE".
+Outcome: a side carries ice pieces only where the words put ice at that side; a word that describes water, wind or cold does not.
+Depends on: none.
+Constraints: a closed side never becomes an open hole; readings follow the words.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the kind of barrier at a side: WORD_KINDS in bake/side_pieces/side_compose.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 15607 and its group carry no ice where only the water is icy.
+- All 103 sides with ice judged against their sentence, with a list; sides where ice really stands keep it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_side_word_kinds.py (new; the lead names it, the worker may rename it here): red before, green after. Whole-map count before and after. Landing gate. After a side bake: 15558 to 15607.
 
 ## Decisions and evidence
 
