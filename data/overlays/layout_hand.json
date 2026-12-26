@@ -3,6 +3,10 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:15891832": {
+			"waterfront": {"kind": "quay", "deck": "stone", "water_sides": ["north"]},
+			"note": "FEAT.633 (2026-12-26): 1802 Lamplit Quays of Avallone has stone harbour, waves and docked ferry; north cell (27,-89) is open water."
+		},
 		"mume:115051": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"the far corner of the cavern\". Undo: drop `masonry` and this note."

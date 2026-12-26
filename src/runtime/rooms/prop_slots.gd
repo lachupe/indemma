@@ -816,10 +816,8 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 	var best: int = int(found[0]["rank"])
 	var choice: Array[Dictionary] = found.filter(func(entry: Dictionary) -> bool: return int(entry["rank"]) == best)
 	shuffle(choice, rng)
-	var span: float = maxf(length, radius * 2.0)
-	var near: float = ActiveArea.WAY_HALF + span * 0.5 + 0.2
-	var far: float = maxf(near, half - span * 0.5 - 0.2)
-	var first_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
+	var near: float = ActiveArea.WAY_HALF + length * 0.5 + 0.2
+	var far: float = maxf(near, half - length * 0.5 - 0.2)
 	var best_fallback: Dictionary = {}
 	var best_clear: float = -INF
 	for mooring: Dictionary in choice:
@@ -828,9 +826,12 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 		var out := Vector3(offset.x, 0.0, -offset.y)
 		var along := Vector3(-out.z, 0.0, out.x)
 		var reach: float = rng.randf_range(near, far)
-		for sign: float in [first_sign, -first_sign]:
-			var point: Vector3 = out * (half + MOORED_OUT) + along * reach * sign
-			var yaw: float = facing(along) + (PI if rng.randf() < 0.5 else 0.0)
+		var first_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
+		var first_yaw: float = facing(along) + (PI if rng.randf() < 0.5 else 0.0)
+		for idx: int in range(2):
+			var dir_sign: float = first_sign if idx == 0 else -first_sign
+			var point: Vector3 = out * (half + MOORED_OUT) + along * reach * dir_sign
+			var yaw: float = first_yaw if idx == 0 else facing(along) + (PI if rng.randf() < 0.5 else 0.0)
 			var candidate := {"position": Vector3(point.x, float(mooring["level"]), point.z), "yaw": yaw, "side": -1,
 				"afloat": str(mooring["across"])}
 			var clear: float = _water_clearance(candidate, spec, taken)

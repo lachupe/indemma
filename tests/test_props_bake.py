@@ -1393,3 +1393,35 @@ class WallArt(unittest.TestCase):
         )
         item = entry['baked_props'][0]
         self.assertEqual(item.get('amount'), 'many')
+
+
+class MooredBoats(unittest.TestCase):
+    DESC = 'A small wooden boat is tied beside the edge.'
+
+    def bake_boat(self, hand=None, terrain='CITY', exs=None, extra_mm=None):
+        mm = {1: {'name': 'Dock', 'desc': self.DESC, 'contents': '', 'terrain': terrain, 'exs': exs or {}}}
+        if extra_mm:
+            mm.update(extra_mm)
+        reading = {'props': [prop('boat', 'small wooden boat', what='a small wooden boat')], 'features': [], 'exits': {}}
+        dump = {rid: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []} for rid in mm}
+        rooms, _, _ = pb.plan(mm, {1: 'mume:1'}, {'mume:1': reading}, dump, REG, RULES, hand=hand or {}, sets=SETS)
+        return names(rooms['mume:1'])
+
+    def test_waterfront_and_quay_boats_become_boat_afloat_unless_ashore_vessel_or_roofed(self):
+        for kind in ('dock', 'pier', 'quay'):
+            hand = {'mume:1': {'waterfront': {'kind': kind, 'deck': 'planks', 'water_sides': ['north']}}}
+            self.assertEqual(self.bake_boat(hand=hand), ['boat_afloat'], kind)
+        ashore = {'mume:1': {'waterfront': {'kind': 'dock', 'deck': 'planks', 'water_sides': ['east']}, 'boat_ashore': 'readings.json'}}
+        self.assertEqual(self.bake_boat(hand=ashore), ['boat'])
+        vessel = {'mume:1': {'waterfront': {'kind': 'vessel', 'deck': 'planks', 'water_sides': ['north']}}}
+        self.assertEqual(self.bake_boat(hand=vessel), ['boat'])
+        roofed = {'mume:1': {'waterfront': {'kind': 'dock', 'deck': 'planks', 'water_sides': ['north']}, 'roofed': 'layout_hand.json'}}
+        self.assertEqual(self.bake_boat(hand=roofed), ['boat'])
+
+    def test_water_adjacent_landing_moors_its_boat_afloat(self):
+        got = self.bake_boat(
+            exs={'north': [2]},
+            extra_mm={2: {'name': 'River', 'desc': 'Water flows.', 'contents': '', 'terrain': 'WATER', 'exs': {'south': [1]}}},
+        )
+        self.assertEqual(got, ['boat_afloat'])
+        self.assertEqual(self.bake_boat(), ['boat'])

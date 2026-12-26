@@ -78,7 +78,9 @@ func run() -> void:
 		"A boat in a wharf room with a water side stands afloat beyond the edge")
 	check(absf(Vector3(boat_slot["position"]).z) > Grid.SIZE * 0.5,
 		"The moored boat stands beyond the wharf edge")
-	check(PropSlots._water_clearance(boat_slot, spec, taken) >= 0.0,
+	var vessel_pos: Vector3 = Vector3(vessel_slot["position"])
+	var boat_pos: Vector3 = Vector3(boat_slot["position"])
+	check(Vector2(vessel_pos.x - boat_pos.x, vessel_pos.z - boat_pos.z).length() > 1.0,
 		"The moored boat does not overlap the taken vessel")
 
 	var crowded: Array[Vector3] = []

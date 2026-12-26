@@ -19872,6 +19872,25 @@
    "drawn_check": "tests/rock_held_cut_smoke.gd ceiling_stays() and arrived() (drawn pixels of held props in and beyond the cut)",
    "ticket": "FIX.1708",
    "state": "settled"
+  },
+  {
+   "id": "props.moored_boat",
+   "stage": "props",
+   "sees": "whether a reading boat on a waterfront (dock, pier, quay, wharf) or water-adjacent landing floats in the water (`boat_afloat`) instead of standing on land (`boat`): decided once in the props bake (bake/props/decide.py moored_waterfront), overridden ashore only by explicit `boat_ashore: true`, skipped for roofed rooms and vessel rooms; the client only draws `boat_afloat` through PropSlots.water_slot",
+   "owner": "bake/props/decide.py",
+   "record": "props_room baked_props (kind boat_afloat)",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/prop_slots.gd"
+   ],
+   "shadows": [],
+   "guards": [
+    "tests/test_props_bake.py",
+    "tests/waterfront_boat_smoke.gd"
+   ],
+   "drawn_check": "tests/waterfront_boat_smoke.gd (moored vessel/boat afloat beyond water edge, crowded fallback, boat_ashore flag)",
+   "ticket": "FEAT.633",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

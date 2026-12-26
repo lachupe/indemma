@@ -102,7 +102,7 @@ def apply_wall_art(item, kind, p, desc):
 
 
 RULES = pr.RULES
-HAND_LAYERS = ('readings.json', 'layout_hand.json', 'relief_climbs.json', 'relief_scale.json')
+HAND_LAYERS = ('readings_place.json', 'readings.json', 'layout_hand.json', 'relief_climbs.json', 'relief_scale.json')
 TOOL = 'reading'
 
 DRAWN = tuple('drawn:' + b for b in pr.BUILDERS)
@@ -490,6 +490,10 @@ def hand_rooms(entries):
                 seen['suppress'].add('hanging_roots')
             if entry.get('environment') == 'interior' or entry.get('sky') in ('roofed', 'underground'):
                 seen['roofed'] = name
+            if entry.get('boat_ashore'):
+                seen['boat_ashore'] = name
+            if isinstance(entry.get('waterfront'), dict):
+                seen['waterfront'] = entry['waterfront']
     return out
 
 
@@ -698,6 +702,22 @@ class Baker:
             raise BakeError('registry row %r is an alias that ends in no row' % key)
         return end
 
+    def moored_waterfront(self, ctx):
+        if ctx['roofed'] or ctx['seen'].get('boat_ashore'):
+            return False
+        wf = ctx['seen'].get('waterfront') or {}
+        wf_kind = str(wf.get('kind') or '')
+        if wf_kind == 'vessel':
+            return False
+        if wf_kind:
+            return True
+        water_terrains = vocab.terrain('water')
+        for targets in (ctx['room'].get('exs') or {}).values():
+            for t in targets or ():
+                if (self.mm.get(t) or {}).get('terrain') in water_terrains:
+                    return True
+        return False
+
     def grown(self, ctx, end, said):
         """Whether the reread's answer `said` is the fruit, berries or roots of the plant the registry row `end` stands for, in a room that
         neither stores them under a roof nor sells them."""
@@ -856,6 +876,13 @@ class Baker:
                 decide('hand')
                 return
             kind = 'hanging_roots'
+            r.kinds[at] = kind
+            spec = self.kinds[kind]
+        if kind == 'boat' and self.moored_waterfront(ctx):
+            if 'boat' in seen.get('suppress', ()):
+                decide('hand')
+                return
+            kind = 'boat_afloat'
             r.kinds[at] = kind
             spec = self.kinds[kind]
         if seen.get('add') or seen.get('props') or kind in seen.get('suppress', ()):
