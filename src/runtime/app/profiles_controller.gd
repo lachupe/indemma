@@ -306,7 +306,10 @@ func apply_profile(chosen: Dictionary) -> void:
 	ports.session.set_profile(chosen)
 	ports.session.profiles().touch(ports.session.profile())
 	apply_appearance()
-	ports.session.knowledge().open(ports.session.profiles().folder(str(ports.session.profile().get("slug", ""))), ports.persist())
+	var knowledge: ProfileKnowledgeScript = ports.session.knowledge()
+	knowledge.open(ports.session.profiles().folder(str(ports.session.profile().get("slug", ""))), ports.persist())
+	if not knowledge.error.is_empty():
+		ports.ui.console.write_notice(knowledge.error, "#c4a000")
 	xp_floors.open(ports.session.profiles(), ports.session.profile())
 	follow_profiles()
 	ports.session.profiles().open_profile(ports.session.profile())

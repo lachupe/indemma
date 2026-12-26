@@ -323,6 +323,8 @@ func setup_link() -> void:
 		return ports.session.link_now().is_open() and ports.session.game_away() in ["", "void"] and not (vitals.vitals.is_empty() and vitals.status.is_empty())
 	hud.bind_bars(combat.targets, vitals, char_sheet, char_modes, group, sink.send, gate, quiet)
 	hud.group_calls().bind(hud.bindings, group, sink.send, gate, PackageRouter.of(ports.session.link_now()))
+	if readers != null and readers.pk_switch != null:
+		hud.bind_pk(readers.pk_switch)
 	PackageRouter.of(ports.session.link_now()).on(Protocol.MMAPPER_COMM_GROUP, on_group_tell)
 	setup_actions(gate)
 	ports.ui.add_node(combat_camera)
