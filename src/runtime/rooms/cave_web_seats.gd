@@ -39,6 +39,7 @@ const BINS: int = 96
 const BUCKET: float = Grid.SIZE
 const BUCKET_MARGIN: float = 4.0
 const TILES_KEPT: int = 8
+const ROCK_KEPT: int = 16
 const CAST_AHEAD: float = 2.5
 const CAST_BEHIND: float = 3.0
 const ROCK_CELL: float = 1.0
@@ -88,8 +89,9 @@ static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id:
 	var held: CaveWebSeats = desk.made.get(id)
 	if held != null and not held.failed() and (held.hung or not hangs) and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift):
 		view.set_meta(META, held)
+		_keep_job(desk, id, held)
 		return
-	desk.made[id] = job
+	_keep_job(desk, id, job)
 	job.launch(field, store, layout, id)
 	job.main_usec = Time.get_ticks_usec() - begun
 
@@ -146,6 +148,13 @@ static func _desk_of(store: TileStore) -> Desk:
 	if not store.has_meta(DESK):
 		store.set_meta(DESK, Desk.new())
 	return store.get_meta(DESK) as Desk
+
+static func _keep_job(desk: Desk, id: String, job: CaveWebSeats) -> void:
+	desk.made.erase(id)
+	desk.made[id] = job
+	var rocky: Array = desk.made.keys().filter(func(one: String) -> bool: return (desk.made[one] as CaveWebSeats).hung)
+	for index: int in range(rocky.size() - ROCK_KEPT):
+		desk.made.erase(rocky[index])
 
 static func _reap(desk: Desk) -> void:
 	for index: int in range(desk.running.size() - 1, -1, -1):
