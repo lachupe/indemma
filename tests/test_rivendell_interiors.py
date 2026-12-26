@@ -1,7 +1,7 @@
 import gzip
 import json
-import math
 import os
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -28,6 +28,84 @@ def installed(piece):
     return row, ROOT / row["path"].removeprefix("res://")
 
 
+def packed_sides(path, requested):
+    head, records = side_pieces_file.read(str(path))
+    edge_numbers = {index: set(key.split("|")) & requested for index, key in enumerate(head["edges"])}
+    edge_numbers = {index: names for index, names in edge_numbers.items() if names}
+    wanted = np.flatnonzero(np.isin(records["edge"], list(edge_numbers)))
+    raw = side_pieces_file.unpack(path.read_bytes())
+    start = side_pieces_file.split(raw)[1] + int(head["count"]) * side_pieces_file.RECORD.itemsize
+    if raw[start:start + 4] != b"KTB1":
+        raise unittest.SkipTest("no baked kit transforms")
+    tiles = struct.unpack_from("<I", raw, start + 4)[0]
+    ends = np.frombuffer(raw, "<u4", tiles, start + 8)
+    words = np.frombuffer(raw, "<u4", offset=start + 8 + tiles * 4)
+    result = {key: [] for key in requested}
+    geometry = {}
+    for i, tile in enumerate(head["tiles"]):
+        first = np.searchsorted(wanted, tile[2])
+        last = np.searchsorted(wanted, tile[2] + tile[3])
+        if first == last:
+            continue
+        selected = set(wanted[first:last].tolist())
+        offset = int(ends[i - 1] if i else 0) // 4
+        while offset < int(ends[i]) // 4:
+            count = int(words[offset])
+            rows = words[offset + 1:offset + 1 + count] + tile[2]
+            poses = words[offset + 1 + count:offset + 1 + 13 * count].view("<f4").reshape(count, 3, 4)
+            for index, pose in zip(rows, poses, strict=True):
+                if int(index) not in selected:
+                    continue
+                record = records[index]
+                role = head["roles"][int(record["role"]) & 127]
+                if role not in ("kit_lining", "kit_door", "kit_post"):
+                    continue
+                name = head["meshes"][int(record["mesh"])]
+                kit = head["kits"]["meshes"][name]
+                if name not in geometry:
+                    side = part_mesh.read(ROOT / kit["path"].removeprefix("res://"))
+                    geometry[name] = np.concatenate([surface["vertices"][surface["triangles"]] for surface in side])
+                transform = pose[:, :3] @ np.diag([-1.0 if kit.get("mirror") else 1.0, 1.0, float(kit.get("flat", 1.0))])
+                origin = pose[:, 3] + np.array([tile[0] * head["tile"], 0., -tile[1] * head["tile"]])
+                for key in edge_numbers[int(record["edge"])]:
+                    result[key].append((role, transform, origin, geometry[name]))
+            offset += 1 + 13 * count
+    return result
+
+
+def plane_depths(triangles, points):
+    a, b, c = np.moveaxis(triangles, 1, 0)
+    ab = b - a
+    ac = c - a
+    det = ab[:, 0] * ac[:, 1] - ab[:, 1] * ac[:, 0]
+    valid = np.abs(det) > 1e-8
+    a, ab, ac, det = a[valid], ab[valid], ac[valid], det[valid]
+    dx = points[:, None, 0] - a[None, :, 0]
+    dy = points[:, None, 1] - a[None, :, 1]
+    u = (dx * ac[:, 1] - dy * ac[:, 0]) / det
+    v = (ab[:, 0] * dy - ab[:, 1] * dx) / det
+    inside = (u >= -1e-5) & (v >= -1e-5) & (u + v <= 1.00001)
+    planes = a[None, :, 2] + u * ab[:, 2] + v * ac[:, 2]
+    return np.min(np.where(inside, planes, np.inf), axis=1), np.max(np.where(inside, planes, -np.inf), axis=1)
+
+
+def placed_wall_points(item, room, points, rise, height):
+    width, depth = room[2] * 16, room[3] * 16
+    centre = np.array([(room[0] + room[2] / 2) * 16, room[5], -(room[1] + room[3] / 2) * 16])
+    side = item["side"]
+    normal = {"north": [0., 0., 1.], "south": [0., 0., -1.], "east": [-1., 0., 0.], "west": [1., 0., 0.]}[side]
+    normal = np.asarray(normal)
+    across = np.cross([0., 1., 0.], normal)
+    wall_span, wall_deep = (width, depth) if side in ("north", "south") else (depth, width)
+    sign = -1.0 if side in ("south", "west") else 1.0
+    pos = centre + normal * (-wall_deep / 2 + item["off"] * wall_deep / 16) + across * (sign * (item["along"] - .5) * wall_span)
+    pos[1] += item["up"]
+    scale = item["height"] / height * room[6]
+    oriented = points.copy()
+    oriented[:, 1] -= rise
+    return oriented @ np.array([across, [0., 1., 0.], normal]) * scale + pos
+
+
 class RivendellInteriors(unittest.TestCase):
     def test_artwork_is_reproducible_closed_and_catalogued(self):
         names = ("rivendell_crystal_inlay", "rivendell_sword_display", "rivendell_silver_tree", "rivendell_gold_tree",
@@ -45,29 +123,51 @@ class RivendellInteriors(unittest.TestCase):
                 np.testing.assert_allclose(hi - lo, [row["width"], row["height"], row["depth"]], atol=.0002)
                 self.assertEqual(stand_ins[row["path"]], model_stand_in_row(path, row["stand_in"]))
         document, _binary = glb_share_picture.read(installed(names[0])[1].read_bytes())
-        self.assertIn("KHR_materials_unlit", document["materials"][0]["extensions"])
+        self.assertEqual(len(document["materials"]), 4)
+        self.assertTrue(all(max(mat["emissiveFactor"]) > .1 for mat in document["materials"]))
+        for piece in ("rivendell_crystal_inlay", "rivendell_crystal_inlay_plain"):
+            self.assertTrue(installed(piece)[0]["keep_emission"])
 
-    def test_wall_inlays_and_swords_fit_closed_spans(self):
+    def test_wall_inlays_and_swords_mount_in_actual_lining_without_covering_windows(self):
         authored = data("data/overlays/readings.json")["rooms"]
         self.assertIn("weapon_rack", authored["mume:15158239"]["suppress"])
         world = WORLD / "edges.json.gz"
-        if not world.is_file():
-            self.skipTest("no baked edges")
+        pieces = WORLD / "side_pieces.bin"
+        if not world.is_file() or not pieces.is_file():
+            self.skipTest("no baked side geometry")
         edges = json.loads(gzip.decompress(world.read_bytes()))
         frame = edges["frames"]["space:rivendell-2"]["rooms"]
-        for rid, key in (("8031", "mume:15158239"), ("8032", "mume:5354632")):
+        rooms = (("8031", "mume:15158239"), ("8032", "mume:5354632"))
+        requested = {rid + ":" + item["side"] for rid, key in rooms for item in authored[key]["hand"]}
+        sides = packed_sides(pieces, requested)
+        for rid, key in rooms:
             closed = {edge["dir_a"] for edge in edges["edges"] if edge.get("a") == rid and edge["kind"] == "closed"}
             closed |= {edge["dir_b"] for edge in edges["edges"] if edge.get("b") == rid and edge["kind"] == "closed"}
             for item in authored[key]["hand"]:
                 self.assertEqual(overlay_check.exact_hand_error(item), "")
                 self.assertIn(item["side"], closed)
                 self.assertEqual(item["anchor"], "wall")
-                row, _path = installed(item["pieces"][0])
-                scale = item["height"] / row["height"]
-                span = 16.0 * frame[rid][2 if item["side"] in ("north", "south") else 3]
-                self.assertLess(row["width"] * scale + 1.2, span)
+                row, path = installed(item["pieces"][0])
+                mesh = part_mesh.read(path)
+                lo, hi = part_mesh.bounds(mesh)
+                vertices = np.unique(np.concatenate([surface["vertices"] for surface in mesh]), axis=0)
+                backs = vertices[np.isclose(vertices[:, 2], lo[2], atol=1e-5)]
+                front = backs.copy()
+                front[:, 2] = hi[2]
+                rear_points = placed_wall_points(item, frame[rid], backs, lo[1], row["height"])
+                front_points = placed_wall_points(item, frame[rid], front, lo[1], row["height"])
+                mounted = np.zeros(len(backs), dtype=bool)
+                for role, transform, origin, triangles in sides[rid + ":" + item["side"]]:
+                    if role != "kit_lining":
+                        continue
+                    inv = np.linalg.inv(transform)
+                    rear = (rear_points - origin) @ inv.T
+                    face = (front_points - origin) @ inv.T
+                    low, high = plane_depths(triangles, rear)
+                    mounted |= (rear[:, 2] >= low) & (rear[:, 2] <= high) & (face[:, 2] < low)
+                self.assertTrue(mounted.all(), (rid, item["side"], item["along"], int(mounted.sum()), len(mounted)))
                 self.assertLess(item["up"] + item["height"], 4.15)
-                self.assertLess(row["depth"] * scale, .25)
+        self.assertEqual(sum(item["pieces"] == ["rivendell_crystal_inlay"] for item in authored["mume:5354632"]["hand"]), 3)
 
     def test_two_trees_keep_the_actual_down_stairs_clear(self):
         authored = data("data/overlays/readings.json")["rooms"]
@@ -108,35 +208,11 @@ class RivendellInteriors(unittest.TestCase):
         edges = json.loads(gzip.decompress(edges_path.read_bytes()))
         room = edges["frames"]["space:rivendell-2"]["rooms"]["111187"]
         width, depth = room[2] * 16, room[3] * 16
-        centre = np.array([(room[0] + room[2] / 2) * 16, -(room[1] + room[3] / 2) * 16])
-        head, records = side_pieces_file.read(str(pieces_path))
-        north = [index for index, key in enumerate(head["edges"]) if key.startswith("111187:north|")]
-        if not north:
-            self.fail("no baked north side")
+        centre = np.array([(room[0] + room[2] / 2) * 16, room[5], -(room[1] + room[3] / 2) * 16])
         bounds = {"kit_door": [], "kit_post": [], "kit_lining": []}
-        for index in np.flatnonzero(np.isin(records["edge"], north)):
-            record = records[index]
-            role = head["roles"][int(record["role"]) & 127]
-            if role not in bounds:
-                continue
-            tile = next(row for row in head["tiles"] if row[2] <= index < row[2] + row[3])
-            coords = record["xy"] if "xy" in records.dtype.names else (record["x"], record["y"])
-            pos = (np.array(tile[:2]) + np.asarray(coords, dtype=float) / 65535) * float(head["tile"])
-            at = np.array([pos[0], -pos[1]]) - centre
-            name = head["meshes"][int(record["mesh"])]
-            kit = head["kits"]["meshes"][name]
-            glb = ROOT / kit["path"].removeprefix("res://")
-            lo, hi = part_mesh.bounds(part_mesh.read(glb))
-            sx = float(record["w"]) / 100 / kit["width"]
-            sz = float(kit.get("flat", kit["depth"]))
-            angle = int(record["yaw"]) * math.tau / 65535
-            corners = []
-            for x in (lo[0], hi[0]):
-                for z in (lo[2], hi[2]):
-                    local_x = (-x if kit.get("mirror") else x) * sx
-                    local_z = z * sz
-                    corners.append(at + np.array([math.cos(angle) * local_x + math.sin(angle) * local_z,
-                                                     -math.sin(angle) * local_x + math.cos(angle) * local_z]))
+        north_parts = packed_sides(pieces_path, {"111187:north"})["111187:north"]
+        for role, transform, origin, triangles in north_parts:
+            corners = (triangles @ transform.T + origin - centre).reshape(-1, 3)[:, [0, 2]]
             bounds[role].append((np.min(corners, axis=0), np.max(corners, axis=0)))
         self.assertTrue(bounds["kit_door"])
         self.assertEqual(len(bounds["kit_lining"]), 2)
@@ -159,6 +235,18 @@ class RivendellInteriors(unittest.TestCase):
             self.assertLess(back, lining[0][1][1])
             self.assertGreater(front, lining[0][1][1])
             self.assertLess(front, -depth / 2 + .40)
+            fixtures = part_mesh.read(path)
+            vertices = np.unique(np.concatenate([surface["vertices"] for surface in fixtures]), axis=0)
+            backs = vertices[np.isclose(vertices[:, 2], -.075, atol=1e-5)]
+            backed = placed_wall_points(item, room, backs, lo[1], row["height"])
+            mounted = np.zeros(len(backs), dtype=bool)
+            for role, transform, origin, triangles in north_parts:
+                if role != "kit_lining":
+                    continue
+                rear = (backed - origin) @ np.linalg.inv(transform).T
+                low, high = plane_depths(triangles, rear)
+                mounted |= (rear[:, 2] >= low) & (rear[:, 2] <= high)
+            self.assertTrue(len(backs) > 0 and mounted.all())
 
 
 if __name__ == "__main__":

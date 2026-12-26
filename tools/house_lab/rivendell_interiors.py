@@ -30,43 +30,70 @@ def jewel(mesh: WatertightMesh, x: float, y: float, radius: float, colour: np.nd
     mesh.add_loft(rings, lambda level, span: colour * (.60 + .40 * ((level + span) % 4) / 3))
 
 
-def inlay(mesh: WatertightMesh, offset: float) -> None:
-    for index in range(41):
-        x = -3.0 + index * .15
-        wave = .47 * math.sin(math.tau * x / 2.0)
-        for k, colour in enumerate((SAPPHIRE, EMERALD)):
-            jewel(mesh, x + offset, 1.12 + (-1 if k else 1) * wave + (k - .5) * .85, .061, colour, 1.18)
-    for centre in (-2.0, 0.0, 2.0):
-        for k in range(12):
-            angle = math.tau * k / 12
-            x = centre + .33 * math.cos(angle)
-            y = 1.12 + .33 * math.sin(angle)
-            jewel(mesh, x + offset, y, .069, RUBY if k % 2 else OPAL)
-        jewel(mesh, centre + offset, 1.12, .17, OPAL)
-    for k in range(17):
-        x = (k - 8) * .375
-        jewel(mesh, x + offset, .09, .069, GEMS[k % 4])
-        jewel(mesh, x + offset, 2.15, .069, GEMS[(k + 2) % 4])
+def gems() -> tuple[WatertightMesh, list[int]]:
+    groups = [WatertightMesh() for _colour in GEMS]
+    for centre in (-1.47, 1.47):
+        for index in range(17):
+            y = .055 + index * .1425
+            wave = .075 * math.sin(math.tau * y / .8)
+            jewel(groups[1], centre - .25 + wave, y, .039, EMERALD, 1.16)
+            jewel(groups[3], centre + .25 - wave, y, .039, SAPPHIRE, 1.16)
+        for y in (.39, 1.16, 1.92):
+            for k in range(8):
+                angle = math.tau * k / 8
+                x = centre + .17 * math.cos(angle)
+                height = y + .17 * math.sin(angle)
+                colour_index = 0 if k % 2 else 2
+                jewel(groups[colour_index], x, height, .048, GEMS[colour_index])
+            jewel(groups[2], centre, y, .086, OPAL)
+        for y in (.055, .77, 1.54, 2.335):
+            jewel(groups[0], centre, y, .058, RUBY, 1.10)
+    merged = WatertightMesh()
+    lengths = []
+    for group in groups:
+        start = len(merged.verts)
+        merged.verts.extend(group.verts)
+        merged.norms.extend(group.norms)
+        merged.uvs.extend(group.uvs)
+        merged.cols.extend(group.cols)
+        merged.indices.extend(start + index for index in group.indices)
+        lengths.append(len(group.indices))
+    return merged, lengths
 
 
-def gems() -> WatertightMesh:
-    mesh = WatertightMesh()
-    for offset in (-3.25, 3.25):
-        inlay(mesh, offset)
-    return mesh
+def write_gems(path: Path) -> None:
+    mesh, counts = gems()
+    write_glb(path, mesh, "ruby emerald opal sapphire inlays", "indemma-rivendell-interiors", .35)
+    doc, binary = glb_share_picture.read(path.read_bytes())
+    primitive = doc["meshes"][0]["primitives"][0]
+    accessor = doc["accessors"][primitive["indices"]]
+    component_bytes = 2 if accessor["componentType"] == 5123 else 4
+    materials = []
+    primitives = []
+    offset = 0
+    for name, colour, count in zip(("ruby", "emerald", "opal", "sapphire"), GEMS, counts, strict=True):
+        index = len(doc["accessors"])
+        doc["accessors"].append({**accessor, "byteOffset": offset * component_bytes, "count": count})
+        primitives.append({**primitive, "material": len(materials), "indices": index})
+        materials.append({"name": name, "pbrMetallicRoughness": {"baseColorFactor": [1., 1., 1., 1.],
+                          "metallicFactor": .10, "roughnessFactor": .35}, "emissiveFactor": (colour * .72).tolist()})
+        offset += count
+    doc["meshes"][0]["primitives"] = primitives
+    doc["materials"] = materials
+    path.write_bytes(glb_share_picture.write(doc, binary))
 
 
 def swords() -> WatertightMesh:
     mesh = WatertightMesh()
     for index in range(6):
-        x = -2.50 + index
+        x = (index // 2 - 1) * 4.0 + (-.35 if index % 2 == 0 else .35)
         hilt = .48 + index % 2 * .12
         tip = 1.84 + .12 * (index % 3)
         guard = (GOLD, SILVER, BRONZE)[index // 2]
         steel = STEEL * (.83 + .055 * index)
         sword(mesh, (x, hilt), (x + .025 * (-1) ** index, tip), .09, .062 + .011 * (index % 3), steel, guard)
         for y in (hilt + .28, tip - .24):
-            mesh.add_box(x - .12, y - .035, -.055, x + .12, y + .035, .045, guard * .75)
+            mesh.add_box(x - .12, y - .035, -.055, x + .12, y + .035, .082, guard * .75)
         ellipsoid(mesh, (x, hilt - .19, .09), (.052, .052, .043), guard, 8, 4)
     return mesh
 
@@ -111,8 +138,8 @@ def alcove(mesh: WatertightMesh, x: float, y: float, figure: int) -> None:
     arch = [(x - .21, y + .05), (x + .21, y + .05), (x + .21, y + .69),
             (x + .17, y + .79), (x + .10, y + .86), (x, y + .93),
             (x - .10, y + .86), (x - .17, y + .79), (x - .21, y + .69)]
-    mesh.add_extruded_xy(arch, -.035, .018, RECESS, ROCK)
-    rim = [np.array([px, py, .060]) for px, py in arch[2:]]
+    mesh.add_extruded_xy(arch, -.075, .018, RECESS, ROCK)
+    rim = [np.array([px, py, .04]) for px, py in arch[2:]]
     mesh.add_tube(rim, [.024] * len(rim), 7, lambda _l, span: CARVED * (.86 + .05 * (span % 3)))
     for sign in (-1, 1):
         xx = x + sign * .21
@@ -161,20 +188,17 @@ def carved_alcoves(offset: int) -> WatertightMesh:
             alcove(mesh, x, .065 + row * .99, offset + row * 2 + column)
     return mesh
 
-def write(path: Path, mesh: WatertightMesh, name: str, metal: float = 0.0, luminous: bool = False) -> None:
+def write(path: Path, mesh: WatertightMesh, name: str, metal: float = 0.0) -> None:
     write_glb(path, mesh, name, "indemma-rivendell-interiors", .4 if metal else .8)
     doc, binary = glb_share_picture.read(path.read_bytes())
     material = doc["materials"][0]
     material["pbrMetallicRoughness"]["metallicFactor"] = metal
-    if luminous:
-        material["extensions"] = {"KHR_materials_unlit": {}}
-        doc["extensionsUsed"] = ["KHR_materials_unlit"]
     path.write_bytes(glb_share_picture.write(doc, binary))
 
 
 def generate(out: Path = OUT) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    write(out / "crystal-inlay.glb", gems(), "ruby emerald opal sapphire inlays", luminous=True)
+    write_gems(out / "crystal-inlay.glb")
     write(out / "sword-display.glb", swords(), "Six swords of the elven smiths", metal=.65)
     write(out / "silver-tree.glb", tree(True), "Small silver tree")
     write(out / "gold-tree.glb", tree(False), "Small golden tree")
