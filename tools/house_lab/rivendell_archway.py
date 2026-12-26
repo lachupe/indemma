@@ -33,6 +33,7 @@ PIER_OUTER_X = 4.74
 MAX_X = 4.80
 BASE_HALF_Z = 0.45
 MAX_Z = 0.55
+Z_SHIFT = 0.70
 SPRING_Y = 3.62
 SOFFIT_APEX_Y = 5.46
 EXTRADOS_APEX_Y = 6.10
@@ -219,6 +220,7 @@ def build_archway() -> WatertightMesh:
     _add_pier(mesh, 1.0)
     _add_arch_span(mesh)
     _add_vines_and_foliage(mesh)
+    mesh.verts = [(x, y, z + Z_SHIFT) for x, y, z in mesh.verts]
     return mesh
 
 
