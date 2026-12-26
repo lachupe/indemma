@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 From the review of FIX.1893 (review-independent-1893.md, point 3): kit piece mannish/wall, slit at the stepped joints, seen beside ordinary bays too, so it marks no way. Belongs to the house kit.
+
+## Likely the same cause
+
+26 Dec (Bugfixing): FIX.1922 proved that the mannish panels have stones wound inside out; look at this one again once the turned models are in, before any other work.
