@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.shared import exit_rule, land_samples
-from bake.shared.common import f16_up
+from bake.shared.common import f16_down, f16_up
 from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH
 from bake.water import bank_ways, water_ends
 
@@ -164,13 +164,13 @@ def _ease(land, box, plates, doc, levels, tight, wet, keep):
     eased = set()
     for line, middle, low in tight:
         top = max(low, min(float(land[line[0]]), middle + V.CLOSED_BANK * len(line)))
-        step = (top - middle) / len(line)
-        for k, point in enumerate(line):
-            height = max(top - step * k, floors.get(point, -np.inf))
-            if (wet is not None and wet[point]) or (keep is not None and keep[point]) or float(land[point]) <= height + TOUCH:
-                continue
-            land[point] = f16_up(height)
-            eased.add(point)
+        step, below = (top - middle) / len(line), middle
+        for k, point in reversed(list(enumerate(line))):
+            height = max(min(float(f16_up(top - step * k)), float(f16_down(below + V.CLOSED_BANK))), floors.get(point, -np.inf))
+            if not ((wet is not None and wet[point]) or (keep is not None and keep[point])) and float(land[point]) > height:
+                land[point] = f16_up(height)
+                eased.add(point)
+            below = float(land[point])
     return eased
 
 
