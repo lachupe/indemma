@@ -411,7 +411,7 @@ func check_ground_beside_socket() -> void:
 			var said: String = "land %s, turned %s" % [low, turned]
 			check_eq(wedges, 0, "No wedge stands or falls beside a socket's graded ground (%s)" % said)
 			check_eq(hanging(ground, inside), [], "Every upright face beside a socket ends on the ground (%s)" % said)
-			check(faces > 0, "A step too high to join stands as a face (%s)" % said)
+			check_eq(faces, 0, "The ground runs down from a socket's margin, no earth face stands (%s)" % said)
 
 func check_socket() -> void:
 	var plots := PackedByteArray([FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROOM, FrameLand.OPEN])
@@ -500,6 +500,37 @@ func check_hill_over_cave() -> void:
 	bare.loaded = true
 	check(is_equal_approx(highest_drawn(bare, 1), 40.0), "A hill that holds no cave stays while the storey over the ground is shown")
 
+func check_socket_runs_down() -> void:
+	var holes: Array[Dictionary] = [{"rect": Rect2(-8, -8, 16, 16), "floor": 2.3, "socket": true}]
+	var entry := {"west": 0, "north": 0, "wide": 1, "deep": 1}
+	var field := PackedFloat32Array()
+	field.resize(64)
+	field.fill(-7.0)
+	var plots := PackedByteArray()
+	plots.resize(64)
+	var water := plots.duplicate()
+	var levels := plots.duplicate()
+	for row: int in 8:
+		for column: int in range(4, 8):
+			levels[row * 8 + column] = 255
+	for column: int in range(6, 8):
+		water[8 + column] = 1
+	plots[2 * 8 + 6] = FrameLand.ROOM
+	field[3 * 8 + 7] = 9.0
+	FrameLand.under_floors(field, entry, 8, Vector3i.ZERO, FrameLand.floors_of(holes), plots, water, PackedByteArray(), levels)
+	var grade := 2.3 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	check(is_equal_approx(field[4], grade), "The margin is level on a bank of a lower level (%.2f)" % field[4])
+	for column: int in range(5, 8):
+		var at: float = field[column]
+		check(absf(at - (grade - 2.0 * (column - 4))) < 0.1, "The ground falls from the margin a joinable step a point (column %d, %.2f)" % [column, at])
+	check(field[8 + 6] == -7.0 and field[8 + 7] == -7.0, "No water bed is raised")
+	check(field[2 * 8 + 6] == -7.0, "No other room's ground is raised")
+	check(field[3 * 8 + 7] == 9.0, "No higher land is moved by the fall")
+	for k: int in 64:
+		for next: int in [k + 1, k + 8]:
+			if next < 64 and (next - k == 8 or k % 8 < 7) and water[k] + water[next] + plots[k] + plots[next] == 0 and maxf(field[k], field[next]) < 9.0:
+				check(absf(field[k] - field[next]) <= 2.0, "Every dry neighbour is near enough to join (%d, %d)" % [k, next])
+
 func run() -> void:
 	var stacked := FrameLandFile.new()
 	check(stacked.from_raw(made_up()), "Stacked room fixture loads")
@@ -513,6 +544,7 @@ func run() -> void:
 	check_hill_over_cave()
 	check_dry_profile()
 	check_socket()
+	check_socket_runs_down()
 	check_open_corners()
 	check_ground_under_walls()
 	check_wall_foot_at_joined_soil()
