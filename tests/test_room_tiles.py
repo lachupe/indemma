@@ -289,6 +289,7 @@ class RoomTilesStore(unittest.TestCase):
             (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
             (folder / "shard_0.dial").write_text("cd" * 32)
             (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
+            (folder / produce.LEVELS).write_bytes(game_file.encode({}, native=True))
             (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("")
             return Shard()
 
@@ -492,6 +493,7 @@ class RoomTilesTables(unittest.TestCase):
             return Ended(1)
         (folder / "shard_0.dial").write_text("cd" * 32)
         (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
+        (folder / produce.LEVELS).write_bytes(game_file.encode({}, native=True))
         (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("\n".join(sorted(read)))
         return Ended(0)
 

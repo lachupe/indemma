@@ -6,6 +6,37 @@ const GROUND: String = "ground"
 const TREES: String = "trees."
 const PROPS: String = "props"
 
+static func level_floors(catalogue: MapCatalogue) -> Dictionary[String, PackedFloat32Array]:
+	var ground: GroundHeight = catalogue.layout.ground
+	ground.floor_levels = {}
+	var levels: Dictionary[String, PackedFloat32Array] = {}
+	var build := RoomBuild.new(catalogue, null)
+	var ids: Array = catalogue.room_table.ids()
+	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a) < str(b))
+	for key: Variant in ids:
+		var id: String = str(key)
+		var relief: PackedFloat32Array = ground.baked_relief(id)
+		if relief.size() < ReliefMaths.LIFT_AT + 9 or not ReliefMaths.built_floor(relief) or build.in_shell(id):
+			continue
+		var held: Array[int] = walled_drops(build, id, relief)
+		if not held.is_empty():
+			levels[id] = ReliefMaths.level_sides(relief, held)
+	ground.floor_levels = levels
+	return levels
+
+static func walled_drops(build: RoomBuild, id: String, relief: PackedFloat32Array) -> Array[int]:
+	var facts: Array[Dictionary] = []
+	var held: Array[int] = []
+	for side: int in range(4):
+		var rise: float = ReliefMaths.side_rise(relief, side)
+		if rise <= SidePieces.STANDS_FROM:
+			continue
+		if facts.is_empty():
+			facts = build.read_sides(id)
+		if RoomFaces.wall_holds_drop(facts[side], rise, ReliefMaths.ramped(relief, side)):
+			held.append(side)
+	return held
+
 static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary, floors: Dictionary) -> Dictionary:
 	knowledge.take()
 	var own: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, id)

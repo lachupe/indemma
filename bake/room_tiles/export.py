@@ -45,9 +45,18 @@ def contents(tx):
     return stamps, tile_rows, rooms
 
 
+def write_levels(path, data):
+    if data is None or os.path.isfile(path) and file_sha(path) == hashlib.sha256(data).hexdigest():
+        return
+    with open(path + ".part", "wb") as handle:
+        handle.write(data)
+    os.replace(path + ".part", path)
+
+
 def run(store, world, say=print):
     out = os.path.join(world, kinds.OUT)
     with store.tx() as tx:
+        write_levels(os.path.join(world, kinds.LEVELS), tx.get_bytes(kinds.FILE, kinds.LEVELS_KEY))
         held = tx.get(kinds.EXPORT, kinds.OUT)
         if not kinds.forced() and held and "seen" in held and not tx.changed(INPUTS, held["seen"]) and os.path.isfile(out) and file_sha(out) == held["file"]:
             say("room tiles: %s is the pieces' file already" % out)

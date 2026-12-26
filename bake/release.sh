@@ -255,7 +255,7 @@ step 8f "the far levels drawn and packed (one Godot run where a tile changed; ma
 step 8n "land_place.0.bin .. land_place.3.bin: the near land as place pictures, with the patches the game lays when something is found" python3 -m bake.far.land_place "$(out_of 8n)"
 step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$(in_of 8t)" "--map=$map"
 step 8tp "the room tiles packed where a room changed" python3 -m bake.room_tiles.packed
-step 8te "room_tiles.bin from the store" python3 -m bake.room_tiles.export "$(out_of 8te)"
+step 8te "room_tiles.bin and floor_levels.var from the store" python3 -m bake.room_tiles.export "$(out_of 8te)"
 step 8u "the floor pictures of the rooms with a road, a border or a shore drawn into the store (Mesa software renderer)" python3 -m bake.floor_pictures.produce
 step 8ue "floor_pictures.bin from the store" python3 -m bake.floor_pictures.export "$(out_of 8ue)"
 step 8c "the side tiles' model-free rows where a side tile piece moved" python3 -m bake.side_chunks.produce

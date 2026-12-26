@@ -12,6 +12,7 @@ var land: GroundLand = GroundLand.new()
 var _layout: WeakRef = null
 var building_sockets: Dictionary = {}
 var building_approaches: Dictionary = {}
+var floor_levels: Dictionary[String, PackedFloat32Array] = {}
 var ring0_tiled: bool = false
 var ring0_step: float = 0.5
 
@@ -34,6 +35,7 @@ func frozen() -> GroundHeight:
 	copy.hold(land)
 	copy.building_sockets = building_sockets
 	copy.building_approaches = building_approaches
+	copy.floor_levels = floor_levels
 	copy._land_rooms = land_room_ids()
 	copy.ring0_tiled = ring0_tiled
 	copy.ring0_step = ring0_step
@@ -926,6 +928,12 @@ func relief(id: String) -> PackedFloat32Array:
 		return building_approaches[id]
 	return baked_relief(id)
 
+func read_levels(folder: String) -> void:
+	floor_levels = {}
+	var path: String = folder.path_join(BakeFolder.FLOOR_LEVELS)
+	if FileAccess.file_exists(path):
+		floor_levels.assign(bytes_to_var(FileAccess.get_file_as_bytes(path)) as Dictionary)
+
 func baked_relief(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):
 		return PackedFloat32Array()
@@ -935,6 +943,9 @@ func found_relief(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):
 		return PackedFloat32Array()
 	return _floats(id, "hr")
+
+func found_rows(id: String) -> PackedFloat32Array:
+	return found_relief(id).slice(maxi(_floats(id, "rl").size(), ReliefMaths.LIFT_AT + 10))
 
 func edge(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):

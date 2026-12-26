@@ -286,6 +286,7 @@ OUTPUTS = {
     "sides.json": ("bake", False),
     "side_land.json": ("bake", False),
     "room_tiles.bin": ("world", True),
+    "floor_levels.var": ("world", True),
     "floor_pictures.bin": ("world", True),
     "land_place.0.bin": ("world", True),
     "land_place.1.bin": ("world", True),

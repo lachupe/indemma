@@ -3,6 +3,7 @@ extends "res://bake/steps/bake_step.gd"
 const BLOCK: int = 128
 const MANY_ASKS: int = 6
 const FEET: String = "shard_0.feet"
+const LEVELS: String = "shard_0.levels"
 
 var out: String = ""
 var shard: String = ""
@@ -43,6 +44,7 @@ func run() -> void:
 		return
 	var loaded: int = Time.get_ticks_msec()
 	var catalogue: MapCatalogue = world.catalogue
+	var levels: Dictionary[String, PackedFloat32Array] = RoomEmit.level_floors(catalogue)
 	var requested: Variant = held["rooms"]
 	var scope: Array = catalogue.room_table.ids() if requested == null else requested
 	var ids: Array = scope.filter(func(id: Variant) -> bool: return catalogue.room_table.has(str(id)) and catalogue.drawn(str(id)))
@@ -64,6 +66,8 @@ func run() -> void:
 	entries = [{}, {}]
 	if claimed("feet"):
 		write_feet(FootNumbers.rows(catalogue, world.overlay))
+	if claimed("levels"):
+		write_levels(levels)
 	var block: int = -1
 	for k: int in range(ids.size()):
 		if k / BLOCK != block:
@@ -118,6 +122,13 @@ func write_feet(feet: Array) -> void:
 	file.close()
 	DirAccess.rename_absolute(out.path_join("feet.part"), out.path_join(FEET))
 	print("room_tiles: floor numbers of %d footprint cells need a picture" % feet.size())
+
+func write_levels(levels: Dictionary[String, PackedFloat32Array]) -> void:
+	var file := FileAccess.open(out.path_join("levels.part"), FileAccess.WRITE)
+	file.store_buffer(var_to_bytes(levels))
+	file.close()
+	DirAccess.rename_absolute(out.path_join("levels.part"), out.path_join(LEVELS))
+	print("room_tiles: %d floors are level where a wall holds the drop" % levels.size())
 
 func flush(block: int) -> void:
 	if chunk.is_empty():

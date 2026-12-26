@@ -37,5 +37,6 @@ static func lay(map: MapCatalogue, into: MapOverlay, land: WorldSurfaceScript) -
 	if land.loaded and MapBake.fits(land, map):
 		LandRead.take_land(map.layout, land.height_at)
 	var why: String = BakedLayout.fill(map, BakedLayout.open(map.bake_folder))
+	map.layout.ground.read_levels(map.bake_folder)
 	into.looks = BakedRooms.looks(map)
 	return why if not why.is_empty() else BakedRooms.of(map).refused

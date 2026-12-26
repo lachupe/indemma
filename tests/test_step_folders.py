@@ -1406,8 +1406,9 @@ class RoomTilesSteps(unittest.TestCase):
     def test_the_tile_steps_hand_over_through_the_store_and_8te_writes_the_games_file(self):
         self.assertEqual(step_folders.file_writes("8t"), [])
         self.assertEqual(step_folders.file_writes("8tp"), [])
-        self.assertEqual(step_folders.file_writes("8te"), ["room_tiles.bin"])
+        self.assertEqual(sorted(step_folders.file_writes("8te")), ["floor_levels.var", "room_tiles.bin"])
         self.assertIn(("8te", "room_tiles.bin"), recipe.RELEASE_FILES)
+        self.assertIn(("8te", "floor_levels.var"), recipe.RELEASE_FILES)
 
     def test_a_committed_file_is_linked_into_in_and_its_sum_is_in_the_done_key(self):
         with tempfile.TemporaryDirectory() as tmp:

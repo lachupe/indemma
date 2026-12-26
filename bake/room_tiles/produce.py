@@ -24,6 +24,7 @@ ROW = "room_encoded"
 FLOOR = "room_floor"
 FEET = "shard_0.feet"
 FEET_LIST = "feet"
+LEVELS = "shard_0.levels"
 INPUTS = (FACT, ROW, FLOOR, "room", "exit")
 
 
@@ -35,7 +36,7 @@ def world_sums(world):
     files = step_record.input_sums()
     if files is None:
         files = {entry.name: reads.file_sha(entry.path) for entry in os.scandir(world)
-                 if entry.name != kinds.OUT and entry.is_file()}
+                 if entry.name not in (kinds.OUT, kinds.LEVELS) and entry.is_file()}
         files["data/world/features.json.gz"] = reads.file_sha(os.path.join(manifest.PROJECT, "data/world/features.json.gz"))
     return files
 
@@ -179,6 +180,15 @@ def put_feet(store, cells, code, data, transaction=None):
         if held != sorted(seen):
             tx.put(kinds.FILE, FEET_LIST, sorted(seen), STEP)
     return seen, written
+
+
+def take_levels(folder, transaction):
+    path = os.path.join(folder, LEVELS)
+    if not os.path.exists(path):
+        raise RuntimeError("room_tiles: the first shard wrote no floor levels")
+    with open(path, "rb") as handle:
+        transaction.put_bytes(kinds.FILE, kinds.LEVELS_KEY, handle.read(), STEP)
+    os.remove(path)
 
 
 def put_chunk(store, rooms, code, seen, data, transaction=None, numbers_seen=None):
@@ -374,6 +384,7 @@ def run(world, map_path, shards, store, say=print):
         with store.tx() as tx:
             produced += take_chunks(store, folder, code, seen, token, tx, numbers_seen)
             feet_seen, feet_written = take_feet(store, folder, code, token, tx)
+            take_levels(folder, tx)
             numbers_seen.update(feet_seen)
             gone = sweep(store, seen, scope, tx, numbers_seen)
             tx.put(kinds.FILE, "code", stamp, STEP)

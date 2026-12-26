@@ -247,8 +247,8 @@ func add_found_ramps(sockets: Dictionary, result: Dictionary) -> void:
 func found_ramps(id: String) -> PackedFloat32Array:
 	var known := PackedFloat32Array()
 	var ground := catalogue.layout.ground
-	var found := ground.found_relief(id)
-	for row: int in range(maxi(ground.baked_relief(id).size(), ReliefMaths.LIFT_AT + 10), found.size() - 5, 6):
+	var found := ground.found_rows(id)
+	for row: int in range(0, found.size() - 5, 6):
 		if not catalogue.side_unknown(id, int(found[row]) % ReliefMaths.ABUTMENT_CODE):
 			known.append_array(found.slice(row, row + 6))
 	return known
