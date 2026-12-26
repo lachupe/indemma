@@ -47,3 +47,7 @@ Implemented: none
 Validation: none
 Next action: the two checks.
 Blockers / unverified: the count.
+
+## Note 2026-12-26
+
+Second example: the gate 8137 west / 8138 east reads as a flat tan panel with an arched opening from 8137. Its piece is SideDraw .../Kit_8137_west__8138_east/Side_kit_cavekit_gate-rock (mesh gate-rock_gate-rock), between hewn wall halves. Picture: <storage>/bugfix-1226/1802-pics/c8137.png; the same on b80818b535 (before-c8137-b80818b535.png). That it is flat for the same reason as the half wall is not shown.
