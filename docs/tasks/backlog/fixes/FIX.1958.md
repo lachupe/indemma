@@ -10,11 +10,12 @@ verification: {"scenario": "no lava point above its room's lava level, counted o
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 116587, 96690, 116597"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1910-earth-wedge-1226"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1910-earth-wedge-1226", "started": "2026-12-26T21:55:42Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "be169b71ccfb", "verdict": "land", "check": ["lava_smoke"], "remaining": "Rerun lava_smoke without 1937.", "source": "storage/topics/bugfixing-1224b/review-independent-38.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1958 — Moria: the lava climbs the stairs of a lava room and shows between the steps (116587, 96690, 116597)
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-26
 
 Seen in the pictures of FIX.1937: storage/topics/bugfixing-1224b/seen-1937/sheet.png (before and after alike). 37885 without lava shows the same stair whole.
+
+## Independent review 2026-12-26 · be169b71ccfb · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: be169b71ccfb
+- verdict: land
+- check: lava_smoke
+- remaining: Rerun lava_smoke without 1937.
+- source: storage/topics/bugfixing-1224b/review-independent-38.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
