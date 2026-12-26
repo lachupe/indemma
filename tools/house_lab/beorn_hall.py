@@ -383,8 +383,9 @@ def trunk(rows: Rows) -> None:
         middle = (x, t["radius"] + scale * rise, t["z"] + scale * depth)
         oak_piece(rows, f"courtyard/trunk/stub/{i}", "branch_stub", middle, rng.uniform(0.4, 0.6), rng.uniform(0.45, 0.5), yaw, NEAR, i / 5, roll=roll)
     for i, (x, dz, yaw, length) in enumerate(((-6.8, 1.35, 70.0, 2.4), (-4.6, 1.5, 98.0, 2.9), (-2.7, 1.2, 118.0, 2.1))):
-        middle = (x, 0.26, t["z"] + dz + 0.3)
-        oak_piece(rows, f"courtyard/branch/{i}", "cut_branch", middle, length, 0.52 - 0.02 * i, yaw, MIDDLE, i / 3, pitch=rng.uniform(-3, 3))
+        diameter = 0.52 - 0.02 * i
+        middle = (x, diameter / 2, t["z"] + dz + 0.7)
+        oak_piece(rows, f"courtyard/branch/{i}", "cut_branch", middle, length, diameter, yaw, MIDDLE, i / 3, pitch=rng.uniform(-3, 3))
     for i in range(14):
         rows.add(f"courtyard/chip/{i}", "wood_chip", "box", (rng.uniform(wx - 1.6, wx + 1.6), 0.025, t["z"] + rng.uniform(-1.6, 1.8)), (rng.uniform(0.1, 0.28), 0.03, rng.uniform(0.06, 0.12)), rng.uniform(0, 360), "plank", rng.choice(("c8b184", "b49d74", "a48c66")),
                  detail=NEAR, pitch=rng.uniform(-8, 8))

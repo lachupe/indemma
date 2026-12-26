@@ -169,6 +169,10 @@ class BeornHallTest(unittest.TestCase):
                 depths = [math.hypot(y - radius + sign * dy, z - hall.TRUNK["z"] + sign * dz) for sign in (-1, 1)]
                 self.assertLess(min(depths), radius - 0.1)
                 self.assertGreater(max(depths), radius + 0.1)
+            else:
+                points = hall.corners(piece)
+                self.assertAlmostEqual(min(y for _, y, _ in points), 0.0, delta=0.001)
+                self.assertGreater(min(z for _, _, z in points), hall.TRUNK["z"] + radius)
 
     def test_the_game_row_holds_no_second_interior(self) -> None:
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
