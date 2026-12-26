@@ -906,3 +906,6 @@ roof_walk_smoke fast
 mallorn_city_smoke fast
 window_place_popup_smoke fast
 pk_switch_smoke fast
+core_fault_recovery_smoke fast own
+embedded_connecting_smoke fast own
+websocket_reconnect_smoke fast
