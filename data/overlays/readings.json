@@ -5632,6 +5632,45 @@
 				{"prop": "crate", "pieces": ["bree_scrap_metal_mound"], "anchor": "floor", "at": [3.8, -4.6], "facing": 330.0, "height": 0.9714, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B5, 117651 Metalworker's Square): southeast scrap-metal sorting mound clearing north/east/west exits."}
 			],
 			"note": "Bree B5: Metalworker's Square (117651) earthen scrap-metal sorting mounds in the south half clearing N/E/W exits."
+		},
+		"mume:9957344": {
+			"curated": true,
+			"suppress": ["table"],
+			"hand": [
+				{"prop": "workbench", "pieces": ["bree_dual_height_tables"], "anchor": "floor", "at": [-1.2, 3.6], "facing": 0.0, "height": 0.865, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117720 The Riding Maiden's Inn): \"filled with oaken tables which come in two heights; customized to fit the needs of the big and little folk of Bree.\""},
+				{"prop": "workbench", "pieces": ["bree_dual_height_tables"], "anchor": "floor", "at": [-1.2, -3.6], "facing": 180.0, "height": 0.865, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117720 The Riding Maiden's Inn): second dual-height big/little-folk table pair clearing the east entrance."}
+			],
+			"note": "Bree B6: The Riding Maiden's Inn (117720) dual-height oak dining tables for big and little folk."
+		},
+		"mm:117718": {
+			"curated": true,
+			"suppress": ["counter", "barrel", "table"],
+			"hand": [
+				{"prop": "workbench", "pieces": ["bree_taphouse_bar"], "anchor": "floor", "at": [-4.8, 0.4], "facing": 180.0, "height": 1.08, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): \"A long, varnished bar runs from the northern wall toward the south... Four stools sit under the long bar. Steel hooped oak barrels are stacked behind the bar with taps installed.\""},
+				{"prop": "workbench", "pieces": ["bree_taphouse_round_table"], "anchor": "floor", "at": [-0.8, 4.0], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): \"Four small, round tables sit next to the bar with three stools around each.\""},
+				{"prop": "workbench", "pieces": ["bree_taphouse_round_table"], "anchor": "floor", "at": [-0.8, 1.4], "facing": 60.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): second round table with three stools."},
+				{"prop": "workbench", "pieces": ["bree_taphouse_round_table"], "anchor": "floor", "at": [-0.8, -1.4], "facing": 120.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): third round table with three stools."},
+				{"prop": "workbench", "pieces": ["bree_taphouse_round_table"], "anchor": "floor", "at": [-0.8, -4.0], "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117718 The Taphouse): fourth round table with three stools."}
+			],
+			"note": "Bree B6: The Taphouse (117718) varnished N-S bar with tapped barrels and four round three-stool tables."
+		},
+		"mume:10977145": {
+			"curated": true,
+			"suppress": ["anvil", "hearth"],
+			"hand": [
+				{"prop": "workbench", "pieces": ["bree_long_anvil"], "anchor": "floor", "at": [-2.6, 3.8], "facing": 0.0, "height": 1.02, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117652 Weapon Shop): \"Several large anvils are the first things that catch the eyes when entering, each longer than the smith is tall.\""},
+				{"prop": "workbench", "pieces": ["bree_long_anvil"], "anchor": "floor", "at": [2.6, 3.8], "facing": 180.0, "height": 1.02, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117652 Weapon Shop): second oversized weapon-smithing anvil clearing the east-west passage."},
+				{"prop": "workbench", "pieces": ["bree_twin_furnaces"], "anchor": "floor", "at": [0.0, -6.9], "facing": 0.0, "height": 2.48, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117652 Weapon Shop): \"Two stone furnaces blaze the room with heat, fuelled by air blowing over coal.\""}
+			],
+			"note": "Bree B6: Weapon Shop (117652) oversized long anvils and twin blazing stone coal-furnaces."
+		},
+		"mume:14475497": {
+			"curated": true,
+			"suppress": ["lumber"],
+			"hand": [
+				{"prop": "shelf", "pieces": ["bree_fletcher_shaft_rack"], "anchor": "floor", "at": [-1.0, -7.2], "facing": 0.0, "height": 3.0813, "tint": "none", "evidence": "by hand: FEAT.633 (Bree B6, 117654 Fletcher's Workshop): \"Long sticks, the straightest the Bree saw can deliver, stand tall along the southern wall. Boxes of arrowheads...\""}
+			],
+			"note": "Bree B6: Fletcher's Workshop (117654) south-wall upright arrow-shaft rack and arrowhead boxes."
 		}
 	},
 	"schema": 2,

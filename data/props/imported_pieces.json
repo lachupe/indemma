@@ -16700,6 +16700,72 @@
 			"kit": "bree-landmarks-1226",
 			"item": 4,
 			"what": "packed-earth sorting mound stacked with fresh iron ingots, blades, and armour remnants for Metalworker's Square (117651)"
+		},
+		"bree_dual_height_tables": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/dual-height-tables.glb",
+			"width": 3.38,
+			"depth": 1.72,
+			"height": 0.865,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 5,
+			"what": "paired big-folk and little-folk dual-height oaken dining tables with stools for The Riding Maiden's Inn (117720)"
+		},
+		"bree_taphouse_bar": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/taphouse-bar.glb",
+			"width": 2.1312,
+			"depth": 6.76,
+			"height": 1.08,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 6,
+			"what": "long varnished north-south bar with four barstools and stacked tapped steel-hooped oak barrels for The Taphouse (117718)"
+		},
+		"bree_taphouse_round_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/taphouse-round-table.glb",
+			"width": 1.5217,
+			"depth": 1.691,
+			"height": 0.8,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 7,
+			"what": "small round dark-oak tavern table with three stools for The Taphouse (117718)"
+		},
+		"bree_long_anvil": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/long-anvil.glb",
+			"width": 2.1007,
+			"depth": 0.64,
+			"height": 1.02,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 8,
+			"what": "oversized oiled-iron weapon-smithing anvil on twin timber blocks for Weapon Shop (117652)"
+		},
+		"bree_twin_furnaces": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/twin-furnaces.glb",
+			"width": 4.4,
+			"depth": 1.66,
+			"height": 2.48,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 9,
+			"what": "twin blazing stone coal-furnaces with tapered chimney hoods for Weapon Shop (117652)"
+		},
+		"bree_fletcher_shaft_rack": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/fletcher-shaft-rack.glb",
+			"width": 4.7,
+			"depth": 1.3,
+			"height": 3.0813,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 10,
+			"what": "tall upright arrow-shaft rack with open steel-arrowhead boxes for Fletcher's Workshop (117654)"
 		}
 	}
 }

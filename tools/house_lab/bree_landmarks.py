@@ -26,6 +26,12 @@ EARTH_DARK = "544333"
 IRON = "444a50"
 STEEL = "a4aeb6"
 RUST = "7a4832"
+OAK_WARM = "8a623c"
+OAK_DARK = "523722"
+GOLD_TRIM = "c49a42"
+ASH_PALE = "c8b48e"
+EMBER = "e0521c"
+COAL = "242224"
 
 
 def _box(mesh: MeshBuilder, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, colour: str) -> None:
@@ -118,11 +124,107 @@ def scrap_metal_mound() -> MeshBuilder:
     return mesh
 
 
+def dual_height_tables() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for lx in (-1.55, -0.15):
+        for lz in (-0.36, 0.36):
+            _box(mesh, lx - 0.05, 0.0, lz - 0.05, lx + 0.05, 0.76, lz + 0.05, OAK_DARK)
+    _box(mesh, -1.70, 0.76, -0.46, 0.0, 0.84, 0.46, OAK_WARM)
+    _box(mesh, -1.66, 0.84, -0.42, -0.04, 0.865, 0.42, GOLD_TRIM)
+    for sx in (-1.25, -0.45):
+        for sz in (-0.68, 0.68):
+            _cylinder(mesh, (sx, 0.0, sz), (sx, 0.48, sz), 0.12, 0.10, OAK_DARK, 8)
+            _cylinder(mesh, (sx, 0.48, sz), (sx, 0.54, sz), 0.18, 0.18, OAK_WARM, 10)
+    for lx in (0.45, 1.55):
+        for lz in (-0.30, 0.30):
+            _box(mesh, lx - 0.045, 0.0, lz - 0.045, lx + 0.045, 0.48, lz + 0.045, OAK_DARK)
+    _box(mesh, 0.32, 0.48, -0.38, 1.68, 0.55, 0.38, OAK_WARM)
+    _box(mesh, 0.36, 0.55, -0.34, 1.64, 0.575, 0.34, GOLD_TRIM)
+    for sx in (0.68, 1.32):
+        for sz in (-0.58, 0.58):
+            _cylinder(mesh, (sx, 0.0, sz), (sx, 0.30, sz), 0.10, 0.085, OAK_DARK, 8)
+            _cylinder(mesh, (sx, 0.30, sz), (sx, 0.35, sz), 0.15, 0.15, OAK_WARM, 10)
+    return mesh
+
+
+def taphouse_bar() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -0.32, 0.0, -3.30, 0.32, 1.00, 3.30, OAK_DARK)
+    _box(mesh, -0.38, 1.00, -3.38, 0.42, 1.08, 3.38, OAK_WARM)
+    for sz in (-2.25, -0.75, 0.75, 2.25):
+        _cylinder(mesh, (0.68, 0.0, sz), (0.68, 0.62, sz), 0.11, 0.09, OAK_DARK, 8)
+        _cylinder(mesh, (0.68, 0.62, sz), (0.68, 0.68, sz), 0.18, 0.18, OAK_WARM, 10)
+    _box(mesh, -1.28, 0.0, -2.50, -0.56, 0.16, 2.50, WOOD_DARK)
+    for bz in (-1.65, 0.0, 1.65):
+        _cylinder(mesh, (-0.92, 0.16, bz), (-0.92, 0.94, bz), 0.30, 0.30, WOOD, 12)
+        _cylinder(mesh, (-0.92, 0.32, bz), (-0.92, 0.38, bz), 0.315, 0.315, STEEL, 12)
+        _cylinder(mesh, (-0.92, 0.74, bz), (-0.92, 0.80, bz), 0.315, 0.315, STEEL, 12)
+        _cylinder(mesh, (-0.64, 0.54, bz), (-0.48, 0.54, bz), 0.032, 0.024, GOLD_TRIM, 6)
+    return mesh
+
+
+def taphouse_round_table() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _cylinder(mesh, (0.0, 0.0, 0.0), (0.0, 0.10, 0.0), 0.32, 0.24, OAK_DARK, 10)
+    _cylinder(mesh, (0.0, 0.10, 0.0), (0.0, 0.74, 0.0), 0.10, 0.09, OAK_DARK, 8)
+    _cylinder(mesh, (0.0, 0.74, 0.0), (0.0, 0.80, 0.0), 0.58, 0.58, OAK_WARM, 12)
+    for i in range(3):
+        a = 2.0 * pi * i / 3.0
+        sx, sz = 0.78 * cos(a), 0.78 * sin(a)
+        _cylinder(mesh, (sx, 0.0, sz), (sx, 0.44, sz), 0.10, 0.085, OAK_DARK, 8)
+        _cylinder(mesh, (sx, 0.44, sz), (sx, 0.50, sz), 0.17, 0.17, OAK_WARM, 10)
+    return mesh
+
+
+def long_anvil() -> MeshBuilder:
+    mesh = MeshBuilder()
+    for bx in (-0.58, 0.58):
+        _box(mesh, bx - 0.26, 0.0, -0.32, bx + 0.26, 0.50, 0.32, WOOD_DARK)
+    _box(mesh, -0.84, 0.50, -0.22, 0.84, 0.64, 0.22, IRON)
+    _box(mesh, -0.68, 0.64, -0.15, 0.68, 0.80, 0.15, IRON)
+    _box(mesh, -0.92, 0.80, -0.22, 0.76, 0.96, 0.22, STEEL)
+    _cylinder(mesh, (0.74, 0.88, 0.0), (1.18, 0.89, 0.0), 0.14, 0.03, STEEL, 8)
+    return mesh
+
+
+def twin_furnaces() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -2.20, 0.0, -0.82, 2.20, 0.22, 0.82, STONE_B)
+    for fx in (-1.08, 1.08):
+        _box(mesh, fx - 0.92, 0.22, -0.76, fx + 0.92, 1.48, 0.76, STONE_A)
+        _box(mesh, fx - 0.72, 1.48, -0.62, fx + 0.72, 1.98, 0.62, STONE_C)
+        _box(mesh, fx - 0.50, 1.98, -0.44, fx + 0.50, 2.48, 0.44, STONE_B)
+        _box(mesh, fx - 0.52, 0.36, 0.68, fx + 0.52, 0.96, 0.80, COAL)
+        _box(mesh, fx - 0.44, 0.40, 0.74, fx + 0.44, 0.72, 0.84, EMBER)
+    return mesh
+
+
+def fletcher_shaft_rack() -> MeshBuilder:
+    mesh = MeshBuilder()
+    _box(mesh, -2.35, 0.0, -0.36, 2.35, 0.12, 0.36, WOOD_DARK)
+    for px in (-2.20, 0.0, 2.20):
+        _box(mesh, px - 0.08, 0.12, -0.32, px + 0.08, 2.55, -0.18, WOOD_DARK)
+    _box(mesh, -2.28, 1.32, -0.18, 2.28, 1.44, 0.28, WOOD)
+    _box(mesh, -2.28, 2.38, -0.18, 2.28, 2.50, 0.28, WOOD)
+    for sx in (-1.90, -1.55, -1.20, -0.85, -0.50, 0.50, 0.85, 1.20, 1.55, 1.90):
+        _cylinder(mesh, (sx, 0.12, 0.05), (sx, 3.08, -0.06), 0.045, 0.036, ASH_PALE, 6)
+    for bx in (-1.45, 1.45):
+        _box(mesh, bx - 0.38, 0.0, 0.42, bx + 0.38, 0.42, 0.94, WOOD)
+        _box(mesh, bx - 0.32, 0.42, 0.48, bx + 0.32, 0.48, 0.88, STEEL)
+    return mesh
+
+
 PARTS = {
     "archery-targets-row": archery_targets_row,
     "archery-distance-logs": archery_distance_logs,
     "highbluff-dais": highbluff_dais,
     "scrap-metal-mound": scrap_metal_mound,
+    "dual-height-tables": dual_height_tables,
+    "taphouse-bar": taphouse_bar,
+    "taphouse-round-table": taphouse_round_table,
+    "long-anvil": long_anvil,
+    "twin-furnaces": twin_furnaces,
+    "fletcher-shaft-rack": fletcher_shaft_rack,
 }
 
 
