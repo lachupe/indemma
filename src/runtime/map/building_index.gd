@@ -350,6 +350,14 @@ static func has_upper_storey(plan: Dictionary) -> bool:
 			return true
 	return false
 
+static func upper_unconnected(map_data: MapCatalogue, room: String) -> bool:
+	if map_data == null or map_data.room_table == null:
+		return false
+	for side: String in Grid.SIDES:
+		if not map_data.room_table.leads(room, side).is_empty():
+			return false
+	return not map_data.room_table.leads(room, "down").is_empty()
+
 func resolve(candidates: Dictionary) -> Dictionary:
 	var accepted := {}
 	var owners := {}
@@ -391,7 +399,7 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			var upper_part := on_level(cluster, level + 1, level + 1, catalogue.layout)
 			var frame := catalogue.layout.frame_of(anchor)
 			for upper: String in TypedRead.arr(upper_part, "rooms"):
-				if finishes.has(upper) or sockets.has(upper) or not catalogue.placed(upper):
+				if finishes.has(upper) or sockets.has(upper) or not catalogue.placed(upper) or not upper_unconnected(catalogue, upper):
 					continue
 				if BakedRooms.sky(catalogue, upper) != BakedRooms.ROOFED or catalogue.layout.frame_of(upper) != frame or not is_equal_approx(catalogue.layout.scale_of(upper), 1.0):
 					continue
