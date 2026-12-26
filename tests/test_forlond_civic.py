@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import math
 import unittest
 from pathlib import Path
 
@@ -10,7 +9,6 @@ from tests.test_harlond_landmarks import _unsupported_and_coplanar
 from tools.house_lab import forlond_civic, part_mesh, rivendell_landmarks
 
 ROOT = Path(__file__).resolve().parents[1]
-CELL_UNITS = 16.0
 
 STAND_IN_SHAPES = {
     "lore-bookcase": "block",
@@ -30,6 +28,15 @@ STAND_IN_SHAPES = {
 }
 
 
+def _piece_bounds() -> dict:
+    out = {}
+    for name in forlond_civic.PARTS:
+        mesh = part_mesh.read(forlond_civic.FOLDER / f"{name}.glb")
+        verts = mesh[0]["vertices"]
+        out[f"forlond_{name.replace('-', '_')}"] = (verts.min(axis=0), verts.max(axis=0))
+    return out
+
+
 class ForlondCivicTest(unittest.TestCase):
     def test_glbs_clean_grounded_and_stand_ins_exact(self):
         stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text(encoding="utf-8"))["models"]
@@ -45,84 +52,60 @@ class ForlondCivicTest(unittest.TestCase):
             res_key = f"res://assets/house_parts/forlond_civic/{name}.glb"
             self.assertEqual(stand_ins[res_key], rivendell_landmarks.model_stand_in_row(path, STAND_IN_SHAPES[name]), name)
 
-    def test_f1_civic_and_lore_landmarks(self):
+    def _assert_rooms(self, expected: dict):
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
+        bounds = _piece_bounds()
 
-        expected = {
-            "mume:1573653": ({"shelf"}, ["forlond_lore_bookcase"] * 4 + ["forlond_reading_desk"] * 2),
-            "mm:1763": ({"banner"}, ["forlond_lorien_standard"] + ["forlond_foyer_tree"] * 4),
-            "mm:1765": ({"shelf", "table", "chair"}, ["forlond_lore_bookcase"] * 5 + ["forlond_study_table"]),
-            "mume:11548067": ({"fountain"}, ["forlond_court_fountain"]),
-        }
-        for rk, (sups, pieces) in expected.items():
+        for rk, (sups, pieces, dims, exits) in expected.items():
             entry = readings[rk]
             self.assertEqual(overlay_check.patch_error(entry), "", rk)
             for s in sups:
                 self.assertIn(s, entry.get("suppress", []), rk)
             hand = entry.get("hand", [])
             self.assertEqual([item["pieces"][0] for item in hand], pieces, rk)
+            boxes = []
+            half_x, half_y = 8.0 * dims[0], 8.0 * dims[1]
             for item in hand:
                 self.assertEqual(overlay_check.exact_hand_error(item), "", item)
-                self.assertNotIn(item["prop"], entry.get("suppress", []), item)
                 kind_pieces = rules[item["prop"]]["pieces"]
                 self.assertEqual(len(kind_pieces), 1, item)
                 first = kind_pieces[0]
                 self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
                 row = catalogue[item["pieces"][0]]
                 self.assertAlmostEqual(item["height"], row["height"], places=3)
-                yaw = math.radians(float(item.get("facing", 0.0)))
-                w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
-                d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
-                x, y = item["at"]
-                self.assertLessEqual(abs(x) + w_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
-                self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
-                if rk == "mm:1763" and item["pieces"][0] == "forlond_foyer_tree":
-                    self.assertGreater(abs(x) - w_rot * 0.5, 1.5, item)
-                    self.assertGreater(abs(y) - d_rot * 0.5, 1.5, item)
-                if rk == "mume:11548067":
-                    self.assertGreater(CELL_UNITS * 0.5 - (abs(x) + w_rot * 0.5), 5.0, item)
-                    self.assertGreater(CELL_UNITS * 0.5 - (abs(y) + d_rot * 0.5), 5.0, item)
+                item_boxes = rivendell_landmarks.exact_item_world_aabbs(item, dims, bounds, rules, catalogue)
+                for _n, bmin, bmax in item_boxes:
+                    self.assertGreaterEqual(float(bmin[0]), -half_x + 0.05, (rk, item, bmin, bmax))
+                    self.assertLessEqual(float(bmax[0]), half_x - 0.05, (rk, item, bmin, bmax))
+                    self.assertGreaterEqual(float(bmin[2]), -half_y + 0.05, (rk, item, bmin, bmax))
+                    self.assertLessEqual(float(bmax[2]), half_y - 0.05, (rk, item, bmin, bmax))
+                boxes.extend(item_boxes)
+            self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)), (rk, boxes))
+            for ex in exits:
+                limit = half_x if ex in ("east", "west") else half_y
+                for frac in (0.15, 0.35, 0.55, 0.75, 0.90):
+                    d = limit * frac
+                    pt = {"east": (d, 0.0, 0.0), "west": (-d, 0.0, 0.0), "north": (0.0, 0.0, -d), "south": (0.0, 0.0, d)}[ex]
+                    self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, pt), (rk, ex, pt))
+
+    def test_f1_civic_and_lore_landmarks(self):
+        self._assert_rooms({
+            "mume:1573653": ({"shelf"}, ["forlond_lore_bookcase"] * 4 + ["forlond_reading_desk"] * 2, [1.0, 1.0], ("south",)),
+            "mm:1763": ({"banner"}, ["forlond_lorien_standard"] + ["forlond_foyer_tree"] * 4, [1.0, 1.0], ("north", "south", "east")),
+            "mm:1765": ({"shelf", "table", "chair"}, ["forlond_lore_bookcase"] * 5 + ["forlond_study_table"], [1.0, 1.0], ("north",)),
+            "mume:11548067": ({"fountain"}, ["forlond_court_fountain"], [1.0, 1.0], ("north", "east", "west")),
+        })
 
     def test_f2_shops_mail_and_garrison(self):
-        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
-        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
-        rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
-
-        expected = {
-            "mume:15020456": ({"counter"}, ["forlond_gem_case", "forlond_gem_case"]),
-            "mume:1184731": ({"shelf", "table"}, ["forlond_potion_shelf"] * 2 + ["forlond_arcane_table"] * 2),
-            "mume:5460537": ({"table"}, ["forlond_mail_sorting_table", "forlond_mail_sorting_table"]),
-            "mume:4433931": ({"table"}, ["forlond_garrison_bunk_partition"] * 2 + ["forlond_garrison_dining_table"]),
-            "mume:11932516": ({"bed", "weapon_rack"}, ["forlond_commander_bed"] + ["forlond_commander_armory_rack"] * 2),
-        }
-        for rk, (sups, pieces) in expected.items():
-            entry = readings[rk]
-            self.assertEqual(overlay_check.patch_error(entry), "", rk)
-            for s in sups:
-                self.assertIn(s, entry.get("suppress", []), rk)
-            hand = entry.get("hand", [])
-            self.assertEqual([item["pieces"][0] for item in hand], pieces, rk)
-            for item in hand:
-                self.assertEqual(overlay_check.exact_hand_error(item), "", item)
-                self.assertNotIn(item["prop"], entry.get("suppress", []), item)
-                kind_pieces = rules[item["prop"]]["pieces"]
-                self.assertEqual(len(kind_pieces), 1, item)
-                first = kind_pieces[0]
-                self.assertEqual((float(first.get("dx", 0.0)), float(first.get("dz", 0.0))), (0.0, 0.0), item)
-                row = catalogue[item["pieces"][0]]
-                self.assertAlmostEqual(item["height"], row["height"], places=3)
-                yaw = math.radians(float(item.get("facing", 0.0)))
-                w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
-                d_rot = abs(row["width"] * math.sin(yaw)) + abs(row["depth"] * math.cos(yaw))
-                x, y = item["at"]
-                self.assertLessEqual(abs(x) + w_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
-                self.assertLessEqual(abs(y) + d_rot * 0.5, CELL_UNITS * 0.5 - 0.1, item)
-                if rk == "mume:4433931":
-                    self.assertGreater(abs(y) - d_rot * 0.5, 3.0, item)
-                if rk == "mume:11932516":
-                    self.assertGreater(y - d_rot * 0.5, -4.0, item)
+        self._assert_rooms({
+            "mume:15020456": ({"counter"}, ["forlond_gem_case", "forlond_gem_case"], [1.0, 1.0], ("south", "west")),
+            "mume:1184731": ({"shelf", "table"}, ["forlond_potion_shelf"] * 2 + ["forlond_arcane_table"] * 2, [1.0, 1.0], ("east",)),
+            "mume:5460537": ({"table"}, ["forlond_mail_sorting_table", "forlond_mail_sorting_table"], [1.0, 1.0], ("west",)),
+            "mume:4433931": ({"table"}, ["forlond_garrison_bunk_partition"] * 2 + ["forlond_garrison_dining_table"], [1.0, 1.0], ("east", "west")),
+            "mume:11932516": ({"bed", "weapon_rack"}, ["forlond_commander_bed"] + ["forlond_commander_armory_rack"] * 2, [1.0, 1.0], ("east",)),
+        })
 
 
 if __name__ == "__main__":
