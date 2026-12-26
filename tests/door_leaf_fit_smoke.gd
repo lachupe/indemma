@@ -421,17 +421,18 @@ func check_field_wall_gate() -> void:
 	root.remove_child(holder)
 	holder.free()
 
-## What hang_all() draws of a door in a room drawn `dims` of its cell, its view stretched as the game stretches it: the box of the
-## leaf's pieces in world metres about the way's own spot.
 func hung_in_room(dims: Vector2, dir: int) -> AABB:
 	var map := MapCatalogue.new()
 	for id: String in ["90", "91"]:
-		map.room_table.add({"room_id": id, "name": "Made-up room %s" % id, "map_position_enu": [int(id), 0, 0]})
+		map.index_room({"room_id": id, "server_id": str(1000 + int(id)), "name": "Made-up room %s" % id,
+			"map_position_enu": [int(id), 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	var overlay := MapOverlay.new()
+	map.layout = LayoutPipeline.relayout(map, overlay).layout
+	bake_made_up(map, overlay)
 	var records := WayRecords.new()
 	var row: Dictionary = WayFixture.row_between("90", dir, "91", {"pivot": "pair"}, false, 1.7, 3.6)
 	records.side_rows[str(row["key"])] = row
 	map.set_meta(WayRecords.HELD, records)
-	map.layout = MapLayout.new(map)
 	map.layout.rects.sizes["90"] = dims
 	map.layout.rects.scales["90"] = 1.0
 	var view := MapRoomView.new()
@@ -452,7 +453,6 @@ func hung_in_room(dims: Vector2, dir: int) -> AABB:
 	view.free()
 	return box
 
-## A room's view is stretched over its rectangle; a way hung in it keeps its own shape (FIX.1921: half a leaf in a whole arch).
 func check_stretched_room() -> void:
 	for dir: int in [0, 1]:
 		var whole: AABB = hung_in_room(Vector2.ONE, dir)

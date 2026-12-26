@@ -262,7 +262,6 @@ static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalo
 		way.frame_node(Placement.view_ground(view))
 		way.follow(catalogue, doors_in(way.get_tree()) if way.is_inside_tree() else null, DiscoveryPolicy.of(catalogue))
 
-## A room is drawn stretched over its rectangle (MapRoomView); a way keeps its own shape about its spot, at the room's scale (FIX.905, bake RoomFrame).
 static func back_in(catalogue: MapCatalogue, room_id: String) -> Basis:
 	return RectIndex.shape_back_of(catalogue.layout, room_id) if catalogue.layout != null and catalogue.room_table.has(room_id) else Basis.IDENTITY
 

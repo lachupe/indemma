@@ -234,7 +234,7 @@ func check_small_rooms(rows: Dictionary, holder: Node3D) -> void:
 			continue
 		var f: String = WayObject.hinge_of(row)
 		var full: WayObject = WayObject.make(row, f)
-		var small: WayObject = WayObject.make(row, f, 0.25)
+		var small: WayObject = WayObject.make(row, f, Basis.from_scale(Vector3(1.0, 0.25, 1.0)))
 		holder.add_child(full)
 		holder.add_child(small)
 		full.draw_state(false, true)
