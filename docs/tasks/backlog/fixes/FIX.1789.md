@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"scenario": "No closed water bank stands over ground behind it that lies under its water"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of such banks, before and after"
-implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "Bugfixing laptop"]
+implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "claude/fix-1772-1789-bridge-bank-d041b1"
+worktree: "fix-1772-1789-bridge-bank-d041b1"
+assignment: {"session": "94d0fc3b-99c8-4447-9ed6-97f2287e419d", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1772-1789-bridge-bank-d041b1", "branch": "claude/fix-1772-1789-bridge-bank-d041b1", "started": "2026-12-26T09:29:00Z"}
 ---
 
 # FIX.1789 — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level
@@ -65,3 +69,7 @@ Cause: HS.719/HS.725 (MAPEDIT.1149) set 87 and stables 760 to 38.5, 2.4 under th
 ## Note 2026-12-26
 
 Cause: HS.719/HS.725 (MAPEDIT.1149) set 87 and stables 760 to 38.5, 2.4 under the Nan Duin (40.875) beside them; the tower plot south of 262 takes 87's floor. 1134 closed sides, 20 with land under water behind the crest; only 2 hand floors on the map lie under water (87, 760). No code changed; laptop storage/bugfix-1226/1789-findings.md.
+
+## Note 2026-12-26
+
+Decided by the user, 2026-12-26: "Yes, raise it" (87, HS.719, and stables 760, HS.725, from 38.5 to 41.0, just above the Nan Duin at 40.875). The question above is answered.
