@@ -29,30 +29,26 @@ func run() -> void:
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## A natural bridge of rock (MAPEDIT.26, A Natural Bridge over a Fissure, 17898: "Natural rock arch twenty feet wide, grass
-## and flowers on top"; it was drawn as the stone bridge's paved slab with a parapet over flat walls on the cell's lines):
-## the prop is turf over rock, no box of paving or parapet, its top at the floor, thin at the crown and deeper at its
-## ends (an arch), as wide as the deck at least and wandering, a closed solid whose ends run on into the banks under their ground; the legs under it (BridgeAbutment.add_leg()) stand
-## off the cell's line, wandering, and lean in as they rise.
 func natural_checks() -> void:
 	var deck := RoomObjectView.new()
 	root.add_child(deck)
 	deck.build("bridge", "natural")
 	var boxes: int = 0
-	var shaded: int = 0
+	var rock: int = 0
 	var points := PackedVector3Array()
 	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
 		var piece := found as MeshInstance3D
 		if piece.mesh is BoxMesh:
 			boxes += 1
 		var material := piece.material_override as ShaderMaterial
-		if material != null and material.shader == Palette.SHADER:
-			shaded += 1
+		if material != null and material.shader == RockMass.SHADER:
+			rock += 1
 		if piece.mesh is ArrayMesh:
 			for surface: int in range(piece.mesh.get_surface_count()):
 				points.append_array(piece.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
-	check(boxes == 0 and shaded == 2 and not points.is_empty(),
-		"A natural bridge is one mass of turf and rock, no paving or parapet: %d boxes, %d palette pieces" % [boxes, shaded])
+	check(boxes == 0 and rock == 2 and not points.is_empty(),
+		"A natural bridge is one mass of the land's rock, no paving or parapet: %d boxes, %d rock pieces" % [boxes, rock])
+	turfed_checks()
 	var top: float = -INF
 	var crown: float = INF
 	var haunch: float = INF
@@ -101,8 +97,9 @@ func natural_checks() -> void:
 	for point: Vector3 in points:
 		if absf(point.x) > end_x - 0.01:
 			end_top = maxf(end_top, point.y)
-	check(end_x > ObjectBridges.DECK_LENGTH / 2.0 + 1.0 and end_top < -0.3,
-		"Its ends run %.2f past the deck's into the banks, their top %.2f under its level" % [end_x - ObjectBridges.DECK_LENGTH / 2.0, end_top])
+	var step: float = TypedRead.num(TypedRead.dict(TypedRead.dict_of(JsonFile.read("res://data/world/bake.json")), "heights"), "step_max")
+	check(step > 0.0 and end_x > ObjectBridges.DECK_LENGTH / 2.0 + 1.0 and end_top < -step,
+		"Its ends run %.2f past the deck's into the banks, their top %.2f under its level: lower than a bank may lie (%.2f)" % [end_x - ObjectBridges.DECK_LENGTH / 2.0, end_top, step])
 	deck.free()
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -129,6 +126,19 @@ func natural_checks() -> void:
 	check(on_line * 5 < middle, "The legs stand off the cell's line: %d of %d points within 0.3 of it" % [on_line, middle])
 	check(foot.y - foot.x > 0.5 and foot.x > 0.3, "Their foot wanders over the floor, off the line: %.2f to %.2f in" % [foot.x, foot.y])
 	check(high.y > foot.y, "and they lean in as they rise, under the haunch: %.2f in at the top, %.2f at the foot" % [high.y, foot.y])
+
+func turfed_checks() -> void:
+	var deck := RoomObjectView.new()
+	root.add_child(deck)
+	deck.build("bridge", "natural_turf")
+	var shaders: Array[Shader] = []
+	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var material := (found as MeshInstance3D).material_override as ShaderMaterial
+		if material != null:
+			shaders.append(material.shader)
+	check(shaders.count(Palette.SHADER) == 1 and shaders.count(RockMass.SHADER) == 1,
+		"A turfed natural bridge is turf over the land's rock: %s" % [shaders])
+	deck.free()
 
 ## The arched deck (BridgeArch): the profile, the bent prop and the walked record.
 func arch_checks() -> void:

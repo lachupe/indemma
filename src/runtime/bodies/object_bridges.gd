@@ -380,29 +380,19 @@ static func build_bridge_silver(view: RoomObjectView) -> void:
 			view.box(Vector3((run.x + run.y) / 2, 1.08, z), Vector3(run.y - run.x, 0.05, 0.08), shades[0])
 			view.box(Vector3((run.x + run.y) / 2, 0.62, z), Vector3(run.y - run.x, 0.03, 0.05), shades[0])
 
-## A natural bridge of rock (MAPEDIT.26, A Natural Bridge over a Fissure, 17898: "Natural rock arch twenty feet wide,
-## grass and flowers on top"; it was the stone bridge's paved slab and parapet): one closed mass of rock, turf on its top
-## where the words say grass, no paving and no parapet, its outline wandering (nothing natural on a straight line) but never
-## inside the deck's width, thin at the crown and thickening into haunches at its ends, its underside rough. Under it the
-## bridge's abutments are the arch's rough legs (BridgeAbutment, the "natural" look). Its ends run on past the deck's into
-## the banks, sunk under their ground.
-## How far its sides wander out past the deck's edge, how much it widens where it meets the banks, how far the ends run on
-## past the deck's into the banks and how deep under the deck's level they end there, and the cross-sections along it.
-## It was 3.2 a side at its waist, inside the deck's 6: the figures on the deck stood over the air beside it, and the land
-## and the water showed through between its edge and the parapet's line ("The bridge is not 'full'. You can see through",
-## the user at A Sloping Bridge, 8088).
 const NATURAL_WANDER: float = 1.0
 const NATURAL_FLARE: float = 0.8
 const NATURAL_REACH: float = 1.6
-const NATURAL_SINK: float = 0.6
+const NATURAL_SINK: float = 2.6
 const NATURAL_STEPS: int = 36
-## The points of a cross-section's top, edge to edge.
 const NATURAL_ACROSS: int = 8
 
+static func natural_stone() -> Material:
+	return RockMass.shared_material(Palette.COUNTRY * RockMass.ROCK_TONE)
+
 static func build_bridge_natural(view: RoomObjectView, turfed: bool = false) -> void:
-	var top_rock: Material = Palette.shade(null, Color("535c43"), Palette.SATURATION, 0.0, Palette.DETAIL_NONE) if turfed \
-		else Palette.shade(null, Color(0.50, 0.48, 0.44), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
-	var rock: Material = Palette.shade(null, Color(0.42, 0.40, 0.36), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
+	var rock: Material = natural_stone()
+	var top_rock: Material = Palette.shade(null, Color("535c43"), Palette.SATURATION, 0.0, Palette.DETAIL_NONE) if turfed else rock
 	var half_deck: float = WayShape.deck_width() / 2.0
 	var reach: float = DECK_LENGTH / 2.0 + NATURAL_REACH
 	var rings: Array[PackedVector2Array] = []
