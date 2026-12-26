@@ -11,13 +11,13 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "Exercise skip versus pass in shared and isolated results and native artifact changes in coarse and traced keys"
 deep_check: "Prove real passes can be reused while untracked inputs, map, bake or interpreter changes cannot give stale Python passes"
-review: {"reviewer": "Codex AGY second_review", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "a6f1d52a025c", "verdict": "land", "check": ["test_cache_safety.py"], "source": "storage/agy-stage-a/second-review.md, following first-review.md. Reviewed changes carried into a39515da54 with equivalent patches and a regenerated tier list. Uncached landing gate passed, storage/agy-stage-a/gate.log.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
-implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage A"]
 stage: "baking"
 branch: "fix/agy-stage-a@a39515da54bc706a4f3fc265fa653216c94f77a9"
 worktree: "mume3d-agy-stage-a"
 stage_note: "package nq0305"
 assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage A", "machine": "archalpha", "worktree": "mume3d-agy-stage-a", "branch": "fix/agy-stage-a@a39515da54bc706a4f3fc265fa653216c94f77a9", "started": "2026-12-26T01:45:19Z"}
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage A"]
+review: {"reviewer": "Codex second_a_repair", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "55fdefd318e6", "verdict": "land", "check": ["test_cache_safety.py"], "source": "storage/agy-stage-b/second-a.md following review-a.md, incremental preflight repair after Stage A review. All 50 previously blocked module tests passed with recording.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
 ---
 
 # FIX.1759 — Keep skips and stale native or Python results out of test passes
@@ -51,4 +51,15 @@ Independent triage of revision 7f443584cd, Stage A (cache). Preserve unrelated b
 - verdict: land
 - check: test_cache_safety.py
 - source: storage/agy-stage-a/second-review.md, following first-review.md. Reviewed changes carried into a39515da54 with equivalent patches and a regenerated tier list. Uncached landing gate passed, storage/agy-stage-a/gate.log.
+- recorded_by: 01a2af9d-7834-72a1-b37a-bdfb61c122b3
+
+## Independent review 2026-12-26 · 55fdefd318e6 · Codex second_a_repair
+
+- reviewer: Codex second_a_repair
+- model: gpt-6.3-astra high
+- day: 2026-12-26
+- sha: 55fdefd318e6
+- verdict: land
+- check: test_cache_safety.py
+- source: storage/agy-stage-b/second-a.md following review-a.md, incremental preflight repair after Stage A review. All 50 previously blocked module tests passed with recording.
 - recorded_by: 01a2af9d-7834-72a1-b37a-bdfb61c122b3
