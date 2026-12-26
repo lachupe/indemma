@@ -10,6 +10,7 @@ var _task: int = -1
 var _mutex := Mutex.new()
 var _result: Dictionary = {}
 var _cancel: bool = false
+var _generation: int = 0
 const READ_MOST: int = 2
 var _reading: Dictionary[String, bool] = {}
 var _to_read: Array[String] = []
@@ -122,7 +123,7 @@ func read() -> void:
 	while _reading.size() < READ_MOST and not _to_read.is_empty():
 		var next: String = _to_read.pop_front()
 		_reading[next] = true
-		KitLoad.late(next, _took.bind(next))
+		KitLoad.late(next, _took.bind(next, _generation))
 	if not _reading.is_empty() or not _to_read.is_empty():
 		return
 	_reading_on = false
@@ -142,16 +143,24 @@ func read() -> void:
 	_work = []
 	_read.clear()
 
-func _took(got: Resource, path: String) -> void:
+func _took(got: Resource, path: String, generation: int) -> void:
+	if generation != _generation:
+		return
 	_read[path] = got
 	_reading.erase(path)
+
+func _cancelled() -> bool:
+	_mutex.lock()
+	var stopped: bool = _cancel
+	_mutex.unlock()
+	return stopped
 
 func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Dictionary, clumps: Array[String],
 		stems: Array[String], bark: Material, town_jobs: Array, cave_jobs: Array) -> void:
 	var at: int = Time.get_ticks_usec()
 	var meshes: Dictionary = {}
 	for job: Array in jobs:
-		if _cancel:
+		if _cancelled():
 			return
 		var mesh: Mesh = ModelMeshes.leveled(NatureMeshes.from_scene(job[1], job[2], lod_scenes))
 		if mesh != null:
@@ -159,6 +168,8 @@ func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Di
 	var all: Dictionary = have.merged(meshes)
 	var crowns: Dictionary = {}
 	for piece: String in NatureKit.HEDGE_CROWNS:
+		if _cancelled():
+			return
 		var source: String = ModelSet.crown_source(piece)
 		if not crowns_have.has(piece) and all.get(source) != null:
 			var leaves: Mesh = ModelMeshes.leveled(NatureMeshes.crown_of_model(all[source], piece))
@@ -167,7 +178,7 @@ func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Di
 	var every_crown: Dictionary = crowns_have.merged(crowns)
 	var masses: Dictionary = {}
 	for name: String in clumps:
-		if _cancel:
+		if _cancelled():
 			return
 		var leaves_of: Dictionary = {}
 		for part: Array in NatureKit.HEDGE_MASSES[name]:
@@ -178,19 +189,21 @@ func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Di
 			masses[name] = mass
 	var generated: Dictionary = {}
 	for each: String in stems:
+		if _cancelled():
+			return
 		var kind: String = each.get_slice("|", 0)
 		var key: String = each.substr(kind.length() + 1)
 		generated[key] = GrowthStems.make(kind, key, bark)
 	var town: Dictionary = {}
 	for job: Array in town_jobs:
-		if _cancel:
+		if _cancelled():
 			return
 		var mesh: Mesh = ModelMeshes.leveled(TownKit.from_scene(job[1], job[0]))
 		if mesh != null:
 			town[job[0]] = mesh
 	var cave: Dictionary = {}
 	for job: Array in cave_jobs:
-		if _cancel:
+		if _cancelled():
 			return
 		var mesh: Mesh = ModelMeshes.leveled(CaveKit.from_scene(job[1], job[2]))
 		if mesh != null:
@@ -222,17 +235,25 @@ func take() -> void:
 	_done_msec = Time.get_ticks_msec()
 
 func drain() -> void:
+	_generation += 1
+	_started = false
+	_work.clear()
+	_read.clear()
 	_to_read.clear()
 	_reading_on = false
 	_reading.clear()
 	if _task < 0:
 		return
+	_mutex.lock()
 	_cancel = true
+	_mutex.unlock()
 	while not WorkerThreadPool.is_task_completed(_task):
 		RenderingServer.force_sync()
 		OS.delay_usec(500)
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
+	_result.clear()
+	_cancel = false
 
 func counters() -> Dictionary:
 	return {"made": made, "adopted": adopted, "worker_ms": worker_usec / 1000, "main_ms": main_usec / 1000, "done": done,

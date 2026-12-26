@@ -120,6 +120,16 @@ func run() -> void:
 	check_eq(GpuReadback.count()["copies"], copies_before, "claiming preloaded cave wall and gate_open triggers no copies")
 	ahead.poll()
 	check_eq(int(ahead.counters()["made"]), int(counts["made"]), "the preload runs once")
+	var interrupted := BarrierPreload.new()
+	interrupted.enabled = true
+	interrupted.threaded = true
+	interrupted.poll()
+	interrupted.drain()
+	interrupted.drain()
+	check(not interrupted.done and interrupted.adopted == 0, "drain discards unpublished work")
+	interrupted.threaded = false
+	interrupted.poll()
+	check(interrupted.done, "a drained preload can start again")
 	if not failed:
 		print("PASS: barrier preload: every barrier mesh made ahead, the same as made on demand")
 	end_test(1 if failed else 0)
