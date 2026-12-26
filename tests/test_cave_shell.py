@@ -869,6 +869,39 @@ class Rules(unittest.TestCase):
         x, y = checks.along(ax, ay, bx, by)
         self.assertLess(float(f(x, y).max()), -checks.LINE_CLEAR)
 
+    def test_rim_at_a_bend_unfolds_again_with_the_chosen_neighbours(self):
+        from unittest.mock import patch
+
+        f = StoreyField(place([room(1, 0, 0), room(2, 1, 0, owner="built")]), 0)
+
+        def measure(x, y, u, v, width):
+            ridge = mesh.rim_to_ridge(f, x, y, u, v, width, f(x, y))
+            clear = mesh.rim_off_built(f, x, y, u, v, ridge)
+            return mesh.rim_unfolded(x, y, u, v, mesh.rim_in_rock(f, x, y, u, v, clear))
+
+        for bend in (0.5, 0.75):
+            x, y = np.array([(0., -4), (7, -4), (7, -bend), (4, -bend), (6, bend), (7, bend), (7, 4), (0, 4)]).T
+            width = np.full_like(x, mesh.RIM)
+            dx, dy = np.roll(y, -1) - np.roll(y, 1), np.roll(x, 1) - np.roll(x, -1)
+            nx, ny = dx / np.hypot(dx, dy), dy / np.hypot(dx, dy)
+            sx, sy = outline.smooth(np.column_stack((nx, ny)), mesh.RIM_EVEN).T
+            sx, sy = sx / np.hypot(sx, sy), sy / np.hypot(sx, sy)
+
+            smooth, original = measure(x, y, sx, sy, width), measure(x, y, nx, ny, width)
+            even = smooth > original + 1e-6
+            self.assertTrue((even & ~np.roll(even, 1) & ~np.roll(even, -1)).any())
+            u, v = np.where(even, sx, nx), np.where(even, sy, ny)
+            wide = measure(x, y, u, v, width)
+            self.assertTrue((wide != np.where(even, smooth, original)).any())
+            self.assertTrue(mesh.in_built(f, x + u * width, y + v * width).any())
+            with patch.object(mesh, "rim_to_ridge", wraps=mesh.rim_to_ridge) as ridge:
+                rx, ry = mesh.rim_edge(f, x, y, nx, ny, width)
+            self.assertEqual(ridge.call_count, 2)
+            self.assertIs(ridge.call_args_list[0].args[-1], ridge.call_args_list[1].args[-1])
+            self.assertFalse(mesh.in_built(f, rx, ry).any())
+            self.assertEqual(rx.tobytes(), (x + u * wide).tobytes())
+            self.assertEqual(ry.tobytes(), (y + v * wide).tobytes())
+
     def test_the_shell_stays_out_of_built_rooms(self):
         # The Last Bridge Fortress (the user, 2026-11-25): a way into a built room carved the cave through it, the rock's cap and rim ran over
         # its floor, and a tall cave's ceiling and walls two storeys down rose into the built room over it.

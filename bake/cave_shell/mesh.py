@@ -804,12 +804,11 @@ def rim_unfolded(px, py, nx, ny, width):
 RIDGE_STEP = 0.2
 
 
-def rim_to_ridge(f, px, py, nx, ny, width):
+def rim_to_ridge(f, px, py, nx, ny, width, before):
     """`width` of the rim out from the wall's top, narrowed so that it ends on the ridge of the rock it covers (where the field stops
     rising along its normal): over rock thinner than twice the rim (a rib, a neck's band) the rims of its two faces meet on its middle
     line and close its top, neither standing out over the hollow past it."""
     out = width.copy()
-    before = f(px, py)
     live = np.ones(np.shape(px), bool)
     for t in np.arange(RIDGE_STEP, RIM + 1e-9, RIDGE_STEP):
         here = f(px + nx * t, py + ny * t)
@@ -830,6 +829,25 @@ def rim_in_rock(f, px, py, nx, ny, width):
             break
         out = np.where(past, width * share, out)
     return out
+
+
+def rim_edge(f, px, py, nx, ny, width):
+    before = f(px, py)
+
+    def raw_width(dx, dy):
+        ridge = rim_to_ridge(f, px, py, dx, dy, width, before)
+        clear = rim_off_built(f, px, py, dx, dy, ridge)
+        return rim_in_rock(f, px, py, dx, dy, clear)
+
+    sx, sy = outline.smooth(np.stack([nx, ny], axis=1), RIM_EVEN).T
+    size = np.maximum(np.hypot(sx, sy), 1e-6)
+    sx, sy = sx / size, sy / size
+    smoothed = raw_width(sx, sy)
+    original = raw_width(nx, ny)
+    even = rim_unfolded(px, py, sx, sy, smoothed) > rim_unfolded(px, py, nx, ny, original) + 1e-6
+    nx, ny = np.where(even, sx, nx), np.where(even, sy, ny)
+    wide = rim_unfolded(px, py, nx, ny, np.where(even, smoothed, original))
+    return px + nx * wide, py + ny * wide
 
 
 def rock_top(f, X, Y, CF, seed, floor=None, CE=None):
@@ -1281,24 +1299,12 @@ def walls(f, loops, own, seed):
         back[order] = np.arange(n)
         feet.append(low[0][back])
         heads.append((high[-1] if rows > 0 else low[-1])[back])
-        # where it is wider so, the rim goes out along the loop's normals evened out: the outline's points stand on the grid's edges
-        # (outline.cells()), close together round a corner, where the normals of points side by side turned so far that the rim folded
-        # and was narrowed to nothing
         along = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(px), np.diff(py)))])
         around = along[-1] + np.hypot(px[0] - px[-1], py[0] - py[-1])
         at = np.flatnonzero(mine)
-        px, py, nx, ny = px[at], py[at], nx[at], ny[at]
-
-        def rim_width(nx, ny):
-            return rim_unfolded(px, py, nx, ny, rim_in_rock(f, px, py, nx, ny, rim_off_built(f, px, py, nx, ny, rim_to_ridge(f, px, py, nx, ny, RIM * rim_kept[at]))))
-
-        sx, sy = outline.smooth(np.stack([nx, ny], axis=1), RIM_EVEN).T
-        size = np.maximum(np.hypot(sx, sy), 1e-6)
-        even = rim_width(sx / size, sy / size) > rim_width(nx, ny) + 1e-6
-        nx, ny = np.where(even, sx / size, nx), np.where(even, sy / size, ny)
-        wide = rim_width(nx, ny)
-        ox = np.interp(along, along[at], px + nx * wide, period=around)
-        oy = np.interp(along, along[at], py + ny * wide, period=around)
+        rx, ry = rim_edge(f, px[at], py[at], nx[at], ny[at], RIM * rim_kept[at])
+        ox = np.interp(along, along[at], rx, period=around)
+        oy = np.interp(along, along[at], ry, period=around)
         out = np.stack([ox, np.minimum(top + 0.2, rock_top(f, ox, oy, f(ox, oy), seed)[0]), -oy], axis=1)
         rim_v.append(np.concatenate([low[-1], out]))
         rim_i.append(without_open(quads(rim_n, 1, n), rim_n, n, gap))
