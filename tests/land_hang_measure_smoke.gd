@@ -71,8 +71,33 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_batched() -> void:
-	var ground := GroundHeight.new()
-	ground.attach_sampler(func(i: int, j: int) -> float: return 3.0 * sin(i * 0.7) + 2.0 * cos(j * 1.3) + 0.5 * i)
+	var sampled := GroundHeight.new()
+	sampled.attach_sampler(func(i: int, j: int) -> float: return 3.0 * sin(i * 0.7) + 2.0 * cos(j * 1.3) + 0.5 * i)
+	check_batch_of(sampled, "sampled")
+	check_batch_of(GroundHeight.new().hold(fine_land(false)), "fine")
+	check_batch_of(GroundHeight.new().hold(fine_land(true)), "fine and cut")
+
+func fine_land(with_cuts: bool) -> GroundLand:
+	var land := GroundLand.new()
+	land.source = GroundHeight.Source.FINE
+	land.per = GroundHeight.WorldSurfaceScript.FINE_PER_CELL
+	land.west = 1
+	land.north = 5
+	land.wide = 5
+	land.deep = 5
+	var size: int = land.wide * land.per
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	land.image = Image.create_empty(size, size, false, Image.FORMAT_RH)
+	land.cuts = Image.create_empty(size, size, false, Image.FORMAT_R8) if with_cuts else null
+	for y: int in range(size):
+		for x: int in range(size):
+			land.image.set_pixel(x, y, Color(rng.randf_range(-6.0, 40.0), 0.0, 0.0))
+			if with_cuts and rng.randf() < 0.4:
+				land.cuts.set_pixel(x, y, Color8(rng.randi() % 256, 0, 0))
+	return land
+
+func check_batch_of(ground: GroundHeight, kind: String) -> void:
 	var placed := Transform3D(Basis(Vector3.UP, 0.6), Vector3(37.0, 4.0, -21.0))
 	var origin := Vector3i(2, -3, 0)
 	var single: Callable = LandPoints.land_through(ground, origin, placed)
@@ -80,11 +105,22 @@ func check_batched() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var points := PackedVector3Array()
-	for i: int in range(200):
+	for i: int in range(2000):
 		points.append(Vector3(rng.randf_range(-40.0, 40.0), rng.randf_range(-5.0, 5.0), rng.randf_range(-40.0, 40.0)))
 	var got: PackedFloat64Array = batched.call(points)
+	var on_lines := PackedVector3Array()
+	for x: int in range(-4, 100):
+		for z: int in range(-100, 4):
+			on_lines.append(Vector3(x, 0.0, z))
+	var one_by_one: Callable = LandPoints.land_through(ground, Vector3i.ZERO, Transform3D.IDENTITY)
+	var straight: PackedFloat64Array = LandPoints.land_heights(ground, Vector3i.ZERO, Transform3D.IDENTITY).call(on_lines)
+	var alike: int = 0
+	for i: int in range(on_lines.size()):
+		if straight[i] == float(one_by_one.call(on_lines[i])):
+			alike += 1
+	check(alike == on_lines.size(), "the %s land read in one batch is the same on every grid line and past the land's edge (%d of %d equal)" % [kind, alike, on_lines.size()])
 	var same: int = 0
 	for i: int in range(points.size()):
 		if got[i] == float(single.call(points[i])):
 			same += 1
-	check(same == points.size(), "the land read in one batch is the land read point by point (%d of %d equal)" % [same, points.size()])
+	check(same == points.size(), "the %s land read in one batch is the land read point by point (%d of %d equal)" % [kind, same, points.size()])

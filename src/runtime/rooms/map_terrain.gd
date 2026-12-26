@@ -19,7 +19,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	room.floor_laid = false
 	room.floor_undrawn = false
 	room.floor_transform = Transform3D.IDENTITY
-	if ground.laid and not room.aloft:
+	var in_city: bool = MallornFrames.laid(room.id)
+	if ground.laid and not room.aloft and not in_city:
 		var sink: RoomSink = RoomTiles.sink_of(catalogue, room.id, overlay, knowledge)
 		if RoomTiles.ground_row(catalogue, room.id, overlay, knowledge) < 0:
 			var flat := ground.produce()
@@ -40,7 +41,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			build_floor_water(room, catalogue, picture)
 	else:
 		room.prop_plan = RoomTiles.props_of(catalogue, room.id, overlay, knowledge)
-	if not ground.dressed:
+	if not ground.dressed or in_city:
 		return
 	if room.terrain == "UNDERWATER":
 		build_water_over(room, catalogue)

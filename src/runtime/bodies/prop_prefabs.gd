@@ -104,6 +104,8 @@ func _keyed(base: String, view: RoomObjectView, reads: int) -> String:
 		key += "|o%s" % str(view.openings)
 	if reads & RoomObjectView.READ_MODEL:
 		key += "|m%d" % int(view.model != null)
+	if reads & RoomObjectView.READ_TOP:
+		key += "|h%d|c%d" % [roundi(view.hang_top * 20.0), roundi(view.hang_clear * 20.0)]
 	return key
 
 func lay(view: RoomObjectView, prefab: Prefab) -> void:

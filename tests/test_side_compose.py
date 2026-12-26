@@ -328,6 +328,26 @@ class ModelBehindASide(unittest.TestCase):
                 self.assertIn("entrance", self.lay(**case))
 
 
+class GatedHouse(unittest.TestCase):
+    def side(self, gated):
+        rooms = {"yard": room(0, 0), "in": room(0, -1, "INDOORS")}
+        portal = {"face": "a", "space": "space:h", "piece": "house", "look": "model", "by": "hand", "model": "res://x.glb"}
+        if gated:
+            portal["gated"] = True
+        edge = opening("yard", "south", "in", "north", way="portal", kind="drawn", closure_a={"kind": "fence"}, portal=portal)
+        return run(rooms, [edge])[1]["sides"][edge["key"]]
+
+    def test_a_gated_portals_fence_runs_both_ways_from_the_gate_to_the_corners(self):
+        run_ = self.side(True)["enclosure"]["run"]
+        self.assertGreater(run_["left"], 0.0)
+        self.assertGreater(run_["right"], 0.0)
+        self.assertTrue(run_["to_corner"])
+
+    def test_a_portal_with_a_model_and_no_gate_leaves_its_side_to_the_model(self):
+        run_ = self.side(False)["enclosure"]["run"]
+        self.assertEqual((run_["left"], run_["right"]), (0.0, 0.0))
+
+
 class OnFlat(unittest.TestCase):
     """S4 B1: a side re-composed where the final land shows no face (side_compose.on_flat()): no kind whose closing element is the land's step."""
     def test_a_face_kind_takes_a_kind_the_flat_closes_and_keeps_its_course(self):

@@ -1,0 +1,1348 @@
+{
+ "name": "goblin-town",
+ "who": "the user, 2026-12-25",
+ "rooms": [
+  {
+   "room": "map:8438",
+   "frame": "space:goblin-town",
+   "at": [
+    442.0,
+    -85.0,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Dark Dry Cave (8438), its words: \"After the long journey that brought you here, this dry cave really looks like the ideal place to rest.\". today x 441.5 y -85.5 1x1 storey 1 floor 0; after x 441.5 y -85.5 1x1 storey 1 floor 4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 4.6
+   }
+  },
+  {
+   "room": "map:8439",
+   "frame": "space:goblin-town",
+   "at": [
+    442.0,
+    -84.0,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Behind the Crack (8439), its words: \"so the surface must be quite near\". today x 441.5 y -84.5 1x1 storey 1 floor 0; after x 441.5 y -84.5 1x1 storey 1 floor 4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 4.6
+   }
+  },
+  {
+   "room": "map:9215",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 2.2
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Wet Tunnel (9215), its words: \"This portion of the tunnels moves its way downward at a steady pace.\". today x 438.5 y -84.5 1x1 storey 0 floor 0; after x 438.5 y -84.5 1x1 storey 0 floor 2.2 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9216",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 4.4
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Underground Junction (9216), its words: \"An underground cavern splits off into smaller branches deep into the darkness.\". today x 438.5 y -85.5 1x1 storey 0 floor 0; after x 438.5 y -85.5 1x1 storey 0 floor 4.4 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9217",
+   "frame": "space:goblin-town",
+   "at": [
+    436.5,
+    -85.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 7 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Limestone Cave (9217), its words: \"From the east, the tunnel plunges sharply downwards into the darkness\". today x 437.5 y -85.5 1x1; after x 434.5 y -85.5 4x1: one long falling tunnel from the junction 9216 to over its way down 9454 (low corner, cells, north larger y). Undo: drop this line",
+   "size": [
+    4,
+    1
+   ]
+  },
+  {
+   "room": "map:9218",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 3.7
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Sloping Tunnel (9218), its words: \"fairly straight plunge towards the east\". today x 439.5 y -85.5 1x1 storey 0 floor 0; after x 439.5 y -85.5 1x1 storey 0 floor 3.7 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9219",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 3.0
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): A Worn Passageway (9219), its words: \"sloping steadily downward\". today x 440.5 y -85.5 1x1 storey 0 floor 0; after x 440.5 y -85.5 1x1 storey 0 floor 3 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9220",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 2.3
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Small Cave (9220), its words: \"This natural cave looks rather old.\". today x 440.5 y -84.5 1x1 storey 0 floor 0; after x 440.5 y -84.5 1x1 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9221",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 2.3
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Orc Guard Room (9221), its words: \"This small chamber is evidently a guarded entrance to an Orkish lair, perhaps to the feared Goblin-town itself.\". today x 441.5 y -84.5 1x1 storey 0 floor 0; after x 441.5 y -84.5 1x1 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9222",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 2.3
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Barricade in a Passage (9222), its words: \"The large tunnel opens up and burrows its way downward into utter darkness.\". today x 441.5 y -85.5 1x1 storey 0 floor 0; after x 441.5 y -85.5 1x1 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9223",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 2.3
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): A Steep Tunnel (9223), its words: \"The tunnel continues to the east and west.\". today x 442.5 y -85.5 1x1 storey 0 floor 0; after x 442.5 y -85.5 1x1 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9224",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 2.3
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): A Steep Tunnel (9224), its words: \"one dipping down to the east\". today x 443.5 y -85.5 1x1 storey 0 floor 0; after x 443.5 y -85.5 1x1 storey 0 floor 2.3 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9225",
+   "frame": "space:goblin-town",
+   "at": [
+    444.0,
+    -86.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9225), its words: \"bends sharply upwards\". today x 443.5 y -86.5 1x1 storey 0 floor 0; after x 443.5 y -86.5 1x1 storey 0 floor 4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 4.6
+   }
+  },
+  {
+   "room": "map:9226",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 2.0
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Sloping Tunnel (9226), its words: \"The tunnel levels out here before continuing a more gradual descent to the east.\". today x 444.5 y -85.5 1x1 storey 0 floor 0; after x 444.5 y -85.5 1x1 storey 0 floor 2 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9227",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 1.4
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): A Sloping Tunnel (9227), its words: \"The roughly carved tunnel delves downward to the east.\". today x 445.5 y -85.5 1x1 storey 0 floor 0; after x 445.5 y -85.5 1x1 storey 0 floor 1.4 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9228",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 0.8
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): A Sloping Tunnel (9228), its words: \"continues its descent to the east\". today x 446.5 y -85.5 1x1 storey 0 floor 0; after x 446.5 y -85.5 1x1 storey 0 floor 0.8 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9229",
+   "frame": "space:goblin-town",
+   "fields": {
+    "elevation": 0.4
+   },
+   "evidence": "FEAT.776 goblin-town layout fix 2 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Tunnel Bend (9229), its words: \"leading up to the west\". today x 447.5 y -85.5 1x1 storey 0 floor 0; after x 447.5 y -85.5 1x1 storey 0 floor 0.4 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9242",
+   "frame": "space:goblin-town",
+   "at": [
+    450.0,
+    -90.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9242), its words: \"The arch above blends into the wall to the east to form the corner of the great hall.\". today x 449.5 y -90.5 1x1 storey 0 floor 0; after x 449.5 y -90.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9243",
+   "frame": "space:goblin-town",
+   "at": [
+    450.0,
+    -91.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9243), its words: \"The eastern wall of the great hall continues in both directions and becomes a corner a bit to the north.\". today x 449.5 y -91.5 1x1 storey 0 floor 0; after x 449.5 y -91.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9244",
+   "frame": "space:goblin-town",
+   "at": [
+    450.0,
+    -92.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9244), its words: \"The eastern wall of the hall continues unabated with no break that can be seen.\". today x 449.5 y -92.5 1x1 storey 0 floor 0; after x 449.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9245",
+   "frame": "space:goblin-town",
+   "at": [
+    450.0,
+    -93.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9245), its words: \"Two walls of the great hall coming crashing down from the lofty dome and form the south-eastern corner.\". today x 449.5 y -93.5 1x1 storey 0 floor 0; after x 449.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9246",
+   "frame": "space:goblin-town",
+   "at": [
+    450.0,
+    -94.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Gambling Den (9246), its words: \"Crude stone tables play host to several decks of cards ready to be dealt.\". today x 449.5 y -94.5 1x1 storey 0 floor 0; after x 449.5 y -94.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9247",
+   "frame": "space:goblin-town",
+   "at": [
+    451.0,
+    -93.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): Harkz's Horrible Sleeping Chamber (9247), its words: \"This is the chamber of evil, where Harkz uses his spare time to come up with new ways of torturing elves and hobbits.\". today x 450.5 y -93.5 1x1 storey 0 floor 0; after x 450.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9291",
+   "frame": "space:goblin-town",
+   "at": [
+    443.0,
+    -94.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): Caved-in Tunnel (9291), its words: \"The tunnel apparently used to continue both east and west, following a rather crooked line.\". today x 442.5 y -94.5 1x1 storey 0 floor 0; after x 442.5 y -94.5 1x1 storey 0 floor 4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 4.6
+   }
+  },
+  {
+   "room": "map:9292",
+   "frame": "space:goblin-town",
+   "at": [
+    444.0,
+    -94.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9292), its words: \"Branching off from the main tunnel to the east, the tunnel continues for quite a distance to the west.\". today x 443.5 y -94.5 1x1 storey 0 floor 0; after x 443.5 y -94.5 1x1 storey 0 floor 4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 4.6
+   }
+  },
+  {
+   "room": "map:9293",
+   "frame": "space:goblin-town",
+   "at": [
+    444.0,
+    -93.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): Demolished Living Quarters (9293), its words: \"This is the former home of the representatives from the Zaugurz tribe.\". today x 443.5 y -93.5 1x1 storey 0 floor 0; after x 443.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9294",
+   "frame": "space:goblin-town",
+   "at": [
+    444.0,
+    -92.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): Roughly Carved Tunnel (9294), its words: \"The tunnel abruptly ends in a mass of broken rock, the walls close in and the footing is quite tricky.\". today x 443.5 y -92.5 1x1 storey 0 floor 0; after x 443.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9295",
+   "frame": "space:goblin-town",
+   "at": [
+    444.0,
+    -91.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): Hidden Cave (9295), its words: \"Cunningly hidden by the Goblin stonemasons, this small cave bears the marks of heavy weapon use.\". today x 443.5 y -91.5 1x1 storey 0 floor 0; after x 443.5 y -91.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9296",
+   "frame": "space:goblin-town",
+   "at": [
+    445.0,
+    -91.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9296), its words: \"The tunnel begins a slight decline to the north.\". today x 444.5 y -91.5 1x1 storey 0 floor 0; after x 444.5 y -91.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9297",
+   "frame": "space:goblin-town",
+   "at": [
+    445.0,
+    -90.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Tunnel Bend (9297), its words: \"The walls of the tunnel seem to crush in temporarily as the tunnel narrows unexpectedly.\". today x 444.5 y -90.5 1x1 storey 0 floor 0; after x 444.5 y -90.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9298",
+   "frame": "space:goblin-town",
+   "at": [
+    445.0,
+    -92.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9298), its words: \"The tunnel appears to level off here.\". today x 444.5 y -92.5 1x1 storey 0 floor 0; after x 444.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9299",
+   "frame": "space:goblin-town",
+   "at": [
+    445.0,
+    -93.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9299), its words: \"stream\". today x 444.5 y -93.5 1x1 storey 0 floor 0; after x 444.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9300",
+   "frame": "space:goblin-town",
+   "at": [
+    445.0,
+    -94.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Tunnel Junction (9300), its words: \"stream\". today x 444.5 y -94.5 1x1 storey 0 floor 0; after x 444.5 y -94.5 1x1 storey 0 floor 4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 4.6
+   }
+  },
+  {
+   "room": "map:9301",
+   "frame": "space:goblin-town",
+   "at": [
+    446.0,
+    -95.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): The Kennels (9301), its words: \"You have reached the westernmost part of a large room; a third iron gate lies directly to the south.\". today x 446.5 y -94.25 0.75x0.75 storey 0 floor 0; after x 445.5 y -95.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9302",
+   "frame": "space:goblin-town",
+   "at": [
+    446.0,
+    -96.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): An Animal Pen (9302), its words: \"The stone has been worked into a rough cul-de-sac, serving as some sort of kennel.\". today x 446.5 y -95 0.75x0.75 storey 0 floor 0; after x 445.5 y -96.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9303",
+   "frame": "space:goblin-town",
+   "at": [
+    447.0,
+    -96.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): An Animal Pen (9303), its words: \"Another stone cul-de-sac has been formed here, in a series of animal kennels throughout the complex.\". today x 447.25 y -95 0.5x0.75 storey 0 floor 0; after x 446.5 y -96.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9304",
+   "frame": "space:goblin-town",
+   "at": [
+    448.0,
+    -96.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): An Animal Pen (9304), its words: \"Simply another alcove hewn out of the stone, the most remarkable feature is the foetid smell.\". today x 447.75 y -95 0.75x0.75 storey 0 floor 0; after x 447.5 y -96.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9305",
+   "frame": "space:goblin-town",
+   "at": [
+    449.0,
+    -94.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Guard Barracks (9305), its words: \"This room bears the remains of many orcs staying in one spot.\". today x 448.75 y -94.5 0.75x1 storey 0 floor 0; after x 448.5 y -94.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9306",
+   "frame": "space:goblin-town",
+   "at": [
+    448.0,
+    -94.5,
+    0
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): The Kennels (9306), its words: \"The musty odour of animal is prominent here.\". today x 447.75 y -94.25 0.5x0.75 storey 0 floor 0; after x 447.5 y -95.5 1x2 (it reaches the Hall's south gate) storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9307",
+   "frame": "space:goblin-town",
+   "at": [
+    447.0,
+    -95.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): The Kennels (9307), its words: \"This is the central part of a large room\". today x 447.25 y -94.25 0.5x0.75 storey 0 floor 0; after x 446.5 y -95.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9308",
+   "frame": "space:goblin-town",
+   "at": [
+    446.0,
+    -93.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Inner Chamber (9308), its words: \"This small passage slants up from the Chamber of Combat, hewn from the surrounding stone with the same rough violence.\". today x 445.5 y -92.75 1x0.5 storey 0 floor 0; after x 445.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9309",
+   "frame": "space:goblin-town",
+   "at": [
+    447.0,
+    -93.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9309), its words: \"The entire hall vaults up to a cunningly crafted dome that seems to draw smoke away from any fires that may be lit here.\". today x 446.5 y -93.5 1x1 storey 0 floor 0; after x 446.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9310",
+   "frame": "space:goblin-town",
+   "at": [
+    448.0,
+    -93.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9310), its words: \"ornately carved gate rusted open\". today x 447.5 y -93.5 1x1 storey 0 floor 0; after x 447.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9311",
+   "frame": "space:goblin-town",
+   "at": [
+    449.0,
+    -93.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9311), its words: \"The hall continues unabated in every direction but south.\". today x 448.5 y -93.5 1x1 storey 0 floor 0; after x 448.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9312",
+   "frame": "space:goblin-town",
+   "at": [
+    447.0,
+    -91.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9312), its words: \"Situated almost directly beneath the centre of the huge dome, smoky tendrils reach from various points of the hall and head directly for the oculus.\". today x 446.5 y -91.5 1x1 storey 0 floor 0; after x 446.5 y -91.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9313",
+   "frame": "space:goblin-town",
+   "at": [
+    447.0,
+    -92.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9313), its words: \"Almost straight up is the small hole drawing any smoke generated in the hall.\". today x 446.5 y -92.5 1x1 storey 0 floor 0; after x 446.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9314",
+   "frame": "space:goblin-town",
+   "at": [
+    446.0,
+    -92.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Chamber of Combat (9314), its words: \"The room has been brutally carved from the rock.\". today x 445.5 y -92.25 1x0.75 storey 0 floor 0; after x 445.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9315",
+   "frame": "space:goblin-town",
+   "at": [
+    446.0,
+    -90.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Tunnel Junction (9315), its words: \"The ceiling vaults to twice its normal height here as if to somehow indicate the importance of this junction.\". today x 445.5 y -90.5 1x1 storey 0 floor 0; after x 445.5 y -90.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9316",
+   "frame": "space:goblin-town",
+   "at": [
+    447.0,
+    -90.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9316), its words: \"the hall narrows\". today x 446.5 y -90.5 1x1 storey 0 floor 0; after x 446.5 y -90.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9317",
+   "frame": "space:goblin-town",
+   "at": [
+    448.0,
+    -90.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9317), its words: \"This is the northernmost part of the Great Hall of the Goblins.\". today x 447.5 y -90.5 1x1 storey 0 floor 0; after x 447.5 y -90.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9318",
+   "frame": "space:goblin-town",
+   "at": [
+    449.0,
+    -90.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9318), its words: \"This is the northernmost part of the great hall.\". today x 448.5 y -90.5 1x1 storey 0 floor 0; after x 448.5 y -90.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9319",
+   "frame": "space:goblin-town",
+   "at": [
+    449.0,
+    -91.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9319), its words: \"The hall rises to a crescendo on all sides.\". today x 448.5 y -91.5 1x1 storey 0 floor 0; after x 448.5 y -91.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9320",
+   "frame": "space:goblin-town",
+   "at": [
+    449.0,
+    -92.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9320), its words: \"The hall rises to a crescendo on all sides.\". today x 448.5 y -92.5 1x1 storey 0 floor 0; after x 448.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9321",
+   "frame": "space:goblin-town",
+   "at": [
+    448.0,
+    -92.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9321), its words: \"The hall peaks at an oculus directly above.\". today x 447.5 y -92.5 1x1 storey 0 floor 0; after x 447.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9322",
+   "frame": "space:goblin-town",
+   "at": [
+    448.0,
+    -91.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9322), its words: \"The hall extends about an equal distance to each side as it does to the ceiling.\". today x 447.5 y -91.5 1x1 storey 0 floor 0; after x 447.5 y -91.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9323",
+   "frame": "space:goblin-town",
+   "at": [
+    446.0,
+    -89.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9323), its words: \"The tunnel begins a slight decline to the north.\". today x 445.5 y -89.5 1x1 storey 0 floor 0; after x 445.5 y -89.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9324",
+   "frame": "space:goblin-town",
+   "at": [
+    446.0,
+    -88.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Tunnel Bend (9324), its words: \"The tunnel makes yet another bend here, this time to the west.\". today x 445.5 y -88.5 1x1 storey 0 floor 0; after x 445.5 y -88.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9325",
+   "frame": "space:goblin-town",
+   "at": [
+    445.0,
+    -88.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9325), its words: \"The tunnel straightens out from a bend and heads east for a while.\". today x 444.5 y -88.5 1x1 storey 0 floor 0; after x 444.5 y -88.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9326",
+   "frame": "space:goblin-town",
+   "at": [
+    444.0,
+    -88.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Tunnel Bend (9326), its words: \"The tunnel makes a bend to the north and east here.\". today x 443.5 y -88.5 1x1 storey 0 floor 0; after x 443.5 y -88.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9327",
+   "frame": "space:goblin-town",
+   "at": [
+    444.0,
+    -87.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9327), its words: \"slope of the tunnel lessens a bit here but drops off again to the north\". today x 443.5 y -87.5 1x1 storey 0 floor 0; after x 443.5 y -87.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:9352",
+   "frame": "space:goblin-town",
+   "at": [
+    462.0,
+    -80.0,
+    0
+   ],
+   "size": [
+    1,
+    3
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 12 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): A Small Inlet (9352), its words: \"unfathomable depths\". today x 461.5 y -81.5 1x1 storey 0 floor 0; after x 461.5 y -81.5 1x3 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9353",
+   "frame": "space:goblin-town",
+   "at": [
+    463.0,
+    -80.0,
+    0
+   ],
+   "size": [
+    1,
+    3
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 12 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): Dark Lake (9353), its words: \"crashing waves bounce endlessly off these cavern walls\". today x 462.5 y -81.5 1x1 storey 0 floor 0; after x 462.5 y -81.5 1x3 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9354",
+   "frame": "space:goblin-town",
+   "at": [
+    464.0,
+    -80.0,
+    0
+   ],
+   "size": [
+    1,
+    3
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 12 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): Dark Lake (9354), its words: \"crashing waves bounce endlessly off these cavern walls\". today x 463.5 y -81.5 1x1 storey 0 floor 0; after x 463.5 y -81.5 1x3 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9366",
+   "frame": "space:goblin-town",
+   "at": [
+    467.5,
+    -88.5,
+    0
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 14 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Warg Kennels (9366), its words: \"Dozens of ravenous, smelly wargs, locked in a big cage\". today x 466.5 y -88.5 1x1 storey 0 floor 0; after x 466.5 y -89.5 2x2 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9432",
+   "frame": "space:goblin-town",
+   "at": [
+    467.0,
+    -97.0,
+    0
+   ],
+   "size": [
+    3,
+    3
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 6 (the user, 2026-12-25, on letting the quarry grow: \"yes\"): Midst of a Quarry (9432), its words: \"Open pits\". today x 465.5 y -96.5 1x1 storey 0 floor 0; after x 465.5 y -98.5 3x3 storey 0 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:9434",
+   "frame": "space:goblin-town",
+   "at": [
+    467.0,
+    -99.0,
+    0
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 6 (the user, 2026-12-25, on letting the quarry grow: \"yes\"): Narrow Opening (9434), its words: \"another cavern at a deeper level\". today x 465.5 y -97.5 1x1 storey 0 floor 0; after x 466.5 y -99.5 1x1 storey 0 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:9443",
+   "frame": "space:goblin-town",
+   "at": [
+    434.5,
+    -87.5,
+    -5
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 9 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Hall of the Arcane (9443), its words: \"Tall pillars of smooth carved stone stretch upwards into the rock above you\". today x 435.5 y -87.5 1x1 storey -5 floor 0; after x 433.5 y -88.5 2x2 storey -5 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:9444",
+   "frame": "space:goblin-town",
+   "at": [
+    434.5,
+    -87.0,
+    -4
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): Hidden Cavern (9444), its words: \"This strange room seems much older than everything around it.\". today x 435.5 y -87.5 1x1 storey -4 floor 0; after x 433.5 y -87.5 2x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9445",
+   "frame": "space:goblin-town",
+   "at": [
+    433.0,
+    -87.0,
+    -4
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): A Natural Stairway (9445), its words: \"This hidden vertical tunnel rises almost straight up from the area below.\". today x 434.5 y -87.5 1x1 storey -4 floor 0; after x 432.5 y -87.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9446",
+   "frame": "space:goblin-town",
+   "at": [
+    432.0,
+    -88.0,
+    -3
+   ],
+   "size": [
+    3,
+    3
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): A Dark Lake (9446), its words: \"a large, underground lake\". today x 434.5 y -87.5 1x1 storey -3 floor 0; after x 430.5 y -89.5 3x3 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9447",
+   "frame": "space:goblin-town",
+   "at": [
+    432.0,
+    -86.0,
+    -3
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): An Underground River (9447), its words: \"widens considerably\". today x 434.5 y -86.5 1x1 storey -3 floor 0; after x 431.5 y -86.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9448",
+   "frame": "space:goblin-town",
+   "at": [
+    432.0,
+    -85.0,
+    -3
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): An Underground Stream (9448), its words: \"Widening slightly from the east, the stream makes a sharp bend to the east, sloping downward as well.\". today x 434.5 y -85.5 1x1 storey -3 floor 0; after x 431.5 y -85.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9449",
+   "frame": "space:goblin-town",
+   "at": [
+    433.5,
+    -84.5,
+    -3
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): An Underground Stream (9449), its words: \"height is immense, reaching as high as the eye can see\". today x 435.5 y -85.5 1x1 storey -3 floor 0; after x 432.5 y -85.5 2x2 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9450",
+   "frame": "space:goblin-town",
+   "at": [
+    436.0,
+    -85.0,
+    -3
+   ],
+   "size": [
+    3,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Silvery Cavern (9450), its words: \"The rock face remains irregular still, shaping itself any which way it chooses\". today x 436.5 y -85.5 1x1; after x 434.5 y -85.5 3x1, so that it meets the spring cavern 9449, which moved west out from under the plunge to stand open to its immense height (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9464",
+   "frame": "space:goblin-town",
+   "at": [
+    440.0,
+    -87.0,
+    -3
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Silent Tunnel (9464), its words: \"Here the passageway abruptly ends.\". today x 439.5 y -87.5 1x0.75 storey -3 floor 0; after x 439.5 y -87.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9466",
+   "frame": "space:goblin-town",
+   "at": [
+    441.0,
+    -87.0,
+    -3
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Rough Tunnel (9466), its words: \"The passage becomes even rougher here, as it bends from the north to the east.\". today x 439.5 y -86.75 1x0.5 storey -3 floor 0; after x 440.5 y -87.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9467",
+   "frame": "space:goblin-town",
+   "at": [
+    440.5,
+    -86.0,
+    -3
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Side Tunnel (9467), its words: \"narrowly works its way from west to east\". today x 439.5 y -86.25 1x0.75 storey -3 floor 0; after x 439.5 y -86.5 2x1 (it reaches 9462) storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9468",
+   "frame": "space:goblin-town",
+   "at": [
+    442.0,
+    -87.0,
+    -3
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): End of the Tunnel (9468), its words: \"The tunnel ends abruptly here, eventually closing off into the rest of the stone.\". today x 440.5 y -87.5 1x1 storey -3 floor 0; after x 441.5 y -87.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9469",
+   "frame": "space:goblin-town",
+   "at": [
+    442.0,
+    -87.0,
+    -4
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Narrow Tunnel (9469), its words: \"From above, this passageway heads onwards towards the east.\". today x 440.5 y -87.5 1x1 storey -4 floor 0; after x 441.5 y -87.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9470",
+   "frame": "space:goblin-town",
+   "at": [
+    443.0,
+    -87.0,
+    -4
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): A Tunnel (9470), its words: \"suddenly much higher\". today x 441.5 y -87.5 1x1 storey -4 floor 0; after x 442.5 y -87.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9471",
+   "frame": "space:goblin-town",
+   "at": [
+    444.5,
+    -86.5,
+    -4
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): A Large Cave (9471), its words: \"The tunnel ends leading into a murky cave.\". today x 442.5 y -87.5 1x1 storey -4 floor 0; after x 443.5 y -87.5 2x2 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9478",
+   "frame": "space:goblin-town",
+   "at": [
+    441.5,
+    -89.5,
+    -2
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 10 (the user, 2026-12-25, on letting the troll lair grow: \"yes\"): Lair of the Trolls (9478), its words: \"trolls of massive height\". today x 440.5 y -90.5 1x1 storey -2 floor 0; after x 440.5 y -90.5 2x2 storey -2 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:9482",
+   "frame": "space:goblin-town",
+   "at": [
+    439.0,
+    -90.0,
+    -2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 10 (the user, 2026-12-25, on letting the troll lair grow: \"yes\"): Cave of the Old Trolls (9482), its words: \"The trolls stopped digging here, instead carving a large cul-de-sac out of the granite itself.\". today x 438.5 y -90.5 1x1 storey -2 floor 0; after x 438.5 y -90.5 1x1 storey -2 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:9483",
+   "frame": "space:goblin-town",
+   "at": [
+    440.0,
+    -90.0,
+    -2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 10 (the user, 2026-12-25, on letting the troll lair grow: \"yes\"): Lair of the Trolls (9483), its words: \"stretches yet higher above your head\". today x 439.5 y -90.5 1x1 storey -2 floor 0; after x 439.5 y -90.5 1x1 storey -2 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:17899",
+   "frame": "space:goblin-town",
+   "at": [
+    446.0,
+    -94.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Chamber of Despair (17899), its words: \"It appears that this is some foul beast's lair.\". today x 445.5 y -93.5 1x0.75 storey 0 floor 0; after x 445.5 y -94.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:18154",
+   "frame": "space:goblin-town",
+   "at": [
+    442.5,
+    -91.5,
+    0
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 13 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): A Large Cavern (18154), its words: \"The ceiling in this large natural cavern\". today x 442.5 y -92.5 1x1 storey 0 floor 0; after x 441.5 y -92.5 2x2 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:77971",
+   "frame": "space:goblin-town",
+   "at": [
+    467.0,
+    -101.0,
+    -1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 6 (the user, 2026-12-25, on letting the quarry grow: \"yes\"): Well of the Ancients (77971), its words: \"A high-domed ceiling curves up overhead, and the centre of the room is dominated by a marble well.\". today x 465.5 y -98.5 1x1 storey -1 floor 0; after x 466.5 y -101.5 1x1 storey -1 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:77972",
+   "frame": "space:goblin-town",
+   "at": [
+    467.0,
+    -101.0,
+    -2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 6 (the user, 2026-12-25, on letting the quarry grow: \"yes\"): Down a Well (77972), its words: \"The feel of deep magic throbs in your head, filling your very soul with the ancient magic of the Elves.\". today x 465.5 y -98.5 1x1 storey -2 floor 0; after x 466.5 y -101.5 1x1 storey -2 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:77973",
+   "frame": "space:goblin-town",
+   "at": [
+    467.0,
+    -101.0,
+    -3
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 6 (the user, 2026-12-25, on letting the quarry grow: \"yes\"): Well Bottom (77973), its words: \"Here at the bottom, small cave fish dart about in the rocks.\". today x 465.5 y -98.5 1x1 storey -3 floor 0; after x 466.5 y -101.5 1x1 storey -3 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:100526",
+   "frame": "space:goblin-town",
+   "at": [
+    448.0,
+    -92.0,
+    -1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Small Cave (100526), its words: \"This cave seems to have been abandoned for years.\". today x 447.5 y -92.5 1x1 storey -1 floor 0; after x 447.5 y -92.5 1x1 storey -1 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:100527",
+   "frame": "space:goblin-town",
+   "at": [
+    448.0,
+    -93.0,
+    -1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Cave (100527), its words: \"The owner of this cave has been gone for a long time, though his servant has waited timidly for him to return.\". today x 447.5 y -93.5 1x1 storey -1 floor 0; after x 447.5 y -93.5 1x1 storey -1 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:100529",
+   "frame": "space:goblin-town",
+   "at": [
+    436.0,
+    -87.0,
+    -4
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): A Side Tunnel in the Cavern (100529), its words: \"This tunnel emerges from the eastern end of the cavern to the west, and suddenly bends to the south.\". today x 436.5 y -87.5 1x1 storey -4 floor 0; after x 435.5 y -87.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:100530",
+   "frame": "space:goblin-town",
+   "at": [
+    436.25,
+    -88.25,
+    -4
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): A Circular Cave (100530), its words: \"This circle-shaped cave is old but not natural.\". today x 436.5 y -88.5 1x1 storey -4 floor 0; after x 435.5 y -89 1.5x1.5 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:104893",
+   "frame": "space:goblin-town",
+   "at": [
+    467.0,
+    -99.5,
+    -1
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 6 (the user, 2026-12-25, on letting the quarry grow: \"yes\"): Hall of Murals (104893), its words: \"a massive corridor which runs north and south\". today x 465.5 y -97.5 1x1 storey -1 floor 0; after x 466.5 y -100.5 1x2 storey -1 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
+  },
+  {
+   "room": "map:116282",
+   "frame": "space:goblin-town",
+   "at": [
+    451.5,
+    -91.0,
+    0
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 4 (the user, 2026-12-25, on letting the treasure chamber grow: \"yes\"): Treasure Chamber (116282), its words: \"The door the west is dwarfed by the enormity of this room\". today x 450.5 y -91.5 1x1 storey 0 floor 0; after x 450.5 y -91.5 2x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  },
+  {
+   "room": "map:119390",
+   "frame": "space:goblin-town",
+   "at": [
+    449.0,
+    -95.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Kennels of the Uruk-Morruhk (119390), its words: \"Several enormous cages\". today x 448.25 y -94.25 0.5x0.75 storey 0 floor 0; after x 448.5 y -95.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": 9.2
+   }
+  }
+ ],
+ "watch": [
+  8438,
+  8439,
+  9215,
+  9216,
+  9217,
+  9218,
+  9219,
+  9220,
+  9221,
+  9222,
+  9223,
+  9224,
+  9225,
+  9226,
+  9227,
+  9228,
+  9229,
+  9242,
+  9243,
+  9244,
+  9245,
+  9246,
+  9247,
+  9291,
+  9292,
+  9293,
+  9294,
+  9295,
+  9296,
+  9297,
+  9298,
+  9299,
+  9300,
+  9301,
+  9302,
+  9303,
+  9304,
+  9305,
+  9306,
+  9307,
+  9308,
+  9309,
+  9310,
+  9311,
+  9312,
+  9313,
+  9314,
+  9315,
+  9316,
+  9317,
+  9318,
+  9319,
+  9320,
+  9321,
+  9322,
+  9323,
+  9324,
+  9325,
+  9326,
+  9327,
+  9328,
+  9352,
+  9353,
+  9354,
+  9366,
+  9432,
+  9434,
+  9443,
+  9444,
+  9445,
+  9446,
+  9447,
+  9448,
+  9449,
+  9464,
+  9466,
+  9467,
+  9468,
+  9469,
+  9470,
+  9471,
+  9478,
+  9482,
+  9483,
+  17899,
+  18154,
+  77971,
+  77972,
+  77973,
+  100526,
+  100527,
+  100529,
+  100530,
+  104893,
+  116282,
+  119390
+ ]
+}

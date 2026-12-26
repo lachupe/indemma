@@ -9,6 +9,7 @@ var loaded_from: String = ""
 var xml_version: String = ""
 var error: String = ""
 var warnings: Array[String] = []
+var gem_drafts: Dictionary = {}
 var load_ms: int = 0
 var place_floors: Variant = null
 var open_skies: Dictionary = {}

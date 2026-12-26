@@ -8,6 +8,21 @@ const WORST: String = "worst"
 
 var asked_label: String = ""
 var hurt_label: String = ""
+var pk_switch: PkSwitch = null
+var shown_on: Hud = null
+
+func bind_pk(switch: PkSwitch, hud: Hud) -> void:
+	pk_switch = switch
+	shown_on = hud
+	if pk_switch != null:
+		pk_switch.register(&"heard_rescue", _on_pk_changed)
+	tick(hud)
+
+func _on_pk_changed(_on: bool) -> void:
+	tick(shown_on)
+
+func pk_active() -> bool:
+	return pk_switch != null and pk_switch.active()
 
 static func command(bar: TargetBar, args: String) -> void:
 	if bar == null:
@@ -47,6 +62,8 @@ func ally_here(hud: Hud, name: String) -> bool:
 	return id >= 0 and hud.target.is_ally(chars.occupants[id])
 
 func asked(hud: Hud, caller: String, named: String, seconds: float) -> String:
+	if pk_active():
+		return ""
 	var chars: RoomChars = chars_of(hud)
 	var id: int = in_room(chars, caller if named.is_empty() or named.to_lower() == "me" else named)
 	if id < 0 or not hud.target.is_ally(chars.occupants[id]):
@@ -63,6 +80,14 @@ func asked(hud: Hud, caller: String, named: String, seconds: float) -> String:
 
 func tick(hud: Hud) -> void:
 	if hud == null or hud.target == null:
+		return
+	if pk_active():
+		if not asked_label.is_empty():
+			hud.quick.take(asked_label)
+			asked_label = ""
+		if not hurt_label.is_empty():
+			hud.quick.take(hurt_label)
+			hurt_label = ""
 		return
 	var one: Dictionary = hud.target.saving if hud.target.save.visible else {}
 	var label: String = "" if one.is_empty() else HURT % str(one["title"])

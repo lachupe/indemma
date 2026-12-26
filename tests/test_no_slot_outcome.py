@@ -1,4 +1,4 @@
-# guards: run.sh tests/run_all.sh tests/shared_split.py tools/lib/log_guard.py tools/place_by_hand.py tools/preflight.sh tools/py_tests.sh tools/python_test_timeout.py tools/typing_warnings.py tests/test_step_folders_godot.py
+# guards: run.sh tests/run_all.sh tests/shared_split.py tools/lib/log_guard.py tools/place_by_hand.py tools/preflight.sh tools/py_tests.sh tests/python_test_timeout.py tools/python_test_timeout.py tools/typing_warnings.py tests/test_step_folders_godot.py
 """No slot (exit 75) is neither pass nor failure outside the landing's own tools too (FIX.1459): run.sh's import, on its own and under
 tests/run_all.sh, the preflight's place_by_hand probe and apply, and a Godot test's Python module. The slot tool is a stub; no Godot runs.
 
@@ -214,7 +214,7 @@ class PlaceByHandProbe(unittest.TestCase):
 class Preflight(Scratch):
     def setUp(self):
         super().setUp()
-        copy(self.repo, "tools/py_tests.sh", "tools/preflight.sh", "tools/python_test_timeout.py", "tools/machine.sh",
+        copy(self.repo, "tools/py_tests.sh", "tools/preflight.sh", "tests/python_test_timeout.py", "tools/python_test_timeout.py", "tools/machine.sh",
              "tools/lib/machine.sh", "tools/status_store.py", "tools/status_harnesses.py", "tools/part_cache.py",
              "tools/test_cache.py")
         write(self.repo, "tools/preflight.py", "import sys\nif sys.argv[1] == 'modules':\n    print('test_tier.py')\n")
@@ -260,7 +260,7 @@ class Preflight(Scratch):
 class PythonRunner(Scratch):
     def setUp(self):
         super().setUp()
-        copy(self.repo, "tools/py_tests.sh", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
+        copy(self.repo, "tools/py_tests.sh", "tests/python_test_timeout.py", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
              "tools/status_store.py", "tools/status_harnesses.py")
 
     def run_module(self, text):

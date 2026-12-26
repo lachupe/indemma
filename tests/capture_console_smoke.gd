@@ -107,6 +107,7 @@ func run() -> void:
 	await check_clutter(console)
 	await check_discovery(console)
 	await check_settle(console)
+	check_rooms_ready_busy(console)
 	await check_features(console)
 	await check_live(console)
 	var goto_at: int = events.find("goto_done")
@@ -271,6 +272,45 @@ func check_settle(console: CaptureConsole) -> void:
 			and app.camera_controller.land_cut_at_rest(), "#cam cut %s: camera_settled fires with the land's cut at rest" % word)
 	check(fired_resting > 0 and fired_moving.is_empty(),
 		"rooms_ready and camera_settled fire only with the window building nothing and the exit lines and the land's cut at rest: %s" % [fired_moving])
+
+func check_rooms_ready_busy(console: CaptureConsole) -> void:
+	var window: MapWindow = app.window
+	var target: String = console.events.room
+	check(console.events.parts()["rooms_ready"] and window.busy_reasons().is_empty(),
+		"With the room settled, rooms_ready holds and busy_reasons is empty: %s" % [window.busy_reasons()])
+	var view: MapRoomView = window.views.get(target)
+	window.views.erase(target)
+	check(not console.events.parts()["rooms_ready"] and bool(console.events.busy().get("rooms_ready", {}).get("view_missing", false)),
+		"A desired room with no view holds rooms_ready back and busy names view_missing: %s" % [console.events.busy()])
+	var kept_desired: Array[String] = window.desired.duplicate()
+	window.desired.erase(target)
+	check(console.events.parts()["rooms_ready"],
+		"An undrawn room (such as a deathtrap, absent from desired) is ready without a view: %s" % [console.events.busy()])
+	window.desired = kept_desired
+	if view != null:
+		window.views[target] = view
+	console.events.room = "other"
+	check(not console.events.parts()["rooms_ready"] and bool(console.events.busy().get("rooms_ready", {}).get("goto", false)),
+		"A goto still on another room holds rooms_ready back and busy names goto: %s" % [console.events.busy()])
+	console.events.room = target
+	window.roofing.ceilings_pending.append(target)
+	check(not console.events.parts()["rooms_ready"] and "ceilings" in console.events.busy().get("rooms_ready", {}).get("window", []),
+		"Waiting ceilings hold rooms_ready back and busy names ceilings: %s" % [console.events.busy()])
+	window.roofing.ceilings_pending.clear()
+	window.roofing.roofs_dirty["smoke_lid"] = true
+	check(not console.events.parts()["rooms_ready"] and "lids" in console.events.busy().get("rooms_ready", {}).get("window", []),
+		"Waiting lids hold rooms_ready back and busy names lids: %s" % [console.events.busy()])
+	window.roofing.roofs_dirty.erase("smoke_lid")
+	window.pending.append(target)
+	check(not console.events.parts()["rooms_ready"] and "pending" in console.events.busy().get("rooms_ready", {}).get("window", []),
+		"Pending rooms hold rooms_ready back and busy names pending: %s" % [console.events.busy()])
+	window.pending.clear()
+	window.horizon.building = true
+	check(not console.events.parts()["rooms_ready"] and "horizon" in console.events.busy().get("rooms_ready", {}).get("window", []),
+		"A building horizon holds rooms_ready back and busy names horizon: %s" % [console.events.busy()])
+	window.horizon.building = false
+	check(console.events.parts()["rooms_ready"] and window.busy_reasons().is_empty(),
+		"Clearing each blocker restores rooms_ready and empties busy_reasons: %s" % [window.busy_reasons()])
 
 func check_features(console: CaptureConsole) -> void:
 	var warm: FeatureWarm = app.lighting.feature_warm

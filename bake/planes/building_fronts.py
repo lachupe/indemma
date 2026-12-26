@@ -66,6 +66,7 @@ from __future__ import annotations
 import functools
 import json
 import math
+import os
 import re
 
 import numpy as np
@@ -95,6 +96,7 @@ POINT = 2.0
 AIR_KEEP = 0.5
 CLASS_WET_LARGEST = 12.0
 CLASS_WATER = 127
+OUTER_PLANS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "house_kit", "outer", "forts.json")
 WATER_UNDER = "water under the model"
 NO_SPOT = "no spot outside its doorway along the side"
 AT_ITS_SIDE = "stood at its side in its room's own frame, no land laid"
@@ -164,6 +166,8 @@ def fronts_of(edges):
             front["course"] = True
         elif hand_model_of(p):
             front["model_file"] = hand_model_of(p)
+        if p.get("gated", False):
+            front["gated"] = True
         hand = hand_of(e, p.get("hand_front"))
         space = str(p.get("space") or "")
         if space:
@@ -202,7 +206,7 @@ def beyond(e, room):
     building's, ADR 0163), else None: that model is the side (side_compose: no wall either side of its way; city_ring.front_of(): the
     town's ring goes round it; the user, 2026-11-16, at the Dunland camp's hide hut 12858: "cut off the village like twice")."""
     fronts = fronts_of([e])
-    if not fronts or fronts[0]["room"] != room or fronts[0].get("course"):
+    if not fronts or fronts[0]["room"] != room or fronts[0].get("course") or fronts[0].get("gated"):
         return None
     return fronts[0]
 
@@ -304,21 +308,32 @@ def smial_paths(path=None):
     return frozenset(str(m.get("path", "")) for m in models.values() if m.get("path") and "pool_only" not in m)
 
 
-def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, culture_of=None):
+def plan_boxes(path=OUTER_PLANS):
+    with open(path, encoding="utf-8") as handle:
+        spaces = json.load(handle)["spaces"]
+    return {space: (row["size"][0], row["size"][2]) for space, row in spaces.items() if row.get("door_foot")}
+
+
+def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, culture_of=None, plans=None):
     """`fronts` (fronts_of()) with the box of each front a hand's model stands at (`model_file`) cut to that model's own fit (model_fit()) inside
     the box it stood in (size_of()): the one place the drawn box of a front's model is decided. The land is levelled under it (seat()), the side
     pass's spans are its (side_takers.boxes_of(): the row), and the game's fit of the model into the row draws it at the row
     (PortalIcon.place_model(), BuildingFront.placed_of()). 30 of 141 rows stood wider or deeper than their model by over half a unit
     (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
     as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
-    (smial_paths(): stood at its own size), a house kit plan (model_doors.SHELLS: the same) and a model with no geometry keep their box. Pure but
-    for reading the files (`measure`: building_size.model_size)."""
+    (smial_paths(): stood at its own size), a house kit plan (model_doors.SHELLS: the same) and a model with no geometry keep their box. A place built
+    outside as a house kit plan (`plans`, plan_boxes()) takes that plan's own box. Pure but for reading the files (`measure`: building_size.model_size)."""
     from bake.planes import entrance_fronts
     caps = hand_caps() if caps is None else caps
     measure = building_size.model_size if measure is None else measure
     smials = smial_paths() if smials is None else smials
+    plans = plan_boxes() if plans is None else plans
     out = []
     for f in fronts:
+        if f.get("space") in plans:
+            w, d = plans[f["space"]]
+            out.append(dict(f, hand=dict(f.get("hand") or {}, width=w, depth=d)))
+            continue
         path, space = f.get("model_file"), f.get("space") or ""
         fitted = path and path not in smials and not path.startswith(model_doors.SHELLS) and not f.get("course") and caps.get(space, math.inf) is not None
         size = measure(path) if fitted else None
@@ -583,7 +598,7 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     if rock_door and not rock_at(hd, out, along, floor, at0, width):
         return None, None, None
     up_most, down_most = rim_of(m.get("set_into"), 0.0)
-    gaps = (COURSE_GAP,) if m.get("course") else GAPS[1:] if seen is not None else GAPS[:1]
+    gaps = (COURSE_GAP,) if m.get("course") else (COURSE_GAP,) + GAPS[3:] if m.get("gated") else GAPS[1:] if seen is not None else GAPS[:1]
     if m.get("course"):
         row["course"] = True
     spots = (at0,) if m.get("course") else slides_of(at0, run)
@@ -666,12 +681,11 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         row.update(width=round(w, 2), depth=round(d, 2), moved="%s: %s" % (NO_SPOT, outside), outside=outside, unlaid=outside)
         if at0:
             row["along"] = round(at0, 2)
-        if wet is not None and wet.any():
+        back = before_face(hd, out, along, floor, w, d, at0, core, over)
+        if back is not None:
+            row.update(inside=True, back=back, moved="%s: %s; inside before the face beyond the line" % (NO_SPOT, outside))
+        if ground_of(hd, wet, out, along, floor, row):
             row["on_water"] = True
-        else:
-            back = before_face(hd, out, along, floor, w, d, at0, core, over)
-            if back is not None:
-                row.update(inside=True, back=back, moved="%s: %s; inside before the face beyond the line" % (NO_SPOT, outside))
         return None, row, None
     row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     return None, row, None
@@ -699,9 +713,12 @@ def from_water(m, row, hd, out, along, floor, held, width, depth, at):
     return new.astype(np.float32), row, high
 
 
-def face_rise(hd, box, floor):
-    """How far the land under the mask `box` rises over `floor` at the most (0 where it does not, or the box is empty). Pure."""
-    return max(float(hd[box].max()) - floor, 0.0) if box.any() else 0.0
+def face_rise(hd, out, along, floor, width, depth):
+    box = (out >= 0.0) & (out <= depth) & (np.abs(along) <= width / 2.0)
+    _, high = box_heights(hd, out, along, depth, width, np.linspace(0.1, 0.9, 5))
+    if box.any():
+        high = max(high, float(hd[box].max()))
+    return max(high - floor, 0.0)
 
 
 def before_face(hd, out, along, floor, width, depth, at, core, over=None):
@@ -710,7 +727,7 @@ def before_face(hd, out, along, floor, width, depth, at, core, over=None):
     row `inside`) of the nearest spot inside its room, BACK_IN first in steps of POINT / 2, whose box the land rises least over -- the first
     at FACE_KEEP or under -- its box clear of the room's walkable core and of another house (`over`); None where no such spot is. Pure."""
     across = np.abs(along - at) <= width / 2.0
-    if face_rise(hd, (out >= 0.0) & (out <= depth) & across, floor) <= FACE_KEEP:
+    if face_rise(hd, out, along - at, floor, width, depth) <= FACE_KEEP:
         return None
     reach = float(max(-out[core].max(), 0.0)) if core is not None and core.any() else -float(out.min())
     best, least = None, np.inf
@@ -718,7 +735,7 @@ def before_face(hd, out, along, floor, width, depth, at, core, over=None):
     while back + depth + CORE_CLEAR <= reach + 1e-9:
         box = (out >= -depth - back) & (out <= -back) & across
         if not (core is not None and (box & core).any()) and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})):
-            rise = face_rise(hd, box, floor)
+            rise = face_rise(hd, -out - back, along - at, floor, width, depth)
             if rise < least:
                 best, least = round(back, 2), rise
             if rise <= FACE_KEEP:
@@ -836,22 +853,28 @@ def box_air(land, out, along, floor, depth, width):
     `depth` out (the one seat there is, ADR 0163), `width` across its middle, `land` read
     at each sample on the triangles of the fine points round it, the worse of the two ways a quad may be cut (the checkerboard's parity is the
     window's, not known here). The window's axes lie on the grid: `out` and `along` are linear in the points' rows and columns. Pure."""
+    low, _ = box_heights(land, out, along, depth, width, np.linspace(0.0, 1.0, 5))
+    return max(floor - low, 0.0)
+
+
+def box_heights(land, out, along, depth, width, shares):
     a = np.array([[out[0, 0], out[0, 1] - out[0, 0], out[1, 0] - out[0, 0]], [along[0, 0], along[0, 1] - along[0, 0], along[1, 0] - along[0, 0]]], np.float64)
     ux = np.array([[a[0, 1], a[0, 2]], [a[1, 1], a[1, 2]]])
     inv = np.linalg.inv(ux)
-    low = np.inf
-    for o in np.linspace(0.0, depth, 5):
-        for al in np.linspace(-width / 2.0, width / 2.0, 5):
+    low, high = np.inf, -np.inf
+    for o in shares * depth:
+        for al in (shares - 0.5) * width:
             col, row = inv @ np.array([o - a[0, 0], al - a[1, 0]])
             i0, j0 = int(np.floor(col + 1e-9)), int(np.floor(row + 1e-9))
             if i0 < 0 or j0 < 0 or i0 + 1 >= land.shape[1] or j0 + 1 >= land.shape[0]:
-                return np.inf
+                return -np.inf, np.inf
             x, y = col - i0, row - j0
             h00, h10, h01, h11 = land[j0, i0], land[j0, i0 + 1], land[j0 + 1, i0], land[j0 + 1, i0 + 1]
             even = h00 + x * (h10 - h00) + y * (h11 - h10) if x >= y else h00 + y * (h01 - h00) + x * (h11 - h01)
             odd = h00 + x * (h10 - h00) + y * (h01 - h00) if x + y <= 1.0 else h11 + (1.0 - x) * (h01 - h11) + (1.0 - y) * (h10 - h11)
             low = min(low, float(even), float(odd))
-    return max(floor - low, 0.0)
+            high = max(high, float(even), float(odd))
+    return low, high
 
 
 def box_wet(water, out, along, depth, width, origin):

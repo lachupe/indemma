@@ -141,18 +141,18 @@ def side_index(edges_path, ways=None):
 
 
 def spot_ways(place, doc, hidden, index=None):
-    """place.way_spots: the ways of the frame's shell rooms as the way records stand them (bake/ways/way_records.py shell_spots(): the bake's rules,
-    bake/steps/bake_ways.gd, decided them; the shell cuts and seats them, never places one). No records: none."""
+    """Set way_spots, passages, windows, plain and framed from the way records."""
     if doc is None:
-        place.way_spots, place.passages, place.windows, place.plain = {}, [], [], []
+        place.way_spots, place.passages, place.windows, place.plain, place.framed = {}, [], [], [], []
         return
     from bake.ways import way_records as records
     shell = [k for k, r in place.rooms.items() if r.shell]
     place.way_spots = records.shell_spots(doc, shell, hidden)
     place.windows = records.framed_windows(doc, shell, index)
+    place.framed = records.framed_faces(doc, shell, index)
     place.plain = records.plain_windows(doc, shell, index)
     place.passages = []
-    for k, far, foot, head in records.shell_passages(doc, shell, hidden):     # FIX.795 step 3: in plan units and heights
+    for k, far, foot, head in records.shell_passages(doc, shell, hidden):
         (cx, cy), floor = place.rooms[k].centre, place.rooms[k].floor
         place.passages.append((k, far, (cx + foot[0], cy + foot[1], floor + foot[2]), (cx + head[0], cy + head[1], floor + head[2])))
 
@@ -175,6 +175,8 @@ class Room:
     shape: str = "rect"      # "rect" or "circle"
     ceiling: float = 0.0     # units over the floor; 0: by its kind (mesh.HEIGHT)
     unseen: bool = False     # the ceiling is lost in darkness
+    bore: float = 0.0
+    bowl: float = 0.0
     reach: dict = field(default_factory=dict)   # side letter -> units the hollow runs on past the room: seen, not walked
     hall: str = ""           # the vast place it is one with
     tone: str = ""           # what its text says of its rock (tone.TONES)
@@ -193,6 +195,7 @@ class Room:
     scale: float = 1.0           # its frame row's scale (MapLayout.scale_of()): what its contents, its ways' shapes, are drawn at
     crossings: dict = field(default_factory=dict)
     framed: set = field(default_factory=set)
+    desc: str = ""
 
     @property
     def centre(self):
@@ -265,7 +268,10 @@ class Place:
     outside: dict = field(default_factory=dict)
     windows: list = field(default_factory=list)
     plain: list = field(default_factory=list)
+    framed: list = field(default_factory=list)
+    supports: dict = field(default_factory=dict)
     floor_models: list = field(default_factory=list)
+    domes: list = field(default_factory=list)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -316,6 +322,26 @@ def end_of(place, k, other, step):
     if side is None or step_to(r, side) != (int(step[0]), int(step[1])):
         return OUT_END
     return ROOM_END if o.covered else OPEN_END
+
+
+def supports_of(place):
+    """{row key: (face, room)} the face that carries the support of each framed row whose rock band the shell closes and nobody else frames."""
+    out = {}
+    for key, row, name, face in sorted(place.framed, key=lambda item: (item[0], item[2])):
+        if key in out or face.get("falls"):
+            continue
+        if str(row.get("drawer", "")) not in ("", "way_object"):
+            continue
+        if str((row.get("frame") or {}).get("kind") or "none") in ("posts", "gate_tower", "gate_towers"):
+            continue
+        room, direction = str(face.get("room", "")), str(face.get("dir", ""))
+        if room not in place.rooms or direction not in STEP:
+            continue
+        other = place.rooms.get(str(face.get("far", "")))
+        if other is not None and end_of(place, room, other.id, STEP[direction]) == ROOM_END:
+            continue
+        out[key] = (name, room)
+    return out
 
 
 def across(place, k, other, step):
@@ -819,6 +845,7 @@ def load_from(inputs) -> Place:
     art = inputs["art"]
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
+        room.desc = names[k].get("desc", "") if k in names else ""
         room.named_growth = growth_of_text(names.get(k, {}).get("desc", ""))
         room.stone = tone.stone_of_text(names[k].get("desc", "") if k in names else "")
         room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "", names[k].get("name", "") if k in names else "")
@@ -874,6 +901,7 @@ def load_from(inputs) -> Place:
             if k in rooms and rooms[k].shell and d in STEP:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
+    place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     spot_ways(place, records, hidden, index)
     joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
@@ -885,4 +913,5 @@ def load_from(inputs) -> Place:
                 if side:
                     place.ribs.append((a.id, b.id, side))
     stand_outside(place, rows, mine)
+    place.supports = supports_of(place)
     return place

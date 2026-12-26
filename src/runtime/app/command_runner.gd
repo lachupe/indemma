@@ -171,6 +171,13 @@ func _init(explorer_ports: Contexts) -> void:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
 	add("rescue", "#rescue [worst|WORD]: rescue the ally picked (worst: the member worst off; WORD: the one MUME knows by it)", func(args: String, _c: Dictionary) -> void:
 		input_controller.rescue(args), "Things", "Rescue")
+	add("pk", "#pk [on|off|status]: toggle PK mode (turns off client-computed actions while on)",
+		func(args: String, _c: Dictionary) -> void:
+			var readers: SessionReaders = session_controller.readers if session_controller != null else null
+			if readers == null or readers.pk_switch == null:
+				return
+			var reply: PkSwitch.Reply = readers.pk_switch.run_command(args)
+			engine.said.emit(reply.text, reply.bad), "Things", "PK mode")
 	add("dev", "#dev mobs|collector: a developer window (with %s ticked)" % MenuRegistry.DEVELOPER_PLACE, func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
@@ -1251,10 +1258,10 @@ func door_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	if view == null:
 		return {}
 	for one: Dictionary in ports.ui.hud.doors.doors():
-		var parts: Array[MeshInstance3D] = WayLid.door_leaves(view, str(one["dir"]))
+		var parts: Array[MeshInstance3D] = WayLid.shown_leaves(view, str(one["dir"]))
 		parts.append_array(WayObject.meshes_at(view, str(one["dir"])))
 		for part: MeshInstance3D in parts:
-			if part.is_inside_tree() and part.visible and box_on_screen(part, camera).has_point(point):
+			if part.is_visible_in_tree() and box_on_screen(part, camera).has_point(point):
 				return one
 	return {}
 

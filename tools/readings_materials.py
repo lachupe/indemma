@@ -22,6 +22,7 @@ floor is the terrain shader's paving. This layer says, per room, what the readin
   rug       the quote of a rug the room's words name, on a carpet floor (RUG_WORDS): drawn as a rug prop (step 2)
   roof      what a roofed room's ceiling is built of, timber or stone (ARCH.26: RoomCeiling.ceiling_kind() reads it and
             no word): see roof_plan()
+  roof_stone  slate or dark_slate where a STONE_OVER sentence names slate or black/dark slate overhead (shares how.roof `named`)
   how       per field, the basis: stated, implied, lore, desc (a keyword in the room's own words), building (from a
             room of the same building), region (a guess the region or the area agrees with), and for a roof only: named (the
             room's own words put stone overhead: the elven and silvan ceiling layers of data/house_kit/ceilings.json
@@ -85,6 +86,7 @@ BUILDING_STEPS = 3
 CELLAR_NAME = re.compile(r'\b(?:cellar|basement|undercroft|beneath|underneath)\b', re.I)
 ROOF_WORDS = os.path.join(rr.ROOT, 'data', 'vocab', 'roof_words.json')
 ROOFS = ('timber', 'stone')
+ROOF_STONES = ('slate', 'dark_slate')
 # The roof (roof_plan()): how many rooms of its building a silent room asks, and how clearly its area's rooms must say
 # stone (at least AREA_STONE of them, AREA_LEAN times as many as say wood) for a silent room there to be vaulted.
 ROOF_ASKED = 12
@@ -185,6 +187,7 @@ MATERIAL_RX = [(k, _rx(p)) for k, p in MATERIAL_WORDS]
 FLOOR_RX = [(k, _rx(p)) for k, p in FLOOR_WORDS]
 GRAVEL_RX = dict(FLOOR_RX)['gravel']
 TONE_RX = [(k, _rx(p)) for k, p in TONES]
+NATURAL_RX = re.compile(r'\bnatural(?:ly)?\b')
 ROUGH_RX, HEWN_RX, DRESSED_RX = _rx(ROUGH), _rx(HEWN), _rx(DRESSED)
 RUG_RX = _rx(RUG_WORDS)
 NOT_WALLS_RX, WALLISH_RX, FLOORISH_RX = _rx(NOT_WALLS, True), _rx(WALLISH, True), _rx(FLOORISH, True)
@@ -239,6 +242,8 @@ def wall_kind(text, cave, finish='', under_rock=False):
         if hewn and not rough:
             return 'hewn_rock'
         return 'living_rock' if material == 'rock' or rough else 'hewn_rock'
+    if under_rock and NATURAL_RX.search(text):
+        return 'living_rock'
     if rough:
         return 'rough_stone'
     if hewn or under_rock:
@@ -558,11 +563,26 @@ def keep_guess(kind, family_of_region, area_majority):
     return (family_of_region and STONE_WALLS.get(kind) == family_of_region) or area_majority == kind
 
 
-def plan(mm, index, readings, region_masonry=None, area_region=None, place_masonry=None):
+def legend_spaces(path=None):
+    path = path or os.path.join(rr.ROOT, 'data', 'overlays', 'layout_hand.json')
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as handle:
+        spaces = json.load(handle).get('spaces') or {}
+    out = {}
+    for name, rec in spaces.items():
+        if isinstance(rec, dict) and rec.get('family') == 'legend':
+            for key in rec.get('rooms') or ():
+                out[str(key)] = name
+    return out
+
+
+def plan(mm, index, readings, region_masonry=None, area_region=None, place_masonry=None, legend_of=None):
     """(rooms, report): the layer's rooms by overlay key, and what was left out."""
     region_masonry = region_masonry or {}
     area_region = area_region or {}
     place_masonry = place_masonry or {}
+    legend_of = legend_of or {}
     key_of = {i: k for k, i in index.items()}
     count = collections.Counter()
     walls, floors, extra, walled = {}, {}, {}, {}
@@ -633,6 +653,7 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
     def building_walk(i, table, stated):
         seen, frontier, step, hit = {i}, [i], 0, None
         home = mm[i].get('area') or ''
+        origin_legend = legend_of.get(key_of.get(i))
         while frontier and step < BUILDING_STEPS and hit is None:
             step += 1
             nxt = []
@@ -640,6 +661,8 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
                 for d in rr.exit_dirs(mm[at]):
                     for t in mm[at]['exs'][d]:
                         if t in seen or t not in mm or not walled.get(t):
+                            continue
+                        if legend_of and legend_of.get(key_of.get(t)) != origin_legend:
                             continue
                         if d == 'd' and CELLAR_NAME.search(mm[t].get('name') or ''):
                             continue
@@ -705,10 +728,10 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
                 count['culture or state on a room with nothing built'] += 1
             continue
         extra[i] = (culture, state)
-    # A natural cave has the rock over it, no roof anybody built (FIX.482).
-    roofs = {i: roof for i, roof in roof_plan(mm, current, walls).items() if natural_cave(mm[i], current.get(i)) is None}
+    words = room_words()
+    roofs = {i: roof for i, roof in roof_plan(mm, current, walls, words).items() if natural_cave(mm[i], current.get(i)) is None}
     rooms = {}
-    kinds = {f: collections.Counter() for f in ('walls', 'floor', 'family', 'tone', 'culture', 'state', 'roof', 'how')}
+    kinds = {f: collections.Counter() for f in ('walls', 'floor', 'family', 'tone', 'culture', 'state', 'roof', 'roof_stone', 'how')}
     for i in sorted(set(walls) | set(floors) | {i for i, e in extra.items() if e[0] or e[1]} | set(roofs)):
         entry, how, evidence = {}, {}, []
         if i in walls:
@@ -747,12 +770,17 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
             entry['roof'] = kind
             how['roof'] = basis
             evidence.append('roof %s (%s, %s)' % (kind, basis, why))
+            if basis == 'named':
+                stone = roof_stone(joined_words(mm[i]), words)
+                if stone:
+                    entry['roof_stone'] = stone
+                    evidence.append('roof stone %s (its own words)' % stone)
         if not entry:
             continue
         entry['how'] = how
         entry['evidence'] = EVIDENCE + '; '.join(e.replace('\n', ' ') for e in evidence)
         rooms[key_of[i]] = {'materials': entry}
-        for f in ('walls', 'floor', 'family', 'tone', 'culture', 'state', 'roof'):
+        for f in ('walls', 'floor', 'family', 'tone', 'culture', 'state', 'roof', 'roof_stone'):
             if f in entry:
                 kinds[f][entry[f]] += 1
         for f, b in how.items():
@@ -878,7 +906,7 @@ def room_words():
     """The roof's word lists of data/vocab/roof_words.json (the lists RoomCeiling read until ARCH.26), compiled."""
     with open(ROOF_WORDS, encoding='utf-8') as handle:
         table = json.load(handle)
-    return {name: re.compile(table[name]) for name in ('TIMBER_WORDS', 'STONE_WORDS', 'STONE_OVER', 'STONE_GONE', 'STONE_BUILT', 'WOOD_BUILT')}
+    return {name: re.compile(table[name]) for name in ('TIMBER_WORDS', 'STONE_WORDS', 'STONE_OVER', 'STONE_GONE', 'SLATE_OVER', 'SLATE_DARK', 'STONE_BUILT', 'WOOD_BUILT')}
 
 
 def joined_words(room):
@@ -906,10 +934,23 @@ def roof_score(text, words):
     return 0
 
 
+def stone_overhead_sentences(text, words):
+    """The sentences that put stone overhead (STONE_OVER), leaving out any that say that roof is gone (STONE_GONE)."""
+    return [said for said in re.split('[.;!?]', text)
+            if words['STONE_OVER'].search(said) and not words['STONE_GONE'].search(said)]
+
+
 def stone_overhead(text, words):
     """Whether a sentence puts stone overhead (STONE_OVER), one that says that roof is gone apart (STONE_GONE)."""
-    return any(words['STONE_OVER'].search(said) and not words['STONE_GONE'].search(said)
-               for said in re.split('[.;!?]', text))
+    return bool(stone_overhead_sentences(text, words))
+
+
+def roof_stone(text, words):
+    """Which specific overhead stone a STONE_OVER sentence names: dark_slate, slate, or ""."""
+    sents = stone_overhead_sentences(text, words)
+    if not any(words['SLATE_OVER'].search(said) for said in sents):
+        return ''
+    return 'dark_slate' if any(words['SLATE_DARK'].search(said) for said in sents) else 'slate'
 
 
 def roof_said(text, words):
@@ -1057,7 +1098,8 @@ def main():
     if os.path.exists(PLACES):
         places = json.load(open(PLACES, encoding='utf-8')).get('rooms', {})
     stated = {key: str(row['masonry']) for key, row in places.items() if isinstance(row, dict) and row.get('masonry')}
-    rooms, report = plan(mm, index, rr.stored_readings([a.readings]), masonry, area_region, stated)
+    rooms, report = plan(mm, index, rr.stored_readings([a.readings]), masonry, area_region, stated,
+                         legend_spaces())
     print(json.dumps(report, ensure_ascii=False, indent=1))
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f:

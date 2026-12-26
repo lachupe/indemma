@@ -30,6 +30,7 @@ func run() -> void:
 	await small_floor()
 	await tight_floors()
 	await whole_deck()
+	await side_rock_obstacles()
 	await what_lies_there()
 	await faced_any_way()
 	await kind_areas()
@@ -701,6 +702,95 @@ func whole_deck() -> void:
 	view.queue_free()
 	await process_frame
 
+func pack_side_piece(x: float, y: float, z: float, w: float, h: float, edge_idx: int, mesh_idx: int) -> PackedByteArray:
+	var rec := PackedByteArray()
+	rec.resize(SidePieces.RECORD)
+	rec[0] = 0
+	rec[1] = 0x80
+	rec.encode_u16(2, clampi(int(roundf(x / SidePieces.TILE * 65535.0)), 0, 65535))
+	rec.encode_u16(4, clampi(int(roundf(y / SidePieces.TILE * 65535.0)), 0, 65535))
+	rec.encode_s16(6, int(roundf(z * 100.0)))
+	rec.encode_u16(8, 0)
+	rec.encode_u16(10, int(roundf(w * 100.0)))
+	rec.encode_u16(12, int(roundf(h * 100.0)))
+	rec[14] = 128
+	rec[15] = 128
+	rec[16] = 128
+	rec.encode_u32(17, edge_idx)
+	rec.encode_u16(SidePieces.MESH_AT, mesh_idx)
+	return rec
+
+func side_rock_obstacles() -> void:
+	var LayoutOrder := preload("res://tests/layout_order_smoke.gd")
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "0", Vector3i(1, 1, 0), "FIELD", {})
+	bake_made_up(map)
+	var meshes: Array[String] = ["rock", "tuft", "crown", "kit:wallkits/mannish/wall", "field_wall"]
+	var records := PackedByteArray()
+	records.append_array(pack_side_piece(18.0, 16.0, 0.0, 2.0, 1.8, 0, 0))
+	records.append_array(pack_side_piece(14.0, 16.0, 0.0, 1.0, 0.8, 0, 1))
+	records.append_array(pack_side_piece(16.0, 18.0, 0.0, 2.0, 2.0, 0, 2))
+	records.append_array(pack_side_piece(16.0, 14.0, 0.0, 4.0, 3.0, 0, 3))
+	records.append_array(pack_side_piece(16.0, 15.0, 0.0, 4.0, 1.5, 0, 4))
+	records.append_array(pack_side_piece(15.0, 16.0, 6.0, 2.0, 1.8, 0, 0))
+	var header: Dictionary = {
+		"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": meshes, "roles": ["core"],
+		"edges": ["0:east|"], "frames": [""], "tile": SidePieces.TILE,
+		"side_index": {"flags": [SidePieces.CLOSED], "shell": [0], "role_flags": [0], "tile_edges": [[0]], "walls": [-1], "layouts": [], "shapes": []},
+		"count": 6, "tiles": [[0, 0, 0, 6]],
+	}
+	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
+	var raw := PackedByteArray()
+	raw.append_array("SIDP".to_ascii_buffer())
+	raw.resize(8)
+	raw.encode_u32(4, text.size())
+	raw.append_array(text)
+	raw.append_array(records)
+	var pieces := SidePieces.new()
+	check(pieces.from_raw(raw), "synthetic side pieces read: " + pieces.reason)
+	BakedEdges.of(map).bake_pieces = pieces
+	var view := MapRoomView.new()
+	view.id = "0"
+	view._catalogue = map
+	view.position = Vector3(16.0, 0.0, -16.0)
+	root.add_child(view)
+	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
+	var taken_local: Array[Vector3] = FigureFloor.taken(view, view)
+	check(taken_local.size() == 1, "only the solid round side rock is an obstacle (%d)" % taken_local.size())
+	if taken_local.size() == 1:
+		check(Vector2(taken_local[0].x - 2.0, taken_local[0].y).length() < 0.05, "side rock local position matches (%s)" % taken_local[0])
+		check(absf(taken_local[0].z - 1.0) < 0.02, "side rock radius matches (%.2f)" % taken_local[0].z)
+	var taken_world: Array[Vector3] = FigureFloor.taken(view)
+	check(taken_world.size() == 1 and Vector2(taken_world[0].x - 18.0, taken_world[0].y + 16.0).length() < 0.05,
+		"side rock world position matches (%s)" % str(taken_world))
+	var none: Array[Vector3] = []
+	check(not FigureFloor.allows(view, Vector3(2.0, 0.0, 0.0), 0.6, taken_local, none), "figure cannot stand inside the side rock")
+	check(FigureFloor.allows(view, Vector3(-2.0, 0.0, 0.0), 0.6, taken_local, none), "figure may stand where only a tuft sits")
+	var occupants: RoomOccupants = RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.bind(room_of(NAMES))
+	occupants.ground_view = view
+	occupants.set_viewer(Vector3(16.0, 0.0, -16.0), Vector3(1.0, 0.0, 0.0), true, Rect2(8.0, -24.0, 16.0, 16.0), taken_world)
+	occupants.rebuild()
+	await process_frame
+	check(occupants.views.size() == NAMES.size(), "crowd stands around the side rock (%d)" % occupants.views.size())
+	var rock_clear: float = 1.0 + RoomOccupants.PROP_CLEARANCE - SLACK
+	for id: int in occupants.views:
+		var at: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
+		check(Vector2(at.x - 18.0, at.z + 16.0).length() >= rock_clear, "occupant %d stands clear of the side rock (%s)" % [id, at])
+	await close(occupants)
+	map.layout.ground_rows = null
+	map.layout.grounds["0"] = {"f": 0.0, "s": 0.75}
+	view.basis = RectIndex.size_basis(map.layout, "0")
+	var relief_world: Array[Vector3] = FigureFloor.taken(view)
+	check(relief_world.size() == 1 and Vector2(relief_world[0].x - 18.0, relief_world[0].y + 16.0).length() < 0.05
+		and absf(relief_world[0].z - 1.0) < 0.02, "relief-scaled room keeps side rock world position and radius (%s)" % str(relief_world))
+	var relief_local: Array[Vector3] = FigureFloor.taken(view, view)
+	check(relief_local.size() == 1 and Vector2(relief_local[0].x - 2.0 / 0.75, relief_local[0].y).length() < 0.05
+		and absf(relief_local[0].z - 1.0 / 0.75) < 0.02, "relief-scaled room scales side rock in room-local space (%s)" % str(relief_local))
+	view.queue_free()
+	await process_frame
+
 func what_lies_there() -> void:
 	var occupants: RoomOccupants = await stand(Floor.new("a room where something drops", 16.0, 16.0), Vector2(0.0, 1.0), false)
 	var before: Dictionary[int, Vector3] = by_id(occupants)
@@ -1063,6 +1153,7 @@ func battle_lines() -> void:
 	for from_eyes: bool in [false, true]:
 		await small_fight(places[0], from_eyes)
 		await charmed_beside_its_owner(places[0], from_eyes)
+		await sides_change_with_the_fight(places[0], from_eyes)
 		await strangers_and_the_company(places[0], from_eyes)
 		await two_of_one_side(places[0], from_eyes)
 		await bashing_the_third_of_three(places[0], from_eyes)
@@ -1494,6 +1585,11 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 		var kept: Dictionary[int, RoomOccupantsLine.Camp] = line.camps.duplicate()
 		fight.wait(0)
 		check(line.camps == kept, "%s: asked again, the same sides" % fight.where)
+		line.struck(fight.occupants, 251, 250)
+		fight.wait(RoomOccupantsLine.HOLD_MSEC + 1000)
+		line.refresh(fight.occupants)
+		check(line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(250) == RoomOccupantsLine.Camp.OURS,
+			"%s: the player leaves off, the two keep their sides: %d, %d" % [fight.where, line.camp_of(251), line.camp_of(250)])
 		await close(fight.occupants)
 		var mob := person(150, "a charmed warg", 151)
 		var ally := person(151, "a ranger", 150)
@@ -1504,6 +1600,87 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 		check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(150) == RoomOccupantsLine.Camp.THEIRS,
 			"%s: the ally on our half, the mob opposite: %d, %d" % [fight.where, line.camp_of(151), line.camp_of(150)])
 		await close(fight.occupants)
+		var owner := person(151, "a ranger", 251)
+		fight = await sided_fight(place, from_eyes, [owner, troll, orc] if troll_first else [orc, troll, owner],
+			"an ally and his troll against an orc, the player looks on, %s listed first" % ("the ally" if troll_first else "the orc"))
+		line = fight.occupants.line
+		check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(250) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
+			"%s: the troll stands with the ally: %d, %d, %d" % [fight.where, line.camp_of(151), line.camp_of(250), line.camp_of(251)])
+		fight.say(151, null)
+		fight.wait(RoomOccupantsLine.HOLD_MSEC + 1000)
+		line.refresh(fight.occupants)
+		check(line.camp_of(250) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
+			"%s: the ally leaves off, the troll stays: %d, %d" % [fight.where, line.camp_of(250), line.camp_of(251)])
+		await close(fight.occupants)
+
+func sides_change_with_the_fight(place: Place, from_eyes: bool) -> void:
+	var fight: Battle = await sided_fight(place, from_eyes, [person(151, "a ranger", 251), person(251, "an orc", 151), person(301, "a grey wolf", 151)],
+		"a wolf on an ally, then on the orc too, the player looks on")
+	var line: RoomOccupantsLine = fight.occupants.line
+	check(line.camp_of(301) == RoomOccupantsLine.Camp.THEIRS, "%s: the wolf stands opposite the ally first: %d" % [fight.where, line.camp_of(301)])
+	line.struck(fight.occupants, 251, 301)
+	check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(301) == RoomOccupantsLine.Camp.THIRD,
+		"%s: it attacks both, it stands on the flank: %d, %d, %d" % [fight.where, line.camp_of(151), line.camp_of(251), line.camp_of(301)])
+	await close(fight.occupants)
+	fight = await sided_fight(place, from_eyes, [person(151, "a ranger", 251), person(250, "a cave troll", 251), person(251, "an orc", 151)],
+		"a troll turns on its owner, the player looks on")
+	line = fight.occupants.line
+	check(line.camp_of(250) == RoomOccupantsLine.Camp.OURS, "%s: the troll stands with its owner first: %d" % [fight.where, line.camp_of(250)])
+	fight.say(250, 151)
+	fight.wait(0)
+	check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(250) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
+		"%s: the owner on our half, the troll and the orc opposite: %d, %d, %d" % [fight.where, line.camp_of(151), line.camp_of(250), line.camp_of(251)])
+	await close(fight.occupants)
+	fight = await sided_fight(place, from_eyes, [person(151, "a ranger", 251), person(251, "an orc", 151)], "both are marked the other way, the player looks on")
+	line = fight.occupants.line
+	line.sides = func(id: int) -> FriendRules.Whose:
+		return FriendRules.Whose.ENEMYS if id == 151 else (FriendRules.Whose.OURS if id == 251 else side_of(id))
+	line.forget_sides()
+	fight.wait(0)
+	check(line.camp_of(151) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(251) == RoomOccupantsLine.Camp.OURS,
+		"%s: they change sides at once: %d, %d" % [fight.where, line.camp_of(151), line.camp_of(251)])
+	await close(fight.occupants)
+	for owner: Array in [[], [person(151, "a ranger", 251)]]:
+		var whose: Dictionary[int, FriendRules.Whose] = {}
+		fight = await sided_fight(place, from_eyes, owner + [person(250, "a cave troll", 251), person(251, "an orc", 250)],
+			"names are lost and come back%s" % (", the owner fights too" if not owner.is_empty() else ""))
+		line = fight.occupants.line
+		line.sides = func(id: int) -> FriendRules.Whose: return whose[id] if whose.has(id) else side_of(id)
+		line.struck(fight.occupants, 251, YOU)
+		var rename: Callable = func(id: int, name: String, side: FriendRules.Whose) -> void:
+			whose[id] = side
+			fight.occupants.chars.apply_update({"id": id, "name": name})
+			fight.wait(1000)
+			check(line.camp_of(250) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
+				"%s: %d is now %s, the troll and the orc keep their sides: %d, %d" % [fight.where, id, name, line.camp_of(250), line.camp_of(251)])
+		rename.call(251, "someone", FriendRules.Whose.NOBODYS)
+		line.struck(fight.occupants, 251, 250)
+		rename.call(251, "an orc", FriendRules.Whose.ENEMYS)
+		rename.call(251, "someone", FriendRules.Whose.NOBODYS)
+		rename.call(250, "someone", FriendRules.Whose.NOBODYS)
+		rename.call(250, "a cave troll", FriendRules.Whose.ENEMYS)
+		rename.call(251, "an orc", FriendRules.Whose.ENEMYS)
+		await close(fight.occupants)
+	var marked: Dictionary[int, FriendRules.Whose] = {301: FriendRules.Whose.OURS}
+	fight = await sided_fight(place, from_eyes, [person(301, "a grey wolf", 302), person(302, "a brown bear", 301)], "a mark is set and taken back, the player looks on")
+	line = fight.occupants.line
+	line.sides = func(id: int) -> FriendRules.Whose: return marked[id] if marked.has(id) else side_of(id)
+	for word: Array in [[FriendRules.Whose.OURS, FriendRules.Whose.NOBODYS], [FriendRules.Whose.NOBODYS, FriendRules.Whose.OURS]]:
+		marked[301] = word[0]
+		marked[302] = word[1]
+		line.forget_sides()
+		fight.wait(0)
+		var friend: int = 301 if word[0] == FriendRules.Whose.OURS else 302
+		check(line.camp_of(friend) == RoomOccupantsLine.Camp.OURS and line.camp_of(603 - friend) == RoomOccupantsLine.Camp.THEIRS,
+			"%s: %d is the friend, the other stands opposite: %d, %d" % [fight.where, friend, line.camp_of(301), line.camp_of(302)])
+	await close(fight.occupants)
+	fight = await sided_fight(place, from_eyes, [person(151, "a ranger", 251), person(251, "an orc", 252), person(252, "an orc", 151)],
+		"two orcs on an ally hit each other, the player looks on")
+	line = fight.occupants.line
+	line.struck(fight.occupants, 151, 251)
+	check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(252) == RoomOccupantsLine.Camp.THIRD,
+		"%s: the lower id stays opposite, the other goes to the flank: %d, %d, %d" % [fight.where, line.camp_of(151), line.camp_of(251), line.camp_of(252)])
+	await close(fight.occupants)
 
 func strangers_and_the_company(place: Place, from_eyes: bool) -> void:
 	for wolf_first: bool in [true, false]:
@@ -1574,8 +1751,8 @@ func sides_from_friend_rules(place: Place) -> void:
 	var fight: Battle = await battle(place, false, crowd, "sides from FriendRules")
 	var chars: RoomChars = fight.occupants.chars
 	var line: RoomOccupantsLine = fight.occupants.line
+	line.clear()
 	line.sides = func(id: int) -> FriendRules.Whose: return friends.whose(chars, null, id)
-	line.forget_sides()
 	fight.wait(0)
 	for index: int in range(3):
 		check(line.camp_of(OURS_FROM + index) == RoomOccupantsLine.Camp.OURS, "%s: an elven ranger is on our half" % fight.where)
