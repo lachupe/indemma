@@ -22,7 +22,10 @@ NO_ICE = (
     "Two frozen mummies stand by the eastern wall.",
     "The men to the east look as if frozen in torment.",
     "Glaciers have formed in places hidden from the sun.",
-    "You are standing on a glacier.",
+    "A flat ridge overlooks a massive glacier to the east.",
+    "Far down the valley the glacier's retreat left the rocks bare.",
+    "The floor is strikingly devoid of ice.",
+    "It almost sounds like someone singing but it is ice in the voice.",
 )
 ICE = (
     "The cleft to the east is coated in ice.",
@@ -33,6 +36,12 @@ ICE = (
     "To the east the icy walls of the gorge close in.",
     "A frozen waterfall hangs on the eastern side.",
     "A massive glacier lies to the east.",
+    "You are standing on a glacier.",
+    "The world is encased in a permanent blanket of snow and ice.",
+    "The rocks are covered in a thin casing of ice.",
+    "This ice-covered ledge is buffeted by high winds.",
+    "Ice has formed along the ridge.",
+    "Sheer rock faces, marbled with ice-filled cracks, form towering edifices.",
 )
 
 

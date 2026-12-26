@@ -18,6 +18,7 @@ DENIED = (
     ("torch", "A sconce is on the wall although it contains no torch."),
     ("torch", "The hall is without torches."),
     ("torch", "The torches are long gone."),
+    ("ferns", "None of the ferns seen elsewhere in the forest has been able to grow here."),
     ("torch", "There is not a single torch here."),
     ("torch", "There are no windows, braziers or torches."),
     ("torch", "Gone are the torches of old."),
@@ -38,6 +39,7 @@ SAID = (
     ("torch", "It is not far from the torch by the gate."),
     ("torch", "No wind stirs the flames of the torches."),
     ("torch", "When the torches are gone the hall will be dark."),
+    ("torch", "None of the torches are lit."),
     ("flowers", "Not barren of small flowers, the meadow hums."),
     ("flowers", "No trouble growing where other flowers would have a hard time."),
     ("rubble", "The walls are bare of dirt and rubble, except for one corner."),
@@ -49,7 +51,7 @@ SAID = (
     ("mushrooms", "There are no large fungi here."),
 )
 MENTION = {"torch": "torch", "flowers": "flower", "rubble": "rubble", "shelf": "book", "mushrooms": "fung", "stumps": "stump",
-           "columns": "column", "trees": "tree"}
+           "columns": "column", "trees": "tree", "ferns": "fern"}
 
 
 def mention(kind, text):

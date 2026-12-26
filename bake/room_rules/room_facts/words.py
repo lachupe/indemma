@@ -164,6 +164,8 @@ def denied(text, start, end):
         return False
     if rx("denial.GONE_AFTER").match(text, end) and not rx("denial.ONLY_WHILE").search(before):
         return True
+    if rx("denial.NONE_OF").search(before) and rx("denial.NOT_HERE").match(text, end):
+        return True
     said = None
     for said in rx("denial.NEGATOR").finditer(before):
         pass
