@@ -70,8 +70,6 @@ was offered text: "I also make an update recompile only the shaders it changed".
 ## Handoff / resume
 
 Updated: 2026-12-26
-Branch @ 59157ce44f (holds PERF.225 @ 21aa91c91a): 8 of the nine shader smokes pass on the test machine and
-pipeline_cache_smoke skips headless; its @mobile run passed at 807a7c6928 (only shader_warmup_smoke changed since). Red on the
-old code was shown with the smokes as they stood at 55ed27f51f. Its updated-shader check now reads `left_for_later()`
-instead of the private list.
-Next action: review of the changes since 55ed27f51f, then the laptop run; ADR 0561 lands with it.
+Branch fix/shader-release-1226-c @ 50ca7aceb0 (with PERF.225 and FIX.1830). Smokes as PERF.225's record says.
+Third review: land, on one branch. ADR 0561 lands with it.
+Next action: the laptop proof (storage topic performance-check-1226, prove-225/run.sh 226). Not handed over until then.

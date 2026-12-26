@@ -32,7 +32,8 @@ Constraints: ADR 0478 (the stamp only over a saved cache, FIX.1009), FIX.190 (a 
 ## Acceptance
 
 - Once the world is shown the engine's save chunk is never reached, whether or not the start has settled.
-- A held start saves once before the world is shown; no save is asked for between that and the quit.
+- A held start saves once before the world is shown; no save is asked for between that and the quit. The exception: a pass
+  that showed nothing made no pipeline and asks for no save. `--pipeline-cache-chunk` has no effect once the world is shown.
 - A save counts only when the file changed and is whole; an unconfirmed one writes no stamp and no "saved" line. A save
   that starts late is waited for.
 - A quit with no pipeline asked for since the last confirmed save asks for none and waits for nothing.
@@ -54,8 +55,7 @@ Review of 1b47d51833 (2026-12-26, hold): F1-F7 and F9 fixed, F8 stated in world-
   nothing new therefore waits for a write that does not come. F3 as written is met only for a quit with no pipeline asked
   since the last confirmed save.
 - A save the engine skips because another runs is covered by the 10 s wait before the ask, not by a proof.
-- FIX.1830 (fix/agy-e-batch @ 29505615b4) lands first. One textual conflict, in pipeline_cache_seal.gd's constants: keep
-  its VULKAN_MAGIC and VULKAN_HEADER_BYTES from QuitExit and this branch's QUIET_MS = 10000.
+- FIX.1830 lands with this branch (the coordinator, board 4b8cde5a782e, 2026-12-26).
 - Unverified until a live run: that the new pipeline of the held save adds a cache entry on Intel, and that the file is
   accepted by the next start.
 
@@ -87,10 +87,9 @@ Delta review of 76d3e904d4: H1 and H2 fixed. Known limits:
 ## Handoff / resume
 
 Updated: 2026-12-26
-Branch @ 21aa91c91a: on the test machine 8 of the nine shader smokes pass and pipeline_cache_smoke skips headless;
-pipeline_cache_smoke@mobile passed at 94c79cf453 (only shader_warmup_smoke changed since). Red on the old code was shown with
-the smokes as they stood at 54b15c8266. The PERF.225 failures found at 54b15c8266 were one game difference (an empty pass
-held for the save, fixed by moving PERF.226's `shown > 0` here) and test fakes or state that did not match a save made
-only at the quit.
-Next action: review of the changes since 54b15c8266, then the two-start run on the laptop
-(storage topic performance-check-1226, prove-225/run.sh).
+Branch fix/shader-release-1226-c @ 50ca7aceb0 (PERF.225, PERF.226, FIX.1830; the 64 MB hold chunk is
+`PipelineCacheSeal.HOLD_MB`, project.godot as on main). Test machine: 8 of the nine shader smokes pass and
+pipeline_cache_smoke skips headless; pipeline_cache_smoke@mobile and tests/test_pipeline_cache_check.py pass. The check that
+a shown world's chunk is not raised again is red without the guard.
+Third review: land, on one branch (storage topic performance-check-1226, review-225c.md).
+Next action: the laptop proof (same topic, prove-225/run.sh). Not handed over until then.
