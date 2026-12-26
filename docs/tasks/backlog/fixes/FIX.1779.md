@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "prop_footprint_smoke"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225k@f66f798a0d"
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe"
 worktree: "mume3d-bf-1776"
-stage_note: "reviewed LAND, merged on the next joint branch, not handed over"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@f66f798a0d", "started": "2026-12-26T08:30:22Z"}
+stage_note: "Joint branch 1225k, needs a bake; gate on the rented machine at 768c04e4bc: 21 of 21 Godot tests, Python red only test_look_ahead (bwrap)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe", "started": "2026-12-26T16:30:11Z"}
 ---
 
 # FIX.1779 — 58 rooms outside burned land name a lying tree in their words and draw none
