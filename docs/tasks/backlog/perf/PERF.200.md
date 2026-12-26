@@ -11,9 +11,10 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "test_fact_owners.py"
 deep_check: "graphics_settings_smoke"
 implementers: ["Shader", "fbdd83b1-4529-51e6-b165-46e239402316"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/200-207-switch-warm-1226"
 worktree: "mume3d-216-p2"
+stage_note: "At eca043cb2fcbbc8a91a2f06d929839a24a06fc57: landing gate passed; reviewed LAND at e4ee935814, then one variable renamed. No bake."
 assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "Shader", "machine": "archalpha", "worktree": "mume3d-216-p2", "branch": "perf/200-207-switch-warm-1226", "started": "2026-12-26T04:17:40Z"}
 ---
 
