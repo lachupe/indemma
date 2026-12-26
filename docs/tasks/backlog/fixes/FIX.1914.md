@@ -68,3 +68,7 @@ From FIX.1893's worker (storage/topics/bugfixing-1224b/1782-findings.md): bake/s
 - remaining: side bake not run, so no picture; whether reeds look right at 15558|15607
 - source: bugfix-1226/review.md, round 2
 - recorded_by: 5e341e68-4e1d-42c8-b985-b59ab043149b
+
+## Note 2026-12-27
+
+Cured and reviewed (land) at a5d8d52e37. Side composer on the committed bake, before and after: sides with ice 117 to 33, none gained, no side lost its blocker. Of the 103: 31 keep ice, 63 get another blocker, 9 had none before. Needs the side bake to be seen. Open: 15558 west / 15607 east now gets reed_bed.
