@@ -161,6 +161,10 @@ func run() -> void:
 		var ground_before: String = world.ground_name
 		button.pressed.emit()
 		check(popup.visible, "a click on %s opens its list" % part[1])
+		var at: Rect2 = button.get_global_rect()
+		var list := Rect2(Vector2(popup.position), Vector2(popup.size))
+		check(list.position.x <= at.end.x and list.end.x >= at.position.x and absf(list.position.y - at.end.y) <= 2.0,
+			"the list of %s stands at its button: %s, button %s" % [part[1], list, at])
 		check(ticked(popup).size() == 1, "with the present entry ticked: %s" % [ticked(popup)])
 		check(world.sky == sky_before and world.ground_name == ground_before and absf(clock.hour - time_before) < 1.0,
 			"and changes nothing by itself")

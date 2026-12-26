@@ -2,8 +2,9 @@
 # without # goes to MUME, a #command is the client's. This file is the system level: always read, under the player's
 # core.txt and the character's file, which win. Every key the game reacts to is here, and each can be rebound.
 #
-# The keyboard's two sides (FEAT.780): the left is for what is urgent (walking, flee, escape, and F1 for the kill), the
-# right for calm moments (look, score, stat, exits, the prompts, communications, the moods).
+# The keyboard's two sides (FEAT.780): the left is for what is urgent (walking, escape, and F1 for the kill) and for
+# look on F, the spacebar flees, and the right is for calm moments (score, stat, exits, the prompts, communications,
+# the moods).
 # Which modifier does what (FEAT.670): a plain letter acts, Alt with a letter is its alternative (the ghost's look
 # ahead, the stat beside the sheet), Ctrl with a letter takes the fuller form (Ctrl+H the whole mood list, Ctrl+J the
 # whole spellcasting list, Ctrl+W the wimpy, Ctrl+L the view). The keypad is a direction pad whose modifiers pick the
@@ -49,7 +50,6 @@
 #bind Ctrl+Shift+Keypad 6=escape east
 #bind Ctrl+Shift+Keypad 7=escape up
 #bind Ctrl+Shift+Keypad 1=escape down
-#bind F=flee
 #bind Shift+F=escape
 #bind Keypad 0=flee
 #bind Shift+Keypad 0=flee
@@ -60,8 +60,8 @@
 #bind hold:Space=#aim flee
 #bind Keypad 9=look
 #bind Keypad Period=score
-# The same without a keypad, in calm moments: look, score, the exits (as keypad 5 shows them).
-#bind L=look
+# The same without a keypad: F looks, beside the walking keys; score and the exits (as keypad 5 shows them) in calm moments.
+#bind F=look
 #bind C=score
 #bind Z=#peek exits
 # Doors: Ctrl with a keypad direction opens, Alt closes, Shift sets $door, by the door's word ($map.door.DIR: the
@@ -209,7 +209,7 @@
 # opens; -pick= puts a box first whose options are a variable's list ($tellers: who told you something, newest first),
 # Up and Down stepping through them.
 #bind T=#prompt -pick=tellers tell: tell $0
-#bind R=#prompt -pick=tellers -value=$tell tell: tell $0
+#bind R=#prompt -pick=tellers -value=$tell reply: tell $0
 #bind G=#prompt gtell: tell group $0
 #bind N=#prompt narrate: narrate $0
 #bind Y=#prompt -value=$target target: #var target=$0

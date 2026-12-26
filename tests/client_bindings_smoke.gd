@@ -160,12 +160,12 @@ func position_keys() -> void:
 	resolver.lay([by_symbol])
 	check(resolver.command_for(InputBindings.PLAY, at_position(KEY_SECTION)) == "look", "the player's binding of what it types wins")
 	var by_place := InputProfile.new()
-	check(by_place.read_text("#bind Physical L=score", "own").is_empty(), "a player binds by position")
+	check(by_place.read_text("#bind Physical F=score", "own").is_empty(), "a player binds by position")
 	resolver.lay([by_place])
-	var l := InputEventKey.new()
-	l.physical_keycode = KEY_L
-	l.keycode = KEY_L
-	check(resolver.command_for(InputBindings.PLAY, l) == "score", "the player's binding by position wins over a shipped letter")
+	var f := InputEventKey.new()
+	f.physical_keycode = KEY_F
+	f.keycode = KEY_F
+	check(resolver.command_for(InputBindings.PLAY, f) == "score", "the player's binding by position wins over a shipped letter")
 
 func language() -> void:
 	var engine := CommandEngine.new()
