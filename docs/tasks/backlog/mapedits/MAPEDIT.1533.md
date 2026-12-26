@@ -150,3 +150,7 @@ The user, 2026-12-25, asked "shall I build Bree's icon as the hillside town, wit
 ## Note 2026-12-25
 
 Checked 2026-12-25: both asks (smaller dike, north side joined to the hill) are already in the open branches feat/city-miniatures-1224 @ b9b4c7ec58 (ditch west/south/east only, 0.13 deep) and feat/bree-small-from-town-1225; needs their landing and a bake. The 25 Dec decision removed the east bridge, so the acceptance line 'east (bridged)' is out of date.
+
+## Checked again, 2026-12-26
+
+integration/seven-towns-1226 @ a2f00178f5 holds both asks in gem.bree: ditch 0.13 deep (2.2 on main) on west, south and east only, and the hedge open on the north where the model's ground climbs into Bree-hill. Needs that branch's landing and its bake; not yet seen in the game.
