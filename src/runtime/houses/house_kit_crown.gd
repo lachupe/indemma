@@ -543,9 +543,11 @@ static func _crown_material(kind: String, colour: String) -> Material:
 	if kind == "turf":
 		return turf_material()
 	var mat := HouseScans.material_for(kind, colour)
-	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
+	var entry := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
+	if TypedRead.flag(entry, "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
-	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "own_grain") and mat is ShaderMaterial:
+		(mat as ShaderMaterial).set_shader_parameter("course_height", TypedRead.num(entry, "course_height"))
+	if TypedRead.flag(entry, "own_grain") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("own_grain", true)
 	return mat
 

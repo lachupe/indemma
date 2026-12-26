@@ -38,8 +38,13 @@ uniform bool piece_turns = false;
 uniform vec2 blocks = vec2(0.0);
 #endif
 
+global uniform int house_detail;
 uniform bool roof_courses = false;
+uniform float course_height = 0.0;
 uniform bool own_grain = false;
+uniform float wear_foot = 0.0;
+uniform float wear_moss = 0.0;
+uniform float wear_soot = 0.0;
 varying vec3 course_position;
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -63,6 +68,9 @@ vec2 hs_way(vec2 v, bool turned) {
 }
 
 vec2 hs_pom(vec2 uv, vec2 dir, float depth, float slice_index) {
+	if (depth <= 0.0) {
+		return uv;
+	}
 	vec2 cur = uv;
 	for (int i = 0; i < 4; i++) {
 		float h = 1.0 - texture(albedo_height, vec3(cur, slice_index)).a;
@@ -106,6 +114,19 @@ float hs_micro(vec3 p) {
 float hs_whole_courses(float v) {
 	float row = fract(v);
 	return floor(v) + (row > 0.96 ? mix(0.96, 0.992, (row - 0.96) / 0.04) : row);
+}
+
+vec3 hs_laid(vec2 at, float wash, float runnel, float macro) {
+	float fall = (at.y + 0.42 * wash + 0.13 * runnel) / course_height;
+	float row = floor(fall);
+	float along = fall - row;
+	float blur = fwidth(at.y) / course_height;
+	float seen = 1.0 - smoothstep(0.35, 0.9, blur);
+	float bundle = hs_noise(vec2(at.x * 2.7 + row * 5.37, row));
+	float under = (1.0 - smoothstep(0.0, 0.34 + blur, along)) * smoothstep(0.05, 0.75, bundle);
+	float tone = 1.06 + seen * (0.09 * smoothstep(0.5, 1.0, along) - 0.32 * under + 0.24 * (bundle - 0.5));
+	float old = smoothstep(0.35, 0.75, (1.0 - macro) * 0.65 + mix(0.5, bundle, seen) * 0.35);
+	return mix(vec3(1.05, 1.02, 0.96), vec3(0.76, 0.78, 0.76), old) * tone;
 }
 
 void fragment() {
@@ -174,7 +195,8 @@ void fragment() {
 #endif
 	vec3 p = at_grain / scale_m;
 	float ndv = abs(dot(view_w, n));
-	float pdepth = clamp(0.036 * strength, 0.0, 0.055) * smoothstep(0.15, 0.55, ndv) / max(ndv, 0.35);
+	float tier_strength = house_detail >= 1 ? strength * 1.35 : strength;
+	float pdepth = house_detail >= 1 ? clamp(0.036 * tier_strength, 0.0, 0.055) * smoothstep(0.15, 0.55, ndv) / max(ndv, 0.35) : 0.0;
 	vec4 a;
 	vec4 m;
 	vec3 bent;
@@ -193,7 +215,7 @@ void fragment() {
 		at.y = whole_fall ? hs_whole_courses(at.y) : at.y;
 		a = texture(albedo_height, vec3(at, slice_index));
 		m = texture(normal_rough, vec3(at, slice_index));
-		vec3 detail = hs_unpack(m, strength);
+		vec3 detail = hs_unpack(m, tier_strength);
 		bent = normalize(eave * detail.x - down * detail.y + n * detail.z);
 	} else if (own_grain) {
 		vec2 uv = UV.yx / scale_m;
@@ -209,7 +231,7 @@ void fragment() {
 		vec2 at = hs_pom(uv, vec2(dot(view_w, across), dot(view_w, along_grain)), pdepth, slice_index);
 		a = textureGrad(albedo_height, vec3(at, slice_index), turn_x, turn_y);
 		m = textureGrad(normal_rough, vec3(at, slice_index), turn_x, turn_y);
-		vec3 detail = hs_unpack(m, strength);
+		vec3 detail = hs_unpack(m, tier_strength);
 		bent = normalize(across * detail.x - along_grain * detail.y + n * detail.z);
 	} else {
 		vec2 ux = hs_pom(hs_way(vec2(p.z * sign(n.x), -p.y), turned), hs_way(vec2(view_w.z * sign(n.x), -view_w.y), turned), pdepth, slice_index);
@@ -223,9 +245,9 @@ void fragment() {
 		vec4 nz = texture(normal_rough, vec3(uz, slice_index));
 		a = ax * w.x + ay * w.y + az * w.z;
 		m = nx * w.x + ny * w.y + nz * w.z;
-		vec3 tx = hs_unpack(nx, strength);
-		vec3 ty = hs_unpack(ny, strength);
-		vec3 tz = hs_unpack(nz, strength);
+		vec3 tx = hs_unpack(nx, tier_strength);
+		vec3 ty = hs_unpack(ny, tier_strength);
+		vec3 tz = hs_unpack(nz, tier_strength);
 		if (turned) {
 			tx.xy = -tx.yx;
 			ty.xy = -ty.yx;
@@ -294,8 +316,6 @@ void fragment() {
 	}
 	if (exterior && facing > 0.5) {
 		float rain = hs_noise(world_position.xz * 2.4 + vec2(0.0, 7.0));
-		// Follow the sampled plank relief so worn paint and shadow stay
-		// registered with the timber, including at oblique viewing angles.
 		if (plank_siding && UV2.x >= -0.5 && !boards) {
 			float seam = 1.0 - smoothstep(0.12, 0.54, a.a);
 			float wear = smoothstep(0.53, 0.83, rain * 0.45 + micro * 0.55);
@@ -317,10 +337,38 @@ void fragment() {
 		colour *= mix(vec3(1.0), vec3(0.53, 0.63, 0.57), damp);
 		colour *= 0.82 + 0.37 * wash + 0.25 * crest;
 		roughness += 0.12 * crest - 0.24 * damp;
+		if (course_height > 0.0) {
+			colour *= hs_laid(courses, wash, runnel, macro);
+		}
 	} else if (roof_courses && UV2.x < -0.5) {
 		float spread = max(fwidth(UV2.y), 0.001);
 		float tie = 1.0 - smoothstep(0.02, 0.055 + spread, abs(fract(UV2.y) - 0.5));
 		colour *= 1.14 - 0.73 * tie * 0.055 / (0.055 + spread);
+	}
+	if (house_detail >= 2) {
+#ifndef HOUSE_WALL
+		if (wear_foot > 0.0 && abs(n.y) < 0.45) {
+			float splash = 1.0 - smoothstep(0.05, 0.72 + 0.55 * macro, course_position.y);
+			float grime = splash * (0.55 + 0.45 * micro) * wear_foot;
+			colour *= mix(vec3(1.0), vec3(0.38, 0.36, 0.29), grime);
+			float foot_moss = smoothstep(0.34, 0.68, macro * 0.55 + micro * 0.45) * (1.0 - smoothstep(0.02, 0.62, course_position.y)) * wear_foot;
+			colour = mix(colour, vec3(0.15, 0.20, 0.08) * (0.65 + 0.7 * micro), foot_moss * 0.68);
+			roughness += 0.06 * foot_moss - 0.12 * grime;
+		}
+#endif
+		if (wear_moss > 0.0 && n.y > 0.15) {
+			float slope_band = pitch ? (1.0 - smoothstep(0.05, 1.4 + 0.8 * macro, UV2.x)) : (1.0 - smoothstep(2.2, 4.9 + 0.9 * macro, course_position.y));
+			float shade_side = clamp(0.84 - 0.22 * n.z, 0.58, 1.0);
+			float moss = smoothstep(0.30, 0.66, macro * 0.65 + micro * 0.35) * slope_band * shade_side * wear_moss;
+			colour = mix(colour, vec3(0.16, 0.23, 0.08) * (0.6 + 0.8 * micro), moss * 0.78);
+			colour *= mix(vec3(1.0), vec3(0.76, 0.74, 0.66), slope_band * (0.3 + 0.4 * micro) * wear_moss);
+			roughness += 0.08 * moss;
+		}
+		if (own_grain && wear_soot > 0.0) {
+			float crown = smoothstep(3.8, 5.1 - 0.45 * macro, course_position.y) * (0.65 + 0.35 * micro) * wear_soot;
+			colour = mix(colour, vec3(0.09, 0.085, 0.08), crown * 0.84);
+			roughness += 0.12 * crown;
+		}
 	}
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
 	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
@@ -334,8 +382,6 @@ void fragment() {
 	if (UV2.x < -1.5) {
 		float outside = step(0.5, dot(n, outer_normal));
 		float reflection = pow(1.0 - ndv, 3.0);
-		// Six panes share the wall material. Their channel stores the row
-		// and column, so the sky brightens higher panes across bay seams.
 		float pane = round(max(0.0, -UV2.x - 2.0) * 8.0);
 		float sky = 0.62 + 0.32 * floor(pane * 0.5) + 0.09 * mod(pane, 2.0);
 		vec3 daylight = vec3(0.34, 0.46, 0.56) * (1.0 - night_glow) * sky;
