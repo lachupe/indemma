@@ -774,15 +774,16 @@ def build_parts(data: dict, lod: int, great: bool = False) -> list[tuple[str, Me
         trunk = part("trunk:" + tree.name)
         if lod == 0:
             mallorns.bole(trunk, tree, 12 if tree.great else 9, mallorns.BOLE if tree.great else mallorns.BOLE[::2])
-            if tree.great:
-                mallorns.limbs(trunk, tree)
+            mallorns.branches(trunk, tree)
             mallorns.crown(part("crown:" + tree.name), tree)
         elif lod == 1:
-            mallorns.bole(trunk, tree, 7 if tree.great else 4, (mallorns.BOLE[0], mallorns.BOLE[1], mallorns.BOLE[5]) if tree.great else (mallorns.BOLE[0], mallorns.BOLE[4]))
-            mallorns.crown_shell(part("crown:" + tree.name), tree)
+            mallorns.bole(trunk, tree, 7 if tree.great else 4, (mallorns.BOLE[0], mallorns.BOLE[1], mallorns.BOLE[6]) if tree.great else (mallorns.BOLE[0], mallorns.BOLE[6]))
+            if tree.great:
+                mallorns.plain_branches(trunk, tree)
+            mallorns.crown_tiers(part("crown:" + tree.name), tree)
         else:
             if tree.great:
-                mallorns.bole(trunk, tree, 3, (mallorns.BOLE[1], mallorns.BOLE[5]))
+                mallorns.bole(trunk, tree, 3, (mallorns.BOLE[1], mallorns.BOLE[6]))
             mallorns.far_crown(part("crown:" + tree.name), tree)
         if lod < 2 and (tree.flets or tree.stair):
             add_flets(part("flets:" + tree.name), data, tree, lod)

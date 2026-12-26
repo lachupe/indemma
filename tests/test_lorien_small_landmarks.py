@@ -205,14 +205,42 @@ class LorienMiniatureLandmarks(unittest.TestCase):
                 self.assertGreater(low.mean(), high.mean())
 
     @unittest.skipUnless(BAKED, "no baked frame land")
-    def test_crowns_are_layered_and_uneven(self):
-        for tree in trees_of():
-            leaves = np.array([p for corners, _, _ in tree.leaves for p in corners])
-            heights = np.linspace(tree.low, mallorns.TALL, 7)
-            widest = [np.hypot(*leaves[(leaves[:, 1] >= a) & (leaves[:, 1] <= b)][:, (0, 2)].T).max() for a, b in pairwise(heights)]
-            self.assertGreater(max(widest[:3]), 1.3 * widest[-1], tree.name)
-            rim = tree.envelope(12, [tree.raised(27.0)], 4.0)[0]
-            self.assertGreater(rim.max() - rim.min(), 0.08 * rim.mean(), tree.name)
+    def test_crowns_are_ragged_tiers_with_gaps_light_above_and_dark_below(self):
+        for great in (False, True):
+            for lod in (0, 1):
+                drawn = dict(parts_of(lod, great))
+                shapes = []
+                for tree in trees_of(great):
+                    crown = drawn["crown:" + tree.name]
+                    tris, tones = standing(crown), np.asarray(crown.cols, float)[:, :3][np.asarray(crown.indices).reshape(-1, 3)].mean(axis=(1, 2))
+                    normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+                    lifted = normals[:, 1] / np.linalg.norm(normals, axis=1)
+                    self.assertGreater(tones[lifted > 0.3].mean(), 1.3 * tones[lifted < -0.3].mean(), (lod, tree.name))
+                    middle = np.array([tree.spot[0], 0.0, tree.spot[1]])
+                    reach = np.hypot(*(tris - middle)[:, :, (0, 2)].reshape(-1, 2).T).max()
+                    layers, open_air, tall = [], [], tree.top - tris[:, :, 1].min()
+                    for x, z in np.random.default_rng(3).uniform(-reach, reach, (400, 2)) + tree.spot:
+                        corners = tris[:, :, (0, 2)] - (x, z)
+                        cross = [corners[:, k, 0] * corners[:, (k + 1) % 3, 1] - corners[:, k, 1] * corners[:, (k + 1) % 3, 0] for k in range(3)]
+                        total = sum(cross)
+                        hit = (np.all(np.array(cross) > 0, axis=0) | np.all(np.array(cross) < 0, axis=0)) & (np.abs(total) > 1e-9)
+                        if not hit.any():
+                            continue
+                        heights = sum(np.array(cross[k])[hit] * tris[hit, (k + 2) % 3, 1] for k in range(3)) / total[hit]
+                        order = np.argsort(heights)
+                        heights, up = heights[order], lifted[hit][order] > 0
+                        gaps = [high - low for low, high, under, over in zip(heights, heights[1:], up, up[1:], strict=False) if under and not over]
+                        layers.append(1 + sum(gap > 0.03 * tall for gap in gaps))
+                        open_air.append(sum(gaps) / tall)
+                    self.assertGreater(np.mean(layers), 1.3, (lod, tree.name))
+                    self.assertGreater(np.mean(open_air), 0.08, (lod, tree.name))
+                    turns = np.arctan2(tris[:, :, 2] - tree.spot[1], tris[:, :, 0] - tree.spot[0]).ravel()
+                    far = np.hypot(tris[:, :, 0] - tree.spot[0], tris[:, :, 2] - tree.spot[1]).ravel()
+                    sector = ((turns + np.pi) / (2 * np.pi) * 12).astype(int) % 12
+                    rim = np.array([far[sector == k].max() if (sector == k).any() else 0.0 for k in range(12)])
+                    self.assertGreater(rim.max() - rim.min(), 0.2 * rim.mean(), (lod, tree.name))
+                    shapes.append(tuple(np.round(rim / rim.mean(), 2)))
+                self.assertEqual(len(set(shapes)), len(shapes))
 
     @unittest.skipUnless(BAKED, "no baked frame land")
     def test_flets_hang_where_the_city_has_them(self):

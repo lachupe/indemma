@@ -6,21 +6,21 @@ from itertools import pairwise
 
 import numpy as np
 
-from tools.house_lab.small_greenery import BARK_SHADES, blob, limb, smooth_mesh
+from tools.house_lab.small_greenery import BARK_SHADES, limb, smooth_mesh
 
 TALL = 48.0
 BOLE = ((0.0, 4.7), (1.5, 3.4), (4.5, 2.95), (12.0, 2.65), (22.0, 2.4), (32.0, 1.7), (40.0, 0.8))
 ROOTS, ROOT_OUT = 5, 0.26
 CROWN_FROM, CROWN_OVER_UPPER = 20.5, 27.5
-CROWN = ((27.0, 9.6, 6.3, 4.3, 6), (34.0, 6.6, 6.0, 4.4, 5), (40.6, 3.3, 5.0, 4.0, 3), (43.4, 0.0, 4.2, 4.6, 1))
-GROVE_CROWN = ((27.5, 8.4, 7.4, 5.2, 4), (36.0, 4.8, 6.6, 5.0, 3), (43.0, 0.0, 5.4, 5.0, 1))
-SHELL_SIDES = ((12, 6), (8, 4))
-FAR_LOW, FAR_HIGH = 25.0, 41.0
+TIERS = ((25.0, 10.4, 7.8, 1.2, 4), (32.0, 13.0, 7.8, 1.25, 4), (38.8, 10.8, 7.2, 1.25, 3), (44.8, 4.2, 7.4, 1.4, 2))
+GROVE_TIERS = ((26.5, 8.0, 8.2, 1.5, 3), (35.5, 7.4, 7.8, 1.5, 2), (44.0, 1.6, 8.0, 1.8, 1))
+RIM, GROVE_RIM = 14, 10
+FAR_TIERS = ((0.12, 0.60, 0.94), (0.56, 1.0, 0.94))
 DECK_HALF, DECK_CUT, DECK_THICK = 7.9, 3.0, 0.55
 ARMS = ((10.6, 4.2, -5.2), (4.2, 10.6, -5.8))
 RAIL_TALL = {"low": 1.35, "chain": 1.25, "screen": 2.6}
 LANDING = 6.4
-LEAF_SHADES = (0.70, 0.86, 1.0, 1.08)
+LEAF_TOP, LEAF_MID, LEAF_RIM, LEAF_UNDER = 1.10, 1.0, 0.88, 0.58
 SILVER = np.array([0.74, 0.76, 0.73])
 LIMB = np.array([0.66, 0.67, 0.63])
 DECK = np.array([0.80, 0.76, 0.66])
@@ -43,7 +43,7 @@ class Tree:
     def __init__(self, name: str, spot: np.ndarray, floor: float, foot: float, wide: float, upright: float, leaf: np.ndarray, great: bool, low: float) -> None:
         self.name, self.spot, self.floor, self.foot = name, np.asarray(spot, float), floor, foot
         self.wide, self.upright, self.leaf, self.great, self.low = wide, upright, leaf, great, low
-        self.lobes = self.crown_lobes()
+        self.pads = self.crown_pads()
         self.leaves = self.crown_leaves()
 
     def at(self, x: float, y: float, z: float) -> np.ndarray:
@@ -56,38 +56,32 @@ class Tree:
     def raised(self, y: float) -> float:
         return self.low + (y - CROWN_FROM) * (TALL - self.low) / (TALL - CROWN_FROM)
 
-    def crown_lobes(self) -> list[tuple]:
+    def crown_pads(self) -> list[dict]:
         rng = random.Random("small-mallorn|" + self.name)
+        lean = rng.uniform(0.0, math.tau)
         out = []
-        for y, ring, reach, half, count in CROWN if self.great else GROVE_CROWN:
+        for tier, (y, ring, reach, thick, count) in enumerate(TIERS if self.great else GROVE_TIERS):
             first = rng.uniform(0.0, math.tau)
-            squeeze = (TALL - self.low) / (TALL - CROWN_FROM)
             for k in range(count):
-                turn = first + math.tau * (k + rng.uniform(-0.22, 0.22)) / count
-                far, size = ring * rng.uniform(0.84, 1.12), reach * rng.uniform(0.84, 1.10)
-                middle = self.raised(y + (rng.uniform(-1.3, 1.3) if ring else 0.0))
-                out.append((np.array([far * math.cos(turn), middle, far * math.sin(turn)]), np.array([size, half * squeeze * rng.uniform(0.9, 1.08), size]), rng.uniform(0.94, 1.05)))
+                turn = first + math.tau * (k + rng.uniform(-0.24, 0.24)) / count
+                far = ring * rng.uniform(0.80, 1.16) * (1.0 + 0.10 * math.cos(turn - lean))
+                size = reach * rng.uniform(0.78, 1.20)
+                middle = np.array([far * math.cos(turn), self.raised(y + rng.uniform(-1.5, 1.5)), far * math.sin(turn)])
+                out.append({"tier": tier, "at": middle, "turn": turn, "tilt": (rng.uniform(-0.20, 0.06), rng.uniform(-0.12, 0.12)), "reach": size, "thick": thick * rng.uniform(0.85, 1.15), "shade": rng.uniform(0.92, 1.05) * (0.90 + 0.05 * tier), "rim": pad_rim(rng, RIM if self.great else GROVE_RIM)})
         return out
 
     def crown_leaves(self) -> list[tuple]:
         rng = random.Random("small-mallorn-leaves|" + self.name)
-        sides, rows, rough = (8, 5, 0.12) if self.great else (6, 4, 0.12)
         held = Held()
-        for middle, reach, shade in self.lobes:
-            blob(held, middle, reach, self.leaf * shade, rng, sides, rows, rough, LEAF_SHADES)
-        kept = []
-        for row in held.triangles:
-            corners = np.array(row[:3])
-            if not any(np.all((((corners - middle) / (reach * 0.78)) ** 2).sum(axis=1) < 1.0) for middle, reach, _ in self.lobes):
-                kept.append(row)
-        points = np.array([row[:3] for row in kept])
-        low, high = points[:, :, 1].min(), points[:, :, 1].max()
-        fit = (TALL - self.low) / (high - low)
-        out = []
-        for row in kept:
-            corners = [np.array([p[0], self.low + (p[1] - low) * fit, p[2]]) for p in row[:3]]
-            out.append((corners, row[3:6], row[6:9]))
-        return out
+        for pad in self.pads:
+            leaf_pad(held, pad, self.leaf, rng)
+            leaf_tufts(held, pad, self.leaf, rng, 3 + pad["tier"] % 2 if self.great else 3)
+        high = max(p[1] for row in held.triangles for p in row[:3])
+        self.lift = (TALL - self.low) / (high - self.low)
+        return [([self.fitted(p) for p in row[:3]], row[3:6], row[6:9]) for row in held.triangles]
+
+    def fitted(self, point: np.ndarray) -> np.ndarray:
+        return np.array([point[0], self.low + (point[1] - self.low) * self.lift, point[2]])
 
     def envelope(self, sides: int, highs: list[float], band: float, first: float = 0.0) -> np.ndarray:
         points = np.array([p for corners, _, _ in self.leaves for p in (*corners, sum(corners) / 3)])
@@ -102,6 +96,82 @@ class Tree:
             empty = out[j] == 0.0
             out[j, empty] = out[j, ~empty].min() if (~empty).any() else 1.0
         return out
+
+
+def pad_point(pad: dict, turn: float, far: float, rise: float) -> np.ndarray:
+    ahead = np.array([math.cos(pad["turn"]), 0.0, math.sin(pad["turn"])])
+    aside = np.array([-ahead[2], 0.0, ahead[0]])
+    return pad["at"] + (ahead * math.cos(turn) * 1.14 + aside * math.sin(turn)) * far * pad["reach"] + (0.0, rise * pad["thick"] + far * pad["reach"] * (pad["tilt"][0] * math.cos(turn) + pad["tilt"][1] * math.sin(turn)), 0.0)
+
+
+def pad_rim(rng: random.Random, count: int) -> list[tuple]:
+    lobes = [(k, rng.uniform(0.0, math.tau), size) for k, size in ((2, 0.07), (3, 0.09), (5, 0.07))]
+    rim = []
+    for k in range(count):
+        turn = math.tau * (k + rng.uniform(-0.3, 0.3)) / count
+        far = 0.93 + sum(size * math.sin(n * turn + start) for n, start, size in lobes) + (rng.uniform(0.06, 0.20) if k % 2 else rng.uniform(-0.18, -0.02))
+        rim.append((turn, far, rng.uniform(-1.0, -0.3) if k % 2 else rng.uniform(-0.45, 0.25)))
+    return rim
+
+
+def leaf_pad(builder, pad: dict, leaf: np.ndarray, rng: random.Random) -> None:
+    tone, rim = leaf * pad["shade"], pad["rim"]
+    count, half = len(rim), len(rim) // 2
+    edge = [pad_point(pad, *row) for row in rim]
+    inner = [pad_point(pad, rim[2 * k][0] + 0.12, rng.uniform(0.46, 0.66), rng.uniform(0.45, 1.25)) for k in range(half)]
+    points = [*edge, *inner, pad_point(pad, 0.0, rng.uniform(-0.2, 0.2), rng.uniform(1.0, 1.5))]
+    tones = [tone * LEAF_RIM * rng.uniform(0.90, 1.08) for _ in edge] + [tone * LEAF_MID * rng.uniform(0.93, 1.08) for _ in inner] + [tone * LEAF_TOP]
+    top = len(points) - 1
+    triangles = []
+    for k in range(half):
+        a, b, c, here, there = 2 * k, 2 * k + 1, (2 * k + 2) % count, count + k, count + (k + 1) % half
+        triangles += [(here, b, a), (here, c, b), (there, c, here), (top, there, here)]
+    smooth_mesh(builder, np.array(points), triangles, np.array(tones))
+    smooth_mesh(builder, np.array([*edge, pad_point(pad, 0.0, 0.0, -0.1)]), [(count, k, (k + 1) % count) for k in range(count)], np.array([tone * LEAF_UNDER * 1.15] * count + [tone * LEAF_UNDER * 0.85]))
+
+
+def plain_pad(builder, tree, pad: dict, count: int) -> None:
+    tone, rim = tree.leaf * pad["shade"], pad["rim"]
+    edge = []
+    for k in range(count):
+        rows = rim[k * len(rim) // count:(k + 1) * len(rim) // count]
+        far = max(row[1] for row in rows) if k % 2 == 0 else sum(row[1] for row in rows) / len(rows)
+        edge.append(pad_point(pad, sum(row[0] for row in rows) / len(rows), far, sum(row[2] for row in rows) / len(rows)))
+    top = pad_point(pad, pad["turn"], 0.24, 1.35)
+    if pad is max(tree.pads, key=lambda one: one["at"][1]):
+        top[1] = tree.low + (TALL - tree.low) / tree.lift
+    points = [tree.at(*tree.fitted(point)) for point in (*edge, top)]
+    flat = [point[[0, 2]] for point in edge]
+    turned = lambda a, b, c: (b - a)[0] * (c - a)[1] - (b - a)[1] * (c - a)[0]
+    root = max(range(count), key=lambda k: min(turned(flat[k], flat[(k + n) % count], flat[(k + n + 1) % count]) for n in range(1, count - 1)))
+    smooth_mesh(builder, np.array(points), [(count, (k + 1) % count, k) for k in range(count)], np.array([tone * LEAF_RIM * 1.02] * count + [tone * LEAF_TOP]))
+    smooth_mesh(builder, np.array(points[:-1]), [(root, (root + k) % count, (root + k + 1) % count) for k in range(1, count - 1)], np.array([tone * LEAF_UNDER] * count))
+
+
+def leaf_tufts(builder, pad: dict, leaf: np.ndarray, rng: random.Random, blades: int) -> None:
+    reach, thick, tone = pad["reach"] * 0.8, pad["thick"], leaf * pad["shade"]
+    middle = pad["at"] + (0.0, thick * 0.8, 0.0)
+    for k in range(blades):
+        turn = pad["turn"] + math.tau * (k + rng.uniform(-0.3, 0.3)) / blades
+        way, side = np.array([math.cos(turn), 0.0, math.sin(turn)]), np.array([-math.sin(turn), 0.0, math.cos(turn)])
+        long, wide = reach * rng.uniform(0.85, 1.25), reach * rng.uniform(0.30, 0.42)
+        lift = (0.9 if k % 2 else 0.2) * thick
+        root = middle - way * reach * 0.15 + (0.0, lift + thick * 0.5, 0.0)
+        tip = middle + way * long + (0.0, lift - thick * rng.uniform(0.7, 1.5), 0.0)
+        belly = middle + way * long * 0.5 + (0.0, lift + thick * 0.6, 0.0)
+        left, right = (belly + side * sign * wide - (0.0, thick * 0.8, 0.0) for sign in (-1.0, 1.0))
+        for a, b, c, shades in ((root, belly, left, (LEAF_MID, LEAF_TOP, LEAF_RIM)), (left, belly, tip, (LEAF_RIM, LEAF_TOP, LEAF_RIM)), (root, right, belly, (LEAF_MID, LEAF_RIM, LEAF_TOP)), (right, tip, belly, (LEAF_RIM, LEAF_RIM, LEAF_TOP))):
+            normal = np.cross(b - a, c - a)
+            if normal[1] < 0:
+                b, c, shades, normal = c, b, (shades[0], shades[2], shades[1]), -normal
+            normal = normal / np.linalg.norm(normal)
+            builder.add_tri(a, b, c, *(tone * x for x in shades), normal, normal, normal)
+        for a, b, c in ((root, left, tip), (root, tip, right)):
+            if np.cross(b - a, c - a)[1] > 0:
+                b, c = c, b
+            normal = np.cross(b - a, c - a)
+            normal /= np.linalg.norm(normal)
+            builder.add_tri(a, b, c, *(tone * LEAF_UNDER,) * 3, normal, normal, normal)
 
 
 def bole(builder, tree: Tree, sides: int, bands: tuple) -> None:
@@ -133,57 +203,55 @@ def crown(builder, tree: Tree) -> None:
         builder.add_tri(*(tree.at(*p) for p in corners), *tones, *turned)
 
 
-def crown_shell(builder, tree: Tree) -> None:
-    sides, rows = SHELL_SIDES[0 if tree.great else 1]
-    step = (TALL - tree.low) / rows
-    highs = [tree.low + step * (j + 0.5) for j in range(rows)]
-    reach = tree.envelope(sides, highs, step * 0.75) * 0.95
-    points, tones = [tree.at(0.0, tree.low, 0.0)], [tree.leaf * LEAF_SHADES[0]]
-    for j, high in enumerate(highs):
-        for k in range(sides):
-            turn = math.tau * k / sides
-            points.append(tree.at(reach[j, k] * math.cos(turn), high, reach[j, k] * math.sin(turn)))
-            tones.append(tree.leaf * float(np.interp((j + 0.5) / rows, (0.0, 0.4, 0.75, 1.0), LEAF_SHADES)) * (0.99 if (j + k) % 2 else 1.08))
-    points.append(tree.at(0.0, TALL, 0.0))
-    tones.append(tree.leaf * LEAF_SHADES[-1])
-    at = lambda j, k: 1 + j * sides + k % sides
-    triangles = []
-    for k in range(sides):
-        triangles += [(0, at(0, k), at(0, k + 1)), (len(points) - 1, at(rows - 1, k + 1), at(rows - 1, k))]
-        for j in range(rows - 1):
-            triangles += [(at(j, k), at(j + 1, k), at(j, k + 1)), (at(j, k + 1), at(j + 1, k), at(j + 1, k + 1))]
-    smooth_mesh(builder, np.array(points), triangles, np.array(tones))
+def crown_tiers(builder, tree: Tree) -> None:
+    for pad in tree.pads:
+        plain_pad(builder, tree, pad, 7 if tree.great else 5)
 
 
 def far_crown(builder, tree: Tree) -> None:
+    span = TALL - tree.low
     if not tree.great:
-        reach = tree.envelope(3, [27.0], 8.0)[0] * 1.12
-        rim = [tree.at(far * math.cos(math.tau * k / 3), CROWN_FROM - 4.0, far * math.sin(math.tau * k / 3)) for k, far in enumerate(reach)]
+        reach = max(tree.envelope(3, [tree.raised(27.0), tree.raised(35.5)], 4.0).max(axis=0).mean(), 1.0) * 1.1
+        rim = [tree.at(reach * math.cos(math.tau * k / 3), tree.low + 2.0, reach * math.sin(math.tau * k / 3)) for k in range(3)]
         for a, b in zip(rim, rim[1:] + rim[:1], strict=True):
-            builder.add_tri(b, a, tree.at(0.0, TALL, 0.0), tree.leaf * 0.86, tree.leaf * 0.86, tree.leaf * 1.05)
+            builder.add_tri(b, a, tree.at(0.0, TALL, 0.0), tree.leaf * LEAF_RIM, tree.leaf * LEAF_RIM, tree.leaf)
         return
-    lows = tree.envelope(4, [tree.raised(27.0), tree.raised(41.0)], 5.0, math.pi / 4)
-    rings = []
-    for reach, high in zip(lows, (tree.low + 1.5, TALL), strict=True):
-        turns = [math.pi / 4 + math.tau * k / 4 for k in range(4)]
-        rings.append([tree.at(far * math.cos(t), high, far * math.sin(t)) for far, t in zip(reach * (0.95 if high < TALL else 0.64), turns, strict=True)])
-    low, high = rings
-    dark, light = tree.leaf * 0.86, tree.leaf * 1.02
-    for k in range(4):
-        n = (k + 1) % 4
-        builder.add_tri(low[n], low[k], high[k], dark, dark, light)
-        builder.add_tri(low[n], high[k], high[n], dark, light, light)
-    builder.add_fan(high[::-1], light)
-    builder.add_fan(low, tree.leaf * 0.72)
+    wide = tree.envelope(4, [tree.raised(29.0), tree.raised(40.0)], 5.0, math.pi / 4)
+    for number, ((share, peak, grown), reach) in enumerate(zip(FAR_TIERS, wide, strict=True)):
+        low = tree.low + span * share
+        rim = [tree.at(far * grown * math.cos(t), low, far * grown * math.sin(t)) for far, t in ((far, math.pi / 4 + math.tau * k / 4) for k, far in enumerate(reach))]
+        top = tree.at(0.0, tree.low + span * peak, 0.0)
+        for k in range(4):
+            builder.add_tri(rim[(k + 1) % 4], rim[k], top, tree.leaf * LEAF_RIM, tree.leaf * LEAF_RIM, tree.leaf * LEAF_TOP)
+        builder.add_fan(rim, tree.leaf * LEAF_UNDER)
 
 
-def limbs(builder, tree: Tree) -> None:
-    rng = random.Random("small-mallorn-limbs|" + tree.name)
-    for middle, _reach, _shade in tree.lobes[:CROWN[0][4]]:
-        start = np.array([0.0, tree.low - 5.0, 0.0])
-        tip = middle * (0.8, 1.0, 0.8)
-        bend = (start + tip) / 2 - (0.0, 0.8, 0.0)
-        limb(builder, [tree.at(*start), tree.at(*bend), tree.at(*tip)], [1.0 * tree.wide, 0.75 * tree.wide, 0.4 * tree.wide], 4, LIMB, rng)
+def plain_branches(builder, tree: Tree) -> None:
+    for pad in tree.pads:
+        if pad["tier"] > 2:
+            continue
+        tip = tree.fitted(pad["at"])
+        far = math.hypot(tip[0], tip[2])
+        start, side = max(tree.low - 6.0, tip[1] - 3.0 - 0.55 * far), np.array([-tip[2], tip[0]]) / far
+        ring = [tree.at(side[0] * across, start + rise, side[1] * across) for across, rise in ((-0.9, -0.5), (0.9, -0.5), (0.0, 1.0))]
+        end = tree.at(*tip)
+        for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+            normal = np.cross(b - a, end - a)
+            if normal @ ((a + b) / 2 - sum(ring) / 3) < 0:
+                a, b, normal = b, a, -normal
+            normal = normal / np.linalg.norm(normal)
+            builder.add_tri(a, b, end, LIMB, LIMB, LIMB, normal, normal, normal)
+
+
+def branches(builder, tree: Tree) -> None:
+    rng = random.Random("small-mallorn-branches|" + tree.name)
+    for pad in tree.pads:
+        tip = tree.fitted(pad["at"] + (0.0, 0.2 * pad["thick"], 0.0))
+        far = math.hypot(tip[0], tip[2])
+        start = np.array([0.0, max(tree.low - 6.0, tip[1] - 3.0 - 0.55 * far), 0.0])
+        bend = np.array([tip[0] * 0.55, start[1] + (tip[1] - start[1]) * 0.42, tip[2] * 0.55])
+        girth = (0.95 if tree.great else 0.8) * tree.wide * (1.0 - 0.14 * pad["tier"])
+        limb(builder, [tree.at(*start), tree.at(*bend), tree.at(*tip)] if tree.great else [tree.at(*start), tree.at(*tip)], [girth, girth * 0.7, girth * 0.35] if tree.great else [girth, girth * 0.4], 3, LIMB, rng)
 
 
 def octagon(half: float, cut: float) -> list[tuple[float, float]]:
