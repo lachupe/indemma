@@ -1805,7 +1805,7 @@ func _end_set() -> void:
 		stage = Stage.CLOSE
 		return
 	stage = Stage.CLEAR if hold == Hold.HIDDEN and _view != null else Stage.AWAIT_VIEW
-	if not capped and not let_in_pressed and pipeline_cache_state(cache_file()) != "off":
+	if not capped and not let_in_pressed and shown > 0 and pipeline_cache_state(cache_file()) != "off":
 		_after_save = stage
 		stage = Stage.SAVE
 		_piece = "the pipeline cache's save"
