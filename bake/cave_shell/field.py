@@ -950,9 +950,9 @@ class StoreyField:
         self.place, self.storey, self.seed, self.window = place, storey, seed, window
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}
-        self.trunk = trunk_hollow.whole(place, storey)
         self.reaching = any(r.reach for r in self.members)
         self.beside_built = built_beside(place, storey)
+        self.trunk = not self.beside_built and trunk_hollow.whole(self.members)
         self.built = [b for b, level, passing in self.beside_built if level or not passing]
         self.passed = [(b, level, passing) for b, level, passing in self.beside_built if passing]
         self.open = place.open_on(storey)

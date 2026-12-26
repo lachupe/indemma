@@ -38,7 +38,7 @@ def shape(r):
     return False, cx, cy, *sides, radius
 
 
-def whole(place, storey):
-    """Whether a storey is a tree's trunk and nothing else: its rock is then the trunk's own wood, a wall WALL thick round the hollow."""
-    members = place.on(storey)
-    return bool(members) and not place.built_on(storey) and all(r.trunk and r.bore for r in members)
+def whole(members):
+    """Whether a storey's shell rooms are all a tree's trunk: with no built room on it, its rock is then the trunk's own wood, a wall
+    WALL thick round the hollow."""
+    return bool(members) and all(r.trunk and r.bore for r in members)
