@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "way_models_walk_smoke judges the front and the walk ends at the leaf"}
+topic_plan: "self"
+fast_check: "way_models_walk_smoke"
+deep_check: "test_way_window_gates.py"
 ---
 
 # FIX.1776 — At 13 house fronts whose door stands to one side the figure walks to the side's middle, up to 5 m beside the door
