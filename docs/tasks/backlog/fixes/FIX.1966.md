@@ -1,17 +1,17 @@
 ---
-id: "MAPEDIT.1543"
-kind: "mapedit"
+id: "FIX.1966"
+kind: "fix"
 status: "open"
 priority: "P1"
 area: "geometry/presentation"
-renamed_from: []
+renamed_from: ["MAPEDIT.1543"]
 owner: "unassigned"
 request_id: "ffd8dfdea0ce1dde1eac91bcb884b663"
 requested_at: "2026-12-26T21:40:19Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 ---
 
-# MAPEDIT.1543 — clicked get all, while seeing just lantern, looted map too
+# FIX.1966 — clicked get all, while seeing just lantern, looted map too
 
 ## Request and captured context
 
