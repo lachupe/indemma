@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Found
 
 26 Dec with FIX.1754 (probe rays): 116587's own Ground/Lava and Ground/TerrainSurface bank stands 0.7 m before the kit wall (dark panel); the orange strip is the end of MapRoom_96671/Props/bridge_cross. Picture: storage/topics/bugfixing-1224b/seen-1754/before-after.jpg, bottom row. Next: count the lava and water rooms whose bank stands before a kit wall.
+
+## Diagnosis, waits for FIX.1754
+
+26 Dec: bank = built_lift (relief_maths.gd, WALL_REACH 1.0) lifts the lower room's floor the whole drop in the last unit before the wall; 7 sides in 4 lava rooms, 19 sides in dry built rooms. Bridge: bridge_cross takes the room's own length; 27 rooms, 6 arm ends without any way. Not cured. Notes 1937-findings.md. Build it on top of FIX.1754.
