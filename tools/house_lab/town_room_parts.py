@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from collections.abc import Callable
 from itertools import pairwise
 from pathlib import Path
 
@@ -34,6 +35,17 @@ KNIVES_WIDE, KNIVES_HIGH, KNIVES_ROW = 3.2, 1.5, 9
 BLADE, EDGE, GRIPS = (0.42, 0.44, 0.47), (0.62, 0.64, 0.67), ((0.12, 0.07, 0.04), (0.2, 0.17, 0.13), (0.05, 0.045, 0.045))
 PIPE_OUT, PIPE_HIGH, PIPE_BORE, PIPE_WALL = 0.42, 1.25, 0.1, 0.035
 LEAD, SEWAGE, STAIN = (0.13, 0.13, 0.125), (0.15, 0.12, 0.055), (0.2, 0.19, 0.14)
+LEAF_WIDE, LEAF_HIGH, LEAF_DEEP = 1.1, 2.6, 0.12
+BURNISHED, SHEEN, GREEN_PAINT, BLACK_PAINT = (0.05, 0.05, 0.058), (0.13, 0.13, 0.15), (0.07, 0.14, 0.075), (0.04, 0.038, 0.036)
+RED_LEAF_WIDE, RED_LEAF_HIGH, RED_PLASTER = 0.98, 2.66, (0.27, 0.042, 0.034)
+PANE_WIDE, PANE_HIGH = 1.6, 1.5
+DAYLIGHT = ((0.62, 0.7, 0.74), (0.55, 0.63, 0.66), (0.68, 0.73, 0.72))
+DOCK_LONG, DOCK_WIDE, DOCK_HIGH, DOCK_POST = 4.2, 1.5, 0.4, 1.15
+CANOE_LONG, CANOE_WIDE, CANOE_HIGH, TEAK = 1.83, 0.6, 0.35, (0.27, 0.15, 0.065)
+CLOTH_WIDE, CLOTH_HIGH, FOLDS = 2.4, 2.8, 16
+NIGHT, BORDER, BONE, BLOOD, STEEL, EARTH = (0.075, 0.07, 0.085), (0.2, 0.13, 0.05), (0.46, 0.41, 0.31), (0.24, 0.03, 0.025), (0.27, 0.28, 0.29), (0.13, 0.095, 0.06)
+FADED = (0.23, 0.2, 0.15)
+BACK_WIDE, BACK_HIGH = 1.5, 2.35
 BOARD, INK = (0.55, 0.49, 0.36), (0.09, 0.06, 0.05)
 
 
@@ -398,8 +410,250 @@ def drain_pipe(name: str) -> Maker:
     return made
 
 
+def plain_leaf(name: str) -> Maker:
+    made = Maker(name)
+    half, deep = RED_LEAF_WIDE / 2, LEAF_DEEP / 2
+    made.block((-half, 0.0, -deep), (half, RED_LEAF_HIGH, deep), RED_PLASTER, 0.0)
+    return made
+
+
+def leaf(name: str, tone, metal: bool) -> Maker:
+    made = Maker(name)
+    half, deep = LEAF_WIDE / 2, LEAF_DEEP / 2
+    if metal:
+        for low, high in ((-half, -0.006), (0.006, half)):
+            made.block((low, 0.0, -deep + 0.03), (high, LEAF_HIGH, deep - 0.03), tone, 0.04)
+            for foot, head in ((0.14, 0.86), (1.0, 1.72), (1.86, LEAF_HIGH - 0.14)):
+                for way in (-1, 1):
+                    near, far = sorted((way * (deep - 0.032), way * (deep - 0.012)))
+                    made.block((low + 0.07, foot, near), (high - 0.07, head, far), SHEEN, 0.1)
+        for way in (-1, 1):
+            near, far = sorted((way * (deep - 0.032), way * deep))
+            for x in (-0.05, 0.05):
+                made.block((x - 0.014, 1.1, near), (x + 0.014, 1.5, far), SHEEN)
+        return made
+    for low, high in pairwise(np.linspace(-half, half, 6)):
+        made.block((low + 0.003, 0.0, -deep + 0.035), (high - 0.003, LEAF_HIGH, deep - 0.035), tone, 0.16)
+    for way in (-1, 1):
+        near, far = sorted((way * (deep - 0.037), way * (deep - 0.01)))
+        for y in (0.4, LEAF_HIGH - 0.52):
+            made.block((-half, y, near), (half, y + 0.09, far), IRON)
+        near, far = sorted((way * (deep - 0.037), way * deep))
+        made.block((-half + 0.08, 1.12, near), (-half + 0.13, 1.34, far), IRON)
+    return made
+
+
+def casement(name: str) -> Maker:
+    made = Maker(name)
+    half, post = PANE_WIDE / 2, 0.09
+    for low, high in ((-half, -half + post), (-post / 2, post / 2), (half - post, half)):
+        made.block((low, 0.06, 0.0), (high, PANE_HIGH, 0.1), OAK)
+    made.block((-half, PANE_HIGH - post, 0.0), (half, PANE_HIGH, 0.105), OAK)
+    made.block((-half - 0.08, 0.0, 0.0), (half + 0.08, 0.08, 0.2), OAK)
+    for left, right in ((-half + post, -post / 2), (post / 2, half - post)):
+        across, up = np.linspace(left, right, 4), np.linspace(0.08, PANE_HIGH - post, 6)
+        for x0, x1 in pairwise(across):
+            for y0, y1 in pairwise(up):
+                made.patch([(x0, y0, 0.03), (x1, y0, 0.03), (x1, y1, 0.03), (x0, y1, 0.03)], (0.0, 0.0, 1.0), made.shaded(DAYLIGHT[made.rng.randrange(3)], 0.05))
+        for x in across[1:-1]:
+            made.block((x - 0.009, 0.08, 0.03), (x + 0.009, PANE_HIGH - post, 0.045), LEAD)
+        for y in up[1:-1]:
+            made.block((left, y - 0.009, 0.03), (right, y + 0.009, 0.044), LEAD)
+    return made
+
+
+def dock(name: str) -> Maker:
+    made = Maker(name)
+    half = DOCK_LONG / 2
+    for low, high in pairwise(np.linspace(-half, half, 17)):
+        over = made.rng.uniform(0.0, 0.05)
+        made.block((low + 0.008, DOCK_HIGH - 0.06, over), (high - 0.008, DOCK_HIGH, DOCK_WIDE - 0.05 + over), WEATHERED, 0.2)
+    for z in (0.2, DOCK_WIDE - 0.2):
+        made.block((-half + 0.05, DOCK_HIGH - 0.2, z - 0.06), (half - 0.05, DOCK_HIGH - 0.06, z + 0.06), OAK)
+    for x in (-half + 0.25, 0.0, half - 0.25):
+        made.beam((x, 0.0, 0.2), (x, DOCK_HIGH - 0.06, 0.2), 0.08, OAK)
+        made.beam((x, 0.0, DOCK_WIDE - 0.1), (x, DOCK_POST, DOCK_WIDE - 0.1), 0.09, OAK, 8)
+        for y in (0.82, 0.88, 0.94):
+            made.beam((x, y - 0.03, DOCK_WIDE - 0.1), (x, y + 0.03, DOCK_WIDE - 0.1), 0.115, ROPE, 8)
+    return made
+
+
+def canoe(name: str) -> Maker:
+    made = Maker(name)
+    stations = np.linspace(-1.0, 1.0, 13)
+
+    def rib(t, reach):
+        wide, foot = CANOE_WIDE / 2 * (1.0 - t * t) ** 0.6, 0.05 * abs(t) ** 3
+        head = CANOE_HIGH - 0.09 + 0.09 * t * t
+        turns = np.linspace(-math.pi / 2, math.pi / 2, 7)
+        return [np.array((math.sin(a) * max(wide - reach, 0.0), foot + reach + (head - foot - reach) * (1.0 - math.cos(a)), t * (CANOE_LONG / 2 - reach))) for a in turns]
+
+    def way(a, b, c):
+        return unit(np.cross(b - a, c - a) + (0.0, 1e-9, 0.0))
+
+    for reach, sign in ((0.0, -1.0), (0.018, 1.0)):
+        for s, t in pairwise(stations):
+            near, far = rib(s, reach), rib(t, reach)
+            for k in range(6):
+                corners = [near[k], near[k + 1], far[k + 1], far[k]]
+                middle = sum(corners) / 4
+                out = way(corners[0] if abs(s) < 1 else corners[3], corners[1] if abs(s) < 1 else corners[2], middle)
+                inward = np.array((0.0, CANOE_HIGH, middle[2])) - middle
+                out = out if (out @ inward) * sign > 0 else -out
+                made.patch(corners, out, made.shaded(TEAK, 0.12))
+    for s, t in pairwise(stations):
+        for k in (0, 6):
+            made.beam(rib(s, 0.009)[k], rib(t, 0.009)[k], 0.016, OAK, 4)
+    made.block((-CANOE_WIDE / 2 + 0.02, CANOE_HIGH - 0.13, -0.04), (CANOE_WIDE / 2 - 0.02, CANOE_HIGH - 0.105, 0.04), OAK)
+    return made
+
+
+def cloth(made: Maker, tone, ragged: float) -> Callable:
+    half = CLOTH_WIDE / 2
+
+    spots = np.linspace(-half, half, FOLDS + 1)
+    folds = 0.05 + 0.022 * np.sin(spots * 7.3) + 0.01 * np.sin(spots * 17.0)
+
+    def deep(x):
+        return float(np.interp(x, spots, folds))
+
+    feet = [made.rng.uniform(0.0, ragged) if ragged else 0.0 for _x in spots]
+    if ragged:
+        feet[made.rng.randrange(FOLDS)] = 0.0
+    top = CLOTH_HIGH - 0.09
+    for (x0, x1), (y0, y1) in zip(pairwise(spots), pairwise(feet), strict=True):
+        shade = made.shaded(tone, 0.16 if ragged else 0.06)
+        out = unit((deep(x0) - deep(x1), 0.0, x1 - x0))
+        made.patch([(x0, y0, deep(x0)), (x1, y1, deep(x1)), (x1, top, deep(x1)), (x0, top, deep(x0))], out, shade)
+    for x in (-half, half):
+        made.patch([(x, 0.0 if not ragged else ragged, 0.0), (x, 0.0 if not ragged else ragged, deep(x)), (x, top, deep(x)), (x, top, 0.0)], (math.copysign(1.0, x), 0.0, 0.0), tone)
+    made.beam((-half - 0.1, CLOTH_HIGH - 0.05, 0.05), (half + 0.1, CLOTH_HIGH - 0.05, 0.05), 0.045, OAK, 8)
+
+    def woven(points, colour, layer=1) -> None:
+        shade = made.shaded(colour, 0.08)
+        points = [(round(float(x), 4), float(y)) for x, y in points]
+        spread = sorted({x for x, _y in points} | {round(float(x), 4) for x in spots if min(p[0] for p in points) < x < max(p[0] for p in points)})
+        ring = [*points, points[0]]
+        for x0, x1 in pairwise(spread):
+            cuts = []
+            for x in (x0 + 1e-6, x1 - 1e-6):
+                cuts.append(sorted(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) for a, b in pairwise(ring) if min(a[0], b[0]) < x < max(a[0], b[0])))
+            for low, high in zip(range(0, len(cuts[0]), 2), range(1, len(cuts[0]), 2), strict=True):
+                lift = 0.006 * layer
+                made.patch([(x0, cuts[0][low], deep(x0) + lift), (x1, cuts[1][low], deep(x1) + lift), (x1, cuts[1][high], deep(x1) + lift), (x0, cuts[0][high], deep(x0) + lift)],
+                           unit((deep(x0) - deep(x1), 0.0, x1 - x0)), shade)
+
+    return woven
+
+
+def box(x0, x1, y0, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def stroke(a, b, wide):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    side = np.array((a[1] - b[1], b[0] - a[0])) / np.hypot(*(b - a)) * wide / 2
+    return [tuple(p) for p in (a - side, b - side, b + side, a + side)]
+
+
+def disc(x, y, wide, high):
+    return [(x + wide * math.cos(math.tau * (k + 0.5) / 8), y + high * math.sin(math.tau * (k + 0.5) / 8)) for k in range(8)]
+
+
+def bordered(woven) -> None:
+    half, top = CLOTH_WIDE / 2, CLOTH_HIGH - 0.09
+    for shape in (box(-half, half, 0.0, 0.14), box(-half, half, top - 0.14, top), box(-half, -half + 0.12, 0.14, top - 0.14), box(half - 0.12, half, 0.14, top - 0.14)):
+        woven(shape, BORDER)
+    woven(box(-half + 0.12, half - 0.12, 0.14, 0.62), EARTH)
+
+
+def skull(woven, x, y, size) -> None:
+    woven(disc(x, y, size, size), BONE, 2)
+    woven(box(x - size * 0.5, x + size * 0.5, y - size * 1.35, y - size * 0.6), BONE, 2)
+    for way in (-1, 1):
+        woven(disc(x + way * size * 0.4, y - size * 0.1, size * 0.24, size * 0.28), NIGHT, 3)
+
+
+def man(woven, x, y, tone) -> None:
+    for foot in (-0.17, 0.17):
+        woven(stroke((x, y + 0.62), (x + foot, y), 0.13), tone, 2)
+    woven([(x - 0.17, y + 0.55), (x + 0.17, y + 0.55), (x + 0.21, y + 1.12), (x - 0.21, y + 1.12)], tone, 2)
+    woven(disc(x, y + 1.29, 0.11, 0.14), BONE, 2)
+
+
+def murder_gobelin(name: str) -> Maker:
+    made = Maker(name)
+    woven = cloth(made, NIGHT, 0.0)
+    bordered(woven)
+    man(woven, -0.35, 0.6, (0.17, 0.05, 0.045))
+    woven(stroke((-0.2, 1.62), (0.1, 1.95), 0.1), (0.17, 0.05, 0.045), 2)
+    woven(stroke((0.08, 1.93), (0.5, 1.45), 0.05), STEEL, 3)
+    woven(stroke((0.1, 0.66), (0.78, 0.7), 0.26), (0.13, 0.15, 0.13), 2)
+    woven(disc(0.9, 0.72, 0.13, 0.11), BONE, 2)
+    woven([(0.1, 0.2), (0.95, 0.26), (0.7, 0.52), (0.25, 0.5)], BLOOD, 2)
+    woven(disc(0.68, 2.2, 0.2, 0.2), BONE, 1)
+    skull(woven, -0.8, 0.42, 0.11)
+    return made
+
+
+def death_gobelin(name: str) -> Maker:
+    made = Maker(name)
+    woven = cloth(made, NIGHT, 0.0)
+    bordered(woven)
+    woven(box(-0.82, -0.72, 0.5, 2.3), EARTH, 1)
+    woven(box(-0.82, 0.1, 2.3, 2.4), EARTH, 1)
+    woven(box(-0.115, -0.085, 1.95, 2.3), ROPE, 2)
+    man(woven, -0.1, 0.72, (0.15, 0.15, 0.12))
+    man(woven, 0.62, 0.55, (0.05, 0.045, 0.05))
+    woven([(0.42, 1.7), (0.82, 1.7), (0.62, 2.15)], (0.05, 0.045, 0.05), 3)
+    woven(stroke((0.97, 0.5), (0.97, 2.1), 0.05), EARTH, 2)
+    woven([(0.98, 2.12), (0.5, 2.3), (0.4, 2.1), (0.62, 2.2)], STEEL, 3)
+    for x, size in ((-0.55, 0.1), (0.15, 0.12), (0.4, 0.09)):
+        skull(woven, x, 0.42, size)
+    return made
+
+
+def withered_cloth(name: str) -> Maker:
+    made = Maker(name)
+    woven = cloth(made, FADED, 0.75)
+    half, top = CLOTH_WIDE / 2, CLOTH_HIGH - 0.09
+    woven(box(-half, half, top - 0.16, top - 0.06), (0.17, 0.12, 0.075))
+    for x in (-0.75, 0.0, 0.75):
+        woven([(x - 0.22, 1.75), (x, 1.4), (x + 0.22, 1.75), (x, 2.1)], (0.18, 0.1, 0.08))
+        woven([(x - 0.1, 1.75), (x, 1.59), (x + 0.1, 1.75), (x, 1.91)], FADED, 2)
+    return made
+
+
+def back_door(name: str) -> Maker:
+    made = Maker(name)
+    half, post = BACK_WIDE / 2, 0.15
+    for low, high in ((-half, -half + post), (half - post, half)):
+        made.block((low, 0.0, 0.0), (high, BACK_HIGH, 0.14), OAK)
+    made.block((-half - 0.06, BACK_HIGH - 0.18, 0.0), (half + 0.06, BACK_HIGH, 0.16), OAK)
+    made.block((-half + post, 0.0, 0.0), (half - post, 0.1, 0.13), STONE)
+    for low, high in pairwise(np.linspace(-half + post, half - post, 6)):
+        made.block((low + 0.004, 0.1, 0.0), (high - 0.004, BACK_HIGH - 0.18, 0.06), WEATHERED, 0.18)
+    for y in (0.42, 1.78):
+        made.block((-half + post, y, 0.055), (half - post - 0.1, y + 0.09, 0.08), IRON)
+        for x in np.linspace(-half + post + 0.1, half - post - 0.2, 5):
+            made.block((x - 0.015, y + 0.03, 0.08), (x + 0.015, y + 0.06, 0.095), LEAD)
+    made.block((-half + 0.02, 1.12, 0.055), (half - 0.02, 1.24, 0.165), IRON)
+    for x in (-half + 0.07, half - 0.07):
+        made.block((x - 0.05, 1.04, 0.13), (x + 0.05, 1.32, 0.19), IRON)
+    for x in (0.27, 0.41):
+        made.beam((x, 1.0, 0.2), (x, 1.2, 0.2), 0.014, LEAD)
+    made.beam((0.27, 1.2, 0.2), (0.41, 1.2, 0.2), 0.014, LEAD)
+    made.block((0.22, 0.8, 0.165), (0.46, 1.02, 0.235), LEAD)
+    made.block((0.325, 0.86, 0.23), (0.355, 0.94, 0.237), INK)
+    return made
+
+
 PARTS = {"memoir-marble-curve": marble_curve, "marquee-canvas-corner": canvas_corner, "mayor-red-pattern": red_pattern, "marquee-hammock-stand": hammock_stand,
-         "tharbad-coach-shed": coach_shed, "tharbad-pigeon-holes": pigeon_holes, "tharbad-knife-wall": knife_wall, "tharbad-drain-pipe": drain_pipe}
+         "tharbad-coach-shed": coach_shed, "tharbad-pigeon-holes": pigeon_holes, "tharbad-knife-wall": knife_wall, "tharbad-drain-pipe": drain_pipe, "tharbad-window": casement,
+         "tharbad-dock": dock, "tharbad-canoe": canoe, "tharbad-gobelin-murder": murder_gobelin, "tharbad-gobelin-death": death_gobelin,
+         "tharbad-tapestry-withered": withered_cloth, "tharbad-back-door": back_door,
+         "tharbad-leaf-black-metal": lambda name: leaf(name, BURNISHED, True), "tharbad-leaf-green": lambda name: leaf(name, GREEN_PAINT, False),
+         "tharbad-leaf-black": lambda name: leaf(name, BLACK_PAINT, False), "tharbad-leaf-red-plaster": plain_leaf}
 
 
 def main() -> None:

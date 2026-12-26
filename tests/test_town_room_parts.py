@@ -21,9 +21,13 @@ MEMOIR, MARQUEE, MAYOR = "mume:13708690", "mume:8414000", "mume:2290925"
 SHED, POST, RUBBISH = "mume:12865757", "mume:12427992", "mume:11424899"
 LANE, SMUGGLERS, YARD = "mume:7308041", "mume:8085904", "mume:16383457"
 OFFICE, WORKSHOP, CHANNEL = "mume:7515738", "mume:12282911", "mume:12054246"
+PIT, CORRIDOR, RECEPTION, LANDING = "mume:10680866", "mume:7291808", "mume:16134547", "mume:1391659"
+THICK = {PIT: 1.0, LANDING: 1.0, CHANNEL: 1.0}
+LEAVES = {name for name in parts.PARTS if name.startswith("tharbad-leaf-")}
 DOORS = {MEMOIR: ("south",), MARQUEE: ("north",), MAYOR: ("south",), SHED: ("north", "south", "east"), POST: ("south", "east"), RUBBISH: ("east", "west"),
          LANE: ("north", "south", "east"), SMUGGLERS: ("west",), YARD: ("south", "east"),
-         OFFICE: ("west",), WORKSHOP: ("east",), CHANNEL: ("east", "west")}
+         OFFICE: ("west",), WORKSHOP: ("east",), CHANNEL: ("east", "west"),
+         PIT: ("east", "south"), CORRIDOR: ("west",), RECEPTION: ("south",), LANDING: ("north", "south")}
 CITY_WALL = parts.CELL / 2 + RING_OUT - MODULE[STONE][3] / 2
 
 
@@ -56,8 +60,8 @@ class TownRoomParts(unittest.TestCase):
         spots[:, 0] = x * math.cos(lean) + z * math.sin(lean) + own.get("dx", 0.0)
         spots[:, 2] = z * math.cos(lean) - x * math.sin(lean) + own.get("dz", 0.0)
         if line["anchor"] == "wall":
-            out, facing = {"north": (1, 180.0), "south": (-1, 0.0)}[line["side"]]
-            east, north = (line["along"] - 0.5) * parts.CELL, out * (parts.CELL / 2 - line["off"])
+            run, out = (line["along"] - 0.5) * parts.CELL, parts.CELL / 2 - line["off"]
+            east, north, facing = {"north": (run, out, 180.0), "south": (run, -out, 0.0), "east": (out, -run, 270.0), "west": (-out, -run, 90.0)}[line["side"]]
         else:
             east, north = np.array(line["at"]) * self.cells[room]
             facing = line["facing"]
@@ -81,7 +85,7 @@ class TownRoomParts(unittest.TestCase):
 
     def test_rows_hold_the_measures_and_lines_are_ones_the_game_reads(self):
         own = {key: row for key, row in self.pieces.items() if row.get("kit") == "town-rooms-1226"}
-        self.assertEqual({Path(row["path"]).stem for row in own.values()}, set(parts.PARTS))
+        self.assertEqual({Path(row["path"]).stem for row in own.values()}, set(parts.PARTS) - LEAVES)
         for key, row in own.items():
             spots = vertices(ROOT / row["path"].removeprefix("res://"))
             np.testing.assert_allclose(np.ptp(spots, axis=0), [row["width"], row["height"], row["depth"]], atol=0.001, err_msg=key)
@@ -149,6 +153,46 @@ class TownRoomParts(unittest.TestCase):
         pipe, = self.lines(CHANNEL, "town_drain_pipe")
         self.assertAlmostEqual(parts.CELL / 2 + pipe[:, 1].min(), 1.0, places=2)
         self.assertAlmostEqual(pipe[:, 2].min(), 0.0, places=3)
+
+    def test_what_hangs_on_a_wall_touches_it_and_keeps_clear_of_its_neighbours_and_ways(self):
+        for room, piece, count in ((PIT, "town_gobelin_murder", 5), (PIT, "town_gobelin_death", 5), (CORRIDOR, "town_withered_tapestry", 4),
+                                   (RECEPTION, "town_window", 1), (LANE, "town_back_door", 3)):
+            self.assertEqual(len(self.lines(room, piece)), count, piece)
+        for room in (PIT, CORRIDOR, RECEPTION, LANE):
+            spans = []
+            for line in self.pinned(room):
+                spots = self.placed(room, line)
+                low, high = spots.min(axis=0), spots.max(axis=0)
+                self.assertFalse(any(np.all(low < b - 0.01) and np.all(high > a + 0.01) for a, b in spans), (room, line))
+                spans.append((low, high))
+                if line["anchor"] == "wall":
+                    self.assertAlmostEqual(np.abs(spots[:, :2]).max(), parts.CELL / 2 - THICK.get(room, 0.6), places=2)
+                    self.assertLess(high[2], 4.15)
+
+    def test_the_back_doors_stand_on_the_ground_and_none_beside_a_way(self):
+        for spots in self.lines(LANE, "town_back_door"):
+            self.assertAlmostEqual(spots[:, 2].min(), 0.0, places=3)
+            self.assertGreater(np.abs(spots[:, 1]).min(), 1.5)
+
+    def test_the_dock_stands_at_the_wall_and_the_canoes_before_it(self):
+        dock, = self.lines(LANDING, "town_dock")
+        self.assertLess(abs(parts.CELL / 2 - 1.0 + dock[:, 1].min()), 0.1)
+        for boat in self.lines(LANDING, "town_canoe"):
+            self.assertGreater(boat[:, 1].min(), dock[:, 1].max())
+            self.assertAlmostEqual(boat[:, 2].min(), 0.0, places=3)
+
+    def test_a_painted_leaf_is_as_large_as_its_kit_says_and_its_phrase_is_a_rooms_own(self):
+        kits = read("data/props/wall_kits.json")["kits"]
+        rooms = read("data/overlays/layout_hand.json")["rooms"]
+        said = {phrase for room in rooms.values() for phrase in room.get("door_leaves", {}).values()}
+        named = kits["numenorean"]["named_leaves"]
+        rows = [*named, kits["finish_red_plaster"]["own_leaf"]]
+        self.assertEqual({Path(row["file"]).name for row in rows}, LEAVES)
+        for row in rows:
+            np.testing.assert_allclose(np.ptp(vertices(parts.FOLDER / f"{Path(row['file']).name}.glb"), axis=0), row["size"], atol=0.001)
+        for row in named:
+            self.assertEqual(len(row["has"]), 1)
+            self.assertIn(row["has"][0], said)
 
     def test_furniture_stands_before_the_canvas_and_apart(self):
         half = self.inside(MARQUEE)

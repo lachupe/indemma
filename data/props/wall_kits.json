@@ -90,7 +90,8 @@
 			"files": {"wall": "numenorean/wall", "wall_half": "numenorean/wall-half", "wall_detail": "numenorean/wall", "gate": "numenorean/gate", "corner": "numenorean/corner"},
 			"kept": ["numenorean/wall-pilaster", "numenorean/wall-arch-blind"],
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true},
+			"named_leaves": [{"has": ["burnished black metal"], "file": "../house_parts/town_finish/tharbad-leaf-black-metal", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
 		},
 		"numenorean-ashlar": {
 			"dir": "numenorean",
@@ -244,6 +245,18 @@
 			"detail_share": 0,
 			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_red_plaster": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/red-plaster-wall", "wall_half": "../house_parts/town_finish/red-plaster-wall-half", "wall_detail": "../house_parts/town_finish/red-plaster-wall", "corner": "../house_parts/town_finish/red-plaster-corner", "gate": "../house_parts/town_finish/red-plaster-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-red-plaster", "size": [0.98, 2.66, 0.12], "pair": true}
 		},
 		"finish_blue_board": {
 			"outside": "bree_board",
