@@ -11,6 +11,22 @@ Read when step 4 starts. Start with silhouette, scale and use. Where we do not k
   against the words (drop it), and what our catalogue already has for it (`docs/current/assets-and-models.md`,
   catalogues; reuse first). Write `pictures.md`: per room, keep, drop, have, need.
 
+## Whole-place card (for click-to-show in the game)
+
+Every place pass also produces **one representative image and one description for the whole place** (the user, 2026-12-26):
+
+- **Image (Freyja's style)**: one establishing painting showing the whole place in its landscape (exterior approach or
+  defining silhouette, not a single cramped room), in the muted, painterly, atmospheric Tolkien Eriador style of Freyja's
+  zone paintings (`assets/zones/areas/`). No text, frames, borders, UI, or close-up figures; stick strictly to what the
+  room words support. Save the `.webp` in `assets/places/<slug>.webp` and keep the source + prompt in
+  `mume3d-knowledge/readings/<place>-<date>/pictures/`.
+- **Description (MUME zone-card voice)**: two to three short paragraphs in the style of `data/zones/zones.json` — the
+  place's look and setting, its character or old tales, and its atmosphere/rumours. Vague and neutral for any traveller;
+  no mob rooms, levels, loot, or hidden ways.
+- **Linkage**: store the entry linked to the **portal room number** (the outer/approach room ID the player clicks from)
+  and the **place name** (plus `slug`, `image`, `text`, and `prompt`) in `data/places/places.json` (or the place-card
+  table alongside `data/places/room_art.json`).
+
 ## Traps
 
 - Codex fills old stone with Gondor's White Tree, ivy and blood. Name the place's own ornament in every prompt and

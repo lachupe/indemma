@@ -44,17 +44,19 @@ Link the current ledger plan. Check the latest decision before reviving an old s
    Detail: [read-and-study.md](references/read-and-study.md).
 3. **A case study of the inside** — floors, walls, ceilings, light, marks, per room; write `inside.md`.
    Detail: [read-and-study.md](references/read-and-study.md).
-4. **Picture the rooms with Codex** — one prompt per key room, read each picture for keep, drop, have, need; write
-   `pictures.md`. Detail: [pictures.md](references/pictures.md).
+4. **Picture the rooms and the whole place** — one prompt per key room, read each picture for keep, drop, have, need;
+   write `pictures.md`. Also generate one **whole-place card**: a single painterly image representing the whole place in
+   the style of Freyja's zone paintings (`assets/zones/areas/`), plus a short MUME-style description (matching
+   `data/zones/zones.json`), stored linked to the **portal room number** and **place name** so the client can show it on
+   click. Detail: [pictures.md](references/pictures.md).
 5. **Apply** on the Indemma branch in a fixed order — ground, water and accepted layout fixes, the model, doors, prompts, new pieces, the
-   area's tickets, store push, gate, PLEASE LAND. Detail: [apply.md](references/apply.md).
+   area's tickets, place card (`assets/places/` + `data/places/`), store push, gate, PLEASE LAND. Detail: [apply.md](references/apply.md).
 6. **Show it in the game** — replay the route in the actual game. Compare matched exterior, skyline, street and reverse
    views, plus affected entry, exit and return. Mark each relationship observed, contradicted, unverified or superseded,
    with evidence. The one review before landing judges the work against the user's words (ADR 0521); this replay is the
    study's own check. Run the [track check](../../session/indemma-track-check/SKILL.md) after each landing and verdict.
    Asset counts cannot close a place study.
-7. **Keep the study** — the pictures and the reading are worth keeping and showing. Keep every picture and
-   study in the knowledge folder (`pictures/`, with its prompt beside it). The user,
-   2026-12-10: "embed some images in the game, similar to the zone images. Add special places images and texts". A place's
-   picture and a few lines of its text can go into the game the way zone pictures do; until that exists it is a
-   ticket, not part of the run.
+7. **Keep the study** — keep every picture (room studies and the whole-place painting, with its prompt beside it) and the
+   reading in the knowledge folder (`readings/<place>-<date>/pictures/`), and ensure the whole-place image and
+   description are linked by portal room number and place name for the in-game click card (the user, 2026-12-10 and
+   2026-12-26).
