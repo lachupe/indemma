@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const MapSource = preload("res://tests/map_source.gd")
+
 # Exact hand items (ADR 0210): a hand line with an `anchor` is one item, exactly where, what, how tall and what colour its line
 # says, whatever else the room holds. The schema refuses an exact line missing a field or with a bad value
 # (OverlaySchema.exact_hand_error()); PropAnchor.resolve() reads its anchor in the room's frame; MapProps.lay_exact() draws it,
@@ -50,7 +52,42 @@ func run() -> void:
 	for terrain: String in ["CAVERN", "INDOORS"]:
 		for bridge: bool in [false, true]:
 			check_drawn(lines, terrain, bridge)
+	check_baked_walls()
 	end_test(1 if failed else 0)
+
+func check_baked_walls() -> void:
+	var map_path: String = MapSource.require()
+	if map_path.is_empty():
+		return
+	var opened: BakedMapLoad.Loaded = open_baked_map(map_path)
+	check(opened.error.is_empty(), "the baked map opens: " + opened.error)
+	if not opened.error.is_empty():
+		return
+	var pieces: int = 0
+	var moved: int = 0
+	var slowest: int = 0
+	for id: String in opened.catalogue.room_table.ids():
+		var hung: Array = opened.overlay.resolve(opened.catalogue, id).get("hand", []).filter(func(line: Dictionary) -> bool: return line.get("anchor", "") == "wall")
+		if hung.is_empty() or CaveRoomField.in_shell(TileStore.of(opened.catalogue), id) == null:
+			continue
+		var view := MapRoomView.new()
+		get_root().add_child(view)
+		view.build_map_room(opened.catalogue, opened.overlay, id)
+		var from: int = Time.get_ticks_usec()
+		MapProps.build(view, opened.catalogue, opened.overlay)
+		slowest = maxi(slowest, Time.get_ticks_usec() - from)
+		var field: CaveRoomField = CaveRoomField.of(view)
+		for line: Dictionary in hung:
+			var slot: Dictionary = PropAnchor.on_the_rock(PropAnchor.resolve(line), line, view)
+			var seat: Vector3 = (slot["position"] as Vector3) + Vector3.UP * (float(line["height"]) * 0.5)
+			var out: Vector3 = Basis(Vector3.UP, float(slot["yaw"]) + deg_to_rad(float(line.get("facing", 0.0)))).z
+			var met: Variant = field.rock.call(field.to_rock * (seat + out * field.clearest(seat, out)), field.to_rock * (seat - out * CaveRoomField.LOOK_MOST))
+			pieces += 1
+			moved += 1 if field.stand_off(seat, out, 1.0, 1.0) > 0.0 else 0
+			check(met != null, "%s: the drawn wall is met behind the piece hung %s" % [id, line.get("side", "")])
+		view.free()
+	print("  hung on baked cave walls: %d pieces, %d before a wall that stands proud, slowest room's props %d us" % [pieces, moved, slowest])
+	check(pieces > 0 and moved > 0, "baked cave rooms with hung pieces are found, and walls that stand proud of the plan")
 
 func check_schema(pieces: Array[String]) -> void:
 	var lines: Array[Dictionary] = lines_of(pieces)

@@ -65,9 +65,7 @@ func against_wall(start: Vector3, way: Vector3, keep: float, reach: float = WALL
 		run += WALL_STEP
 	return best
 
-func proud_of(back: Vector3, toward: Vector3) -> float:
-	if not rock.is_valid():
-		return 0.0
+func clearest(back: Vector3, toward: Vector3) -> float:
 	var far: float = LOOK_LEAST
 	var deepest: float = -INF
 	for step: int in range(roundi(LOOK_MOST / WALL_STEP) + 1):
@@ -76,7 +74,12 @@ func proud_of(back: Vector3, toward: Vector3) -> float:
 		if depth > deepest + 0.01:
 			deepest = depth
 			far = maxf(step * WALL_STEP, LOOK_LEAST)
-	var met: Variant = rock.call(to_rock * (back + toward * far), to_rock * back)
+	return far
+
+func proud_of(back: Vector3, toward: Vector3) -> float:
+	if not rock.is_valid():
+		return 0.0
+	var met: Variant = rock.call(to_rock * (back + toward * clearest(back, toward)), to_rock * back)
 	if met == null:
 		return 0.0
 	var point: Vector3 = met
