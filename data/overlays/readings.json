@@ -758,8 +758,8 @@
 		"mume:11249661": {
 			"suppress": ["smithy", "sign_trade"],
 			"hand": [
-				{"prop": "hearth", "pieces": ["orc_forge_bellows"], "anchor": "floor", "at": [-0.6, 0.0], "facing": 90.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Cramped Smithy (7873): \"This chamber is dominated by the forge at its centre.\": the forge in the middle of the chamber, facing the door. Undo: drop this line"},
-				{"prop": "anvil", "pieces": ["orc_anvil_stump"], "anchor": "floor", "at": [0.2, 2.1], "facing": 180.0, "height": 0.95, "tint": "none", "evidence": "FEAT.776: Cramped Smithy (7873): \"There is little space here, just the bare minimum necessary for a smith to work\": one anvil beside the forge and nothing else. Undo: drop this line"}
+				{"prop": "hearth", "pieces": ["orc_forge_bellows"], "anchor": "floor", "at": [-0.4, 0.0], "facing": 90.0, "height": 1.7, "tint": "none", "evidence": "FEAT.776: Cramped Smithy (7873): \"This chamber is dominated by the forge at its centre.\": the forge in the middle of the chamber, facing the door. Undo: drop this line"},
+				{"prop": "anvil", "pieces": ["orc_anvil_stump"], "anchor": "floor", "at": [0.2, 3.2], "facing": 180.0, "height": 0.95, "tint": "none", "evidence": "FEAT.776: Cramped Smithy (7873): \"There is little space here, just the bare minimum necessary for a smith to work\": one anvil beside the forge and nothing else. Undo: drop this line"}
 			]
 		},
 		"mume:492685": {
@@ -1140,9 +1140,9 @@
 		},
 		"mume:4759333": {
 			"hand": [
-				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-5.2, -4.8], "facing": 20.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Littered Room (7870): \"so much clutter and junk\": junk. Undo: drop this line"},
-				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.8, -4.4], "facing": 140.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Littered Room (7870): \"so much clutter and junk\": junk. Undo: drop this line"},
-				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [6.2, 1.6], "facing": 260.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Littered Room (7870): \"so much clutter and junk\": junk. Undo: drop this line"}
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-2.6, -2.4], "facing": 20.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Littered Room (7870): \"so much clutter and junk\": junk. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [2.4, -2.2], "facing": 140.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Littered Room (7870): \"so much clutter and junk\": junk. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [2.2, 0.8], "facing": 260.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Littered Room (7870): \"so much clutter and junk\": junk. Undo: drop this line"}
 			]
 		},
 		"mume:16121059": {
