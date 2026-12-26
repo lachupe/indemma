@@ -13,6 +13,7 @@ func run() -> void:
 	_a_house_is_put_away_from_outside_only()
 	_house_before_the_window_is_met_at_its_front()
 	_a_body_stands_in_no_way()
+	_a_far_leaf_proves_no_door_at_a_house_front()
 	end_test(0)
 
 func frame(scale: float, origin: Vector3) -> Transform3D:
@@ -108,6 +109,23 @@ func _a_body_stands_in_no_way() -> void:
 	check(not Check.of_a_body(wall), "any other mesh is measured")
 	body.free()
 	wall.free()
+
+func _face(room: String, leaves: int, fronted: bool) -> Dictionary:
+	var seen: Dictionary = {"room": room, "drawn": true, "walk": true, "stoppers": [], "leaves": leaves, "moved": leaves}
+	if fronted:
+		seen["measured"] = "measured to the house front"
+	return seen
+
+func _a_far_leaf_proves_no_door_at_a_house_front() -> void:
+	var far_only: Dictionary = Check.verdict({"a": _face("2224", 0, true), "b": _face("2227", 1, false)})
+	check(not bool(far_only["pass"]), "a leaf on the far face alone proves no door at a house's front")
+	check(bool(far_only.get("unproven", false)), "such a way is counted apart from the failed ones")
+	check(str(far_only["why"]).contains("a 2224 measured to the house front, door not proven"), "the way says why: %s" % far_only["why"])
+	var own: Dictionary = Check.verdict({"a": _face("2224", 1, true), "b": _face("2227", 0, false)})
+	check(bool(own["pass"]), "a leaf of its own proves the door of a face measured to the house front")
+	check(str(own["why"]).contains("a 2224 measured to the house front"), "a face measured to the house front says so: %s" % own["why"])
+	var no_house: Dictionary = Check.verdict({"a": _face("2224", 0, false), "b": _face("2227", 1, false)})
+	check(bool(no_house["pass"]), "with no house before it, the far face's leaf is the way's door")
 
 func _clear(rays: Array[Dictionary], wall: AABB, opening: AABB) -> bool:
 	for ray: Dictionary in rays:

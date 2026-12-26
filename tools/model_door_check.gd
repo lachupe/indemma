@@ -142,18 +142,26 @@ func judge(key: String, row: Dictionary) -> Dictionary:
 	var seat: String = seat_of(row)
 	var result: Dictionary = {"key": key, "drawer": str(row.get("drawer", "")), "seat": "%s %s" % [seat, str((faces.get(seat, {}) as Dictionary).get("wall", ""))],
 		"faces": {}}
-	var walk: bool = true
-	var drawn: int = 0
-	var leaves: int = 0
-	var moved: int = 0
-	var why: PackedStringArray = []
 	for f: String in ["a", "b"]:
 		if not faces.has(f):
 			continue
 		var face: Dictionary = faces[f]
 		var room: String = str(face.get("room", ""))
 		var seen: Dictionary = await from_room(room, face, row)
+		seen["room"] = room
 		(result["faces"] as Dictionary)[f] = seen
+	result.merge(verdict(result["faces"]))
+	return result
+
+static func verdict(faces: Dictionary) -> Dictionary:
+	var walk: bool = true
+	var drawn: int = 0
+	var leaves: int = 0
+	var moved: int = 0
+	var why: PackedStringArray = []
+	for f: String in faces:
+		var seen: Dictionary = faces[f]
+		var room: String = str(seen.get("room", ""))
 		if not bool(seen.get("drawn", false)):
 			why.append("%s %s not drawn" % [f, room])
 			continue
@@ -163,6 +171,7 @@ func judge(key: String, row: Dictionary) -> Dictionary:
 			why.append("%s %s stopped by %s" % [f, room, ", ".join(PackedStringArray(seen["stoppers"]))])
 		leaves += int(seen["leaves"])
 		moved += int(seen["moved"])
+	var result: Dictionary = {}
 	result["passage"] = "open" if walk and drawn > 0 else ("unmeasured" if drawn == 0 else "walled")
 	result["state"] = "moves (%d leaves)" % leaves if moved > 0 else ("leaves that do not move" if leaves > 0 else "no leaf")
 	if moved == 0:
