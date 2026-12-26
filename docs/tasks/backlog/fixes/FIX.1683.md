@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "8048 east: no diagonal split across the four arched window recesses; 1709 west: one plaster tone across the north wall, no seam, the right wall not near white"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Picture check of 8048 east and 1709 west from the views in the Origin section"
 deep_check: "The same two views after the fix, read as a pair"
-implementers: ["fixer-1683"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1683"]
+stage: "in-progress"
+branch: "fix/1473-bank-shards-trunks-1226"
+worktree: "mume3d-bf-1473"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1473", "branch": "fix/1473-bank-shards-trunks-1226", "started": "2026-12-26T00:13:44Z"}
 ---
 
 # FIX.1683 — Small faults seen in the closing pictures of 25 Dec
