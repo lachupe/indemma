@@ -157,9 +157,17 @@ class ExportedFraming(unittest.TestCase):
             self.assertAlmostEqual(reach["south"], 8 + face + float(P.TIMBER_HOUSE.jetty[0]), places=2)
             self.assertAlmostEqual(reach["north"], -8 - face, places=2)
 
-    def test_the_plan_knows_the_live_wall(self) -> None:
-        text = (bree_crowns.ROOT / "src" / "runtime" / "houses" / "house_kit_crown.gd").read_text(encoding="utf-8")
-        self.assertIn(f"const PROUD: float = {float(bree_crowns.WALL_FACE)}", text)
+    def test_only_exposed_faces_grow_and_the_anchor_stays_on_the_same_room(self) -> None:
+        fixture = bree._westhill_house("house", "", 2, "plaster", "cream", "posts", "shuttered")
+        face = bree_crowns.WALL_FACE
+        for side in bree_crowns.SIDES:
+            around = {name: {"out": name == side, "street": False, "held": []} for name in bree_crowns.SIDES}
+            grown, anchor = bree_crowns.stood_out(fixture, (8.0, 8.0), around)
+            axis = 0 if side in ("east", "west") else 1
+            self.assertEqual(grown.size[axis], fixture.size[axis] + face)
+            self.assertEqual(grown.size[1 - axis], fixture.size[1 - axis])
+            self.assertAlmostEqual(anchor[axis], 8.0 + (float(face) if side in ("west", "north") else 0.0))
+            self.assertAlmostEqual(anchor[1 - axis], 8.0)
 
 
 def _crosses(member: framing.Member, gap: framing.Gap) -> bool:

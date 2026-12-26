@@ -112,6 +112,12 @@ func the_sink(sink: CommandSink) -> void:
 	t += 10.0
 	fight = true
 	var before: int = link.sent.size()
+	var attempts: Array[String] = []
+	var sender := func() -> bool:
+		attempts.append("equipment")
+		return attempts.size() > 1
+	check(not sink.send_auto_by("equipment", AutoCommands.SOURCE_INVENTORY, sender) and attempts.is_empty() and noted.is_empty(),
+		"the closed gate never calls a custom sender or logs its command")
 	check(not sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY) and link.sent.size() == before and noted.is_empty(),
 		"in a fight send_auto() sends nothing and notes nothing")
 	check(sink.send("flee") and link.sent.size() == before + 1, "the player's own command goes in a fight")
@@ -121,6 +127,11 @@ func the_sink(sink: CommandSink) -> void:
 	t += 4.0
 	check(sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY) and noted.size() == 1, "after the quiet it goes, with its Log line")
 	check(sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY), "an automatic command does not start the quiet again")
+	var logged: int = noted.size()
+	check(not sink.send_auto_by("equipment", AutoCommands.SOURCE_INVENTORY, sender) and attempts.size() == 1 and noted.size() == logged,
+		"a failed custom send passes through once without a Log entry")
+	check(sink.send_auto_by("equipment", AutoCommands.SOURCE_INVENTORY, sender) and attempts.size() == 2 and noted.size() == logged + 1,
+		"a successful custom send makes exactly one Log entry")
 	auto.free()
 
 func the_reads() -> void:

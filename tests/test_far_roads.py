@@ -29,8 +29,8 @@ GAPS_AT_MOST = 0.01
 WIDTH_AT_MOST = {2: 10.0, 8: 14.0, 32: 40.0}
 STEP_IN_WIDTH_AT_MOST = 2.0
 CONSTANT = re.compile(r"^const float (\w+) = ([\d.]+);$", re.M)
-LINE = re.compile(r"^\tfloat (\w+) = ([^;]+);$", re.M)
-RETURN = re.compile(r"^\treturn ([^;]+);$", re.M)
+LINE = re.compile(r"\b(?:float|int)\s+(\w+)\s*=\s*([^;]+);")
+RETURN = re.compile(r"\breturn\s+([^;]+);")
 TURNS = np.arange(8) * np.pi / 8
 
 
@@ -62,13 +62,14 @@ def baked_classes():
     return texels.reshape(row["height"], row["width"], 4).astype(np.float32) / 255.0
 
 
-def run(code, name, *given):
-    """The value of a shader function made of plain float lines."""
-    found = re.search(r"^float %s\(([^)]*)\) \{\n(.*?)\n\}" % name, code, re.M | re.S)
+def run(code, name, *given, **uniforms):
+    """Evaluate a shader function consisting of scalar declarations and one return expression."""
+    found = re.search(r"\b(?:float|int|vec3)\s+%s\s*\(([^)]*)\)\s*\{([^{}]*)\}" % re.escape(name), code, re.M | re.S)
     if not found:
         raise AssertionError("the land shader has no %s()" % name)
     names = {word: float(value) for word, value in CONSTANT.findall(code)}
-    names.update(smoothstep=smoothstep, min=np.minimum, max=np.maximum)
+    names.update(smoothstep=smoothstep, min=np.minimum, max=np.maximum, floor=np.floor, int=int, float=float)
+    names.update(uniforms)
     names.update(zip((word.split()[-1] for word in found.group(1).split(",")), given, strict=True))
     for word, expression in LINE.findall(found.group(2)):
         names[word] = eval(expression, {"__builtins__": {}}, names)
@@ -188,7 +189,11 @@ class FarRoads(unittest.TestCase):
         np.testing.assert_allclose(run(code, "near_road", share), smoothstep(*NEAR_LIMITS, share))
         for level in far_levels.LEVELS:
             self.assertGreater(level["texel"], constant(code, "FAR_ROAD_TEXEL"))
-        self.assertRegex(code, r"float road_class = near_road\(kind\.a\);\n\tif \(road_texel > FAR_ROAD_TEXEL\) \{")
+        threshold = constant(code, "FAR_ROAD_TEXEL")
+        faint = np.full((4, 4), 0.25)
+        for texel in (NEAR_TEXEL, threshold):
+            self.assertEqual(Drawn(code, faint, texel).at(8.0, 8.0), 0.0)
+        self.assertGreater(Drawn(code, faint, np.nextafter(threshold, np.inf)).at(8.0, 8.0), 0.9)
 
     def test_a_road_one_texel_wide_has_no_gap_on_any_level(self):
         for slope in (0.0, 0.3, 0.7):

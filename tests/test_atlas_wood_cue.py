@@ -87,6 +87,20 @@ def room_share(code, kind, marsh, texel):
 
 
 class AtlasWaterShare(unittest.TestCase):
+    def test_sheet_tint_interpolates_between_open_water_and_marsh(self):
+        with open(os.path.join(os.path.dirname(SHADER), "atlas_tones.gdshaderinc"), encoding="utf-8") as handle:
+            code = handle.read()
+        original = np.array([0.24, 0.42, 0.6])
+        water = np.array([0.05, 0.15, 0.33])
+        wet = np.array([0.75, 1.15, 1.0])
+        env = {"ATLAS_WATER": water, "ATLAS_MARSH": wet, "mix": lambda a, b, weight: a + (b - a) * weight}
+        env["atlas_open_water"] = lambda colour: land.run(code, "atlas_open_water", colour, **env)
+        env["atlas_wetland"] = lambda light, share: land.run(code, "atlas_wetland", light, share, **env)
+        open_water, halfway, marsh = [land.run(code, "atlas_sheet", original, share, **env) for share in (0.0, 0.5, 1.0)]
+        self.assertLess(np.linalg.norm(open_water - water), np.linalg.norm(open_water - original))
+        self.assertGreater(marsh[1], open_water[1])
+        np.testing.assert_allclose(halfway, (open_water + marsh) / 2)
+
     def test_outside_marsh_country_no_colour_makes_water_a_marsh(self):
         code = shader_code()
         for colour in (BAKED_WOOD, PALE_DRY, LEVEL_GRASS, BLUE_WATER):

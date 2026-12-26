@@ -20,6 +20,7 @@ class Held:
 func run() -> void:
 	late_parts()
 	late_house()
+	check_wall_faces()
 	levels()
 	gable_light()
 	detail_rows()
@@ -33,6 +34,23 @@ func run() -> void:
 	bays_round_ways()
 	hung_signs()
 	end_test()
+
+
+func check_wall_faces() -> void:
+	var crowns := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PATH)), "crowns")
+	var offsets: Dictionary = {}
+	for crown: Dictionary in crowns.values():
+		for sides: Dictionary in TypedRead.dict(crown, "frames").values():
+			for frame: Dictionary in sides.values():
+				var offset: float = float(frame["out"])
+				if not is_zero_approx(offset):
+					offsets[offset] = true
+	check(not offsets.is_empty(), "the house plans supply exterior wall offsets")
+	for depth: float in [0.75, 1.0, 1.25]:
+		var pieces := PropWallArt.house_parts({}, 1, true, Vector2(1.0, depth))
+		var inset: float = (Grid.SIZE * 0.5 - float(pieces[0]["face"])) * depth
+		for offset: float in offsets:
+			check(is_equal_approx(inset, offset), "at depth %.2f the lining meets the planned exterior wall" % depth)
 
 
 func row(key: String, part: String, origin: Vector3, size: Vector3, extra: Dictionary = {}) -> Dictionary:
