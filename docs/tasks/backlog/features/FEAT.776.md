@@ -69,3 +69,7 @@ User 2026-12-26, asked what comes next: 'Ok, start workers to finish noc, but th
 ## Note 2026-12-26 (round)
 
 Landed with nb2256 (main ca7a9daceb): the Goblin-town caves. On feat/orc-round-776-1226 @ 944f0c84c5, not landed: six orc models placed, wall paintings colour only rock, great red fire light in the Great Hall (9322), 50 props in 30 other orc rooms, no archway object in rooms the cave shell draws (built halls keep theirs), eight layout specs for other orc places (not applied). In work: rock over cave openings (feat/cave-openings-754-1226), then the slave pit (9427) and the chasm (9459). Under review; gate and pictures running.
+
+## Note 2026-12-26 (handed over)
+
+feat/orc-round-776-1226 @ 1d25f62609 handed to Bake maintenance on the board: needs a bake and the store push of six models. Review: storage topics/goblin-shape/round-1226/review-round.md, findings fixed. Before and after pictures taken of 34 views. Open: rock over openings (FEAT.754), buried wall pieces, slave pit 9427, chasm 9459.
