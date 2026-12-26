@@ -12,17 +12,26 @@ from tools.house_lab import lorien_city, lorien_parts, part_mesh  # noqa: E402
 
 
 class LorienFletDressingTest(unittest.TestCase):
-    def test_flet_chime_drape_and_screen_glbs_have_valid_bounds(self):
+    def test_flet_chime_post_drape_and_screen_glbs_are_grounded_with_valid_bounds(self):
         folder = ROOT / "assets/house_parts/lorien"
-        self.assertIn("flet-drape", lorien_parts.PARTS)
+        for name in ("flet-chime", "flet-chime-post", "flet-drape"):
+            self.assertIn(name, lorien_parts.PARTS)
+            self.assertTrue((folder / f"{name}.glb").is_file(), name)
+
         low_c, high_c = part_mesh.bounds(part_mesh.read(folder / "flet-chime.glb"))
         self.assertLess(low_c[1], -0.8)
         self.assertAlmostEqual(high_c[1], 0.0, places=2)
 
+        low_p, high_p = part_mesh.bounds(part_mesh.read(folder / "flet-chime-post.glb"))
+        self.assertAlmostEqual(low_p[1], 0.0, places=2)
+        self.assertGreaterEqual(high_p[1], 2.85)
+        self.assertGreaterEqual(high_p[2], 0.34)
+        self.assertGreater(2.85 + low_c[1], 1.1)
+
         low_d, high_d = part_mesh.bounds(part_mesh.read(folder / "flet-drape.glb"))
-        self.assertGreater(high_d[0] - low_d[0], 1.4)
-        self.assertLess(low_d[1], -2.3)
-        self.assertGreaterEqual(high_d[1], -0.05)
+        self.assertGreater(high_d[0] - low_d[0], 1.6)
+        self.assertAlmostEqual(low_d[1], -2.75, places=2)
+        self.assertGreaterEqual(high_d[1], 0.0)
 
         low_s, high_s = part_mesh.bounds(part_mesh.read(folder / "screen-open.glb"))
         self.assertGreater(high_s[0] - low_s[0], 4.8)
@@ -50,25 +59,17 @@ class LorienFletDressingTest(unittest.TestCase):
             if rid != "22035":
                 self.assertNotIn("dividers", row, rid)
 
-    def test_mallorn_flet_clearances_above_rail_deck_and_22035_ladder(self):
-        src = (ROOT / "src/runtime/rooms/mallorn_flet.gd").read_text(encoding="utf-8")
-        for token in ("build_chimes", "build_drapes", "build_dividers", "flet-chime", "flet-drape"):
-            self.assertIn(token, src)
-
-        folder = ROOT / "assets/house_parts/lorien"
-        low_c, _ = part_mesh.bounds(part_mesh.read(folder / "flet-chime.glb"))
-        self.assertGreater(2.85 + low_c[1], 1.1)
-
-        low_d, _ = part_mesh.bounds(part_mesh.read(folder / "flet-drape.glb"))
-        self.assertGreater(2.75 + low_d[1], 0.15)
-
+    def test_22035_divider_positions_clear_centre_and_ne_ladder(self):
         half_w = 2.65 * 0.75
-        for cx, cz, rot_90 in ((-2.2, 0.0, False), (1.5, 2.6, True)):
+        for cx, cz, rot_90 in ((-3.8, -1.8, False), (2.6, 2.8, True)):
             hx, hz = (0.12, half_w) if rot_90 else (half_w, 0.12)
             self.assertGreater(cx - hx, -7.5)
             self.assertLess(cx + hx, 7.5)
             self.assertGreater(cz - hz, -7.5)
             self.assertLess(cz + hz, 7.5)
+            dx = max(0.0, abs(cx) - hx)
+            dz = max(0.0, abs(cz) - hz)
+            self.assertGreater((dx * dx + dz * dz) ** 0.5, 1.5, (cx, cz))
             overlaps_ladder = not (cx + hx < 6.4 or cx - hx > 8.0 or cz + hz < -7.9 or cz - hz > -6.1)
             self.assertFalse(overlaps_ladder, (cx, cz))
 
