@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no step over the face step behind a water bank, counted over the map"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "pictures of 116680 south and two others"
 ---
 
 # FIX.1788 — 17 water banks keep a step of 2.4 to 4 m behind them because the dry room is too small, 116680 south first
