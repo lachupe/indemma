@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "land_extras, coarse_bodies in step 5's clock falls with equal output"}
 topic_plan: "self"
 fast_check: "tests/test_gem_fronts.py"
 deep_check: "old and new pass on the shipped edge table, equal bytes"
+implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "in-progress"
+branch: "perf/coarse-copy-1226"
+worktree: "mume3d-coarse-copy"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-coarse-copy", "branch": "perf/coarse-copy-1226", "started": "2026-12-26T16:13:59Z"}
 ---
 
 # BAKE.219 — Step 5: the coarse bodies copy the whole edge table to the last value, 8 of its 25 to 48 seconds
