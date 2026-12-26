@@ -276,8 +276,10 @@ func _take_packages() -> void:
 		_queue([Told.PACKAGE, _generation, str(pair[0]), str(pair[1]), at, origin])
 
 func _write_to_mud() -> void:
+	if not _mud_open:
+		return
 	var out: PackedByteArray = _core.call(&"take_to_mud")
-	if out.is_empty() or not _mud_open:
+	if out.is_empty():
 		return
 	var peer: StreamPeer = _peer()
 	if peer == null:
