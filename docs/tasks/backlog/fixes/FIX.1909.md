@@ -15,36 +15,42 @@ deep_check: "pictures of one way per group"
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: split from FIX.1756 by the lead session, 26 Dec 2026, after pictures showed sky and black voids through underground ways.
+Outcome: every underground way with no drawn room across shows what it leads to.
+Depends on: FIX.1756 (part branch fix/1756-doorway-part-1226 @ dcb0c00f18); FIX.1796 (blind shell ends, fix/bugfixing-laptop-1226b @ fc127ae8e5) owns the blind ones.
+Constraints: a hidden way not discovered shows nothing (FIX.1796 rule); deathtraps are not drawn as rooms but their exit reads deadly; no new mark.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+First step: sort the ways by where they LEAD, then judge each group on pictures, not on rays alone:
+1. a way out into the open should show land and sky (where only a bare plain shows, the fault is the missing land at that height);
+2. a way to an underground room must never show sky;
+3. a way to a room storeys below or above needs its stair or the dark.
+Three groups, three wanted pictures. The judge is "what the way leads to".
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each of the three groups has a picture showing the wanted thing, and a count over the map with every exception named.
+- 113256 east, 17294 west, 37442 north and 797 north show what they lead to.
+- The remaining sides of FIX.1756 are settled: 11719 east and the other deathtrap ways (105440 E, 13340 W, 13342 S, 13347 N, 13345 E, 13382 N, 5820 W) and the open shell mouths (83 of the 166 shell ends).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+way_beyond_smoke, red and not yet a judge, on branch fix/1756-way-beyond-test-1226 @ 21d6a2bcc0. It stays off any landing branch until it judges right.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Seen (hour 13, <storage>/bugfix-1226/1756-pics/truth/sheet.png):
+- 113256 east: open sky and plain through the opening. 17294 west: sky through a crack; its label reads "A Narrow Gully".
+- 37442 north and 797 north: black void behind the opening (the test passes 797 north, wrongly).
+- 11719 east and 5820 west: dark, with skull sign and DEATH label, likely no fault. 9215 north: closed rock, the test likely wrong.
+
+Unproven counts (the test is wrong both ways): 705 underground ways have no drawn room across; it fails 330 of them: shell 186, open 82, bake 62 (19 only for a deathtrap without a Blind mesh). List: <storage>/bugfix-1226/1756-beyond-330.txt. Background: <storage>/bugfix-1226/1756-findings.md.
+Sky through shell or baked ways may need a bake (not traced).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-26
+Commit: none for this ticket
+Implemented: none
+Validation: none
+Next action: sort the ways by destination.
+Blockers / unverified: the counts above.
