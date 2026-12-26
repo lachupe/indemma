@@ -1716,7 +1716,18 @@
 		"mume:12043034": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Training Room (102533, fornost), a building: proofreading class A1 (I1), \"The room is mostly unfurnished\"; roofed and indoors."
+			"suppress": ["fountain"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Training Room (102533, fornost), a building: proofreading class A1 (I1), \"The room is mostly unfurnished\"; roofed and indoors. FEAT.633 (2026-12-26): mostly unfurnished room with straw mat and shield, suppress stray fountain."
+		},
+		"mume:10128062": {
+			"curated": true,
+			"suppress": ["smithy"],
+			"note": "FEAT.633 (Fornost, 2026-12-26): Craftsmen's Alley (3876): \"coming from a smithy north of the street\" refers to the smithy north of here, none in the alley. Undo: drop this entry"
+		},
+		"mume:9940865": {
+			"curated": true,
+			"suppress": ["fountain"],
+			"note": "FEAT.633 (Fornost, 2026-12-26): Arnor Square (3894) has a rectangular pedestal with a bronze plaque in the centre, no fountain; suppress stray fountain. Undo: drop this entry"
 		},
 		"mume:2584259": {
 			"environment": "interior",
@@ -2381,7 +2392,8 @@
 		"mume:13131583": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Crown of Arnor Inn (3926, fornost), a building: proofreading class A1 (I1), \"this large rectangular room\"; roofed and indoors."
+			"suppress": ["ale_barrels"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Crown of Arnor Inn (3926, fornost), a building: proofreading class A1 (I1), \"this large rectangular room\"; roofed and indoors. FEAT.633 (2026-12-26): food and drinks are served east in 102616, suppress stray rent ale_barrels in reception."
 		},
 		"mume:13156908": {
 			"sky": "roofed",
@@ -3182,7 +3194,8 @@
 		"mume:541645": {
 			"environment": "interior",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The King's Armoury (3887, fornost), a building: proofreading class A1 (I1), \"display of shields and fine\"; roofed and indoors."
+			"suppress": ["anvil"],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The King's Armoury (3887, fornost), a building: proofreading class A1 (I1), \"display of shields and fine\"; roofed and indoors. FEAT.633 (2026-12-26): showroom displaying shields and chain mail, suppress stray armour-shop anvil."
 		},
 		"mume:5422399": {
 			"environment": "interior",
