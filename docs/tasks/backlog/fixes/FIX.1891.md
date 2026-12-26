@@ -12,23 +12,22 @@ verification: {}
 # FIX.1891 — Built rooms are hollowed as rock caves: the Ranger's Home 112597, and indoor rooms whose name says Passage (120746, 11674, 11675, 37787)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the pictures of FIX.1887, 2026-12-26; the user (MAPEDIT.262): "this is rangers home IN A TREE, not a cave".
+Outcome: a room a person or its words call built is not drawn as a rock cave; a real cave passage stays a cave.
+Depends on: none.
+Constraints: a person's word outranks the rule; the room's text outranks its name; no hand row or placement changes.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: room.masonry, tools/found_gd/rooms/masonry_rule.gd (`drawer()`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A room whose hand row says building is drawn by its builder (112597).
+- An indoor room whose words say worked or built stone is not made a cave by the word "passage" in its name (120746, 11674, 11675, 37787, as their words say).
+- Rooms that change drawer are counted over the whole map, before and after, and their words read; no real cave passage changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Tests: a rule test of `MasonryRule.drawer()` (smoke or python parity, named when written). Red before, green after. Landing gate on the rented machine. Needs a found refresh by its writer and a bake before pictures.
 
 ## Decisions and evidence
 

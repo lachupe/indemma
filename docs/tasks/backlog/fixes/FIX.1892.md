@@ -12,23 +12,23 @@ verification: {}
 # FIX.1892 — Five cave ways end in lit rock flush at the side: a built room far above or below shuts them by its footprint
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the lead session of the Bugfixing laptop round, 2026-12-26, from the FIX.1796 review; the user, 2026-12-26: "fix bugs AT ROOT CAUSE".
+Outcome: in the cave shell a built room shuts a way only where it stands at the way's height.
+Depends on: FIX.1796 (branch fix/bugfixing-laptop-1226b).
+Constraints: docs/contracts/bake-rules.md; a built room's own floor and kit walls stay clear of rock and shell faces.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: cave shell field (`tools/facts.py who bake/cave_shell/field.py`); row added if the rule has none.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A built room whose floor and walls do not reach the cave's height puts no rock into the cave's hollow, over the whole map; counted before and after.
+- The ways at 60218, 37391 and 116613 have their recess and end in the dark; 123176 and 123174 are established and end as their neighbour asks.
+- No shell face stands inside a built room that does stand at the cave's height.
+- The map test no longer passes a blind way because a footprint lies across it unless that room stands at the way's height.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Tests: `test_cave_shell_shipped.py` (map), `test_cave_shell.py` (rule). Red before, green after. Landing gate on the rented machine. Pictures of the five rooms only after a 7k bake.
 
 ## Decisions and evidence
 
