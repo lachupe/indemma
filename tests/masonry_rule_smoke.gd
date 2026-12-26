@@ -50,6 +50,7 @@ func run() -> void:
 	check_cut_in_rock()
 	check_halls_and_ways()
 	check_drawer()
+	check_said_built()
 	check_hollow()
 	print("Masonry rule smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -58,6 +59,31 @@ func drawn(kit: String, terrain: String, name: String, sky: String = "undergroun
 		description: String = "", look: String = "", up_a_tree: bool = false) -> String:
 	var got: Dictionary = MasonryRule.drawer({"hewn": hewn}, terrain, name, description, sky == "underground", up_a_tree, kit, family, look)
 	return "built" if str(got["drawer"]) == MasonryRule.BUILDER else str(got["finish"])
+
+func said(terrain: String, name: String, description: String, walls: String, how: String = "stated", more: Dictionary = {}) -> bool:
+	var patch: Dictionary = {"materials": {"walls": walls, "how": {"walls": how}}}
+	patch.merge(more)
+	return MasonryRule.said_built(patch, terrain, name, description)
+
+func check_said_built() -> void:
+	var laid: String = "This long, dusty hall built of rough-cut stone runs north and south."
+	check(said("INDOORS", "Dusty Passage", laid, "rough_stone"), "Walls the room's own words say were built of stone are its builder's, a passage by its name or not")
+	check(said("TUNNEL", "Low Passage", "The walls are made of huge blocks of stone.", "dressed_stone"), "Walls made of blocks are laid")
+	check(said("TUNNEL", "Low Passage", "Dark stone blocks that have been fitted together closely make up the walls.", "dressed_stone"), "Fitted blocks are laid")
+	check(not said("INDOORS", "An Ascending Passage", "The walls are jagged, with shards of rock sticking out.", "rough_stone"),
+		"Jagged rock read as rough stone is no masonry")
+	check(not said("INDOORS", "Narrow Passage", "Sharp jagged rocks jut out from the rough-hewn walls.", "rough_stone"), "Rough-hewn walls are cut, not laid")
+	check(not said("INDOORS", "Dusty Passage", laid, "rough_stone", "building"), "Walls taken from the next room are not the room's own words")
+	check(not said("INDOORS", "Dusty Passage", laid, "hewn_rock"), "Walls read as hewn rock are not laid")
+	check(not said("INDOORS", "Dusty Passage", laid, "rough_stone", "stated", {"hewn": true}), "Rock cut by hand is not laid")
+	check(not said("CAVERN", "Hollow Cave", "The walls are made of huge blocks of stone.", "dressed_stone"),
+		"A cave-type room named cave is rock (the user, 2026-11-26: Name wins; ADR 0136)")
+	check(not MasonryRule.said_built({}, "INDOORS", "Dusty Passage", laid), "A room nothing was read of says nothing")
+	check(MasonryRule.said_built({"building": true}, "TUNNEL", "A Cave", ""), "A room a person calls a building is one, whatever its name and terrain")
+	check(not MasonryRule.said_built({"building": false}, "TUNNEL", "A Cave", ""), "A room a person says is no building is not")
+	for terrain: String in ["TUNNEL", "CAVERN", "INDOORS"]:
+		var got: Dictionary = MasonryRule.drawer({"hewn": false}, terrain, "Dusty Passage", laid, true, true, "", "natural", "", true)
+		check(str(got["drawer"]) == MasonryRule.BUILDER, "A room said to be built is never the shell's: " + terrain)
 
 func check_hollow() -> void:
 	var cases: Array = TypedRead.arr(TypedRead.dict_of(JsonFile.read("res://tests/fixtures/parity/room_hollow.json")), "cases")
