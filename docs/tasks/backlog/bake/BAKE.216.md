@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance height reduction"
 verification: {"measurement": "Step 7s rebuilds only affected groups on a fit-only code edit and still rebuilds all consumers of a changed shared rule."}
 topic_plan: "self"
 fast_check: "tests/test_building_fronts.py, tests/test_side_keys.py and tests/test_side_frames.py with a fit-only change and a shared rule change"
 deep_check: "Replay the shore fix and compare all side and frame bytes, dependencies, changed views and elapsed time against a full rebuild."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+stage: "in-progress"
+branch: "perf/216-1226"
+worktree: "mume3d-perf216-1226"
+stage_note: "User 2026-12-26 \u201cGO with all 3, parallel workers\u201d. Implementation with focused Arch checks, package verification pending."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf216-1226", "branch": "perf/216-1226", "started": "2026-12-26T11:15:16Z"}
 ---
 
 # BAKE.216 — Avoid rebuilding every side when only the terrain fit of a building front changes
