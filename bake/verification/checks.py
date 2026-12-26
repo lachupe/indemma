@@ -28,6 +28,7 @@ from bake.shared.common import PROJECT, is_deck, log
 from bake.land import aloft_deck, landform_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine
+from bake.shared.land_samples import sample_inside
 from bake.shared.grid import CELL_UNITS, FINE, STEP_MAX, rect_texels
 from bake.inputs import hand_receipts
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
@@ -480,15 +481,12 @@ def _verify_fine(folder, pieces, exported=False):
                     continue
                 if "water" in plate or is_deck(plate) or plate.get("slab"):
                     continue
-                fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
-                fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
-                i0, j0 = int(math.floor(fx)), int(math.floor(fy))
-                block = fine[j0:j0 + 2, i0:i0 + 2].astype(np.float64)
-                tx, ty = fx - i0, fy - j0
-                value = (block[0, 0] * (1 - tx) + block[0, 1] * tx) * (1 - ty) + (block[1, 0] * (1 - tx) + block[1, 1] * tx) * ty
+                value = sample_inside(fine, box, plate["c"][0], plate["c"][1])
                 checked += 1
-                if abs(value - plate["f"]) > 0.05:
-                    off.append((key, plate["f"], round(float(value), 3)))
+                if value is None:
+                    off.append((key, plate["c"], "outside fine grid"))
+                elif abs(value - plate["f"]) > 0.05:
+                    off.append((key, plate["f"], round(value, 3)))
             expect(not off, "plate floors exact at the centre (within 0.05): %d of %d off %s" % (len(off), checked, off[:5]),
                    "plates", len(off))
             for name in ("cuts", "rock"):

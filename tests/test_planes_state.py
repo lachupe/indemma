@@ -7,15 +7,21 @@ Remove a name from the lists below when it is gone; never add one.
     python3 -m unittest tests/test_planes_state.py
 """
 import ast
+import json
 import os
 import signal
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from bake.planes import planes_faces_stage as stage
-from bake.shared import pool_size
+import numpy as np
+
+from bake.edge_land import land_cells_step, side_banks
+from bake.paint import paint_stage
+from bake.planes import planes_faces, planes_faces_stage as stage
+from bake.shared import grid, land_samples, pool_size
+from bake.verification import checks
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "..", "bake", "planes", "planes_faces.py")
@@ -152,6 +158,75 @@ class WindowsAhead(unittest.TestCase):
         self.assertFalse(ahead.take(0))
         self.assertTrue((self.folder / "window-001.pkl").is_file())
         self.assertEqual(ahead.close(True), 33)
+
+
+class FineHeights(unittest.TestCase):
+    def setUp(self):
+        self.box = {"west": -6, "north": 15}
+        self.fine = np.arange(48, dtype=np.float16).reshape(6, 8)
+        self.inside = self.point(2.25, 1.5)
+        self.outside = [self.point(i, j) for i, j in ((-3, 1), (2, -4), (-1, 0), (0, -1), (7, 0), (0, 5), (9, 1), (2, 8))]
+
+    def point(self, x, y):
+        return [self.box["west"] - 0.5 + (x + 0.5) / grid.FINE, self.box["north"] + 0.5 - (y + 0.5) / grid.FINE]
+
+    def test_every_read_needs_four_samples(self):
+        for shape in ((0, 0), (1, 4), (5, 1)):
+            with self.subTest(shape=shape):
+                self.assertIsNone(land_samples.sample_inside(np.zeros(shape), self.box, *self.point(0, 0)))
+        self.assertEqual(land_samples.sample_inside(self.fine, self.box, *self.point(0, 0)), 0.0)
+        self.assertEqual(land_samples.sample_inside(self.fine, self.box, *self.point(6.75, 4.5)), 42.75)
+        self.assertIsNone(land_samples.sample_inside(self.fine, self.box, *self.point(-0.25, 0)))
+
+    def test_corridor_keeps_unsampled_heights(self):
+        world = Mock(box=self.box, fine=self.fine)
+        world.json.return_value = {}
+        line = [v for point in [*self.outside, self.inside] for v in [*point, -20.0]]
+        row = ["a", "b", 0, 0, 9.0, 8.0, 0, 0, line]
+        self.assertEqual(paint_stage.final_corridors(None, world, [row]), 0)
+        self.assertEqual(line[2::3], [-20.0] * len(self.outside) + [14.25])
+
+    def test_refloor_and_water_report_use_only_complete_cells(self):
+        plates = {"inside": {"c": self.inside, "f": -1}, "wet": {"c": self.inside, "f": -1}}
+        rooms = {"wet": 1}
+        for index, point in enumerate(self.outside):
+            plates[str(index)] = {"c": point, "f": -1}
+            rooms["water%d" % index] = 1
+            plates["water%d" % index] = {"c": point, "f": -1}
+        world = Mock()
+        world.exists.return_value = False
+        world.load.side_effect = {"world.json": {"box": self.box, "surface": {}, "height_fine": {}, "classes": {}},
+                                  "surface.json": {"plates": plates}, "heights.json": {"rooms": {}},
+                                  "water.json": {"reaches": [{"id": 1, "level": 1.0}], "rooms": rooms}}.__getitem__
+        with (patch.object(stage, "as_folder", return_value=world), patch.object(stage, "load_fine", return_value=self.fine),
+              patch.object(stage.house_solve, "drop_plates"), patch.object(stage, "write_sea_mask"),
+              patch.object(land_cells_step, "run"), patch.object(side_banks, "run")):
+            result = stage.contract(planes_faces, world)
+        self.assertEqual(result["plates_refloored"], 1)
+        self.assertEqual(plates["inside"]["f"], 14.25)
+        self.assertEqual(result["water_rooms_bed_over_their_water"], [["wet", 13.25]])
+
+    def test_verifier_names_out_of_grid_plates_even_if_opposite_edge_matches(self):
+        plates = {"west": {"c": self.outside[0], "f": 13}, "north": {"c": self.outside[1], "f": 18},
+                  "east": {"c": self.outside[4], "f": 0}, "south": {"c": self.outside[5], "f": 0},
+                  "inside": {"c": self.inside, "f": 14.25}}
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (folder / "surface.json").write_text(json.dumps({"plates": plates}))
+        spec = {"width": 0, "height": 0, "file": "empty", "owned_cells": 0}
+        world = Mock()
+        world.world.return_value = {"box": self.box, "surface": {"document": "surface.json", "mask": spec, "cuts": spec, "rock": spec}}
+        world.heights.return_value = {"overlaps": []}
+        world.fine.return_value = self.fine
+        pieces = Mock(stage=checks.LAND)
+        pieces.run.side_effect = lambda name, fn, *_: fn() if name == "surface_floors" else None
+        with (patch.object(checks, "_World", return_value=world), patch.object(checks, "inflate", return_value=b""),
+              patch.object(checks, "pieces_code", return_value=""), patch.object(checks, "say")):
+            records = checks._verify_fine(folder, pieces)
+        verdict, = [row for row in records if row["check"] == "plates"]
+        self.assertFalse(verdict["ok"])
+        self.assertEqual(verdict["count"], 4)
+        for key in ("west", "north", "east", "south"):
+            self.assertIn(key, verdict["line"])
 
 
 if __name__ == "__main__":

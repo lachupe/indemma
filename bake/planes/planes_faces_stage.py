@@ -48,7 +48,7 @@ from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
 from bake.shared import code_ran, mapxml, paths as store_paths
 from bake.shared.dirty import die_with_parent
-from bake.shared.land_samples import load_fine  # noqa: E402
+from bake.shared.land_samples import load_fine, sample_inside  # noqa: E402
 from bake.shared.world_io import as_folder  # noqa: E402
 from bake.shared.common import durations_line, env, is_deck
 
@@ -921,16 +921,13 @@ def contract(pf, world, keep=None, say=print):
     0.05); the changed files' sha256 and size in world.json (bake.json is the recipe, input only: BAKE.3 step 3). The paint and
     corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint/paint_stage.py, BAKE.3 step 2b): no
     plate goes back to the bake's middle for a paint made before. `world`: a WorldFolder (the stage's, held) or its path."""
-    import numpy as np
     from bake.edge_land import land_cells_step, side_banks
     from bake.shared import tile_keep
-    FINE = pf.FINE
     world = as_folder(world)
     meta = world.load("world.json")
     surface = world.load("surface.json")
     plates = surface["plates"]
-    fine16 = np.array(load_fine(world))
-    fine = fine16.astype(np.float64)
+    fine = load_fine(world)
     box = meta["box"]
     paint = meta["surface"].get("paint") or {}
     refloored = watered = 0
@@ -945,14 +942,7 @@ def contract(pf, world, keep=None, say=print):
             plates[rid]["water"] = level_of[reach]
 
     def read(c):
-        x = (c[0] - box["west"] + 0.5) * FINE - 0.5
-        y = (box["north"] + 0.5 - c[1]) * FINE - 0.5
-        i, j = int(np.floor(x)), int(np.floor(y))
-        cell = fine[j:j + 2, i:i + 2]
-        if cell.shape != (2, 2):
-            return None
-        tx, ty = x - i, y - j
-        return float((cell[0, 0] * (1 - tx) + cell[0, 1] * tx) * (1 - ty) + (cell[1, 0] * (1 - tx) + cell[1, 1] * tx) * ty)
+        return sample_inside(fine, box, c[0], c[1], pf.FINE)
 
     waterway.slabs(plates)
     for key, plate in plates.items():
@@ -972,23 +962,14 @@ def contract(pf, world, keep=None, say=print):
         world.dump("heights.json", hdoc)
     house_solve.drop_plates(world, surface)     # FEAT.271: the last of the houses' rooms (bake/land/house_solve.py)
     world.dump("surface.json", surface, end="\n", separators=(",", ":"))
-    # every room of water's bed lies under its water at its middle (height_invariants' floors: 98701 A Muddy Sinkhole stood 0.42 over its
-    # lake when the plane solve held it at its plate's floor, not its water's level): listed, not mended here
     dry_over = []
     for rid, reach in wdoc.get("rooms", {}).items():
         plate = plates.get(rid)
         if plate is None or reach not in level_of:
             continue
-        fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
-        fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
-        i0, j0 = int(np.floor(fx)), int(np.floor(fy))
-        blk = fine[j0:j0 + 2, i0:i0 + 2]
-        if blk.shape == (2, 2):
-            tx, ty = fx - i0, fy - j0
-            value = (blk[0, 0] * (1 - tx) + blk[0, 1] * tx) * (1 - ty) + (blk[1, 0] * (1 - tx) + blk[1, 1] * tx) * ty
-            if value > level_of[reach] + 0.05:
-                dry_over.append([rid, round(float(value - level_of[reach]), 3)])
-    # (height.bin, both ranges and the grid's sha256 were written with the grid, by the join's world.put_fine())
+        value = read(plate["c"])
+        if value is not None and value > level_of[reach] + 0.05:
+            dry_over.append([rid, round(float(value - level_of[reach]), 3)])
     for name, spec in (("height_fine.bin", meta["height_fine"]), (paint.get("classes", {}).get("file"), paint.get("classes"))):
         if not name or spec is None or not world.exists(name):
             continue

@@ -15,7 +15,6 @@ level by another body's water. The bake's rules (fine.natural_places(), water_ba
 from __future__ import annotations
 
 import json
-import math
 import os
 import sys
 
@@ -28,6 +27,7 @@ if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
 from bake.shared.grid import FINE  # noqa: E402
 from bake.shared.common import is_deck  # noqa: E402
+from bake.shared.land_samples import sample_inside
 from bake.shared.world_io import fine_box_plates  # noqa: E402
 PLATE_OUT = 6.0            # how far out from a plate's side its land is read (units: past the plate's FLOOR_OVER skirt and a point's blur)
 PLATE_DROP = 4.0           # a side whose land lies a storey (4 units) under the floor is listed: a floor on a slope keeps a low side,
@@ -41,18 +41,6 @@ ROCK_CLASS = "rock"        # a floor of the rock class (surface_plates.class_of(
 SHEET_UNDER = 2.0          # a room of water whose drawn sheet at its middle lies this far under its reach's level is listed (a bed's depth
                            # and a ramp's first knee stay under it)
 SHEET_FAIL = 4.0           # --verify fails where that is a storey or more and the water that lowers it is another body's
-
-
-def _value(fine, box, x, y):
-    """The land at (x, y) in cells, bilinear on the fine grid (the plates' own reading, verify_fine())."""
-    fx = (x - box["west"] + 0.5) * FINE - 0.5
-    fy = (box["north"] + 0.5 - y) * FINE - 0.5
-    i0, j0 = int(math.floor(fx)), int(math.floor(fy))
-    if not (0 <= j0 < fine.shape[0] - 1 and 0 <= i0 < fine.shape[1] - 1):
-        return None
-    tx, ty = fx - i0, fy - j0
-    b = fine[j0:j0 + 2, i0:i0 + 2].astype(np.float64)
-    return float((b[0, 0] * (1 - tx) + b[0, 1] * tx) * (1 - ty) + (b[1, 0] * (1 - tx) + b[1, 1] * tx) * ty)
 
 
 def plates_over_drops(fine, box, plates, out=PLATE_OUT, drop=PLATE_DROP):
@@ -70,7 +58,7 @@ def plates_over_drops(fine, box, plates, out=PLATE_OUT, drop=PLATE_DROP):
             for t in (-0.6, -0.3, 0.0, 0.3, 0.6):
                 ux = ex * (hw + out) + (t * hw if ny else 0.0)
                 uy = ny * (hh + out) + (t * hh if ex else 0.0)
-                v = _value(fine, box, cx + ux / 16.0, cy + uy / 16.0)
+                v = sample_inside(fine, box, cx + ux / 16.0, cy + uy / 16.0)
                 if v is not None:
                     reads.append(v)
             got.append(round(float(p["f"]) - float(np.median(reads)), 2) if reads else None)
