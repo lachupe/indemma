@@ -114,7 +114,7 @@ func file_origins() -> void:
 	if OS.get_name() == "Linux":
 		var dir := DirAccess.open(ProjectSettings.globalize_path(folder))
 		var linked: String = ProjectSettings.globalize_path(folder.path_join("linked"))
-		var pending: String = ProjectSettings.globalize_path(folder.path_join("safe.txt.tmp"))
+		var pending: String = ProjectSettings.globalize_path(AtomicFile.staging_path(folder.path_join("safe.txt")))
 		check(dir.create_link(absolute.get_base_dir(), linked) == OK and dir.create_link(absolute, pending) == OK,
 			"the fixture links both a subfolder and an export stage")
 		engine.run_rule("action", "#import linked/outside.txt", {})

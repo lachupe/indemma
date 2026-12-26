@@ -2,8 +2,18 @@ class_name AtomicFile
 extends RefCounted
 
 
+static func staging_path(path: String) -> String:
+	return "%s.%d.%d.tmp" % [path, OS.get_process_id(), Threads.current()]
+
+
 static func write_text(path: String, text: String) -> Error:
-	var pending: String = "%s.%d.%d.tmp" % [path, OS.get_process_id(), Threads.current()]
+	var pending: String = staging_path(path)
+	var folder: String = pending.get_base_dir()
+	var parent := DirAccess.open(folder if not folder.is_empty() else ".")
+	if parent == null:
+		return ERR_CANT_OPEN
+	if parent.is_link(pending.get_file()):
+		return ERR_FILE_CANT_WRITE
 	var file := FileAccess.open(pending, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()

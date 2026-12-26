@@ -111,6 +111,13 @@ func distinct_temporary_files() -> void:
 	check_eq(b.wait_to_finish(), OK, "second writer replaces the target")
 	check(text_of(path) in [first, second], "concurrent replacements leave one whole UTF-8 payload")
 	check_eq(text_of(path + ".tmp"), "neighbor", "the neighboring temporary file belongs to neither writer")
+	if OS.get_name() == "Linux":
+		var parent := DirAccess.open(folder)
+		var stage: String = ProjectSettings.globalize_path(AtomicFile.staging_path(path))
+		check_eq(parent.create_link(ProjectSettings.globalize_path(path + ".tmp"), stage), OK, "stage is a link")
+		check(AtomicFile.write_text(path, "unexpected") != OK and text_of(path + ".tmp") == "neighbor",
+			"the writer refuses a linked stage without following it")
+		DirAccess.remove_absolute(stage)
 	var blocked: String = folder.path_join("occupied")
 	DirAccess.make_dir_recursive_absolute(blocked)
 	var kept: String = blocked.path_join("kept")

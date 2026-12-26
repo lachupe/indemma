@@ -55,7 +55,7 @@ static func automated_path(user_root: String, path: String, writing: bool) -> St
 		if parent == null and DirAccess.dir_exists_absolute(current):
 			return ""
 		current = current.path_join(part)
-		if parent != null and (parent.is_link(current) or (writing and current == target and parent.is_link(target + ".tmp"))):
+		if parent != null and (parent.is_link(current) or (writing and current == target and parent.is_link(AtomicFile.staging_path(target)))):
 			return ""
 	return target
 

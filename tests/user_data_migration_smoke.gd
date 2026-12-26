@@ -42,11 +42,11 @@ func failures(base: String) -> void:
 	var section: String = "case-%d" % OS.get_process_id()
 	var original: String = "[mume3d]\nmode=1\nkept=2\n[%s]\nmode=3\n" % section
 	write(old_dir.path_join("renderer.cfg"), original)
-	DirAccess.make_dir_recursive_absolute(cfg + ".tmp")
+	DirAccess.make_dir_recursive_absolute(AtomicFile.staging_path(cfg))
 	var report: String = UserDataMigration.at_start(section, cfg, new_dir)
 	check(report.contains(cfg) and FileAccess.get_file_as_string(cfg) == original,
 		"startup reports the failed settings replacement and preserves the exact original")
-	DirAccess.remove_absolute(cfg + ".tmp")
+	DirAccess.remove_absolute(AtomicFile.staging_path(cfg))
 	UserDataMigration.at_start(section, cfg, new_dir)
 	var file := ConfigFile.new()
 	check(file.load(cfg) == OK and not file.has_section("mume3d") and file.get_value(section, "mode") == 3
