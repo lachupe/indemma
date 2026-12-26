@@ -199,7 +199,8 @@ func check_climbed(id: String) -> void:
 	if not over.has_node(NodePath(RoomTrees.TREE_NODE)):
 		RoomTrees.build_tree(over, catalogue)
 	var views: Dictionary[String, MapRoomView] = {id: below, over.id: over}
-	check_eq(RoomTrees.views_below(over, catalogue, views), [below] as Array[MapRoomView], "%s: the deck's room finds the room its tree stands in" % id)
+	var found: Array[MapRoomView] = RoomTrees.views_below(over, catalogue, views)
+	check(found.size() == 1 and found[0] == below, "%s: the deck's room finds the room its tree stands in" % id)
 	RoomTrees.share(below, true)
 	check(not marked[0].visible, "%s: its own tree hides while the deck's shows" % id)
 	RoomTrees.share(below, false)
