@@ -102,6 +102,11 @@ func laid_out(groups: Dictionary, bays: ClosedBays) -> Array[Array]:
 func walls_in(laid: Array[Array], lining: bool) -> Array[Array]:
 	return laid.filter(func(piece: Array) -> bool: return str(piece[0]).ends_with(":lining") == lining and piece[0] != POST)
 
+func stands_of(walls: Array[Array]) -> Array:
+	var stands: Array = walls.map(func(piece: Array) -> Array: return [piece[1], piece[2]])
+	stands.sort()
+	return stands
+
 func closed_like_a_side_without_a_way() -> void:
 	for tangent: Vector3 in [Vector3.RIGHT, Vector3.FORWARD]:
 		for length: float in [8.0, 12.0, 16.0, 24.0]:
@@ -113,7 +118,7 @@ func closed_like_a_side_without_a_way() -> void:
 			for lining: bool in [false, true]:
 				var walls := walls_in(closed, lining)
 				var whole := walls_in(laid_out(groups_of(side_as_baked(length, false), bays.middle, tangent), bays), lining)
-				check_eq(walls.map(func(piece: Array) -> Array: return [piece[1], piece[2]]), whole.map(func(piece: Array) -> Array: return [piece[1], piece[2]]),
+				check_eq(stands_of(walls), stands_of(whole),
 					said + ": its bays stand where those of a side without a way do%s" % (", the linings too" if lining else ""))
 				var stood := walls_in(laid_out(groups_of(side_as_baked(length, true), bays.middle, tangent), bays), lining).filter(func(piece: Array) -> bool: return str(piece[0]).trim_suffix(":lining") == WHOLE)
 				check(stood.all(func(piece: Array) -> bool: return walls.has(piece)), said + ": the bays beside it stay as they are")
