@@ -4,6 +4,7 @@ extends RefCounted
 const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
 const DECK_TREE: JSON = preload("res://data/props/deck_tree.json")
 const HEAD_ROOM: float = 3.2
+const CLIMBED: StringName = &"climbed_tree"
 const CORE: float = 0.85
 const CORE_TIP: float = 0.4
 const BESIDE: float = 1.1
@@ -182,6 +183,24 @@ static func show_up(view: MapRoomView, inside: bool) -> void:
 		var node := view.get_node_or_null(part) as Node3D
 		if node != null:
 			node.visible = inside
+
+static func share(below: MapRoomView, shared: bool) -> void:
+	var props := below.get_node_or_null(^"Props")
+	if props == null:
+		return
+	for holder: Node in props.get_children():
+		if holder.has_meta(CLIMBED) and (holder as Node3D).visible == shared:
+			(holder as Node3D).visible = not shared
+			below.remove_meta(StandClear.META)
+
+static func views_below(view: MapRoomView, catalogue: MapCatalogue, views: Dictionary[String, MapRoomView]) -> Array[MapRoomView]:
+	var found: Array[MapRoomView] = []
+	if not view.has_node(TREE_NODE):
+		return found
+	for id: String in catalogue.layout.rooms_at(catalogue.layout.frame_of(view.id), view.cell() + Vector3i(0, 0, -1)):
+		if views.has(id):
+			found.append(views[id])
+	return found
 
 static func tree_storeys(view: MapRoomView, catalogue: MapCatalogue) -> int:
 	var layout: MapLayout = catalogue.layout
