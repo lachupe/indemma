@@ -15561,6 +15561,39 @@
 			"kit": "rivendell-landmarks-1226",
 			"item": 4,
 			"what": "carved white stone banister veiled with blooming vines and fronted by two light-clay flowerboxes for An Overgrown Archway (105220) and The High Garden (105221)"
+		},
+		"rivendell_white_pavilion": {
+			"stand_in": "house",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion.glb",
+			"width": 7.6,
+			"depth": 7.6,
+			"height": 4.6,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 5,
+			"what": "open-sided white wooden pavilion with filigree light-brown wood corner posts, diagonal flowerboxes, dark-wood elven roof, hanging pots, and southern silver wind chime for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_marble_harp": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/marble-harp.glb",
+			"width": 1.2,
+			"depth": 0.52,
+			"height": 3.0,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 6,
+			"what": "tall white marble ceremonial harp with silver strings and two flanking clay herb boxes for A High, White Bridge (105228)"
+		},
+		"rivendell_bridge_hedge": {
+			"stand_in": "bush",
+			"path": "res://assets/house_parts/rivendell_landmarks/bridge-hedge.glb",
+			"width": 3.8,
+			"depth": 0.836,
+			"height": 1.24,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 7,
+			"what": "dense flowering green hedge run on a low white stone curb for The Curving Bridge (105229)"
 		}
 	}
 }

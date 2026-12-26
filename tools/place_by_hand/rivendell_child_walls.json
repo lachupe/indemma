@@ -6,7 +6,10 @@
 			"room": "map:105219",
 			"frame": "space:northern-entrance-of-the-last-homely-home",
 			"fields": {
-				"wall_kit": "rivendell_house"
+				"wall_kit": "rivendell_house",
+				"side_kinds": {
+					"south": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105219 White Platform with a Pavilion, 2026-12-26): closed south border carries a rivendell_rail balustrade while west, north, and east keep their exits."}
+				}
 			},
 			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
@@ -22,7 +25,11 @@
 			"room": "map:105221",
 			"frame": "space:northern-entrance-of-the-last-homely-home",
 			"fields": {
-				"wall_kit": "rivendell_house"
+				"wall_kit": "rivendell_house",
+				"side_kinds": {
+					"south": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105221 The High Garden, 2026-12-26): closed south drop wears a flowered banister (rivendell_rail); north door 110069 and west arch 105220 stay intact."},
+					"east": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105221 The High Garden, 2026-12-26): closed east drop wears rivendell_rail; north door 110069 and west arch 105220 stay intact."}
+				}
 			},
 			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
@@ -70,7 +77,12 @@
 			"room": "map:105228",
 			"frame": "space:northern-entrance-of-the-last-homely-home",
 			"fields": {
-				"wall_kit": "rivendell_house"
+				"wall_kit": "rivendell_house",
+				"side_kinds": {
+					"west": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed west side wears carved banister (rivendell_rail); east bridge join to 105229 stays open."},
+					"north": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed north side wears carved banister (rivendell_rail); east bridge join to 105229 stays open."},
+					"south": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed south side wears carved banister (rivendell_rail); east bridge join to 105229 stays open."}
+				}
 			},
 			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},
@@ -78,7 +90,11 @@
 			"room": "map:105229",
 			"frame": "space:northern-entrance-of-the-last-homely-home",
 			"fields": {
-				"wall_kit": "rivendell_house"
+				"wall_kit": "rivendell_house",
+				"side_kinds": {
+					"east": {"kind": "hedge", "evidence": "FEAT.633 (Rivendell 105229 The Curving Bridge, 2026-12-26): dense green hedges replace banisters on closed east side; north neighbour 110148 and west join to 105228 stay untouched."},
+					"south": {"kind": "hedge", "evidence": "FEAT.633 (Rivendell 105229 The Curving Bridge, 2026-12-26): dense green hedges replace banisters on closed south side; north neighbour 110148 and west join to 105228 stay untouched."}
+				}
 			},
 			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
 		},

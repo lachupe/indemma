@@ -1476,8 +1476,12 @@
 		},
 		"mume:1211593": {
 			"add": ["bridge:marble@east"],
+			"look_sky": "open",
 			"curated": true,
-			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, 'A High, White Bridge' with carved banisters. Was: read from the room's words: a wooden bridge, west-east, over open air. White bridge with carved banisters (a marble harp stands on it), likely white stone but material not stated; continues east as The Curving Bridge, 'down' leads to the High Garden below."
+			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, 'A High, White Bridge' with carved banisters. Was: read from the room's words: a wooden bridge, west-east, over open air. White bridge with carved banisters (a marble harp stands on it), likely white stone but material not stated; continues east as The Curving Bridge, 'down' leads to the High Garden below. Open sky added for FEAT.633 (2026-12-26).",
+			"hand": [
+				{"prop": "statue", "pieces": ["rivendell_marble_harp"], "anchor": "floor", "at": [-2.6, 5.2], "facing": 180.0, "height": 3.0, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26); the words: \"A large and finely decorated harp of white marble has been built here.\""}
+			]
 		},
 		"mm:17859": {
 			"environment": "interior",
@@ -1591,7 +1595,14 @@
 			"add": ["bridge:marble@east"],
 			"look_sky": "open",
 			"curated": true,
-			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated. Its open sky (FIX.1700, `look_sky`, the look alone): a bridge with hedges for banisters that \"curves several times\" and ends \"at a small, flowered platform\", no roof told; its terrain is INDOORS only, which the rules read as roofed and walled. Drop `look_sky` to undo."
+			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated. Its open sky (FIX.1700, `look_sky`, the look alone): a bridge with hedges for banisters that \"curves several times\" and ends \"at a small, flowered platform\", no roof told; its terrain is INDOORS only, which the rules read as roofed and walled. Drop `look_sky` to undo.",
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [6.2, -2.0], "facing": 270.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge east hedge 1, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
+				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [6.2, 2.5], "facing": 270.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge east hedge 2, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
+				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [6.2, 6.0], "facing": 270.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge east hedge 3, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
+				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [-6.2, 2.5], "facing": 90.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge west hedge 1, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""},
+				{"prop": "wall_relief", "pieces": ["rivendell_bridge_hedge"], "anchor": "floor", "at": [-6.2, 6.0], "facing": 90.0, "height": 1.24, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105229 The Curving Bridge west hedge 2, 2026-12-26); the words: \"The banisters have been replaced in this part of the bridge with dense, green hedges which grow on both sides of the pathway.\""}
+			]
 		},
 		"mume:6795791": {
 			"environment": "interior",
@@ -4791,7 +4802,19 @@
 			"curated": true,
 			"note": "hand entry, 2026-12-24, FEAT.751: The Great Library (22020) lies open under the mallorn: \"Great boughs arch high above, forming a vast dome of whispering green or golden leaves\", with \"screens and curtains hanging from the lower branches\". Its flet and screens are the city's own (MallornFlet), so the bake builds no house there; the boughs are its roof, so the sky stays `roofed`: no rain, snow or open sky shows under them. Undo: drop this row."
 		},
-		"mume:8138978": {"materials": {"culture": "elven", "evidence": "by hand (FIX.1672, 2026-12-25): White Platform with a Pavilion (105219) names \"The white, wooden platform\", \"filigrane supports made of light brown wood\", and \"Above is a roof made of darker wood\", with no walls; readings_materials.json leaked walls timber (building) from legend home Dhufa's Hideout (110000) two steps away. Keeps floor planks (stated) and roof timber (implied), drops leaked walls. Undo: drop this row from data/overlays/readings.json.", "floor": "planks", "how": {"culture": "implied", "floor": "stated", "roof": "implied"}, "roof": "timber"}},
+		"mume:8138978": {
+			"materials": {"culture": "elven", "evidence": "by hand (FIX.1672, 2026-12-25): White Platform with a Pavilion (105219) names \"The white, wooden platform\", \"filigrane supports made of light brown wood\", and \"Above is a roof made of darker wood\", with no walls; readings_materials.json leaked walls timber (building) from legend home Dhufa's Hideout (110000) two steps away. Keeps floor planks (stated) and roof timber (implied), drops leaked walls. Undo: drop this row from data/overlays/readings.json.", "floor": "planks", "how": {"culture": "implied", "floor": "stated", "roof": "implied"}, "roof": "timber"},
+			"hand": [
+				{"prop": "stall", "pieces": ["rivendell_white_pavilion"], "anchor": "floor", "at": [0.0, 0.0], "facing": 180.0, "height": 4.6, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105219 White Platform with a Pavilion, 2026-12-26); the words: \"The white, wooden platform measures at least seven or eight yards in diameter and its borders are decorated and marked with wide flowerboxes. Many colourful and well-grown plants thrive in the boxes and climb on filigrane supports made of light brown wood. Above is a roof made of darker wood.\""}
+			]
+		},
+		"mume:9878712": {
+			"look_sky": "open",
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["rivendell_overgrown_banister"], "anchor": "floor", "at": [-4.2, -6.2], "facing": 0.0, "height": 1.38, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105221 The High Garden south-west banister, 2026-12-26); the words: \"The ground below, as a look over the flowered banister reveals, is at least twenty yards below.\""},
+				{"prop": "wall_relief", "pieces": ["rivendell_overgrown_banister"], "anchor": "floor", "at": [4.2, -6.2], "facing": 0.0, "height": 1.38, "tint": "none", "evidence": "by hand: FEAT.633 (Rivendell 105221 The High Garden south-east banister, 2026-12-26); the words: \"The ground below, as a look over the flowered banister reveals, is at least twenty yards below.\""}
+			]
+		},
 		"mume:4790553": {
 			"materials": {"culture": "elven", "evidence": "by hand (FIX.1672, 2026-12-25): An Overgrown Archway (105220) names \"The fine carvings on this roofed archway's banister\" and \"Rivendell's small, filigrane housings\", with no timber walls; readings_materials.json leaked walls timber (building) from legend home Dhufa's Hideout (110000) three steps away. Keeps floor planks (building) and roof timber (building), drops leaked walls. Undo: drop this row from data/overlays/readings.json.", "floor": "planks", "how": {"culture": "implied", "floor": "building", "roof": "building"}, "roof": "timber"},
 			"hand": [
