@@ -98,3 +98,7 @@ Lands with fix/bugfixing-laptop-1226b @ f69b1d5c6e0a9aa2193e85bbd62337c72ad71dc4
 ## Cave walls drawn black, found and cured 2026-12-26
 
 The dark end of 6e239c48ec wrote FOG inside "if (lost_face)" in cave_shell_top.gdshader. A FOG write anywhere sets CUSTOM_FOG_USED for the whole surface; Godot 4.7.2 (forward+) then multiplies each pixel that wrote none by 0, so all cave rock came out pure black, in first person on 1226d @ 14946d5e74. Not seen before because the pictures of this ticket (10:50) are older than that commit (11:05) and no test looks at the drawn rock. Cure: the line is gone, the fog under rock is as dark as what lies behind; tests/test_shader_fog.py is red before and green after. Commit 990babc7c0 on fix/1796-cave-fog-1226, gate and pictures running. Bake maintenance told to hold 1226d.
+
+## Pictures of the cure, 2026-12-26
+
+990babc7c0: 784, 37221, 111942 west, 2092 east, 17294 west and 784 from above are lit rock again, no pixel pure black (laptop storage/bugfix-1226/1796-fog-pics/sheet.png). Handed to Bake maintenance as a no-bake follow-up. The dark ends show only after the bake: look at 111942 west and 2092 east then.
