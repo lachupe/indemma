@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 11312 east, 11319 north and 2237 south show their way once found, from both rooms; nothing shows before.
+- Every found way is counted: none is drawn by nobody.
 
 ## Validation
 
