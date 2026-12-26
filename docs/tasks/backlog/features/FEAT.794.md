@@ -75,3 +75,7 @@ User: “I want your trees for sure. Not so sure about he laptop, but we should 
 ## Review routing
 
 User 26 Dec: use available Claude sessions, for example laptop Claude, for independent reviews. Arch local login limit does not apply to all. Request static reviews before Godot, no laptop game runs.
+
+## Landing priority
+
+User: Oh, land this asap. Ask coordinator for review, the orga session. Requested on coordinator thread and called in volunteered laptop Claude pre-Godot checks.
