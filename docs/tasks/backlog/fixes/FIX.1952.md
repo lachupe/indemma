@@ -11,12 +11,13 @@ verification: {"scenario": "TestAccountLines and full indemma-libs ctest pass wi
 topic_plan: "self"
 fast_check: "TestAccountLines"
 deep_check: "ctest in indemma-libs"
-implementers: ["Small fixes"]
 stage: "in-progress"
 branch: "fix/account-unicode-names-1226"
 worktree: "mume3d-libs-account-names"
 stage_note: "AccountLines Unicode names and short no-host Delete fix"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-libs-account-names", "branch": "fix/account-unicode-names-1226", "started": "2026-12-26T21:19:34Z"}
+implementers: ["Small fixes"]
+review: {"reviewer": "indemma-reviewer (c78b8749-8073-4113-8059-501055536c58)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:359144aaf765", "verdict": "land", "check": ["indemma-libs:TestAccountLines"], "source": "storage/small-fixes-1225/review-account-names.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1952 — AccountLines drops non-ASCII character names and short no-host Delete columns
@@ -56,3 +57,14 @@ Implemented: `AccountLines.cpp` + `TestAccountLines.cpp` edits applied; `ctest` 
 Validation: pending `ctest` and independent review
 Next action: commit, review, record, and hand over local `indemma-libs` branch to coordinator
 Blockers / unverified: user confirmation on whether `Bimbadur` itself fails to appear after Refresh in Indemma
+
+## Independent review 2026-12-26 · indemma-libs:359144aaf765 · indemma-reviewer (c78b8749-8073-4113-8059-501055536c58)
+
+- reviewer: indemma-reviewer (c78b8749-8073-4113-8059-501055536c58)
+- model: inherit
+- day: 2026-12-26
+- sha: indemma-libs:359144aaf765
+- verdict: land
+- check: indemma-libs:TestAccountLines
+- source: storage/small-fixes-1225/review-account-names.md
+- recorded_by: unregistered
