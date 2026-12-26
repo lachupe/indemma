@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+From FIX.1893's worker (storage/topics/bugfixing-1224b/1782-findings.md): bake/side_pieces/side_compose.py:142 reads 'icy' as an ice barrier. 15607: 'through an opening low down in the eastern wall the icy black water flows turbulently' describes the water. 103 sides on the map carry ice pieces; the other 102 are not judged. Needs a side bake.
