@@ -143,10 +143,3 @@ func check_web_room(catalogue: MapCatalogue, view: MapRoomView, id: String, foun
 				print("web %s: room %s %s side %s %.2f from the middle, %.2f..%.2f high, at %s, shell %s, closure %s, wide %s, %s" % ["in a way" if walked else "near a way", id, name,
 					Grid.SIDES[side], nearest, low, top, str((child as Node3D).position), str(view.has_meta(CaveRoomField.SHELL)),
 					str(BakedEdges.closure_on(catalogue, id, side)["kind"]), str(wide), str(child.get_meta("appearance", ""))])
-	if id in ["107038", "106136"]:
-		print("web room %s open %s wide %s normals %s unplaced %s" % [id, str(view.open_sides), str(view.wide_sides), str(view.normals), str(props.get_meta("unplaced", []))])
-		for child: Node in props.get_children():
-			if str(child.get_meta("kind", "")) in WEB_KINDS:
-				for node: Node in child.find_children("*", "MeshInstance3D", true, false):
-					print("web room %s piece %s at %s box %s" % [id, child.get_meta("name", ""), str((child as Node3D).position),
-						str(NatureMeshes.relative_transform(node as MeshInstance3D, view) * (node as MeshInstance3D).get_aabb())])

@@ -113,7 +113,7 @@ static func why_none(room: Node) -> String:
 		return "the drawn rock could not be read, so no web was measured"
 	return "no drawn rock holds a web here"
 
-static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> Dictionary:
+static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3], named: int) -> Dictionary:
 	var job: CaveWebSeats = of(room)
 	if job == null:
 		return {}
@@ -128,7 +128,8 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> 
 			if behind > MIDDLE_GAP:
 				continue
 			position -= out * behind
-		if not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
+		if PropSlots.across_way(room, position, Vector3(out.z, 0.0, -out.x), HALF if bool(spec.get("spans", false)) else radius, named) \
+				or not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
 				or not PropSlots.unoccupied(position, radius, taken):
 			continue
 		return {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,

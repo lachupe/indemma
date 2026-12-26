@@ -203,7 +203,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not on_host.is_empty() or floats:
 			pass
 		elif measured:
-			slot = CaveWebSeats.take(room, spec, taken)
+			slot = CaveWebSeats.take(room, spec, taken, side)
 			if slot.is_empty():
 				fates[str(item["id"])] = CaveWebSeats.why_none(room)
 				continue
@@ -818,7 +818,11 @@ static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Arr
 
 const HELD_ENDS: float = RoomObjectView.COBWEB_HEIGHT * RoomObjectView.COBWEB_ASPECT / 2.0
 
-static func held_at(room: MapRoomView, slot: Dictionary) -> bool:
+static func clear_of_ways(room: MapRoomView, slot: Dictionary, named: int) -> bool:
+	var at: Vector3 = slot["position"]
+	return room == null or not PropSlots.across_way(room, at, Vector3(-at.z, 0.0, at.x).normalized(), HELD_ENDS, named)
+
+static func held_at(room: MapRoomView, slot: Dictionary, named: int = -1) -> bool:
 	if room == null or not slot.has("position"):
 		return true
 	if room.open_sides.is_empty() or room.has_meta(CaveRoomField.SHELL):
@@ -826,7 +830,7 @@ static func held_at(room: MapRoomView, slot: Dictionary) -> bool:
 	if int(slot.get("side", -1)) >= 0:
 		return walled_slot(room, slot)
 	var at: Vector3 = slot["position"]
-	return walled_slot(room, {"position": Vector3(signf(at.x), 0.0, 0.0)}) and walled_slot(room, {"position": Vector3(0.0, 0.0, signf(at.z))})
+	return clear_of_ways(room, slot, named) and walled_slot(room, {"position": Vector3(signf(at.x), 0.0, 0.0)}) and walled_slot(room, {"position": Vector3(0.0, 0.0, signf(at.z))})
 
 static func under_eaves(room: MapRoomView, holder: Node3D, size: float) -> float:
 	if room == null or not room.lidded or not holder.has_meta("extent"):

@@ -375,7 +375,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			continue
 		if walled and not MapProps.walled_slot(room, candidate):
 			continue
-		if bool(spec.get("holds", false)) and not MapProps.held_at(room, candidate):
+		if bool(spec.get("holds", false)) and not MapProps.held_at(room, candidate, side):
 			continue
 		if usable(room, candidate, spec, taken):
 			return candidate.duplicate() if place in ["corner", "approach"] else candidate
@@ -387,7 +387,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			trunks.append(Vector3(circle.x, circle.y, circle.z * TerrainPlacing.TRUNK_SHARE if circle.z > CROWN else circle.z))
 		if wooded:
 			for candidate: Dictionary in gap_slots(radius):
-				if usable(room, candidate, spec, trunks):
+				if usable(room, candidate, spec, trunks) and not (bool(spec.get("holds", false)) and not MapProps.clear_of_ways(room, candidate, side)):
 					return candidate
 	return {}
 
@@ -482,6 +482,27 @@ static func nearest_side(room: MapRoomView, at: Vector3) -> int:
 		if at.dot(room.normals[other]) > at.dot(room.normals[side]):
 			side = other
 	return side
+
+static func across_way(room: MapRoomView, at: Vector3, along: Vector3, half: float, named: int) -> bool:
+	var lane: float = OPENING_HALF - WAY_SLACK
+	for side: int in range(mini(room.open_sides.size(), room.normals.size())):
+		if not room.open_sides[side] or side == named:
+			continue
+		var normal: Vector3 = room.normals[side]
+		var tangent := Vector3(-normal.z, 0.0, normal.x)
+		var from: Vector3 = at - along * half
+		var to: Vector3 = at + along * half
+		var near: float = from.dot(normal)
+		var far: float = to.dot(normal)
+		if maxf(near, far) <= 0.0:
+			continue
+		if near < 0.0:
+			from = from.lerp(to, near / (near - far))
+		elif far < 0.0:
+			to = to.lerp(from, far / (far - near))
+		if minf(from.dot(tangent), to.dot(tangent)) < lane and maxf(from.dot(tangent), to.dot(tangent)) > -lane:
+			return true
+	return false
 
 static func into_way(catalogue: MapCatalogue, room: MapRoomView, seat: Vector3, centre: Vector3, reach: float) -> bool:
 	var side: int = nearest_side(room, seat)
