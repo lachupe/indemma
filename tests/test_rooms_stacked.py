@@ -30,6 +30,7 @@ CASES = {   # name: (lower, upper, stacked (two storeys, own decks), drawn apart
     "same floor": (at((0, 0, 1, 1), 0.0), at((0, 0, 1, 1), 0.2), False, False),
     "half a storey at full scale": (at((0, 0, 1, 1), 0.0), at((0, 0, 1, 1), STOREY / 2), False, True),
     "half a storey at half scale": (at((0, 0, 0.5, 0.5), 0.0, scale=0.5), at((0, 0, 0.5, 0.5), 2.3, scale=0.5), True, True),
+    "a floor at the top of the walls under it": (at((0, 0, 0.5, 0.5), 0.0, scale=0.5), at((0, 0, 0.5, 0.5), 2.0, scale=0.5), True, True),
     "floor unknown": (at((0, 0, 1, 1), None), at((0, 0, 1, 1), STOREY), False, False),
 }
 
@@ -66,6 +67,11 @@ class EveryPassAsksIt(unittest.TestCase):
             rooms = {"1": dict(low, x=0, y=0), "2": dict(high, x=0, y=0)}
             pw.decks_of(rooms)
             self.assertEqual(rooms["2"]["deck"] - rooms["1"]["deck"], int(stacked or pw.storey_apart(low, high, full=True)), name)   # one cell
+
+    def test_decks_over_a_wider_room_of_the_next_cell(self):
+        rooms = {"hall": at((0, 0, 2, 1), 0.0, x=1), "over": at((0, 0, 1, 1), STOREY), "beside": at((2, 0, 3, 1), STOREY)}
+        pw.decks_of(rooms)
+        self.assertEqual({k: r["deck"] for k, r in rooms.items()}, {"hall": 0, "over": 1, "beside": 0})
 
     def test_drawn_together(self):
         for name, (low, high, _stacked, apart) in CASES.items():

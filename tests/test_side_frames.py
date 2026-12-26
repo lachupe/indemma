@@ -842,32 +842,30 @@ class KitWalls(unittest.TestCase):
                 self.assertTrue(all(p.z <= floor + 0.5 and p.z + p.h >= floor + 3.5 for p in walls), (key, sorted({(round(p.z, 2), round(p.h, 2)) for p in walls})))
 
     def test_a_small_room_a_storey_of_its_scale_over_another_keeps_its_walls_on_its_own_floor(self):
-        # FIX.793 r6 (the coordinator's rule "two storeys keep their own walls"): Grey Havens 101441 at 2.3 over 101440, both drawn at half
-        # their cell, were one deck (2.3 under DECK_APART) and the upper room's walls stood on the lower floor (its west wall over 101440's
-        # door). A room on another's rectangle a wall's height of ITS scale over it is a deck of its own, its walls on its own floor.
+        self.storey_over_keeps_its_walls(2.3)
+
+    def test_a_small_room_whose_floor_is_at_the_top_of_the_walls_under_it_keeps_its_walls_on_its_own_floor(self):
+        self.storey_over_keeps_its_walls(2.0)
+
+    def storey_over_keeps_its_walls(self, rise):
         table, facts = house_frame(scale={"h0r2": 0.5})
         rooms = table["frames"][HOUSE]["rooms"]
-        rooms["top"] = list(rooms["h0r2"][:5]) + [2.3] + list(rooms["h0r2"][6:])
+        rooms["top"] = list(rooms["h0r2"][:5]) + [rise] + list(rooms["h0r2"][6:])
         facts["top"] = fact("INDOORS")
         table["edges"] += [dict(closed("top", side), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven", outside_kit="dwarven")
                            for side in ("north", "east", "south")]
         table["edges"].append(dict(closed("top", "west", "h0r1", "east"), kit_a=tk.stone("building", "dwarven", roofed=True),
                                    kit_b=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven"))
-        decks = pw.decks_of(sf.storey_rooms(pw.make_world(facts), rooms, list(rooms)))
-        self.assertEqual((decks["h0r2"]["deck"], decks["top"]["deck"]), (0, 1))
         framed = sf.lay_frames(pw.make_world(facts), table)
         self.assertEqual(sf.failures(framed), [])
         pieces = kit_pieces(framed)
         for side in ("north", "east", "south"):
             walls = [p for p in pieces.get("top:%s|" % side, ()) if p.role == "kit_wall"]
             self.assertTrue(walls, side)
-            # on its own floor, never drawn down over the room under it (its west wall stood over 101440's door)
-            self.assertTrue(all(p.z >= 2.3 - 0.05 for p in walls), (side, sorted({(round(p.z, 2), round(p.h, 2)) for p in walls})))
-        # a side it shares with a lower room beside it stands at its floor too; the face under it is the lower storey's own wall on that
-        # line (h0r1:east|h0r2:west, laid by deck 0 from its floor to its wall height, 2.08 at its scale, the storey 2.3)
+            self.assertTrue(all(p.z >= rise - 0.05 for p in walls), (side, sorted({(round(p.z, 2), round(p.h, 2)) for p in walls})))
         upper = [p for p in pieces.get("top:west|h0r1:east", ()) if p.role == "kit_wall"]
         lower = [p for p in pieces.get("h0r1:east|h0r2:west", ()) if p.role == "kit_wall"]
-        self.assertTrue(upper and min(p.z for p in upper) >= 2.3 - 0.05, sorted({(round(p.z, 2), round(p.h, 2)) for p in upper}))
+        self.assertTrue(upper and min(p.z for p in upper) >= rise - 0.05, sorted({(round(p.z, 2), round(p.h, 2)) for p in upper}))
         self.assertTrue(lower and min(p.z for p in lower) <= 0.05 and max(p.z + p.h for p in lower) >= 2.0, sorted({(round(p.z, 2), round(p.h, 2)) for p in lower}))
 
     def test_rooms_side_by_side_or_a_half_storey_apart_at_full_scale_share_a_deck(self):
