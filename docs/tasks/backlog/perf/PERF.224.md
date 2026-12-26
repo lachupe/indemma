@@ -10,11 +10,11 @@ verification: {"measurement": "Zero unowned drawable recipes, zero general pipel
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warm_kinds_smoke and census reject the missing second surface layout with and without walk data"
 deep_check: "Serial cold and repeat-start route on Mobile and Forward+, GL first draws separately, settings and shared include change"
-implementers: ["0b22ec7b-5b21-4fbe-b553-293dd3d0e1cc", "prclaude fixer PERF.224", "worker-fixer-PERF.224-ec1196e4"]
+implementers: ["0b22ec7b-5b21-4fbe-b553-293dd3d0e1cc", "fd3f8700-6983-4595-add7-f464663f8830", "prclaude fixer PERF.224", "worker-fixer-PERF.224-0a5f1d81", "worker-fixer-PERF.224-ec1196e4"]
 stage: "in-progress"
 branch: "perf/shader-224-1226"
 worktree: "mume3d-shader-224-1226"
-assignment: {"session": "worker-fixer-PERF.224-ec1196e4", "name": "prclaude fixer PERF.224", "machine": "archalpha", "worktree": "mume3d-shader-224-1226", "branch": "perf/shader-224-1226", "started": "2026-12-26T12:37:27Z"}
+assignment: {"session": "worker-fixer-PERF.224-0a5f1d81", "name": "prclaude fixer PERF.224", "machine": "archalpha", "worktree": "mume3d-shader-224-1226", "branch": "perf/shader-224-1226", "started": "2026-12-26T12:44:15Z"}
 ---
 
 # PERF.224 — Prove warm-up coverage for each drawable surface recipe before play
