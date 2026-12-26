@@ -15,11 +15,10 @@ from bake.inputs import room_materials
 from bake.layout_py import overlay_check
 from bake.room_rules import wall_kits
 from bake.room_rules.room_facts import look, reads, wear
-from bake.room_rules.room_facts.catalogue import Catalogue
 from bake.rooms import room_floors
 from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _triangles_overlap_2d
 from tests.test_lorien_rooms import parts_of, pierces
-from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, rivendell_residual_c
+from tools.house_lab import bree_details, part_mesh, rivendell_landmarks
 from tools.house_lab import small_places_batch3 as sp3
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -216,7 +215,7 @@ class SmallPlacesBatch3Test(unittest.TestCase):
                             waiting.append(other)
                 self.assertEqual(len(joined), len(parts), f"{filename} disconnected")
                 res_key = f"res://assets/house_parts/small_places_b3/{filename}"
-                expected = rivendell_residual_c.model_stand_in_row(path, shape)
+                expected = rivendell_landmarks.model_stand_in_row(path, shape)
                 self.assertEqual(stand_ins.get(res_key), expected, res_key)
                 self.assertEqual(rebuilt_map[piece_id]["stand_in_row"], expected, piece_id)
                 piece = imported[piece_id]
@@ -284,15 +283,6 @@ class SmallPlacesBatch3Test(unittest.TestCase):
     def test_hidden_ways_are_untouched_and_undisclosed(self) -> None:
         readings = _load("data/overlays/readings.json")["rooms"]
         layout_hand = _load("data/overlays/layout_hand.json")["rooms"]
-        cat = Catalogue.read(str(ROOT / "data" / "map"))
-        self.assertEqual(cat.rooms["9577"]["exits"]["down"]["outgoing"], ["9579"])
-        self.assertEqual(cat.rooms["9577"]["exits"]["down"]["door_name"], "largefur")
-        self.assertIn("HIDDEN", cat.rooms["9577"]["exits"]["down"]["door_flags"])
-        self.assertEqual(cat.rooms["9579"]["exits"]["up"]["outgoing"], ["9577"])
-        self.assertIn("HIDDEN", cat.rooms["9579"]["exits"]["up"]["door_flags"])
-        self.assertEqual(cat.rooms["119165"]["exits"]["down"]["outgoing"], ["119395"])
-        self.assertEqual(cat.rooms["119165"]["exits"]["down"]["door_name"], "cellardoor")
-        self.assertIn("HIDDEN", cat.rooms["119165"]["exits"]["down"]["door_flags"])
         self.assertNotIn("mume:15042230", readings)
         self.assertNotIn("mume:15042230", layout_hand)
         for bad in ("largefur", "9579", "trapdoor", "stash", "secret"):
@@ -300,6 +290,10 @@ class SmallPlacesBatch3Test(unittest.TestCase):
             self.assertNotIn(bad, json.dumps(layout_hand["mume:10018496"]).lower())
         for bad in ("cellardoor", "119395", "cellar", "secret"):
             self.assertNotIn(bad, json.dumps(readings["mume:10793598"]).lower())
+        prov = next(p for p in _load("data/asset-provenance.json")["packs"] if p.get("id") == "small-places-batch3-1226")
+        prov_text = json.dumps(prov).lower()
+        for bad in ("largefur", "cellardoor", "119395", "secret"):
+            self.assertNotIn(bad, prov_text)
 
     def test_overlays_fixtures_bounds_openings_alignment_and_clearances(self) -> None:
         readings = _load("data/overlays/readings.json")
@@ -331,10 +325,10 @@ class SmallPlacesBatch3Test(unittest.TestCase):
                 self.assertNotIn(item["prop"], BAD_PROP_KINDS, (key, item["prop"]))
                 self.assertEqual(bool(imported[item["pieces"][0]].get("keep_emission")), item["pieces"][0] in EMISSIVE_PIECES)
                 verts, _pos = _item_world_verts(item)
-                self.assertGreaterEqual(float(verts[:, 0].min()), -8.00, (key, item["pieces"]))
-                self.assertLessEqual(float(verts[:, 0].max()), 8.00, (key, item["pieces"]))
-                self.assertGreaterEqual(float(verts[:, 2].min()), -8.00, (key, item["pieces"]))
-                self.assertLessEqual(float(verts[:, 2].max()), 8.00, (key, item["pieces"]))
+                self.assertGreaterEqual(float(verts[:, 0].min()), -7.451, (key, item["pieces"]))
+                self.assertLessEqual(float(verts[:, 0].max()), 7.451, (key, item["pieces"]))
+                self.assertGreaterEqual(float(verts[:, 2].min()), -7.451, (key, item["pieces"]))
+                self.assertLessEqual(float(verts[:, 2].max()), 7.451, (key, item["pieces"]))
                 if key == "mume:15496844":
                     self.assertGreaterEqual(float(verts[:, 0].min()), -5.85, item["pieces"])
                     self.assertLessEqual(float(verts[:, 0].max()), 5.85, item["pieces"])

@@ -11,12 +11,12 @@ import numpy as np
 from tools.house_lab.rivendell_landmarks import (
     ROOT,
     WatertightMesh,
+    model_stand_in_row,
     srgb_hex,
     write_glb,
 )
 from tools.house_lab.rivendell_residual_c import (
     _add_rod,
-    model_stand_in_row,
     write_multi_glb,
 )
 

@@ -10,7 +10,7 @@ from unittest import mock
 import numpy as np
 
 from bake.layout_py.overlay_check import patch_error
-from bake.shared.grid import RING_OUT
+from bake.shared.grid import CELL_UNITS, RING_OUT
 from bake.side_pieces.city_ring import MODULE, STONE
 from bake.side_pieces.side_kits import FACE_DEPTH, LINING_DEPTH
 from tools.house_lab import bree_stone_parts as bree
@@ -42,7 +42,7 @@ SEWERS = {"mume:16372448": (-1, 0), "mume:13081657": (0, -1), "mume:16528630": (
 SEWER_LANDING, SLOPING = "mume:13081657", "mume:9322897"
 LEAST_IN_THE_WAY, PUDDLE_TOP = 0.25, 0.056
 BANKED, PASSAGE = "mume:8541907", (-5.93, -3.33, -3.93, -1.33)
-CITY_WALL = parts.CELL / 2 + RING_OUT - MODULE[STONE][3] / 2
+CITY_WALL = CELL_UNITS / 2 + RING_OUT - MODULE[STONE][3] / 2
 
 
 def read(path: str) -> dict:
@@ -70,7 +70,7 @@ class TownRoomParts(unittest.TestCase):
         return {room: line for room, entry in self.rooms.items() for line in entry.get("hand", []) if line.get("prop") == "pool" and line.get("pieces", [""])[0].startswith("town_sewage")}
 
     def inside(self, room: str) -> np.ndarray:
-        return np.array(self.cells[room]) * parts.CELL / 2 - bree.CORE
+        return np.array(self.cells[room]) * CELL_UNITS / 2 - bree.CORE
 
     def face(self, room: str, side: str) -> float:
         kit, second = WALLS[room]
@@ -82,7 +82,7 @@ class TownRoomParts(unittest.TestCase):
 
     def gap(self, room: str, side: str, spots: np.ndarray) -> float:
         axis, way = {"north": (1, 1), "south": (1, -1), "east": (0, 1), "west": (0, -1)}[side]
-        return self.cells[room][axis] * parts.CELL / 2 - self.face(room, side) - (spots[:, axis] * way).max()
+        return self.cells[room][axis] * CELL_UNITS / 2 - self.face(room, side) - (spots[:, axis] * way).max()
 
     def placed(self, room: str, line: dict) -> np.ndarray:
         spots = vertices(ROOT / self.pieces[line["pieces"][0]]["path"].removeprefix("res://")).astype(float)
@@ -93,7 +93,7 @@ class TownRoomParts(unittest.TestCase):
         spots[:, 0] = x * math.cos(lean) + z * math.sin(lean) + own.get("dx", 0.0)
         spots[:, 2] = z * math.cos(lean) - x * math.sin(lean) + own.get("dz", 0.0)
         if line["anchor"] == "wall":
-            run, out = (line["along"] - 0.5) * parts.CELL, parts.CELL / 2 - line["off"]
+            run, out = (line["along"] - 0.5) * CELL_UNITS, CELL_UNITS / 2 - line["off"]
             east, north, facing = {"north": (run, out, 180.0), "south": (run, -out, 0.0), "east": (out, -run, 270.0), "west": (-out, -run, 90.0)}[line["side"]]
         else:
             east, north = np.array(line["at"]) * self.cells[room]
@@ -251,7 +251,7 @@ class TownRoomParts(unittest.TestCase):
             self.assertEqual(line["at"], [0.0, 0.0], room)
             self.assertLess(spots[:, 2].max(), LEAST_IN_THE_WAY, room)
             self.assertGreater(spots[:, 2].max(), PUDDLE_TOP, room)
-            self.assertLess(np.abs(spots[:, :2]).max(), parts.CELL / 2 + 0.001, room)
+            self.assertLess(np.abs(spots[:, :2]).max(), CELL_UNITS / 2 + 0.001, room)
 
     def test_a_dry_shore_lies_on_the_side_the_room_names_and_the_rest_is_covered(self):
         sewers = self.sewers()
@@ -261,7 +261,7 @@ class TownRoomParts(unittest.TestCase):
                 ahead = spots[:, :2] @ np.array(out)
                 beside = np.abs(spots[:, :2] @ np.array(out[::-1])) < 3.0
                 reach = ahead[beside].max()
-                self.assertTrue(reach < parts.CELL / 2 - 0.8 if out == dry else reach > parts.CELL / 2 - 0.001, (room, out, reach))
+                self.assertTrue(reach < CELL_UNITS / 2 - 0.8 if out == dry else reach > CELL_UNITS / 2 - 0.001, (room, out, reach))
 
     def test_no_sheet_of_sewage_lies_over_the_passage_in_the_floor(self):
         west, south, east, north = PASSAGE
@@ -311,7 +311,7 @@ class TownRoomParts(unittest.TestCase):
         wall = vertices(parts.FOLDER / "ochre-board-wall.glb")
         foot, head = pattern[:, 2].min(), pattern[:, 2].max()
         faces = {round(float(z), 4) for z in wall[(wall[:, 1] < foot), 2]} & {round(float(z), 4) for z in wall[(wall[:, 1] > head), 2]}
-        boards = parts.CELL / 2 + min(faces) * FACE_DEPTH
+        boards = CELL_UNITS / 2 + min(faces) * FACE_DEPTH
         self.assertTrue(np.all((pattern[:, 1] < boards) & (pattern[:, 1] > boards - 0.02)))
         self.assertLess(pattern[:, 2].max(), bree.HEAD)
 

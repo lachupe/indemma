@@ -330,10 +330,8 @@ class FornostRound2Test(unittest.TestCase):
                     v, t = mesh["vertices"], mesh["triangles"]
                     tri = v[t]
                     cross = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-                    area = np.linalg.norm(cross, axis=1) * 0.5
                     nrm = cross / np.maximum(np.linalg.norm(cross, axis=1), 1e-12)[:, None]
-                    lo, hi = v.min(axis=0), v.max(axis=0)
-                    back_z = float(hi[2])
+                    back_z = float(v[:, 2].max())
                     back_mask = (nrm[:, 2] > 0.95) & (np.abs(tri[:, :, 2].mean(axis=1) - back_z) < 0.06)
                     if back_mask.any():
                         yaw = math.radians(180.0 - float(item["facing"]))

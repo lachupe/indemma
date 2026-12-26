@@ -13,7 +13,7 @@ from bake.inputs import room_materials
 from bake.layout_py import overlay_check
 from bake.room_rules.room_facts import look
 from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _triangles_overlap_2d, _way_corridor_is_free
-from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, rivendell_residual_c, rivendell_shelter_shrine_pet
+from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, rivendell_shelter_shrine_pet
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets" / "house_parts" / "rivendell_shelter_shrine_pet"
@@ -159,7 +159,7 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
                 self.assertEqual(_coplanar_overlaps(_mesh_triangles(path)), {}, filename)
                 self.assertEqual(_near_coplanar_overlaps(path, 0.003), [], filename)
                 res_key = f"res://assets/house_parts/rivendell_shelter_shrine_pet/{filename}"
-                expected_row = rivendell_residual_c.model_stand_in_row(path, shape)
+                expected_row = rivendell_landmarks.model_stand_in_row(path, shape)
                 self.assertEqual(stand_ins.get(res_key), expected_row, res_key)
                 self.assertEqual(rebuilt_map[piece_id]["stand_in_row"], expected_row, piece_id)
                 piece = imported[piece_id]

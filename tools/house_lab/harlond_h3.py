@@ -56,7 +56,7 @@ def _cylinder(mesh: MeshBuilder, a: tuple[float, float, float], b: tuple[float, 
     ring0 = [pa + r0 * (cos(2 * pi * i / sides) * u + sin(2 * pi * i / sides) * v) for i in range(sides)]
     ring1 = [pb + r1 * (cos(2 * pi * i / sides) * u + sin(2 * pi * i / sides) * v) for i in range(sides)]
     paint = srgb_hex(colour)
-    for (p0, p1), (q0, q1) in zip(pairwise(ring0 + [ring0[0]]), pairwise(ring1 + [ring1[0]])):
+    for (p0, p1), (q0, q1) in zip(pairwise(ring0 + [ring0[0]]), pairwise(ring1 + [ring1[0]]), strict=True):
         mesh.add_fan([p0, p1, q1, q0], paint)
     mesh.add_fan(list(reversed(ring0)), paint)
     mesh.add_fan(ring1, paint)

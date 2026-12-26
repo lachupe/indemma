@@ -290,13 +290,13 @@ def alchemist_bench() -> MeshBuilder:
     _box(mesh, -1.10, 0.20, -0.48, 1.10, 0.27, 0.48, WOOD_DARK)
     _box(mesh, -1.18, 0.80, -0.58, 1.18, 0.90, 0.58, WOOD)
     _box(mesh, -1.04, 0.88, -0.52, 1.04, 1.24, -0.34, WOOD_DARK)
-    for k, (fx, fz, h, r0, r1, col) in enumerate((
+    for (fx, fz, h, r0, r1, col) in (
         (-0.82, 0.14, 0.36, 0.12, 0.045, FLASK_EMERALD),
         (-0.42, -0.06, 0.44, 0.14, 0.05, FLASK_COBALT),
         (0.04, 0.18, 0.38, 0.13, 0.048, FLASK_AMBER),
         (0.46, -0.04, 0.42, 0.13, 0.046, FLASK_CRIMSON),
         (0.84, 0.16, 0.32, 0.11, 0.042, FLASK_EMERALD),
-    )):
+    ):
         _cylinder(mesh, (fx, 0.89, fz), (fx, 0.89 + h * 0.62, fz), r0, r1, col, 8)
         _cylinder(mesh, (fx, 0.89 + h * 0.58, fz), (fx, 0.89 + h, fz), r1 * 0.92, r1 * 0.85, STONE_LIGHT, 8)
     _cylinder(mesh, (-0.14, 0.885, -0.20), (-0.14, 1.18, -0.20), 0.12, 0.07, BRONZE, 8)

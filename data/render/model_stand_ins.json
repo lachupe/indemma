@@ -680,7 +680,7 @@
     "res://assets/house_parts/small_places_b3/trapper-lock-door.glb": ["panel",[-0.62,0.0,-0.12],[1.24,2.35,0.395],"979f2c80349831f6"],
     "res://assets/house_parts/small_places_b3/trapper-square-window.glb": ["panel",[-0.59,0.0,-0.06],[1.18,1.05,0.26],"9fc79ab1d88a53b5"],
     "res://assets/house_parts/small_places_b3/trapper-wall-furs.glb": ["panel",[-1.45,0.0,-0.05],[2.9,1.65,0.27],"beaeab412c3b8616"],
-    "res://assets/house_parts/small_places_b3/trapper-wall-traps.glb": ["panel",[-1.15,-0.0,-0.05],[2.3,1.35,0.26],"5fb7171f452ac981"],
+    "res://assets/house_parts/small_places_b3/trapper-wall-traps.glb": ["panel",[-1.15,0.0,-0.05],[2.3,1.35,0.26],"5fb7171f452ac981"],
     "res://assets/house_parts/small_towns/bree.glb": ["block",[-5.35,0.0,-5.35],[10.7,3.8753,16.1308],"64309e128935cb52"],
     "res://assets/house_parts/small_towns/bree_LOD1.glb": ["block",[-5.35,0.0,-5.35],[10.7,3.8753,16.1308],"cb26da741fd00897"],
     "res://assets/house_parts/small_towns/bree_LOD2.glb": ["block",[-5.35,0.0,-5.35],[10.7,3.8753,16.1308],"8a3ec8a126989f0f"],
