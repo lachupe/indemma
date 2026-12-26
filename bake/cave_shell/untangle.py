@@ -18,10 +18,11 @@ def areas(x, y):
     return (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (x[:, 2] - x[:, 0]) * (y[:, 1] - y[:, 0])
 
 
-def untangled(plan, triangles, movable, x, y):
+def untangled(plan, triangles, movable, x, y, first):
     """(x, y) with the movable points near the turned cells placed so that each cell keeps as near its plan shape as it can while staying
     the right way round: the distortion of Garanzha et al., "Foldover-free maps in 50 lines of code", whose determinant barrier is
-    softened at first and hardened sweep by sweep, minimised one independent set of points at a time. Where the outline itself crosses no
+    softened at first and hardened sweep by sweep, minimised one independent set of points at a time; the points past the `first` were cut into
+    the mesh later and take their turn after them, so a cut in one place leaves the turns everywhere else as they were. Where the outline itself crosses no
     place for the points turns every cell back, and the cells there stay turned."""
     turned = areas(x[triangles], y[triangles]) <= 0
     if not turned.any():
@@ -36,7 +37,7 @@ def untangled(plan, triangles, movable, x, y):
     gradients = np.stack([-to_reference[:, 0] - to_reference[:, 1], to_reference[:, 0], to_reference[:, 1]], axis=1)
     at = np.stack([x, y], axis=1)
     groups = []
-    for points in independent_sets(cells, free):
+    for points in independent_sets(cells, free, first):
         member = np.zeros(len(plan), bool)
         member[points] = True
         cell, corner = np.nonzero(member[cells])
@@ -61,11 +62,12 @@ def reference(shapes):
     return np.linalg.inv(edges), np.abs(np.linalg.det(edges)) / 2
 
 
-def independent_sets(cells, free):
-    """The free points in sets (sorted indices) of which no two share a cell, so that a set's points move at once, each as if alone."""
+def independent_sets(cells, free, first):
+    """The free points in sets (sorted indices) of which no two share a cell, so that a set's points move at once, each as if alone:
+    drawn by lot among the `first` points, those after them in their own order."""
     edges = np.concatenate([cells[:, [0, 1]], cells[:, [1, 2]], cells[:, [2, 0]]])
     a, b = np.concatenate([edges[:, 0], edges[:, 1]]), np.concatenate([edges[:, 1], edges[:, 0]])
-    rank = np.random.RandomState(1).permutation(len(free))
+    rank = np.concatenate([np.random.RandomState(1).permutation(first), np.arange(first, len(free))])
     left = free.copy()
     while left.any():
         highest = np.full(len(free), -1)

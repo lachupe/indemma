@@ -1738,22 +1738,22 @@ def hollow(f, pts, tri, mouths, feet, heads, over, seed):
     rings = np.concatenate(mouths.rings) if mouths.rings else np.zeros(0, np.int64)
     flat = np.full(len(pts), -1)
     foot, head = (np.concatenate(edge) if edge else np.zeros((0, 3)) for edge in (feet, heads))
-    ground = spread(f, pts, tri, rings, foot, flat, lambda hx, hy, _x, _y: floor_field(f, hx, hy, f(hx, hy), seed))
+    ground = spread(f, pts, tri, rings, foot, flat, len(pts), lambda hx, hy, _x, _y: floor_field(f, hx, hy, f(hx, hy), seed))
     if not mouths.cuts:
-        roof = spread(f, pts, tri, rings, head, flat, lambda *at: roof_over(f, *at, None, seed))
+        roof = spread(f, pts, tri, rings, head, flat, len(pts), lambda *at: roof_over(f, *at, None, seed))
         return (ground, tri[:, ::-1]), (roof, tri)
     apart, cells, line, to, way = parted_roof(mouths, rings, head, over)
-    roof = spread(f, apart, cells, line, to, way, lambda *at: roof_over(f, *at, way, seed))
+    roof = spread(f, apart, cells, line, to, way, len(pts), lambda *at: roof_over(f, *at, way, seed))
     return (ground, tri[:, ::-1]), (roof, cells)
 
 
-def spread(f, pts, tri, line, to, way, height):
+def spread(f, pts, tri, line, to, way, first, height):
     """The points of a floor's or a roof's plan mesh where they stand between the walls, its outline's (`line`) at `to`: drawn after the walls
-    (drag()), turned cells back (untangle.py), at the `height` of (the place the walls moved each to, where it stands)."""
+    (drag()), turned cells back (untangle.py; `first`: the points the storey's plan mesh had before a brow cut it), at the `height` of (the place the walls moved each to, where it stands)."""
     inner = np.ones(len(pts), bool)
     inner[line] = False
     px, py = drag(pts, inner, line, to, way)
-    x, y = untangle.untangled(pts, tri, inner, px, py)
+    x, y = untangle.untangled(pts, tri, inner, px, py, first)
     left = in_neck(f, px, py) & ~in_neck(f, x, y)
     v = np.stack([x, height(np.where(left, x, px), np.where(left, y, py), x, y), -y], axis=1)
     v[line] = to
