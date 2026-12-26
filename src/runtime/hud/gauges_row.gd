@@ -11,6 +11,7 @@ const MAX_VALUE: int = 48
 var entries: Array[Dictionary] = []
 var pills: Dictionary = {}
 var _next_id: int = 0
+var _timer := Timer.new()
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 
 func _init() -> void:
@@ -19,9 +20,15 @@ func _init() -> void:
 	alignment = FlowContainer.ALIGNMENT_END
 	add_theme_constant_override("h_separation", HudStyle.GAP)
 	add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	_timer.name = "ExpiryTimer"
+	_timer.one_shot = true
+	_timer.timeout.connect(advance)
+	add_child(_timer)
 	HudStyle.on_theme(self, repaint)
-	set_process(false)
 	visible = false
+
+func _enter_tree() -> void:
+	sync_timer()
 
 func now() -> float:
 	return float(clock.call())
@@ -71,7 +78,7 @@ func set_gauge(label: String, value: String, colour: String = "", duration: floa
 		entries.append(entry)
 	apply_style(pills[clean_label] as Button, entry)
 	visible = true
-	sync_process()
+	sync_timer()
 	told.emit(clean_label, clean_value, colour)
 	changed.emit()
 	return ""
@@ -88,14 +95,14 @@ func remove(label: String) -> bool:
 		remove_child(pill)
 		pill.queue_free()
 	visible = not entries.is_empty()
-	sync_process()
+	sync_timer()
 	changed.emit()
 	return true
 
 func clear() -> void:
 	if entries.is_empty() and pills.is_empty():
 		visible = false
-		set_process(false)
+		_timer.stop()
 		return
 	for pill: Button in pills.values():
 		if pill != null:
@@ -104,7 +111,7 @@ func clear() -> void:
 	pills.clear()
 	entries.clear()
 	visible = false
-	set_process(false)
+	_timer.stop()
 	changed.emit()
 
 func value_of(label: String) -> String:
@@ -186,19 +193,21 @@ func index_of(clean_label: String) -> int:
 			return index
 	return -1
 
-func sync_process() -> void:
-	set_process(entries.any(func(entry: Dictionary) -> bool: return not is_inf(float(entry["until"]))))
-
-func _process(delta: float) -> void:
-	FrameBudget.begin(&"hud.gauges_row")
-	process_frame_work(delta)
-	FrameBudget.end(&"hud.gauges_row")
-
-func process_frame_work(_delta: float) -> void:
-	advance()
+func sync_timer() -> void:
+	var soonest: float = INF
+	for entry: Dictionary in entries:
+		var until: float = float(entry["until"])
+		if not is_inf(until) and until < soonest:
+			soonest = until
+	if is_inf(soonest):
+		_timer.stop()
+		return
+	if is_inside_tree():
+		_timer.start(maxf(soonest - now(), 0.01))
 
 func advance() -> void:
 	if entries.is_empty():
+		_timer.stop()
 		return
 	var at: float = now()
 	var expired: PackedStringArray = []
@@ -207,6 +216,7 @@ func advance() -> void:
 		if not is_inf(until) and at >= until:
 			expired.append(str(entry["name"]))
 	if expired.is_empty():
+		sync_timer()
 		return
 	for label: String in expired:
 		var found: int = index_of(label)
@@ -218,5 +228,5 @@ func advance() -> void:
 			remove_child(pill)
 			pill.queue_free()
 	visible = not entries.is_empty()
-	sync_process()
+	sync_timer()
 	changed.emit()
