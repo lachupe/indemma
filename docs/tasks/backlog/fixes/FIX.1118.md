@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 landed: "57d8f55b0ab0 2026-12-16"
 requests: ["f2dded3b89f871b9ab10bfd2308448f4"]
 verification: {"visual": "113543 west shows no flat grey blocks"}
@@ -13,10 +13,6 @@ topic_plan: "self"
 fast_check: "a rule test at the builder"
 deep_check: "capture 113543"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "tmp/look-1225"
-worktree: "mume3d-bf-look"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-look", "branch": "tmp/look-1225", "started": "2026-12-25T13:04:05Z"}
 ---
 
 # FIX.1118 — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west
