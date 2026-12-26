@@ -29,28 +29,39 @@ sampler's 245 ground tiles exactly reproduced the shipped 35,052,555-byte file. 
 
 ### Spatial indexing audit, 2026-12-26
 
-**Active work, 2026-12-26.** The user said “Each room keeps pointers to its direct neighbours.”
-and “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”. This moves the
-wall trial and direct neighbours ahead of the cave revision and tour follow-up. Keep these
-out of the first release. Use separate branches based on b067bc51a2 for clean comparisons.
+The user expanded the first two trials to all five with “I guess go with that list”.
+The laptop Performance session took over the track (board c27b505aef62). The results below
+supersede the initial priorities and sizing estimates in the audit.
 
-- [BAKE.207, static wall facts](../tasks/backlog/bake/BAKE.207.md) is now approved for measurement
-  first. Performance owns the WallColumns pair and trial reader on perf/wall-trial-1226.
-  Bake owns the recipe, export and spoiler check (abd90bf11f35). Compare against the same
-  revision without the trial file. Laptop scheduling request dea620e67a2b covers two cold
-  and two warm starts per variant. Judge end of Loading and peak memory as well as facts.
-  Report a lack of startup improvement before any production integration. Trial a2132dfd83
-  on Arch passed 47 checks. All 29,987 eligible rooms matched both with secrets hidden
-  and with unrestricted play. A partial map matched 304 rooms. The 2,324,616-byte file took
-  35.724 s to generate and 0.381 s to write. Preparation took 0.731 s with secrets hidden
-  and 3.984 s unrestricted because 3,631 rows needed repairs. The laptop has instructions
-  (738b70c53176) to compare the same trial SHA with and without the file.
-- [PERF.232, direct neighbours](../tasks/backlog/perf/PERF.232.md) on perf/adjacent-1226
-  passed 23 checks on Arch at 33beb6c3a4. All 120,228 ordered side lists agreed with final
-  geometry. Median full sweep 1.201 to 0.194 s. The two-policy room preparation sample
-  took 163 then 88 ms over 1,024 rooms. Packed columns compressed to 290,729 bytes.
-  Integrate at final layout export, then check the package and measure movement separately.
-  Arch evidence for both trials is in the spatial/build folder alongside the audit.
+1. [Static wall facts, BAKE.207](../tasks/backlog/bake/BAKE.207.md). **Laptop trial stopped
+   on the user's instruction** (3ab184edbe01). No rerun or production handover is pending.
+   The first control timed out at 1,500 s without reaching settled and logged 79 errors
+   involving Beorn farm assets. No comparison arm ran. The effect on Play and peak memory
+   is unknown. Arch trial a2132dfd83 passed 47 checks. All 29,987 eligible rooms matched
+   with secrets hidden and unrestricted. The partial map matched 304 rooms. The 2,324,616-byte
+   file took 35.724 s to generate and 0.381 s to write. Preparation took 0.731 s with
+   secrets hidden and 3.984 s unrestricted because 3,631 rows needed repairs.
+2. [Direct neighbours, PERF.232](../tasks/backlog/perf/PERF.232.md). Independent review and
+   gate passed on perf/adjacent-1226 at d399e7769847. Handed to Bake maintenance for the
+   package after nb2-1226 (181b92212040). All 120,228 ordered sides matched on the projected
+   layout. The median sweep fell from 882 to 136 ms. Ship the reader and new layout.var
+   together. Repeat beside_probe on the real package without --layout, run the map smokes
+   and measure startup and walking.
+3. [Ground columns, PERF.233](../tasks/backlog/perf/PERF.233.md). Defer. The estimated
+   0.4–0.6 s loader saving would miss the Play wait in 14 of 16 completed laptop starts.
+4. [Sparse terrain, PERF.142](../tasks/backlog/perf/PERF.142.md). The measured laptop
+   settings skip Adaptive terrain. Corrected count across four alignments is 6,068 references
+   and 5,496 masks. For Adaptive, test worker generation in game before adding a bake.
+   Headless forest arrival took 180 ms of main-thread work live, 66 ms with baked masks
+   and 1.2 ms with worker generation. Check stale results and GPU uploads in game.
+5. [Perimeter search, PERF.234](../tasks/backlog/perf/PERF.234.md). Defer pending a walking
+   profile. Ordered results matched for 1,037 sample rooms. Radius 12 saved about 85 µs
+   per query per level. Small searches were flat.
+
+The last three trial branches were archived on the edit machine. Each ticket names its bundle.
+Arch logs for walls and neighbours are under the spatial/build folder alongside the audit.
+
+### Original spatial audit
 
 The user asked for a parallel investigation of the whole codebase, including what can be baked ahead.
 This took priority over the cave revision and tour work below. The list below records the original audit.
@@ -68,7 +79,7 @@ The room exporter uses eight 16-unit layout cells per axis (room_tiles/kinds.py)
 use 64 units and near terrain uses 32. ADR 0428 describes a common 64-unit grid. Current producers
 differ. Match by frame name, storey and transformed bounds, never raw tile or frame numbers.
 
-**What to try first**
+**Original proposals before measurement**
 
 1. [BAKE.207, static wall facts](../tasks/backlog/bake/BAKE.207.md) remains the strongest measured
    loading lead. Bake with the game's ShellFacts and read packed WallColumns.
