@@ -46,3 +46,7 @@ Implemented: models, hand lines, tests, guide
 Validation: see the board
 Next action: independent review, then the lead's integration
 Blockers / unverified: not seen in the game
+
+## Note 2026-12-26
+
+11670 (2026-12-26): its pool keeps a dry bank at the south wall round the hidden passage down to 11669, so the way shows once it is found (ADR 0504); the bank closes before the open side to 11671. Wall pieces of the town rooms now stand at the drawn wall face. Commits 027b578694, bcf5ffa397 on feat/fornost-wall-set-1226. Second review: LAND.
