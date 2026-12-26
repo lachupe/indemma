@@ -6833,28 +6833,28 @@
 		},
 		"mume:9729715": {
 			"hand": [
-				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-4.4, 1.6], "facing": 40.0, "height": 0.18, "tint": "none", "evidence": "FEAT.776: A Steep Passage (8116): \"Only the occasional gnawed bone litters the stone floor.\": a gnawed bone. Undo: drop this line"}
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-1.4, 1.6], "facing": 40.0, "height": 0.18, "tint": "none", "evidence": "FEAT.776: A Steep Passage (8116): \"Only the occasional gnawed bone litters the stone floor.\": a gnawed bone. Undo: drop this line"}
 			]
 		},
 		"mume:8419282": {
 			"hand": [
-				{"prop": "altar", "pieces": ["temple_stone_altar"], "anchor": "floor", "at": [0.0, 4.4], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Torchlit Chamber (8117): \"an altar to darkness rises among the smoke like a throne to Morgoth\": the dark altar on the far side. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.2, -2.8], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Torchlit Chamber (8117): \"the floor is covered with a stinking litter\": stinking litter. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.2, -3.0], "facing": 120.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Torchlit Chamber (8117): \"the floor is covered with a stinking litter\": more litter. Undo: drop this line"}
+				{"prop": "altar", "pieces": ["temple_stone_altar"], "anchor": "floor", "at": [0.0, 3.2], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Torchlit Chamber (8117): \"an altar to darkness rises among the smoke like a throne to Morgoth\": the dark altar on the far side. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-2.9, -2.8], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Torchlit Chamber (8117): \"the floor is covered with a stinking litter\": stinking litter. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [2.9, -3.0], "facing": 120.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Torchlit Chamber (8117): \"the floor is covered with a stinking litter\": more litter. Undo: drop this line"}
 			]
 		},
 		"mume:2085927": {
 			"hand": [
-				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-4.4, 2.4], "facing": 80.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"There are bones and rotting carcasses at the rear of the cavern.\": bones at the rear. Undo: drop this line"},
-				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-4.6, -0.4], "facing": 100.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"There are bones and rotting carcasses at the rear of the cavern.\": a rotting carcass. Undo: drop this line"},
-				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-3.6, -3.4], "facing": 200.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"There are bones and rotting carcasses at the rear of the cavern.\": another carcass. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [1.8, 3.4], "facing": 0.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"The ground is littered with feces, some fresh, others old.\": fouled ground. Undo: drop this line"}
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-1.3, 0.6], "facing": 80.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"There are bones and rotting carcasses at the rear of the cavern.\": bones at the rear. Undo: drop this line"},
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-1.2, -0.3], "facing": 100.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"There are bones and rotting carcasses at the rear of the cavern.\": a rotting carcass. Undo: drop this line"},
+				{"prop": "corpse:animal", "pieces": ["carcass_animal"], "anchor": "floor", "at": [-0.8, -1.2], "facing": 200.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"There are bones and rotting carcasses at the rear of the cavern.\": another carcass. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [0.8, 1.3], "facing": 0.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Inner Caves (8121): \"The ground is littered with feces, some fresh, others old.\": fouled ground. Undo: drop this line"}
 			]
 		},
 		"mume:10619066": {
 			"hand": [
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.4, 4.2], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Inner Caves (8122): \"It becomes apparent from the filthy clothes and other signs that these caves are the home of the Goblins and were recently occupied.\": filthy clothes left lying. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.4, -4.0], "facing": 170.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Inner Caves (8122): \"It becomes apparent from the filthy clothes and other signs that these caves are the home of the Goblins and were recently occupied.\": more filthy clothes. Undo: drop this line"}
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.4, 8], "facing": 0.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Inner Caves (8122): \"It becomes apparent from the filthy clothes and other signs that these caves are the home of the Goblins and were recently occupied.\": filthy clothes left lying. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.4, -8], "facing": 170.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Inner Caves (8122): \"It becomes apparent from the filthy clothes and other signs that these caves are the home of the Goblins and were recently occupied.\": more filthy clothes. Undo: drop this line"}
 			]
 		},
 		"mume:12031736": {

@@ -7,14 +7,140 @@
    "frame": "space:inner-caves",
    "at": [
     433.5,
+    -67.5,
+    1
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This is a very large cavern\". today x 432.5 y -68.5 2x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:8131",
+   "frame": "space:inner-caves",
+   "at": [
+    436.0,
+    -68.0,
+    2
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This small and dusty chamber\". today x 435.5 y -68.5 1x1 storey 2. Undo: drop this line"
+  },
+  {
+   "room": "map:8116",
+   "frame": "space:inner-caves",
+   "at": [
+    433.0,
+    -65.0,
+    1
+   ],
+   "size": [
+    0.625,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This narrow tunnel is quite steep\". today x 432.5 y -66.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:8119",
+   "frame": "space:inner-caves",
+   "at": [
+    432.0,
+    -66.0,
+    1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This seems like the innermost cave\". today x 431.5 y -67.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:8118",
+   "frame": "space:inner-caves",
+   "at": [
+    433.0,
+    -66.0,
+    1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"signs of goblin habitat increase\". today x 432.5 y -67.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:8121",
+   "frame": "space:inner-caves",
+   "at": [
+    432.25,
     -68.0,
     1
    ],
    "size": [
-    2,
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This cavern is very small and narrow\". today x 431.5 y -68.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:8124",
+   "frame": "space:inner-caves",
+   "at": [
+    433.0,
+    -69.875,
     1
    ],
-   "evidence": "FEAT.776 Inner Caves layout (the user, 2026-12-26: \"start work on other orcish places too\"): Inner Caves (8122), its words: \"This is a very large cavern with carved benches and other man made features.\". today x 432.5 y -68.5 1x1 storey 1 floor 0; after x 432.5 y -68.5 2x1 storey 1 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"They make the same precise angle at every corner\". today x 432.5 y -70.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:8117",
+   "frame": "space:inner-caves",
+   "at": [
+    433.0,
+    -65.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"this roughly circular chamber\". today x 432.5 y -66.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:8120",
+   "frame": "space:inner-caves",
+   "at": [
+    432.0,
+    -66.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"An opening in the ceiling shows where the waste comes from\". today x 431.5 y -67.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:8130",
+   "frame": "space:inner-caves",
+   "at": [
+    436.0,
+    -70.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The tunnel is very narrow\". today x 435.5 y -70.5 1x1 storey 0. Undo: drop this line"
   }
  ],
  "watch": []

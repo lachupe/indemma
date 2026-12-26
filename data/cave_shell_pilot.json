@@ -49,7 +49,8 @@
       "112174",
       "112365",
       "112176",
-      "14191"
+      "14191",
+      "8124"
     ]
   },
   "finish_why": {
@@ -68,12 +69,14 @@
     "104292": "FEAT.776 (the user, 2026-12-26); A Warg Pen, the words: \"so low, that even smaller orcs cannot enter here unbent\". Undo: drop 104292 from finish.rough and this line.",
     "14185": "FEAT.776 (the user, 2026-12-26); The Grey-tiled Tunnel, the words: \"the rough and unpolished passageways and tunnels\". Undo: drop 14185 from finish.rough and this line.",
     "14186": "FEAT.776 (the user, 2026-12-26); The Grey-tiled Tunnel, the words: \"the tunnel's ceiling has still needed to be later supported with wooden beams\". Undo: drop 14186 from finish.rough and this line.",
-    "14191": "FEAT.776 (the user, 2026-12-26); The Chamber of Mordrath, the words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". Undo: drop 14191 from finish.finished and this line."
+    "14191": "FEAT.776 (the user, 2026-12-26); The Chamber of Mordrath, the words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". Undo: drop 14191 from finish.finished and this line.",
+    "8124": "FEAT.776 (the user, 2026-12-26); Well Chamber, the words: \"They make the same precise angle at every corner\". Undo: drop 8124 from finish.finished and this line."
   },
   "shape": {
     "111213": "circle",
     "112060": "circle",
-    "14191": "circle"
+    "14191": "circle",
+    "8117": "circle"
   },
   "rock": {
     "space:a-secret-cave": "8c7650",
@@ -172,7 +175,10 @@
     "9185": 2.2,
     "9184": 2.4,
     "9183": 2.4,
-    "9182": 2.6
+    "9182": 2.6,
+    "8122": 7.0,
+    "8121": 2.8,
+    "8131": 4.3
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -261,7 +267,10 @@
     "9185": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Flooded Underground Tunnel, the words: \"isn't more than about four or five feet high and not much wider\". Undo: drop 9185 from ceiling and this line.",
     "9184": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Flooded Tunnel Bend, the words: \"The small tunnel turns sharply southwards\". Undo: drop 9184 from ceiling and this line.",
     "9183": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Flooded Escape Tunnel, the words: \"This old tunnel was once dry\". Undo: drop 9183 from ceiling and this line.",
-    "9182": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Flooded Escape Tunnel, the words: \"this small chamber was once part of the secret escape route\". Undo: drop 9182 from ceiling and this line."
+    "9182": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); A Flooded Escape Tunnel, the words: \"this small chamber was once part of the secret escape route\". Undo: drop 9182 from ceiling and this line.",
+    "8122": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Inner Caves, the words: \"This is a very large cavern\". Undo: drop 8122 from ceiling and this line.",
+    "8121": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Inner Caves, the words: \"This cavern is very small and narrow\". Undo: drop 8121 from ceiling and this line.",
+    "8131": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); High Chamber, the words: \"This small and dusty chamber\". Undo: drop 8131 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {
