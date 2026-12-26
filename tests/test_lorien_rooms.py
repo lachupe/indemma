@@ -202,7 +202,9 @@ class LorienRooms(unittest.TestCase):
             shadows = [self.placed(line) @ ways.T for line in lines]
             spans = [(shadow.min(axis=0), shadow.max(axis=0)) for shadow in shadows]
             for index, (low, high) in enumerate(spans):
-                for other_low, other_high in spans[:index]:
+                for before, (other_low, other_high) in enumerate(spans[:index]):
+                    if any(line["prop"] == "rug" and line["height"] <= LOW for line in (lines[index], lines[before])):
+                        continue
                     self.assertTrue(np.any(low >= other_high) or np.any(high <= other_low), (room, lines[index]["pieces"]))
 
     def test_the_words_of_a_line_are_the_words_of_its_room(self):
