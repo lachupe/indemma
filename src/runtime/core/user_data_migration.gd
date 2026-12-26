@@ -43,10 +43,8 @@ static func move_over(old_dir: String, new_dir: String, issues: PackedStringArra
 			issues.append("Could not move %s to %s (%s)" % [source, to, error_string(result)])
 	if not moved.is_empty():
 		var note: String = old_dir.path_join(NOTE)
-		var written: Error = AtomicFile.write_text(note, "The project is now named Indemma: its files moved to %s (%s).\n" % [
-			new_dir, ", ".join(moved)])
-		if written != OK:
-			issues.append("Could not write %s (%s)" % [note, error_string(written)])
+		var message: String = "The project is now named Indemma: its files moved to %s (%s).\n" % [new_dir, ", ".join(moved)]
+		_write(note, message, issues)
 	return moved
 
 static func rename_section(path: String, old_section: String, new_section: String, issues: PackedStringArray = []) -> bool:
@@ -63,9 +61,12 @@ static func rename_section(path: String, old_section: String, new_section: Strin
 		if not file.has_section_key(new_section, key):
 			file.set_value(new_section, key, file.get_value(old_section, key))
 	file.erase_section(old_section)
-	var result: Error = AtomicFile.write_text(path, file.encode_to_text())
+	return _write(path, file.encode_to_text(), issues)
+
+static func _write(path: String, text: String, issues: PackedStringArray) -> bool:
+	var result: Error = AtomicFile.write_text(path, text)
 	if result != OK:
-		issues.append("Could not update %s (%s)" % [path, error_string(result)])
+		issues.append("Could not write %s (%s)" % [path, error_string(result)])
 	return result == OK
 
 static func load_section(path: String, section: String) -> int:
