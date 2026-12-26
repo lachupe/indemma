@@ -44,6 +44,7 @@ const GATE_MODULES: Dictionary[String, Vector3] = {
 	"fornost_mended": Vector3(4.4, 4.15, 1.42),
 	"fornost_ruined": Vector3(4.4, 4.15, 1.42),
 	"bree_board": Vector3(4.2, 4.15, 1.28),
+	"tall_board_opening": Vector3(4.2, 6.6, 1.28),
 	"bree_board_blind": Vector3(4.2, 4.15, 1.28),
 	"bree_stone": Vector3(4.2, 4.15, 1.28),
 	"bree_stone_blind": Vector3(4.2, 4.15, 1.28),

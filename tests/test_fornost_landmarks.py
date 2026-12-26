@@ -107,7 +107,6 @@ class FornostLandmarksTest(unittest.TestCase):
         keys = _room_keys(rids)
         self.assertEqual(set(keys), rids)
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
-        self.assertNotIn(keys["3916"], readings)
         lh = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]
         catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
         rules = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]

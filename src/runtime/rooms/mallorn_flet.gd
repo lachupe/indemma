@@ -20,7 +20,7 @@ const DIVIDERS: Array[Array] = [[Vector2(-3.8, -1.8), 0.0], [Vector2(2.6, 2.8), 
 const DIVIDER_SOLIDS: StringName = &"flet_solids"
 
 static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3Array]) -> void:
-	var deck := TreeDeck.piece(DECK, TreeDeck.deck_mesh(FOLDER + DECK, holes), Vector3.ZERO)
+	var deck := TreeDeck.piece(DECK, TreeDeck.deck_mesh(FOLDER + DECK, holes), Vector3.UP * TreeDeck.TOP)
 	if deck == null:
 		return
 	TreeDeck.mount(view, deck)

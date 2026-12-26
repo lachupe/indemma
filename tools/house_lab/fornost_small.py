@@ -32,7 +32,7 @@ BED = 7.5
 GROUND_LIFT = 0.025
 WALL_HEIGHT = 1.02
 WALL_THICK = 0.19
-PALISADE_HEIGHT = 0.49
+MINI_PALISADE_HEIGHT = 0.49
 LEAF_SCALE = 0.27
 LEAF_RECORD = json.loads(PIECES.read_text(encoding="utf-8"))["pieces"][LEAF_PIECE]
 LEAF_WIDTH = LEAF_RECORD["width"] * LEAF_SCALE
@@ -232,14 +232,14 @@ def add_wall_run(builder, a, b, kind, lod):
             d = tuple((u - t) / length * min(pitch * 0.31, length / (3 * count)) for t, u in zip(a, b, strict=True))
             box_run(builder, tuple(p[j] - d[j] for j in range(2)), tuple(p[j] + d[j] for j in range(2)), WALL_HEIGHT, WALL_HEIGHT + 0.11, 0.21, CAP)
     elif lod > 0:
-        box_run(builder, a, b, 0.0, PALISADE_HEIGHT, 0.12, WOOD)
+        box_run(builder, a, b, 0.0, MINI_PALISADE_HEIGHT, 0.12, WOOD)
     else:
         count = max(1, math.ceil(length / (0.13 if lod == 0 else 0.24)))
         for i in range(count):
             p = tuple(t + (u - t) * (i + 0.5) / count for t, u in zip(a, b, strict=True))
             radius = length / (2 * count)
-            cylinder(builder, *p, 0.0, PALISADE_HEIGHT, radius, 4, WOOD, False)
-            cylinder(builder, *p, PALISADE_HEIGHT, PALISADE_HEIGHT + 0.12, radius, 4, WOOD, False, 0.0)
+            cylinder(builder, *p, 0.0, MINI_PALISADE_HEIGHT, radius, 4, WOOD, False)
+            cylinder(builder, *p, MINI_PALISADE_HEIGHT, MINI_PALISADE_HEIGHT + 0.12, radius, 4, WOOD, False, 0.0)
 
 
 def add_tower(builder, x, z, height, lod, radius=None):
@@ -284,7 +284,7 @@ def add_ring(builder: MeshBuilder, town: dict, lod: int) -> None:
                 if room == "3855":
                     box_run(builder, at(start), at(end), GATE_LINTEL, WALL_HEIGHT + 0.24, WALL_THICK + 0.13, STONE, CAP)
                 elif wall["kind"] == "palisade":
-                    box_run(builder, at(start), at(end), 0.0, PALISADE_HEIGHT, 0.09, WOOD)
+                    box_run(builder, at(start), at(end), 0.0, MINI_PALISADE_HEIGHT, 0.09, WOOD)
                 else:
                     box_run(builder, at(start), at(end), 0.42, WALL_HEIGHT, WALL_THICK, STONE, CAP)
                 lo = end + WALL_THICK / 2

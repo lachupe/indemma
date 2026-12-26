@@ -546,14 +546,32 @@ static func crown_material(kind: String, colour: String) -> Material:
 	if kind == "turf":
 		return turf_material()
 	var mat := HouseScans.material_for(kind, colour)
-	var entry := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
-	if TypedRead.flag(entry, "courses") and mat is ShaderMaterial:
-		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
-		(mat as ShaderMaterial).set_shader_parameter("scatter", TypedRead.num(entry, "scatter"))
-		(mat as ShaderMaterial).set_shader_parameter("course_height", TypedRead.num(entry, "course_height"))
-	if TypedRead.flag(entry, "own_grain") and mat is ShaderMaterial:
-		(mat as ShaderMaterial).set_shader_parameter("own_grain", true)
+	if mat is ShaderMaterial:
+		var values := course_values(kind)
+		for field: String in values:
+			(mat as ShaderMaterial).set_shader_parameter(field, values[field])
 	return mat
+
+
+static func shared_crown_material(kind: String, colour: String) -> Material:
+	if kind == "turf":
+		return turf_material()
+	var values := HouseScans.scan_values(kind, colour)
+	if values.is_empty():
+		return HouseScans.plain_for(kind, colour)
+	return MaterialLibrary.shaded_with(HouseScans.RELIEF_SHADER, values.merged(course_values(kind), true))
+
+
+static func course_values(kind: String) -> Dictionary:
+	var entry := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
+	var values: Dictionary = {}
+	if TypedRead.flag(entry, "courses"):
+		values["roof_courses"] = true
+		values["scatter"] = TypedRead.num(entry, "scatter")
+		values["course_height"] = TypedRead.num(entry, "course_height")
+	if TypedRead.flag(entry, "own_grain"):
+		values["own_grain"] = true
+	return values
 
 
 static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: String, sz: Vector3, xform: Transform3D,

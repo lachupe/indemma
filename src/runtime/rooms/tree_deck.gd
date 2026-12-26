@@ -49,7 +49,6 @@ static func piece(file: String, mesh: Mesh, at: Vector3) -> MeshInstance3D:
 
 static func mount(view: MapRoomView, deck: MeshInstance3D) -> void:
 	deck.name = "Deck"
-	deck.position.y = TOP
 	view.add_child(deck)
 	view.set_meta(DrawnGround.WALKED_FLOOR, func(_point: Vector3) -> float: return TOP)
 

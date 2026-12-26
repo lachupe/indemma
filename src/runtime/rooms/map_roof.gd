@@ -99,7 +99,6 @@ func holds(room: String) -> bool:
 	return room in rooms or room in capped_by or room in drawn_with
 var covering: String = "thatch"
 var elven_look: String = ""
-static var course_materials: Dictionary[String, Material] = {}
 var kit: String = ""
 var rise: float = RISE
 var anchor_id: String = ""
@@ -909,10 +908,7 @@ func course_material(look_name: String) -> Material:
 	var tones := TypedRead.arr(covering_row, "tones")
 	var tone := TypedRead.text(covering_row, "colour") if tones.is_empty() else str(tones[absi(("shingle:" + anchor_id).hash()) % tones.size()])
 	var kind := TypedRead.text(covering_row, "material")
-	var key := "%s|%s" % [kind, tone]
-	if not course_materials.has(key):
-		course_materials[key] = HouseKitCrown.crown_material(kind, tone)
-	return course_materials[key]
+	return HouseKitCrown.shared_crown_material(kind, tone)
 
 func slated(mesh: Mesh, look_name: String) -> ShaderMaterial:
 	return Palette.both(Palette.as_colour(mesh, 0, slate_tone(look_name) * weathering(), Palette.DETAIL_NONE))

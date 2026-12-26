@@ -11,13 +11,13 @@ import numpy as np
 
 from tools.house_lab import bree_stone_parts as bree
 from tools.house_lab.beorn_paint import painted_levels
+from bake.shared.grid import CELL_UNITS as CELL
 from tools.house_lab.log_parts import Shape, unit
 from tools.house_lab.town_finish_parts import RED, WOOL
 from tools.plant_levels import Model
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "assets" / "house_parts" / "town_finish"
-CELL = 16.0
 HALF_ROOT = math.sqrt(0.5)
 WHITE, JOINT = (0.8, 0.79, 0.75), (0.42, 0.41, 0.39)
 BLACK, SILVER = (0.035, 0.035, 0.04), (0.5, 0.54, 0.6)

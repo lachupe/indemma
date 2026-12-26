@@ -49,6 +49,7 @@ func build_catalogue(storey_c: int = 0) -> MapCatalogue:
 		}))
 	var layout := MapLayout.new(catalogue)
 	catalogue.layout = layout
+	catalogue.set_meta(PlacePeople.HELD, {"rooms": {"10": ["hobbit", "room reading"], "11": ["hobbit", "room reading"], "12": ["hobbit", "room reading"]}})
 	for id: String in specs:
 		var spec: Dictionary = specs[id]
 		layout.places.local[id] = spec["cell"]
