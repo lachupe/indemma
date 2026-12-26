@@ -136,7 +136,17 @@
     "118512": 6.0,
     "118513": 6.0,
     "118518": 2.6,
-    "123215": 2.6
+    "123215": 2.6,
+    "118597": "unseen",
+    "118587": 2.6,
+    "118595": 9.0,
+    "118594": 9.0,
+    "118602": 9.0,
+    "118603": 9.0,
+    "118604": 11.0,
+    "118605": 11.0,
+    "118606": 9.0,
+    "118607": 9.0
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
@@ -196,7 +206,17 @@
     "118512": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Fireplace in the Corner of the Cavern, the words: \"This dark cavern's ceiling\". Undo: drop 118512 from ceiling and this line.",
     "118513": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Entrance of a Large Cavern, the words: \"an oculus positioned in the dome's centre to the east\". Undo: drop 118513 from ceiling and this line.",
     "118518": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Debris filled Tunnel, the words: \"A tunnel that is nearly eight feet high\". Undo: drop 118518 from ceiling and this line.",
-    "123215": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Snaga Pit, the words: \"This small, cramped space\". Undo: drop 123215 from ceiling and this line."
+    "123215": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Snaga Pit, the words: \"This small, cramped space\". Undo: drop 123215 from ceiling and this line.",
+    "118597": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Massive Tunnel, the words: \"form a very massive tunnel here\". Undo: drop 118597 from ceiling and this line.",
+    "118587": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Dismantled Grate in a Tunnel, the words: \"An almost eight-foot-high tunnel\". Undo: drop 118587 from ceiling and this line.",
+    "118595": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Littered Cavern, the words: \"The large cavern collapsed toward the southeast\". Undo: drop 118595 from ceiling and this line.",
+    "118594": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Burned Cavern, the words: \"The cavern collapsed towards the northeast\". Undo: drop 118594 from ceiling and this line.",
+    "118602": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Littered Grounds in the Cavern, the words: \"The floor of this cavern's far southern side\". Undo: drop 118602 from ceiling and this line.",
+    "118603": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Dark Hole in the Cavern, the words: \"The cavern has a large, deep hole\". Undo: drop 118603 from ceiling and this line.",
+    "118604": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Dusty Grounds in a Cavern, the words: \"brought up from the collapsed ceiling\". Undo: drop 118604 from ceiling and this line.",
+    "118605": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Decaying Cages in the Cavern, the words: \"fixed on the floor in the centre of the cavern\". Undo: drop 118605 from ceiling and this line.",
+    "118606": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Shaft in the Corner of a Cavern, the words: \"an intact shaft that provides the cavern with fresh air\". Undo: drop 118606 from ceiling and this line.",
+    "118607": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Trickle in a Collapsed Cavern, the words: \"after a collapse\". Undo: drop 118607 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {
