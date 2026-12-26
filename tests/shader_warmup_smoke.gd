@@ -590,7 +590,7 @@ func updated_shader(make: Callable, list: String, stamp: String, edited: Diction
 		frames += 1
 	var held: int = after.shown + after.skipped
 	var of_shader := func(kind: Dictionary) -> bool: return str(kind.get("m", "")) == path
-	check(held >= 1 and after._later.filter(of_shader).is_empty() and held < wanted and int(after.progress()["left"]) == wanted - held,
+	check(held >= 1 and after.left_for_later().filter(of_shader).is_empty() and held < wanted and int(after.progress()["left"]) == wanted - held,
 		"for that shader's kinds alone, every one of them: %d held of %d, %d left for after the view" % [held, wanted, int(after.progress()["left"])])
 	await run_through(after)
 	while after.keeps_compiled() and frames < 6000:

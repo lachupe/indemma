@@ -1434,6 +1434,9 @@ func _say_step(word: String, far: float, frame_ms: float) -> void:
 		seen[0], seen[1], seen[2], frame_ms, Time.get_ticks_msec() - _started_ms, pipelines_all()])
 	say_now(step_lines[step_lines.size() - 1])
 
+func left_for_later() -> Array[Dictionary]:
+	return _later.duplicate()
+
 func progress() -> Dictionary:
 	var waiting: bool = stage in [Stage.MARK, Stage.HOLD, Stage.OPEN, Stage.STEP]
 	return {"active": stage != Stage.OFF, "left": _queue.size() + _batch.size() + _showing.size() + _unfade.size() + _later.size(), "warmed": begun, "wanted": true,
