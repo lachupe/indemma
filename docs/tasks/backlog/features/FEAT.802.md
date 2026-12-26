@@ -11,12 +11,13 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "account_screen_smoke"
 deep_check: "rented.sh gate"
-implementers: ["Small fixes"]
 stage: "in-progress"
 branch: "feat/802-char-create-wizard-1226"
 worktree: "mume3d-char-create-802"
 stage_note: "MUME create wizard with output/input subwindow, ProfileStore Unicode, ProfileScreen handoff"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-char-create-802", "branch": "feat/802-char-create-wizard-1226", "started": "2026-12-26T21:38:05Z"}
+implementers: ["Small fixes"]
+review: {"reviewer": "indemma-reviewer-medium (2dd007e7-6a2c-4dea-b3f4-b9fc69ac8fc3)", "model": "inherit", "day": "2026-12-26", "sha": "3b3efa7e7859", "verdict": "land", "check": ["char_create_wizard_smoke", "account_screen_smoke", "account_profiles_smoke", "profiles_smoke"], "source": "storage/small-fixes-1225/review-802-final.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.802 — MUME character-creation wizard driven by interactive create dialog
@@ -63,3 +64,14 @@ Blockers / unverified: none
 ## Note 2026-12-26
 
 For the character-creation wizard (session Small fixes, Antigravity), from the user, 2026-12-26: live log of what follows creation, a new level 1 dwarf's first login and the whole tutorial; the user: 'Some lines might be important'. On arch: ~/mume/keep/mume-logs/tutorial-2026-12-26/ (README.md, tutorial-readable.txt, tutorial-full.log with GMCP; login lines removed). Key lines: 'Press enter to skip the introduction'; 'Type look to see where you are'; 'Type open exit ...'; 'Type say yes ...'; 'Type pray to skip the tutorial and enter the Halls of Mandos'; in Mandos 'look sign', then 'pray TOWN' picks the starting town. The user also reported that the room name did not arrive on entering the Halls of Mandos. No creation dialog in it.
+
+## Independent review 2026-12-26 · 3b3efa7e7859 · indemma-reviewer-medium (2dd007e7-6a2c-4dea-b3f4-b9fc69ac8fc3)
+
+- reviewer: indemma-reviewer-medium (2dd007e7-6a2c-4dea-b3f4-b9fc69ac8fc3)
+- model: inherit
+- day: 2026-12-26
+- sha: 3b3efa7e7859
+- verdict: land
+- check: char_create_wizard_smoke, account_screen_smoke, account_profiles_smoke, profiles_smoke
+- source: storage/small-fixes-1225/review-802-final.md
+- recorded_by: unregistered
