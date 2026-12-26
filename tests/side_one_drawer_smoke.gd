@@ -276,7 +276,7 @@ func run() -> void:
 			await process_frame
 		plates.append_array(far_grounds(window))
 		var draw: SideDraw = SideNodes.side_draw_of(window)
-		await await_until(func() -> bool: return draw.waiting().is_empty(), 60.0, "SideDraw's tiles round %s" % place)
+		await await_until(func() -> bool: return SideNodes.side_draw_whole(draw), 60.0, "SideDraw's tiles round %s" % place)
 		var present: Dictionary[int, bool] = SideNodes.side_draw_edges(draw)
 		left_out.append_array(walls_left_out(draw, map, window.current))
 		var really: Dictionary[int, bool] = drawn_edges(draw)
