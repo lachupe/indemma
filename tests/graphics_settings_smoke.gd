@@ -517,6 +517,7 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 		"light_sdfgi_sky": false, "light_sdfgi_occlusion": false, "light_sdfgi_energy": 1.0, "light_ambient_fill": 0.7}
 	var enhanced: Dictionary = GraphicsSettings.lighting_for("enhanced", "forward_plus")
 	GraphicsSettings.apply_lighting(env, enhanced)
+	check(is_equal_approx(env.adjustment_saturation, 1.0), "Enhanced uses neutral world saturation")
 	check(env.glow_enabled and env.tonemap_mode == Environment.TONE_MAPPER_AGX and env.ssao_enabled and env.ssr_enabled
 		and not env.ssil_enabled and not env.sdfgi_enabled and enhanced["land_light"] == "natural", "Enhanced defaults match the rendered effects")
 	var custom: Dictionary = GraphicsSettings.lighting_for("enhanced", "forward_plus", overrides)
@@ -528,6 +529,7 @@ func check_lighting_profiles(dialog: GraphicsDialog) -> void:
 	fill = GraphicsSettings.apply_lighting(env, classic)
 	var fresh := Environment.new()
 	GraphicsSettings.apply_lighting(fresh, classic)
+	check(not env.adjustment_enabled and not fresh.adjustment_enabled, "Classic leaves world saturation neutral after switching presets")
 	check(env.ssao_enabled and env.ssil_enabled and not env.ssr_enabled and not env.sdfgi_enabled and not env.glow_enabled
 		and env.tonemap_mode == Environment.TONE_MAPPER_LINEAR and is_equal_approx(fill, 1.0)
 		and is_equal_approx(env.ssao_power, fresh.ssao_power) and is_equal_approx(env.ssao_detail, fresh.ssao_detail),

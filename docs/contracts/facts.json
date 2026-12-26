@@ -284,7 +284,7 @@
   },
   {
    "id": "plant.colour_share",
-   "sees": "how much of its own picture's colour a natural plant keeps, by its kind, with the region's tint taken relative to ordinary country; toy packs, rock and walls keep the palette's muting",
+   "sees": "how much of its own colour a plant keeps, by its kind and the one vegetation share for everything living, with the region's tint taken relative to ordinary country; toy packs, rock and walls keep the palette's muting",
    "stage": "game runtime",
    "owner": "src/runtime/ground/plant_colours.gd:share_of",
    "record": "data/render/plant_colours.json",
@@ -292,13 +292,17 @@
     "src/runtime/ground/palette.gd",
     "src/runtime/rooms/dressing_look.gd",
     "src/runtime/rooms/field_foliage.gd",
+    "src/runtime/rooms/floor_slots.gd",
     "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/portal_icon.gd",
     "src/runtime/rooms/region_tint.gd",
     "src/runtime/rooms/room_hedges.gd",
     "src/runtime/rooms/room_tone.gd",
     "src/runtime/rooms/room_trees.gd",
     "src/runtime/rooms/trunk_outside.gd",
+    "src/runtime/world/bank_mesh.gd",
+    "src/runtime/world/cover_settle.gd",
     "src/runtime/world/gem_stand.gd",
     "src/runtime/world/map_filler.gd",
     "src/runtime/world/side_draw.gd",
@@ -16492,7 +16496,7 @@
   },
   {
    "id": "hud.rescue_offers",
-   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
+   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click; suppressed and cleared while session.pk_switch is active, and #rescue worst falls back to bare rescue",
    "stage": "game runtime",
    "owner": "src/runtime/hud/rescue_offers.gd:asked",
    "record": "data/ui/group_calls.json calls[].names",
@@ -16504,10 +16508,33 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/rescue_call_smoke.gd"
+    "tests/rescue_call_smoke.gd",
+    "tests/pk_switch_smoke.gd"
    ],
    "drawn_check": "tests/rescue_call_smoke.gd asking() and hurting() (the labels as the quick action bar stands them, and what a click sends)",
    "ticket": "FEAT.483",
+   "state": "settled"
+  },
+  {
+   "id": "session.pk_switch",
+   "sees": "whether PK mode is active (manual via #pk or the TopStrip PK pill, or automatic during a detected fight with a player from Char.Vitals and Room.Chars); while on, the TopStrip PK pill shows and registered client-computed helpers (Save's pick falling back to bare rescue, heard-call rescue offers, and the TrackPill pursue helper) turn off",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/pk_switch.gd:PkSwitch",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/target_bar.gd",
+    "src/runtime/hud/rescue_offers.gd",
+    "src/runtime/hud/text_dialogs.gd",
+    "src/runtime/hud/pk_pill.gd",
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/pk_switch_smoke.gd"
+   ],
+   "drawn_check": "tests/pk_switch_smoke.gd manual_toggle_and_helpers() and player_fight_auto_switch() (PkPill visibility/size/tooltip, Save fallback, heard-call rescue suppression, TrackPill suppression)",
+   "ticket": "FEAT.490",
    "state": "settled"
   },
   {
