@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no tent has stone walls or a plank ceiling inside, counted over all tents, and 18795 by picture"}
+topic_plan: "self"
+fast_check: "the new test of the cure"
+deep_check: "picture of 18795"
 ---
 
 # FIX.1948 — A large tent (18795) is drawn inside with stone walls and a plank ceiling
