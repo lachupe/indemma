@@ -103,9 +103,10 @@ class GodotSlot(unittest.TestCase):
         (z / "type").write_text(kind + "\n")
         (z / "temp").write_text(f"{millidegrees}\n")
 
-    def start(self, *command, **env):
+    def start(self, *command, reset_interrupt=False, **env):
         cwd = env.pop("cwd", str(self.root))
-        process = subprocess.Popen([HELPER, *command], cwd=cwd, env={**self.env, **env}, stdout=subprocess.PIPE,
+        prefix = ["env", "--default-signal=INT"] if reset_interrupt else []
+        process = subprocess.Popen([*prefix, HELPER, *command], cwd=cwd, env={**self.env, **env}, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, text=True, start_new_session=True)
         self.started.append(process)
         return process
@@ -788,7 +789,8 @@ class GodotSlot(unittest.TestCase):
         pids.unlink(missing_ok=True)
         body = 'setsid sleep 10 & child=$!; printf "%s %s\\n" "$$" "$child" > "$1"; wait "$child"'
         timeout = "20" if number == signal.SIGTERM else "0"
-        run = self.start(*flags, "sh", "-c", body, "child", str(pids), GODOT_SLOT_TIMEOUT=timeout, GODOT_SLOT_TIMEOUT_MAX="0")
+        run = self.start(*flags, "sh", "-c", body, "child", str(pids), reset_interrupt=True,
+                         GODOT_SLOT_TIMEOUT=timeout, GODOT_SLOT_TIMEOUT_MAX="0")
         deadline = time.time() + 10
         while time.time() < deadline:
             if pids.exists() and len(pids.read_text().split()) == 2:

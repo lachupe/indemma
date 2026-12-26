@@ -53,7 +53,7 @@ def descendants() -> dict[int, int]:
     return found
 
 
-def owned(pid: int, started: int) -> bool:
+def still_descendant(pid: int, started: int) -> bool:
     info = identity(pid)
     if not info or info[1] != started:
         return False
@@ -86,7 +86,7 @@ def stop_descendants() -> None:
             except ProcessLookupError:
                 continue
             try:
-                if owned(pid, started):
+                if still_descendant(pid, started):
                     signal.pidfd_send_signal(fd, number)
                     signalled.add(key)
             except ProcessLookupError:
