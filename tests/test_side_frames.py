@@ -739,6 +739,67 @@ class KitWalls(unittest.TestCase):
         feet = sorted({(round(p.z, 2), round(p.z + p.h, 2)) for p in walls if abs(p.x - line) <= 1.5})
         self.assertTrue(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), feet)
 
+    def below_a_higher_room(self, up=4.6, door=None):
+        """Room h0r0 underground with a higher underground room "up" west of it: a wall between them, or a door of `up`'s own (`door`: its facts)."""
+        table, facts = house_frame(floors={"h0r2": up})
+        rooms = table["frames"][HOUSE]["rooms"]
+        rooms["up"] = [199 - 0.5, 80 - 0.5, 1.0, 1.0, 0, up, 1.0, "kkkk"]
+        facts["up"] = fact("INDOORS")
+        for row in rooms.values():
+            row.append("underground")
+        west = next(e for e in table["edges"] if e["key"] == "h0r0:west|")
+        if door is None:
+            table["edges"].append(dict(west, key="rest:east/up#0", a="up", dir_a="east"))
+            west["key"] = "rest:west/h0r0#0"
+        else:
+            stone = west["kit_a"]
+            table["edges"].remove(west)
+            table["edges"].append(dict(closed("up", "east", "h0r0", "west"), kind="opening", way_kind="door", exit_a=True, exit_b=False,
+                                       discovery={}, door=dict({"family": "", "flags": [], "secret": False, "size": 1.0}, **door), kit_a=stone,
+                                       kit_b=stone, side_kit="dwarven",
+                                       doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "dwarven"}))
+        return table, facts
+
+    def west_of_h0r0(self, table, framed):
+        line = sp.plan_to_world(sf.rect_of(table["frames"][HOUSE]["rooms"]["h0r0"])[:2])[0]
+        return sorted({(round(p.z, 2), round(p.z + p.h, 2)) for ps in kit_pieces(framed).values() for p in ps if abs(p.x - line) <= 1.5})
+
+    def t12(self, framed):
+        return [f for f in sf.failures(framed) if f[2] == "T12"]
+
+    def report(self, table, framed):
+        return sp.whole_report(land_result(), framed, table)
+
+    def test_a_missing_course_is_reported_by_the_check_without_the_cures_own_reading(self):
+        from bake.side_pieces import foot_course
+        table, facts = self.below_a_higher_room()
+        with unittest.mock.patch.object(foot_course, "lay", return_value={}), unittest.mock.patch.object(foot_course, "gaps", return_value=[]):
+            framed = laid(table, facts)
+        self.assertTrue(self.t12(framed))
+
+    def test_a_drop_of_two_courses_is_walled_from_the_lower_floor(self):
+        table, facts = self.below_a_higher_room(up=9.0)
+        framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        feet = self.west_of_h0r0(table, framed)
+        reach = 0.5
+        for foot, top in feet:
+            reach = max(reach, top) if foot <= reach else reach
+        self.assertGreaterEqual(reach, 9.0, feet)
+
+    def test_a_side_left_open_under_a_one_way_exit_above_is_printed_as_known_open(self):
+        table, facts = self.below_a_higher_room(door={})
+        framed = laid(table, facts)
+        self.assertEqual(self.t12(framed), [])
+        self.assertIn("h0r0 west", self.report(table, framed))
+
+    def test_a_side_below_a_secret_door_is_left_whole_and_not_named(self):
+        table, facts = self.below_a_higher_room(door={"secret": True})
+        framed = laid(table, facts)
+        self.assertEqual(self.t12(framed), [])
+        self.assertFalse([f for f in self.west_of_h0r0(table, framed) if f[0] <= 0.5])
+        self.assertNotIn("h0r0 west", self.report(table, framed))
+
     def test_a_room_stacked_over_another_has_its_walls_on_its_own_floor(self):
         # FEAT.67 S3.4 C1b: two rooms drawn in one cell and storey a wall's height apart (Rivendell's 110120 over 119851) each get their sides,
         # each on its own floor: the upper's walls stood on the lower floor, under the upper's, and the platform was open on three sides.
