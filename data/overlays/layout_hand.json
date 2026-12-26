@@ -6245,8 +6245,6 @@
 			"local": {"at": [358.0, -32.0, 1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [366.0, -21.0, 1.0]}
 		},
 		"mume:16533339": {
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25): 2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof",
 			"position": {"at": [134.0, -89.0, 0.0], "evidence": "MAPEDIT.289/290: A Cupboard 2219, south of the Mayor's Office 2217, in the world at its own cell (134,-89) (free), so the Michel Delving space keeps only the tunnels (the user, 2026-10-31). Undo: drop this line (spec hand-20261101-shire-east) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C2)) (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand", "was": [134.0, -89.0, 0.0]}
 		},
 		"mume:16542074": {
@@ -11631,8 +11629,6 @@
 			"position": {"at": [518.0, -81.0, 1.0], "evidence": "MAPEDIT.63 item 1 (the user, 2026-10-18: \"mapedit request 106290 is just shifted to the side, but it feels like this should just fit fine to the exits. ... i bet one or two squeezed room or small instance for the indoor rooms would fix the issue\"; \"Oh, it seems the problem is this room 106065 which is actually a storey up from the rooms below. There is even an exit up\"; \"The room south of it may bbe again lowered\"): A Very Dangerous Slope (112511, a deathtrap, never drawn) a storey over In the Shade of Forested Hills 111059, whose climb up leads to it, out of the cell (518,-80) A Ravaged Forest 106628 now takes south of 108907 (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "was": [518.0, -80.0, 0.0]}
 		},
 		"mume:8490842": {
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25): 2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof",
 			"position": {"at": [133.75, -88.0, 0.0], "evidence": "MAPEDIT.289/290 (289: \"this may be a miniature or an instance\"; 290: \"or actually, there is almost enough space, just squeeze eastern room into this one\"): The Mayor's Office 2217, in the world, the west half of its cell (134,-88); its eastern room, Deeds, Writs and Records 110143, takes the east half. 290 replaces 289's miniature/instance idea (the user, 2026-10-31). Undo: drop this line (spec hand-20261101-shire-east) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C2)) (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand", "was": [134.0, -88.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.289/290 (289; the size its position's evidence gives (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand"}
 		},
@@ -11994,8 +11990,6 @@
 			"local": {"at": [432.0, -86.0, -3.0], "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): An Underground River (9447), its words: \"widens considerably\". today x 434.5 y -86.5 1x1 storey -3 floor 0; after x 431.5 y -86.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [435.0, -87.0, -3.0]}
 		},
 		"mume:8956755": {
-			"house_model": "res://data/house_kit/hobbit/great-house.json",
-			"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25): 2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof",
 			"position": {"at": [134.25, -88.0, 0.0], "evidence": "MAPEDIT.285 (\"this room should be 1n\") and 290 (\"just squeeze eastern room into this one\"): Deeds, Writs and Records 110143, east of the Mayor's Office 2217 (its east way), squeezed into the east half of the Mayor's Office's cell (134,-88), in the world; one north of its old cell (135,-89) is (135,-88), the Pawn Shop's 110144, so the squeeze answers both tickets (the user, 2026-10-31). Undo: drop this line (spec hand-20261101-shire-east) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C2)) (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand", "was": [135.0, -89.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.285 (\"this room should be 1n\") and 290 (\"just squeeze eastern room into this one\"); the size its position's evidence gives (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand"}
 		},
