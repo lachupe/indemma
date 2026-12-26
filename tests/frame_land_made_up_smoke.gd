@@ -501,7 +501,7 @@ func check_hill_over_cave() -> void:
 	check(is_equal_approx(highest_drawn(bare, 1), 40.0), "A hill that holds no cave stays while the storey over the ground is shown")
 
 func check_socket_runs_down() -> void:
-	var holes: Array[Dictionary] = [{"rect": Rect2(-8, -8, 16, 16), "floor": 2.3, "socket": true}]
+	var holes: Array[Dictionary] = [{"rect": Rect2(-8, -8, 8, 16), "floor": 2.3, "socket": true}]
 	var entry := {"west": 0, "north": 0, "wide": 1, "deep": 1}
 	var field := PackedFloat32Array()
 	field.resize(64)
