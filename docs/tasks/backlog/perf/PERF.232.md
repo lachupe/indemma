@@ -15,36 +15,27 @@ deep_check: "Full-world ordered parity against MapLayout._beside_body and replay
 # PERF.232 — Keep ordered direct room neighbours by side in the baked layout
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user on 2026-12-26 requested “For room neighbours we can use spatial index or grid or also just keep pointers.
+Each room keeps pointers to its direct neighbours.” Then “Well. Sounds promising, continue with 1 and 2 and put the rest as ticketa”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Measure direct ordered references to adjacent rooms for each side of the final layout. Use room numbers as stable references within that layout. Keep the existing MapLayout.beside contract. Adjacency differs from exit targets and player knowledge. Run separately from BAKE.207 static wall facts.
+
+Fact and owner: MapLayout.beside and its bake counterpart in bake/layout_py/map_layout.py. Respect map.room_table and town.hillside, ADR 0464 packed columns and local edits.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compare every ordered side list to geometry. Preserve empty sides, multiple contacts, asymmetric results, hill overrides, lifts, frame boundaries and the seed fast path.
+- Edits and changed row order cannot serve stale neighbours. A caller changing a returned list must not corrupt later queries.
+- Report construction or read cost, retained and serialized size, and repeated lookup CPU. Check impact on startup and movement separately. No persistent format change without proven final-layout parity.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare synthetic cases and all shipped room sides. Record mismatches by room and side. Preserve direct seed array identity. Measure on Arch before any package work.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The spatial audit found four lists calculated in layout_emit.room_of. Validate their layout phase before considering export. See docs/plan/performance-track.md and the spatial/game.md study on Arch.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated 2026-12-26. Prototype assigned to perf/adjacent-1226 from b067bc51a2. Review and measurements pending.
