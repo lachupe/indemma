@@ -1,7 +1,7 @@
 """FIX.1773: the back of a closed side's bank. A dry room's stand box keeps its land from the bank pass (water_bake.closed_side_banks()),
 and began one point behind the bank's crest: the crest stood there as a row of straight-edged shards. Behind each bank the land now comes down
 by no more than the bank's own fall, into the box as far as it has to; the room's middle and the lines of its exits keep their
-height, and where that leaves too little room the back is steeper. Only raises."""
+height, and where that leaves too little room the back is steeper, or the drop is shared over the crest and the back (FIX.1788)."""
 from __future__ import annotations
 
 import numpy as np
