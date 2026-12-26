@@ -4,7 +4,7 @@ const _HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const _WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 
 const UNNAMED: PackedStringArray = ["overlay remainder", "land surface remainder", "layout remainder",
-	"catalogue remainder", "world pack cache remainder", "loaded root"]
+	"catalogue remainder", "loaded root"]
 const LARGE_UNNAMED_BYTES: int = 20 * 1024 * 1024
 const SAMPLES_MOST: int = 256
 
@@ -154,9 +154,6 @@ func _release() -> void:
 	_record("ground input")
 	BakedEdges.of(_loaded.catalogue).bake_pieces = null
 	_record("side pieces")
-	_loaded.overlay._map_facts = {}
-	_loaded.overlay._resolved = {}
-	_record("overlay memos")
 	_loaded.overlay.base = {}
 	_record("overlay base")
 	_loaded.overlay.found = {}
@@ -167,8 +164,6 @@ func _release() -> void:
 	_record("overlay data")
 	_loaded.overlay = null
 	_record("overlay remainder")
-	_loaded.catalogue._derived = {}
-	_record("catalogue memos")
 	_loaded.layout.edge_ways = null
 	_loaded.catalogue.remove_meta(BakedEdges.HELD)
 	_record("edge rows and doors")
@@ -183,8 +178,10 @@ func _release() -> void:
 	_loaded.layout.land.sampler = Callable()
 	_loaded.layout.remove_meta(&"settled_land")
 	_record("ground land and settled land")
+	WorldPack.forget()
+	_record("world pack cache")
 	_release_heights()
-	_record("height story and its cached file")
+	_record("height story")
 	_release_plates()
 	_record("land plates and sockets")
 	_release_images()
@@ -209,12 +206,10 @@ func _release() -> void:
 	_record("room table")
 	_loaded.catalogue = null
 	_record("catalogue remainder")
-	_release_cache()
 
 func _release_layout() -> void:
 	var layout: MapLayout = _loaded.layout
-	layout._laid_cells = {}
-	layout._table_cells = {}
+	layout.own_world_cells().clear()
 	_record("layout cells")
 	layout.claimed = null
 	_record("layout space claims")
@@ -255,7 +250,6 @@ func _release_layout() -> void:
 	layout.elevation_counts = {}
 	_record("layout elevation")
 	layout.paths.clear()
-	layout._path_rooms.clear()
 	_record("layout paths")
 	layout.land = null
 	_record("layout land state")
@@ -263,23 +257,7 @@ func _release_layout() -> void:
 		layout.remove_meta(meta)
 		_record("layout meta " + meta)
 
-func _release_cache() -> void:
-	var twins: PackedStringArray = PackedStringArray(WorldPack._kept.keys())
-	twins.sort()
-	for twin: String in twins:
-		WorldPack._lock.lock()
-		WorldPack._kept.erase(twin)
-		WorldPack._lock.unlock()
-		_record("cached file " + twin.get_file())
-	WorldPack.forget()
-	_record("world pack cache remainder")
-
 func _release_heights() -> void:
-	WorldPack._lock.lock()
-	if _loaded.layout.story != null:
-		WorldPack._kept.erase(WorldPack.twin_of(_loaded.layout.story.path))
-	WorldPack._kept.erase(WorldPack.twin_of(_loaded.surface.heights_path))
-	WorldPack._lock.unlock()
 	_loaded.layout.story = null
 	_loaded.surface.room_heights = {}
 	_loaded.surface.room_fixed = {}
@@ -288,9 +266,6 @@ func _release_heights() -> void:
 func _release_plates() -> void:
 	_loaded.surface.plates = {}
 	_loaded.surface.sockets = []
-	_loaded.surface._socket_rooms = {}
-	_loaded.surface._failed_rooms = {}
-	_loaded.surface._floor_rooms = {}
 
 func _release_images() -> void:
 	_loaded.surface.heights = null
@@ -300,7 +275,6 @@ func _release_images() -> void:
 	_loaded.surface.classes = null
 	_loaded.surface.cuts = null
 	_loaded.surface.sea_mask = null
-	_loaded.surface._faces = null
 	_loaded.surface.cover_cells = []
 
 func _release_water() -> void:
@@ -314,10 +288,6 @@ func _release_water() -> void:
 	_loaded.surface.water_steps = []
 	_loaded.surface.water_chunks = {}
 	_loaded.surface.water_falls = []
-	_loaded.surface._sheet_group = []
-	_loaded.surface._sheet_parted = {}
-	_loaded.surface._reach_dense = {}
-	_loaded.surface._sheet_dense = {}
 
 func _report() -> int:
 	var total: int = _committed - _baseline
