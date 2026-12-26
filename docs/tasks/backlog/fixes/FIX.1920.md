@@ -10,11 +10,12 @@ verification: {"scenario": "house, leaf and ground of a front meet, counted over
 topic_plan: "self"
 fast_check: "test that goes red on a front above its leaf"
 deep_check: "picture of 105226 north after the bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1922-wall-gaps-1226"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T15:57:48Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ec66f3f9a9e8", "verdict": "hold", "check": ["test_side_kits.py"], "remaining": "name what lifts each of the four fronts, before/after counts, lower-land and too-low test cases", "source": "storage/topics/bugfixing-1224b/review-independent-26.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1920 — 105226 north (Rivendell): the house hangs in the air above its own door leaf, with sky and far land under its walls
@@ -58,3 +59,16 @@ Blockers / unverified: <explicit, or none>
 ## Seen
 
 2026-12-26, world of nb1226 (main b067bc51a2), eye level, picture storage/rented/results/tmp-bf-nobake-on-main-1226-1226-161929-4133904/pics/d105226n.png (discovery off). The double leaf stands at the room's floor; the timber house round it starts about a leaf's height higher, and the ground ends in an edge right behind the leaf. way_models_walk_smoke is green here: it asks where the way arrives, not whether house, leaf and ground meet. FIX.1748 and FIX.1749 moved this front; whether they caused it is not checked. Cause not looked into.
+
+## Independent review 2026-12-26 · ec66f3f9a9e8 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: ec66f3f9a9e8
+- verdict: hold
+- check: test_side_kits.py
+- remaining: name what lifts each of the four fronts, before/after counts, lower-land and too-low test cases
+- source: storage/topics/bugfixing-1224b/review-independent-26.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
