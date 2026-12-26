@@ -12,17 +12,14 @@ verification: {}
 # FIX.1905 — In rooms larger or smaller than one cell the house's inner footprint is read in the wrong unit: in eight of them figures walk into the house
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: SpaceRead.inner_footprint() hands world units to readers that take them for the room's own units. 57 of 412 inner faces are in rooms that are not one cell in size; in 8 the figure walks into the house: 101335 N and S, 101329 N, 8030 E, 105212 N, 110813 S, 97326 W, 111185 N. Found by FIX.1896 (storage/topics/bugfixing-1224b/1774-findings.md).
+Constraints: cured at the owner of the unit, for every reader; no room list.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The eight named ways stop at the house's front.
+- Every reader of inner_footprint() gets one unit, stated at its owner; house_front() needs no conversion of its own for one of its two sources.
+- Rooms of one cell do not change.
 
 ## Validation
 
