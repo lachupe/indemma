@@ -46,3 +46,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a worker; about 50 lines in two files
 Blockers / unverified: none
+
+## Note 2026-12-27
+
+Taken next, on Performance's advice of 2026-12-27: the surest gain on a full run, 11 to 14 of 38 s of 3r by the old estimate.
