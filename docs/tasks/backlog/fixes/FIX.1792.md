@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "way_models_walk_smoke"}
+topic_plan: "self"
+fast_check: "way_models_walk_smoke"
+deep_check: "way_models_walk_smoke"
 ---
 
 # FIX.1792 — The bake puts a house front's window at the middle of the model's box, the game walks to its door leaf; and the porch lamp hangs at the box's middle
