@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "prclaude fixer PERF.224"
 verification: {"measurement": "Zero unowned drawable recipes, zero general pipeline misses or waits during play with trace coverage, separate specialization counts, startup time and peak memory"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warm_kinds_smoke and census reject the missing second surface layout with and without walk data"
 deep_check: "Serial cold and repeat-start route on Mobile and Forward+, GL first draws separately, settings and shared include change"
+implementers: ["0b22ec7b-5b21-4fbe-b553-293dd3d0e1cc", "prclaude fixer PERF.224", "worker-fixer-PERF.224-ec1196e4"]
+stage: "in-progress"
+branch: "perf/shader-224-1226"
+worktree: "mume3d-shader-224-1226"
+assignment: {"session": "worker-fixer-PERF.224-ec1196e4", "name": "prclaude fixer PERF.224", "machine": "archalpha", "worktree": "mume3d-shader-224-1226", "branch": "perf/shader-224-1226", "started": "2026-12-26T12:37:27Z"}
 ---
 
 # PERF.224 — Prove warm-up coverage for each drawable surface recipe before play
