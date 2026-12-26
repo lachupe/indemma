@@ -12130,6 +12130,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:8944781": {
+			"doorway_kits": {"south": "mannish"},
 			"wall_kit": "bree_board_blind",
 			"elevation": 0.0
 		},
