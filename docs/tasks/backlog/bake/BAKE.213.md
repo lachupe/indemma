@@ -15,36 +15,37 @@ deep_check: "Compare all wall and rim arrays, feet and heads on real inputs. Che
 # BAKE.213 — Reuse the two cave rim measurements when choosing mixed wall normals in step 7k
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked “Go on, study 1 and 2” in Performance on 2026-12-26. Item 2 was cave shells.
+Profiling the Goblin-town storey found three rim measurements per loop in
+`bake/cave_shell/mesh.py:walls`. The third repeats work already done for the two possible
+directions. This ticket proposes eliminating that extra search while preserving the original
+corner and opening rules. Coordinate with FEAT.754 (cave openings), other cave fixes and
+BAKE.212 (outline search in the same file).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Keep both original and smoothed raw widths. Compare the separately unfolded widths using
+  the existing tolerance. Mix the raw widths according to the chosen normals, then unfold
+  again with the actual neighbours. Choosing between the already unfolded widths alone can fold
+  a corner. Share the first field sample at the wall across directions.
+- Preserve built edges, rock limits, openings, seams and the order and bytes of vertices and
+  indices. Include an alternating choice at a sharp bend and a loop beside a built room.
+- Report wall construction CPU and peak memory, then 7k time and cave output parity on a matching run.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use tests/test_cave_shell.py and tests/test_cave_shell_ways.py. Compare the three meshes, feet
+and heads before packing. Compare the complete cave_shell.bin with tools/cave_shell_identity.py
+and check seams, holes and folds.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+On Arch see `~/mume/storage/topics/performance-laptop-1226/study/rims.py`, `rims.log` and
+`cave/walls.log`. The 20 Goblin-town loops made 60 width calls. In a separate single unprofiled
+pair the wall calculation went from 25.33 to 18.88 CPU seconds. Walls, upper walls, rim, feet and
+heads had the same shapes, dtypes and bytes in Goblin-town and a one-room bear cave.
+The prototype ran second on the same field. Repeat in both orders before relying on the magnitude.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Study only. Replay other shapes, including modified cave openings, before proposing a package.

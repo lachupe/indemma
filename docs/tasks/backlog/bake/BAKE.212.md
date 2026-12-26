@@ -15,36 +15,39 @@ deep_check: "Compare real unquantized positions, closed shells and complete cave
 # BAKE.212 — Share and spatially limit nearest outline searches for cave floors and ceilings in step 7k
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user asked “Go on, study 1 and 2” in Performance on 2026-12-26. Item 2 was cave shells,
+including spatial indexing and triangle grouping. This is the proposed outline search follow-up.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+`bake/cave_shell/mesh.py:hollow` calls `drag` for floor and ceiling with identical plan points
+and outline order. Share the nearest outline index and distance. Bound candidate work for large
+storeys with bins covering the larger of the two displacement reaches. Coordinate with FEAT.754
+(cave openings) and the cave geometry fixes before editing. Keep the existing geometry rules.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Preserve original outline order for equal distances, coordinates including signed zero, displacement
+  arithmetic for each target, and empty and remote inputs. Preserve the effective reach of each target.
+- Keep a simple direct path for small inputs. Check coincident points, clustered outlines, bin boundaries,
+  negative coordinates and ties. Bound temporary arrays even with densely populated bins.
+- Compare floor, ceiling, openings, seams, holes and folds, ordered triangles, packed file and cache
+  dependencies. Report search CPU, per-worker peak memory and step 7k elapsed on matching inputs.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use tests/test_cave_shell.py and tests/test_cave_shell_closed.py. Include a direct reference
+comparison and a boundary tie. Use tools/cave_shell_identity.py for the deep comparison.
+Check a resumed run and a local edit.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The scratch prototype used the original distance formula with smaller dense batches of 256
+instead of 4,096. Five unquantized inputs matched coordinate bytes at all tested bin widths.
+The two searches took 6.73 CPU s, a shared dense search 3.24 s, and shared spatial search 0.103 s.
+Goblin-town alone dropped from 659,136,156 to 3,856,107 distance evaluations. A small bear cave
+was faster on the shared dense path. See `~/mume/storage/topics/performance-laptop-1226/study/cave/README.md`
+on Arch for reproduction and the 251 additional cases. These are isolated timings.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Study only. Confirm the direct path threshold and largest temporary array. Stable triangle
+grouping saved only 4–5 CPU s over all reconstructed storeys and can wait. No full bake yet.
