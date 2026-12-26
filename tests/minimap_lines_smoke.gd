@@ -119,6 +119,7 @@ func run() -> void:
 	normal_view.free()
 	marks_checks(map, minimap)
 	near_checks()
+	entrance_near_checks(map, minimap)
 	minimap.queue_free()
 	await settle(2)
 	if not failed:
@@ -148,6 +149,25 @@ func near_checks() -> void:
 	var here: Array[Dictionary] = source.marks_near(0, Rect2(-12.0, -9.0, 24.0, 18.0))
 	check(here.size() < 12 and here.any(func(mark: Dictionary) -> bool: return mark["text"] == "long"),
 		"a window holds a few of the 401 marks, the long line across it among them: %d" % here.size())
+
+## The ways in are looked up the same way: one in sight has its arrow, one on another level or for a room not discovered has none.
+func entrance_near_checks(map: MapCatalogue, minimap: Minimap) -> void:
+	DiscoveryPolicy.of(map).enabled = false
+	minimap.invalidate()
+	minimap.place(Rect2(Vector2.ZERO, Vector2(400.0, 300.0)), true, 20.0)
+	minimap.centre_on("2", "2")
+	var ways: Array[Dictionary] = []
+	for room: String in ["2", "8", "1"]:
+		ways.append({"room": room, "to": room, "space": &"", "dir": "north", "level": minimap.source.cell(room).z})
+	minimap._entrances = ways
+	minimap._entrances_near.clear()
+	var rooms: Array = minimap.entrances_in_sight().map(func(way: Dictionary) -> String: return way["room"])
+	check(rooms == ["2", "1"], "the ways in on this level have their arrows, in the list's order, the one a level up none: %s" % [rooms])
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).visited.clear()
+	DiscoveryPolicy.of(map).visit("2")
+	rooms = minimap.entrances_in_sight().map(func(way: Dictionary) -> String: return way["room"])
+	check(not "1" in rooms, "under Discovery mode a way in waits for its room: %s" % [rooms])
 
 func marker_reading() -> void:
 	var path: String = test_path("minimap_marks")

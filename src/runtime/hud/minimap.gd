@@ -95,6 +95,8 @@ var tile_budget_usec: int = NEW_TILES_USEC
 var _placing: bool = false
 var _extent: Dictionary[int, Rect2i] = {}
 var _entrances: Array[Dictionary] = []
+## The same by level and square (MinimapSource.file_near()), made at the first ask: a step looks at the ways in near it, not at the world's.
+var _entrances_near: Dictionary[int, Dictionary] = {}
 var _written: Array[Dictionary] = []
 var _written_for: Array = []
 var _marked: Array[Dictionary] = []
@@ -426,6 +428,7 @@ func prepare_map() -> void:
 	_preparing = true
 	source.prepare_marks()
 	_entrances = source.entrances()
+	_entrances_near.clear()
 	_preparation = Preparation.new()
 	_preparation.grid = source.preparation_source()
 	_preparation.everything = show_all
@@ -507,6 +510,7 @@ func invalidate() -> void:
 	_cells.clear()
 	_extent.clear()
 	_entrances.clear()
+	_entrances_near.clear()
 	_written_for.clear()
 	_marked_for.clear()
 	forget_tiles()
@@ -1522,10 +1526,18 @@ func entrances_in_sight() -> Array[Dictionary]:
 		return drawn
 	if _entrances.is_empty() and not _preload_enabled:
 		_entrances = source.entrances()
+		_entrances_near.clear()
 	var level: int = source.cell(centre).z
 	var half: float = step * 0.5
-	for entrance: Dictionary in _entrances:
-		if int(entrance["level"]) != level or not PlaceLabels.entrance_shown(entrance, shows, space_shown):
+	if _entrances_near.is_empty():
+		for index: int in _entrances.size():
+			var on: int = int(_entrances[index]["level"])
+			if not _entrances_near.has(on):
+				_entrances_near[on] = {}
+			var at: Vector3i = source.cell(_entrances[index]["room"])
+			MinimapSource.file_near(_entrances_near[on], index, Rect2(at.x, at.y, 0.0, 0.0))
+	for entrance: Dictionary in MinimapSource.listed_near(_entrances, _entrances_near.get(level, {}), cells_in_sight()):
+		if not PlaceLabels.entrance_shown(entrance, shows, space_shown):
 			continue
 		var box: Rect2 = square(entrance["room"])
 		if not box.has_area():
