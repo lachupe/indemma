@@ -5,12 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-stage: "in-progress"
-branch: "fix/937-room-keys-1224"
-worktree: "mume3d-bf-937"
-stage_note: "Sonnet worker tests and finishes slice F3b/F6b; the Bugfixing session reviews"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-937", "branch": "fix/937-room-keys-1224", "started": "2026-12-24T22:53:23Z"}
+owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "87139ad81f", "verdict": "land", "check": ["test_room_key_stable.py"], "remaining": "slices F3, F4, F5 and the rest of F6b", "source": "storage/topics/bugfixing-1224b/review-independent-937.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
