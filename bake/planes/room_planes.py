@@ -779,10 +779,10 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     seat = {i: k for k, i in enumerate([*free, *held])}
     held_at = np.array([held[i][0] for i in held], np.float64)
 
-    def orders():
+    def order_arrays():
         over, under = (np.array([seat[q[k]] for q in ineq], np.int64) for k in (0, 1))
         return over, under, np.array([q[2] for q in ineq], np.float64)
-    over, under, least = orders()
+    over, under, least = order_arrays()
 
     def gaps(x):
         """How far the upper room of each order of `ineq` stands over the lower one, middle to middle: value() of the one less the other's."""
@@ -864,7 +864,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             if lower in seat and upper in seat and (lower in col or upper in col) and before[upper] - before[lower] >= need - 0.05:
                 ineq.append((upper, lower, min(need, before[upper] - before[lower]), "order kept", 1e6))
         ineq.extend(banked)
-        over, under, least = orders()
+        over, under, least = order_arrays()
         x, more = refine(x)
         rounds += more
     after = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist()))
