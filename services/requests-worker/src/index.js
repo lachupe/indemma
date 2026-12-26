@@ -71,9 +71,31 @@ function bearer(request) {
   return header.startsWith("Bearer ") ? header.slice(7).trim() : "";
 }
 
+async function readBytes(request, maximum) {
+  if (!request.body) return new Uint8Array();
+  const reader = request.body.getReader();
+  try {
+    let used = 0;
+    const bytes = new Uint8Array(maximum);
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return bytes.subarray(0, used);
+      if (value.byteLength > maximum - used) {
+        await reader.cancel();
+        return null;
+      }
+      bytes.set(value, used);
+      used += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function readBody(request) {
-  const text = await request.text();
-  if (encoder.encode(text).length > MAX_BODY) return { error: "body too large" };
+  const bytes = await readBytes(request, MAX_BODY);
+  if (!bytes) return { error: "body too large" };
+  const text = new TextDecoder().decode(bytes);
   try {
     const value = JSON.parse(text);
     return value && typeof value === "object" && !Array.isArray(value) ? { value } : { error: "body must be an object" };
@@ -83,7 +105,10 @@ async function readBody(request) {
 }
 
 const now = () => new Date().toISOString();
-const limit = (env, name, fallback) => Number.parseInt(env[name] ?? "", 10) || fallback;
+function limit(env, name, fallback) {
+  const raw = String(env[name] ?? "").trim();
+  return /^[0-9]+$/.test(raw) && Number.isSafeInteger(Number(raw)) ? Number(raw) : fallback;
+}
 
 // A record is checked alone; a bad one is rejected with its reason and the rest of the batch still counts.
 export function checkRecord(record) {
@@ -128,7 +153,7 @@ async function register(request, env) {
   const before = new Date(Date.now() - 2 * 86400e3).toISOString().slice(0, 10);
   await env.DB.prepare("DELETE FROM registrations WHERE day < ?").bind(before).run();
   const seen = await env.DB.prepare("SELECT count FROM registrations WHERE ip_hash = ? AND day = ?").bind(ipHash, day).first();
-  if (seen && seen.count >= limit(env, "MAX_REGISTER_PER_DAY", 20)) return fail(429, "too many new installs today");
+  if ((seen?.count ?? 0) >= limit(env, "MAX_REGISTER_PER_DAY", 20)) return fail(429, "too many new installs today");
   const today = await env.DB.prepare("SELECT COUNT(*) AS count FROM installs WHERE created_at >= ?").bind(day).first();
   if (today.count >= limit(env, "MAX_INSTALLS_PER_DAY", 200)) return fail(429, "too many new installs today");
   const installId = hex(crypto.getRandomValues(new Uint8Array(16)));
@@ -213,8 +238,8 @@ async function putPicture(request, env, id) {
   if (!HEX32.test(id)) return fail(400, "id must be 32 lowercase hex characters");
   const declared = Number.parseInt(request.headers.get("content-length") ?? "", 10);
   if (declared > MAX_PICTURE) return fail(413, "picture too large");
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.length > MAX_PICTURE) return fail(413, "picture too large");
+  const bytes = await readBytes(request, MAX_PICTURE);
+  if (!bytes) return fail(413, "picture too large");
   if (!isWebp(bytes)) return fail(415, "a picture must be WebP");
   const row = await env.DB.prepare("SELECT install_id, kind, picture FROM records WHERE id = ?").bind(id).first();
   if (!row || row.install_id !== auth.installId || row.kind !== "request") return fail(404, "no request of this install has that id");
@@ -248,7 +273,9 @@ function isAdmin(request, env) {
 
 async function exportRecords(url, env) {
   const after = Number.parseInt(url.searchParams.get("after") ?? "0", 10) || 0;
-  const count = Math.min(Number.parseInt(url.searchParams.get("limit") ?? "", 10) || EXPORT_LIMIT, EXPORT_LIMIT);
+  const requested = url.searchParams.get("limit") ?? String(EXPORT_LIMIT);
+  if (!/^[0-9]+$/.test(requested) || Number(requested) < 1) return fail(400, "limit must be a positive integer");
+  const count = Math.min(Number(requested), EXPORT_LIMIT);
   const { results } = await env.DB.prepare("SELECT seq, id, install_id, kind, created_at, received_at, character, " +
     "client_version, map_sha256, world_key, picture, payload FROM records WHERE seq > ? ORDER BY seq LIMIT ?").bind(after, count).all();
   const records = results.map((row) => ({ ...row, payload: JSON.parse(row.payload) }));

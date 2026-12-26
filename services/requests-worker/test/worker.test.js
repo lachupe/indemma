@@ -365,3 +365,37 @@ test("a full batch of updates asks D1 about taken updates once, not once a recor
   assert.equal(result.body.accepted.length, MAX_BATCH);
   assert.ok(queries <= MAX_BATCH + 5, `${queries} D1 queries for ${MAX_BATCH} records`);
 });
+
+test("oversized streams are cancelled as soon as the byte cap is exceeded", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  for (const [method, path, status] of [["POST", "/v1/register", 400], ["PUT", "/v1/pictures/" + "a".repeat(32), 413]]) {
+    let chunks = 0;
+    let cancelled = false;
+    const body = new ReadableStream({
+      pull(controller) {
+        if (++chunks === 6) controller.close();
+        else controller.enqueue(new Uint8Array(MAX_PICTURE / 2 + 1));
+      },
+      cancel() { cancelled = true; },
+    });
+    const headers = { authorization: "Bearer " + token, "content-length": "3" };
+    const response = await worker.fetch(new Request(BASE + path, { method, headers, body, duplex: "half" }), env);
+    assert.equal(response.status, status);
+    assert.ok(cancelled && chunks < 6);
+  }
+});
+
+test("zero limits apply before the first registration or picture, and export limits must be positive", async () => {
+  const env = freshEnv({ MAX_REGISTER_PER_DAY: "0" });
+  assert.equal((await call(env, "POST", "/v1/register", { body: {} })).status, 429);
+  env.MAX_REGISTER_PER_DAY = "1";
+  const token = await register(env);
+  const mine = request();
+  await call(env, "POST", "/v1/records", { body: { records: [mine] }, token });
+  env.MAX_PICTURES_PER_DAY = "0";
+  assert.equal((await putPicture(env, mine.id, webp(64), token)).status, 507);
+  for (const limit of ["0", "-1", "3x"]) {
+    assert.equal((await call(env, "GET", "/v1/export?limit=" + limit, { token: "admin" })).status, 400);
+  }
+});
