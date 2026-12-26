@@ -333,8 +333,6 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
         from tests import python_test_timeout
         from tools import rehearsal
 
-        step_folders.sandbox_reason.cache_clear()
-        self.addCleanup(step_folders.sandbox_reason.cache_clear)
         failed = subprocess.CompletedProcess(["bwrap"], 1, stdout="", stderr="bwrap: Creating new namespace failed: Operation not permitted\n")
         with mock.patch.object(step_folders.shutil, "which", return_value="/usr/bin/bwrap"), \
                 mock.patch.object(step_folders.subprocess, "run", return_value=failed) as run_mock:
@@ -345,11 +343,9 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
             pid_reason = rehearsal.bwrap_reason()
             self.assertIn("Operation not permitted", pid_reason)
             self.assertIn("--unshare-pid", run_mock.call_args.args[0])
-        step_folders.sandbox_reason.cache_clear()
         with mock.patch.object(step_folders.shutil, "which", return_value="/usr/bin/bwrap"), \
                 mock.patch.object(step_folders.subprocess, "run", side_effect=subprocess.TimeoutExpired(["bwrap"], 15)):
             self.assertIn("timed out", step_folders.sandbox_reason())
-        step_folders.sandbox_reason.cache_clear()
         with tempfile.TemporaryDirectory() as folder:
             tdir = os.path.join(folder, "tests")
             os.makedirs(tdir)

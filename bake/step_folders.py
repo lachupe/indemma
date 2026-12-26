@@ -33,7 +33,6 @@ import argparse
 import contextlib
 import fcntl
 import fnmatch
-import functools
 import glob
 import hashlib
 import json
@@ -1058,8 +1057,10 @@ STEP_SANDBOX_EXTRA = ("--tmpfs", "/dev/shm")
 SANDBOX_PROBE_TIMEOUT = 15
 
 
-@functools.lru_cache(maxsize=8)
-def _probe_bwrap(bwrap, extra):
+def sandbox_reason(extra=STEP_SANDBOX_EXTRA):
+    bwrap = shutil.which("bwrap")
+    if not bwrap:
+        return "bwrap is not on PATH"
     try:
         tried = subprocess.run(
             [bwrap, *SANDBOX_BASE, *extra, "--", sys.executable, "-c", ""],
@@ -1071,16 +1072,6 @@ def _probe_bwrap(bwrap, extra):
         why = " ".join(tried.stderr.split()) or ("exit %d" % tried.returncode)
         return "bwrap cannot start namespaces: %s" % why
     return ""
-
-
-def sandbox_reason(extra=STEP_SANDBOX_EXTRA):
-    bwrap = shutil.which("bwrap")
-    if not bwrap:
-        return "bwrap is not on PATH"
-    return _probe_bwrap(bwrap, tuple(extra))
-
-
-sandbox_reason.cache_clear = _probe_bwrap.cache_clear
 
 
 def sandbox_available(extra=STEP_SANDBOX_EXTRA):
