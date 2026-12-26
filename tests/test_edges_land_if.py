@@ -10,7 +10,7 @@ sys.path[:0] = [ROOT]
 from bake.edge_land import answered_edges
 from bake.edges import step as edges  # noqa: E402
 from bake.edges import land_ask, land_if, records as records_mod, way_sides  # noqa: E402
-from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
+from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD, Layout  # noqa: E402
 from bake.room_rules.room_facts.people import People  # noqa: E402
@@ -200,6 +200,54 @@ class OneRecordsAlternatives(unittest.TestCase):
         self.assertEqual([found["answers"] for found in made["if"]],
                          [{"sea|1|2|1,0": True}, {"bank|1|2": "cut", "sea|1|2|1,0": True}, {"bank|1|2": "bar", "sea|1|2|1,0": True}])
         self.assertEqual(made["base"], [{"bank|1|2": "cut"}, {"bank|1|2": "bar"}])
+
+    def test_only_consulted_answers_matter_even_when_more_questions_join(self):
+        calls = []
+
+        def remake(key):
+            bank = self.land.bank(None, "1", 2)
+            sea = bank == "bar" and self.land.sea_at(None, "1", 2, (1, 0, 0))
+            calls.append((bank, sea))
+            if not bank:
+                return {"kind": "none"}, {}
+            return {"kind": bank, "side": [sea]}, {"door": [bank]}
+
+        made = self.entry(["bank|1|2"], remake)
+        self.assertEqual(calls, [("", False), ("cut", False), ("bar", False), ("", False), ("bar", True)])
+        self.assertEqual(made["base"], [{"sea|1|2|1,0": True}])
+        first, second, dry, wet = made["if"]
+        self.assertEqual(first["answers"], {"bank|1|2": "cut"})
+        self.assertEqual(second["answers"], {"bank|1|2": "cut", "sea|1|2|1,0": True})
+        self.assertEqual([dry["record"]["side"], wet["record"]["side"]], [[False], [True]])
+        first["record"]["side"].clear()
+        first["row"]["door"].clear()
+        self.assertEqual(second["record"]["side"], [False])
+        self.assertEqual(second["row"]["door"], ["cut"])
+
+    def test_even_an_entry_without_alternatives_keeps_its_own_reads(self):
+        def remake(key):
+            bank = self.land.bank(None, "1", 2)
+            reads.touch(room + bank)
+            if bank == "bar":
+                reads.touch(room + str(self.land.sea_at(None, "1", 2, (1, 0, 0))))
+            return {"kind": "none"}, {}
+
+        for room in ("one", "two"):
+            made, tokens = reads.apart(lambda: self.entry(["bank|1|2"], remake))
+            self.assertIsNone(made)
+            self.assertEqual(tokens, {room + suffix for suffix in ("", "cut", "bar", "False", "True")})
+
+    def test_growth_rechecks_the_table_even_if_the_no_land_path_was_seen(self):
+        base = iter(["none", "mismatch"])
+
+        def remake(key):
+            if self.land.sea_at(None, "1", 2, (1, 0, 0)):
+                self.land.bank(None, "1", 2)
+                return {"kind": "open"}, {}
+            return {"kind": next(base)}, {}
+
+        with self.assertRaisesRegex(land_if.LandIfError, "made again under no land differs"):
+            self.entry(["sea|1|2|1,0"], remake)
 
     def test_more_questions_than_the_most_stop_the_step(self):
         def remake(key):

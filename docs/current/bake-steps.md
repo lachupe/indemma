@@ -334,7 +334,10 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 
 - **Does**: decides every side of every room once: closed, open, opening, door, way up or down, its wall kit and door model
   (`bake/edges/transform_edges.py`; per room `bake/edges/per_room.py:392`). A side whose answer depends on the land (a
-  river's bank, a shore) is listed under every possible answer (`land_if`); 6e answers it later. Two faces of one way carry
+  river's bank, a shore) is listed under every possible answer (`land_if`). Step 6e answers it later. Within one edge,
+  answer sets that agree on every question a calculation asked give the same record and side row. Step 3 reuses that
+  calculation inside the edge's one set of reads and copies both results so each alternative can change independently.
+  A new question restarts the search, including the check against the original edge without land. Two faces of one way carry
   their window in one place (`bake/edges/way_sides.py`): the middle of the stretch two touching rooms share, else (across a
   gap or apart) the middle of the room's own side.
 - **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props; the data files of row `edges`.

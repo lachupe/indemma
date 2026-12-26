@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from copy import deepcopy
+
 from bake.edges import land_ask
 
 MAX_QUESTIONS = 10
@@ -33,11 +35,23 @@ def made_under(step, key, answers, remake):
     return made[0], made[1], asked
 
 
-def alternatives(step, key, questions, record, row, remake):
+def matching_path(step, key, answers, remake, paths):
+    if answers:
+        for questions, outcomes in paths.items():
+            previous = outcomes.get(tuple(map(answers.get, questions)))
+            if previous is not None:
+                return deepcopy(previous)
+    made = made_under(step, key, answers, remake)
+    asked = tuple(made[2])
+    paths.setdefault(asked, {})[tuple(map(answers.get, asked))] = made
+    return made
+
+
+def alternatives(step, key, questions, record, row, remake, paths):
     found, bases = [], []
     for combination in combinations(questions):
         answers = supposed(combination)
-        again, again_row, asked = made_under(step, key, answers, remake)
+        again, again_row, asked = matching_path(step, key, answers, remake, paths)
         more = [question for question in asked if question not in questions]
         if more:
             return sorted(list(questions) + more), None, None
@@ -53,8 +67,9 @@ def alternatives(step, key, questions, record, row, remake):
 
 
 def entry(step, key, questions, record, row, remake):
+    paths = {}
     while True:
-        grown, found, bases = alternatives(step, key, questions, record, row, remake)
+        grown, found, bases = alternatives(step, key, questions, record, row, remake, paths)
         if grown is None:
             return {"questions": list(questions), "if": found, "base": bases} if found else None
         if len(grown) > MAX_QUESTIONS:
