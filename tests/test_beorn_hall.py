@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import math
 import os
 import unittest
 
@@ -154,6 +155,20 @@ class BeornHallTest(unittest.TestCase):
         self.assertGreaterEqual(row["size"][2], 1.2)
         self.assertLessEqual(row["size"][2], 1.3)
         self.assertNotIn("detail", row)
+
+    def test_bark_reaches_the_branches_and_the_stubs_join_the_trunk(self) -> None:
+        pieces = [p for p in hall.exterior() if p["key"].startswith(("courtyard/branch/", "courtyard/trunk/stub/"))]
+        self.assertEqual(len(pieces), 8)
+        radius = hall.TRUNK["radius"]
+        for piece in pieces:
+            self.assertEqual(piece["material"], "oak_bark")
+            self.assertEqual(len(piece["face_uv"]), len(piece["faces"]))
+            if piece["part"] == "branch_stub":
+                _, y, z = piece["origin"]
+                _, dy, dz = hall.turned((piece["size"][0] / 2, 0, 0), 0, piece["yaw"], piece["roll"])
+                depths = [math.hypot(y - radius + sign * dy, z - hall.TRUNK["z"] + sign * dz) for sign in (-1, 1)]
+                self.assertLess(min(depths), radius - 0.1)
+                self.assertGreater(max(depths), radius + 0.1)
 
     def test_the_game_row_holds_no_second_interior(self) -> None:
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:

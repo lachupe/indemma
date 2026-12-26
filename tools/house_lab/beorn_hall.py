@@ -69,7 +69,6 @@ PLATFORM_HIGH = 0.4
 HALL_IN = (-(WING_IN - 0.35), HALL_NORTH + 0.35, WING_IN - 0.35, HALL_SOUTH - 0.35)
 LOUVRE_X = (1.2, 4.8)
 TRUNK = {"x0": -7.6, "x1": -1.9, "z": -9.0, "radius": 0.625}
-TRUNK_TONE = "6e5e4a"
 
 
 def rnd(value: float) -> float:
@@ -355,27 +354,37 @@ def louvre(rows: Rows) -> None:
     rows.prism("louvre/roof", "roof_plane", section, "x", x0 - 0.4, x1 + 0.4, "shingle", BOARD)
 
 
+def oak_piece(rows: Rows, key: str, part: str, centre, length: float, diameter: float, yaw: float, detail: int, offset: float, **turns) -> None:
+    from tools.house_lab.oak_bark import mapping
+
+    x, y, z = centre
+    reach = diameter / 2
+    sides = 40 if detail == WHOLE else 16
+    angles = [math.tau * k / sides for k in range(sides)]
+    section = [(reach * math.sin(turn), -reach * math.cos(turn)) for turn in angles]
+    ring = [(z + dx, y + dy) for dx, dy in section]
+    rows.prism(key, part, ring, "x", x - length / 2, x + length / 2, "oak_bark", layer="walls", role="exterior", detail=detail,
+               face_uv=mapping(section, reach, length, offset), yaw=yaw, **turns)
+
+
 def trunk(rows: Rows) -> None:
     t = TRUNK
     rng = rows.rng
-    reach = t["radius"]
-    from tools.house_lab.oak_bark import mapping
-
-    sides = 40
-    turns = [math.tau * k / sides for k in range(sides)]
-    section = [(reach * math.sin(turn), -reach * math.cos(turn)) for turn in turns]
-    ring = [(t["z"] + z, reach + y) for z, y in section]
-    rows.prism("courtyard/trunk/0", "felled_oak", ring, "x", t["x0"], t["x1"], "oak_bark", layer="walls", role="exterior", detail=WHOLE,
-               face_uv=mapping(section, reach))
+    centre = ((t["x0"] + t["x1"]) / 2, t["radius"], t["z"])
+    oak_piece(rows, "courtyard/trunk/0", "felled_oak", centre, t["x1"] - t["x0"], t["radius"] * 2, 0.0, WHOLE, 0.0)
     wx = (t["x0"] + t["x1"]) / 2 - 0.4
     rows.add("courtyard/trunk/wedge", "axe_hack", "box", (wx, t["radius"] * 2.0, t["z"] + 0.2), (0.9, 0.5, 0.42), 8.0, "plank", "bfa77c", detail=MIDDLE, roll=-22.0)
     rows.add("courtyard/trunk/wedge/cut", "axe_hack", "box", (wx, t["radius"] * 2.0 + 0.08, t["z"] + 0.2), (0.55, 0.2, 0.3), 8.0, "plank", "1f1a14", detail=NEAR, roll=-22.0)
     for i, x in enumerate((-6.8, -3.4, -2.6)):
         rows.add(f"courtyard/trunk/hack/{i}", "axe_hack", "box", (x, t["radius"] * 2.0, t["z"] + rng.uniform(-0.25, 0.1)), (0.36, 0.14, 0.26), rng.uniform(-25, 25), "plank", "b49d74", detail=NEAR, roll=rng.uniform(-20, 20))
     for i, (x, yaw, roll) in enumerate(((-7.0, 20.0, 55.0), (-5.9, 75.0, -40.0), (-4.3, 150.0, 50.0), (-3.2, 40.0, -60.0), (-2.3, 110.0, 65.0))):
-        rows.log(f"courtyard/trunk/stub/{i}", (x, t["radius"] * 1.9, t["z"] + (0.3 if roll > 0 else -0.35)), rng.uniform(0.4, 0.6), yaw, rng.uniform(0.45, 0.5), TRUNK_TONE, roll=roll, detail=NEAR)
+        _, rise, depth = turned((math.copysign(1, roll), 0, 0), 0, yaw, roll)
+        scale = t["radius"] / math.hypot(rise, depth)
+        middle = (x, t["radius"] + scale * rise, t["z"] + scale * depth)
+        oak_piece(rows, f"courtyard/trunk/stub/{i}", "branch_stub", middle, rng.uniform(0.4, 0.6), rng.uniform(0.45, 0.5), yaw, NEAR, i / 5, roll=roll)
     for i, (x, dz, yaw, length) in enumerate(((-6.8, 1.35, 70.0, 2.4), (-4.6, 1.5, 98.0, 2.9), (-2.7, 1.2, 118.0, 2.1))):
-        rows.log(f"courtyard/branch/{i}", (x, 0.26, t["z"] + dz + 0.3), length, yaw, 0.52 - 0.02 * i, TRUNK_TONE, pitch=rng.uniform(-3, 3), detail=MIDDLE)
+        middle = (x, 0.26, t["z"] + dz + 0.3)
+        oak_piece(rows, f"courtyard/branch/{i}", "cut_branch", middle, length, 0.52 - 0.02 * i, yaw, MIDDLE, i / 3, pitch=rng.uniform(-3, 3))
     for i in range(14):
         rows.add(f"courtyard/chip/{i}", "wood_chip", "box", (rng.uniform(wx - 1.6, wx + 1.6), 0.025, t["z"] + rng.uniform(-1.6, 1.8)), (rng.uniform(0.1, 0.28), 0.03, rng.uniform(0.06, 0.12)), rng.uniform(0, 360), "plank", rng.choice(("c8b184", "b49d74", "a48c66")),
                  detail=NEAR, pitch=rng.uniform(-8, 8))
