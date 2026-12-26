@@ -48,11 +48,11 @@ test_edges_houses.py for the rule; tools/quick_gate.sh --landing; the shipped la
 ## Handoff / resume
 
 Updated: 2026-12-26
-Commit: a43ef063f06417e7f9a1278b84502bde876f43c9 on fix/no-roof-over-shell-rooms-1226, on top of MAPEDIT.891's branch (the reviewed b9cfebfb01 plus one commit that changes no file)
-Implemented: MapBuildings.housed() asks the cave shell's own record; 120746, 7593, 98628, 17282 and 110128 lose their building, 112597 keeps it.
-Validation: test_edges_houses.py; quick_gate --landing passed on the rented machine; independent review: land (<storage>/topics/six-lids-1226/review-1887.md).
-Next action: land after MAPEDIT.891, in a bake.
-Blockers / unverified: no picture with the fix yet. After the bake look at 7593 from 7594, and at 120746 from 120747 and 120745.
+Commit: 2e152847ce1577aa05eb90130aeeb107ab2b159a on fix/shell-roofs-and-built-rooms-1226, which carries this, FIX.1891 and MAPEDIT.891; it replaces a43ef063f0 and b94a929ca6
+Implemented: MapBuildings.housed() asks the cave shell's own record. With FIX.1891, 7593, 98628, 17282, 110128 and seven trunk rooms lose their building; 120746 and 112597 leave the shell and keep theirs, as built rooms.
+Validation: test_edges_houses.py; quick_gate --landing passed on the combined commit; independent reviews: land (<storage>/topics/six-lids-1226/review-1887.md and combined/review.md).
+Next action: merge, then the found refresh (three facts.masonry records go: 112597, 120746, 17176), then the bake.
+Blockers / unverified: no picture with the fix yet. After the bake look at 7593 from 7594; 120746 from 120747 shows a flat roof over a built hall, as its neighbours 120745 and 120748 have, which is right.
 
 ## Pictures 2026-12-26
 
