@@ -10,12 +10,13 @@ verification: {"scenario": "Black slate ceilings in 119778 119779 and 119800 dra
 topic_plan: "self"
 fast_check: "test_readings_materials.py, ceilings_smoke"
 deep_check: "pictures of 119779 and 119800 after bake"
-stage: "in-progress"
-branch: "fix/1753-black-slate-ceiling-1226"
-worktree: "mume3d-bf-1753"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1753", "branch": "fix/1753-black-slate-ceiling-1226", "started": "2026-12-26T00:13:06Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1753"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "92a79ddf62ef", "verdict": "land", "check": ["ceilings_smoke"], "remaining": "Needs the bake; then lay_roof_record goes. A saved run of test_readings_materials.py.", "source": "storage/topics/bugfixing-1224b/review-independent-1753.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1753"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225i@9d3116e874"
+worktree: "mume3d-bf-1753"
+stage_note: "In the joint branch; with Bake maintenance for landing and bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1753", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:06Z"}
 ---
 
 # FIX.1753 — A ceiling of black slate is drawn as pale dressed stone (119778, 119779, 119800)
