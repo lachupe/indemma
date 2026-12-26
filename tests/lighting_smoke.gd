@@ -708,7 +708,13 @@ func unfound_way_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay:
 		"unfound: a roofed room is not lit by the open sky beyond a way not found: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
 	check(is_zero_approx(MapLighting.mouth_share(catalogue, "34")), "unfound: nor a cave by the mouth beyond one")
 	own_daylight_checks(lighting, catalogue, overlay, policy)
+	var unfound_window: Dictionary = window_light(lighting, catalogue, overlay, "24")
 	policy.learn("24", "east")
+	lighting.set("window_seen", func(_map: MapCatalogue, _said: MapOverlay, _id: String) -> bool: return true)
+	check(unfound_window == window_light(lighting, catalogue, overlay, "24"),
+		"window light: a way not found changes nothing: %s then %s" % [unfound_window, window_light(lighting, catalogue, overlay, "24")])
+	lighting.set("window_seen", Callable())
+	lighting.enter(catalogue, overlay, "24", true)
 	check(lighting.outside_seen and is_equal_approx(lighting.outside_gloom, 0.7),
 		"unfound: found where one stands, the room is lit as it is: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
 	policy.learn("34", "east")
@@ -730,7 +736,41 @@ func own_daylight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 	check(before == [lighting.outside_seen, lighting.outside_gloom],
 		"own light: finding a way changes nothing in a room lit by its own words: %s then %s" % [before,
 			[lighting.outside_seen, lighting.outside_gloom]])
+	window_light_checks(lighting, catalogue, overlay)
 	lighting.enter(catalogue, overlay, "24", true)
+
+
+func window_light(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+	lighting.set("window_seen", func(_map: MapCatalogue, _said: MapOverlay, _id: String) -> bool: return true)
+	lighting.enter(catalogue, overlay, id, true)
+	var lit: Dictionary = {"ambient": lighting.current["ambient"], "colour": lighting.current["ambient_color"],
+		"sun": lighting.current["sun"], "backdrop": lighting.current["background"], "seen": lighting.outside_seen}
+	lighting.set("window_seen", Callable())
+	return lit
+
+func window_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var day: float = lighting.hours["daylight"]
+	lighting.hours["daylight"] = 1.0
+	lighting.enter(catalogue, overlay, "3", true)
+	var bare: Dictionary = {"ambient": lighting.current["ambient"], "colour": lighting.current["ambient_color"],
+		"sun": lighting.current["sun"], "backdrop": lighting.current["background"], "seen": lighting.outside_seen}
+	var windowed: Dictionary = window_light(lighting, catalogue, overlay, "3")
+	var open_ambient: float = MapLighting.SKIES[BakedRooms.OPEN]["ambient"]
+	check(float(windowed["ambient"]) > float(bare["ambient"]) + 0.01 and float(windowed["ambient"]) < open_ambient,
+		"window light: a silent roofed room with a window is lit softly by day: %s against %s" % [windowed["ambient"], bare["ambient"]])
+	check(windowed["sun"] == bare["sun"] and windowed["backdrop"] == bare["backdrop"] and windowed["seen"] == bare["seen"],
+		"window light: it is not a sight of the outside: %s against %s" % [windowed, bare])
+	for said: Array in [["64", "the game's DARK"], ["65", "words that call it dim"]]:
+		var lit: Dictionary = window_light(lighting, catalogue, overlay, said[0])
+		lighting.enter(catalogue, overlay, said[0], true)
+		check(is_equal_approx(float(lit["ambient"]), float(lighting.current["ambient"])),
+			"window light: none in a room with %s: %s against %s" % [said[1], lit["ambient"], lighting.current["ambient"]])
+	lighting.hours["daylight"] = 0.0
+	var night: Dictionary = window_light(lighting, catalogue, overlay, "3")
+	lighting.enter(catalogue, overlay, "3", true)
+	check(is_equal_approx(float(night["ambient"]), float(lighting.current["ambient"])) and night["colour"] == lighting.current["ambient_color"],
+		"window light: none by night: %s against %s" % [night["ambient"], lighting.current["ambient"]])
+	lighting.hours["daylight"] = day
 
 
 func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
