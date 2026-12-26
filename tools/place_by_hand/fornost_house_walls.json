@@ -25,6 +25,302 @@
 				"wall_kit": "fornost_ruined"
 			},
 			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Abandoned Building, \"one of the most ruined and desolate places you have seen in Fornost\", \"the roof has fallen in at many places\": the worn and broken kind. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3860",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Tailor's Shop, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3882",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Small Bakery, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3883",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Post Office, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3884",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): City Council's Meeting Room, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3887",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The King's Armoury, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3888",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Mighty Hammer Weaponry, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3914",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Entrance to the Thermal Baths, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3924",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Grocery, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3925",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Traveller's Shop, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3926",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Crown of Arnor Inn, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3928",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Scout Trainer's Room, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3929",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Ranger's Guild, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:18861",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): City Planning Office, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:95679",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Alchemist's Workroom, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:102578",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The House of Merchants, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:102616",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Dining Hall of the Crown, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:108515",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Herb Shop, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3916",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Writing Room, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:116181",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Entrance Hall, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3865",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Sleeping Room, no wall material in its words: the inhabited town's mended ashlar with a window now and then. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3917",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Entrance of the Library and the shelves over it (one house), \"which before its ruin nine hundred years ago\": mended ashlar. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:17891",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Among the Bookshelves, upper hall of the Great Library, as its entrance (3917). Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:102590",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): A Warmaster's Bedchamber, \"several grilled windows set high up the wall, almost to the ceiling\". Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3870",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Commandant's Office, \"Small windows high on the northern wall\". Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3872",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Corridor, \"There are small windows high on the southern wall\". Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3871",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Corridor, the same corridor as 3872. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3864",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Soldiers Quarters, \"The room has no windows\". Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3866",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): the cell behind the \"solid metal door on the southern wall\" of the corridor (3871): no window. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:102539",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): A Savoury Tavern, \"With no natural light source\". Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:103261",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Cluttered Back Room, \"this windowless room\". Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:102588",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Marble Palace, \"also looks unfinished\": new and unpatched; the marble of its name is not drawn. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:119654",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Arvedui's Memoir Chamber, \"made of solid stone\"; its curved white marble end and silver trim are not drawn. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3892",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Circular Temple and the tower stairs of its house (116184), \"the stones do not show any wear from use\". Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3905",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_mended"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Poorhouse, \"It's very depressing here\": patched, no window named. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3906",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_mended"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Olly's Tavern, \"This is a small, shabby place. The room is dimly lit\": patched, no window. Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3858",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "fornost_ruined"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Fornost Stables, \"with large parts of the ceiling and walls missing\". Undo: drop this line (spec fornost-house-walls)."
+		},
+		{
+			"room": "map:3859",
+			"frame": "space:fornost-erain",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Gordun's Animal Market, \"this large, high barn\", \"several of the planks making up the walls are missing\": plank walls (the set modelled for Bree); the missing planks are not drawn. Undo: drop this line (spec fornost-house-walls)."
 		}
 	]
 }

@@ -497,6 +497,7 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
 		"mm:17891": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [219.25, -6, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Among the Bookshelves (17891) west of the other, a storey up. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [219.0, -2.0, 1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
@@ -714,6 +715,7 @@
 			"note": "from ways reading U039 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mm:3866": {
+			"wall_kit": "fornost_blind",
 			"local": {"at": [221.0, -13.0, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): room 3866 (MMapper 221,-14), south of The Corridor 3871 its way north, moved with the south row one cell north to 221,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [221.0, -14.0, 0.0]}
 		},
 		"mm:3932": {
@@ -1386,6 +1388,9 @@
 			"position": {"at": [208.0, -89.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -118.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:10578887": {
+			"wall_kit": "fornost_ruined"
+		},
 		"mume:10586040": {
 			"position": {"at": [193.0, -94.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [170.0, -121.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -1684,6 +1689,7 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:11006678": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [220.0, -11.75, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): the Scout Trainer's Room (\"room 1e\") squeezed in with its southern room, the north half of 220,-12 over The Corridor 3872; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -12.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.609 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
 		},
@@ -1703,6 +1709,9 @@
 		},
 		"mume:11018547": {
 			"suppress": ["altar"]
+		},
+		"mume:11020068": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:11021670": {
 			"local": {"at": [367.0, -138.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [368.0, -138.0, -2.0]}
@@ -2351,6 +2360,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1528 (the user, 2026-12-25; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261225-tom-block)", "origin": "hand"}
 		},
 		"mume:11742636": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [222.0, -12.0, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): The Commandant's Office (MMapper 222,-13), east of The Corridor 3871, moved with its row one cell north to 222,-12, a full cell; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [222.0, -13.0, 0.0]}
 		},
 		"mume:11743441": {
@@ -2413,6 +2423,7 @@
 			"local": {"at": [357.0, -23.5, -2.0], "evidence": "MAPEDIT.1215 (the user, 2026-11-25, at Confluence of Tunnels 109785: \"also, move close to its parent\"): its north way led two cells away to 109796 with nothing between; the two rooms each move half a cell and meet; it stays east of 109784 and over 109766, its other ways. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [364.0, -12.0, -2.0]}
 		},
 		"mume:11815577": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [218.25, -7, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): A Warmaster's Bedchamber (102590) south of the Relaxation Room, a storey up over In the Pool (3915). Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -3.0, 1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
@@ -2512,6 +2523,7 @@
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:11932947": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [219.25, -5.75, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Writing Room (3916) west of the library's entrance, in the north-east quarter of the cell west. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [219.0, -2.0, 0.0]},
 			"size": {"cells": [0.5, 0.5], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
@@ -2554,6 +2566,9 @@
 			"elevation": 0.6,
 			"local": {"at": [240.75, -114.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further west, up to the lane, it reaches 4 m further north, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -115.0, 0.0]},
 			"size": {"cells": [1.5, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
+		},
+		"mume:12000361": {
+			"wall_kit": "fornost_mended"
 		},
 		"mume:12007643": {
 			"local": {"at": [391.0, -26.0, -1.0], "evidence": "8057 Dining Hall 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -26.0, -1.0]}
@@ -2599,6 +2614,9 @@
 		},
 		"mume:12067283": {
 			"position": {"at": [244.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4606 one north (244,-83) to (244,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [244.0, -83.0, 0.0]}
+		},
+		"mume:12075672": {
+			"wall_kit": "bree_stone_blind"
 		},
 		"mume:12080617": {
 			"local": {"at": [31.0, -47.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [29.0, -47.0, 0.0]}
@@ -2783,6 +2801,7 @@
 			"local": {"at": [233.0, -102.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Small Pond, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [233.0, -100.0, 0.0]}
 		},
 		"mume:12256866": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [220.0, -13.0, 0.0], "evidence": "MAPEDIT.605/608 (the user, 2026-11-13, at the Sleeping Room 3865: \"make this normal room, not miniature.\"; at the Soldiers Quarters: \"this room may be normal size, eastern room also, normal and 1e.\"): the Sleeping Room a normal room 1e of the Soldiers Quarters, 220,-13, its way west; it was a member of the rules' miniature space:the-corridor, drawn a cell off and jumping two cells; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -14.0, 0.0]}
 		},
 		"mume:12257512": {
@@ -3071,6 +3090,9 @@
 		"mume:1258012": {
 			"position": {"at": [247.0, -172.0, 0.0], "evidence": "MAPEDIT.474 \"i changed my mind, remove this and eastern room from their corresponding instances and place them in the world. At the same time reduce tharbards icon by two northern rooms\" (the user, MAPEDIT.474, 2026-11-07): Approaching the North Gate of Tharbad in the world, south of On the Road to Tharbad (11213, 247,-171), its south way into the city is the icon's Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "was": [213.0, -185.0, 0.0]}
 		},
+		"mume:12586685": {
+			"wall_kit": "fornost_house"
+		},
 		"mume:12586789": {
 			"position": {"at": [255.0, -167.75, 0.0], "evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance: \"Squeezed, but in wrong order and layout: 11897 north, 99327 south in one room; 11898 north, 99326 south; the first pair in the first room, the second pair in the second to the right\"): the Wet Path 11898 in the north half of the second cell (255,-168), the Glanduin Delta 99326 in its south half. Undo: drop this line (spec hand-20261109-tharbad-eregion) (the user, 2026-11-09 (storage-notes/coordinator/USER-LOOK-2026-11-09.md item 10; mapedit requests 526-530)) (tools/place_by_hand.py, hand-20261109-tharbad-eregion)", "origin": "hand", "was": [255.0, -168.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance; the size its position's evidence gives (tools/place_by_hand.py, hand-20261109-tharbad-eregion)", "origin": "hand"}
@@ -3183,6 +3205,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1530 (the user, 2026-12-24, at Secluded Valley 5926; the size its position's evidence gives (tools/place_by_hand.py, hand-20261130-ridges)", "origin": "hand"}
 		},
 		"mume:12729274": {
+			"wall_kit": "bree_footed",
 			"elevation": 4.1,
 			"instance_grade": 0.6
 		},
@@ -3577,6 +3600,7 @@
 			"note": "from ways reading C025 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:13131583": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [220.75, -9, 0.0], "evidence": "FIX.134 the Crown of Arnor Inn (the user, 2026-10-11: \"Ok, how did that happen. Just two rooms, why are they so split and so small?\"): The Crown of Arnor Inn (3926) at full scale in the west half of its own cell (221,-9), just south of the Market Square (119803); its Dining Hall east of it in the other half, the cell east (222,-9) being the Herb Shop's (108515). Undo: drop the fornost-crown spec's lines and its rejection of house:mume:7690034 (the user, 2026-10-11) (tools/place_by_hand.py, fornost-crown)", "origin": "hand", "space": "space:fornost-erain", "was": [221.0, -9.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.134 the Crown of Arnor Inn (the user, 2026-10-11; the size its position's evidence gives (tools/place_by_hand.py, fornost-crown)", "in": "local", "origin": "hand"}
 		},
@@ -3869,6 +3893,7 @@
 			"wall_kit": "havens_wall"
 		},
 		"mume:13568845": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [221.0, -11.75, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): the City Planning Office (\"room 2e\") squeezed in with its southern room, the north half of 221,-12 over The Corridor 3871; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [221.0, -12.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.609 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
 		},
@@ -3952,6 +3977,7 @@
 			"position": {"at": [423.0, -58.0, 0.0], "evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): Dangerous Cliff 7830 (\"You have come down from the mountains as far as you can. If you continue on down, the mountain side turns into a cliff\") one cell north-west, to (423,-58), west of High in the Dark Mountains 7829 (424,-58) it is up from (it stood south of it); it has no way but up and down (down to the deathtrap Falling... 7831, not drawn), so no way changes direction; its cell (424,-59) goes to Back of the Burned Forest 7833. Undo: drop this line (tools/place_by_hand/mapedit137_burned_forest.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit137-burned-forest)", "origin": "hand", "was": [424.0, -59.0, 0.0]}
 		},
 		"mume:13687411": {
+			"wall_kit": "fornost_blind",
 			"local": {"at": [219.0, -13.0, 0.0], "evidence": "MAPEDIT.608 (the user, 2026-11-13, at The Soldiers Quarters 3864: \"this room may be normal size, eastern room also, normal and 1e.\"): the Soldiers Quarters a normal room, one cell north with the stair (MAPEDIT.607) to 219,-13, east of The Staircase, south of the Entrance Hall (116181) its way north, so neither way jumps any more; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [219.0, -14.0, 0.0]}
 		},
 		"mume:13693138": {
@@ -3970,6 +3996,7 @@
 			"local": {"at": [499.0, -90.0, 0.0], "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104626 in the farmyard's instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:farmyard", "was": [499.0, -90.0, 0.0]}
 		},
 		"mume:13708690": {
+			"wall_kit": "fornost_blind",
 			"local": {"at": [219.0, -11.75, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): Arvedui's Memoir Chamber squeezed in with its southern room, the north half of 219,-12 over the Entrance Hall (116181); the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [219.0, -12.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.609 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
 		},
@@ -4012,6 +4039,9 @@
 		},
 		"mume:13785379": {
 			"position": {"at": [248.0, -80.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3437 one north (248,-81) to (248,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [248.0, -81.0, 0.0]}
+		},
+		"mume:1378749": {
+			"wall_kit": "fornost_house"
 		},
 		"mume:1380519": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
@@ -4254,6 +4284,7 @@
 			"note": "from ways reading S07 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:14108423": {
+			"wall_kit": "bree_board",
 			"elevation": 4.9,
 			"instance_grade": 1.0
 		},
@@ -4492,6 +4523,7 @@
 			"local": {"at": [354.0, -23.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -11.0, -2.0]}
 		},
 		"mume:14416943": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [221.0, -12.25, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): The Corridor 3871 (MMapper 221,-13) the south half of 221,-12, the City Planning Office (18861, \"room 2e\") its way north in the north half, 3866 its way south below; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [221.0, -13.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.609 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
 		},
@@ -4702,6 +4734,7 @@
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:14619252": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [222.0, -6.0, 0.0], "evidence": "MAPEDIT.599 (the user, 2026-11-13, at the Post Office 3883: \"this room may be full size, as well as room 1e\"): the Post Office full size in its cell 222,-6 north of Market Square (108514); the north half it gave up held Ticar's Home, now a legend home that takes no cell (fornost-legend-homes, MAPEDIT.109). Was: TODO 2.1b redo, the south half of the cell. Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [222.0, -6.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.599 (the user, 2026-11-13, at the Post Office 3883; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"}
 		},
@@ -4750,6 +4783,7 @@
 			"local": {"at": [456.0, -63.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Dark Cave (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [456.0, -67.0, 0.0]}
 		},
 		"mume:14703791": {
+			"wall_kit": "fornost_blind",
 			"local": {"at": [217.0, -6.25, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): A Savoury Tavern (102539), the southern section stays; the room hanging south of the northern section's row now shares the cell: the south half of its cell, north of the Ruined King's Road (3909), the House of Merchants (102578) in the north half (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [217.0, -6.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "TODO 2.1b redo (the user, 2026-10-04; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"}
 		},
@@ -4780,6 +4814,7 @@
 			"size": {"cells": [1.05, 1.0], "evidence": "FIX.212; the size its position's evidence gives (tools/place_by_hand.py, caras-galadhon-wall)", "in": "local", "origin": "hand"}
 		},
 		"mume:14735592": {
+			"wall_kit": "bree_board_blind",
 			"note": "The barn 3859: \"several of the planks making up the walls are missing. This makes the environment in here much the same as the one outside\". A roof that keeps the weather out would say otherwise, and no word says half of it is gone: holes in it.",
 			"roof_state": "holed"
 		},
@@ -4825,6 +4860,9 @@
 		},
 		"mume:14769583": {
 			"region": "goblin_caves"
+		},
+		"mume:14772997": {
+			"wall_kit": "fornost_house"
 		},
 		"mume:14774662": {
 			"dressed": true,
@@ -4991,6 +5029,9 @@
 		},
 		"mume:14977278": {
 			"position": {"at": [374.0, -143.0, 0.0], "evidence": "MAPEDIT.140 (the user, 2026-10-26, at 119153: \"this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instance in the exit down) All this rooms i think also fit next to the room to the south, without the yellow line!\"): Misty Mountains west of 119160 (its east exit), north of 119162 (its south exit). The piece now lies on Caradhras' west flank (x 374-376), the massif (land_hand LH.3) east of it. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit138-141-caradhras)", "origin": "hand", "was": [380.0, -138.0, 0.0]}
+		},
+		"mume:14977637": {
+			"wall_kit": "fornost_house"
 		},
 		"mume:14978588": {
 			"local": {"at": [352.0, -32.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [359.0, -20.0, -3.0]}
@@ -5463,6 +5504,7 @@
 			"way_models": {"up": "stair_flight_weathered"}
 		},
 		"mume:15502255": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:15515798": {
@@ -5708,6 +5750,7 @@
 			"position": {"at": [595.0, -66.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Twisted Forest 111870 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [613.0, -70.0, 0.0]}
 		},
 		"mume:15795058": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [221.25, -9, 0.0], "evidence": "FIX.134 the Crown of Arnor Inn (the user, 2026-10-11): the Dining Hall of the Crown (102616) directly east of the inn (its one way, west to 3926), in the east half of the inn's cell; MMapper drew it at (224,-10), three cells east and one south. Undo: drop this line (the user, 2026-10-11) (tools/place_by_hand.py, fornost-crown)", "origin": "hand", "space": "space:fornost-erain", "was": [224.0, -10.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.134 the Crown of Arnor Inn (the user, 2026-10-11); the size its position's evidence gives (tools/place_by_hand.py, fornost-crown)", "in": "local", "origin": "hand"}
 		},
@@ -6170,6 +6213,7 @@
 			"wall_kit": "rivendell_wall"
 		},
 		"mume:1641130": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [219.75, -6, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Entrance of the Library (3917) south of Guild Street (3895) in the west half of its cell, beside the Narrow Alley (3918). Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -2.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
@@ -6298,6 +6342,7 @@
 			"position": {"at": [465.0, -64.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Narrow Canyon (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36)", "origin": "hand", "was": [465.0, -65.0, 0.0]}
 		},
 		"mume:16576292": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [220.0, -12.25, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): The Corridor 3872 (MMapper 220,-13) the south half of 220,-12, the Scout Trainer's Room (3928, \"room 1e\") its way north in the north half; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -13.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.609 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
 		},
@@ -6454,6 +6499,7 @@
 			"wall_kit": "rivendell_house"
 		},
 		"mume:16773649": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [217.0, -5.75, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): The House of Merchants (102578), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); squeezed into the north half of the cell south of Guild Street (102574), A Savoury Tavern (102539) in its south half (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [217.0, -2.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "TODO 2.1b redo (the user, 2026-10-04; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"}
 		},
@@ -7040,6 +7086,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
 		"mume:2536506": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [221.75, -9.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the hidden door west of Wall Street (3879) into A Hunting Lodge (18858, a legend home drawn only as a door, taking no cell) opened onto the Herb Shop's (108515) east wall, which has no exit (over_ways 108515:east over 3879:west). The Herb Shop drawn half a cell wide in the west half of its cell (x 221.5..222): its only way, north into At the Well (3890), kept; the lodge's door now opens onto the free half cell behind Wall Street, the Herb Shop's east wall half a cell from it. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:fornost-erain", "was": [222.0, -9.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
 		},
@@ -7698,6 +7745,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mume:3441889": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:3442357": {
@@ -7759,6 +7807,7 @@
 			"local": {"at": [353.0, -34.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [360.0, -23.0, -3.0]}
 		},
 		"mume:3509168": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [221.25, -6.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): City Council's Meeting Room (3884), the southern section stays; the room hanging south of the northern section's row now shares the cell: keeps the east half of its cell, north of Market Square (3885), Narrow Alley in the west half (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [221.0, -6.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"}
 		},
@@ -7872,6 +7921,7 @@
 			"position": {"at": [513.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Pernicious Slope 115151 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [511.0, -159.0, 0.0]}
 		},
 		"mume:3605071": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [219.0, -12.25, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13, at Arvedui's Memoir Chamber 119654: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): the Entrance Hall the south half of 219,-12, Arvedui's Memoir Chamber (119654) its way north in the north half; east of the Exercise Yard, north of the Soldiers Quarters (3864); the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [219.0, -13.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.609 (the user, 2026-11-13, at Arvedui's Memoir Chamber 119654; the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
 		},
@@ -7936,6 +7986,7 @@
 			"position": {"at": [400.0, -58.0, 0.0], "evidence": "Edge of the Cliff (7611) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [401.0, -58.0, 0.0]}
 		},
 		"mume:3695638": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [219.25, -6.25, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Alchemist's Workroom (95679) south of the Writing Room in the south-east quarter: the cell south (219,-7) is the Traveller's Shop's. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [219.0, -3.0, 0.0]},
 			"size": {"cells": [0.5, 0.5], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
@@ -9082,6 +9133,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.899 (the user, 2026-11-16, at Bend in the Worn Trail 195; the size its position's evidence gives (tools/place_by_hand.py, hand-20261116-hidden-path-door)", "origin": "hand"}
 		},
 		"mume:5192168": {
+			"wall_kit": "bree_brick",
 			"elevation": 0.1
 		},
 		"mume:5193093": {
@@ -9146,6 +9198,7 @@
 			"wall_kit": "rivendell_wall"
 		},
 		"mume:5248595": {
+			"wall_kit": "fornost_house",
 			"local": {"at": [223.0, -6.0, 0.0], "evidence": "MAPEDIT.599 (the user, 2026-11-13, at the Post Office 3883: \"... as well as room 1e\"): the Small Bakery, 1e of the Post Office, full size in its cell 223,-6 north of the Eastern End of Market Square (3881); the north half held the Alchemy Laboratory, now a room of Ticar's legend home that takes no cell. Was: TODO 2.1b redo, the south half of the cell. Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [223.0, -6.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.599 (the user, 2026-11-13, at the Post Office 3883; the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"}
 		},
@@ -9279,6 +9332,9 @@
 		},
 		"mume:5416012": {
 			"local": {"at": [297.0, -198.0, -1.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [297.0, -197.0, -1.0]}
+		},
+		"mume:541645": {
+			"wall_kit": "fornost_house"
 		},
 		"mume:5416544": {
 			"local": {"at": [30.0, -36.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Kizdin Crafts 8 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [28.0, -39.0, -2.0]},
@@ -9814,6 +9870,7 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:6085130": {
+			"wall_kit": "fornost_mended",
 			"local": {"at": [216.25, -8, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Olly's Tavern (3906) in the east half of its cell (216,-8), west of the King's Road (3910) it opens onto. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -8.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
@@ -9842,6 +9899,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, nether-route)", "in": "local", "origin": "hand"}
 		},
 		"mume:6129391": {
+			"wall_kit": "bree_stone",
 			"elevation": 0.0,
 			"local": {"at": [240.8125, -119.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further west, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [241.0, -119.0, 0.0]},
 			"size": {"cells": [1.375, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -10339,6 +10397,9 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: its own words: \"the carved mouldings that line the floor to the stone picture frames carved into the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mume:6778153": {
+			"wall_kit": "fornost_house"
 		},
 		"mume:677927": {
 			"local": {"at": [218.0, -12.0, 0.0], "evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856: \"easy solution to the miniature problem and western wall - move this room 1n, where it belongs\"): the Exercise Yard one cell north, 218,-12 (MMapper's empty cell), south of Animal's Court (3857, 218,-11) its way north, west of the Entrance Hall (116181) its way east, and east of By the Gate (3854) with no way: a wall (MAPEDIT.603); the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -13.0, 0.0]}
@@ -11078,6 +11139,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:7731901": {
+			"wall_kit": "fornost_blind",
 			"local": {"at": [215.75, -8, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Cluttered Back Room (103261) west of Olly's Tavern in the west half of its cell: the cell west (215,-8) is the Poorhouse's (3905). Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [214.0, -8.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
@@ -11731,6 +11793,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.230 (the user, 2026-11-15, acceptance; the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mume:8603761": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 4.9,
 			"instance_grade": 1.0
 		},
@@ -11987,6 +12050,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.755 (the user, 2026-11-14, at Hilltop 4735; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand"}
 		},
 		"mume:8932689": {
+			"wall_kit": "fornost_blind",
 			"materials": {"walls": "dressed_stone", "family": "worked", "roof": "stone", "state": "neglected", "how": {"roof": "desc", "state": "stated", "walls": "implied"}, "evidence": "Fornost stone house (hand row, FEAT.633 round 4): the Marble Palace (102588) is of stone as its walls read marble; dressed_stone so the kit house is built of stone without a town-wide reading table. Undo: drop this field"},
 			"local": {"at": [215.75, -6.25, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Marble Palace (102588) south of the Overgrown Garden in the south-west quarter: the cell south (216,-7) is the Ruined King's Road's. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [215.0, -3.0, 0.0]},
 			"size": {"cells": [0.5, 0.5], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
@@ -12004,6 +12068,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:8944781": {
+			"wall_kit": "bree_board_blind",
 			"elevation": 0.0
 		},
 		"mume:8946187": {
@@ -12091,6 +12156,9 @@
 		},
 		"mume:9039728": {
 			"local": {"at": [521.0, -89.0, 1.0], "evidence": "MAPEDIT.1053 (the user, 2026-11-18, at Inside a Dark Trunk 106928: \"at least this room may be placed S E i think. north / south connection os solid here\"): Inside a Dark Trunk 106928 a cell south and east, straight south of Inside a Dark Trunk 106925, its way north (its way east to 106924 stays a cell off). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "space": "space:inside-a-dark-trunk", "was": [520.0, -88.0, 1.0]}
+		},
+		"mume:9046332": {
+			"wall_kit": "fornost_house"
 		},
 		"mume:9048920": {
 			"position": {"at": [190.0, -90.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [167.0, -117.0, 0.0]},
@@ -12287,6 +12355,7 @@
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:9247510": {
+			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:9253225": {
@@ -12452,6 +12521,7 @@
 			"local": {"at": [355.0, -186.0, 0.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Mountain Pass (MMapper 60178): north of it: as today", "origin": "hand", "space": "space:dunland"}
 		},
 		"mume:9449823": {
+			"wall_kit": "bree_stone",
 			"elevation": 1.4,
 			"local": {"at": [240.25, -111.875, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane, it reaches 8 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -112.0, 0.0]},
 			"size": {"cells": [1.5, 1.25], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -12484,6 +12554,9 @@
 		"mume:9498985": {
 			"local": {"at": [380.0, -125.0, -3.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -125.0, -3.0]}
 		},
+		"mume:9504238": {
+			"wall_kit": "bree_stone_blind"
+		},
 		"mume:9506489": {
 			"local": {"at": [165.5, -66.5, 0.0], "space": "space:the-green-dragon", "was": [164.0, -77.0, 0.0]},
 			"size": {"cells": [2.0, 2.0], "in": "local"}
@@ -12494,6 +12567,7 @@
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white stone walls are smooth to the touch\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:9512230": {
+			"wall_kit": "bree_house",
 			"elevation": 0.7
 		},
 		"mume:9519060": {
