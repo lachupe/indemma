@@ -41,6 +41,8 @@ func run() -> void:
 	check(stood == rows, "a trunk near a path lies beside it and is not lost: %d of %d stand" % [stood, rows])
 	check_walked_line(settle)
 	check_water_edge(settle_on_path(true))
+	check_water_edge(settle_on_path(true, false, true))
+	check_every_piece(settle_on_path(false, true))
 	check_second_route(settle_on_path(false, true))
 	print("Cover trunk way smoke: %d checks" % checks_run)
 	end_test(0)
@@ -97,7 +99,32 @@ func check_second_route(settle: CoverSettle) -> void:
 	check(across == 0, "no lying trunk reaches a second route its centre cannot see: %d of %d do" % [across, stood])
 	check(stood > 0, "a trunk between two routes lies between them")
 
-func settle_on_path(flooded: bool = false, second: bool = false) -> CoverSettle:
+func check_every_piece(settle: CoverSettle) -> void:
+	var kinds: int = 0
+	for piece: String in PiecePlacer.kinds():
+		var kind: Dictionary = PiecePlacer.kind_row(piece)
+		if str(kind.get("class", "")) != PiecePlacer.COUNT or CoverSettle.look_facts(kind).is_empty():
+			continue
+		kinds += 1
+		var across: int = 0
+		var stood: int = 0
+		for i: int in range(5):
+			for j: int in range(5):
+				var row: Array = trunk_at(Vector2(i * 0.6 - 2.5, j - 2.0), (i * 5 + j) * 1.1, 1.0)
+				row[0] = piece
+				row[3] = CoverPlan.height_of(piece, 1.0)
+				var made: Array = settle.settle_row(row)
+				if made.is_empty():
+					continue
+				stood += 1
+				for at: Vector2 in ground_points(made):
+					if absf(at.x - PATH_X) < CoverSettle.PATH_TRAIL_HALF - TOLERANCE or absf(at.x - SECOND_X) < SECOND_HALF - TOLERANCE:
+						across += 1
+						break
+		check(across == 0, "no %s reaches across a way at its largest: %d of %d do" % [piece, across, stood])
+	check(kinds > 0, "the counted pieces are read")
+
+func settle_on_path(flooded: bool = false, second: bool = false, classed: bool = false) -> CoverSettle:
 	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
 	surface.west = WEST
 	surface.south = NORTH - CELLS + 1
@@ -109,6 +136,9 @@ func settle_on_path(flooded: bool = false, second: bool = false) -> CoverSettle:
 	surface.fine = Image.create_empty(CELLS * per, CELLS * per, false, Image.FORMAT_RH)
 	surface.fine.fill(Color(1.0, 0.0, 0.0))
 	BakedFixture.whole_land(surface)
+	if classed:
+		surface.classes = Image.create_empty(CELLS * 2, CELLS * 2, false, Image.FORMAT_RGBA8)
+		surface.classes.fill(Color(0.0, 0.0, 200.0 / 255.0, 1.0))
 	surface.loaded = true
 	if flooded:
 		surface.water_levels = PackedFloat32Array([0.0, WATER_LEVEL])
