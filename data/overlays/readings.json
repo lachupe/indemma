@@ -852,12 +852,12 @@
 		},
 		"mume:13716166": {
 			"hand": [
-				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [2.4, -2.6], "facing": 60.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Hidden Path (114116): \"A few small bones lie below\": small bones on the path. Undo: drop this line"}
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [1.2, -2.6], "facing": 60.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Hidden Path (114116): \"A few small bones lie below\": small bones on the path. Undo: drop this line"}
 			]
 		},
 		"mume:3832069": {
 			"hand": [
-				{"prop": "weapon_rack:orcish", "pieces": ["outpost_sword_rack"], "anchor": "floor", "at": [2.2, -6.8], "facing": 0.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Musty Armoury (115606): \"Many of them are filled with various weapons\": weapons stood in a rack on the south wall. Undo: drop this line"}
+				{"prop": "weapon_rack:orcish", "pieces": ["outpost_sword_rack"], "anchor": "floor", "at": [1.7, -4.8], "facing": 0.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Musty Armoury (115606): \"Many of them are filled with various weapons\": weapons stood in a rack on the south wall. Undo: drop this line"}
 			]
 		},
 		"mume:4776386": {
