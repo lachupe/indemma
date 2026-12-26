@@ -130,7 +130,7 @@ const FIELDS: Dictionary = {
 	"up_a_tree": "flag",
 	"way_models": "way_models",
 	"built_floor": "built_floor",
-	"house_model": "house_model", "house_inside": "flag",
+	"house_model": "house_model", "house_group": "text", "house_inside": "flag",
 	"house_in_place": "house_in_place",
 	"ceiling_rise": "rise",
 	"ceiling_hall": "text",

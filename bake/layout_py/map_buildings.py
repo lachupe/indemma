@@ -10,7 +10,7 @@ from bake.layout_py import rect_index as rx
 from bake.layout_py import rule_settings, space_nesting, space_schema
 from bake.layout_py.godot_values import Rect2, Vector3i
 from bake.room_rules import model_doors
-from bake.room_rules.room_facts import look, presentation, words
+from bake.room_rules.room_facts import look, overlay, presentation, words
 from bake.room_rules.side_records import boundary, door_models, house_type, kit_house
 from bake.shared import exit_rule
 from bake.shared.grid import LEVEL_HEIGHT
@@ -281,6 +281,16 @@ class MapBuildings:
             return True
         return kit_house.named_ruin(self.w, [rid]) and asked(self.w, [rid])
 
+    def same_house_group(self, a, b):
+        layout = self.layout
+        if ml.space_of(layout, a) != ml.space_of(layout, b) or ml.storey_of(layout, a) != ml.storey_of(layout, b):
+            return False
+        ra, rb = self.w.resolve(a), self.w.resolve(b)
+        group = str(ra.get("house_group", ""))
+        model = str(ra.get("house_model", ""))
+        return bool(group and model) and group == str(rb.get("house_group", "")) and model == str(rb.get("house_model", "")) \
+            and bool(ra.get(overlay.HOUSE_MODEL_BY_HAND, False)) and bool(rb.get(overlay.HOUSE_MODEL_BY_HAND, False))
+
     def by_height(self, group):
         layout = self.layout
         parts, placed, neighbours = [], {}, {room: [] for room in group}
@@ -298,7 +308,8 @@ class MapBuildings:
             while queue:
                 room = queue.pop(0)
                 for target in neighbours[room]:
-                    if target not in placed and abs(min(ml.scale_of(layout, target), 1.0) - height) <= HEIGHT_TOLERANCE:
+                    if target not in placed and (abs(min(ml.scale_of(layout, target), 1.0) - height) <= HEIGHT_TOLERANCE
+                                                 or self.same_house_group(room, target)):
                         placed[target] = True
                         part.append(target)
                         queue.append(target)
