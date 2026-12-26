@@ -1002,7 +1002,8 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         for cmd in ("equipment", "eq"):
             client.send(cmd)
             eq_text = await client.until("</prompt>")
-            self.assertIn("You are using:\r\n<worn on body>       a shining chain mail shirt (flawless)", eq_text)
+            self.assertIn("You are using:\r\n&lt;worn on body&gt;       a shining chain mail shirt (flawless)", eq_text)
+            self.assertIn("You are using:\r\n<worn on body>       a shining chain mail shirt (flawless)", wire.plain(eq_text))
 
         client.send("info")
         info_text = await client.until("</prompt>")
@@ -1052,7 +1053,8 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("fine leather helmet", inv_text)
         second.send("eq")
         eq_rover = await second.until("</prompt>")
-        self.assertIn("You are using:\r\n<worn about body>    a forest green cloak (flawless)", eq_rover)
+        self.assertIn("You are using:\r\n&lt;worn about body&gt;    a forest green cloak (flawless)", eq_rover)
+        self.assertIn("You are using:\r\n<worn about body>    a forest green cloak (flawless)", wire.plain(eq_rover))
         self.assertNotIn("chain mail shirt", eq_rover)
         second.send("info")
         info_rover = await second.until("</prompt>")

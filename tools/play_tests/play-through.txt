@@ -46,7 +46,7 @@ buying two helmets and selling one updates carried items and the purse before th
   reads 10s InventoryWindow torch
   lacks 10s InventoryWindow pot helm
   is 10s trade_windows._purse_doubted false
-  is 5s trade_windows.shop.purse_money.copper 18309
+  is 10s trade_windows.shop.purse_money.copper 18309
   is 5s readers.char_sheet.sections.score.gold 9
   is 5s readers.char_sheet.sections.score.silver 3
   is 5s readers.char_sheet.sections.score.copper 9

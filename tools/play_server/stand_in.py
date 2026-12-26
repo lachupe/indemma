@@ -792,7 +792,7 @@ class Session:
         self.answer("You are carrying:\r\n" + ("\r\n".join(self.carried) if self.carried else "Nothing."))
 
     def equipment(self):
-        body = "\r\n".join("%-20s %s" % (slot, item) for slot, item in self.worn) if self.worn else "Nothing."
+        body = "\r\n".join(escape("%-20s %s" % (slot, item)) for slot, item in self.worn) if self.worn else "Nothing."
         self.answer("You are using:\r\n" + body)
 
 
