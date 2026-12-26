@@ -126,8 +126,6 @@ func doors_of(id: String) -> Dictionary:
 	return result
 
 func drawn_opening(id: String, side: int) -> Vector3:
-	if WayRecords.side_concealed(ports.map.catalogue(), id, Grid.SIDES[side]):
-		return Vector3.INF
 	for space: LocalSpaceRoot in ports.map.window().local_spaces.space_roots.values():
 		var mouth: Dictionary = space.get_meta(ModelFooting.DRAWN_OPENING, {})
 		if not mouth.is_empty() and mouth["room"] == id and mouth["side"] == side:
@@ -147,13 +145,15 @@ static func footprint_front(layout: MapLayout, id: String, side: int) -> Vector3
 
 func crossing_door(id: String, side: int) -> Vector3:
 	var door: Vector3 = SidePieces.opened_door(ports.map.catalogue(), id, side)
-	var stood: Vector3 = drawn_opening(id, side)
+	var stood: Vector3 = way_opening(id, side, ports.map.window().view_of(id))
 	if stood == Vector3.INF:
 		return door
 	var normal: Vector3 = RectIndex.side_normal(side)
 	return stood + normal * (door - stood).dot(normal)
 
 func way_opening(id: String, side: int, view: MapRoomView) -> Vector3:
+	if WayRecords.side_concealed(ports.map.catalogue(), id, Grid.SIDES[side]):
+		return Vector3.INF
 	var stood: Vector3 = drawn_opening(id, side)
 	if stood != Vector3.INF or ports.map.catalogue() == null:
 		return stood
