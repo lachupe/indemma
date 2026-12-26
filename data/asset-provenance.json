@@ -34067,7 +34067,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris). Remake: python3 -m tools.house_lab.rivendell_small --out assets/house_parts/small_towns"
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris). Roof curves, crests, gable windows and tracery come from the house's own kit roofs in elven_roofs.json, doors from the ways the town shows (tools/house_lab/rivendell_halls.py). Remake: python3 -m tools.house_lab.rivendell_small --out assets/house_parts/small_towns"
 			]
 		},
 		{
