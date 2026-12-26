@@ -314,8 +314,8 @@ class ClosedSideBanks(unittest.TestCase):
         self.assertLessEqual(max(drops), fall + 0.125, "no crest point over the point behind it by more than the bank's own fall")
 
     def test_a_bank_s_back_leaves_the_middle_and_an_exit_s_line(self):
-        fine, (ci, cj) = self.across(exits=("north",))
-        for j, i in ((int(cj), int(ci)), (int(cj) + 1, int(ci) + 1), (int(cj) - 2, int(ci)), (int(cj) - 3, int(ci) + 1)):
+        fine, (ci, cj) = self.across(exits=("east",))
+        for j, i in ((int(cj), int(ci)), (int(cj) + 1, int(ci) + 1), (int(cj), int(ci) + 3)):
             self.assertEqual(float(fine[j, i]), float(self.before_fine[j, i]))
 
     def test_no_bank_on_a_side_with_an_exit(self):
