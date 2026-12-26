@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "7y and 8y print the same verdicts and take about a third of their time in the next bake"}
+topic_plan: "self"
+fast_check: "tests/test_verify_pieces.py, tests/test_pits_reach.py"
+deep_check: "whole map compared (done 2026-12-25); next bake"
 ---
 
 # BAKE.203 — The verify steps of the land and the pieces take 41 and 28 seconds, mostly on one core
