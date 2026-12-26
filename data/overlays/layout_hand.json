@@ -3664,6 +3664,10 @@
 		"mume:13210231": {
 			"region": "goblin_caves"
 		},
+		"mume:13213027": {
+			"local": {"at": [464.75, -168.0, 0.0], "evidence": "FEAT.776 smelly-chamber layout (Storage Chamber, 98623): its words: \"This place seems to be more like a small alcove than any tunnel or actual cavern.\". today x 464.5 y -168.5 1x1 storey 0; after x 464.5 y -168.25 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, smelly-chamber-scale)", "origin": "hand", "space": "space:smelly-chamber", "was": [465.0, -168.0, 0.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "FEAT.776 smelly-chamber layout (Storage Chamber, 98623); the size its position's evidence gives (tools/place_by_hand.py, smelly-chamber-scale)", "in": "local", "origin": "hand"}
+		},
 		"mume:13220437": {
 			"position": {"at": [406.0, -45.0, 0.0], "evidence": "Broken Forest (17782) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [407.0, -45.0, 0.0]}
 		},
