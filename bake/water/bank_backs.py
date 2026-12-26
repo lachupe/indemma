@@ -144,7 +144,7 @@ def raise_backs(land, box, plates, doc, levels, cores, exits=None, wet=None, kee
         for (j, i), height in need.items():
             before.setdefault((j, i), float(land[j, i]))
             land[j, i] = height
-        need, _, more = owed(land, box, plates, doc, levels, cores, exits, wet, keep)
+        need, more = {}, {}
         for side, step in more.items():
             stopped[side] = max(stopped.get(side, 0.0), step)
     largest = max((float(land[j, i]) - under for (j, i), under in before.items()), default=0.0)
