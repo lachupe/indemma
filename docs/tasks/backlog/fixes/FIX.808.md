@@ -9,10 +9,9 @@ owner: "Bugfixing"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "d0b46d0f8e4d", "verdict": "land", "check": ["test_sight_parity.py", "test_fact_owners.py", "shader_compile_smoke"], "remaining": "Before/after pictures on the new main.", "source": "storage/topics/bugfixing-1224b/review-independent-808.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-808"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1225i@9d3116e874"
+branch: "fix/bugfixing-joint-1225i@8fb36aef92"
 worktree: "mume3d-bf-808"
-stage_note: "In the joint branch; with Bake maintenance for landing and bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/bugfixing-joint-1225i@9d3116e874", "started": "2026-12-26T04:33:25Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/bugfixing-joint-1225i@8fb36aef92", "started": "2026-12-26T05:06:59Z"}
 ---
 
 # FIX.808 — What clears between the camera and the figure: one sight rule, not five tests
