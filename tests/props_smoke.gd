@@ -1579,7 +1579,7 @@ func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -
 		var normal: Vector3 = view.normals[side]
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
 		var field: CaveRoomField = CaveRoomField.of(view)
-		var planned: Vector3 = middle - (holder.get_meta(HungOnRock.SHIFT, Vector3.ZERO) as Vector3)
+		var planned: Vector3 = middle - (drawn.get_meta(HungOnRock.SHIFT, Vector3.ZERO) as Vector3)
 		var out: float = (field.depth_at(planned.x, planned.z) - absf(Vector3(box.size.x, 0.0, box.size.z).dot(field.into(planned.x, planned.z))) * 0.5) if field != null else Vector3(middle.x, 0.0, middle.z).dot(normal)
 		var at_wall: bool = (out > -0.3 and out < 0.35) if field != null else (out >= half - PropSlots.ROUGH_INSET - 0.7 and out <= half)
 		check(at_wall, "%s hangs at its wall (a shell room: its back off the rock): %.2f, half %.1f" % [label, out, half])

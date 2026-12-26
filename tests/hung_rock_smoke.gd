@@ -124,25 +124,45 @@ func drawn_rock(catalogue: MapCatalogue, id: String) -> PackedVector3Array:
 	var store: TileStore = TileStore.of(catalogue)
 	var job := CaveWebSeats.new()
 	job.place(catalogue.layout, id)
-	job._store = store
-	job._gather(catalogue.layout, id)
-	var rock := PackedVector3Array()
-	for tile: Array in job._tiles:
-		var decoded: Dictionary = TileStore.decode_tile(store.section(tile[1]), store, [TileStore.GEOMETRY] as Array[int], CaveWebSeats._unpack)
+	var box := AABB(Vector3(-Grid.SIZE, -4.0, -Grid.SIZE), Vector3(2.0 * Grid.SIZE, 14.0, 2.0 * Grid.SIZE))
+	var near := PackedVector3Array()
+	for row: Array in tiles_round(store, catalogue.layout, id, job.into_room.affine_inverse() * box):
+		var decoded: Dictionary = TileStore.decode_tile(store.section(row), store, [TileStore.GEOMETRY] as Array[int], unpack)
 		for one: Array in (decoded.get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
 			if not CaveShellMeshes.BATCH_OF.get(store.material_key(int(one[1])), -1) in DRAWN:
 				continue
-			var lists: Dictionary = {}
-			CaveWebSeats._bin_batch(store, one[2], lists)
-			for cell: Vector2i in lists:
-				for point: Vector3 in lists[cell] as Array:
-					rock.append(job.into_room * (point + job.lift))
-	var near := PackedVector3Array()
-	var box := AABB(Vector3(-Grid.SIZE, -4.0, -Grid.SIZE), Vector3(2.0 * Grid.SIZE, 14.0, 2.0 * Grid.SIZE))
-	for first: int in range(0, rock.size(), 3):
-		if box.has_point(rock[first]) or box.has_point(rock[first + 1]) or box.has_point(rock[first + 2]):
-			near.append_array(rock.slice(first, first + 3))
+			var points: PackedVector3Array = triangles(one[2])
+			for first: int in range(0, points.size(), 3):
+				var a: Vector3 = job.into_room * (points[first] + job.lift)
+				var b: Vector3 = job.into_room * (points[first + 1] + job.lift)
+				var c: Vector3 = job.into_room * (points[first + 2] + job.lift)
+				if box.has_point(a) or box.has_point(b) or box.has_point(c):
+					near.append_array(PackedVector3Array([a, b, c]))
 	return near
+
+func tiles_round(store: TileStore, layout: MapLayout, id: String, box: AABB) -> Array[Array]:
+	var storeys: Dictionary = TypedRead.dict(TypedRead.dict_of(store.frames[store.frame_of[id]]), "storeys")
+	var tiles: Dictionary = TypedRead.dict(storeys, str(layout.cell_of(id).z))
+	var rows: Array[Array] = []
+	for tx: int in range(ceili(box.position.x / store.tile) - 1, floori(box.end.x / store.tile) + 1):
+		for tz: int in range(ceili(box.position.z / store.tile) - 1, floori(box.end.z / store.tile) + 1):
+			var key: String = "%d,%d" % [tx, tz]
+			if tiles.has(key):
+				rows.append(TypedRead.arr(tiles, key))
+	return rows
+
+static func unpack(raw: PackedByteArray, at: int, points: int, count_indices: int, layer_count: int,
+		base: Vector3i, flags: int, _uv_base: Vector2i, _uv2_base: Vector2i) -> Array:
+	return [raw, at, points, count_indices, layer_count, base, flags]
+
+func triangles(packed: Array) -> PackedVector3Array:
+	var flags: int = packed[6]
+	var stride: int = 11 + int(packed[4]) + (4 if flags & TileStore.HAS_UV != 0 else 0) + (4 if flags & TileStore.HAS_UV2 != 0 else 0)
+	var vertices: PackedVector3Array = TileStore.positions(packed[0], packed[1], packed[2], packed[5])
+	var out := PackedVector3Array()
+	for index: int in TileStore.indices(packed[0], int(packed[1]) + int(packed[2]) * stride, packed[3], packed[2]):
+		out.append(vertices[index])
+	return out
 
 func proud(points: PackedVector3Array, at: Vector3, out: Vector3) -> float:
 	var from: Vector3 = at + out * 2.5
