@@ -1,0 +1,167 @@
+from __future__ import annotations
+
+import json
+import math
+import re
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from bake.layout_py import overlay_check
+from tools.house_lab import part_mesh, rivendell_entrance_vineyard, rivendell_landmarks
+
+ROOT = Path(__file__).resolve().parents[1]
+LANDMARKS = ROOT / "assets" / "house_parts" / "rivendell_landmarks"
+RAIL_GLB = LANDMARKS / "vineyard-railing.glb"
+ENT_GLB = LANDMARKS / "entrance-archway.glb"
+CELL_UNITS = 16.0
+
+
+def _room_text(file_rel: str, room_key: str) -> str:
+    text = (ROOT / file_rel).read_text(encoding="utf-8")
+    for block in text.split("\nroom "):
+        first = block.splitlines()[0].strip() if block.splitlines() else ""
+        if first == room_key or first == f"room {room_key}":
+            lines = [line[1:] for line in block.splitlines() if line.startswith("|")]
+            return " ".join(part.strip() for part in lines if part.strip())
+    raise AssertionError(f"missing {room_key} in {file_rel}")
+
+
+def _world_points(pts: np.ndarray, lo_y: float, hi_y: float, item: dict, dims: list[float]) -> np.ndarray:
+    room_scale = min(1.0, math.sqrt(float(dims[0]) * float(dims[1])))
+    rendered_scale = (float(item["height"]) / float(hi_y - lo_y)) * room_scale
+    yaw = math.radians(180.0 - float(item["facing"]))
+    c, s = math.cos(yaw), math.sin(yaw)
+    tx = float(item["at"][0]) * float(dims[0])
+    tn = float(item["at"][1]) * float(dims[1])
+    rx = (c * pts[:, 0] + s * pts[:, 2]) * rendered_scale
+    rz = (-s * pts[:, 0] + c * pts[:, 2]) * rendered_scale
+    return np.column_stack((tx + rx, (pts[:, 1] - lo_y) * rendered_scale, tn - rz))
+
+
+def _header(path: Path) -> dict:
+    raw = path.read_bytes()
+    size = struct.unpack_from("<I", raw, 12)[0]
+    return json.loads(raw[20:20 + size])
+
+
+def _line_height(world_north: float, room_centre_cell_y: float, pts: list[list[float]]) -> float:
+    cell_y = room_centre_cell_y + world_north / CELL_UNITS
+    if cell_y <= float(pts[0][0]):
+        return float(pts[0][1])
+    for i in range(len(pts) - 1):
+        y0, h0 = float(pts[i][0]), float(pts[i][1])
+        y1, h1 = float(pts[i + 1][0]), float(pts[i + 1][1])
+        if cell_y <= y1:
+            t = (cell_y - y0) / max(y1 - y0, 1e-9)
+            return h0 + (h1 - h0) * t
+    return float(pts[-1][1])
+
+
+class RivendellEntranceVineyardTest(unittest.TestCase):
+    def test_regeneration_is_deterministic(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            rivendell_entrance_vineyard.generate(out_dir)
+            for path in (RAIL_GLB, ENT_GLB):
+                self.assertEqual((out_dir / path.name).read_bytes(), path.read_bytes(), path.name)
+
+    def test_meshes_are_closed_single_node_and_archway_is_clear(self) -> None:
+        for path in (RAIL_GLB, ENT_GLB):
+            mesh = part_mesh.read(path)
+            doc = _header(path)
+            self.assertEqual((len(doc["meshes"]), len(doc["nodes"]), len(doc["materials"])), (1, 1, 1), path.name)
+            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), path.name)
+            lo, _hi = part_mesh.bounds(mesh)
+            self.assertAlmostEqual(float(lo[1]), 0.0, places=4, msg=path.name)
+
+        ent_pts = np.concatenate([s["vertices"] for s in part_mesh.read(ENT_GLB)])
+        self.assertEqual(len(ent_pts[(np.abs(ent_pts[:, 0]) < 2.25) & (ent_pts[:, 1] < 3.60)]), 0)
+        self.assertGreaterEqual(float(ent_pts[np.abs(ent_pts[:, 0]) <= 1.80][:, 1].min()), 3.85)
+
+    def test_catalogue_stand_ins_and_provenance_match(self) -> None:
+        pieces = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text(encoding="utf-8"))["models"]
+        for key, path, shape in (
+            ("rivendell_vineyard_railing", RAIL_GLB, "fence"),
+            ("rivendell_entrance_archway", ENT_GLB, "arch"),
+        ):
+            res_path = f"res://assets/house_parts/rivendell_landmarks/{path.name}"
+            lo, hi = part_mesh.bounds(part_mesh.read(path))
+            size = hi - lo
+            row = pieces[key]
+            self.assertEqual(row["path"], res_path)
+            self.assertAlmostEqual(row["width"], float(size[0]), delta=0.001)
+            self.assertAlmostEqual(row["height"], float(size[1]), delta=0.001)
+            self.assertAlmostEqual(row["depth"], float(size[2]), delta=0.001)
+            self.assertEqual(stand_ins[res_path], rivendell_landmarks.model_stand_in_row(path, shape))
+
+        packs = json.loads((ROOT / "data/asset-provenance.json").read_text(encoding="utf-8"))["packs"]
+        self.assertEqual(len([p for p in packs if p.get("imported") == "assets/house_parts/rivendell_landmarks"]), 1)
+
+    def test_101335_sloped_railing_posts_seat_without_air_gap(self) -> None:
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        layout_doc = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))
+        entry = readings["mume:11512999"]
+        self.assertEqual(overlay_check.patch_error(entry), "")
+        items = entry["hand"]
+        self.assertEqual(len(items), 4)
+        room_text = _room_text("data/map/rooms/101.txt", "mume:11512999")
+        dims = layout_doc["rooms"]["mume:11512999"]["size"]["cells"]
+        cy = float(layout_doc["rooms"]["mume:11512999"]["local"]["at"][1])
+        hillside_lines = layout_doc["spaces"]["space:rivendell-2"]["hillside"]["lines"]
+        ramp_pts = next(line["points"] for line in hillside_lines if abs(float(line["x"]) - 397.5) < 0.01)
+
+        mesh = part_mesh.read(RAIL_GLB)
+        lo, hi = part_mesh.bounds(mesh)
+        pts = np.concatenate([s["vertices"] for s in mesh])
+        for item in items:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+            quote = re.search(r'the words: "(.+)"$', item["evidence"])
+            self.assertIsNotNone(quote)
+            self.assertIn(quote.group(1), room_text)
+            holder_north = float(item["at"][1]) * float(dims[1])
+            holder_y = _line_height(holder_north, cy, ramp_pts)
+            wpts = _world_points(pts, float(lo[1]), float(hi[1]), item, dims)
+            self.assertGreaterEqual(float(wpts[:, 0].min()), -8.0)
+            self.assertLessEqual(float(wpts[:, 0].max()), -6.5)
+            self.assertGreaterEqual(float(wpts[:, 2].min()), -40.0)
+            self.assertLessEqual(float(wpts[:, 2].max()), 36.0)
+            for z0 in (0.0, 1.54, 3.08, 4.62, 6.16):
+                post_pts = pts[(pts[:, 2] >= z0 - 0.001) & (pts[:, 2] <= z0 + 0.241)]
+                post_base = post_pts[post_pts[:, 1] <= float(post_pts[:, 1].min()) + 0.01]
+                wb = _world_points(post_base, float(lo[1]), float(hi[1]), item, dims)
+                for row in wb:
+                    ground_y = _line_height(float(row[2]), cy, ramp_pts)
+                    gap = holder_y + float(row[1]) - ground_y
+                    self.assertLessEqual(gap, 0.001, (item["at"], z0, row.tolist(), gap))
+                    self.assertGreaterEqual(gap, -0.08, (item["at"], z0, row.tolist(), gap))
+
+    def test_8037_painted_archway_clears_all_four_exits(self) -> None:
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        entry = readings["mume:10942769"]
+        self.assertEqual(overlay_check.patch_error(entry), "")
+        self.assertEqual(len(entry["hand"]), 1)
+        item = entry["hand"][0]
+        self.assertEqual(overlay_check.exact_hand_error(item), "")
+        quote = re.search(r'the words: "(.+)"$', item["evidence"])
+        self.assertIsNotNone(quote)
+        self.assertIn(quote.group(1), _room_text("data/map/rooms/008.txt", "mume:10942769"))
+
+        mesh = part_mesh.read(ENT_GLB)
+        lo, hi = part_mesh.bounds(mesh)
+        pts = np.concatenate([s["vertices"] for s in mesh])
+        wpts = _world_points(pts, float(lo[1]), float(hi[1]), item, [1.0, 1.0])
+        self.assertGreaterEqual(float(wpts[:, 0].min()), -8.0)
+        self.assertLessEqual(float(wpts[:, 0].max()), 8.0)
+        self.assertGreaterEqual(float(wpts[:, 2].min()), -8.0)
+        self.assertLessEqual(float(wpts[:, 2].max()), 8.0)
+        self.assertEqual(len(wpts[(np.abs(wpts[:, 2]) < 2.25) & (wpts[:, 1] < 3.60)]), 0)
+        self.assertEqual(len(wpts[np.abs(wpts[:, 0]) <= 2.20]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
