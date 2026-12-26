@@ -40,6 +40,7 @@ func check_all(catalogue: MapCatalogue) -> void:
 	var fronts: Array[String] = []
 	var walls: Array[String] = []
 	var told: Array[String] = []
+	var outside: Array[String] = []
 	var spots: Array[String] = []
 	var doors: Array[String] = []
 	var cured: Dictionary = {"arrivals": 0, "doorways": 0, "walked_doorways": 0}
@@ -59,7 +60,7 @@ func check_all(catalogue: MapCatalogue) -> void:
 			else:
 				made.configure_portal(catalogue, app.overlay, way, app.window.buildings, Vector3i.ZERO, layout.frame_of(str(way["room"])))
 			if bool(way["front"]):
-				measure_front(catalogue, made, fronts, walls, told)
+				measure_front(catalogue, made, fronts, walls, told, outside)
 				measure_readers(catalogue, made, cured, spots, doors)
 			measure(catalogue, made, asked, counts, apart)
 			made.queue_free()
@@ -72,10 +73,11 @@ func check_all(catalogue: MapCatalogue) -> void:
 	check(int(counts["models"]) > 100, "The ways' models were read: %s" % [counts])
 	check(apart.is_empty(), "%d openings drawn by a model are walked past, the first: %s" % [apart.size(), apart.slice(0, 40)])
 	check(fronts.is_empty(), "%d fronts are walked past, the first: %s" % [fronts.size(), fronts.slice(0, 40)])
+	check(outside.is_empty(), "%d fronts are walked to outside their room: %s" % [outside.size(), outside.slice(0, 40)])
 	check(walls.is_empty(), "%d fronts are walked into, the first: %s" % [walls.size(), walls.slice(0, 40)])
 	check(told.is_empty(), "%d hidden fronts are told by the walk: %s" % [told.size(), told])
 
-func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[String], walls: Array[String], told: Array[String]) -> void:
+func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[String], walls: Array[String], told: Array[String], outside: Array[String]) -> void:
 	var icon: PortalIcon = made.icon
 	var way: Dictionary = made.entry
 	var room: String = str(way.get("room", ""))
@@ -98,15 +100,20 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var normal: Vector3 = RectIndex.side_normal(side)
 	var face: float = drawn.dot(normal) * deep
 	var end: float = walk.dot(normal) * deep
-	if absf(apart) <= OFF and absf(along(walk, side)) * scale <= OFF and end <= face + OFF and not room in KNOWN:
+	var bake: bool = icon.has_meta(BuildingFront.META)
+	var real: bool = icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or icon.has_meta("mouth_front")
+	var faced: bool = bake or real or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
+	var opening: Vector3 = SidePieces.opened_door(catalogue, room, side)
+	var missed: float = along(walk - (drawn if faced else opening), side) * scale
+	if absf(apart) <= OFF and absf(along(walk, side)) * scale <= OFF and end <= face + OFF and absf(missed) <= OFF and not room in KNOWN:
 		return
 	var half: float = Grid.SIZE * scale * 0.5
 	var front: Dictionary = BuildingFront.of(catalogue, {"room": room, "dir": way["dir"]})
-	var stood: String = "bake" if icon.has_meta(BuildingFront.META) else "side" if icon.has_meta(ModelFooting.AT_SIDE) else "placed"
-	var line: String = "%s %s %s piece=%s row=%s kit=%s stood=%s frame=%s stretch=%.2f half=%.1f drawn=%.2f walk=%.2f apart=%.2f face=%.2f end=%.2f" % [
+	var stood: String = "bake" if bake else "side" if icon.has_meta(ModelFooting.AT_SIDE) else "placed"
+	var line: String = "%s %s %s piece=%s row=%s kit=%s stood=%s frame=%s stretch=%.2f half=%.1f drawn=%.2f walk=%.2f apart=%.2f face=%.2f end=%.2f real=%s opening=%.2f" % [
 		made.space, room, way["dir"], front.get("piece", ""), {"along": front.get("along", 0.0), "inside": front.get("inside", false),
 		"laid": front.get("laid", true)}, icon.has_meta(HouseKitCrown.DOOR_FOOT_META), stood, layout.frame_of(room), scale, half,
-		along(drawn, side) * scale, along(walk, side) * scale, apart, face, end]
+		along(drawn, side) * scale, along(walk, side) * scale, apart, face, end, real, along(opening, side) * scale]
 	print("front: " + line)
 	if stood == "side":
 		return
@@ -120,8 +127,10 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		if absf(before) > OFF:
 			told.append(line)
 	policy.enabled = was
-	if absf(along(walk, side) * scale - clampf(along(drawn, side) * scale, -half, half)) > OFF:
+	if absf(missed) > OFF:
 		fronts.append(line)
+	if absf(along(walk, side)) >= Grid.SIZE * 0.5 - 0.01 or walk.dot(normal) <= -Grid.SIZE * 0.5:
+		outside.append(line)
 	if end > face + OFF:
 		walls.append(line)
 
