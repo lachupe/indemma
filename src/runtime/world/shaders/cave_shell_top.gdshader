@@ -4,6 +4,7 @@ render_mode cull_back, diffuse_burley;
 #define PALETTE_SURFACES
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
+#include "res://src/runtime/world/shaders/crystal_facets.gdshaderinc"
 #include "res://src/runtime/world/shaders/shell_cells.gdshaderinc"
 #include "res://src/shared/world/shaders/rock_parallax.gdshaderinc"
 
@@ -37,7 +38,6 @@ const float STONE_SMOOTH[16] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
 const float SMOOTH_ROUGH = 0.3;
 const float SMOOTH_SPECULAR = 0.45;
 const vec3 CRYSTAL = vec3(0.46, 0.50, 0.58);
-const float CRYSTAL_SCALE = 3.2;
 const float CRYSTAL_ROUGH = 0.1;
 const float CRYSTAL_SPECULAR = 0.65;
 
@@ -55,11 +55,6 @@ float stone_grain(float layer) {
 
 float stone_smooth(float layer) {
 	return STONE_SMOOTH[clamp(int(layer), 0, 15)];
-}
-
-vec3 crystal_facet(vec3 p) {
-	ivec3 c = ivec3(floor(p * CRYSTAL_SCALE));
-	return normalize(vec3(detail_hash(c), detail_hash(c + ivec3(17, 5, 3)), detail_hash(c + ivec3(7, 23, 11))) * 2.0 - 1.0);
 }
 
 vec3 triplanar_weights(vec3 n) {
@@ -207,10 +202,8 @@ void fragment() {
 			streak = detail_noise(vec3(rock_world.x * 2.3, rock_world.y * 0.25, rock_world.z * 2.3));
 		}
 		float glint = 0.0;
-		vec3 facet = bent;
 		if (dirt_crystal.y != 0.0) {
 			glint = detail_noise(rock_world * CRYSTAL_SCALE * 0.5);
-			facet = crystal_facet(rock_world);
 		}
 		float moss = overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
 		albedo = mix(albedo, MOSS * (0.7 + 0.6 * light), moss * 0.85);
@@ -227,7 +220,9 @@ void fragment() {
 		albedo = mix(albedo, CRUST * (0.7 + 0.6 * light), crust * 0.75);
 		crystal = dirt_crystal.y * (1.0 - dirt) * smoothstep(0.58, 0.8, glint + 0.3 * hollow);
 		albedo = mix(albedo, CRYSTAL * (0.8 + 0.5 * light), crystal * 0.8);
-		bent = normalize(mix(bent, facet, crystal * 0.7));
+		if (crystal > 0.0) {
+			bent = normalize(mix(bent, crystal_facet(rock_world, bent), crystal * 0.7));
+		}
 		smooth_share = mix(stone_smooth(two.y), stone_smooth(two.x), share);
 		wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
 		bent = normalize(mix(bent, rock_normal, dirt * 0.6));
