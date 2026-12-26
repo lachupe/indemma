@@ -63,6 +63,8 @@ func check_all(catalogue: MapCatalogue) -> void:
 				measure_front(catalogue, made, fronts, walls, told, outside)
 				measure_readers(catalogue, made, cured, spots, doors)
 			measure(catalogue, made, asked, counts, apart)
+			if bool(way["front"]):
+				fake_front(catalogue, made, fronts)
 			made.queue_free()
 	print("way models: %s" % [counts])
 	gem_ways(catalogue)
@@ -76,6 +78,40 @@ func check_all(catalogue: MapCatalogue) -> void:
 	check(outside.is_empty(), "%d fronts are walked to outside their room: %s" % [outside.size(), outside.slice(0, 40)])
 	check(walls.is_empty(), "%d fronts are walked into, the first: %s" % [walls.size(), walls.slice(0, 40)])
 	check(told.is_empty(), "%d hidden fronts are told by the walk: %s" % [told.size(), told])
+
+var faked: Dictionary = {}
+
+func fake_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[String]) -> void:
+	var icon: PortalIcon = made.icon
+	var room: String = str(made.entry.get("room", ""))
+	var side: int = MapLayout.HORIZONTAL.find(str(made.entry.get("dir", "")))
+	if icon == null or icon.has_meta(ModelFooting.AT_SIDE) or side < 0 or not catalogue.room_table.has(room) or ModelFooting.bounds(icon).size == Vector3.ZERO:
+		return
+	var layout: MapLayout = catalogue.layout
+	var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO)
+	var scale: Vector3 = in_room.basis.get_scale()
+	var opening: Vector3 = SidePieces.opened_door(catalogue, room, side)
+	if own_opening(catalogue, room, side, along(opening, side) * scale[0 if side % 2 == 1 else 2]):
+		return
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var drawn_rows: int = 0
+	for key: String in pieces.keys_along(ways, layout, room, side):
+		if not key.is_empty() and pieces.draws(key):
+			drawn_rows += pieces.side_rows(room, pieces.edge_index[key]).size()
+	var kind: String = "nothing drawn" if drawn_rows == 0 else "drawn pieces"
+	if faked.has(kind):
+		return
+	faked[kind] = room
+	var door: Vector3 = BuildingFront.door_of(icon, ModelFooting.bounds(icon))[0]
+	var drawn: Vector3 = in_room.affine_inverse() * (made.transform * icon.transform * door)
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var aside := Vector3(1, 0, 0) if side % 2 == 1 else Vector3(0, 0, 1)
+	made.position += in_room.basis * (normal * 12.0 + aside * 8.0 + Vector3.UP * drawn.y - drawn)
+	made.remove_meta(ModelFooting.DRAWN_OPENING)
+	var before: int = fronts.size()
+	measure_front(catalogue, made, fronts, [], [], [])
+	print("made-up front: %s %s side=%s rows=%d refused=%s" % [room, made.entry["dir"], kind, drawn_rows, fronts.size() > before])
 
 func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[String], walls: Array[String], told: Array[String], outside: Array[String]) -> void:
 	var icon: PortalIcon = made.icon
