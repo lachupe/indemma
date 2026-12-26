@@ -351,7 +351,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		elif place_kind != "span" and not bool(slot.get("portal", false)):
 			size = under_eaves(room, holder, size)
 		holder.scale = Vector3.ONE * (1.0 if bool(spec.get("holds", false)) else size)
-		if not fixed and false:
+		if not fixed:
 			holder = PropSlots.kept_clear(group, spec, appearance, slot, item, room, taken, holder, catalogue, records)
 			if holder == null:
 				fates.erase(str(item["id"]))
@@ -644,7 +644,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		elif PropSlots.clear_of_opening(room, [], slot, radius) and not PropSlots.way_through(room, slot["side"]) and not PropSlots.in_stairwell(room, slot["position"], radius) \
 				and unoccupied_by(PropSlots.footprints(spec, slot), taken):
 			holder = PropSlots.tried(group, spec, appearance, slot, item, room)
-			if holder != null and PropSlots.reaches_way(catalogue, room, holder) and false:
+			if holder != null and PropSlots.reaches_way(catalogue, room, holder):
 				queue.append(slot.merged({"refused": true}))
 				holder.free()
 				continue
