@@ -6,9 +6,13 @@ import hashlib
 import itertools
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.inputs import hand_layers
 from bake.shared import channel, map_seed
@@ -30,7 +34,7 @@ SENTRY = (0, 20, 10, 28)
 GATE_HALF = 2.0
 GATE_BODY_HALF = 3.15
 WALL_HEIGHT = 4.0
-WALL_DEPTH = 2.072
+RING_DEPTH = 2.072
 GATE_NORTH = 16.0
 GATE_SOUTH = 0.0
 STONE = np.array([0.49, 0.47, 0.43])
@@ -402,19 +406,19 @@ def wall_intervals(gem: dict):
         horizontal = side in ("north", "south")
         axis, cross = (0, 1) if horizontal else (1, 0)
         line = signed_line if side in ("north", "east") else -signed_line
-        lo += {"convex": 0.0 if horizontal else WALL_DEPTH, "concave": -WALL_DEPTH if horizontal else 0.0}[start]
-        hi -= {"convex": 0.0 if horizontal else WALL_DEPTH, "concave": -WALL_DEPTH if horizontal else 0.0}[end]
+        lo += {"convex": 0.0 if horizontal else RING_DEPTH, "concave": -RING_DEPTH if horizontal else 0.0}[start]
+        hi -= {"convex": 0.0 if horizontal else RING_DEPTH, "concave": -RING_DEPTH if horizontal else 0.0}[end]
         cuts = []
         for entry in gem["waterway"]["openings"]:
             w = entry["wall"]
-            if side == entry["side"] and abs(line - w["at"][cross]) <= WALL_DEPTH:
+            if side == entry["side"] and abs(line - w["at"][cross]) <= RING_DEPTH:
                 cuts.append((w["at"][axis] - w["frame"], w["at"][axis] + w["frame"]))
         if horizontal and line in (GATE_NORTH, GATE_SOUTH):
             x = gates["N" if line == GATE_NORTH else "S"]
             cuts.append((x - GATE_BODY_HALF, x + GATE_BODY_HALF))
         if SENTRY[cross] <= line <= SENTRY[cross + 2]:
             cuts.append((SENTRY[axis], SENTRY[axis + 2]))
-        inward = -WALL_DEPTH if side in ("north", "east") else WALL_DEPTH
+        inward = -RING_DEPTH if side in ("north", "east") else RING_DEPTH
         low, high = sorted((line, line + inward))
         for start, end in spans(lo, hi, cuts):
             if end - start <= .05:
