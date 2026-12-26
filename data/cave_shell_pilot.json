@@ -1,5 +1,5 @@
 {
-  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit). ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). Map-wide, the reading data supplies these. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
+  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit). ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). pits: a pit in a room's floor: at, units east and north of the room's middle; radius; depth under the floor. Map-wide, the reading data supplies these. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
   "frames": [
     "space:the-old-orc-caves",
     "space:sloping-corridor"
@@ -99,6 +99,14 @@
       "height": 30.0,
       "hole": 4.0,
       "why": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): one dome over the sixteen rooms, its hole in the middle; the words: \"The entire hall vaults up to a cunningly crafted dome\" (9316), \"The hall extends about an equal distance to each side as it does to the ceiling\" (9322: 32 units to each side), \"The hall peaks at an oculus\" (9321). Undo: drop this row."
+    }
+  },
+  "pits": {
+    "9427": {
+      "at": [0.0, -3.9],
+      "radius": 2.4,
+      "depth": 3.0,
+      "why": "FEAT.776 (the user, 2026-12-26: \"Build what the room texts name but we don't have yet: the slave pit (9427)\"); the words: \"The room is dominated by a central pit, in which large numbers of slaves are kept.\" South of the walk between the ways north, east and west, which meet in the room's middle. Undo: drop this row."
     }
   },
   "top": 2.6,

@@ -1214,6 +1214,7 @@
     "bake.cave_shell.mesh",
     "bake.cave_shell.outline",
     "bake.cave_shell.packing",
+    "bake.cave_shell.pits",
     "bake.cave_shell.query",
     "bake.cave_shell.rooms",
     "bake.cave_shell.secrets",

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from bake.shared import vocab
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import space, tone, ways
+from bake.cave_shell import pits, space, tone, ways
 from bake.side_pieces import shell_rock
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
@@ -272,6 +272,7 @@ class Place:
     supports: dict = field(default_factory=dict)
     floor_models: list = field(default_factory=list)
     domes: list = field(default_factory=list)
+    pits: list = field(default_factory=list)
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -837,6 +838,18 @@ def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilo
     return load_from(frame_inputs(frame, edges_path, map_path, pilot_path, ways))
 
 
+def lines_by_room(place):
+    """{room: the straight pieces ((x, y), (x, y)) of the walking lines through it}: its level ways, open or hidden, as the shell walks them."""
+    out = collections.defaultdict(list)
+    for a, b, _way, path in place.links:
+        for k in (a, b):
+            out[k] += zip(path[:-1], path[1:], strict=True)
+    for k, step in [(k, step) for k, step, _way, _far in place.stubs] + [(k, step) for k, step, _side, _far in place.secrets]:
+        path = way_leg(place.rooms[k], step)
+        out[k] += zip(path[:-1], path[1:], strict=True)
+    return out
+
+
 def load_from(inputs) -> Place:
     """The frame as the shell draws it, from frame_inputs() alone."""
     frame, rows, mine, names, pilot = inputs["frame"], inputs["rows"], inputs["mine"], inputs["names"], inputs["pilot"]
@@ -903,6 +916,7 @@ def load_from(inputs) -> Place:
                 place.stubs.append((k, STEP[d], way, other))
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     spot_ways(place, records, hidden, index)
+    place.pits = pits.pits_of(rooms, lines_by_room(place), {k for k, *_ in place.vertical}, pilot.get("pits", {}))
     joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
     shell = [r for r in rooms.values() if r.shell]

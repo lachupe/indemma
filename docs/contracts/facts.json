@@ -19531,6 +19531,26 @@
    "state": "open"
   },
   {
+   "id": "cave.pit",
+   "sees": "where a pit is sunk in a cave room's floor, how wide and how deep: its steep sides, its broken rim, the floor below and the walk kept round it",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Place.pits, set by bake/cave_shell/pits.py pits_of; what stands in the room reads the drawn floor",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/formations.py",
+    "bake/cave_shell/mesh.py:floor_field"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_pits.py"
+   ],
+   "drawn_check": "tests/test_cave_pits.py (the built floor of a pit is measured: its depth, its sides, its broken rim and the whole walk round it)",
+   "ticket": "FEAT.776",
+   "state": "open"
+  },
+  {
    "id": "way.support",
    "sees": "the timber posts and beam pieces that hold a cave shell's framed opening, the pieces its people's row chooses, and when hidden rock hides them",
    "stage": "cave shell",

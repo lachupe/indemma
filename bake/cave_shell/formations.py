@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from bake.cave_shell import mesh
+from bake.cave_shell import mesh, pits
 from bake.cave_shell.field import segment
 from bake.cave_shell.query import STAND, WAY_HALF
 
@@ -105,7 +105,7 @@ class RoomGrid:
         for o in f.members:
             off = np.minimum(off, np.hypot(self.X - o.centre[0], self.Y - o.centre[1]) - STAND)
         self.model_clearance = model_clearance(mesh.floor_model_boxes(f), self.X, self.Y)
-        self.off = off
+        self.off = np.minimum(off, pits.off(f, self.X, self.Y))
         self.floor = mesh.floor_field(f, self.X, self.Y, -self.depth, mesh.SEED) - r.floor
         base = mesh.heights(f, self.X, self.Y)[1]
         self.roof = mesh.roof_field(f, self.X, self.Y, -self.depth, base, mesh.SEED) - r.floor

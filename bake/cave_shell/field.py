@@ -24,10 +24,10 @@ from dataclasses import dataclass
 import numpy as np
 
 from bake.land import face_line
-from bake.cave_shell import outline
+from bake.cave_shell import outline, pits
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
-from bake.cave_shell.space import PLAN_MOST
+from bake.cave_shell.space import PLAN_MOST, WALK_CLEAR
 from bake.cave_shell.ways import SEAT_CLEAR
 from bake.side_pieces.shell_rock import EDGE_OUT, MASSIF_GROW
 from bake.shared.cave_way_size import WAY_NARROW
@@ -97,7 +97,6 @@ MELT_WIDE = 3.5
 BLOCK_RADIUS = 5.5              # the hollow at the middle of four rooms joined all round
 RIB_HALF = 0.8                  # half a rock rib's thickness
 WAY_ROOM_IN = 0.5      # units a room with a way up or down keeps its hollow in from its sides
-WALK_CLEAR = 1.3       # units of hollow always kept either side of a walking line
 CLEAR_FROM, CLEAR_TO = 0.8, 3.6  # units off a walking line: no wander at the first, the whole at the second
 CUT_BLEND = 2.0                 # units in from a hidden way's patch's edges over which its cut eases out to the tiles' field (StoreyField)
 STUB_PAST = 1.2                 # units a way out reaches past the room's side, ended flat (behind the frame or kit wall it meets)
@@ -217,6 +216,13 @@ def melted(d, rows, melts):
     """`d` with each of `rows` melted in, one after the other (smin()), each by its own of `melts`."""
     for row, melt in zip(rows, melts):
         d = smin(d, row, melt)
+    return d
+
+
+def melted_near(d, rows, melt):
+    """melted() that leaves every point past `melt` of a row's shape exactly as it was: what is opened in one room never stirs another's rock."""
+    for row in rows:
+        d = np.where(row - d < melt, smin(d, row, melt), d)
     return d
 
 
@@ -805,6 +811,7 @@ class Shapes:
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
         self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
         self.over = rects([outline_row(*box) for box in [*f.place.open_over(f.storey), *f.void_ledges]])
+        self.pits = columns(pits.hollows(f), 3)
         self.built = rects([(*r.centre, *r.half, 0.01) for r in f.built])
         self.open = rects([(*o.centre, *o.half, OPEN_CORNER) for o in f.open])
         self.neck_sides = segments([side for side, _windows, _half in f.necks])
@@ -1045,6 +1052,7 @@ class StoreyField:
         d = melted(d, ring_rows(shapes.blocks, qx, qy), [MELT_WIDE] * len(self.blocks))
         d = melted(d, rect_rows(shapes.seats, x, y), [MELT_WIDE] * len(self.kept_seats))
         d = melted(d, rect_rows(shapes.collars, x, y), [MELT_WIDE] * len(self.collars))
+        d = melted_near(d, ring_rows(shapes.pits, x, y), MELT_WIDE)
         d = np.minimum(d, nearest(rect_rows, shapes.over, x, y))
         d = np.minimum(d, nearest(rect_rows, shapes.vaults, qx, qy))
         far = self.vast(x, y, fade)

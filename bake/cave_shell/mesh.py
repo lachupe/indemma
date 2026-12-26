@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
-from bake.cave_shell import aprons, brows, field as fields, joins, outline, rooms, untangle
+from bake.cave_shell import aprons, brows, field as fields, joins, outline, pits, rooms, untangle
 from bake.shared.noise import value_noise
 
 BAND_ROWS = 7
@@ -423,7 +423,7 @@ def floor_field(f, X, Y, CF, seed):
     tunnel, across, bowl = tunnel_section(f, X, Y, CF)
     ground = base + FLOOR_OVER + free * (1.0 - tunnel) * (roll + foot + mounds + aprons.height(f, X, Y)) \
         + level * tunnel * bowl * (1.0 - across) ** 2
-    return out_of_water(f, X, Y, water_bed(f, X, Y, ground))
+    return pits.sunk(f, X, Y, out_of_water(f, X, Y, water_bed(f, X, Y, ground)))
 
 
 def out_of_water(f, X, Y, ground):
@@ -1683,7 +1683,7 @@ def build(f, seed=SEED):
     # Under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat and dark.
     # Under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow.
     bed = grid_mesh(CX[::2, ::2], CY[::2, ::2], water_bed(f, CX, CY, floor)[::2, ::2] - BED_UNDER,
-                    ((CF > -BED_INTO) & (M < -GRID) & ~built)[::2, ::2], True)
+                    ((CF > -BED_INTO) & (M < -GRID) & ~built & (pits.off(f, CX, CY) > 0.0))[::2, ::2], True)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
     return shaded(parts)
@@ -1693,10 +1693,10 @@ FINE_NEAR, FINE_EDGE, FINE_PASSES = 1.2, 0.4, 3
 
 
 def finer(f, pts, tri, cell, ids, loops):
-    """The storey's plan mesh cut finer round each framed opening (fields.crowns()): the rock over it rises within LINTEL_IN, which the grid
-    of GRID alone smeared over a whole cell, a slanting edge either side of every opening. The line's own points, already softened
-    (`loops`), are cut with it."""
-    boxes = [box for box, _height in getattr(f, "crowns", [])]
+    """The storey's plan mesh cut finer over each pit (pits.py) and round each framed opening (fields.crowns()): the rock over it rises within
+    LINTEL_IN, which the grid of GRID alone smeared over a whole cell, a slanting edge either side of every opening. The line's own
+    points, already softened (`loops`), are cut with it."""
+    boxes = [box for box, _height in getattr(f, "crowns", [])] + pits.boxes(f)
     if not boxes or not len(tri):
         return pts, tri, cell, ids, loops
     soft = pts.copy()

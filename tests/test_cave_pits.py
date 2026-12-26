@@ -1,0 +1,89 @@
+import os
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.cave_shell import formations, mesh, pits, rooms, space, step  # noqa: E402
+from bake.cave_shell.field import StoreyField  # noqa: E402
+from tests.test_cave_shell import place, room  # noqa: E402
+
+AT, RADIUS, DEPTH = (0.0, -3.9), 2.4, 3.0
+TOLD = {"1": {"at": AT, "radius": RADIUS, "depth": DEPTH}}
+
+
+def dug(told=TOLD, climbs=(), chamber=False):
+    p = place([room(1, 10, 10, chamber=chamber), room(2, 11, 10), room(3, 10, 11)], [("1", "2"), ("1", "3")])
+    p.pits = pits.pits_of(p.rooms, rooms.lines_by_room(p), climbs, told)
+    return p
+
+
+def ring(pit, radius):
+    turn = np.linspace(0.0, 2.0 * np.pi, 96, endpoint=False)
+    return pit.x + radius * np.cos(turn), pit.y + radius * np.sin(turn)
+
+
+def ground(f, x, y):
+    return mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+
+
+class Pits(unittest.TestCase):
+    def test_the_floor_falls_to_the_pits_own_inside_a_steep_side(self):
+        p = dug()
+        f, pit = StoreyField(p, 0), p.pits[0]
+        for radius in (0.0, RADIUS - pits.ROUGH - pits.SIDE_RUN - 0.01):
+            low = ground(f, *ring(pit, radius))
+            self.assertLess(float(np.abs(low + DEPTH).max()), pits.ROUGH)
+
+    def test_the_walk_round_a_pit_is_hollow_and_keeps_its_floor(self):
+        p, plain = dug(), dug({})
+        f, before, pit = StoreyField(p, 0), StoreyField(plain, 0), p.pits[0]
+        for radius in np.linspace(RADIUS, RADIUS + space.WALK_CLEAR - 0.05, 6):
+            x, y = ring(pit, radius)
+            self.assertTrue((f(x, y) < 0.0).all())
+            self.assertGreater(float(ground(f, x, y).min()), -0.05)
+        for line in f.lines:
+            x, y = np.linspace(line[0], line[2], 40), np.linspace(line[1], line[3], 40)
+            np.testing.assert_allclose(ground(f, x, y), ground(before, x, y), atol=0.1)
+
+    def test_the_rim_is_broken(self):
+        p = dug()
+        f, pit = StoreyField(p, 0), p.pits[0]
+        self.assertGreater(float(np.ptp(ground(f, *ring(pit, RADIUS - 0.5)))), DEPTH * 0.2)
+
+    def test_the_rock_stays_whole_and_no_bed_lies_over_the_pit(self):
+        p = dug()
+        f, pit = StoreyField(p, 0), p.pits[0]
+        parts = step.storey_parts(f, p, 0)
+        self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
+        v, _n, _tri = parts["floor"]
+        self.assertLess(float(v[:, 1].min()), pits.ROUGH - DEPTH)
+        v, _n, tri = parts["bed"]
+        mid = v[tri].mean(axis=1)
+        self.assertGreater(float(pit.off(mid[:, 0], -mid[:, 2]).min()), 0.0)
+
+    def test_a_room_away_from_the_pit_is_drawn_as_it_was(self):
+        x, y = np.meshgrid(np.arange(168.0, 184.0, 0.5), np.arange(180.0, 184.0, 0.5))
+        new, old = StoreyField(dug(), 0), StoreyField(dug({}), 0)
+        np.testing.assert_array_equal(new(x, y), old(x, y))
+        np.testing.assert_array_equal(ground(new, x, y), ground(old, x, y))
+
+    def test_nothing_grows_on_a_pits_rim(self):
+        p = dug(chamber=True)
+        f, pit = StoreyField(p, 0), p.pits[0]
+        r = p.rooms["1"]
+        for piece in formations.room_pieces(f, r):
+            kind = (formations.KINDS + [formations.STONE, formations.RIM])[formations.INDEX[piece["kind"]]]
+            if kind.place != "ceiling":
+                self.assertGreater(float(pit.off(r.centre[0] + piece["x"], r.centre[1] - piece["z"])), 0.0)
+
+    def test_a_pit_that_breaks_its_room_or_the_walk_is_refused(self):
+        for changed in ({"at": (0.0, 0.0)}, {"at": (3.0, 0.0)}, {"at": (0.0, -5.0)}, {"radius": 1.0}, {"depth": 0.0}):
+            self.assertRaises(ValueError, dug, {"1": {**TOLD["1"], **changed}})
+        self.assertRaises(ValueError, dug, TOLD, {"1"})
+        self.assertEqual(dug({"77": TOLD["1"]}).pits, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
