@@ -441,13 +441,6 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     socket_rows = (socket_doc.get("sockets") or {}).get("list") or []
     held_beds = socket_fit.hold_beds(socket_rows, fine, meta["box"]["west"], meta["box"]["north"], pf.FINE, mouth_wet, open_strips)
     channels.hold(fine)
-    # FIX.1773: the closed sides' banks' backs again on the final land (bank_backs.py): the steps since the banks may have lowered the land behind one
-    from bake.water import bank_backs
-    backs = bank_backs.raise_backs(fine, meta["box"], surface_doc["plates"], doc, level_of,
-                                   [r["core"] for rid, r in world.load("heights.json")["rooms"].items() if r.get("core") and rid not in doc["rooms"]],
-                                   bank_backs.exit_sides((inputs or {}).get("map")), final > 0, firm | faces.mask | guard.mask | channels.mask)
-    print("planes and faces: closed sides' banks backed: %d points, %d sides lacked it, %d stopped at a middle or an exit's line" % (
-        backs["points"], backs["sides"], len(backs["stopped"])), flush=True)
     if held_beds:
         print("planes and faces: the AWAY gems' beds held at their levels: %s" % ", ".join("%s %d" % kv for kv in sorted(held_beds.items())), flush=True)
     socket_fails = socket_fit.post(socket_rows, side_land.Fine(fine, meta["box"]["west"], meta["box"]["north"]).at,
@@ -477,6 +470,6 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     if store is not None:
         print("planes and faces: join pieces (%s): %s" % (store, ", ".join("%s %s" % (name, p.done()) for name, p in opened)), flush=True)
     print("planes and faces:" + clock.line("join (steps between reaches, sheet beds, pits, doors, banks, land, decks, water verdicts)"), flush=True)
-    return {"steps_added": dict(added), "sheet_bed_lowered": lowered, "pits": pit_report, "banks": {k: v for k, v in bank_report.items() if k != "cells"}, "doors": door_report, "mouth_land": mouths_report, "mouths_held": dict(guard.restored), "faces_held": dict(faces.restored), "land_under_decks": under_decks, "walked_beds_raised": walked_raised, "bank_backs": backs, "side_land": {k: v for k, v in land_report.items() if k not in ("still_steep", "steep_pairs")},
+    return {"steps_added": dict(added), "sheet_bed_lowered": lowered, "pits": pit_report, "banks": {k: v for k, v in bank_report.items() if k != "cells"}, "doors": door_report, "mouth_land": mouths_report, "mouths_held": dict(guard.restored), "faces_held": dict(faces.restored), "land_under_decks": under_decks, "walked_beds_raised": walked_raised, "side_land": {k: v for k, v in land_report.items() if k not in ("still_steep", "steep_pairs")},
             "socket_fails": [[g, f["rule"], f["room"], f["detail"]] for g, f in socket_fails],
             "closed_side_banks": None if banks is None else {k: (v if k != "banked" else len(v)) for k, v in banks.items()}}
