@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "whole-map count before and after, red test first", "visual": "the capture rooms look right"}
+topic_plan: "self"
+fast_check: "the named tests"
+deep_check: "landing gate"
 ---
 
 # FIX.1894 — A way drawn by a model without a leaf looks open when it is shut
