@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "whole-map count of rooms that name a lying tree and draw none"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "prop_footprint_smoke"
 ---
 
 # FIX.1779 — 58 rooms outside burned land name a lying tree in their words and draw none
