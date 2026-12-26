@@ -16,7 +16,7 @@ branch: "fix/1708b-cobwebs-hang-1225"
 worktree: "mume3d-bf-1708"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1708", "branch": "fix/1708b-cobwebs-hang-1225", "started": "2026-12-25T13:04:35Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "10007a8bd531", "verdict": "hold", "check": ["cobweb_holds_smoke"], "remaining": "webs on the rock of hidden ways; webs left in the air where the near wall is cut away for the camera", "source": "storage/topics/bugfixing-1224b/review-independent-1708c.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "fb5c17742413", "verdict": "land", "check": ["cobweb_holds_smoke"], "remaining": "Webs at a wall cut away for the camera are on their own branch fix/1708c-cut-with-the-rock-1226; the smaller web for 19 rooms is FIX.1755. Needs the bake.", "source": "storage/topics/bugfixing-1224b/review-independent-1708c.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1708 — Cobwebs hang in the open in the middle of a room, with nothing to hang from (An Ancient Cellar 9204)
@@ -86,4 +86,17 @@ Pictures of 43eeaf4596 opened by the main session (storage/rented/results/tmp-17
 - remaining: webs on the rock of hidden ways; webs left in the air where the near wall is cut away for the camera
 - source: storage/topics/bugfixing-1224b/review-independent-1708c.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-26 · fb5c17742413 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: fb5c17742413
+- verdict: land
+- check: cobweb_holds_smoke
+- remaining: Webs at a wall cut away for the camera are on their own branch fix/1708c-cut-with-the-rock-1226; the smaller web for 19 rooms is FIX.1755. Needs the bake.
+- source: storage/topics/bugfixing-1224b/review-independent-1708c.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
