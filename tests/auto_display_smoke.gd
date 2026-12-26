@@ -25,15 +25,16 @@ func run() -> void:
 
 func check_settlement_on_its_way() -> void:
 	var map := MapCatalogue.new()
-	var cells: Dictionary[String, Vector3i] = {"1": Vector3i(0, 0, 0), "2": Vector3i(1, 0, 0), "3": Vector3i(1, 1, 0),
-		"4": Vector3i(1, 2, 0), "5": Vector3i(1, 3, 0), "6": Vector3i(1, 0, 1), "7": Vector3i(1, -1, 0)}
+	var cells: Dictionary[String, Vector3i] = {"1": Vector3i(0, 0, 0), "2": Vector3i(1, 0, 0), "3": Vector3i(5, 0, 0),
+		"4": Vector3i(5, 1, 0), "5": Vector3i(5, 2, 0), "6": Vector3i(1, 0, 1), "9": Vector3i(5, 3, 0), "7": Vector3i(1, -1, 0),
+		"8": Vector3i(1, 2, 0)}
 	for id: String in cells:
 		map.index_room({"room_id": id, "server_id": str(7000 + int(id)), "name": "Room " + id,
 			"map_position_enu": [cells[id].x, cells[id].y, cells[id].z], "fields": {"terrain": ["ROAD"]}, "exits": {}})
-	for way: Array in [["1", "east", "2"], ["2", "north", "3"], ["3", "north", "4"], ["4", "north", "5"], ["2", "up", "6"]]:
+	for way: Array in [["1", "east", "2"], ["2", "east", "3"], ["3", "north", "4"], ["4", "north", "5"], ["5", "north", "9"], ["2", "up", "6"], ["1", "north", "8"]]:
 		for turn: Array in [[way[0], way[1], way[2]], [way[2], MapPresentation.opposite(way[1]), way[0]]]:
 			map.room_table.set_exit(turn[0], turn[1], {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [turn[2]]})
-	var spaces: Dictionary = {"space:test:village": {"rooms": ["2", "3", "4", "5", "6"], "front": "1 east", "icon": "village",
+	var spaces: Dictionary = {"space:test:village": {"rooms": ["2", "3", "4", "5", "6", "9"], "front": "1 east", "icon": "village",
 		"origin": "hand"}}
 	var file: String = "user://auto-display-%d.json" % OS.get_process_id()
 	AtomicFile.write_text(file, JSON.stringify(SpaceFixture.file(spaces)))
