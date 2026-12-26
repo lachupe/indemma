@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found
+
+While checking where orc mobs are recorded (26 December): data/mobs/room_mobs.json holds about 80 names of the form 'Name the Elf / Dwarf / Orc' in about 130 rooms, nearly all with source line, a few contents or reading. None is in data/mobs/mobs.json. They read as player characters who stood there when the room's contents were saved. tools/room_mobs.gd says it leaves players out; the rule misses this form. Effect: Mobs where they belong draws them as residents, and shipped data names players. Root to find: how the tool tells a player's line from a mob's. Mobs whose name has the same form ('X the shaman') must stay: judge by the race word and the mob database.
