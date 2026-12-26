@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 from bake.inputs.instance_types import TYPES
 from bake.inputs.reading_rows import reading_refused
@@ -103,6 +104,7 @@ def _inputs():
 
 INPUTS = _inputs()
 RECORD = os.path.join(PROJECT, "data", "world", PEOPLE_FILE)
+_NAMED_PEOPLE = re.compile(r'name the people \("([^"]+)"\)')
 
 
 class PeopleStale(RuntimeError):
@@ -145,10 +147,28 @@ def size_as(people, doc=None):
     return people if "k" in row else str(row.get("size_as") or doc["default"])
 
 
-def _own_words(entry, site=""):
+def _word_in_room(entry, room):
+    if room is None:
+        return True
+    desc = str(room.get("desc") or room.get("description") or "")
+    if not desc:
+        return True
+    mat = entry.get("materials") if isinstance(entry, dict) else None
+    evidence = str((mat or {}).get("evidence") or "") + " " + str(entry.get("note") or "")
+    hit = _NAMED_PEOPLE.search(evidence)
+    if not hit:
+        return True
+    word = hit.group(1).strip()
+    text = (str(room.get("name") or "") + " " + desc).lower()
+    return bool(re.search(r"\b" + re.escape(word.lower()) + r"\b", text))
+
+
+def _own_words(entry, site="", room=None):
     """A place_culture entry's culture where the room's own words named it (how.culture "desc"), else ""; also "" where the site reading names a
     people sized as that very one (Beorning houses under "mannish"): the site's word is the closer one."""
     if not isinstance(entry, dict) or not isinstance(entry.get("materials"), dict):
+        return ""
+    if not _word_in_room(entry, room):
         return ""
     how = entry["materials"].get("how")
     said = _culture(entry) if isinstance(how, dict) and how.get("culture") == "desc" else ""
@@ -309,7 +329,7 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
                 ("room reading", _culture(rooms_of("data/overlays/readings_materials.json").get(key))
                  or _culture(rooms_of(INPUTS[2]).get(key))),
                 ("site hand", site_hand.get(key, "")),
-                ("room words", _own_words(rooms_of("data/overlays/place_culture.json").get(key), site_read.get(key, ""))),
+                ("room words", _own_words(rooms_of("data/overlays/place_culture.json").get(key), site_read.get(key, ""), room)),
                 ("site", site_read.get(key, "")),
                 ("spread", _culture(rooms_of("data/overlays/place_culture.json").get(key))),
                 ("area", _culture(areas.get(area))),

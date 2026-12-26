@@ -105,6 +105,22 @@ class Owner(unittest.TestCase):
                 "data/overlays/place_culture.json": {"rooms": {"mume:1": words, "mume:2": words}}}
         self.assertEqual(people(mm, docs)["ids"], {"1": "beorning", "2": "mannish"})
 
+    def test_a_contents_only_people_word_does_not_override_the_site(self):
+        mm = {
+            1: dict(room("", "1"), name="A Living Room", desc="Part of the iron hull of a stove reaches into this room.", contents="An elven farmer stands here partially hunched over."),
+            2: dict(room("", "2"), name="An Elven Chamber", desc="Graceful elven arches curve over the hearth."),
+        }
+        entry = {
+            "culture": "elven",
+            "materials": {"culture": "elven", "evidence": 'place_culture: built by elven (guess) ""; the room\'s own words name the people ("elven")', "how": {"culture": "desc"}},
+            "note": 'reading: the room\'s own words name the people ("elven")',
+        }
+        docs = {"data/overlays/readings_instances.json": {"rows": {"space:x": reading("farm", "mannish", ["mume:1", "mume:2"])}},
+                "data/overlays/place_culture.json": {"rooms": {"mume:1": entry, "mume:2": entry}}}
+        got = people(mm, docs)
+        self.assertEqual(got["ids"], {"1": "mannish", "2": "elven"})
+        self.assertEqual(got["by"], {"mume:1": "site", "mume:2": "room words"})
+
     def test_a_site_of_a_people_with_sizes_of_its_own_never_silences_the_rooms_word(self):
         words = {"materials": {"culture": "mannish", "how": {"culture": "desc"}}}
         for site in ("elven", "dunedain", "dunland", "nobody-knows", ""):

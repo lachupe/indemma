@@ -17844,6 +17844,227 @@
 			"kit": "harlond-h3-1226",
 			"item": 7,
 			"what": "iron-banded vertical pale-timber ship mast shaft spanning deck for Below Decks (95615)"
+		},
+		"farmhouse_stove_hull": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/stove-hull.glb",
+			"width": 1.52,
+			"depth": 1.06,
+			"height": 1.85,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 1,
+			"what": "protruding riveted black cast-iron stove hull with drying rail and wool clothes for Living Room (1361)"
+		},
+		"farmhouse_rocking_chair": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/rocking-chair.glb",
+			"width": 0.74,
+			"depth": 0.86,
+			"height": 1.15,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 2,
+			"what": "large wooden rocking chair with cushion facing the stove hull for Living Room (1361)"
+		},
+		"farmhouse_dining_set": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/dining-set.glb",
+			"width": 2.92,
+			"depth": 2.32,
+			"height": 1.0,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 3,
+			"what": "small oaken farmhouse table with three matching chairs by the north window for Living Room (1361)"
+		},
+		"farmhouse_keepsake_shelves": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/farmhouse_havens/keepsake-shelves.glb",
+			"width": 2.74,
+			"depth": 0.6,
+			"height": 2.2,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 4,
+			"what": "tall oak shelves filled with pottery jugs and keepsakes along the east wall for Living Room (1361)"
+		},
+		"farmhouse_kitchen_stove": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/kitchen-stove.glb",
+			"width": 1.56,
+			"depth": 0.98,
+			"height": 2.08,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 5,
+			"what": "black cast-iron kitchen stove with kettle, pot and flue matching living-room hull for Kitchen (108320)"
+		},
+		"farmhouse_firewood_pile": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/firewood-pile.glb",
+			"width": 1.54,
+			"depth": 0.72,
+			"height": 0.86,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 6,
+			"what": "stacked split firewood chunks in wooden crib beside the stove for Kitchen (108320)"
+		},
+		"farmhouse_hewn_worktop": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/hewn-worktop.glb",
+			"width": 2.36,
+			"depth": 0.88,
+			"height": 1.01,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 7,
+			"what": "hewn flat rock work surface below the east window with chopping board and bowl for Kitchen (108320)"
+		},
+		"farmhouse_larder_barrels": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/larder-barrels.glb",
+			"width": 2.04,
+			"depth": 0.72,
+			"height": 1.18,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 8,
+			"what": "preservative barrels and heavy clay jars along the south wall for Kitchen (108320)"
+		},
+		"farmhouse_hall_rug": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/hall-rug.glb",
+			"width": 1.56,
+			"depth": 4.2,
+			"height": 0.048,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 9,
+			"what": "worn woven hallway runner rug on wooden planks for Entranceway (1385)"
+		},
+		"farmhouse_entry_cupboard": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/entry-cupboard.glb",
+			"width": 1.84,
+			"depth": 0.64,
+			"height": 1.35,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 10,
+			"what": "small wooden cupboard with lit red candle and dirty shoes beside it for Entranceway (1385)",
+			"keep_emission": true
+		},
+		"farmhouse_coat_hooks": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/farmhouse_havens/coat-hooks.glb",
+			"width": 1.84,
+			"depth": 0.23,
+			"height": 0.98,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 11,
+			"what": "oak peg rail holding three rugged jackets on the south wall for Entranceway (1385)"
+		},
+		"farmhouse_carved_steps": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/carved-steps.glb",
+			"width": 2.52,
+			"depth": 1.9,
+			"height": 0.22,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 12,
+			"what": "two carved rock steps descending from the east doorway for Storage Room (1386)"
+		},
+		"farmhouse_cellar_stores": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/cellar-stores.glb",
+			"width": 2.2,
+			"depth": 1.16,
+			"height": 1.38,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 13,
+			"what": "large cold-storage barrels and lidded box for Storage Room (1386)"
+		},
+		"farmhouse_cellar_crates": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/cellar-crates.glb",
+			"width": 1.96,
+			"depth": 0.88,
+			"height": 1.24,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 14,
+			"what": "stacked slatted root-vegetable crates and curing keg for Storage Room (1386)"
+		},
+		"farmhouse_master_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/master-bed.glb",
+			"width": 2.22,
+			"depth": 2.48,
+			"height": 1.28,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 15,
+			"what": "large solid oak bed covered in warm sheep-wool blankets for Master Bedroom (1387)"
+		},
+		"farmhouse_animal_hide_rug": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/animal-hide-rug.glb",
+			"width": 2.12,
+			"depth": 2.4,
+			"height": 0.044,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 16,
+			"what": "large brown animal-skin rug on the wooden floor for Master Bedroom (1387)"
+		},
+		"farmhouse_window_chest": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/window-chest.glb",
+			"width": 1.32,
+			"depth": 0.68,
+			"height": 1.05,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 17,
+			"what": "country wooden chest of drawers beside the west window for Master Bedroom (1387)"
+		},
+		"farmhouse_flower_cowhorn": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/farmhouse_havens/flower-cowhorn.glb",
+			"width": 0.988,
+			"depth": 0.318,
+			"height": 0.48,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 18,
+			"what": "mounted cowhorn stuffed with dried wildflowers above the east doorway for Master Bedroom (1387)"
+		},
+		"farmhouse_straw_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/straw-bed.glb",
+			"width": 2.16,
+			"depth": 1.26,
+			"height": 0.44,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 19,
+			"what": "bushels of straw partially covered by a patched blanket by the south wall for Plain Bedroom (1388)"
+		},
+		"farmhouse_rickety_chair": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/farmhouse_havens/rickety-chair.glb",
+			"width": 0.46,
+			"depth": 0.47,
+			"height": 0.88,
+			"centre": false,
+			"kit": "farmhouse-havens-1226",
+			"item": 20,
+			"what": "frail crooked wooden chair beside the makeshift straw bed for Plain Bedroom (1388)"
 		}
 	}
 }

@@ -36,6 +36,18 @@
 			"wall_kits_by_side": {"north": "finish_mould", "east": "finish_mould", "south": "finish_mould", "west": "finish_mould"}
 		},
 		"mume:13511193": {"wall_kit": "havens_guard", "note": "FEAT.633: enclosed Observation Post 1709, \"Narrow slits in the wall allow the elven guards to see\"."},
+		"mume:12812909": {
+			"note": "FEAT.633 (Road-to-Havens farmhouse 1388, 2026-12-26): \"There are no windows in this room, nor is there a light source\". Undo: drop wall_kit.",
+			"wall_kit": "bree_board_blind"
+		},
+		"mume:6230369": {
+			"note": "FEAT.633 (Road-to-Havens farmhouse 1385, 2026-12-26): interior hallway with no windows named. Undo: drop wall_kit.",
+			"wall_kit": "bree_board_blind"
+		},
+		"mm:1386": {
+			"note": "FEAT.633 (Road-to-Havens farmhouse 1386, 2026-12-26): cold sunken storage room with no windows named. Undo: drop wall_kit.",
+			"wall_kit": "bree_board_blind"
+		},
 		"mm:100782": {
 			"position": {"at": [208.0, -85.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -114.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
