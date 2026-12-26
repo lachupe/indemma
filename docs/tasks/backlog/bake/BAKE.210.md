@@ -12,10 +12,10 @@ fast_check: "tests/test_far_levels.py and tests/test_land_drawn.py"
 deep_check: "Step 8f cold on the whole map, old and new code on one store copy with no package running, the four files compared by sha256"
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Bake", "Performance height reduction", "af654083-97a6-5dbc-ba28-41be259894a9"]
 stage: "in-progress"
-branch: "perf/209-recovery-1226@e0c0c2e57d"
+branch: "perf/209-recovery-1226@859e050d67"
 worktree: "mume3d-perf209-recovery"
-stage_note: "Combined branch agreed with Bake (843dd2c98adf). Recovery tested, final gate queued. Replaces 410ad502d0 and c7aa4855df. Needs a package bake."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf209-recovery", "branch": "perf/209-recovery-1226@e0c0c2e57d", "started": "2026-12-26T08:27:31Z"}
+stage_note: "Both reviewed at 859e050d67. Two timing-dependent tests corrected. 113 tests passed. Final gate running. Package bake pending."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf209-recovery", "branch": "perf/209-recovery-1226@859e050d67", "started": "2026-12-26T08:40:23Z"}
 ---
 
 # BAKE.210 — Far view: Godot loads and draws a near tile in less time
