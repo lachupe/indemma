@@ -67,12 +67,17 @@ static func _build(job: Dictionary) -> bool:
 	mesh.set_meta(&"source_path", source)
 	mesh.set_meta(&"source_box", original.get_aabb())
 	mesh.set_meta(&"bark_surface", 0)
-	mesh.set_meta(&"level_pixels", PackedFloat32Array(NatureMeshes.LEVEL_PIXELS.slice(0, KEYS.size())))
+	var sizes: Array[float] = NatureMeshes.LEVEL_PIXELS.slice(0, NatureMeshes.TreeFoliage.LEVELS)
+	mesh.set_meta(&"level_pixels", PackedFloat32Array(sizes))
 	mesh.set_meta(&"level_indices", levels)
 	var path := OUT + source.get_file().get_basename() + ".res"
 	var error := ResourceSaver.save(mesh, path)
 	if error != OK:
 		push_error("Cannot save %s (%s)" % [path, error_string(error)])
+		return false
+	var saved := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as ArrayMesh
+	if not NatureMeshes.TreeFoliage.fits(saved, original, source, sizes):
+		push_error("Saved crown does not match the runtime geometry contract for %s" % source)
 		return false
 	print("Built ", path)
 	return true

@@ -5,7 +5,7 @@ const FILE: String = "res://assets/props/leaf-crowns/%s.res"
 const MODELS: Array[String] = [
 	"Orchard_Apple_Tree_A", "Orchard_Apple_Tree_B", "Orchard_Apple_Tree_C", "Tree_Broad_Oak",
 	"Tree_Ancient_Giant", "Tree_Ash", "Tree_Beech", "Tree_Birch", "Tree_Elm", "Tree_Fir",
-	"Tree_Holly", "mallorn-tree", "Tree_Mirkwood_Oak", "Tree_Pine", "Tree_Slender_Poplar",
+	"Tree_Holly", "Tree_Mirkwood_Oak", "Tree_Pine", "Tree_Slender_Poplar",
 	"Tree_Willow", "Tree_Yew", "Tree_Young_Broadleaf", "Tree_Young_Fir",
 ]
 const WOOD: int = 0

@@ -22,7 +22,6 @@ SPECIES = {
     "elm": "Tree_Elm",
     "fir": "Tree_Fir",
     "holly": "Tree_Holly",
-    "mallorn": "mallorn-tree",
     "mirkwood": "Tree_Mirkwood_Oak",
     "pine": "Tree_Pine",
     "poplar": "Tree_Slender_Poplar",
@@ -61,8 +60,6 @@ def prepare(folder, keys):
     atlases = {}
     for key in keys:
         stem = SPECIES[key]
-        if key == "mallorn":
-            raise ValueError("mallorn needs a distinct two-material distant level")
         entry, = [e for e in pieces.values() if Path(e.get("path", "")).stem == stem]
         source = entry["path"]
         near = folder / ("model" if key in RESTORE else key) / f"{key}.json"
