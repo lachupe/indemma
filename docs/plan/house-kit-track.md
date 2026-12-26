@@ -304,6 +304,9 @@ Dunland huts and hobbit smials: the kit builds only their insides, later (the us
 
 ## Topic acceptance
 
+- For each new or revisited place, use the [looksmaxing procedure](../../skills/map/indemma-looksmaxing/SKILL.md) to paint the approach and study key rooms. Save original images and prompts together under `readings/<place>-<date>/pictures/` in Indemma Knowledge. In `pictures.md` identify details supported by room descriptions, what could improve in play, and what the artist invented and should be left out. Check the result on the actual route (the user, 26 December 2026, FEAT.633).
+- From a known place, open its illustration and short description with **Place** beside **Zone**. Check the entrance and the interior refer to the same place. Keep room artwork and regional information available. Leaving the place, opening a different card or visiting an unmapped room must never show stale art or reveal an undiscovered route.
+
 - Inspect the final placed building across entry, cutaway, exit and return. Every occupied wall interval has one owner. The visible faces keep their own scale and materials. A retaining face cannot cover the inhabited side.
 - Terrain supports the full footprint and meets thresholds in the active instance. Bridge ends meet their roads while the span stays clear. Check real slopes and intentional level changes.
 - Preserve the Fornost entrance, existing routes, non-house structures and all unproved miniature sites. Keep the original representation until a whole replacement fits.
