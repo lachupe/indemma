@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the whole-map count is 0 or named"}
+topic_plan: "self"
+fast_check: "the named tests"
+deep_check: "landing gate"
 ---
 
 # FIX.1814 — 17 ways lead into a house whose front the layout does not know
