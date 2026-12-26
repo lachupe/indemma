@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Compare inherited and fresh application cache sizes and restart times with proof of equivalent coverage. No automatic purge or migration."}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "Fixture proves inherited and empty runs use separate application cache roots and never modify the original"
+deep_check: "Two launches per condition, identical build, device, route, settings and controlled driver cache. Record acceptance, file growth, misses, copy time, memory and replay."
 ---
 
 # PERF.231 — Measure retained Vulkan pipeline cache cost across updates in isolated copies
