@@ -502,6 +502,8 @@ func restore_chunk() -> void:
 		return
 	_keep_own_chunk()
 	_chunk_in_play = true
+	if TypedRead.num_of(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) < PipelineCacheSeal.NEVER_MB:
+		seal.closed_ms = int(seal.clock_ms.call())
 	PipelineCacheSeal.set_chunk(PipelineCacheSeal.NEVER_MB)
 	print("Pipeline cache: not written in play; once at the quit, if it grew.")
 
@@ -1301,6 +1303,8 @@ func view_opening(viewport: Viewport, device: bool = RenderingServer.get_renderi
 	_view_opened = true
 	if not begun and stage == Stage.OFF and device:
 		play.start()
+	if stage != Stage.AWAIT_VIEW or viewport == null or not holds_first_view():
+		restore_chunk()
 	if stage != Stage.AWAIT_VIEW:
 		return
 	if holds_first_view() and viewport != null:
@@ -1671,7 +1675,7 @@ func _advance(frame_ms: float) -> void:
 			elif _wait_frames >= 6:
 				stage = Stage.AWAIT_VIEW
 		Stage.SAVE:
-			if let_in_pressed or not seal.running():
+			if not seal.running():
 				_piece = ""
 				_wait_frames = 0
 				if _view_opened:
@@ -1830,7 +1834,8 @@ func _end_set() -> void:
 		stage = Stage.SAVE
 		_piece = "the pipeline cache's save"
 		seal.proves = true
-		_begin_seal(true)
+		restore_chunk()
+		_begin_seal()
 
 func _close() -> void:
 	_building = true
@@ -1863,8 +1868,7 @@ func _close() -> void:
 func cache_file() -> String:
 	return pipeline_cache_file if not pipeline_cache_file.is_empty() else PipelineCacheSeal.file_of(pipeline_cache_folder)
 
-func _begin_seal(grows: bool) -> void:
-	seal.grows = grows
+func _begin_seal() -> void:
 	seal.begin(cache_file())
 
 func _stamp_through() -> bool:
@@ -1897,7 +1901,7 @@ func keeps_compiled() -> bool:
 		_leaving_since_ms = now
 		seal.proves = true
 		if not seal.running():
-			_begin_seal(_stamp_owed)
+			_begin_seal()
 		seal.in_flight_ms = 0
 	if not seal.running():
 		return false
@@ -1921,11 +1925,12 @@ func _tick_seal() -> void:
 	if seal.bytes < 0:
 		print("Pipeline cache: no whole write seen after the ask, not counted as saved%s." % ("; no stamp" if held or _stamp_owed else ""))
 		return
-	var stamps: bool = _stamp_owed or (held and _later.is_empty() and _stamps_anew() and not sentinel_key.is_empty())
+	var stamps: bool = not capped and (_stamp_owed or held and _later.is_empty() and _stamps_anew() and not sentinel_key.is_empty())
 	if not stamps:
 		if held and seal.proven() and _notes():
 			pass_note.seal(_note_fields(), seal.bytes, cache_files)
-		print("Pipeline cache: saved, %.1f MB." % (seal.bytes / 1048576.0))
+		print("Pipeline cache: %s, %.1f MB." % ["nothing new since the last save" if seal.queued == PipelineCacheSeal.Queued.NONE else "saved",
+			seal.bytes / 1048576.0])
 		return
 	_stamp_owed = false
 	_stamp_saved = true
@@ -2026,6 +2031,8 @@ func let_in() -> void:
 	if not offers_let_in():
 		return
 	let_in_pressed = true
+	if stage == Stage.SAVE and seal.step == PipelineCacheSeal.Step.WAIT:
+		seal.step = PipelineCacheSeal.Step.IDLE
 	if _wait != null:
 		_wait.finish()
 	if not set_done:

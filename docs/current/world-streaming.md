@@ -448,11 +448,14 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   `rendering_device/pipeline_cache/save_chunk_size_mb`, several hundred MB on one write (PERF.225). On every adapter the
   chunk is 64 MB while the world is held (the project's setting; `--pipeline-cache-chunk` overrides it), never reached once
   the world has been shown, and small only for the one call with which `PipelineCacheSeal` asks for a save: after a held
-  pass, before the world is shown, and at the quit when pipelines were asked for since the last confirmed save. The held
-  save compiles one new pipeline so that there is always something to write. A save counts only when the file changed and
-  is whole; unconfirmed, it writes no stamp. The engine says nothing of whether the cache grew, and its counts include
-  cache hits, so a quit after pipelines were asked waits, out of sight, for up to 10 s of no write. A crash or a kill in
-  play loses the pipelines made since the world was shown, and a stamp a tail or a warm start still owes.
+  pass, before the world is shown, and at the quit when pipelines were asked for since the last confirmed save. LET ME IN
+  before that save has begun leaves it to the quit. With no pass or hold the chunk goes out of reach as the view opens.
+- Whether a save was queued is read from `WorkerThreadPool`'s task numbers, an internal of Godot 4.7.2: the seal takes a
+  number before and after its ask. Consecutive numbers: the engine queued no save, so the file already holds everything and
+  the wait ends at once. One between: that task is the save, done when the task is, whole or failed. Anything else, or a
+  save that may already be running (the chunk in reach, or an earlier save not done): the file is watched for up to 10 s of
+  quiet. A crash or a kill in play loses the pipelines made since the world was shown, and a stamp a tail or a warm start
+  still owes.
 - The twins (see-through and faded copies that play swaps onto standing pieces, and kept materials on guessed
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
@@ -470,7 +473,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A wait given up logs "gave up" and the kinds waited for,
   and no stamp is written. From 10 s on the loading line says what is waited for, or that nothing moves.
 - A quit (`keeps_compiled()`): the save is asked for as soon as the window is minimised, so it runs beside the other
-  closing work, and is waited for at most `LEAVE_WAIT_MS` = 10 s in all; only a write under way then is let finish, at most
+  closing work, and is waited for at most `LEAVE_WAIT_MS` = 10 s in all; only a save under way then is let finish, at most
   `LEAVE_MOST_MS` = 30 s. In the pass the pass stops, no stamp is written, and the next start goes on from the caches. A pipeline still compiling
   at that moment is lost. A crash or a kill keeps only what the engine saved by itself, every 64 MB, which a small cache never reaches.
 - The stamp also names, for every kind, what it was compiled from (`proven`: the kind and a hash of its shader's text with

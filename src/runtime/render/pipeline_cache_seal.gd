@@ -11,11 +11,15 @@ const VULKAN_MAGIC: int = 869
 const VULKAN_HEADER_BYTES: int = 48
 
 enum Step { IDLE, WAIT, TRIGGERED, SEALED }
+enum Queued { NONE, ONE, UNKNOWN }
 
 var file: String = ""
 var trigger: Callable = PipelineCacheSeal.make_pipeline
-var grow: Callable = PipelineCacheSeal.make_new_pipeline
-var grows: bool = false
+var mark: Callable = PipelineCacheSeal.number
+var queued: Queued = Queued.UNKNOWN
+var closed_ms: int = -IN_FLIGHT_MS
+var drain_ms: int = IN_FLIGHT_MS
+var _task: int = -1
 var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
 var in_flight_ms: int = IN_FLIGHT_MS
 var quiet_ms: int = QUIET_MS
@@ -58,30 +62,30 @@ static func cut_off(path: String) -> bool:
 static func written(path: String) -> bool:
 	return QuitExit.cache_state(path) in [QuitExit.CacheState.WHOLE, QuitExit.CacheState.LONG]
 
-static func make_pipeline() -> void:
-	_make("void main() {}")
+static func number() -> int:
+	var task: int = Workers.start(func() -> void: pass, null, true, "the pipeline cache's ask")
+	Workers.let_go(task)
+	return task
 
-static func make_new_pipeline() -> void:
-	var nonce: int = int(Time.get_unix_time_from_system() * 1000.0) & 0xffffffff
-	_make("layout(set = 0, binding = 0, std430) buffer Nonce { uint value; };\nvoid main() { value = %du; }" % nonce)
-
-static func _make(body: String) -> void:
+static func make_pipeline() -> bool:
 	var device: RenderingDevice = RenderingServer.get_rendering_device()
 	if device == null:
-		return
+		return false
 	var source := RDShaderSource.new()
 	source.language = RenderingDevice.SHADER_LANGUAGE_GLSL
-	source.source_compute = "#version 450\nlayout(local_size_x = 1) in;\n%s\n" % body
+	source.source_compute = "#version 450\nlayout(local_size_x = 1) in;\nvoid main() {}\n"
 	var spirv: RDShaderSPIRV = device.shader_compile_spirv_from_source(source)
 	if spirv == null or not spirv.compile_error_compute.is_empty():
-		return
+		return false
 	var shader: RID = device.shader_create_from_spirv(spirv, "PipelineCacheSeal")
 	if not shader.is_valid():
-		return
+		return false
 	var pipeline: RID = device.compute_pipeline_create(shader)
-	if pipeline.is_valid():
+	var made_one: bool = pipeline.is_valid()
+	if made_one:
 		device.free_rid(pipeline)
 	device.free_rid(shader)
+	return made_one
 
 func begin(path: String) -> void:
 	file = path
@@ -98,6 +102,8 @@ func running() -> bool:
 func writing() -> bool:
 	if step != Step.TRIGGERED:
 		return false
+	if queued == Queued.ONE:
+		return not Workers.is_done(_task)
 	var now_state: Array = state_of(file)
 	return now_state != _seen and (not written(file) or now_state != _last or int(clock_ms.call()) - _changed_ms < settle_ms)
 
@@ -111,12 +117,20 @@ func _ask(now: int) -> void:
 	_made_at_ask = int(made.call())
 	var held: float = TypedRead.num_of(ProjectSettings.get_setting(CHUNK_SETTING))
 	set_chunk(SAVE_NOW_MB)
-	if grows:
-		grow.call()
-	else:
-		trigger.call()
+	var saving: bool = held < NEVER_MB or now - closed_ms < drain_ms or _task >= 0 and not Workers.is_done(_task)
+	var before: int = int(mark.call())
+	var made_one: Variant = trigger.call()
+	var after: int = int(mark.call())
 	set_chunk(held)
-	_alone = state_of(file) == _seen and not cut_off(file)
+	_task = -1
+	queued = Queued.UNKNOWN
+	if not saving and not (made_one is bool and made_one == false):
+		if after == before + 1:
+			queued = Queued.NONE
+		elif after == before + 2:
+			queued = Queued.ONE
+			_task = before + 1
+	_alone = not saving
 	_asks += 1
 	_triggered_ms = int(clock_ms.call())
 	step = Step.TRIGGERED
@@ -139,14 +153,26 @@ func tick() -> bool:
 		_changed_ms = now
 		if int(now_state[0]) > 0 and written(file):
 			_saves += 1
-		return false
-	var saved: bool = now_state != _seen and now - _changed_ms >= settle_ms and written(file)
-	if not saved and now - maxi(_triggered_ms, _changed_ms) < quiet_ms:
-		return false
+		if queued == Queued.UNKNOWN:
+			return false
+	var whole: bool = written(file)
+	var confirmed: bool = false
+	match queued:
+		Queued.NONE:
+			confirmed = whole
+		Queued.ONE:
+			if not Workers.is_done(_task):
+				return false
+			confirmed = whole and now_state != _seen
+		Queued.UNKNOWN:
+			var saved: bool = now_state != _seen and now - _changed_ms >= settle_ms and whole
+			if not saved and now - maxi(_triggered_ms, _changed_ms) < quiet_ms:
+				return false
+			confirmed = _saves > 0 and whole
 	if proves and not _alone and _saves < 2 and _asks < 2:
 		_ask(now)
 		return false
-	bytes = int(now_state[0]) if _saves > 0 and written(file) else -1
+	bytes = int(now_state[0]) if confirmed else -1
 	step = Step.SEALED
 	if bytes > 0:
 		asked_at = _made_at_ask

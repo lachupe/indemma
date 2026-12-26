@@ -257,7 +257,7 @@ func clock_through() -> void:
 		await process_frame
 	check(not early, "while every worker is in one long run, through() is false")
 	for task: int in tasks:
-		WorkerThreadPool.wait_for_task_completion(task)
+		Workers.wait(task)
 	frames = 0
 	while not clock.through() and frames < 600:
 		await process_frame
@@ -374,7 +374,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var edited: Dictionary[String, String] = {}
 	var save := func() -> void:
 		saves[0] += 1
-		whole_cache.call_deferred(cache, 16 + saves[0])
+		queued_write(cache, 16 + saves[0], 0)
 	var make := func() -> ShaderWarmup:
 		var made := ShaderWarmup.new()
 		made.shipped_path = list
@@ -385,10 +385,10 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.pipeline_cache_folder = pipes
 		made.pipeline_cache_file = cache
 		made.seal.trigger = save
-		made.seal.grow = save
 		made.seal.in_flight_ms = 50
 		made.seal.quiet_ms = 200
 		made.seal.settle_ms = 0
+		made.seal.drain_ms = 0
 		made.cache_files = func() -> int: return files[0]
 		made.shader_text = func() -> String: return text[0]
 		made.shader_hashes = func() -> Dictionary: return hashes_of(list, text[0], edited)
@@ -453,6 +453,10 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	await updated_shader(make, list, stamp, edited, wanted)
 	await late_and_lost_saves(make, stamp, cache)
 	await quit_gives_up(make, stamp, cache)
+	await let_in_during_save(make, stamp, cache, saves)
+	await capped_tail(make, stamp, files)
+	await seal_facts(cache)
+	warm_up_off()
 	await cut_short(make, stamp, files)
 	note_of_saves(folder)
 	await noted_starts(make, stamp, text, wanted)
@@ -687,11 +691,8 @@ func late_and_lost_saves(make: Callable, stamp: String, cache: String) -> void:
 		whole_cache(cache, 1)
 		var held: ShaderWarmup = make.call()
 		var late := func() -> void:
-			OS.delay_msec(300)
-			if not lost:
-				whole_cache.call_deferred(cache, 40)
+			queued_write(cache, 0 if lost else 40, 300)
 		held.seal.trigger = late
-		held.seal.grow = late
 		held.begin(true)
 		await verdict(held)
 		await run_through(held)
@@ -717,7 +718,6 @@ func quit_gives_up(make: Callable, stamp: String, cache: String) -> void:
 			if writing:
 				bytes_to(cache, "x".to_utf8_buffer())
 		cut.seal.trigger = stuck
-		cut.seal.grow = stuck
 		cut.seal.quiet_ms = 600000
 		cut.begin(true)
 		await verdict(cut)
@@ -733,6 +733,134 @@ func quit_gives_up(make: Callable, stamp: String, cache: String) -> void:
 		check(not cut.keeps_compiled() and not ShaderWarmup.read_stamps(stamp).has("test|device"), "no quit waits past thirty, and it leaves no stamp")
 		cut.queue_free()
 		await process_frame
+
+func let_in_during_save(make: Callable, stamp: String, cache: String, saves: Array[int]) -> void:
+	ShaderWarmup.remove_stamp(stamp, "test|device")
+	DirAccess.remove_absolute(WarmNote.path_of(stamp))
+	whole_cache(cache, 1)
+	var pressed: ShaderWarmup = make.call()
+	pressed.seal.in_flight_ms = 600000
+	var before: int = saves[0]
+	pressed.begin(true)
+	await verdict(pressed)
+	var frames: int = 0
+	while pressed.stage != ShaderWarmup.Stage.SAVE and frames < 4000:
+		await process_frame
+		frames += 1
+	pressed.let_in()
+	await process_frame
+	pressed.view_opening(root)
+	while pressed.progress()["active"] and frames < 6000:
+		await process_frame
+		frames += 1
+	check(saves[0] == before and not pressed.seal.running(), "LET ME IN before the held save has begun: none is made in play")
+	while pressed.keeps_compiled() and frames < 8000:
+		await process_frame
+		frames += 1
+	check(saves[0] == before + 1 and ShaderWarmup.read_stamps(stamp).has("test|device"), "one is asked for at the quit, with the stamp")
+	pressed.queue_free()
+	await process_frame
+
+func capped_tail(make: Callable, stamp: String, files: Array[int]) -> void:
+	var warm: ShaderWarmup = make.call()
+	warm.begin(true)
+	await verdict(warm)
+	warm.view_opening(root)
+	var frames: int = 0
+	while not warm.tail and frames < 2000:
+		await process_frame
+		frames += 1
+	files[0] += 1
+	while not warm.stamp_stale and not warm.done() and frames < 6000:
+		await process_frame
+		frames += 1
+	warm.capped = true
+	while warm.keeps_compiled() and frames < 8000:
+		await process_frame
+		frames += 1
+	check(warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device"), "a tail that compiled and then gave up leaves no stamp")
+	warm.queue_free()
+	await process_frame
+
+func warm_up_off() -> void:
+	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
+	var off := ShaderWarmup.new()
+	off.raise_chunk()
+	off.view_opening(root, false)
+	check(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) >= PipelineCacheSeal.NEVER_MB,
+		"with no warm-up the world's opening alone puts the chunk out of reach")
+	off.release_chunk()
+	off.free()
+	ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, chunk)
+
+func queued_write(cache: String, bytes: int, delay_ms: int) -> int:
+	return Workers.start(func() -> void:
+		OS.delay_msec(delay_ms)
+		if bytes > 0:
+			whole_cache(cache, bytes), null, true, "a fake engine save")
+
+func seal_facts(cache: String) -> void:
+	var numbered: bool = false
+	for attempt: int in range(5):
+		var first: int = PipelineCacheSeal.number()
+		numbered = numbered or PipelineCacheSeal.number() == first + 1
+	check(numbered, "the engine numbers worker tasks one after the other, which the seal reads a queued save from")
+	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
+	var asks: Array[int] = [0]
+	var tasks: Array[int] = []
+	var cases: Dictionary[String, Callable] = {
+		"nothing": func() -> void: asks[0] += 1,
+		"late": func() -> void: tasks.append(queued_write(cache, 30, 300)),
+		"failed": func() -> void: tasks.append(queued_write(cache, 0, 10)),
+		"within": func() -> void:
+			asks[0] += 1
+			var task: int = queued_write(cache, 31, 0)
+			Workers.wait(task),
+		"two": func() -> void:
+			tasks.append(queued_write(cache, 0, 10))
+			tasks.append(queued_write(cache, 0, 10)),
+		"invalid": func() -> bool: return false,
+		"running": func() -> void: pass}
+	for name: String in cases:
+		ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, 64.0 if name == "running" else PipelineCacheSeal.NEVER_MB)
+		whole_cache(cache, 8)
+		asks[0] = 0
+		var seal := PipelineCacheSeal.new()
+		seal.trigger = cases[name]
+		seal.in_flight_ms = 0
+		seal.settle_ms = 0
+		seal.quiet_ms = 600000 if name in ["nothing", "late", "failed", "within"] else 1500
+		seal.proves = true
+		seal.begin(cache)
+		var frames: int = 0
+		while not seal.tick() and frames < 3:
+			await process_frame
+			frames += 1
+		var at_once: bool = seal.sealed()
+		while not seal.tick() and frames < 2000:
+			await process_frame
+			frames += 1
+		var size: int = PipelineCacheSeal.VULKAN_HEADER_BYTES
+		match name:
+			"nothing":
+				check(at_once and seal.bytes == size + 8 and asks[0] == 1, "an ask that queued no save ends at once: cache hits only")
+			"late":
+				check(seal.sealed() and seal.bytes == size + 30, "a queued save is waited for until it is done, however late it writes")
+			"failed":
+				check(seal.sealed() and seal.bytes == -1, "a queued save that wrote nothing confirms nothing")
+			"within":
+				check(seal.sealed() and seal.bytes == size + 31 and asks[0] == 1, "a save written before the ask returns is asked for once")
+			"two", "invalid", "running":
+				check(not at_once, "%s: the task numbers say nothing, so the file is waited on" % name)
+	for task: int in tasks:
+		WorkerThreadPool.wait_for_task_completion(task)
+	var long_one := PackedByteArray(FileAccess.get_file_as_bytes(cache))
+	long_one.append(0)
+	bytes_to(cache, long_one)
+	check(PipelineCacheSeal.written(cache) and PipelineCacheSeal.cut_off(cache), "a file longer than its header says was written, and is not whole")
+	bytes_to(cache, long_one.slice(0, long_one.size() - 3))
+	check(not PipelineCacheSeal.written(cache), "a shorter one was not")
+	ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, chunk)
 
 func whole_cache(path: String, bytes: int) -> void:
 	var data := PackedByteArray()
