@@ -212,7 +212,7 @@ def build_crossed_swords_shields() -> WatertightMesh:
     mesh.add_box(-1.18, 0.48, -0.05, 1.18, 0.70, 0.04, OAK_DARK, ELM_WOOD, ELM_DARK)
     _diag_blade(mesh, -0.34, 1.00, 0.46, 0.00, 0.015, 0.055, 0.045, IRON_DULL, IRON_DARK)
     _diag_blade(mesh, 0.34, 1.00, -0.46, 0.00, 0.058, 0.098, 0.045, IRON_DULL, IRON_DARK)
-    mesh.add_box(-0.085, 0.50, 0.01, 0.085, 0.68, 0.125, IRON_DARK)
+    mesh.add_box(-0.085, 0.50, -0.002, 0.085, 0.68, 0.125, IRON_DARK)
     for sx in (-1.0, 1.0):
         cx = sx * 0.85
         _shield_disc(mesh, cx, 0.59, 0.02, 0.45, 0.45, BRONZE_BATTERED, BRONZE_DARK, 14)
@@ -231,7 +231,7 @@ def build_warrior_cot() -> WatertightMesh:
         mesh.add_box(lx - 0.036, 0.225, -0.91, lx + 0.036, 0.34, 0.91, ELM_WOOD)
     mesh.add_box(-0.44, 0.24, -1.00, 0.44, 0.64, -0.90, ELM_BARK)
     mesh.add_box(-0.44, 0.215, 0.90, 0.44, 0.49, 1.00, ELM_BARK)
-    mesh.add_box(-0.46, 0.30, -0.92, 0.46, 0.475, 0.92, SACKCLOTH)
+    mesh.add_box(-0.448, 0.30, -0.92, 0.448, 0.475, 0.92, SACKCLOTH)
     mesh.add_box(-0.40, 0.46, -0.86, 0.40, 0.60, -0.52, LINEN_CREAM)
     mesh.add_box(-0.48, 0.44, -0.02, 0.48, 0.55, 0.91, WOOL_DARK)
     return mesh
@@ -288,7 +288,7 @@ def build_curio_shelves_fornost() -> WatertightMesh:
     sign_poly = [(-1.02, 0.91), (-0.12, 0.89), (0.04, 1.18), (-0.08, 1.36), (-0.96, 1.34), (-1.10, 1.12)]
     mesh.add_extruded_xy(sign_poly, 0.09, 0.20, SIGN_AMBER, OAK_DARK)
     mesh.add_box(-0.78, 1.06, 0.18, -0.32, 1.21, 0.24, ELM_DARK)
-    mesh.add_box(-0.40, 1.19, 0.185, -0.26, 1.29, 0.245, ELM_DARK)
+    mesh.add_box(-0.40, 1.19, 0.192, -0.26, 1.29, 0.252, ELM_DARK)
     mesh.add_box(0.32, 0.86, 0.10, 0.76, 1.02, 0.32, LINEN_CREAM)
     _collar(mesh, 0.98, 0.21, 0.84, 1.16, 0.11, POTTERY_CLAY, 8)
     ore_c = np.array([-0.68, 1.66, 0.21], dtype=np.float64)
@@ -347,9 +347,9 @@ def build_flask_table() -> WatertightMesh:
 def build_door_lantern_cluster() -> tuple[list[tuple[WatertightMesh, dict]], list[str]]:
     opaque = WatertightMesh()
     glow = WatertightMesh()
-    opaque.add_box(-1.45, 0.46, -0.05, 1.45, 0.56, 0.14, OAK_DARK, ELM_BARK, OAK_DARK)
+    opaque.add_box(-1.45, 0.46, -0.05, 1.45, 0.56, 0.156, OAK_DARK, ELM_BARK, OAK_DARK)
     for bx in (-1.15, 0.0, 1.15):
-        opaque.add_box(bx - 0.06, 0.41, -0.045, bx + 0.06, 0.49, 0.18, IRON_DARK)
+        opaque.add_box(bx - 0.06, 0.41, -0.042, bx + 0.06, 0.49, 0.18, IRON_DARK)
     specs = (
         (-1.18, 0.00, 0.10, 0.19, 0.11),
         (-0.78, 0.12, 0.12, 0.16, 0.09),
@@ -390,11 +390,11 @@ def build_flour_shop_counter() -> WatertightMesh:
     for px in (-1.00, -0.34, 0.34, 1.00):
         mesh.add_box(px - 0.05, 0.12, 0.33, px + 0.05, 0.88, 0.40, OAK_DARK)
     mesh.add_box(-1.40, 0.90, -0.43, 1.40, 0.98, 0.43, ELM_WOOD, FLOUR_WHITE, OAK_DARK)
-    mesh.add_box(-1.22, 0.954, -0.26, -0.68, 1.24, 0.22, OAK_LIGHT, FLOUR_WHITE, ELM_BARK)
-    _collar(mesh, -0.24, 0.02, 0.956, 1.15, 0.21, REED_GOLD, 10)
-    mesh.add_box(0.18, 0.952, -0.24, 0.72, 1.18, 0.20, SACKCLOTH, FLOUR_WHITE, SACKCLOTH)
-    _collar(mesh, 1.04, 0.04, 0.958, 1.22, 0.14, POTTERY_CLAY, 8)
-    mesh.add_box(0.88, 0.960, -0.28, 1.20, 1.12, -0.06, IRON_DULL)
+    mesh.add_box(-1.22, 0.918, -0.26, -0.68, 1.24, 0.22, OAK_LIGHT, FLOUR_WHITE, ELM_BARK)
+    _collar(mesh, -0.24, 0.02, 0.928, 1.15, 0.21, REED_GOLD, 10)
+    mesh.add_box(0.18, 0.938, -0.24, 0.72, 1.18, 0.20, SACKCLOTH, FLOUR_WHITE, SACKCLOTH)
+    _collar(mesh, 1.04, 0.04, 0.948, 1.22, 0.14, POTTERY_CLAY, 8)
+    mesh.add_box(0.88, 0.958, -0.28, 1.20, 1.12, -0.06, IRON_DULL)
     return mesh
 
 
@@ -426,8 +426,8 @@ def build_bread_stove() -> tuple[list[tuple[WatertightMesh, dict]], list[str]]:
     opaque.add_box(-1.60, 0.0, -0.62, 1.60, 0.18, 0.62, FIELDSTONE_DARK, FLOUR_DUST, FIELDSTONE_DARK)
     opaque.add_box(-1.48, 0.16, -0.58, -0.68, 1.46, 0.46, BRICK_WARM, FLOUR_WHITE, FIELDSTONE_DARK)
     opaque.add_box(0.68, 0.16, -0.58, 1.48, 1.46, 0.46, BRICK_WARM, FLOUR_WHITE, FIELDSTONE_DARK)
-    opaque.add_box(-0.74, 0.165, -0.57, 0.74, 1.44, -0.16, SOOT)
-    opaque.add_box(-0.75, 0.155, -0.17, 0.75, 0.42, 0.42, FIELDSTONE)
+    opaque.add_box(-0.74, 0.168, -0.57, 0.74, 1.44, -0.16, SOOT)
+    opaque.add_box(-0.75, 0.150, -0.17, 0.75, 0.42, 0.42, FIELDSTONE)
     opaque.add_box(-1.54, 1.02, -0.60, 1.54, 1.18, 0.56, FIELDSTONE_LIGHT, FLOUR_WHITE, FIELDSTONE_DARK)
     opaque.add_box(-1.38, 1.16, -0.56, 1.38, 1.88, 0.42, BRICK_WARM, FLOUR_WHITE, BRICK_WARM)
     opaque.add_box(-0.72, 1.84, -0.52, 0.72, 2.28, 0.28, FIELDSTONE)
@@ -461,7 +461,7 @@ def build_flour_kitchen_counter() -> WatertightMesh:
             lx = sx * 1.40
             lz = sz * 0.41
             mesh.add_box(lx - 0.065, 0.0, lz - 0.065, lx + 0.065, 0.82, lz + 0.065, OAK_DARK)
-    mesh.add_box(-1.46, 0.14, -0.44, 1.46, 0.22, 0.44, ELM_BARK, FLOUR_WHITE, OAK_DARK)
+    mesh.add_box(-1.454, 0.14, -0.44, 1.454, 0.22, 0.44, ELM_BARK, FLOUR_WHITE, OAK_DARK)
     for sx in (-0.92, -0.34, 0.24):
         mesh.add_box(sx - 0.20, 0.20, -0.26, sx + 0.20, 0.56, 0.26, FLOUR_WHITE)
     mesh.add_box(-1.55, 0.80, -0.52, 1.55, 0.88, 0.52, FLOUR_DUST, FLOUR_WHITE, OAK_DARK)
@@ -527,8 +527,8 @@ def build_cosy_oak_bed() -> WatertightMesh:
     mesh.add_box(-0.95, 0.46, -0.18, 0.95, 0.66, 0.99, QUILT_ROSE)
     for px in (-0.42, 0.42):
         mesh.add_box(px - 0.32, 0.58, -0.92, px + 0.32, 0.78, -0.50, LINEN_CREAM)
-    mesh.add_box(-0.62, 0.56, 0.78, 0.14, 0.80, 1.106, BABY_BLUE)
-    mesh.add_box(0.18, 0.60, 0.82, 0.72, 0.81, 1.095, BABY_ROSE)
+    mesh.add_box(-0.62, 0.56, 0.78, 0.14, 0.80, 1.108, BABY_BLUE)
+    mesh.add_box(0.18, 0.60, 0.82, 0.72, 0.81, 1.116, BABY_ROSE)
     return mesh
 
 
@@ -537,18 +537,18 @@ def build_nursery_clutter_chest() -> WatertightMesh:
     mesh.add_box(-0.72, 0.0, -0.44, 0.28, 0.54, 0.34, OAK_DARK, ELM_WOOD, OAK_DARK)
     mesh.add_box(-0.70, 0.50, -0.46, 0.30, 0.60, 0.36, ELM_WOOD)
     mesh.add_box(-0.56, 0.56, -0.26, -0.02, 0.74, 0.28, BABY_BLUE)
-    mesh.add_box(-0.18, 0.55, -0.18, 0.26, 0.76, 0.365, BABY_ROSE)
+    mesh.add_box(-0.18, 0.55, -0.18, 0.26, 0.76, 0.372, BABY_ROSE)
     mesh.add_box(0.30, 0.0, -0.34, 0.72, 0.36, 0.16, ELM_BARK)
     mesh.add_box(0.28, 0.34, -0.36, 0.715, 0.42, 0.18, OAK_LIGHT)
     mesh.add_box(0.18, 0.40, -0.24, 0.66, 0.548, 0.14, BABY_SAGE)
-    mesh.add_box(-0.22, 0.004, 0.26, 0.255, 0.58, 0.46, QUILT_CREAM)
+    mesh.add_box(-0.22, 0.012, 0.26, 0.248, 0.58, 0.46, QUILT_CREAM)
     return mesh
 
 
 def build_baby_blanket_pile() -> WatertightMesh:
     mesh = WatertightMesh()
     mesh.add_box(-0.58, 0.0, -0.44, 0.54, 0.09, 0.46, BABY_BLUE)
-    mesh.add_box(-0.44, 0.075, -0.48, 0.58, 0.16, 0.36, BABY_ROSE)
+    mesh.add_box(-0.44, 0.072, -0.48, 0.58, 0.16, 0.36, BABY_ROSE)
     mesh.add_box(-0.28, 0.14, -0.26, 0.34, 0.22, 0.28, BABY_SAGE)
     mesh.add_box(-0.52, 0.08, 0.06, -0.12, 0.18, 0.48, DIAPER_WHITE)
     return mesh

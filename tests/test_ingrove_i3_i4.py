@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
-from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles
+from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _triangles_overlap_2d
 from tests.test_lorien_rooms import parts_of, pierces
 from tools.house_lab import bree_details, ingrove_i3_i4, part_mesh, rivendell_landmarks, rivendell_residual_c
 
@@ -71,6 +71,76 @@ PLOT_FILES = {
 }
 
 OUT = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+
+
+def _near_coplanar_overlaps(path: Path, min_gap: float = 0.005) -> list[tuple[int, float, float, float]]:
+    tris = _mesh_triangles(path)
+    by_normal: dict[tuple[float, float, float], list[tuple[np.ndarray, float, tuple[np.ndarray, np.ndarray, np.ndarray]]]] = {}
+    for a, b, c in tris:
+        n = np.cross(b - a, c - a)
+        ln = float(np.linalg.norm(n))
+        if ln < 1e-8:
+            continue
+        n = n / ln
+        nk = (round(float(n[0]), 2), round(float(n[1]), 2), round(float(n[2]), 2))
+        by_normal.setdefault(nk, []).append((n, float(np.dot(n, a)), (a, b, c)))
+    hits: set[tuple[int, float, float, float]] = set()
+    for nk, items in by_normal.items():
+        if len(items) < 2:
+            continue
+        axis = int(np.argmax(np.abs(nk)))
+        a1, a2 = [k for k in (0, 1, 2) if k != axis]
+        items.sort(key=lambda row: row[1])
+        for i in range(len(items)):
+            ni, di, ti = items[i]
+            lo1 = (min(float(p[a1]) for p in ti), min(float(p[a2]) for p in ti))
+            hi1 = (max(float(p[a1]) for p in ti), max(float(p[a2]) for p in ti))
+            for j in range(i + 1, len(items)):
+                nj, dj, tj = items[j]
+                gap = abs(dj - di)
+                if gap > min_gap:
+                    break
+                if float(np.dot(ni, nj)) < 0.999:
+                    continue
+                lo2 = (min(float(p[a1]) for p in tj), min(float(p[a2]) for p in tj))
+                hi2 = (max(float(p[a1]) for p in tj), max(float(p[a2]) for p in tj))
+                if hi1[0] <= lo2[0] + 1e-4 or hi2[0] <= lo1[0] + 1e-4 or hi1[1] <= lo2[1] + 1e-4 or hi2[1] <= lo1[1] + 1e-4:
+                    continue
+                if _triangles_overlap_2d(ti, tj, axis):
+                    hits.add((axis, round(di, 4), round(dj, 4), round(gap * 1000.0, 2)))
+    return sorted(hits)
+
+
+def _measured_wall_inward_faces(design: dict, ox: float, oz: float) -> dict[str, float]:
+    faces: dict[str, float] = {}
+    for side in ("north", "south", "east", "west"):
+        vals: list[float] = []
+        for row in design.get("miniature_ground", []):
+            rkey = str(row.get("key", ""))
+            part = str(row.get("part", ""))
+            if not (rkey.startswith(side + "/") or rkey.startswith(side + "-")):
+                continue
+            if part not in ("vale_log", "wall"):
+                continue
+            rx, ry, rz = row["origin"]
+            if not (0.5 <= float(ry) <= 3.2):
+                continue
+            _sx, _sy, sz = row["size"]
+            if side in ("north", "south"):
+                if abs(float(rx) - ox) > 7.5:
+                    continue
+                lo = float(rz) - float(sz) * 0.5 - oz
+                hi = float(rz) + float(sz) * 0.5 - oz
+                vals.append(hi - (-8.0) if side == "north" else 8.0 - lo)
+            else:
+                if abs(float(rz) - oz) > 7.5:
+                    continue
+                lo = float(rx) - float(sz) * 0.5 - ox
+                hi = float(rx) + float(sz) * 0.5 - ox
+                vals.append(hi - (-8.0) if side == "west" else 8.0 - lo)
+        if vals:
+            faces[side] = max(vals)
+    return faces
 
 
 def _header(path: Path) -> dict:
@@ -138,38 +208,64 @@ def _sample_route_free(
 
 
 class IngroveI3I4Test(unittest.TestCase):
-    def _assert_plot_walls_and_windows(self, key: str) -> None:
-        fname, rkey, (ox, oz) = PLOT_FILES[key]
+    def _assert_plot_walls_and_windows(self, key: str, readings_rooms: dict | None = None) -> None:
+        fname, _rkey, (ox, oz) = PLOT_FILES[key]
         design = _load(f"data/house_kit/plots/{fname}")
-        entry = _load("data/overlays/readings.json")["rooms"][key]
+        entry = (readings_rooms if readings_rooms is not None else _load("data/overlays/readings.json")["rooms"])[key]
         stands = _load("data/render/model_stand_ins.json")["models"]
         imported = _load("data/props/imported_pieces.json")["pieces"]
+        piece_bounds, rules_kinds, _imp = _piece_tables()
+        inward_faces = _measured_wall_inward_faces(design, ox, oz)
         for item in entry["hand"]:
-            if item.get("anchor") != "wall":
-                continue
-            side = item["side"]
-            plane = float(design["frames"][rkey][side]["out"])
-            row = imported[item["pieces"][0]]
-            bounds = stands[row["path"]]
-            back = float(item["off"]) + float(bounds[1][2])
-            self.assertLessEqual(back, plane + 1e-6, (key, item["pieces"][0], side, back, plane))
-            self.assertGreater(back + float(bounds[2][2]), plane, (key, item["pieces"][0], side))
-            half_w = float(row["width"]) * (float(item["height"]) / float(row["height"])) * 0.5
-            along = (float(item["along"]) - 0.5) * 16.0
-            for glass in design.get("miniature_ground", []):
-                if glass.get("part") != "blind_glass":
-                    continue
-                gkey = str(glass.get("key", ""))
-                if not gkey.startswith(side + "/") and not gkey.startswith(side + "-"):
-                    continue
-                gx, gy, gz = glass["origin"]
-                gw, gh, _gd = glass["size"]
-                if abs(gx - ox) > 9.0 or abs(gz - oz) > 9.0:
-                    continue
-                pos = (gx - ox) if side in ("north", "south") else (gz - oz)
-                overlaps_along = abs(pos - along) < (half_w + gw * 0.5)
-                overlaps_y = (float(item["up"]) < gy + gh * 0.5) and (float(item["up"]) + float(item["height"]) > gy - gh * 0.5)
-                self.assertFalse(overlaps_along and overlaps_y, (key, item["pieces"][0], gkey))
+            if item.get("anchor") == "wall":
+                side = item["side"]
+                inward_face = inward_faces[side]
+                row = imported[item["pieces"][0]]
+                bounds = stands[row["path"]]
+                if inward_face >= 0.0:
+                    back = float(item["off"]) + float(bounds[1][2])
+                    front = back + float(bounds[2][2])
+                    self.assertLessEqual(back, inward_face + 0.02, (key, item["pieces"][0], side, back, inward_face))
+                    self.assertGreater(front, inward_face + 0.08, (key, item["pieces"][0], side, front, inward_face))
+                else:
+                    self.assertLessEqual(float(item["off"]), 0.02, (key, item["pieces"][0], side, item["off"], inward_face))
+                half_w = float(row["width"]) * (float(item["height"]) / float(row["height"])) * 0.5
+                along = (float(item["along"]) - 0.5) * 16.0
+                for glass in design.get("miniature_ground", []):
+                    if glass.get("part") != "blind_glass":
+                        continue
+                    gkey = str(glass.get("key", ""))
+                    if not gkey.startswith(side + "/") and not gkey.startswith(side + "-"):
+                        continue
+                    gx, gy, gz = glass["origin"]
+                    gw, gh, _gd = glass["size"]
+                    if abs(gx - ox) > 9.0 or abs(gz - oz) > 9.0:
+                        continue
+                    pos = (gx - ox) if side in ("north", "south") else (gz - oz)
+                    overlaps_along = abs(pos - along) < (half_w + gw * 0.5)
+                    overlaps_y = (float(item["up"]) < gy + gh * 0.5) and (float(item["up"]) + float(item["height"]) > gy - gh * 0.5)
+                    self.assertFalse(overlaps_along and overlaps_y, (key, item["pieces"][0], gkey))
+            elif item.get("anchor") == "floor":
+                boxes = bree_details.room_item_world_aabbs(
+                    item,
+                    [1.0, 1.0],
+                    piece_bounds,
+                    rules_kinds,
+                    imported,
+                    holder_y=0.0,
+                    room_scale=1.0,
+                )
+                for name, lo, hi in boxes:
+                    for side, inward_face in inward_faces.items():
+                        if side == "north":
+                            sink = (-8.0 + inward_face) - float(lo[2])
+                        elif side == "south":
+                            sink = float(hi[2]) - (8.0 - inward_face)
+                        elif side == "west":
+                            sink = (-8.0 + inward_face) - float(lo[0])
+                        else:
+                            sink = float(hi[0]) - (8.0 - inward_face)
+                        self.assertLessEqual(sink, 0.08, (key, name, side, round(sink, 4), round(inward_face, 4)))
 
     def test_glbs_deterministic_watertight_joined_and_registered(self) -> None:
         shapes = _stand_in_shapes()
@@ -199,6 +295,7 @@ class IngroveI3I4Test(unittest.TestCase):
                 self.assertEqual(part_mesh.open_edges(mesh), 0, filename)
                 self.assertAlmostEqual(part_mesh.turned_away(mesh), 0.0, places=5, msg=filename)
                 self.assertEqual(_coplanar_overlaps(_mesh_triangles(path)), {}, filename)
+                self.assertEqual(_near_coplanar_overlaps(path, 0.005), [], filename)
                 if piece_id in FLOOR_PIECES:
                     self.assertAlmostEqual(rivendell_landmarks.floor_clear_lift_for_mesh(mesh), 0.0, places=5, msg=filename)
                     self.assertAlmostEqual(float(lo[1]), 0.0, places=5, msg=filename)
@@ -258,6 +355,7 @@ class IngroveI3I4Test(unittest.TestCase):
         entry = _load("data/overlays/readings.json")["rooms"]["mume:5627725"]
         self.assertEqual(overlay_check.patch_error(entry), "")
         self.assertNotIn("notice", entry["suppress"])
+        self.assertIn("banner_small", entry["suppress"])
         for item in entry["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
         self._assert_plot_walls_and_windows("mume:5627725")
@@ -275,6 +373,7 @@ class IngroveI3I4Test(unittest.TestCase):
         entry = _load("data/overlays/readings.json")["rooms"]["mume:8643013"]
         self.assertEqual(overlay_check.patch_error(entry), "")
         self.assertNotIn("notice", entry["suppress"])
+        self.assertIn("banner_small", entry["suppress"])
         for item in entry["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
         self._assert_plot_walls_and_windows("mume:8643013")
