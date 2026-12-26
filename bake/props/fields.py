@@ -55,11 +55,13 @@ SAID_BURNING = (r'burning|burns\b|(?<!-)flam|crackl|glow|ember|' + SMOKE_NOW + r
 NOT_NOW = (r'\b(?:could|would|might|used to|ready to be|where one can)\b[^,.;:]*|\bwas \w+ing\b|\bspit for \w+|'
            r'\bto (?:keep|light|build|start|make|cook|roast)\b[^,.;:]*|\b(?:remains?|remnants?|traces) of\b[^,.;:]*|'
            r'\bno (?:flames?|smoke|fires?)\b[^,.;:]*|\b(?:cold|dead) (?:embers|ashes|coals)')
-LAID = r'\blaid\b(?! (?:out|down|with))|(?:ready|yet) to be (?:lit|used)'
+LAID = (r'\blaid\b(?! (?:out|down|with))|(?:ready|yet) to be (?:lit|used)|'
+        r'fires? (?:(?:has been|have been|is|was) )?assembled\b|assembled (?:camp[- ]?)?fire')
 SPENT = (r'\b(?:old|former|recent|abandoned|remains?|remnants?|residues?|traces|ash\w*|cold|dead|burnt|burned|charred|scorch\w*|'
          r'blackened|soot\w*)\b')
 PLACE_WORD = r'\b(?:rings?|ringing|circles?|stones?|rocks?|pit|site|place|spot|area|ground|patch|hole)\b'
-SPENT_HERE = r'(?:(?:remains|remnants|residues?|traces) of|\b(?:old|abandoned))\b[^,.;:]*fires?\b|' + LAID
+SPENT_HERE = (r'(?:(?:remains|remnants|residues?|traces) of|\b(?:old|abandoned))\b[^,.;:]*fires?\b|'
+              r'(?<!is )(?<!are )(?<!be )(?<!been )(?<!being )(?<!was )(?<!were )\bused to\b[^,.;:]*fires?\b|' + LAID)
 FIRE_NAMED = r'fire|flame|pyre|embers|coals|hearth'
 OTHER_LIGHT = r'torch|lamp|lantern|candle|brazier'
 HOLDER = r'(?:lamp)?(?:sconce|bracket|holder|support)s?'

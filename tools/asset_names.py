@@ -142,7 +142,7 @@ def hand_names(root, pieces, nature):
             for piece in kind.get("pieces") or ():
                 if isinstance(piece, dict):
                     names += [piece["piece"]] if piece.get("piece") else []
-                    names += [a for a in piece.get("any") or () if isinstance(a, str)]
+                    names += [a.get("piece") if isinstance(a, dict) else a for a in piece.get("any") or ()]
         add("rules.json piece names", names, lambda k: resolve_key(k, pieces, nature))
     kinds = os.path.join(root, "docs", "current", "room-kinds.md")
     if os.path.exists(kinds):

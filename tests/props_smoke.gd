@@ -136,8 +136,9 @@ func run() -> void:
 			else:
 				check(piece.has("procedural"), "Kind %s has a piece that is neither pack nor procedural" % kind)
 		for look: String in kinds[kind].get("appearances", {}):
-			for model: Variant in (kinds[kind]["appearances"][look] as Dictionary).get("any", []):
-				check(NatureKit.has(str(model)) and NatureMeshes.mesh(str(model)) != null,
+			for entry: Variant in (kinds[kind]["appearances"][look] as Dictionary).get("any", []):
+				var model: String = PropLooks.model_name(entry)
+				check(NatureKit.has(model) and NatureMeshes.mesh(model) != null,
 					"Kind %s's %s appearance may be %s, a piece with a mesh" % [kind, look, model])
 	check_hang_data(kinds)
 	check_tree_trial(kinds)
@@ -1297,8 +1298,9 @@ func check_hang_data(kinds: Dictionary) -> void:
 			inside.merge(kinds[kind]["indoor"], true)
 			specs.append(inside)
 			for piece: Dictionary in (kinds[kind]["indoor"] as Dictionary).get("pieces", []):
-				for model: Variant in piece.get("any", [piece.get("piece", "")]):
-					check(NatureKit.has(str(model)) and NatureMeshes.mesh(str(model)) != null, "Kind %s names %s indoors, a piece with a mesh" % [kind, model])
+				for entry: Variant in piece.get("any", [piece.get("piece", "")]):
+					var model: String = PropLooks.model_name(entry)
+					check(NatureKit.has(model) and NatureMeshes.mesh(model) != null, "Kind %s names %s indoors, a piece with a mesh" % [kind, model])
 		for spec: Dictionary in specs:
 			var entries: Array = []
 			for piece: Dictionary in spec.get("pieces", []):
@@ -1308,7 +1310,7 @@ func check_hang_data(kinds: Dictionary) -> void:
 					swapped.merge(spec["appearances"][look], true)
 					entries.append(swapped)
 			for piece: Dictionary in entries:
-				var models: Array = piece.get("any", [piece.get("piece", "")])
+				var models: Array = (piece.get("any", [piece.get("piece", "")]) as Array).map(func(entry: Variant) -> String: return PropLooks.model_name(entry))
 				var hanging: Array = models.filter(func(model: Variant) -> bool: return PropSlots.model_hangs(str(model)))
 				if not piece.has("hang"):
 					check(hanging.is_empty(), "Kind %s stands %s on the floor, models that hang: its piece needs a `hang` height" % [kind, str(hanging)])
@@ -1960,15 +1962,16 @@ func check_hung_placement() -> void:
 		if bool(brazier.get_meta("hung", false)):
 			check(check_hung(cellar, brazier, "The cellar's fire basket", 2.8, true) == 1, "one basket")
 	var look: Dictionary = PropNames.kind_row("torch")["appearances"]["brazier"]
-	for model: Variant in look["any"]:
+	for entry: Variant in look["any"]:
+		var model: String = PropLooks.model_name(entry)
 		var piece: Dictionary = look.duplicate()
-		piece["piece"] = str(model)
+		piece["piece"] = model
 		var node: MeshInstance3D = MapProps.kit_piece(piece, null)
 		check(node != null, "The brazier's model %s is there" % model)
 		if node == null:
 			continue
 		var box: AABB = node.transform * node.mesh.get_aabb()
-		if PropSlots.model_hangs(str(model)):
+		if PropSlots.model_hangs(model):
 			check(absf(box.end.y - PropSlots.hang_top(2.8)) < 0.01 and absf(box.size.y - 0.85) < 0.01 and box.position.y >= PropSlots.HEAD_HEIGHT,
 				"The fire basket %s hangs 0.85 long from 2.8: %s" % [model, str(box)])
 			check(node.find_children("Fire", "FireView", true, false).size() == 1, "and burns")

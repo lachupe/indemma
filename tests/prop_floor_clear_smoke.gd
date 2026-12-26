@@ -102,7 +102,7 @@ func pinned(spec: Variant, variant: int) -> Variant:
 		for key: Variant in spec:
 			var value: Variant = spec[key]
 			if str(key) == "any" and value is Array and not (value as Array).is_empty():
-				out[key] = [(value as Array)[variant % (value as Array).size()]]
+				out[key] = [PropLooks.model_name((value as Array)[variant % (value as Array).size()])]
 			else:
 				out[key] = pinned(value, variant)
 		return out
