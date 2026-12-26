@@ -1,20 +1,18 @@
 ---
 id: "FIX.935"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Bugfixing"
-landed: "41cb230cd3 2026-12-19"
+owner: "unassigned"
 requests: []
 dropped_requests: ["FIX.922"]
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe"
-worktree: "mume3d-bf-1776"
-stage_note: "Joint branch 1225k, needs a bake; gate on the rented machine at 768c04e4bc: 21 of 21 Godot tests, Python red only test_look_ahead (bwrap)."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@19a231555c8000639584632947a8723eabceecbe", "started": "2026-12-26T16:30:25Z"}
+landed: "bea34b191fd3 2026-12-26"
+stage: "shots"
+stage_note: "test-only: python3 tools/verify_tickets.py prove FIX.935 \u00b7 Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+prove_by: "test_way_window_clear.py"
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it

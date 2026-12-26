@@ -1,24 +1,22 @@
 ---
 id: "FIX.1888"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"test": "startup_monitor_smoke, startup_in_game_smoke, loading_panel_let_in_hidden_smoke, scripts_compile_smoke"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "startup_monitor_smoke"
 deep_check: "rented.sh gate"
 requests: ["FEAT.796"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "7e10fc3343ff", "verdict": "land", "check": ["startup_monitor_smoke", "startup_in_game_smoke", "loading_panel_let_in_hidden_smoke", "scripts_compile_smoke"], "source": "storage/small-fixes-1225/review-loading-cleanup.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "baking"
-branch: "fix/loading-details-1226@7e10fc3343ffd64091cfabbec3e82de5aba12e3f"
-worktree: "mume3d-loading-cleanup"
-stage_note: "package nr1614"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-loading-cleanup", "branch": "fix/loading-details-1226@7e10fc3343ffd64091cfabbec3e82de5aba12e3f", "started": "2026-12-26T11:39:09Z"}
+landed: "7e10fc3343ff 2026-12-26"
+landed_work: "7e10fc3343ff"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "7e10fc3343ff", "verdict": "land", "check": ["startup_monitor_smoke", "startup_in_game_smoke", "loading_panel_let_in_hidden_smoke", "scripts_compile_smoke"], "source": "storage/small-fixes-1225/review-loading-cleanup.md", "topic": {}, "recorded_by": "unregistered", "landed": "7e10fc3343ff 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FIX.1888 — Start-up bar and details: drop time-left estimates and unify step list in execution order

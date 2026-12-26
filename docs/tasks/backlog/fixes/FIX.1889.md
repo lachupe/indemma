@@ -1,24 +1,22 @@
 ---
 id: "FIX.1889"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Guide update"
+owner: "unassigned"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; fighting focuses on core combat and help_with_keys is removed"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-review: {"reviewer": "indemma-reviewer (d709c07a)", "day": "2026-12-26", "sha": "efa58a4e8662", "verdict": "land", "check": ["guide_smoke"], "source": "subagent d709c07a-6ef9-4598-bb6c-436573b5c161", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "baking"
-branch: "fix/guide-fighting-keymap-1226@efa58a4e86620dae4a4732241fd871683f04186b"
-worktree: "mume3d-guide-polish"
-stage_note: "package nr1614"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-polish", "branch": "fix/guide-fighting-keymap-1226@efa58a4e86620dae4a4732241fd871683f04186b", "started": "2026-12-26T12:43:00Z"}
+landed: "efa58a4e8662 2026-12-26"
+landed_work: "efa58a4e8662"
+review: {"reviewer": "indemma-reviewer (d709c07a)", "day": "2026-12-26", "sha": "efa58a4e8662", "verdict": "land", "check": ["guide_smoke"], "source": "subagent d709c07a-6ef9-4598-bb6c-436573b5c161", "topic": {}, "recorded_by": "unregistered", "landed": "efa58a4e8662 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FIX.1889 — Guide: focus fighting slide on core combat and remove help_with_keys slide
