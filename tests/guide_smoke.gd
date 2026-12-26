@@ -247,10 +247,17 @@ func opens_from_menu(registry: MenuRegistry) -> void:
 	check(cards.all(func(card: Node) -> bool: return (card as Control).size.x > 100.0 and guide.view.get_rect().encloses((card as Control).get_global_rect())),
 		"each card stands on the page, large enough to read")
 	var was: StringName = app.hud.palette.preset
+	var row_buttons: Array[BaseButton] = []
+	for child: Node in guide.view.setting_box.get_children():
+		if child is BaseButton:
+			row_buttons.append(child as BaseButton)
+	check(row_buttons.size() == cards.size(), "the palette page also shows its choices in the setting row below")
 	(cards[2] as BaseButton).pressed.emit()
 	await settle()
 	check(app.hud.palette.preset == palettes[2] and (cards[2] as BaseButton).button_pressed and not (cards[0] as BaseButton).button_pressed,
 		"pressing a card chooses its palette and marks it: %s" % app.hud.palette.preset)
+	check(row_buttons.size() == cards.size() and row_buttons[2].button_pressed and not row_buttons[0].button_pressed,
+		"the setting row below stays in sync with the chosen palette card")
 	check(HudStyle.ink(null, &"text").is_equal_approx(UiTheme.colour(palettes[2], &"text")), "and the interface takes it at once")
 	app.hud.palette.set_preset(was)
 	app.hud.palette.apply(root)

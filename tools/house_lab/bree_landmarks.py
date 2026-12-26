@@ -319,10 +319,10 @@ def balcony_hanging_pot() -> MeshBuilder:
         cx, cz = 0.14 * cos(ang), 0.14 * sin(ang)
         _cylinder(mesh, (cx * 0.6, 0.375 + 0.005 * k, cz * 0.6), (cx * 1.45, 0.49 + 0.03 * (k % 2), cz * 1.45), 0.065, 0.032, LEAF_BRIGHT if k % 2 else LEAF_GREEN, 6)
         _cylinder(mesh, (cx * 1.25, 0.362 + 0.004 * k, cz * 1.25), (cx * 1.95, 0.19 + 0.04 * (k % 2), cz * 1.95), 0.048, 0.022, LEAF_GREEN, 6)
-    for k, (fx, fy, fz, col) in enumerate((
+    for (fx, fy, fz, col) in (
         (0.11, 0.485, 0.08, BLOOM_GOLD), (-0.12, 0.505, 0.06, BLOOM_RED),
         (0.03, 0.525, -0.11, BLOOM_GOLD), (-0.07, 0.475, -0.09, BLOOM_RED),
-    )):
+    ):
         _box(mesh, fx - 0.028, fy - 0.028, fz - 0.028, fx + 0.028, fy + 0.028, fz + 0.028, col)
     return mesh
 

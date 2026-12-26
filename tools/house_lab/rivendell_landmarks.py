@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+STAND_IN_STEP = 0.0001
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -658,12 +659,24 @@ def stand_clear_is_free(boxes: list[tuple[str, np.ndarray, np.ndarray]], point: 
     return True
 
 
+def snapped(value: float) -> float:
+    return round(math.floor(value / STAND_IN_STEP + 0.5) * STAND_IN_STEP, 4) + 0.0
+
+
 def model_stand_in_row(path: Path, shape: str) -> list:
     data = path.read_bytes()
-    size = struct.unpack_from("<I", data, 12)[0]
-    doc = json.loads(data[20:20 + size])
-    acc = doc["accessors"][doc["meshes"][0]["primitives"][0]["attributes"]["POSITION"]]
-    lo = [round(float(v), 4) for v in acc["min"]]
-    hi = [round(float(v), 4) for v in acc["max"]]
-    dim = [round(hi[i] - lo[i], 4) for i in range(3)]
-    return [shape, lo, dim, hashlib.sha256(data).hexdigest()[:16]]
+    length = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + length])
+    begin = size = None
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            box = doc["accessors"][primitive["attributes"]["POSITION"]]
+            low = np.array(box["min"], np.float32)
+            extent = np.array(box["max"], np.float32) - low
+            if begin is None:
+                begin, size = low, extent
+                continue
+            end = np.maximum(begin + size, low + extent)
+            begin = np.minimum(begin, low)
+            size = end - begin
+    return [shape, [snapped(float(v)) for v in begin], [snapped(float(v)) for v in size], hashlib.sha256(data).hexdigest()[:16]]

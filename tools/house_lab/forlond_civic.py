@@ -67,7 +67,7 @@ def _cylinder(mesh: MeshBuilder, a: tuple[float, float, float], b: tuple[float, 
     ring0 = [pa + r0 * (cos(2 * pi * i / sides) * u + sin(2 * pi * i / sides) * v) for i in range(sides)]
     ring1 = [pb + r1 * (cos(2 * pi * i / sides) * u + sin(2 * pi * i / sides) * v) for i in range(sides)]
     paint = srgb_hex(colour)
-    for (p0, p1), (q0, q1) in zip(pairwise(ring0 + [ring0[0]]), pairwise(ring1 + [ring1[0]])):
+    for (p0, p1), (q0, q1) in zip(pairwise(ring0 + [ring0[0]]), pairwise(ring1 + [ring1[0]]), strict=True):
         mesh.add_fan([p0, p1, q1, q0], paint)
     mesh.add_fan(list(reversed(ring0)), paint)
     mesh.add_fan(ring1, paint)
@@ -240,12 +240,12 @@ def arcane_table() -> MeshBuilder:
             _box(mesh, sx - 0.06, 0.0, sz - 0.06, sx + 0.06, 0.80, sz + 0.06, OAK_DARK)
     _box(mesh, -1.12, 0.20, -0.46, 1.12, 0.26, 0.46, OAK_DARK)
     _box(mesh, -1.20, 0.78, -0.55, 1.20, 0.88, 0.55, OAK)
-    for k, (fx, fz, h, col) in enumerate((
+    for (fx, fz, h, col) in (
         (-0.82, -0.16, 0.34, GEM_SAPPHIRE),
         (-0.46, 0.14, 0.28, GEM_EMERALD),
         (-0.12, -0.18, 0.38, GEM_RUBY),
         (0.24, 0.16, 0.30, MALLORN_GOLD),
-    )):
+    ):
         _cylinder(mesh, (fx, 0.87, fz), (fx, 0.87 + h, fz), 0.095, 0.034, col, 8)
     _box(mesh, -0.92, 0.875, 0.06, -0.56, 0.905, 0.40, PARCHMENT)
     _box(mesh, -0.22, 0.875, 0.04, 0.12, 0.905, 0.38, PARCHMENT)
@@ -263,7 +263,7 @@ def mail_sorting_table() -> MeshBuilder:
     _box(mesh, -1.32, 0.86, -0.52, 1.32, 1.48, -0.24, OAK)
     for px in (-0.88, -0.44, 0.0, 0.44, 0.88):
         _box(mesh, px - 0.03, 0.87, -0.26, px + 0.03, 1.47, -0.18, OAK_DARK)
-    for k, (mx, mz, mh) in enumerate(((-1.02, 0.16, 0.22), (-0.54, 0.22, 0.30), (-0.08, 0.14, 0.18), (0.42, 0.20, 0.26))):
+    for (mx, mz, mh) in ((-1.02, 0.16, 0.22), (-0.54, 0.22, 0.30), (-0.08, 0.14, 0.18), (0.42, 0.20, 0.26)):
         _box(mesh, mx - 0.16, 0.87, mz - 0.14, mx + 0.16, 0.87 + mh, mz + 0.14, PARCHMENT)
     _box(mesh, 0.86, 0.87, 0.04, 1.26, 0.94, 0.26, OAK_DARK)
     _box(mesh, 0.90, 0.92, 0.12, 1.22, 1.32, 0.18, PARCHMENT)

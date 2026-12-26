@@ -259,10 +259,8 @@ def make(folder, name):
 
 def bwrap_reason():
     """Why bwrap cannot hold the steps here, "" when it can."""
-    if not shutil.which("bwrap"):
-        return "bwrap is not on PATH, so nothing would hold the steps to the scratch folder"
-    tried = subprocess.run([*SHUT, "--", "true"], capture_output=True, text=True)
-    return "the system refuses bwrap (exit %d): %s" % (tried.returncode, " ".join(tried.stderr.split())) if tried.returncode else ""
+    from bake import step_folders
+    return step_folders.sandbox_reason(("--unshare-pid",))
 
 
 def recorded_models(root=None):
