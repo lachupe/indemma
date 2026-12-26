@@ -15,7 +15,7 @@ branch: "claude/fix-1892-1891-built-caves-722747"
 worktree: "fix-1892-1891-built-caves-722747"
 assignment: {"session": "5a37ae5c-e9ce-455b-ba0c-782d3949316e", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1892-1891-built-caves-722747", "branch": "claude/fix-1892-1891-built-caves-722747", "started": "2026-12-26T13:01:29Z"}
 implementers: ["5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop"]
-review: {"reviewer": "fresh indemma-reviewer subagent", "model": "opus", "day": "2026-12-26", "sha": "a34254ee7d63", "verdict": "hold", "source": "reviewer hand-back 2026-12-26: acceptance line 3 failed, rock of passing caves reaches into built rooms (96473, 807, 38120)", "holders": ["fresh indemma-reviewer subagent"], "topic": {}, "recorded_by": "5a37ae5c-e9ce-455b-ba0c-782d3949316e"}
+review: {"reviewer": "fresh indemma-reviewer subagent", "model": "opus", "day": "2026-12-26", "sha": "9ed1ac80c172", "verdict": "land", "check": ["test_cave_shell.py", "test_cave_shell_shipped.py"], "remaining": "Acceptance line 3 not met as worded: cave wall, floor and rim faces lean into built rooms at the cave's height (17 found among the rooms checked, mostly to 0.24 units, same before this change; rooms no cave passes were not all counted): count over the whole map, cure at the wall, map test. Bake 7k then 7ky, pictures of the five rooms.", "source": "reviewer hand-back 2026-12-26 on 9ed1ac80c1", "held_by": ["fresh indemma-reviewer subagent"], "topic": {}, "recorded_by": "5a37ae5c-e9ce-455b-ba0c-782d3949316e"}
 ---
 
 # FIX.1892 — Five cave ways end in lit rock flush at the side: a built room far above or below shuts them by its footprint
@@ -67,4 +67,17 @@ Left over from FIX.1796 (review 2026-12-26 assumes this ticket). At 60218, 37391
 - verdict: hold
 - source: reviewer hand-back 2026-12-26: acceptance line 3 failed, rock of passing caves reaches into built rooms (96473, 807, 38120)
 - holders: fresh indemma-reviewer subagent
+- recorded_by: 5a37ae5c-e9ce-455b-ba0c-782d3949316e
+
+## Independent review 2026-12-26 · 9ed1ac80c172 · fresh indemma-reviewer subagent
+
+- reviewer: fresh indemma-reviewer subagent
+- model: opus
+- day: 2026-12-26
+- sha: 9ed1ac80c172
+- verdict: land
+- check: test_cave_shell.py, test_cave_shell_shipped.py
+- remaining: Acceptance line 3 not met as worded: cave wall, floor and rim faces lean into built rooms at the cave's height (17 found among the rooms checked, mostly to 0.24 units, same before this change; rooms no cave passes were not all counted): count over the whole map, cure at the wall, map test. Bake 7k then 7ky, pictures of the five rooms.
+- source: reviewer hand-back 2026-12-26 on 9ed1ac80c1
+- held_by: fresh indemma-reviewer subagent
 - recorded_by: 5a37ae5c-e9ce-455b-ba0c-782d3949316e
