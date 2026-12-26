@@ -25,6 +25,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/refused_events_smoke.gd
 
 const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
+const FightHooksScript = preload("res://src/runtime/features/fight_hooks.gd")
 const GATE: Dictionary = {"east": {"flags": ["DOOR", "EXIT"], "door_flags": [], "door_name": "gate"}}
 const BARE: Dictionary = {"south": {"flags": ["DOOR", "EXIT"], "door_flags": [], "door_name": ""}}
 const TWO: Dictionary = {"east": {"flags": ["DOOR"], "door_flags": [], "door_name": "gate"},
@@ -194,6 +195,7 @@ func run() -> void:
 	the_mood_pill()
 	the_letter()
 	nothing_by_itself()
+	movement_refusal_center_notice_checks()
 	hud.queue_free()
 	await settle(3)
 	if failed:
@@ -435,3 +437,28 @@ func nothing_by_itself() -> void:
 	say(Protocol.MMAPPER_CHAR_REFUSED, {"action": "ride", "reason": "already", "text": "You are already riding."})
 	later(3.0)
 	check(sent.is_empty() and row.sends + hud.smart.sends == presses, "packages, refusals, a lit offer and time passing send nothing")
+
+func movement_refusal_center_notice_checks() -> void:
+	check(CombatFeed.refusal_notice("door-closed", "irongate") == "The irongate is closed", "door-closed names obstacle")
+	check(CombatFeed.refusal_notice("door-closed") == "The way is closed", "door-closed falls back cleanly")
+	check(CombatFeed.refusal_notice("exhausted") == "Too tired to move", "exhausted wording")
+	check(CombatFeed.refusal_notice("cannot-ride") == "Can't ride there", "cannot-ride wording")
+	check(CombatFeed.refusal_notice("no-exit") == "No way there", "no-exit wording")
+	check(CombatFeed.refusal_notice("mount-exhausted") == "Mount is too tired", "mount-exhausted wording")
+	var c := Contexts.new()
+	c.ui.hud = hud
+	c.ui.combat = director
+	var flashed: Array[String] = []
+	c.ui.host_flash = func(text: String) -> void: flashed.append(text)
+	var hooks: Node = FightHooksScript.new()
+	hooks.bind_contexts(c)
+	root.add_child(hooks)
+	director.step_refused.emit(CombatFeed.refusal_notice("door-closed", "irongate"))
+	check(notice.shown_text() == "The irongate is closed", "step_refused shows on center ActionNotice: %s" % notice.shown_text())
+	check(flashed.is_empty(), "step_refused does not call flash/status/Log: %s" % [flashed])
+	check(notice.mouse_filter == Control.MOUSE_FILTER_IGNORE, "movement refusal notice is click-through")
+	root.remove_child(hooks)
+	hooks.ctx = null
+	hooks.free()
+	c.ui.hud = null
+	c.ui.combat = null

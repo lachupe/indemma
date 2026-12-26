@@ -23,8 +23,9 @@ func _ready() -> void:
 
 ## A refused step's words, on the room panel's line.
 func refused(words: String) -> void:
-	if not words.is_empty() and ctx != null:
-		ctx.ui.flash(words)
+	if words.is_empty() or ctx == null or ctx.ui.hud == null:
+		return
+	ctx.ui.hud.notice().say(words, ActionNotice.SHOW_SECONDS, HudStyle.ink(null, &"warning"), true)
 
 ## Nothing observed outlives the link.
 func forget() -> void:

@@ -307,6 +307,30 @@ static func refusal_words(reason: String) -> String:
 		"boat": return "Boat cannot go"
 	return ""
 
+static func refusal_notice(reason: String, obstacle: String = "") -> String:
+	match reason:
+		"fighting": return "Engaged — flee to leave"
+		"exhausted": return "Too tired to move"
+		"mount-exhausted": return "Mount is too tired"
+		"mount-refuses": return "Mount refuses to move"
+		"thrown": return "Thrown from mount!"
+		"resting": return "Stand up first (resting)"
+		"sitting": return "Stand up first"
+		"sleeping": return "Wake up first"
+		"door-closed":
+			var named: String = obstacle.strip_edges()
+			return "The %s is closed" % named if not named.is_empty() else "The way is closed"
+		"no-exit": return "No way there"
+		"climb": return "You need to climb"
+		"climb-failed": return "Failed to climb"
+		"swim": return "You need to swim"
+		"swim-failed": return "Failed to swim"
+		"deep-water": return "Water is too deep"
+		"cannot-ride": return "Can't ride there"
+		"ice": return "Ice won't break"
+		"boat": return "Boat can't enter"
+	return ""
+
 static func strained(event: Dictionary) -> bool:
 	return str(event.get("quality", "")) == SUN
 
