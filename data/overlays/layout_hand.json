@@ -6585,8 +6585,8 @@
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:183486": {
-			"local": {"at": [546.5, -75.0, 0.0], "evidence": "FEAT.776 Beneath an Overhang layout (the user, 2026-12-26: \"start work on other orcish places too\"): A Large Grotto (107801), its words: \"A wide, high cavity has formed beneath the hills here.\". today x 545.5 y -75.5 1x1 storey 0 floor 0; after x 545.5 y -75.5 2x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, beneath-an-overhang)", "origin": "hand", "space": "space:beneath-an-overhang", "was": [546.0, -75.0, 0.0]},
-			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 Beneath an Overhang layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, beneath-an-overhang)", "in": "local", "origin": "hand"}
+			"local": {"at": [546.5, -75.5, 0.0], "evidence": "FEAT.776 room scale: its words: \"A wide, high cavity has formed beneath the hills here\". today x 545.5 y -75.5 2x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, beneath-an-overhang)", "origin": "hand", "space": "space:beneath-an-overhang", "was": [546.0, -75.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, beneath-an-overhang)", "in": "local", "origin": "hand"}
 		},
 		"mume:1840205": {
 			"position": {"at": [463.0, -51.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Narrow Part of the Broken Trail (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36)", "origin": "hand", "was": [463.0, -52.0, 0.0]}
