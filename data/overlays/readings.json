@@ -6201,48 +6201,48 @@
 		},
 		"mume:10689468": {
 			"hand": [
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.8, 4.6], "facing": 0.0, "height": 0.65, "tint": "none", "evidence": "FEAT.776: Expansive, Intersected Cavern (112058): \"creatures that dump their refuse in piles along the walls and create paths\": a refuse pile against the wall. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.8, -4.6], "facing": 130.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Expansive, Intersected Cavern (112058): \"creatures that dump their refuse in piles along the walls and create paths\": another refuse pile along the wall. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.8, -4.6], "facing": 250.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Expansive, Intersected Cavern (112058): \"creatures that dump their refuse in piles along the walls and create paths\": a third refuse pile. Undo: drop this line"}
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-7.3, 7.1], "facing": 0.0, "height": 0.65, "tint": "none", "evidence": "FEAT.776: Expansive, Intersected Cavern (112058): \"creatures that dump their refuse in piles along the walls and create paths\": a refuse pile against the wall. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [7.3, -7.1], "facing": 130.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Expansive, Intersected Cavern (112058): \"creatures that dump their refuse in piles along the walls and create paths\": another refuse pile along the wall. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-7.3, -7.1], "facing": 250.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Expansive, Intersected Cavern (112058): \"creatures that dump their refuse in piles along the walls and create paths\": a third refuse pile. Undo: drop this line"}
 			]
 		},
 		"mume:11214821": {
 			"hand": [
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.8, 4.6], "facing": 60.0, "height": 0.65, "tint": "none", "evidence": "FEAT.776: Expansive Cavern (112059): \"refuse and unidentifiable junk is scattered in piles along the walls\": a refuse pile. Undo: drop this line"},
-				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [4.8, 4.6], "facing": 200.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Expansive Cavern (112059): \"refuse and unidentifiable junk is scattered in piles along the walls\": a pile of unidentifiable junk. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.8, -4.6], "facing": 300.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Expansive Cavern (112059): \"refuse and unidentifiable junk is scattered in piles along the walls\": refuse along the wall. Undo: drop this line"}
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-7.4, 7.2], "facing": 60.0, "height": 0.65, "tint": "none", "evidence": "FEAT.776: Expansive Cavern (112059): \"refuse and unidentifiable junk is scattered in piles along the walls\": a refuse pile. Undo: drop this line"},
+				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [7.4, 7.2], "facing": 200.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Expansive Cavern (112059): \"refuse and unidentifiable junk is scattered in piles along the walls\": a pile of unidentifiable junk. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-7.4, -7.2], "facing": 300.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Expansive Cavern (112059): \"refuse and unidentifiable junk is scattered in piles along the walls\": refuse along the wall. Undo: drop this line"}
 			]
 		},
 		"mume:2548880": {
 			"suppress": ["bed"],
 			"hand": [
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.4, 3.6], "facing": 20.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Damp Barracks (112061): \"Piles of bedding lie scattered in the dry spots between pools.\": a pile of bedding. Undo: drop this line"},
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [4.2, 4.0], "facing": 150.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Damp Barracks (112061): \"Piles of bedding lie scattered in the dry spots between pools.\": a pile of bedding in another dry spot. Undo: drop this line"},
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-3.8, -4.2], "facing": 280.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Damp Barracks (112061): \"Piles of bedding lie scattered in the dry spots between pools.\": a third pile. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.6, -4.4], "facing": 0.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Damp Barracks (112061): \"Each pool seems filled with sundry pieces of garbage\": the sundry garbage. Undo: drop this line"}
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.2, 3.4], "facing": 20.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Damp Barracks (112061): \"Piles of bedding lie scattered in the dry spots between pools.\": a pile of bedding. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [4.0, 3.8], "facing": 150.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Damp Barracks (112061): \"Piles of bedding lie scattered in the dry spots between pools.\": a pile of bedding in another dry spot. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-3.6, -4.0], "facing": 280.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Damp Barracks (112061): \"Piles of bedding lie scattered in the dry spots between pools.\": a third pile. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.4, -4.2], "facing": 0.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Damp Barracks (112061): \"Each pool seems filled with sundry pieces of garbage\": the sundry garbage. Undo: drop this line"}
 			]
 		},
 		"mume:4356169": {
 			"hand": [
-				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [4.6, 3.8], "facing": 10.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"Towers of half-full, opened crates sit near the entrance\": an opened crate near the east entrance. Undo: drop this line"},
-				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [4.6, 5.6], "facing": 350.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"Towers of half-full, opened crates sit near the entrance\": a second crate of the tower row. Undo: drop this line"},
-				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [4.6, -4.2], "facing": 25.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"Towers of half-full, opened crates sit near the entrance\": a crate on the other side of the entrance. Undo: drop this line"},
-				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [0.0, -4.0], "facing": 70.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"sawdust, splinters, and large planks covers the floor\": a large plank on the floor. Undo: drop this line"},
-				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [-0.6, 3.8], "facing": 20.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"sawdust, splinters, and large planks covers the floor\": another plank. Undo: drop this line"}
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [4.0, 3.2], "facing": 10.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"Towers of half-full, opened crates sit near the entrance\": an opened crate near the east entrance. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [4.0, 5.0], "facing": 350.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"Towers of half-full, opened crates sit near the entrance\": a second crate of the tower row. Undo: drop this line"},
+				{"prop": "crate", "pieces": ["chest_crate"], "anchor": "floor", "at": [4.0, -3.6], "facing": 25.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"Towers of half-full, opened crates sit near the entrance\": a crate on the other side of the entrance. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [0.0, -3.4], "facing": 70.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"sawdust, splinters, and large planks covers the floor\": a large plank on the floor. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [-0.6, 3.2], "facing": 20.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Cluttered Alcove (112063): \"sawdust, splinters, and large planks covers the floor\": another plank. Undo: drop this line"}
 			]
 		},
 		"mume:12309493": {
 			"hand": [
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.8, 4.6], "facing": 0.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Vast, Natural Cavern (112066): \"Small pieces of refuse litter the ground along the subterranean trail\": a little refuse beside the trail. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.8, -4.6], "facing": 170.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Vast, Natural Cavern (112066): \"Small pieces of refuse litter the ground along the subterranean trail\": more refuse beside the trail. Undo: drop this line"}
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-8, 8], "facing": 0.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Vast, Natural Cavern (112066): \"Small pieces of refuse litter the ground along the subterranean trail\": a little refuse beside the trail. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [8, -8], "facing": 170.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Vast, Natural Cavern (112066): \"Small pieces of refuse litter the ground along the subterranean trail\": more refuse beside the trail. Undo: drop this line"}
 			]
 		},
 		"mume:16579248": {
 			"suppress": ["bedroll"],
 			"hand": [
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.4, 4.2], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Low Barracks (112078): \"crude bedding made from tattered furs, skins, and pelts\": crude bedding of furs. Undo: drop this line"},
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [4.4, 4.2], "facing": 160.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Low Barracks (112078): \"crude bedding made from tattered furs, skins, and pelts\": crude bedding of skins. Undo: drop this line"},
-				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.4, -4.2], "facing": 290.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Low Barracks (112078): \"crude bedding made from tattered furs, skins, and pelts\": crude bedding of pelts. Undo: drop this line"}
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-6.3, 6.1], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Low Barracks (112078): \"crude bedding made from tattered furs, skins, and pelts\": crude bedding of furs. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [6.3, 6.1], "facing": 160.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Low Barracks (112078): \"crude bedding made from tattered furs, skins, and pelts\": crude bedding of skins. Undo: drop this line"},
+				{"prop": "bedroll", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-6.3, -6.1], "facing": 290.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Low Barracks (112078): \"crude bedding made from tattered furs, skins, and pelts\": crude bedding of pelts. Undo: drop this line"}
 			]
 		},
 		"mume:11608832": {
@@ -6268,9 +6268,9 @@
 		},
 		"mume:5678240": {
 			"hand": [
-				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [1.5, -3.2], "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": a rotting supply pile at the east end. Undo: drop this line"},
-				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [1.5, 3.2], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": an old barrel among the supplies. Undo: drop this line"},
-				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-0.4, -4.4], "facing": 200.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": rotted stores. Undo: drop this line"}
+				{"prop": "chest", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [1.5, -2.6], "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": a rotting supply pile at the east end. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [1.5, 2.6], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": an old barrel among the supplies. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-0.4, -3.8], "facing": 200.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Steep Tunnel (112508): \"Piles of old, rotting supplies sit at the east end of the tunnel\": rotted stores. Undo: drop this line"}
 			]
 		},
 		"mume:15742839": {

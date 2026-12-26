@@ -47,7 +47,8 @@
     "119134": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (as 119136): Befouled Chamber's words are cut rock: \"The rock of this chamber is oddly smooth, rising upward like a bowl ... the otherwise polished ceiling\", so the shell draws it finished, with its rock round it. Undo: drop 119134 from finish.finished and this line."
   },
   "shape": {
-    "111213": "circle"
+    "111213": "circle",
+    "112060": "circle"
   },
   "rock": {
     "space:a-secret-cave": "8c7650",
@@ -68,14 +69,32 @@
     "9236": 16.0,
     "9331": 11.0,
     "9478": 8.0,
-    "9483": 11.0
+    "9483": 11.0,
+    "112058": 8.0,
+    "112059": 7.0,
+    "112062": 9.0,
+    "112065": 9.0,
+    "112066": 11.0,
+    "112067": 7.0,
+    "112055": 7.0,
+    "112078": 2.8,
+    "112083": 2.8
   },
   "ceiling_why": {
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
     "9232 9234 9235 9236 9238": "FEAT.776 (the user, 2026-12-25, as 9417): one hall, its roof the words of 9236: \"The roof vaults up to dizzying heights\"; 9236 highest, 9237 keeps its unseen roof (\"The roof is still beyond vision\"). 9233 is a chiselled square forge room off 9232 and keeps its own. Undo: drop these rooms from ceiling and this line.",
     "9331": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"The ceiling is tall even for the tallest of trolls and would fit three across comfortably\". Undo: drop 9331 from ceiling and this line.",
     "9478": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"The size of the cavern also hints at trolls of massive height\". Undo: drop 9478 from ceiling and this line.",
-    "9483": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"the cavern stretches yet higher above your head\". Undo: drop 9483 from ceiling and this line."
+    "9483": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"the cavern stretches yet higher above your head\". Undo: drop 9483 from ceiling and this line.",
+    "112058": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Expansive, Intersected Cavern, the words: \"Others are so great that an Oliphant could stand in them\". Undo: drop 112058 from ceiling and this line.",
+    "112059": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Expansive Cavern, the words: \"A large natural cavern is worn into the bedrock\". Undo: drop 112059 from ceiling and this line.",
+    "112062": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Great Cavern by an Alcove, the words: \"The walls of this enormous tunnel-like cavern\". Undo: drop 112062 from ceiling and this line.",
+    "112065": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Sloping Cavern, the words: \"the enormous cavern wraps itself around a rough wall of granite\". Undo: drop 112065 from ceiling and this line.",
+    "112066": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Vast, Natural Cavern, the words: \"Much of the ceiling of this vast cavern is lost in gloom\". Undo: drop 112066 from ceiling and this line.",
+    "112067": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Broad Cavern Entrance, the words: \"the entrance to an enormous cavern\". Undo: drop 112067 from ceiling and this line.",
+    "112055": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Silty Underground Pool, the words: \"the entire floor of a high-ceilinged chamber\". Undo: drop 112055 from ceiling and this line.",
+    "112078": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Low Barracks, the words: \"This cavern is wide and round, though the ceiling is fairly low throughout\". Undo: drop 112078 from ceiling and this line.",
+    "112083": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Smoky Chamber, the words: \"a low chamber underground\". Undo: drop 112083 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

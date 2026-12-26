@@ -1392,6 +1392,10 @@
 			"note": "On High Branches 22317: out on the branches of the great trees in front of a cliff; no roof told",
 			"roof_state": "unknown"
 		},
+		"mume:10689468": {
+			"local": {"at": [607.25, -64.75, 0.0], "evidence": "FEAT.776 room scale: its words: \"Others are so great that an Oliphant could stand in them\". today x 606.5 y -65.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [607.0, -65.0, 0.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:10690541": {
 			"masonry": "worked",
 			"note": "FIX.1357 (House kit review, 2026-12-23): the back room of the Fallen Inn's cellar, reached only from 19023, is built as it is (the user, 2026-12-11: \"An underground room below a house reads as a cellar, not a cave\"); its own words: \"In the centre is a small round wooden table, with hard chairs arranged around it\", \"this may be a meeting room\". Undo: drop `masonry` and this note."
@@ -1801,6 +1805,10 @@
 		"mume:11214676": {
 			"local": {"at": [388.0, -33.0, -2.0], "evidence": "7997 Bottom of a Steep Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). South bank. \"follows the Bruinen on its southern bank\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)) (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "origin": "hand", "space": "space:rivendell-2", "was": [386.0, -30.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "7997 Bottom of a Steep Path; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "in": "local", "origin": "hand"}
+		},
+		"mume:11214821": {
+			"local": {"at": [605.75, -64.75, 0.0], "evidence": "FEAT.776 room scale: its words: \"A large natural cavern is worn into the bedrock\". today x 605.5 y -65.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [606.0, -65.0, 0.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:11240880": {
 			"position": {"at": [188.0, -96.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [165.0, -123.0, 0.0]},
@@ -2437,6 +2445,10 @@
 			"local": {"at": [607.0, -58.0, -5.0], "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Austere Chamber (112176), moved with the hold behind the Fungal Cavern, one storey lower so that it lies under the forest floor. today x 614.5 y -60.5 1x1 storey -4 floor 0; after x 606.5 y -58.5 1x1 storey -5 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [615.0, -60.0, -4.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, nether-route)", "in": "local", "origin": "hand"}
 		},
+		"mume:11941976": {
+			"local": {"at": [605.5, -59.5, 0.0], "evidence": "FEAT.776 room scale: its words: \"the enormous cavern wraps itself around a rough wall of granite\". today x 605.5 y -62.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [606.0, -62.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:11945071": {
 			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"note": "MAPEDIT.878 (the user, 2026-11-16, at the Village Square of Dwaling 17234: \"again, house 1n sealed with walls, though its a model\"): the Bakery 17239 north of the square is drawn as a Shire hobbit house model (the grey thatched round house, the Smial's own pick) but had no house_model of its own, so the side bake laid a ring of kit walls round the model; given the model as its hand house_model (Hobbit_Small_Hole_A, the look now drawn) it counts as a building model (Settlements.building_model(), EdgeTable.building_models(), bake/side_small.py model_rooms()): no wall or course of its own, its ways the model's doors. Undo: drop this line (tools/place_by_hand.py, hand_20261116_dwaling)"
@@ -2744,6 +2756,10 @@
 		},
 		"mume:12307667": {
 			"local": {"at": [354.0, -25.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -13.0, -2.0]}
+		},
+		"mume:12309493": {
+			"local": {"at": [607.5, -59.5, 0.0], "evidence": "FEAT.776 room scale: its words: \"Much of the ceiling of this vast cavern is lost in gloom\". today x 606.5 y -62.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [607.0, -62.0, 0.0]},
+			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:1231098": {
 			"elevation": 2.3,
@@ -6149,6 +6165,10 @@
 			"local": {"at": [220.0, -12.25, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): The Corridor 3872 (MMapper 220,-13) the south half of 220,-12, the Scout Trainer's Room (3928, \"room 1e\") its way north in the north half; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -13.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.609 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
 		},
+		"mume:16579248": {
+			"local": {"at": [605.625, -66.125, 0.0], "evidence": "FEAT.776 room scale: its words: \"This cavern is wide and round, though the ceiling is fairly low throughout\". today x 605.5 y -66.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [606.0, -66.0, 0.0]},
+			"size": {"cells": [1.25, 1.25], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:16587698": {
 			"elevation": 4.7,
 			"instance_grade": 0.9
@@ -6889,6 +6909,10 @@
 		"mume:2547805": {
 			"position": {"at": [459.0, -53.0, 0.0], "evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8466, 8467 and 8464 can take their place in the world. Right north of 8278\"): On the Side of a Mountain in the world, east of Perilous Path 8466 as in MMapper; the Smelly Cave's instance (111100, \"should stay its own instance. its a cave\") keeps its Portal on its east side. Undo: drop this line (the user, 2026-10-25 (MAPEDIT.74: \"It's okay, but it seems there is more space to the north now\")) (tools/place_by_hand.py, mapedit74-waterfall)", "origin": "hand", "was": [459.0, -54.0, 0.0]}
 		},
+		"mume:2548880": {
+			"local": {"at": [607.5, -63.5, 0.0], "evidence": "FEAT.776 room scale: its words: \"flattening out into a broad chamber\". today x 606.5 y -64.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [607.0, -64.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:2569576": {
 			"local": {"at": [339.0, -71.0, -1.0], "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): the cave's floor lies one storey under the Dip and the slide, since the slide leads down into it: 100838 keeps its cell and stays level with Dreadful Cave 116313, its way north; its words: a stone door in the eastern wall, \"and high above it a large, dark hole leads into the darkness\". Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place (the user, 2026-12-05) (tools/place_by_hand.py, mapedit-20261221-dark-dip)", "origin": "hand", "space": "space:entrance-to-a-dreadful-cave", "was": [339.0, -71.0, 0.0]}
 		},
@@ -7451,6 +7475,10 @@
 		},
 		"mume:3344840": {
 			"position": {"at": [600.0, -79.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Boulders in the Forest 111819 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -81.0, 0.0]}
+		},
+		"mume:3345017": {
+			"local": {"at": [608.5, -65.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"A cavern opens into a large circular grotto\". today x 607.5 y -65.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [608.0, -65.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:3345983": {
 			"local": {"at": [419.0, -143.0, 1.0], "evidence": "FIX.212: the Western Wall (22523) on its own cell of the city's ring (MMapper's 419,-143), a storey up on the green earth wall, not stacked over the city room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [420.0, -143.0, 1.0]}
@@ -8278,6 +8306,10 @@
 			"position": {"at": [193.0, -91.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [170.0, -118.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:4356169": {
+			"local": {"at": [604.5, -63.5, 0.0], "evidence": "FEAT.776 room scale: its words: \"fill a large alcove connected to vast caverns to the east\". today x 604.5 y -64.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [605.0, -64.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:4363318": {
 			"local": {"at": [363.0, -138.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [364.0, -138.0, -1.0]}
 		},
@@ -8466,8 +8498,8 @@
 			"note": "from ways reading S19 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:4635032": {
-			"local": {"at": [605.5, -63.0, 0.0], "evidence": "FEAT.776 Emyn-nu-Fuin hold layout (the user, 2026-12-26: \"start work on other orcish places too\"): Vast Cavern (112064), its words: \"The tall stone walls veer outward here to form a truly massive unlit cavern.\". today x 605.5 y -63.5 1x1 storey 0 floor 0; after x 604.5 y -63.5 2x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [606.0, -63.0, 0.0]},
-			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 Emyn-nu-Fuin hold layout (the user, 2026-12-26; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
+			"local": {"at": [605.75, -61.5, 0.0], "evidence": "FEAT.776 room scale: its words: \"a truly massive unlit cavern\". today x 604.5 y -63.5 2x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [606.0, -63.0, 0.0]},
+			"size": {"cells": [2.5, 2.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:4635258": {
 			"position": {"at": [402.0, -60.0, 0.0], "evidence": "Tributary of the Bruinen (7688) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [403.0, -60.0, 0.0]}
@@ -9263,6 +9295,10 @@
 		"mume:5677524": {
 			"position": {"at": [197.0, -90.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [174.0, -117.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:5678240": {
+			"local": {"at": [603.5, -63.5, 0.0], "evidence": "FEAT.776 room scale: its words: \"This tunnel climbs rapidly\". today x 603.5 y -64.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [604.0, -64.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:568722": {
 			"elevation": -4.6,
@@ -10338,6 +10374,10 @@
 			"position": {"at": [198.0, -89.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [175.0, -116.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:7086542": {
+			"local": {"at": [610.0, -64.5, -1.0], "evidence": "FEAT.776 room scale: its words: \"A great chasm cleaves its way through a carved passageway\". today x 609.5 y -65.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [610.0, -65.0, -1.0]},
+			"size": {"cells": [1.0, 2.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:7088799": {
 			"elevation": 2.3,
 			"local": {"at": [92.0, -193.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (92, -193.5) at -9.2 to (92, -193.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:22175]", "origin": "reading", "space": "space:moria", "was": [92.0, -193.5, -2.0]},
@@ -10595,6 +10635,10 @@
 		},
 		"mume:7453939": {
 			"elevation": 0.8
+		},
+		"mume:7459997": {
+			"local": {"at": [609.25, -59.75, 0.0], "evidence": "FEAT.776 room scale: its words: \"the entrance to an enormous cavern\". today x 607.5 y -62.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [608.0, -62.0, 0.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:7460201": {
 			"elevation": 9.2,
@@ -10925,6 +10969,10 @@
 		},
 		"mume:7855205": {
 			"position": {"at": [513.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": On a Narrowing Ledge 115154 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [511.0, -158.0, 0.0]}
+		},
+		"mume:786329": {
+			"local": {"at": [605.75, -63.25, 0.0], "evidence": "FEAT.776 room scale: its words: \"The walls of this enormous tunnel-like cavern\". today x 605.5 y -64.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, emyn-nu-fuin-2)", "origin": "hand", "space": "space:emyn-nu-fuin-2", "was": [606.0, -64.0, 0.0]},
+			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, emyn-nu-fuin-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:7871354": {
 			"masonry": "hewn",
