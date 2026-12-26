@@ -84,7 +84,40 @@ func late_append() -> void:
 	queue.free()
 
 
+func distinct_temporary_files() -> void:
+	var folder: String = test_path("write-race")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path: String = folder.path_join("file")
+	check_eq(AtomicFile.write_text(path + ".tmp", "neighbor"), OK, "another writer owns the neighboring file")
+	var first: String = "rûn".repeat(8192)
+	var second: String = "船".repeat(8192)
+	var gate := Semaphore.new()
+	var a := Thread.new()
+	var b := Thread.new()
+	a.start(write_after.bind(gate, path, first))
+	b.start(write_after.bind(gate, path, second))
+	gate.post()
+	gate.post()
+	check_eq(a.wait_to_finish(), OK, "first writer replaces the target")
+	check_eq(b.wait_to_finish(), OK, "second writer replaces the target")
+	check(text_of(path) in [first, second], "concurrent replacements leave one whole UTF-8 payload")
+	check_eq(text_of(path + ".tmp"), "neighbor", "the neighboring temporary file belongs to neither writer")
+	var blocked: String = folder.path_join("occupied")
+	DirAccess.make_dir_recursive_absolute(blocked)
+	var kept: String = blocked.path_join("kept")
+	check_eq(AtomicFile.write_text(kept, "original"), OK, "make a nonempty directory at the destination")
+	check(AtomicFile.write_text(blocked, "replacement") != OK, "a failed rename reports the failure")
+	check_eq(text_of(kept), "original", "a failed rename preserves the destination")
+	check_eq(DirAccess.get_files_at(folder).size(), 2, "successful and failed replacements clean up their temporary files")
+
+
+static func write_after(gate: Semaphore, path: String, payload: String) -> Error:
+	gate.wait()
+	return AtomicFile.write_text(path, payload)
+
+
 func run() -> void:
+	distinct_temporary_files()
 	check(IoQueue.shared() == null, "no writer before one is installed")
 	var direct: String = scratch("direct")
 	IoQueue.append(direct, "at once\n")
