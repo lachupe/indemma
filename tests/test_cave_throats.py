@@ -90,7 +90,7 @@ class Throats(unittest.TestCase):
 
             with mock.patch.object(mesh, "drag", tangled):
                 untangled = mesh.build(f)["ceiling"][0]
-                with mock.patch.object(untangle, "untangled", lambda plan, triangles, movable, px, py: (px, py)):
+                with mock.patch.object(untangle, "untangled", lambda plan, triangles, movable, px, py, first: (px, py)):
                     moved = mesh.build(f)["ceiling"][0]
             neck = mesh.in_neck(f, untangled[:, 0], -untangled[:, 2])
             self.assertGreater(float(np.abs(untangled - moved)[neck].max()), 0.3, (x, y))

@@ -140,8 +140,7 @@ TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 def crowned(f, px, py, fl, ce, way=None):
     """The ceiling brought down to the crown of each framed opening (fields.crowns()), rising away from it at CROWN_SLOPE; at a brow
-    (brow_cuts()) the room in front of it keeps its own ceiling, and where no room of the storey lies across, the crown runs on through the
-    whole passage (`way`). Without `way` no brow is read (unparted())."""
+    (brow_cuts()) the room in front of it (outside its passage, `way`) keeps its own ceiling. Without `way` no brow is read (unparted())."""
     found, ce = [] if way is None else brow_cuts(f), np.array(ce, float)
     room = fields.in_blocks(lambda x, y: own_cell(f, x, y), px, py) if any(cut.crown for cut in found) else None
     for (x0, y0, x1, y1), height in getattr(f, "crowns", []):
@@ -151,7 +150,7 @@ def crowned(f, px, py, fl, ce, way=None):
         round_ = min(wide * CROWN_ROUND, height - fields.CROWN_LEAST * 0.85) * (1.0 - np.sqrt(1.0 - np.minimum(off / wide, 1.0) ** 2))
         for k, cut in enumerate(found):
             if cut.crown == ((x0, y0, x1, y1), height):
-                past = np.where((way == k) & (cut.other < 0), 0.0, np.where((way < 0) & (room == cut.room), np.inf, past))
+                past = np.where((way < 0) & (room == cut.room), np.inf, past)
         ce = np.minimum(ce, fl + height - round_ + past * fields.CROWN_SLOPE)
     return ce
 
@@ -1388,7 +1387,7 @@ def faces_of(mouths, rings, normals):
         out[over] = square / np.hypot(*square.T)[:, None]
         even = outline.smooth(out, RIM_EVEN)
         near = outline.smooth(own.astype(float), RIM_EVEN) > 0.0
-        out = np.where(near[:, None], even / np.hypot(*even.T)[:, None], out)
+        out[near] = even[near] / np.hypot(*even[near].T)[:, None]
         normal[loop[~higher]] = out[~higher]
         bounds[loop[~higher]] = np.stack(column_bounds(*mouths.soft[loop].T, *out.T), axis=1)[~higher]
         for side, other in ((over, ~over), (~over, over)):
@@ -1728,10 +1727,11 @@ def in_neck(f, x, y):
 def hollow(f, pts, tri, mouths, feet, heads, over, seed):
     """((points, triangles) of the floor, (points, triangles) of the roof: ceiling and dark sheet) on outline.cells()' triangles: the grid's
     points inside at the ground's and the roof's height, the outline's points where the walls' foot and head stand (walls()), shared with
-    them. A grid point near a wall follows its lean and bump (drag()), and the cells that turns over are turned back in plan (untangle.py). A point
-    keeps the height of the place the walls moved it to, so that the rock over an opening stays over it, however untangling spreads it
-    through the neck; one turned into an opening's crown comes down under it (crowned()), and one carried out of the neck (in_neck()) takes
-    the height of where it lands. Along a brow (`mouths`) the roof is cut: the room's meets the brow's head, the passage's its foot (`over`)."""
+    them. A grid point near a wall follows its lean and bump (drag()), and the cells that turns over are turned back in plan (untangle.py). A floor
+    point keeps the height of the place the walls moved it to, a roof point that place's height over the floor (roof_over()), so that the rock
+    over an opening stays over it, however untangling spreads it through the neck; one turned into an opening's crown comes down under it
+    (crowned()), and one carried out of the neck (in_neck()) takes the height of where it lands. Along a brow (`mouths`) the roof is cut: the
+    room's meets the brow's head, the passage's its foot (`over`)."""
     if not len(tri):
         empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
         return empty, empty
@@ -1761,7 +1761,13 @@ def spread(f, pts, tri, line, to, way, first, height):
 
 
 def roof_over(f, hx, hy, x, y, way, seed):
+    """The roof's height at the points (x, y): as high over the floor there as the roof stands over the floor at (hx, hy)."""
     fl, ce = unparted(f, hx, hy) if way is None else heights(f, hx, hy, way)
+    gone = (x != hx) | (y != hy)
+    if gone.any():
+        there = (unparted(f, x[gone], y[gone]) if way is None else heights(f, x[gone], y[gone], way[gone]))[0]
+        ce[gone] += there - fl[gone]
+        fl[gone] = there
     return roof_field(f, hx, hy, f(hx, hy), crowned(f, x, y, fl, ce, way), seed)
 
 
