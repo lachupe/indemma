@@ -305,17 +305,23 @@ func drawn(land: FrameLandFile, floors: Array, turned: bool) -> Array:
 		norms[i] = swapped(norms[i], turned)
 	return [verts, norms]
 
+func on_triangle(point: Vector3, a: Vector3, b: Vector3, c: Vector3) -> bool:
+	var share: Vector3 = Geometry3D.get_triangle_barycentric_coords(point, a, b, c)
+	return share[share.min_axis_index()] > -0.001 and point.distance_to(a * share.x + b * share.y + c * share.z) < 0.01
+
 func hanging(ground: Array, within: Rect2) -> Array[Vector3]:
 	var verts: PackedVector3Array = ground[0]
 	var norms: PackedVector3Array = ground[1]
-	var soil: Dictionary = {}
-	for i: int in range(verts.size()):
-		if absf(norms[i].y) > 0.5:
-			soil[verts[i].snappedf(0.01)] = true
+	var soil: PackedInt32Array = []
+	for start: int in range(0, verts.size(), 3):
+		if absf(norms[start].y) > 0.5:
+			soil.append(start)
 	var out: Array[Vector3] = []
 	for i: int in range(verts.size()):
-		if absf(norms[i].y) <= 0.5 and within.has_point(Vector2(verts[i].x, verts[i].z)) and not soil.has(verts[i].snappedf(0.01)):
-			out.append(verts[i].snappedf(0.01))
+		var at: Vector3 = verts[i]
+		if absf(norms[i].y) <= 0.5 and within.has_point(Vector2(at.x, at.z)) and not Array(soil).any(
+				func(start: int) -> bool: return on_triangle(at, verts[start], verts[start + 1], verts[start + 2])):
+			out.append(at.snappedf(0.01))
 	return out
 
 func check_ground_under_walls() -> void:
