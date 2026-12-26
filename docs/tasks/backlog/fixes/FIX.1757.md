@@ -61,3 +61,7 @@ Decided by the user, 2026-12-26: "Yes, turn it": the camp in the rolling hills (
 ## 117802 east, correction
 
 The section '117802 east' above, the 2026-12-26 reason and the review's remaining line are wrong: the camp does not stand side on. Tent_Camp_Eregion has its one gap on the model's side (tests/test_camp_way.py GAP_OFF_FRONT 270), so facing 0.0 turns the gap west, towards 117802, as commit e8ef0bcbc4 set it on 2026-12-24. The user was asked whether to turn it on that wrong premise and said 'Yes, turn it'; turning to 270 would put the gap south, so it is not turned (fix/1757-camp-turn-1226 holds the undo and the widened test). 117802's 6.35 aside is not explained by the facing and stays open.
+
+## Note 2026-12-26
+
+Lead session, 2026-12-26: checked against e8ef0bcbc4 and tests/test_camp_way.py: at facing 0 the camp gap already faces 117802, so the camp is NOT turned. The question to the user rested on a wrong reading; the user is told so. Still open: why the walk ends 6.35 aside and 8.6 before the camp.
