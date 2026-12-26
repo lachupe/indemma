@@ -88,6 +88,7 @@
     "bake.shared.tile_pieces",
     "bake.shared.touched",
     "bake.shared.vocab",
+    "bake.shared.wading",
     "bake.shared.vec32",
     "bake.shared.volatile",
     "bake.shared.walk_opening",
@@ -1207,6 +1208,16 @@
     }
    }
   },
+  "people_floor": {
+   "modules": [
+    "bake.people_floor"
+   ],
+   "imports": {
+    "bake.layout.baked_layout": "the layout step's interface: the people's floor reads where each room is drawn and its relief scale",
+    "bake.layout.drawn_rooms": "the layout's one answer to the rectangle a room is drawn on (Laid), read by the people's floor",
+    "bake.play_zones": "the zone outline geometry, the reading of the hand's records and FIGURE_ROOM, shared with the play zones"
+   }
+  },
   "cave_shell": {
    "modules": [
     "bake.cave_shell",
@@ -1756,6 +1767,7 @@
   "layout": {
    "modules": [
     "bake.layout.baked_layout",
+    "bake.layout.drawn_rooms",
     "bake.layout.land_layout",
     "bake.layout.layout_rows",
     "bake.layout.room_rows",
@@ -1988,6 +2000,7 @@
   "bake.tools.materials_census",
   "bake.tools.open_sides_census",
   "bake.tools.pandora_survey",
+  "bake.tools.people_floor_census",
   "bake.tools.part_wakes_proof",
   "bake.tools.pieces_proof",
   "bake.tools.place_walls_census",
