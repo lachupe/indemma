@@ -185,32 +185,11 @@ func spawned_checks() -> void:
 	check("A large stone chest is here (locked)" in app.room_objects.items and "A wooden chest stands in the corner" in app.room_objects.items,
 		"the room panel's list names the chests, with what is known")
 	check("chest · locked · 2.chest" in app.hud.info.present_text(), "and the room panel says it: " + app.hud.info.present_text())
-	var places: Dictionary = {}
 	for record: Dictionary in view.shown:
 		var node: Node3D = record["node"]
 		check(not bool(record["matched"]) and node.get_parent() == view.get_node("Observed"), "a chest no prop is stands by itself")
-		places[str(record["line"])] = node.global_position
 		var within: Vector3 = app.window.placement(room).affine_inverse() * (app.window.global_transform.affine_inverse() * node.global_position)
 		check(absf(within.x) <= Grid.SIZE / 2 and absf(within.z) <= Grid.SIZE / 2, "and inside the room: %s in %s" % [within, room])
-	var facing: Vector3 = app.body_facing
-	app.body_facing = -facing
-	view.refresh()
-	await settle()
-	for record: Dictionary in view.shown:
-		check((record["node"] as Node3D).global_position.is_equal_approx(places[str(record["line"])]),
-			"a chest keeps its place whatever way the player faces: %s" % record["line"])
-	app.body_facing = facing
-	feed(room, [
-		{"index": 0, "line": "A leather backpack has been left here.", "name": "leather backpack", "count": 1, "container": true,
-			"keyword": "backpack", "target": "backpack", "state": {}},
-		chest(1, CHEST_LINE, "chest", {}),
-		chest(2, STONE_LINE, "chest", {"open": false, "locked": true, "known": 1790000000}, "2.chest"),
-	])
-	await settle()
-	for record: Dictionary in view.shown:
-		if places.has(str(record["line"])):
-			check((record["node"] as Node3D).global_position.is_equal_approx(places[str(record["line"])]),
-				"a bag dropped before it does not move a chest: %s" % record["line"])
 		var ring: MeshInstance3D = record["ring"]
 		var material: StandardMaterial3D = ring.material_override
 		check(material.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and material.blend_mode == BaseMaterial3D.BLEND_MODE_ADD,
@@ -283,6 +262,35 @@ func spawned_checks() -> void:
 		and ((stone["padlock"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.is_equal_approx(ContainerView.DARK_IRON),
 		"pickproof: the padlock in dark iron")
 	check("A wooden chest stands in the corner (open, empty)" in app.room_objects.items, "the room panel says open and empty")
+	await places_checks(room)
+
+func places_of() -> Dictionary:
+	var places: Dictionary = {}
+	for record: Dictionary in view.shown:
+		places[str(record["line"])] = (record["node"] as Node3D).global_position
+	return places
+
+func places_checks(room: String) -> void:
+	var listed: Array = [chest(0, CHEST_LINE, "chest", {}), chest(1, STONE_LINE, "chest", {}, "2.chest")]
+	feed(room, listed)
+	await settle()
+	var places: Dictionary = places_of()
+	var facing: Vector3 = app.body_facing
+	app.body_facing = -facing
+	view.refresh()
+	await settle()
+	check(places_of() == places, "a chest keeps its place whatever way the player faces: %s, %s" % [places_of(), places])
+	app.body_facing = facing
+	listed.push_front({"index": 0, "line": "A leather backpack has been left here.", "name": "leather backpack", "count": 1,
+		"container": true, "keyword": "backpack", "target": "backpack", "state": {}})
+	for index: int in range(listed.size()):
+		listed[index]["index"] = index
+	feed(room, listed)
+	await settle()
+	var after: Dictionary = places_of()
+	for line: String in places:
+		check(after.has(line) and (after[line] as Vector3).is_equal_approx(places[line]), "a bag dropped before it does not move a chest: %s" % line)
+
 
 func fallen_checks() -> void:
 	var room: String = app.body_view.body_room

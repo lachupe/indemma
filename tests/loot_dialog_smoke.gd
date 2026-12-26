@@ -125,7 +125,7 @@ func get_all_takes() -> void:
 		"the list names all `get all` takes: the carried bag, the loose thing and what lies on the bed: %s" % [names_of(rows)])
 	check(str(rows[0]["target"]) == "backpack" and str(rows[2]["target"]) == "book bed",
 		"each taken as MUME names it, the book from the bed: %s, %s" % [rows[0]["target"], rows[2]["target"]])
-	var contents := RoomContents.new()
+	var contents := RoomContentsScript.new()
 	contents.classifier = SessionReaders.new().classifier()
 	contents.on_contents({"objects": listed, "entered": true})
 	contents.apply_item_event({"action": "get", "item": "a leather backpack"})
@@ -205,6 +205,7 @@ func dialog_alone() -> void:
 	dialog.free()
 
 const ItemTooltipScript = preload("res://src/runtime/hud/item_tooltip.gd")
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, name: String) -> void:
 	map.index_room({"room_id": id, "server_id": str(700 + int(id)), "name": name, "map_position_enu": [cell.x, cell.y, cell.z],
