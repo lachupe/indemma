@@ -56,6 +56,7 @@ func run() -> void:
 	check_bays()
 	check_choose_art()
 	check_faded_and_few()
+	check_reread_amount()
 	var ceilings: Dictionary = (RoomCeiling.MURALS.data as Dictionary)["ceilings"]
 	for key: String in ceilings:
 		check(ResourceLoader.exists(str(ceilings[key]["picture"])), "Ceiling picture of %s is there" % key)
