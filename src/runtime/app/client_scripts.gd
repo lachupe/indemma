@@ -286,10 +286,11 @@ func start(made: GDScript, script_name: String, args: PackedStringArray, asked: 
 	if base == null or not made.can_instantiate():
 		say("%s: a script extends ClientScript, or names nothing to extend." % script_name, true)
 		return null
-	var script := made.new() as ClientScript
-	if script == null:
+	var instance: Variant = made.new()
+	if not instance is ClientScript:
 		say("%s: the script could not be started." % script_name, true)
 		return null
+	var script: ClientScript = instance
 	if not script.has_method(&"run"):
 		say("%s: there is no func run(args) to start." % script_name, true)
 		return null
