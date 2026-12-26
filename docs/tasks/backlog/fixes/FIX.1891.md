@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-26
+
+Found by the pictures of FIX.1887 (<storage>/topics/six-lids-1226/ sheet-a.png, sheet-c.png, main @ b39b2e307a). Capture rooms: 112597 120746 11674 11675 37787. 112597 Ranger's Home in a Large Tree is drawn inside as a brown rock cave, against the user's words in MAPEDIT.262 ('this is rangers home IN A TREE, not a cave') and its hand row in data/overlays/readings.json (building: true, walls timber, floor planks). It is the only one of 3,710 shell rooms that a person calls a building. 120746 Dusty Passage is a 'hall built of rough-cut stone' in a temple, walls rough_stone (stated), and is a rock hollow between two built rooms; its form is natural because masonry_rule.INDOOR_CAVE (data/vocab/room_words.json) counts 'passages?' as a cave word and the room wears no kit. 11674, 11675, 37787: the same shape (INDOORS, masonry worked, not hewn, finish natural), not looked at yet. Owner: room.masonry, tools/found_gd/rooms/masonry_rule.gd drawer(). Needs a found refresh (one designated writer) and a bake. When such a room becomes its builder's, FIX.1887's rule gives it its roof again by itself.
