@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "no tent has stone walls or a plank ceiling inside, counted over all tents, and 18795 by picture"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "picture of 18795"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1782-covers-and-panels-1226"
+worktree: "mume3d-bf-1782"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T20:40:16Z"}
 ---
 
 # FIX.1948 — A large tent (18795) is drawn inside with stone walls and a plank ceiling
