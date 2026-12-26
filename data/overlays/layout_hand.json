@@ -2038,7 +2038,7 @@
 			"position": {"at": [456.0, -58.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [456.0, -62.0, 0.0]}
 		},
 		"mume:11459050": {
-			"local": {"at": [584.0, -60.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"A crude, marble-lined tunnel\". today x 583.5 y -60.5 1x1 storey -1. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -60.0, -1.0]},
+			"local": {"at": [584.0, -60.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111728 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"A crude, marble-lined tunnel\". today x 583.5 y -60.5 1x1 storey -1. Undo of the size: back to 1x1 there (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -60.0, -1.0]},
 			"size": {"cells": [0.625, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
 		},
 		"mume:11467185": {
@@ -4608,7 +4608,7 @@
 			"local": {"at": [385.0, -126.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [384.0, -126.0, -1.0]}
 		},
 		"mume:14533718": {
-			"local": {"at": [583.1875, -59.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"Large, open barrels\". today x 582.5 y -59.5 1x1 storey -1. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [585.0, -59.0, -1.0]},
+			"local": {"at": [583.1875, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Cramped Storage Cave 112338 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"Large, open barrels\". today x 582.5 y -59.5 1x1 storey -1. Undo of the size: back to 1x1 there (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [585.0, -59.0, -1.0]},
 			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
 		},
 		"mume:14535130": {
@@ -5952,7 +5952,7 @@
 			"instance_grade": 0.2
 		},
 		"mume:16091918": {
-			"local": {"at": [445.5, -34.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"The tunnel narrows and starts sloping upwards\". today x 445 y -34.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, -1.0]},
+			"local": {"at": [445.5, -34.0, 0.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): the tunnel west of 8625, against it; its way up leads to 8627. Undo: drop this line (spec mapedit-20261221-dunland) FEAT.776 room scale: its words: \"The tunnel narrows and starts sloping upwards\". today x 445 y -34.5 1x1 storey 0. Undo of the size: back to 1x1 there (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, -1.0]},
 			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
 		},
 		"mume:1610297": {
@@ -9058,7 +9058,7 @@
 			"local": {"at": [509.0, -173.0, 0.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): the guard tower's ground floor at its MMapper cell, south of Path to the Guard Tower (115516) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -173.0, 0.0]}
 		},
 		"mume:5065170": {
-			"local": {"at": [584.0, -58.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"The walls of the tunnel are coarse and rough\". today x 583.5 y -58.5 1x1 storey -1. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -58.0, -1.0]},
+			"local": {"at": [584.0, -58.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Rough-hewn Tunnel 112333 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"The walls of the tunnel are coarse and rough\". today x 583.5 y -58.5 1x1 storey -1. Undo of the size: back to 1x1 there (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -58.0, -1.0]},
 			"size": {"cells": [0.625, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
 		},
 		"mume:5070791": {
@@ -10591,7 +10591,7 @@
 			"position": {"at": [403.0, -58.0, 0.0], "evidence": "Before a Cliff (7622) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [404.0, -58.0, 0.0]}
 		},
 		"mume:696171": {
-			"local": {"at": [585.25, -59.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"the surfaces of a large, circular chamber\". today x 584.5 y -59.5 1x1 storey -1. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [587.0, -59.0, -1.0]},
+			"local": {"at": [585.25, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Scorched Chamber 111732 moves with it so that every way of the tunnel still meets. Undo: drop this line FEAT.776 room scale: its words: \"the surfaces of a large, circular chamber\". today x 584.5 y -59.5 1x1 storey -1. Undo of the size: back to 1x1 there (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [587.0, -59.0, -1.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "in": "local", "origin": "hand"}
 		},
 		"mume:696801": {
@@ -12775,7 +12775,7 @@
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60198: \"dug into the western wall of the mountain\"; \"the overhang\""
 		},
 		"mume:9668276": {
-			"local": {"at": [445.5, -34.0, 1.0], "evidence": "FEAT.776 room scale: its words: \"this steeply sloping tunnel\". today x 445 y -34.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, 0.0]},
+			"local": {"at": [445.5, -34.0, 1.0], "evidence": "MAPEDIT.1167 (the user, 2026-11-24, at Sloping Tunnel 8624: \"place this piece next to the room south. same instance, normal connection\"; MAPEDIT.55, the user, 2026-10-18: \"8625 and 8624 belong to the same instance\"): Steep Tunnel one storey over 8626; its one-way south still leaves to Trail End 123122. Undo: drop this line (spec mapedit-20261221-dunland) FEAT.776 room scale: its words: \"this steeply sloping tunnel\". today x 445 y -34.5 1x1 storey 1. Undo of the size: back to 1x1 there (the user, 2026-12-01 (MAPEDIT.519, 555, 1144, 1167, 1290, 1347)) (tools/place_by_hand.py, mapedit-20261221-dunland)", "origin": "hand", "space": "space:the-zaugurz-outpost", "was": [445.0, -35.0, 0.0]},
 			"size": {"cells": [1.0, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"}
 		},
 		"mume:9675363": {
