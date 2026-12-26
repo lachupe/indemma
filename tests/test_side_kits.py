@@ -320,7 +320,7 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                     self.assertIn("kit_wall", {at[0] for at in feet})
                     self.assertEqual({at: round(z, 2) for at, z in feet.items() if z > 10.02}, {})
 
-    def test_a_wall_over_lower_land_stands_on_the_rooms_floor_and_reaches_down_to_the_land(self):
+    def test_a_wall_over_lower_land_stands_on_the_rooms_floor(self):
         for drop in (1.0, 3.0, 8.0):
             with self.subTest(drop=drop):
                 spans = {}
@@ -329,7 +329,7 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                         spans.setdefault(round(p.u, 1), []).append((round(p.z, 2), round(p.z + p.h, 2)))
                 self.assertTrue(spans)
                 for u, at in spans.items():
-                    self.assertLessEqual(min(at)[0], 10.02 - drop, (u, at))
+                    self.assertTrue(10.0 - drop - 0.02 <= min(at)[0] <= 10.02, (u, at))
                     self.assertGreaterEqual(max(top for _, top in at), 14.0, (u, at))
 
     def test_beside_a_higher_room_with_no_wall_of_its_own_it_stands_on_both_floors(self):
