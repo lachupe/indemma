@@ -1,22 +1,21 @@
 ---
 id: "FIX.1763"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "The same view of rooms 110 and 16749 is drawn alike on a cold and on a proven warm start"}
 topic_plan: "self"
 fast_check: "a smoke that compares the land materials' inputs after a warm and a cold start"
 deep_check: "rented pictures of 110 and 16749, cold then warm"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "57897a5a93fb", "verdict": "land", "check": ["kit_load_smoke"], "remaining": "landing; the short white moment at the start and the second map load are tickets of their own", "source": "storage/topics/bugfixing-1224b/review-independent-1763.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "baking"
-branch: "fix/1763-pale-land-warm-start-1226"
-worktree: "mume3d-bf-1763"
-stage_note: "package nq1763"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1763", "branch": "fix/1763-pale-land-warm-start-1226", "started": "2026-12-26T02:54:04Z"}
+landed: "57897a5a93fb 2026-12-26"
+landed_work: "57897a5a93fb"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "57897a5a93fb", "verdict": "land", "check": ["kit_load_smoke"], "remaining": "landing; the short white moment at the start and the second map load are tickets of their own", "source": "storage/topics/bugfixing-1224b/review-independent-1763.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "57897a5a93fb 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: landing; the short white moment at the start and the second map load are tickets of their own \u00b7 planned: scenario \u00b7 The same view of rooms 110 and 16749 is drawn alike on a cold and on a proven warm start"
 ---
 
 # FIX.1763 — Land drawn pale and without its ground pattern when the game starts with a warm shader cache
