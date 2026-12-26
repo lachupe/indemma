@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Open mapedit tickets"
 requests: ["4c30a988fe13ae1960a55d436d82e6b4"]
 verification: {"visual": "Felak Mahal 22 and 25 read as one giant natural cavern: rough rock walls and a rock floor, no laid stone; stalactites and statues still there"}
 topic_plan: "self"
 fast_check: "tests/test_masonry_record.py"
 deep_check: "capture of 22 and 25 after a bake"
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
+stage: "in-progress"
+branch: "mapedit/1538-1557-1226"
+worktree: "mume3d-moria-felak-1226"
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-moria-felak-1226", "branch": "mapedit/1538-1557-1226", "started": "2026-12-26T22:59:24Z"}
 ---
 
 # MAPEDIT.1557 — Felak Mahal 22, 25: draw the giant natural cavern as natural rock, not dwarven walls and paving
