@@ -1799,7 +1799,7 @@
 			"suppress": ["table", "bed", "wall_painting"],
 			"hand": [
 				{"prop": "table", "pieces": ["harlond_cirdan_banquet_table"], "anchor": "floor", "at": [-2.2, -2.6], "facing": 0.0, "height": 0.828, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"A large oak table lies close to the centre of the room and it could easily seat 15 people.\""},
-				{"prop": "bedroll", "pieces": ["harlond_cirdan_oak_bed"], "anchor": "floor", "at": [4.2, -5.8], "facing": 0.0, "height": 1.395, "tint": "none", "evidence": "\"A sturdy bed made from solid oak lies here, covered in warm blankets\" (by hand: FEAT.633, Harlond H2, 1691 Cirdan's Home, 2026-12-26)."},
+				{"prop": "bedroll", "pieces": ["harlond_cirdan_oak_bed"], "anchor": "floor", "at": [4.2, -6.2], "facing": 0.0, "height": 1.395, "tint": "none", "evidence": "\"A sturdy bed made from solid oak lies here, covered in warm blankets\" (by hand: FEAT.633, Harlond H2, 1691 Cirdan's Home, 2026-12-26)."},
 				{"prop": "wall_painting", "pieces": ["harlond_cirdan_tapestry"], "anchor": "wall", "side": "south", "along": 0.28, "off": 0.52, "up": 1.45, "facing": 0.0, "height": 2.15, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"This beautiful house is richly decorated with paintings and colourful tapestries.\""},
 				{"prop": "wall_painting", "pieces": ["harlond_cirdan_tapestry"], "anchor": "wall", "side": "west", "along": 0.22, "off": 0.52, "up": 1.45, "facing": 0.0, "height": 2.15, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1691 Cirdan's Home, 2026-12-26): \"This beautiful house is richly decorated with paintings and colourful tapestries.\""}
 			],
@@ -3647,8 +3647,8 @@
 			"suppress": ["counter", "clock", "bench"],
 			"hand": [
 				{"prop": "counter", "pieces": ["harlond_seagull_bar_counter"], "anchor": "floor", "at": [-5.2, 0.0], "facing": 90.0, "height": 1.12, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1672 Seagull Inn, 2026-12-26): \"Eldinor the owner and bartender of the Seagull Inn is serving drinks here.\""},
-				{"prop": "clock", "pieces": ["harlond_seagull_tall_clock"], "anchor": "floor", "at": [-3.4, 6.7], "facing": 180.0, "height": 2.85, "tint": "none", "evidence": "\"A huge clock is standing here\" (by hand: FEAT.633, Harlond H2, 1672 Seagull Inn, 2026-12-26)."},
-				{"prop": "chair", "pieces": ["harlond_seagull_white_bench"], "anchor": "floor", "at": [3.2, -6.6], "facing": 0.0, "height": 0.94, "tint": "none", "evidence": "\"A white-painted bench is here\" (by hand: FEAT.633, Harlond H2, 1672 Seagull Inn, 2026-12-26)."},
+				{"prop": "clock", "pieces": ["harlond_seagull_tall_clock"], "anchor": "floor", "at": [-3.4, 7.0], "facing": 180.0, "height": 2.85, "tint": "none", "evidence": "\"A huge clock is standing here\" (by hand: FEAT.633, Harlond H2, 1672 Seagull Inn, 2026-12-26)."},
+				{"prop": "chair", "pieces": ["harlond_seagull_white_bench"], "anchor": "floor", "at": [3.2, -7.0], "facing": 0.0, "height": 0.94, "tint": "none", "evidence": "\"A white-painted bench is here\" (by hand: FEAT.633, Harlond H2, 1672 Seagull Inn, 2026-12-26)."},
 				{"prop": "table", "pieces": ["harlond_seagull_sailor_table"], "anchor": "floor", "at": [-2.6, -3.4], "facing": 30.0, "height": 0.782, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1672 Seagull Inn, 2026-12-26): \"the most famous meeting-place in Harlond where people of all sorts exchange news, rumours, deals and friendships.\""},
 				{"prop": "table", "pieces": ["harlond_seagull_sailor_table"], "anchor": "floor", "at": [-2.6, 3.2], "facing": 150.0, "height": 0.782, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1672 Seagull Inn, 2026-12-26): \"Sailors from the entire coast of Middle-earth, as far as Dol Amroth and even Pelargir, are frequent guests here.\""}
 			],
@@ -3759,7 +3759,7 @@
 			"hand": [
 				{"prop": "counter", "pieces": ["harlond_seagull_reception_desk"], "anchor": "floor", "at": [-4.8, 0.0], "facing": 90.0, "height": 1.88, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1675 Seagull Reception, 2026-12-26): \"An Elven innkeeper stands ready to sign up his guests.\""},
 				{"prop": "chessboard", "pieces": ["harlond_seagull_chess_table"], "anchor": "floor", "at": [-2.4, -3.0], "facing": 45.0, "height": 0.88, "tint": "none", "evidence": "\"A fine marble chessboard with ivory and ebony pieces is set here\" (by hand: FEAT.633, Harlond H2, 1675 Seagull Reception, 2026-12-26)."},
-				{"prop": "shelf", "pieces": ["harlond_seagull_luggage_rack"], "anchor": "floor", "at": [2.4, -6.5], "facing": 0.0, "height": 1.78, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1675 Seagull Reception, 2026-12-26): \"with their belongings safely stashed away.\""}
+				{"prop": "shelf", "pieces": ["harlond_seagull_luggage_rack"], "anchor": "floor", "at": [2.4, -6.94], "facing": 0.0, "height": 1.78, "tint": "none", "evidence": "by hand: FEAT.633 (Harlond H2, 1675 Seagull Reception, 2026-12-26): \"with their belongings safely stashed away.\""}
 			],
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Seagull Reception (1675, grey-havens), a building: proofreading class A1 (I1), \"The Inn is downstairs\"; roofed and indoors. FEAT.633 (2026-12-26): inn is downstairs, suppress stray ale_barrels. FEAT.633 (Harlond H2, 2026-12-26): reception desk, marble chessboard table, and luggage rack clear of NE stair, keeping the bulletin board."
 		},
