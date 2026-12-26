@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1553.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+- tests/posture_controls_smoke.gd: a left and a right click on riding run `dismount`.

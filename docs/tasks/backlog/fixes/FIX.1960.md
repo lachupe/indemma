@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1552.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+- tests/riding_smoke.gd: the pillion case on MUME's own line, a step, and the dismount.

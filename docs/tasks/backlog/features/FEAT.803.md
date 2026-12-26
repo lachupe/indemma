@@ -131,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1551.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+- tests/posture_controls_smoke.gd: the state word's button, its menu and the command each entry runs.
