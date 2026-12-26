@@ -1123,6 +1123,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     by_kind, by_role, bodies = Counter(), Counter(), {}
     to_outside, handed, joined = {}, {}, {}
     towered, tower_gate, gate_yield = {}, frozenset(), frozenset()
+    sk.stand_on_slabs(world, sides, by_key, lone)
     rims = rim.rims(sys.modules[__name__], world, edges, by_key, sides, geos, ground)
     for key, edge in rims.items():
         geos[key].seen(rise.on_rim(geos[key].look, edge["kind"]))

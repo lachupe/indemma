@@ -397,8 +397,7 @@ def record(world, e):
                 faces[k][name] = f[name]
         if f.get("crest") in CRESTS:
             faces[k]["crest"] = f["crest"]
-        if e.get(k) in (world.get("slabs") or {}):
-            faces[k]["slab"] = world["slabs"][e[k]]
+    faces = slabbed(world, e, faces)
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
     for k, o in (("b", "a"), ("a", "b")):
         if k not in faces and o in faces:
@@ -459,6 +458,21 @@ def doorless(e):
 def slab_floors(surface):
     """{room: floor} of the plates of surface.json that are slabs (bake/sockets/waterway.py slabs()): the land under them is not their floor."""
     return {rid: float(p["f"]) for rid, p in ((surface or {}).get("plates") or {}).items() if p.get("slab")}
+
+
+def slabbed(world, e, faces):
+    """`faces` with `slab` on each face whose room (`e`'s a or b) stands on a slab (world["slabs"], slab_floors())."""
+    slabs = world.get("slabs") or {}
+    return dict(faces, **{k: dict(f, slab=slabs[e[k]]) for k, f in faces.items() if e.get(k) in slabs})
+
+
+def stand_on_slabs(world, sides, by_key, lone):
+    """slabbed() the records of `sides` composed before the slabs were read (sides.json); a `lone` face's record is record()'s here."""
+    for key, rec in sides.items():
+        if rec.get("faces") and key in by_key and key not in lone:
+            faces = slabbed(world, by_key[key], rec["faces"])
+            if faces != rec["faces"]:
+                sides[key] = dict(rec, faces=faces)
 
 
 def on_slab(lows, faces):
