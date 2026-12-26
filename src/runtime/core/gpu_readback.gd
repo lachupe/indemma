@@ -485,7 +485,7 @@ static func append_arrays(tool: SurfaceTool, arrays: Array, place: Transform3D) 
 static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform3D) -> void:
 	var at: int = Time.get_ticks_usec()
 	var held: Array[Array] = [_cpu_arrays(mesh, surface)]
-	tool.append_from(CpuMesh.new(held, PackedInt32Array([_primitive(mesh, surface)])), 0, place)
+	tool.append_from(CpuMesh.new(held, PackedInt32Array([surface_primitive(mesh, surface)])), 0, place)
 	_timed(13, Time.get_ticks_usec() - at)
 
 static func faces(mesh: Mesh) -> PackedVector3Array:
@@ -505,7 +505,7 @@ static func triangles(mesh: Mesh) -> TriangleMesh:
 	var primitives: PackedInt32Array = []
 	for surface: int in range(mesh.get_surface_count()):
 		held.append(_cpu_arrays(mesh, surface))
-		primitives.append(_primitive(mesh, surface))
+		primitives.append(surface_primitive(mesh, surface))
 	var found: TriangleMesh = CpuMesh.new(held, primitives).generate_triangle_mesh()
 	if found == null:
 		found = TriangleMesh.new()
@@ -528,7 +528,7 @@ static func _reshaped(id: int) -> void:
 static func drawn_surface(mesh: Mesh, surface: int) -> Dictionary:
 	return RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
 
-static func _primitive(mesh: Mesh, surface: int) -> int:
+static func surface_primitive(mesh: Mesh, surface: int) -> int:
 	if mesh is ArrayMesh:
 		return (mesh as ArrayMesh).surface_get_primitive_type(surface)
 	return Mesh.PRIMITIVE_TRIANGLES
@@ -572,7 +572,7 @@ static func singles(mesh: Mesh) -> Array[Mesh]:
 	for surface: int in range(mesh.get_surface_count()):
 		held.append(_cpu_arrays(mesh, surface))
 		var single := ArrayMesh.new()
-		add_held(single, _primitive(mesh, surface), held[surface])
+		add_held(single, surface_primitive(mesh, surface), held[surface])
 		parts.append(single)
 	_lock.lock()
 	if _current(mesh, held):
@@ -583,7 +583,7 @@ static func singles(mesh: Mesh) -> Array[Mesh]:
 static func corners(mesh: Mesh) -> PackedVector3Array:
 	var found := PackedVector3Array()
 	for surface: int in range(mesh.get_surface_count()):
-		if _primitive(mesh, surface) != Mesh.PRIMITIVE_TRIANGLES:
+		if surface_primitive(mesh, surface) != Mesh.PRIMITIVE_TRIANGLES:
 			continue
 		var read: Array = _held_at(mesh, surface)
 		if read.is_empty() or not _fits(read, mesh, surface):

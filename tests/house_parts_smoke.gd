@@ -117,7 +117,7 @@ func framed_house() -> Dictionary:
 
 func poured(plan: Dictionary) -> Array[MeshInstance3D]:
 	var pour := HouseKitCrown.Pour.new()
-	HouseKitCrown._append_plan(plan, Vector3.ZERO, pour, pour, HouseKitCrown.Panes.new("", false))
+	HouseKitCrown.append_plan(plan, Vector3.ZERO, pour, pour, HouseKitCrown.Panes.new("", false))
 	return pour.nodes()
 
 
@@ -228,7 +228,7 @@ func gable_light() -> void:
 		{"role": "cutaway", "layer": "roof", "material": "carved_wood", "colour": "e4dfd2"})]}
 	check_eq(HouseKitParts.fill(plan).taken.get(0), HouseKitParts.Level.FORM, "A gable light is taken by its own far form")
 	var pour := HouseKitCrown.Pour.new()
-	HouseKitCrown._append_plan(plan, Vector3.ZERO, pour, pour, HouseKitCrown.Panes.new("", false))
+	HouseKitCrown.append_plan(plan, Vector3.ZERO, pour, pour, HouseKitCrown.Panes.new("", false))
 	check_eq(pour.parts.size(), 2, "A gable light is a frame of carved wood and a pane of glass")
 	check(pour.tools.is_empty() and pour.far.is_empty() and pour.plain.is_empty(), "No bare box of the plan stands in for the gable light at any level")
 	pour.press()

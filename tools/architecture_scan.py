@@ -67,6 +67,19 @@ class Source:
             yield self.line(found.start()), receiver + "." + member
 
     @cached_property
+    def logical(self):
+        depth, first = 0, 0
+        result = []
+        for index, line in enumerate(self.code.split("\n")):
+            depth += sum(line.count(char) for char in "([{") - sum(line.count(char) for char in ")]}")
+            end = self.starts[index] + len(line)
+            if (depth > 0 or self.text[self.starts[index]:end].endswith("\\")) and end < len(self.code):
+                continue
+            result.append((first + 1, self.code[self.starts[first]:end]))
+            first = index + 1
+        return result
+
+    @cached_property
     def statements(self):
         visible = list(self.code)
         for start, end in self.spans:
@@ -74,19 +87,15 @@ class Source:
             if value.startswith("'"):
                 value = '"' + value[1:-1] + '"'
             visible[start:end] = value
-        shown = "".join(visible).split("\n")
-        code = self.code.split("\n")
-        depth, first = 0, 0
+        shown = "".join(visible)
         result = []
-        for index, line in enumerate(code):
-            depth += sum(line.count(char) for char in "([{") - sum(line.count(char) for char in ")]}")
-            if (depth > 0 or self.text[self.starts[index]:self.starts[index] + len(line)].endswith("\\")) and index + 1 < len(code):
-                continue
-            if index == first:
-                result.append((first + 1, line, shown[index]))
+        for number, line in self.logical:
+            start = self.starts[number - 1]
+            text = shown[start:start + len(line)]
+            if "\n" in line:
+                result.append((number, flatten(line.split("\n")), flatten(text.split("\n"))))
             else:
-                result.append((first + 1, flatten(code[first:index + 1]), flatten(shown[first:index + 1])))
-            first = index + 1
+                result.append((number, line, text))
         return result
 
     def suppressions(self, warnings: set[str]):
@@ -144,10 +153,8 @@ def flatten(lines):
 
 def mume_reads(source, extra=True):
     spans, roots, classes = {}, set(), []
-    inline = []
     active = None
-    lines = source.code.split("\n")
-    for number, line in enumerate(lines, 1):
+    for number, line in source.logical:
         if not line.strip():
             continue
         indent = len(line) - len(line.lstrip())
@@ -170,13 +177,15 @@ def mume_reads(source, extra=True):
             continue
         for match in REGISTER.finditer(line):
             pos = source.starts[number - 1] + match.end()
-            arg = source.code[pos:].lstrip()
+            arg = line[match.end():]
             if arg.startswith("func"):
                 depth = 1
                 for end, char in enumerate(arg):
                     depth += (char == "(") - (char == ")")
                     if depth == 0:
-                        inline.extend(enumerate(arg[:end].split("\n"), source.line(len(source.code) - len(arg))))
+                        key = (scope, pos)
+                        spans[key] = [(source.line(pos), arg[:end])]
+                        roots.add(key)
                         break
             else:
                 target = re.match(r"Callable\s*\(\s*self\s*,\s*['\"](\w+)['\"]", source.text[pos:].lstrip())
@@ -184,8 +193,6 @@ def mume_reads(source, extra=True):
                     target = re.match(r"(?:\w+\s*\.\s*)*(\w+)", re.sub(r"\.bind\s*\(", "(", arg))
                 if target:
                     roots.add((scope, target[1]))
-    spans[None] = inline
-    roots.add(None)
     seen, hits = set(), set()
     while roots:
         key = roots.pop()
@@ -193,10 +200,10 @@ def mume_reads(source, extra=True):
             continue
         seen.add(key)
         for number, line in spans.get(key, []):
-            if READS.search(line):
-                hits.add(number)
+            for match in READS.finditer(line):
+                hits.add(number + line.count("\n", 0, match.start()))
             for match in CALL.finditer(line):
-                roots.add((key[0] if key else (), match[1]))
+                roots.add((key[0], match[1]))
     return sorted(hits)
 
 

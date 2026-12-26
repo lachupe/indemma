@@ -146,3 +146,39 @@ func other(text): text.begins_with('more')
 func ignore(text): text.contains('no')
 """
         self.assertEqual(mume_reads(Source(sample)), [5, 7, 8])
+
+    def test_split_registration_helper_and_terminal_reads_keep_physical_locations(self):
+        sample = """func setup():
+    (router.on_terminal
+        (self.inspect_line))
+    (link.terminal_output
+        .connect
+        (Callable(self, 'other')))
+func inspect_line(text):
+    return (matches
+        (text))
+func matches(text):
+    return (text.contains
+        ('danger'))
+func other(text):
+    return (text
+        .ends_with
+        ('!'))
+func untouched(text):
+    return (text.contains
+        ('safe'))
+"""
+        self.assertEqual(mume_reads(Source(sample)), [11, 15])
+
+    def test_split_inline_registration_stays_in_its_class(self):
+        sample = """class A:
+    func setup():
+        (router.on_terminal
+            (func(text):
+                return (read
+                    (text))))
+    func read(text): return text.match('a')
+class B:
+    func read(text): return text.match('b')
+"""
+        self.assertEqual(mume_reads(Source(sample)), [7])
