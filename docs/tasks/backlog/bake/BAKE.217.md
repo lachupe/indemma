@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance height reduction"
 verification: {"measurement": "Reduce measured edge time on representative inputs while preserving the ordered alternatives, all reads and resulting sides."}
 topic_plan: "self"
 fast_check: "tests/test_edges_land_if.py, tests/test_edges_per_room.py and tests/test_transform_edge_land.py with growing question sets"
 deep_check: "Measure production question paths after BAKE.150. Compare complete edge records, read tokens, indexes and deletions cold and after a local change."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+stage: "in-progress"
+branch: "perf/217-1226"
+worktree: "mume3d-perf217-1226"
+stage_note: "User 2026-12-26 \u201cGO with all 3, parallel workers\u201d. Implementation with focused Arch checks, package verification pending."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf217-1226", "branch": "perf/217-1226", "started": "2026-12-26T11:15:22Z"}
 ---
 
 # BAKE.217 — Measure and remove repeated land alternatives within one edge after BAKE.150
