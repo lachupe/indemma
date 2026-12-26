@@ -192,6 +192,8 @@
     "res://assets/house_parts/fornost/corner.glb": ["block",[-1.03,0.025,-1.03],[2.06,4.135,2.06],"1402ef9497450348"],
     "res://assets/house_parts/fornost/gate.glb": ["block",[-2.2,0.0,-0.7189],[4.4,4.15,1.4352],"5a554f99c734b562"],
     "res://assets/house_parts/fornost/wall-broken.glb": ["wall",[-2.0,0.0,-1.0045],[4.0,4.15,1.0045],"96067b07ffd058d7"],
+    "res://assets/house_parts/forlond_details/crystal-bench.glb": ["block",[-1.05,0.0,-0.34],[2.1,0.58,0.68],"fdebc374e275b560"],
+    "res://assets/house_parts/forlond_details/crystal-tree-column.glb": ["post",[-0.6911,0.0,-0.6911],[1.3822,4.08,1.3822],"0e4b61aecad4a3c8"],
     "res://assets/house_parts/forlond_details/white-ship-foremast.glb": ["post",[-1.24,0.0,-3.12],[2.52,8.4,6.24],"d55a42560ad43cea"],
     "res://assets/house_parts/forlond_details/white-ship-helm.glb": ["item",[-2.065,0.0,-0.725],[4.13,1.65,1.345],"78304cf3aed10dae"],
     "res://assets/house_parts/forlond_details/white-ship-mainmast.glb": ["post",[-1.34,0.0,-4.18],[2.68,9.8,8.36],"1860cecd7cda5250"],

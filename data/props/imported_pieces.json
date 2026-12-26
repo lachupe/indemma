@@ -16444,6 +16444,28 @@
 			"kit": "forlond-details-1226",
 			"item": 5,
 			"what": "snow-white curving swan-neck prow with burnished gold beak, golden-sapphire eyes, and breast-rope bollards on the White Ship foredeck (1841)"
+		},
+		"forlond_crystal_tree_column": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/crystal-tree-column.glb",
+			"width": 1.3821,
+			"depth": 1.3821,
+			"height": 4.08,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 6,
+			"what": "polished white marble column carved as a rooted tree with spreading bough capital for The Crystal Chamber (17836)"
+		},
+		"forlond_crystal_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_details/crystal-bench.glb",
+			"width": 2.1,
+			"depth": 0.68,
+			"height": 0.58,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 7,
+			"what": "sculpted white marble viewing bench with pale silver-blue padded cushions for The Crystal Chamber (17836)"
 		}
 	}
 }

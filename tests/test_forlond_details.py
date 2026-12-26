@@ -20,6 +20,8 @@ PARTS = (
     ("forlond_white_ship_helm", "white-ship-helm.glb", "item", "N1"),
     ("forlond_white_ship_foremast", "white-ship-foremast.glb", "post", "N1"),
     ("forlond_white_ship_prow", "white-ship-prow.glb", "post", "N1"),
+    ("forlond_crystal_tree_column", "crystal-tree-column.glb", "post", "N2"),
+    ("forlond_crystal_bench", "crystal-bench.glb", "block", "N2"),
 )
 
 
@@ -250,6 +252,31 @@ class ForlondDetailsTest(unittest.TestCase):
             row = self.readings[key]
             self.assertEqual(overlay_check.patch_error(row), "", key)
             self.assertTrue(row["curated"], key)
+            self.assertEqual(row["suppress"], wanted, key)
+
+    def test_n2_crystal_chamber_and_forlond_suppressions(self) -> None:
+        self.assertEqual(self.layout["mm:17836"]["wall_kit"], "havens_lantern")
+        self.assertEqual(overlay_check.patch_error(self.layout["mm:17836"]), "")
+        crystal = self.readings["mm:17836"]
+        self.assertEqual(overlay_check.patch_error(crystal), "")
+        self.assertEqual(crystal["suppress"], ["column", "bench"])
+        for item in crystal["hand"]:
+            self.assertEqual(overlay_check.exact_hand_error(item), "")
+        boxes = self._world_boxes("mm:17836")
+        self.assertEqual(len(boxes), 6)
+        self._assert_no_pair_overlap(boxes, "17836")
+        self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
+        for name, lo, hi in boxes:
+            self.assertLess(float(hi[1]), 4.15, name)
+            self.assertFalse(float(hi[0]) > 2.5 and float(lo[2]) < -2.5, f"17836 stairwell blocked by {name}")
+        for key, wanted in (
+            ("mume:3845053", ["timber_outlook"]),
+            ("mume:8992574", ["landing"]),
+            ("mume:7750956", ["landing"]),
+            ("mume:11433316", ["bench"]),
+        ):
+            row = self.readings[key]
+            self.assertEqual(overlay_check.patch_error(row), "", key)
             self.assertEqual(row["suppress"], wanted, key)
 
 

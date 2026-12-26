@@ -412,6 +412,10 @@
 			"side_kinds": {"north": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}, "east": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}, "south": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}, "west": {"kind": "railing", "make": "havens_rail", "evidence": "FEAT.633: \"splendid view over Harlond ... as well as Forlond\"; safe open gallery, the west beacon looks out to sea."}},
 			"wall_kit": "havens_wall"
 		},
+		"mm:17836": {
+			"wall_kit": "havens_lantern",
+			"note": "FEAT.633 (Forlond N2, 17836 The Crystal Chamber): \"Thick crystal walls surround the chamber, leaving your eyes to wander across the vast ocean to the west and back to the towers and other buildings of Grey Havens to the east\"; open lantern bays preserve the ocean and town panorama without changing elven_roofs.json."
+		},
 		"mm:17262": {
 			"local": {"at": [26.0, -45.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [24.0, -45.0, 0.0]}
 		},

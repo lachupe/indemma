@@ -278,7 +278,8 @@
 		},
 		"mume:8992574": {
 			"curated": true,
-			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Short Pier (1731), \"This is a short wooden pier reaching out into the Gulf of Lhun\"",
+			"suppress": ["landing"],
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Short Pier (1731), \"This is a short wooden pier reaching out into the Gulf of Lhun\". FEAT.633 (Forlond N2, 2026-12-26): suppress stray landing on finished waterfront pier deck.",
 			"waterfront": {"deck": "planks", "kind": "pier", "water_sides": ["north", "south", "west"]}
 		},
 		"mume:11570877": {
@@ -303,7 +304,8 @@
 		},
 		"mume:7750956": {
 			"curated": true,
-			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Windblown Jetty (1732, the Grey Havens), \"This short jetty leads toward a tall lighthouse ... constructed from the natural rocks of the harbour\"; the Grey Havens frame's sea stands under its decks (frame_land.make())",
+			"suppress": ["landing"],
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Windblown Jetty (1732, the Grey Havens), \"This short jetty leads toward a tall lighthouse ... constructed from the natural rocks of the harbour\"; the Grey Havens frame's sea stands under its decks (frame_land.make()). FEAT.633 (Forlond N2, 2026-12-26): suppress stray landing on finished waterfront jetty deck.",
 			"waterfront": {"deck": "stone", "kind": "jetty", "water_sides": ["east", "west"]}
 		},
 		"mume:16689298": {"hand": [{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "floor", "at": [0.0, 6.8], "facing": 180.7, "height": 1.8, "tint": "none", "evidence": "frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Skulls decorate the walls\""}, {"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "floor", "at": [-6.6, 0.0], "facing": 90.0, "height": 1.8, "tint": "none", "evidence": "frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Skulls decorate the walls\""}], "curated": true},
@@ -1598,7 +1600,16 @@
 			"environment": "interior",
 			"sky": "roofed",
 			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Crystal Chamber (17836, grey-havens), a building: proofreading class A1 (I1), \"Thick crystal walls surround the\"; roofed and indoors."
+			"suppress": ["column", "bench"],
+			"hand": [
+				{"prop": "wall_relief", "pieces": ["forlond_crystal_tree_column"], "anchor": "floor", "at": [-4.8, 4.6], "facing": 180.0, "height": 4.08, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N2, 17836 The Crystal Chamber, 2026-12-26): \"Several marble columns carved into great trees seem to grow from the very stone of the floor.\""},
+				{"prop": "wall_relief", "pieces": ["forlond_crystal_tree_column"], "anchor": "floor", "at": [-4.8, -4.6], "facing": 90.0, "height": 4.08, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N2, 17836 The Crystal Chamber, 2026-12-26): \"Several marble columns carved into great trees seem to grow from the very stone of the floor.\""},
+				{"prop": "wall_relief", "pieces": ["forlond_crystal_tree_column"], "anchor": "floor", "at": [4.8, -4.6], "facing": 0.0, "height": 4.08, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N2, 17836 The Crystal Chamber, 2026-12-26): \"Several marble columns carved into great trees seem to grow from the very stone of the floor.\""},
+				{"prop": "wall_relief", "pieces": ["forlond_crystal_tree_column"], "anchor": "floor", "at": [4.8, 1.0], "facing": 270.0, "height": 4.08, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N2, 17836 The Crystal Chamber, 2026-12-26): \"Several marble columns carved into great trees seem to grow from the very stone of the floor.\""},
+				{"prop": "bench", "pieces": ["forlond_crystal_bench"], "anchor": "floor", "at": [-2.6, -2.4], "facing": 90.0, "height": 0.58, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N2, 17836 The Crystal Chamber, 2026-12-26): \"Several padded benches are here, providing a comfortable spot to rest regardless of which view you wish to enjoy.\""},
+				{"prop": "bench", "pieces": ["forlond_crystal_bench"], "anchor": "floor", "at": [2.6, -2.4], "facing": 270.0, "height": 0.58, "tint": "none", "evidence": "by hand: FEAT.633 (Forlond N2, 17836 The Crystal Chamber, 2026-12-26): \"Several padded benches are here, providing a comfortable spot to rest regardless of which view you wish to enjoy.\""}
+			],
+			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Crystal Chamber (17836, grey-havens), a building: proofreading class A1 (I1), \"Thick crystal walls surround the\"; roofed and indoors. FEAT.633 (Forlond N2, 2026-12-26): four tree-carved marble columns and two padded benches clear of centre and NE down stairwell; suppress generic column and bench."
 		},
 		"mume:14754600": {
 			"environment": "interior",
@@ -5478,6 +5489,16 @@
 			"curated": true,
 			"suppress": ["shield", "stall"],
 			"note": "FEAT.633 (Lorien L1, 2026-12-26): The Tailors' Flet (22028) holds textiles and dyes, not armour shields or a market stall; suppress stray shield and stall. Undo: drop this entry"
+		},
+		"mume:3845053": {
+			"curated": true,
+			"suppress": ["timber_outlook"],
+			"note": "FEAT.633 (Forlond N2, 2026-12-26): On Top of the City Wall (1750) already carries havens_rail parapet; suppress stray plains timber_outlook. Undo: drop this entry"
+		},
+		"mume:11433316": {
+			"curated": true,
+			"suppress": ["bench"],
+			"note": "FEAT.633 (Forlond N2, 2026-12-26): Lhun Street (104476) mentions benches to the west in Outdoor Meeting Grounds (1757); suppress distant bench@west. Undo: drop this entry"
 		}
 	},
 	"schema": 2,
