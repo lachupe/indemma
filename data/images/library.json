@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1884,
+ "count": 1890,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -26168,6 +26168,35 @@
    ]
   },
   {
+   "id": "orc/props/bone-rattle-horn-rack",
+   "file": "bone-rattle-horn-rack.png",
+   "sha256": "4e974bb273c9516f7422d4811c3db820b2805a7475b74d04e33f8c4a8945d75a",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A crude orcish rack for noise-makers, 1.6 m high, 1.5 m wide and 0.6 m deep: two thick short charred logs in heavy timber feet, joined by two thick crooked cross poles tied with rope. On the upper pole hang two big curved war horns made from beast horns, thick and dark, banded with black iron, and one bundle of thick rib bones tied together as a rattle. On the lower pole hang two fist-sized animal skulls on short thick ropes and a cluster of knuckle bones as big as fists. Every horn and bone is thick and solid and hangs close to the frame. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no fire, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-bone-rattle-horn-rack-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2af8f-a321-7242-a86d-78382bfe18c8",
+     "credits": 15,
+     "at": "2026-12-26 00:36"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-instruments-inbox/003-orc-bone-rattle-horn-rack.png"
+   ]
+  },
+  {
    "id": "orc/props/bunks",
    "file": "bunks.png",
    "sha256": "b623528c4bd83eee324004f299e617004068760ac03ceb6debb35a5025da8c38",
@@ -26343,6 +26372,35 @@
    ]
   },
   {
+   "id": "orc/props/hide-partition",
+   "file": "hide-partition.png",
+   "sha256": "485f3667c97d94f960406d9c531597aff82d184264f244c55020fc205a1426f3",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A free-standing orcish partition screen that divides a cave into sleeping corners, 2.1 m high, 2.6 m wide and 0.7 m deep: three thick crooked charred poles standing in heavy timber feet and set in a slight zigzag, joined along the top by one thick crooked pole, tied with rope. Between them hang three heavy overlapping raw hides, stained brown and black, some with matted fur left on, thick and stiff, patched with crude stitches of rope and weighed down at the bottom by stones tied into the edge. The hides reach almost to the floor and close the screen from side to side. One small animal skull is tied to the top of the middle pole. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no fire, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-hide-partition-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2af90-ab12-777d-a108-5dcc3dc5ddd2",
+     "credits": 15,
+     "at": "2026-12-26 00:37"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-instruments-inbox/005-orc-hide-partition.png"
+   ]
+  },
+  {
    "id": "orc/props/junk-heap",
    "file": "junk-heap.png",
    "sha256": "0ec3b7994aa8dc3e8067d17081f109219d7d20b13c94bced313a38452b0eeac9",
@@ -26410,6 +26468,35 @@
    "subject_prompt": "The object: a filthy sleeping pallet, 1.9 m long, 0.9 m wide and 0.3 m high: a low frame of four thick rough poles lashed with rope, a lumpy straw sack on it and a heap of greasy dark furs thrown over one end. Chunky and solid, nothing thin. No flame, no glow, no gore, no figures.",
    "kept_at": [
     "/tmp/tmpoyitjkhy/0.png"
+   ]
+  },
+  {
+   "id": "orc/props/shop-counter",
+   "file": "shop-counter.png",
+   "sha256": "9314ea3089b2915eb849906f37155c44844a8ec7cb2fd75d5a431ea51b62886e",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A crude orcish shop counter, 1 m high, 2.4 m long and 0.8 m deep: one enormous split tree trunk with its flat side up as the top, hacked, burned and knife-scarred, lying on two squat piles of rough broken stone blocks and thick charred logs, the front closed with uneven dark planks nailed over with two scavenged black iron plates and big nails. A rusty iron-banded strongbox with a heavy padlock stands on one end of the top, and a cleaver as thick as a hand is stuck upright in the wood near the other end. Three small animal skulls are nailed along the front edge. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no fire, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-shop-counter-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2af91-2f07-71fe-9c41-fee0ca264570",
+     "credits": 15,
+     "at": "2026-12-26 00:38"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-instruments-inbox/006-orc-shop-counter.png"
    ]
   },
   {
@@ -26550,6 +26637,93 @@
    "subject_prompt": "The object: a rickety orc table, 1.8 m long, 1 m deep and 0.8 m high: mismatched thick planks nailed on four crooked thick legs, on it a wooden bowl, gnawed bones, a clay jug and a big knife stuck upright in the top. Chunky and solid, nothing thin. No flame, no glow, no gore, no figures.",
    "kept_at": [
     "/tmp/tmpvxt17hj1/0.png"
+   ]
+  },
+  {
+   "id": "orc/props/trophy-rack",
+   "file": "trophy-rack.png",
+   "sha256": "76bb6b9252c97dfd0546e176a7144313a6f041dc44bdf040b23bc5d4bc2a78a2",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. An orcish trophy rack, 2.2 m high, 2 m wide and 0.7 m deep: two thick crooked charred posts in heavy crossed timber feet, sharpened at the top, joined by two thick cross logs tied with rope and spikes. On it are spoils taken from beaten enemies: one dented round wooden dwarven shield with an iron rim, split across, hung in the middle; one tall battered steel shield with a leaf-shaped outline beside it; two dented old helmets of men and dwarves jammed onto the tops of the posts; one large horned wolf-like beast skull on the lower log between two smaller skulls. The shields are thick, plain and scratched, with no emblem. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no fire, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-trophy-rack-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2af90-2725-7116-8fc0-1b82b445b462",
+     "credits": 15,
+     "at": "2026-12-26 00:37"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-instruments-inbox/004-orc-trophy-rack.png"
+   ]
+  },
+  {
+   "id": "orc/props/war-drum",
+   "file": "war-drum.png",
+   "sha256": "c197adc01763e5c572c96ad561f4fd54097ba2411bd0302a36471f2700701f1a",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A big orcish war drum standing upright on its own three short stump feet, 1 m high and as deep as it is wide, 0.95 m across. The barrel is made of thick dark charred staves, axe-hewn and uneven, held by two hammered black iron hoops with big nails. A single heavy stained hide is stretched over the top, scarred and darkened in the middle where it is beaten, its ragged edge hanging over the rim and laced down to the lower hoop with thick rope in a rough zigzag. Three animal jawbones are tied to the rope. Two crude clubs of bone with hide-wrapped heads lie flat on top of the drum. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no fire, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-war-drum-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2af8d-e6cb-74e8-b6d8-fc43639b55a7",
+     "credits": 15,
+     "at": "2026-12-26 00:35"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-instruments-inbox/001-orc-war-drum.png"
+   ]
+  },
+  {
+   "id": "orc/props/war-gong",
+   "file": "war-gong.png",
+   "sha256": "8a3571e51bc3438ae25ffc6c625f15fb72d52a902b5133850fca7a1988f0291d",
+   "made": "2026-12-26",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A crude orcish war gong hanging in its own frame, 2.4 m high, 1.9 m wide and 0.8 m deep. The frame is two thick crooked charred logs standing in heavy crossed timber feet, with one thick log lying across their tops, tied with rope and driven iron spikes, and a cracked horned beast skull spiked to the middle of the crossbeam. Under it hangs one large round gong, 1.2 m across and as thick as a hand, beaten from scavenged black iron and dull tarnished bronze plates riveted together, dented and rusty, with a raised boss in the middle, held by two short thick chains. A heavy hide-headed beater leans against one post. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. Chunky solid parts, nothing thin or lacy. No eye emblem, no painted symbols, no banner, no fire, no lamp, no wall behind it, no figures, no blood, no bright colours, no toy look, no low-poly facets.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "orc-war-gong-1226",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2af8e-e15f-7299-b9b0-f0c5095da737",
+     "credits": 15,
+     "at": "2026-12-26 00:35"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-26-orc-instruments-inbox/002-orc-war-gong.png"
    ]
   },
   {

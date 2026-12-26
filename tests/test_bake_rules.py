@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import numpy as np
 
-from bake.land.area_solve import area_land, texel_runs
+from bake.land.area_solve import area_land
 from bake.paint import surface_paint
 from bake.shared.common import WATERY
 from bake.land.fine import fine_field
@@ -779,7 +779,6 @@ def check_layer(expect):
     expect(rim < 1.0, "and the land runs on into the old land at the region's rim: the largest step there is %.3f" % rim)
     again_land, _, _ = area_land(old, prior, fixed, set(fixed), width, rows, 2, options)
     expect(again_land == land, "the same inputs give the same land")
-    expect(texel_runs([(1, 2), (2, 2), (4, 2), (1, 1)]) == {"2": [[1, 2], [4, 4]], "1": [[1, 1]]}, "the report's rows of cells")
 
 
 def check_pits(expect):

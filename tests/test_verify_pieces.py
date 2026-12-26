@@ -470,5 +470,110 @@ class TheChecksOfAStage(Folder):
             self.asked(checks_module.CAVES)
 
 
+class ParallelWorkers(Folder):
+    def _write_gz(self, name, value):
+        import gzip
+        with gzip.open(os.path.join(self.folder, name), "wt", encoding="utf-8") as handle:
+            json.dump(value, handle)
+
+    def _setup_world(self):
+        self.write("world.json", {"box": {"west": 0, "east": 1, "south": 0, "north": 1}, "surface": {"document": "surface.json"}})
+        self.write("heights.json", {"rooms": {"1": {"floor": 5.0}}, "overlaps": []})
+        self.write("surface.json", {"plates": {"1": {"c": [0.0, 0.0], "f": 5.0}}})
+        self.write("landform_groups.json", {"canyons": [], "crest": [], "summit": []})
+        self._write_gz("room_land.json.gz", {"rooms": {"1": {"summit_sides": ["n"]}}})
+        self.write("water.json", {"reaches": [{"id": 1, "level": 1.0}], "rooms": {}})
+        self._write_gz("edges.json.gz", {"edges": [{"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west"}]})
+
+    def _run_world_checks(self, store_path, workers):
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers)}), \
+                contextlib.closing(Store(store_path)) as store:
+            pieces = checks_module.Verdicts(store=store, stage=checks_module.LAND)
+            pieces.folder = os.path.abspath(self.folder)
+            w = checks_module._World(self.folder)
+            records, out = [], io.StringIO()
+
+            def emit(name, val):
+                print("%s=%s" % (name, val))
+                records.append({"check": name, "ok": True, "count": val, "line": "%s=%s" % (name, val)})
+
+            scheduled = [
+                ("summit_floors", lambda: emit("summit_floors", len((w.landform().rows.get("1") or {}).get("summit_sides") or ())), lambda: "c1"),
+                ("held", lambda: emit("held", len(w.surface()["plates"])), lambda: "c2"),
+                ("guarantees", lambda: emit("guarantees", int(w.heights()["rooms"]["1"]["floor"])), lambda: "c3"),
+                ("water_verdict", lambda: emit("water_verdict", len(w.water()["reaches"])), lambda: "c4"),
+                ("edge_table", lambda: emit("edge_table", len(w.edges()["edges"])), lambda: "c5"),
+                ("seats", lambda: emit("seats", len(w.surface()["plates"]) + len(w.edges()["edges"])), lambda: "c6"),
+            ]
+            with redirect_stdout(out):
+                checks_module._run_scheduled(self.folder, w, pieces, scheduled, records)
+            pieces.done()
+            raw = dict(sorted(store.reader().all_bytes(checks_module.STAGES[checks_module.LAND].kind).items()))
+        return records, out.getvalue(), pieces.ran, pieces.reused, raw
+
+    def test_one_and_four_workers_match_byte_for_byte_and_invalidate_every_shared_read(self):
+        self._setup_world()
+        s1 = os.path.join(self.tmp, "w1.sqlite")
+        s4 = os.path.join(self.tmp, "w4.sqlite")
+        one = self._run_world_checks(s1, 1)
+        four = self._run_world_checks(s4, 4)
+        self.assertEqual(four[:4], one[:4])
+        self.assertEqual(four[4], one[4])
+        mutations = [
+            ("room_land.json.gz", lambda: self._write_gz("room_land.json.gz", {"rooms": {"1": {"summit_sides": ["n", "s"]}}}), ["summit_floors"]),
+            ("landform_groups.json", lambda: self.write("landform_groups.json", {"canyons": [], "crest": [], "summit": [{"rooms": ["1"]}]}), ["summit_floors"]),
+            ("surface.json", lambda: self.write("surface.json", {"plates": {"1": {"c": [0.0, 0.0], "f": 5.0}, "2": {"c": [1.0, 0.0], "f": 5.0}}}), ["held", "seats"]),
+            ("heights.json", lambda: self.write("heights.json", {"rooms": {"1": {"floor": 7.0}}, "overlaps": []}), ["guarantees"]),
+            ("water.json", lambda: self.write("water.json", {"reaches": [{"id": 1, "level": 2.0}, {"id": 2, "level": 3.0}], "rooms": {}}), ["water_verdict"]),
+            ("edges.json.gz", lambda: self._write_gz("edges.json.gz", {"edges": []}), ["edge_table", "seats"]),
+        ]
+        for label, mutate, expected in mutations:
+            with self.subTest(changed=label):
+                mutate()
+                r1 = self._run_world_checks(s1, 1)
+                r4 = self._run_world_checks(s4, 4)
+                self.assertEqual(r1[2], expected)
+                self.assertEqual(r4[2], expected)
+                self.assertEqual(r4[:4], r1[:4])
+
+    def test_worker_crash_keeps_finished_output_and_records_and_names_crashed_check(self):
+        self._setup_world()
+        store_path = os.path.join(self.tmp, "crash.sqlite")
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": "4"}), \
+                contextlib.closing(Store(store_path)) as store:
+            pieces = checks_module.Verdicts(store=store, stage=checks_module.LAND)
+            pieces.folder = os.path.abspath(self.folder)
+            w = checks_module._World(self.folder)
+            records, out = [], io.StringIO()
+
+            def ok_check(name):
+                print("ok:   %s passed" % name)
+                records.append({"check": name, "ok": True, "count": 0, "line": "%s passed" % name})
+
+            def fail_check():
+                print("FAIL: doors failed")
+                records.append({"check": "doors", "ok": False, "count": 1, "line": "doors failed"})
+
+            def crash_check():
+                raise ValueError("boom in pits")
+
+            scheduled = [
+                ("fine_file", lambda: ok_check("fine_file"), lambda: ""),
+                ("doors", fail_check, lambda: ""),
+                ("pits", crash_check, lambda: ""),
+                ("seats", lambda: ok_check("seats"), lambda: ""),
+            ]
+            with redirect_stdout(out), self.assertRaises(RuntimeError) as raised:
+                checks_module._run_scheduled(self.folder, w, pieces, scheduled, records)
+            pieces.done()
+        said = out.getvalue()
+        self.assertIn("pits", str(raised.exception))
+        self.assertIn("ok:   fine_file passed", said)
+        self.assertIn("FAIL: doors failed", said)
+        self.assertIn("ok:   seats passed", said)
+        self.assertIn("FAIL: pits: the check crashed:", said)
+        self.assertEqual([(r["check"], r["ok"]) for r in records], [("fine_file", True), ("doors", False), ("seats", True)])
+
+
 if __name__ == "__main__":
     unittest.main()

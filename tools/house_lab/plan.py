@@ -2297,7 +2297,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
             if line.kind == "open":
                 _open(b, line, result, hall_seam(line, rooms), stairs.get(line.name))
                 continue
-            doors = {d.source: d for d in line.doors}
+            doors = {o.source: o for o in b.fixture.openings if o.opening} | {d.source: d for d in line.doors}
             for i in range(len(result.segments)):
                 _segment_solids(b, line, result, i, doors, door_rows, door_state)
             _storey_course(b, line)

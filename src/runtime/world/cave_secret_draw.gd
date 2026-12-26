@@ -77,6 +77,7 @@ func take_up(batches: Variant, id: String, colour: String, row: Dictionary) -> v
 			var part := MeshInstance3D.new()
 			part.name = layer[0]
 			part.mesh = layer[1]
+			part.layers |= RenderLayers.PAINTED_ROCK_LAYER
 			DrawReach.none(part)
 			part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 			part.set_instance_shader_parameter(&"uncut", 1.0)

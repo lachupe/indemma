@@ -180,6 +180,32 @@ func top_at(flight: Node3D, spot: Vector3) -> float:
 			top = maxf(top, (piece.position + (hit["position"] as Vector3)).y)
 	return top
 
+func node_ids(feature: FarWays, room: String) -> Array:
+	return feature.ways.filter(func(way: Dictionary) -> bool: return way["room"] == room).map(
+		func(way: Dictionary) -> int: return (way["node"] as Node3D).get_instance_id())
+
+func check_kept_ways(window: MapWindow) -> void:
+	app.navigator.confirm_room("11", true)
+	await settle_scene()
+	var feature: FarWays = far_ways()
+	var kept: Array = node_ids(feature, "10")
+	var flight: Dictionary = way_of(feature, "10", "north")
+	check(not flight.is_empty() and (flight["node"] as Node3D).has_node("Passage"), "A sideways flight stands among the built rooms")
+	var revision_before: int = window.revision
+	app.navigator.confirm_room("50", true)
+	await settle_scene()
+	check(window.revision > revision_before and app.body_view.body_room == "50", "A real step was taken")
+	check_eq(node_ids(feature, "10"), kept, "A step that changes no way of a room keeps its ways' nodes, the flight's too")
+	check(not way_of(feature, "50", "north").is_empty() and (way_of(feature, "50", "north")["node"] as Node3D).has_node("Words"),
+		"and the room stepped into has its words")
+	app.navigator.confirm_room("10", true)
+	await settle_scene()
+	check(not feature.ways.is_empty(), "Ways are drawn before the model arrives")
+	feature.draw_again()
+	app.navigator.confirm_room("1", true)
+	await frames(2)
+	check(window.active_frame == MapLayout.WORLD and feature.ways.is_empty(), "A redraw asked on the way out leaves no old way: %d" % feature.ways.size())
+
 func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var layout: MapLayout = map.layout
@@ -317,6 +343,13 @@ func run() -> void:
 			var first: MeshInstance3D = flight.get_child(0)
 			check(last.global_position.distance_to(side) < first.global_position.distance_to(side) and last.get_aabb().size.y > first.get_aabb().size.y,
 				"its highest step at the doorway")
+	var kept_nodes: Array = feature.ways.map(func(way: Dictionary) -> int: return (way["node"] as Node3D).get_instance_id())
+	var read_before: int = feature.rooms_read
+	window.desired = window.desired.duplicate()
+	await frames(2)
+	check(not kept_nodes.is_empty() and feature.ways.map(func(way: Dictionary) -> int: return (way["node"] as Node3D).get_instance_id()) == kept_nodes,
+		"A step that changes no way keeps the ways' nodes")
+	check_eq(feature.rooms_read, read_before, "and reads no room's exits again")
 	flight_checks(feature, window)
 	walk_foot_checks(window)
 	var empty: Array[Node3D] = []
@@ -381,6 +414,31 @@ func run() -> void:
 	check(FarWays.words(map, "10", "up", "20").is_empty(), "With Discovery mode on, a floor not entered is not named")
 	check(FarWays.words(map, "10", "north", "30") == "north: A High Gallery, 2 storeys up", "and one entered is")
 	DiscoveryPolicy.of(map).enabled = false
+	await check_opening_off_the_middle()
+	await check_kept_ways(window)
 
 	print("Far ways smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_opening_off_the_middle() -> void:
+	app.navigator.confirm_room("10")
+	await settle_scene()
+	var file := WayRecords.new()
+	file.side_rows = {"10:south|50:north": {"faces": {
+		"a": {"room": "50", "dir": "north", "far": "10", "exit": true, "window": {"at": [4.0, 8.0], "width": 2.6, "height": 3.0}},
+		"b": {"room": "10", "dir": "south", "far": "50", "exit": true, "window": {"at": [-4.0, -8.0], "width": 2.6, "height": 3.0}}}}}
+	var window: MapWindow = app.window
+	var map: MapCatalogue = window.catalogue
+	map.set_meta(WayRecords.HELD, file)
+	map.set_meta(WayRecords.OURS, true)
+	window.rebuild_rooms(["10", "50"])
+	await settle_scene()
+	var opening: Vector3 = window.in_room("50", Vector3(4.0, 0.0, -8.0))
+	var door: Vector3 = app.walker.doors_of("50").get("north", Vector3.INF)
+	check(absf(door.x - opening.x) < 0.1, "The walk goes through the drawn opening, not the side's middle: door %s, opening %s" % [door, opening])
+	app.walker.walk_into(app.actor, "10", "50", 0.5)
+	check(absf(app.actor.position.x - opening.x) < 0.1, "The figure comes in at the drawn opening: at %s, opening %s" % [app.actor.position, opening])
+	var drawn: Node3D = far_ways().target(window, "50", "north", "10", "north: Inside the Gate")
+	var extent: AABB = drawn.get_meta("extent")
+	check(absf(extent.get_center().x - 4.0) < 0.1, "The doorway's target stands at the drawn opening: %s" % extent)
+	drawn.free()
