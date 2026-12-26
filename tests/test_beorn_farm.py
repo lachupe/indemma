@@ -11,7 +11,8 @@ import unittest
 import numpy as np
 
 from tools.house_lab import beorn_farm as farm
-from tools.house_lab import beorn_hall as hall, beorn_outbuildings as fitted
+from tools.house_lab import beorn_hall as hall
+from tools.house_lab import beorn_outbuildings as fitted
 from tools.house_lab.beorn_paint import faces_of
 from tools.plant_levels import Model
 

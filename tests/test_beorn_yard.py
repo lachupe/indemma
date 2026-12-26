@@ -2,18 +2,18 @@ from __future__ import annotations
 
 import math
 import unittest
+from itertools import combinations, pairwise
+from pathlib import Path
 
 import numpy as np
-from itertools import combinations
-from pathlib import Path
 
 from bake.inputs import ring_course, town_hedge
 from bake.layout_py.overlay_check import patch_error, space_error
-from tests.test_beorn_farm import fitted_rects, HALL_GROUND, farm_ways, far_from_line, far_from_point, placements, read, rect_of, room_words
-from tools.house_lab.beorn_farm import CELL, FARM_SPACE, reach_of
+from tests.test_beorn_farm import HALL_GROUND, far_from_line, far_from_point, farm_ways, fitted_rects, placements, read, rect_of, room_words
 from tools.house_lab import beorn_farm as farm
-from tools.house_lab import beorn_yard as yard
 from tools.house_lab import beorn_straw as straw
+from tools.house_lab import beorn_yard as yard
+from tools.house_lab.beorn_farm import CELL, FARM_SPACE, reach_of
 from tools.plant_levels import Model
 
 
@@ -71,7 +71,7 @@ class Apiary(unittest.TestCase):
             self.assertGreater(np.count_nonzero(bound), 10)
             self.assertGreater(np.std(band), 15)
             ties.append(bound)
-        for a, b in zip(ties, ties[1:]):
+        for a, b in pairwise(ties):
             self.assertLess(float((a & b).sum()) / max(1, int((a | b).sum())), 0.65)
 
     def test_identical_skeps_form_rows_off_all_ways(self):
@@ -116,7 +116,7 @@ class HedgeRing(unittest.TestCase):
             self.assertGreater(min(reach_of(p, a, b) for p in world), 3 + hedge["width"] / 2)
         hall = (HALL_GROUND[0] * CELL, HALL_GROUND[1] * CELL, -HALL_GROUND[3] * CELL, -HALL_GROUND[2] * CELL)
         buildings = [hall] + [rect for _name, rect, _height in fitted_rects(at)]
-        for key, name, row in placements():
+        for key, _name, row in placements():
             spot = (at[key][0] + row["at"][0], at[key][1] - row["at"][1])
             buildings.append(rect_of(row, spot, row["facing"]))
         for rect in buildings:

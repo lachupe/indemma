@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from tools.house_lab import beorn_hall as hall
-from tools.house_lab.beorn_farm import CELL, FOLDER, SUFFIX, SPECS, Yard, linear
+from tools.house_lab.beorn_farm import CELL, FOLDER, SPECS, SUFFIX, Yard, linear
 from tools.house_lab.beorn_paint import painted_levels
 
 ROOM = "mume:15896248"
@@ -93,7 +93,7 @@ def hand_rows() -> list[dict]:
         return {"prop": KINDS[name], "pieces": [PIECES[name]], "anchor": "floor",
                 "at": [round(at[0], 4), round((hall.HALL_MIDDLE - at[1]) * CELL / ROOM_DEPTH, 4)],
                 "facing": facing, "height": round(float(high[1] - low[1]), 4), "tint": "none",
-                "evidence": 'by hand: FEAT.633 (Beorn’s hall study, 2026-12-25); the words: "' + words + '"'}
+                "evidence": 'by hand: FEAT.633 (Beorn\u2019s hall study, 2026-12-25); the words: "' + words + '"'}
     rows = [line("hearth", hall.HEARTH["centre"], 180.0, "it remains lit throughout the whole year")]
     rows.extend(line("pillar", (x, z), 180.0 if z < hall.HALL_MIDDLE else 0.0, "Two rows of thick pillars, with what appear to be brackets for torches") for z in hall.PILLARS_Z for x in hall.PILLARS_X)
     rows.extend(line("sleeping-platform", (x, hall.HALL_MIDDLE), bearing, "Slightly raised platforms run along both side walls") for x, bearing in ((-PLATFORM_MID, 180.0), (PLATFORM_MID, 0.0)))

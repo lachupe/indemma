@@ -6,7 +6,8 @@ import math
 import os
 import unittest
 
-from tools.house_lab import beorn_hall as hall, outer_crowns
+from tools.house_lab import beorn_hall as hall
+from tools.house_lab import outer_crowns
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CELL = 16.0

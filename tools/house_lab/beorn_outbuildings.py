@@ -7,7 +7,8 @@ from pathlib import Path
 from bake.edges.plots import NARROW_PAINTED_DOOR, painted_wall
 from bake.edges.plots_beside import open_walls
 from bake.shared.grid import CELL_UNITS as CELL
-from tools.house_lab import beorn_hall as hall, shut_door
+from tools.house_lab import beorn_hall as hall
+from tools.house_lab import shut_door
 
 ROOT = Path(__file__).resolve().parents[2]
 PATH = ROOT / "data/house_kit/beorn_crowns.json"
