@@ -16,7 +16,8 @@ WELL_BELOW = fields.LINTEL_IN
 
 class Cut(NamedTuple):
     """One mouth with a brow: its room and the room across (-1: none on the storey) by their place among the storey's, the way's step out of
-    the room, its crossing, how far into the room the mouth lies, its two ends along the side, its frame's crown (fields.crowns()) or None."""
+    the room, its crossing, how far into the room the mouth lies, its two ends along the side, its frame's crown (fields.crowns()) or None, and
+    how far over the rooms' blended ceilings the roof stands at the crossing with no brow."""
     room: int
     other: int
     step: tuple
@@ -26,6 +27,7 @@ class Cut(NamedTuple):
     lo: float
     hi: float
     crown: tuple | None
+    lift: float = 0.0
 
     def seen(self, px, py):
         """(how far into the room, how far along the side) plan points lie from the crossing."""
@@ -44,10 +46,10 @@ class Laid(NamedTuple):
     behind: np.ndarray
 
 
-def cuts(f, tall, blend):
-    """[Cut] of the storey, `tall` its rooms' heights, `blend` the height at plan points no brow parts: each open level way's mouth whose
-    passage is more than WELL_BELOW lower than the room and which stands on the field's plan. A framed one's mouth is its band's face, a
-    bare one's where the room's own hollow begins; a hidden way is closed rock and has none, nor has a mouth no rock closes on both sides."""
+def cuts(f, tall, crossing):
+    """[Cut] of the storey, `tall` its rooms' heights, `crossing` (the height a way has at its crossing with no brow, Cut.lift): each open
+    level way's mouth whose passage is more than WELL_BELOW lower than the room and which stands on the field's plan with its crossing. A
+    framed one's mouth is its band's face, a bare one's where the room's own hollow begins; a hidden way is closed rock and has none, nor has a mouth no rock closes on both sides."""
     at = {r.id: i for i, r in enumerate(f.members)}
     framed = fields.framed_by_side(f.place)
     crowned = [(((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0), (box, height)) for box, height in f.crowns]
@@ -62,12 +64,16 @@ def cuts(f, tall, blend):
             continue
         cut = Cut(i, j, step, x, y, mouth(f, r, step, x, y, window, j), 0.0, 0.0, crown)
         px, py = cut.at(np.array([cut.deep, 0.0]), np.zeros(2))
-        low = float(blend(px, py)[1]) if crown is None else min([crown[1]] + ([] if j < 0 else [tall[j]]))
-        if tall[i] - low <= WELL_BELOW or not (xs[1] < px[0] < xs[-2] and ys[1] < py[0] < ys[-2]):
+        if tall[i] - (crown[1] if crown is not None else tall[j]) <= WELL_BELOW:
+            continue
+        if not ((px > xs[1]) & (px < xs[-2]) & (py > ys[1]) & (py < ys[-2])).all():
             continue
         ends = open_between(f, cut, r.half[1] if step[0] else r.half[0])
-        if ends is not None:
-            out.append(cut._replace(lo=ends[0], hi=ends[1]))
+        if ends is None:
+            continue
+        low, lift = (min([crown[1]] + ([] if j < 0 else [tall[j]])), 0.0) if crown is not None else crossing(px[1:], py[1:])
+        if tall[i] - low > WELL_BELOW:
+            out.append(cut._replace(lo=ends[0], hi=ends[1], lift=lift))
     return list(dict.fromkeys(out))
 
 
@@ -103,7 +109,7 @@ def passage_at(found, px, py):
     way = np.full(np.shape(px), -1)
     for k, cut in enumerate(found):
         d, along = cut.seen(px, py)
-        way = np.where((d < cut.deep) & (d >= 0.0 if cut.other >= 0 else d > -rooms.CELL) & (along > cut.lo) & (along < cut.hi), k, way)
+        way = np.where((d < cut.deep) & (d > 0.0 if cut.other >= 0 else d > -rooms.CELL) & (along > cut.lo) & (along < cut.hi), k, way)
     return way
 
 
@@ -182,7 +188,7 @@ def laid(found, pts, tri, rings):
         mine = near[behind[(d[near][behind] >= 0.0) | (cut.other < 0) | np.isin(tri[near[behind]], chain).any(axis=1)]]
         points = np.unique(tri[mine])
         way[way == k] = -1
-        way[points[(cut.seen(pts[points, 0], pts[points, 1])[0] >= 0.0) | (cut.other < 0)]] = k
+        way[points[(cut.seen(pts[points, 0], pts[points, 1])[0] > 0.0) | (cut.other < 0)]] = k
         way[chain] = -1
         out.append(Laid(k, chain, mine))
     return out, way, pts, tri, from_

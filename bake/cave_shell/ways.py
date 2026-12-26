@@ -402,7 +402,8 @@ def rim_loops(whole, parts, names, rects):
     points before the cut (cut_shafts() keeps each part's points in their order), chained in their triangles' order, each loop given to the
     opening its middle lies in. The points are the cut parts' own, so a lining built on them shares them. Where an opening runs into an
     edge that was open before the cut (a declared opening: mesh.declared(), a built room's side, a void's column), its edge is no loop
-    but a chain from that edge back to it (`closed` false), first to last in the cut's order."""
+    but a chain from that edge back to it (`closed` false), first to last in the cut's order. The walls are among `names`: an opening beside
+    one takes the triangles between them, and its edge runs on along the wall's own."""
     from bake.tiles import pack
     vs, before, after, at = [], [], [], 0
     for name in names:
@@ -499,16 +500,16 @@ def facing(v, tri, centre, inward):
     return np.where(turn[:, None], tri[:, ::-1], tri)
 
 
-RIMMED = {"down": ("floor",), "up": ("ceiling", "dark")}
+RIMMED = {"down": ("floor", "walls"), "up": ("ceiling", "dark", "walls", "walls_high")}
 
 
-def lined(parts, whole, rects, direction):
-    """`parts` (cut from `whole` over the openings `rects`, cut_shafts()) with each opening's lining (lining()) on the edge its cut opened
+def lined(parts, cut, whole, rects, direction):
+    """`parts` (`cut` from `whole` over the openings `rects`, cut_shafts(), and other ways' linings with it) with each opening's lining (lining()) on the edge its cut opened
     (rim_loops() in RIMMED[direction]): a way down's added to the walls, a way up's to walls_high, as the wall above the rock's top; their far
     ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES)."""
     from bake.cave_shell import mesh, packing
     out = dict(parts)
-    for i, loops in sorted(rim_loops(whole, parts, RIMMED[direction], rects).items()):
+    for i, loops in sorted(rim_loops(whole, cut, RIMMED[direction], rects).items()):
         for loop, closed in loops:
             for name, (v, tri) in lining(loop, rects[i], direction, closed).items():
                 if name == "walls":
@@ -527,7 +528,7 @@ def opened(whole, place, storey):
     downs = [box for _k, box in shaft_boxes(place, storey)]
     ups = [box for _k, box in up_boxes(place, storey)] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
     parts = cut_shafts(cut_shafts(whole, downs), ups, CEILING_PARTS)
-    return lined(lined(parts, whole, downs, "down"), whole, ups, "up")
+    return lined(lined(parts, parts, whole, downs, "down"), parts, whole, ups, "up")
 
 
 def seated(place):
