@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no doorway of an unfound covered way is drawn for the room that covers it, counted over all such ways by a smoke"}
+topic_plan: "self"
+fast_check: "hidden_house_side_smoke"
+deep_check: "pictures of 1590 and 1691, unfound and found"
 ---
 
 # FIX.1936 — A hidden way gives itself away: its doorway arch shows through the faded near wall before it is found (1590 south, 1691 north)
