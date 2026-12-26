@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import json
 import os
+import re
 import zlib
 
 from bake.shared import map_seed
@@ -42,16 +43,23 @@ INN_OFFER = (
     "An old innkeeper tells you 'It will cost you 1 gold coin, 2 silver pennies, and 27 copper pennies per day.'\r\n"
     "You have enough money for at least five years!"
 )
+GOLD, SILVER = 2000, 100
+START_COPPER = 20000
+DEFAULT_SELL_COPPER = 215
+DEFAULT_PAGE_SIZE = 20
+PAGER_LINE = "*** Return: continue, b: back, r: redisplay, q: quit (%d%%) ***"
 SHOPKEEPER_WORDS = ("shopkeeper", "keeper", "armourer", "grocer", "merchant", "smith", "butcher", "weaponsmith", "trader", "vendor", "shop")
 SHOP_STOCK = (
     {"number": 101, "count": "twelve", "plural": "fine leather helmets", "singular": "a fine leather helmet",
-     "condition": "flawless", "age": "new", "price": "4 silver 41 copper", "group": 0},
+     "condition": "flawless", "age": "new", "price": "4 silver 41 copper", "copper": 441, "group": 0},
     {"number": 102, "count": "four", "plural": "great helms", "singular": "a great helm",
-     "condition": "flawless", "age": "new", "price": "4 gold 17 silver", "group": 0},
+     "condition": "flawless", "age": "new", "price": "4 gold 17 silver", "copper": 9700, "group": 0},
+    {"number": 103, "count": "six", "plural": "pot helms", "singular": "a pot helm",
+     "condition": "flawless", "age": "new", "price": "1 gold 5 silver", "copper": 2500, "group": 0},
     {"number": 203, "count": "six", "plural": "iron broadswords", "singular": "an iron broadsword",
-     "condition": "flawless", "age": "new", "price": "2 gold 15 silver", "group": 1},
+     "condition": "flawless", "age": "new", "price": "2 gold 15 silver", "copper": 5500, "group": 1},
     {"number": 304, "count": "nine", "plural": "strips of dried meat", "singular": "a strip of dried meat",
-     "condition": "flawless", "age": "fresh", "price": "17 copper", "group": 2},
+     "condition": "flawless", "age": "fresh", "price": "17 copper", "copper": 17, "group": 2},
 )
 GUILD_SKILLS = (
     {"name": "Bash", "used": 1, "most": 11, "pct": 25, "difficulty": "Hard", "advice": "Hard to improve"},
@@ -89,6 +97,75 @@ def escape(words):
     return words.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def parse_numbered(query):
+    text = query.strip().lower()
+    if not text:
+        return 1, ""
+    head, dot, tail = text.partition(".")
+    if dot and head.isdigit():
+        return int(head), tail
+    return 1, text
+
+
+def item_matches(thing, needle):
+    if not needle:
+        return False
+    low = thing.lower()
+    if " " in needle:
+        return needle in low
+    words = re.findall(r"[a-z0-9]+", low)
+    return any(part.startswith(needle) for part in words)
+
+
+def pick_item(items, query):
+    number, needle = parse_numbered(query)
+    if number <= 0 or not needle:
+        return -1, None
+    seen = 0
+    for index, thing in enumerate(items):
+        if item_matches(thing, needle):
+            seen += 1
+            if seen == number:
+                return index, thing
+    return -1, None
+
+
+def format_money(copper):
+    gold, rem = divmod(max(0, copper), GOLD)
+    silver, pennies = divmod(rem, SILVER)
+    parts = []
+    if gold:
+        parts.append("%d gold" % gold)
+    if silver:
+        parts.append("%d silver" % silver)
+    if pennies or not parts:
+        parts.append("%d copper" % pennies)
+    if len(parts) == 1:
+        return parts[0]
+    if len(parts) == 2:
+        return "%s and %s" % (parts[0], parts[1])
+    return "%s, %s, and %s" % (parts[0], parts[1], parts[2])
+
+
+def format_coins(copper):
+    gold, rem = divmod(max(0, copper), GOLD)
+    silver, pennies = divmod(rem, SILVER)
+    parts = []
+    if gold:
+        parts.append("%d gold %s" % (gold, "coin" if gold == 1 else "coins"))
+    if silver:
+        parts.append("%d silver %s" % (silver, "penny" if silver == 1 else "pennies"))
+    if pennies:
+        parts.append("%d copper %s" % (pennies, "penny" if pennies == 1 else "pennies"))
+    if not parts:
+        return "0 copper"
+    if len(parts) == 1:
+        return parts[0]
+    if len(parts) == 2:
+        return "%s and %s" % (parts[0], parts[1])
+    return "%s, %s, and %s" % (parts[0], parts[1], parts[2])
+
+
 class World:
     def __init__(self, folder):
         seed = map_seed.read(folder)
@@ -120,7 +197,11 @@ class Session:
         self.modules, self.open_doors = set(), set()
         self.people, self.carried, self.pile = [], ["a torch"], {}
         self.partial, self.spam, self.word = b"", {}, ""
+        self.held, self.held_lines = set(), []
         self.hp, self.mana, self.moves = 52, 64, 126
+        self.copper = START_COPPER
+        self.page_size = DEFAULT_PAGE_SIZE
+        self.pager = None
         self.practice_sessions = 5
         self.guild_progress = {
             "skills": [dict(row) for row in GUILD_SKILLS],
@@ -302,10 +383,51 @@ class Session:
     def answer(self, words):
         ahead, behind = self.interrupt("ahead", self.word), self.interrupt("behind", self.word)
         words = ("\r\n%s\r\n" % ahead if ahead else "") + words + ("\r\n%s" % behind if behind else "")
+        lines = words.split("\r\n")
+        if self.page_size > 0 and len(lines) > self.page_size:
+            self.pager = {"lines": lines, "at": 0}
+            self.send_page()
+            return
         self.say(words + "\r\n\r\n")
         self.prompt()
 
+    def send_page(self):
+        lines, at = self.pager["lines"], self.pager["at"]
+        end = min(len(lines), at + self.page_size)
+        chunk = lines[at:end]
+        if end >= len(lines):
+            self.pager = None
+            self.say("\r\n".join(chunk) + "\r\n\r\n")
+            self.prompt()
+            return
+        self.pager["at"] = end
+        self.say("\r\n".join(chunk) + "\r\n")
+        self.end_prompt(PAGER_LINE % (end * 100 // len(lines)))
+
+    def in_pager(self, line):
+        choice = line.strip().lower()
+        if choice == "":
+            self.send_page()
+            return
+        if choice == "q":
+            self.pager = None
+            self.say("\r\n")
+            self.prompt()
+            return
+        lines = self.pager["lines"]
+        if choice == "b":
+            self.pager["at"] = max(self.page_size, self.pager["at"] - self.page_size)
+        if choice in ("r", "b"):
+            at = self.pager["at"]
+            start = max(0, at - self.page_size)
+            self.say("\r\n".join(lines[start:at]) + "\r\n")
+        at = self.pager["at"]
+        self.end_prompt(PAGER_LINE % (at * 100 // len(lines)))
+
     def in_playing(self, line):
+        if self.pager is not None:
+            self.in_pager(line)
+            return
         word, _, rest = line.strip().partition(" ")
         word = word.lower()
         rest = rest.strip() if word == "info" else rest.strip().lower()
@@ -322,6 +444,9 @@ class Session:
         act = COMMANDS.get(word)
         if act is None:
             self.answer("Arglebargle, glop-glyf!?!")
+            return
+        if word in self.held:
+            self.held_lines.append((word, rest))
             return
         act(self, rest)
 
@@ -355,12 +480,15 @@ class Session:
         self.answer(words)
 
     def move_thing(self, word, source, target, said):
-        found = next((t for t in source if word and word in t.split()), None)
+        index, found = pick_item(source, word)
         if found is None:
             self.answer("You don't have that." if source is self.carried else "You don't see that here.")
             return
-        source.remove(found)
-        target.append(found)
+        source.pop(index)
+        if target is self.carried:
+            target.insert(0, found)
+        else:
+            target.append(found)
         self.answer(said % found)
 
     def rent(self):
@@ -404,13 +532,9 @@ class Session:
             return next((item for item in SHOP_STOCK if item["number"] == number), None)
         return next((item for item in SHOP_STOCK if cleaned in item["singular"].lower() or cleaned in item["plural"].lower()), None)
 
-    def carried_item(self, query):
-        if not query:
-            return None
-        found = next((t for t in self.carried if query in t.lower().split()), None)
-        if found is not None:
-            return found
-        return next((t for t in self.carried if query in t.lower()), None)
+    def sell_price(self, item_name):
+        match = next((item for item in SHOP_STOCK if item["singular"] == item_name), None)
+        return max(1, match["copper"] // 2) if match is not None else DEFAULT_SELL_COPPER
 
     def shop_list(self, rest):
         if not self.shopkeeper():
@@ -439,7 +563,11 @@ class Session:
         if item is None:
             self.answer("There is no such thing for sale.")
             return
-        self.carried.append(item["singular"])
+        if self.copper < item["copper"]:
+            self.answer("%s tells you 'You can't afford it.'" % keeper)
+            return
+        self.copper -= item["copper"]
+        self.carried.insert(0, item["singular"])
         self.answer("%s tells you 'That'll be %s, please.'\r\nYou now have %s." % (keeper, item["price"], item["singular"]))
 
     def shop_sell(self, rest):
@@ -447,23 +575,26 @@ class Session:
         if not keeper:
             self.answer("There is no shopkeeper here.")
             return
-        found = self.carried_item(rest)
+        index, found = pick_item(self.carried, rest)
         if found is None:
             self.answer("You don't have that.")
             return
-        self.carried.remove(found)
-        self.answer("%s tells you 'Here you have 2 silver and 15 copper for that.'\r\nYou sell %s." % (keeper, found))
+        amount = self.sell_price(found)
+        self.carried.pop(index)
+        self.copper += amount
+        self.answer("%s tells you 'Here you have %s for that.'\r\nYou sell %s." % (keeper, format_money(amount), found))
 
     def shop_value(self, rest):
         keeper = self.shopkeeper()
         if not keeper:
             self.answer("There is no shopkeeper here.")
             return
-        found = self.carried_item(rest)
+        _, found = pick_item(self.carried, rest)
         if found is None:
             self.answer("You don't have that.")
             return
-        self.answer("%s tells you 'Well ... I wouldn't give more than 2 silver and 15 copper for that.'" % keeper)
+        amount = self.sell_price(found)
+        self.answer("%s tells you 'Well ... I wouldn't give more than %s for that.'" % (keeper, format_money(amount)))
 
     def shop_show(self, rest):
         keeper = self.shopkeeper()
@@ -626,9 +757,10 @@ COMMANDS = {
     "i": lambda s, rest: s.inventory(),
     "equipment": lambda s, rest: s.answer("You are using:\r\nNothing."),
     "eq": lambda s, rest: s.answer("You are using:\r\nNothing."),
-    "score": lambda s, rest: s.answer("%d/52 hits, %d/64 mana, and %d/126 moves." % (s.hp, s.mana, s.moves)),
-    "stat": lambda s, rest: s.answer("OB: 20%, DB: 26%, PB: 26%, Armour: 19%. Wimpy: 13. Mood: normal.\r\n"
-                                     "Needed: 1,523 xp, 109 tp. Gold: 0. Alert: normal."),
+    "score": lambda s, rest: s.answer("%d/52 hits, %d/64 mana, and %d/126 moves.\r\nYou have %s." % (
+        s.hp, s.mana, s.moves, format_coins(s.copper))),
+    "stat": lambda s, rest: s.answer("OB: 20%%, DB: 26%%, PB: 26%%, Armour: 19%%. Wimpy: 13. Mood: normal.\r\n"
+                                     "Needed: 1,523 xp, 109 tp. Gold: %d. Alert: normal." % (s.copper // GOLD)),
     "info": lambda s, rest: s.info(rest),
     "change": lambda s, rest: s.answer("Ok." if rest == "viewer external" else "Arglebargle, glop-glyf!?!"),
     "prac": lambda s, rest: s.practice(rest),
@@ -743,6 +875,29 @@ class StandIn:
                 return "no room %s on the map" % value
             session.room, session.people = int(value), []
             session.arrive()
+        elif action == "page":
+            if not value.isdigit():
+                return "world page N: lines per page (0 disables the pager)"
+            if session.pager is not None:
+                return "cannot change page size while the pager is waiting"
+            session.page_size = int(value)
+        elif action == "hold":
+            word = value.strip().lower()
+            if not word:
+                return "world hold COMMAND"
+            session.held.add(word)
+        elif action == "release":
+            word = value.strip().lower()
+            if word:
+                session.held.discard(word)
+                ready = [pair for pair in session.held_lines if pair[0] == word]
+                session.held_lines = [pair for pair in session.held_lines if pair[0] != word]
+            else:
+                session.held.clear()
+                ready, session.held_lines = session.held_lines, []
+            for held_word, held_rest in ready:
+                session.word = held_word
+                COMMANDS[held_word](session, held_rest)
         elif action == "void":
             session.say(VOID + "\r\n")
             session.prompt()
@@ -760,7 +915,7 @@ class StandIn:
         elif action == "replay":
             return self.replay(value)
         else:
-            return "unknown stand-in action %s (text, split, gmcp, person, room, void, raw, drop-link, replay, replay-stop)" % action
+            return "unknown stand-in action %s (text, split, gmcp, person, room, page, hold, release, void, raw, drop-link, replay, replay-stop)" % action
         return ""
 
     def replay(self, value):
