@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_step_folders.py, tests/test_look_ahead.py"
 deep_check: "landing gate on the rented machine"
 implementers: ["Bake", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bake-214-1226@e4b57320c82dc3c5edef00a015de3b5e086ca5dc"
 worktree: "mume3d-bake-214"
-stage_note: "Arch landing gate PASSED in 147 s, 42 modules, test_step_folders_godot included. No bake. Also cures test_quick_gate_gate, broken by BAKE.200."
+stage_note: "package nr1945"
 assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-214", "branch": "fix/bake-214-1226@e4b57320c82dc3c5edef00a015de3b5e086ca5dc", "started": "2026-12-26T17:00:25Z"}
 ---
 
