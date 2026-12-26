@@ -77,3 +77,7 @@ Laptop 26 Dec: not built. The cure needs seam_across and the per-surface seam fa
 - remaining: Picture of 34382 from the cave; the piece's tone there (acceptance 2), cause unproven.
 - source: <storage>/bugfix-1226/review-1802-b80818b535.md
 - recorded_by: 64b7a994-05e7-4325-9ca1-d27dbb25f694
+
+## Note 2026-12-26
+
+26 Dec, pushed, partial: fix/1802-seam-panel-1226 @ b80818b535 (on 0a2fc6f742), review LAND, 169 seams; lands with or after 1225k. Open: tone at 34382 (cause unproven) and a picture from the cave. Replaces the earlier 'not built' note.
