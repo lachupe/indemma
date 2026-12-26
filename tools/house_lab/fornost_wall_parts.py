@@ -128,10 +128,10 @@ def window(name):
     dressed(made, HALF, hole=(x0 - 0.2, x1 + 0.2, y0 - 0.16, y1), mended={(1, 3)})
     out = -CORE - PROUD - 0.02
     tone = old(made.rng)
-    made.box((x0 - 0.2, y0 - 0.155, out - 0.03), (x1 + 0.2, y0, -CORE + 0.05), tone, R.BASE, seed_of(made), 0.02, 0.1)
+    made.box((x0 - 0.2, y0 - 0.155, out - 0.03), (x1 + 0.2, y0 + 0.008, -CORE + 0.05), tone, R.BASE, seed_of(made), 0.02, 0.1)
     for way in (-1, 1):
-        a, b = sorted((way * x1, way * (x1 + 0.195)))
-        made.box((a, y0 + 0.006, out), (b, y1 - 0.006, -CORE + 0.05), old(made.rng), R.BASE, seed_of(made), 0.018)
+        a, b = sorted((way * (x1 - 0.008), way * (x1 + 0.195)))
+        made.box((a, y0 + 0.012, out), (b, y1 - 0.006, -CORE + 0.05), old(made.rng), R.BASE, seed_of(made), 0.018)
     made.box((x0 - 0.01, y0, -0.3), (x1 + 0.01, y1, -0.26), (0.1, 0.11, 0.13), R.BASE, 0.0, 0.004)
     for i in range(5):
         x = x0 + (x1 - x0) * (i + 1) / 6

@@ -374,7 +374,10 @@ class TheTownKits(unittest.TestCase):
         kits = wall_kits.kits()
         smooth, ruined = kits["fornost_blind"], kits["fornost_ruined"]
         self.assertEqual((smooth["files"]["wall"], smooth["detail_share"], smooth.get("variants")), (smooth["files"]["wall_detail"], 0, None))
-        self.assertNotEqual(ruined["files"]["wall"], smooth["files"]["wall"])
+        for piece in ("wall", "wall_detail"):
+            self.assertNotIn(ruined["files"][piece], smooth["files"].values(), piece)
+        self.assertGreater(ruined["detail_share"], 0)
+        self.assertGreater(kits["fornost_mended"]["detail_share"], 0)
 
     def test_only_the_bree_kit_with_windows_shows_a_window(self):
         self.assertTrue(wall_kits.windowed("bree_house"))

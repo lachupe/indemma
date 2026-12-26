@@ -172,7 +172,7 @@
     "res://assets/house_parts/fornost/wall-broken.glb": ["wall",[-2.0,0.0,-1.0045],[4.0,4.15,1.0045],"96067b07ffd058d7"],
     "res://assets/house_parts/fornost/wall-half.glb": ["wall",[-1.0,0.0,-1.0008],[2.0,4.15,1.0008],"1820e22434201202"],
     "res://assets/house_parts/fornost/wall-patched.glb": ["wall",[-2.0,0.0,-1.0035],[4.0,4.15,1.0035],"1428611d5d7906d6"],
-    "res://assets/house_parts/fornost/wall-window.glb": ["wall",[-2.0,0.0,-1.01],[4.0,4.15,1.01],"a4f187ff1745c0d4"],
+    "res://assets/house_parts/fornost/wall-window.glb": ["wall",[-2.0,0.0,-1.01],[4.0,4.15,1.01],"238119214ef8e56b"],
     "res://assets/house_parts/fornost/wall-worn.glb": ["wall",[-2.0,0.0,-1.0067],[4.0,4.15,1.0067],"8caf982106d92250"],
     "res://assets/house_parts/fornost/wall.glb": ["wall",[-2.0,0.0,-1.0024],[4.0,4.15,1.0024],"7a95046866501400"],
     "res://assets/house_parts/grey_havens/balustrade-post.glb": ["post",[-0.2,0.0,-0.2],[0.4,1.15,0.4],"518bb05ae0f4a175"],
