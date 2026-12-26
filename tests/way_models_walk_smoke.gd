@@ -125,7 +125,8 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var real: bool = icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or icon.has_meta("mouth_front")
 	var opening: Vector3 = SidePieces.opened_door(catalogue, room, side)
 	var window: Vector3 = baked_window(catalogue, room, side)
-	var windowed: bool = is_finite(leaf) and window.is_finite() and absf(along(window - middled, side)) <= BuildingFront.OPENING_IN_PLACE
+	var known: Vector3 = SidePieces.window_spot(catalogue, room, side)
+	var windowed: bool = is_finite(leaf) and known.is_finite() and absf(along(known - middled, side)) <= BuildingFront.OPENING_IN_PLACE
 	var aside: bool = icon.has_meta(ModelFooting.AT_SIDE) and is_finite(leaf)
 	var faced: bool = bake or real or beside or aside or windowed or drawn.dot(normal) < RoomOccupants.ENTRY_RADIUS
 	var half: float = Grid.SIZE * scale * 0.5
@@ -168,7 +169,7 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		fronts.append(line)
 	if absf(along(walk, side)) >= Grid.SIZE * 0.5 - 0.01 or walk.dot(normal) <= -Grid.SIZE * 0.5:
 		outside.append(line)
-	if end > face + OFF and not (stood == "side" and absf(along(drawn, side)) * scale <= OFF):
+	if end > face + OFF and not (stood == "side" and not is_finite(leaf) and absf(along(drawn, side)) * scale <= OFF):
 		walls.append(line)
 
 static func leaf_middle(icon: PortalIcon) -> float:
