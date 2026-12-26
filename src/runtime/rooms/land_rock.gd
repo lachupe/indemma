@@ -2,10 +2,12 @@ class_name LandRock
 extends RefCounted
 
 static func under(view: MapRoomView) -> Color:
-	var catalogue: MapCatalogue = view.catalogue_of()
+	return at(view.catalogue_of(), view)
+
+static func at(catalogue: MapCatalogue, view: MapRoomView) -> Color:
 	if catalogue == null or catalogue.land_inputs == null or catalogue.layout == null or view.in_rock() or catalogue.layout.space_of(view.id) != MapLayout.WORLD:
 		return Color.TRANSPARENT
-	return catalogue.land_inputs.rock_at(view.cell())
+	return catalogue.land_inputs.rock_at(view.ground_facts.cell() if view.ground_facts.has_cell() else catalogue.layout.cell_of(view.id))
 
 static func lit(rock: Color, tone: Color) -> Color:
 	var cliff: Color = NatureKit.ROCK_TONES["cliff"]
@@ -20,6 +22,15 @@ static func material(view: MapRoomView, tone: Color, country: bool, family: Stri
 	var muted: float = Palette.SATURATION if country else view.kit_saturation
 	var dirt: Color = Palette.toned(Color(str(Palette.TONES["dirt"])), muted)
 	return Palette.shade(null, (Palette.COUNTRY if country else view.kit_tint) * said * dirt, muted, 0.0, Palette.DETAIL_ROCK)
+
+static func skin_of(rock: Color) -> ShaderMaterial:
+	return RockSkin.shared(lit(rock, NatureKit.ROCK_TONES["cliff"])) if rock.a > 0.0 else RockSkin.country()
+
+static func clothe(built: Node3D, skin: ShaderMaterial) -> void:
+	for found: Node in built.find_children("*", "MeshInstance3D", true, false):
+		var piece := found as MeshInstance3D
+		if piece.material_override == RockSkin.country():
+			piece.material_override = skin
 
 static func family_tone(family: String) -> Color:
 	match family:

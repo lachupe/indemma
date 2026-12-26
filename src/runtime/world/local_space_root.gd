@@ -407,7 +407,7 @@ func rock_colour(tint: Color) -> Color:
 	var seed: int = absi(SpaceSchema.seed_of((catalogue.layout if catalogue != null else null), str(space)).hash())
 	var value: float = 1.0 + 0.08 * ((seed % 1000) / 500.0 - 1.0)
 	var warm: float = 0.03 * (((seed / 1000) % 1000) / 500.0 - 1.0)
-	var colour: Color = tint * RockMass.ROCK_TONE * hue * value * Color(1.0 + warm, 1.0, 1.0 - warm)
+	var colour: Color = tint * RockSkin.TONE * hue * value * Color(1.0 + warm, 1.0, 1.0 - warm)
 	return Color(clampf(colour.r, 0.0, 1.0), clampf(colour.g, 0.0, 1.0), clampf(colour.b, 0.0, 1.0))
 
 func terrain_colour(terrain: String) -> Color:
