@@ -20,6 +20,7 @@ sys.path.insert(0, ROOT)
 from bake import look_ahead, recipe, step_folders  # noqa: E402
 from bake.shared import fault, manifest, paths  # noqa: E402
 from bake.shared import store as piece_store  # noqa: E402
+from tests import python_test_timeout  # noqa: E402
 from tests.test_step_folders import StepProject  # noqa: E402
 
 CHILD = [sys.executable, "-c", "import sys; sys.path.insert(0, %r); from tests import test_look_ahead; test_look_ahead.child(*sys.argv[1:])" % ROOT]
@@ -193,7 +194,7 @@ class Red(StepProject):
             return look_ahead._take(lock)
 
 
-@step_folders.skip_without_sandbox()
+@python_test_timeout.skip_without_sandbox()
 class InItsSandbox(Red, unittest.TestCase):
     def test_every_fault_is_told_and_nothing_real_changes(self):
         before = self.real()
@@ -254,7 +255,7 @@ class BeforeABake(Red):
         return [run for run in (look_ahead.runs() if os.path.isdir(look_ahead.home()) else []) if os.path.isdir(look_ahead.copy_of(run))]
 
 
-@step_folders.skip_without_sandbox()
+@python_test_timeout.skip_without_sandbox()
 class Trial(BeforeABake, unittest.TestCase):
     def test_it_names_every_red_step_and_changes_nothing_real(self):
         before = self.real()

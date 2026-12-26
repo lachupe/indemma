@@ -1053,8 +1053,6 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
     return seen
 
 
-NO_SANDBOX_PREFIX = "NO SANDBOX: "
-NO_SANDBOX_EXIT = 76
 SANDBOX_BASE = ("--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev")
 STEP_SANDBOX_EXTRA = ("--tmpfs", "/dev/shm")
 SANDBOX_PROBE_TIMEOUT = 15
@@ -1087,12 +1085,6 @@ sandbox_reason.cache_clear = _probe_bwrap.cache_clear
 
 def sandbox_available(extra=STEP_SANDBOX_EXTRA):
     return not sandbox_reason(extra)
-
-
-def skip_without_sandbox(extra=STEP_SANDBOX_EXTRA, reason=None):
-    import unittest
-    why = reason if reason is not None else sandbox_reason(tuple(extra))
-    return unittest.skipIf(bool(why), NO_SANDBOX_PREFIX + why)
 
 
 def isolated(tag, work, command, code=None, env=None):

@@ -5,6 +5,18 @@ import sys
 import unittest
 from contextlib import suppress
 
+NO_SANDBOX_PREFIX = "NO SANDBOX: "
+NO_SANDBOX_EXIT = 76
+
+
+def skip_without_sandbox(extra=None, reason=None):
+    if reason is None:
+        from bake import step_folders
+        why = step_folders.sandbox_reason() if extra is None else step_folders.sandbox_reason(tuple(extra))
+    else:
+        why = reason
+    return unittest.skipIf(bool(why), NO_SANDBOX_PREFIX + why)
+
 
 class ModuleResult(unittest.TextTestResult):
     completed = False
@@ -33,7 +45,6 @@ def run_tests(module, proof=None):
         return 1
     if any(reason.startswith("NO SLOT: ") for _, reason in result.skipped):
         return 75
-    from bake.step_folders import NO_SANDBOX_EXIT, NO_SANDBOX_PREFIX
     if any(reason.startswith(NO_SANDBOX_PREFIX) for _, reason in result.skipped):
         return NO_SANDBOX_EXIT
     if result.skipped and not (result.completed or result.expectedFailures):

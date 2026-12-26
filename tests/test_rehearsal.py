@@ -19,6 +19,7 @@ sys.path.insert(0, ROOT)
 
 from bake import recipe, step_folders  # noqa: E402
 from bake.shared import manifest, paths  # noqa: E402
+from tests import python_test_timeout  # noqa: E402
 from tools import rehearsal, rehearsal_world  # noqa: E402
 
 PLANTED = {
@@ -472,7 +473,7 @@ class Sums(unittest.TestCase):
         self.assertNotEqual(said[1], said[2])
 
 
-@step_folders.skip_without_sandbox(("--unshare-pid",))
+@python_test_timeout.skip_without_sandbox(("--unshare-pid",))
 class Planted(unittest.TestCase):
     def test_a_planted_fault_stops_its_step_and_names_it(self):
         self.root = tempfile.mkdtemp()

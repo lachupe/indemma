@@ -356,11 +356,11 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
             with open(os.path.join(tdir, "test_mixed_sandbox.py"), "w") as handle:
                 handle.write(
                     "import unittest\n"
-                    "from bake import step_folders\n"
+                    "from tests import python_test_timeout\n"
                     "class Mixed(unittest.TestCase):\n"
                     "    def test_ok(self):\n"
                     "        self.assertTrue(True)\n"
-                    "    @step_folders.skip_without_sandbox(reason='bwrap cannot start namespaces')\n"
+                    "    @python_test_timeout.skip_without_sandbox(reason='bwrap cannot start namespaces')\n"
                     "    def test_box(self):\n"
                     "        pass\n"
                 )
@@ -379,7 +379,7 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
                 plain_code = python_test_timeout.run_tests("test_plain_skip.py", proof=None)
             finally:
                 os.chdir(old_cwd)
-            self.assertEqual(sandbox_code, step_folders.NO_SANDBOX_EXIT)
+            self.assertEqual(sandbox_code, python_test_timeout.NO_SANDBOX_EXIT)
             self.assertEqual(plain_code, 77)
 
 

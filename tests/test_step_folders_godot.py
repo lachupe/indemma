@@ -15,10 +15,11 @@ sys.path.insert(0, ROOT)
 
 from bake import recipe, step_folders  # noqa: E402
 from bake.shared import manifest  # noqa: E402
+from tests import python_test_timeout  # noqa: E402
 from tools.python_test_timeout import NoSlot  # noqa: E402
 
 
-@step_folders.skip_without_sandbox()
+@python_test_timeout.skip_without_sandbox()
 class ColdGodotUnderBwrap(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

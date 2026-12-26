@@ -21,8 +21,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 import part_cache  # noqa: E402
 
-from bake import step_folders  # noqa: E402
 from tests import part_cache_support as support  # noqa: E402
+from tests import python_test_timeout  # noqa: E402
 
 COPIED = ("tools/part_cache.py", "tools/test_cache.py", "tools/py_tests.sh", "tests/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
           "tools/status_store.py", "tools/status_harnesses.py")
@@ -530,7 +530,7 @@ class Reader(unittest.TestCase):
             part_cache.say(folder + "/said", "x asked (\udcff)")
             self.assertEqual(Path(folder, "said").read_text(), "x asked (\\udcff)\n")
 
-    @step_folders.skip_without_sandbox()
+    @python_test_timeout.skip_without_sandbox()
     def test_the_mount_table_is_told_apart_by_a_mount(self):
         say = [sys.executable, "-c", "import sys; sys.path.insert(0, 'tools'); import part_cache; print(part_cache.mounts())"]
         box = ["bwrap", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev"]
