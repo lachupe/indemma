@@ -10550,7 +10550,7 @@
   },
   {
    "id": "frame.land_height",
-   "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the ground of the dry room it borders (frame_land.py dry_ground(): at most the frame's ground storey and never under the frame's base, which water keeps), a body's bed under its water and its banks over it; the game lays it on the room's floor one point behind an underground side without a doorway (FrameLand.behind_sides(), guard held_floor_land_smoke, FIX.1754)",
+   "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, eased a terrace's grade a point where two rooms' spreads meet (between_rooms(), FIX.1910), terraces down to the ground of the dry room it borders (frame_land.py dry_ground(): at most the frame's ground storey and never under the frame's base, which water keeps), a body's bed under its water and its banks over it; the game lays it on the room's floor one point behind an underground side without a doorway (FrameLand.behind_sides(), guard held_floor_land_smoke, FIX.1754)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/frame_land.py:make",
    "record": "data/world/frame_land.bin#frames (height plane)",
