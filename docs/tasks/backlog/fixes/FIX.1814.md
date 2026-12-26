@@ -10,11 +10,12 @@ verification: {"scenario": "the whole-map count is 0 or named"}
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/935-space-across-way-1225"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/935-space-across-way-1225", "started": "2026-12-26T09:09:43Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "66a919dc9993", "verdict": "land", "check": ["house_door_point_smoke", "test_way_window_clear.py"], "remaining": "needs the bake (layout step); then test_way_window_clear.py must run, not skip; look at ten houses; 7 faces keep a side door on purpose", "source": "storage/topics/bugfixing-1224b/review-independent-1814.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1814 — 17 ways lead into a house whose front the layout does not know
@@ -62,3 +63,15 @@ FIX.935 lets 101 of 118 ways into a house end at the house's own front. 17 have 
 Record `inside` is false for 12: 101771 E, 10341 W, 104711 E, 117336 W, 117421 E, 117664 E, 120878 W, 12216 S, 16946 E, 17760 N, 99313 N, 117943 S. Likely cause, read from code and not measured: bake/layout_py/layout_placement.py:1004 judges `inside` by the house's centre, not by its near edge. Print front_fit for the 12 first.
 The other 5 differ: 116167 S has front_side 1 where the face needs 3; 118122 S, 14431 E, 2482 E and 98918 N have no space fronting there.
 Read: storage/topics/bugfixing-1224b/review-independent-935.md (fourth look), 935-findings.md.
+
+## Independent review 2026-12-26 · 66a919dc9993 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: 66a919dc9993
+- verdict: land
+- check: house_door_point_smoke, test_way_window_clear.py
+- remaining: needs the bake (layout step); then test_way_window_clear.py must run, not skip; look at ten houses; 7 faces keep a side door on purpose
+- source: storage/topics/bugfixing-1224b/review-independent-1814.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
