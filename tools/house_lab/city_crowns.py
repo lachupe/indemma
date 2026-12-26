@@ -1008,6 +1008,8 @@ def ring_houses() -> dict:
         ("market_house", "Main Street near the southern gate", 2, "x", 39, True, "958772", "504239", "644435"),
         ("alley_house", "Sharp Knife Alley", 1, "z", 38, True, "716b62", "423e39", "484335"),
         ("painted_house", "Main Street at the bend", 2, "z", 44, False, "c1b399", "60463c", "3d5652"),
+        ("white_house", "Main Street, the large white building", 2, "z", 42, False, "dcd8cd", "4a4644", "3f4a52"),
+        ("shuttered_house", "Main Street, white walls and fresh shutters", 2, "x", 39, False, "d2ccbe", "504239", "3f6e5c"),
     ):
         fixture, origin = _build_fixture(key, name, [(0, 0)], floors, axis, "gable", "shingle", pitch,
                                          door_side="", old=old)
