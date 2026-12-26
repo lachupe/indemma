@@ -171,7 +171,7 @@ func _handle(entry: Array) -> void:
 			_drop_stream()
 			_discard()
 		Ask.SEND:
-			if _core != null:
+			if _core != null and _active:
 				_core.call(&"send_from_frontend", str(entry[1]), str(entry[2]))
 				_write_to_mud()
 		Ask.KEEP_WIRE:
@@ -180,7 +180,7 @@ func _handle(entry: Array) -> void:
 			_sync_path = str(entry[1])
 			_load_sync()
 		Ask.FEED:
-			if _core != null:
+			if _core != null and _active:
 				if not _mud_open:
 					_mud_open = true
 					_core.call(&"connected")
@@ -200,6 +200,11 @@ func _open(generation: int, host: String, port: int, use_tls: bool, tls_options:
 	_port = port
 	_use_tls = use_tls
 	_tls_options = tls_options
+	if _core != null:
+		if _core.has_method(&"begin_stream"):
+			_core.call(&"begin_stream")
+		else:
+			_take_fault()
 	var missing: String = _make_core()
 	if not missing.is_empty():
 		_active = false
@@ -244,8 +249,9 @@ func _discard() -> void:
 	_core.call(&"take_packages")
 	if _keeps_wire:
 		_core.call(&"take_from_mud")
-	if _reports_faults:
-		_core.call(&"take_fault")
+
+func _take_fault() -> String:
+	return str(_core.call(&"take_fault")) if _reports_faults else ""
 
 func _pump() -> void:
 	_core.call(&"tick", clock.msec())
@@ -253,11 +259,10 @@ func _pump() -> void:
 	if _write_error != OK:
 		_ended("the write to MUME failed (error %d)" % _write_error)
 		return
-	if _reports_faults:
-		var fault: String = str(_core.call(&"take_fault"))
-		if not fault.is_empty():
-			_ended("the embedded core failed (%s)" % fault)
-			return
+	var fault: String = _take_fault()
+	if not fault.is_empty():
+		_ended("the embedded core failed (%s)" % fault)
+		return
 	if bool(_core.call(&"take_close_request")):
 		_ended("")
 		return
@@ -297,6 +302,9 @@ func _ended(why: String) -> void:
 	_drop_stream()
 	_core.call(&"tick", clock.msec())
 	_take_packages()
+	var fault: String = _take_fault()
+	if not fault.is_empty():
+		why = "the embedded core failed (%s)" % fault
 	_active = false
 	_tell([Told.CLOSED, _generation, why if not why.is_empty() else "MUME closed the connection"])
 

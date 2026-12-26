@@ -12,9 +12,12 @@ func run() -> void:
 		return
 	var worker := LinkThread.new(SessionClock.frozen_at(50.0))
 	var errors := Guard.Errors.new()
-	open_stream(worker, 1)
+	subscribe(worker, 1)
+	worker.ask(LinkThread.Ask.FEED, [PackedByteArray()])
 	send_line(worker, "before")
+	worker.ask(LinkThread.Ask.CALL, [&"type_line", ["pending"], []])
 	worker.ask(LinkThread.Ask.CALL, [&"simulate_fault", ["original"], []])
+	worker.ask(LinkThread.Ask.CALL, [&"type_line", ["blocked direct line"], []])
 	send_line(worker, "blocked")
 	worker.ask(LinkThread.Ask.CALL, [&"simulate_fault", ["secondary"], []])
 	OS.add_logger(errors)
@@ -27,7 +30,14 @@ func run() -> void:
 	check(closed.size() == 1 and closed[0].contains("simulate_fault: original"), "closed once with the first reason %s" % [closed])
 	check(errors.said.size() == 1 and errors.said[0].contains("original"), "reported only the first fault %s" % [errors.said])
 	closed.clear()
-	open_stream(worker, 2)
+	subscribe(worker, 2)
+	worker.flush()
+	var replayed: bool = false
+	for event: Array in worker.take(2, false):
+		if int(event[0]) == LinkThread.Told.PACKAGE and str(event[2]) == Protocol.MMAPPER_SESSION_STATE:
+			replayed = true
+	check(replayed, "subscriptions replay session state before the next socket opens")
+	worker.ask(LinkThread.Ask.FEED, [PackedByteArray()])
 	send_line(worker, "after")
 	worker.flush()
 	check_eq(collect(worker, 2, closed), "after\r\n", "reconnect accepts fresh commands without replay")
@@ -36,12 +46,11 @@ func run() -> void:
 	print("core_fault_recovery_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
-func open_stream(worker: LinkThread, generation: int) -> void:
+func subscribe(worker: LinkThread, generation: int) -> void:
 	worker.ask(LinkThread.Ask.OPEN, [generation, "", 0, false, null, false])
 	worker.ask(LinkThread.Ask.SEND, [Protocol.CORE_HELLO, JSON.stringify({"client": "Indemma"})])
 	worker.ask(LinkThread.Ask.SEND, [Protocol.CORE_SUPPORTS_SET, JSON.stringify([
 		Protocol.SUBSCRIBE_MMAPPER_SESSION, Protocol.SUBSCRIBE_MMAPPER_INPUT, Protocol.SUBSCRIBE_MMAPPER_TERMINAL])])
-	worker.ask(LinkThread.Ask.FEED, [PackedByteArray()])
 
 func send_line(worker: LinkThread, line: String) -> void:
 	worker.ask(LinkThread.Ask.SEND, [Protocol.MMAPPER_INPUT_COMMAND, JSON.stringify({"text": line})])
