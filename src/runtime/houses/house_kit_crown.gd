@@ -2,6 +2,7 @@ class_name HouseKitCrown
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
+const ROOM_CROWNS_PATH: String = "res://data/house_kit/beorn_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
@@ -73,6 +74,7 @@ static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json")))
 		if not plan.is_empty():
 			plans[rooms[0]] = plan
+	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_CROWNS_PATH)), "crowns"), true)
 	return plans
 
 

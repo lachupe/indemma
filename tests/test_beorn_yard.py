@@ -9,7 +9,7 @@ from pathlib import Path
 
 from bake.inputs import ring_course, town_hedge
 from bake.layout_py.overlay_check import patch_error, space_error
-from tests.test_beorn_farm import HALL_GROUND, farm_ways, far_from_line, far_from_point, placements, read, rect_of, room_words
+from tests.test_beorn_farm import fitted_rects, HALL_GROUND, farm_ways, far_from_line, far_from_point, placements, read, rect_of, room_words
 from tools.house_lab.beorn_farm import CELL, FARM_SPACE, reach_of
 from tools.house_lab import beorn_farm as farm
 from tools.house_lab import beorn_yard as yard
@@ -78,7 +78,7 @@ class HedgeRing(unittest.TestCase):
         for a, b in ways:
             self.assertGreater(min(reach_of(p, a, b) for p in world), 3 + hedge["width"] / 2)
         hall = (HALL_GROUND[0] * CELL, HALL_GROUND[1] * CELL, -HALL_GROUND[3] * CELL, -HALL_GROUND[2] * CELL)
-        buildings = [hall]
+        buildings = [hall] + [rect for _name, rect, _height in fitted_rects(at)]
         for key, name, row in placements():
             spot = (at[key][0] + row["at"][0], at[key][1] - row["at"][1])
             buildings.append(rect_of(row, spot, row["facing"]))
@@ -117,7 +117,8 @@ class OldOaks(unittest.TestCase):
         origin = np.array(places["mume:2004822"])
         farm_ways_relative = [(np.array(a) - origin, np.array(b) - origin) for a, b in ways]
         outside_ways = [((0, 0), (16, 0)), ((0, 0), (-16, 0)), ((0, 0), (0, 16)), ((0, 0), (0, -16))]
-        houses = []
+        houses = [(tuple(v - origin[0 if i < 2 else 1] for i, v in enumerate(rect)), height)
+                  for _name, rect, height in fitted_rects(places)]
         for key, _name, row in placements():
             at = (places[key][0] + row["at"][0], places[key][1] - row["at"][1])
             box = rect_of(row, at, row["facing"])

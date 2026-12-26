@@ -51,6 +51,7 @@ func run() -> void:
 	for file: String in DirAccess.get_files_at("res://data/house_kit/outer"):
 		check(HouseKitCrown.OUTER_FILES.has("res://data/house_kit/outer/" + file), "the game reads every file of outside plans: %s" % file)
 	_beorn_portals()
+	_beorn_granary()
 	_plan_foot()
 	await _gem_warm()
 	_floor_model(surface)
@@ -124,7 +125,8 @@ func _beorn_portals() -> void:
 			var marker := PortalIcon.new()
 			rear.add_child(marker)
 			marker.kind = PortalIcon.WAYMARK
-			check(not HouseKitCrown.build_portal(marker, "space:beorns-hall") and marker.pieces.is_empty(), "the rear waymark owns no duplicate hall while the front is drawn")
+			check(not HouseKitCrown.build_portal(marker, "space:beorns-hall") and marker.pieces.is_empty(),
+				"the rear waymark owns no duplicate hall while the front is drawn")
 			marker.free()
 			icon.free()
 	rear.free()
@@ -139,6 +141,48 @@ func _bay_filled(icon: PortalIcon, x: float, z: float) -> bool:
 			if Geometry3D.segment_intersects_triangle(from, to, piece.transform * faces[at], piece.transform * faces[at + 1], piece.transform * faces[at + 2]) != null:
 				return true
 	return false
+
+
+func _beorn_granary() -> void:
+	var map := MapCatalogue.new()
+	var records := WayRecords.new()
+	var plans := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.ROOM_CROWNS_PATH)), "crowns")
+	var plan := TypedRead.dict(plans, "9704")
+	var frames := TypedRead.dict(TypedRead.dict(plan, "frames"), "9704")
+	var west := TypedRead.dict(frames, "west")
+	var variant := TypedRead.dict_of(TypedRead.arr(plan, HouseWays.DOORS)[0])
+	var found := TypedRead.dict(TypedRead.dict(variant, "frames"), "9704")
+	var opening := TypedRead.arr(TypedRead.dict(found, "west"), "way")
+	var window := {"at": opening.slice(0, 2), "width": opening[2], "height": opening[3]}
+	records.side_rows = {"track|granary": {"faces": {"a": {"room": "9703", "dir": "east", "secret": true, "covered": true},
+		"b": {"room": "9704", "dir": "west", "secret": true, "covered": true, "window": window}}}}
+	map.set_meta(WayRecords.HELD, records)
+	var knowledge := DiscoveryPolicy.of(map)
+	knowledge.enabled = true
+	var finish := TypedRead.dict(plan, "finish").merged({"plan": plan, "offset": [0.0, 0.0], "windows": {}})
+	for known: bool in [false, true]:
+		if known:
+			knowledge.secrets["9703"] = {"east": true}
+		var selected := HouseWays.finish_on(map, finish, "9704", Grid.SIDES.find("west"))
+		var face := HouseDoor.known_face(map, "9704", "west")
+		var frame := HouseKitCrown.ground_frame(selected, "9704", "west", TypedRead.dict(face, "window"))
+		check(not frame.is_empty(), "the granary's west frame fits its actual opening or covered side")
+		var holder := Node3D.new()
+		root.add_child(holder)
+		HouseKitCrown.stand_frame(holder, selected, frame, Vector3.ZERO)
+		var centre := TypedRead.num_of(opening[0]) - TypedRead.num(west, "out")
+		var from := Vector3(centre - 0.5, 1.3, 0.0)
+		var to := Vector3(centre + 0.5, 1.3, 0.0)
+		var blocked := false
+		for piece: Node in holder.get_children():
+			if piece is MeshInstance3D:
+				var mesh := piece as MeshInstance3D
+				var faces := mesh.mesh.get_faces()
+				for at: int in range(0, faces.size(), 3):
+					if Geometry3D.segment_intersects_triangle(from, to, mesh.transform * faces[at], mesh.transform * faces[at + 1], mesh.transform * faces[at + 2]) != null:
+						blocked = true
+		check(blocked != known, "the granary façade has continuous logs until the covered way is found")
+		holder.free()
 
 
 func _gem_warm() -> void:
@@ -159,7 +203,8 @@ func _gem_warm() -> void:
 		fort.free()
 	var early: Dictionary = {}
 	var empty: Node3D = HouseKitCrown.stand_gem(early, id)
-	check(empty != null and empty.get_child_count() == 0 and early.has(id), "an entry before the draft is ready waits for it without blocking: %d nodes" % (empty.get_child_count() if empty != null else -1))
+	check(empty != null and empty.get_child_count() == 0 and early.has(id),
+		"an entry before the draft is ready waits for it without blocking: %d nodes" % (empty.get_child_count() if empty != null else -1))
 	if empty != null:
 		empty.free()
 	var held: HouseDraft = early.get(id)

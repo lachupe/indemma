@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 
 from tools.house_lab import beorn_farm as farm
-from tools.house_lab import beorn_hall as hall
+from tools.house_lab import beorn_hall as hall, beorn_outbuildings as fitted
 from tools.house_lab.beorn_paint import faces_of
 from tools.plant_levels import Model
 
@@ -141,6 +141,16 @@ def placements() -> list[tuple[str, str, dict]]:
     return found
 
 
+def fitted_rects(at: dict) -> list[tuple[str, tuple[float, float, float, float], float]]:
+    found = []
+    for house in fitted.HOUSES:
+        plan = fitted.crown(house)
+        low, high = hall.bounds(plan["placements"] + plan["miniature_ground"])
+        x, z = at[house.key]
+        found.append((house.name, (x + low[0], x + high[0], z + low[2], z + high[2]), high[1]))
+    return found
+
+
 class BeornFarmParts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -245,7 +255,8 @@ class BeornFarmParts(unittest.TestCase):
 class BeornFarmPlacement(unittest.TestCase):
     def test_every_part_stands_somewhere_with_the_rooms_words(self):
         stood = {name for _key, name, _row in placements()}
-        self.assertEqual(stood, set(farm.NAMES))
+        self.assertEqual(stood | {house.name for house in fitted.HOUSES}, set(farm.NAMES))
+        self.assertFalse(stood & {house.name for house in fitted.HOUSES})
         for key, _name, row in placements():
             quote = re.search(r'the words: "(.+)"$', row["evidence"])
             self.assertTrue(quote, row["evidence"])
@@ -271,9 +282,69 @@ class BeornFarmPlacement(unittest.TestCase):
             a0, a1, b0, b1 = rect_of(row, spot, row["facing"])
             self.assertTrue(a1 <= x0 or a0 >= x1 or b1 <= z0 or b0 >= z1, (name, key))
 
+    def test_actual_rooms_are_the_fitted_stable_and_granary(self):
+        layer = read("data/overlays/layout_hand.json")["rooms"]
+        readings = read("data/overlays/readings.json")["rooms"]
+        plans = read("data/house_kit/beorn_crowns.json")
+        own_plans = read("data/house_kit/plot_houses.json")["own_plans"]
+        self.assertIn(FARM_SPACE, own_plans)
+        self.assertEqual(plans, fitted.table())
+        for house in fitted.HOUSES:
+            row, neighbour = layer[house.key], layer[house.neighbour]
+            self.assertFalse(any(piece.startswith("vale_beorn_") for hand in readings[house.key].get("hand", []) for piece in hand["pieces"]))
+            plan = plans["crowns"][house.room]
+            self.assertEqual(plan["rooms"], [house.room])
+            self.assertEqual(plan["size"], row["size"]["cells"])
+            x, y, _ = row["local"]["at"]
+            next_x, next_y, _ = neighbour["local"]["at"]
+            next_width = neighbour.get("size", {}).get("cells", [1.0, 1.0])[0]
+            sign = 1 if house.door_side == "east" else -1
+            self.assertAlmostEqual(x + sign * house.width / 2 / CELL, next_x - sign * next_width / 2)
+            self.assertEqual(y, next_y)
+            self.assertEqual(row["local"]["space"], neighbour["local"]["space"])
+            description = "little long building" if house.name == "stable" else "high square building"
+            self.assertIn(description, room_words(house.room))
+            for side, frame in plan["frames"][house.room].items():
+                rows = [plan["miniature_ground"][i] for i in frame["rows"]]
+                low, high = hall.bounds(rows)
+                axis = 0 if side in ("east", "west") else 2
+                half = (house.width if axis == 0 else house.depth) / 2
+                middle = (low[axis]+high[axis])/2
+                self.assertAlmostEqual(abs(middle), half + fitted.WALL_PROUD, delta=0.08)
+                self.assertGreaterEqual(high[1], house.wall_top - 0.06)
+                self.assertLessEqual(high[1], house.wall_top + 0.06)
+            roof_low, roof_high = hall.bounds(plan["placements"])
+            self.assertGreater(roof_high[1], house.wall_top)
+            self.assertLess(roof_low[1], house.wall_top)
+            self.assertGreaterEqual(roof_high[0], house.width / 2 + fitted.WALL_PROUD)
+            self.assertGreaterEqual(roof_high[2], house.depth / 2 + fitted.WALL_PROUD)
+
+    def test_hung_entrance_bays_use_the_real_way_line_and_covered_variant(self):
+        for house in fitted.HOUSES:
+            plan = fitted.crown(house)
+            side = house.door_side
+            frame = plan["frames"][house.room][side]
+            if house.covered:
+                self.assertEqual(frame["way"], [])
+                self.assertEqual(len(plan["doors"]), 1)
+                variant = plan["doors"][0]
+                self.assertEqual(variant["ways"], [house.room])
+                self.assertEqual(variant["side"], side)
+                frame = variant["frames"][house.room][side]
+                rows = variant["ground"]
+            else:
+                rows = plan["miniature_ground"]
+            sign = 1 if side == "east" else -1
+            self.assertEqual(frame["way"], [sign * house.width/2, 0.0, fitted.DOOR_WIDTH, fitted.DOOR_HEIGHT])
+            for index in frame["rows"]:
+                row = rows[index]
+                low, high = hall.bounds([row])
+                if low[1] < fitted.DOOR_HEIGHT - 0.03 and high[1] > 0.03:
+                    self.assertTrue(high[2] <= -fitted.DOOR_WIDTH/2 + 0.03 or low[2] >= fitted.DOOR_WIDTH/2 - 0.03, (house.name, row["key"]))
+
     def test_buildings_do_not_stand_on_each_other(self):
         at, _lines = farm_ways()
-        rects = []
+        rects = [(name, rect) for name, rect, _height in fitted_rects(at)]
         for key, name, row in placements():
             spot = (at[key][0] + row["at"][0], at[key][1] - row["at"][1])
             rects.append((name, rect_of(row, spot, row["facing"])))
