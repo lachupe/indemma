@@ -75,3 +75,7 @@ Same commit, same room, both starts (50fd103c86, room 8344, rented): run fix-174
 - remaining: landing; the short white moment at the start and the second map load are tickets of their own
 - source: storage/topics/bugfixing-1224b/review-independent-1763.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-26: landed on main 3b83385ff3 (04:57), changelog line in. In v0.4.0 and v0.4.1 the fault is still there; a patch release was proposed to the user, no answer yet. A start by hand was not recorded, the proof is scripted warm starts.
