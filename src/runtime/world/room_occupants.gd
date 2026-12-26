@@ -1107,26 +1107,27 @@ func sync_pairs(arriving: int = -1) -> void:
 		return
 	var pairs: Dictionary[int, int] = chars.mount_pairs()
 	var own: int = int(pairs.get(RoomChars.PLAYER, -1))
+	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
 	for id: int in views.keys():
 		var view: EntityView = views[id]
 		if id == own or view == own_mount_view():
 			continue
 		var mount: EntityView = null
 		var mount_id: int = int(pairs.get(id, -1))
-		if mount_id >= 0 and mount_id != own and views.has(mount_id) and not _dead.has(id) \
-				and not _dead.has(mount_id):
+		if mount_id >= 0 and views.has(mount_id) and not _dead.has(id) and not _dead.has(mount_id):
 			mount = views[mount_id]
+		view.saddle.take_seat(chars.seat_of(id) if mount != null else 0)
 		if view.saddle.mount == mount:
 			continue
 		if mount == null:
 			if view.saddle.mount != null and is_instance_valid(view.saddle.mount):
 				view.saddle.set_mounted(null)
 			continue
-		if mount_id == arriving:
+		if mount_id == arriving and mount_id != own:
 			mount.snap(view.position)
 			mount.rotation.y = view.rotation.y
+		view.saddle.seat = chars.seat_of(id)
 		view.saddle.set_mounted(mount)
-	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
 
 ## Seats the player's figure on the mount Room.Chars pairs them with (sync_pairs()), when MUME's word has them riding
 ## and the figure sits nothing (EntityView.saddle_wanted): up again after a throw, or remounted. One owner for "the
@@ -1144,6 +1145,8 @@ func seat_player(mount: EntityView) -> void:
 	if player == null or not is_instance_valid(player):
 		return
 	var was: EntityView = own_mount_view()
+	if mount != null:
+		player.saddle.take_seat(chars.seat_of(RoomChars.PLAYER))
 	if was == mount:
 		if mount != null:
 			_own_mount_name = who(mob_of(id_of(mount)))
@@ -1332,7 +1335,7 @@ func add_occupant(id: int, mob: Dictionary) -> void:
 	var view: EntityView = make_figure(id, mob)
 	sync_pairs(id)
 	relayout(true, id)
-	if view == own_mount_view():
+	if view == own_mount_view() or (view.saddle.mount != null and view.saddle.mount == own_mount_view()):
 		return
 	var partner: int = partner_of(id)
 	if partner < 0:
