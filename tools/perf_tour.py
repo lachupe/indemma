@@ -339,7 +339,7 @@ def timing_rows(lines: list[str]) -> list[dict[str, str]]:
 
 def check_steps(lines: list[str], legs: list[dict], tours: list[dict[str, str]]) -> None:
     spans = iter(parse_line(line) for line in lines if line.startswith("TOUR_STEP "))
-    for leg, row in zip(legs, tours):
+    for leg, row in zip(legs, tours[:-1], strict=True):
         steps = int(row["steps"])
         if steps < 0 or (steps < 1 if "to" in leg else steps != int(leg.get("rooms", 20))):
             raise ValueError("incomplete walk for %s" % row["leg"])
@@ -378,7 +378,7 @@ def check_measurements(lines: list[str], tours: list[dict[str, str]], asked: dic
     if not names or len(set(names)) != len(names) or "total" in names or [row["leg"] for row in tours] != names + ["total"]:
         raise ValueError("expected legs %s and total, got %s" % (names, [row["leg"] for row in tours]))
     check_steps(lines, legs, tours)
-    for leg, row in zip(legs, tours):
+    for leg, row in zip(legs, tours[:-1], strict=True):
         requested = str(leg["start"])
         actual = row["start"]
         matches = requested in (actual, row["local"], row["server"]) and requested != "-" and row["local"].endswith(":" + actual)
@@ -474,7 +474,7 @@ def rows(table: Path) -> list[dict[str, str]]:
     for line in table.read_text().splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if len(cells) <= len(COLUMNS) and cells[0][:2] == "20":
-            found.append(dict(zip(COLUMNS, cells + [""] * (len(COLUMNS) - len(cells)))))
+            found.append(dict(zip(COLUMNS, cells + [""] * (len(COLUMNS) - len(cells)), strict=True)))
     return found
 
 

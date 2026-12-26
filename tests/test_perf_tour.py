@@ -744,6 +744,15 @@ class PerfTourHeld(unittest.TestCase):
             self.assertIn("held_over100 |", perf_tour.Path(table).read_text().splitlines()[len(perf_tour.HEADER.splitlines())])
 
 
+class PerfTourSteps(unittest.TestCase):
+    def test_a_leg_without_its_row_is_refused(self) -> None:
+        legs = [{"name": "a", "rooms": 0}, {"name": "b", "rooms": 0}]
+        row = {"leg": "a", "steps": "0", "walk_frames": "0", "walk_s": "0"}
+        total = dict(row, leg="total")
+        with self.assertRaises(ValueError):
+            perf_tour.check_steps([], legs, [row, total])
+
+
 class PerfTourDelay(unittest.TestCase):
     def test_a_run_s_delay_columns_reach_the_table(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
