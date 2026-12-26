@@ -2217,6 +2217,9 @@
    "decision": "reread",
    "why": "catch-all kind: a heap of what, the reread re-kinds it"
   },
+  "hall_hearth": {"decision": "draw", "kind": "hall_hearth", "builder": "props", "words_fill": false},
+  "torch_pillar": {"decision": "draw", "kind": "torch_pillar", "builder": "props", "words_fill": false},
+  "sleeping_platform": {"decision": "draw", "kind": "sleeping_platform", "builder": "props", "words_fill": false},
   "hearth": {
    "decision": "draw",
    "kind": "hearth",
@@ -5386,6 +5389,36 @@
   "hanging_roots": {
    "decision": "draw",
    "kind": "hanging_roots",
+   "builder": "props",
+   "words_fill": false
+  },
+  "war_drum": {
+   "decision": "draw",
+   "kind": "war_drum",
+   "builder": "props",
+   "words_fill": false
+  },
+  "war_gong": {
+   "decision": "draw",
+   "kind": "war_gong",
+   "builder": "props",
+   "words_fill": false
+  },
+  "horn_rack": {
+   "decision": "draw",
+   "kind": "horn_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "trophy_rack": {
+   "decision": "draw",
+   "kind": "trophy_rack",
+   "builder": "props",
+   "words_fill": false
+  },
+  "hide_screen": {
+   "decision": "draw",
+   "kind": "hide_screen",
    "builder": "props",
    "words_fill": false
   },

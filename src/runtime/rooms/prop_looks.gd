@@ -215,6 +215,11 @@ static func culture_appearance(spec: Dictionary, said: String, culture: String) 
 		return culture
 	return said
 
+static func material_look(spec: Dictionary, said: String, material: String) -> String:
+	if said.is_empty() and bool(spec.get("by_material", false)) and (spec.get("appearances", {}) as Dictionary).has(material):
+		return material
+	return said
+
 static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> String:
 	var text: String = ""
 	var state: String = ""
@@ -278,6 +283,16 @@ static func faceted(facets: Dictionary, appearances: Dictionary, key: String, te
 		return who + "_" + state
 	return who if appearances.has(who) else ""
 
+const BARE := "empty"
+
+static func bare(item_state: String) -> bool:
+	return item_state == BARE
+
+static func bare_spec() -> Dictionary:
+	var torch: Dictionary = PropNames.kind_row("torch")
+	return {"place": torch["place"], "footprint": torch["footprint"], "max": torch["max"], "arranged": torch["arranged"],
+		"pieces": [{"hang": (torch["pieces"] as Array)[0]["hang"]}]}
+
 static func unlit(item_state: String) -> bool:
 	return not item_state.is_empty() and item_state in PropNames.unlit_states()
 
@@ -298,7 +313,7 @@ static func banned_styles(space: StringName) -> Array:
 
 ## `slot` with what `item` says of whose it is and what shape it is in, for choosing among a piece's tagged `any` models
 ## (MapProps.place(), matching_models()): `item_culture` is the item's own culture where it names one, else its room's things'
-## people (MapRoomView.things_culture); `item_state` the baked item's `state` (whole, worn, ruined, broken), "" where whole.
+## people (MapRoomView.things_culture); `item_state` the baked item's `state` (whole, worn, ruined, broken, out, empty), "" where whole.
 static func tagged_slot(slot: Dictionary, item: Dictionary, room: MapRoomView) -> Dictionary:
 	slot["item_culture"] = str(item.get("culture", room.things_culture if room != null else ""))
 	slot["item_state"] = str(item.get("state", ""))

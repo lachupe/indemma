@@ -65,7 +65,8 @@ func run() -> void:
 		quality.take(ms)
 	check(link.words() == "Connected 28ms and 0%", "both always: '%s'" % link.words())
 	check(link.colour() == HudStyle.ink(link, &"good"), "under 150 ms and 2 %: moss")
-	check(link.tooltip_text.contains("ping 28 ms ±2 (min 25, max 31) · loss 0% · mume.org (TLS)") and link.tooltip_text.begins_with(link.words() + "\n") and link.tooltip_text.ends_with(link.click_words()), "the tooltip: '%s'" % link.tooltip_text)
+	check(link.tooltip_text.contains("ping 28 ms ±2 (min 25, max 31) · loss 0% · mume.org (TLS)") \
+		and link.tooltip_text.begins_with(link.words() + "\n") and link.tooltip_text.ends_with(link.click_words()), "the tooltip: '%s'" % link.tooltip_text)
 	for i: int in range(8):
 		quality.take(28.0)
 	quality.take(LinkQuality.LOST)
@@ -103,9 +104,16 @@ func run() -> void:
 	link.show_state("connected", "connected", "driving")
 	quality.tick(0.1)
 	check(pings[0] == before + 1, "pinged once connected")
+	var field := PingField.new()
+	root.add_child(field)
+	field.bind(quality)
+	check(field.rows == PackedStringArray(["— ms", "— %"]), "the ping field shows dashes before a sample: %s" % field.rows)
 	quality.take(28.0)
+	check(field.rows == PackedStringArray(["28 ms", "0%"]) and field.inks[0] == &"good" and field.tooltip_text.contains("Average 28 ms"),
+		"built-in or MMapper alike, the ping field shows ping and loss: %s / '%s'" % [field.rows, field.tooltip_text])
 	check(link.words() == "Connected" and link.colour() == HudStyle.ink(link, &"good")
 		and link.tooltip_text.contains("ping 28 ms ±0 (min 28, max 28) · loss 0% · mume.org"), "text unchanged, quality in the tooltip: '%s' / '%s'" % [link.words(), link.tooltip_text])
+	field.free()
 	link.free()
 
 	if not failed:

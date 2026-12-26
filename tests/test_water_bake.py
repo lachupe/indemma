@@ -12,8 +12,8 @@
 """
 # reads: world
 import copy
-import math
 import json
+import math
 import os
 import sys
 import unittest
@@ -23,10 +23,10 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake.surface import surface_bake as sb  # noqa: E402
-from bake.water import water_bake as wb
 from bake.land import sea_rules
 from bake.shared import world_io
+from bake.surface import surface_bake as sb  # noqa: E402
+from bake.water import water_bake as wb
 from bake.water import water_ends as we  # noqa: E402
 from bake.water import water_verdict as wv  # noqa: E402
 

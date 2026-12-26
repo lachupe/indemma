@@ -32,7 +32,7 @@ func _init() -> void:
 	registry.developer_changed.connect(func(_on: bool) -> void: mark_dirty())
 	registry.offline_changed.connect(func(_on: bool) -> void: mark_dirty())
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", 2)
+	add_theme_constant_override("separation", 1)
 	alignment = BoxContainer.ALIGNMENT_END
 	report_button.name = "ReportButton"
 	report_button.glyph = &"flag"
