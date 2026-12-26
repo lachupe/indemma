@@ -369,7 +369,7 @@ class Handover(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.kept, self.runs = [], []
-        for patch in (mock.patch.dict(os.environ, {pool_size.ENV: "1"}), mock.patch.object(fl, "machine_allows", return_value=True),
+        for patch in (mock.patch.dict(os.environ, {pool_size.ENV: "1", "GODOT_SLOT_DIR": os.path.join(self.tmp.name, "slots")}), mock.patch.object(fl, "machine_allows", return_value=True),
                       mock.patch.object(fl, "link_handed", return_value=None), mock.patch.object(fl, "POLL_S", 0.0),
                       mock.patch.object(fl.keyed_table, "hand", return_value=None), mock.patch.object(fl.keyed_table, "godot_parts", return_value=[])):
             patch.start()
@@ -381,15 +381,16 @@ class Handover(unittest.TestCase):
             return self.runs[-1]
         rows = [fl.Row(n, "row_%d" % n, {"name": "row_%d" % n}, size or len("row_%d" % n), lambda: b"given", bytes.upper, self.kept.append) for n in range(30)]
         feed = fl.Feed(os.path.join(self.tmp.name, "jobs"), rows, "planned")
+        self.addCleanup(feed.close)
         with mock.patch.object(fl.subprocess, "Popen", start):
             return feed, fl.GodotDraw(self.tmp.name, {}, lambda line: None)(feed)
 
     def test_every_row_is_given_kept_and_cleared_while_the_drawing_runs(self):
         feed, (driver, failure) = self.run_on("planned")
-        feed.take()
+        feed.finish()
         self.assertEqual((driver, failure, feed.left), ("planned", "", []))
         self.assertEqual(self.kept, [b"ROW_%d" % n for n in range(30)])
-        self.assertLessEqual(self.runs[0].most, fl.AHEAD)
+        self.assertLessEqual(self.runs[0].most, fl.AHEAD + fl.SPARE)
         self.assertEqual([name for name in os.listdir(feed.folder) if name.startswith(("cover_", "drawn_"))], [])
 
     def test_a_drawing_on_another_driver_is_stopped_and_nothing_of_it_kept(self):

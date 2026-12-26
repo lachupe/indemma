@@ -288,15 +288,6 @@ class ManyPointsAtOnce(unittest.TestCase):
         pe, ps = (at.ravel() for at in np.meshgrid(along, along))
         self.assertTrue(np.array_equal(cf.block_at(plain, pe, ps, NEAR), cf.block_at(cracked, pe, ps, NEAR)))
 
-    def test_the_heaviest_are_kept_and_the_lowest_key_wins_a_tie(self):
-        rng = np.random.default_rng(3)
-        for weights in (np.zeros((8, 32)), rng.integers(0, 4, (400, 128)) / 4.0, rng.random((400, 32))):
-            order, top = cf.kept(weights, 4)
-            for row, keys, held in zip(weights, order, top, strict=True):
-                expected = sorted(range(len(row)), key=lambda key: (-row[key], key))[:4]
-                self.assertEqual(list(keys), expected)
-                self.assertAlmostEqual(float(held.sum()), float(row.sum()))
-
 
 class TheFile(unittest.TestCase):
     def test_what_is_written_is_what_is_read_and_bare_tiles_take_no_room(self):

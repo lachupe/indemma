@@ -167,11 +167,7 @@ class Mix:
 
 
 def kept(weights, count):
-    at, left = np.arange(len(weights)), weights.copy()
-    order = np.empty((len(weights), count), np.int64)
-    for place in range(count):
-        order[:, place] = left.argmax(axis=1)
-        left[at, order[:, place]] = -np.inf
+    order = np.argsort(-weights, axis=1, kind="stable")[:, :count]
     top = np.take_along_axis(weights, order, axis=1)
     held = top.sum(axis=1)
     boost = np.where(held > 0.0, weights.sum(axis=1) / np.maximum(held, 1e-12), 0.0)

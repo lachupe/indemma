@@ -8,6 +8,9 @@ import sys
 import tempfile
 import time
 import unittest
+from concurrent.futures import wait
+from concurrent.futures.process import BrokenProcessPool
+from functools import partial
 from types import SimpleNamespace
 from unittest import mock
 
@@ -263,7 +266,7 @@ class FarLevels(unittest.TestCase):
         count = len(self.base_keys)
         blobs, pieces, alone = self.made_on(1)
         self.assertEqual(len(blobs), count)
-        self.assertEqual({name: set(pids) for name, pids in alone.items()}, {name: {os.getpid()} for name in alone})
+        self.assertEqual({name: len(set(pids)) for name, pids in alone.items()}, dict.fromkeys(alone, 1))
         pooled_blobs, pooled_pieces, makers = self.made_on(2)
         self.assertEqual(pooled_blobs, blobs)
         self.assertEqual(pooled_pieces, pieces)
@@ -309,7 +312,7 @@ class FarLevels(unittest.TestCase):
         seconds = {line: float(found.group(1)) for line in said for found in [re.search(r" in ([0-9.]+) s\b", line)] if found}
         for part, want in parts.items():
             self.assertEqual([seconds[line] for line in seconds if part in line], [want], part)
-        self.assertEqual(sum(seconds.values()), clock[0])
+        self.assertEqual(sum(seconds.values()) - parts["compressed"], clock[0], "compressing runs beside the drawing")
         self.assertEqual([seconds[line] for line in seconds if re.search(r"\b(draw|draws|drawing|drew)\b", line)], [5000.0])
 
     def expected(self, before, after, keys):
@@ -545,40 +548,75 @@ class FarLevels(unittest.TestCase):
         self.assertEqual(sorted(rest.calls[0]), sorted(every[10:]))
         self.assertEqual(sorted(blobs), sorted(every))
 
-    def test_inputs_are_given_in_full_rounds_and_the_next_tile_always_has_its_own(self):
-        rows = [fl.Row(n, "row_%d" % n, {}, 1, lambda: b"given", lambda raw: raw, lambda data: None) for n in range(100)]
-        rounds, start = [], fl.piece_runner.start
+    def fed(self, folder, given, count=100):
+        rows = [fl.Row(n, "row_%d" % n, {}, 1, partial(given, n), lambda raw: raw, lambda data: None) for n in range(count)]
+        feed = fl.Feed(folder, rows, "test driver")
+        self.addCleanup(feed.close)
+        return feed
 
-        def started(step, keys, fn, workers):
-            rounds.append(len(keys))
-            return start(step, keys, fn, workers)
-        with tempfile.TemporaryDirectory() as folder, workers(3), mock.patch.object(fl.piece_runner, "start", started):
-            feed = fl.Feed(folder, rows, "test driver")
-            for row in rows:
+    def test_every_tile_gets_its_own_input_and_the_workers_stay_busy(self):
+        with tempfile.TemporaryDirectory() as folder, workers(3):
+            feed = self.fed(folder, lambda n: b"input %d" % n)
+            for at, row in enumerate(feed.rows):
                 given_to(feed, row)
+                with open(feed.cover(row), "rb") as handle:
+                    self.assertEqual(handle.read(), b"input %d" % at)
+                self.assertGreaterEqual(len(feed.given), min(at + 3, len(feed.rows)))
+                self.assertLessEqual(len(feed.given), at + fl.AHEAD * 3)
                 feed.left.remove(row)
-            feed.close()
-        self.assertEqual(sum(rounds), len(rows))
-        self.assertGreaterEqual(min(rounds[:-1]), 12)
+
+    def test_inputs_are_worked_out_while_tiles_that_have_theirs_are_drawn(self):
+        with tempfile.TemporaryDirectory() as folder, workers(3):
+            feed = self.fed(folder, lambda n: b"given")
+            for row in feed.rows[:60]:
+                fl.publish(feed.cover(row), b"kept")
+            end = time.monotonic() + 60.0
+            while len(feed.given) < fl.AHEAD * 3 and time.monotonic() < end:
+                feed.give()
+            self.assertEqual(sorted(feed.given), sorted(row.name for row in feed.rows[60:60 + fl.AHEAD * 3]))
+            wait(feed.giving.values())
+            feed.give()
+            self.assertEqual(len(feed.given), fl.AHEAD * 3)
 
     def test_a_fault_in_an_input_ends_the_drawing(self):
-        def fault():
+        def fault(n):
             raise ValueError("no such input")
-        rows = [fl.Row(n, "row_%d" % n, {}, 1, fault, lambda raw: raw, lambda data: None) for n in range(20)]
-        with tempfile.TemporaryDirectory() as folder, workers(3):
-            feed = fl.Feed(folder, rows, "test driver")
-            with self.assertRaisesRegex(ValueError, "no such input"):
-                given_to(feed, rows[0])
-            feed.close()
+        with tempfile.TemporaryDirectory() as folder, workers(3), self.assertRaisesRegex(ValueError, "no such input"):
+            feed = self.fed(folder, fault)
+            given_to(feed, feed.rows[0])
 
-    def test_a_closed_feed_leaves_no_worker(self):
-        rows = [fl.Row(n, "row_%d" % n, {}, 1, lambda: time.sleep(0.05) or b"given", lambda raw: raw, lambda data: None) for n in range(40)]
+    def drawn_with(self, given, draw):
         with tempfile.TemporaryDirectory() as folder, workers(3):
-            feed = fl.Feed(folder, rows, "test driver")
+            feed = self.fed(folder, given, 40)
+            try:
+                fl.draw_rows(draw, feed, lambda line: None)
+            finally:
+                self.assertEqual(multiprocessing.active_children(), [])
+
+    def test_a_failed_drawing_names_the_fault_of_its_input_and_leaves_no_worker(self):
+        def fault(n):
+            raise ValueError("no such input")
+
+        def ends_first(feed):
             feed.give()
-            feed.close()
-            self.assertEqual(multiprocessing.active_children(), [])
-            self.assertLess(len(os.listdir(folder)), 24)
+            wait(feed.giving.values())
+            return feed.driver, "the harness exited 1"
+        with self.assertRaisesRegex(ValueError, "no such input"):
+            self.drawn_with(fault, ends_first)
+
+    def test_a_killed_worker_ends_the_drawing(self):
+        def draws(feed):
+            for row in feed.rows:
+                given_to(feed, row)
+        with self.assertRaises(BrokenProcessPool):
+            self.drawn_with(lambda n: os._exit(3), draws)
+
+    def test_a_stopped_drawing_leaves_no_worker(self):
+        def stops(feed):
+            feed.give()
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.drawn_with(lambda n: time.sleep(0.05) or b"given", stops)
 
     def test_the_packed_tiles_read_back_through_the_format(self):
         blobs = self.base_blobs
@@ -631,7 +669,8 @@ class FarLevels(unittest.TestCase):
                         target.write(bytes(fl.drawn_bytes(SMALL[tile["level"]])))
             return process
 
-        with patch.object(fl, "machine_allows", return_value=True), patch.object(fl.subprocess, "Popen", render):
+        with patch.object(fl, "machine_allows", return_value=True), patch.object(fl.subprocess, "Popen", render), \
+                patch.dict(os.environ, GODOT_SLOT_DIR=os.path.join(self.tmp.name, "slots")):
             first = self.build(self.window, fl.GodotDraw(self.tmp.name, {}))
             self.assertTrue(first)
             self.assertFalse(any(os.path.exists(folder) for folder in folders))

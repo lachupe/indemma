@@ -56,6 +56,41 @@ def pool(workers):
     return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=as_worker, initargs=(os.getpid(),))
 
 
+def _run_task(at):
+    fn, _ = _JOB
+    out = fn(*at)
+    code_ran.settle()
+    return out, worker_peak_mb()
+
+
+class Tasks:
+    """One fork pool for fn(*args) calls given one at a time while the parent goes on: fn sees the state as it is at the first give().
+    `count`: how many keys the calls are about, which sizes the pool."""
+
+    def __init__(self, step, fn, count):
+        self.step, self.count, self.workers, self.t0, self.peak = step, count, workers_for(step, count), time.time(), 0
+        self.promise = promised(step, self.workers)
+        self.pool = _executor(self.workers, (fn, None))
+
+    def give(self, *args):
+        return self.pool.submit(_run_task, args)
+
+    def value(self, future):
+        out, mb = future.result()
+        self.peak = max(self.peak, mb)
+        return out
+
+    def close(self):
+        """Ends the workers; a call that is not done is given up."""
+        manager = self.pool._executor_manager_thread
+        self.pool.kill_workers()
+        if manager is not None:
+            manager.join()
+        self.promise.end()
+        note_peak(self.step, self.peak)
+        RUNS.append((self.step, self.count, self.workers, time.time() - self.t0, self.peak))
+
+
 def chunks_of(items, n):
     """Contiguous parts of `items`, about four a worker (a slow part does not hold the others), in order; one item a part when there are few."""
     size = 1 if len(items) <= n * 4 else len(items) // (n * 4) + 1
@@ -194,7 +229,6 @@ class Pending:
         if not self.keys or in_worker() or (not isolate and (workers <= 1 or len(self.keys) < MIN_KEYS)):
             self.values = [fn(k) for k in self.keys]
             self.workers = 1
-            self.seconds = time.time() - self.t0
             return
         self.workers = workers = min(workers, workers_for(step, len(self.keys), want=workers))
         chunks = chunks_of(self.keys, workers)
@@ -210,17 +244,8 @@ class Pending:
             raise
         self.closed = weakref.finalize(self, _closed, self.pool, promise)
 
-    def over(self):
-        """Whether take() would wait for no worker."""
-        return self.values is not None or all(future.done() for future in self.futures)
-
-    def drop(self):
-        """Ends the run without its values: what no worker has begun is not begun."""
-        if self.pool is not None:
-            self.closed()
-
     def take(self):
-        """{key: fn(key)} in the keys' order. `seconds`: how long the run took, from start() to its values."""
+        """{key: fn(key)} in the keys' order."""
         peak = 0
         if self.values is None:
             try:
@@ -230,8 +255,7 @@ class Pending:
             self.values = [v for part, _ in parts for v in part]
             peak = max((mb for _, mb in parts), default=0)
             note_peak(self.step, peak)
-            self.seconds = time.time() - self.t0
-        RUNS.append((self.step, len(self.keys), self.workers, self.seconds, peak))
+        RUNS.append((self.step, len(self.keys), self.workers, time.time() - self.t0, peak))
         return dict(zip(self.keys, self.values))
 
 
