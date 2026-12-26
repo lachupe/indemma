@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Release follow-up
 
 Board e88658e21af2 on main b067bc51a2: far_levels_smoke fails five times on Beorn farm. Barn/byre/shed far level 768/540/516 tris over 300, pillar and sleeping platform widths. Restore model fidelity within unchanged limits. No landing before release.
+
+## Geometry and clearance
+
+Independent static recheck passed at 2216b9b137. Integrated de32399151 for the next seven towns batch after release. Gables reach both slopes on all six ends. Far triangles barn 228, byre 216, shed 216. Long pieces retain X radius check with Z length checked separately in line with PropPlan. All 52 Beorn Python tests passed. Godot registry and far_levels_smoke pending.
