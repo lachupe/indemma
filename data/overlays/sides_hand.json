@@ -673,6 +673,18 @@
    "origin": "hand",
    "evidence": "98768: \"the strong hedges of thornbushes that protected the fields to the north and east\"; 98784: \"To the south is a hedge of dense bushes\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
   },
+  "tharbad-greyflood-bank-frontages": {
+   "kind": "wall",
+   "sides": [
+    "11592 south",
+    "11593 south",
+    "11594 north",
+    "11577 south"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.633: the same three closed banks bear a masonry abutment or bank house frontages in the floor sockets of these river rooms. 11593 houses and shops “built right up to the bank”; 11594 buildings “on the north and south banks”. The upper south bank at 11592 has retaining flanks beside the existing timber bridge piles, with the central river bank under the bridge still closed. Both faces of the shared 11577 south|11594 north edge identify that one bank. No exit is held, including the Landing and hidden warehouse way."
+  },
   "tharbad-house-fills-block-a": {
    "kind": "wall",
    "sides": [

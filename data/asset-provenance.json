@@ -33515,6 +33515,23 @@
 			]
 		},
 		{
+			"id": "tharbad-greyflood-bank-frontages-1226",
+			"name": "Greyflood bank house fronts, metal sewage pipes and small bridge abutment",
+			"author": "modelled by the project with tools/house_lab/tharbad_river_bank.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad_river",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry from the Greyflood room texts. Regenerate with python3 -m tools.house_lab.tharbad_river_bank."
+			]
+		},
+		{
 			"id": "havens-pier-barrier-1226",
 			"name": "Timber pier barrier for the Pier of the Grey Havens (1653)",
 			"author": "modelled by the project with tools/house_lab/havens_quays.py",

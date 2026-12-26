@@ -1179,6 +1179,198 @@
 			"author": "House kit, 2026-12-25",
 			"made": "2026-12-25",
 			"request": "city-icons-1225"
+		},
+		{
+			"id": "gem.tharbad-river-11592-south-abutment-west",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-bridge-abutment",
+			"piece": "tharbad_river_bridge_abutment",
+			"rooms": {
+				"mume:16410503": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-5.45,
+				-7.2
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The river under the small wooden bridge of 11592 borders Tharbad on the south. The released upper street stands 4.6 m above the river. Each bank flank ends below the deck, beside the accepted timber bridge piles, and leaves 5.9 m clear between the retaining faces. The bridge and northwest docks keep their approaches.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11592-south-abutment-east",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-bridge-abutment",
+			"piece": "tharbad_river_bridge_abutment",
+			"rooms": {
+				"mume:16410503": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				5.45,
+				-7.2
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The river under the small wooden bridge of 11592 borders Tharbad on the south. The released upper street stands 4.6 m above the river. Each bank flank ends below the deck, beside the accepted timber bridge piles, and leaves 5.9 m clear between the retaining faces. The bridge and northwest docks keep their approaches.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11593-south-west",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-wide-front",
+			"piece": "tharbad_river_wide_front",
+			"rooms": {
+				"mume:3212914": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-4.0,
+				-6.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "11593: “These houses and shops are built right up to the bank of the Greyflood” and thin metal sewage pipes protrude from them. Waterfront frontage and outfalls against the south-bank face, below the accepted upper-storey stable, with the north Landing and both river ways clear.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11594-north-west",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-wide-front",
+			"piece": "tharbad_river_wide_front",
+			"rooms": {
+				"mume:7099477": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-4.0,
+				6.5
+			],
+			"turn": 180,
+			"scale": 1.0,
+			"reason": "11594: “Several pipes dump an abundance of russet coloured sewage into the river from the buildings on the north and south banks”. North waterfront façade stands on a bed-founded plinth at the closed bank only, preserving the river ways.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11593-south-east",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-wide-front",
+			"piece": "tharbad_river_wide_front",
+			"rooms": {
+				"mume:3212914": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				4.0,
+				-6.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "11593: “These houses and shops are built right up to the bank of the Greyflood” and thin metal sewage pipes protrude from them. Waterfront frontage and outfalls against the south-bank face, below the accepted upper-storey stable, with the north Landing and both river ways clear.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11594-north-east",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-wide-front",
+			"piece": "tharbad_river_wide_front",
+			"rooms": {
+				"mume:7099477": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				4.0,
+				6.5
+			],
+			"turn": 180,
+			"scale": 1.0,
+			"reason": "11594: “Several pipes dump an abundance of russet coloured sewage into the river from the buildings on the north and south banks”. North waterfront façade stands on a bed-founded plinth at the closed bank only, preserving the river ways.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11594-south-west",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-narrow-front",
+			"piece": "tharbad_river_narrow_front",
+			"rooms": {
+				"mume:7099477": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-5.62,
+				-6.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "11594: “a wide path cuts between a few of the houses on the south bank”. A sewage outfall and narrow house façade flank the path, leaving 6.64 m clear between the frontages, including the hidden warehouse way and its existing model.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11594-south-east",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-narrow-front",
+			"piece": "tharbad_river_narrow_front",
+			"rooms": {
+				"mume:7099477": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				5.62,
+				-6.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "11594: “a wide path cuts between a few of the houses on the south bank”. A sewage outfall and narrow house façade flank the path, leaving 6.64 m clear between the frontages, including the hidden warehouse way and its existing model.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
 		}
 	]
 }
