@@ -237,6 +237,12 @@
    "shape": "arch",
    "width": 2.8
   },
+  "house_parts/lorien/guard-gate": {
+   "depth": 0.7,
+   "height": 3.41,
+   "shape": "square",
+   "width": 2.8
+  },
   "house_parts/old_stone/gate": {
    "depth": 1.27,
    "height": 3.4,

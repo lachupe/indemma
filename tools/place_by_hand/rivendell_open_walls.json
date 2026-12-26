@@ -1,0 +1,62 @@
+{
+	"name": "rivendell-open-walls",
+	"who": "the user, 2026-12-26, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:8003",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven yard and path rooms in Rivendell (space:rivendell-2) wear the established rivendell_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec rivendell-open-walls)."
+		},
+		{
+			"room": "map:8045",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven yard and path rooms in Rivendell (space:rivendell-2) wear the established rivendell_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec rivendell-open-walls)."
+		},
+		{
+			"room": "map:8050",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven yard and path rooms in Rivendell (space:rivendell-2) wear the established rivendell_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec rivendell-open-walls)."
+		},
+		{
+			"room": "map:101336",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven yard and path rooms in Rivendell (space:rivendell-2) wear the established rivendell_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec rivendell-open-walls)."
+		},
+		{
+			"room": "map:104155",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven yard and path rooms in Rivendell (space:rivendell-2) wear the established rivendell_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec rivendell-open-walls)."
+		},
+		{
+			"room": "map:105212",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven yard and path rooms in Rivendell (space:rivendell-2) wear the established rivendell_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec rivendell-open-walls)."
+		},
+		{
+			"room": "map:105226",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (the user, 2026-12-26, wall-kit census): open elven yard and path rooms in Rivendell (space:rivendell-2) wear the established rivendell_wall kit instead of legacy wallkits/elven. Undo: drop this line (spec rivendell-open-walls)."
+		}
+	]
+}
