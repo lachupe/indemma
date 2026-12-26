@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-26 — A failed embedded connection stops sending commands and reports the original error once.
+
+## 2026-12-26 — Lines typed while the embedded connection opens now reach MUME once, in order.
+
+## 2026-12-26 — Editing a character keeps recent settings, and a delayed save can no longer bring a deleted profile back.
+
+## 2026-12-26 — Unreadable map knowledge stays intact and the console warns when new discoveries cannot be saved.
+
+## 2026-12-26 — A friend's charmed creature keeps its side when a name is lost for a moment in a fight.
+
+## 2026-12-26 — A friend's charmed creature no longer changes sides in the middle of a fight.
+
 ## 2026-12-26 — Daylight keeps its brightness, with quieter greens on trees and grass.
 
 ## 2026-12-26 — Fixed repeated dialog opens and viewport resizes preserving proper popup sizing and unclipped buttons.
@@ -285,15 +297,3 @@ A lost armour, shield or sanctuary rings, and the cure spells, silence, colour s
 ## 2026-12-25 — Elven thrones are drawn as the elven chair; Purgatory and The Black Throne have black marble thrones.
 
 ## 2026-12-25 — A throne in a room's words is now drawn as a throne fitting its people, no longer as a plain chair with a banner pole.
-
-## 2026-12-25 — The two elven archways in the Grey Havens lane and the Rivendell stairway are now whole elven walls with an elven gate.
-
-## 2026-12-25 — Throne rooms with no throne of their own show an obsidian throne instead of a chair.
-
-## 2026-12-25 — Roofed rooms no longer show a dark strip of shadow along a wall where the sun came through the roof.
-
-## 2026-12-25 — A home cut into a rock cliff shows rock, not a clay strip, after the next bake.
-
-## 2026-12-25 — Roofed rooms no longer show a dark strip of shadow along a wall where the sun came through the roof.
-
-## 2026-12-25 — A home cut into a rock cliff no longer shows a clay-brown strip beside it; the new face takes the cliff's own stone.

@@ -37,7 +37,7 @@ class Runner(Scratch):
         done, results = self.run_all(*names)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.engine_ran(), ["timed_smoke"])
-        self.assertTrue(all("CACHED" in results[n] for n in names if n != "timed_smoke"))
+        self.assertEqual({name for name in names if "CACHED" in results[name]}, set(names[:3]))
         self.assertIn("5 of 5 passed", done.stdout)
 
     def test_named_python_does_not_read_or_write_the_suite_pass(self):
