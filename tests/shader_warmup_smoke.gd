@@ -720,30 +720,40 @@ func late_and_lost_saves(make: Callable, stamp: String, cache: String) -> void:
 		await process_frame
 
 func quit_gives_up(make: Callable, stamp: String, cache: String) -> void:
-	for writing: bool in [false, true]:
+	for held: String in ["nothing written", "a write under way", "a queued save running"]:
 		ShaderWarmup.remove_stamp(stamp, "test|device")
 		DirAccess.remove_absolute(WarmNote.path_of(stamp))
 		whole_cache(cache, 1)
 		var cut: ShaderWarmup = make.call()
 		var skew: Array[int] = [0]
 		cut.clock_ms = func() -> int: return Time.get_ticks_msec() + skew[0]
+		var gate := Semaphore.new()
+		var queued: Array[int] = []
 		var stuck := func() -> void:
-			if writing:
+			if held == "a write under way":
 				bytes_to(cache, "x".to_utf8_buffer())
+			elif held == "a queued save running":
+				queued.append(Workers.start(func() -> void: gate.wait(), null, true, "a fake engine save that stays"))
 		cut.seal.trigger = stuck
+		cut.seal.drain_ms = 600000
 		cut.seal.quiet_ms = 600000
 		cut.begin(true)
 		await verdict(cut)
-		check(cut.keeps_compiled(), "a quit in the pass waits for the save")
+		check(cut.keeps_compiled(), "a quit in the pass waits for the save (%s)" % held)
 		await process_frame
 		await process_frame
 		skew[0] = 9000
-		check(cut.keeps_compiled(), "for nine seconds")
+		check(cut.keeps_compiled(), "for nine seconds (%s)" % held)
 		skew[0] = 11000
-		check(cut.keeps_compiled() == writing,
-			"a write under way at ten seconds is let finish" if writing else "and with no write by ten seconds the quit goes on")
+		var finishes: bool = held != "nothing written"
+		check(cut.keeps_compiled() == finishes,
+			"%s at ten seconds %s" % [held, "is let finish" if finishes else "lets the quit go on"])
 		skew[0] = 31000
-		check(not cut.keeps_compiled() and not ShaderWarmup.read_stamps(stamp).has("test|device"), "no quit waits past thirty, and it leaves no stamp")
+		check(not cut.keeps_compiled() and not ShaderWarmup.read_stamps(stamp).has("test|device"),
+			"no quit waits past thirty, and it leaves no stamp (%s)" % held)
+		for task: int in queued:
+			gate.post()
+			Workers.let_go(task)
 		cut.queue_free()
 		await process_frame
 
@@ -1290,6 +1300,7 @@ func pass_spreads() -> void:
 	file.close()
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
+	saves_quickly(warmup, folder)
 	root.add_child(warmup)
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	var journal := GameLog.made(folder)
@@ -1390,8 +1401,17 @@ func pass_spreads() -> void:
 func made(list: String) -> ShaderWarmup:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
+	saves_quickly(warmup, list.get_base_dir())
 	root.add_child(warmup)
 	return warmup
+
+func saves_quickly(warmup: ShaderWarmup, folder: String) -> void:
+	var cache: String = folder + "/pipelines.made.cache"
+	warmup.pipeline_cache_file = cache
+	warmup.seal.trigger = func() -> void: queued_write(cache, 16, 0)
+	warmup.seal.in_flight_ms = 0
+	warmup.seal.settle_ms = 0
+	warmup.seal.drain_ms = 0
 
 ## Runs a pass begun until it holds the load no longer: the frames it took.
 func through(warmup: ShaderWarmup) -> int:
