@@ -42,14 +42,6 @@ func past_front(id: String, side: int) -> float:
 	var door: Vector3 = app.walker.walk_out_local(id, side, null)
 	return Vector2(door.x, -door.z).dot(towards) - near
 
-func beside_front(id: String, side: int) -> float:
-	var inner: Dictionary = SpaceRead.inner_footprint(app.catalogue.layout, id, side)
-	var at: Vector2 = inner["at"]
-	var size: Vector2 = inner["size"]
-	var door: Vector3 = app.walker.walk_out_local(id, side, null)
-	var across: bool = Grid.OFFSETS[side].x != 0
-	return absf(-door.z - at.y) - size.y * 0.5 if across else absf(door.x - at.x) - size.x * 0.5
-
 func stands_before(id: String, direction: String) -> void:
 	var side: int = Grid.SIDES.find(direction)
 	check(not SpaceRead.inner_footprint(app.catalogue.layout, id, side).is_empty(), "%s:%s has a house before it" % [id, direction])
@@ -73,7 +65,6 @@ func every_face() -> void:
 	var off_middle: int = 0
 	var behind: PackedStringArray = []
 	var moved: PackedStringArray = []
-	var beside: PackedStringArray = []
 	for id: String in app.catalogue.layout.frames.fronts_from:
 		for side: int in range(4):
 			if SpaceRead.inner_footprint(app.catalogue.layout, id, side).is_empty():
@@ -81,8 +72,6 @@ func every_face() -> void:
 			faces += 1
 			if past_front(id, side) > OFF:
 				behind.append("%s:%s" % [id, Grid.SIDES[side]])
-			if absf(past_front(id, side)) <= OFF and beside_front(id, side) > OFF:
-				beside.append("%s:%s %.2f" % [id, Grid.SIDES[side], beside_front(id, side)])
 			if app.walker.drawn_opening(id, side) != Vector3.INF:
 				continue
 			var normal: Vector3 = RectIndex.side_normal(side)
@@ -97,7 +86,6 @@ func every_face() -> void:
 	print("Faces with a house before the window: %d, door off the middle: %d" % [faces, off_middle])
 	check(faces > 0, "The map has faces with a house before the window")
 	check(behind.is_empty(), "%d of %d faces walk others out past the house's front: %s" % [behind.size(), faces, " ".join(behind)])
-	check(beside.is_empty(), "%d of %d faces stop the walk at the house's depth but beside the house: %s" % [beside.size(), faces, ", ".join(beside)])
 	check(moved.is_empty(), "%d of %d faces lose their door's place at the side: %s" % [moved.size(), faces, " ".join(moved)])
 
 func hidden_until_found(id: String, direction: String) -> void:

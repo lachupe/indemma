@@ -117,16 +117,6 @@ static func front_reach(layout: MapLayout, id: String, side: int) -> float:
 	var size: Vector2 = house["size"]
 	return at.x * towards.x + at.y * towards.y - (size.x if towards.x != 0 else size.y) * 0.5
 
-static func on_front(layout: MapLayout, id: String, side: int, along: Vector3) -> Vector3:
-	var house: Dictionary = house_front(layout, id, side)
-	var at: Vector2 = house["at"]
-	var size: Vector2 = house["size"]
-	var across: bool = Grid.OFFSETS[side].x != 0
-	var middle: float = -at.y if across else at.x
-	if absf((along.z if across else along.x) - middle) <= (size.y if across else size.x) * 0.5:
-		return along
-	return Vector3(along.x, along.y, middle) if across else Vector3(middle, along.y, along.z)
-
 static func way_reach(catalogue: MapCatalogue, id: String, side: int, free: float) -> float:
 	if catalogue.layout == null:
 		return free
