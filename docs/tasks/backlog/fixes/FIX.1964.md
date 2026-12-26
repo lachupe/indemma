@@ -8,7 +8,10 @@ renamed_from: ["MAPEDIT.1542"]
 owner: "unassigned"
 request_id: "93ed7dcc56b684fcb4857097427fdb10"
 requested_at: "2026-12-26T21:39:42Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"scenario": "The reported north door is drawn right in the room"}
+topic_plan: "self"
+fast_check: "rented smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # FIX.1964 — door flickers
