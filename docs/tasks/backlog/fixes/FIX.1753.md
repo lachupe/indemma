@@ -1,21 +1,21 @@
 ---
 id: "FIX.1753"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "Black slate ceilings in 119778 119779 and 119800 draw dark slate while white/unnamed elven stone stays pale"}
 topic_plan: "self"
 fast_check: "test_readings_materials.py, ceilings_smoke"
 deep_check: "pictures of 119779 and 119800 after bake"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "92a79ddf62ef", "verdict": "land", "check": ["ceilings_smoke"], "remaining": "Needs the bake; then lay_roof_record goes. A saved run of test_readings_materials.py.", "source": "storage/topics/bugfixing-1224b/review-independent-1753.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1753"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1753"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1753", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:58:57Z"}
+landed: "92a79ddf62ef 2026-12-26"
+landed_work: "c3415e17a2b6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "92a79ddf62ef", "verdict": "land", "check": ["ceilings_smoke"], "remaining": "Needs the bake; then lay_roof_record goes. A saved run of test_readings_materials.py.", "source": "storage/topics/bugfixing-1224b/review-independent-1753.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "92a79ddf62ef 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Needs the bake; then lay_roof_record goes. A saved run of test_readings_materials.py.; a review of what landed (24 commit(s) with changes after the judged 92a79ddf62ef) \u00b7 planned: scenario \u00b7 Black slate ceilings in 119778 119779 and 119800 draw dark slate while white/unnamed elven stone stays pale"
 ---
 
 # FIX.1753 — A ceiling of black slate is drawn as pale dressed stone (119778, 119779, 119800)

@@ -1,17 +1,17 @@
 ---
 id: "FIX.432"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "rooms/exits"
 renamed_from: []
-owner: "Bugfixing"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "f0f699cb14fa", "verdict": "land", "check": ["test_cave_shell.py", "door_leaf_fit_smoke"], "remaining": "after the bake pictures from both sides: 5532 east, 17783 west, 17874 west, 119205 west, 8599 west, 38094 south", "source": "storage/topics/bugfixing-1224b/review-independent-432b.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+owner: "unassigned"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-432"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-432"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-432", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:39Z"}
+landed: "0cba3afbb6e2 2026-12-26"
+landed_work: "c3415e17a2b6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "f0f699cb14fa", "verdict": "land", "check": ["test_cave_shell.py", "door_leaf_fit_smoke"], "remaining": "after the bake pictures from both sides: 5532 east, 17783 west, 17874 west, 119205 west, 8599 west, 38094 south", "source": "storage/topics/bugfixing-1224b/review-independent-432b.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "0cba3afbb6e2 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the bake pictures from both sides: 5532 east, 17783 west, 17874 west, 119205 west, 8599 west, 38094 south; a review of what landed (8 commit(s) with changes after the judged f0f699cb14fa)"
 ---
 
 # FIX.432 — The exit out of 5532 is unrecognisable: only some rock on the ground

@@ -1,21 +1,19 @@
 ---
 id: "BAKE.150"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "step 3 and 6e together at least 30 s shorter in a full run, every edge equal but for climb_doorway"}
 topic_plan: "self"
 fast_check: "tests/test_edges_per_room.py, tests/test_edges_doorways.py, tests/test_edges_portals.py"
 deep_check: "old against new on a store copy; next full bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/150-edges-1226@52f70a8fd1"
-worktree: "mume3d-bake150"
-stage_note: "handed to the coordinator; needs a bake"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake150", "branch": "perf/150-edges-1226@52f70a8fd1", "started": "2026-12-26T04:08:41Z"}
+landed: "6a2e467fe07b 2026-12-26"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 step 3 and 6e together at least 30 s shorter in a full run, every edge equal but for climb_doorway"
 ---
 
 # BAKE.150 — Step 3 asks the land about sides that cannot touch it, and writes one vote on the wall style into 3,180 edges

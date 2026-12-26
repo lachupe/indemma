@@ -1,22 +1,22 @@
 ---
 id: "FIX.1708"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"visual": "9204: every cobweb hangs from a wall, a ceiling or a tree, none in the open"}
 topic_plan: "self"
 fast_check: "cocoon smoke"
 deep_check: "landing gate and the look or count named in the verification"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "dd6f0acbceb0", "verdict": "land", "check": ["cobweb_holds_smoke", "rock_held_cut_smoke"], "remaining": "merged tree with FIX.1764 green; landing; bake", "source": "storage/topics/bugfixing-1224b/review-independent-1708.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1708"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1708", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:55Z"}
+landed: "38d1e2703fd0 2026-12-26"
+landed_work: "c3415e17a2b6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "dd6f0acbceb0", "verdict": "land", "check": ["cobweb_holds_smoke", "rock_held_cut_smoke"], "remaining": "merged tree with FIX.1764 green; landing; bake", "source": "storage/topics/bugfixing-1224b/review-independent-1708.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "38d1e2703fd0 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: merged tree with FIX.1764 green; landing; bake"
 ---
 
 # FIX.1708 — Cobwebs hang in the open in the middle of a room, with nothing to hang from (An Ancient Cellar 9204)

@@ -1,21 +1,20 @@
 ---
 id: "BAKE.200"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "a trial bake with 1 and with 2 steps at once gives equal files and pieces and the 2 run is about 260 s shorter"}
 topic_plan: "self"
 fast_check: "tests/test_step_schedule.py, tests/test_step_folders.py, tests/test_bake_recipe.py"
 deep_check: "a full trial bake with 1 and with 2 on a free machine, outputs compared"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/200-steps-at-once-1225@33cf65ad5f"
-worktree: "mume3d-bake200"
-stage_note: "main merged; arch gate queued, rented gate red only for bwrap; needs a bake, then a full trial with 1 and 2 steps before BAKE_STEPS=2"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake200", "branch": "perf/200-steps-at-once-1225@33cf65ad5f", "started": "2026-12-26T08:36:13Z"}
+landed: "5ba03c43a5f5 2026-12-26"
+landed_work: "33cf65ad5fd2"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 a trial bake with 1 and with 2 steps at once gives equal files and pieces and the 2 run is about 260 s shorter"
 ---
 
 # BAKE.200 — The bake runs its 45 steps one after another: two at once, by their declared inputs, save about 260 seconds

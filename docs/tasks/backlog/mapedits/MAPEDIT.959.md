@@ -1,20 +1,19 @@
 ---
 id: "MAPEDIT.959"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Open mapedit tickets"
+owner: "unassigned"
 request_id: "92042334837aa0e0d124df6e6c7a2953"
 requested_at: "2026-11-17T21:33:12Z"
-review: {"reviewer": "mouth-bar-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "342e1adba7", "verdict": "land", "check": ["test_mouth_land.py"], "remaining": "bake; picture 111644 north", "source": "<storage>/topics/mapedits-1226/review-959.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Mapedits 1226", "Open mapedit tickets"]
-stage: "handed-over"
-branch: "mapedit/1226-unblocked@36b4fce756"
-worktree: "mume3d-mouth-bar-1226"
-stage_note: "for the 13:00 bake"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-mouth-bar-1226", "branch": "mapedit/1226-unblocked@36b4fce756", "started": "2026-12-25T23:52:36Z"}
+landed: "24a42130bf01 2026-12-26"
+landed_work: "36b4fce75651"
+review: {"reviewer": "mouth-bar-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "342e1adba7", "verdict": "land", "check": ["test_mouth_land.py"], "remaining": "bake; picture 111644 north", "source": "<storage>/topics/mapedits-1226/review-959.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "24a42130bf01 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake; picture 111644 north; a review of what landed (1 commit(s) with changes after the judged 342e1adba7)"
 ---
 
 # MAPEDIT.959 — this room has mountain spike to the north. remove it. it even covers the exit n

@@ -1,24 +1,23 @@
 ---
 id: "MAPEDIT.1536"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Open mapedit tickets"
+owner: "unassigned"
 request_id: "d380753752cdc67be90b6606c44613e3"
 requested_at: "2026-12-25T00:43:02Z"
 verification: {"visual": "Every requested change seen in the reported room, whole room looked at"}
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of the room after a bake"
-review: {"reviewer": "deck-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "2b746d973612", "verdict": "land", "check": ["tree_deck_set_smoke"], "remaining": "bake; mallorn trunk still opens 6.4 over the boards in Lorien (runtime follow-up); boughs look", "source": "<storage>/topics/mapedits-1226/review-1536-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226", "Open mapedit tickets"]
-stage: "handed-over"
-branch: "mapedit/1536-deck-1226@2b746d97361288373511fba104a8ec8a3b60eae4"
-worktree: "mume3d-tree-deck-1226"
-stage_note: "for the 26 Dec bake"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-deck-1226", "branch": "mapedit/1536-deck-1226@2b746d97361288373511fba104a8ec8a3b60eae4", "started": "2026-12-26T08:34:26Z"}
+landed: "f76642c91171 2026-12-26"
+landed_work: "f76642c91171"
+review: {"reviewer": "deck-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "2b746d973612", "verdict": "land", "check": ["tree_deck_set_smoke"], "remaining": "bake; mallorn trunk still opens 6.4 over the boards in Lorien (runtime follow-up); boughs look", "source": "<storage>/topics/mapedits-1226/review-1536-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "f76642c91171 2026-12-26"}
+stage: "shots"
+stage_note: "landed 2026-12-26; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the answer to its open question; the rest of the work: bake; mallorn trunk still opens 6.4 over the boards in Lorien (runtime follow-up); boughs look; a review of what landed (1 commit(s) with changes after the judged 2b746d973612); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice

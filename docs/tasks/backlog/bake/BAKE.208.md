@@ -1,22 +1,20 @@
 ---
 id: "BAKE.208"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Performance height reduction"
+owner: "unassigned"
 verification: {"measurement": "Same extrema and rounded metadata, elapsed time below sorting on identical coarse grid"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare extrema and rounding with sorting, including ties and signed zeros"
 deep_check: "Compare shipped height grid, manifest and log values, measure extrema time and allocation"
-stage: "handed-over"
-branch: "perf/208-height-extrema-1226"
-worktree: "mume3d-perf208-1226"
-stage_note: "Reviewed at 5b8d305a4f52. Next scheduled bake, same outputs expected."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf208-1226", "branch": "perf/208-height-extrema-1226", "started": "2026-12-26T02:15:04Z"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-review: {"reviewer": "review208", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "5b8d305a4f52", "verdict": "land", "check": ["test_world_bake.py"], "measured": "3,289,136 shipped heights, median 261.123 ms before to 0.267 ms after, identical endpoints", "source": "<storage>/topics/performance-laptop-1226/review208.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+landed: "5b8d305a4f52 2026-12-26"
+landed_work: "5b8d305a4f52"
+review: {"reviewer": "review208", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "5b8d305a4f52", "verdict": "land", "check": ["test_world_bake.py"], "measured": "3,289,136 shipped heights, median 261.123 ms before to 0.267 ms after, identical endpoints", "source": "<storage>/topics/performance-laptop-1226/review208.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "5b8d305a4f52 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # BAKE.208 — Reduce coarse heights for the world manifest without sorting the whole grid

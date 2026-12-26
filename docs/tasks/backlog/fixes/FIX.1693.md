@@ -1,22 +1,21 @@
 ---
 id: "FIX.1693"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 track: "bake track"
 verification: {"visual": "107061 stands up in the trees at the height of the room that climbs to it"}
 topic_plan: "self"
 fast_check: "tests/test_stands_aloft_reading.py, tests/test_cave_shell_ways.py, tests/test_ground_ways.py"
 deep_check: "next bake and a picture"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "fix/1693-1225@4331e2a1dd"
-worktree: "mume3d-fix-1693"
-stage_note: "waits for the coordinator, next bake"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-fix-1693", "branch": "fix/1693-1225@4331e2a1dd", "started": "2026-12-26T00:53:54Z"}
+landed: "cad6362d587d 2026-12-26"
+landed_work: "4331e2a1dddd"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1693 — Cobwebbed Tube 107061, up in the trees, stands on the ground below the room that climbs to it

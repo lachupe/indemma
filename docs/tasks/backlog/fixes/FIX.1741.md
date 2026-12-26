@@ -1,21 +1,21 @@
 ---
 id: "FIX.1741"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "instance_floors_smoke is green with no limit raised"}
 topic_plan: "self"
 fast_check: "instance_floors_smoke"
 deep_check: "landing gate; pictures where a room is named"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b2b6441f6299", "verdict": "land", "check": ["town_hillside_smoke", "instance_floors_smoke"], "remaining": "pictures of 18155 and 101329", "source": "storage/topics/bugfixing-1224b/review-independent-1741.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1741"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1741", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:58:03Z"}
+landed: "c341c1be4c86 2026-12-26"
+landed_work: "c3415e17a2b6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b2b6441f6299", "verdict": "land", "check": ["town_hillside_smoke", "instance_floors_smoke"], "remaining": "pictures of 18155 and 101329", "source": "storage/topics/bugfixing-1224b/review-independent-1741.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "c341c1be4c86 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures of 18155 and 101329; a review of what landed (40 commit(s) with changes after the judged b2b6441f6299) \u00b7 planned: scenario \u00b7 instance_floors_smoke is green with no limit raised"
 ---
 
 # FIX.1741 — Red on main: land lies over the drawn floor in Rivendell 18155 (2 cm) and 101329 (15 cm), instance_floors_smoke

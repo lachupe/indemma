@@ -1,21 +1,20 @@
 ---
 id: "BAKE.203"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "7y and 8y print the same verdicts and take about a third of their time in the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_verify_pieces.py, tests/test_pits_reach.py"
 deep_check: "whole map compared (done 2026-12-25); next bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/bake-203-1225@0af353c3a4"
-worktree: "mume3d-bake-203"
-stage_note: "shared files recorded the one way (surface_resume.making), main merged; gate running; for the 10:30 bake"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-203", "branch": "perf/bake-203-1225@0af353c3a4", "started": "2026-12-26T09:13:19Z"}
+landed: "0af353c3a44e 2026-12-26"
+landed_work: "0af353c3a44e"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 7y and 8y print the same verdicts and take about a third of their time in the next bake"
 ---
 
 # BAKE.203 — The verify steps of the land and the pieces take 41 and 28 seconds, mostly on one core

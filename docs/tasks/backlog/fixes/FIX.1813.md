@@ -1,12 +1,15 @@
 ---
 id: "FIX.1813"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "c7a490247467 2026-12-26"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1813 --session=ID"
 ---
 
 # FIX.1813 — named_trees_smoke red on main: the massive tree's flet is no longer a rope span

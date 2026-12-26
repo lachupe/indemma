@@ -1,17 +1,17 @@
 ---
 id: "FIX.808"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "d0b46d0f8e4d", "verdict": "land", "check": ["test_sight_parity.py", "test_fact_owners.py", "shader_compile_smoke"], "remaining": "Before/after pictures on the new main.", "source": "storage/topics/bugfixing-1224b/review-independent-808.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+owner: "unassigned"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-808"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-808"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:27Z"}
+landed: "3d3097d9735a 2026-12-26"
+landed_work: "c3415e17a2b6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "d0b46d0f8e4d", "verdict": "land", "check": ["test_sight_parity.py", "test_fact_owners.py", "shader_compile_smoke"], "remaining": "Before/after pictures on the new main.", "source": "storage/topics/bugfixing-1224b/review-independent-808.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "3d3097d9735a 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Before/after pictures on the new main.; a review of what landed (7 commit(s) with changes after the judged d0b46d0f8e4d)"
 ---
 
 # FIX.808 — What clears between the camera and the figure: one sight rule, not five tests

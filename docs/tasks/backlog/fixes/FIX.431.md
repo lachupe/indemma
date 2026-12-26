@@ -1,17 +1,17 @@
 ---
 id: "FIX.431"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "props/murals"
 renamed_from: []
-owner: "Bugfixing"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "bfb37e5a3a55", "verdict": "land", "check": ["test_props_bake.py", "murals_smoke"], "remaining": "37996 is drawn faint though its words say still readable. The user's new look at 5532.", "source": "storage/topics/bugfixing-1224b/review-independent-431.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+owner: "unassigned"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-431"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-431"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-431", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:11Z"}
+landed: "426475a5ea83 2026-12-26"
+landed_work: "c3415e17a2b6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "bfb37e5a3a55", "verdict": "land", "check": ["test_props_bake.py", "murals_smoke"], "remaining": "37996 is drawn faint though its words say still readable. The user's new look at 5532.", "source": "storage/topics/bugfixing-1224b/review-independent-431.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "426475a5ea83 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: 37996 is drawn faint though its words say still readable. The user's new look at 5532.; a review of what landed (26 commit(s) with changes after the judged bfb37e5a3a55)"
 ---
 
 # FIX.431 — Too many murals at 5532 and 5533: the words say a few, barely visible

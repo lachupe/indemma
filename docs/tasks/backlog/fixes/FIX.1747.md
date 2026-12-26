@@ -1,21 +1,21 @@
 ---
 id: "FIX.1747"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "Full-map stand-place census against side pieces has 0 hits or obstacle list includes side rocks"}
 topic_plan: "self"
 fast_check: "room obstacle smoke"
 deep_check: "full map stand-place census"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6a9b00c3b3ae", "verdict": "land", "check": ["crowd_smoke", "room_mobs_smoke"], "remaining": "The landing gate with room_mobs_smoke.", "source": "storage/topics/bugfixing-1224b/review-independent-1747.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1747"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1747"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1747", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:58:42Z"}
+landed: "3f4483c477d6 2026-12-26"
+landed_work: "c3415e17a2b6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6a9b00c3b3ae", "verdict": "land", "check": ["crowd_smoke", "room_mobs_smoke"], "remaining": "The landing gate with room_mobs_smoke.", "source": "storage/topics/bugfixing-1224b/review-independent-1747.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "3f4483c477d6 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The landing gate with room_mobs_smoke.; a review of what landed (24 commit(s) with changes after the judged 6a9b00c3b3ae) \u00b7 planned: scenario \u00b7 Full-map stand-place census against side pieces has 0 hits or obstacle list includes side rocks"
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces

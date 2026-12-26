@@ -1,21 +1,21 @@
 ---
 id: "FIX.1709"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "The named band fields and counters are gone and nothing reads them"}
 topic_plan: "self"
 fast_check: "search for the removed names"
 deep_check: "quick gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b32136880b8d", "verdict": "land", "check": ["tile_store_smoke", "native_fallback_smoke"], "remaining": "tile_store_smoke must fail when the native library does not load (in work)", "source": "storage/topics/bugfixing-1224b/review-independent-1742.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1742"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1742", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:58:14Z"}
+landed: "577fecbdb1b5 2026-12-26"
+landed_work: "c3415e17a2b6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b32136880b8d", "verdict": "land", "check": ["tile_store_smoke", "native_fallback_smoke"], "remaining": "tile_store_smoke must fail when the native library does not load (in work)", "source": "storage/topics/bugfixing-1224b/review-independent-1742.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "577fecbdb1b5 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: tile_store_smoke must fail when the native library does not load (in work); a review of what landed (40 commit(s) with changes after the judged b32136880b8d) \u00b7 planned: scenario \u00b7 The named band fields and counters are gone and nothing reads them"
 ---
 
 # FIX.1709 — Band code left after FIX.1703: the native twin and its parity test, and four counters nothing writes

@@ -1,21 +1,20 @@
 ---
 id: "BAKE.201"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "props and 3l give equal output with 1 and 4 workers and take less wall time in the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_props_step.py, tests/test_layout_pieces.py, tests/test_piece_runner.py"
 deep_check: "whole map compared (done 2026-12-26); next bake"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/bake-201-1225@03778041a6"
-worktree: "mume3d-bake-201"
-stage_note: "da20c549c8 merged in; own tests pass, gate running; in the 10:30 bake"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-201", "branch": "perf/bake-201-1225@03778041a6", "started": "2026-12-26T09:08:44Z"}
+landed: "03778041a670 2026-12-26"
+landed_work: "03778041a670"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 props and 3l give equal output with 1 and 4 workers and take less wall time in the next bake"
 ---
 
 # BAKE.201 — Steps 3l and props compute 30,000 rooms on one core: 62 and 27 seconds in a full run

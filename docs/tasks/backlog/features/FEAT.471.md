@@ -1,22 +1,20 @@
 ---
 id: "FEAT.471"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"test": "architecture_smoke: net_edge forbid holds at 0 on main"}
 topic_plan: "self"
 fast_check: "tests/architecture_smoke.gd"
 deep_check: "tests/architecture_smoke.gd"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "b6d2fd0b237a", "verdict": "land", "check": ["architecture_smoke", "launcher_install_smoke"], "source": "storage/small-fixes-1225/review-471.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "handed-over"
-branch: "feat/471-net-edge-1225@b6d2fd0b237ab60e8c5aadc5d0628b4e05b6c6a0"
-worktree: "mume3d-net-edge-471"
-stage_note: "reviewed LAND, quick_gate --landing PASSED (5/5 + 18 Python modules)"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-net-edge-471", "branch": "feat/471-net-edge-1225@b6d2fd0b237ab60e8c5aadc5d0628b4e05b6c6a0", "started": "2026-12-25T22:26:13Z"}
+landed: "b6d2fd0b237a 2026-12-26"
+landed_work: "b6d2fd0b237a"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "b6d2fd0b237a", "verdict": "land", "check": ["architecture_smoke", "launcher_install_smoke"], "source": "storage/small-fixes-1225/review-471.md", "topic": {}, "recorded_by": "unregistered", "landed": "b6d2fd0b237a 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # FEAT.471 — ADR 0223 slice 6: the net_edge contract rule (no network parsing outside the decoders)

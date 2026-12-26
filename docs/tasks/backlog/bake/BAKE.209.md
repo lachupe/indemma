@@ -1,22 +1,20 @@
 ---
 id: "BAKE.209"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Performance height reduction"
+owner: "unassigned"
 verification: {"measurement": "Less time preparing the same near inputs with identical packed terrain bytes and stable ties"}
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "tests/test_cover_field.py and tests/test_far_levels.py across natural, crop, mixed, tie and empty cases"
 deep_check: "Compare all shared cover and far-view output bytes on the same inputs. Report step 8f preparation wall time separately from drawing and compression."
-review: {"reviewer": "reviewfinal", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "859e050d671a", "verdict": "land", "check": ["test_cover_field.py", "test_far_levels.py", "test_land_drawn.py"], "measured": "Matched 8f wall 658 to 290 s over 1092 tiles at 410ad502d0. Four identical outputs. Separate new preparation wall time unavailable due to overlap.", "source": "<storage>/topics/performance-laptop-1226/next/review-final.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Bake", "Performance height reduction", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/209-recovery-1226@859e050d67"
-worktree: "mume3d-perf209-recovery"
-stage_note: "Final combined tip reviewed and gate passed (41 Python, 5 Godot), pushed. With coordinator for package bake. Replaces separate Bake requests."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf209-recovery", "branch": "perf/209-recovery-1226@859e050d67", "started": "2026-12-26T08:40:23Z"}
+landed: "e0c0c2e57dce 2026-12-26"
+landed_work: "859e050d671a"
+review: {"reviewer": "reviewfinal", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "859e050d671a", "verdict": "land", "check": ["test_cover_field.py", "test_far_levels.py", "test_land_drawn.py"], "measured": "Matched 8f wall 658 to 290 s over 1092 tiles at 410ad502d0. Four identical outputs. Separate new preparation wall time unavailable due to overlap.", "source": "<storage>/topics/performance-laptop-1226/next/review-final.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "e0c0c2e57dce 2026-12-26"}
+closed: "2026-12-26"
 ---
 
 # BAKE.209 — Far terrain input preparation: compute each sample once and preserve stable cover selection

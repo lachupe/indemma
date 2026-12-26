@@ -1,22 +1,21 @@
 ---
 id: "BAKE.176"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "bake"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "A hand spot in a side passage is refused in words that say so, and ways left overlapping are reported"}
 topic_plan: "self"
 fast_check: "rule tests on the FIX.1355 fixture"
 deep_check: "quick gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "1d3cf08ac788", "verdict": "land", "check": ["test_way_told.py"], "remaining": "the six crowded rooms are BAKE.206", "source": "storage/topics/bugfixing-1224b/review-independent-979.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-979"
-stage_note: "in package nb1226 (13:00, 26 Dec)"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-979", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T08:29:32Z"}
+landed: "6eaedb30716a 2026-12-26"
+landed_work: "c3415e17a2b6"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "1d3cf08ac788", "verdict": "land", "check": ["test_way_told.py"], "remaining": "the six crowded rooms are BAKE.206", "source": "storage/topics/bugfixing-1224b/review-independent-979.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6eaedb30716a 2026-12-26"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the six crowded rooms are BAKE.206; a review of what landed (39 commit(s) with changes after the judged 1d3cf08ac788) \u00b7 planned: scenario \u00b7 A hand spot in a side passage is refused in words that say so, and ways left overlapping are reported"
 ---
 
 # BAKE.176 — Hand-placed way in a passage: wrong refusal words, silent overlap
