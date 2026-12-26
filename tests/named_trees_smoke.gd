@@ -292,7 +292,7 @@ func check_drawn() -> void:
 		check(not NamedTrees.on_open_ground(catalogue, id), "%s: a room up in a tree is no open ground for a great one" % id)
 	for realised: bool in [true, false]:
 		var climbed := func(id: String, item: Dictionary) -> bool:
-			return catalogue.layout.rects.realised.has(id) == realised and NamedTrees.leads(item, TreeWords.reader(catalogue, id)) and not deck_over(id).is_empty()
+			return catalogue.layout.rects.realised.has(id) == realised and not BakedRooms.flag(catalogue, id, "aloft") and NamedTrees.leads(item, TreeWords.reader(catalogue, id)) and not deck_over(id).is_empty()
 		for id: String in matched("a tree climbed to a deck, %s" % ("in a miniature" if realised else "in the world"), climbed):
 			check_climbed(id)
 	var under_wood := func(id: String, _item: Dictionary) -> bool:
