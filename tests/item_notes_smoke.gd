@@ -5,6 +5,10 @@ const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
 const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 const ContainerViewScript = preload("res://src/runtime/features/container_view.gd")
 
+class ReadyContainers extends ContainerViewScript:
+	func belongs() -> bool:
+		return true
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -62,7 +66,7 @@ func check_item_cards_and_hover() -> void:
 		{"line": "A rigid metal key lies here.", "name": "a rigid metal key", "count": 1},
 	]
 	room_contents.objects = room_objects
-	var cview: Node = ContainerViewScript.new()
+	var cview: ContainerViewScript = ReadyContainers.new()
 	cview.contents = room_contents
 	var card := ThingCard.new()
 	card.containers = cview
