@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance height reduction"
 verification: {"measurement": "Same extrema and rounded metadata, elapsed time below sorting on identical coarse grid"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare extrema and rounding with sorting, including ties and signed zeros"
 deep_check: "Compare shipped height grid, manifest and log values, measure extrema time and allocation"
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
+stage: "in-progress"
+branch: "perf/208-height-extrema-1226"
+worktree: "mume3d-perf208-1226"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf208-1226", "branch": "perf/208-height-extrema-1226", "started": "2026-12-26T02:15:04Z"}
 ---
 
 # BAKE.208 — Reduce coarse heights for the world manifest without sorting the whole grid
