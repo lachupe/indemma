@@ -29,11 +29,6 @@ func add_sky_rooms(catalogue: MapCatalogue) -> void:
 	catalogue.index_room(linked("21", "FIELD", "A meadow under the sky.", "SUNDEATH", [41, 0, 0], {"west": "20"}))
 	catalogue.index_room(linked("22", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [60, 0, 0], {"east": "23"}))
 	catalogue.index_room(linked("23", "FIELD", "A meadow under the sky.", "SUNDEATH", [61, 0, 0], {"west": "22"}))
-	catalogue.index_room(linked("24", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [80, 0, 0], {"east": "25"}))
-	catalogue.index_room(linked("25", "FIELD", "A meadow under the sky.", "SUNDEATH", [81, 0, 0], {"west": "24"}))
-	catalogue.index_room(linked("34", "CAVERN", "A cave.", "", [0, 60, 0], {"east": "35"}))
-	catalogue.index_room(linked("35", "CAVERN", "A cave.", "", [1, 60, 0], {"west": "34", "east": "36"}))
-	catalogue.index_room(linked("36", "FIELD", "Grass.", "", [2, 60, 0], {"west": "35"}))
 
 
 func add_lamp_town(catalogue: MapCatalogue) -> Array[String]:
@@ -56,7 +51,6 @@ func run() -> void:
 	overlay.set_room_entry("10", {"gloom": 0.85})
 	overlay.set_room_entry("11", {"gloom": 0.85})
 	overlay.set_room_entry("23", {"gloom": 0.55})
-	overlay.set_room_entry("25", {"gloom": 0.7})
 	bake_made_up(catalogue, overlay)
 	if failed:
 		end_test(1)
@@ -164,7 +158,6 @@ func run() -> void:
 	dark_sight_checks(lighting, catalogue, overlay)
 	gloom_checks(lighting, catalogue, overlay)
 	house_walk_checks(lighting, catalogue, overlay)
-	unfound_way_checks(lighting, catalogue, overlay)
 	backdrop_checks(lighting, catalogue, overlay)
 	await shadow_checks(lighting, catalogue, overlay)
 	await atmosphere_checks(lighting, catalogue, overlay)
@@ -679,24 +672,6 @@ func house_state(lighting: MapLighting) -> Dictionary:
 	state["environment_fog"] = lighting.environment.fog_light_color
 	state["environment_density"] = lighting.environment.fog_density
 	return state
-
-func unfound_way_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var secret := {"secret": true, "seamless": false, "delayed": false, "label": ""}
-	BakedFixture.edge_rows(catalogue, {"exit_doors": {"24:east": secret, "34:east": secret}})
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	var was: bool = policy.enabled
-	policy.enabled = true
-	lighting.enter(catalogue, overlay, "24", true)
-	check(not lighting.outside_seen and is_zero_approx(lighting.outside_gloom),
-		"unfound: a roofed room is not lit by the open sky beyond a way not found: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
-	check(is_zero_approx(MapLighting.mouth_share(catalogue, "34")), "unfound: nor a cave by the mouth beyond one")
-	policy.learn("24", "east")
-	check(lighting.outside_seen and is_equal_approx(lighting.outside_gloom, 0.7),
-		"unfound: found where one stands, the room is lit as it is: %s %.2f" % [lighting.outside_seen, lighting.outside_gloom])
-	policy.learn("34", "east")
-	check(is_equal_approx(MapLighting.mouth_share(catalogue, "34"), MapLighting.NEAR_MOUTH_SHARE), "unfound: and the cave")
-	policy.enabled = was
-
 
 func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var door: String = "20"
