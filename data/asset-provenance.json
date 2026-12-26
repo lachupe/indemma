@@ -33532,6 +33532,23 @@
 			]
 		},
 		{
+			"id": "house-parts-rivendell-look",
+			"name": "The parts of Rivendell's own house look: two crests, two finials, a strut for eaves and verges, the posts, arches, three traceries, branch rail and lantern of an open gable, a leaf column and a front arch",
+			"author": "modelled by the project with tools/blender/rivendell_look.py (Blender)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_look",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"The ornament (buds, waves, leaves, braided branches) is the project's own drawing, no piece of a film or of another pack. No pictures: the house kit's materials colour them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_look.py -- --out assets/house_parts/rivendell_look"
+			]
+		},
+		{
 			"id": "house-parts-fornost-walls",
 			"name": "Inside walls of Fornost: pale coursed ashlar, half wall, mended wall, barred window, worn and broken walls, corner, square doorway",
 			"author": "modelled by the project with tools/house_lab/fornost_wall_parts.py",

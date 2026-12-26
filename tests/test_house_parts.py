@@ -15,7 +15,9 @@ FOLDER = ROOT / TABLE["folder"].removeprefix("res://")
 NAMES = {"body", "trim", "accent"}
 CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "door_leaf": 600, "door_leaf_ruined": 600, "door_leaf_wide": 600,
         "chimney": 700, "inn_sign": 850, "eave_run": 500, "eave_corner": 250, "ridge_run": 300, "hip_run": 200, "valley_run": 200, "verge_run": 250,
-        "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500,
+        "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500, "crest_bud": 240, "crest_wave": 240, "finial_bud": 240, "finial_knot": 240,
+        "strut": 160, "gable_rail": 340, "gable_post": 180, "gable_arch": 340, "gable_tracery_tree": 580, "gable_tracery_star": 580, "gable_tracery_lancet": 580,
+        "leaf_column": 190, "front_arch": 280, "gable_lantern": 230, "look_eave": 500, "look_window": 500,
         "fort_old_watchtower": 5200, "fort_ranger_house": 10600, "fort_lone_lands_walls": 22000, "fort_lone_lands_keep": 28500, "fort_lone_lands_yard": 6500,
         "fort_river_fort": 18500, "fort_door": 520,
         "fort_ettenmoors_gate": 1792, "fort_loseithel_guardroom": 900, "fort_trollshaws_fortress": 9000,
