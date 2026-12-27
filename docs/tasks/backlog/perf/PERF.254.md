@@ -5,18 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
+owner: "Performance"
 verification: {"measurement": "Editing tuft_sink invalidates only actual consumers, without missed active edits, report held counts and start times"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Differential include checks for nested, disabled, missing, changed and shared inputs across renderers"
 deep_check: "After PERF.226 compare changed and held kinds on an isolated one-include update and a control"
 review: {"reviewer": "Independent Claude Opus 48a96c49", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "5df8fd081f", "verdict": "land", "check": ["test_shader_inputs.py"], "measured": "50 unnecessary include edges removed. tuft_sink affected shader rows 128 to 2, rock_held 229 to 91, no missed active dependencies across three renderer families.", "remaining": "Live held counts and startup times after a tuft_sink-only edit versus a control with PERF.226.", "source": "storage/perf/shader-resume-1227/includes-resolution.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "fb7a7ffe-4e21-40b9-9316-289885336cd4", "prclaude fixer PERF.254", "worker-fixer-PERF.254-6d83af58"]
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Performance", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "fb7a7ffe-4e21-40b9-9316-289885336cd4", "prclaude fixer PERF.254", "worker-fixer-PERF.254-6d83af58"]
 stage: "handed-over"
-branch: "perf/shader-includes-1227@5df8fd081f"
-worktree: "mume3d-shader-includes-1227"
-stage_note: "Reviewed, gate passed 9/9. Pair with 50ca7aceb0 once Performance releases. Raw grass include consumer rows 128 to 2 on main, 131 to 2 on f0662dc94a. Leave live held-time comparison open."
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-shader-includes-1227", "branch": "perf/shader-includes-1227@5df8fd081f", "started": "2026-12-27T01:41:01Z"}
+branch: "fix/shader-release-1227@51c1ee8a8b"
+worktree: "mume3d"
+stage_note: "PLEASE LAND sent 2026-12-27 05:10; landing gate 9 of 9, laptop proof passed; lands together with PERF.225, 226, 254, FIX.1830"
+assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/shader-release-1227@51c1ee8a8b", "started": "2026-12-27T04:10:21Z"}
 ---
 
 # PERF.254 — Limit shader update invalidation to the includes a variant uses
