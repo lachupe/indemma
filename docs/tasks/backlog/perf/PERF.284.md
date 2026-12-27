@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+track: "Improvement"
 verification: {"measurement": "Compare baseline and candidate on the same recorded inputs, preserving room and discovery results"}
 topic_plan: "docs/plan/performance-track.md"
 ---
@@ -13,36 +14,22 @@ topic_plan: "docs/plan/performance-track.md"
 # PERF.284 — Load static room features through a keyed binary table without runtime JSON
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+On 27 December the user asked “Write all 4 points (or how many?) into tickets and hand them over to the Improvements session.” The user clarified “Improvement, contact via board”. Assigned to Improvement on Arch. Coordinate with laptop performance before reusing or extending walk traces.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+FeatureLayer.of parses the entire static features.json.gz on first use. There are 12,726 keys and 20,376 entries. The earlier PERF.169 memory trial still parsed the JSON before packing.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Bake an indexed export and read only requested rows. Keep original portable keys, empty rows, lineage, filters and overrides. Keep the bake input independent of the export. Compare plain and compressed rows with bounded caching.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run feature_dressing_smoke and room_tiles_smoke. Compare all keys, misses and changed overlays with the original reader. Record launch and first-use latency, retained memory, misses and added bytes.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Arch audit at e741f3eda2. See storage/topics/crowd-native-1227/prod/featureindex.md. Estimated payloads are 4.37 MiB compressed and 10.31 MiB plain. The historical 97.1 MiB attribution is not a saving.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Requested for Improvement on Arch, 27 December 2026 CET. First capture the baseline on the same input. No implementation or measured gain yet.

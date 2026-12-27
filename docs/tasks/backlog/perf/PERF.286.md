@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+track: "Improvement"
 verification: {"measurement": "Compare baseline and candidate on the same recorded inputs, preserving room and discovery results"}
 topic_plan: "docs/plan/performance-track.md"
 ---
@@ -13,36 +14,22 @@ topic_plan: "docs/plan/performance-track.md"
 # PERF.286 — Keep profile knowledge parsing off the main thread and avoid unchanged exit copies
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+On 27 December the user asked “Write all 4 points (or how many?) into tickets and hand them over to the Improvements session.” The user clarified “Improvement, contact via board”. Assigned to Improvement on Arch. Coordinate with laptop performance before reusing or extending walk traces.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+ProfileKnowledge loads mutable character knowledge synchronously and normalizes a second JSON object tree. Reconfirmed exits and known secrets can copy dictionaries before determining nothing changed.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Move parsing and validation off the frame or adopt a compatible binary cache. Keep profile isolation, schema checks, numeric semantics, rekeying, safe writes and cancellation. Avoid copies for unchanged observations and preserve copy-on-write for the async saver. Never bake player knowledge.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run profiles_smoke, profile_knowledge_invalid_smoke and discovery_smoke. Compare first load, repeated visits, coalesced edits, switch during save, invalid files and changed maps. Measure main-thread time and allocations.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Arch audit at e741f3eda2. See storage/topics/crowd-native-1227/prod/indirect.md. Separate this work from immutable map reads in PERF.283.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Requested for Improvement on Arch, 27 December 2026 CET. First capture the baseline on the same input. No implementation or measured gain yet.

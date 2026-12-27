@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+track: "Improvement"
 verification: {"measurement": "Cold and warm load time, peak and retained memory, identical recorded position decisions"}
 topic_plan: "docs/plan/performance-track.md"
 ---
@@ -13,9 +14,11 @@ topic_plan: "docs/plan/performance-track.md"
 # PERF.282 — Bake the position sync map and avoid the second full room JSON load
 ## Goal and scope
 
+On 27 December the user asked “Write all 4 points (or how many?) into tickets and hand them over to the Improvements session.” The user clarified “Improvement, contact via board”. Assigned to Improvement on Arch. Coordinate with laptop performance before reusing or extending walk traces.
+
 The user on 27 December asked “In general, investigate how we read and use room data, also for syncing. I hope we load and store it in memory with helper structure for fast search and access, both spatial as per server ID. Not for loops over full room data, no json parsing during runtime”.
 
-Compare a versioned binary sync view sharing ordered room text and targets with the existing JSON cache. Coordinate the game writer and indemma-libs reader with laptop performance. Preserve body.sync_room in src/runtime/session/map_match.gd place and ADRs 0176, 0255 and 0473.
+Remove the second full-map JSON build, disk write, read and parse on the supported path. Prefer a shared immutable view of ordered room text and targets, or bake a versioned binary view if the native boundary needs one. Keep ID and spatial indexes available without scanning all records on movement. Coordinate the game writer and indemma-libs reader with laptop performance. Preserve body.sync_room in src/runtime/session/map_match.gd place and ADRs 0176, 0255 and 0473.
 
 ## Acceptance
 
@@ -33,7 +36,7 @@ SyncMap.Job creates the file on a worker and keys it by format and part of the s
 
 ## Handoff / resume
 
-27 December 2026 CET. Audit at e741f3eda2. Proposal only. First measure the current native reader on the same recorded inputs. No sync logic changed.
+27 December 2026 CET. Audit at e741f3eda2. The user requested implementation by Improvement on Arch. First measure the current native reader on the same recorded inputs. No sync logic changed.
 
 ## Fuzzy name lookup size, Arch
 

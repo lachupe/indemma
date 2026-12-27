@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+track: "Improvement"
 verification: {"measurement": "Compare baseline and candidate on the same recorded inputs, preserving room and discovery results"}
 topic_plan: "docs/plan/performance-track.md"
 ---
@@ -13,36 +14,22 @@ topic_plan: "docs/plan/performance-track.md"
 # PERF.287 — Measure and reduce repeated room row decoding and cache churn
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+On 27 December the user asked “Write all 4 points (or how many?) into tickets and hand them over to the Improvements session.” The user clarified “Improvement, contact via board”. Assigned to Improvement on Arch. Coordinate with laptop performance before reusing or extending walk traces.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+BakedRooms keeps 4,096 decoded rows. WorldRows checks the cache under a lock, decodes misses outside the lock and evicts by insertion age. Concurrent requests can duplicate work and full passes displace frequently used records.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Count hits, evictions, duplicate in-flight decodes, bytes and lock wait by caller. Reduce redundant work where measured, testing scan bypass or coalescing misses without serializing unrelated readers. Preserve immutability, replacement and cache limits.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run world_rows_smoke and room_tiles_smoke. Replay startup, repeated visits and concurrent same-row and distinct-row access. Compare results, startup time, p95 and p99 movement and retained memory. Keep the simpler policy if changes do not pay for themselves.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Arch audit at e741f3eda2. See storage/topics/crowd-native-1227/prod/room-access.md. Coordinate with PERF.238 prop demand and PERF.280 dressing, already implemented on perf/prep-1227. Do not duplicate those changes.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Requested for Improvement on Arch, 27 December 2026 CET. First capture the baseline on the same input. No implementation or measured gain yet.
