@@ -4,11 +4,14 @@ import argparse
 import hashlib
 import json
 import math
+import random
 import struct
 import sys
 from pathlib import Path
 
 import numpy as np
+
+from tools.house_lab import rivendell_halls as halls
 
 ROOT = Path(__file__).resolve().parents[2]
 LOD0_LIMIT = 19500
@@ -19,15 +22,82 @@ WALL_CREAM = np.array([0.84, 0.82, 0.78], dtype=np.float64)
 WALL_SHADE = np.array([0.76, 0.74, 0.70], dtype=np.float64)
 STONE_PLINTH = np.array([0.73, 0.71, 0.67], dtype=np.float64)
 BRIDGE_STONE = np.array([0.85, 0.84, 0.80], dtype=np.float64)
-BRIDGE_SOFFIT = np.array([0.72, 0.71, 0.67], dtype=np.float64)
-ROOF_TILE = np.array([0.66, 0.67, 0.64], dtype=np.float64)
-ROOF_RIDGE = np.array([0.74, 0.74, 0.70], dtype=np.float64)
-ROOF_DARK = np.array([0.56, 0.58, 0.55], dtype=np.float64)
+FAR_WALL = np.array([0.72, 0.68, 0.61], dtype=np.float64)
 TIMBER = np.array([0.46, 0.38, 0.30], dtype=np.float64)
-WINDOW_GLOW = np.array([0.76, 0.67, 0.46], dtype=np.float64)
 GARDEN_GREEN = np.array([0.38, 0.46, 0.30], dtype=np.float64)
 IVY_GREEN = np.array([0.31, 0.40, 0.25], dtype=np.float64)
-TREE_DARK = np.array([0.24, 0.34, 0.22], dtype=np.float64)
+GLASS_PALETTE = tuple(np.array(rgb, dtype=np.float64) for rgb in (
+    (0.50, 0.73, 0.76), (0.43, 0.65, 0.70), (0.59, 0.78, 0.80),
+))
+OBSERVATORY_CENTRE = (-0.35, 0.0)
+OBSERVATORY_HALF = 0.8
+OBSERVATORY_FLOOR = 2.22
+OBSERVATORY_Y_SCALE = 0.19
+OBSERVATORY_ROOM = "8058"
+OBSERVATORY = {
+    "name": "observatory", "box": (-1.15, 2.22, -0.8, 0.45, OBSERVATORY_FLOOR + 4.15 * OBSERVATORY_Y_SCALE, 0.8),
+    "storeys": ((2.36, 0.72),), "doors": (), "blind": ("east",),
+}
+MAIN_BOX = (-1.15, 0.44, -1.65, 2.65, 2.25, 0.95)
+VERANDA_FRONT = 1.66
+MAIN_ROOFS = (
+    {"room": "103727", "rect": (0.45, -1.65, 2.65, VERANDA_FRONT), "out": 0.25, "eave": 2.22, "ridge": 3.85, "along_x": True, "ends": {"east": ("103727", "north")}},
+    {"room": "8047", "rect": (-1.15, -1.65, 0.45, -0.8), "out": 0.13, "eave": 2.22, "ridge": 2.72, "along_x": True, "ends": {"west": ("8047", "west")}},
+    {"room": "8047", "rect": (-1.15, 0.8, 0.45, VERANDA_FRONT), "out": 0.13, "eave": 2.22, "ridge": 2.72, "along_x": True, "ends": {"west": ("8047", "west")}},
+)
+HALLS = (
+    {
+        "name": "main", "box": MAIN_BOX, "storeys": ((0.60, 0.76), (1.42, 0.80)), "bands": ((1.32, 1.44), (2.12, 2.20)), "blind": ("east", "west"), "struts": ("north",),
+        "doors": ({"side": "south", "storey": 0, "at": 0.75, "floor": 0.62, "tall": 0.76, "way": ("8012", "south")},),
+        "roof": MAIN_ROOFS[0],
+    },
+    {
+        "name": "east wing", "box": (2.50, 0.44, -1.45, 5.00, 1.85, 1.10), "storeys": ((0.44, 0.80), (1.28, 0.68)), "bands": ((1.18, 1.28),), "tone": 0.98,
+        "blind": ("west",), "struts": ("north", "south"),
+        "doors": ({"side": "east", "storey": 0, "at": 0.16, "floor": 0.60, "tall": 0.72, "way": ("8061", "east")},),
+        "roof": {"room": "8061", "rect": (2.50, -1.45, 5.26, 1.10), "out": 0.34, "eave": 1.82, "ridge": 3.05, "along_x": False,
+                 "ends": {"south": ("8048", "south"), "north": ("8073", "north")}},
+    },
+    {
+        "name": "west wing", "box": (-2.85, 0.44, -1.40, -1.05, 1.80, 0.92), "storeys": ((0.44, 0.80), (1.25, 0.66)), "bands": ((1.15, 1.25),), "tone": 0.98,
+        "blind": ("east",), "struts": ("north", "south", "west"),
+        "doors": ({"side": "south", "storey": 0, "at": -1.95, "floor": 0.54, "tall": 0.70, "way": ("8015", "south")},
+                  {"side": "west", "storey": 1, "at": -0.24, "floor": 1.26, "tall": 0.60, "way": ("111247", "west")}),
+        "roof": {"room": "8057", "rect": (-2.85, -1.40, -1.05, 0.92), "out": 0.34, "eave": 1.78, "ridge": 2.95, "along_x": False,
+                 "ends": {"south": ("8057", "south"), "north": ("8059", "north")}},
+    },
+    {
+        "name": "north hall", "box": (-0.35, 1.15, -3.15, 2.15, 2.45, -1.65), "storeys": ((1.15, 1.10),), "bands": ((2.10, 2.18),), "blind": ("south",), "struts": ("north", "west"),
+        "doors": ({"side": "west", "storey": 0, "at": -2.40, "tall": 1.0, "way": ("105219", "west")},),
+        "roof": {"room": "110154", "rect": (-0.35, -3.15, 2.15, -1.65), "out": 0.32, "eave": 2.42, "ridge": 3.55, "along_x": True,
+                 "ends": {"west": ("110154", "west"), "east": ("110154", "east")}},
+    },
+    {
+        "name": "north gallery", "box": (2.25, 1.15, -2.95, 3.15, 2.05, -1.75), "storeys": ((1.15, 0.86),), "bands": ((1.80, 1.86),), "tone": 0.97, "blind": ("west",), "struts": ("north",),
+        "doors": (),
+        "roof": {"room": "110148", "rect": (2.25, -2.95, 3.15, -1.75), "out": 0.24, "eave": 2.02, "ridge": 2.88, "along_x": True, "ends": {"east": ("110148", "east")}},
+    },
+)
+BASE = (-3.0, 0.0, -2.1, 5.3, 0.36, 2.0)
+UPPER_TERRACE = (-0.70, 0.36, -3.35, 3.25, 1.15, -1.55)
+VERANDA_DECK = (-1.15, 0.44, 0.95, 2.65, 0.62, 1.68)
+BALCONY_DECK = (-1.15, 1.28, 0.95, 2.65, 1.42, VERANDA_FRONT)
+WEST_BALCONY = (-3.0, 1.17, -0.62, -2.85, 1.26, 0.14)
+EAST_GARDEN = (2.50, 0.36, 1.15, 5.10, 0.54, 1.72)
+WEST_GARDEN = (-2.85, 0.36, 0.95, -1.05, 0.52, 1.72)
+PARAPETS = ((-2.9, 0.36, 1.72, -2.51, 0.56, 1.98), (-1.49, 0.36, 1.72, 5.2, 0.56, 1.98))
+BRIDGE = {"x": -2.0, "half": 0.44, "z0": 1.85, "z1": 11.55, "end": 0.42, "rise": 1.25, "crown_thick": 0.36, "end_thick": 0.92}
+TREES = (
+    {"kind": "pine", "at": (-2.65, -2.05), "foot": 0.36, "low": 0.44, "reach": 0.48, "top": 1.89},
+    {"kind": "broad", "at": (-1.45, -2.85), "foot": 0.0, "low": 0.85, "reach": 0.55, "top": 2.50, "tone": halls.OAK},
+    {"kind": "pine", "at": (3.65, -2.45), "foot": 0.0, "low": 0.85, "reach": 0.52, "top": 2.40},
+    {"kind": "broad", "at": (4.65, -2.05), "foot": 0.36, "low": 0.55, "reach": 0.48, "top": 1.90, "tone": halls.HEDGE},
+    {"kind": "broad", "at": (4.55, 1.45), "foot": 0.54, "low": 0.54, "reach": 0.36, "top": 1.49, "tone": halls.GOLD},
+    {"kind": "pine", "at": (-0.85, -3.15), "foot": 0.0, "low": 0.85, "reach": 0.45, "top": 2.20},
+)
+FAR_TREES = tuple(tree for tree in TREES if tree["kind"] == "pine" and tree["foot"] == 0.0)
+HEDGES = ((2.62, 0.54, 1.56, 4.10, 0.66, 1.70), (-2.82, 0.52, 1.58, -2.54, 0.63, 1.70), (-1.46, 0.52, 1.58, -1.18, 0.63, 1.70), (-0.60, 1.15, -3.31, 3.15, 1.26, -3.19))
+SHRUBS = ((2.80, 0.54, 1.34), (3.25, 0.54, 1.40), (3.70, 0.54, 1.33), (-2.66, 0.52, 1.20), (-1.28, 0.52, 1.20), (2.98, 1.15, -1.66))
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -36,8 +106,18 @@ def srgb_hex(code: str) -> np.ndarray:
 
 
 def input_fingerprint() -> str:
-    source = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
-    return hashlib.sha256(b"rivendell-small-v2\n" + source).hexdigest()
+    source = b"".join(Path(path).read_bytes().replace(b"\r\n", b"\n") for path in (__file__, halls.__file__))
+    roofs = json.dumps([halls.roof_plans()[room] for room in design_rooms()], sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(b"rivendell-small-v4\n" + source + roofs).hexdigest()
+
+
+def design_rooms() -> list[str]:
+    specs = [*MAIN_ROOFS, *(hall["roof"] for hall in HALLS)]
+    return sorted({OBSERVATORY_ROOM, *(spec["room"] for spec in specs), *(end[0] for spec in specs for end in spec["ends"].values())})
+
+
+def observatory_plan() -> dict:
+    return halls.roof_plans()[OBSERVATORY_ROOM]
 
 
 class MeshBuilder:
@@ -113,151 +193,6 @@ class MeshBuilder:
         if bottom:
             self.add_quad(p000, p100, p101, p001, side_col * 0.85)
 
-    def add_elven_roof(
-        self,
-        x0: float,
-        z0: float,
-        x1: float,
-        z1: float,
-        yeave: float,
-        yridge: float,
-        eave_out: float,
-        col_main: np.ndarray,
-        col_top: np.ndarray,
-        along_x: bool,
-        tiered: bool,
-    ) -> None:
-        rx0, rx1 = x0 - eave_out, x1 + eave_out
-        rz0, rz1 = z0 - eave_out, z1 + eave_out
-        if along_x:
-            inset = min((rx1 - rx0) * 0.24, (rz1 - rz0) * 0.42)
-            kx0, kx1 = rx0 + inset, rx1 - inset
-            kz = 0.5 * (rz0 + rz1)
-            r0 = np.array([kx0, yridge, kz])
-            r1 = np.array([kx1, yridge, kz])
-        else:
-            inset = min((rz1 - rz0) * 0.24, (rx1 - rx0) * 0.42)
-            kz0, kz1 = rz0 + inset, rz1 - inset
-            kx = 0.5 * (rx0 + rx1)
-            r0 = np.array([kx, yridge, kz0])
-            r1 = np.array([kx, yridge, kz1])
-
-        if tiered:
-            ymid = yeave + (yridge - yeave) * 0.28
-            mx0 = rx0 + (x0 - rx0) * 0.92 + (rx1 - rx0) * 0.05
-            mx1 = rx1 - (rx1 - x1) * 0.92 - (rx1 - rx0) * 0.05
-            mz0 = rz0 + (z0 - rz0) * 0.92 + (rz1 - rz0) * 0.05
-            mz1 = rz1 - (rz1 - z1) * 0.92 - (rz1 - rz0) * 0.05
-            b00 = np.array([rx0, yeave, rz0])
-            b10 = np.array([rx1, yeave, rz0])
-            b11 = np.array([rx1, yeave, rz1])
-            b01 = np.array([rx0, yeave, rz1])
-            m00 = np.array([mx0, ymid, mz0])
-            m10 = np.array([mx1, ymid, mz0])
-            m11 = np.array([mx1, ymid, mz1])
-            m01 = np.array([mx0, ymid, mz1])
-            self.add_quad(b01, b11, m11, m01, col_main)
-            self.add_quad(b10, b00, m00, m10, col_main)
-            self.add_quad(b11, b10, m10, m11, col_main * 0.96)
-            self.add_quad(b00, b01, m01, m00, col_main * 0.96)
-            c00, c10, c11, c01 = m00, m10, m11, m01
-            top_col = col_top
-        else:
-            c00 = np.array([rx0, yeave, rz0])
-            c10 = np.array([rx1, yeave, rz0])
-            c11 = np.array([rx1, yeave, rz1])
-            c01 = np.array([rx0, yeave, rz1])
-            top_col = col_main
-
-        if along_x:
-            self.add_quad(c01, c11, r1, r0, top_col)
-            self.add_quad(c10, c00, r0, r1, top_col)
-            self.add_tri(c11, c10, r1, top_col * 0.94)
-            self.add_tri(c00, c01, r0, top_col * 0.94)
-        else:
-            self.add_quad(c11, c10, r0, r1, top_col * 0.96)
-            self.add_quad(c00, c01, r1, r0, top_col * 0.96)
-            self.add_tri(c01, c11, r1, top_col)
-            self.add_tri(c10, c00, r0, top_col)
-
-    def add_bridge(
-        self,
-        cx: float,
-        half_w: float,
-        z0: float,
-        z1: float,
-        y_end: float,
-        arch_rise: float,
-        crown_thick: float,
-        end_thick: float,
-        segs: int,
-    ) -> None:
-        zs = np.linspace(z0, z1, segs + 1)
-        top_ys = []
-        bot_ys = []
-        for i in range(segs + 1):
-            t = i / segs
-            s = math.sin(math.pi * t)
-            ty = y_end + arch_rise * (s ** 0.85)
-            thick = end_thick * (1.0 - s) + crown_thick * s
-            by = max(0.0, ty - thick)
-            top_ys.append(ty)
-            bot_ys.append(by)
-        x0, x1 = cx - half_w, cx + half_w
-        for i in range(segs):
-            za, zb = float(zs[i]), float(zs[i + 1])
-            ta, tb = top_ys[i], top_ys[i + 1]
-            ba, bb = bot_ys[i], bot_ys[i + 1]
-            t00 = np.array([x0, ta, za])
-            t10 = np.array([x1, ta, za])
-            t11 = np.array([x1, tb, zb])
-            t01 = np.array([x0, tb, zb])
-            b00 = np.array([x0, ba, za])
-            b10 = np.array([x1, ba, za])
-            b11 = np.array([x1, bb, zb])
-            b01 = np.array([x0, bb, zb])
-            self.add_quad(t01, t11, t10, t00, BRIDGE_STONE)
-            self.add_quad(b00, b10, b11, b01, BRIDGE_SOFFIT)
-            self.add_quad(b11, b10, t10, t11, BRIDGE_STONE * 0.94)
-            self.add_quad(b00, b01, t01, t00, BRIDGE_STONE * 0.94)
-        self.add_quad(
-            np.array([x1, bot_ys[0], z0]),
-            np.array([x0, bot_ys[0], z0]),
-            np.array([x0, top_ys[0], z0]),
-            np.array([x1, top_ys[0], z0]),
-            BRIDGE_STONE * 0.9,
-        )
-        self.add_quad(
-            np.array([x0, bot_ys[-1], z1]),
-            np.array([x1, bot_ys[-1], z1]),
-            np.array([x1, top_ys[-1], z1]),
-            np.array([x0, top_ys[-1], z1]),
-            BRIDGE_STONE * 0.9,
-        )
-
-    def add_tree_tuft(self, cx: float, y0: float, cz: float, r: float, h: float, col: np.ndarray, sides: int) -> None:
-        tr = r * 0.16
-        self.add_box(cx - tr, y0, cz - tr, cx + tr, y0 + h * 0.30, cz + tr, TIMBER, TIMBER)
-        for tier, (ty0, th, tr_f, shade_t) in enumerate((
-            (y0 + h * 0.18, h * 0.52, r * 1.0, 0.95),
-            (y0 + h * 0.46, h * 0.54, r * 0.72, 1.05),
-        )):
-            tip = np.array([cx, ty0 + th, cz])
-            ring = []
-            for i in range(sides):
-                a = 2.0 * math.pi * (i + 0.5 * tier) / sides
-                ring.append(np.array([cx + tr_f * math.cos(a), ty0 + th * 0.18, cz + tr_f * math.sin(a)]))
-            for i in range(sides):
-                p0 = ring[i]
-                p1 = ring[(i + 1) % sides]
-                shade = shade_t * (0.92 + 0.12 * (i % 2))
-                self.add_tri(p1, p0, tip, col * shade)
-            base_pt = np.array([cx, ty0, cz])
-            for i in range(sides):
-                p0 = ring[i]
-                p1 = ring[(i + 1) % sides]
-                self.add_tri(p0, p1, base_pt, col * 0.78)
-
     def tri_count(self) -> int:
         return len(self.indices) // 3
 
@@ -266,124 +201,266 @@ class MeshBuilder:
         return arr.min(axis=0).tolist(), arr.max(axis=0).tolist()
 
 
-def add_windows(
-    b: MeshBuilder,
-    x0: float,
-    x1: float,
-    z_face: float,
-    y0: float,
-    y1: float,
-    count: int,
-    south: bool,
-) -> None:
-    span = x1 - x0
-    step = span / (count + 1)
-    hw = min(0.14, step * 0.24)
-    dz = 0.025 if south else -0.025
-    for i in range(1, count + 1):
-        cx = x0 + step * i
-        if south:
-            b.add_box(cx - hw, y0, z_face, cx + hw, y1, z_face + dz, WINDOW_GLOW, TIMBER)
+def add_main_house_roofs(b: MeshBuilder, detail: int) -> None:
+    for spec in MAIN_ROOFS:
+        if detail == 2:
+            halls.add_far_roof(b, spec)
         else:
-            b.add_box(cx - hw, y0, z_face + dz, cx + hw, y1, z_face, WINDOW_GLOW, TIMBER)
+            halls.add_roof(b, spec, detail)
+
+
+def add_observatory(b: MeshBuilder, detail: int) -> None:
+    plan = observatory_plan()
+    centre_x, centre_z = OBSERVATORY_CENTRE
+    half = OBSERVATORY_HALF
+    cross = 2 * half / (plan["size"][0] * 16)
+    rise = OBSERVATORY_Y_SCALE
+    scale = np.array([cross, rise, cross])
+    at = np.array([centre_x, OBSERVATORY_FLOOR, centre_z])
+    wall_top = OBSERVATORY_FLOOR + plan["wall_top"] * rise
+    b.add_box(centre_x - half, OBSERVATORY_FLOOR, centre_z - half,
+              centre_x + half, wall_top, centre_z + half, WALL_CREAM, WALL_SHADE)
+    if detail < 2:
+        for row in halls.openings([OBSERVATORY], [OBSERVATORY["box"]]):
+            halls.add_opening(b, OBSERVATORY["box"], row["side"], row["along"], row["floor"], row["storey"], False, detail)
+
+    def colour(row: dict) -> np.ndarray:
+        if row["material"] == "clear_glass":
+            sector = int(row["key"].rsplit("-", 1)[1])
+            return GLASS_PALETTE[sector % len(GLASS_PALETTE)]
+        return srgb_hex(row.get("colour", "efe2c6"))
+
+    def points_of(row: dict) -> np.ndarray:
+        return (np.asarray(row["points"]) + np.asarray(row["origin"])) * scale + at
+
+    def face(points: np.ndarray, indices: list[int], paint: np.ndarray) -> None:
+        for i in range(1, len(indices) - 1):
+            b.add_tri(points[indices[0]], points[indices[i]], points[indices[i + 1]], paint)
+
+    def outer_face(points: np.ndarray, indices: list[int], paint: np.ndarray) -> None:
+        polygon = points[indices]
+        middle = polygon.mean(axis=0)
+        outward = middle - np.array([centre_x, wall_top, centre_z])
+        normal = np.cross(polygon[1] - polygon[0], polygon[2] - polygon[0])
+        if float(np.dot(normal, outward)) < 0:
+            indices = list(reversed(indices))
+        face(points, indices, paint)
+
+    rows = {row["key"]: row for row in plan["placements"]}
+    if detail == 2:
+        b.add_box(centre_x - half, wall_top, centre_z - half,
+                  centre_x + half, wall_top + 0.42 * rise, centre_z + half, srgb_hex("efe2c6"), srgb_hex("c6eaca"))
+    for key, row in rows.items():
+        paint = colour(row)
+        if row["shape"] == "box":
+            if detail == 2 and not key.startswith("dome/finial"):
+                continue
+            if detail == 2 and key == "dome/finial-base":
+                continue
+            midpoint = np.asarray(row["origin"]) * scale + at
+            radius = np.asarray(row["size"]) * scale * 0.5
+            if key == "dome/finial-spire":
+                radius[[0, 2]] = np.maximum(radius[[0, 2]], 0.025)
+            lo, hi = midpoint - radius, midpoint + radius
+            if detail == 2 and key == "dome/finial-spire":
+                base = rows["dome/finial-base"]
+                lo[1] = OBSERVATORY_FLOOR + (base["origin"][1] - base["size"][1] * 0.5) * rise
+            b.add_box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], paint)
+            continue
+        if detail == 2:
+            if key.startswith(("infill/", "dome/ring-")):
+                continue
+            sector = int(key.rsplit("-", 1)[1])
+            if sector % 2:
+                continue
+            if key.startswith(("dome/glass-", "dome/crown-", "drum/")):
+                next_row = rows[key.rsplit("-", 1)[0] + f"-{sector + 1}"]
+                p = points_of(row)
+                q = points_of(next_row)
+                merged = np.stack((p[0], q[1], q[2], p[3]))
+                outer_face(merged, [0, 1, 2, 3], paint)
+                continue
+        points = points_of(row)
+        if key.startswith("dome/rib-"):
+            for start in (0, 2, 4, 6):
+                midpoint = (points[start] + points[start + 1]) * 0.5
+                relative = points[start:start + 2] - midpoint
+                distance = float(np.linalg.norm(relative[0]))
+                if distance > 0.0:
+                    points[start:start + 2] = midpoint + relative * (max(distance, 0.016 if detail < 2 else 0.026) / distance)
+        if detail == 0 and row["material"] != "clear_glass":
+            for indices in row["faces"]:
+                face(points, indices, paint)
+        else:
+            outer_face(points, row["faces"][0], paint)
+
+
+def add_painted_arch(b: MeshBuilder, detail: int) -> None:
+    centre, z = -2.0, 1.35
+    spring, floor = 1.03, 0.52 if detail == 0 else 0.38
+    inner, outer = 0.48, 0.58
+    inner_rise, outer_rise = 0.43, 0.53
+    z0, z1 = z - 0.075, z + 0.075
+    for side in (-1, 1):
+        x0, x1 = sorted((centre + side * inner, centre + side * outer))
+        b.add_box(x0, floor, z0, x1, spring, z1, WALL_CREAM, STONE_PLINTH)
+    count = (12, 6, 3)[detail]
+    for i in range(count):
+        a, c = math.pi * i / count, math.pi * (i + 1) / count
+        def point(angle: float, radius: float, height: float, depth: float) -> np.ndarray:
+            return np.array([centre + radius * math.cos(angle), spring + height * math.sin(angle), depth])
+        a0, c0 = point(a, outer, outer_rise, z0), point(c, outer, outer_rise, z0)
+        ai0, ci0 = point(a, inner, inner_rise, z0), point(c, inner, inner_rise, z0)
+        a1, c1 = point(a, outer, outer_rise, z1), point(c, outer, outer_rise, z1)
+        ai1, ci1 = point(a, inner, inner_rise, z1), point(c, inner, inner_rise, z1)
+        paint = WALL_CREAM if i % 2 == 0 else srgb_hex("b8ad8c")
+        b.add_quad(a1, c1, ci1, ai1, paint)
+        b.add_quad(ai0, ci0, c0, a0, paint)
+        b.add_quad(a0, c0, c1, a1, WALL_SHADE)
+        b.add_quad(ai1, ci1, ci0, ai0, TIMBER)
+    if detail < 2:
+        b.add_box(centre - 0.12, spring + outer_rise - 0.08, z1, centre + 0.12, spring + outer_rise + 0.08, z1 + 0.018,
+                  srgb_hex("cfd1cd"), srgb_hex("e0e0d9"))
+
+
+def solids() -> list[tuple]:
+    return [hall["box"] for hall in HALLS] + [BASE, UPPER_TERRACE, VERANDA_DECK, BALCONY_DECK, WEST_BALCONY, EAST_GARDEN, WEST_GARDEN, *PARAPETS]
+
+
+def add_openings(b: MeshBuilder, detail: int) -> None:
+    boxes = {hall["name"]: hall["box"] for hall in HALLS}
+    for row in halls.openings(list(HALLS), solids()):
+        halls.add_opening(b, boxes[row["hall"]], row["side"], row["along"], row["floor"], row["storey"], row["door"], detail)
+
+
+def add_veranda(b: MeshBuilder, detail: int) -> None:
+    halls.add_block(b, VERANDA_DECK, STONE_PLINTH, BRIDGE_STONE, sides=("south", "east", "west"))
+    halls.add_block(b, BALCONY_DECK, TIMBER, BRIDGE_STONE * 0.95, sides=("south", "east", "west"), bottom=True)
+    x0, x1 = VERANDA_DECK[0], VERANDA_DECK[3]
+    ceiling = [np.array([x, 2.19, z]) for x, z in ((x0, MAIN_BOX[5]), (x1, MAIN_BOX[5]), (x1, VERANDA_FRONT), (x0, VERANDA_FRONT))]
+    halls.face(b, ceiling, halls.DOWN, TIMBER * 1.15)
+    front = 1.57
+    for i in range(6):
+        x = -1.05 + i * 0.72
+        for low, high in ((0.62, 1.28), (1.42, 2.19)):
+            halls.add_column(b, x, front, low, high, 0.045 if detail == 0 else 0.06, 8, detail == 0)
+    halls.add_railing(b, (-1.05, front), (2.55, front), 1.42, 1.62, detail)
+    if detail == 0:
+        for x in (-1.05, 2.55):
+            halls.add_railing(b, (x, MAIN_BOX[5]), (x, front), 1.42, 1.62, 0)
+        halls.add_ring(b, VERANDA_DECK, 0.57, 0.62, 0.02, BRIDGE_STONE, sides=("south",))
+        halls.add_ring(b, BALCONY_DECK, 1.38, 1.42, 0.025, BRIDGE_STONE, sides=("south",))
+
+
+def add_west_balcony(b: MeshBuilder, detail: int) -> None:
+    halls.add_block(b, WEST_BALCONY, STONE_PLINTH, BRIDGE_STONE, sides=("south", "north", "west"), bottom=True)
+    x, z0, z1 = WEST_BALCONY[0] + 0.03, WEST_BALCONY[2], WEST_BALCONY[5]
+    halls.add_railing(b, (x, z0), (x, z1), WEST_BALCONY[4], 1.43, detail)
+
+
+def add_east_colonnade(b: MeshBuilder, detail: int) -> None:
+    halls.add_block(b, (5.0, 0.36, -0.85, 5.30, 0.60, 0.65), STONE_PLINTH, BRIDGE_STONE, sides=("south", "north", "east"))
+    for z in (-0.75, -0.10, 0.55):
+        halls.add_column(b, 5.2, z, 0.60, 1.68, 0.045 if detail == 0 else 0.06, 8, detail == 0)
+    halls.add_block(b, (5.1, 1.68, -0.85, 5.30, 1.79, 0.65), WALL_CREAM, TIMBER, bottom=True)
+    ceiling = [np.array([x, 1.795, z]) for x, z in ((5.0, -1.45), (5.26, -1.45), (5.26, 1.10), (5.0, 1.10))]
+    halls.face(b, ceiling, halls.DOWN, TIMBER * 1.15)
+
+
+def add_terraces(b: MeshBuilder, detail: int) -> None:
+    x0, y0, z0, x1, y1, z1 = BASE
+    halls.add_block(b, BASE, STONE_PLINTH, GARDEN_GREEN)
+    halls.add_block(b, (-2.6, 0.36, -1.9, 4.9, 0.44, 1.72), STONE_PLINTH, BRIDGE_STONE * 0.96)
+    halls.add_block(b, UPPER_TERRACE, STONE_PLINTH, GARDEN_GREEN)
+    for bed in (EAST_GARDEN, WEST_GARDEN):
+        halls.add_block(b, bed, STONE_PLINTH, GARDEN_GREEN)
+    for wall in PARAPETS:
+        halls.add_block(b, wall, STONE_PLINTH, BRIDGE_STONE)
+    halls.add_block(b, (-2.48, 0.52, 0.95, -1.52, 0.54, 1.72), STONE_PLINTH, BRIDGE_STONE)
+    for step in ((-2.48, 0.36, 1.79, -1.52, 0.46, 1.85), (-2.48, 0.36, 1.72, -1.52, 0.49, 1.79)):
+        halls.add_block(b, step, STONE_PLINTH, BRIDGE_STONE)
+    halls.add_stair(b, -2.0, -0.70, -2.06, -1.92, 0.36, 1.15, 8 if detail == 0 else 4)
+    if detail:
+        return
+    halls.add_ring(b, BASE, y1 - 0.05, y1, 0.03, BRIDGE_STONE)
+    halls.add_ring(b, UPPER_TERRACE, 1.09, 1.15, 0.03, BRIDGE_STONE, sides=("north", "east", "west"))
+    halls.add_ring(b, BASE, 0.0, 0.06, 0.03, STONE_PLINTH * 0.92, under=False)
+    for wall in PARAPETS:
+        halls.add_ring(b, wall, wall[4] - 0.04, wall[4], 0.02, BRIDGE_STONE)
+    for i in range(6):
+        x = -1.05 + i * 1.22
+        halls.add_block(b, (x - 0.07, y0, z1, x + 0.07, y1 - 0.05, z1 + 0.05), STONE_PLINTH * 1.04, BRIDGE_STONE, sides=("south", "east", "west"), lid=False)
+        halls.add_block(b, (x - 0.08, 0.56, 1.76, x + 0.08, 0.66, 1.94), STONE_PLINTH * 1.04, BRIDGE_STONE)
+    for i in range(4):
+        x = -0.25 + i * 1.0
+        halls.add_block(b, (x - 0.08, 0.0, UPPER_TERRACE[2] - 0.06, x + 0.08, 1.09, UPPER_TERRACE[2]), STONE_PLINTH * 1.04, sides=("north", "east", "west"), lid=False)
+    for x in (UPPER_TERRACE[0] + 0.04, UPPER_TERRACE[3] - 0.04):
+        halls.add_railing(b, (x, UPPER_TERRACE[2] + 0.05), (x, -2.10), 1.15, 1.29, 0)
+
+
+def add_garden(b: MeshBuilder, detail: int) -> None:
+    for hedge in HEDGES:
+        halls.add_hedge(b, hedge, detail)
+    for tree in TREES:
+        halls.add_tree(b, tree, detail)
+    if detail == 0:
+        for i, (x, y, z) in enumerate(SHRUBS):
+            rng = random.Random("rivendell-shrub|%d" % i)
+            halls.blob(b, np.array([x, y + 0.055, z]), (0.10, 0.09, 0.09), halls.GOLD if i % 3 == 1 else IVY_GREEN * 1.1, rng, 7, 4, 0.12)
+
+
+def build_near(detail: int) -> MeshBuilder:
+    b = MeshBuilder()
+    for part in PARTS.values():
+        part(b, detail)
+    return b
+
+
+def add_wings(b: MeshBuilder, detail: int) -> None:
+    for hall in HALLS:
+        halls.add_hall(b, hall, detail)
+        if hall["name"] != "main":
+            halls.add_roof(b, hall["roof"], detail)
+
+
+def add_span(b: MeshBuilder, detail: int) -> None:
+    halls.add_bridge(b, BRIDGE, (28, 16)[detail], detail)
+
+
+PARTS = {
+    "terraces": add_terraces, "walls and wing roofs": add_wings, "main roofs": add_main_house_roofs, "openings": add_openings, "veranda": add_veranda,
+    "west balcony": add_west_balcony, "east colonnade": add_east_colonnade, "observatory": add_observatory, "painted arch": add_painted_arch,
+    "bridge": add_span, "garden and trees": add_garden,
+}
 
 
 def build_lod0() -> MeshBuilder:
-    b = MeshBuilder()
-
-    b.add_box(-3.0, 0.0, -2.1, 5.3, 0.36, 2.0, STONE_PLINTH, GARDEN_GREEN)
-    b.add_box(-2.9, 0.36, 1.72, 5.2, 0.56, 1.98, STONE_PLINTH, BRIDGE_STONE)
-    b.add_box(-2.6, 0.36, -1.9, 4.9, 0.44, 1.72, STONE_PLINTH, BRIDGE_STONE * 0.96)
-    b.add_box(2.5, 0.36, 1.15, 5.1, 0.54, 1.72, STONE_PLINTH, GARDEN_GREEN)
-    b.add_box(-2.85, 0.36, 0.95, -1.05, 0.52, 1.72, STONE_PLINTH, GARDEN_GREEN)
-
-    b.add_box(-1.15, 0.44, -1.65, 2.65, 2.25, 0.95, WALL_CREAM, WALL_SHADE)
-    b.add_box(-1.22, 1.32, -1.70, 2.72, 1.44, 1.00, TIMBER, TIMBER)
-    b.add_box(-1.22, 2.15, -1.70, 2.72, 2.27, 1.00, TIMBER, TIMBER)
-    add_windows(b, -1.0, 2.5, 0.95, 0.68, 1.18, 5, True)
-    add_windows(b, -1.0, 2.5, 0.95, 1.56, 2.04, 5, True)
-    add_windows(b, -1.0, 2.5, -1.65, 1.56, 2.02, 4, False)
-
-    b.add_box(-1.15, 0.44, 0.95, 2.65, 0.62, 1.68, STONE_PLINTH, BRIDGE_STONE)
-    b.add_box(-1.15, 1.28, 0.95, 2.65, 1.42, 1.66, TIMBER, BRIDGE_STONE * 0.95)
-    b.add_box(-1.15, 1.42, 1.56, 2.65, 1.62, 1.66, WALL_CREAM, TIMBER)
-    for i in range(6):
-        px = -1.05 + i * (3.60 / 5.0)
-        b.add_box(px - 0.07, 0.62, 1.50, px + 0.07, 1.28, 1.64, WALL_CREAM, WALL_CREAM)
-        b.add_box(px - 0.06, 1.42, 1.51, px + 0.06, 2.16, 1.63, WALL_CREAM, WALL_CREAM)
-    b.add_elven_roof(-1.15, -1.65, 2.65, 1.66, 2.22, 3.85, 0.42, ROOF_TILE, ROOF_RIDGE, True, True)
-
-    b.add_box(2.50, 0.44, -1.45, 5.00, 1.85, 1.10, WALL_CREAM * 0.98, WALL_SHADE)
-    b.add_box(2.46, 1.18, -1.49, 5.04, 1.28, 1.14, TIMBER, TIMBER)
-    add_windows(b, 2.65, 4.85, 1.10, 0.65, 1.06, 3, True)
-    add_windows(b, 2.65, 4.85, 1.10, 1.38, 1.74, 3, True)
-    b.add_box(4.95, 0.44, -0.85, 5.30, 0.60, 0.65, STONE_PLINTH, BRIDGE_STONE)
-    for pz in (-0.75, -0.10, 0.55):
-        b.add_box(5.14, 0.60, pz - 0.06, 5.26, 1.68, pz + 0.06, WALL_CREAM, WALL_CREAM)
-    b.add_elven_roof(2.50, -1.45, 5.26, 1.10, 1.82, 3.05, 0.34, ROOF_DARK, ROOF_TILE, False, True)
-
-    b.add_box(-2.85, 0.44, -1.40, -1.05, 1.80, 0.92, WALL_CREAM * 0.98, WALL_SHADE)
-    b.add_box(-2.89, 1.15, -1.44, -1.01, 1.25, 0.96, TIMBER, TIMBER)
-    add_windows(b, -2.70, -1.20, 0.92, 0.65, 1.04, 2, True)
-    add_windows(b, -2.70, -1.20, 0.92, 1.35, 1.70, 2, True)
-    b.add_elven_roof(-2.85, -1.40, -1.05, 0.92, 1.78, 2.95, 0.34, ROOF_TILE * 0.96, ROOF_RIDGE, False, True)
-
-    b.add_box(-0.70, 0.36, -3.35, 3.25, 1.15, -1.55, STONE_PLINTH, GARDEN_GREEN)
-    b.add_box(-0.35, 1.15, -3.15, 2.15, 2.45, -1.65, WALL_CREAM, WALL_SHADE)
-    add_windows(b, -0.20, 2.00, -1.65, 1.40, 1.95, 3, True)
-    b.add_elven_roof(-0.35, -3.15, 2.15, -1.65, 2.42, 3.55, 0.32, ROOF_TILE, ROOF_RIDGE, True, True)
-    b.add_box(2.25, 1.15, -2.95, 3.15, 2.05, -1.75, WALL_CREAM * 0.97, WALL_SHADE)
-    b.add_elven_roof(2.25, -2.95, 3.15, -1.75, 2.02, 2.88, 0.24, ROOF_DARK, ROOF_TILE, True, False)
-
-    b.add_bridge(-2.00, 0.44, 1.85, 11.55, 0.42, 1.25, 0.36, 0.92, 14)
-
-    for tx, ty, tz, r, h, c in (
-        (-2.65, 0.44, -2.05, 0.48, 1.45, TREE_DARK),
-        (-1.45, 0.85, -2.85, 0.55, 1.65, IVY_GREEN),
-        (3.65, 0.85, -2.45, 0.52, 1.55, TREE_DARK),
-        (4.65, 0.55, -2.05, 0.48, 1.35, IVY_GREEN),
-        (4.55, 0.54, 1.45, 0.38, 0.95, GARDEN_GREEN),
-        (-2.55, 0.52, 1.35, 0.36, 0.85, GARDEN_GREEN),
-        (-0.85, 0.85, -3.15, 0.45, 1.35, TREE_DARK),
-    ):
-        b.add_tree_tuft(tx, ty, tz, r, h, c, 6)
-
-    return b
+    return build_near(0)
 
 
 def build_lod1() -> MeshBuilder:
-    b = MeshBuilder()
-    b.add_box(-3.0, 0.0, -2.1, 5.3, 0.38, 2.0, STONE_PLINTH, GARDEN_GREEN)
-    b.add_box(-1.15, 0.38, -1.65, 2.65, 2.25, 1.55, WALL_CREAM, WALL_SHADE)
-    b.add_elven_roof(-1.15, -1.65, 2.65, 1.55, 2.22, 3.85, 0.40, ROOF_TILE, ROOF_RIDGE, True, True)
-    b.add_box(2.50, 0.38, -1.45, 5.15, 1.85, 1.10, WALL_CREAM * 0.98, WALL_SHADE)
-    b.add_elven_roof(2.50, -1.45, 5.15, 1.10, 1.82, 3.05, 0.32, ROOF_DARK, ROOF_TILE, False, False)
-    b.add_box(-2.85, 0.38, -1.40, -1.05, 1.80, 0.92, WALL_CREAM * 0.98, WALL_SHADE)
-    b.add_elven_roof(-2.85, -1.40, -1.05, 0.92, 1.78, 2.95, 0.32, ROOF_TILE * 0.96, ROOF_RIDGE, False, False)
-    b.add_box(-0.70, 0.36, -3.35, 3.25, 1.15, -1.55, STONE_PLINTH, GARDEN_GREEN)
-    b.add_box(-0.35, 1.15, -3.15, 2.15, 2.45, -1.65, WALL_CREAM, WALL_SHADE)
-    b.add_elven_roof(-0.35, -3.15, 2.15, -1.65, 2.42, 3.55, 0.30, ROOF_TILE, ROOF_RIDGE, True, False)
-    b.add_bridge(-2.00, 0.44, 1.85, 11.55, 0.42, 1.25, 0.36, 0.92, 8)
-    for tx, ty, tz, r, h, c in (
-        (-2.65, 0.44, -2.05, 0.48, 1.45, TREE_DARK),
-        (-1.45, 0.85, -2.85, 0.55, 1.65, IVY_GREEN),
-        (3.65, 0.85, -2.45, 0.52, 1.55, TREE_DARK),
-    ):
-        b.add_tree_tuft(tx, ty, tz, r, h, c, 5)
-    return b
+    return build_near(1)
 
 
 def build_lod2() -> MeshBuilder:
     b = MeshBuilder()
-    b.add_box(-3.0, 0.0, -2.1, 5.3, 0.38, 2.0, STONE_PLINTH, GARDEN_GREEN)
-    b.add_box(-1.15, 0.38, -1.65, 2.65, 2.25, 1.55, WALL_CREAM, WALL_SHADE)
-    b.add_elven_roof(-1.15, -1.65, 2.65, 1.55, 2.22, 3.85, 0.38, ROOF_TILE, ROOF_RIDGE, True, False)
-    b.add_box(2.50, 0.38, -1.45, 5.15, 1.85, 1.10, WALL_CREAM, WALL_SHADE)
-    b.add_elven_roof(2.50, -1.45, 5.15, 1.10, 1.82, 3.05, 0.30, ROOF_DARK, ROOF_TILE, False, False)
-    b.add_box(-2.85, 0.38, -1.40, -1.05, 1.80, 0.92, WALL_CREAM, WALL_SHADE)
-    b.add_elven_roof(-2.85, -1.40, -1.05, 0.92, 1.78, 2.95, 0.30, ROOF_TILE, ROOF_RIDGE, False, False)
-    b.add_box(-0.35, 0.38, -3.15, 2.15, 2.45, -1.65, WALL_CREAM, ROOF_TILE)
-    b.add_bridge(-2.00, 0.44, 1.85, 11.55, 0.42, 1.25, 0.36, 0.92, 5)
+    halls.add_block(b, BASE, STONE_PLINTH, GARDEN_GREEN)
+    halls.add_block(b, UPPER_TERRACE, STONE_PLINTH, GARDEN_GREEN, sides=("north", "east", "west"))
+    seen = {"main": ("south", "north", "east", "west"), "east wing": ("south", "north", "east"), "west wing": ("south", "north", "west"), "north hall": ("north", "east", "west")}
+    for hall in HALLS:
+        if hall["name"] not in seen:
+            continue
+        x0, _, z0, x1, y1, z1 = hall["box"]
+        front = 1.55 if hall["name"] == "main" else z1
+        halls.add_block(b, (x0, UPPER_TERRACE[4] if hall["name"] == "north hall" else BASE[4], z0, x1, y1, front), FAR_WALL, sides=seen[hall["name"]], lid=False)
+        if hall["name"] != "main":
+            halls.add_far_roof(b, hall["roof"])
+    add_main_house_roofs(b, 2)
+    add_observatory(b, 2)
+    halls.add_bridge(b, BRIDGE, 5, 2)
+    for tree in FAR_TREES:
+        halls.add_far_tree(b, tree)
+    add_painted_arch(b, 2)
     return b
 
 

@@ -326,6 +326,12 @@ def pictured(name, pixels, folder, colours="sRGB"):
     return loaded
 
 
+def modelled(build, name, sheet):
+    part = Gate(name, sheet, False)
+    build[name][0](part)
+    return part
+
+
 def write(name, sheet, folder, out, build):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stone = pictured("stone", sheet.pixels, folder)

@@ -1,0 +1,66 @@
+{
+	"name": "rivendell-south-descent",
+	"who": "the user, 2026-12-27, MAPEDIT.1567: \"This rooms may be placed not above each other, but with a shift 1s each time, so that they build a sort of ladder going upwards, up the valley, which is also misisng btw!\"",
+	"note": "One cell south per ascent from 7997 and 7998. Retain the bridge plan sizes, portal destinations, room-keyed growth and storeys. The five superseded local lines are in rivendell_plan_6_bridge_over_its_water.json.",
+	"rooms": [
+		{
+			"room": "map:7995",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-34.0,
+				-1.0
+			],
+			"evidence": "7995 centre (388, -33, -1) -> (388, -34, -1). Keep the steep trail between the river bank at 7997 and the top at 7996. The cliff to the east stays closed. Undo: drop this line and restore its bridge plan local line."
+		},
+		{
+			"room": "map:7996",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-35.0,
+				0.0
+			],
+			"evidence": "7996 centre (388, -33, 0) -> (388, -35, 0). Place the high end of the steep trail south of 7995, with the approach from 7492 on its south side. Undo: drop this line and restore its bridge plan local line."
+		},
+		{
+			"room": "map:7994",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-34.0,
+				-1.0
+			],
+			"evidence": "7994 centre (389, -33, -1) -> (389, -34, -1). Descend north through oak and beech to the junction at 7998. Keep the traverse east to 7993 level. Undo: drop this line and restore its bridge plan local line."
+		},
+		{
+			"room": "map:7993",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-34.0,
+				-1.0
+			],
+			"evidence": "7993 centre (390, -33, -1) -> (390, -34, -1). Cross the wooded slope west to 7994 and climb south through the pines to 17786. Undo: drop this line and restore its bridge plan local line."
+		},
+		{
+			"room": "map:17786",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-35.0,
+				0.0
+			],
+			"evidence": "17786 centre (390, -33, 0) -> (390, -35, 0). Put the overlook south of 7993. Keep the approaches from 7491 and 7488 to the south and east. Undo: drop this line and restore its bridge plan local line."
+		}
+	],
+	"watch": [
+		7997,
+		7998,
+		8035,
+		7988,
+		7492,
+		7491,
+		7488
+	]
+}

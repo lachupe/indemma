@@ -46,7 +46,7 @@ static func dump(site: DressingSite, placed: Dictionary) -> Dictionary:
 			var row: Dictionary = out.to_p(0, 0)
 			row["kind"] = kind_name(site.kit_word(), plan, out.kind)
 			rows.append(row)
-	return {"stamp": site.stamp(), "models": models, "marks": marks_of(site), "rows": rows}
+	return {"models": models, "marks": marks_of(site), "rows": rows}
 
 static func read(record: Dictionary, groups: Array, kinds: Array, kit: String) -> Dictionary:
 	var plans: Dictionary = {}

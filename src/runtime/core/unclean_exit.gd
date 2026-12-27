@@ -41,7 +41,14 @@ static func mark(state: String, why: String, path: String = PATH) -> void:
 
 
 static func clear(path: String = PATH) -> void:
-	IoQueue.in_order(_remove_own.bind(path), path)
+	var marker: Dictionary = read(path)
+	if TypedRead.int_val(marker.get("pid", 0)) != OS.get_process_id():
+		return
+	var earlier: Dictionary = TypedRead.dict_of(marker.get(EARLIER, {}))
+	if earlier.is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	else:
+		_write(path, earlier)
 
 
 static func state_of(path: String = PATH) -> String:
@@ -50,9 +57,9 @@ static func state_of(path: String = PATH) -> String:
 
 
 static func read(path: String = PATH) -> Dictionary:
-	if not IoQueue.has_file(path):
+	if not FileAccess.file_exists(path):
 		return {}
-	return TypedRead.dict_of(IoQueue.read_json(path))
+	return TypedRead.dict_of(JsonFile.read_quiet(path))
 
 
 static func left(alive: Callable, path: String = PATH) -> Dictionary:
@@ -82,18 +89,5 @@ static func words(marker: Dictionary) -> String:
 	return "ended without closing (stopped by the system, out of memory, or a power cut)"
 
 
-static func _remove_own(path: String) -> void:
-	if not FileAccess.file_exists(path):
-		return
-	var marker: Dictionary = TypedRead.dict_of(JsonFile.read_quiet(path))
-	if TypedRead.int_val(marker.get("pid", 0)) != OS.get_process_id():
-		return
-	var earlier: Dictionary = TypedRead.dict_of(marker.get(EARLIER, {}))
-	if earlier.is_empty():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	else:
-		IoQueue.write_replace(path, JsonFile.text(earlier, JsonFile.Style.TAB))
-
-
 static func _write(path: String, marker: Dictionary) -> void:
-	IoQueue.replace(path, JsonFile.text(marker, JsonFile.Style.TAB))
+	IoQueue.write_replace(path, JsonFile.text(marker, JsonFile.Style.TAB), TypedRead.text(marker, "state") != STALLED)

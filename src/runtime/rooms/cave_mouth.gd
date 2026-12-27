@@ -128,6 +128,9 @@ static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	var row: Variant = (rows as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))]) if rows is Dictionary else null
 	return row if row is Dictionary else {}
 
+static func worded(catalogue: MapCatalogue, record: Dictionary) -> bool:
+	return str(record.get("icon", "")) == "cave" and str(LOOK_OF_WORD.get(str(drawn_of(catalogue, record).get("drawn", "")), NONE)) != NONE
+
 ## What the mouth of the way into the cave `record` at `way` is drawn as, and where: the READER of the bake's word (drawn_of(); MAPEDIT.1314:
 ## a chain of yes/no tests in the game whose unmatched end drew nothing left Tharbad's 11595 N, under its bridge and in its town, without
 ## a mouth). {"look": one of LOOKS, "why": a `none`'s reason, "sill": a bank way's sill over the river (BankMouth.SILL, else 0),

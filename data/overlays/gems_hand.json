@@ -387,13 +387,14 @@
 			"id": "gem.fornost-town",
 			"socket": "land",
 			"gem": "instance_front",
-			"model": "composed:fornost-town",
+			"model": "building:fornost-small",
+			"piece": "fornost_small",
 			"space": "space:fornost-erain",
 			"rooms": {
 				"mume:1685212": "away"
 			},
 			"cells": [[218, -28]],
-			"turn": 180,
+			"turn": 0,
 			"size": [15.0, 15.0],
 			"base": "pad",
 			"level": "way",
@@ -402,14 +403,9 @@
 			"replaces": [
 				"sides"
 			],
-			"curtain": {"kit": "numenorean-ashlar", "height": 4.5, "towers": ["ne", "nw"], "tower_height": 6.5, "gate": true, "gate_scale": 1.0},
 			"parts": [
-				{"piece": "fornost_square_well", "at": [2.4, 3.3], "turn": 0, "scale": 0.55},
-				{"piece": "fornost_barracks_roofless", "at": [4.1, -3.3], "turn": 90, "scale": 0.5},
-				{"piece": "fr1128_house_roofless", "at": [-3.8, 3.8], "turn": 0, "scale": 0.6},
-				{"piece": "fr1128_house_roofless", "at": [-4.0, -1.0], "turn": 90, "scale": 0.6},
-				{"piece": "fr1128_house_roofless", "at": [-0.8, -5.0], "turn": 180, "scale": 0.6},
-				{"piece": "amonsul_fallen_blocks", "at": [0.6, -1.4], "turn": 40, "scale": 0.35}
+				{"piece": "opening_door_leaf_studded_gate", "at": [-0.2388, -7.05], "turn": 180, "scale": 0.27},
+				{"piece": "opening_door_leaf_studded_gate", "at": [0.2388, -7.05], "turn": 0, "scale": 0.27}
 			],
 			"exits": [
 				{
@@ -421,7 +417,7 @@
 					"main": true
 				}
 			],
-			"reason": "The walled town of Fornost on its own cell north of Before the Gates 3373 (the user, 2026-11-23: two separate gems on the real land, in place of the study's one model), built from parts (the user, 2026-11-24: big places from parts; the parts replace the single town model f1123_fornost_town, which stays installed for another place): the pale Arnor wall kit round the cell, 4.5 m high, two corner towers either side of the front and the kit's arched gate on the line of 3373's road, shut with its iron-banded double gate (\"iron-clad and looks extremely massive\", 3855; the portcullis is not drawn: it is \"usually raised in times of peace\"); inside, the square with the well \"which apparently still serves its purpose\" (At the Well 3890) just within the gate, the roofless barracks of the Royal Guard (\"The roof has fallen in\", The Old Barracks 3999) to the east, and the citadel at the back, \"the even taller tower\" (3851), the tallest thing in the town. The gate faces south onto 3373 (turn 180: the front, north at turn 0, turned south); that way is HIDDEN on the map, so it opens only once found. The Decaying Waystation keeps its own cell to the west. MAPEDIT.1107 step 2 (the user, 2026-11-28: \"old castle is in western room, close to the fornost city, but not inside\"; ADR 0155): the citadel part is gone from the town; the citadel the town's rooms see (3851 \"On its top lies the even taller tower of the citadel\", 3862 \"the high cliff on which the old castle of Fornost is situated\") is the Old Castle on its hill west of the town, gem.fornost-old-castle. Undo: put the part {\"piece\": \"fornost_citadel\", \"at\": [-2.4, -2.3], \"turn\": 0, \"scale\": 0.45} back first in `parts`. Round 2 (the user, 2026-11-29: \"fornost itself is still rather empty\"): three roofless pale Dunedain houses (fr1128_house_roofless at 0.6) and fallen blocks fill the town round its square and barracks.",
+			"reason": "Fornost Erain town on its own cell north of Before the Gates 3373 (ADR 0496). The miniature gathers its actual Fornost crowns and fractional-cell plot houses, paved streets, the well (3890), the glade and tower on Arnor Lane, the wall walks on the south and the three stated towers. The hand ring course places the west palisade and cliff opening, stepped east wall and north wall. The two leaves of the main south gate remain the studded iron-banded doors of 3373 north, hung by the existing Fornost gate binding. The town outside is the single-draw fornost_small model at turn 0, with three authored LODs. The ruins west of the palisade and the separate Old Castle with the citadel on its rock hill keep their own icons; room 3999 belongs to the castle frame. FEAT.633.",
 			"author": "the user",
 			"made": "2026-11-23",
 			"request": "FIX.308"
@@ -513,7 +509,7 @@
 			"id": "gem.tharbad",
 			"socket": "land",
 			"gem": "instance_front",
-			"model": "composed:tharbad",
+			"model": "building:tharbad-small",
 			"space": "space:tharbad",
 			"rooms": {"mume:1258012": "away"},
 			"cells": [[247, -173], [248, -173]],
@@ -529,35 +525,21 @@
 			"waterway": {"inlet": "mume:1593807", "outlet": "mume:2819588", "width": 5.2,
 				"path": [[24, 24], [16, 24], [6.5, 24], [6.5, 19], [11, 16], [12, 13], [12, 10], [5, 8.65], [-3, 7.35], [-7, 4], [-7, 1], [-7, -9], [-5, -14], [-5, -18], [-8, -24]],
 				"openings": [
-					{"vertex": 1, "side": "east", "crown": 3.5, "portal": "mume:1593807"},
-					{"vertex": 10, "side": "south", "crown": 2.7}
+					{"vertex": 1, "side": "east", "crown": 3.5, "portal": "mume:1593807", "wall": {"at": [15.764, 24], "half": 2.6, "frame": 3.6, "depth": 2.072, "top": 4.0}},
+					{"vertex": 10, "side": "south", "crown": 2.7, "wall": {"at": [-7, 1.036], "half": 2.6, "frame": 3.6, "depth": 2.072, "top": 4.0}}
 				]},
-			"curtain": {"kit": "grey-castle", "height": 4.0, "tower_height": 6.0, "gate": false, "broken": 0.25,
-				"ring": {
-					"outline": [[-15, 16], [0, 16], [0, 28.94], [13, 28.94], [13, 31.4], [16.8, 31.4], [16.8, 0], [-15, 0]],
-					"towers": [[0, "north"], [5, "north"]],
-					"closed": [[0, 20, 10, 28]]
-				}},
 			"parts": [
-				{"piece": "mapedits_c_tharbad_gate_tower", "at": [-8, 13.18], "turn": 0, "scale": 0.235},
-				{"piece": "mapedits_c_tharbad_gate_tower", "at": [8, 2.82], "turn": 180, "scale": 0.235},
-				{"piece": "mapedit_models_numenorean_tower_ruined_shell", "at": [5.8, 13.5], "turn": 0, "scale": 0.4},
-				{"piece": "mapedit_models_dunedain_mansion_worn", "at": [1.4, 12.7], "turn": 180, "scale": 0.33},
-				{"piece": "single_footbridge_stone", "at": [1.3, 8.1], "turn": 90, "scale": 3.5},
-				{"piece": "ks2_fountain_grey_stone_town", "at": [-1.4, 3.85], "turn": 0, "scale": 0.48},
-				{"piece": "mapedit_models_ruined_village_street_mannish", "at": [-11.2, -2.6], "turn": 0, "scale": 0.32},
-				{"piece": "urgent_town_house_bree_row", "at": [-2.3, -4], "turn": 90, "scale": 0.34},
-				{"piece": "urgent_town_house_bree_row", "at": [-2.7, -7.6], "turn": 90, "scale": 0.27},
 				{"piece": "singles_c_wooden_pier", "at": [-8.9, -5.9], "turn": 0, "scale": 1.3, "over_water": -0.5}
 			],
 			"exits": [
 				{"key": "11214 south", "side": "N", "way": "gate", "size": "large", "leaf": "double", "main": true, "at": -8.0},
 				{"key": "11603 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "at": 8.0, "road": true}
 			],
-			"reason": "MAPEDIT.1505, user 2026-12-21. Keep the two land gates on the upper row. One closed ring of wall stands round the two north cells; the southwest cell is an open quay with no wall. The river comes from 11846 through an open, dark arch in the east wall, passes under the sentry house 93651 (\"should flow literally under the house\"), leaves through a plain arch in the south wall and returns to the pool 11262 around the quay. No iron grille stands outside: the gates are at 11591 and 11599. The southeast notch belongs to the raised road 11603. Leave 11845 beside the causeway. Keep the Nen Kalthar west of town. Undo by restoring the rectangular frontage.",
+			"reason": "MAPEDIT.1505, user 2026-12-21. Keep the two land gates on the upper row. One closed ring of wall stands round the two north cells; the southwest cell is an open quay with no wall. The river comes from 11846 through an open, dark arch in the east wall, passes under the sentry house 93651 (\"should flow literally under the house\"), leaves through a plain arch in the south wall and returns to the pool 11262 around the quay. No iron grille stands outside: the gates are at 11591 and 11599. The southeast notch belongs to the raised road 11603. Leave 11845 beside the causeway. Keep the Nen Kalthar west of town. Undo by restoring the rectangular frontage. FEAT.633, 2026-12-26: town silhouette, gatehouses, ring, stone bridge, timber crossing and stone buildings rebuilt in one LOD mesh from its mapped buildings; the sentry and pier are separate world-owned structures and the two water arches retain their live channel levels.",
 			"author": "the user",
 			"made": "2026-11-28",
-			"request": "ADR 0154"
+			"request": "ADR 0154",
+			"piece": "tharbad_small"
 		},
 		{
 			"id": "gem.minhiriath-castle",
@@ -591,7 +573,8 @@
 			"id": "gem.bree",
 			"socket": "land",
 			"gem": "instance_front",
-			"model": "composed:bree",
+			"model": "building:bree-small",
+			"piece": "bree_small",
 			"space": "space:bree",
 			"rooms": {"mume:15286448": "away"},
 			"cells": [[213, -78]],
@@ -602,18 +585,16 @@
 			"height_class": "city",
 			"share": "auto",
 			"replaces": ["sides"],
-			"enclosure": {"kind": "hedge", "inset": 1.5, "height": 1.05, "gate_width": 2.4, "open": []},
-			"ditch": {"width": 1.2, "depth": 2.2, "gaps": [["west", -3.0, 3.0]]},
+			"enclosure": {"kind": "hedge", "inset": 1.5, "height": 1.05, "gate_width": 2.4, "open": [["north", -7.5, 7.5]]},
+			"ditch": {"side": ["west", "south", "east"], "width": 1.2, "depth": 0.13, "gaps": [["west", -3.0, 3.0], ["east", -3.0, 3.0]]},
 			"parts": [
-				{"piece": "single_footbridge_stone", "at": [7.0, 0.0], "turn": 0, "scale": 2.0},
 				{"piece": "entrance_timber_gatehouse", "at": [-5.0, 0.0], "turn": 90, "scale": 1.2}
 			],
-			"settlement": true,
 			"exits": [
 				{"key": "117097 east", "side": "W", "way": "gate", "size": "large", "leaf": "double", "at": 0.0},
 				{"key": "117063 west", "side": "E", "way": "opening", "size": "large", "leaf": "none", "main": true, "at": 0.0}
 			],
-			"reason": "MAPEDIT.1477 (the user: \"you still have two room, old and new icons and the grey basement underneath new miniature\"; \"I bet the idea was that they live in the bree-hill, not some small bump\"): the town inside the hedge is Bree itself (`settlement`): SmallTown draws the crowns of its real houses at their rooms' places and heights, the hill between them as turf, its roads and its hillside homes; no house model stands beside it. The hedge is 1.05 high (`enclosure.height`), a little over a house of the small town (0.8), so that the town is seen over it; at 2.2 it hid the town from both roads. The gatehouse stands in the hedge line, 1.2, the footbridge spans the ditch from lip to lip, 2.0, both openings 2.4. Undo: drop `settlement` and `height`, put the five house parts back, the gatehouse at -5.3, 3.0 and `gate_width` 6. The older notes below tell of the parts it replaced. MAPEDIT.1493 (the user, \"Where is the dike, though?\"): the dike before this picture is the town's own, its sides those of space:bree's `earthworks` in layout_hand.json; whole in the west where the Road reaches the West-gate, bridged in the east (117068: the humpback bridge spans the dike). Undo: give `ditch` its side west, south and east, width 1.2, depth 1.4 and the east gap back, and drop the footbridge. The hedge stands on the dike's inner lip, which the bake finds from `ditch`; `inset` places it on the north, where no dike runs. Bree (space:bree, 195 rooms, an instance) drawn from outside as a composed icon on its cell (213,-78) between its two ways in, the Old East Road 117097 on the west and 117063 on the east (the user, 2026-11-29, Bree on its hill: the lore's edge is \"a deep dike with a thick hedge on the inner side\", more than half a circle round the town from the hill and back to it, the hill closing the north-east; the Road crossing it at the West-gate; houses on the hill's west flank looking west). Parts instead of the single hand model Bree_Village.glb (the user OK'd retiring it on 2026-11-29; ADR 0151: the land fits the model): the dike (`ditch`, west, south and east, left whole where the two roads cross it) with the hedge (`enclosure` kind hedge) on its inner side, open on the north and the north-east where Bree-hill (LH.5) closes the town (round 12, the user, 2026-12-01, of the east side: \"Why doesn't east gate of bree have the dike or this brush wall?\", the hedge now runs on both sides of the east road's opening; undo: put [\"east\", 2.0, 7.5] back in `enclosure.open`. Round 13 (the user, 2026-12-01, on the round 12 pictures: \"Better, but looks quite open still. Northern part too\"): the north span closed too, the hedge whole round the town but at its two gates, the hill notwithstanding; undo: put [\"north\", 1.5, 7.5] back in `enclosure.open`. The dike is a land cut finer than the land's grid and does not show yet: one drawn hedge-and-dike body is its own ticket); the timber gatehouse of the West-gate (117095: \"set shallow in a tall timber wall\") on the Road's west mouth, the east road coming round the hill's foot with no gate (117064 \"Old East Road\"); inside, Bree's own stone house rows along the north and east half looking south and west (urgent_town_house_bree_row, \"the town clings to Bree-hill\"), the Prancing Pony by the east road where it bends (STAND-IN: a larger Bree house row at 0.46; bree-prancing-pony* is kept in keep/meshy but not installed), a thatched long house and a timbered house on the south and west. The bed stands at the road's floor (`level` way) and fills 15 of the cell's 16 units, so nothing stands in the middle third of 117097 or 117063 (ADR 0158). FIX.308 round 10 (the user, 2026-12-01, asked whether the rooms round the summit should climb with the hill or take more free land: \"I'd say let the houses climb a bit\"; then, asked which houses: \"Outside houses step\"): the three houses on the town's north edge stand a little over the bed, on their own footing (round 11, the user, 2026-12-01, of the stone terrace block first drawn under them: \"Better without this thing then with it\"; then \"Lower the houses\"): the timbered house in the north-west 0.2, the Bree row on the north 0.3, the Bree row in the north-east 0.4 (a part's `rise`, GemLeaves.part_spot()); the gates, the road and the south houses keep the road level. Undo of round 10: drop the three `rise` keys. Undo: drop this row and put \"model\": \"res://assets/town/meshy-mannish/Bree_Village.glb\" back on space:bree in layout_hand.json.",
+			"reason": "MAPEDIT.1477, MAPEDIT.1493, MAPEDIT.1533 and the user, 2026-12-25: Yes to Bree as the hillside town with houses climbing the hill and a shallow half-circle dike. The small town is the prebuilt display of its own crowns, with the ground rising continuously north out of the hedge. The north is open to Bree-hill (LH.5), while west, south and east keep a thick hedge on the inner lip of the earth ditch. The ditch is 0.13 deep (real 3.6 at scale 0.025 with 1.4 steepening) and 1.2 wide to hold on the fine terrain grid. Both road crossings leave the dike bed whole; the west gatehouse stays at its accepted size and position. The east entrance has no bridge: the humpback bridge belongs to 117068. The town stands at the road floor, with the bed on cell (213,-78) and its northern houses continuing onto the actual hillside. Undo: restore the composed model and settlement flag, old enclosure, ditch and footbridge from the preceding revision.",
 			"author": "the user",
 			"made": "2026-11-29",
 			"request": "FIX.308"
@@ -652,7 +633,7 @@
 			],
 			"parts": [],
 			"exits": [],
-			"reason": "Pre-built single-draw Rivendell miniature (rivendell_small, tools/house_lab/rivendell_small.py, 3 authored LODs, 1026/250/112 tris) replacing the four un-LODed parts (25611 tris) and fixing the floating west stair and short midair bridge on the valley shelf (386,-76) at level 14.0. MAPEDIT.903 / FIX.308 step 2 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; \"lets first try to place some parts and see how it works out\"; ADR 0171): Rivendell from outside is the Last Homely House on a shelf of the north bank, in the vale cell (386,-76) between the Roaring Waterfall 7136 east of it and the Rapids 6969 west (the study, mume3d-knowledge readings/rivendell-2026-11-29: the world's \"wide bowl-shaped valley ... westward\" of the falls, 7058; the House \"atop the steep bank\" north of the river, 8036; balconies \"facing south over the river\"). The bed is a narrow shelf (13 x 4) on the cell's north side, offset 5.5 north so the Bruinen's channel from the falls to the rapids (LM.rivendell-falls) runs south of it, at level 14.0: about 4 over the pool (6969 at 9.8) and 8 under the north rim (119699 High Moor 22.0, HS.60), the walls of the gorge above and below it. Parts, installed models only: the House (town_rivendell_house, the town pack's Rivendell_House.glb, 7 m wide, its front south), two weathered stone flights either side of it climbing north toward the rim (the hidden paths down from the moors; the ways in themselves stay the instance's portals on the rims: 7492 N the front, 7491 N, 7488 W, 6977 E, 120218 S, 6972 E, 6978 S, 120216 S), the slim Elven arch at the foot of the west flight (8037's \"beautifully painted archway\"), and step 3, the one bridge: the pale railless stone footbridge (single_footbridge_stone, 8 m span at scale 4, turned to run north-south) from the shelf's south edge over the Bruinen's channel (8035 Gracefully Arched Bridge: \"In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb ... off-white stone\"; 7988 \"graceful and thin\"); west of the House as the words have it (the House \"east of the bridge\", 8036); it stands at the shelf's level, about 4 over the pool. No way enters the vale cell from the world (exits []), so the gem has no door. Undo: drop this row and put the model back on space:rivendell-2 (spec rivendell-icon-1129).",
+			"reason": "Pre-built single-draw Rivendell miniature (rivendell_small, tools/house_lab/rivendell_small.py, 3 authored LODs, 13396/2852/300 tris, the upper observatory glass dome from the 8058 roof plan and painted arch at the western approach) replacing the four un-LODed parts (25611 tris) and fixing the floating west stair and short midair bridge on the valley shelf (386,-76) at level 14.0. MAPEDIT.903 / FIX.308 step 2 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; \"lets first try to place some parts and see how it works out\"; ADR 0171): Rivendell from outside is the Last Homely House on a shelf of the north bank, in the vale cell (386,-76) between the Roaring Waterfall 7136 east of it and the Rapids 6969 west (the study, mume3d-knowledge readings/rivendell-2026-11-29: the world's \"wide bowl-shaped valley ... westward\" of the falls, 7058; the House \"atop the steep bank\" north of the river, 8036; balconies \"facing south over the river\"). The bed is a narrow shelf (13 x 4) on the cell's north side, offset 5.5 north so the Bruinen's channel from the falls to the rapids (LM.rivendell-falls) runs south of it, at level 14.0: about 4 over the pool (6969 at 9.8) and 8 under the north rim (119699 High Moor 22.0, HS.60), the walls of the gorge above and below it. Parts, installed models only: the House (town_rivendell_house, the town pack's Rivendell_House.glb, 7 m wide, its front south), two weathered stone flights either side of it climbing north toward the rim (the hidden paths down from the moors; the ways in themselves stay the instance's portals on the rims: 7492 N the front, 7491 N, 7488 W, 6977 E, 120218 S, 6972 E, 6978 S, 120216 S), the slim Elven arch at the foot of the west flight (8037's \"beautifully painted archway\"), and step 3, the one bridge: the pale railless stone footbridge (single_footbridge_stone, 8 m span at scale 4, turned to run north-south) from the shelf's south edge over the Bruinen's channel (8035 Gracefully Arched Bridge: \"In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb ... off-white stone\"; 7988 \"graceful and thin\"); west of the House as the words have it (the House \"east of the bridge\", 8036); it stands at the shelf's level, about 4 over the pool. No way enters the vale cell from the world (exits []), so the gem has no door. Undo: drop this row and put the model back on space:rivendell-2 (spec rivendell-icon-1129).",
 			"author": "the user (2026-11-29: the valley from the lore, parts first; Cities Icons)",
 			"made": "2026-11-29",
 			"request": "MAPEDIT.903"
@@ -1130,7 +1111,7 @@
 			"height_class": "city",
 			"share": "auto",
 			"replaces": ["sides"],
-			"reason": "Ingrove in the Vale of Anduin (east of 104493): pre-built single-draw miniature from space:homestead-road (13 timber houses inside timber palisade with west gate). Undo: drop this row.",
+			"reason": "Ingrove in the Vale of Anduin (east of 104493): pre-built single-draw miniature from space:homestead-road (13 timber houses inside a closed living thorn wall). Undo: drop this row.",
 			"author": "House kit, 2026-12-25",
 			"made": "2026-12-25",
 			"request": "city-icons-1225"
@@ -1198,6 +1179,198 @@
 			"author": "House kit, 2026-12-25",
 			"made": "2026-12-25",
 			"request": "city-icons-1225"
+		},
+		{
+			"id": "gem.tharbad-river-11592-south-abutment-west",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-bridge-abutment",
+			"piece": "tharbad_river_bridge_abutment",
+			"rooms": {
+				"mume:16410503": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-5.45,
+				-7.2
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The river under the small wooden bridge of 11592 borders Tharbad on the south. The released upper street stands 4.6 m above the river. Each bank flank ends below the deck, beside the accepted timber bridge piles, and leaves 5.9 m clear between the retaining faces. The bridge and northwest docks keep their approaches.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11592-south-abutment-east",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-bridge-abutment",
+			"piece": "tharbad_river_bridge_abutment",
+			"rooms": {
+				"mume:16410503": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				5.45,
+				-7.2
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The river under the small wooden bridge of 11592 borders Tharbad on the south. The released upper street stands 4.6 m above the river. Each bank flank ends below the deck, beside the accepted timber bridge piles, and leaves 5.9 m clear between the retaining faces. The bridge and northwest docks keep their approaches.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11593-south-west",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-wide-front",
+			"piece": "tharbad_river_wide_front",
+			"rooms": {
+				"mume:3212914": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-4.0,
+				-6.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "11593: “These houses and shops are built right up to the bank of the Greyflood” and thin metal sewage pipes protrude from them. Waterfront frontage and outfalls against the south-bank face, below the accepted upper-storey stable, with the north Landing and both river ways clear.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11594-north-west",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-wide-front",
+			"piece": "tharbad_river_wide_front",
+			"rooms": {
+				"mume:7099477": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-4.0,
+				6.5
+			],
+			"turn": 180,
+			"scale": 1.0,
+			"reason": "11594: “Several pipes dump an abundance of russet coloured sewage into the river from the buildings on the north and south banks”. North waterfront façade stands on a bed-founded plinth at the closed bank only, preserving the river ways.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11593-south-east",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-wide-front",
+			"piece": "tharbad_river_wide_front",
+			"rooms": {
+				"mume:3212914": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				4.0,
+				-6.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "11593: “These houses and shops are built right up to the bank of the Greyflood” and thin metal sewage pipes protrude from them. Waterfront frontage and outfalls against the south-bank face, below the accepted upper-storey stable, with the north Landing and both river ways clear.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11594-north-east",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-wide-front",
+			"piece": "tharbad_river_wide_front",
+			"rooms": {
+				"mume:7099477": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				4.0,
+				6.5
+			],
+			"turn": 180,
+			"scale": 1.0,
+			"reason": "11594: “Several pipes dump an abundance of russet coloured sewage into the river from the buildings on the north and south banks”. North waterfront façade stands on a bed-founded plinth at the closed bank only, preserving the river ways.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11594-south-west",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-narrow-front",
+			"piece": "tharbad_river_narrow_front",
+			"rooms": {
+				"mume:7099477": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-5.62,
+				-6.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "11594: “a wide path cuts between a few of the houses on the south bank”. A sewage outfall and narrow house façade flank the path, leaving 6.64 m clear between the frontages, including the hidden warehouse way and its existing model.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "gem.tharbad-river-11594-south-east",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "building:tharbad-river-narrow-front",
+			"piece": "tharbad_river_narrow_front",
+			"rooms": {
+				"mume:7099477": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				5.62,
+				-6.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "11594: “a wide path cuts between a few of the houses on the south bank”. A sewage outfall and narrow house façade flank the path, leaving 6.64 m clear between the frontages, including the hidden warehouse way and its existing model.",
+			"author": "House kit, 2026-12-26",
+			"made": "2026-12-26",
+			"request": "FEAT.633"
 		}
 	]
 }

@@ -2401,13 +2401,17 @@
 			]
 		},
 		"stone_bowl_lamp": {
-			"_comment": "A glowing white stone bowl carved into the wall: Felak Baruk \"white stones, carved bowl-like into the wall, emitting a faint glow\". (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)). By hand lines; the words' rule later.",
+			"_comment": "A glowing white stone bowl carved into the wall: Felak Baruk \"white stones, carved bowl-like into the wall, emitting a faint glow\". (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)). By hand lines; the words' rule later. The bowl's glow is painted on: one that is out, broken or ruined is the halls' dark wall lantern.",
 			"place": "wall",
 			"footprint": 0.5,
 			"max": 3,
 			"pieces": [
 				{
 					"piece": "bmh_stone_bowl_lamp",
+					"any": [
+						"bmh_stone_bowl_lamp",
+						{"piece": "bmh_wall_lantern", "state": ["ruined", "broken", "out", "empty"]}
+					],
 					"height": 0.6,
 					"dy": 1.2
 				}
@@ -3114,10 +3118,14 @@
 					]
 				},
 				"smelting": {
-					"_comment": "By hand (the Blue Mountains crafts quarter (FEAT.285, data/props/meshy_kits/bm-crafts-1130.json): model bmc_smelting_pot)",
+					"_comment": "By hand (the Blue Mountains crafts quarter (FEAT.285, data/props/meshy_kits/bm-crafts-1130.json): model bmc_smelting_pot). Its molten metal is painted on: a cold, broken or ruined one is the black iron cauldron over dead ash (orc_cauldron).",
 					"pieces": [
 						{
 							"piece": "bmc_smelting_pot",
+							"any": [
+								"bmc_smelting_pot",
+								{"piece": "orc_cauldron", "state": ["ruined", "broken", "out", "empty"]}
+							],
 							"height": 1.6
 						}
 					]
@@ -3196,11 +3204,16 @@
 					]
 				},
 				"orcish": {
-					"_comment": "By hand (FEAT.776, data/props/meshy_kits/orcish-generated.json): in a room orcs built or hold, one forge of boulders with its bellows in place of the anvil and barrel.",
+					"_comment": "By hand (FEAT.776, data/props/meshy_kits/orcish-generated.json): in a room orcs built or hold, one forge of boulders with its bellows in place of the anvil and barrel; a cold or ruined one is the anvil on its stump, the forge's embers being painted on.",
 					"pieces": [
 						{
 							"piece": "orc_forge_bellows",
-							"height": 1.7
+							"any": [
+								{"piece": "orc_forge_bellows", "state": ["whole", "worn"]},
+								{"piece": "orc_anvil_stump", "state": ["broken", "ruined", "out", "empty"]}
+							],
+							"height": 1.7,
+							"height_of": {"orc_anvil_stump": 0.95}
 						}
 					]
 				}
@@ -3414,6 +3427,19 @@
 					"width": 3.0,
 					"dy": -0.12,
 					"yaw": 1.5708
+				}
+			],
+			"max": 1
+		},
+		"merchant_vessel": {
+			"place": "water",
+			"footprint": 1.26,
+			"length": 6.5,
+			"pieces": [
+				{
+					"piece": "tharbad_merchant_vessel",
+					"height": 4.6871,
+					"dy": -0.48
 				}
 			],
 			"max": 1
@@ -7807,7 +7833,7 @@
 			],
 			"indoor": true,
 			"description": "\\bchandeliers?\\b",
-			"not": "\\b(?:crystal|glass|silver|gold(?:en)?|mithril|gild\\w*|exotic|once hung|fallen|shattered|broken|smashed|burned|like a chandelier|no chandeliers?)\\b"
+			"not": "\\b(?:crystal|glass|silver|gold(?:en)?|mithril|gild\\w*|exotic|once hung|fallen|shattered|broken|smashed|burned|like a chandelier)\\b"
 		},
 		{
 			"id": "torch-desc",

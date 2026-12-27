@@ -116,6 +116,8 @@ A gate is always an opening in a block or a wall, and a hidden way is never draw
 | `ranger-house` | 10,336, 6,616, 568 |
 | `lone-lands-walls`, `-keep`, `-yard` | 55,882, 28,964, 9,080 together |
 | `river-fort` | 18,036, 9,728, 3,140 |
+| `rohan-watchtower` | 12,684, 6,756, 1,408 |
+| `isen-eyot-forts` | 8,388, 2,596, 1,216 |
 
 `tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 740, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
@@ -135,16 +137,37 @@ Crowns change at 48 m (`mallorn-crown-mid`) and 250 m (`-far`). A tree of the fo
 The second table is the short one: `frames` names each map frame the city is drawn round, where its middle lies, how far down the lawn is and which land it replaces; `flets` gives each room on a platform its bole's corner and its rail, with the room's words that call for one.
 In the same table `laid` names the rooms whose floor, walls and rails are parts of the city: the game draws no floor, side or prop of their own and the bake no side piece. `gates` hangs a way's own door in a gate of the city (`WayObject` draws it, open or shut as the door is), `walks` gives the stops of one who walks between two rooms. `clear` lists the ground of the room behind the gate that the lane's inner end takes: no prop, bush or tree stands there. The wall's line, the gate and the bridge follow from the middles of the rooms 21954 and 21955 (`BRIDGE_ROOM`, `GATE_ROOM`): a room's middle lies at its whole coordinate.
 `MallornCity` (a child of `InstanceSurround`) draws the city for those frames, `MallornFlet` the deck, arms and rail of a room; `CityBatches` reads the table on a thread. No bake is needed for any of the three.
+`tools/house_lab/lorien_rooms.py` builds the single pieces that a room of the city names, in `assets/house_parts/lorien_rooms/` (kit `lorien-rooms-1226`); the hand lines of `data/overlays/readings.json` place them:
+
+| Piece | Where |
+|---|---|
+| `lorien_harp_statue` | the middle of A Vibrant Clearing 21975: the harp of Rivendell without its herb boxes, on a stepped plinth |
+| `lorien_marble_harp` | off the paths of Golden Forest 22011 |
+| `lorien_bronze_bells` | Below the Bronze Bells 21970: a tree of its own, since no tree of the forest stands at that room; its bough reaches for the path |
+| `lorien_bonfire_stones` | the middle of Clearing 21999, under the fire: a ring pavement 6 cm high, so one walks over it. The height of a fire on a hand line counts its flame: 1.8 makes logs of 1.9 m |
+| `lorien_twin_thrones` | the middle of the Hall of Celeborn 22021: the trunk, the living bough and both thrones are one piece, so the words' own `column` and `throne` are suppressed; its kind is `tree`, whose footprint keeps figures out of the trunk and off the dais |
+| `lorien_instrument_screen` | north and west side of the Flet of the Bards 22528; an open flet has no wall to hang them on |
+| `lorien_armour_shelf` | south and east edge of the Flet of the Armourers 21983 |
+| `lorien_dye_buckets` | the back of the Tailors' Flet 22028, away from the ladder |
+| `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: paths 3.5 cm high in a knot and in winding arms, with beds of elanor and niphredil between them. The words' own `flowers` are suppressed, since they would lie on the paths |
+| `lorien_hill_stair` | The Winding Path 21969: a marble stair in a rise of turf of its own, because the ground inside the ring is level |
+| `lorien_hill_steps` | twice beside Winding Path up the Hill 21963 |
+| `lorien_round_table`, `lorien_council_chair` | the Talan of the Council 22019; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |
+| `lorien_book_case`, `lorien_reading_table` | the Great Library 22020: four ranks of two cases with books on both faces, and three tables |
+| `lorien_flet_table`, `lorien_flet_bench` | the homes 22029 to 22032, with `m3_elven_chair` |
+| `lorien_rope_planks`, `lorien_rope_rail` | A Flet 22031, at its east, south and west way: planks and a rail on either side, each a line of its own, so a figure can stand between the rails. The decks of neighbouring platforms touch, so the bridge lies over the seam |
+| `lorien_silver_inlay` | the boards of On a Great Talan 22023 |
+
 A platform's rail opens at each way out. A bridge carries its curve in the deck: no part of the city is an arch, and the gate is post and lintel.
 
 ## The houses of Rivendell and the Grey Havens
 
-`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.
+`tools/blender/rivendell_parts.py` models the Last Homely House in cream stone and pale oak (FEAT.407, ADRs 0174 and 0548). Two pointed arches interlace inside each round-headed window, with a ring and leaf in pale wood. The balustrade stays white where the room text specifies white stone. The `--finish havens` option builds the Grey Havens bays and balustrade in `assets/house_parts/grey_havens/`, with cooler worn stone, silver-grey wood and a wave pattern.
 
 `places` in `data/props/wall_kits.json` says who wears them ([bake rule 5.14](../contracts/bake-rules.md)): in Rivendell `rivendell_house`, whose inside partner `rivendell_panel` is the wood, in Harlond and Forlond `havens_house`, stone on both faces.
 Every bay of a side that looks at the open has a window; a wall between two rooms has none. A room whose own words name another material keeps it, and a home (terrain INDOORS, not a room of a larger building) whose words say it is built of wood is wooden outside too (panels or furniture of wood are not enough). The river path, the northern entrance and the tree houses of Rivendell, the White Ship and the coast beyond it have an empty row and stay as they were.
 The closed edge of an open room there gets the kit's balustrade (`rail`) where the room's words name a balcony, balustrade or railing and no other material for it, also on the edge of a town with a low wall, hedge or fence (`side_kits.railed()`). A hand sets one on a single side where the words
-name a railing the rule leaves out (iron, oak) or no place row gives one: `side_kinds` `{"kind": "railing", "make": "rivendell_rail"}` (or `havens_rail`), under a roof too (`kit_face.crest_of()`).
+name a railing the rule leaves out (iron, oak) or no place row gives one: `side_kinds` `{"kind": "railing", "make": "rivendell_rail"}` (`havens_rail`, or `rivendell_dark_rail` where the words call it dark), under a roof too (`kit_face.crest_of()`).
 Doorway, leaves, corner post and pillar are the same stone and wood (`gate`, `door-leaf`, `corner`, `pillar-foot`, `pillar-shaft`, `pillar-head`, `tools/blender/rivendell_doors.py`): the pointed arch, the carved band and the pair of leaves of the kit `elven`, with its
 opening, its box across the wall and its seats, so no side moves when a kit takes them. Plinth, carved band and cornice of the bays run on over doorway and post. Only the wide doorway of a hall in living rock is still the grey `elven/gate-wide`; no room of either place has one.
 
@@ -153,11 +176,71 @@ The three rows say `even`: a front of smooth plaster is one coat, so its bays, d
 A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, and an end standing square on the front shows through the next bay's face as a hairline.
 `pier`, `arch`, `balustrade-post`, `band`, `band-corner` and `eave-strut` are laid by nothing yet: the bake has no fact that says a court's walk is roofed.
 
+## The inside walls of Bree
+
+`assets/house_parts/bree/` holds the walls Bree's plaster and timber houses wear inside: warm lime plaster in an oak frame, its posts, braces and plates as wide as those of the outsides (`tools/house_lab/framing.py`), in the same scans. `blender -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree` models a wall, a half wall, a wall with a shuttered window, a corner pier, a square doorway (2.0 wide, 2.7 high, 1.28 deep, so it covers the ends of the walls beside it) and one plank leaf of its pair. The same five wall pieces stand there as `board-*` with upright planks in place of the plaster (`wall` 480 triangles, `gate` 1,432). `data/props/wall_kits.json` names them as `bree_house` and `bree_board` (now and then a window), `bree_blind` and `bree_board_blind` (none). `python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree` models three more in the same measures, with the same door leaf: `stone-*` (coursed grey-brown stone, `bree_stone` with a small high window, `bree_stone_blind`), `footed-*` (stone 1.52 high under a lime and timber frame, `bree_footed`, no window) and `brick-*` (the red brick scan over a stone foot, `bree_brick`). A house gets one by a hand `wall_kit` on a room of it, where its words fit; `tools/place_by_hand/bree_house_walls.json` lists every house with its words: 18 in plaster, 12 in boards (the other rooms of the Prancing Pony among them), the guard tower, the Shaded Stone Building, the City Barracks and Harpstone Haven in stone, the Sorcerer's Stone Tower on its stone foot, the weaponsmith's in brick. A house whose words name no wall gets plaster. Rooms whose words name a finish wear one of `assets/house_parts/town_finish/` (below); rooms of logs or dwarven halls and hobbit holes keep their own walls.
+
+## The inside walls of Fornost
+
+`python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost` models the pale ashlar of the inhabited houses of Fornost: even courses over a plinth, a string course, a square doorway (2.4 wide, 2.55 high). Triangles: `wall` 502, `wall-half` 286, `wall-patched` 790 (newer blocks, two holes filled with rubble), `wall-window` 976 (small, high, barred), `wall-worn` 1,258, `wall-broken` 970, `corner` 426, `gate` 1,000.
+`data/props/wall_kits.json` names four kinds: `fornost_blind` (smooth), `fornost_mended` (patched now and then), `fornost_house` (patches and windows) and `fornost_ruined` (worn and broken). A house gets one by a hand `wall_kit`, chosen from its words; `tools/place_by_hand/fornost_house_walls.json` lists all 42 with them. A house whose words name no wall gets `fornost_house`; windowless or unworn rooms (the soldiers' quarters, the Savoury Tavern, the Circular Temple with its tower stairs) `fornost_blind`; the Poorhouse and Olly's Tavern `fornost_mended`; the stables with their missing walls `fornost_ruined`. The guardhouse cabin (3903) has plank walls (`bree_board_blind`), the passage under the city wall (3855) the stone of its gate towers (`old_stone_blind`). The gate towers keep the older, coarser `old_stone`.
+
+## The finishes single houses name
+
+`assets/house_parts/town_finish/` holds walls in the measures of Bree's for one house or two each, where the room's words name paint, cloth, soot or fittings. `python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish` models all of them; `KINDS` there lists each with its colours. The kits are `finish_*` in `data/props/wall_kits.json`; blue and green plaster, the hangings and the mahogany are pairs: the hand row names the outer kit, plain towards a street, and its `inside` (`finish_*_inside`) is what the room sees, as in Rivendell. For 117079, 117613, 117682, 117691, 117701 and 117702 the hand kit is the interior. Its `outside` supplies the street face, posts and gate, including at the covered market and the pier. Both sides share the green boards of 117690 ("on both the inside and outside"), the wool of 117693, the logs of 117706, the bare planks of 117649 and the gaps of 3859.
+
+| Kit | House |
+| --- | --- |
+| `finish_blue_plaster`, `finish_yellow_plaster`, `finish_green_plaster` | Rope Carver's Store 117655, Harry's Manor 117691 (dark planks on its western side), Seer's Lodging 117687 |
+| `finish_blue_board`, `finish_yellow_board`, `finish_green_board` | the front room of the Prancing Pony 117079, the Planning Office 117682, A Small House 117690 |
+| `finish_hedge_board`, `finish_ochre_board`, `finish_grimy_board` | Mayor's Front Office 117701 with its painted trees and hedge, Mayor's Office 117702, Bill Ferny's House 117649 |
+| `finish_stall`, `finish_log_post`, `finish_wool` | the stable 117613, the sawmill 117706, the marquee 117693 |
+| `finish_drape`, `finish_mahogany`, `finish_sooty_brick` | the guards' kitchen 117642, the Grand Hall of Eriador 119463/119464, the forge 117653 |
+| `finish_red_plaster` | the red rooms under Tharbad 11702, 11703, 11704, 11705, 11707. The rooms of a space with no walls of their own words wear the kit of its lowest room with a hand line, so 11614 states the sewers' own `numenorean`. A wall between two rooms is one piece: 11701 sees its north wall red too. The leaf is red plaster and so is the frame of the doorway, flush with the wall, for the hidden door of 11704 |
+| `finish_gapped_board`, `finish_silver_stone` | Fornost's animal market 3859, Arvedui's Memoir Chamber 119654 |
+| `finish_oak_panel` | the Waiting Room 11568 in Tharbad: panels in frames from floor to ceiling, its `outside` the street wall of the town |
+| `finish_rust_tube` | the Tube under Tharbad, 11677 to 11680, 11698 and 11699: rusted plates that curve in at foot and head, with riveted hoops; the south end of 11699 is `finish_old_brick` (`wall_kits_by_side`) |
+| `finish_mould` | the Long, Low-Roofed Tunnel 11617 and 11618: the same curve, grey-green with mould |
+| `finish_old_brick`, `finish_mossy_brick` | the Dead-end Tunnel 11619 and the Intersection 11684, whose green and black doors the kit names too; the shaft 11620 |
+
+Not drawn: the grey stone north wall of the Planning Office, the wide south opening of the stable (its stalls stand on all four sides, not two), the clay back of 117690. A missing plank of the barn is a dark gap, not a hole one sees through.
+
+What a kit cannot say, because it dresses all walls alike and shares its corner piece, stands as single pieces, each in one room by a hand line of `data/overlays/readings.json`. `python3 -m tools.house_lab.town_room_parts` models them, painted by `beorn_paint.py`: a prop is not drawn in the kits' scans and shows no vertex colour, so its tones lie in a small picture inside the file.
+
+| Piece | Room |
+| --- | --- |
+| `town_marble_curve` | the two curved corners at the north end of Arvedui's Memoir Chamber 119654, white marble with black and silver specks. Its murals, portrait, plaque and pillars come from `data/props/murals.json` and the words |
+| `town_canvas_corner`, `town_hammock_stand` | the marquee 117693: a canvas over each corner makes eight sides. Hearth, hammocks, bed and chair stand by hand too, since the corner places of the words lie behind the canvas |
+| `town_red_pattern` | the north wall of the Mayor's Office 117702 |
+| `town_coach_shed` | the coach shed at the city wall west of West Alley 119658 in Tharbad, its painted timetable above the door |
+| `town_pigeon_holes` | seventeen, side by side, line the four walls of Tharbad's Mail Office 11566 from floor to ceiling. The desk stands by hand too, since the room is 8 m wide |
+| `town_knife_wall` | the north wall of the Humble Workshop 11580 |
+| `town_blue_tapestry` | the east wall of the Waiting Room 11568 |
+| `town_blood_streaks` | the walls of the Black Blood Alley 11515 and 11500: streaks without a backing |
+| `town_weapon_heap` | the north-east corner of a Small Yard 11555 |
+| `town_armour_wall` | the wall behind the counter of the Armoury 11497 |
+| `town_drain_pipe` | the south wall of the channel under Tharbad's East Gate 11590, sewage falling from it to the water |
+| `town_window` | the north wall of Tharbad's Reception 11559 |
+| `town_dock`, `town_canoe` | the Small Landing 11640: the dock stands dry at the south wall beside the arch to the water, two canoes before it |
+| `town_gobelin_murder`, `town_gobelin_death` | ten hang on the four walls of the Hidden Pit 11676 |
+| `town_withered_tapestry` | four in the Narrow Corridor 11589 |
+| `town_back_door` | three padlocked back doors in Chapman's Lane 11578. They are pictures of doors: no way leads through them |
+| `town_sewage_*` | still sewage in the sewers of Tharbad (FEAT.800): a whole floor (11697; deeper 11687, 11688; sloping 11689), a dry shore on one side (11672, 11690, 11692; deeper 11698), round the platform of 11673 and the landing of 11671, a stream (11678, 11709), a pool (11699), a pool with a dry bank in the south-west (11670). A look only, 7 or 15 cm over the floor: nobody swims or wades, the terrain stays INDOORS |
+| `town_sewer_landing` | the plank landing of 11671, from the middle of the pool to the dry south |
+
+Three door leaves of the sewers are painted by `door_leaves` of the room, a phrase that a `named_leaves` row of the kit `numenorean` answers: `burnished black metal` (93833 south), `green wood` (11684 west), `black wood` (11684 south). A hidden door never takes a named leaf, so the red door north of 11684 and the iron ones of 11675 and 11676 keep the kit's own.
+
+A sheet of sewage stands at the middle of its room, `[0, 0]`: any other place in a cave is moved clear of the rock. Its top stays under 25 cm, so that nobody is kept from standing in it (`StandClear.LOW`), and over the 5.6 cm of the puddles the readings strew. The banks of a cave rise out of it. No sheet may lie over a way in the floor: it would hide the way after it is found (ADR 0504), so the sheet of 11670 leaves a bank there, irregular like the other shores, and closes again before the open side to 11671, where the water of both rooms meets.
+
+A piece on a wall stands at the wall's drawn face, not at the depth of its model: a kit wall is laid at half its depth from the line of the side (`FACE_DEPTH`). The room that owns the wall (`side_kits.owner_of()`; between two rooms of one kind the one named first in the side's key) sees that half (0.3 in the town kits, 0.325 with a window, 0.5 in `numenorean` and `mannish`); the other sees the lining, 0.15 (`LINING_DEPTH`).
+
+A floor place of a hand line is stretched with a room of more or less than one cell, the piece is not: metres are divided by the room's cells. Figures keep clear of a placed piece by its kind's footprint, not its shape, so a building takes a kind of its size (`barn`, `hut`); such a kind stands its piece some way ahead of `at`, which the line counts in.
+
 ## The streets of Tharbad
 
 `streets` in `data/props/wall_kits.json` dresses the walls of Tharbad's own space, and no space inside it (the dungeons, the warehouse, the yard): the closed stone sides of its open street rooms, and the walls of its roofed buildings, whether a wall one owns between two rooms or a lone wall. A house named in the row's `houses` gets `tharbad_house` (stone with window pieces), everything else `tharbad_town` (the same stone, no window, tinted to the town wall), so a side that is the town wall, or has open air, rock or another wall behind it, never carries a window. `keeps` names the two river gate rooms (11590, 11598), whose walls stay as they were. A new house of the town is named in `houses`; nothing else changes. The twin in `found_gd` reads neither table.
 
-Both kits lay `street-gate` (`tools/blender/tharbad_wall_parts.py --part street-gate`: two piers under a flat lintel, a square opening 2.0 wide and 3.0 high, 0.6 deep, centred on the side line) for their gate. The Chief of Thieves' mansion wears `tharbad_town` through a hand `wall_kit` on 11568 (`tools/place_by_hand/tharbad_yard_kit.json`; the field is `wall_kit` in `overlay_schema.gd` and `overlay_check.py`), so its rooms 11568 to 11572, one house, have stone walls and a square gate where the yard meets its door. An outer crown (`data/house_kit/outer_crowns.json`) frames the way into its space with its own wall: the edge step (`kit_face.framed()`) lays no gate piece there and records the crown's plain `opening`, and the side pieces step (`bake/side_pieces/crown_cells.py`) lays no stone on a closed border that faces a cell a crown fills.
+Both kits lay `street-gate` (`tools/blender/tharbad_wall_parts.py --part street-gate`: two piers under a flat lintel, a square opening 2.0 wide and 3.0 high, 0.6 deep, centred on the side line) for their gate. The Chief of Thieves' mansion wears `tharbad_town` through a hand `wall_kit` on 11568 (`tools/place_by_hand/tharbad_yard_kit.json`; the field is `wall_kit` in `overlay_schema.gd` and `overlay_check.py`), so its rooms 11568 to 11572, one house, have stone walls and a square gate where the yard meets its door. The Old Tower, whose words tell of missing walls and fissures, wears `old_stone_ruined` the same way through 11491 (`tools/place_by_hand/tharbad_tower_kit.json`), its cellar and upper room with it. Fornost's gate towers (3863, 17855, 17857 to 17859) wear `old_stone_blind` by hand rows too (`tools/place_by_hand/fornost_gate_towers.json`). Their open tops (17856, 17860) belong to no house, and a hand `wall_kit` on such a room dresses every room of the space that has no house: they keep the city's battlement. An outer crown (`data/house_kit/outer_crowns.json`) frames the way into its space with its own wall: the edge step (`kit_face.framed()`) lays no gate piece there and records the crown's plain `opening`, and the side pieces step (`bake/side_pieces/crown_cells.py`) lays no stone on a closed border that faces a cell a crown fills.
 
 The raised pavement of a street room follows the lane profile of `data/house_kit/street_widths.json` up to the lane's kerb. Where that leaves a plate (the kerb more than one strip width, 1.65 m, further in than the ordinary kerb at the wall, anywhere along the room) and the profile names no house at that flank in `fronts`, the flank keeps the ordinary strip: 1.65 m wide, kerb at the wall, flat on the room ground (`StreetDressing.keeps_width()`, `flank_edge()`). A flank cannot be listed by hand; rooms trimmed to their lane have no plate and are unchanged. The ground shader gets the same fact as `kept_sides`; a lane kept on both flanks is not given to it as `street_widths`.
 
@@ -175,6 +258,7 @@ arch are laid out of the kit's own `gate-open`, lightened to the white of the st
 | `pier` | 0.6 x 0.6 x 4.15 | on its own axis, on every joint of the 4 m grid. Above 2.20 a core that the arches cover, seen only at corners and ends |
 | `arch` | 4.0 x 2.32 x 0.6, from 1.83 to 4.15 high | on its own axis, from pier to pier. Clear 2.8, springing at 2.20 on corbels, crown at 3.60 |
 | `balustrade-run`, `balustrade-post` | 2.0 x 1.0 x 0.3; 0.4 x 0.4 x 1.15 | two runs a bay, a post over each joint of the 4 m grid; it covers the last 0.2 of the runs beside it |
+| `balustrade-dark` | 2.0 x 1.0 x 0.3 | the same run in dark grey-green stone, only by hand (`rivendell_dark_rail`) |
 | `bay-half`, `panel-half` | 2.0 x 4.15 x 0.6; 2.0 x 4.15 x 0.15 | beside a way, half with half. Same profile and same stone at the joints as the whole bay |
 | `band`, `band-corner` | 4.0 x 0.3 x 0.08; 0.08 x 0.3 x 0.08 | the carved leaves of the upper floor line, back on Z = 0 against the arch's face, foot at 3.85. The pattern repeats each 4 m. In an inner corner two bands cut into each other as a mitre; round an outer corner the corner piece closes the gap |
 | `eave-strut` | 0.14 x 1.75 x 0.9 | dark wood on the joints of the 4 m grid, wall face on Z = 0, Y = 0 at the wall's top. It hangs 1.47 down, reaches 0.88 out and rises 0.28, where the underside of the elven eave runs |
@@ -213,8 +297,7 @@ The flight's width is still the way's record (1.8 m unless the bake states more)
 
 ## Elven roofs
 
-One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the
-shapes and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. A shape is a profile (rise per metre of half width, sag, lift at
+Elven houses that touch share a roof. `data/house_kit/elven_looks.json` defines grey slate, white tile and weathered shingles. A room's stable key in `own` takes precedence over the town's `wears` mapping for planned roofs, smaller rooms and older lids. Rivendell's shingled houses take the `broad` profile. The bridge keeps its white tile and the cottage its grey slate, both with the default shape. A shape is a profile (rise per metre of half width, sag, lift at
 the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `gentle`, steep with a slight
 sweep that eases towards the eave (ADR 0530), with plain verge boards, a triple window in the gable and a spire on the ridge's end. Beside it stand `slender` (as steep, but straight) and `curved` (low and
 swept, with knobs on the ridge and curled verge feet). Foot and lift together are 0.4 m in every shape: the lip then lies in the trough of the eave part. To change, put a name in
@@ -247,7 +330,14 @@ those houses: `test_house_drawers_ratchet` plans them anew and names every room 
 `HouseKitRoofs.over()` draws a lid from it when every open room of the building stands in the plan's `frame`, with the plan's size and neighbours, and leaves the older lid otherwise. Each building draws its own
 share of the block, so entering one house opens only its part.
 A lid the plan leaves out keeps its older model (`MapRoof.LID_KITS`), but its white tile wears the light and dark of that model in the slates' own mean colour, read from the same two tables
-(`MapRoof.slate_tone`), so an old lid never stands beige beside the planned roofs. A pavilion's dark wood stays wood.
+(`MapRoof.slate_tone`), so an old lid never stands beige beside the planned roofs. It wears what its place wears (`MapRoof.look_of_place` reads `places`, up the parents of the room's space, and a room's `own`). A pavilion's dark wood stays wood.
+Rivendell's older lids keep their model's shape. `MapRoof.course_material` applies the planned roof material to the `coursed` kits, including grey slate on both rooms of the vineyard cottage. The empty look in `own` names the slate covering. Weathered shingles use `scatter` to shift the texture along the eave in patches a few metres across. Each pitched shingle face uses two texture reads, plus four relief samples within 70 m when fine ground and house detail are enabled.
+
+**Rivendell's dress.** The `dress` rules in `tools/house_lab/elven_dress.py` use the parts from `tools/blender/rivendell_look.py`. Each roof carries a ridge crest, a finial and struts under eaves and verges. A gable opens only on a whole cell over free ground with a way everybody sees. A hidden way leaves the same closed gable with a triple window as a side without a way.
+An open gable has a wall set back 1.6 m, a deck with a branch rail, slim posts, small arches under a tie beam, tracery in the triangle and one lantern that glows at night (`lantern` in the parts table).
+A gable facing a neighbour has no window. Its plaster carries flush verge boards, a tie beam and tracery (`blind_gable`, `gable.blind`) unless another gable backs onto it (`backed_by`). Rivendell's eave and gable window use slimmer models through `own_parts`. Where a way opens in the middle of Rivendell's stone wall (`arcade.walls`), leaf columns and pointed arches flank the doorway and leave it free.
+The block's stable key selects the crest, finial, tracery, post spacing and one of four shingle tones. Eaves reach 1.88 m or 1.3 m (`narrow`) where houses stand close together.
+Each finish in `made_of` adds a surface. A dressed house has a limit of 20,000 triangles nearby and a third of that at middle distance. From afar the ornament alone is limited to 1,500 triangles (`tests/test_elven_dress.py`).
 
 **Players' homes.** `tools/house_lab/elven_homes.py` plans them with the place whose street they stand on: each home is a cell of that place at its own stand (`front_fit`), so its roof
 joins its neighbours', closes at a shared wall, and stops at higher rooms by the rules above. A home whose ridge meets no other takes one of the `homes.forms` of `elven_looks.json` (ridge along the street, gable to the
@@ -330,7 +420,7 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
-outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc; no far form: Tharbad has no small-town row, its gem is a composed icon). Bree's East Gate tower:
+outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc). At town scale, `tharbad_small` uses three levels of detail and leaves the bridge arches open for the river. Bree's East Gate tower:
 `tools/house_lab/bree_crowns.py` writes it with the crowns, `gate_tower.py` lays the round tower (stones, iron bands, slits, sacks, open top with a
 railing at 117647's floor) and `guardhouse()` the low house of 117641, 117642 and 117643. The tower stands in the south-west corner of its cell, set into
 both house walls; a spur of its own stone, 6 m high, runs from it to the town wall on the cell's east side.

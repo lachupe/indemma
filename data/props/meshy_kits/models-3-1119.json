@@ -166,6 +166,7 @@
     }
    ],
    "name": "Dwarven_Forge",
+   "painted_light": false,
    "piece": "dwarven_forge",
    "what": "a dwarven forge: stone hearth, bellows, chimney pipe; about 2.45 x 1.9 x 2.05 m",
    "source_file": {"path": "models3-006-dwarven-forge/model.glb", "name": "model.glb", "md5": "476096c8a95c59ab5ae3adf010e5ea65", "time": "2026-11-19T18:10:32Z", "bytes": 2889480},

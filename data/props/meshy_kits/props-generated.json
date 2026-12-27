@@ -113,6 +113,7 @@
 		"11": {
 			"name": "Torch_Sconce_Iron",
 			"piece": "torch_sconce",
+			"painted_light": false,
 			"what": "wall torch: a short thick torch with a pitch-rag head in a heavy iron bracket on a riveted back plate (the plate at -Z); unlit, the game burns it",
 			"source_file": {"path": "props/torch-sconce/model.glb", "name": "model.glb", "md5": "80f3499eea628d6529a950fe58fd1e63", "time": "2026-10-08T12:44:24Z", "bytes": 1819864},
 			"tris": 3000,

@@ -309,8 +309,58 @@ class Bloom(vale_parts.Part):
         self.turned([self.vertex(p, up, (t, t, t), *at) for p, at, t in zip(points, ((u0, v1), (u1, v1), (u1, v0), (u0, v0)), (tone * 0.7, tone * 0.7, tone, tone), strict=True)], np.cross(side, aim))
 
 
+GUEST_DOORS = {
+    "guest-door-red": (0.72, 0.24, 0.20),
+    "guest-door-blue": (0.24, 0.42, 0.62),
+    "guest-door-green": (0.26, 0.52, 0.30),
+    "guest-door-ochre": (0.82, 0.62, 0.22),
+    "guest-door-cream": (0.90, 0.85, 0.72),
+    "guest-door-plum": (0.52, 0.26, 0.44),
+}
+
+
+def hall_door(name, paint):
+    made = Thing(name)
+    for x in (-0.64, 0.64):
+        made.box((x, 1.18, 0.0), (0.12, 2.36, 0.18), 0.58, "wood", 0.0, 0.0, x)
+    made.box((0.0, 2.38, 0.0), (1.44, 0.16, 0.20), 0.56, "wood", 0.0, 0.0, 0.3)
+    made.box((0.0, 0.04, 0.0), (1.40, 0.08, 0.20), 0.54, "wood", 0.0, 0.0, 0.7)
+    made.box((0.0, 1.18, 0.0), (1.16, 2.24, 0.09), paint, "granite", 0.0, 0.0, 0.2, 0.5)
+    trim = tuple(c * 0.82 for c in paint)
+    for y in (0.34, 1.18, 2.04):
+        made.box((0.0, y, 0.052), (1.06, 0.10, 0.024), trim, "granite", 0.0, 0.0, y, 0.5)
+    for x in (-0.48, 0.48):
+        made.box((x, 1.18, 0.052), (0.10, 2.10, 0.024), trim, "granite", 0.0, 0.0, x, 0.5)
+    for y in (0.58, 1.82):
+        made.box((-0.24, y, 0.068), (0.64, 0.075, 0.022), 0.72, "iron", 0.0, 0.0, y)
+    made.box((0.42, 1.08, 0.068), (0.08, 0.22, 0.024), 0.72, "iron", 0.0, 0.0, 0.4)
+    made.box((0.42, 1.04, 0.095), (0.11, 0.11, 0.03), 0.78, "iron", 0.0, 0.0, 0.9)
+    return made
+
+
+def hall_mirror(name):
+    made = Thing(name)
+    made.box((0.0, 0.16, 0.02), (1.24, 0.32, 0.24), 0.60, "wood", 0.0, 0.0, 0.1)
+    made.box((0.0, 0.34, 0.03), (1.30, 0.06, 0.28), 0.66, "wood", 0.0, 0.0, 0.4)
+    for x in (-0.54, 0.54):
+        made.box((x, 1.38, 0.0), (0.12, 2.04, 0.14), 0.64, "wood", 0.0, 0.0, x)
+    made.box((0.0, 2.38, 0.02), (1.28, 0.14, 0.20), 0.62, "wood", 0.0, 0.0, 0.6)
+    made.box((0.0, 0.42, 0.0), (1.00, 0.10, 0.14), 0.64, "wood", 0.0, 0.0, 0.8)
+    made.box((0.0, 1.39, -0.02), (0.96, 1.86, 0.04), 0.52, "wood", 0.0, 0.0, 0.2)
+    made.box((0.0, 1.39, 0.025), (0.94, 1.82, 0.025), (0.86, 0.92, 0.96), "granite", 0.0, 0.0, 0.0, 0.25)
+    return made
+
+
 PAVED = {"lane-a": (LANE, False), "lane-b": (LANE, False), "lane-bear": ((16.0, 6.0), True), "square": (SQUARE, False)}
-THINGS = {"fountain-basin": basin, "bear-cage": cage, "training-ring": ring_fence, "archery-butts": butts, "washing-line": washing}
+THINGS = {
+    "fountain-basin": basin,
+    "bear-cage": cage,
+    "training-ring": ring_fence,
+    "archery-butts": butts,
+    "washing-line": washing,
+    "hall-mirror": hall_mirror,
+    **{name: (lambda item, paint=paint: hall_door(item, paint)) for name, paint in GUEST_DOORS.items()},
+}
 
 
 def paved(name, long, wide):
@@ -345,16 +395,28 @@ def main():
     ask = argparse.ArgumentParser(description="Models what stands and lies in the streets of Ingrove: the stones of Bear's Way with the black bear, the fountain's basin, the bear trap, the training ring, the archery range, a clothes line and flower beds (docs/current/house-parts.md)")
     ask.add_argument("--out", default=str(FOLDER))
     ask.add_argument("--green", type=Path, help="folder with the leaf pictures vale_green.py has drawn: press them into --out and do nothing else")
+    ask.add_argument("--only", nargs="*", help="build only the named THINGS into --out")
     said = ask.parse_args()
     out = Path(said.out)
     out.mkdir(parents=True, exist_ok=True)
     if said.green:
         green(said.green, out)
         return
+    if said.only:
+        for name in said.only:
+            made = THINGS[name](name)
+            metallic = 0.35 if name == "hall-mirror" else 0.0
+            roughness = 0.22 if name == "hall-mirror" else 0.85
+            look = {"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": metallic, "roughnessFactor": roughness}}
+            (out / f"{name}.glb").write_bytes(made.glb(look, (SHEET,)))
+            print(f"ingrove_props: {name} {len(made.faces)} triangles")
+        return
     pressed(sheet(), out / SHEET)
     for name, make in THINGS.items():
         made = make(name)
-        look = {"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.85}}
+        metallic = 0.35 if name == "hall-mirror" else 0.0
+        roughness = 0.22 if name == "hall-mirror" else 0.85
+        look = {"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": metallic, "roughnessFactor": roughness}}
         (out / f"{name}.glb").write_bytes(made.glb(look, (SHEET,)))
         print(f"ingrove_props: {name} {len(made.faces)} triangles")
     for name, ((long, wide), bear) in PAVED.items():

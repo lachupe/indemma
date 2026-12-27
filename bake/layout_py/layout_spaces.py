@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 import time
 
-from bake.layout_py import layout_land, layout_placement, map_layout, space_entries, space_schema
+from bake.layout_py import layout_land, layout_placement, map_layout, rule_views, space_entries, space_schema
 from bake.layout_py.map_layout import WORLD, put
 from bake.room_rules.room_facts.death_kind import death_kind
 
@@ -153,7 +153,7 @@ def settle_groups(layout, groups, holder):
             layout.frames.group_of[room] = record["id"]
 
 
-def lay_out_spaces(layout, holder, rules, settled, space_types=None):
+def lay_out_spaces(layout, holder, rules, settled, overlay, space_types=None):
     from bake.layout_py import storey_rule
     started = settled["started"]
     if not layout.frames.spaces:
@@ -171,7 +171,7 @@ def lay_out_spaces(layout, holder, rules, settled, space_types=None):
     _place_rooms(layout, rules)
     laid_ms = (time.perf_counter() - started) * 1000.0
     put(layout, "surface_version", layout.surface_version + 1)
-    layout_placement.place_spaces(layout, space_types)
+    layout_placement.place_spaces(layout, space_types, rule_views.Reads(map_layout.catalogue(layout), overlay, layout).sky)
     if rules is not None:
         storey_rule.settle(layout)
     total_ms = (time.perf_counter() - started) * 1000.0
@@ -213,7 +213,7 @@ def main(argv=None):
         settled = settle_spaces(layout, start.extra["spaces"], start.rules, start.extra["positions"])
         extra, against, ignore = {"holder": settled["holder"], "groups": settled["groups"]}, "B4a", ("layout._catalogue_ref",)
     else:
-        lay_out_spaces(layout, start.extra["holder"], start.rules, {"started": loaded, "resolved_ms": 0.0, "settled_ms": 0.0})
+        lay_out_spaces(layout, start.extra["holder"], start.rules, {"started": loaded, "resolved_ms": 0.0, "settled_ms": 0.0}, start.overlay)
         extra, against, ignore = {}, "B4", RUN_TO_RUN
     ran = time.perf_counter()
     state = {"layout": layout, "catalogue": start.catalogue, "overlay": start.overlay, "rules": start.rules, "extra": extra}

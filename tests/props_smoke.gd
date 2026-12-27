@@ -1775,6 +1775,7 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				if (record["position"] as Vector3).dot(view.normals[side]) < Grid.SIZE * 0.5 - 2.5:
 					continue
 				mounted += 1
+				side = side_near(-Vector3.BACK.rotated(Vector3.UP, float(record["yaw"])))
 				var rock: CaveRoomField = CaveRoomField.of(view)
 				var walled: bool = RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side]))
 				if not walled and not (rock != null and rock_behind(rock, holder)):

@@ -39,7 +39,9 @@ INDOORS, CAVERN or TUNNEL has walls; a cave's (CAVERN, TUNNEL) walls are never t
 a cave floor of rock and an outdoor floor of natural ground (grass, dirt, rock) are the terrain's own and not
 written -- but a room of water (WATER, SHALLOW, RAPIDS) keeps a bed of sand or gravel its words name (the water.bed fact: else
 the terrain's own silt), and a town's street (terrain CITY under the sky), whose terrain is paving, keeps earth, sand and gravel, and broken paving where its words say so (FIX.116: MaterialRule.street_floor() reads it). An indoor room with no walls of its own takes the nearest stated walls of its building (rooms joined
-through exits, all with walls, in one area, within three steps; never down into a cellar, basement or room beneath, whose dug walls are not the house's). Culture and state are written only for a room with
+through exits, all with walls, in one area, within three steps; never down into a cellar, basement or room beneath, whose dug walls are not the house's). A room in a tent
+(house_type.in_a_tent()) whose words name no wall material has hide walls, whatever a guess says, borrows none from its building
+and lends none. Culture and state are written only for a room with
 something built (walls or a floor of a built kind, or a `built` row); guesses are dropped.
 
 Each room's `materials` carries its own `evidence` (the quotes behind each field). MapOverlay.DEFAULTS lays the layer
@@ -58,6 +60,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs import room_reading as rr  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
+from bake.room_rules.side_records.house_type import in_a_tent  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
 from bake.rooms import room_floors  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
@@ -311,6 +314,7 @@ BUILT_CAVE = re.compile(r'\b(?:hewn|hewed|chisel+ed(?! by water)|masonry|mortar(
                         r'(?:carved|cut|hewn) from|(?:carved|cut|dug) (?:out )?(?:of|into|in) (?:the )?(?:solid |living )?(?:rock|stone)\b'
                         r'(?! (?:mountain )?wall))', re.I)
 CAVE_EVIDENCE = ('name "', 'place ')     # natural_cave()'s evidence: what the rule alone says
+TENT_EVIDENCE = 'a tent: '
 BUILDING_NAME = re.compile(r'\b(?:house|home|hut|cottage|cabin|barn|stables?|inn|tavern|lodge|shed|tent|halls?|towers?|castle|'
                            r'farm\w*|mill|shop|store|smithy|forge|kitchen|bedroom|church|temple|shrine|barracks?|guardhouse|'
                            r'outpost|porch|courtyard|dwelling|building|cellar|basement|rooms?|prison|loft|office|sheepfold|'
@@ -424,7 +428,10 @@ def walls_of(room, reading, count):
                 break
     found.sort(key=lambda f: ORDER.get(f[1], 6))
     cave_said = natural_cave(room, reading)
+    tent = walled and not cave and in_a_tent([(room['name'], room['desc'])])
     for kind, basis, evidence, tone in found:
+        if tent and basis in ('guess', 'context'):
+            continue
         if room['terrain'] in CAVES and kind in NOT_IN_CAVES:
             count['walls: %s in a cave (the terrain says rock)' % kind] += 1
             continue
@@ -441,6 +448,8 @@ def walls_of(room, reading, count):
     if cave_said:
         count['walls: living rock of a natural cave the map calls INDOORS'] += 1
         return 'living_rock', cave_said[0], cave_said[1], None
+    if tent:
+        return 'hide', 'implied', '%s"%s"' % (TENT_EVIDENCE, room['name']), None
     return None
 
 
@@ -616,14 +625,19 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
     # and no building's walls for a room beside them (rule_made()).
     caves = {i for i in set(walls) | set(floors) if natural_cave(mm[i], current.get(i)) is not None}
 
+    def tent_made(i):
+        return str(walls[i][2]).startswith(TENT_EVIDENCE)
+
     def rule_made(i):
-        return i in caves and str(walls[i][2]).startswith(CAVE_EVIDENCE)
+        return tent_made(i) or (i in caves and str(walls[i][2]).startswith(CAVE_EVIDENCE))
     # The area's quoted majority, for guesses.
     votes = collections.defaultdict(collections.Counter)
     for table, field in ((walls, 'walls'), (floors, 'floor')):
         for i, found in table.items():
             # (what only the rule says, and a cave's rock floor, which was its own before FIX.482, are no votes)
             if i in caves and (str(found[2]).startswith(CAVE_EVIDENCE) or field == 'floor' and found[0] == 'rock'):
+                continue
+            if field == 'walls' and tent_made(i):
                 continue
             if found[1] != 'guess' and not (field == 'floor' and found[0] in STREET_KINDS and street(mm[i], current[i])) \
                     and not (field == 'floor' and found[0] in BED_GROUND and mm[i]['terrain'] in WATER_TERRAINS):
