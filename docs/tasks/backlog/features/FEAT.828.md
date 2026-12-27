@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Communications window"
 verification: {"scenario": "Pinned Communications stays through Escape and a restart, half transparent at its place"}
 topic_plan: "self"
 fast_check: "comms_window_move_smoke"
 deep_check: "landing gate"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Communications window"]
+stage: "in-progress"
+branch: "fix/comms-window-moves-1227"
+worktree: "mume3d"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Communications window", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/comms-window-moves-1227", "started": "2026-12-27T13:14:53Z"}
 ---
 
 # FEAT.828 — Communications can stay on screen, half transparent, where the player puts it
