@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decision, 2026-12-27
+
+The user: "And yes, use github fully for release and future deltas", answering whether the next release can switch to GitHub fully. Changes ADR 0475 points 6, 8 and 10 and the R2 publishing of ADR 0537; needs a new ADR. Finds and map-edit uploads stay on Cloudflare. Installed launchers name the R2 delta address in launcher.cfg, so the change needs a way over for them. Publishing a release stays on the user's word.
