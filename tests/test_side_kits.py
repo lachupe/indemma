@@ -684,7 +684,6 @@ class Drops(unittest.TestCase):
         self.assertAlmostEqual(stacked.z + stacked.h, 4.75 + sk.TIER_SINK)
 
     def test_the_courses_of_a_corner_post_over_a_drop_overlap_by_the_sink_alone(self):
-        sk.use({"edges": [], "kit_table": KIT_TABLE})
         for rise in (5.8, 9.2, 11.5):
             rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1, "INDOORS", floor=10.0 + rise)}
             face = stone("building", "dwarven", built=True, roofed=True)
