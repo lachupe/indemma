@@ -6,9 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+requests: ["006a69e25d35575d2cc3412e9ada583c"]
 verification: {"scenario": "Compare the same figure against trees and a building at several camera distances from 9546. Check perspective and level transitions before changing scale."}
 topic_plan: "self"
-requests: ["006a69e25d35575d2cc3412e9ada583c"]
+fast_check: "Compare figure and scenery scaling and bounding dimensions across detail levels."
+deep_check: "Match 9546 using the reported view, near and far, and return."
 ---
 
 # FIX.1993 — Ingrove figures and scenery appear to scale differently at distance
