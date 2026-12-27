@@ -78,3 +78,7 @@ Main @ b39b2e307a, 18 pictures, <storage>/topics/six-lids-1226/ (sheet-a.png to 
 - check: test_edges_houses.py
 - source: storage/topics/six-lids-1226/combined/review.md
 - recorded_by: 32dd8989-1197-4493-b6b7-8813e331d114
+
+## Hand-over 2026-12-27
+
+Tip handed over for the second bake: fix/shell-roofs-and-built-rooms-nb2-1226 @ 7dcb7b2654 (the stage line still names the older aaecaebba4).
