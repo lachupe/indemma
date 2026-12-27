@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Toolbox"
+owner: "UX toolbox"
 verification: {"scenario": "No button stands after the own hit-point bar; the wimpy line still drags and the key still works"}
 topic_plan: "self"
 fast_check: "unit_frame_smoke"
 deep_check: "landing gate"
-implementers: ["01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "feat/side-buttons-1227b"
 worktree: "mume3d-side-buttons"
-assignment: {"session": "01a2b84a-c9a0-7783-93b5-f394b0197c22", "name": "Toolbox", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227b", "started": "2026-12-27T16:20:30Z"}
+stage_note: "Take over and finish. Uses revised joint history at a9914bfecd. Show the toolbox before landing."
+assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227b", "started": "2026-12-27T16:20:55Z"}
 ---
 
 # FIX.2097 — Remove the wimpy 999 heart button beside the own hit-point bar
