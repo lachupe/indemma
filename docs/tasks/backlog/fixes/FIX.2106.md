@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Report and cause, 2026-12-27
+
+The user: "the launcher can't reach your update server from here, so it only gets 0.3.0. my ipv6 to it is broken, so maybe it never tries ipv4? got 0.4.3 by downloading the files directly" and "This is not only the launcher, but also reports. Why do we use IP6 only? can we add fallback to ip4 or is there none?". The hosts have both A and AAAA records. Godot 4.7.2 http_client_tcp.cpp tries the next resolved address only after TCP reports an error; a silently dropped IPv6 connect outlasts the launcher's 5 s answer limit (launcher_http_source.gd) and the finds upload's 30 s limit (finds_share.gd). Read from code, not reproduced. A way: resolve IPv4, dial the address, send Host and set TLSOptions.client(null, host) for SNI and the certificate name; fall back to the name.
