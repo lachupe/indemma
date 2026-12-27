@@ -73,7 +73,7 @@ static func under_the_lid(holder: Node3D, field: CaveRoomField, facing: float) -
 		return
 	var lid: float = (field.to_rock.affine_inverse() * (met as Vector3)).y
 	if lid - high > floor:
-		holder.position.y = lid - high
+		Placement.hang_at(holder, lid - high)
 
 static func meet_the_rock(holder: Node3D, anchor: String, room: MapRoomView, group: Node3D, facing: float = 0.0) -> void:
 	var field: CaveRoomField = CaveRoomField.of(room)

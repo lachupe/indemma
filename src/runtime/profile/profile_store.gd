@@ -89,13 +89,17 @@ func name_problem(name: String, keeping: String = "") -> String:
 			return "There is already a profile called %s." % tidy
 	return ""
 
+static func is_letter(code: int) -> bool:
+	return (code >= 65 and code <= 90) or (code >= 97 and code <= 122) \
+		or (code >= 0xC0 and code <= 0xD6) or (code >= 0xD8 and code <= 0xF6) \
+		or (code >= 0xF8 and code <= 0xFF) or (code >= 0x0100 and code <= 0x024F)
+
 static func spelling_problem(name: String) -> String:
 	var tidy: String = tidy_name(name)
 	if tidy.is_empty():
 		return "A name is needed."
 	for letter: String in tidy:
-		var code: int = letter.unicode_at(0)
-		if not ((code >= 65 and code <= 90) or (code >= 97 and code <= 122)):
+		if not is_letter(letter.unicode_at(0)):
 			return "Letters only, as in MUME."
 	if tidy.length() < NAME_MIN:
 		return "At least %d letters." % NAME_MIN

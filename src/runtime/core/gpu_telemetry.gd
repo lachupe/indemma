@@ -21,6 +21,7 @@ static func reading(line: String) -> Dictionary:
 
 
 func _ready() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var program: String = "/usr/bin/nvidia-smi"
 	if OS.has_feature("windows"):
@@ -75,6 +76,9 @@ func finish() -> void:
 		OS.kill(TypedRead.int_of(pipes, "pid"))
 	pipes.clear()
 
+
+func leave_at_quit() -> void:
+	finish()
 
 func _exit_tree() -> void:
 	finish()
