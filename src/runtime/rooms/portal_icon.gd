@@ -62,11 +62,13 @@ var origin: String = ""
 var pieces: Array[MeshInstance3D] = []
 var glows: Array[GeometryInstance3D] = []
 var faded: bool = false
+var unlit: bool = false
 var shell_panes: MultiMeshInstance3D = null
 var extent := AABB()
 var earthen: bool = false
 var model_path: String = ""
 var model_seat := Transform3D.IDENTITY
+var model_coats: Array[Material] = []
 
 const ENTRANCE_PIECE: String = "entrance_piece"
 const ENTRANCE_TALL: String = "entrance_tall"
@@ -270,9 +272,14 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		at.z = -deep * 0.5 - bounds.position.z * fit
 	at += Vector3(shift.x, 0.0, shift.y)
 	var seat := Transform3D(Basis.from_scale(Vector3.ONE * fit), at)
+	if claim:
+		model_coats.clear()
 	for each: Array in found:
-		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), model_material(each[2]), label)
-		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true, HouseDoor.of_house(self))); piece.set_meta(HouseDoor.LEAF, each[3])
+		var coats: Array[Material] = [model_material(each[2]), MaterialLibrary.see_through(each[2], FADE_OPACITY, true, HouseDoor.of_house(self))]
+		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), coats[0], label)
+		piece.set_meta("faded_material", coats[1]); piece.set_meta(HouseDoor.LEAF, each[3])
+		if claim and model_coats.is_empty():
+			model_coats = coats
 	if claim:
 		set_meta("model", path)
 		model_path = path
@@ -1306,6 +1313,13 @@ func add_piece(mesh: Mesh, placement: Transform3D, material: Material, label: St
 	pieces.append(view)
 	return view
 
+func add_skin(mesh: Mesh, placement: Transform3D, label: String) -> MeshInstance3D:
+	if model_coats.is_empty():
+		return null
+	var piece: MeshInstance3D = add_piece(mesh, placement, model_coats[0], label)
+	piece.set_meta("faded_material", model_coats[1])
+	return piece
+
 func refresh_extent() -> void:
 	extent = AABB()
 	for piece: MeshInstance3D in pieces:
@@ -1328,7 +1342,7 @@ func set_faded(value: bool) -> void:
 
 func show_glows() -> void:
 	for glow: GeometryInstance3D in glows:
-		glow.visible = not faded
+		glow.visible = not faded and not unlit
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	return not pieces.is_empty() and SightCone.Model.blocks(pieces, extent, global_transform, from, to)

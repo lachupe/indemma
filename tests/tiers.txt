@@ -947,3 +947,4 @@ outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
 cave_floor_holes_smoke fast
 wood_crowns_smoke fast
+way_stands_smoke fast
