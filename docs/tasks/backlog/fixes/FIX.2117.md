@@ -6,7 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "cover_plan_smoke passes the swing and sheaf checks with a built room"}
 topic_plan: "self"
 fast_check: "cover_plan_smoke"
 deep_check: "Verify clearance before and after the room view is built"
