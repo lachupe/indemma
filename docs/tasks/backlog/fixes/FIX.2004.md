@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With Discovery on, a street whose side covers a hidden house door keeps its ground level and its floor closed before that door until the way is found, also after the house was visited.
+- Found, or with Discovery off, the street rises to the threshold as today.
+- Cause (review 48, read only): building_index.gd approaches() and HouseDoor.known_face() do not ask HouseDoor.walled_for(); the kerb does since FIX.1936.
+- hidden_house_side_smoke expects it: ground_raised and known_face in the state "the house visited".
 
 ## Validation
 

@@ -106,7 +106,8 @@ Forlond wall textures break at distance on Lhun Street.
 
 ## Acceptance
 
-Compare the same façade near and far at 104477. Preserve surface continuity across detail transitions.
+- Compare the same façade near and far at 104477.
+- Preserve surface continuity across detail transitions.
 
 ## Validation
 
