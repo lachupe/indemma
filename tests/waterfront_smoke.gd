@@ -43,6 +43,7 @@ func run() -> void:
 	await check_water_decks(map)
 	await check_vessels(map, overlay)
 	await check_ships(map)
+	await check_quay_boats(map)
 	await check_inside_landings(map, overlay)
 	end_test(1 if failed else 0)
 
@@ -338,6 +339,26 @@ func vessel_looks(map: MapCatalogue) -> Dictionary[String, Array]:
 		if of_look.size() < VESSELS_EACH:
 			of_look.append(id)
 	return found
+
+func check_quay_boats(map: MapCatalogue) -> void:
+	var afloat: int = 0
+	for id: String in ["1727", "1723", "1728", "1651", "1664", "1721"]:
+		if not map.room_table.has(id) or not PropSlots.quay(map, id):
+			continue
+		await show(id)
+		var view: MapRoomView = app.window.view_of(id)
+		if view == null:
+			check(false, "%s is built" % id)
+			continue
+		var props: Node = view.get_node_or_null("Props")
+		if props == null:
+			continue
+		for prop: Node in props.get_children():
+			if str(prop.get_meta("kind", "")) in ["boat", "boat_afloat"]:
+				var at: Vector3 = (prop as Node3D).position
+				afloat += 1
+				check(maxf(absf(at.x), absf(at.z)) > Grid.SIZE / 2, "%s's boat lies off its quay, on the water (%s)" % [id, at])
+	check(afloat > 0, "Some quay's ship lies on the water (%d)" % afloat)
 
 func check_vessels(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var looks: Dictionary[String, Array] = vessel_looks(map)

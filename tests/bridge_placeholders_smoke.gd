@@ -23,6 +23,8 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	for variant: String in ObjectBridges.PLACEHOLDERS:
 		check_variant(variant)
+	check_variant("log")
+	check_stands("log")
 	check_picks()
 	check_corner_model()
 	check_model_walks()
@@ -70,6 +72,19 @@ func check_variant(variant: String) -> void:
 	check(hanging.is_empty(), "%s: nothing hangs under the middle of the deck: %s" % [variant, hanging])
 	check(outside.is_empty(), "%s: it keeps to its cell across and to the banks' edge along: %s" % [variant, outside])
 	check(over.is_empty(), "%s: nothing stands over the walk: %s" % [variant, over])
+	deck.queue_free()
+
+func check_stands(variant: String) -> void:
+	var deck := RoomObjectView.new()
+	deck.build("bridge", variant)
+	root.add_child(deck)
+	var feet: Dictionary[float, bool] = {}
+	for child: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var piece := child as MeshInstance3D
+		var box: AABB = NatureMeshes.relative_transform(piece, deck) * piece.get_aabb()
+		if box.position.y <= -ObjectBridges.SUPPORT_DEPTH:
+			feet[signf(box.get_center().x)] = true
+	check(feet.has(-1.0) and feet.has(1.0), "%s: it stands on feet at both ends, none of it hangs (%s)" % [variant, feet])
 	deck.queue_free()
 
 ## A deck that turns a corner (RoomObjectView.turn, ObjectBridges.build_turn(); MAPEDIT.146): walked at the floor's level

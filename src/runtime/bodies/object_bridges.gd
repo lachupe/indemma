@@ -82,7 +82,9 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 					view.box(Vector3(x, 0.6, z), Vector3(0.2, 1.3, 0.2), view.wood)
 				for x: float in edge_posts(view, z, [-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0]):
 					view.cylinder(Vector3(x, 0.5, z), 0.02, 1.0, hemp)
-		"log", "fallen", "trunk":
+		"log":
+			build_log_bridge(view, DECK_LENGTH, WayShape.deck_width())
+		"fallen", "trunk":
 			var shades: Array[StandardMaterial3D] = [view.material(Color(0.36, 0.27, 0.17)), view.material(Color(0.31, 0.24, 0.16))]
 			var logs: int = maxi(2, roundi(WayShape.deck_width() / 0.8))
 			var pitch: float = WayShape.deck_width() / logs
@@ -134,7 +136,7 @@ static func deck_rect(view: Node3D) -> Rect2:
 ## The look an arm of an L is built in: a stand-in whose piers, columns, arches or legs would stand at the turn, in the middle
 ## of the room ("its 'feet' on the outside parts of the room", the user, 2026-10-27), takes its plain deck there.
 const TURN_LOOKS: Dictionary = {"viaduct": "stone", "viaduct_ruined": "stone", "stone_arch": "stone", "stone_piers": "stone",
-	"stone_ruined": "stone", "elven": "marble", "trunk": "log"}
+	"stone_ruined": "stone", "elven": "marble", "trunk": "fallen"}
 
 ## A deck that turns a corner (RoomObjectView.turn; FEAT.124, MAPEDIT.146 "we need L formed bridges", Bridge over a Pool of
 ## Darkness 118677): one walk in two arms of the same build, each a straight deck of its look stretched along its length.
@@ -805,6 +807,42 @@ static func build_log_deck(view: RoomObjectView, length: float, width: float, ru
 		piece.rotation.x = PI / 2
 		if pick == 2:
 			piece.rotation.z = 0.1 if i % 2 == 0 else -0.1
+
+const LOG_DECK_SINK: float = 0.1
+const LOG_STRINGER_RADIUS: float = 0.35
+const LOG_PILE_RADIUS: float = 0.3
+const LOG_TRESTLES: Array[float] = [-7.4, -6.0, 6.0, 7.4]
+const LOG_RAIL_POSTS: Array[float] = [-7.7, -4.0, 0.0, 4.0, 7.7]
+
+static func build_log_bridge(view: RoomObjectView, length: float, width: float) -> void:
+	var bark: StandardMaterial3D = view.material(Color(0.27, 0.20, 0.13))
+	var peeled: StandardMaterial3D = view.material(Color(0.42, 0.32, 0.20))
+	var rounds: int = int(length / 0.8)
+	for i: int in range(rounds):
+		var x: float = -length / 2 + 0.8 * i + 0.4
+		var under: MeshInstance3D = view.cylinder(Vector3(x, -0.4 - LOG_DECK_SINK, 0), 0.4, width, bark)
+		under.rotation.x = PI / 2
+		view.box(Vector3(x, -LOG_DECK_SINK / 2 - 0.05, 0), Vector3(0.74, LOG_DECK_SINK + 0.1, width - 0.1), peeled)
+	var beam_y: float = -0.8 - LOG_DECK_SINK - LOG_STRINGER_RADIUS
+	var line: float = width / 2 - 0.45
+	for z: float in [-line, line]:
+		var stringer: MeshInstance3D = view.cylinder(Vector3(0, beam_y, z), LOG_STRINGER_RADIUS, length, bark)
+		stringer.rotation.z = PI / 2
+	var head: float = beam_y - LOG_STRINGER_RADIUS
+	for x: float in LOG_TRESTLES:
+		var cap: MeshInstance3D = view.cylinder(Vector3(x, head - LOG_PILE_RADIUS, 0), LOG_PILE_RADIUS, width, peeled)
+		cap.rotation.x = PI / 2
+		for z: float in [-line, 0.0, line]:
+			view.cylinder(Vector3(x, head - SUPPORT_DEPTH / 2, z), LOG_PILE_RADIUS, SUPPORT_DEPTH, bark)
+		for lean: float in [-1.0, 1.0]:
+			var brace: MeshInstance3D = view.cylinder(Vector3(x + 0.34, head - 1.6, 0), 0.14, Vector2(line * 2, 2.4).length(), peeled)
+			brace.rotation.x = lean * atan2(line * 2, 2.4)
+	for z: float in [-width / 2 + 0.2, width / 2 - 0.2]:
+		for x: float in edge_posts(view, z, LOG_RAIL_POSTS):
+			view.cylinder(Vector3(x, 0.55, z), 0.14, 1.1, bark)
+		for run: Vector2 in rail_runs(view, z, length):
+			var rail: MeshInstance3D = view.cylinder(Vector3((run.x + run.y) / 2, 1.05, z), 0.11, run.y - run.x, peeled)
+			rail.rotation.z = PI / 2
 
 ## A timber wharf's floor (FIX.73's second step, the user: "Timber wharf where it says planks"): planks over the whole
 ## room, `size` square, the boards along X (MapRoomView.build_quay_edges() turns it so that they run along the water's
