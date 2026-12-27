@@ -1,7 +1,33 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
+class OriginalQueue:
+	extends SideFill
+
+	func linear_queue() -> void:
+		for key: Vector4i in chunks.where.keys():
+			var game: int = pieces.frames.find(chunks.frames[key.x]) if key.x < chunks.frames.size() else -1
+			if game < 0:
+				continue
+			_left.append(_keys.size())
+			_at[Vector4i(game, key.y, key.z, key.w)] = _keys.size()
+			_keys.append(key)
+			_games.append(Vector4i(game, key.y, key.z, key.w))
+
+	func repeated_wave(frame: int, near: Vector2) -> void:
+		_left.sort_custom(func(a: int, b: int) -> bool:
+			var first: Vector4i = _games[a]
+			var second: Vector4i = _games[b]
+			if (first.x == frame) != (second.x == frame):
+				return first.x == frame
+			return SideDraw.centre_of(first).distance_squared_to(near) < SideDraw.centre_of(second).distance_squared_to(near))
+		var size: int = mini(_wave_size, _left.size())
+		_wave = _left.slice(0, size)
+		_left = _left.slice(size)
+		_wave_size = mini(_wave_size * 2, SideFill.WAVE_MOST)
+
 func run() -> void:
+	check_changed_queue()
 	check_fill()
 	check_regions_pass_on()
 	end_test(0)
@@ -22,13 +48,17 @@ func check_fill() -> void:
 	var fill: SideFill = draw.fill()
 	draw.catalogue = null
 	check(fill.ready(), "the fill finishes (stage %d)" % fill.stage)
+	check(fill._distances.is_empty(), "a completed fill releases cached distances")
 	print("Side fill: %d tiles posed in %d ms" % [fill.posed.size(), Time.get_ticks_msec() - started])
 	var chunks := SideChunks.new()
 	check(chunks.read(folder.path_join(SideChunks.FILE)), chunks.reason)
-	var known: int = 0
-	for key: Vector4i in chunks.where.keys():
-		if key.x < chunks.frames.size() and pieces.frames.has(chunks.frames[key.x]):
-			known += 1
+	print("Side fill first wave %d ms, all waves %d ms" % [fill.first_wave_ms, fill.took_ms])
+	var queue := SideFill.new()
+	queue.chunks = chunks
+	queue.pieces = pieces
+	compare_queue(queue, false)
+	var known: int = queue._keys.size()
+	queue.reset()
 	check(fill.posed.size() == known, "every tile of a known frame is posed once: %d of %d" % [fill.posed.size(), known])
 	var rows: int = 0
 	var unknown: int = 0
@@ -136,3 +166,62 @@ func check_regions_pass_on() -> void:
 	draw.catalogue = null
 	draw.free()
 	window.free()
+
+func check_changed_queue() -> void:
+	var queue := SideFill.new()
+	var chunks := SideChunks.new()
+	chunks.frames = PackedStringArray(["north", "south", "north", "east"])
+	for frame: int in chunks.frames.size() + 1:
+		for x: int in range(-8, 8):
+			for z: int in range(-8, 8):
+				chunks.where[Vector4i(frame, frame, x, z)] = Vector2i.ZERO
+	queue.pieces = SidePieces.new()
+	queue.pieces.frames = chunks.frames
+	queue.chunks = chunks
+	compare_queue(queue, true)
+	queue.reset(true)
+	check(queue._distances.is_empty(), "a dial restart discards queued distances while keeping poses")
+	queue.pieces.frames = PackedStringArray(["south", "north", "north"])
+	queue.chunks = chunks
+	compare_queue(queue, true)
+
+func compare_queue(queue: SideFill, moving: bool) -> void:
+	var original := OriginalQueue.new()
+	original.chunks = queue.chunks
+	original.pieces = queue.pieces
+	var before: int = Time.get_ticks_usec()
+	original.linear_queue()
+	var linear: int = Time.get_ticks_usec() - before
+	before = Time.get_ticks_usec()
+	queue._queue_tiles()
+	var mapped: int = Time.get_ticks_usec() - before
+	check(queue._keys == original._keys and queue._games == original._games and queue._at == original._at, "frame names map to the first match, skipping missing and invalid frames")
+	var near := Vector2.ZERO
+	var frame: int = 0
+	var wave: int = 0
+	var repeated: int = 0
+	var cached: int = 0
+	var again: int = -1
+	while not original._left.is_empty():
+		if moving and wave == 2:
+			near = Vector2(-357.25, 184.5)
+		if moving and wave == 3:
+			frame = 1
+			queue.stage = SideFill.POSING
+			queue.again(original._games[again])
+			original._left.append(again)
+		if moving and wave == 4:
+			near = Vector2(10240, -20480)
+		queue.aim(frame, near)
+		before = Time.get_ticks_usec()
+		original.repeated_wave(frame, near)
+		repeated += Time.get_ticks_usec() - before
+		before = Time.get_ticks_usec()
+		queue._take_wave()
+		cached += Time.get_ticks_usec() - before
+		check(queue._wave == original._wave and queue._left == original._left, "side wave %d preserves selection and tie order" % wave)
+		if wave == 0:
+			again = original._wave[0]
+		wave += 1
+	if not moving:
+		print("Side queue linear/mapped setup %d/%d us, repeated/cached wave selection %d/%d us, cache %d bytes" % [linear, mapped, repeated, cached, queue._distances.size() * 8])
