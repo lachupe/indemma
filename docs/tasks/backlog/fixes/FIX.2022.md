@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 From FIX.1747 (storage/topics/bugfixing-1224b/1747-findings.md, reader 11), by reading the code only, not seen on screen: cut_holes asks 'view.room_build != null and ... way_unknown'; after end_build() room_build is null and the check is skipped. First prove whether any runtime path reaches it after the build and whether a hidden way then shows. ADR 0504: a hidden way is never given away; when the state is not known the answer must be 'hidden'.
+
+## Proven
+
+The leak was real: every built room skipped the question, so an unfound secret way down cut a hole into a cave's floor (a floor, not a wall as the title says); up to 57 of 463 secret ways down. Cured at 1277dedc02 (fix/2022-unknown-way-cut-1227); findings storage/topics/bugfixing-1224b/2022-findings.md.
