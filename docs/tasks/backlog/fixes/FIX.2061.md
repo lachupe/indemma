@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["dedc1693bf6537fa20b70a48ffd4a996"]
+verification: {"scenario": "A group tell has its own colour, own and others'"}
+topic_plan: "self"
+fast_check: "group and comms smokes"
+deep_check: "landing gate"
 ---
 
 # FIX.2061 — Communications keeps the lines' colours; your own group tell in the Log has the tell colour
