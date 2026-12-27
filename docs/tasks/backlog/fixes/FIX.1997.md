@@ -69,3 +69,7 @@ fix/sky-1227 does not change them: a room without a way out itself keeps the mou
 - remaining: 15 census rooms keep their own sky (4020 4599 11090 13377 13671 15604 37370 37498 60183 66718 100838 103988 111354 112397 119477); rooms one behind a cave mouth keep the mixed sky
 - source: Claude subagent review; sky pictures 81 1499 545 6919 seen by the builder
 - recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
+
+## Landed in part with 0.5.0 (2026-12-27)
+
+Main da3e28cd31 holds 10ffdaaec3: 9 of the 24 census rooms cured. Left: 15 rooms keep their own sky (4020 4599 11090 13377 13671 15604 37370 37498 60183 66718 100838 103988 111354 112397 119477), and rooms one behind a cave mouth keep the mixed sky. Nobody works on it now.
