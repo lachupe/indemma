@@ -19,6 +19,7 @@ func run() -> void:
 	edits()
 	refused_files()
 	refused_seeds()
+	await whole_loads()
 	start_cost()
 	print("Room table parts smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -110,6 +111,74 @@ func refused_seeds() -> void:
 	write_bytes(cut, FileAccess.get_file_as_bytes(manifest).slice(0, 60))
 	refused(good, cut, hash, "a file beside a damaged manifest")
 	refused(good, manifest_for(SEEDS[1] + ".var", hash), hash, "a file the manifest does not record")
+
+func whole_loads() -> void:
+	for seed_folder: String in SEEDS:
+		await same_load(seed_folder)
+	var seed_folder: String = copied_seed(SEEDS[0])
+	var bake: String = test_path("whole_load_bake")
+	DirAccess.make_dir_recursive_absolute(bake)
+	var table: String = bake.path_join(BakeFolder.MAP_TABLE)
+	var manifest: String = bake.path_join(RoomTable.MANIFEST)
+	var good: PackedByteArray = FileAccess.get_file_as_bytes(SEEDS[0] + ".var")
+	write_bytes(manifest, FileAccess.get_file_as_bytes(SEEDS[0] + ".manifest.json"))
+	var unpacked: MapCatalogue = await loaded(seed_folder, bake)
+	check_eq(unpacked.loaded_from, MapCatalogue.TEXT, "with no packed file the seed's text is read")
+	write_bytes(table, good)
+	var packed: MapCatalogue = await loaded(seed_folder, bake)
+	check_eq(packed.loaded_from, MapCatalogue.PACKED, "an unchanged seed is read from its packed file")
+	check_eq(facts_of(packed), facts_of(unpacked), "with the same rooms and lookups")
+	var damaged: PackedByteArray = good.duplicate()
+	damaged[damaged.size() >> 1] ^= 1
+	write_bytes(table, damaged)
+	var beside_damage: MapCatalogue = await loaded(seed_folder, bake)
+	check_eq(beside_damage.loaded_from, MapCatalogue.TEXT, "a packed file with one changed bit is not taken")
+	check_eq(facts_of(beside_damage), facts_of(unpacked), "and the text gives the same rooms and lookups")
+	write_bytes(table, good)
+	var rooms_file: String = seed_folder.path_join(MapSeed.ROOMS_FOLDER).path_join("001.txt")
+	var modified: int = FileAccess.get_modified_time(rooms_file)
+	var text: String = FileAccess.get_file_as_string(rooms_file)
+	var edited: String = text.replace("name Far Room", "name Fir Room")
+	check(edited != text and edited.length() == text.length(), "the edit keeps the file's length")
+	write_bytes(rooms_file, edited.to_utf8_buffer())
+	check_eq(OS.execute("touch", ["-d", "@%d" % modified, ProjectSettings.globalize_path(rooms_file)]), 0, "and its time is set back")
+	check_eq(FileAccess.get_modified_time(rooms_file), modified, "the edited file has the old one's time")
+	var replaced: MapCatalogue = await loaded(seed_folder, bake)
+	check_eq(replaced.loaded_from, MapCatalogue.TEXT, "a seed replaced at the same path, length and time is read from its text")
+	check_eq(replaced.room_table.name_of("1004"), "Fir Room", "and tells the new name")
+
+func same_load(seed_folder: String) -> void:
+	var what: String = seed_folder.get_file()
+	var bake: String = test_path("same_load_" + what)
+	DirAccess.make_dir_recursive_absolute(bake)
+	var told: MapCatalogue = await loaded(seed_folder, bake)
+	write_bytes(bake.path_join(BakeFolder.MAP_TABLE), FileAccess.get_file_as_bytes(seed_folder + ".var"))
+	write_bytes(bake.path_join(RoomTable.MANIFEST), FileAccess.get_file_as_bytes(seed_folder + ".manifest.json"))
+	var taken: MapCatalogue = await loaded(seed_folder, bake)
+	check(told.loaded_from == MapCatalogue.TEXT and taken.loaded_from == MapCatalogue.PACKED, what + ": once from the text and once packed")
+	check_eq(facts_of(taken), facts_of(told), what + ": both loads give the same rooms and lookups")
+
+func loaded(seed_folder: String, bake: String) -> MapCatalogue:
+	var map := MapCatalogue.new()
+	await BakedFixture.within(bake, func() -> void: check(map.load_map(seed_folder, Callable(), false), "%s loads: %s" % [seed_folder.get_file(), map.error]))
+	return map
+
+func facts_of(map: MapCatalogue) -> Dictionary:
+	var by_id: Dictionary = {}
+	for number: int in map.room_table.size():
+		var id: String = map.room_table.id_at(number)
+		by_id[id] = [map.room_table.number_of(id) == number, map.room_table.by_server(map.room_table.server_at(number)),
+			map.room_table.rooms_at(map.room_table.coordinate_at(number)), map.stable_key(id), map.told_fingerprint(id), map.room_fingerprint(id)]
+	return {"rooms": map.room_table.records(), "lookups": by_id, "warnings": map.warnings, "census": map.fingerprint_census,
+		"carried": map.fingerprints_carried(), "markers": map.markers, "version": map.xml_version}
+
+func copied_seed(seed_folder: String) -> String:
+	var out: String = test_path("copied_seed")
+	DirAccess.make_dir_recursive_absolute(out.path_join(MapSeed.ROOMS_FOLDER))
+	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files(seed_folder)
+	for name: String in files:
+		write_bytes(out.path_join(name), files[name])
+	return out
 
 func seed_sum(seed_folder: String) -> String:
 	return MapSeed.sum(MapSeed.read_files(seed_folder), false)
