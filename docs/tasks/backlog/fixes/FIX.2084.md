@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Cause: covers and door pieces stand on the lower ground of the line, the ceiling on the room's floor; the skirt under the ceiling is switched off by one tall piece. 158 sides in 70 rooms show a slit, 194 covers are lower than their ceiling. Rule (game side, no bake): a roofed side is closed to the ceiling from its lowest top; an unfound way's cover is the closed wall over the whole door piece. FIX.2083's cover is built with it.
