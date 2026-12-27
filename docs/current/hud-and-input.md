@@ -111,7 +111,9 @@ reads left to right the player's own hit points (a small bar and "66/66", or MUM
 for a group member close to death), Flee and Look. Look sends one `look` a press, as its key does (`L`, Keypad 9); nothing sends one
 by itself (FEAT.759). The opponent's and the tank's health are MUME's words only; no figure is made
 up. A target who is a friend or not to be angered stands in the warning colour as "Friend: Gandalf" in place of its name
-(`FriendRules`). In a fight the bar's ground has a thin `danger` edge. Hit, Assist, labelling and the group's calls are
+(`FriendRules`). In a fight the bar's ground has a thin `danger` edge. While a group member in the room fights and the
+player does not, the bar stands with "Assist NAME" (also while riding, and with Quick actions off; never against a player,
+FEAT.824). Hit, labelling and the group's calls are
 commands and keys, not buttons: the attack and assist keys, `#target label` and `#target a`, `#calls` (the group's six
 calls over the bar), and the mood letters in the mode row (`tests/fight_prompt_smoke.gd`).
 

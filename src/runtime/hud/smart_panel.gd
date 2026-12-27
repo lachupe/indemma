@@ -79,29 +79,6 @@ func now() -> float:
 func fight_slot() -> Array:
 	return hud.fight_keys().slot_entry(1) if hud != null else []
 
-func opponent_of(chars: RoomChars, id: int) -> Array:
-	if chars == null or not chars.occupants.has(id):
-		return ["", false]
-	var aim: Variant = chars.occupants[id].get("fighting")
-	if (aim is float or aim is int) and chars.occupants.has(int(aim)):
-		return [RoomChars.title(chars.occupants[int(aim)]), RoomChars.is_player(chars.occupants[int(aim)])]
-	for other: int in chars.occupants:
-		var theirs: Variant = chars.occupants[other].get("fighting")
-		if other != id and (theirs is float or theirs is int) and int(theirs) == id:
-			return [RoomChars.title(chars.occupants[other]), RoomChars.is_player(chars.occupants[other])]
-	return [RoomChars.title({"name": aim}) if aim is String and not CombatFeed.is_you(aim as String) else "", false]
-
-func assist_whom() -> Dictionary:
-	var named: Dictionary = target.assist_ally()
-	if not named.is_empty() and target.ally_fighting(named):
-		return named
-	var chars: RoomChars = targets.chars
-	if chars != null:
-		for id: int in chars.order:
-			if chars.occupants.has(id) and target.is_ally(chars.occupants[id]) and RoomChars.in_combat(chars.occupants[id]):
-				return {"word": chars.target_for(id), "title": RoomChars.title(chars.occupants[id]), "id": id}
-	return named
-
 func context() -> Dictionary:
 	var found: Dictionary = {"about": {}, "ids": [], "names": []}
 	if targets == null or target == null:
@@ -134,10 +111,10 @@ func context() -> Dictionary:
 		about["rescue"] = {"kind": "ally", "id": int(ally["id"])}
 	found["rescue_here"] = found.has("rescue_title")
 	found["rescue_name"] = str(found.get("rescue_title", ""))
-	var helped: Dictionary = assist_whom()
+	var helped: Dictionary = target.assist_whom()
 	if not helped.is_empty():
 		var id: int = int(helped.get("id", -1))
-		var against: Array = opponent_of(chars, id)
+		var against: Array = target.opponent_of(id)
 		found["assist_title"] = str(helped["title"])
 		found["assist_word"] = str(helped["word"])
 		found["assist_name"] = str(helped["title"])

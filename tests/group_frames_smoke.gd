@@ -98,6 +98,11 @@ func run() -> void:
 	var worded: GroupFrames.CoreCard = column.item_of(11)
 	check(worded.hp.estimated and worded.hp.word == "Wounded" and worded.hp.figures.is_empty() and worded.portrait.race == "dwarf",
 		"MUME's word alone over a hatched estimate, and the race's head where it is known")
+	await settle()
+	check(first.written == PackedStringArray(["Frodo"]) and worded.written == PackedStringArray(["Sam"]),
+		"beside a health bar no health word is written: %s %s" % [first.written, worded.written])
+	check(KeyHints.hint_of(first) == "Frodo · fine" and KeyHints.hint_of(worded) == "Sam · wounded",
+		"the word stays in the card's key hint: %s, %s" % [KeyHints.hint_of(first), KeyHints.hint_of(worded)])
 	var group_end: float = hud.map_corner.position.x - Hud.REGION_GAP
 	check(near(column.position.y, hud.top_strip.get_rect().end.y + Hud.EDGE_PAD, 0.5)
 		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, 0.5)

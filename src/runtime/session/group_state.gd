@@ -201,6 +201,11 @@ func apply_update(payload: Dictionary) -> void:
 		if RoomChars.differs(member.get(field), payload[field]):
 			member[field] = payload[field]
 			changed.append(str(field))
+	if payload.has("mp"):
+		if member.erase(CharVitals.MOVES_OLD):
+			changed.append(CharVitals.MOVES_OLD)
+	elif "mapid" in changed and CharVitals.walked(member):
+		changed.append(CharVitals.MOVES_OLD)
 	if changed.is_empty():
 		return
 	members[id] = member
