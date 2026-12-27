@@ -6,23 +6,24 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "holes in the rock over a door counted over the whole map are 0 or named, 116613 north among the cured"}
+topic_plan: "self"
+fast_check: "rule test of the cure"
+deep_check: "landing gate and a picture after the change"
 ---
 
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: 116613 north: the way stays open, and above its door stands closed rock.
+Split from FIX.1791; seen by the lead on a picture, not reported by the user.
+Constraints: cured at the cause for every place it affects; no room list; no model changed without House Kit's word.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 116613 north: the rock over the door frame is closed up to the ceiling; the door and the way stay as they are.
+- The class (a hole in a cave wall over a way's door) is counted over the whole map before and after; 0 left, or each named with its reason.
+- 60218 south and 37391 south stay open (FIX.1892).
 
 ## Validation
 
