@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "quiet_read_smoke and shared_input_smoke"
 deep_check: "combined client landing gate"
 implementers: ["dispatch"]
-review: {"reviewer": "nethigh", "model": "Codex high", "day": "2026-12-27", "sha": "97fd715bbf29", "verdict": "land", "check": ["shared_input_smoke", "quiet_read_smoke", "weather_smoke"], "source": "storage/readings/indemma-info/nethigh.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+review: {"reviewer": "nethigh", "model": "Codex high", "day": "2026-12-27", "sha": "9b11d053831a", "verdict": "land", "check": ["shared_input_smoke", "quiet_read_smoke", "weather_smoke"], "source": "storage/readings/indemma-info/nethigh.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FIX.2107 — End unsent quiet reads immediately and distinguish requests across clients
@@ -43,6 +43,17 @@ Review and gate on fix/link-acceptance-1227.
 - model: Codex high
 - day: 2026-12-27
 - sha: 97fd715bbf29
+- verdict: land
+- check: shared_input_smoke, quiet_read_smoke, weather_smoke
+- source: storage/readings/indemma-info/nethigh.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Independent review 2026-12-27 · 9b11d053831a · nethigh
+
+- reviewer: nethigh
+- model: Codex high
+- day: 2026-12-27
+- sha: 9b11d053831a
 - verdict: land
 - check: shared_input_smoke, quiet_read_smoke, weather_smoke
 - source: storage/readings/indemma-info/nethigh.md
