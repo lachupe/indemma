@@ -14,7 +14,7 @@ import numpy as np
 
 from bake.shared import grid, hand_layer_files, keys, mapxml
 
-FIELDS = ("storey", "area", "lines", "rooms", "ramps", "over", "evidence")
+FIELDS = ("storey", "area", "lines", "rooms", "ramps", "over", "groves", "evidence")
 FALL = grid.LEVEL_HEIGHT / 0.5
 HIGHEST = 10.0 * grid.LEVEL_HEIGHT
 FLOORS_MEET = 0.6
@@ -61,6 +61,10 @@ def fault(value):
             return "the line at %s has %s" % (line["x"], wrong)
     if any(a["x"] >= b["x"] for a, b in itertools.pairwise(lines)):
         return "lines that do not run from west to east"
+    groves = value.get("groves", [])
+    if not isinstance(groves, list) or not all(isinstance(row, list) and len(row) == 5 and all(number(v) for v in row[:4])
+                                               and min(row[2:4]) > 0 and row[4] in ("oak", "pine") for row in groves):
+        return "invalid hillside grove"
     named = [value.get("rooms"), list(value.get("ramps") or {}), value.get("over", [])]
     if not isinstance(value.get("ramps", {}), dict) or not named[0] or not all(isinstance(group, list) for group in named):
         return "rooms, ramps or over do not name rooms"
@@ -85,12 +89,13 @@ class Hillside:
         self.lines = [(float(line["x"]), line["points"]) for line in stated["lines"]]
         self.rooms = frozenset(named(key) for key in stated["rooms"])
         self.ramps = {named(key): points for key, points in stated.get("ramps", {}).items()}
+        self.groves = stated.get("groves", [])
         self.over = frozenset(named(key) for key in stated.get("over", ()))
 
     def stated(self):
         """The statement as this hillside's own values, rooms by the names it was made with: what a key or a made land carries."""
         return {"storey": self.storey, "area": list(self.area), "lines": [{"x": x, "points": points} for x, points in self.lines],
-                "rooms": sorted(self.rooms), "ramps": self.ramps, "over": sorted(self.over)}
+                **({"groves": self.groves} if self.groves else {}), "rooms": sorted(self.rooms), "ramps": self.ramps, "over": sorted(self.over)}
 
     def holds(self, room):
         return room in self.rooms or room in self.ramps

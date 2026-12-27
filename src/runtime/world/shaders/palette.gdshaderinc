@@ -137,6 +137,9 @@ void vertex() {
 	vec3 anchor = MODEL_MATRIX[3].xyz;
 	detail_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - anchor
 		+ mod(anchor, vec3(16.0, 4.6, 16.0)) * 3.17;
+	if (detail_kind == 9) {
+		detail_point = VERTEX;
+	}
 #ifdef PALETTE_CROWN
 	crown_vertex(VERTEX, NORMAL);
 #endif
@@ -324,6 +327,22 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		float broad = detail_noise(p * 1.1);
 		float shade = 1.0 + (fiber - 0.5) * 0.22 + (broad - 0.5) * 0.14;
 		return albedo * mix(1.0, shade, near);
+	}
+	if (detail_kind == 9) {
+		float field = 1.0 - smoothstep(0.001, 0.006, min(abs(p.z + 0.55), abs(p.z)));
+		float near = field * (1.0 - smoothstep(0.08, 0.24, pixel));
+		if (near <= 0.0 || p.y <= 0.34 || p.y >= 3.79) {
+			return albedo;
+		}
+		float row = (p.y - 0.34) / 0.69;
+		vec2 cell = vec2(p.x * 0.75 + 0.5 * mod(floor(row), 2.0), row);
+		vec2 edge = (0.5 - abs(fract(cell) - 0.5)) * vec2(1.33333, 0.69);
+		float width = max(0.026, pixel * 0.6);
+		float joint = (1.0 - smoothstep(0.0, width, min(edge.x, edge.y))) * 0.026 / width;
+		float tone = detail_hash(ivec3(ivec2(floor(cell)), 19)) - 0.5;
+		float fleck = detail_noise(p * 8.0) - 0.5;
+		vec3 stone = vec3(1.0 + fleck * 0.17 - joint * 0.42) + tone * vec3(0.12, 0.16, 0.23);
+		return albedo * mix(vec3(1.0), stone, near);
 	}
 	if (detail_kind == 8) {
 		float near = (1.0 - smoothstep(16.0, 60.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.30, pixel));

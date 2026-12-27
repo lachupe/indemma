@@ -72,6 +72,27 @@ def points(land, room):
 
 
 class Statement(unittest.TestCase):
+    def test_groves_are_spaced_on_open_dry_slopes(self):
+        for bad in (None, [[]], [[0, 0, 1, 0, "pine"]], [[0, 0, 1, 1, "unknown"]]):
+            self.assertTrue(hillside_spec.fault(statement(groves=bad)))
+        grove = [[2, 3, 3, 3, "pine"]]
+        hill = hillside_spec.Hillside(statement(groves=grove))
+        self.assertEqual(hill.stated()["groves"], grove)
+        land = made(rows(), hill)
+        self.assertTrue(land.trees)
+        self.assertEqual(land.trees, made(rows(), hill).trees)
+        _, restored = fl.decode(fl.encode({TOWN: land}))
+        self.assertEqual(restored[TOWN].trees, land.trees)
+        occupied = []
+        for index, species, height, yaw in land.trees:
+            j, i = divmod(index, land.height.shape[1])
+            patch = np.s_[j - 2:j + 3, i - 2:i + 3]
+            self.assertTrue((land.kind[patch] == fl.OPEN).all() and not land.water[patch].any())
+            self.assertTrue(all(max(abs(j - y), abs(i - x)) >= 3 for y, x in occupied))
+            occupied.append((j, i))
+            self.assertTrue(species == "pine" and height > 0 and 0 <= yaw <= 6.284)
+        self.assertFalse(made(rows()).trees)
+
     def test_the_first_fault_is_named(self):
         self.assertEqual(hillside_spec.fault(statement()), "")
         for wrong in ({"storey": 0.5}, {"evidence": " "}, {"area": [0, 0, 0, 1]}, {"lines": []}, {"rooms": []}, {"over": ["lane"]}, {"slope": 1},
@@ -197,6 +218,14 @@ class Land(unittest.TestCase):
 
     def test_the_slope_is_land_of_its_own_storey_however_high(self):
         self.assertEqual({int(storey) for storey in np.unique(self.land.storey[self.land.slope])}, {0})
+
+    def test_the_drawn_land_knows_exactly_which_samples_belong_to_a_hillside(self):
+        bare = made(self.rows, hill=False)
+        head, lands = fl.decode(fl.encode({"hill": self.land, "plain": bare}))
+        np.testing.assert_array_equal(lands["hill"].slope, self.land.slope)
+        self.assertIsNone(lands["plain"].slope)
+        self.assertNotIn("slope_offset", head["frames"]["plain"])
+        self.assertEqual(fl.encode({"plain": bare}), fl.encode({"plain": lands["plain"]}))
 
     def test_a_room_of_no_slope_keeps_its_land(self):
         plain = made(self.rows, hill=False)

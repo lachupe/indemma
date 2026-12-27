@@ -51,22 +51,229 @@
 			"hillside": {
 				"storey": -2,
 				"area": [
-					386.5,
+					383.5,
 					-37.5,
-					399.5,
+					403.0,
 					-12.0
 				],
 				"lines": [
+					{
+						"x": 383.5,
+						"points": [
+							[
+								-37.5,
+								43.0
+							],
+							[
+								-35.0,
+								30.0
+							],
+							[
+								-33.5,
+								23.0
+							],
+							[
+								-33.0,
+								18.400000000000002
+							],
+							[
+								-32.5,
+								-1.7
+							],
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-31.0,
+								16.8
+							],
+							[
+								-30.5,
+								21.0
+							],
+							[
+								-29.0,
+								21.0
+							],
+							[
+								-27.0,
+								29.0
+							],
+							[
+								-25.0,
+								25.0
+							],
+							[
+								-22.0,
+								36.0
+							],
+							[
+								-19.0,
+								44.0
+							],
+							[
+								-17.0,
+								36.0
+							],
+							[
+								-15.0,
+								40.0
+							],
+							[
+								-12.0,
+								45.0
+							]
+						]
+					},
+					{
+						"x": 385.0,
+						"points": [
+							[
+								-37.5,
+								36.0
+							],
+							[
+								-35.0,
+								18.0
+							],
+							[
+								-33.5,
+								16.0
+							],
+							[
+								-33.0,
+								12.8
+							],
+							[
+								-32.5,
+								-1.7
+							],
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-31.0,
+								10.4
+							],
+							[
+								-30.5,
+								13.0
+							],
+							[
+								-29.0,
+								10.0
+							],
+							[
+								-27.0,
+								14.0
+							],
+							[
+								-25.0,
+								12.0
+							],
+							[
+								-22.0,
+								23.0
+							],
+							[
+								-19.0,
+								29.0
+							],
+							[
+								-17.0,
+								24.0
+							],
+							[
+								-15.0,
+								31.0
+							],
+							[
+								-12.0,
+								39.0
+							]
+						]
+					},
+					{
+						"x": 386.0,
+						"points": [
+							[
+								-37.5,
+								39.0
+							],
+							[
+								-35.0,
+								15.0
+							],
+							[
+								-33.5,
+								10.0
+							],
+							[
+								-33.0,
+								7.0
+							],
+							[
+								-32.5,
+								-1.7
+							],
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-31.0,
+								6.0
+							],
+							[
+								-30.5,
+								9.0
+							],
+							[
+								-29.0,
+								7.0
+							],
+							[
+								-27.0,
+								8.0
+							],
+							[
+								-25.0,
+								6.0
+							],
+							[
+								-22.0,
+								12.0
+							],
+							[
+								-19.0,
+								21.0
+							],
+							[
+								-17.0,
+								20.0
+							],
+							[
+								-15.0,
+								30.0
+							],
+							[
+								-12.0,
+								42.0
+							]
+						]
+					},
 					{
 						"x": 386.5,
 						"points": [
 							[
 								-37.5,
-								17.5
+								41.0
 							],
 							[
 								-36.5,
-								15.2
+								26.0
 							],
 							[
 								-35.5,
@@ -114,15 +321,15 @@
 							],
 							[
 								-15.75,
-								20.0
+								26.0
 							],
 							[
 								-13.5,
-								29.0
+								42.0
 							],
 							[
 								-12.0,
-								33.0
+								45.0
 							]
 						]
 					},
@@ -131,11 +338,11 @@
 						"points": [
 							[
 								-37.5,
-								19.0
+								36.0
 							],
 							[
 								-36.5,
-								16.0
+								20.0
 							],
 							[
 								-35.5,
@@ -183,15 +390,15 @@
 							],
 							[
 								-15.75,
-								19.0
+								23.0
 							],
 							[
 								-13.5,
-								27.0
+								35.0
 							],
 							[
 								-12.0,
-								31.0
+								41.0
 							]
 						]
 					},
@@ -200,11 +407,11 @@
 						"points": [
 							[
 								-37.5,
-								13.6
+								24.0
 							],
 							[
 								-36.5,
-								11.0
+								13.0
 							],
 							[
 								-35.5,
@@ -252,15 +459,15 @@
 							],
 							[
 								-15.75,
-								17.0
+								18.0
 							],
 							[
 								-13.5,
-								24.0
+								28.0
 							],
 							[
 								-12.0,
-								26.0
+								34.0
 							]
 						]
 					},
@@ -269,11 +476,11 @@
 						"points": [
 							[
 								-37.5,
-								13.984
+								26.56
 							],
 							[
 								-36.5,
-								12.248
+								14.92
 							],
 							[
 								-35.5,
@@ -333,15 +540,15 @@
 							],
 							[
 								-15.75,
-								17.32
+								18.96
 							],
 							[
 								-13.5,
-								23.36
+								29.28
 							],
 							[
 								-12.0,
-								25.04
+								35.28
 							]
 						]
 					},
@@ -350,11 +557,11 @@
 						"points": [
 							[
 								-37.5,
-								14.0
+								26.667
 							],
 							[
 								-36.5,
-								12.3
+								15.0
 							],
 							[
 								-35.5,
@@ -414,15 +621,15 @@
 							],
 							[
 								-15.75,
-								17.333
+								19.0
 							],
 							[
 								-13.5,
-								23.333
+								29.333
 							],
 							[
 								-12.0,
-								25.0
+								35.333
 							]
 						]
 					},
@@ -431,11 +638,11 @@
 						"points": [
 							[
 								-37.5,
-								17.5
+								32.0
 							],
 							[
 								-36.5,
-								15.5
+								19.0
 							],
 							[
 								-35.5,
@@ -495,15 +702,15 @@
 							],
 							[
 								-15.75,
-								18.0
+								21.0
 							],
 							[
 								-13.5,
-								22.0
+								32.0
 							],
 							[
 								-12.0,
-								23.0
+								38.0
 							]
 						]
 					},
@@ -512,11 +719,11 @@
 						"points": [
 							[
 								-37.5,
-								17.52
+								32.24
 							],
 							[
 								-36.5,
-								15.51
+								19.2
 							],
 							[
 								-35.5,
@@ -584,15 +791,15 @@
 							],
 							[
 								-15.75,
-								18.02
+								21.08
 							],
 							[
 								-13.5,
-								22.06
+								32.18
 							],
 							[
 								-12.0,
-								23.06
+								38.12
 							]
 						]
 					},
@@ -601,11 +808,11 @@
 						"points": [
 							[
 								-37.5,
-								18.4
+								42.8
 							],
 							[
 								-36.5,
-								15.95
+								28.0
 							],
 							[
 								-35.5,
@@ -673,15 +880,15 @@
 							],
 							[
 								-15.75,
-								18.9
+								24.6
 							],
 							[
 								-13.5,
-								24.7
+								40.1
 							],
 							[
 								-12.0,
-								25.7
+								43.4
 							]
 						]
 					},
@@ -690,11 +897,11 @@
 						"points": [
 							[
 								-37.5,
-								18.5
+								44.0
 							],
 							[
 								-36.5,
-								16.0
+								29.0
 							],
 							[
 								-35.5,
@@ -766,15 +973,15 @@
 							],
 							[
 								-15.75,
-								19.0
-							],
-							[
-								-13.5,
 								25.0
 							],
 							[
+								-13.5,
+								41.0
+							],
+							[
 								-12.0,
-								26.0
+								44.0
 							]
 						]
 					},
@@ -783,11 +990,11 @@
 						"points": [
 							[
 								-37.5,
-								18.444
+								43.904
 							],
 							[
 								-36.5,
-								15.955
+								28.92
 							],
 							[
 								-35.5,
@@ -851,15 +1058,15 @@
 							],
 							[
 								-15.75,
-								19.024
+								25.032
 							],
 							[
 								-13.5,
-								25.064
+								41.064
 							],
 							[
 								-12.0,
-								26.08
+								43.984
 							]
 						]
 					},
@@ -868,11 +1075,11 @@
 						"points": [
 							[
 								-37.5,
-								18.22
+								43.52
 							],
 							[
 								-36.5,
-								15.776
+								28.6
 							],
 							[
 								-35.5,
@@ -932,15 +1139,15 @@
 							],
 							[
 								-15.75,
-								19.12
+								25.16
 							],
 							[
 								-13.5,
-								25.32
+								41.32
 							],
 							[
 								-12.0,
-								26.4
+								43.92
 							]
 						]
 					},
@@ -949,11 +1156,11 @@
 						"points": [
 							[
 								-37.5,
-								15.0
+								38.0
 							],
 							[
 								-36.5,
-								13.2
+								24.0
 							],
 							[
 								-35.5,
@@ -1013,15 +1220,15 @@
 							],
 							[
 								-15.75,
-								20.5
+								27.0
 							],
 							[
 								-13.5,
-								29.0
+								45.0
 							],
 							[
 								-12.0,
-								31.0
+								43.0
 							]
 						]
 					},
@@ -1030,11 +1237,11 @@
 						"points": [
 							[
 								-37.5,
-								14.952
+								37.808
 							],
 							[
 								-36.5,
-								13.162
+								23.84
 							],
 							[
 								-35.5,
@@ -1086,15 +1293,15 @@
 							],
 							[
 								-15.75,
-								20.476
+								26.904
 							],
 							[
 								-13.5,
-								28.968
+								44.824
 							],
 							[
 								-12.0,
-								30.984
+								42.952
 							]
 						]
 					},
@@ -1103,11 +1310,11 @@
 						"points": [
 							[
 								-37.5,
-								14.16
+								34.64
 							],
 							[
 								-36.5,
-								12.528
+								21.2
 							],
 							[
 								-35.5,
@@ -1159,15 +1366,15 @@
 							],
 							[
 								-15.75,
-								20.08
+								25.32
 							],
 							[
 								-13.5,
-								28.44
+								41.92
 							],
 							[
 								-12.0,
-								30.72
+								42.16
 							]
 						]
 					},
@@ -1176,11 +1383,11 @@
 						"points": [
 							[
 								-37.5,
-								12.0
+								26.0
 							],
 							[
 								-36.5,
-								10.8
+								14.0
 							],
 							[
 								-35.5,
@@ -1228,15 +1435,15 @@
 							],
 							[
 								-15.75,
-								19.0
+								21.0
 							],
 							[
 								-13.5,
-								27.0
+								34.0
 							],
 							[
 								-12.0,
-								30.0
+								40.0
 							]
 						]
 					},
@@ -1245,11 +1452,11 @@
 						"points": [
 							[
 								-37.5,
-								14.0
+								31.0
 							],
 							[
 								-36.5,
-								11.5
+								19.0
 							],
 							[
 								-35.5,
@@ -1297,15 +1504,15 @@
 							],
 							[
 								-15.75,
-								18.0
+								19.0
 							],
 							[
 								-13.5,
-								23.0
+								30.0
 							],
 							[
 								-12.0,
-								25.0
+								37.0
 							]
 						]
 					},
@@ -1314,11 +1521,11 @@
 						"points": [
 							[
 								-37.5,
-								19.0
+								42.0
 							],
 							[
 								-36.5,
-								17.0
+								27.0
 							],
 							[
 								-35.5,
@@ -1366,15 +1573,15 @@
 							],
 							[
 								-15.75,
-								19.0
+								23.0
 							],
 							[
 								-13.5,
-								24.5
+								36.0
 							],
 							[
 								-12.0,
-								28.0
+								41.0
 							]
 						]
 					},
@@ -1383,11 +1590,11 @@
 						"points": [
 							[
 								-37.5,
-								22.0
+								45.0
 							],
 							[
 								-36.5,
-								20.0
+								33.0
 							],
 							[
 								-35.5,
@@ -1431,15 +1638,438 @@
 							],
 							[
 								-15.75,
-								21.0
-							],
-							[
-								-13.5,
 								29.0
 							],
 							[
+								-13.5,
+								42.0
+							],
+							[
 								-12.0,
-								34.0
+								45.0
+							]
+						]
+					},
+					{
+						"x": 399.5,
+						"points": [
+							[
+								-37.5,
+								45.0
+							],
+							[
+								-36.5,
+								33.0
+							],
+							[
+								-35.5,
+								13.0
+							],
+							[
+								-34.5,
+								7.0
+							],
+							[
+								-33.5,
+								2.3
+							],
+							[
+								-32.5,
+								-1.5
+							],
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-27.0,
+								0.0
+							],
+							[
+								-25.0,
+								2.5
+							],
+							[
+								-19.5,
+								15.6
+							],
+							[
+								-17.5,
+								15.6
+							],
+							[
+								-15.75,
+								29.0
+							],
+							[
+								-13.5,
+								42.0
+							],
+							[
+								-12.0,
+								45.0
+							]
+						]
+					},
+					{
+						"x": 400.5,
+						"points": [
+							[
+								-37.5,
+								36.0
+							],
+							[
+								-35.0,
+								24.0
+							],
+							[
+								-33.5,
+								14.0
+							],
+							[
+								-33.0,
+								8.0
+							],
+							[
+								-32.5,
+								-1.5
+							],
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-29.5,
+								2.0
+							],
+							[
+								-28.5,
+								4.0
+							],
+							[
+								-27.0,
+								6.0
+							],
+							[
+								-25.0,
+								13.0
+							],
+							[
+								-19.5,
+								21.0
+							],
+							[
+								-17.5,
+								24.0
+							],
+							[
+								-15.75,
+								28.0
+							],
+							[
+								-13.5,
+								35.0
+							],
+							[
+								-12.0,
+								40.0
+							]
+						]
+					},
+					{
+						"x": 401.0,
+						"points": [
+							[
+								-37.5,
+								38.0
+							],
+							[
+								-35.0,
+								30.0
+							],
+							[
+								-33.5,
+								20.0
+							],
+							[
+								-32.5,
+								2.25
+							],
+							[
+								-31.5,
+								2.25
+							],
+							[
+								-30.5,
+								4.0
+							],
+							[
+								-29.5,
+								4.0
+							],
+							[
+								-28.5,
+								4.6
+							],
+							[
+								-27.0,
+								12.0
+							],
+							[
+								-24.0,
+								22.0
+							],
+							[
+								-19.0,
+								27.0
+							],
+							[
+								-15.0,
+								38.0
+							],
+							[
+								-12.0,
+								42.0
+							]
+						]
+					},
+					{
+						"x": 401.5,
+						"points": [
+							[
+								-37.5,
+								40.0
+							],
+							[
+								-35.0,
+								32.0
+							],
+							[
+								-33.0,
+								19.0
+							],
+							[
+								-32.0,
+								7.0
+							],
+							[
+								-31.0,
+								11.0
+							],
+							[
+								-30.0,
+								14.0
+							],
+							[
+								-29.5,
+								-0.2
+							],
+							[
+								-28.5,
+								-0.2
+							],
+							[
+								-28.0,
+								15.0
+							],
+							[
+								-26.0,
+								26.0
+							],
+							[
+								-22.0,
+								31.0
+							],
+							[
+								-19.0,
+								37.0
+							],
+							[
+								-15.0,
+								39.0
+							],
+							[
+								-12.0,
+								43.0
+							]
+						]
+					},
+					{
+						"x": 402.25,
+						"points": [
+							[
+								-37.5,
+								40.0
+							],
+							[
+								-35.0,
+								32.0
+							],
+							[
+								-33.0,
+								19.0
+							],
+							[
+								-32.0,
+								7.0
+							],
+							[
+								-31.0,
+								11.0
+							],
+							[
+								-30.0,
+								14.0
+							],
+							[
+								-29.5,
+								-0.2
+							],
+							[
+								-28.5,
+								-0.2
+							],
+							[
+								-28.0,
+								15.0
+							],
+							[
+								-26.0,
+								26.0
+							],
+							[
+								-22.0,
+								31.0
+							],
+							[
+								-19.0,
+								37.0
+							],
+							[
+								-15.0,
+								39.0
+							],
+							[
+								-12.0,
+								43.0
+							]
+						]
+					},
+					{
+						"x": 402.5,
+						"points": [
+							[
+								-37.5,
+								40.0
+							],
+							[
+								-35.0,
+								32.0
+							],
+							[
+								-33.0,
+								19.0
+							],
+							[
+								-32.0,
+								7.0
+							],
+							[
+								-31.0,
+								11.0
+							],
+							[
+								-30.0,
+								14.0
+							],
+							[
+								-29.0,
+								13.8
+							],
+							[
+								-28.0,
+								15.0
+							],
+							[
+								-26.0,
+								26.0
+							],
+							[
+								-22.0,
+								31.0
+							],
+							[
+								-19.0,
+								37.0
+							],
+							[
+								-15.0,
+								39.0
+							],
+							[
+								-12.0,
+								43.0
+							]
+						]
+					},
+					{
+						"x": 403.0,
+						"points": [
+							[
+								-37.5,
+								41.0
+							],
+							[
+								-35.0,
+								36.0
+							],
+							[
+								-33.0,
+								31.0
+							],
+							[
+								-32.0,
+								22.0
+							],
+							[
+								-30.0,
+								24.0
+							],
+							[
+								-29.0,
+								20.0
+							],
+							[
+								-28.0,
+								26.0
+							],
+							[
+								-26.0,
+								32.0
+							],
+							[
+								-23.0,
+								39.0
+							],
+							[
+								-19.0,
+								41.0
+							],
+							[
+								-15.0,
+								38.0
+							],
+							[
+								-12.0,
+								44.0
 							]
 						]
 					}
@@ -1738,7 +2368,121 @@
 					"map:123229",
 					"map:123230"
 				],
-				"evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Below the house the ground falls to the river: the upper ledge at -0.5 to -0.7 along the foot of the terrace, a wall of rock, the lower ledge at -3.4 half a metre over the water, the river at -3.85, the pier and the river track running down to it. MAPEDIT.1567, 27 December 2026. A Sloping Path (7994) crosses oak and beech on the south wall. Back it with a saddle between the rock cut (7995) and the upper pine trail (7993). Leave the Meeting of the Paths and the Bruinen open to the house view from the rim (7996, 17786). Beyond the vineyard lane vary the high wooded slope that 101334 sees above the vines. Heights outside the paths are a visual interpretation. Undo the valley rim additions by restoring the earlier area and profiles of this spec. MAPEDIT.1567, 2026-12-27. The two steep southern trails descend north together at 2.7 m per 16 m cell. The wooded traverse stays level east to west. Both paths flatten at the bank before the bridge. Undo by removing ramps 7993 through 7998 and 17786 together with the five southern offsets."
+				"evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Below the house the ground falls to the river: the upper ledge at -0.5 to -0.7 along the foot of the terrace, a wall of rock, the lower ledge at -3.4 half a metre over the water, the river at -3.85, the pier and the river track running down to it. MAPEDIT.1567, 27 December 2026. A Sloping Path (7994) crosses oak and beech on the south wall. Back it with a saddle between the rock cut (7995) and the upper pine trail (7993). Leave the Meeting of the Paths and the Bruinen open to the house view from the rim (7996, 17786). Beyond the vineyard lane vary the high wooded slope that 101334 sees above the vines. Heights outside the paths are a visual interpretation. Undo the valley rim additions by restoring the earlier area and profiles of this spec. MAPEDIT.1567, 2026-12-27. The two steep southern trails descend north together at 2.7 m per 16 m cell. The wooded traverse stays level east to west. Both paths flatten at the bank before the bridge. Undo by removing ramps 7993 through 7998 and 17786 together with the five southern offsets. MAPEDIT.1567, 27 December. The south descent sits between two spurs with the low saddle on its axis. A western shoulder drops to the Bruinen outlet. Two higher ridges break the skyline behind the northern vineyard shelf. The user asked for a valley in front and behind. Heights are an interpretation outside the paths. Restore the profiles and west boundary from e741f3eda2 to undo. Downstream of 20660 the banks close into a gorge. At 8030 the east wall rises behind the last twenty-foot plunge, with a higher shelf above the gorge path at 8027. Leave the calm reach, bridge and wet channel free. The upper gorge path at 8027 overlooks the plunge pool to the east. Lower the bed beyond the dry path and keep the rock crest behind the curtain. Pines above the lower oak woods flank the descent and rise behind the vineyard shelf (7993, 7994, 101329, 101334). The centre and radii of each grove are in local cells. Keep the two overlooks, river and inhabited ground clear.",
+				"groves": [
+					[
+						385.8,
+						-28.6,
+						1.5,
+						2.4,
+						"oak"
+					],
+					[
+						384.8,
+						-25.1,
+						1.2,
+						3.8,
+						"pine"
+					],
+					[
+						387.4,
+						-23.9,
+						1.2,
+						3.2,
+						"pine"
+					],
+					[
+						385.3,
+						-19.6,
+						1.6,
+						3.3,
+						"pine"
+					],
+					[
+						388.6,
+						-17.8,
+						2.9,
+						1.4,
+						"pine"
+					],
+					[
+						392.4,
+						-16.3,
+						2.5,
+						1.9,
+						"pine"
+					],
+					[
+						394.8,
+						-17.8,
+						2.0,
+						1.4,
+						"oak"
+					],
+					[
+						397.5,
+						-15.8,
+						2.6,
+						2.8,
+						"pine"
+					],
+					[
+						400.9,
+						-21.6,
+						1.9,
+						4.7,
+						"pine"
+					],
+					[
+						399.5,
+						-26.2,
+						1.5,
+						2.1,
+						"oak"
+					],
+					[
+						386.1,
+						-34.2,
+						1.4,
+						1.6,
+						"pine"
+					],
+					[
+						389.0,
+						-35.3,
+						0.54,
+						1.15,
+						"oak"
+					],
+					[
+						391.8,
+						-34.7,
+						1.4,
+						1.9,
+						"pine"
+					],
+					[
+						393.7,
+						-33.5,
+						1.8,
+						0.85,
+						"oak"
+					],
+					[
+						396.8,
+						-34.35,
+						2.6,
+						1.6,
+						"pine"
+					],
+					[
+						399.6,
+						-34.4,
+						1.6,
+						1.25,
+						"oak"
+					]
+				]
 			},
 			"evidence": "The ground behind the house is one hillside (`hillside`) the vineyard lane climbs without a step. Undo: drop `hillside`"
 		},

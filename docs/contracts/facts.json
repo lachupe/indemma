@@ -10542,13 +10542,20 @@
     "bake/layout_py/town_hill.py",
     "bake/layout_rooms/layout_emit.py:steps_of",
     "bake/side_pieces/frame_hill.py:lay",
+    "bake/side_pieces/frame_hill.py:woodland",
+    "src/runtime/world/instance_surround.gd:job_floors",
+    "src/runtime/world/instance_surround.gd:plant_groves",
+    "bake/side_pieces/frame_land.py:encode",
     "bake/side_pieces/frame_land.py:make",
     "bake/side_pieces/side_frames.py:on_slope",
     "src/runtime/rooms/map_room_view.gd:steps_of",
     "src/runtime/rooms/shaped_rooms.gd:beside_floor",
     "src/runtime/world/frame_land.gd:join_slope",
+    "src/runtime/world/frame_land.gd:join_soil",
     "src/runtime/world/map_window.gd:shown_storey",
+    "src/shared/map/frame_land_file.gd:slope_on",
     "src/shared/map/height/ground_height.gd:on_slope",
+    "src/shared/map/storey_read.gd:standing_hill",
     "src/shared/map/map_layout.gd:beside",
     "tools/hand_exits_meet.py:drawn_meet"
    ],
@@ -16380,7 +16387,7 @@
   },
   {
    "id": "building.storey_slot",
-   "sees": "what closes the building between the top of one storey's walls and the floor of the storey over it (0.45 where the walls are 4.15 and a storey 4.6): a slab of the lower room's stone under every built, roofed room that stands less than a storey over the walls of a built, roofed room, and under an open room over a building; open round the way down; none over a street, a balcony, a cellar in the ground or a missing storey (FIX.1425)",
+   "sees": "what closes the building between the top of one storey's walls and the floor of the storey over it (0.45 where the walls are 4.15 and a storey 4.6): a slab of the lower room's stone under every built, roofed room that stands less than a storey over the walls of a built, roofed room, under an open room over a building, and on fitted columns under a walled gallery over a designated open court in elven_looks. Open round the way down, none over a street, a balcony, a cellar in the ground or a missing storey (FIX.1425)",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/room_plinths.gd:terrace_gap",
    "record": "",
@@ -16391,6 +16398,7 @@
    "forbid": [],
    "guards": [
     "tests/storey_slot_smoke.gd",
+    "tests/elven_lids_map_smoke.gd",
     "tests/buildings_smoke.gd"
    ],
    "drawn_check": "tests/buildings_smoke.gd check_storey_slots(): on the baked walls no slot stands open between two storeys and no slab hangs into the room below; bake/tools/storey_slots_census.py counts the places from the baked files",

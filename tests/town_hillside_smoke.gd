@@ -8,6 +8,10 @@ const FLOOR: float = 5.0
 const HIGH: String = "t-high"
 const LOW: String = "t-low"
 
+class Unseen extends RefCounted:
+	func drawn(_id: String) -> bool:
+		return false
+
 class HillRoom extends Node3D:
 	var id: String = HIGH
 	var ground_facts := RoomGroundFacts.new()
@@ -26,6 +30,7 @@ func run() -> void:
 	check_land_beside_the_lane()
 	check_land_between_two_floors()
 	var map := made_up_map()
+	check_cross_storey_floors(made_up_map())
 	check_shown_storey(map)
 	check_walked_floor(map)
 	check_rooms_beside(map)
@@ -38,7 +43,9 @@ func statement(more: Dictionary = {}) -> Dictionary:
 
 func check_statement() -> void:
 	check(OverlaySchema.valid_hillside(statement()), "a whole statement is read")
-	var wrong: Array[Dictionary] = [{"storey": 0.5}, {"evidence": " "}, {"area": [0.0, 0.0, 0.0, 1.0]}, {"lines": []}, {"rooms": []}, {"over": ["mume:1"]},
+	check(OverlaySchema.valid_hillside(statement({"groves": [[0, 1, 2, 1, "pine"]]})), "pine grove on a hillside")
+	var wrong: Array[Dictionary] = [{"groves": [[0, 1, 0, 1, "pine"]]}, {"groves": [[0, 1, 1, 1, "unknown"]]},
+		{"storey": 0.5}, {"evidence": " "}, {"area": [0.0, 0.0, 0.0, 1.0]}, {"lines": []}, {"rooms": []}, {"over": ["mume:1"]},
 		{"slope": 1.0}, {"lines": [{"x": 0.0, "points": [[1.0, 0.0], [0.0, 1.0]]}]}, {"ramps": {"mume:2": [[0.0, 1.0]]}},
 		{"lines": [{"x": 1.0, "points": [[0.0, 0.0], [1.0, 1.0]]}, {"x": 0.0, "points": [[0.0, 0.0], [1.0, 1.0]]}]}]
 	for more: Dictionary in wrong:
@@ -138,6 +145,43 @@ func made_up_map() -> MapCatalogue:
 		"display": "instance", "name": "town"}}), null, positions)
 	map.layout.ground = GroundHeight.new(map.layout)
 	return map
+
+func check_cross_storey_floors(map: MapCatalogue) -> void:
+	BakedFixture.room_rows(map, {"t-loft": {"bridge": false, "indoor": false}})
+	var layout := map.layout
+	var entry := TypedRead.dict(layout.space(&"town"), "entry")
+	var hill := {"storey": 0, "rooms": [HIGH], "ramps": {"t-loft": [[0, 0], [1, 1]]}, "over": ["t-top"]}
+	entry["hillside"] = hill
+	for id: String in [HIGH, "t-loft", "t-top"]:
+		layout.grounds[id] = {"f": FLOOR, "ed": slope_edge(RISE), "rl": flat_relief()}
+	var left: Dictionary[String, bool] = {}
+	var origin := Vector3i(0, 1, 1)
+	var state := {"catalogue": map, "space": &"town", "storey": 0, "land": true, "origin": origin, "left": left}
+	var holes: Array[Dictionary] = [{"rect": Rect2(0, 0, 1, 1), "floor": 0.0}]
+	var floors := InstanceSurround.job_floors(state, holes)
+	check_eq(holes.size(), 1, "The slope adds no opening in the surround")
+	check_eq(floors.size(), 2, "Only the upper ramp joins the surface floors")
+	if floors.size() == 2:
+		var ramp := TypedRead.dict_of(floors[1])
+		check(FrameLand.slopes(ramp), "The upper path carries drawn relief")
+		var rect: Rect2 = ramp["rect"]
+		check_eq(rect.get_center(), Vector2.ZERO, "The ramp follows the same window origin")
+		check(is_equal_approx(FrameLand.floor_at(ramp, rect.get_center()), FLOOR + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)), "The ramp follows its own storey")
+		check(FrameLand.floor_at(ramp, rect.position) > FrameLand.floor_at(ramp, rect.end), "Slope corners follow the descending path")
+	left["t-loft"] = true
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "Ground already left to the land is not cut twice")
+	left.clear()
+	map.discovery = Unseen.new()
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "An undiscovered ramp leaves the slope alone")
+	map.discovery = null
+	state["storey"] = -1
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "No slope cuts a lower storey")
+	state["storey"] = 0
+	hill["ramps"] = {}
+	hill["rooms"] = ["t-loft"]
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 2, "A named slope joins the surface too")
+	entry.erase("hillside")
+	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "Other towns keep one storey")
 
 func check_shown_storey(map: MapCatalogue) -> void:
 	var window := MapWindow.new()

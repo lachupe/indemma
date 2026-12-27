@@ -199,8 +199,15 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
 				source = candidate
 				break
-		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation))
+		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation, 0.0, _bay_detail(path)))
 	return made
+
+static func _bay_detail(path: String) -> int:
+	if path.get_base_dir() == "res://assets/house_parts/rivendell":
+		match path.get_file():
+			"bay-plain.glb", "bay-window.glb", "bay-half.glb":
+				return Palette.DETAIL_ASHLAR
+	return -1
 
 static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
 	if rock.is_empty() or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():

@@ -214,7 +214,7 @@ const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
 const RING_EPS: float = 0.000001
 const RING_COURSE_KEYS: Array[String] = ["parts", "towers", "open"]
 const RING_COURSE_FIELDS: Array[String] = ["kind", "points", "reason", "rise", "assembly", "beyond"]
-const HILLSIDE_FIELDS: Array[String] = ["storey", "area", "lines", "rooms", "ramps", "over", "evidence"]
+const HILLSIDE_FIELDS: Array[String] = ["storey", "area", "lines", "rooms", "ramps", "over", "groves", "evidence"]
 const HILLSIDE_HIGHEST: float = 10.0 * Grid.LEVEL_HEIGHT
 const TOWN_HEDGE_SIZES: Dictionary[String, Vector2] = {
 	"height": Vector2(1.0, 9.0),
@@ -1286,7 +1286,14 @@ static func valid_hillside(value: Variant) -> bool:
 	for next: int in range(1, lines.size()):
 		if float(lines[next - 1]["x"]) >= float(lines[next]["x"]):
 			return false
-	return valid_hill_rooms(hill)
+	var groves: Variant = hill.get("groves", [])
+	return groves is Array and (groves as Array).all(valid_grove) and valid_hill_rooms(hill)
+
+static func valid_grove(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	var row: Array = value
+	return row.size() == 5 and row.slice(0, 4).all(finite_number) and minf(float(row[2]), float(row[3])) > 0.0 and row[4] in ["pine", "oak"]
 
 static func valid_hill_rooms(hill: Dictionary) -> bool:
 	if not hill.get("ramps", {}) is Dictionary or not hill.get("rooms") is Array or not hill.get("over", []) is Array:

@@ -139,6 +139,7 @@ class Land:
     `storey` int8 on them (storey_plane()), the cells `west`, `north`, `wide`, `deep`, its `base` and `bodies` (frame_land.bin's frame entry). `slope` and `hillside`: the points whose land a town's stated hillside is and that statement."""
     slope = None
     hillside = None
+    trees = None
 
     def __init__(self, west, north, wide, deep, height, kind, face, water, base, bodies, storeys, storey, shell=False, cover=None, dug=None, spans=(), hill=None):
         self.cover, self.dug, self.spans, self.hill = cover, dug, tuple(spans), hill
@@ -587,6 +588,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     if slope is not None:
         land.slope, land.hillside = slope, hill.stated()
         land.storey[slope] = hill.storey
+        land.trees = frame_hill.woodland(hill, land, px, py, OPEN)
     return land
 
 
@@ -1534,9 +1536,14 @@ def encode(lands, shells=None, ways=None):
             + land.storey.astype(np.int8).tobytes()
         frames[fid] = {"west": land.west, "north": land.north, "wide": land.wide, "deep": land.deep, "offset": at, "count": int(land.height.size),
                        "base": land.base, "storeys": land.storeys, "bodies": land.bodies}
+        if land.trees:
+            frames[fid]["trees"] = land.trees
         if land.cover is not None:
             frames[fid]["cover_offset"] = at + len(blob)
             blob += land.cover.tobytes()
+        if land.slope is not None:
+            frames[fid]["slope_offset"] = at + len(blob)
+            blob += land.slope.astype(np.uint8).tobytes()
         if land.shell:
             frames[fid]["shell"] = True
         if land.spans:
@@ -1587,6 +1594,9 @@ def decode(data, shells=None):
         cover = np.frombuffer(body, np.uint8, count, f["cover_offset"]).reshape(shape) if "cover_offset" in f else None
         lands[fid] = Land(f["west"], f["north"], f["wide"], f["deep"], h, planes[0], planes[1], planes[2], f["base"], f["bodies"], f["storeys"],
                           storey, bool(f.get("shell", False)), cover, None, f.get("spans", ()))
+        lands[fid].trees = f.get("trees")
+        if "slope_offset" in f:
+            lands[fid].slope = np.frombuffer(body, np.uint8, count, f["slope_offset"]).reshape(shape).astype(bool)
     if shells is not None:
         for fid, f in (head.get("shells") or {}).items():
             count, shape = int(f["count"]), (int(f["deep"]) * PER, int(f["wide"]) * PER)
