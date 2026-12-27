@@ -1,7 +1,7 @@
 ---
 id: "FIX.1726"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,9 @@ fast_check: "test_fact_owners.py"
 deep_check: "landing gate and the picture or count named in the verification"
 landed: "c351e83bf5a1 2026-12-25"
 landed_work: "3147217ec4eb"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 tools/facts.py check is red on a planted pattern that matches no file"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "c351e83bf5", "verdict": "land", "check": ["test_fact_owners.py"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "c351e83bf5a1 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-27"
 ---
 
 # FIX.1726 — About 40 path patterns in the facts registry match no file, nearly all tests/*: those halves of the rules guard nothing
@@ -72,3 +72,14 @@ Review of FIX.1723: tools/facts.py scans only bake, tools, src and native, so fo
 ## Acceptance, 2026-12-25
 
 Every path pattern of docs/contracts/facts.json matches a file (0 dead of 52 before); a planted dead pattern makes tools/facts.py check and tests/test_fact_owners.py red; shader code set in a script is caught whatever the variable is called. Known gap: shader_type after an escaped newline, or built with a placeholder.
+
+## Independent review 2026-12-27 · c351e83bf5 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: c351e83bf5
+- verdict: land
+- check: test_fact_owners.py
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
