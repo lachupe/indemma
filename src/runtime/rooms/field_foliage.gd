@@ -151,7 +151,10 @@ static func material_of(entry: Dictionary) -> StandardMaterial3D:
 	if file in BUSH_FILES or file in THICKET_FILES:
 		var atlas: Texture2D = MaterialLibrary.texture(LEAF_ATLAS)
 		if atlas != null:
-			made = Palette.bush_material(made, atlas, _dry(entry))
+			made = MaterialLibrary.bush_cutout(made, atlas)
+			made.set_meta(PlantColours.MODEL, model)
+			made.set_meta(Palette.CANOPY_CUTOUT, true)
+			made.set_meta(Palette.BUSH_CARDS, _dry(entry))
 	MaterialLibrary.hold(key, made)
 	return made
 

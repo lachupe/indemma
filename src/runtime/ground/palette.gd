@@ -149,13 +149,6 @@ static func relative(tint: Color) -> Color:
 static func own_look(source: StandardMaterial3D, tint: Color = Color.WHITE, saturation: float = 1.0) -> Array:
 	return [COUNTRY, SATURATION] if PlantColours.natural(source) else [tint, saturation]
 
-static func bush_material(source: StandardMaterial3D, atlas: Texture2D, dry: bool) -> StandardMaterial3D:
-	var bush: StandardMaterial3D = MaterialLibrary.bush_cutout(source, atlas)
-	bush.set_meta(PlantColours.MODEL, source.resource_name)
-	bush.set_meta(CANOPY_CUTOUT, true)
-	bush.set_meta(BUSH_CARDS, dry)
-	return bush
-
 static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, lift: float, detail: int) -> ShaderMaterial:
 	var texture: Texture2D = source.albedo_texture if source != null else null
 	if detail < 0:
