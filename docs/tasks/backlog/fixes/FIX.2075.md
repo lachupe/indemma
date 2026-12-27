@@ -45,3 +45,7 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Cause and fix
+
+Cause (session log of 2026-12-27 12:51): the scroll was Parchment.png, the stand-in CharacterEffects drew for any effect without a picture. From line 5106 (13:13:18) it stood for 'anger', from line 5926 (13:14:10, the stat begins at line 5925) for 'unable to quit', the name MUME's stat gives the no-quit lock. The tables knew only noquit and novoid, so it counted as a neutral effect and stood in the row under the bars. Fix: 'unable to quit' is a lock with the padlock, the word No quit and its own hover line, in the right-hand column; no stand-in picture is left, an effect without a picture shows its letters; a name not in the table has a hover line too. Test: effects_strip_smoke, every_icon_of_the_row_says_what_it_is. Open: it still ends only at the next stat, as no MUME line for its end is known.
