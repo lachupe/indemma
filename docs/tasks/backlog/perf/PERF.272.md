@@ -43,20 +43,8 @@ The laptop repeat recorded 514 shown cases and 1524 renderer requests including 
 ## Handoff / resume
 
 Updated: 2026-12-27 CET
-Commit: base 73460477fd
-Implemented: pending
-Validation: pending
-Next action: measure trusted draws
-Blockers / unverified: laptop timing
-
-## Independent review 2026-12-27 · 03856c0dde79 · Claude Opus 5.6 session 4492b088-f378-4e3f-8bd1-b79620a59a45
-
-- reviewer: Claude Opus 5.6 session 4492b088-f378-4e3f-8bd1-b79620a59a45
-- model: Claude Opus 5.6 high
-- day: 2026-12-27
-- sha: 03856c0dde79
-- verdict: land
-- check: shader_warmup_smoke
-- measured: 33 of 33 makeable samples visible for exactly two draw ticks each, one intentional skip, one undrawn tick. 221 checks passed, landing gate 7/7 uncached and 23 Python modules.
-- source: storage/perf/replay-draw-1227/correction.md and storage/rented/results/perf-replay-draw-1227-1227-172115-39971/gate/tests/shared-0.txt.1798391681807793270.log
-- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
+Commit: 03856c0dde79f1ec8d2cb1936fc2c79831afad6c, perf/replay-draw-1227
+Implemented: trusted background samples hide after the restored draw. No change to proof or selection.
+Validation: 33/33 drawable samples shown for two ticks each across a simulated draw pause. One missing fixture explicitly skipped. 221 checks in shader_warmup_smoke. Rented landing gate 7/7 uncached, 23 Python modules. Evidence and limits in storage/perf/replay-draw-1227/results.md.
+Next action: coordinator landing after nb3.
+Blockers / unverified: first-view freeze belongs to Performance. No laptop speed claim.
