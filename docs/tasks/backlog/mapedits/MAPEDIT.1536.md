@@ -217,3 +217,7 @@ mapedit/1536-leaves-1227 @ 04e9d0018d: the trunk piece keeps wood only (oak 4419
 ## Oak corrected 2026-12-27
 
 mapedit/1536-leaves-1227 @ a72ea947f4: 345 leaf faces moved from the oak's wood to its leaf surface in the model itself; the runtime rule is gone; 10 of 10 tests green with the new file; <storage>/mapedit-1536-oak/pics/compare.png: no sheets hang, trunk whole, closed crown as before. MUST NOT land before the store push of <storage>/mapedit-1536-oak/ (Tree_Broad_Oak.res, inputs.zip), which waits for FEAT.776's store record (bake/nb2-all-1226) on main. Other crowns with sheets in their wood are listed in the worker's report; none is a platform tree. For the user to judge: the thin bare twigs of the open crown.
+
+## Review of the oak 2026-12-27
+
+Model files cleared for upload (<storage>/topics/mapedits-1226/review-1536-oak.md): only the oak differs, 345 faces moved, none lost, original recoverable. Before PLEASE LAND: store push, leaf_crowns.py record, data/store.json and data/asset-provenance.json on the branch, smokes and gate on that tip.
