@@ -132,3 +132,7 @@ On 230bb07302: a way into an UNDERWATER room is not a way outdoors (797 north sh
 - remaining: The dark box behind a way out once 1227a is in (774 north seen); 13 rooms keep today's sky (9204 17395 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850); group B rooms are FIX.1997. Judged at cc4edc7ac9; 230bb07302 changes only the facts row text.
 - source: <storage>/bugfix-1226/1909-review.md
 - recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
+
+## After the merge with nb2 (2026-12-27, replaces 'dark box left over')
+
+On fix/1909-outdoor-view-main-1227 @ cc0658d2c4 (merged with origin/main afe17b05de): the dark behind a doorway is now left away where the view shows the outside, by the same rule as the sky (OutdoorWays.shows_outside and ChimneyLevels.drop_shown); it stays at ways into roofed rooms, under water, rooms over a drop and the rooms that keep their own sky. The dark-box part is no longer left over. What remains: the 13 rooms (9204 17395 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850), and FIX.1997, FIX.2003.
