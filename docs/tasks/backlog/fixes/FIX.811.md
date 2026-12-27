@@ -83,3 +83,7 @@ built-or-dug, plate), each with a package bake.
 ## 2026-12-20 Terrain classes
 
 Pushed fix/terrain-class-811 @ 443c74ff2736843055e92fb6887b28032e380788. Shared vocabulary for town, plate, walls, built or dug and cave eligibility. Preserves existing decisions. 106 tests passed, facts check clean (452 rows), independent LAND on final revision. terrain811gate covers earlier code only. Final gate held under board freeze 7c6cc152a5c0. Resume after clearance before landing.
+
+## Audit against git 2026-12-27
+
+Checked against git: 0e31ab8ba1 (fix/terrain-class-811) is part of origin/main da3e28cd31, so the stage package was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays needs-verification: its acceptance is still to be judged. Its last stage note was: Queued for 13:00 CET on 2026-12-21. Keep the terrain classification branch separate per landing_kind.
