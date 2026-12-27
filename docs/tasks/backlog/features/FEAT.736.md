@@ -10,11 +10,12 @@ verification: {"judgement": "The user accepts each of the three close up, middle
 topic_plan: "self"
 fast_check: "tests/test_plant_levels.py"
 deep_check: "far_levels_smoke"
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
 stage: "in-progress"
 branch: "feat/thorn-rose-736"
 worktree: "mume3d-thorns736"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-thorns736", "branch": "feat/thorn-rose-736", "started": "2026-12-27T07:56:35Z"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+review: {"reviewer": "livesecond", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "4a70143fadb2", "verdict": "land", "check": ["cover_plan_smoke", "exact_hand_smoke"], "source": "<storage>/trees794/live/review2delta.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.736 — Find or make good blackthorn, hawthorn and wild rose models, with middle and far versions
@@ -72,3 +73,14 @@ User approval 2026-12-27 for all three previews at 42ec5bb443: “Yes, let’s u
 ## Note 2026-12-27
 
 User asked “And add all the missing ones your've found?” Extend placement to all verified local scenery gaps. Keep possible mobs and contents-only records excluded.
+
+## Independent review 2026-12-27 · 4a70143fadb2 · livesecond
+
+- reviewer: livesecond
+- model: gpt-6-luna
+- day: 2026-12-27
+- sha: 4a70143fadb2
+- verdict: land
+- check: cover_plan_smoke, exact_hand_smoke
+- source: <storage>/trees794/live/review2delta.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
