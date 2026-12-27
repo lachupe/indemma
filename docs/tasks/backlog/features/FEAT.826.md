@@ -3,6 +3,7 @@ id: "FEAT.826"
 kind: "feature"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "feature"
 renamed_from: []
 owner: "Clock card"

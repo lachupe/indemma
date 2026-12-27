@@ -2,7 +2,8 @@
 id: "FEAT.801"
 kind: "feature"
 status: "open"
-priority: "P2"
+priority: "P1"
+track: "Hardening"
 area: "ui"
 renamed_from: []
 owner: "unassigned"

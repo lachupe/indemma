@@ -3,6 +3,7 @@ id: "PERF.224"
 kind: "perf"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "perf"
 renamed_from: []
 owner: "prclaude fixer PERF.224"

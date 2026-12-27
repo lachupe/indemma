@@ -3,6 +3,7 @@ id: "FIX.1969"
 kind: "fix"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1554"]
 owner: "Get all, chest place, Halls of Mandos name"

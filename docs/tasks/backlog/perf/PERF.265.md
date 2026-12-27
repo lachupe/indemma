@@ -2,7 +2,8 @@
 id: "PERF.265"
 kind: "perf"
 status: "open"
-priority: "P2"
+priority: "P1"
+track: "Hardening"
 area: "perf"
 renamed_from: []
 owner: "unassigned"

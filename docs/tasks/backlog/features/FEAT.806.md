@@ -3,6 +3,7 @@ id: "FEAT.806"
 kind: "feature"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1560"]
 owner: "HUD: night dropdown, keymap, look key, room info"

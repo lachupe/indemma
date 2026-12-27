@@ -10,7 +10,7 @@ verification: {"visual": "The Shire foreground has a fine fruit tree crown with 
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "far_levels_smoke"
 deep_check: "tree_kit_switch_smoke"
-track: "Improving visuals track"
+track: "Hardening"
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc", "Graphics"]
 stage: "handed-over"
 branch: "feat/794-foliage-1226"

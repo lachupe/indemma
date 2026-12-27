@@ -3,6 +3,7 @@ id: "FIX.1976"
 kind: "fix"
 status: "needs-verification"
 priority: "P1"
+track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"

@@ -2,7 +2,8 @@
 id: "FIX.2079"
 kind: "fix"
 status: "open"
-priority: "P2"
+priority: "P1"
+track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"

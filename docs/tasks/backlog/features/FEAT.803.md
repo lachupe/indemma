@@ -3,6 +3,7 @@ id: "FEAT.803"
 kind: "feature"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1551"]
 owner: "riding and posture"

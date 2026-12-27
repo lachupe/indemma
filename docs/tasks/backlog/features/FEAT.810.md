@@ -2,7 +2,8 @@
 id: "FEAT.810"
 kind: "feature"
 status: "open"
-priority: "P2"
+priority: "P1"
+track: "Hardening"
 area: "feature"
 renamed_from: []
 owner: "Compact smiley picker for the command prompt"

@@ -3,6 +3,7 @@ id: "FEAT.827"
 kind: "feature"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "feature"
 renamed_from: []
 owner: "Group cards moved and arranged with the mouse"

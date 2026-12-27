@@ -3,6 +3,7 @@ id: "FIX.2078"
 kind: "fix"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "Hover behind windows"

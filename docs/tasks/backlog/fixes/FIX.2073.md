@@ -3,6 +3,7 @@ id: "FIX.2073"
 kind: "fix"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "Group card"

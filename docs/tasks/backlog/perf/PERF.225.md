@@ -2,7 +2,8 @@
 id: "PERF.225"
 kind: "perf"
 status: "needs-verification"
-priority: "P2"
+priority: "P1"
+track: "Hardening"
 area: "perf"
 renamed_from: []
 owner: "unassigned"

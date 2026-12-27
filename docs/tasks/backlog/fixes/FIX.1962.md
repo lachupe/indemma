@@ -3,6 +3,7 @@ id: "FIX.1962"
 kind: "fix"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1558"]
 owner: "HUD: night dropdown, keymap, look key, room info"

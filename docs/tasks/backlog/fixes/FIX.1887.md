@@ -2,7 +2,8 @@
 id: "FIX.1887"
 kind: "fix"
 status: "open"
-priority: "P2"
+priority: "P1"
+track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "Open mapedit tickets"

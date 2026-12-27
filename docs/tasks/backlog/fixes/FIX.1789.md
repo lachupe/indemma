@@ -2,7 +2,8 @@
 id: "FIX.1789"
 kind: "fix"
 status: "needs-verification"
-priority: "P2"
+priority: "P1"
+track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"

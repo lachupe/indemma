@@ -3,6 +3,7 @@ id: "FIX.1973"
 kind: "fix"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1556"]
 owner: "Person menu: nod, follow, friend marks, Thurn"

@@ -3,6 +3,7 @@ id: "FIX.2063"
 kind: "fix"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "Live session bugs"

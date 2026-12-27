@@ -3,6 +3,7 @@ id: "FEAT.822"
 kind: "feature"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "feature"
 renamed_from: []
 owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"

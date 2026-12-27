@@ -3,6 +3,7 @@ id: "FEAT.825"
 kind: "feature"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "feature"
 renamed_from: []
 owner: "Campfire and butchering shown"
