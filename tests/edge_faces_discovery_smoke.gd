@@ -18,10 +18,14 @@ class HidingMap extends MapCatalogue:
 		return found
 
 	func known_outgoing(id: String, direction: String) -> Array[String]:
-		return [] if unfound(id, direction) else room_table.outgoing(id, direction)
+		if unfound(id, direction):
+			return []
+		return room_table.outgoing(id, direction)
 
 	func known_targets(id: String, direction: String) -> Array[String]:
-		return [] if unfound(id, direction) else room_table.leads(id, direction)
+		if unfound(id, direction):
+			return []
+		return room_table.leads(id, direction)
 
 	func field(id: String, key: String, fallback: String = "") -> String:
 		reads += 1
@@ -75,15 +79,18 @@ func run() -> void:
 
 func check_door_question() -> void:
 	var map: HidingMap = make_halls()
-	var overlay := MapOverlay.new()
+	BakedFixture.bake_input(map)
+	var overlay: MapOverlay = BakedFixture.baking(MapOverlay.new())
+	var east: int = MapPresentation.SIDES.find("east")
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
-	map.hiding = true
 	map.policy = policy
-	check_eq(LandAsk.door_look(map, overlay, "4", MapPresentation.SIDES.find("east"), map.layout), "cloth",
-		"the edge's door is told with every secret known, whatever the player has found")
+	check_eq(LandAsk.door_look(map, overlay, "4", east, map.layout), "cloth", "the edge's door is told by its name")
 	check(map.reads > 0 and map.strange == 0, "and the live map keeps its own knowledge at each of the question's %d reads (%d without it)" % [map.reads, map.strange])
 	check(DiscoveryPolicy.of(map) == policy, "and after it")
 	check_eq(SkyRule.on(map, overlay, map.layout).sky("4"), SkyRule.ROOFED, "the sky rule the question left behind still answers for the live map")
-	check_eq(MapPresentation.boundary(map, BakedFixture.baking(overlay), "4", MapPresentation.SIDES.find("east"))["kind"], "none",
+	map.hiding = true
+	check_eq(LandAsk.door_look(map, overlay, "4", east, map.layout), "cloth", "the edge's door is told the same while the player has not found it")
+	check(EdgeFaces.of(map, map.layout, "4", "east").is_empty() and not EdgeFaces.of(map, map.layout, "4", "east", true).is_empty(),
 		"and the player's own question still leaves the unfound door out")
+	check_eq(RoomWays.far_end(map, "77", "east", true), "", "a room the map does not have leads nowhere, asked with every way known too")

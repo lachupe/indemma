@@ -112,7 +112,9 @@ static func outgoing(catalogue: MapCatalogue, id: String, direction: String, all
 static func leads(catalogue: MapCatalogue, id: String, direction: String, all_known: bool) -> Array[String]:
 	if not all_known:
 		return catalogue.known_targets(id, direction)
-	return catalogue.room_table.leads(id, direction) if catalogue.room_table.has(id) else []
+	if not catalogue.room_table.has(id):
+		return []
+	return catalogue.room_table.leads(id, direction)
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String, all_known: bool = false) -> String:
 	return ExitRule.far(catalogue.room_table, leads(catalogue, id, direction, all_known), id, direction)
