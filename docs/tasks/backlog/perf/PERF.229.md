@@ -16,7 +16,7 @@ worktree: "mume3d-perf-229"
 stage_note: "Plan in <storage>/topics/perf-229-1227/plan.md. Shader lead agreed to a trial, off by default until the paired laptop proof and the ADR (board 89cfc02585b8)."
 assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-perf-229", "branch": "perf/cold-waits-229", "started": "2026-12-27T16:47:32Z"}
 implementers: ["Performance", "Performance worker, ed1e9ec8", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
-review: {"reviewer": "Independent Claude reviewer, fresh context", "model": "Claude Opus", "day": "2026-12-27", "sha": "e4aae068eb3d", "verdict": "land", "check": ["shader_warmup_smoke", "no_early_open_smoke"], "remaining": "Paired cold and warm laptop measurement and the ADR before the default changes; low findings being closed", "source": "<storage>/topics/perf-229-1227/review.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "8186c5ea6ae4", "verdict": "land", "check": ["shader_warmup_smoke", "no_early_open_smoke"], "remaining": "The laptop measurement with INDEMMA_COLD_ROUNDS=1 (night of 2026-12-27); a test that hangs in the second round, before the default changes", "source": "<storage>/topics/perf-229-1227/review-landing.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.229 — Reduce repeated quiet waits on cold and changed shader batches without early release
@@ -62,3 +62,15 @@ Deep check · Compare matched cold and changed-include starts, count each barrie
 ## Note 2026-12-27
 
 Trial built, off by default (INDEMMA_COLD_ROUNDS=1): perf/cold-waits-229 @ 7b0d3c1448f2517a361e2b696a26847f29e31e0f. Independent review LAND at e4aae068eb; since then only tests and one guide line. Rented: shader_warmup_smoke 256 checks and architecture_smoke 76 ok at the tip; the other six ok at b8900c0c10, game code unchanged since. Not in the release of 2026-12-27. Next: paired cold laptop start on the user's word (gain, peak memory, Mobile errors, hang), then the ADR.
+
+## Independent review 2026-12-27 · 8186c5ea6ae4 · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-27
+- sha: 8186c5ea6ae4
+- verdict: land
+- check: shader_warmup_smoke, no_early_open_smoke
+- remaining: The laptop measurement with INDEMMA_COLD_ROUNDS=1 (night of 2026-12-27); a test that hangs in the second round, before the default changes
+- source: <storage>/topics/perf-229-1227/review-landing.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
