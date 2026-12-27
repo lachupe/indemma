@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a branch that spells a home folder in a test is refused by the landing gate; main passes"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_store_paths"
+deep_check: "python3 -m unittest tests.test_store_paths tests.test_quick_gate_cache"
 ---
 
 # FIX.2010 — test_store_paths red on main: a test spells a home folder
