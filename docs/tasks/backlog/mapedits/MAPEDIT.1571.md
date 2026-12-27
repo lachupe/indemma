@@ -144,3 +144,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## 27 December · courtyard clearance
 
 User: “What i didn't like were cleric and mage guild being actually directly above the courtyard. This seems to be a mistake, they should either be more north all together (stair leading north up to upper floor too, for exmaple?) or they should be instanced or something else. It seems to me the courtyard has to be completelly free”. Check every court and 8006. 8007 explicitly describes covered edges. Asked which reading holds. First visit proof required from the descent, crossing and courtyard entrance on main.
+
+## 27 December · decision
+
+User: “Ok, my bad! Then of course follow the descriptions. Possibly look for ways to properly fit the cleric guild. Current is not really acceptable.” Keep covered edges including 8048 above the eastern court. Supersedes whole-plaza clearance. Give 8047 a viable interior, preserve the north door and leave 8006 completely free overhead.
