@@ -900,7 +900,28 @@ func own_player_name() -> String:
 	return character_name
 
 func note_candidate(named: String, tier: int) -> void:
+	if tier == LastTeller.Tier.SEEN and known_as_mob(named):
+		return
 	tell_candidates.note(named, tier, own_player_name())
+
+func known_as_mob(named: String) -> bool:
+	var key: String = MobDatabase.key_of(LastTeller.teller(named))
+	if key.is_empty():
+		return false
+	var group: GroupState = ports.session.group
+	if group != null:
+		for member: Dictionary in group.members.values():
+			if MobDatabase.key_of(LastTeller.same_side_group_player(member)) == key:
+				return false
+	var mob: bool = ports.session.mob_db != null and not ports.session.mob_db.primary(key).is_empty()
+	var chars: RoomChars = ports.session.room_chars
+	if chars != null:
+		for occupant: Dictionary in chars.occupants.values():
+			if MobDatabase.key_of(str(occupant.get("name", ""))) == key:
+				if RoomChars.is_player(occupant):
+					return false
+				mob = true
+	return mob
 
 func note_people(names: PackedStringArray) -> void:
 	for at: int in range(names.size() - 1, -1, -1):
