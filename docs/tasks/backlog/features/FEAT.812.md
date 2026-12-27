@@ -76,3 +76,7 @@ Blockers / unverified: none
 ## Scope change 2026-12-27
 
 The Social & World group of part 1 (Comms, Group, World, News) moves to the button column of FEAT.832 (the user, 2026-12-27). The rest stands.
+
+## Note 2026-12-28
+
+Built; joint branch feat/hardening-five-1228 @ 4af3c9db5a (FEAT.798, FEAT.812 with FIX.2123, one test timing commit). Tests and one fresh review running. Notes: <storage>/readings/hardening-five-1227/FEAT.812.md
