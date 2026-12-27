@@ -153,7 +153,12 @@ func run() -> void:
 	BakedFixture.room_rows(map, rows)
 	overlay.looks = BakedRooms.looks(map)
 	map.layout.rects.sizes["1"] = Vector2(2.0, 1.0)
-	map.layout.grounds["5"] = {"f": FLOOR, "ed": slope_edge(6.0)}
+	var grounds: Dictionary = {}
+	for id: String in ["1", "2", "3", "4", "5", "6"]:
+		if map.layout.has_ground_record(id):
+			grounds[id] = map.layout.ground_record(id).duplicate(true)
+	grounds["5"] = {"f": FLOOR, "ed": slope_edge(6.0)}
+	map.layout.take_grounds(grounds)
 	make_side_pieces(map)
 	make_land_inputs(map)
 	TileStore.of(map).formation_kinds = ["stalagmite_tall"]
@@ -266,7 +271,7 @@ func run() -> void:
 	var slope_view := MapRoomView.new()
 	root.add_child(slope_view)
 	slope_view.begin_build(map, overlay, "5")
-	slope_view.ground_facts.on_slope = true
+	check(slope_view.ground_facts.on_slope, "begin_build records ground_facts.on_slope for room 5")
 	slope_view.ground_facts.relief = flat_relief()
 	slope_view.ground_facts.land_edge = slope_edge(6.0)
 	var sample := Vector3(0.0, -7.0 / 8.0 * 6.0, 7.0)
