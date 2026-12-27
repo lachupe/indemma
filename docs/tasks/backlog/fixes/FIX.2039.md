@@ -13,9 +13,9 @@ deep_check: "landing gate"
 review: {"reviewer": "claude-opus subagent", "model": "claude-opus", "day": "2026-12-27", "sha": "0c31dec11ad2", "verdict": "land", "check": ["test_feature_way.py", "test_land_features.py"], "remaining": "101673 north, 5521 west, 14150 west and 117822 north; terrain_facts.py and landform_facts.py keep their own word lists", "source": "fresh subagent review a28d96fe1749b8276, 2026-12-27", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "claude-sonnet-5-6 session"]
 stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227k@90a8fed232fc94d0c4240d0be2559259fe042a35"
+branch: "fix/bugfixing-laptop-1227m@af2a636d891c92bc09446cead9d1c3e6e34c032b"
 worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227k@90a8fed232fc94d0c4240d0be2559259fe042a35", "started": "2026-12-27T17:57:11Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@af2a636d891c92bc09446cead9d1c3e6e34c032b", "started": "2026-12-27T21:43:06Z"}
 ---
 
 # FIX.2039 — The feature catalogue guesses up or down from its own word lists: at least 39 walls go against the sides reading
