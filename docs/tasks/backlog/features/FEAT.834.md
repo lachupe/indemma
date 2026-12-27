@@ -6,42 +6,31 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The western tower and its covered balcony are distinct from nearby houses", "scenario": "Climb and descend the tower without blocking the entrance"}
+topic_plan: "docs/plan/bree-art.md"
+fast_check: "Check both rooms have one matching crown and clear openings"
+deep_check: "Inspect from garden, road and balcony and check neighbour and cutaways"
 ---
 
 # FEAT.834 — Bree western hill — give the Sorcerer’s Stone Tower and its covered balcony a landmark silhouette
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+27 Dec 2026, user on the missing western skyline landmark
+“But whyyy?
+This is obviously one of the highlights of the city. Mage tower, may be also armourer and weaponsmith”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The tower is part of FEAT.633. Follow the city house kit plan, the room readings for 117694 and 117695 and the existing Bree crown owner tools/house_lab/bree_crowns.py. Keep the two floors stacked at 4.7 and 9 m. The two shops are a separate inspection.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Give the tower a distinct silhouette above the hill, with a five-foot stone base, timber frame, arched east approach, covered balcony and west railing. Check it from the garden and the road.
+- Retain the single shared footprint, both exits and upper landing. Keep the neighbour 117690 and east guard tower independent. No extra generic roof, blocked stair or cutaway regression.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Check generated membership and roof ownership with test_house_drawers_ratchet and small_town_smoke. Inspect the garden 117668, road 117091 and balcony in game.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Both rooms were on SKIP_ANCHORS since d801ec83fd. The balcony belongs to the same tower.
+Capture rooms: 117668, 117091, 117695
