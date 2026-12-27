@@ -11,11 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "inspector_smoke"
 deep_check: "Ask story 3600 of a game with half an hour of record and read the long-frame log"
-implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
 stage: "in-progress"
 branch: "perf/freezes-1227"
 worktree: "freezes-1227-01db12"
 assignment: {"session": "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab", "name": "Freezes 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "freezes-1227-01db12", "branch": "perf/freezes-1227", "started": "2026-12-27T14:12:45Z"}
+implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "751323c1e8fa", "verdict": "land", "check": ["inspector_smoke", "client_inspect_smoke"], "remaining": "longest frame on the laptop for story 3600 on half an hour of record", "source": "<storage>/reviews-1227/review-perf-freezes.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # PERF.267 — An attached session's story request freezes the game for 5 to 6 seconds and then answers that it is too large
@@ -56,3 +57,15 @@ Blockers / unverified: what is marked as read from the code or as a guess above
 ## Fix 2026-12-27
 
 Fixed on perf/freezes-1227 @ 751323c1e8. Story, wire and trace run on a worker; story and wire stop at 8 MB and say how many seconds fit. Rented machine, story 3600 of a 21 MB record: longest frame 1132 ms and refused before, 12.3 ms and answered after (idle 12.9 ms). inspector_smoke passes. Left: the longest frame on the laptop.
+
+## Independent review 2026-12-27 · 751323c1e8fa · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 751323c1e8fa
+- verdict: land
+- check: inspector_smoke, client_inspect_smoke
+- remaining: longest frame on the laptop for story 3600 on half an hour of record
+- source: <storage>/reviews-1227/review-perf-freezes.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
