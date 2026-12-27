@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- cliff_face_smoke passes on main: two rooms that share a cliff build the same face, point for point, and its rock ends against rock or its own rib.
+- The cause is named with the commit that brought it, and the count of shared cliffs on the map that differ is 0.
 
 ## Validation
 

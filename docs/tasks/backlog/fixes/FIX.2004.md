@@ -21,10 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- With Discovery on, a street whose side covers a hidden house door keeps its ground level and its floor closed before that door until the way is found, also after the house was visited.
-- Found, or with Discovery off, the street rises to the threshold as today.
-- Cause (review 48, read only): building_index.gd approaches() and HouseDoor.known_face() do not ask HouseDoor.walled_for(); the kerb does since FIX.1936.
-- hidden_house_side_smoke expects it: ground_raised and known_face in the state "the house visited".
+- A street, its floor, its stair and its ground beside a house door the player has not found from that street look the same before and after the house was visited from another side, for every such side of the map (count them).
+- Once the door is found from that street, the street meets it as for an ordinary door.
 
 ## Validation
 
