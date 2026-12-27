@@ -101,11 +101,17 @@ func stood_flight_checks() -> void:
 	check(KnownWays.secret_of(map, "1", "up") and KnownWays.secret_of(map, "2", "down")
 		and policy.way_unknown(map, "1", "up") and policy.way_unknown(map, "2", "down"),
 		"The exits up and down behind the leaf stay secret until found")
+	var west: int = BakedEdges.SIDE_DIRS.find("west")
+	var east: int = BakedEdges.SIDE_DIRS.find("east")
+	check(policy.side_unknown(map, "1", west, []) and policy.side_unknown(map, "2", east, []),
+		"The wall the leaf stands in is whole from both rooms until found")
 	policy.learn("1", "up")
 	check(way.is_found() and policy.way_found(map, "1", "west") and policy.way_found(map, "2", "down"),
 		"Finding the exit up shows the leaf from both rooms")
 	check(KnownWays.secret_of(map, "1", "up") and not policy.way_unknown(map, "1", "up") and way.exit_direction() == "up",
 		"Found, the exit up is still a secret one, and the leaf answers for it")
+	check(not policy.side_unknown(map, "1", west, []) and not policy.side_unknown(map, "2", east, []),
+		"Found, the wall shows its door from both rooms")
 	var doors := UpDoorOpen.new()
 	way.follow(map, doors, policy)
 	check(way.is_open(), "The leaf opens with the exit's door, not the side's")
