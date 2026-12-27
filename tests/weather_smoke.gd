@@ -563,6 +563,19 @@ func weather_transitions() -> void:
 	await process_frame
 
 func sky_dome() -> void:
+	var probe := SkyDome.new()
+	probe.update(0.0, {"sun": Vector3.UP})
+	var horizon: Vector3 = probe.material.get_shader_parameter("air_horizon")
+	var zenith: Vector3 = probe.material.get_shader_parameter("air_zenith")
+	check(horizon.is_equal_approx(Vector3(0.07159977, 0.07159977, 0.07929495))
+		and zenith.is_equal_approx(Vector3(0.07705365, 0.07705365, 0.09085589)),
+		"the overhead sun keeps the original scattering gradient")
+	probe.update(20.0, {"sun": Vector3(0.4, 0.01, 0.8)})
+	horizon = probe.material.get_shader_parameter("air_horizon")
+	zenith = probe.material.get_shader_parameter("air_zenith")
+	check(horizon.is_equal_approx(Vector3(0.01505253, 0.01505253, 0.00123253))
+		and zenith.is_equal_approx(Vector3(0.00356312, 0.00356312, 0.00941655)),
+		"the gradient follows the setting sun even with unchanged weather")
 	var made: Array = await make_lighting()
 	var clock: WorldClock = made[0]
 	var weather: WeatherState = made[1]

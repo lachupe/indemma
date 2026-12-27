@@ -249,7 +249,17 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 	for kind: String in plan.settled:
 		if NatureKit.is_rock(kind, site.light) and not (plan.settled[kind] as Array).is_empty():
 			has_rock = true
-	check(tree_count(plan, site.light) > 0 and has_rock, "a forested mountain keeps rocks alongside trees")
+	check(site.deep and site.wood and tree_count(plan, site.light) > 0 and has_rock, "a forested mountain enters deep wood and keeps rocks alongside trees")
+	surface.surface_info = {}
+	site.set_growth(map)
+	check(not site.deep, "a mountain without a deep stand stays out of regional canopy")
+	site.terrain = "HILLS"
+	site.set_growth(map)
+	check(not site.deep, "hills without a deep stand stay out of regional canopy")
+	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "deep"}}}}
+	site.set_growth(map)
+	check(site.deep and tree_count(site.place()["own"], site.light) > 0, "deeply forested hills enter deep wood under a canopy")
+	site.terrain = "MOUNTAINS"
 	for amount: String in ["whole", "none"]:
 		var profile := {"stand": "none", "under": amount, "bare": amount == "none"}
 		surface.surface_info = {"cover": {"growth": {view.id: profile}}}

@@ -1,15 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The group's two asks (FEAT.42, GroupAsks), with no map: a fake link, the group's state and the commands a press runs.
-#   - MMapper.Room.HandRaised gives a "group" button beside that figure (where it is on screen); a click sends
-#     `group <keyword>` and the button goes; nothing is sent without the click;
-#   - no button for one already grouped; a button goes when they join, when it is old, and hides while their figure
-#     is not to be seen;
-#   - the gtell button opens the Prompted field for `tell group`, and shows only while the player has a group.
-#
-#   ./run.sh --headless --script tests/group_asks_smoke.gd
-
 var failed: bool = false
 
 func _initialize() -> void:
@@ -63,11 +54,9 @@ func run() -> void:
 	await process_frame
 	check(not asks.hands.has("misfit"), "a hand raised long ago goes")
 
-	# No gtell button without a group, and no "group" for a member.
-	check(not asks.has_group() and not asks.gtell.visible, "without a group there is no gtell button")
+	check(asks.get("gtell") == null and not asks.has_method("ask_gtell"), "nothing stands under the group's column (FIX.2060)")
 	group.receive("Group.Set", [{"id": 1, "name": "Seeker", "type": "you"}, {"id": 2, "name": "Ellara", "type": "player"},
 		{"id": 3, "name": "a mother eagle", "type": "npc"}])
-	check(asks.has_group(), "with another player in it, the player has a group")
 	link.package_received.emit(Protocol.MMAPPER_ROOM_HAND_RAISED, {"name": "Ellara", "keyword": "Ellara", "text": "Ellara raises her hand."})
 	await process_frame
 	check(not asks.hands.has("ellara"), "a member raising a hand gets no button")
@@ -79,28 +68,24 @@ func run() -> void:
 		{"id": 4, "name": "Zmej", "type": "player"}])
 	await process_frame
 	check(not asks.hands.has("zmej"), "and it goes when they join")
-	# gtell: the Prompted field for MUME's group tell.
-	asks.gtell.pressed.emit()
-	check(ran == ["#prompt gtell: tell group $0"], "gtell opens the Prompted field for `tell group`: %s" % [ran])
-
-	seen["budach"] = Vector2(400, 210)
+	seen["budrin"] = Vector2(400, 210)
 	sent.clear()
-	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "leader": {"you": true}, "players": ["Budach"]})
+	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "leader": {"you": true}, "players": ["Budrin"]})
 	await process_frame
-	check(asks.hands.has("budach") and (asks.hands["budach"]["button"] as Button).visible and asks.hands["budach"]["by"] == "follow",
+	check(asks.hands.has("budrin") and (asks.hands["budrin"]["button"] as Button).visible and asks.hands["budrin"]["by"] == "follow",
 		"a player who starts following gets the same 'group' button beside the figure: %s" % [asks.hands.keys()])
 	check(sent.is_empty(), "nothing is sent by itself")
-	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "leader": {"you": true}, "players": ["Budach", "Zmej"]})
+	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "leader": {"you": true}, "players": ["Budrin", "Zmej"]})
 	await process_frame
 	check(not asks.hands.has("zmej"), "a follower already in the group gets none")
 	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Zmej"]})
 	await process_frame
-	check(not asks.hands.has("budach"), "the button goes when they stop following")
-	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Zmej", "Budach"]})
+	check(not asks.hands.has("budrin"), "the button goes when they stop following")
+	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Zmej", "Budrin"]})
 	await process_frame
-	(asks.hands["budach"]["button"] as Button).pressed.emit()
+	(asks.hands["budrin"]["button"] as Button).pressed.emit()
 	await process_frame
-	check(sent == ["group Budach"] and not asks.hands.has("budach"), "following again, a click sends `group Budach`: %s" % [sent])
+	check(sent == ["group Budrin"] and not asks.hands.has("budrin"), "following again, a click sends `group Budrin`: %s" % [sent])
 
 	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Zmej", "-Brego the Rider-"]})
 	await process_frame
@@ -137,5 +122,5 @@ func run() -> void:
 		node.queue_free()
 	await process_frame
 	if not failed:
-		print("PASS: a raised hand or a new follower gets a 'group' button beside the figure, sent only on a click, gone when grouped or old; the gtell button opens the field for `tell group` while there is a group")
+		print("PASS: a raised hand or a new follower gets a 'group' button beside the figure, sent only on a click, gone when grouped or old")
 	end_test(1 if failed else 0)

@@ -1,12 +1,17 @@
 class_name MapClock
 extends PanelContainer
 
+const CLICK_WORDS: String = "Click for the date, the light of each month and the moon."
+
 var label: GameClockLabel
 var moon := MoonFace.new()
+var calendar := ClockCard.new()
+var card := PinnedCard.new(self, "ClockCard", calendar)
 
 func _init(shown: GameClockLabel = null) -> void:
 	name = "MapClock"
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size.y = HudStyle.HIT
+	set_meta(HudStyle.GAME_INFO, true)
 	label = shown if shown != null else GameClockLabel.new()
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -14,10 +19,23 @@ func _init(shown: GameClockLabel = null) -> void:
 	row.add_child(label)
 	row.add_child(moon)
 	add_child(row)
+	card.opened.connect(calendar.refresh)
+	add_child(card)
 
 func bind(clock: WorldClock) -> void:
 	label.bind(clock)
 	moon.bind(clock)
+	calendar.bind(clock)
+
+func words() -> String:
+	var said: String = label.clock.describe() if label.clock != null else ""
+	return "%s\n%s" % [said if not said.is_empty() else GameClockLabel.UNKNOWN_TEXT, CLICK_WORDS]
+
+func _get_tooltip(_at: Vector2) -> String:
+	return "" if card.panel.visible else words()
+
+func _make_custom_tooltip(for_text: String) -> Object:
+	return HudStyle.help_card(for_text)
 
 class MoonFace extends Control:
 	const RADIUS: float = 5.0

@@ -1,7 +1,6 @@
 extends Node3D
 
 
-const SHADER: Shader = preload("res://src/runtime/world/shaders/land.gdshader")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LandPaintScript = preload("res://src/runtime/map/land_paint.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
@@ -192,8 +191,8 @@ static func ring_mesh(index: int, sub: int) -> ArrayMesh:
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	var looks: Dictionary[ShaderMaterial, Dictionary] = {
-		MaterialLibrary.shaded(SHADER): {"heavy": true, "feature": FeatureGroups.LAND_MAP},
-		LandShaders.LIT: {"heavy": true, "device": true, "feature": FeatureGroups.LAND_NATURAL}}
+		MaterialLibrary.shaded(LandShaders.UNLIT): {"heavy": true, "feature": FeatureGroups.LAND_MAP},
+		MaterialLibrary.shaded(LandShaders.LIT): {"heavy": true, "device": true, "feature": FeatureGroups.LAND_NATURAL}}
 	for material: ShaderMaterial in looks:
 		for index: int in [0, LandRingsScript.LEVELS - 1]:
 			var ring := MeshInstance3D.new()

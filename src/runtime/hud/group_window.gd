@@ -14,6 +14,7 @@ var view: GroupView
 var region: Callable
 var frames_shown: Callable
 var set_frames_shown: Callable
+var put_cards_back: Callable
 var focus_id: int = 0
 
 var title := HudStyle.label(TITLE, HudStyle.WINDOW_SIZE, &"title")
@@ -100,7 +101,10 @@ func fill_layout() -> void:
 	choice("stands", "Stands", Array(GroupView.STANDS), Array(GroupView.STANDS).map(func(key: String) -> String: return STAND_WORDS[key]), str(kept["stands"]))
 	var news: Array = [GroupView.NEW_SHOW, GroupView.NEW_ASK]
 	choice("new_members", "New members", news, news.map(func(key: String) -> String: return NEW_WORDS[key]), str(kept["new_members"]))
-	var reset: Button = HudStyle.window_button(null, "Reset", &"", func() -> void: view.reset())
+	var reset: Button = HudStyle.window_button(null, "Reset", &"", func() -> void:
+		view.reset()
+		if put_cards_back.is_valid():
+			put_cards_back.call())
 	reset.name = "Reset"
 	controls["reset"] = reset
 	column.add_child(SettingsWindow.row("", reset))

@@ -279,15 +279,23 @@ func show_items(new_items: PackedStringArray) -> void:
 		child.queue_free()
 	var lying: PackedStringArray = []
 	var growing: PackedStringArray = []
+	var heaped: PackedStringArray = []
 	for row: Dictionary in rows:
 		for copy: int in range(clampi(TypedRead.int_of(row, "count", 1), 1, MAX_SHAPES)):
-			(growing if TypedRead.flag(row, "herb") else lying).append(str(row["name"]))
+			if TypedRead.flag(row, "herb"):
+				growing.append(str(row["name"]))
+				continue
+			lying.append(str(row["name"]))
+			if not TypedRead.flag(row, "own_model"):
+				heaped.append(str(row["name"]))
 	# Nothing known to be a herb or a row (a name the rows dropped): the old pile of what the source named.
 	if rows.is_empty():
 		lying = items
-	for marker: Array in [[pile, lying, "On the ground"], [herbs, growing, "Herbs here"]]:
+		heaped = items
+	for marker: Array in [[pile, lying, "On the ground", heaped], [herbs, growing, "Herbs here", growing]]:
 		var node: Node3D = marker[0]
 		var named: PackedStringArray = marker[1]
+		var shapes: PackedStringArray = marker[3]
 		node.visible = not named.is_empty()
 		if named.is_empty():
 			# The tooltip picks by the extent and reads the words, hidden or not; left behind, they
@@ -296,9 +304,9 @@ func show_items(new_items: PackedStringArray) -> void:
 			node.remove_meta("tooltip")
 			continue
 		if node == pile:
-			build(named)
+			build(shapes)
 		else:
-			build_herbs(named)
+			build_herbs(shapes)
 		node.set_meta("tooltip", describe(named, str(marker[2])))
 	place_icons(heap_icons, LootRows.shown(rows, false, MAX_ICONS))
 	place_icons(herb_icons, LootRows.shown(rows, true, MAX_ICONS))
@@ -476,7 +484,7 @@ func describe(named: PackedStringArray = items, heading: String = "On the ground
 
 ## The node the tooltip should test the mouse against, or null while nothing is lying here.
 func tooltip_target() -> Node3D:
-	return pile if pile.visible and not items.is_empty() else null
+	return pile if pile.visible and pile.has_meta("tooltip") else null
 
 ## The pictures shown now, over both markers.
 func icons() -> Array[Node3D]:

@@ -52,6 +52,8 @@ var seconds_per_hour: float = SECONDS_PER_HOUR_DEFAULT
 ## "winter", "spring", "summer", "autumn", or empty while unknown.
 var season: String = ""
 var month_name: String = ""
+var day: int = 0
+var year: int = 0
 ## MMapper's confidence in its clock, as MMapper.Time.State words it.
 var precision: String = ""
 ## Whether the moon is above the horizon, and how much light it gives, 0 to 1. Only
@@ -132,6 +134,8 @@ func on_time(fields: Dictionary) -> void:
 		"seconds_per_hour": maxf(float(fields.get("secondsPerHour", SECONDS_PER_HOUR_DEFAULT)), 1.0),
 		"season": str(fields.get("season", "")),
 		"month_name": str(fields.get("monthName", "")),
+		"day": TypedRead.int_of(fields, "day"),
+		"year": TypedRead.int_of(fields, "year"),
 		"precision": str(fields.get("precision", "")),
 	}
 	var moon: Dictionary = fields.get("moon", {}) if fields.get("moon") is Dictionary else {}
@@ -183,6 +187,24 @@ func process_frame_work(delta: float) -> void:
 ## it has always had.
 func known() -> bool:
 	return source != "none"
+
+func date_known() -> bool:
+	return precision in ["day", "hour", "minute"] and not month_name.is_empty() and day > 0
+
+func moon_known() -> bool:
+	return date_known() and not previewing() and not moon_phase.is_empty() and moon_level >= 0.0
+
+func next_moonrise() -> float:
+	return _moon_passes(-MOON_HALF_DAY)
+
+func next_moonset() -> float:
+	return _moon_passes(MOON_HALF_DAY)
+
+func _moon_passes(from_zenith: float) -> float:
+	if not moon_known() or not known() or moon_zenith < 0.0:
+		return -1.0
+	var ahead: float = fposmod(moon_zenith + from_zenith - hour * 60.0, MINUTES_PER_DAY)
+	return fposmod(hour + ahead / (1.0 - MOON_DRIFT) / 60.0, 24.0)
 
 func previewing() -> bool:
 	return source == "preview"
@@ -360,7 +382,7 @@ func stop_preview() -> void:
 func clear() -> void:
 	var empty := {"source": "none", "hour": 12.0, "dawn_hour": DAWN_DEFAULT,
 		"dusk_hour": DUSK_DEFAULT, "seconds_per_hour": SECONDS_PER_HOUR_DEFAULT, "season": "",
-		"month_name": "", "precision": "", "moon_up": false, "moon_light": 0.0,
+		"month_name": "", "day": 0, "year": 0, "precision": "", "moon_up": false, "moon_light": 0.0,
 		"moon_position": "", "moon_phase": "", "moon_zenith": -1.0, "moon_level": -1.0,
 		"moon_waxing": true}
 	if previewing():
@@ -385,7 +407,7 @@ func describe() -> String:
 
 func snapshot() -> Dictionary:
 	return {"source": source, "hour": hour, "dawn_hour": dawn_hour, "dusk_hour": dusk_hour,
-		"seconds_per_hour": seconds_per_hour, "season": season, "month_name": month_name,
+		"seconds_per_hour": seconds_per_hour, "season": season, "month_name": month_name, "day": day, "year": year,
 		"precision": precision, "moon_up": moon_up, "moon_light": moon_light,
 		"moon_position": moon_position, "moon_phase": moon_phase, "moon_zenith": moon_zenith,
 		"moon_level": moon_level, "moon_waxing": moon_waxing, "known": known(),

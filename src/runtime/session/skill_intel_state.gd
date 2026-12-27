@@ -4,13 +4,16 @@ extends Node
 signal track_room_updated(tracks: Array[Dictionary], raw_lines: PackedStringArray)
 signal hunting_changed(active: bool, info: Dictionary)
 signal locate_updated(rows: Array[Dictionary], disc_text: String)
-signal scout_updated(direction: String, lines: PackedStringArray, source: String)
+signal scout_updated(direction: String, lines: PackedStringArray)
+signal people_read(list: PlayerList, source: String)
+signal whois_read(lines: PackedStringArray)
 signal custom_line_added(entry: Dictionary)
 signal cleared
 signal reply_started(tab: String)
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const UNCLAIMED_TAG: String = "text"
+const RAW_MODES: PackedStringArray = ["locate_obj", PlayerList.WHO, PlayerList.WHERE]
 const SHORT_DIRS: Dictionary = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
 
 var default_clock := SessionClock.new()
@@ -26,7 +29,8 @@ var locate_rows: Array[Dictionary] = []
 var locate_disc: String = ""
 var scout_direction: String = ""
 var scout_lines: PackedStringArray = []
-var scout_source: String = ""
+var people: Dictionary[String, PlayerList] = {}
+var whois_lines: PackedStringArray = []
 var custom_pattern: String = ""
 var custom_feed := TextFeed.new()
 
@@ -51,7 +55,8 @@ func forget() -> void:
 	locate_disc = ""
 	scout_direction = ""
 	scout_lines.clear()
-	scout_source = ""
+	people.clear()
+	whois_lines.clear()
 	_mode = ""
 	_mode_arg = ""
 	_buf.clear()
@@ -68,6 +73,9 @@ func stop_hunting() -> void:
 	hunting = {"active": false, "target": "", "direction": "", "note": "", "lost": false, "arrived": false}
 	if was:
 		hunting_changed.emit(false, hunting.duplicate())
+
+func asking_whois() -> bool:
+	return _mode == "whois"
 
 func awaiting_reply() -> bool:
 	return not _mode.is_empty()
@@ -154,7 +162,7 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 		if _mode == "track_hunt" and _try_hunt_status_line(trimmed):
 			continue
 		if not _mode.is_empty():
-			_buf.append(raw if _mode == "locate_obj" else trimmed)
+			_buf.append(raw if _mode in RAW_MODES else trimmed)
 	if go_ahead and not _mode.is_empty():
 		_flush_mode()
 
@@ -190,12 +198,19 @@ func _flush_mode() -> void:
 		if not _buf.is_empty():
 			locate_disc = "\n".join(_buf)
 			locate_updated.emit(locate_rows.duplicate(), locate_disc)
-	elif _mode in ["scout", "where", "who"]:
+	elif _mode in [PlayerList.WHO, PlayerList.WHERE]:
 		if not _buf.is_empty():
-			scout_source = _mode
+			people[_mode] = PlayerList.read(_buf, _mode)
+			people_read.emit(people[_mode], _mode)
+	elif _mode == "whois":
+		if not _buf.is_empty():
+			whois_lines = _buf.duplicate()
+			whois_read.emit(whois_lines)
+	elif _mode == "scout":
+		if not _buf.is_empty():
 			scout_direction = _mode_arg
 			scout_lines = _buf.duplicate()
-			scout_updated.emit(scout_direction, scout_lines, scout_source)
+			scout_updated.emit(scout_direction, scout_lines)
 	_mode = ""
 	_buf.clear()
 

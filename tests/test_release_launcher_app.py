@@ -46,11 +46,12 @@ class LauncherApp(unittest.TestCase):
         finally:
             del os.environ["RELEASE_BASE_URL"]
 
-    def test_the_sources_default_to_the_game_repository_and_the_releases_worker(self):
+    def test_the_sources_default_to_the_game_repository(self):
         text = launcher_app.cfg_text()
         self.assertIn('base="https://github.com/', text)
         self.assertIn("/releases/latest/download", text)
-        self.assertIn('delta="https://', text)
+        self.assertIn('delta="https://github.com/', text)
+        self.assertIn('/releases/download/delta"', text)
 
     def test_the_app_names_its_program_and_runs_on_both_halves(self):
         plist = plistlib.loads(launcher_app.info_plist("1.0"))
