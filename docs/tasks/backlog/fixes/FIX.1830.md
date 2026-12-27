@@ -53,3 +53,7 @@ AGY remaining audit checked against 1806083aea. See storage/agy-stage-e/runtime.
 - check: io_queue_smoke
 - source: Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.
 - recorded_by: 01a2af9d-7834-72a1-b37a-bdfb61c122b3
+
+## Note 2026-12-27
+
+Landed on main in c7a5ea6b09 (2026-12-27 07:12) with fix/shader-release-1227 @ 574ffc95aa. The commits carry no trailer for this ticket, so the stage still reads handed-over.
