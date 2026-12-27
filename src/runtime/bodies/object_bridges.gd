@@ -815,7 +815,6 @@ static func build_log_deck(view: RoomObjectView, length: float, width: float, ru
 
 const LOG_ARM: String = "log_arm"
 const LOG_ARM_BACK: String = "log_arm_back"
-const LOG_DECK_SINK: float = 0.1
 const LOG_STRINGER_RADIUS: float = 0.35
 const LOG_PILE_RADIUS: float = 0.3
 const LOG_TRESTLES: Array[float] = [-7.4, -6.0, 6.0, 7.4]
@@ -824,13 +823,13 @@ const LOG_RAIL_POSTS: Array[float] = [-7.7, -4.0, 0.0, 4.0, 7.7]
 static func build_log_bridge(view: RoomObjectView, length: float, width: float, trestles: Array[float]) -> void:
 	var bark: StandardMaterial3D = view.material(Color(0.27, 0.20, 0.13))
 	var peeled: StandardMaterial3D = view.material(Color(0.42, 0.32, 0.20))
+	var shades: Array[StandardMaterial3D] = [bark, view.material(Color(0.34, 0.26, 0.17)), view.material(Color(0.31, 0.24, 0.16))]
 	var rounds: int = int(length / 0.8)
 	for i: int in range(rounds):
 		var x: float = -length / 2 + 0.8 * i + 0.4
-		var under: MeshInstance3D = view.cylinder(Vector3(x, -0.4 - LOG_DECK_SINK, 0), 0.4, width, bark)
-		under.rotation.x = PI / 2
-		view.box(Vector3(x, -LOG_DECK_SINK / 2 - 0.05, 0), Vector3(0.74, LOG_DECK_SINK + 0.1, width - 0.1), peeled)
-	var beam_y: float = -0.8 - LOG_DECK_SINK - LOG_STRINGER_RADIUS
+		var cross: MeshInstance3D = view.cylinder(Vector3(x, -0.4, 0), 0.4, width - 0.24 * (i % 3), shades[i % 3])
+		cross.rotation.x = PI / 2
+	var beam_y: float = -0.8 - LOG_STRINGER_RADIUS
 	var line: float = width / 2 - 0.45
 	for z: float in [-line, line]:
 		var stringer: MeshInstance3D = view.cylinder(Vector3(0, beam_y, z), LOG_STRINGER_RADIUS, length, bark)
