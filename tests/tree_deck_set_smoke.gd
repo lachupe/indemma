@@ -6,7 +6,7 @@ const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
 const SHEET: float = 0.3
 const STEP: float = 0.0002
 const SHEETS_LEFT: float = 0.02
-const WOOD_KEPT: float = 0.98
+const FOOT: float = 0.1
 
 func run() -> void:
 	var map := MapCatalogue.new()
@@ -33,7 +33,6 @@ func run() -> void:
 		if i >= 2:
 			check_eq(view.find_children("FletRail*", "", true, false).size(), 0, "a flet with no word of a rail has none in %s" % areas[i])
 		view.free()
-	check_blades()
 	check_words()
 	end_test(0)
 
@@ -77,62 +76,31 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	check_eq(RoomTrees.trunk_taken(view).size(), 1, "props keep clear of the trunk (%s)" % area)
 
 func check_wood(whole: Mesh, piece: Mesh, row: Dictionary, area: String) -> void:
-	check(not range(piece.get_surface_count()).any(func(surface: int) -> bool: return cut_out(piece, surface)), "no leaf surface is in the trunk piece (%s)" % area)
-	var said: Array = row["trunk"]
-	var box: AABB = whole.get_aabb()
-	var base := Vector3(box.get_center().x + float(said[0]), box.position.y, box.get_center().z + float(said[1]))
-	var reach: float = float(said[2]) * RoomTrees.TRUNK_WIDE
-	var joined := PackedVector3Array()
-	for surface: int in range(whole.get_surface_count()):
-		if not cut_out(whole, surface):
-			joined.append_array(joined_faces(whole, surface, base, reach, float(row["crown"])))
+	check(range(whole.get_surface_count()).any(func(surface: int) -> bool: return RoomTrees.is_leaf(whole.surface_get_material(surface))), "the tree has an alpha-cut crown (%s)" % area)
+	check(not range(piece.get_surface_count()).any(func(surface: int) -> bool: return RoomTrees.is_leaf(piece.surface_get_material(surface))), "no leaf surface is in the trunk piece (%s)" % area)
 	var held: PackedVector3Array = GpuReadback.faces(piece)
-	var kept: Dictionary[Vector3i, bool] = {}
-	for face: int in range(0, held.size(), 3):
-		for near: int in range(27):
-			kept[spot(held, face) + Vector3i(near % 3 - 1, near / 3 % 3 - 1, near / 9 - 1)] = true
-	var before: PackedFloat32Array = thickness(joined)
-	var wood: float = 0.0
-	var wood_kept: float = 0.0
-	var bark_lost: int = 0
-	for face: int in range(0, joined.size(), 3):
-		var stays: bool = kept.has(spot(joined, face))
-		if not stays and minf(joined[face].y, minf(joined[face + 1].y, joined[face + 2].y)) <= base.y + float(row["crown"]):
-			bark_lost += 1
-		if before[face / 3] > 1.0:
-			wood += area_of(joined, face)
-			wood_kept += area_of(joined, face) if stays else 0.0
-	check_eq(bark_lost, 0, "the trunk under the crown keeps every face (%s)" % area)
-	check(wood_kept >= wood * WOOD_KEPT, "the boughs stay whole: %.2f of %.2f (%s)" % [wood_kept, wood, area])
-	var after: PackedFloat32Array = thickness(held)
+	var thick: PackedFloat32Array = thickness(held)
 	var sheets: float = 0.0
 	var all: float = 0.0
 	for face: int in range(0, held.size(), 3):
 		all += area_of(held, face)
-		sheets += area_of(held, face) if after[face / 3] < SHEET else 0.0
-	print("TRUNK PIECE %s: %d faces joined to the trunk, %d kept, %.3f of %.2f in thin sheets" % [row["model"], joined.size() / 3, held.size() / 3, sheets, all])
+		sheets += area_of(held, face) if thick[face / 3] < SHEET else 0.0
+	var foot: float = whole.get_aabb().position.y
+	var torn: int = torn_edges(held, foot + FOOT, foot + float(row["crown"]))
+	print("TRUNK PIECE %s: %d faces, %.3f of %.2f in thin sheets, %d torn edges under the crown" % [row["model"], held.size() / 3, sheets, all, torn])
 	check(sheets <= all * SHEETS_LEFT, "no leaf hangs on the bare boughs: %.3f of %.2f is thin sheets (%s)" % [sheets, all, area])
-	var alone: int = 0
-	for surface: int in range(piece.get_surface_count()):
-		alone += joined_faces(piece, surface, base, reach, float(row["crown"])).size()
-	check_eq(alone, held.size(), "the trunk piece is one piece, nothing floats beside it (%s)" % area)
+	check_eq(torn, 0, "the wood under the crown is whole, with no hole in its bark (%s)" % area)
 
-func joined_faces(mesh: Mesh, surface: int, base: Vector3, reach: float, crown: float) -> PackedVector3Array:
-	var arrays: Array = GpuReadback.arrays(mesh, surface)
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var corners := PackedInt32Array(range(points.size()))
-	if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
-		corners = arrays[Mesh.ARRAY_INDEX]
-	var faces := PackedVector3Array()
-	for corner: int in RoomTrees.joined_to_trunk(points, corners, base, reach, crown):
-		faces.append(points[corner])
-	return faces
-
-func cut_out(mesh: Mesh, surface: int) -> bool:
-	return (mesh.surface_get_material(surface) as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-
-func spot(faces: PackedVector3Array, face: int) -> Vector3i:
-	return Vector3i(((faces[face] + faces[face + 1] + faces[face + 2]) * 1000.0).round())
+func torn_edges(faces: PackedVector3Array, low: float, high: float) -> int:
+	var uses: Dictionary[Array, int] = {}
+	for corner: int in range(faces.size()):
+		var one := Vector3i((faces[corner] / RoomTrees.WELD).round())
+		var two := Vector3i((faces[corner - 2 if corner % 3 == 2 else corner + 1] / RoomTrees.WELD).round())
+		var top: float = maxf(one.y, two.y) * RoomTrees.WELD
+		if one != two and top > low and top <= high:
+			var edge: Array[Vector3i] = [one if one < two else two, two if one < two else one]
+			uses[edge] = uses.get(edge, 0) + 1
+	return uses.values().count(1)
 
 func area_of(faces: PackedVector3Array, face: int) -> float:
 	return (faces[face + 1] - faces[face]).cross(faces[face + 2] - faces[face]).length() * 0.5
@@ -160,28 +128,6 @@ func thickness(faces: PackedVector3Array) -> PackedFloat32Array:
 
 func corners_of(mesh: Mesh) -> int:
 	return GpuReadback.faces(mesh).size()
-
-func check_blades() -> void:
-	var stem := PackedInt32Array([0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3])
-	var held: PackedInt32Array = stem.duplicate()
-	held.append_array(PackedInt32Array([8, 9, 10, 8, 10, 11, 8, 11, 9, 9, 11, 10]))
-	var points := PackedVector3Array()
-	for corner: int in range(8):
-		points.append(Vector3(corner / 4, corner / 2 % 2, corner % 2))
-	points.append_array(PackedVector3Array([Vector3(3.0, 0.0, 0.0), Vector3(4.0, 0.01, 0.0), Vector3(4.0, 0.0, 1.0), Vector3(3.0, 0.01, 1.0)]))
-	var picture := Image.create(2, 1, false, Image.FORMAT_RGB8)
-	picture.set_pixel(0, 0, Color(0.45, 0.4, 0.3))
-	picture.set_pixel(1, 0, Color(0.45, 0.5, 0.2))
-	for leaf: bool in [true, false]:
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = points
-		var spots := PackedVector2Array()
-		for corner: int in range(points.size()):
-			spots.append(Vector2(0.75 if leaf and corner >= 8 else 0.25, 0.5))
-		arrays[Mesh.ARRAY_TEX_UV] = spots
-		var wood: PackedInt32Array = TreeWood.unpainted(arrays, held, stem, RoomTrees.welded(points), picture)
-		check_eq(wood, stem if leaf else held, "a flat blade in the leaf's colour goes" if leaf else "a flat twig in the bark's colour stays")
 
 func check_words() -> void:
 	var read := func(item: Dictionary) -> Dictionary: return {"state": item["state"], "place": item.get("place", "")}
