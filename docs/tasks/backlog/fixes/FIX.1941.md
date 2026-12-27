@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "104256 west shows no black gap"}
+topic_plan: "self"
+fast_check: "a red test at the cause"
+deep_check: "landing gate"
 ---
 
 # FIX.1941 — 104256 west: a black upright gap stands open between the wall right of the stair and the wall piece in front of it
