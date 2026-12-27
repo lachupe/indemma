@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+Seen by Bugfixing on 2026-12-27 in main c7a5ea6b09 (storage/topics/bugfixing-1224b/seen-main-c7a5/t1893-17292-0.png); no words of the user. Inside the Anduin Lighthouse Tavern 17292 the walls are mossy broken stone and the ceiling is whole. The words outside its front: 'A rickety old large wooden house ... The walls, made up of fat logs, are covered in thick moss and lichens ... The roof ... most of it caved in long ago - and only the broadest balks stay at their place.' Its own words: 'tumbled beams and broken planks'. Wanted: a house's inside takes wall material and roof state from the words of its own house, also when only the outside room says them. Count over the map how many insides disagree with what their outside room says of the same house, before any rule. Related: FIX.1947, FIX.1956, FIX.2011 (roof state from a room's own words).
