@@ -184,7 +184,7 @@ func native_places(made: Array[Surface], targets: Dictionary[String, Vector2i]) 
 		if window == null:
 			continue
 		var centred: Vector2i = window.position
-		var target: Vector2i = centred + Vector2i(-40, 40)
+		var target: Vector2i = centred + Vector2i(0, 40)
 		window.position = target
 		window.hide()
 		await settle(2)
