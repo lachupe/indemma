@@ -218,7 +218,8 @@ The people's floor (`PeopleFloor`, fact `people.floor`) is for people only: prop
 (`people_floors.json`, [bake step 8p](bake-steps.md)), in the room's own units with the margin already in it. The view takes its record while it is built (`MapRoomView.people_floor`),
 as a built view no longer holds the map. A record whose outline does not
 hold the room's stand point (the road or the hand's spot), or that is smaller
-than `LEAST_AREA` as drawn, is not used. Without a record it is the active area and its
+than `LEAST_AREA` as drawn, is not used. Two rooms are left out that way (2026-12-27): 6964, whose
+floor is 2.5, and 16294, whose road point lies 0.18 outside its floor; people there stand as before. Without a record it is the active area and its
 ways. `FigureFloor.in_middle()` stays today's area, on that floor, and
 `RoomArea.hold_in()` keeps the player in today's area and then on the floor. Bystanders fill today's area and its ways
 first; the rest of a measured floor is taken at full size and spacing only when they do not all fit there, before anyone
