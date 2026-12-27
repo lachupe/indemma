@@ -76,3 +76,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-27
 
 fix/side-heights-1227 @ 1e0231423e: tests and landing gate passed on the rented machine, review LAND. Not landed. Still wrong: 101673 north, 5521 west. A rebuild of the stale features.json.gz also loses 18827 w, 116953 n s, 109365 e, 120807 e. Findings: storage/bugfix-1226/2039-findings.md
+
+## Note 2026-12-27
+
+fix/side-heights-1227 @ 0c31dec11a: review LAND. Open: 101673 north, 5521 west, 14150 west (far valley, nothing drawn), 117822 north drawn down as on 1227h. Not landed.
