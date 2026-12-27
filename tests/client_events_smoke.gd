@@ -444,6 +444,8 @@ func the_session() -> void:
 	check(notes.slice(at + 1).any(func(said: String) -> bool: return said.contains("waits") and said.contains("the link dropped")), "and says so: %s" % [notes])
 	scripts.tick(10.0)
 	check("never" not in notes, "nothing of it runs later")
+	app.queue_free()
+	await settle(2)
 
 func printed(app: Node3D, text: String) -> int:
 	var found: int = 0
