@@ -20,7 +20,10 @@ MapWindow.refresh_discovery_now drops the affected scope. BuildingIndex recomput
 
 ## Acceptance
 
-Index approach contributors by recipient room. Recompute affected rooms from all contributors, including opposite sides, neighbours and disappearing entries. Preserve ADR 0504 concealment. Retain full refresh for layout or profile changes.
+- Index approach contributors by recipient room.
+- Recompute affected rooms from all contributors, including opposite sides, neighbours and disappearing entries.
+- Preserve ADR 0504 concealment.
+- Retain full refresh for layout or profile changes.
 
 ## Validation
 
