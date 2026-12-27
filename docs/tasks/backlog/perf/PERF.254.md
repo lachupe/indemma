@@ -53,3 +53,7 @@ At 7f21d64c93 a conservative walk reaches 16 roots and 128 catalogue rows for tu
 - remaining: Live held counts and startup times after a tuft_sink-only edit versus a control with PERF.226.
 - source: storage/perf/shader-resume-1227/includes-resolution.md
 - recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
+
+## Note 2026-12-27
+
+Performance reports serial A/B/C pass on 50ca7aceb0, storage/topics/performance-check-1226/prove-225/run-1227-034546/result.txt. Performance owns combined submission fix/shader-release-1227 @ 667febe1d1 including 5df8fd081f. No separate landing request per a05a0dddbba0.
