@@ -31,6 +31,7 @@ Outcome: one narrow column of icon buttons on the right edge opens the small win
 - Quests and Achievements are new tabs; the reply stands as MUME wrote it.
 - The column can be hidden, and that is kept between starts. Comms and News leave the row at the bottom right; Comms keeps its unread badge.
 - Minimap, clock, stats and room card stay clear of it at 1280x720 and 1920x1080 (ADR 0491).
+- Every window it opens has a close cross, closes on Escape, is dragged by its head and keeps its place; a second press on the button closes it.
 - Nothing is sent without a click.
 
 ## Validation
@@ -40,7 +41,8 @@ A smoke that presses each button; pictures at both sizes. The user sees a pictur
 ## Decisions and evidence
 
 - Takes the place of the World button of FEAT.801 and of the Social & World group of FEAT.812 (part 1). Weather, map global and the darkness map stay in FEAT.801 as later tabs of the same window and buttons of this column. Achieved toasts stay in FEAT.489 part 3.
-- The grouping, and Comms and News moving out of the bottom row, are the session's proposal; the user has not answered them in words.
+- The user confirmed, 2026-12-27: "Yes, replace the plan of a single button. I think we need a sort of additional toolbox for the important commands and views. The windows should be movable, closeable. Group them in a way, if this is simple and makes sense"
+- The exact groups are the session's choice.
 - No reply of `quests` or `achievements` was found in the logs, so they are shown unread.
 
 ## Handoff / resume
