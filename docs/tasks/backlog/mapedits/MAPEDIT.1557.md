@@ -11,11 +11,12 @@ verification: {"visual": "Felak Mahal 22 and 25 read as one giant natural cavern
 topic_plan: "self"
 fast_check: "tests/test_masonry_record.py"
 deep_check: "capture of 22 and 25 after a bake"
-implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
 stage: "in-progress"
 branch: "mapedit/1538-1557-1226"
 worktree: "mume3d-moria-felak-1226"
 assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-moria-felak-1226", "branch": "mapedit/1538-1557-1226", "started": "2026-12-26T22:59:24Z"}
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
+review: {"reviewer": "independent review agent, second pass", "model": "opus", "day": "2026-12-27", "sha": "95b023287f", "verdict": "land", "check": ["test_readings_ceilings.py"], "remaining": "picture: seamless roof, six stalactites touching it, one altar, rock floor; the exact stalactite lines were taken back as the review advised", "source": "<storage>/topics/mapedits-1226/review-1538-1557-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 ---
 
 # MAPEDIT.1557 — Felak Mahal 22, 25: draw the giant natural cavern as natural rock, not dwarven walls and paving
@@ -76,3 +77,15 @@ The user, 2026-12-26 (request 4c30a988fe13ae1960a55d436d82e6b4), viewing Felak M
 ## Height, Fable's decision 2026-12-27 (user away)
 
 ceiling_rise 6 and one shared ceiling_hall h22 for 22 and 25: walls about 6.3 m, roof about 9 m in the middle, kept in sight (no height is stated in the words; 20 is for ceilings lost in darkness). Nothing of the halls lies over the two rooms on any storey (baked layout read). The 3 + 3 gem stalactites hang from the roof by exact lines (they floated at 2.8 m); the second, word-made altar in 22 is taken out. For the picture: stalactites touch the rock and are seen; walls hide nothing; rock over the mouths to 23, 24, 26, 28; no step in the roof between 22 and 25; the rock floor not read as paving. The user may change the height.
+
+## Independent review 2026-12-27 · 95b023287f · independent review agent, second pass
+
+- reviewer: independent review agent, second pass
+- model: opus
+- day: 2026-12-27
+- sha: 95b023287f
+- verdict: land
+- check: test_readings_ceilings.py
+- remaining: picture: seamless roof, six stalactites touching it, one altar, rock floor; the exact stalactite lines were taken back as the review advised
+- source: <storage>/topics/mapedits-1226/review-1538-1557-second.md
+- recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
