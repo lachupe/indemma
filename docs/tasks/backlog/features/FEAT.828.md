@@ -6,17 +6,18 @@ priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "Communications window"
+owner: "Communications window can be moved"
 verification: {"scenario": "Pinned Communications stays through Escape and a restart, half transparent at its place"}
 topic_plan: "self"
 fast_check: "comms_window_move_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/comms-window-moves-1227"
-worktree: "mume3d"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Communications window", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/comms-window-moves-1227", "started": "2026-12-27T13:14:53Z"}
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Communications window"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "056d7fdceca4", "verdict": "land", "check": ["comms_pin_smoke", "comms_look_smoke", "comms_window_move_smoke"], "remaining": "User look at pinned_comms pictures (first visible change); run settings_sections_smoke + full landing gate after merging onto e724f61da4; minor non-blocking nit: _in_use() returning true when hidden causes a 1-frame solid/flaps flash on open() and Ctrl rebuilds while hidden", "source": "<storage>/reviews-1227/review-feat-828-and-joint.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "92ee9db9-4e55-42f1-beaa-d2be05120150", "Communications window", "Communications window can be moved"]
+stage: "handed-over"
+branch: "feat/comms-see-through-1227b@a293b43d11e63caafdd8ed1d1763863abe4ba4c2"
+worktree: "comms-1227b"
+stage_note: "In feat/comms-see-through-1227b, gate 92 of 92 at a293b43d11."
+assignment: {"session": "92ee9db9-4e55-42f1-beaa-d2be05120150", "name": "Communications window can be moved", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "comms-1227b", "branch": "feat/comms-see-through-1227b@a293b43d11e63caafdd8ed1d1763863abe4ba4c2", "started": "2026-12-27T19:18:08Z"}
 ---
 
 # FEAT.828 — Communications can stay on screen, half transparent, where the player puts it
