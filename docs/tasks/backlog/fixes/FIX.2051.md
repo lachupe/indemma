@@ -81,3 +81,7 @@ Compared to the shrub branch, 5, 7 and 7s reread cover_stage and should emit equ
 - check: cover_plan_smoke, test_cover_field.py
 - source: <storage>/trees794/garden/review2.md
 - recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Requested post-landing views
+
+User on 2026-12-27: “Keep working! Let's see the Rose Garden in the actual game once it lands. And check what the laptop says about the bushes.” Capture both garden views after the carrying release with wild roses from the baked world. At 1920x1080 high preset, #hour 11 #weather clear #goto 116170, #cam orbit 0 0.98 16 then #cam eyes 0 -0.07. Check living grass, intact adjoining field 14337 and visible soft edge. Continue model frequency review while the bake is pending.
