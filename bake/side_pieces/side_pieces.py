@@ -2202,6 +2202,11 @@ def shell_take(shell_rooms, told):
     return take
 
 
+def room_mark(fact):
+    stands_on = ((fact.get("look") or {}).get("stands_on") or {}).get("on")
+    return {key: value for key, value in (("built", bool(fact.get("built"))), ("stands_on", stands_on)) if value}
+
+
 def room_facts_in(store_path):
     """{room: its baked facts} of the piece store (room_fact, release step 3r)."""
     from bake.shared.store import Store
@@ -2472,8 +2477,8 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], world_io.surface_of(folder))
     world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
-    world["built_rooms"] = {rid: ((r.get("look") or {}).get("stands_on") or {}).get("on", "") for rid, r in (facts or {}).items() if r.get("built")}
-    side_open.mark_built(world["rooms"], world["built_rooms"])
+    world["room_marks"] = {rid: mark for rid, r in (facts or {}).items() if (mark := room_mark(r))}
+    side_open.mark_rooms(world["rooms"], world["room_marks"])
     world["plates"], world["slabs"] = sc.load_plates(map_path, world), sk.slab_floors(world_io.surface_of(folder))
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)

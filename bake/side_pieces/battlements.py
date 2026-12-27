@@ -47,6 +47,7 @@ TOWARDS = (r"\b(?:to|on|along|at)\s+the\s+%s(?:ern)?\b(?!\s+(?:wilderness|lands?
            r"\b%s(?:ern)?\s+(?:side|wall|edge|part|half|palisade|battlements?|parapets?|railings?|fence)\b")
 TIMBER_ON = ("tree", "ship")
 CRESTS_OF = {"palisade": "palisade", "iron": "rivendell_rail", "stone_rail": "havens_rail", "wood_rail": "wood_rail"}
+NO_RAIL = re.compile(r"\b(?:no|without|not\s+\w+\s+by)\s+(?:any\s+)?(?:rail(?:ing)?|fence|balustrade)s?\b", re.I)
 WOODEN = re.compile(r"\b(?:planks|boards|wooden\s+(?:platform|floor|roof|part\s+of))\b", re.I)
 
 
@@ -135,7 +136,7 @@ def with_facts(world, e):
 
 def roof_room(world, rid):
     room = (world.get("rooms") or {}).get(rid)
-    if not room or not room.get("built") or room.get("deathtrap") or HOLLOW.search(room.get("text") or ""):
+    if not room or not (room.get("built") or room.get("stands_on")) or room.get("deathtrap") or HOLLOW.search(room.get("text") or ""):
         return False
     row = (world.get("frame_rows") or {}).get(rid)
     if (row[SKY] if row and len(row) > SKY else room.get("sky")) == "underground":
@@ -146,7 +147,7 @@ def roof_room(world, rid):
 def edge_named(text, side):
     said = []
     for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").split())):
-        found = next((what for what, rx in EDGE_WORDS if rx.search(sentence) and not words.ELSEWHERE.search(sentence)), None)
+        found = "low" if NO_RAIL.search(sentence) else next((what for what, rx in EDGE_WORDS if rx.search(sentence) and not words.ELSEWHERE.search(sentence)), None)
         if found:
             towards = {d for d in SIDES if re.search(TOWARDS % (d, d), sentence, re.I)}
             said.append((found, towards, sentence))

@@ -1096,6 +1096,8 @@ KEYED_DATA = ("data/**/*.json", "data/**/*.json.gz")
 NOT_HAND = ("data/world/", "data/overlays/drafts/")
 NO_ROOM_KEYS = ("data/props/meshy_kits/",)
 ROOM_HOLDERS = ("rooms", "room", "summits", "gate_rooms")
+NAMESPACED = re.compile(r"^([A-Za-z]{1,8}):+\d+$")
+OTHER_IDS = ("cave", "compact", "enclosed", "house", "keep", "nook", "patch", "quarter", "small", "space", "special", "stack", "tower")
 PREFIXED = re.compile(r"(?i)^(?:mm|mume)\s*:")
 LIKE_A_KEY = re.compile(r"^(?:-?\d+|[A-Za-z]{1,8}:+\d+)$")
 KEY_ENDS = re.compile(r"[ #|/]")
@@ -1105,7 +1107,14 @@ def keyed_files(project=PROJECT):
     found = {os.path.relpath(path, project).replace(os.sep, "/") for pattern in KEYED_DATA
              for path in glob.glob(os.path.join(project, pattern), recursive=True)}
     return sorted(rel for rel in found
-                  if rel.startswith("data/world/") and rel.endswith("_hand.json") or not rel.startswith(NOT_HAND + NO_ROOM_KEYS))
+                  if (rel.startswith("data/world/") and rel.endswith("_hand.json")) or not rel.startswith(NOT_HAND + NO_ROOM_KEYS))
+
+
+def names_a_room(text, path):
+    head = KEY_ENDS.split(text)[0]
+    spaced = NAMESPACED.match(head)
+    held = bool(path) and path[-1] in ROOM_HOLDERS and bool(LIKE_A_KEY.match(head))
+    return held or bool(PREFIXED.match(text)) or (spaced is not None and spaced.group(1) not in OTHER_IDS)
 
 
 def keys_in(value, stored, path=()):
@@ -1113,20 +1122,20 @@ def keys_in(value, stored, path=()):
         for key, row in value.items():
             if stored and path == ("rooms",):
                 yield key, path, row, True
-            else:
-                head = KEY_ENDS.split(key)[0]
-                if PREFIXED.match(key) or path and path[-1] in ROOM_HOLDERS and LIKE_A_KEY.match(head):
-                    yield key, path, row, False
+            elif names_a_room(key, path):
+                yield key, path, row, False
             yield from keys_in(row, stored, path + (key,))
     elif isinstance(value, list):
         for item in value:
-            if isinstance(item, (str, int)) and not isinstance(item, bool):
-                text = str(item)
-                if PREFIXED.match(text) or path and path[-1] in ROOM_HOLDERS and LIKE_A_KEY.match(text):
-                    yield text, path, value, False
+            if isinstance(item, int) and not isinstance(item, bool):
+                if path and path[-1] in ROOM_HOLDERS:
+                    yield str(item), path, value, False
+            elif isinstance(item, str):
+                if names_a_room(item, path):
+                    yield item, path, value, False
             else:
                 yield from keys_in(item, stored, path)
-    elif isinstance(value, str) and PREFIXED.match(value) or path and path[-1] in ROOM_HOLDERS and isinstance(value, str) and LIKE_A_KEY.match(value):
+    elif isinstance(value, str) and names_a_room(value, path):
         yield value, path, value, False
 
 
@@ -1134,7 +1143,7 @@ def key_faults(layer, name, ids, resolve):
     faults = []
     for key, path, row, stored in keys_in(layer, name in overlay_defaults.DEFAULTS):
         head = key if stored else KEY_ENDS.split(key)[0]
-        known = resolve(head) is not None or not stored and head.isdigit() and int(head) in ids
+        known = resolve(head) is not None or (not stored and head.isdigit() and int(head) in ids)
         if not known:
             faults.append("%s: '%s' is no room of data/map (%s): %s" % (name, key, "/".join(path) or "top", json.dumps(row, ensure_ascii=False)[:200]))
     return faults

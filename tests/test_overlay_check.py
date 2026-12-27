@@ -9,8 +9,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.layout_py import overlay_check as oc
 from bake.inputs import room_reading
+from bake.layout_py import overlay_check as oc
 from bake.layout_py import overlay_load
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import world
