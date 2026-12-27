@@ -191,7 +191,7 @@ static func placed_in_city(stood: Dictionary, f: String) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, TypedRead.num(seat, "turn")), Vector3(at.x, 0.0, at.y))
 
 static func portal_gate(source: Dictionary, f: String) -> Dictionary:
-	if source.get("kind") != "portal" or source.get("drawer") != DRAWER or not WayRecords.shuts(source) or TypedRead.dict(source, "leaf").get("kind") != "none":
+	if source.get("kind") != "portal" or source.get("drawer") != DRAWER or not WayRecords.shuts(source):
 		return source
 	var model := HouseKitCrown.gate_model(TypedRead.text(source, "key"))
 	var frame := TypedRead.text(model, "lift_frame")
@@ -453,6 +453,7 @@ static func seated_leaf(row_in: Dictionary, f: String = "") -> Dictionary:
 	if seat is Dictionary:
 		leaf.merge(seat as Dictionary, true)
 	leaf.erase("per_face")
+	leaf["turned"] = not f.is_empty() and str(leaf.get("rock_face", f)) != f
 	return leaf
 
 static func unfinished(leaf: Dictionary) -> Dictionary:
@@ -473,8 +474,7 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
 func draw_state(open: bool, found: bool) -> void:
-	var unseen := HouseDoor.unseen_from(_catalogue, row)
-	InsideOnly.blind(self, HouseDoor.walled_for(_catalogue, row) if own_room() in unseen else unseen, false)
+	InsideOnly.blind(self, HouseDoor.work_unseen_from(_catalogue, row, face, open), false)
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
 	support_kept = keeps_to_own_room(row, face, open, found)
 	show_support(now)

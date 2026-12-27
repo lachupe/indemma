@@ -33,5 +33,9 @@ func run() -> void:
 	var flat: AABB = WayInlayLook.face_of(lands()["wall"], WayInlayLook.OPENING, 1.0, true).get_aabb()
 	check(is_equal_approx(flat.size.x, WayInlayLook.FLAT.x + 2.0 * (WayInlayLook.FEATHER + WayInlayLook.WANDER)),
 		"the West-gate's face keeps its width (%.2f)" % flat.size.x)
+	var way: Dictionary = {"leaf": {"kind": "kit", "found_leaf": "rock", "hinge": "b", "rock_face": "a"}}
+	check(TypedRead.flag(WayObject.seated_leaf(way, "b"), "turned"), "a rock door hung by the cave's room is turned to the land's face")
+	check(not TypedRead.flag(WayObject.seated_leaf(way, "a"), "turned"), "a rock door hung by the land's room is not turned")
+	check(not TypedRead.flag(WayObject.seated_leaf({"leaf": {"kind": "kit", "hinge": "b"}}, "b"), "turned"), "a way with no rock face is not turned")
 	print("Rock door size smoke: %d doorways, %d checks" % [DOORWAYS.size(), checks_run])
 	end_test(1 if failed else 0)

@@ -63,7 +63,7 @@ func drawn_where_it_stands(id: String, direction: String) -> void:
 	if SpaceRead.inner_footprint(app.catalogue.layout, id, side).is_empty():
 		return
 	var near: float = drawn_near(id, side)
-	var reach: float = SpaceRead.front_reach(app.catalogue.layout, id, side)
+	var reach: float = RoomExits.front_reach(app.catalogue.layout, id, side)
 	check(absf(reach - near) <= OFF, "%s:%s: the house stands %.2f out in the room's own units, not %.2f" % [id, direction, near, reach])
 	check(past_front(id, side) <= OFF, "%s:%s: the walk out goes %.2f past the house's front" % [id, direction, past_front(id, side)])
 
@@ -109,7 +109,7 @@ func every_face() -> void:
 			if SpaceRead.inner_footprint(app.catalogue.layout, id, side).is_empty():
 				continue
 			faces += 1
-			if absf(SpaceRead.front_reach(app.catalogue.layout, id, side) - drawn_near(id, side)) > OFF:
+			if absf(RoomExits.front_reach(app.catalogue.layout, id, side) - drawn_near(id, side)) > OFF:
 				apart.append("%s:%s" % [id, Grid.SIDES[side]])
 			if past_front(id, side) > OFF:
 				behind.append("%s:%s" % [id, Grid.SIDES[side]])
@@ -206,7 +206,7 @@ func walks_to_the_door(id: String, direction: String) -> void:
 	var at: Vector2 = entry["at"]
 	var size: Vector2 = entry["size"]
 	var near: float = at.dot(towards) - (size.x if towards.x != 0.0 else size.y) * 0.5
-	var reach: float = SpaceRead.front_reach(app.catalogue.layout, id, side)
+	var reach: float = RoomExits.front_reach(app.catalogue.layout, id, side)
 	check(absf(reach - near) <= OFF, "%s:%s: the house stands %.2f out in the room's own units, not %.2f" % [id, direction, near, reach])
 	var door: Vector3 = app.walker.walk_out_local(id, side, null)
 	var spot: Vector3 = app.window.placement(id).affine_inverse() * app.walker.spot_in_room(id, direction)

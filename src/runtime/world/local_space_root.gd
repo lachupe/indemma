@@ -161,7 +161,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			if lid != null:
 				roofs[lid.anchor_id] = lid
 			return
-		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
+		if str(record.get("outside", "")) == "none" and not CaveMouth.worded(map, record) or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
 			return
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
@@ -409,7 +409,7 @@ func rock_colour(tint: Color) -> Color:
 	var seed: int = absi(SpaceSchema.seed_of((catalogue.layout if catalogue != null else null), str(space)).hash())
 	var value: float = 1.0 + 0.08 * ((seed % 1000) / 500.0 - 1.0)
 	var warm: float = 0.03 * (((seed / 1000) % 1000) / 500.0 - 1.0)
-	var colour: Color = tint * RockMass.ROCK_TONE * hue * value * Color(1.0 + warm, 1.0, 1.0 - warm)
+	var colour: Color = tint * RockSkin.TONE * hue * value * Color(1.0 + warm, 1.0, 1.0 - warm)
 	return Color(clampf(colour.r, 0.0, 1.0), clampf(colour.g, 0.0, 1.0), clampf(colour.b, 0.0, 1.0))
 
 func terrain_colour(terrain: String) -> Color:
@@ -674,6 +674,9 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 				carry = (walk as Node3D).basis * carry
 			walk = walk.get_parent()
 		thing.basis = carry.inverse() * (DeckShape.turned(thing, carry, back) if thing.get_parent() == props else back) * carry * thing.basis
+	var level: Basis = Basis.from_scale(Vector3(back.x.x, 1.0, back.z.z))
+	for way: WayObject in WayObject.of_view(view):
+		way.basis = level * way.basis
 	for child: Node in view.get_children():
 		var patch := child as MultiMeshInstance3D
 		if patch == null or patch.multimesh == null:

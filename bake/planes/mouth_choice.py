@@ -9,6 +9,8 @@ is well inside and set in keeps it, one no seat sets in the seat it had); else t
 of equals); none: a hand's shallower seats; none: unlaid (the game's small rock or waterline rock). Pure."""
 from __future__ import annotations
 
+from bake.shared.edge_way import OPEN_CLASSES, WATER_CLASSES, class_of
+
 HAND_DEEPEST = 0.6 + 1.6 + 0.5
 RIM_EASE = 0.05
 
@@ -84,8 +86,6 @@ ROCKS = ("knob", "free_rock", "water_rock", "abutment_opening")
 WAY_OUT_WHY = "a way out only (MAPEDIT.83)"
 WHY_NONE = ("a hand's outside: none", "a gem is its front", WAY_OUT_WHY)
 SET_IN_PIECES = ("cut", "inset")
-OPEN_CLASSES = ("land", "city")
-WATER_CLASSES = ("water",)
 DRAWN_KEY = "drawn"
 SIDE_WHY = "the way's side draws it"
 WHY_NONE += (SIDE_WHY,)
@@ -112,12 +112,6 @@ def ways_in(edges):
 def one_ways(edges):
     """The keys of the edges of kind `drawn` with no portal row (one-way exits into a place: no way in is drawn there), for the report."""
     return sorted(str(e.get("key", "")) for e in edges if e.get("kind") == "drawn" and (e.get("portal") or {}).get("face") not in ("a", "b"))
-
-
-def class_of(edge, face):
-    """The class of the room on `face` of `edge` (its `class_pair` "a>b/passage"): land, city, water, indoors, under, underwater."""
-    pair = str(edge.get("class_pair", "")).split("/")[0].split(">")
-    return pair[0 if face == "a" else 1] if len(pair) == 2 else ""
 
 
 def is_cave(portal):

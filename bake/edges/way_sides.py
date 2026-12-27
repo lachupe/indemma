@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import gate_tower, walk_opening
+from bake.shared import edge_way, gate_tower, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, doorway_openings, doors, kit_face, portal_look, portals, way_opening
@@ -379,6 +379,15 @@ def leaf_details(step, leaf, door, e, by, fallback=None):
     return leaf
 
 
+def rock_face(e, leaf, faces):
+    if leaf.get("found_leaf") != "rock" and leaf.get("kind") not in door_look.INLAID_LOOKS:
+        return ""
+    if len(faces) != 2 or faces["a"]["frame"] != faces["b"]["frame"]:
+        return ""
+    outside = [f for f in FACES if edge_way.class_of(e, f) in edge_way.OPEN_CLASSES + edge_way.WATER_CLASSES]
+    return outside[0] if len(outside) == 1 else ""
+
+
 def frame_of(e, portal, own_gate, by, disagree):
     if own_gate:
         by["frame"] = "the arch of the town's own ring gate, laid with the ring (doors.town_gate())"
@@ -490,6 +499,10 @@ def row(step, e):
     leaf = leaf_of(door, portal, size, scale, by, disagree)
     leaf, fallback = (leaf, None) if own_gate else fitted(step, leaf, opening, door, e, by)
     leaf = leaf_details(step, leaf, door, e, by, fallback)
+    seen_from = rock_face(e, leaf, faces)
+    if seen_from:
+        leaf["rock_face"] = seen_from
+        by["rock_face"] = "the one face under the sky or on water (edge.class_pair): a door in the rock is laid toward it, whichever room hangs it"
     if kind == "door" and leaf["kind"] == way_opening.ARCHED_LEAF and str(opening.get("shape", "")) == doorway_openings.ARCH \
             and (leaf.get("plain") or fallback is not None):
         square = square_leaf(step, leaf, opening, e)
