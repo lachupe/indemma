@@ -37,3 +37,7 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Note 2026-12-27
+
+Measured, no change made (<storage>/topics/perf-265-1227/RESULTS.md). Wait for the frame, median / worst: cap 30 16.0 / 33.2 ms, cap 60 8.2 / 16.7 ms. MUME is read on its own thread every ms, so more network runs between frames would show nothing sooner. Real play on the laptop at 30: median 88, 95th 499 ms, from long frames (events, save, session.hands), whose fixes are PERF.249, 253, 255, 266, 267, 268. Next: the delay line of the next play session; then close by the user's word.
