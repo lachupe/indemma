@@ -6,12 +6,16 @@ priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
+owner: "Hardening tickets"
 verification: {"scenario": "Left click examines and opens the actions with a blue marker, right click sets the red target, double click labels with a new random word, and the fight line has Label ff"}
 topic_plan: "self"
 fast_check: "thing_card_smoke, exact_target_smoke"
 deep_check: "landing gate"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs"]
+stage: "in-progress"
+branch: "feat/clicks-797-1228"
+worktree: "mume3d-797"
+assignment: {"session": "4226e0d4-e9a4-5923-8a10-2806cc46daec", "name": "Hardening tickets", "machine": "archalpha", "worktree": "mume3d-797", "branch": "feat/clicks-797-1228", "started": "2026-12-27T23:33:43Z"}
 ---
 
 # FEAT.797 — Define clean left-click action vs right-click examine semantics in the world
