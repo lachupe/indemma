@@ -12,10 +12,11 @@ topic_plan: "self"
 fast_check: "tests/walk_ground_smoke.gd"
 deep_check: "tests/house_door_point_smoke.gd and a two-way crossing of 114373, 101335 and 34361"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell arrivals"]
-stage: "in-progress"
-branch: "feat/rivendell-finish-walk-1227"
+stage: "handed-over"
+branch: "integration/rivendell-finish-1227@af5d8bb0da"
 worktree: "mume3d-rivendell-finish-walk-1227"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell arrivals", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-walk-1227", "branch": "feat/rivendell-finish-walk-1227", "started": "2026-12-27T01:05:53Z"}
+stage_note: "Included in nb3. Pending combined package checks and visual inspection. Staggered descents joined, 31 town and hill tests passed. See storage/topics/feat-633/rivendell-finish-1227/verification.md."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell arrivals", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-walk-1227", "branch": "integration/rivendell-finish-1227@af5d8bb0da", "started": "2026-12-27T08:19:23Z"}
 ---
 
 # FIX.1990 — Shared arrivals in long rooms and a direct crossing in Rivendell courtyard 114373

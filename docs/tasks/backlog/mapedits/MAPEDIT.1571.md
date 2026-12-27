@@ -13,10 +13,11 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare all courtyard and upper floor rectangles and preserve all directed exits"
 deep_check: "Inspect approach, overhead cover and stair return on the combined build"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
-stage: "in-progress"
-branch: "integration/rivendell-finish-1227"
+stage: "handed-over"
+branch: "integration/rivendell-finish-1227@af5d8bb0da"
 worktree: "mume3d-rivendell-finish-1227"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227", "started": "2026-12-27T02:15:57Z"}
+stage_note: "Included in nb3. Pending combined package checks and visual inspection. Staggered descents joined, 31 town and hill tests passed. See storage/topics/feat-633/rivendell-finish-1227/verification.md."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227@af5d8bb0da", "started": "2026-12-27T08:19:23Z"}
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?

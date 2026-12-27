@@ -5,17 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Rivendell entrance walls"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 requests: ["7ce5530fcd23d95c6e6e378feaa2d511"]
 verification: {"scenario": "Inspect 105225 on approach and return. Close the unintended hole while preserving the south entrance and the stair. Check FIX.1729 separately."}
 topic_plan: "self"
 fast_check: "tests.test_side_frames for the wall around an opening on a long room"
 deep_check: "Match 105225 and 105227 captured views after bake, check stair and both directions across the entrance."
-implementers: ["01a2b505-bbc2-7671-84d8-4a1443175d92", "Rivendell entrance walls"]
-stage: "in-progress"
-branch: "feat/rivendell-finish-faces-1227"
-worktree: "mume3d-rivendell-finish-faces-1227"
-assignment: {"session": "01a2b505-bbc2-7671-84d8-4a1443175d92", "name": "Rivendell entrance walls", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-faces-1227", "branch": "feat/rivendell-finish-faces-1227", "started": "2026-12-27T01:05:49Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-bbc2-7671-84d8-4a1443175d92", "Rivendell entrance walls"]
+stage: "handed-over"
+branch: "integration/rivendell-finish-1227@af5d8bb0da"
+worktree: "mume3d-rivendell-finish-1227"
+stage_note: "Included in nb3. Pending combined package checks and visual inspection. Staggered descents joined, 31 town and hill tests passed. See storage/topics/feat-633/rivendell-finish-1227/verification.md."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227@af5d8bb0da", "started": "2026-12-27T08:19:27Z"}
 ---
 
 # FIX.1992 — Rivendell northern entrance has an opening in the building shell

@@ -5,19 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Rivendell full size woods"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 request_id: "7e350c16e17991bdbc76e9ce4865736b"
 requested_at: "2026-12-27T00:16:00Z"
 verification: {"visual": "Compare the southern descent, valley and house sightline from the captured room and reverse from the bridge"}
 topic_plan: "self"
 fast_check: "tests/test_hillside.py"
 deep_check: "Matched views 7994, 7998, 8035, 7996 and 101329 after integration"
-implementers: ["01a2b505-888d-7732-80aa-161049d73ae5", "Rivendell full size woods"]
-stage: "in-progress"
-branch: "feat/rivendell-finish-woods-1227"
-worktree: "mume3d-rivendell-finish-woods-1227"
-stage_note: "Terrain and vegetation pass only, proposed room moves remain open."
-assignment: {"session": "01a2b505-888d-7732-80aa-161049d73ae5", "name": "Rivendell full size woods", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-woods-1227", "branch": "feat/rivendell-finish-woods-1227", "started": "2026-12-27T01:05:08Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b505-888d-7732-80aa-161049d73ae5", "Rivendell full size woods"]
+stage: "handed-over"
+branch: "integration/rivendell-finish-1227@af5d8bb0da"
+worktree: "mume3d-rivendell-finish-1227"
+stage_note: "Included in nb3. Pending combined package checks and visual inspection. Staggered descents joined, 31 town and hill tests passed. See storage/topics/feat-633/rivendell-finish-1227/verification.md."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227@af5d8bb0da", "started": "2026-12-27T08:19:22Z"}
 ---
 
 # MAPEDIT.1567 — This rooms may be placed not above each other, but with a shift 1s each time, so that they build a s
