@@ -12,9 +12,10 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "discovery_smoke, discovery_city_edges_smoke, far_ground_secrets_smoke"
 deep_check: "incremental against full rebuild on the real map, with duration and faces visited"
 implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/285-secret-approaches"
 worktree: "mume3d-perf285"
+stage_note: "Reviewed LAND at 99be3c5ad0, gate passed"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf285", "branch": "perf/285-secret-approaches", "started": "2026-12-27T19:34:39Z"}
 ---
 
