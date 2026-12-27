@@ -7,11 +7,11 @@ track: "Hardening"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Every row of the agreed click table does what it says, calm and in a fight; a right click always examines"}
-topic_plan: "self"
-fast_check: "tests/thing_card_smoke.gd"
-deep_check: "tests/examine_popup_smoke.gd"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
+verification: {"scenario": "Left click examines and opens the actions with a blue marker, right click sets the red target, double click labels with a new random word, and the fight line has Label ff"}
+topic_plan: "self"
+fast_check: "thing_card_smoke, exact_target_smoke"
+deep_check: "landing gate"
 ---
 
 # FEAT.797 — Define clean left-click action vs right-click examine semantics in the world
