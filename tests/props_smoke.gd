@@ -1582,6 +1582,11 @@ func check_off_wall_of_a_scaled_room() -> void:
 		var seat: Vector3 = slot["position"]
 		var back: Vector3 = seat - Basis(Vector3.UP, float(slot["yaw"])).z * float(slot["off_wall"])
 		check(absf(field.depth_at(back.x, back.z)) < 0.02, "A piece hung in a room drawn at %s is pushed back just to the rock: %.2f deep" % [str(stretch), field.depth_at(back.x, back.z)])
+		check(CaveRoomField.on_wall(room, Vector3.ZERO, Vector3(0.0, 0.0, 1.0), {}).is_empty(), "A side with no rock before it gives no seat on a wall, in a room drawn at %s" % str(stretch))
+		for turn: float in [-1.0, 1.0]:
+			var beside: Vector3 = field.along_wall(seat, turn, 0.4, CaveRoomField.WALL_KEEP)
+			check(absf(beside.distance_to(seat) - 0.4) < 0.1 and absf(field.depth_at(beside.x, beside.z) - CaveRoomField.WALL_KEEP) < 0.02,
+				"The next seat along the wall is as far off the rock, in a room drawn at %s: %s after %s" % [str(stretch), beside, seat])
 		room.free()
 
 func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -1.0, overhead: bool = false) -> int:
@@ -1763,6 +1768,7 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				if (record["position"] as Vector3).dot(view.normals[side]) < Grid.SIZE * 0.5 - 2.5:
 					continue
 				mounted += 1
+				side = side_near(-Vector3.BACK.rotated(Vector3.UP, float(record["yaw"])))
 				if not RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side])):
 					faults.append("%s (%s): %s on its %s side, a side built as '%s', its foot %.2f off the floor" % [id, catalogue.room_table.name_of(id),
 						child.get_meta("kind", ""), Grid.SIDES[side], view.boundary_styles[side], (holder.get_meta("extent") as AABB).position.y])

@@ -369,7 +369,7 @@ func _ready() -> void:
 	occupants.database = mob_db
 	mob_db.changed.connect(func(_key: String) -> void:
 		occupants.mark_all()
-		refresh_present())
+		contexts.ui.refresh_present())
 	occupants.rigs.spread = true
 	occupants.zones.open(occupants, persist_settings, func() -> String: return body_view.body_room, func() -> MapCatalogue: return catalogue, func() -> MapWindow: return window)
 	add_child(objects_view)
@@ -679,7 +679,7 @@ func update_room_details(away_first: bool = false) -> void:
 	hud.info.show_place_art(_art_for_room(body_view.current))
 	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
 	main_menu.exit_entries = entries
-	refresh_present()
+	contexts.ui.refresh_present()
 
 func mume_room() -> Dictionary:
 	if body_view.body_placed() or body_view.peeking or not game_away.is_empty():
@@ -715,7 +715,7 @@ func show_mume_room(told: Dictionary) -> void:
 	hud.info.show_flags(kinds)
 	hud.info.show_exits(exits)
 	main_menu.exit_entries = []
-	refresh_present()
+	contexts.ui.refresh_present()
 
 func show_card(title: String, line: String) -> void:
 	hud.info.show_room(title, "", "", "")
@@ -988,13 +988,13 @@ func setup_ui() -> void:
 	add_child(client_port)
 	add_child(game_hands)
 	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
-	session_controller.friends.changed.connect(refresh_present)
+	session_controller.friends.changed.connect(contexts.ui.refresh_present)
 	session_controller.friends.changed.connect(func() -> void:
 		hud.palette.set_side(session_controller.friends.side))
 	hud.palette.set_side(session_controller.friends.side)
-	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
-	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
-	group.group_reset.connect(refresh_present)
+	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
+	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
+	group.group_reset.connect(contexts.ui.refresh_present)
 	camera_controller.look.looking_changed.connect(hud.crosshair.set_active)
 	main_menu.build_menu()
 	props_report.title = "Props in this room"

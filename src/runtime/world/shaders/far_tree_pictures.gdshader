@@ -32,7 +32,14 @@ void vertex() {
 void fragment() {
 	vec2 uv = (cell + clamp(UV, vec2(0.01), vec2(0.99))) / GRID;
 	vec4 seen = texture(colours, uv);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec2 pixels = uv * vec2(textureSize(colours, 0));
+	vec2 dx = dFdx(pixels);
+	vec2 dy = dFdy(pixels);
+	float blur = 0.5 * log2(max(1.0, max(dot(dx, dx), dot(dy, dy))));
+#else
 	float blur = max(0.0, textureQueryLod(colours, uv).x);
+#endif
 	ALPHA = clamp(seen.a * (1.0 + 0.3 * blur), 0.0, 1.0);
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 	vec3 facing = texture(facings, uv).xyz * 2.0 - 1.0;

@@ -162,6 +162,7 @@ func other_frames(catalogue: MapCatalogue) -> void:
 	var across: Array[String] = []
 	var doorways: int = 0
 	var lit: Array[String] = []
+	var dark_outside: Array[String] = []
 	for id: String in layout.room_table.ids():
 		if not catalogue.drawn(id):
 			continue
@@ -183,13 +184,19 @@ func other_frames(catalogue: MapCatalogue) -> void:
 			if SidePieces.drawer_of(catalogue, id, side) != "bake" or pieces.wall_layout(pieces.key_of(ways, id, side)).is_empty() \
 					or MapRoomView.room_beside(catalogue, id, side, float(window.get("height", 0.0))):
 				continue
+			var blind: Array = MapRoomView.level_step(catalogue, id, side).get("blind", [] as Array[Vector3])
+			if OutdoorWays.shows_outside(catalogue, id, Grid.SIDES[side]) and not ChimneyLevels.drop_shown(catalogue, id):
+				if not blind.is_empty():
+					dark_outside.append("%s %s" % [id, Grid.SIDES[side]])
+				continue
 			doorways += 1
-			if (MapRoomView.level_step(catalogue, id, side).get("blind", [] as Array[Vector3]) as Array).is_empty():
+			if blind.is_empty():
 				lit.append("%s %s" % [id, Grid.SIDES[side]])
 	print("ways into another frame whose rooms' rects touch: %d, underground doorways into another frame: %d" % [touching, doorways])
 	check(touching > 0 and doorways > 0, "no way into another frame was looked at")
 	check(across.is_empty(), "a room of another coordinate frame is never across a side, however their rects lie (%d of %d): %s" % [across.size(), touching, ", ".join(across.slice(0, 20))])
 	check(lit.is_empty(), "an underground doorway into another frame shows its dark (%d of %d): %s" % [lit.size(), doorways, ", ".join(lit)])
+	check(dark_outside.is_empty(), "a way out into the open in another frame shows land and sky, no dark: %s" % ", ".join(dark_outside.slice(0, 20)))
 
 func concealed_dark(catalogue: MapCatalogue) -> Dictionary:
 	var sides: int = 0

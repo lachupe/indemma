@@ -300,9 +300,12 @@ func check_fish_quay() -> void:
 func check_herb_quay() -> void:
 	await show("1662")
 	var view: MapRoomView = app.window.view_of("1662")
-	check(view != null and view.get_node_or_null("WharfFloor") != null, "Herb Quay (1662), with no water side, has its plank floor")
+	check(view != null and view.get_node_or_null("WharfFloor") != null, "Herb Quay (1662) has its plank floor")
 	if view != null:
-		for side: int in range(4):
+		var west: Node3D = view.get_node_or_null("WharfEdge_west") as Node3D
+		check(west != null and absf(west.position.x + Grid.SIZE / 2) < 0.01, "Its wharf edge stands west, on the Gulf of Lhun (%s)" % west)
+		check(view.get_node_or_null("QuayEdge_west") == null, "No stone face west")
+		for side: int in [NORTH, Grid.SIDES.find("east"), Grid.SIDES.find("south")]:
 			check(view.get_node_or_null("WharfEdge_" + Grid.SIDES[side]) == null and view.get_node_or_null("QuayEdge_" + Grid.SIDES[side]) == null,
 				"and no edge %s" % Grid.SIDES[side])
 

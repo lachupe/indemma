@@ -44,14 +44,14 @@ FIELDS = {
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
     "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
-    "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "house_group": "text", "house_inside": "flag",
+    "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "daylight": "flag",
     "envelope": "envelope", "path_course": "path_course", "trodden": "trodden",
 }
 SPACE_FIELDS = {
     "name": "name", "family": "family", "rooms": "keys", "add": "keys", "remove": "keys", "house_join": "keys", "rule": "rule",
     "seed": "key", "front": "way", "into": "key", "portals": "portals", "display": "display", "icon": "icon", "scale": "space_scale",
-    "origin": "space_origin", "evidence": "text", "state": "state", "note": "text", "ground": "terrain", "floor": "floor",
+    "origin": "space_origin", "evidence": "text", "state": "state", "note": "text", "by": "text", "ground": "terrain", "floor": "floor",
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",

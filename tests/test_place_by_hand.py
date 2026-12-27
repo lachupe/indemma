@@ -913,5 +913,15 @@ class SpaceKinds(unittest.TestCase):
             self.assertIn(icon, kinds["agrees"][family], family)
 
 
+class SignedLines(unittest.TestCase):
+    def test_the_layer_takes_the_signer_a_spec_writes(self):
+        from bake.layout_py import overlay_check
+        layer = {"rooms": {"mm:1": {"house_model": "res://x.front.json"}}, "spaces": {}}
+        pbh.sign_models(layer, {"name": "a-spec", "who": "the user, 2026-12-26 (FEAT.633)", "rooms": [{"room": "map:1"}]}, {"1": "mm:1"})
+        self.assertEqual(layer["rooms"]["mm:1"]["by"], "the user")
+        for fields in (overlay_check.FIELDS, overlay_check.SPACE_FIELDS):
+            self.assertEqual(fields.get("by"), "text")
+
+
 if __name__ == "__main__":
     unittest.main()

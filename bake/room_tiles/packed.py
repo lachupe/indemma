@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 from bake.room_tiles import kinds
-from bake.shared import game_file, piece_runner
+from bake.shared import code_ran, game_file, piece_runner
 from bake.shared.dirty import ALL, Dirty
 from bake.shared.pool_size import workers_for
 from bake.shared.store import Store, load, store_path
@@ -15,16 +15,11 @@ from bake.tiles import pack
 
 STEP = "room_tiles_packed"
 CHUNK = 16
-_READER = {}
 
 
+@code_ran.memo(4, key=lambda path: (os.getpid(), path))
 def _reader(path):
-    key = (os.getpid(), path)
-    got = _READER.get(key)
-    if got is None:
-        got = Store(path, create=False).reader()
-        _READER[key] = got
-    return got
+    return Store(path, create=False).reader()
 
 
 def floats(data, width):
