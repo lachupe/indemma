@@ -3,11 +3,14 @@ extends RefCounted
 
 const ASKED: String = "Rescue %s · asked"
 const HURT: String = "Rescue %s · hurt"
+const FOUGHT: String = "Rescue %s"
 const RESCUE: String = "#rescue"
 const WORST: String = "worst"
 
 var asked_label: String = ""
 var hurt_label: String = ""
+var fought_label: String = ""
+var asked_occupant: int = -1
 var pk_switch: PkSwitch = null
 var shown_on: Hud = null
 
@@ -76,6 +79,7 @@ func asked(hud: Hud, caller: String, named: String, seconds: float) -> String:
 		hud.quick.take(asked_label)
 	hud.quick.put(label, "%s %s" % [RESCUE, word], QuickButtons.PRIORITY_MOST, seconds)
 	asked_label = label
+	asked_occupant = id
 	return label
 
 func tick(hud: Hud) -> void:
@@ -88,7 +92,12 @@ func tick(hud: Hud) -> void:
 		if not hurt_label.is_empty():
 			hud.quick.take(hurt_label)
 			hurt_label = ""
+		offer_fought(hud, {})
 		return
+	offer_hurt(hud)
+	offer_fought(hud, unasked(hud))
+
+func offer_hurt(hud: Hud) -> void:
 	var one: Dictionary = hud.target.saving if hud.target.save.visible else {}
 	var label: String = "" if one.is_empty() else HURT % str(one["title"])
 	if label == hurt_label and (label.is_empty() or hud.quick.entry_of(label) != null):
@@ -98,3 +107,29 @@ func tick(hud: Hud) -> void:
 	else:
 		hud.quick.put(label, "%s %s" % [RESCUE, WORST], QuickButtons.PRIORITY_MOST - 1, INF, {}, hurt_label)
 	hurt_label = label
+
+func unasked(hud: Hud) -> Dictionary:
+	if hud.target.gate == null or not hud.target.gate.playing():
+		return {}
+	var asked_stands: bool = hud.quick.entry_of(asked_label) != null
+	var first: Dictionary = {}
+	for one: Dictionary in hud.target.spared_now:
+		if asked_stands and int(one["occupant"]) == asked_occupant:
+			continue
+		if FOUGHT % str(one["title"]) == fought_label:
+			return one
+		if first.is_empty():
+			first = one
+	return first
+
+func offer_fought(hud: Hud, one: Dictionary) -> void:
+	var label: String = "" if one.is_empty() else FOUGHT % str(one["title"])
+	var line: String = "" if one.is_empty() else "%s %s" % [RESCUE, one["word"]]
+	var stands: QuickButtons.Entry = hud.quick.entry_of(fought_label)
+	if label == fought_label and (label.is_empty() or (stands != null and stands.command == line)):
+		return
+	if label.is_empty():
+		hud.quick.take(fought_label)
+	else:
+		hud.quick.put(label, line, QuickButtons.PRIORITY_MOST - 2, INF, {}, fought_label)
+	fought_label = label

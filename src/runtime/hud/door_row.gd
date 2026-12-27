@@ -42,6 +42,7 @@ var send: Callable
 var gate: SessionGate
 var read_explicit: Callable
 var write_explicit: Callable
+var quick: QuickButtons = null
 
 var row := HFlowContainer.new()
 var which := Button.new()
@@ -53,6 +54,8 @@ var offers: Array[Dictionary] = []
 var sends: int = 0
 var _room: String = ""
 var _shown: String = ""
+var _wanted: Dictionary[String, Dictionary] = {}
+var _offered: Dictionary[String, QuickButtons.Entry] = {}
 var _styles: Dictionary = {}
 var _direction_letters: Dictionary[String, String] = Vocab.letters()
 
@@ -93,9 +96,10 @@ func _init() -> void:
 		place_buttons.append(button)
 	visible = false
 
-func bind(sender: Callable, session_gate: SessionGate, actions: PlaceActions = null) -> void:
+func bind(sender: Callable, session_gate: SessionGate, actions: PlaceActions = null, bar: QuickButtons = null) -> void:
 	send = sender
 	gate = session_gate
+	quick = bar
 	places = actions
 	if places == null:
 		places = PlaceActions.new()
@@ -310,6 +314,8 @@ func refresh() -> void:
 		if not _shown.is_empty() or not offers.is_empty():
 			_shown = ""
 			offers = []
+		_wanted.clear()
+		offer_quick()
 		return
 	var parts: PackedStringArray = [str(model.revision), current, hint_of(&"door.next"), hint_of(&"door.place"),
 		str(guards_here())]
@@ -317,9 +323,12 @@ func refresh() -> void:
 		parts.append(hint_of(KEY_ACTIONS[str(action["key"])]))
 	var seen: String = "|".join(parts)
 	if seen == _shown:
+		offer_quick()
 		return
 	_shown = seen
 	var state: String = state_of(one)
+	want_quick(one, state)
+	offer_quick()
 	offers = []
 	if places != null:
 		offers = places.offers(facts(), current, learnt_states())
@@ -357,6 +366,41 @@ func refresh() -> void:
 		var also: PackedStringArray = offer["also"]
 		KeyHints.set_hint(button, KeyHints.worded(hint_of(&"door.place") if index == 0 else "",
 			str(offer["command"]) + (" · or: " + ", ".join(also) if not also.is_empty() else "")))
+
+func want_quick(one: Dictionary, state: String) -> void:
+	_wanted.clear()
+	if not state in SHUT:
+		return
+	for action: Dictionary in ACTIONS:
+		var key: String = action["key"]
+		var label: String = ""
+		if (key == "open" and state == "closed") or (key == "unlock" and state == "locked"):
+			label = "%s %s" % [action["text"], word_of(one)]
+		elif action.has("side") and stands_at(action, one) and (is_gate(one) or guards_here()):
+			label = str(action["text"])
+		if not label.is_empty() and needed(action) != ActionFacts.NO:
+			_wanted[label] = {"key": key, "line": command_of(key)}
+
+func offer_quick() -> void:
+	if quick == null:
+		return
+	for label: String in _offered.keys():
+		if not _wanted.has(label):
+			if quick.entry_of(label) == _offered[label]:
+				quick.take(label)
+			_offered.erase(label)
+	for label: String in _wanted:
+		var line: String = _wanted[label]["line"]
+		var old: QuickButtons.Entry = quick.entry_of(label)
+		var mine: bool = old != null and old == _offered.get(label)
+		if mine and old.command == line:
+			continue
+		if not mine and (old != null or quick.entries.size() >= QuickButtons.MOST):
+			continue
+		quick.put(label, line, QuickButtons.PRIORITY_SPARE)
+		var entry: QuickButtons.Entry = quick.entry_of(label)
+		entry.act = press.bind(str(_wanted[label]["key"]))
+		_offered[label] = entry
 
 static func tone_of(key: String, state: String) -> float:
 	match key:

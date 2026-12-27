@@ -2,6 +2,7 @@ class_name QuickButtons
 extends PanelContainer
 
 const MOST: int = 6
+const PRIORITY_SPARE: int = -1
 const PRIORITY_LEAST: int = 0
 const PRIORITY_MOST: int = 9
 const PRIORITY_USUAL: int = 5
@@ -35,6 +36,7 @@ class Entry:
 	var made: int = 0
 	var number: int = 0
 	var left: float = INF
+	var act: Callable = Callable()
 
 class Reply:
 	var text: String = ""
@@ -162,7 +164,7 @@ func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds
 	entry.label = label
 	entry.command = command
 	entry.values = values
-	entry.priority = clampi(priority, PRIORITY_LEAST, PRIORITY_MOST)
+	entry.priority = clampi(priority, PRIORITY_SPARE, PRIORITY_MOST)
 	entry.left = seconds
 	_made += 1
 	entry.made = _made
@@ -257,7 +259,11 @@ func press(label: String) -> void:
 	press_entry(entry_of(label))
 
 func press_entry(entry: Entry) -> void:
-	if entry != null and run.is_valid():
+	if entry == null:
+		return
+	if entry.act.is_valid():
+		entry.act.call()
+	elif run.is_valid():
 		run.call(entry.command, entry.values)
 
 func press_number(number: int) -> void:

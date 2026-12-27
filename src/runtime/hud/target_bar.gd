@@ -39,6 +39,7 @@ var held_words: String = ""
 var save := Button.new()
 var assist := Button.new()
 var saving: Dictionary = {}
+var spared_now: Array[Dictionary] = []
 var _saving_since: float = 0.0
 var _hud: Hud
 var buffer := Button.new()
@@ -341,6 +342,15 @@ func save_candidate() -> Dictionary:
 	saving = first
 	return saving
 
+func spared_candidates() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if pk_active() or group == null or targets == null or targets.chars == null or group.members.size() < 2:
+		return found
+	for one: Dictionary in group.fought(targets.chars, buffer_name()):
+		if int(one["rank"]) == 0 and group.members.has(int(one["id"])):
+			found.append(one)
+	return found
+
 func press_save() -> void:
 	var playing: bool = gate != null and gate.playing()
 	if not playing:
@@ -577,6 +587,9 @@ func refresh() -> void:
 	var save_key: String = key_of(&"save")
 	var look_key: String = key_of(LOOK)
 	var dying: Dictionary = save_candidate() if playing else {}
+	spared_now.clear()
+	if playing:
+		spared_now.assign(spared_candidates())
 	var save_text: String = "%s %s" % [SAVE_TEXT, dying["title"]] if not dying.is_empty() else ""
 	var flee_answer: Dictionary = answer_of(&"flee") if playing else {}
 	var flee_alpha: float = 1.0 if bool(flee_answer.get("held", false)) else minf(1.0, maxf(ActionNotice.alpha_of(flee_answer), ActionNotice.USELESS_ALPHA))

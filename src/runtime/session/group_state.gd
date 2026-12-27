@@ -665,16 +665,15 @@ static func being_fought(chars: RoomChars, occupant: int, buffer: String = "") -
 			return true
 	return false
 
-## Whom one key could save (the fight line's "Rescue Sam", `rescue <word>`), the first the one it would: of the
-## group's members and the followers, the player aside, those whose figure in the room can only be theirs
-## (figures()' `certain`: its hit points are a member's own, and the word typed must mean nobody else), who are in
-## danger (danger_rank()) and whom someone is fighting (being_fought()) -- a rescue of one nobody fights is only
-## refused. Worst off first; among equals a player before a follower, then the one the player's own opponent is on
-## (`buffer`), then the group's order. Each {"id", "occupant", "rank", "title": the name for the button, "word":
-## what to type}.
 func endangered(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
+	var none: Array[Dictionary] = []
 	if chars == null or not anyone_in_danger():
+		return none
+	return fought(chars, buffer).filter(func(one: Dictionary) -> bool: return int(one["rank"]) > 0)
+
+func fought(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if chars == null:
 		return found
 	var all: Dictionary[int, Dictionary] = figures(chars)
 	var held: String = RoomChars.bare_name({"name": buffer}).to_lower()
@@ -687,7 +686,7 @@ func endangered(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 		var member: Dictionary = member_of(id)
 		var rank: int = danger_rank(member)
 		var occupant: int = int(figure["occupant"])
-		if rank <= 0 or not being_fought(chars, occupant, buffer):
+		if not being_fought(chars, occupant, buffer):
 			continue
 		var word: String = chars.target_for(occupant)
 		if word.is_empty():
