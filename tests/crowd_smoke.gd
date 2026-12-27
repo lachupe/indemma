@@ -942,9 +942,7 @@ func side_rock_obstacles() -> void:
 	var pieces := SidePieces.new()
 	check(pieces.from_raw(raw), "synthetic side pieces read: " + pieces.reason)
 	BakedEdges.of(map).bake_pieces = pieces
-	var view := MapRoomView.new()
-	view.id = "0"
-	view._catalogue = map
+	var view: MapRoomView = built_room(map, "0")
 	view.position = Vector3(16.0, 0.0, -16.0)
 	root.add_child(view)
 	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
@@ -974,7 +972,12 @@ func side_rock_obstacles() -> void:
 	await close(occupants)
 	map.layout.ground_rows = null
 	map.layout.grounds["0"] = {"f": 0.0, "s": 0.75}
+	view.queue_free()
+	view = built_room(map, "0")
+	view.position = Vector3(16.0, 0.0, -16.0)
 	view.basis = RectIndex.size_basis(map.layout, "0")
+	root.add_child(view)
+	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
 	var relief_world: Array[Vector3] = FigureFloor.taken(view)
 	check(relief_world.size() == 1 and Vector2(relief_world[0].x - 18.0, relief_world[0].y + 16.0).length() < 0.05
 		and absf(relief_world[0].z - 1.0) < 0.02, "relief-scaled room keeps side rock world position and radius (%s)" % str(relief_world))
@@ -983,6 +986,14 @@ func side_rock_obstacles() -> void:
 		and absf(relief_local[0].z - 1.0 / 0.75) < 0.02, "relief-scaled room scales side rock in room-local space (%s)" % str(relief_local))
 	view.queue_free()
 	await process_frame
+
+func built_room(map: MapCatalogue, id: String) -> MapRoomView:
+	var view := MapRoomView.new()
+	var overlay := MapOverlay.new()
+	overlay.looks = func(_id: String) -> Variant: return {}
+	view.begin_build(map, overlay, id)
+	view.end_build()
+	return view
 
 func what_lies_there() -> void:
 	var occupants: RoomOccupants = await stand(Floor.new("a room where something drops", 16.0, 16.0), Vector2(0.0, 1.0), false)

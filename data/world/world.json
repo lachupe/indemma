@@ -10,7 +10,7 @@
 		"bytes": 20151872
 	},
 	"found": {
-		"data": "read:35406cc56b9c2febf67070e50819f0541c4f5556eccc4a7d934383aa6ca8afc3"
+		"data": "read:2a17467eb13f154f014e56d0a4bd4432d5f49ff035e201ea38b6052ad7cd5c3f"
 	},
 	"spaces_from": "found",
 	"sources": {
@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.195,
 		"max": 314.5,
-		"sha256": "9aa24bfd83ab21daa690011db5c8d21dac119fa94dae0d8ffc38ebd514f383ae",
-		"bytes": 52348215
+		"sha256": "136f5c6dda7f9c9e555075f6daaa1621dda8ffab43de23333e648d24fc881261",
+		"bytes": 52348669
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7822,7 +7822,7 @@
 		"held": {
 			"doors": 539,
 			"held": 451,
-			"points_moved": 6905,
+			"points_moved": 6909,
 			"most": 45.5
 		}
 	},
@@ -7894,8 +7894,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "42394cd938312808c1a4cdb33c6bc489ff21bc3b170e7d4c8e028a3621e006d7",
-				"bytes": 2710459
+				"sha256": "73185ebef61fd8791dd30e9d36c4b07c6caa8fbe27daeb987ad624a2dd8beeda",
+				"bytes": 2710571
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7903,14 +7903,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "320a892601120414b021d4db80cadb4c482de4b33782f9c2548f9cbe8078c015",
-				"bytes": 4315480
+				"sha256": "164740fb06c1decc6f51edf4055269c6868a9555c7e4377584fda4bd8302ed5a",
+				"bytes": 4315452
 			},
 			"stats": {
 				"plate_affinity": 0.231,
-				"plate_edges": 356350,
+				"plate_edges": 356369,
 				"path_affinity": 0.679,
-				"path_edges": 416405
+				"path_edges": 416414
 			},
 			"site_roads": [
 				{
@@ -7927,7 +7927,7 @@
 						213,
 						-78
 					],
-					"town": true
+					"town": false
 				},
 				{
 					"room": "117097",
@@ -7935,7 +7935,7 @@
 						213,
 						-78
 					],
-					"town": true
+					"town": false
 				}
 			]
 		},
@@ -7943,27 +7943,27 @@
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3831,
-			"runs_count": 14675,
-			"steps": 1239
+			"reaches": 3821,
+			"runs_count": 14652,
+			"steps": 1231
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"tiles": 877,
 		"plates": 20935,
 		"corridor_count": 32076,
-		"steep_walks": 655,
+		"steep_walks": 656,
 		"cuts_made": {
 			"side": 2097,
 			"portal": 40,
 			"join": 468,
-			"lip": 158
+			"lip": 157
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 37192,
-			"points": 144775,
-			"falls": 126,
+			"runs_count": 37156,
+			"points": 144659,
+			"falls": 124,
 			"codec": "deflate",
 			"readers": [
 				"client",
@@ -15073,10 +15073,12 @@
 					"stand": "deep"
 				},
 				"7993": {
-					"stand": "light"
+					"stand": "ordinary",
+					"under": "few"
 				},
 				"7994": {
-					"stand": "light"
+					"stand": "light",
+					"under": "patches"
 				},
 				"8002": {
 					"stand": "light"
@@ -15085,7 +15087,8 @@
 					"stand": "ordinary"
 				},
 				"8044": {
-					"stand": "ordinary"
+					"stand": "ordinary",
+					"under": "patches"
 				},
 				"8082": {
 					"under": "patches"
@@ -26776,7 +26779,8 @@
 					"stand": "scattered"
 				},
 				"101329": {
-					"stand": "light"
+					"stand": "ordinary",
+					"under": "few"
 				},
 				"101330": {
 					"stand": "scattered"
@@ -267838,7 +267842,7 @@
 					"elevation": {
 						"moved": 3,
 						"taken": 4,
-						"waiting": 696
+						"waiting": 701
 					},
 					"face_line": {
 						"taken": 26,
@@ -268597,7 +268601,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "aea7e83b2cb12fe177dfba860cb4006b43202dee5ab55a906bed4dd5ebea26bf",
-		"bytes": 10448
+		"sha256": "f191735157ddf4248aa3bcd96590f290ce6bb07ee1860b1c39eb86414f75bb22",
+		"bytes": 10447
 	}
 }

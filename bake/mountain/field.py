@@ -355,13 +355,26 @@ def lake_reach(box, r0, c0, low, waters, reach=LAKE_REACH, threads=None):
     return lake
 
 
-def bank_floor(box, r0, c0, rows, cols, rivers, spacing, threads=None):
+def bank_floor(box, r0, c0, rows, cols, rivers, spacing, threads=None, rooms=()):
     """On the mid-grid window at (r0, c0): the least the land may stand beside the rivers (rivers: [(rect in cells, its level, room)]),
     BANK_OVER over the nearest river's level at its side and BANK_RISE a unit more out, BANK_REACH cells out at most (-inf elsewhere and
-    on the rivers' own rects), and the river room each point took it from ("" where none). FIX.263."""
+    on the rivers' own rects), and the river room each point took it from ("" where none). Where a room lower than that water (rooms:
+    [(rect, floor)]) is nearer than the water, no more than the same over that room's floor. FIX.263, FIX.1890."""
+    level, owner, dist, have, on_river = _spread(box, r0, c0, rows, cols, [(rect, floor) for rect, floor, _room in rivers], threads)
+    least = np.where(have & ~on_river, level + BANK_OVER + BANK_RISE * dist * spacing, -np.inf).astype(np.float32)
+    if rooms:
+        under, _, near, got, _ = _spread(box, r0, c0, rows, cols, [(rect, -floor) for rect, floor in rooms], threads)
+        lower = got & have & (-under < level) & (near < dist)
+        least = np.where(lower & ~on_river, np.minimum(least, -under + BANK_OVER + BANK_RISE * near * spacing), least).astype(np.float32)
+    return least, owner
+
+
+def _spread(box, r0, c0, rows, cols, items, threads):
+    """Each item's level ([(rect in cells, level)]) spread from its rect over the window, a point a step, BANK_REACH cells out: a point takes
+    the nearest item's (on a tie the higher), its index, the steps to it, whether one reached it and whether it lies on a rect."""
     level = np.full((rows, cols), -np.inf, np.float32)
     owner = np.full((rows, cols), -1, np.int32)
-    for k, (rect, floor, _room) in enumerate(rivers):
+    for k, (rect, floor) in enumerate(items):
         at = rect_slice(box, r0, c0, rows, cols, rect)
         if at is not None:
             take = floor > level[at]
@@ -388,8 +401,7 @@ def bank_floor(box, r0, c0, rows, cols, rivers, spacing, threads=None):
             nb_owner = np.where((nb_owner < 0) & (o >= 0) & (lv >= grown - 1e-4), o, nb_owner)
         level, owner = np.where(new, grown, level), np.where(new, nb_owner, owner)
         dist[new], have = step, have | new
-    least = np.where(have & ~on_river, level + BANK_OVER + BANK_RISE * dist * spacing, -np.inf).astype(np.float32)
-    return least, owner
+    return level, owner, dist, have, on_river
 
 
 def gap_open(d_room, wander):
@@ -793,7 +805,8 @@ def _window(M, box, rooms, walks, kept, rivers, any_rivers, win, core, pit, nois
     parts["unpit_seconds"] = time.time() - t_pit
     sm_e, d_room_e = sm[E], d_room[E]
     if any_rivers:
-        least, owner = bank_floor(box, A + e0, C + f0, e1 - e0, f1 - f0, rivers, 16.0 / MID)
+        least, owner = bank_floor(box, A + e0, C + f0, e1 - e0, f1 - f0, rivers, 16.0 / MID,
+                                  rooms=[(rect, floor) for rect, _, floor in rooms])
         inside = smoothstep(BANK_SHARE[0], BANK_SHARE[1], sm_e)
         lift = np.where(d_room_e > 0.0, np.maximum(least - (hm_e + relief_e), 0.0) * inside, 0.0).astype(np.float32)
         rough = BANK_CRAG * noise["crags"][E] * smoothstep(0.5, 6.0, lift)

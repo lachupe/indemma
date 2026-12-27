@@ -11,6 +11,10 @@ const TILE: float = 64.0
 const INWARD: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0)]
 const LENT: String = "stretch"
 const POST: String = "kit_post"
+const STANDING_HEIGHT: float = 0.35
+const STANDING_RADIUS: float = 0.2
+const STANDING_WIDEST: float = 1.5
+const STANDING_VERTICAL: float = 2.5
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -756,6 +760,82 @@ func span_of_tile(tile_key: Vector4i) -> Vector2i:
 	if tile_key.x != 0 or tile_key.y != 0:
 		return frame_tiles.get(tile_key, Vector2i.ZERO)
 	return tiles.get(Vector2i(tile_key.z, tile_key.w), Vector2i.ZERO)
+
+static func standing_in(catalogue: MapCatalogue, id: String) -> Dictionary[String, PackedVector3Array]:
+	var result: Dictionary[String, PackedVector3Array] = {}
+	if id.is_empty() or catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id):
+		return result
+	if not BakedEdges.stands(catalogue):
+		return result
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = null
+	if ways != null:
+		pieces = ways.bake_pieces as SidePieces if ways.bake_pieces is SidePieces else (of(ways) if ways.loaded() else null)
+	if pieces == null or not pieces.loaded:
+		return result
+	var layout: MapLayout = catalogue.layout
+	var frame_idx: int = pieces.frames.find(str(layout.frame_of(id)))
+	if frame_idx < 0:
+		return result
+	var storey: int = layout.storey_of(id)
+	var rect: Rect2 = layout.rect_of(id)
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return result
+	var relief: float = maxf(layout.ground.relief_scale(id), 0.01) if layout.ground != null else 1.0
+	var scale_x: float = rect.size.x * relief
+	var scale_y: float = rect.size.y * relief
+	var centre := Vector2(rect.get_center().x, rect.get_center().y) * Grid.SIZE
+	var min_x: float = rect.position.x * Grid.SIZE - STANDING_WIDEST
+	var max_x: float = rect.end.x * Grid.SIZE + STANDING_WIDEST
+	var min_y: float = rect.position.y * Grid.SIZE - STANDING_WIDEST
+	var max_y: float = rect.end.y * Grid.SIZE + STANDING_WIDEST
+	var floor_y: float = layout.ground.stand_height(id) if layout.ground != null else float(storey) * Grid.LEVEL_HEIGHT
+	var storey_y: float = float(storey) * Grid.LEVEL_HEIGHT
+	var tx0: int = int(floorf(min_x / TILE))
+	var tx1: int = int(floorf(max_x / TILE))
+	var ty0: int = int(floorf(min_y / TILE))
+	var ty1: int = int(floorf(max_y / TILE))
+	var data: PackedByteArray = pieces.data
+	for tx: int in range(tx0, tx1 + 1):
+		for ty: int in range(ty0, ty1 + 1):
+			var span: Vector2i = pieces.span_of_tile(Vector4i(frame_idx, storey, tx, ty))
+			if span.y <= 0:
+				continue
+			var tile_x: float = float(tx) * TILE
+			var tile_y: float = float(ty) * TILE
+			for row: int in range(span.x, span.x + span.y):
+				var offset: int = row * RECORD
+				var px: float = tile_x + data.decode_u16(offset + 2) / 65535.0 * TILE
+				if px < min_x or px > max_x:
+					continue
+				var py: float = tile_y + data.decode_u16(offset + 4) / 65535.0 * TILE
+				if py < min_y or py > max_y:
+					continue
+				var h: float = data.decode_u16(offset + 12) / 100.0
+				var radius: float = minf(data.decode_u16(offset + 10) / 200.0, STANDING_WIDEST)
+				if h < STANDING_HEIGHT or radius < STANDING_RADIUS:
+					continue
+				var base: float = storey_y + data.decode_s16(offset + 6) / 100.0
+				if base > floor_y + STANDING_VERTICAL or base + h < floor_y - STANDING_VERTICAL + STANDING_HEIGHT:
+					continue
+				var edge_idx: int = data.decode_u32(offset + 17)
+				if edge_idx >= pieces.closed.size() or pieces.closed[edge_idx] != 1:
+					continue
+				var mesh_idx: int = data.decode_u16(offset + MESH_AT)
+				if mesh_idx >= pieces.meshes.size():
+					continue
+				var mesh_name: String = pieces.meshes[mesh_idx]
+				var edge_key: String = pieces.edges[edge_idx]
+				if pieces.inside_only.has(edge_key):
+					var covered: PackedStringArray = pieces.covered_rooms(catalogue, edge_key)
+					if not covered.is_empty() and not (id in covered):
+						continue
+				var local_x: float = (px - centre.x) / scale_x
+				var local_z: float = -(py - centre.y) / scale_y
+				var spots: PackedVector3Array = result.get(mesh_name, PackedVector3Array())
+				spots.append(Vector3(local_x, local_z, radius / scale_x))
+				result[mesh_name] = spots
+	return result
 
 func posts_in(tile_key: Vector4i) -> PackedInt32Array:
 	if not _posts.has(tile_key):

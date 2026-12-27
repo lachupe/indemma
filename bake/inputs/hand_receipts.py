@@ -55,6 +55,7 @@ ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
     "note": ("words", "a note for people: applies nothing"),
+    "by": ("words", "names who chose the model: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
     "fingerprints": ("words", "names the room: applies nothing"),
     **{field: ("receipt", HOUSE_RECEIPTS) for field in ("house_model", "house_group", "house_inside", "house_in_place", "built_floor", "building",

@@ -1886,3 +1886,89 @@ class CrownCells(unittest.TestCase):
         world = pw.make_world(rooms)
         with mock.patch("bake.side_pieces.crown_cells.crowned", return_value={}):
             self.assertEqual(crown_cells.faced(world, edges), set())
+
+
+class SidePlanCacheAndWords(unittest.TestCase):
+    def test_sky_stamp_does_not_mutate_loaded_rooms(self):
+        from bake.inputs import sky as room_sky
+        mm = {1: {"name": "Field", "desc": "Grass.", "terrain": "FIELD", "server": "1", "exs": {}, "xf": {}}}
+        stamped = room_sky.stamp(mm)
+        self.assertNotIn("sky", mm[1])
+        self.assertEqual(stamped[1]["sky"], room_sky.OPEN)
+
+    def test_room_reading_load_isolates_copies_and_reloads_changed_map(self):
+        import os
+        import tempfile
+
+        from bake.inputs import room_reading as rr
+        from tests import test_ingest
+        from tools import map_import
+        with tempfile.TemporaryDirectory() as tmp:
+            xml_path = os.path.join(tmp, "m.xml")
+            with open(xml_path, "w", encoding="utf-8") as handle:
+                handle.write(test_ingest.xml([(1, "9001", "First Name", (0, 0, 0), [("terrain", "FIELD")], [])]))
+            seed = map_import.fresh_seed(xml_path)
+            mm1 = rr.load(seed)
+            mm1[1]["sky"] = "mutated"
+            mm2 = rr.load(seed)
+            self.assertNotIn("sky", mm2[1])
+            self.assertEqual(mm2[1]["name"], "First Name")
+            with open(xml_path, "w", encoding="utf-8") as handle:
+                handle.write(test_ingest.xml([(1, "9001", "Second Longer Name", (0, 0, 0), [("terrain", "FIELD")], [])]))
+            seed2 = map_import.fresh_seed(xml_path)
+            mm3 = rr.load(seed2)
+            self.assertEqual(mm3[1]["name"], "Second Longer Name")
+
+    def test_skies_for_map_keys_on_seed_found_path_and_found_stamp(self):
+        import json
+        import os
+        import tempfile
+
+        from bake.inputs import sky as room_sky
+        from tests import test_ingest
+        from tools import map_import
+        with tempfile.TemporaryDirectory() as tmp:
+            m1_xml = os.path.join(tmp, "m1.xml")
+            m2_xml = os.path.join(tmp, "m2.xml")
+            f1 = os.path.join(tmp, "f1.json")
+            f2 = os.path.join(tmp, "f2.json")
+            with open(m1_xml, "w", encoding="utf-8") as handle:
+                handle.write(test_ingest.xml([(1, "9001", "Field", (0, 0, 0), [("terrain", "FIELD")], [])]))
+            with open(m2_xml, "w", encoding="utf-8") as handle:
+                handle.write(test_ingest.xml([(1, "9001", "Hall", (0, 0, 0), [("terrain", "INDOORS")], [])]))
+            m1 = map_import.fresh_seed(m1_xml)
+            m2 = map_import.fresh_seed(m2_xml)
+            with open(f1, "w", encoding="utf-8") as handle:
+                json.dump({"spaces": {}, "facts": {"sky": {"mume:9001": room_sky.UNDERGROUND}}}, handle)
+            with open(f2, "w", encoding="utf-8") as handle:
+                json.dump({"spaces": {}, "facts": {"sky": {}}}, handle)
+            self.assertEqual(room_sky.skies_for_map(m1, f1).of(1), room_sky.UNDERGROUND)
+            self.assertEqual(room_sky.skies_for_map(m1, f2).of(1), room_sky.OPEN)
+            self.assertEqual(room_sky.skies_for_map(m2, f2).of(1), room_sky.ROOFED)
+            with open(f1, "w", encoding="utf-8") as handle:
+                json.dump({"spaces": {}, "facts": {"sky": {"mume:9001": room_sky.ROOFED}}, "pad": "changed"}, handle)
+            self.assertEqual(room_sky.skies_for_map(m1, f1).of(1), room_sky.ROOFED)
+
+    def test_words_of_matches_cached_unpunctuated_and_comma_boundary_texts(self):
+        rooms = {
+            "a": room(0, 0, "FIELD", "A sheer cliff rises to the north. Boulders lie scattered."),
+            "b": room(0, 1, "FIELD", "Thick brambles crowd the ground."),
+            "c": room(1, 0, "FIELD", "Loose fallen"),
+            "d": room(1, 1, "FIELD", "trees block the path."),
+            "e": room(2, 0, "FIELD", "In the dale lies a hollow,"),
+            "f": room(2, 1, "FIELD", "where cold winds blow."),
+        }
+        world = pw.make_world(rooms)
+        world["plates"] = {}
+        e1 = closed("a", "north", "b", "south")
+        w1, s1 = sc.words_of(world, e1)
+        self.assertIn("cliff_face", w1)
+        self.assertIn("boulder_field", w1)
+        self.assertIn("bramble", w1)
+        self.assertEqual(sc.words_of(world, e1), (w1, s1))
+        e2 = closed("c", "north", "d", "south")
+        w2, _ = sc.words_of(world, e2)
+        self.assertIn("deadfall", w2)
+        e3 = closed("e", "north", "f", "south")
+        w3, _ = sc.words_of(world, e3)
+        self.assertIn("gully", w3)

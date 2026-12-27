@@ -769,6 +769,7 @@
   "props/meshy-orcish/Fur_Heap": {"doorways": [], "faces": {}, "size": [0.95, 0.48, 1.0]},
   "props/meshy-orcish/Hide_Partition": {"doorways": [], "faces": {}, "size": [0.96, 0.58, 0.31]},
   "props/meshy-orcish/Junk_Heap_Loot": {"doorways": [], "faces": {}, "size": [1.0, 0.51, 0.85]},
+  "props/meshy-orcish/Palisade_Run_Orc": {"doorways": [], "faces": {}, "size": [4.01, 2.4, 0.44]},
   "props/meshy-orcish/Pallet_Furs": {"doorways": [], "faces": {}, "size": [0.73, 0.42, 1.0]},
   "props/meshy-orcish/Shop_Counter": {"doorways": [], "faces": {}, "size": [0.96, 0.46, 0.36]},
   "props/meshy-orcish/Skull_Arch": {"doorways": ["front"], "faces": {}, "size": [1.0, 0.99, 0.33]},
