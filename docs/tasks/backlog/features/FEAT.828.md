@@ -67,3 +67,7 @@ Blockers / unverified: none
 - remaining: User look at pinned_comms pictures (first visible change); run settings_sections_smoke + full landing gate after merging onto e724f61da4; minor non-blocking nit: _in_use() returning true when hidden causes a 1-frame solid/flaps flash on open() and Ctrl rebuilds while hidden
 - source: <storage>/reviews-1227/review-feat-828-and-joint.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## The user's word
+
+2026-12-27, on the three pictures of 056d7fdcec (pinned, pinned bare, settings bar), asked whether the window goes in as they show: "Yes, take it in". It lands after integration/client-fixes-1227b.
