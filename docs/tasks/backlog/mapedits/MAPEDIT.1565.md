@@ -15,10 +15,9 @@ fast_check: "focused test of the changed rule"
 deep_check: "fresh review, and the stored camera view after the bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Havens mapedits", "Ten map edits 1227", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
 stage: "in-progress"
-branch: "mapedit/ten-1227"
-worktree: "mume3d"
-stage_note: "picture on the nb3 bake first, then the fix if it still fails"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:27Z"}
+branch: "mapedit/1565-passage-water-1227"
+worktree: "mume3d-mapedit-1565-passage-water-1227"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1565-passage-water-1227", "branch": "mapedit/1565-passage-water-1227", "started": "2026-12-27T18:34:04Z"}
 ---
 
 # MAPEDIT.1565 — This is not a city-walls tunnel, this is a natural passage for the river
