@@ -15,36 +15,34 @@ deep_check: "landing gate"
 # FEAT.832 — A column of icon buttons on the right edge: Who, Where, Whois, Comms, Group, Quests, Achievements, Track, Locate, Scout and the world's news
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-27): "So, shall we add adidtional, for example vertical buttons panel on the right, for all the small windows and commands like who where whois (should be on a char, but may be a button -> prompt and info in dialog) etc" and, to the list proposed back: "Ah, remembered! achievements and quests"
+Outcome: one narrow column of icon buttons on the right edge opens the small windows and asks the small commands.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Three groups with thin dividers. People: Who, Where, Whois, Comms, Group. World: Quests, Achievements, News & Help. Finding: Track, Locate, Scout. Each has an icon and a name on hover.
+- Who, Where, Quests, Achievements and Track ask MUME on the click and show the answer in the information window (its tab), not in the Log. Scout and Locate open their tab, which asks for the direction or name.
+- Whois opens a small prompt with name suggestions, as the tell prompt has; the answer stands in the information window.
+- Quests and Achievements are new tabs; the reply stands as MUME wrote it.
+- The column can be hidden, and that is kept between starts. Comms and News leave the row at the bottom right; Comms keeps its unread badge.
+- Minimap, clock, stats and room card stay clear of it at 1280x720 and 1920x1080 (ADR 0491).
+- Nothing is sent without a click.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke that presses each button; pictures at both sizes. The user sees a picture before it lands.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Takes the place of the World button of FEAT.801 and of the Social & World group of FEAT.812 (part 1). Weather, map global and the darkness map stay in FEAT.801 as later tabs of the same window and buttons of this column. Achieved toasts stay in FEAT.489 part 3.
+- The grouping, and Comms and News moving out of the bottom row, are the session's proposal; the user has not answered them in words.
+- No reply of `quests` or `achievements` was found in the logs, so they are shown unread.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: worker on feat/side-buttons-1227, from integration/client-fixes-1227
+Blockers / unverified: none

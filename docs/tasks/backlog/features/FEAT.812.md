@@ -64,3 +64,7 @@ Implemented: nothing
 Validation: none
 Next action: audit `assets/ui/icons/system/*.svg` and implement `StatusCorner` / `SystemButtons` / `SubjectVerbs` updates
 Blockers / unverified: none
+
+## Scope change 2026-12-27
+
+The Social & World group of part 1 (Comms, Group, World, News) moves to the button column of FEAT.832 (the user, 2026-12-27). The rest stands.

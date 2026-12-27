@@ -59,3 +59,7 @@ Implemented: nothing
 Validation: none
 Next action: scope and implement World / Intel dialog + `mumetext` structured `whois` parser
 Blockers / unverified: none
+
+## Scope change 2026-12-27
+
+The World button of this ticket is replaced by the button column of FEAT.832 (the user, 2026-12-27), which also brings Quests and Achievements. Who, Where and Whois came with feat/who-where-tell-1227. Left here: weather, the maps, structured whois.
