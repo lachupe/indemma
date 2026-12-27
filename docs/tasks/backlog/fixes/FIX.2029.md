@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2029-unknown-means-hidden-1227"
 worktree: "mume3d-bf-2029"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/2029-unknown-means-hidden-1227", "started": "2026-12-27T08:13:34Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "64d16446fea8", "verdict": "land", "check": ["cave_floor_holes_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-63.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2029 — Two questions about hidden ways answer 'known' when the map or the room is missing (DiscoveryPolicy.way_unknown, RoomExits.hidden_hatch)
@@ -60,3 +61,15 @@ Review 59 of FIX.2022: discovery_policy.gd:323 answers known for a null map or a
 ## Judged 2026-12-27
 
 Accepted by Bugfixing, in independent review (63).
+
+## Independent review 2026-12-27 · 64d16446fea8 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 64d16446fea8
+- verdict: land
+- check: cave_floor_holes_smoke
+- remaining: none
+- source: storage/topics/bugfixing-1224b/review-independent-63.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
