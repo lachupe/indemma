@@ -16,7 +16,7 @@ branch: "fix/2036-found-door-on-model-1227"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/2036-found-door-on-model-1227", "started": "2026-12-27T09:59:49Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "d14924302067", "verdict": "land", "check": ["test_way_stands.py"], "remaining": "part 2 (door seats); after the bake test_no_unfound_way_is_unnamed_without_a_row must run; pictures", "source": "storage/topics/bugfixing-1224b/review-independent-84.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "18f04219bcb3", "verdict": "land", "check": ["test_way_stands.py"], "remaining": "After the bake: test_no_unfound_way_is_unnamed_without_a_row runs; look at the eight new fronts. Second half (door seats) follows.", "source": "storage/topics/bugfixing-1224b/review-independent-87.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
@@ -73,4 +73,16 @@ Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from 
 - check: test_way_stands.py
 - remaining: part 2 (door seats); after the bake test_no_unfound_way_is_unnamed_without_a_row must run; pictures
 - source: storage/topics/bugfixing-1224b/review-independent-84.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 18f04219bcb3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 18f04219bcb3
+- verdict: land
+- check: test_way_stands.py
+- remaining: After the bake: test_no_unfound_way_is_unnamed_without_a_row runs; look at the eight new fronts. Second half (door seats) follows.
+- source: storage/topics/bugfixing-1224b/review-independent-87.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
