@@ -249,6 +249,13 @@ func seen_everywhere_checks(engine: CommandEngine, prompt: PromptField) -> void:
 		"a list of people keeps its order below the tell partners and never pushes one out: %d, %s" % [listed.size(), listed.slice(0, 2)])
 
 	app.commands.forget_tellers()
+	var intel: SkillIntelState = app.session_controller.readers.skill_intel
+	intel.note_command("who")
+	intel.feed_terminal("Players\n-------\n      Kili the Archer\n  <W> Ellara\n\n2 allies on.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(offered(engine) == PackedStringArray(["Kili", "Ellara"]), "whoever the who list names is offered for a tell: %s" % [offered(engine)])
+
+	app.commands.forget_tellers()
 	var channels: Array[Array] = [["says", "Alda", "says"], ["yells", "Bera", "yells"], ["songs", "Cira", "sings"],
 		["prayers", "Dora", "prays"], ["narrates", "Erin", "narrates"]]
 	for row: Array in channels:
