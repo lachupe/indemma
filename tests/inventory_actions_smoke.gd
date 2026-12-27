@@ -636,7 +636,11 @@ func check_shop_left() -> void:
 	check_trading_buttons(false, "after selling and leaving the shop")
 	walk_to("smithy")
 	check_trading_buttons(true, "back in the shop")
+	window.select_item(window.cell_for("inventory", 0))
+	var asked: int = trade_requests().size()
 	press_bar("Offer")
+	check(trade_requests().size() == asked + 1 and (trade_requests().back()[1] as Dictionary).get("action") == "shop.value",
+		"Offer on the bar asks for shop.value: %s" % [trade_requests().slice(asked)])
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.value", "status": "done"})
 	walk_to("inn")
 	check_trading_buttons(false, "after an offer, in the inn")
@@ -644,6 +648,7 @@ func check_shop_left() -> void:
 	window.select_item(window.cell_for("inventory", 0))
 	window.transfer(drag_of("inventory", 0), window.sell_cell.target())
 	check(not window.action_bar.visible, "a thing dropped on Sell leaves no bar for it")
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done"})
 	inventory.operations.cancel()
 	walk_to("street")
 
