@@ -59,8 +59,6 @@ def stone_of(rooms):
     return "hewn" if 2 * sum(r.owner in HEWN_FINISHES for r in rooms) >= len(rooms) else ""
 
 
-# How far inside an ice room's side the stone beside it starts to show, and across how far it comes to its own weight (weights()): a
-# quarter of the seam's stone is the other room's.
 ICE_IN = 1.0
 ICE_REACH = 3.0
 
