@@ -64,3 +64,7 @@ Scenery evidence from the 19 candidates. A Rose Garden 116170 (mume:12533864) in
 ## Note 2026-12-27
 
 Scenery evidence. A Rose Garden 116170 (mume:12533864) independently describes planted rows of rose bushes, represented by flowers today. Evaluate after rose approval. Dreary Forest 6075 (mume:14140064) explicitly describes a huge western blackberry bush, currently a brambles accent. Check before adding. Dense Forest 112806 is conditional. Other contents alone do not justify static placement. Previews 42ec5bb443, see storage/trees794/all/species/shots. Triangles blackthorn 3987/1854/279, hawthorn 5247/1809/279, wild rose 4032/1809/297.
+
+## Note 2026-12-27
+
+User approval 2026-12-27 for all three previews at 42ec5bb443: “Yes, let’s use all three. Can we see them in the actual game? And do the Rose Garden and the blackberry bush in Dreary Forest too. Keep working!” Retain mob exclusions.
