@@ -173,6 +173,44 @@ class GateGap(unittest.TestCase):
         self.assertEqual(ring.module_overlap("props/meshy-p1/Wall_Ashlar_Straight"), ring.MODULE_OVERLAP)
 
 
+class TheRunAcrossAHiddenGapMeetsItsNeighbours(unittest.TestCase):
+    """FIX.1983 (review 62): the run that closes a hidden gap in the palisade stands on its two neighbours' feet, joined, and is stepped after both."""
+
+    def lay(self, ceded=()):
+        import numpy as np
+
+        from bake.side_pieces import side_pieces as sp
+        slope = np.tile(np.arange(64, dtype=np.float32) * 0.1, (64, 1)) + 10.0
+        ground = sp.Ground(slope, -2, 4, 8, 8, 8)
+        line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
+        row = {"kind": ring.PALISADE, "out": 1, "gate": True, "ruined": False, "side": "north"}
+        way = {"key": "a:north|", "u": 8.0, "w": 3.2, "cx": 8.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hl": 1.6, "hw": 1.6, "h": 2.5}
+        with mock.patch.object(sp, "leaf_way", return_value=False):
+            pieces = ring.lay_side(sp, {"rooms": {}}, {"key": "a:north|", "a": "a", "dir_a": "north"}, row, line, (0.0, 0.0), ground, [way], ceded=ceded)
+        return row["gate_cover"]["cover"], pieces, float(ground.at([8.0], [0.0])[0])
+
+    def bottom(self, p):
+        lo, hi = ring.sk.box(ring.MODULE[ring.PALISADE][0])
+        return p.z + lo[1] * p.h / (hi[1] - lo[1])
+
+    def test_its_foot_joins_the_two_neighbours_feet_on_a_slope(self):
+        cover, pieces, at_the_way = self.lay()
+        left = max((p for p in pieces if p.x < 8.0), key=lambda p: p.x)
+        right = min((p for p in pieces if p.x > 8.0), key=lambda p: p.x)
+        self.assertGreater(self.bottom(right) - self.bottom(left), 0.2)
+        self.assertAlmostEqual(at_the_way + cover["foot"] - cover["rise"] / 2.0, self.bottom(left), delta=0.01)
+        self.assertAlmostEqual(at_the_way + cover["foot"] + cover["rise"] / 2.0, self.bottom(right), delta=0.01)
+
+    def test_its_step_is_that_of_both_neighbouring_runs(self):
+        cover, pieces, _ = self.lay(ceded=[(0.0, 3.5)])
+        lo, hi = ring.sk.box(ring.MODULE[ring.PALISADE][0])
+        gap = (8.0 - cover["width"] / 2.0, 8.0 + cover["width"] / 2.0)
+        runs = (gap[0] - 3.5, 16.0 + ring.OUT - gap[1])
+        step = sum(ring.module_step(run, 1.0) for run in runs) / 2.0
+        tiles = cover["width"] / (cover["stretch"] * (hi[0] - lo[0]) * cover["scale"])
+        self.assertEqual(round(tiles), max(1, round(cover["width"] / (step * ring.MODULE_OVERLAP))))
+
+
 class Exceptions(unittest.TestCase):
     def test_no_ring_on_a_pier_a_stated_open_side_or_where_the_words_state_a_way_out(self):
         world, edges = town({"t1": (0, 0), "t2": (1, 0), "t3": (2, 0), "t4": (3, 0)}, names={"t1": "On the Long Pier"},

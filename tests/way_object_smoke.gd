@@ -141,6 +141,7 @@ func run() -> void:
 	check_ring_covers()
 	check_own_bay()
 	check_stretched_ring_cover()
+	check_leaning_ring_cover()
 	check_cuts_of_stand_ins()
 	check_own_gate()
 	check_town_face_gate()
@@ -490,6 +491,29 @@ func check_own_bay() -> void:
 		way.draw_state(false, true)
 		check(way.find_child("OwnBay", true, false) == null or way.shown != WayObject.COVER, "face %s: once found the bay is gone" % f)
 		way.free()
+
+func check_leaning_ring_cover() -> void:
+	const PATH: String = "res://assets/props/meshy-urgent/Palisade_Run_Village.glb"
+	var mesh: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + PATH.trim_prefix("res://assets/").trim_suffix(".glb"), PATH)
+	var wide: float = mesh.get_aabb().size.x
+	var cover: Dictionary = {"of": "ring", "path": PATH, "scale": 1.0, "width": wide, "height": 2.4, "foot": 0.0, "rise": 0.3, "span": [2.0, 2.44],
+		"turned": true, "shade": 2}
+	var way := WayObject.new()
+	var node := Node3D.new()
+	way.ring_cover(node, cover)
+	var piece := node.get_node_or_null("CoverPiece") as MeshInstance3D
+	var feet := Vector2(INF, INF)
+	if piece != null:
+		for surface: int in range(piece.mesh.get_surface_count()):
+			for vertex: Vector3 in piece.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				var at: Vector3 = piece.transform * vertex
+				if at.x < -wide * 0.45:
+					feet.x = minf(feet.x, at.y)
+				elif at.x > wide * 0.45:
+					feet.y = minf(feet.y, at.y)
+	check(absf(feet.y - feet.x - 0.3 * 0.95) < 0.08, "a leaning ring cover's foot rises from one neighbour's to the other's: %s" % feet)
+	node.free()
+	way.free()
 
 func check_stretched_ring_cover() -> void:
 	const PATH: String = "res://assets/props/meshy-urgent/Palisade_Run_Village.glb"
