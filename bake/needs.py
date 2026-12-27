@@ -8,7 +8,7 @@
 
 The folder's manifest.json (bake/bake_inputs.py write()) records the inputs' sums, the knobs and, for the release's, the record of the
 code it ran and the data it read of every step that makes a part of it, no verify step's (ADR 0355); each step is checked as its done.json is (bake/step_folders.py moved_parts()),
-but only code under bake/ and the engine ask for a bake (asks_for_bake()),
+but not every moved file asks for a bake (asks_for_bake(), why_asked()),
 the interpreter unit left out (the machine that asks need not be the one that baked), and a step without a record is new. Every
 difference names the steps it wakes. Every step runs in every release and replays what did not move from the piece store, so the answer is a
 list of (step, why), never a stage to start from.
@@ -57,24 +57,33 @@ def readers(name):
     return steps
 
 
-OUTSIDE = ("src/", "native/", "tests/", "project.godot", "run.sh")
+OUTSIDE = ("native/", "tests/", "project.godot", "run.sh")
 
 
 def asks_for_bake(name):
-    """Whether a moved code file alone asks for a bake: the bake's own (bake/) and the engine. A file elsewhere (the game's src/,
-    native/, project.godot, run.sh) does not (the user, 2026-12-27, BAKE.234). The steps' own records still hold it, so the next
-    bake makes again what it changed."""
-    return name.startswith("bake/") or name == "godot engine"
+    """Whether a moved code file alone asks for a bake: the bake's own (bake/), the game's GDScript a step runs (src/) and the
+    engine. native/, project.godot and run.sh do not (the user, 2026-12-27, BAKE.234). The steps' own records still hold them, so
+    the next bake makes again what they changed."""
+    return name.startswith(("bake/", "src/")) or name == "godot engine"
 
 
 def path_asks_for_bake(path):
-    """The same for a changed path of the tree, before any bake: not the game's code, the tests or the two launch files."""
+    """The same for a changed path of the tree, before any bake: not native/, the tests or the two launch files."""
     return not path.startswith(OUTSIDE)
+
+
+def asset_came_or_went(name, held, project=PROJECT):
+    """Whether asset `name`, read by the step whose record is `held`, appeared or disappeared since: an edit in place asks for no
+    bake, one added or removed that the bake refers to does (the user, 2026-12-27, BAKE.234)."""
+    there = os.path.exists(os.path.join(project, name))
+    seen = [sha for _kind, path, sha in held.get("reads") or () if path == name]
+    seen += [sha for path, sha in (held.get("data") or {}).items() if path == name]
+    return not seen or any(there == (sha in ("none", "missing")) for sha in seen)
 
 
 def why_asked(tag, held):
     """"" when nothing that asks for a bake moved in step `tag` since `held`, else why (bake/step_folders.py moved_parts()). Data and
-    read files ask, but no test's file and no script outside bake/ recorded among them."""
+    read files ask, but an asset only when it came or went, and no test's file or script outside bake/ recorded among them."""
     from bake import step_folders
     for what, names in step_folders.moved_parts(tag, held, machine=False):
         if what == "its code changed":
@@ -82,6 +91,7 @@ def why_asked(tag, held):
         else:
             names = [name for name in names if name.startswith("bake/") or
                      not (name.startswith("tests/") or name.endswith((".gd", ".py")))]
+            names = [name for name in names if not name.startswith("assets/") or asset_came_or_went(name, held)]
         if names:
             more = " and %d more" % (len(names) - 4) if len(names) > 4 else ""
             return "%s: %s%s" % (what, ", ".join(names[:4]), more)

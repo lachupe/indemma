@@ -113,8 +113,8 @@ class NeedsBake(unittest.TestCase):
             held = {"code": {code_ran.INTERPRETER: "another python"}, "static": {}, "reads": []}
             self.assertEqual(needs.code_differences({"code": {"a": held}}), [])
 
-    def test_code_outside_the_bake_folder_asks_for_no_bake(self):
-        outside = {name: "stale" for name in ("project.godot", "run.sh", "src/shared/core/fan_out.gd", "native/band_body.gdextension")}
+    def test_launch_files_and_an_asset_edited_in_place_ask_for_no_bake(self):
+        outside = {name: "stale" for name in ("project.godot", "run.sh", "native/band_body.gdextension")}
         with mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code(entry="x")}):
             held = {"code": dict(outside), "static": {}, "data": {}, "reads": []}
             self.assertEqual(needs.why_asked("a", held), "")
@@ -122,6 +122,13 @@ class NeedsBake(unittest.TestCase):
             self.assertEqual(needs.why_asked("a", held), "its code changed: bake/far/far_levels.py")
             held = {"code": dict(outside), "static": {}, "data": {"data/world_table.json": "stale"}, "reads": []}
             self.assertEqual(needs.why_asked("a", held), "its data changed: data/world_table.json")
+            held = {"code": {"src/shared/core/fan_out.gd": "stale"}, "static": {}, "data": {}, "reads": []}
+            self.assertEqual(needs.why_asked("a", held), "its code changed: src/shared/core/fan_out.gd")
+            for there, seen, asked in (("run.sh", "another sum", False), ("run.sh", "none", True), ("assets/gone.glb", "a sum", True)):
+                name = there if there.startswith("assets/") else "assets/x.glb"
+                held = {"reads": [["f", name, seen]]}
+                with mock.patch.object(needs.os.path, "exists", return_value=name != "assets/gone.glb"):
+                    self.assertEqual(needs.asset_came_or_went(name, held), asked, (name, seen))
 
     def test_a_deferred_bake_holds_its_differences_and_no_others(self):
         with tempfile.TemporaryDirectory() as tmp:

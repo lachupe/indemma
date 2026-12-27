@@ -37,9 +37,7 @@ class Plan(unittest.TestCase):
             self.assertEqual((chosen["kind"], chosen["bake"], chosen["tests"]), ("bake", True, []), path)
 
     def test_a_godot_script_is_its_own_kind_and_needs_a_bake(self):
-        chosen = gate_auto.plan(["src/shared/map/map_overlay.gd"], picker=fake_picker)
-        self.assertEqual((chosen["kind"], chosen["bake"]), ("code", False))
-        for path in ("bake/room_tiles/room_emit.gd", "bake/steps/bake_step.gd"):
+        for path in ("bake/room_tiles/room_emit.gd", "bake/steps/bake_step.gd", "src/shared/map/map_overlay.gd"):
             self.assertEqual(gate_auto.kind_of(path), "godot", path)
             chosen = gate_auto.plan([path], picker=fake_picker)
             self.assertEqual((chosen["kind"], chosen["bake"]), ("bake", True), path)
