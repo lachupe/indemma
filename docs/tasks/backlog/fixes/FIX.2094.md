@@ -6,9 +6,12 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["Codex"]
 review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "2763b6a8bd5d", "verdict": "land", "check": ["char_sheet_smoke", "status_line_smoke", "effect_bubbles_smoke"], "source": "<storage>/readings/indemma-info/secondclient.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+verification: {"scenario": "Only a stat with bonuses completes a stat wait. Tied observations follow arrival order. Unrelated scores leave wounds and bonus ages intact."}
+topic_plan: "self"
+fast_check: "status_line_smoke, char_sheet_smoke, effect_bubbles_smoke"
+deep_check: "combined client landing gate"
 ---
 
 # FIX.2094 — Match stat acknowledgements and break sheet timestamp ties
