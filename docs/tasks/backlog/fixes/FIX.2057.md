@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the dry run and the test hold the acceptance lines"}
 topic_plan: "self"
 fast_check: "tests/test_side_compose.py"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2057-side-words-1227"
+worktree: "mume3d-bf-2029"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/2057-side-words-1227", "started": "2026-12-27T18:03:15Z"}
 ---
 
 # FIX.2057 — Side words: a sentence about elsewhere hides the room's own railing (115013), and six wordings about far things still choose an edge
