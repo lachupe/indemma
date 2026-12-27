@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2014-container-long-prop-1227"
 worktree: "mume3d-bf-2035"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2014-container-long-prop-1227", "started": "2026-12-27T10:05:13Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "9cb87fd61934", "verdict": "land", "check": ["containers_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-70.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2014 — A container may be placed in the ends of a long prop: container_view.gd reads its radius and not its length
@@ -56,3 +57,15 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 Found by the review of FIX.1931 (storage/topics/bugfixing-1224b/review-independent-53.md): container_view.gd:248 ignores a prop's length, while props and people keep clear of the whole piece through PropPlan.footprints. Example: Beorn's sleeping platform, footprint 1.5, length 9.3. Not checked whether a room with such a piece has containers.
+
+## Independent review 2026-12-27 · 9cb87fd61934 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 9cb87fd61934
+- verdict: land
+- check: containers_smoke
+- remaining: none
+- source: storage/topics/bugfixing-1224b/review-independent-70.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
