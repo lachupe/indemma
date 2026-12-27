@@ -6,8 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["eec032499407429dd674c6ab39065688"]
+verification: {"scenario": "As the acceptance says, by smoke"}
+topic_plan: "self"
+fast_check: "ticket smoke"
+deep_check: "landing gate"
 ---
 
 # FEAT.826 — The game clock and moon stand beside the minimap, with a card on click: day and night times, months, moon phase
