@@ -5,9 +5,14 @@ status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "952e2fc84da1b5ddf5ce53826e3aff19"
 requested_at: "2026-11-20T00:58:17Z"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/1132-1227"
+worktree: "mume3d-mapedit-1132-1227"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1132-1227", "branch": "mapedit/1132-1227", "started": "2026-12-27T22:25:14Z"}
 ---
 
 # MAPEDIT.1132 — this white boulder does NOT look like an exit
