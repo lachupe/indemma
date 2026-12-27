@@ -6,42 +6,41 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "last_teller_smoke: the old starter rule and #var tell are taken, a tell writes the variable again"}
+topic_plan: "self"
+fast_check: "tests/last_teller_smoke.gd"
+deep_check: "tests/client_bindings_smoke.gd"
 ---
 
 # FIX.2056 — Every tell prints that the tell variable is read-only: the old starter rule still sets it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27, map request db57e8228b8b4d222f61379e6b4074b1 (it is about the client, not the map): "What is this game's readonly on tell variable??" and the same day: "What is this build-in are not rebindable and now some variables are read only?"
+Seen: each received tell prints `#var: $tell is the game's, read-only.` in red above it.
+Cause: the starter core.txt shipped `#var tell=nobody` and `#action >tell ^$1 tells you=#var tell=$1` (2026-12-09 to 12-14, removed by 91001b94b6). FEAT.670 (1d0b164e35, 2026-12-19) made `$tell` and `$tellers` read-only, so that rule in a player's own file is refused on every tell.
+Outcome: `$tell` and `$tellers` are no longer locked. The game writes `$tell` on each private tell; `#var tell=NAME` works like `#var target=NAME`, and the next tell writes it again. Read-only stays only under `$gmcp.` and `$map.`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `comm.tellers`; `CommandEngine.read_only` (src/runtime/hud/command_engine.gd)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the old starter lines in a player's file, a received tell prints no error, and `$tell` is its sender.
+- `#var tell=Gimli` is taken without a word; R then opens on Gimli; the next private tell replaces it.
+- `#var tellers=A, B` is not refused either.
+- `#var gmcp.x=1` and `#var map.x=1` are still refused.
+- READ_ONLY_NAMES is gone; the manual, help and code no longer call `$tell` or `$tellers` read-only.
+- No player file is rewritten.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: last_teller_smoke
+- check: client_bindings_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The user, 2026-11-28 (ADR 0162, now ADR 0481 point 7): "The read only values should all be under the $gmcp. Dont take \"free\" names". The lock on `$tell` was FEAT.670's own choice against that; ADR 0483 point 16 is corrected.
+- Request picture: <keep>/finds/request-pictures/FIX.2056.webp
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: Sonnet worker in worktree mume3d-tell-names, branch feat/tell-names-1227, before FEAT.822.
