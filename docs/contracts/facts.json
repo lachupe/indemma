@@ -17171,6 +17171,24 @@
    "state": "settled"
   },
   {
+   "id": "hud.corner_width",
+   "sees": "how wide the lower right's rows may be: a share of the window, given up to the log and to a full-size centred row of action cells before it narrows either, never under the narrow share",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/hud.gd:corner_room",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/status_corner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bottom_bars_smoke.gd"
+   ],
+   "drawn_check": "tests/bottom_bars_smoke.gd: at 1280x720 and 1920x1080 the action row stays on one row clear of the lower right, and at 1920x1080 the corner is wider than the narrow share with the cells at full size and centred",
+   "ticket": "FEAT.812",
+   "state": "settled"
+  },
+  {
    "id": "hud.dialog_area",
    "sees": "the window area keeps the visible Avatar, Room Info, Log, bottom action controls and Stats clear; group frames stay to the right of Room Info",
    "stage": "game runtime",
