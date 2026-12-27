@@ -10,11 +10,12 @@ verification: {"test": "cover_plan_smoke passes the swing and sheaf checks with 
 topic_plan: "self"
 fast_check: "cover_plan_smoke"
 deep_check: "Verify clearance before and after the room view is built"
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
 stage: "in-progress"
 branch: "fix/cover-view-1227"
 worktree: "mume3d-coverview1227"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-coverview1227", "branch": "fix/cover-view-1227", "started": "2026-12-27T20:42:49Z"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+review: {"reviewer": "cvfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "e4af176a757b", "verdict": "land", "check": ["cover_plan_smoke"], "source": "<storage>/trees794/stone/cv2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FIX.2117 — Build the cover clearance test room with its stored door swing facts
@@ -33,3 +34,14 @@ cover_plan_smoke
 ## Decisions and evidence
 
 The missing room still reads its catalogue. The completed room now consults its saved facts. The previous mock only provided a catalogue.
+
+## Independent review 2026-12-27 · e4af176a757b · cvfinal
+
+- reviewer: cvfinal
+- model: gpt-6-luna
+- day: 2026-12-27
+- sha: e4af176a757b
+- verdict: land
+- check: cover_plan_smoke
+- source: <storage>/trees794/stone/cv2.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
