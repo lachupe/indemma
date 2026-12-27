@@ -616,6 +616,11 @@ class RoofRooms(unittest.TestCase):
         said = sc.sentences_for(here, "north", sc.words.ELSEWHERE)
         self.assertNotIn("ruined", said)
 
+    def test_a_wood_seen_far_off_does_not_make_a_bare_field_an_enclosure(self):
+        text = ("At low points in the landscape the horizon is limited to the surrounding grasses; on the high points one could see little\n"
+                "to break the unchanging plains other than the hazy shadow of a large forest far\nto the northwest.")
+        self.assertFalse(sc.is_place({"text": text}))
+
     def test_a_wall_seen_here_is_still_this_rooms(self):
         for side, kind, text in (("north", "ruined_wall", "To the north you see a crumbling stone wall."),
                                  ("north", "ruined_wall", "A crumbling stone wall can be seen to the north, on top of the bank."),
