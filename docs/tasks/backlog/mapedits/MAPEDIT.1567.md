@@ -173,3 +173,7 @@ User: Keep going, please. This still doesn't look like a deep valley to me. Conc
 ## Note 2026-12-27
 
 Exterior wall decision from user: “Oh, make it relative” — scale the instance rim relief to the outside valley width, preserving the softened high moor approach.
+
+## Note 2026-12-27
+
+Outside wall heights 05f40de9f9 on fix/rivendell-falls-1227. Six cells, north +7 to +10 m and south +3.3 to +7 m over the 14 m courtyard, 26⅔/456 of the instance relief. 44 Python checks passed, steepest adjacent walking link 2.3 m. Awaiting bake.
