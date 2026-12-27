@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance lines hold in pictures of the six rooms"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2048 — Rocks and bushes at the edge of six platforms: a tower top, three tree platforms and two ship decks
