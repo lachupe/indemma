@@ -10,12 +10,13 @@ verification: {"scenario": "an unfound hidden side is laid like its neighbours, 
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "two pictures, unfound and found"
-stage: "in-progress"
-branch: "fix/1922-wall-gaps-1226"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T16:56:29Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "c71329bbe3e3", "verdict": "land", "check": ["room_windows_smoke"], "remaining": "11 sides in no whole wall.", "source": "storage/topics/bugfixing-1224b/review-independent-34.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
+worktree: "mume3d-bf-1787"
+stage_note: "joint branch, needs bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:18Z"}
 ---
 
 # FIX.1930 — The side of a hidden way gets no window while the walls like it do, which tells of the way
