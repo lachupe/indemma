@@ -13,6 +13,7 @@ topic_plan: "self"
 fast_check: "tests of its branch"
 deep_check: "bake verification of the landing package"
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits"]
+track: "House kit track"
 ---
 
 # MAPEDIT.552 — the is no exit to the north
