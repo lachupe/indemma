@@ -301,6 +301,7 @@ func setup_link() -> void:
 	ports.ui.add_node(weather)
 	weather.listen(ports.session.link_now(), xml_stream)
 	lighting.bind(world_clock, weather)
+	lighting.door_open = way_door_open
 	ports.ui.add_node(WindowLight.Night.new(world_clock))
 	ports.ui.add_node(weather_view)
 	weather_view.bind(lighting)
@@ -666,6 +667,10 @@ func door_named(object: String) -> String:
 			return str(door.get("dir", ""))
 		only = str(door.get("dir", ""))
 	return only if doors.size() == 1 else ""
+
+func way_door_open(id: String, direction: String) -> bool:
+	var doors: DoorStateScript = door_state()
+	return doors != null and doors.is_open(DoorStateScript.key_of(ports.map.catalogue(), id), direction)
 
 func door_state() -> DoorStateScript:
 	if _door_state == null:

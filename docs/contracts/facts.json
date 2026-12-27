@@ -20399,6 +20399,26 @@
    "drawn_check": "tests/hung_rock_smoke.gd check_room() (every hung piece of the shell rooms against the drawn rock triangles: none covered, none floating, unless a way holds it)",
    "ticket": "FIX.1790",
    "state": "settled"
+  },
+  {
+   "id": "way.leads_outdoors",
+   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "stage": "game runtime",
+   "owner": "src/shared/map/outdoor_ways.gd:leads_outdoors",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd:ways_outdoors",
+    "src/runtime/rooms/map_room_view.gd:dark_behind"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/outdoor_ways_smoke.gd",
+    "tests/outdoor_ways_rule_smoke.gd"
+   ],
+   "drawn_check": "tests/outdoor_ways_smoke.gd (a made-up map: the sky the room is lit with at an open way, a shut and an opened door, a deathtrap)",
+   "ticket": "FIX.1909",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
