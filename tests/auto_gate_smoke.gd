@@ -198,13 +198,14 @@ func the_reads() -> void:
 	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": reads.out["id"], "text": "info MMXP", "status": "done", "lines": []}]])
 	t += 6.0
 	reads.quiet = 3
-	for owed: Array in [["prac", AutoCommands.SOURCE_SKILLS], ["stat", AutoCommands.SOURCE_CHARACTER_SHEET]]:
+	for owed: Array in [["prac", AutoCommands.SOURCE_SKILLS, "refused"], ["stat", AutoCommands.SOURCE_CHARACTER_SHEET, "refused"],
+			["prac", AutoCommands.SOURCE_SKILLS, "stopped"], ["stat", AutoCommands.SOURCE_CHARACTER_SHEET, "stopped"]]:
 		var before: int = packages.size()
 		var ends: Array[Dictionary] = []
 		check(reads.ask(owed[0], ends.append, owed[1]) == QuietRead.Way.QUIET, "%s goes, no fight seen here" % owed[0])
-		link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": reads.out.get("id", ""), "text": owed[0], "status": "refused",
+		link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": reads.out.get("id", ""), "text": owed[0], "status": owed[2],
 			"reason": "fight", "lines": []}]])
-		check(reads.holds(owed[0]) and ends.is_empty(), "%s refused because of a fight waits again, not lost" % owed[0])
+		check(reads.holds(owed[0]) and ends.is_empty(), "%s %s because of a fight waits again, not lost" % [owed[0], owed[2]])
 		t += 3.0
 		reads.tick()
 		check(packages.size() == before + 1, "%s is not sent again at once" % owed[0])
