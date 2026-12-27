@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 verification: {"visual": "Once the secret is found the stair is seen from the upper rooms 5400 and 109557 as a ramped cut in the floor; before that the floor is whole"}
 topic_plan: "self"
 fast_check: "cave shell tests"
 deep_check: "cave secret smokes and pictures after a bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "in-progress"
-branch: "mapedit/1578-1227"
-worktree: "mume3d-mapedit-1578-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1578-1227", "branch": "mapedit/1578-1227", "started": "2026-12-27T22:28:56Z"}
 ---
 
 # MAPEDIT.1578 — Open the floor above a doored stair once its secret is found (5400 over 5424, 109557 over 109560)
