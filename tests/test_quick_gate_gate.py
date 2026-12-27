@@ -159,13 +159,14 @@ class Gate(Scratch):
 
     def test_a_failed_test_prints_its_error_lines(self):
         self.git("checkout", "-q", "-b", "work")
-        lines = ["# FAIL", "# log: ok: fine", "# log: FAILED CHECK: the door is open", "# log:   at: res://a.gd:3"]
+        lines = ["# FAIL", "# log: ok: fine", "# log: FAILED CHECK: the door is open", "# log:   at: res://a.gd:3", "# log: FAILED: bad state"]
         lines += [f"# log: ERROR: line {n}" for n in range(12)]
         (self.repo / "tests/beta_smoke.gd").write_text("\n".join(lines) + "\n")
         code, said = self.gate()
         self.assertEqual(code, 1, said)
         shown = [line for line in said.splitlines() if line.startswith("quick_gate:   beta_smoke: ")]
-        self.assertEqual(len(shown), 14, said)
+        self.assertEqual(len(shown), 15, said)
+        self.assertIn("quick_gate:   beta_smoke: FAILED: bad state", shown)
         self.assertEqual(shown[0], "quick_gate:   beta_smoke: FAILED CHECK: the door is open")
         self.assertNotIn("ok: fine", said)
         self.assertTrue(said.strip().splitlines()[-1].startswith("quick_gate: FAILED in"), "the verdict stays last")
@@ -287,9 +288,10 @@ class Gate(Scratch):
         self.assertNotIn("package old", said)
 
     def test_run_all_names_the_error_lines_of_a_failed_test(self):
-        (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n# log: FAILED CHECK: the door is open\n")
+        (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n# log: FAILED CHECK: the door is open\n# log: FAILED: bad state\n")
         done, results = self.run_all("beta_smoke")
         self.assertEqual(done.returncode, 1)
+        self.assertIn("  beta_smoke: FAILED: bad state", done.stdout)
         self.assertIn("  beta_smoke: FAILED CHECK: the door is open", done.stdout)
 
     def test_a_pass_with_errors_is_explained(self):

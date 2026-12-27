@@ -520,7 +520,7 @@ static func found_of(facts: Dictionary, by: Dictionary, leaf: String = "") -> Di
 	return {"leaf": "rock", "material": "rock"}
 
 
-static func door_called(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, entry: Dictionary, leads: Array) -> String:
+static func door_called(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, entry: Dictionary, leads: Array, all_known: bool = false) -> String:
 	var stated: String = MapPresentation.stated_leaf(catalogue, overlay, id, side, leads)
 	if not stated.is_empty():
 		return stated
@@ -528,11 +528,11 @@ static func door_called(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	if catalogue == null or not catalogue.room_table.has(id):
 		return own
 	var direction: String = MapPresentation.SIDES[side]
-	var other: String = RoomWays.far_end(catalogue, id, direction)
+	var other: String = RoomWays.far_end(catalogue, id, direction, all_known)
 	if other.is_empty():
 		return own
-	var back: Dictionary = catalogue.exits_of(other).get(PathRules.OPPOSITE.get(direction, ""), {})
-	var theirs: String = str(back.get("door_name", "")) if id in catalogue.known_outgoing(other, PathRules.OPPOSITE.get(direction, "")) else ""
+	var back: Dictionary = RoomWays.exits_of(catalogue, other, all_known).get(PathRules.OPPOSITE.get(direction, ""), {})
+	var theirs: String = str(back.get("door_name", "")) if id in RoomWays.outgoing(catalogue, other, PathRules.OPPOSITE.get(direction, ""), all_known) else ""
 	if own.is_empty() or theirs.is_empty():
 		return own + theirs
 	return own if id.naturalnocasecmp_to(other) < 0 else theirs

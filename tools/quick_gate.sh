@@ -351,7 +351,7 @@ if (( ${#tests[@]} )); then
     [[ -f "$out/tests/$name.log" ]] && log="$out/tests/$name.log"
     [[ -n "$name" && -f "$log" && "$code" != 75 ]] || continue
     if [[ "$code" != 0 || "$rest" == *LEAK* || "$rest" == *TIMEOUT* || "$rest" == *UNPAIR* ]]; then
-      grep -E '^(ERROR|SCRIPT ERROR|test_support: FAIL|FAILED CHECK|  at:)' "$log" > "$out/shown.txt"
+      grep -E '^(ERROR|SCRIPT ERROR|test_support: FAIL|FAILED CHECK|FAILED:|  at:)' "$log" > "$out/shown.txt"
       head -n 40 "$out/shown.txt" | sed "s/^/quick_gate:   $name: /"
       shown=$(wc -l < "$out/shown.txt")
       (( shown <= 40 )) || echo "quick_gate:   $name: ... and $(( shown - 40 )) more lines ($log)"

@@ -27,7 +27,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
 | `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
-| `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept |
+| `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept (at once under the headless display, whose renderer has no lock for meshes made on workers) |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map, one MultiMesh of every room of the level; level 0 made from a table on a worker |
 | `src/shared/map/ground_table.gd`, `ground_input.gd`, `ground_raster.gd`, `src/runtime/ground/ground_takeup.gd`, `ground_jobs.gd`, `secret_ways.gd` | level 0's ground as data: the table from the baked room rows, the base raster, the jobs and their take-up |
 | `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental path for discoveries |
