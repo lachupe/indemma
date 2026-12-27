@@ -42,6 +42,16 @@ A smoke that presses each button; pictures at both sizes. The user sees a pictur
 
 - Takes the place of the World button of FEAT.801 and of the Social & World group of FEAT.812 (part 1). Weather, map global and the darkness map stay in FEAT.801 as later tabs of the same window and buttons of this column. Achieved toasts stay in FEAT.489 part 3.
 - The user confirmed, 2026-12-27: "Yes, replace the plan of a single button. I think we need a sort of additional toolbox for the important commands and views. The windows should be movable, closeable. Group them in a way, if this is simple and makes sense"
+- Layout, the user, 2026-12-27: "May be place it in the corner then? like" with this drawing:
+
+```
+        o
+        o
+        o
+ooooo
+```
+
+  Read as an L in the bottom-right corner: the present row along the bottom, the toolbox rising from its right end up the screen edge; stats and minimap inside the L.
 - The exact groups are the session's choice.
 - No reply of `quests` or `achievements` was found in the logs, so they are shown unread.
 
