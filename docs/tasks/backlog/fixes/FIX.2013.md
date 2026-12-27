@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7591bb8ecd19a129 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "a4b0941020df", "verdict": "land", "check": ["edge_faces_discovery_smoke", "architecture_smoke", "instance_surround_smoke"], "source": "storage/topics/performance-check-1226/review-2013.md (round 1 HOLD on b92713c919, round 2 LAND)", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # FIX.2013 — Building rooms: a value turns empty between check and use on a worker thread (town_sides_smoke fails now and then)
@@ -57,3 +58,14 @@ Fix on fix/2013-value-empty-1227 @ b92713c919 found both causes (SecretsHidden s
 ## Note 2026-12-27
 
 Reworked @ a4b0941020: door questions pass all_known and read the room table, no swap and no copy of the catalogue; GDScript SecretsHidden deleted; the rule also scans tools/found_gd and tests. Second review and landing gate run. The third failure of town_sides_smoke is FIX.2028.
+
+## Independent review 2026-12-27 · a4b0941020df · Opus reviewer a7591bb8ecd19a129 (independent, read only)
+
+- reviewer: Opus reviewer a7591bb8ecd19a129 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: a4b0941020df
+- verdict: land
+- check: edge_faces_discovery_smoke, architecture_smoke, instance_surround_smoke
+- source: storage/topics/performance-check-1226/review-2013.md (round 1 HOLD on b92713c919, round 2 LAND)
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
