@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Reduce CPU with identical delivery. Report frame lookup, sort time, first useful wave, memory and total loading."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "side_fill_smoke and side_dial_smoke with permuted and missing frames, equal priorities and requeues."
 deep_check: "full queue order comparison over stationary waves, moves, dial changes, jumps and negative coordinates."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/236-native-1227"
+worktree: "mume3d-native236-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native236-1227", "branch": "perf/236-native-1227", "started": "2026-12-27T11:13:24Z"}
 ---
 
 # PERF.236 — Reuse frame lookups and unchanged priorities in the side tile queue
