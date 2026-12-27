@@ -71,3 +71,7 @@ Branch fix/sync-evidence-1226 @ 3e4dc174ee2495e04f7e7acb530bfe093029e0c6 (indemm
 - remaining: fix-1946-merge.md is on laptop (not on arch); update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core pin bump; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->75 wrong tracked (vs 4866->515 wrong guesses)
 - source: <storage>/reviews-1227/review-sync-1946.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## After the second review, 2026-12-27
+
+Branch fix/sync-evidence-1226 @ dc37f2b2dab42f7957b921495b89fe9e417657f7 (indemma-libs), one commit on the reviewed 3e4dc174ee: settle() depended on the order of an exit's targets, now fixed with two tests. This commit is not reviewed. ctest 39 of 39, the 625-position replay unchanged, 3-name maze 75 wrong tracked before, 8 now. ADR 0473 items 1, 6 and 7 updated. Spec 12.5: mume3d fix/spec-sync-guess-1227 @ c9596be9d0ec4ae71f91a4eb84a660e3994903e7. Built by Online game performance, finished by a side session of Live session bugs. Not landed, no live walk.
