@@ -93,3 +93,7 @@ User on 2026-12-27: “Go on with the runtime approach for sparse terrain.” Su
 ## Adaptive native trial 27 Dec
 
 User requested continuing the native transition and spreading worker load. Trial 2679eabc43 on top of 4284761f1e, combined 20dd585c30. INDEMMA_NATIVE_TERRAIN=1 enables the optional batch path on the existing ground lane. Compare queue, lock, topology, take-up and submission separately. No default change. Build and timing held for release bake.
+
+## Comparison approved 27 Dec
+
+User confirmed “Yes! Unless I already confirmed.” Keep the C++ worker trial and compare time to visible terrain against fully prebaked geometry on Arch once the freeze lifts. No default change.
