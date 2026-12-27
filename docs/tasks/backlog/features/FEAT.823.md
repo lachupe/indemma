@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Who and where list"
 requests: ["1780b231a8dc6b1b7a708b9ff494f67b"]
 verification: {"scenario": "A click on a named player offers Whois and the answer shows in the info window"}
 topic_plan: "self"
 fast_check: "thing_card_smoke, info_window_smoke"
 deep_check: "landing gate"
+implementers: ["Who and where list", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "feat/who-where-tell-1227"
+worktree: "mume3d-who-where"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Who and where list", "machine": "archalpha", "worktree": "mume3d-who-where", "branch": "feat/who-where-tell-1227", "started": "2026-12-27T12:41:49Z"}
 ---
 
 # FEAT.823 — Click on a person: Whois, beside Follow, Group and Tell
