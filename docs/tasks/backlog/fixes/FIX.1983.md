@@ -15,7 +15,7 @@ branch: "fix/1983-covers-bake-1227"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1983-covers-bake-1227", "started": "2026-12-27T08:24:13Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "df5aab2d3dcd", "verdict": "hold", "check": ["test_city_ring.py"], "remaining": "merged onto the third batch with a green gate; count of covered ways in low or ruined rings; bake and pictures of 105467 n, 18799 e, 13964 w, 9191 s, 13228 n", "source": "storage/topics/bugfixing-1224b/review-independent-75.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "8c66f2b6859f", "verdict": "land", "check": ["unfound_bare_ground_smoke"], "remaining": "after the bake: each hidden gap whose run does not fit explained, removed gates counted, pictures unfound and found of 105467 n, 18799 e, 13964 w, 9191 s, 13228 n", "source": "storage/topics/bugfixing-1224b/review-independent-76.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1983 — Hidden ways into rooms of no building are covered by planks or gates that may give them away
@@ -88,4 +88,17 @@ Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the 
 - remaining: merged onto the third batch with a green gate; count of covered ways in low or ruined rings; bake and pictures of 105467 n, 18799 e, 13964 w, 9191 s, 13228 n
 - source: storage/topics/bugfixing-1224b/review-independent-75.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 8c66f2b6859f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 8c66f2b6859f
+- verdict: land
+- check: unfound_bare_ground_smoke
+- remaining: after the bake: each hidden gap whose run does not fit explained, removed gates counted, pictures unfound and found of 105467 n, 18799 e, 13964 w, 9191 s, 13228 n
+- source: storage/topics/bugfixing-1224b/review-independent-76.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
