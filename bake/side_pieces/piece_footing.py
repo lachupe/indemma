@@ -101,9 +101,20 @@ def rooms_under(rows, storey):
     return [(*lattice_rect(row), row[5] + (row[4] - storey) * grid.LEVEL_HEIGHT + grid.WALL_HEIGHT * min(row[6], 1.0)) for row in rows.values() if row[4] < storey]
 
 
-def over_lower_room(post, low, under):
-    """The foot a `post` over `low`, the ground under it, is drawn down to: over a room of `under` (rooms_under()) the higher of that room's wall top
-    and the ground, never over the post's own floor; `low` elsewhere (FIX.1986)."""
+def own_floor(lows, built):
+    """The floor a post stands on (side_kits.lay_posts()): the lowest built one beside it (`lows` as ground_sides(), `built` as stands_on()), the
+    higher of the two where neither is built."""
+    return min([low for low, on in zip(lows[:2], built, strict=True) if on] or [max(lows[:2])])
+
+
+def over_lower_room(post, foot, low, under):
+    """The `foot` seat() gives a `post`, held out of the rooms of `under` (rooms_under()) below it: a foot under such a room's wall top and under
+    the post's own floor (`post.floor`, else where it was laid) goes to the higher of that wall top and `low`, the ground under it, never over that
+    floor (FIX.1986)."""
     x, y, reach = post.x / grid.CELL_UNITS + 0.5, post.y / grid.CELL_UNITS + 0.5, max(post.wr, post.r) / grid.CELL_UNITS
     tops = [top for x0, y0, x1, y1, top in under if x0 < x + reach and x - reach < x1 and y0 < y + reach and y - reach < y1]
-    return min(post.z, max([low, *tops])) if tops else low
+    floor = getattr(post, "floor", None)
+    floor = post.z if floor is None else floor
+    if tops and foot < min(max(tops), floor):
+        return float(min(max(low, *tops), floor))
+    return foot

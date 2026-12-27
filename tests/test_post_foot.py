@@ -16,6 +16,7 @@ from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 from tests import test_side_frames as tf
+from tests import test_side_kits as tk
 
 OWN = 0.0
 UNDER_FLOOR = OWN - grid.LEVEL_HEIGHT
@@ -56,6 +57,53 @@ class PostOverLowerRoom(unittest.TestCase):
         g = ground(-2.0)
         g.under = [(x0, y0, x1, y1, OWN + 1.0) for x0, y0, x1, y1, _ in g.under]
         self.assertAlmostEqual(self.seated(g), OWN, 3)
+
+    def test_a_post_laid_under_its_floor_into_the_room_below_stops_on_its_wall(self):
+        for start in (-3.0, -1.0):
+            p = post()
+            p.z, p.h, p.floor = start, 5.0 - start, OWN
+            self.assertAlmostEqual(self.seated(ground(-3.0), p), WALL_TOP, 3)
+
+    def test_ground_over_the_wall_holds_a_post_laid_under_its_floor(self):
+        p = post()
+        p.z, p.h, p.floor = -3.0, 8.0, OWN
+        self.assertAlmostEqual(self.seated(ground(-0.2), p), -0.2, 3)
+
+    def test_a_post_sunk_in_its_floor_clear_of_the_room_below_is_left(self):
+        p = post()
+        p.z, p.h, p.floor, p.lift = -0.35, 5.35, OWN, 0.01
+        self.assertAlmostEqual(self.seated(ground(OWN), p), -0.35, 3)
+
+    def test_a_raised_post_counts_as_off_the_land(self):
+        p = post()
+        p.z, p.h, p.floor, p.lift = -3.0, 8.0, OWN, 0.0
+        self.seated(ground(-3.0), p)
+        self.assertEqual((p.held_up, p.lift), (sk.STACKED, 0.01))
+
+    def test_a_course_wholly_in_the_room_below_is_taken_out(self):
+        course, upper = post(), post()
+        course.z, course.h, course.floor, course.lift = -3.0, 3.0, OWN, 0.0
+        upper.z, upper.h, upper.floor = -0.35, 5.35, OWN
+        g = ground(-3.0)
+        g.under = [(x0, y0, x1, y1, OWN + 1.0) for x0, y0, x1, y1, _ in g.under]
+        pieces = {"k": [course, upper]}
+        sk.seat(pieces, g)
+        self.assertEqual(pieces["k"], [upper])
+        self.assertAlmostEqual(upper.z, OWN, 3)
+
+    def test_the_posts_own_floor_is_the_lowest_built_one_beside_it(self):
+        self.assertEqual(piece_footing.own_floor([2.0, -1.0, -1.5], [True, True]), -1.0)
+        self.assertEqual(piece_footing.own_floor([2.0, -1.0, -1.5], [True, False]), 2.0)
+        self.assertEqual(piece_footing.own_floor([2.0, -1.0, -1.5], [False, False]), 2.0)
+
+    def test_a_laid_post_carries_its_own_floor(self):
+        flat = tk.Buildings("test_one_post_per_corner_stood_by_its_middle")
+        flat.setUp()
+        _, result = flat.flat(tk.house_map("dwarven"))
+        posts = [p for ps in result["pieces"].values() for p in ps if p.role == "kit_post"]
+        self.assertTrue(posts)
+        for p in posts:
+            self.assertIsNotNone(getattr(p, "floor", None))
 
     def test_a_storey_is_laid_with_the_rooms_below_it(self):
         table, facts = tf.frame_table(2, (0, 1))

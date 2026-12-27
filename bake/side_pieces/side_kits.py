@@ -509,8 +509,8 @@ def seat(pieces, ground):
     into the world): its base never over the support (bake/side_pieces/support.py) under its own length, read along its yaw at the footing ring's points as
     the hanging rule reads it; a piece over it is drawn down to it and as much taller (a built floor's land wanders in from its rect, a step
     slopes under a lifted wall). A lower course then ends at its slot's lifted course as tiers() ends it, TIER_SINK into the lifted one's foot
-    wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). A post over a room of a lower storey (`ground.under`) stops
-    over_lower_room(). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
+    wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). A post over a room of a lower storey (`ground.under`) is held
+    out of it (over_lower_room()), drawn down or raised, and a course wholly inside it is taken out. `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
     from bake.side_pieces import piece_footing
     stands = {}
     for key in sorted(pieces):
@@ -526,17 +526,23 @@ def seat(pieces, ground):
         lows.extend(zip(ps, under))
     if not lows:
         return 0
-    drawn = 0
+    drawn, inside = 0, set()
     for p, low in lows:
-        if p.z > low and not getattr(p, "held_up", False):
-            if p.role == "kit_post":
-                low = piece_footing.over_lower_room(p, float(low), getattr(ground, "under", ()))
-                if p.z <= low:
-                    continue
-            p.h, p.z = p.h + p.z - float(low), round(float(low), 3)
+        foot = float(low) if p.z > low and not getattr(p, "held_up", False) else p.z
+        if p.role == "kit_post":
+            foot = piece_footing.over_lower_room(p, foot, float(low), getattr(ground, "under", ()))
+        if foot == p.z:
+            continue
+        raised = foot > p.z
+        p.h, p.z = p.h + p.z - foot, round(foot, 3)
+        if not raised:
             drawn += 1
+        elif p.h <= TIER_SINK:
+            inside.add(id(p))
+        elif p.lift <= 0.0:
+            p.held_up, p.lift = STACKED, 0.01
     for key in sorted(pieces):
-        gone = under_lifted(pieces[key])
+        gone = under_lifted(pieces[key]) | {id(p) for p in pieces[key] if id(p) in inside}
         if gone:
             pieces[key] = [p for p in pieces[key] if id(p) not in gone]
     return drawn
@@ -1248,7 +1254,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         row = TABLE.get(rec.get("post") or "") or {}
         if rec.get("blocker") != KIT or rec.get("low") or rec.get("row") or not ps or "corner" not in (row.get("files") or {}) or row.get("base") != rec["family"]:
             continue
-        from bake.side_pieces import city_ring
+        from bake.side_pieces import city_ring, piece_footing
         if all(city_ring.is_ring_piece(p) for p in ps):
             continue
         g = geos[key]
@@ -1275,6 +1281,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         for foot, tall, lifted in parts:
             p = piece(P, g, mesh_name(file), "kit_post", u, 0.0, width, tall, 0.0, look_of(rec["faces"]["a"]["look"]), 2, foot, lifted, s)
             p.x, p.y, p.held_up = x, y, lifted and len(parts) > 1
+            p.floor = round(float(piece_footing.own_floor(lows, built)), 3)
             if not lifted and foot > parts[0][0]:
                 p.held_up, p.lift = STACKED, 0.01
             posts.append(p)
