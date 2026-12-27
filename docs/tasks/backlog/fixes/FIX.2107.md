@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Unsent reads end immediately and another client cannot satisfy a read"}
+topic_plan: "self"
+fast_check: "quiet_read_smoke and shared_input_smoke"
+deep_check: "combined client landing gate"
 ---
 
 # FIX.2107 — End unsent quiet reads immediately and distinguish requests across clients
