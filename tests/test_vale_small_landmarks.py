@@ -21,6 +21,26 @@ def overlaps(a, b):
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
 
 
+class ValeMiniatureWall(unittest.TestCase):
+    def test_the_wall_stands_on_the_edges_of_the_frame_the_gem_takes(self):
+        piece = json.loads((small.ROOT / "data/props/imported_pieces.json").read_text())["pieces"]["vale_ingrove_small"]
+        half = min(piece["gem"]["size"]) / 2
+        wall = small.MeshBuilder()
+        small.add_palisade(wall, {}, 0)
+        verts = np.asarray(wall.verts)
+        for axis in (0, 2):
+            for sign in (-1, 1):
+                reach = float((verts[:, axis] * sign).max())
+                self.assertLessEqual(reach, half)
+                self.assertGreater(reach, half - .25)
+        for suffix in ("", "_LOD1", "_LOD2"):
+            document, _ = glb_share_picture.read((OUT / f"vale_ingrove{suffix}.glb").read_bytes())
+            position = document["accessors"][0]
+            for axis in (0, 2):
+                self.assertAlmostEqual(position["max"][axis] - position["min"][axis], min(piece["gem"]["size"]), places=2)
+        self.assertEqual((piece["width"], piece["depth"]), tuple(piece["gem"]["size"]))
+
+
 def rendered_mesh(document, binary):
     pview, iview = document["bufferViews"][0], document["bufferViews"][3]
     vertices = np.frombuffer(binary, "<f4", count=document["accessors"][0]["count"] * 3,

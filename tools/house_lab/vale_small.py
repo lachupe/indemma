@@ -26,12 +26,12 @@ ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
 RISE = 3.2
 LIFT = 0.04
-BED_HALF = 5.35
+BED_HALF = 7.5
 INNER_HALF = 4.25
-RIM_INNER = 3.4
-RIM_OUTER = 5.25
-SLOPE_FADE_IN = 4.2
-SLOPE_FADE_OUT = 5.3
+RIM_INNER = BED_HALF - 1.95
+RIM_OUTER = BED_HALF - 0.1
+SLOPE_FADE_IN = BED_HALF - 1.15
+SLOPE_FADE_OUT = BED_HALF - 0.05
 LAND_GAIN = 1.05
 VALE_CELL = (499, -75)
 PLOTS = ROOT / "data/house_kit/plots"
@@ -507,7 +507,7 @@ def add_ground_grid(builder: MeshBuilder, data: dict) -> None:
 def add_palisade(builder: MeshBuilder, data: dict, lod: int) -> None:
     if lod == 2:
         return
-    r = 4.65
+    r = BED_HALF - 0.12
     t = 0.14
     h = 0.42
     gate = 1.05

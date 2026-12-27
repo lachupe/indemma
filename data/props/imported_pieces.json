@@ -15528,8 +15528,8 @@
 				"res://assets/house_parts/small_towns/vale_ingrove_LOD1.glb",
 				"res://assets/house_parts/small_towns/vale_ingrove_LOD2.glb"
 			],
-			"width": 10.7,
-			"depth": 10.7,
+			"width": 15.0,
+			"depth": 15.0,
 			"height": 2.182,
 			"centre": false,
 			"kit": "small-towns-vale-1225",
