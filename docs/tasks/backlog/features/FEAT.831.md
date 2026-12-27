@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI review"
 verification: {"scenario": "Open the gear in both modes and change a preference, then confirm the full dialog agrees and places rules last"}
 topic_plan: "self"
 fast_check: "log_settings_smoke checks popup toggles, settings order and rule access"
 deep_check: "menu_smoke and window_front_smoke check full dialog access and focus"
+implementers: ["01a2b7b3-4165-71c2-9886-4cd176c2f60a", "UX & UI review"]
+stage: "in-progress"
+branch: "feat/log-gear-831"
+worktree: "mume3d-log-gear-831"
+assignment: {"session": "01a2b7b3-4165-71c2-9886-4cd176c2f60a", "name": "UX & UI review", "machine": "archalpha", "worktree": "mume3d-log-gear-831", "branch": "feat/log-gear-831", "started": "2026-12-27T13:41:49Z"}
 ---
 
 # FEAT.831 — Open quick options from the Log and Transcript gear and put line rules last
