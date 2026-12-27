@@ -33720,21 +33720,21 @@
 			]
 		},
 		{
-		 "id": "house-parts-hobbit",
-		 "name": "House kit parts of the hobbit family: walls, thatch and turf roofs, round windows and doors, chimneys, steps, the front of a hole",
-		 "author": "modelled by the project with tools/house_lab/hobbit_parts.py",
-		 "url": "",
-		 "license": "Indemma: the user's own work",
-		 "attribution_required": false,
-		 "redistribution_allowed": true,
-		 "imported": "assets/house_parts/hobbit",
-		 "imported_formats": [
-		  "glb"
-		 ],
-		 "added": "2026-12-24",
-		 "notes": [
-		  "Geometry, coordinates and vertex shade only, no picture. Remake: python3 tools/house_lab/hobbit_parts.py"
-		 ]
+			"id": "house-parts-hobbit",
+			"name": "House kit parts of the hobbit family: walls, thatch and turf roofs, round windows and doors, chimneys, steps, the front of a hole",
+			"author": "modelled by the project with tools/house_lab/hobbit_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/hobbit",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: python3 tools/house_lab/hobbit_parts.py"
+			]
 		},
 		{
 			"id": "house-parts-vale-village",
@@ -36738,8 +36738,8 @@
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Broad_Oak.res",
-					"bytes": 1625815,
-					"sha256": "76010bfe706f3d07b13a8f09ffb7b7d86a80c67b66fd8702b63170c949e3251e"
+					"bytes": 1662051,
+					"sha256": "018783572aefc55f3a011250f93012802e7eb181288f364ae0f65e86c0bf1c3c"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Elm.res",
