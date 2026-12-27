@@ -599,6 +599,21 @@ must send. Read it before a hand-over. The coordinator sets it:
 `plan NAME BRANCH@SHA...` replaces the package's branches; without branches it changes only the options given. A branch
 without a commit is pinned to origin's tip and stands in one package only. A branch leaves the plan by itself once its commit is on main.
 
+**One row per package** (FEAT.839). A hand-over whose commit another waiting branch already holds stands under that
+branch, not on its own. The row shows the outer branch, its landing kind, its state and the hand-overs inside, each with
+its own kind, owner, tickets and marks. The outer branch is, in this order:
+
+- a planned package, by the commits it takes;
+- another hand-over, by the commit it hands over;
+- a joining branch on origin (`integration/…` or `prep/…`, commits in the last 48 hours) that holds at least two
+  hand-overs. Until it is handed over itself its row says "being joined, not handed over".
+
+`tools/status_packages.py` reads this from git. A commit is held when it is an ancestor, or when merging it changes no file
+(a squashed or picked copy). A hand-over with a newer commit that the package lacks keeps its own row. *Landing now* lists
+the packages `land_package.sh` runs, with their branches and the current step. A hand-over whose merge into main changes
+nothing leaves Waiting and the plan, and is listed under *already on main*. The answers are kept per pair of commits in the
+repository's Git folder (`board-contents.json`), so only new commits are compared.
+
 **Not handed over** folds the branches with commits in the last 48 hours that are in no plan, package or hand-over, with
 owner, age and commit count, and counts the older ones. Branches of the board's host that are not on origin say "not pushed". A branch whose tip is
 already in a planned or handed-over commit is listed as "inside" that branch.
