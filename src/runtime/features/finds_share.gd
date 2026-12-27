@@ -74,6 +74,8 @@ var picture_dialog := RequestPictureDialog.new()
 var asking: Array[Dictionary] = []
 ## Seconds until the next send; _process() counts it down while the switch is on.
 var wait: float = SOON
+var _world_key: String = ""
+var _world_key_read: bool = false
 var _http := HTTPRequest.new()
 ## "register", "records" or "picture" while a request is out (the smokes set it to hand took_answer() an answer).
 var busy: String = ""
@@ -105,6 +107,7 @@ func _ready() -> void:
 	if not given.is_empty():
 		base_url = given
 	load_config()
+	IoQueue.ask(FindsShare.world_key, "", keep_world_key)
 	_http.timeout = 30.0
 	_http.body_size_limit = ANSWER_LIMIT
 	add_child(_http)
@@ -355,10 +358,19 @@ func queue_update(store: String, key: String, entry: Dictionary, base_version: S
 	if was_sent("update", id):
 		return false
 	var record: Dictionary = {"id": id, "kind": "update", "created_at": Time.get_datetime_string_from_system(true) + "Z",
-		"character": "", "client_version": client_version(), "map_sha256": "", "world_key": world_key(), "payload": payload}
+		"character": "", "client_version": client_version(), "map_sha256": "", "world_key": own_world_key(), "payload": payload}
 	put(root.path_join("outbox").path_join(id + ".json"), JsonFile.text(record))
 	send_soon()
 	return true
+
+func own_world_key() -> String:
+	if not _world_key_read:
+		keep_world_key(world_key())
+	return _world_key
+
+func keep_world_key(key: String) -> void:
+	_world_key = key
+	_world_key_read = true
 
 func put(path: String, text: String) -> void:
 	_leaving.erase(path)
@@ -424,7 +436,6 @@ static func content_id(store: String, key: String, entry: Dictionary) -> String:
 	var known: Variant = JsonFile.whole_numbers(JsonStore.without_volatile(entry))
 	return ("%s|%s|%s" % [store, key, JSON.stringify(known, "", true)]).sha1_text().left(32)
 
-## The world pack's bake key, or "" where the pack has no manifest (or a key the Worker would refuse).
 static func world_key() -> String:
 	var manifest: Variant = JsonFile.read_if_exists(WORLD_MANIFEST)
 	var key: String = str((manifest as Dictionary).get("key", "")) if manifest is Dictionary else ""
