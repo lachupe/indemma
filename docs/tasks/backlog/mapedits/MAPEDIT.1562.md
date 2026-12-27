@@ -13,11 +13,12 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review, and the stored camera view after the bake"
-implementers: ["Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
 stage: "in-progress"
 branch: "claude/mapedit-havens-1227-118c91"
 worktree: "mapedit-havens-1227-118c91"
 assignment: {"session": "dde89bf7-a5a8-4a42-b994-209da2021bfc", "name": "Havens mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-havens-1227-118c91", "branch": "claude/mapedit-havens-1227-118c91", "started": "2026-12-27T08:24:22Z"}
+implementers: ["Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
+review: {"reviewer": "indemma-reviewer (Havens)", "day": "2026-12-27", "sha": "ed95a4c6c333", "verdict": "land", "check": ["waterfront_smoke"], "source": "fresh indemma-reviewer subagent, 2026-12-27, judged ed95a4c6c3", "topic": {}, "recorded_by": "dde89bf7-a5a8-4a42-b994-209da2021bfc"}
 ---
 
 # MAPEDIT.1562 — i am sure, all this boats do not make sense here. some should be in the water
@@ -141,3 +142,13 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Havens 2026-12-27
 
 Cause: a boat read from the description is an edge piece, stood on the floor even on a quay, and a quay with rooms on all sides had no water slot. Change (branch claude/mapedit-havens-1227-118c91): on a quay the kind becomes boat_afloat (data/props/rules.json at_a_quay, map_props.gd) and, with no water of its own, moors in a neighbouring quay's water (prop_slots.gd); other waterfront quays with boats change the same way (1664, 1723, 1662, 1721, 1650, 1651, 1652, 1655, 1661, 17243, 11576, 13144, 11653, 95764, 114593). Evidence: waterfront_smoke (no quay boat over a dry floor); picture from the stored camera: 1727's planks are clear, its ships lie in 1726's water. Left: ships still stand on the paving in that view; they are Shipyard 1728/1729, whose words say ships are built and repaired there, so they stay ashore unless the user wants them in the water too (this narrows acceptance bullet 1 to quay rooms). Other quays not pictured.
+
+## Independent review 2026-12-27 · ed95a4c6c333 · indemma-reviewer (Havens)
+
+- reviewer: indemma-reviewer (Havens)
+- day: 2026-12-27
+- sha: ed95a4c6c333
+- verdict: land
+- check: waterfront_smoke
+- source: fresh indemma-reviewer subagent, 2026-12-27, judged ed95a4c6c3
+- recorded_by: dde89bf7-a5a8-4a42-b994-209da2021bfc
