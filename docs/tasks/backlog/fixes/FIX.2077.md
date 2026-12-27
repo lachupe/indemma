@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["50e9672bfddfb0895a4d62e2439c2210"]
+verification: {"scenario": "Saved mob lines stand only in the system log"}
+topic_plan: "self"
+fast_check: "log route smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2077 — Reports about saved mobs go to the system log only
