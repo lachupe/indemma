@@ -446,7 +446,13 @@ func the_session() -> void:
 	check("never" not in notes, "nothing of it runs later")
 
 func printed(app: Node3D, text: String) -> int:
-	return "\n".join(app.console.lines_of("log")).count(text)
+	var found: int = 0
+	for line: String in app.console.lines_of("log"):
+		if app.console.strip_bbcode(line).strip_edges().ends_with(text):
+			found += 1
+	if found != 1:
+		print("%s: %d in the Log: %s" % [text, found, app.console.lines_of("log")])
+	return found
 
 func kills(link: OfflineLink) -> Array[String]:
 	var found: Array[String] = []
