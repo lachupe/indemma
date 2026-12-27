@@ -27,6 +27,7 @@ var canopy_tier: StringName = Canopy.NONE
 var stand: String = ""
 var under: String = ""
 var bare: bool = false
+var saplings: bool = false
 var deep: bool = false
 var wood: bool = false
 var tree_raised: bool = false
@@ -155,7 +156,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		site.face_rises = FeatureDressing.face_rises(face_ground)
 	site.features = FeatureDressing.entries_for(catalogue, overlay, room, site.terrain, site.relief.is_empty())
 	site.input = {"id": room, "name": site.name, "terrain": site.terrain, "patch": site.patch, "region": site.region,
-		"stand": site.stand, "under": site.under, "bare_growth": site.bare, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
+		"stand": site.stand, "under": site.under, "bare_growth": site.bare, "saplings": site.saplings, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
 		"open": site.border_open, "closed": site.closed, "sides": all_sides, "zone": zone, "player": anchors.get("spot:player", {}),
 		"vertical": vertical, "roads": site.roads, "wells": site.wells, "cut": site.keep_outs.cut, "roofed": site.keep_outs.roofed, "roofed_spans": site.keep_outs.roofed_spans, "floor": site.keep_outs.floor_height,
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
@@ -210,12 +211,14 @@ func set_growth(catalogue: MapCatalogue) -> void:
 	stand = ""
 	under = ""
 	bare = false
+	saplings = false
 	var layout: MapLayout = catalogue.layout
 	if layout.ground.land.surface != null and terrain in TerrainPlacing.BORDER_TERRAINS and not tree_raised and not BakedRooms.indoor(catalogue, id):
 		var growth: Dictionary = growth_of(layout, id)
 		stand = str(growth.get("stand", ""))
 		under = str(growth.get("under", ""))
 		bare = bool(growth.get("bare", false))
+		saplings = bool(growth.get("saplings", false))
 	var allow_canopy: bool = not tree_raised and stand in ["", "deep"]
 	deep = allow_canopy and float(patch.get("canopy", 0.0)) > 0.0 \
 		and (terrain in TerrainPlacing.DEEP_TERRAINS or (stand == "deep" and (terrain == "HILLS" or terrain == "MOUNTAINS")))
@@ -405,6 +408,9 @@ func place() -> Dictionary:
 	elif stand == "deep":
 		rng.seed = (key + ":floor-v1").hash()
 		TerrainPlacing.floor_growth(groups, self, rng, WOOD_FLOOR_STEP)
+	if saplings:
+		rng.seed = (key + ":saplings-v1").hash()
+		TerrainPlacing.sapling_fill(groups, self, rng)
 	if bare_rock:
 		TerrainPlacing.drop_rocks(groups, light)
 	var feature_groups: Dictionary[String, Array] = {}

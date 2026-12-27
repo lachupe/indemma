@@ -66,6 +66,8 @@ class OwnCover(unittest.TestCase):
             return cs.growth_hands({"mume:" + rid: entry}, land, {"mume:1": 1, "mume:2": 2})[rid]
         trees = cs.growth_of(row, "FIELD", None, hand(trees="none"))
         self.assertEqual((trees["stand"], trees["under"], trees["basis"]), ("none", "whole", "hand"))
+        young = cs.growth_of(row, "FIELD", None, hand(saplings=True))
+        self.assertEqual((young["stand"], young["saplings"]), ("deep", True))
         shrubs = cs.growth_of(row, "FIELD", None, hand(under="patches"))
         self.assertEqual((shrubs["stand"], shrubs["under"], shrubs["under_basis"]), ("deep", "patches", "hand"))
         bare = cs.growth_of(None, "FIELD", None, hand(bare=True))

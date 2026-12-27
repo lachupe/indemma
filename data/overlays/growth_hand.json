@@ -24,8 +24,9 @@
 			"request": "MAPEDIT.1567"
 		},
 		"mume:5503141": {"trees": "impenetrable", "under": "whole", "reason": "MAPEDIT.1159 (the user: \"room name say this is a peak, forested. I see none of this\"): towering trees over the whole floor and the small shrubs of its words. Undo: delete this row.", "request": "MAPEDIT.1159"},
+		"mume:10689569": {"saplings": true, "reason": "The user, 2026-12-27: \"Add saplings. Keep 11-17 full trees and fill the gaps with saplings and undergrowth.\"", "request": "MAPEDIT.1275"},
 		"mume:10255052": {
-			"under": "patches",
+			"under": "whole",
 			"ground": "tall_grass",
 			"reason": "The user: \"Overgrown! The room is bald\". The room's words: a deserted trail, lush grass along the hill.",
 			"request": "MAPEDIT.662"

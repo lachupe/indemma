@@ -976,7 +976,7 @@
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:1002193": {
-			"hand": [{"evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop", "n": 24, "origin": "hand", "prop": "bones"}]
+			"hand": [{"evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop", "n": 9, "origin": "hand", "prop": "bones:heap"}]
 		},
 		"mume:10026491": {
 			"region": "goblin_caves"
@@ -12373,7 +12373,8 @@
 		},
 		"mume:8193533": {
 			"materials": {"culture": "elven", "evidence": "MAPEDIT.1122 (the user, 2026-11-20, at the Hythe 21921: \"this should be elven place\"; 2026-12-01: \"yeah, still not elven.\"): the reading's culture silvan has no wall kit, so the room wore the default timber hall; white stone walls, pale timber, plank floor over the water as its words say (direct hand edit, branch mapedit/refix-d-1224). Undo: drop this entry", "family": "worked", "floor": "planks", "how": {"culture": "stated", "floor": "stated", "roof": "desc", "walls": "stated"}, "roof": "timber", "tone": "pale", "walls": "dressed_stone"},
-			"suppress": ["column"]
+			"suppress": ["column"],
+			"hand": [{"evidence": "MAPEDIT.1122 (the user, 2026-11-20, at the Hythe 21921: \"this should be elven place\"; 2026-12-01: \"yeah, still not elven.\"): elven lamps and wall paintings inside. Undo: drop these props", "n": 2, "origin": "hand", "prop": "lamp"}, {"evidence": "MAPEDIT.1122 (the user, 2026-11-20, at the Hythe 21921: \"this should be elven place\"; 2026-12-01: \"yeah, still not elven.\"): elven lamps and wall paintings inside. Undo: drop these props", "n": 2, "origin": "hand", "prop": "mural"}]
 		},
 		"mume:8203996": {
 			"elevation": 2.5,
@@ -16002,7 +16003,7 @@
 		"space:crude-shelter": {
 			"display": "instance",
 			"evidence": "MAPEDIT.639 (the user, 2026-11-13: \"should be an instance, probably. does not look like a shelter at the moment, more like a platform\"): the Crude Shelter 118148 is an instance entered east from Dense Forest 118143, not a miniature. Redo (MAPEDIT.639/640, the user, 2026-11-14: \"You placed a 2 storey building where a \\\"shelter of leaning trunks\\\" was expected\"; \"From the outside it's a usual timber house\"): its way in is the forest's way-in look (icon thicket), which a place named a shelter draws as the lean-to (LayoutPlacement.forest_variant() lean_to, PortalIcon.build_lean_to()): \"dozens of slim, downed trunks are organised in a wide circle with their tops leaning against each other and forming a primitive shelter\" (118143), no house. Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)",
-			"icon": "thicket",
+			"model": "res://assets/props/meshy-mapedit-models/Shelter_Leaning_Logs_Woodsman.glb", "icon": "thicket",
 			"origin": "hand"
 		},
 		"space:crumbling-chamber": {
