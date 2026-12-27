@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+From FIX.1747 (storage/topics/bugfixing-1224b/1747-findings.md): end_build() sets the view's catalogue to null and ten readers ask it later and get nothing: room_area.make, shaped_rooms.beside_floor, prop_slots.room_faces, prop_wall_art.wall_parts, land_rock.under, natural_rock (way_mouth.stamped), way_model.is_way, map_props.pillar_parts_of, cave_formations.footprints, room_bands.side_facts. Seen as runtime call chains; what each does on screen is not shown. Cure the class, not ten places: what is needed later is recorded at begin_build(), and asking a built view for its catalogue is an error a test sees.
