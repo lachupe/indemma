@@ -10,12 +10,13 @@ verification: {"measurement": "Reduce demand collection time without missing pre
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "props_smoke and props_secret_exits_smoke with house, bridge, removal and replacement cases."
 deep_check: "full requirement parity by room with overlay and kit changes, then cold and warm starts and first visits."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "perf/demand-1227"
 worktree: "mume3d-demand-1227"
 stage_note: "User approved prop demand and dressing preparation in parallel, plus read-only indexed feature and room sync review."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-demand-1227", "branch": "perf/demand-1227", "started": "2026-12-27T18:46:42Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "cd96a57336ea", "verdict": "land", "check": ["prop_prefabs_smoke", "test_room_tiles.py"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-bake-five.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.238 — Resolve prop preload requirements by room before loading
@@ -54,3 +55,15 @@ perf/prep-1227 at 4f51d3284b passed all five focused Godot checks. The fixture h
 ## Global prop manifest, 27 December
 
 Local perf/prep-1227 at 17a1a535be. 8t captures complete room order and contextual props. 8tp updates per-room summaries with the tile. 8te combines ordinary names in first-use order with counts and keeps bridges, portals and absent rows in sequence. An optional checksummed trailer in room_tiles.bin avoids another packaged file. The client checks order, room data, overlay and portal coverage. The per-room path remains available. Static review fixed an export log error and a dependency violation. Added incremental edit, undo, removal, damaged trailer, mismatched order and parity coverage. No execution under the Arch hold. Measure manifest_used, manifest_events, demand_usec, readiness, peak memory and bytes versus the individual room path.
+
+## Independent review 2026-12-27 · cd96a57336ea · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-27
+- sha: cd96a57336ea
+- verdict: land
+- check: prop_prefabs_smoke, test_room_tiles.py
+- remaining: The timings the acceptance asks for
+- source: <storage>/topics/performance-split-1227/review-bake-five.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
