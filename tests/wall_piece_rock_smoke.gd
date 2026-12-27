@@ -14,6 +14,8 @@ func _initialize() -> void:
 
 func run() -> void:
 	check_stands_off_the_bulge()
+	check_stays_on_the_ground()
+	check_takes_its_place_with_it()
 	check_leaves_the_rest_alone()
 	check_notes_only_wall_seats()
 	end_test(1 if failed else 0)
@@ -32,6 +34,7 @@ func made_up_room() -> MapRoomView:
 	for row: int in range(17):
 		for column: int in range(17):
 			field.depths.encode_s8(row * 17 + column, roundi((row - 2.0) * CaveRoomField.DEPTH_STEPS))
+	field.floors.resize(17 * 17 * 2)
 	field.rock = rock_hit
 	var room := MapRoomView.new()
 	CaveRoomField.attach(room, field)
@@ -59,6 +62,49 @@ func check_stands_off_the_bulge() -> void:
 	check(is_zero_approx(holder.position.y) and is_zero_approx(holder.position.x), "It moves out from the wall and no other way")
 	HungOnRock.hang(holder, room, null)
 	check(absf(holder.position.z - (WALL_Z + BULGE)) < TOLERANCE, "Seen again, it is not pushed out a second time: %.2f" % holder.position.z)
+	room.free()
+
+func rising_floor(field: CaveRoomField) -> void:
+	for row: int in range(17):
+		for column: int in range(17):
+			field.floors.encode_s16((row * 17 + column) * 2, roundi((16.0 - row) * 0.04 * CaveRoomField.FLOOR_STEPS))
+
+func check_stays_on_the_ground() -> void:
+	var room: MapRoomView = made_up_room()
+	var field: CaveRoomField = CaveRoomField.of(room)
+	rising_floor(field)
+	var holder: Node3D = made_up_piece(room)
+	var ground: Callable = Placement.under_ground(room, room)
+	holder.position.y = ground.call(holder.position)
+	var from: Vector3 = holder.position
+	HungOnRock.note(holder, {"off_wall": 0.0})
+	HungOnRock.hang(holder, room, null)
+	check(holder.position.z > from.z + TOLERANCE, "The piece on the slope moves out")
+	check(holder.position.y < from.y - 0.01, "The ground it moves to lies lower: %.2f, was %.2f" % [holder.position.y, from.y])
+	check(is_equal_approx(holder.position.y, float(ground.call(holder.position))), "It stands on the ground where it now is")
+	room.free()
+
+func check_takes_its_place_with_it() -> void:
+	var room: MapRoomView = made_up_room()
+	var holder: Node3D = made_up_piece(room)
+	var own := Vector3(0.0, WALL_Z, 0.4)
+	var taken: Array[Vector3] = [own]
+	var record: Dictionary = {"name": "chest", "pinned": false, "position": holder.position, "yaw": 0.0}
+	HungSeat.keep(holder, record, own.z, [own] as Array[Vector3], taken)
+	HungOnRock.note(holder, {"off_wall": 0.0})
+	HungOnRock.hang(holder, room, null)
+	check(record["position"] == holder.position, "Its record follows it")
+	check(taken.size() == 1 and absf(taken[0].y - holder.position.z) < TOLERANCE, "Its place on the floor follows it: %s" % [taken])
+	room.free()
+	room = made_up_room()
+	holder = made_up_piece(room)
+	var neighbour := Vector3(0.0, WALL_Z + BULGE + 0.5, 0.4)
+	taken = [own, neighbour]
+	HungSeat.keep(holder, record, own.z, [own] as Array[Vector3], taken)
+	HungOnRock.note(holder, {"off_wall": 0.0})
+	HungOnRock.hang(holder, room, null)
+	var apart: float = Vector2(holder.position.x - neighbour.x, holder.position.z - neighbour.y).length()
+	check(apart >= own.z + neighbour.z - TOLERANCE, "It goes along the wall past what stands before it: %.2f apart" % apart)
 	room.free()
 
 func check_leaves_the_rest_alone() -> void:

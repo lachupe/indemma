@@ -51,8 +51,29 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 
 static func _stand_off(holder: Node3D, room: MapRoomView) -> void:
 	var field: CaveRoomField = CaveRoomField.of(room)
-	if field != null and holder.has_meta(AGAINST):
-		PropAnchor.hang_on_rock(holder, field, 0.0)
+	if field == null or not holder.has_meta(AGAINST):
+		return
+	var ground: Callable = Placement.under_ground(room, holder.get_parent() as Node3D)
+	if not _off_rock(holder, field, ground):
+		return
+	var held: HungSeat = HungSeat.of(holder)
+	if held == null:
+		return
+	var area: ActiveArea = RoomArea.dressing_of(room)
+	var clear := func() -> bool:
+		return held.free_at(room, holder.position) and area.clears_swing(holder.position, held.radius)
+	if clear.call() or not _along(holder, held, room, ground, func() -> bool:
+			_off_rock(holder, field, ground)
+			return clear.call()):
+		held.moved(holder)
+
+static func _off_rock(holder: Node3D, field: CaveRoomField, ground: Callable) -> bool:
+	var from: Vector3 = holder.position
+	PropAnchor.hang_on_rock(holder, field, 0.0)
+	var to: Vector3 = holder.position
+	holder.position = from
+	PropAnchor.move_over_ground(holder, to, ground)
+	return not to.is_equal_approx(from)
 
 static func _fits(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: MapRoomView, catalogue: MapCatalogue) -> bool:
 	var ways: Array[Vector3] = [holder.basis.z.normalized(), -room.normals[PropSlots.nearest_side(room, holder.position)]]
@@ -83,12 +104,17 @@ static func _held(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vec
 
 static func _beside(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: MapRoomView, catalogue: MapCatalogue,
 		children: Array[Node], stood: Array[Vector3]) -> bool:
-	var field: CaveRoomField = CaveRoomField.of(room)
 	var held: HungSeat = HungSeat.of(holder)
-	if field == null or held == null:
+	if CaveRoomField.of(room) == null or held == null:
 		return false
+	return _along(holder, held, room, Placement.under_ground(room, holder.get_parent() as Node3D), func() -> bool:
+		_put(children, stood)
+		return not PropSlots.reaches_way(catalogue, room, holder) and _fits(job, holder, hung, room, catalogue) \
+			and not PropSlots.reaches_way(catalogue, room, holder))
+
+static func _along(holder: Node3D, held: HungSeat, room: MapRoomView, ground: Callable, fits: Callable) -> bool:
+	var field: CaveRoomField = CaveRoomField.of(room)
 	var from: Transform3D = holder.transform
-	var ground: Callable = Placement.under_ground(room, holder.get_parent() as Node3D)
 	var level: float = ground.call(from.origin)
 	var keep: float = field.depth_at(from.origin.x, from.origin.z)
 	var ends: Array[Vector3] = [from.origin, from.origin]
@@ -103,9 +129,7 @@ static func _beside(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: 
 		var out: Vector3 = field.into(seat.x, seat.z)
 		holder.position = Vector3(seat.x, from.origin.y + float(ground.call(seat)) - level, seat.z)
 		holder.rotation.y = atan2(out.x, out.z)
-		_put(children, stood)
-		if not PropSlots.reaches_way(catalogue, room, holder) and _fits(job, holder, hung, room, catalogue) \
-				and not PropSlots.reaches_way(catalogue, room, holder):
+		if fits.call():
 			held.moved(holder)
 			return true
 	holder.transform = from
