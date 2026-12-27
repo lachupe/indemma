@@ -79,3 +79,7 @@ Cause corrected (f11535441e): the upper rooms counted as the same storey as the 
 - remaining: needs the bake (5 and 7 are woken too, their output must not change); 259 partly bare sides, causes A and B are FIX.1906 and FIX.1907, parapets FIX.1917
 - source: storage/topics/bugfixing-1224b/review-independent-1791.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Seen after nb2 (2026-12-27)
+
+Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. 116613 N is seen now and is NOT right: above the doorway a hole about as wide as the door and up to the picture's edge shows the dark masonry ceiling of the built room beyond (n116613.png). The rock over the door is missing there. Still open in this ticket.
