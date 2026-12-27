@@ -8016,6 +8016,7 @@
    "record": "",
    "readers": [
     "src/runtime/hud/unit_frame.gd",
+    "src/runtime/hud/own_card.gd",
     "src/runtime/hud/group_frames.gd",
     "src/runtime/hud/hud.gd",
     "src/runtime/app/session_controller.gd"
@@ -8023,7 +8024,8 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/avatar_state_smoke.gd"
+    "tests/avatar_state_smoke.gd",
+    "tests/posture_controls_smoke.gd"
    ],
    "drawn_check": "tests/avatar_state_smoke.gd (the player's frame and two members' frames fed MUME's position words: the state each frame holds for its row's first item, fighting in the danger token, dead held 90 s then released)",
    "ticket": "FEAT.477",
