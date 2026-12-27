@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+From the picture check of 2026-12-27: MAPEDIT.1162 (112121), MAPEDIT.1159 (112047) and MAPEDIT.1275 (14630). ActiveArea.allows() refuses trees in the walking disc and lets only pieces up to 0.3 high stand there, 35 percent of them; rooms named impenetrable or forested read open. A closer planting step for floor growth is untested: room dressing is baked (step 8t), so it shows only after a bake.
