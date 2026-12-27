@@ -132,3 +132,7 @@ Opus review of 34234bcdfa: hold. In 5424 the moved lid goes past the wall and by
 ## Pictures 2026-12-27: change reverted
 
 With the lid at the stair's top, 5424 shows no door at all (seen from inside and from above) and 5400 shows none either; the stair's head is behind the wall. Reverted, so the flat stone at the foot stands as before. A door at the top needs the wall opened toward the stair first (MAPEDIT.740, 742, FEAT.272), then the review's points: the head is not always the highest route point (12124, 16267, 113880), facts.json row way.lid, tools/ways_census.gd.
+
+## Note 2026-12-27
+
+2026-12-27: picked up again on claude/mapedit-741-stairs from 6867564262. West (5424|5425): already pierced by 2f210c9942 (flight_beside), which is in the handed-over batch and not on main; it shows only after a bake. East (5424|5400, secret stair): the rule skips doored stairs. It changes two doored stairs on the 2026-12-27 19:01 built edges: 5400:down|5424:up (stairs) and 109557:down|109560:up (slope). A leaf there needs: the side edge carrying the up exit's hidden door; the client reading that leaf's state and discovery by exit up, not east; the flight laid behind the door; a passage in 5400's cave shell. Not the whole of FEAT.272. Nothing changed in code yet; after pictures need a trial bake.
