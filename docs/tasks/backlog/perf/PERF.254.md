@@ -12,10 +12,10 @@ fast_check: "Differential include checks for nested, disabled, missing, changed 
 deep_check: "After PERF.226 compare changed and held kinds on an isolated one-include update and a control"
 review: {"reviewer": "Independent Claude Opus 48a96c49", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "5df8fd081f", "verdict": "land", "check": ["test_shader_inputs.py"], "measured": "50 unnecessary include edges removed. tuft_sink affected shader rows 128 to 2, rock_held 229 to 91, no missed active dependencies across three renderer families.", "remaining": "Live held counts and startup times after a tuft_sink-only edit versus a control with PERF.226.", "source": "storage/perf/shader-resume-1227/includes-resolution.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Performance", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "fb7a7ffe-4e21-40b9-9316-289885336cd4", "prclaude fixer PERF.254", "worker-fixer-PERF.254-6d83af58"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/shader-release-1227@51c1ee8a8b"
 worktree: "mume3d"
-stage_note: "PLEASE LAND sent 2026-12-27 05:10; landing gate 9 of 9, laptop proof passed; lands together with PERF.225, 226, 254, FIX.1830"
+stage_note: "package nr0540"
 assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/shader-release-1227@51c1ee8a8b", "started": "2026-12-27T04:10:21Z"}
 ---
 

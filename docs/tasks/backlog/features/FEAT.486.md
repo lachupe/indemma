@@ -7,6 +7,8 @@ area: "gameplay/tracking"
 renamed_from: []
 owner: "unassigned"
 review: {"reviewer": "indemma-reviewer (f84697ff-0f8e-4692-bebf-73d8929686c7)", "model": "inherit", "day": "2026-12-27", "sha": "ac2c163d7d", "verdict": "land", "check": ["track_state_smoke", "pk_switch_smoke", "keeper_card_smoke", "thing_card_smoke", "wave4_dialogs_smoke", "scripts_compile_smoke", "architecture_smoke"], "source": "storage/small-fixes-1225/review-486-client.md", "topic": {}, "recorded_by": "unregistered"}
+stage: "baking"
+stage_note: "package nr0540"
 ---
 
 # FEAT.486 — Hunting: track and pursue, the trail's direction on the map and in 3D, and a pursue key on the HUD

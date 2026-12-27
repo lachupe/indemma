@@ -12,10 +12,10 @@ fast_check: "shader_warmup_smoke"
 deep_check: "the next update's first start on the laptop"
 review: {"reviewer": "independent review agent (third review)", "model": "Claude Opus", "day": "2026-12-26", "sha": "59157ce44f", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "view after an update 262.6 s with a full hold to 58.2 s; 7 kinds held, 507 trusted (laptop, 2026-12-27)", "source": "<storage>/topics/performance-check-1226/review-225c.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Performance", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/shader-release-1227@51c1ee8a8b"
 worktree: "mume3d"
-stage_note: "PLEASE LAND sent 2026-12-27 05:10; landing gate 9 of 9, laptop proof passed; lands together with PERF.225, 226, 254, FIX.1830"
+stage_note: "package nr0540"
 assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/shader-release-1227@51c1ee8a8b", "started": "2026-12-27T04:10:15Z"}
 ---
 
