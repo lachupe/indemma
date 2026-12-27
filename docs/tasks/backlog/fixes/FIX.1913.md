@@ -13,9 +13,9 @@ deep_check: "pictures at 784 and one crystal tunnel"
 review: {"reviewer": "Opus reviewer a9131a75e868ff79a (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6f09bbd756e1", "verdict": "land", "check": ["crystal_facet_smoke"], "source": "storage/bugfix-1226/1909-1913-review.md", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Parallel ticket bugfix orchestration", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
 stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227a@5d45081fdd51072bc5a0d0070a8cd8bc4681dae3"
+branch: "fix/bugfixing-laptop-1227b@62762bb37fb6233ddd30fa27c07fe84e2970c21b"
 worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227a@5d45081fdd51072bc5a0d0070a8cd8bc4681dae3", "started": "2026-12-27T00:47:18Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227b@62762bb37fb6233ddd30fa27c07fe84e2970c21b", "started": "2026-12-27T03:32:14Z"}
 ---
 
 # FIX.1913 — A crystal cave's rock is covered in grey and black squares
