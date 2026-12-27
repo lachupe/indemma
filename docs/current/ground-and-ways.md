@@ -57,7 +57,8 @@ is not cut under it.
 A room keeps a **plate** of its own only where its floor is built or dug (indoors, tunnel, cavern,
 underwater: `GroundHeight.built_floor()` reads the baked ground record), where a hand marks it `built_floor`, or where it
 is a bridge's deck (`is_fixed()`). Under a deck the land runs on (`land_under_deck()`), and the reaches draw the water
-there. Rooms of instances, patches and miniatures stand in their own frames on their relief.
+there. A room up a tree (a fixed floor of kind `aloft`) lays no plate at all: the land draws under it whether or not the bake
+owns its cell (`land_under_aloft()`). Rooms of instances, patches and miniatures stand in their own frames on their relief.
 
 Without a fine grid (no `height_fine.bin`) nothing is owned (`owns_any()` false) and every room keeps its plate.
 

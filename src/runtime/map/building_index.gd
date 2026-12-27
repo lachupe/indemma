@@ -26,7 +26,7 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 		var members: Array = TypedRead.arr(TypedRead.dict(candidates, anchor), "rooms")
 		if key.is_empty():
 			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.room_table.has(anchor):
-				register_hillside_home(anchor)
+				register_hillside_home(anchor, TypedRead.dict(candidates, anchor))
 			continue
 		if not members.all(func(id: Variant) -> bool: return TypedRead.text(keys, str(id)) == key):
 			var joined := join_planned_rooms(members, keys, clusters)
@@ -350,6 +350,20 @@ static func ground_windows(plan: Dictionary, offset: Array, span := Vector2.ONE)
 				windows[side].append(Rect2(Vector2(along, local.y) - extent * 0.5, extent))
 	return windows
 
+static func has_upper_storey(plan: Dictionary) -> bool:
+	for piece: Dictionary in TypedRead.arr(plan, "placements"):
+		if TypedRead.text(piece, "key").begins_with("s1/"):
+			return true
+	return false
+
+static func upper_unconnected(map_data: MapCatalogue, room: String) -> bool:
+	if map_data == null or map_data.room_table == null:
+		return false
+	for side: String in Grid.SIDES:
+		if not map_data.room_table.leads(room, side).is_empty():
+			return false
+	return not map_data.room_table.leads(room, "down").is_empty()
+
 func resolve(candidates: Dictionary) -> Dictionary:
 	var accepted := {}
 	var owners := {}
@@ -387,6 +401,22 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			finishes[room] = finish
 			if height > 0.0:
 				sockets[room] = Vector2(floor, height)
+		if height > 0.0 and has_upper_storey(plan):
+			var upper_part := on_level(cluster, level + 1, level + 1, catalogue.layout)
+			var frame := catalogue.layout.frame_of(anchor)
+			for upper: String in TypedRead.arr(upper_part, "rooms"):
+				if finishes.has(upper) or sockets.has(upper) or not catalogue.placed(upper) or not upper_unconnected(catalogue, upper):
+					continue
+				if BakedRooms.sky(catalogue, upper) != BakedRooms.ROOFED or catalogue.layout.frame_of(upper) != frame or not is_equal_approx(catalogue.layout.scale_of(upper), 1.0):
+					continue
+				var upper_rect := catalogue.layout.rect_of(upper)
+				if not members.any(func(id: String) -> bool: return catalogue.layout.rect_of(id).grow(0.01).encloses(upper_rect)):
+					continue
+				var upper_lining := TypedRead.dict(TypedRead.dict(plan, "linings"), upper)
+				var upper_finish := TypedRead.dict(plan, "finish").merged(upper_lining, true)
+				upper_finish["upper"] = true
+				finishes[upper] = upper_finish
+				sockets[upper] = Vector2(SpaceRead.floor_in_frame(catalogue.layout, upper, frame), height)
 	var fronts := {}
 	var layout := catalogue.layout
 	for id: String in owners:
@@ -502,12 +532,13 @@ static func hillside_ways(map_data: MapCatalogue, room: String) -> Array[Array]:
 		ways.append([cell, side, outside, not edge.door.is_empty(), room])
 	return ways
 
-func register_hillside_home(room: String) -> void:
+func register_hillside_home(room: String, plan: Dictionary) -> void:
 	var ways := hillside_ways(catalogue, room)
 	if ways.is_empty():
 		return
 	var cell := RectIndex.authored_cell(catalogue.layout, room)
-	var roof := {"smial": true, "wall_entrances": true, "ways": ways, "house": {}}
+	var turf := not TypedRead.flag(plan, "hillside_crown")
+	var roof := {"smial": turf, "wall_entrances": turf, "ways": ways, "house": {}}
 	var house := {"rooms": [room], "front": front_of(roof, [cell])}
 	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}

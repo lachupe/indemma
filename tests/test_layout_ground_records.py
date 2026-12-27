@@ -147,6 +147,26 @@ class Workers(unittest.TestCase):
             self.assertEqual(store.canon(enc_one), store.canon(enc_four))
             self.assertGreaterEqual(len(one), 12)
 
+    def test_one_and_four_workers_store_the_same_layout_for_the_ways_steps(self):
+        from bake.layout_rooms import solve
+        from bake.shared import piece_runner
+        from bake.ways import land_ways
+        from tests import test_layout_layers, test_layout_pieces
+        with tempfile.TemporaryDirectory() as tmp:
+            small = test_layout_layers.Small(os.path.join(tmp, "world"))
+            many = test_layout_layers.rooms(True)
+            many.update({10 + k: [str(110 + k), "Meadow %d" % k, "Bree", ("FIELD", "FOREST", "HILLS", "ROAD")[k % 4], (10 + k, 0, 0), {}, {},
+                                  "Open grass."] for k in range(12)})
+            test_layout_pieces.write_map(small.map, many)
+            states = []
+            for workers in (1, 4):
+                made = solve.lay_out(small.map, {}, {}, solve.PROPS_LAYER, small.project)
+                with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers)}):
+                    states.append(store.canon(land_ways.baked_ways(made)))
+                self.assertEqual(piece_runner.RUNS[-1][0::2][:2], ("layout_grounds", workers))
+                self.assertEqual(made.state.layout.claimed.nested_version, made.state.layout.version)
+            self.assertEqual(states[0], states[1])
+
     def test_records_match_unshared_grounds_on_hills_borders_and_two_digit_ids(self):
         from bake.layout import baked_layout
         from bake.layout_py import map_elevation, storey_rule

@@ -24,7 +24,7 @@ from bake.shared import call_cache, code_ran, fault
 from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
-from bake.cave_shell.frame_rule import under_rock
+from bake.cave_shell.frame_rule import shell_takes
 
 
 WAVES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "cave_shell_waves.json")
@@ -36,7 +36,7 @@ UNDER_ROCK = "under_rock"
 
 def wave_frames(path=WAVES, table=None):
     """Every frame of every wave of data/cave_shell_waves.json, in order, once. A wave whose `rule` is UNDER_ROCK also takes every frame of
-    `table` (the bake's edge table) whose rooms all lie under rock (under_rock()): a cave the found rules make a place of its own after the
+    `table` (the bake's edge table) the shell takes whole (shell_takes(): all under rock, or all inside a tree's trunk): a cave the found rules make a place of its own after the
     list was written (a one-room cave with two ways out, 20680 under the Pine Forest) is the shell's without a name in the list."""
     with open(path) as handle:
         waves = json.load(handle)["waves"]
@@ -44,7 +44,7 @@ def wave_frames(path=WAVES, table=None):
     for wave in waves:
         out.extend(wave["frames"])
         if wave.get("rule") == UNDER_ROCK and table is not None:
-            out.extend(sorted(f for f, v in (table.get("frames") or {}).items() if under_rock(v)))
+            out.extend(sorted(f for f, v in (table.get("frames") or {}).items() if shell_takes(v)))
     return list(dict.fromkeys(out))
 
 

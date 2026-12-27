@@ -98,6 +98,18 @@ static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 	return held
 
 static func dressing_family(site: DressingSite, own: PackedByteArray, stored_stamp: String) -> Dictionary:
+	if site.land:
+		var prev_reach: Variant = DressingSite.stored_reach(stored_stamp)
+		if prev_reach != null:
+			var kept_stamp: String = RoomTileKeys.with_own(site.stamp_at(int(prev_reach)), own)
+			if stored_stamp == kept_stamp:
+				return {"stamp": kept_stamp}
+		var placed: Dictionary = site.place()
+		var site_stamp: String = RoomTileKeys.with_own(site.stamp(), own)
+		var dumped: Dictionary = DressingStore.dump(site, placed)
+		return {"stamp": site_stamp,
+			"emit": var_to_bytes({"record": var_to_bytes({"models": dumped["models"], "marks": dumped["marks"]}),
+				"rows": dumped["rows"]})}
 	var site_stamp: String = RoomTileKeys.with_own(site.stamp(), own)
 	var family: Dictionary = {"stamp": site_stamp}
 	if stored_stamp != site_stamp:

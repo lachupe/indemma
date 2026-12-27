@@ -21,6 +21,7 @@ PIECE = next(iter(oc.imported_pieces()))
 WAY = next(iter(oc.way_shape.names("kinds")))
 MODEL = next("res://" + os.path.relpath(os.path.join(folder, name), ROOT) for folder, _, names in os.walk(os.path.join(ROOT, "assets"))
              for name in names if name.endswith(".glb"))
+DARK_RAIL = "rivendell_dark_rail"
 EXACT = {"prop": PROP, "pieces": [PIECE], "anchor": "floor", "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "seen", "at": [1.0, 2.0]}
 ENVELOPE = {"place": "p", "preset": "cavern", "reach": 10.0, "edge": "dark", "origin": "hand", "evidence": "e"}
 
@@ -61,6 +62,7 @@ PATCH_VALUES = {
     "door_leaves": ({"south": "oak"}, {"south": " "}),
     "one_sided_doors": ({"north": "in"}, {"north": 1.0}),
     "doorway_kits": ({"north": "numenorean"}, {"up": "numenorean"}),
+    "wall_kits_by_side": ({"north": "bree_stone_blind"}, {"up": "bree_stone_blind"}),
     "side_kinds": ({"north": {"kind": "fence", "gate": True, "seen": True}}, {"north": {"kind": "cliff", "gate": True}}),
     "ways": ({"up": WAY}, {"up": "no such way"}),
     "house_model": (MODEL, "res://nothing/here.glb"),
@@ -182,10 +184,18 @@ class PatchChecks(unittest.TestCase):
                       {"kind": "fence", "make": oc.RAIL_MAKES[0]}):
             self.assertFalse(oc.valid_value("side_kinds", {"east": entry}), entry)
 
-    def test_a_hand_may_name_every_balustrade_of_the_wall_kits_and_no_other(self):
+    def test_a_room_can_state_either_elven_covering(self):
+        for covering in ("white_tile", "weathered_shingle"):
+            self.assertTrue(oc.valid_value("elven_roof", covering))
+
+    def test_a_hand_may_name_only_wall_balustrades_and_the_dedicated_ledge_and_platform_rails(self):
         rails = {row["rail"] for row in wall_kits.table()["kits"].values() if row.get("rail")}
-        self.assertEqual(set(oc.RAIL_MAKES), rails)
-        self.assertLessEqual(rails, side_kits.RAILS)
+        with open(os.path.join(ROOT, "tools/place_by_hand/lorien_guard_walls.json"), encoding="utf-8") as file:
+            platforms = json.load(file)["rooms"]
+        guards = {side["make"] for room in platforms for side in room["fields"].get("side_kinds", {}).values() if side["kind"] == "railing"}
+        self.assertEqual(guards, {"lorien_rail", "lorien_screen"})
+        self.assertEqual(set(oc.RAIL_MAKES), rails | guards | {DARK_RAIL})
+        self.assertLessEqual(set(oc.RAIL_MAKES), side_kits.RAILS)
 
     def test_a_waterfall_down_a_wall_names_its_side(self):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))

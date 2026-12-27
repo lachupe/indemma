@@ -195,11 +195,22 @@ class Waiter(unittest.TestCase):
                 mock.patch("sys.stderr", io.StringIO()):
             self.assertEqual(status_wake.wait(minutes=1), 2)
 
+    def test_a_failed_pull_leaves_the_store_stale_and_reports_local_only(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch("sys.stderr", io.StringIO()) as err:
+            store = Path(folder)
+            (store / ".git").mkdir()
+            with mock.patch.object(status_store, "pull", side_effect=[("", "offline"), ("revision", "")]):
+                status_wake.pull_if_stale(store)
+                self.assertFalse((store / ".git/pulled-at").exists())
+                self.assertIn("offline", err.getvalue())
+                status_wake.pull_if_stale(store)
+                self.assertTrue((store / ".git/pulled-at").is_file())
+
     def test_pulls_once_a_minute_per_store(self):
         with tempfile.TemporaryDirectory() as folder:
             store = Path(folder)
             (store / ".git").mkdir()
-            with mock.patch.object(status_store, "pull") as pull:
+            with mock.patch.object(status_store, "pull", return_value=("revision", "")) as pull:
                 status_wake.pull_if_stale(store)
                 status_wake.pull_if_stale(store)
             self.assertEqual(pull.call_count, 1)

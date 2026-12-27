@@ -102,7 +102,7 @@ static func _skin_mesh(record: Dictionary) -> ArrayMesh:
 		for corner: int in [0, 2, 1]:
 			made.add_index(int(faces[i + corner]))
 	made.generate_tangents()
-	return made.commit()
+	return GpuReadback.made(made)
 
 func _heap(seat: Transform3D, foot: Vector3, wide: float, high: float, tint: Color) -> void:
 	var fit: float = seat.basis.get_scale().x

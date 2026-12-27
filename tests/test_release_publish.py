@@ -95,6 +95,41 @@ class PublishTest(BucketStandIn, fake.FakeReleases, unittest.TestCase):
         self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made3["packs"])})
         self.assertEqual((self.publish(out3)), ([], []))  # again: nothing to do
 
+    def test_interrupted_switch_and_cleanup_keep_retry_candidates(self):
+        old, before = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        new, after = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)
+        self.publish(old)
+        obsolete = {chunk["file"] for chunk in delta.chunks_of(before["packs"])}
+        current = {chunk["file"] for chunk in delta.chunks_of(after["packs"])}
+        journal = os.path.join(self.state, "publish-journal.json")
+        put = self.bucket.put
+
+        def interrupted(local, name):
+            put(local, name)
+            if name.endswith(".json"):
+                raise publish.Refused("interrupted")
+
+        self.bucket.put = interrupted
+        with self.assertRaisesRegex(publish.Refused, "interrupted"):
+            self.publish(new)
+        self.assertTrue(obsolete <= set(publish.read_journal(journal)))
+        self.assertTrue(obsolete <= self.objects())
+        self.bucket.put = put
+        delete = self.bucket.delete
+
+        def unavailable(name):
+            raise publish.Refused("unavailable")
+
+        self.bucket.delete = unavailable
+        with self.assertRaisesRegex(publish.Refused, "unavailable"):
+            self.publish(new)
+        self.assertTrue(obsolete <= set(publish.read_journal(journal)))
+        self.bucket.delete = delete
+        self.publish(new)
+        self.assertFalse(obsolete & self.objects())
+        self.assertTrue(current <= self.objects())
+        self.assertEqual(publish.read_journal(journal), [])
+
     def test_uploads_of_a_publish_that_broke_before_its_switch_are_deleted_next_time(self):
         out, made = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         journal = os.path.join(self.state, "publish-journal.json")

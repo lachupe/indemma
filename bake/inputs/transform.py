@@ -127,6 +127,8 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
             for kind, key in sorted(old - set(produced)):
                 tx.remove(kind, key, T.NAME, fields=kind in tracked)
                 tx.unmake(T.NAME, kind, key)
+            computed = len(produced)
+            produced = old = None
             changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
             for kind, select in (getattr(T, "INDEXES", None) or {}).items():
                 tx.refresh_index(kind, select, rebuild=not fresh)
@@ -137,7 +139,7 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
             result = T.export(tx, got, say=say)
         tx.set_step(T.NAME, kept.settle(tx, run))
     rooms = got.room_count if got.room_count is not None else len(got.keys)
-    counts = {"rooms": rooms, "woken": len(calls), "computed": len(produced), "changed": changed}
+    counts = {"rooms": rooms, "woken": len(calls), "computed": computed, "changed": changed}
     say("%s: %s" % (T.NAME, kept.line(max(0, rooms - len(calls)) if fresh else 0, len(calls) if not fresh else 0)))
     say("%s: %d rooms in, %d calls %s, %d outputs computed, %d changed (%.1fs)" % (
         T.NAME, counts["rooms"], counts["woken"], why, counts["computed"], counts["changed"], time.time() - t0))
