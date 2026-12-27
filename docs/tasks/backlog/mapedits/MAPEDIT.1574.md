@@ -12,11 +12,12 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
-implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 stage: "in-progress"
 branch: "claude/mapedit-homestead-1227-52a89e"
 worktree: "mapedit-homestead-1227-52a89e"
 assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:27Z"}
+implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "79b03fa24b", "verdict": "land", "check": ["test_floor_tiles.py"], "remaining": "Look at 9560 in game, also on low graphics", "source": "subagent review report, Homestead mapedits session 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
 ---
 
 # MAPEDIT.1574 — This textures are real plain, esp on low level of graphics
@@ -140,3 +141,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Homestead work 2026-12-27
 
 Cause: the rush floor picture was thin sparse stalks on one flat straw colour (half-metre contrast 1.75%). Change (5d1ca57bc5, b2cabe26bd): mixed-tone straw with shadows, matted thickly in places over darker trodden earth; contrast 10%, mean a little darker. Floors pack republished (store 5aa82c02). Every rush floor changes, not only 9560 (about 90 rooms in the readings). Evidence: tests.test_floor_tiles 18 OK on arch, with ReadsFromAfar (at least 6%). Left: not seen in game, also on low graphics.
+
+## Independent review 2026-12-27 · 79b03fa24b · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-sonnet-5-6
+- day: 2026-12-27
+- sha: 79b03fa24b
+- verdict: land
+- check: test_floor_tiles.py
+- remaining: Look at 9560 in game, also on low graphics
+- source: subagent review report, Homestead mapedits session 2026-12-27
+- recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
