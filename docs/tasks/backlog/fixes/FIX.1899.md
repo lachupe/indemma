@@ -10,12 +10,13 @@ verification: {"scenario": "No player-race titled characters (Name the Elf/Dwarf
 topic_plan: "self"
 fast_check: "room_mobs player filter test"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1899-room-mobs-players-1227"
-worktree: "mume3d-fix-1899"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1899", "branch": "fix/1899-room-mobs-players-1227", "started": "2026-12-27T08:29:46Z"}
-implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
 review: {"reviewer": "4eca4b9e-2797-43e1-9acc-ee253d001209", "model": "inherit", "day": "2026-12-27", "sha": "dd41388e3f", "verdict": "land", "check": ["room_mobs_smoke"], "source": "FIX.1899 independent re-review subagent 4eca4b9e-2797-43e1-9acc-ee253d001209 (2026-12-27)", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "handed-over"
+branch: "fix/1899-room-mobs-players-1227@dd41388e3f"
+worktree: "mume3d-fix-1899"
+stage_note: "Rebuilt room_mobs.json, smokes and landing gate passed"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1899", "branch": "fix/1899-room-mobs-players-1227@dd41388e3f", "started": "2026-12-27T09:28:47Z"}
 ---
 
 # FIX.1899 — The room mob list holds player characters from saved room contents (about 80 names, 130 rooms)
