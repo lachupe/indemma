@@ -4,9 +4,12 @@ of these checks: overlay_load.read_file() stops on the first entry refused, with
 Godot's JSON gives them (every number a float); a check answers as the GDScript does for the same value."""
 from __future__ import annotations
 
+import glob
+import gzip
 import json
 import math
 import os
+import re
 
 from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout_py import godot_math as gm
@@ -14,7 +17,7 @@ from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import world
-from bake.shared import dry_ground, grid, keys, vocab, way_shape
+from bake.shared import dry_ground, grid, keys, overlay_defaults, vocab, way_shape
 from bake.shared import keyed_table
 from bake.shared.common import PROJECT
 
@@ -1087,6 +1090,63 @@ CHECKS = {
 def valid_value(kind, value):
     check = CHECKS.get(kind)
     return check is not None and bool(check(value))
+
+
+KEYED_DATA = ("data/**/*.json", "data/**/*.json.gz")
+NOT_HAND = ("data/world/", "data/overlays/drafts/")
+NO_ROOM_KEYS = ("data/props/meshy_kits/",)
+ROOM_HOLDERS = ("rooms", "room", "summits", "gate_rooms")
+PREFIXED = re.compile(r"(?i)^(?:mm|mume)\s*:")
+LIKE_A_KEY = re.compile(r"^(?:-?\d+|[A-Za-z]{1,8}:+\d+)$")
+KEY_ENDS = re.compile(r"[ #|/]")
+
+
+def keyed_files(project=PROJECT):
+    found = {os.path.relpath(path, project).replace(os.sep, "/") for pattern in KEYED_DATA
+             for path in glob.glob(os.path.join(project, pattern), recursive=True)}
+    return sorted(rel for rel in found
+                  if rel.startswith("data/world/") and rel.endswith("_hand.json") or not rel.startswith(NOT_HAND + NO_ROOM_KEYS))
+
+
+def keys_in(value, stored, path=()):
+    if isinstance(value, dict):
+        for key, row in value.items():
+            if stored and path == ("rooms",):
+                yield key, path, row, True
+            else:
+                head = KEY_ENDS.split(key)[0]
+                if PREFIXED.match(key) or path and path[-1] in ROOM_HOLDERS and LIKE_A_KEY.match(head):
+                    yield key, path, row, False
+            yield from keys_in(row, stored, path + (key,))
+    elif isinstance(value, list):
+        for item in value:
+            if isinstance(item, (str, int)) and not isinstance(item, bool):
+                text = str(item)
+                if PREFIXED.match(text) or path and path[-1] in ROOM_HOLDERS and LIKE_A_KEY.match(text):
+                    yield text, path, value, False
+            else:
+                yield from keys_in(item, stored, path)
+    elif isinstance(value, str) and PREFIXED.match(value) or path and path[-1] in ROOM_HOLDERS and isinstance(value, str) and LIKE_A_KEY.match(value):
+        yield value, path, value, False
+
+
+def key_faults(layer, name, ids, resolve):
+    faults = []
+    for key, path, row, stored in keys_in(layer, name in overlay_defaults.DEFAULTS):
+        head = key if stored else KEY_ENDS.split(key)[0]
+        known = resolve(head) is not None or not stored and head.isdigit() and int(head) in ids
+        if not known:
+            faults.append("%s: '%s' is no room of data/map (%s): %s" % (name, key, "/".join(path) or "top", json.dumps(row, ensure_ascii=False)[:200]))
+    return faults
+
+
+def shipped_key_faults(ids, resolve, project=PROJECT):
+    faults = []
+    for rel in keyed_files(project):
+        path = os.path.join(project, rel)
+        with (gzip.open if rel.endswith(".gz") else open)(path, "rt", encoding="utf-8") as handle:
+            faults += key_faults(json.load(handle), rel, ids, resolve)
+    return faults
 
 
 def entry_error(group, key, patch, path):

@@ -10,10 +10,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.layout_py import overlay_check as oc
+from bake.inputs import room_reading
 from bake.layout_py import overlay_load
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import world
-from bake.shared import overlay_defaults  # noqa: E402
+from bake.shared import keys, overlay_defaults, paths  # noqa: E402
 from bake.side_pieces import side_kits  # noqa: E402
 
 PROP = next(iter(world.prop_rules()["kinds"]))
@@ -369,6 +370,27 @@ class Shipped(unittest.TestCase):
                 faults += [fault for key, row in rows.items() if (fault := oc.entry_error(group, key, row, path))]
         self.assertEqual(faults, [])
         self.assertGreater(read, 0)
+
+
+class RoomKeys(unittest.TestCase):
+
+    def faults(self, layer):
+        resolve = {"mume:7": 1, "mm:2": 2}.get
+        return [fault.split("'")[1] for fault in oc.key_faults(layer, overlay_defaults.HAND, {1, 2}, resolve)]
+
+    def test_a_key_that_names_no_room_is_told_with_its_row(self):
+        layer = {"rooms": {"mume:7": {}, "mm:2": {}, "mume:mume:7": {"note": "the row"}, "2": {}, "mmue:7": {}}}
+        self.assertEqual(self.faults(layer), ["mume:mume:7", "2", "mmue:7"])
+        self.assertIn("the row", oc.key_faults(layer, overlay_defaults.HAND, {1, 2}, {"mume:7": 1, "mm:2": 2}.get)[0])
+
+    def test_keys_are_found_inside_the_rows(self):
+        layer = {"spaces": {"s": {"rooms": ["mume:7", 2, "9", "mume:3c938016a8c6", "A Name"], "front": "mm:2 west",
+                                  "gate_rooms": {"MUME: 7": []}, "way": "9:up|2:down"}}}
+        self.assertEqual(self.faults(layer), ["9", "mume:3c938016a8c6", "MUME: 7"])
+
+    def test_every_room_key_of_the_shipped_data_names_a_room(self):
+        mm = room_reading.load(paths.seed_dir())
+        self.assertEqual(oc.shipped_key_faults(set(mm), keys.resolver(mm)), [])
 
 
 if __name__ == "__main__":
