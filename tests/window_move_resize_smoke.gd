@@ -133,3 +133,15 @@ func run() -> void:
 	hud.queue_free()
 	await settle()
 	end_test(1 if failed else 0)
+
+func key(code: Key) -> void:
+	var down := InputEventKey.new()
+	down.keycode = code
+	down.physical_keycode = code
+	down.pressed = true
+	Input.parse_input_event(down)
+	await settle(2)
+	var up: InputEventKey = down.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await settle(1)

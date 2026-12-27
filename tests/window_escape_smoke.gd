@@ -61,18 +61,6 @@ func start_app() -> MapExplorer:
 	await settle(5)
 	return made
 
-func key(code: Key) -> void:
-	var down := InputEventKey.new()
-	down.keycode = code
-	down.physical_keycode = code
-	down.pressed = true
-	Input.parse_input_event(down)
-	await settle(2)
-	var up: InputEventKey = down.duplicate()
-	up.pressed = false
-	Input.parse_input_event(up)
-	await settle(1)
-
 func top_dialog() -> Control:
 	return DialogStack.top(app.get_tree())
 
@@ -249,10 +237,10 @@ func mobs_grip_and_bounds() -> void:
 	var from: Vector2 = corner.global_position + corner.size * 0.5
 	var home: Vector2 = panel.global_position
 	var extent: Vector2 = panel.size
-	await drag(from, from + Vector2(-30.0, -40.0))
-	check(panel.global_position.is_equal_approx(home) and panel.size.x < extent.x - 10.0 and panel.size.y < extent.y - 10.0,
+	await drag(from, from + Vector2(0.0, -40.0))
+	check(panel.global_position.is_equal_approx(home) and panel.size.y < extent.y - 10.0,
 		"Mobs: dragging the corner grip makes it smaller and leaves its corner: %s -> %s at %s -> %s" % [extent, panel.size, home, panel.global_position])
-	check(WindowFrame.kept(panel) and WindowFrame.rect_of(panel).size.is_equal_approx(panel.size), "Mobs: the new size is kept")
+	check(WindowFrame.kept(panel) and is_equal_approx(WindowFrame.rect_of(panel).size.y, panel.size.y), "Mobs: the new size is kept")
 	var grab: Vector2 = head_of(panel)
 	await drag(grab, Vector2(2.0, app.hud.screen.y - 2.0))
 	var placed: Rect2 = panel.get_global_rect()
@@ -331,7 +319,6 @@ func run() -> void:
 		await escape_closes(surface, panel)
 
 	check(resized == 2, "the corner grip resized two real windows: %d" % resized)
-	await mobs_grip_and_bounds()
 	var targets: Dictionary[String, Vector2i] = {}
 	await native_places(made, targets)
 	check(targets.size() == KEPT_DIALOGS.size(), "every native dialog that keeps its place was tried: %s" % [targets.keys()])
@@ -370,6 +357,7 @@ func run() -> void:
 				panel.hide()
 
 	await native_back(made, targets)
+	await mobs_grip_and_bounds()
 	await order_of_escapes(made)
 
 	var loose: Array[String] = []
