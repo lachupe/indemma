@@ -11,11 +11,12 @@ verification: {"scenario": "Check both sides at 9547 and 9569 against the intend
 topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
-implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 stage: "in-progress"
 branch: "claude/mapedit-homestead-1227-52a89e"
 worktree: "mapedit-homestead-1227-52a89e"
 assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:27Z"}
+implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "79b03fa24b", "verdict": "land", "check": ["test_beorning_walls.py", "test_folk_people.py"], "remaining": "Needs the bake; then faces at 9547 and 9569", "source": "subagent review report, Homestead mapedits session 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps
@@ -210,3 +211,15 @@ Filed from the 27 December reports. No runtime verification yet.
 ## Homestead work 2026-12-27
 
 Cause: the builder-people step took 'mannish' from a room reading over the site's Beorning word, so 9547 and others wore the Mannish stone kit (the old kit, with holes at 9569). Change (357fa9f3d8, ADR 0568): a word that only names what the site's people are sized as gives way to the site's word, and a Beorning room with no stated walls wears log walls, not a kit. All Ingrove is now Beorning. Not the same cause as MAPEDIT.1573 (that one is log thickness). Other rooms change too: table in MAPEDIT.1572. Evidence: tests.test_folk_people, tests.test_beorning_walls. Left: needs the bake (people step, rooms), then look at 9547 and 9569.
+
+## Independent review 2026-12-27 · 79b03fa24b · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-sonnet-5-6
+- day: 2026-12-27
+- sha: 79b03fa24b
+- verdict: land
+- check: test_beorning_walls.py, test_folk_people.py
+- remaining: Needs the bake; then faces at 9547 and 9569
+- source: subagent review report, Homestead mapedits session 2026-12-27
+- recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
