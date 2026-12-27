@@ -4,11 +4,9 @@ extends Button
 const ROOM: float = SystemButtons.SIDE + HudStyle.GAP_ROW
 const WORDS: String = "Group"
 const ENTRY: StringName = &"toolbox.group"
-const REFRESH_SECONDS: float = 0.5
 
 var registry: MenuRegistry
 var key_of: Callable = Callable()
-var _since: float = 0.0
 
 func _init() -> void:
 	name = "GroupButton"
@@ -32,9 +30,3 @@ func refresh() -> void:
 
 func repaint() -> void:
 	SystemButtons.tint(self)
-
-func _process(delta: float) -> void:
-	_since += delta
-	if _since >= REFRESH_SECONDS:
-		_since = 0.0
-		refresh()

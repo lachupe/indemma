@@ -307,6 +307,8 @@ func _ready() -> void:
 	system.bind(menu.registry, hint_of)
 	toolbox.bind(menu.registry, hint_of)
 	group.group_button.bind(menu.registry, hint_of)
+	system.refreshed.connect(toolbox.refresh)
+	system.refreshed.connect(group.group_button.refresh)
 	menu.registry.developer_changed.connect(func(on: bool) -> void:
 		if console != null:
 			console.side_status.visible = on)

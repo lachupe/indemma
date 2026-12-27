@@ -648,7 +648,6 @@ func in_a_fight() -> void:
 		hud.layout()
 		hud.messages.add("Sam tells you 'hold the bridge'")
 		hud.system.refresh()
-		hud.toolbox.refresh()
 		await settle(3)
 		hud.status_corner.notices.clear_notices()
 		for effect: String in ["armour", "bless", "strength", "shield"]:
@@ -666,7 +665,6 @@ func in_a_fight() -> void:
 	hud.bindings.lay([own])
 	await settle(3)
 	hud.system.refresh()
-	hud.toolbox.refresh()
 	look(hud.hints)
 	var after: PackedStringArray = hud.hints.texts()
 	check(before != "Inventory" and "Alt+Y · Inventory" in after and not before in after,

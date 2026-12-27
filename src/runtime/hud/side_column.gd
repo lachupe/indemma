@@ -7,11 +7,9 @@ const GROUPS: Array[Array] = [
 	[["Track", &"toolbox.track"], ["Locate", &"toolbox.locate"], ["Scout", &"toolbox.scout"]],
 ]
 const NAMES: Dictionary[String, String] = {"News": "News & Help"}
-const REFRESH_SECONDS: float = 0.5
 
 var registry: MenuRegistry
 var key_of: Callable = Callable()
-var _since: float = 0.0
 var _entries: Array[Array] = []
 
 func _init() -> void:
@@ -21,9 +19,8 @@ func _init() -> void:
 	add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	for index: int in range(GROUPS.size() - 1, -1, -1):
 		if index < GROUPS.size() - 1:
-			var divider := HSeparator.new()
+			var divider := HudStyle.rule()
 			divider.name = "Divider%d" % (index + 1)
-			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(divider)
 		for pair: Array in GROUPS[index]:
 			add_child(_button(str(pair[0]), pair[1]))
@@ -74,9 +71,3 @@ func repaint() -> void:
 		var badge := button.get_node_or_null("Badge") as SystemButtons.BadgeOverlay
 		if badge != null and badge.count > 0:
 			badge.queue_redraw()
-
-func _process(delta: float) -> void:
-	_since += delta
-	if _since >= REFRESH_SECONDS:
-		_since = 0.0
-		refresh()

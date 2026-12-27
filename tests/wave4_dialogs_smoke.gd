@@ -590,7 +590,7 @@ func check_window_link() -> void:
 
 func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	var toolbox: SideColumn = app.hud.toolbox
-	toolbox.refresh()
+	app.hud.system.refresh()
 	var journal: ImportantLog = app.readers.important_log
 	var replies: Dictionary[String, String] = {
 		"who": "Players\n-------\n      Alder the Wanderer\n\n1 ally on.",

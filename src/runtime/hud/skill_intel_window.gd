@@ -107,7 +107,7 @@ func _init() -> void:
 	frame.add_child(tabs_row)
 	for group: String in TAB_GROUPS:
 		if tabs_row.get_child_count() > 0:
-			var divider := VSeparator.new()
+			var divider := HudStyle.rule(true)
 			divider.name = "TabDivider%d" % tabs_row.get_child_count()
 			tabs_row.add_child(divider)
 		for tab: String in group.split(" "):

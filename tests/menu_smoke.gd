@@ -713,7 +713,7 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(runs(registry, &"game.characters", func() -> void: (hud.system.get_node("Account") as Button).pressed.emit()), "Account is Characters…")
 	check(runs(registry, &"character.skills", func() -> void: (hud.system.get_node("Skills") as Button).pressed.emit()),
 		"Skills and spells has its system button")
-	hud.toolbox.refresh()
+	hud.system.refresh()
 	for group: Array in SideColumn.GROUPS:
 		for pair: Array in group:
 			var tool: Button = hud.toolbox.button_of(pair[1])

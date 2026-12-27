@@ -1,6 +1,8 @@
 class_name SystemButtons
 extends HBoxContainer
 
+signal refreshed
+
 const ENTRIES: Array = [
 	["Account", &"game.characters"],
 	["Profile", &"game.profile"],
@@ -132,6 +134,7 @@ func refresh() -> void:
 		var button: Button = pair[0]
 		var entry: MenuRegistry.Entry = registry.find(pair[1]) if registry != null else null
 		refresh_button(button, entry, str(button.name), key_for(entry))
+	refreshed.emit()
 
 static func refresh_button(button: Button, entry: MenuRegistry.Entry, words: String, key: String) -> void:
 	button.disabled = entry == null or not entry.is_enabled()
