@@ -615,6 +615,14 @@ def seat_way(world, e, frame_rooms):
     return sp.leaf_way(world, e) and way_left(e, frame_rooms) != RING_HELD
 
 
+def hill_front(here, e):
+    portal = e.get("portal") or {}
+    if "hill_flank" not in portal or portal.get("face") != "a" or not e.get("across"):
+        return e
+    p, q = pw.corners_of(here[e["a"]], e["dir_a"])
+    return dict(e, stretch=[[a + t * (b - a) for a, b in zip(p, q)] for t in portal["hill_flank"]])
+
+
 def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None):
     """One deck of one storey of a frame (storey_decks(): rooms stacked in one cell a wall's height apart each have their own sides, laid on their own
     floor): compose and lay its course sides and its kit walls. None where it has neither, else the side_pieces result, its
@@ -638,9 +646,11 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         return None
     seen, chosen, course, kit, client, ways, planks = set(), [], set(), set(), set(), set(), {}
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
+    remaining = rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city)
+    own = [hill_front(here, e) for e in own]
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]
     world["storey_edges"] = own
-    for e in own + rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city):
+    for e in own + remaining:
         if e["key"] in seen or edge_deck(here, e) != deck:
             continue
         seen.add(e["key"])

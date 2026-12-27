@@ -10532,6 +10532,7 @@
     "bake/layout_py/space_elevation.py:apply_hillsides",
     "bake/layout_py/terrain_facts.py:land_edge",
     "bake/layout_py/town_hill.py",
+    "bake/layout_rooms/layout_emit.py:portal_view",
     "bake/layout_rooms/layout_emit.py:steps_of",
     "bake/side_pieces/frame_hill.py:lay",
     "bake/side_pieces/frame_land.py:make",
@@ -11680,8 +11681,28 @@
    "state": "open"
   },
   {
+   "id": "way.hill_flank",
+   "sees": "a door-only front beside an up or down path crossing a town hillside stands on the left as one faces the door. A shared line wide enough for a four metre path and two six metre fronts keeps the middle open. Each exterior door and its wall stand on their own flank. Return doors inside the homes keep their own sides.",
+   "stage": "4 edges",
+   "owner": "bake/edges/portals.py:hill_flank",
+   "record": "data/world/edges.json.gz#edges[].portal.hill_flank as fractions of the outside side, west to east or south to north. layout_emit.portal_view names the room across the sloping path in hill_across.",
+   "readers": [
+    "bake/edges/way_sides.py:front_along",
+    "bake/side_pieces/side_frames.py:hill_front"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_hill_doors.py",
+    "tests/test_way_window_gates.py"
+   ],
+   "drawn_check": "tests/test_hill_doors.py verifies the gated sides and clear walking space. Inspect the climb from each side with both doors shut. Both gates must match their windows and neither may close the path.",
+   "ticket": "MAPEDIT.1568",
+   "state": "settled"
+  },
+  {
    "id": "way.window_at",
-   "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), that face keeps the hand's place (said in world units, written in the room's own: divided by the side's length) and the way's other face takes the opening; else the opening is the middle of the stretch two touching rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, across a gap, or apart), the middle of the room's own side, where the side stage draws each room's own opening (tests/test_way_window_gates.py); given as [east, north] from the room's middle, a whole side 16 long whatever the room's size (FIX.1719)",
+   "sees": "where on a room's side a way's window stands: at the middle of the outside door's assigned stretch beside a hillside crossing (way.hill_flank), else where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), that face keeps the hand's place (said in world units, written in the room's own: divided by the side's length) and the way's other face takes the opening; else the opening is the middle of the stretch two touching rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, across a gap, or apart), the middle of the room's own side, where the side stage draws each room's own opening (tests/test_way_window_gates.py); given as [east, north] from the room's middle, a whole side 16 long whatever the room's size (FIX.1719)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:face_of",
    "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, WaySides.face_of(); carried into data/world/ways.json.gz#sides); a way that touches a cave shell room crosses its side at ONE place, read from these faces by bake/cave_shell/rooms.py:set_crossings (the built room's face where one of the two rooms is built, else, where the two faces of a row stand apart, the face nearer the middle of the side the rooms share; held off the ends of that side), and bake/ways/way_records.py:set_shell_crossings moves the other face's window along its side onto it after the shell step (a reconciliation of two faces of one way, not a second place: gone once face_of() sets both faces of a row at one plan point)",

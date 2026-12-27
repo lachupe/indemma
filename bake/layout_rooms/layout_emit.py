@@ -187,6 +187,12 @@ def portal_view(layout, found):
               "model": str(found.get("model", "")), "by": str(found.get("by", "")), "into": entered_space(layout, into)}
     if "hand_front" in found:
         portal["hand_front"] = found["hand_front"]
+    elif found.get("front") and portal["look"] == "door" and portal["into"]["footprint_by"] == "none" and portal["dir"] in SIDES:
+        rid, side = found["room"], SIDES.index(portal["dir"])
+        across = [far for direction in VERTICAL for far in ml.of_room(layout, rid, direction)
+                  if far in ml.beside(layout, rid, side) and (town_hill.stands(layout, rid) or town_hill.stands(layout, far))]
+        if len(across) == 1:
+            portal["hill_across"] = across[0]
     return portal
 
 
