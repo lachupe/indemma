@@ -197,6 +197,20 @@ func run() -> void:
 		check(window.surround_storey(id) == street, "From open river water the town retains the same height")
 	check(window.surround_storey("t-C") == river and window.surround_storey("t-P") == river,
 		"The cellar and isolated pond keep their lower cut")
+	var original_river := TypedRead.dict(storeys, str(river))
+	storeys[str(river)] = {"b": river, "k": []}
+	check(window.surround_storey("t-N1") == river, "Without a bank or hillside the town uses its lower cut")
+	var entry := TypedRead.dict(layout.space(town), "entry")
+	entry["hillside"] = {"storey": street, "rooms": ["t-S1"]}
+	check(window.surround_storey("t-N1") == street and window.surround_storey("t-S1") == street,
+		"The whole hillside stays up from both the ordinary street and the sloping lane")
+	check(window.floor_storey("t-N1") == river and window.surround_storey("t-C") == river,
+		"The lower town stays in view and the cellar keeps its cut")
+	storeys[str(street)] = {"b": river - 1}
+	entry["hillside"] = {"storey": river, "rooms": ["t-S1"]}
+	check(window.surround_storey("t-S1") == river, "A high approach keeps the hillside between it and the lower town")
+	entry.erase("hillside")
+	storeys[str(river)] = original_river
 	storeys[str(street)] = original_street
 	map.set_meta(FrameLandFile.HELD, original)
 
