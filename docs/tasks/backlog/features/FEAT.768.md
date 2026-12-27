@@ -12,11 +12,12 @@ verification: {"scenario": "census before and after over the baked world: nobody
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke, fight_wells_smoke"
-implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
 stage: "in-progress"
 branch: "feat/768-measured-areas-1226"
 worktree: "mume3d-combat768"
 assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat768", "branch": "feat/768-measured-areas-1226", "started": "2026-12-26T08:19:05Z"}
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+review: {"reviewer": "a53e71356b3024e61", "day": "2026-12-27", "sha": "65116e9476f5", "verdict": "land", "check": ["bridge_deck_crowd_smoke", "crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-768-cure.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 ---
 
 # FEAT.768 — Every outdoor land room gets a measured floor for people
@@ -75,3 +76,13 @@ Measuring built at e8e1ce5f5f (bake/people_floor.py, tests/test_people_floor.py,
 ## Note 2026-12-27
 
 12-27: landed afe17b05de, but the game never used the record: PeopleFloor asked the built view for the map, which end_build() drops. Cure on fix/768-floor-on-the-view-1227 @ 65116e9476, game only, no bake; checked on six real rooms (bridge_deck_crowd_smoke survey_floor) and by pictures.
+
+## Independent review 2026-12-27 · 65116e9476f5 · a53e71356b3024e61
+
+- reviewer: a53e71356b3024e61
+- day: 2026-12-27
+- sha: 65116e9476f5
+- verdict: land
+- check: bridge_deck_crowd_smoke, crowd_smoke
+- source: storage/topics/crowd-review-1224/review-768-cure.md
+- recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
