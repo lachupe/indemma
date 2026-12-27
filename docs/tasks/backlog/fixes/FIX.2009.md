@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "cliff_face_smoke passes on the landed tree"}
+topic_plan: "self"
+fast_check: "tests/cliff_face_smoke.gd"
+deep_check: "tests/cliff_face_smoke.gd"
 ---
 
 # FIX.2009 — cliff_face_smoke red on main: two rooms build different cliffs for one shared face
