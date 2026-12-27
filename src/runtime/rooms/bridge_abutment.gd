@@ -32,11 +32,12 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holder: Node = view.get_node_or_null("Props/bridge")
 	if holder != null:
 		look = str(holder.get_meta("appearance", ""))
-	var stone: Material = Palette.shade(null, colour_for(look), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
+	var natural: bool = look.begins_with("natural") or look.contains("log") or look.contains("trunk")
+	var stone: Material = LandRock.skin_of(LandRock.at(catalogue, view)) if natural \
+		else Palette.shade(null, colour_for(look), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var any: bool = false
-	var natural: bool = look.begins_with("natural") or look.contains("log") or look.contains("trunk")
 	if natural:
 		tool.set_smooth_group(-1)
 	for side: int in range(4):

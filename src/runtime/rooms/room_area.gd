@@ -45,7 +45,7 @@ static func hold_in(view: MapRoomView, point: Vector3) -> Vector3:
 	if view == null or not view.is_inside_tree():
 		return point
 	var local: Vector3 = view.to_local(point)
-	var held: Vector3 = of(view).clamp_in(local, HOLD_MARGIN)
+	var held: Vector3 = PeopleFloor.hold(view, of(view).clamp_in(local, HOLD_MARGIN), HOLD_MARGIN)
 	return point if held.is_equal_approx(local) else view.to_global(Vector3(held.x, local.y, held.z))
 
 const OFF_FLOOR: float = 1.5

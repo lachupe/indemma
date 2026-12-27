@@ -126,6 +126,8 @@ func _input(event: InputEvent) -> void:
 ## A key press in one context through KeyPresses: what it runs run, and true when the context took it (the GUI then
 ## never sees it). `guarded`: a play key off the pad, whose press waits while a window shades the world (may_press()).
 func press_in(key: InputEventKey, context: String, guarded: bool = false) -> bool:
+	if not answers_before_play(bindings().command_for(context, key), context):
+		return false
 	var result: Dictionary = presses_of().press(key, context, keyboard_owner())
 	var runs: Array = result["run"]
 	for entry: Dictionary in runs:
@@ -136,6 +138,24 @@ func press_in(key: InputEventKey, context: String, guarded: bool = false) -> boo
 	if taken:
 		ports.ui.viewport().set_input_as_handled()
 	return taken
+
+func before_play() -> bool:
+	return ports.ui.hud != null and ports.ui.hud.gate != null and not ports.ui.hud.gate.in_game
+
+## Whether a key's command runs before a character is in. A global key of the client's own does (the keys window), one
+## that sends to the game does not; in the terminal login the command line's own keys do.
+func answers_before_play(command: String, context: String) -> bool:
+	if not before_play() or not context in [InputBindings.PLAY, InputBindings.GLOBAL]:
+		return true
+	# No command at the press: the key may still act when it is let go, or together with another one.
+	if command.is_empty():
+		return false
+	if context == InputBindings.GLOBAL:
+		return command.strip_edges().begins_with("#")
+	if bindings().group(command) in ANSWER_BEFORE_PLAY:
+		return true
+	var said: String = InputBindings.normal(command)
+	return ports.ui.hud.gate.terminal_login and (said == COMMAND_LINE or InputBindings.first_word(said) in LINE_COMMANDS)
 
 ## Runs what KeyPresses said, in order.
 func run_presses(runs: Array[Dictionary]) -> void:
@@ -447,6 +467,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# is being typed into.
 	press_in(key, InputBindings.PLAY, true)
 
+const ANSWER_BEFORE_PLAY: Array[String] = ["Sound", "Developer", "Project"]
+const COMMAND_LINE: String = "#window line"
+const LINE_COMMANDS: Array[String] = ["#edit", "#complete"]
 const ALWAYS_ANSWER: Array[String] = ["Moving", "Camera", "Windows", "Text", "Sound", "Rules", "Developer", "Project"]
 
 func may_press(command: String, key: InputEventKey) -> bool:

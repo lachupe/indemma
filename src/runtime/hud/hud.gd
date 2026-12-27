@@ -120,6 +120,7 @@ var pk_pill: PkPill = null
 var map_row := HBoxContainer.new()
 var map_tools := PanelContainer.new()
 var variables := VariablesLine.new()
+var gauges := GaugesRow.new()
 var mode_row: ModeBadges
 var comms_drawer: Control = null
 var skill_intel: SkillIntelWindow = null
@@ -277,8 +278,9 @@ func _ready() -> void:
 	grounds.hud = self
 	for control: Control in [grounds, marker, info, frame, group, messages, bars, crosshair, status_corner, highlight_notice]:
 		base.add_child(control)
-	status_corner.hold(system, mode_row, stats, variables, effects, modes, notices)
+	status_corner.hold(system, mode_row, stats, variables, effects, modes, notices, gauges)
 	variables.visibility_changed.connect(queue_layout)
+	gauges.changed.connect(queue_layout)
 	mount(doors, Mount.OVERLAY, doors.hide)
 	doors.visibility_changed.connect(place_door_actions)
 	doors.minimum_size_changed.connect(place_door_actions)
@@ -715,9 +717,12 @@ func fight_keys() -> FightKeys:
 func notice() -> ActionNotice:
 	return singleton(ActionNotice, Mount.BASE) as ActionNotice
 
-func show_status(words: String, _colour: String) -> void:
-	if not words.is_empty():
-		notice().say(words, ActionNotice.STATUS_SECONDS, HudStyle.ink(null, &"text"), true)
+func show_status(words: String, colour: String, bold: bool = false) -> void:
+	if words.is_empty():
+		notice().say("", ActionNotice.STATUS_SECONDS, HudStyle.ink(null, &"text"), true, false)
+		return
+	var tint: Color = HudStyle.told(colour, HudStyle.ink(null, &"text")) if not colour.is_empty() else HudStyle.ink(null, &"text")
+	notice().say(words, ActionNotice.STATUS_SECONDS, tint, true, bold)
 
 func group_calls() -> GroupCalls:
 	return singleton(GroupCalls, Mount.BASE) as GroupCalls
@@ -1049,8 +1054,11 @@ func place_text_overlays(log_right: float, corner_width: float, corner_left: flo
 		comms_drawer.position = Vector2(roundf(right_edge - drawer_w), roundf(bottom_edge - drawer_h))
 		comms_drawer.size = Vector2(roundf(drawer_w), roundf(drawer_h))
 	if is_instance_valid(track_pill) and track_pill.visible:
+		var pill_cap: float = minf(maxf(corner_left - log_right - 2.0 * MARGIN, 320.0), 620.0)
+		if track_pill.has_method("fit_width"):
+			track_pill.call("fit_width", pill_cap)
 		var pill_min: Vector2 = track_pill.get_combined_minimum_size()
-		var pill_w: float = minf(pill_min.x, 480.0)
+		var pill_w: float = minf(pill_min.x, pill_cap)
 		var pill_h: float = pill_min.y
 		var pill_x: float = clampf(screen.x * 0.5 - pill_w * 0.5, log_right + MARGIN, maxf(log_right + MARGIN, corner_left - MARGIN - pill_w))
 		track_pill.position = Vector2(roundf(pill_x), roundf(pill_bottom - pill_h))

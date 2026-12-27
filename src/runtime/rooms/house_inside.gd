@@ -107,6 +107,13 @@ static func footing_mesh(edge: PackedVector3Array) -> ArrayMesh:
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
+static func warm_drawn() -> Array[Dictionary]:
+	var edge := PackedVector3Array([Vector3.UP, Vector3.UP + Vector3.RIGHT, Vector3.UP + Vector3.BACK])
+	var footing := MeshInstance3D.new()
+	footing.mesh = footing_mesh(edge)
+	footing.material_override = BarrierRocks.material()
+	return [{"piece": footing}]
+
 static func floor_mesh(hole: Rect2) -> ArrayMesh:
 	var whole := Rect2(-Grid.SIZE / 2.0, -Grid.SIZE / 2.0, Grid.SIZE, Grid.SIZE)
 	var parts: Array[Rect2] = [whole]

@@ -17,10 +17,12 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.planes import building_fronts as bf  # noqa: E402
 from bake.inputs import folk  # noqa: E402
-from bake.planes import mouth_land as ml  # noqa: E402
+from bake.layout_py import overlay_check
+from bake.planes import building_fronts as bf  # noqa: E402
+from bake.planes import front_rules
 from bake.planes import house_faults as hf  # noqa: E402
+from bake.planes import mouth_land as ml  # noqa: E402
 from bake.shared.grid import east_cells, north_cells  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
@@ -141,14 +143,14 @@ class Fronts(unittest.TestCase):
         # door's recess cut into it was refused as "a cliff of its own" (38.9 down) and the door stood free on the path. The face was there
         # before the cut: the recess is laid, its floor at the room's
         mountain = lambda ex, ny: np.where(ex > 5.5, 15.0 + 36.0 + (ex - 5.5) * 16.0 * 0.5, 15.0)
-        _b, new, row, laid, out, along = lay("e", mountain, piece=bf.ROCK_DOOR, hand={"width": 4.5, "depth": 4.0}, set_into="cliff")
+        _b, new, row, laid, out, along = lay("e", mountain, piece=front_rules.ROCK_DOOR, hand={"width": 4.5, "depth": 4.0}, set_into="cliff")
         self.assertNotIn("unlaid", row, row)
         self.assertTrue(np.allclose(new[bf.rect(out, along, 0.0, row["width"], row["depth"])], 15.0, atol=1e-3))
         self.assertGreater(row["face"], 36.0, "the row says the face it was cut into")
         # --verify holds the laid land to the same rule (verify.mouth_rims(), E21): green with the row's face, red without it
         from bake.tools import verify
         runs = " ".join("%d:%d-%d" % (j, i, i + 1) for j, i in zip(*np.nonzero(laid)))
-        doc = {"laid": {"100:east": runs}, "buildings": {"100:east": {"piece": bf.ROCK_DOOR, "set_into": "cliff", "face": row["face"]}}}
+        doc = {"laid": {"100:east": runs}, "buildings": {"100:east": {"piece": front_rules.ROCK_DOOR, "set_into": "cliff", "face": row["face"]}}}
         self.assertEqual(verify.mouth_rims([], doc, new, None), [])
         doc["buildings"]["100:east"].pop("face")
         self.assertEqual(len(verify.mouth_rims([], doc, new, None)), 1, "without the face it was cut into, E21 stays strict")
@@ -156,7 +158,7 @@ class Fronts(unittest.TestCase):
         self.assertEqual(bf.rim_of("cliff", 0.0), bf.rim_of("cliff"))
         self.assertEqual(bf.rim_of("", 40.0), bf_rim_most())
         flat = lambda ex, ny: np.full(ex.shape, 15.0)
-        _b, new, row, _laid, _o, _a = lay("e", flat, piece=bf.ROCK_DOOR, hand={"width": 4.5, "depth": 4.0}, set_into="cliff")
+        _b, new, row, _laid, _o, _a = lay("e", flat, piece=front_rules.ROCK_DOOR, hand={"width": 4.5, "depth": 4.0}, set_into="cliff")
         self.assertIsNone(row, "no rock at the door: nothing is cut (the game's ladder takes it from there)")
 
     def test_a_door_in_the_rock_slides_to_a_free_spot_at_the_floor_or_is_unlaid_by_the_land(self):
@@ -164,14 +166,14 @@ class Fronts(unittest.TestCase):
         mountain = lambda ex, ny: np.where(ex > 5.5, 15.0 + 20.0, 15.0)
         walk = lambda ex, ny: (np.abs(ny - 5.0) < 0.2) & (ex > 5.0)       # another's walk at the doorway
         hand = {"width": 4.5, "depth": 4.0}
-        _b, new, row, _laid, out, along = lay("e", mountain, held_at=walk, piece=bf.ROCK_DOOR, hand=hand, set_into="cliff")
+        _b, new, row, _laid, out, along = lay("e", mountain, held_at=walk, piece=front_rules.ROCK_DOOR, hand=hand, set_into="cliff")
         self.assertNotIn("unlaid", row, row)
         self.assertNotEqual(row.get("slid", 0.0), 0.0, "the doorway's own spot is held: the door slid")
         at = row["along"]
         self.assertTrue(np.allclose(new[bf.rect(out, along, at, row["width"], row["depth"])], 15.0, atol=1e-3), "threshold at the floor")
         # nothing free along the whole side: unlaid, the land draws the way, never a seat on the held land
         everywhere = lambda ex, ny: np.ones(ex.shape, bool) & (ex > 5.0)
-        _b, new, row, laid, _o, _a = lay("e", mountain, held_at=everywhere, piece=bf.ROCK_DOOR, hand=hand, set_into="cliff")
+        _b, new, row, laid, _o, _a = lay("e", mountain, held_at=everywhere, piece=front_rules.ROCK_DOOR, hand=hand, set_into="cliff")
         self.assertIsNone(laid)
         self.assertIn("land draws the way", row["unlaid"])
         self.assertTrue(row["by_land"])
@@ -362,7 +364,7 @@ class Fronts(unittest.TestCase):
             air = bf.box_air(new if new is not None else before.astype(float), out, along - row.get("along", 0.0), 15.0, row["depth"], row["width"])
             self.assertLessEqual(air, bf.AIR_KEEP + 1e-6, "drop %.2f: %s" % (drop, row))
         _b, _n, row, _l, _o, _a = lay("e", lambda ex, ny: np.where((ex - 5.5) * 16.0 > 6.0, 15.0 - 1.15, 15.0), lambda ex, ny: (ex - 5.5) * 16.0 > 6.0, piece="hut")
-        self.assertLess(row["depth"], bf.SIZES["hut"][1], "0.57 of air under the full hut is not kept: a smaller share stands")
+        self.assertLess(row["depth"], front_rules.SIZES["hut"][1], "0.57 of air under the full hut is not kept: a smaller share stands")
 
     def test_a_plates_wandering_point_does_not_move_the_rooms_middle(self):
         # 15687's plate point stood 5/16 cell north of its room's middle: the half-cell snap took the half cell north of it, 8 units along the
@@ -440,17 +442,17 @@ class Fronts(unittest.TestCase):
                   "portal": {"face": "a", "look": "model", "piece": "town", "by": "front", "model": "res://x.glb"}},
                  {"key": "7:west|8:east", "a": "7", "b": "8", "dir_a": "west", "dir_b": "east", "way_kind": "portal",
                   "portal": {"face": "a", "look": "model", "piece": "gate", "by": "hand"}}]
-        got = [(f["room"], f["side"], f["piece"]) for f in bf.fronts_of(edges)]
+        got = [(f["room"], f["side"], f["piece"]) for f in front_rules.fronts_of(edges)]
         self.assertEqual(got, [("1", "e", "tower"), ("5", "w", "town")])
 
     def test_a_gated_front_is_no_side_model_to_beyond_and_keeps_its_hand_model(self):
         edge = {"key": "1:south|2:north", "a": "1", "b": "2", "dir_a": "south", "dir_b": "north", "way_kind": "portal",
                 "portal": {"face": "a", "look": "model", "piece": "house", "by": "hand", "model": "res://x.glb", "gated": True}}
         plain = {**edge, "portal": {**edge["portal"], "gated": False}}
-        self.assertIsNone(bf.beyond(edge, "1"))
-        self.assertTrue(bf.fronts_of([edge])[0]["gated"])
-        self.assertIsNotNone(bf.beyond(plain, "1"))
-        self.assertNotIn("gated", bf.fronts_of([plain])[0])
+        self.assertIsNone(front_rules.beyond(edge, "1"))
+        self.assertTrue(front_rules.fronts_of([edge])[0]["gated"])
+        self.assertIsNotNone(front_rules.beyond(plain, "1"))
+        self.assertNotIn("gated", front_rules.fronts_of([plain])[0])
 
     def test_a_gated_house_stands_behind_the_gap_of_a_course_gate_never_on_the_fence_line(self):
         _l, _n, plain, _laid, _o, _a = lay("s", piece="house")
@@ -462,18 +464,18 @@ class Fronts(unittest.TestCase):
         for face, room, side in (("a", "1", "n"), ("b", "2", "s")):
             edge = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "door",
                     "door": {"face": face, "look": "rockdoor", "size": 1.0}}
-            front = bf.fronts_of([edge])[0]
-            self.assertEqual((front["room"], front["side"], front["piece"]), (room, side, bf.ROCK_DOOR))
-            self.assertTrue(bf.rock_laid(edge, {(room, side): {(0, 0)}}))
-            self.assertFalse(bf.rock_laid(edge, {("2" if room == "1" else "1", side): {(0, 0)}}))
+            front = front_rules.fronts_of([edge])[0]
+            self.assertEqual((front["room"], front["side"], front["piece"]), (room, side, front_rules.ROCK_DOOR))
+            self.assertTrue(front_rules.rock_laid(edge, {(room, side): {(0, 0)}}))
+            self.assertFalse(front_rules.rock_laid(edge, {("2" if room == "1" else "1", side): {(0, 0)}}))
 
     def test_a_hand_size_and_place_reach_the_drawn_front(self):
         # MAPEDIT.623: the hand's smaller tower, moved, never showed; every front the bake draws takes the hand's size and `along`
         edges = [{"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
                   "portal": {"face": "a", "look": "model", "piece": "dark_tower", "by": "front",
                              "hand_front": {"along": 2.0, "width": 5.0, "depth": 6.0}}}]
-        m = bf.fronts_of(edges)[0]
-        self.assertEqual(bf.size_of(m), (5.0, 6.0))
+        m = front_rules.fronts_of(edges)[0]
+        self.assertEqual(front_rules.size_of(m), (5.0, 6.0))
         for letter in "nsew":
             _b, _new, row, _laid, out, along = lay(letter, piece="dark_tower", hand=dict(m["hand"]))
             self.assertNotIn("inside", row, letter)
@@ -516,11 +518,12 @@ class Fronts(unittest.TestCase):
         self.assertEqual(bf.along_of(dict(m, lean=1, hand={"along": -2.0}), 8.0, 10.0), -2.0, "a hand's along wins")
 
     def test_no_front_takes_its_kinds_size_past_the_hand(self):
-        # the old way (a front sized by SIZES alone, the hand's size dropped) is gone: only size_of() reads SIZES
-        with open(os.path.join(ROOT, "bake", "planes", "building_fronts.py"), encoding="utf-8") as f:
-            text = f.read()
-        self.assertEqual(text.count("SIZES[m["), 0)
-        self.assertEqual(text.count("SIZES["), 1)
+        hand = {"width": 5.0, "depth": 6.0}
+        for piece in front_rules.PIECES:
+            front = {"piece": piece, "size": (7.0, 4.0), "hand": hand}
+            self.assertEqual(front_rules.size_of(front), (5.0, 6.0), piece)
+            _, _, row, _, _, _ = lay(piece=piece, hand=hand)
+            self.assertEqual((row["width"], row["depth"]), (5.0, 6.0), piece)
 
 
 OVER_LINE = types.MappingProxyType({"width": 8.0, "depth": 10.0, "over_line": 4.0})
@@ -585,7 +588,7 @@ class OverTheLine(unittest.TestCase):
         self.assertTrue((fine[under] == 15.0).all(), row)
 
     def test_the_line_is_a_hand_key_and_no_house_stands_wholly_behind_it(self):
-        self.assertIn("over_line", bf.HAND_KEYS)
+        self.assertIn("over_line", front_rules.HAND_KEYS)
         with self.assertRaises(ValueError):
             lay("e", piece="house", hand=dict(OVER_LINE, over_line=10.0), on_water=True)
 
@@ -661,7 +664,7 @@ class NeverDropped(unittest.TestCase):
     def test_a_hands_drop_reaches_the_row(self):
         e = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
              "portal": {"face": "a", "look": "model", "piece": "house", "by": "hand", "hand_front": {"drop": "the user: no house here"}}}
-        self.assertEqual(bf.fronts_of([e])[0]["hand"]["drop"], "the user: no house here")
+        self.assertEqual(front_rules.fronts_of([e])[0]["hand"]["drop"], "the user: no house here")
 
 
 class ModelFit(unittest.TestCase):
@@ -687,15 +690,15 @@ class ModelFit(unittest.TestCase):
         fronts.append({"key": "e", "room": "5", "piece": "house", "model_file": "res://hole.glb", "hand": {"width": 10.0, "depth": 8.0}})
         fronts.append({"key": "f", "room": "6", "piece": "house", "model_file": bf.model_doors.SHELLS + "tower.json", "hand": {"width": 10.0, "depth": 8.0}})
         out = bf.fit_models(fronts, caps={"space:grown": None}, measure=lambda path: (5.0, 4.0, 2.0), smials={"res://hole.glb"})
-        self.assertEqual(bf.size_of(out[0]), (10.0, 4.0))
+        self.assertEqual(front_rules.size_of(out[0]), (10.0, 4.0))
         for kept in out[1:]:
-            self.assertEqual(bf.size_of(kept), (10.0, 8.0), kept["key"])
+            self.assertEqual(front_rules.size_of(kept), (10.0, 8.0), kept["key"])
 
     def test_a_place_built_as_a_plan_is_levelled_under_that_plans_own_box(self):
         fronts = [{"key": "a", "room": "1", "piece": "house", "space": "space:plan", "hand": {"width": 10.0, "depth": 4.0, "along": 1.0}},
                   {"key": "b", "room": "2", "piece": "tower", "space": "space:other", "hand": {"width": 10.0, "depth": 8.0}}]
         out = bf.fit_models(fronts, caps={}, smials=(), plans={"space:plan": (7.0, 7.5)})
-        self.assertEqual([bf.size_of(front) for front in out], [(7.0, 7.5), (10.0, 8.0)])
+        self.assertEqual([front_rules.size_of(front) for front in out], [(7.0, 7.5), (10.0, 8.0)])
         self.assertEqual(out[0]["hand"]["along"], 1.0)
         self.assertTrue(all(min(box) > 0.0 for box in bf.plan_boxes().values()))
 
@@ -703,9 +706,9 @@ class ModelFit(unittest.TestCase):
         e = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
              "portal": {"face": "a", "look": "model", "piece": "house", "by": "front", "model": "res://m.glb", "space": "space:s",
                         "hand_front": {"width": 10.0, "depth": 8.0}}}
-        self.assertEqual(bf.fronts_of([e])[0]["model_file"], "res://m.glb")
+        self.assertEqual(front_rules.fronts_of([e])[0]["model_file"], "res://m.glb")
         e["portal"]["model"] = "built"
-        self.assertNotIn("model_file", bf.fronts_of([e])[0])
+        self.assertNotIn("model_file", front_rules.fronts_of([e])[0])
 
 
 class OverHouses(unittest.TestCase):
@@ -1001,7 +1004,7 @@ class Outside(unittest.TestCase):
         row = self.lay_all([front], fine.copy(), [("200", core)])[0]
         self.assertIn("footprint", row)
         self.assertNotIn("inside", row)
-        self.assertEqual((row["width"], row["depth"]), bf.SIZES["house"], "the full house, out on the neighbour's strip")
+        self.assertEqual((row["width"], row["depth"]), front_rules.SIZES["house"], "the full house, out on the neighbour's strip")
         # the neighbour's core 4 units past the line: no house fits outside; inside against the wall (the last resort)
         near = _core((ex > 5.5 + 4.0 / 16.0) & (ex < 6.4) & (np.abs(ny - 5.0) < 0.6))
         row = self.lay_all([front], fine.copy(), [("200", near)])[0]
@@ -1041,9 +1044,9 @@ class Outside(unittest.TestCase):
         from bake.planes import house_faults
         self.assertTrue(house_faults.drawn(by_key["100:n|2:x"]))
         portal = {"space": "s:h", "piece": "house", "model": "res://m.glb"}
-        self.assertEqual(bf.hand_model_of(portal), "res://m.glb")
-        self.assertEqual(bf.hand_model_of(dict(portal, piece=bf.CITY)), "", "a city's gate pick is no way's own model")
-        self.assertEqual(bf.hand_model_of(dict(portal, model=bf.overlay_check.MODEL_BUILT)), "")
+        self.assertEqual(front_rules.hand_model_of(portal), "res://m.glb")
+        self.assertEqual(front_rules.hand_model_of(dict(portal, piece=front_rules.CITY)), "", "a city's gate pick is no way's own model")
+        self.assertEqual(front_rules.hand_model_of(dict(portal, model=overlay_check.MODEL_BUILT)), "")
         edges = [{"way_kind": "portal", "a": "100", "dir_a": "North", "portal": dict(portal, face="a")},
                  {"way_kind": "portal", "a": "100", "dir_a": "East", "portal": {"space": "s:h", "piece": "house", "model": "", "face": "a"}}]
         houses = house_faults.front_spaces(edges)
@@ -1082,7 +1085,7 @@ class Outside(unittest.TestCase):
         land = fine.copy()
         row = self.lay_all([front], land, doors=[(("300", "w"), win, threshold, "s:h")], plates={"100": PLATE, "300": other})[0]
         self.assertIn("footprint", row)
-        self.assertEqual((row["width"], row["depth"], row["along"]), bf.SIZES["house"] + (0.0,), "full size, at the doorway")
+        self.assertEqual((row["width"], row["depth"], row["along"]), front_rules.SIZES["house"] + (0.0,), "full size, at the doorway")
         self.assertEqual(row["steps"], {"300:west": 0.8})
         self.assertLessEqual(row["steps"]["300:west"], bf.STEP_MOST)
         box = bf.rect(*ml.frame(PLATE, "e", ex, ny)[:2], 0.0, row["width"], row["depth"])
@@ -1126,5 +1129,5 @@ class Outside(unittest.TestCase):
         edges = [{"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
                   "portal": {"face": "a", "look": "model", "piece": "house", "by": "front", "hand_front": {"along": 0.0, "inside": True}}}]
         with self.assertRaises(ValueError):
-            bf.fronts_of(edges)
-        self.assertNotIn("inside", bf.HAND_KEYS)
+            front_rules.fronts_of(edges)
+        self.assertNotIn("inside", front_rules.HAND_KEYS)

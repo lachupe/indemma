@@ -76,11 +76,18 @@ func now() -> float:
 func on_noticed(_action: StringName, answer: Dictionary) -> void:
 	say(str(answer.get("line", "")))
 
-func say(words: String, seconds: float = SHOW_SECONDS, color: Color = HudStyle.ink(null, &"warning"), status: bool = false) -> void:
+func say(words: String, seconds: float = SHOW_SECONDS, color: Color = HudStyle.ink(null, &"warning"), status: bool = false, bold: bool = false) -> void:
 	unconnected = status
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if status else Control.MOUSE_FILTER_STOP
 	text = words
 	add_theme_color_override("font_color", color)
+	if bold:
+		var face := FontVariation.new()
+		face.base_font = get_theme_default_font()
+		face.variation_embolden = 0.55
+		add_theme_font_override("font", face)
+	else:
+		remove_theme_font_override("font")
 	until = now() + seconds if not words.is_empty() else -INF
 	refresh()
 

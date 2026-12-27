@@ -41,9 +41,26 @@ class Untangling(unittest.TestCase):
         triangles = np.concatenate([np.stack([a, b, c], axis=1), np.stack([a, c, d], axis=1)])
         inner = (x > 0) & (x < 3) & (y > 0) & (y < 3)
         leant = np.where(inner, x + 0.4 * y / 3, x)
-        moved_x, moved_y = untangle.untangled(plan, triangles, inner, leant, y)
+        moved_x, moved_y = untangle.untangled(plan, triangles, inner, leant, y, len(plan))
         np.testing.assert_array_equal(moved_x, leant)
         np.testing.assert_array_equal(moved_y, y)
+
+    def test_points_cut_in_elsewhere_leave_a_tangle_as_it_was(self):
+        x, y = (a.ravel().astype(float) for a in np.meshgrid(np.arange(7), np.arange(7)))
+        plan = np.stack([x, y], axis=1)
+        at = np.arange(49).reshape(7, 7)
+        a, b, c, d = at[:-1, :-1].ravel(), at[:-1, 1:].ravel(), at[1:, 1:].ravel(), at[1:, :-1].ravel()
+        triangles = np.concatenate([np.stack([a, b, c], axis=1), np.stack([a, c, d], axis=1)])
+        inner = (x > 0) & (x < 6) & (y > 0) & (y < 6)
+        pushed = np.where(inner & (np.hypot(x - 2, y - 3) < 1.5), x + 1.7, x)
+        plain = np.stack(untangle.untangled(plan, triangles, inner, pushed, y, 49), axis=1)
+        self.assertGreater(np.abs(plain - np.stack([pushed, y], axis=1)).max(), 0.1)
+        for more in range(1, 6):
+            far = np.stack([20.0 + np.arange(3 * more) % 3 % 2, np.arange(3 * more) / 3.0], axis=1)
+            cut = np.arange(3 * more).reshape(-1, 3) + 49
+            got = untangle.untangled(np.concatenate([plan, far]), np.concatenate([triangles, cut]), np.append(inner, np.zeros(len(far), bool)),
+                                     np.append(pushed, far[:, 0]), np.append(y, far[:, 1]), 49)
+            np.testing.assert_array_equal(np.stack(got, axis=1)[:49], plain)
 
 
 if __name__ == "__main__":

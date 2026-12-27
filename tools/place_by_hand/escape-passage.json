@@ -1,0 +1,48 @@
+{
+ "name": "escape-passage",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:107219",
+   "frame": "space:escape-passage",
+   "at": [
+    563.8125,
+    -88.0,
+    -1
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"line the walls of this small, damp room\". today x 563.5 y -88.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:107221",
+   "frame": "space:escape-passage",
+   "at": [
+    562.125,
+    -89.0,
+    -1
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This is a small room with arched ceiling\". today x 561.5 y -89.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:107223",
+   "frame": "space:escape-passage",
+   "at": [
+    563.0,
+    -91.0,
+    -1
+   ],
+   "size": [
+    0.625,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"the other end of this small passageway\". today x 562.5 y -91.5 1x1 storey -1. Undo: drop this line"
+  }
+ ]
+}

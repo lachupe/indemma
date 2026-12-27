@@ -32,6 +32,22 @@ static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturatio
 	var source := mesh.surface_get_material(surface) as StandardMaterial3D
 	return Palette.shade(source, PlantColours.lean(source, kit_tint, RegionTint.of(region, room_id)), kit_saturation)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for kit: String in WallKits.kits():
+		if WallKits.stone_of(kit).is_empty():
+			continue
+		for piece: String in TypedRead.dict(WallKits.row(kit), "files"):
+			var mesh: Mesh = CaveKit.mesh(piece, WallKits.base(kit), kit)
+			if mesh == null:
+				continue
+			var cut := MeshInstance3D.new()
+			cut.mesh = mesh
+			for surface: int in range(mesh.get_surface_count()):
+				cut.set_surface_override_material(surface, kit_surface(mesh, surface, Color.WHITE, 1.0))
+			drawn.append({"piece": cut})
+	return drawn
+
 func surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
 	return kit_surface(mesh, surface, tint, saturation, region, id)
 

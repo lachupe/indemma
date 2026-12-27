@@ -74,6 +74,11 @@ def restore(edges, keep=None):
     return n
 
 
+def own(edges):
+    """The records of `edges` copied as deep as apply(), restore() and the coarse marks write: the record and its portal."""
+    return [dict(e, portal=dict(e["portal"])) if isinstance(e.get("portal"), dict) else dict(e) for e in edges]
+
+
 def apply(edges, fronts):
     restore(edges)
     out = {}
