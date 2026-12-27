@@ -223,3 +223,7 @@ Cause: the builder-people step took 'mannish' from a room reading over the site'
 - remaining: Needs the bake; then faces at 9547 and 9569
 - source: subagent review report, Homestead mapedits session 2026-12-27
 - recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
+
+## House kit 2026-12-27
+
+House kit (Rivendell) lead: no collision, keep the general ADR 0568 rule. After merging nb3, check the roof and shell of 17287, a fitted cottage there (tools/place_by_hand/housekit-trail-1226.json).
