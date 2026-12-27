@@ -1507,7 +1507,7 @@ func process_frame_work(_delta: float) -> void:
 	elif confirmed_mode and not _recovery_commands.is_empty():
 		request_recovery()
 	if window.visible:
-		window.sell_cell.visible = in_shop()
+		window.show_shop(in_shop())
 		var busy: bool = operations.active or not _recovery_commands.is_empty()
 		window.bulk_button.disabled = busy or bool(model.contents_of(window.shown_tab).get("closed", false))
 		window.look_button.disabled = busy
