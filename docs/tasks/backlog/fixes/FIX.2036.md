@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Pictures of the closed openings judged on 27 Dec (storage/topics/bugfixing-1224b/seen-2036-c1.png, c2, c3): shut doors at 13143, 14278, 3144 and the choked breach at 5284 accepted; the board cover on hollow trees (554, 17329, 11307) rejected, the hollow is to be closed as whole bark.
+
+## Decisions and evidence
+
+Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from pictures on 27 Dec (storage/topics/bugfixing-1224b/seen-2036-bark/). Part 1 @ d149243020 in review 84 for tonight's bake. Remainder: slightly ragged patch edge at 554 seen at three times enlargement.
