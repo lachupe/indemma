@@ -69,7 +69,7 @@ It uses the width remaining between the protected left column and the right inse
 | under the minimap | `Hud.map_row`, right-aligned to the minimap's right edge, tops lined up: the offline world's Time, Weather, Ground and pause buttons and the place picture; it takes no room while empty. The room grid and Find (`EdgeMenu`'s buttons) stand in `Hud.map_tools`, in the minimap's upper right corner, Find right below the gear. Both are hidden with the minimap and under the large map. The minimap has a bottom-left resize grip and its preferred size saved per character |
 | bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
 | bottom middle | The action block includes followers' orders, the fight line, quick actions and twelve skill and spell cells. The cells split into two rows where needed. |
-| bottom right | `StatusCorner` stacks effects and notices over the Stats header (`Tgt:` and `Door:`), OB/DB/PB, modes and system buttons. A click on the door opens its actions. Stat peek replaces the rows while shown. |
+| bottom right | `StatusCorner` stacks effects and notices over the Stats header (`target:` and `door:`, the names a player types as `$target` and `$door`), OB/DB/PB, modes and system buttons. A click on the door opens its actions. Stat peek replaces the rows while shown. |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
 | windows | every game window (the popups `WindowPlace` places, the group window, Settings, the log's settings, loot, Room Details) moves by its title or free background and resizes from its right, bottom and corner grips, never under 240 x 140 or its content's least; the place is kept per window in the HUD settings (`hud.windows`) for the next start, and a double-click puts it back (`WindowFrame`, ADR 0491). A moved window stays right of Room Info while that shows. Communications opens in the lower right corner of the window area (`WindowPlace.set_corner()`, `Hud.corner_region()`) The block of group cards is kept there too: a card dragged off the cards moves the block, never over Room Info (a moved block reserves no room, so windows may open over it), a card dropped on another takes its place (kept per character in `group_view.order`), a right click ends the drag, and "Reset place and order" in a card's menu or Reset in the Group window puts both back (ADR 0569) |
@@ -643,7 +643,16 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   condition first), MUME's sentence after them, and its verbs as buttons: the first that may be pressed alone on the
   top row as the primary (`lead_verb()`), the rest in rows under it, the marks last. A left click opens it out of a fight; in a fight a click only selects (a container's or a
   corpse's card still opens). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject
-  leaving, the room changing or a fight starting.
+  leaving, the room changing or a fight starting. A mount the player leads (a bound `mount` follower of
+  `MMapper.Char.Followers`, never the ridden one) has Abandon (`abandon`); a player who follows has "Abandon NAME"
+  (`drop name`, from `FollowersState.bond_offers()` only while the name is among `players`); both are asked of the action
+  model as `abandon`.
+- **Own card** (`OwnCard`): a left click on the player's own figure in the world (not in first person, not with Space
+  held, never where another figure or a heap's picture is under the pointer) opens a card with two buttons by the
+  present position: standing, Sleep and Rest; resting or sitting, Sleep and Stand; asleep, Wake and Stand (`wake`, then
+  `stand`); riding, Dismount. The buttons change while it is up. It closes on a second click, a click elsewhere, Escape,
+  the camera moving, the room changing or a fight. The words and commands are `AvatarState.card_choices()` and
+  `posture_commands()`, which the avatar's menu at the state word (`UnitFrame`, with Sit besides) reads too.
 - **One list of verbs** (`SubjectVerbs`): `figure()`, `thing()`, `container()`, `keeper()`, `mount()` give entries
   shown by the card, the details dialog and the room menu alike. A keeper's role verbs (Trade, Practise, Rent) come
   first; Rent asks the inn's price, then becomes "Rent now" with a 0.4 s guard (`ThingCard.ARM_GUARD`). Role verbs are

@@ -4,16 +4,17 @@ extends HBoxContainer
 signal refreshed
 
 const ENTRIES: Array = [
-	["Account", &"game.characters"],
-	["Profile", &"game.profile"],
-	["Inventory", &"character.inventory"],
 	["Info", &"character.sheet"],
+	["Inventory", &"character.inventory"],
 	["Skills", &"character.skills"],
 	["Trophies", &"character.trophies"],
 	["Trading", &"character.shop"],
 	["Inn", &"character.inn"],
 	["Guild", &"character.guild"],
+	["Account", &"game.characters"],
+	["Profile", &"game.profile"],
 ]
+const GROUP_STARTS: Array[int] = [4, 7]
 const GLYPHS: Dictionary = {"Account": "account", "Profile": "profile", "Inventory": "inventory", "Info": "info", "Skills": "skills",
 	"Trophies": "trophies", "News": "news", "Comms": "comms", "Trading": "trading", "Inn": "inn", "Guild": "guild",
 	"Who": "who", "Where": "where", "Whois": "whois", "Group": "group", "Quests": "quests", "Achievements": "achievements",
@@ -57,7 +58,12 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	alignment = BoxContainer.ALIGNMENT_END
-	for pair: Array in ENTRIES:
+	for index: int in ENTRIES.size():
+		if index in GROUP_STARTS:
+			var divider := HudStyle.rule(true)
+			divider.name = "Divider%d" % (GROUP_STARTS.find(index) + 1)
+			add_child(divider)
+		var pair: Array = ENTRIES[index]
 		var button := Button.new()
 		HudStyle.framed_button(button, str(pair[0]), HudStyle.SMALL_SIZE)
 		pictured(button, str(pair[0]))

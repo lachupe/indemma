@@ -222,7 +222,7 @@ func several_doors() -> void:
 	row.read_explicit = func() -> String: return explicit[0]
 	row.write_explicit = func(words: String) -> void: explicit[0] = words
 	hud.variables.refresh()
-	check(hud.variables.door_value.text == "Door: u · exit" and row.command_of("open") == "open exit up",
+	check(hud.variables.door_value.text == "door: u · exit" and row.command_of("open") == "open exit up",
 		"an explicit door selection is shared by Stats and the door actions")
 	check(row.next_door() and explicit[0] == "gate east" and row.selection_text() == "e · gate",
 		"cycling from an explicit door also updates the selected command word")
@@ -308,7 +308,7 @@ func from_the_stats() -> void:
 	for width: int in [1366, 1600]:
 		root.size = Vector2i(width, 900 if width == 1600 else 768)
 		await settle(4)
-		check(hud.variables.door_value.text == "Door: e · gate" and not row.is_visible_in_tree(),
+		check(hud.variables.door_value.text == "door: e · gate" and not row.is_visible_in_tree(),
 			"the current door shows in Stats with its actions closed")
 		hud.variables.door_value.pressed.emit()
 		await settle(2)
