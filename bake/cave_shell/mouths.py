@@ -12,7 +12,9 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.cave_shell import field as fields, joins, rooms as R
+from bake.cave_shell import field as fields
+from bake.cave_shell import joins
+from bake.cave_shell import rooms as R
 
 PAST = fields.MOUTH_REACH + 2.0
 FACE_COLUMN, FACE_ROW = 0.25, 0.5
@@ -380,13 +382,13 @@ def opened(f, parts, seed, jamb_runs, ground_at, roof_at, hill_at, shafts):
             foot = float(min(mouth.over.floor, ground_at(x, y).min())) - joins.LIP_FOOT
             made = joins.lip(f, line, (a, b), [w for w in mouth.ways if a <= w <= b], foot, mouth.over.floor,
                              arch_over, seed, -joins.RELIEF, top,
-                             lambda x, y: np.fmax(roof_at(x, y), highest(roof_cuts, (x - line.x0) * line.ux + (y - line.y0) * line.uy)),
+                             lambda x, y, line=line, roof_cuts=roof_cuts: np.fmax(roof_at(x, y), highest(roof_cuts, (x - line.x0) * line.ux + (y - line.y0) * line.uy)),
                              kept_clear(mouth, (a, b), top - mouth.over.floor))
             if made is None:
                 continue
             lo, hi = shared_out(gaps, k, line.length)
-            made, _cut = cut_box(made, [lambda v, lo=lo: place_of(line, v)[0] - lo]) if k else (made, [])
-            made, _cut = cut_box(made, [lambda v, hi=hi: hi - place_of(line, v)[0]]) if k < len(gaps) - 1 else (made, [])
+            made, _cut = cut_box(made, [lambda v, lo=lo, line=line: place_of(line, v)[0] - lo]) if k else (made, [])
+            made, _cut = cut_box(made, [lambda v, hi=hi, line=line: hi - place_of(line, v)[0]]) if k < len(gaps) - 1 else (made, [])
             parts["hill"] = joined([parts["hill"], made])
     return parts
 
