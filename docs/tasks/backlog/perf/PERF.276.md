@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "No extra requests for coalesced cases on Forward+ or Mobile"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_warmup_smoke"
+deep_check: "Retained-first renderer challenge across the original 121 candidates and actual omissions"
 ---
 
 # PERF.276 — Verify and coalesce redundant overlay pipeline replay by renderer
