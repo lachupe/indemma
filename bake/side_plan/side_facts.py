@@ -55,6 +55,10 @@ SAYS_DOWN = re.compile(r"\b(drops?|dropping|dropped|falls? away|falling away|bel
                        r"down(?:wards?|hill)?|deep|descends?|bottom|edges?|brink|chasm|vertical drop)\b", re.I)
 SAYS_UP = re.compile(r"\b(rises?|rising|towers?|towering|looms?|looming|above|up(?:wards?|hill)?|overhead|tall|high|soars?|soaring|"
                      r"majestic\w*|impassable|impenetrable|blocks?|bars?|walls? of rock|rock ?walls?|rocky walls?|walls?|mountains? rise\w*)\b", re.I)
+STRONG_DOWN = re.compile(r"\b(drops?(?: off| away)?|falls? away|plunges?|brink|abyss|precipitous|edge of|"
+                         r"(?:ends?|stops?|halts?|end) (?:abruptly )?at the top of|(?:you are|you stand|standing) (?:at|on) (?:the )?top of|"
+                         r"on (?:the )?top of (?:this|the|some|a) (?:\w+ )?cliffs?|(?:sharply |steeply |suddenly )?falling (?:terrain|ground|land|away))\b", re.I)
+SIDE_LIST_GAP = re.compile(r"(?:\s|,|\band\b|\bor\b|\bto\b|\bthe\b)*")
 NUMBER = re.compile(r"\b([a-z]+(?:[- ][a-z]+)?|\d+)[- ](feet|foot|ft|yards?)\b", re.I)
 NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
              "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
@@ -140,8 +144,23 @@ def height_of(sentence, default):
     return min(default, H_MAX), "the kind's default"
 
 
-def way_of(sentence, quote, kind_way, rise_row):
+def drop_said(text, side):
+    for drop in STRONG_DOWN.finditer(text):
+        before = list(COMPASS_WORD.finditer(text, 0, drop.start()))
+        named = before[-1:]
+        for word in reversed(before[:-1]):
+            if not SIDE_LIST_GAP.fullmatch(text, word.end(), named[0].start()):
+                break
+            named.insert(0, word)
+        if not side or not named or any(word.group(1).lower() in side for word in named):
+            return True
+    return False
+
+
+def way_of(sentence, quote, kind_way, rise_row, side=None):
     """'up', 'down' or None: the quote's words, then the sentence's, then the kind's, then the reading's rises row of that side."""
+    if drop_said(sentence or quote or "", side):
+        return "down"
     for text in (quote, sentence):
         down, up = bool(SAYS_DOWN.search(text or "")), bool(SAYS_UP.search(text or ""))
         if down != up:
@@ -160,7 +179,7 @@ def sense_of(sides_reading, side):
 
 
 def way_at(sides_reading, side, sentence, quote, kind_way=None, rise_row=None):
-    return sense_of(sides_reading, side) or way_of(sentence, quote, kind_way, rise_row)
+    return sense_of(sides_reading, side) or way_of(sentence, quote, kind_way, rise_row, side)
 
 
 def side_kinds_of(room, mm=None):

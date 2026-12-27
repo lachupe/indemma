@@ -264,11 +264,6 @@ def _nearest(sentence, start, end, lo, hi, reach):
     return best[1] if best and best[0] <= reach else None
 
 
-STRONG_DOWN = re.compile(r"\b(drops?(?: off| away)?|falls? away|plunges?|brink|abyss|precipitous|edge of|"
-                         r"(?:ends?|stops?|halts?|end) (?:abruptly )?at the top of|(?:you are|you stand|standing) (?:at|on) (?:the )?top of|"
-                         r"on (?:the )?top of (?:this|the|some|a) (?:\w+ )?cliffs?|(?:sharply |steeply |suddenly )?falling (?:terrain|ground|land|away))\b", re.I)
-
-
 def shapes(sentence, extra=()):
     out = []
     for w in list(extra) + [m.group(0).lower() for m in SHAPE.finditer(sentence)]:
@@ -354,7 +349,7 @@ class Catalogue:
             way = "down"
         if kind == "drop" and source in ("reading", "description") and re.search(
                 r"\b(slightly|gently|gentle|mild\w*|gradual\w*|a little) (?:\w+ )?(?:lower|down|descend\w*|slop\w*)|\bslightly lower\b",
-                (quote or "") + " " + (sentence or ""), re.I) and not STRONG_DOWN.search(quote or ""):
+                (quote or "") + " " + (sentence or ""), re.I) and not side_facts.STRONG_DOWN.search(quote or ""):
             self.counts["drop that is a gentle descent (left out)"] += 1
             return
         if kind in ("drop", "cliff") and source == "reading" and self.terrain_of.get(key) in ("INDOORS", "CITY"):
@@ -481,7 +476,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                 if way is None:
                     way = cat.way(key, side, sentence_of(r["desc"], rquote) if rquote else "", rquote)
                 if way is None and side in step:
-                    way = next((w for w in (side_facts.way_of(t, "", None, None) for t in sentences(r["desc"])
+                    way = next((w for w in (side_facts.way_of(t, "", None, None, side) for t in sentences(r["desc"])
                                             if re.search(r"\b%s" % side, t, re.I)) if w), None)
                 cat.offer(key, "cliff", side if side in step else "here", "exit", "flag", 0.85, rquote or "exit flag CLIMB " + side,
                           sentence_of(r["desc"], rquote) if rquote else "", way=way, climb=side, size={"h": 4.0},
