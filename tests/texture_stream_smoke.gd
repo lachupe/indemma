@@ -3,9 +3,6 @@ extends "res://tests/test_support.gd"
 
 const Stream = preload("res://src/runtime/render/texture_stream.gd")
 
-func _initialize() -> void:
-	run.call_deferred()
-
 func run() -> void:
 	var source := Image.create_empty(2048, 1024, true, Image.FORMAT_RGBA8)
 	var stream := Stream.new()

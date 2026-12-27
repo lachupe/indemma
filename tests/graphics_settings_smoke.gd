@@ -146,7 +146,8 @@ func check_presets() -> void:
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
 		"tree_shadows": "off", "land": "on", "land_mesh": "2", "fine": false, "water": "plain", "house_detail": "low",
-		"atmosphere": "classic", "cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "character_textures": "medium", "full_textures": false, "dynamic_scale": true, "cache_max": 4096},
+		"atmosphere": "classic", "cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "character_textures": "medium",
+		"full_textures": false, "dynamic_scale": true, "cache_max": 4096},
 		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land on, land mesh 2x2, no fine ground, plain water, low house detail, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
 	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
 	check(GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "2" and GraphicsSettings.model_textures_in(PATH) == "low",
@@ -789,13 +790,13 @@ func check_menu() -> void:
 		dialog.picked("trees", (dialog.values["trees"] as Array).find("full"))
 		check(GraphicsSettings.tree_kit_in(PATH) == "full" and dialog.notes["trees"].text == GraphicsDialog.NOTE_TREES
 			and dialog.pickers["trees"].get_item_text(dialog.pickers["trees"].selected) == "Full", "Full stored, note in plain words")
-		var developer_words: PackedStringArray = ["FSR", "tuned", "INDEMMA_", "--", "Meshy", "Ring 0", "triangles", "Forward+", "px"]
+		var developer_words: PackedStringArray = ["FSR", "tuned", "INDEMMA_", "--", GraphicsDialog.DEV_TEXTURES, "Ring 0", "triangles", "Forward+", "px"]
 		for key: String in dialog.notes:
 			for word: String in developer_words:
 				check(not dialog.notes[key].text.contains(word), "Developer off: the %s note has no '%s': %s" % [key, word, dialog.notes[key].text])
 		dialog.set_developer(true)
 		dialog.refresh()
-		check(dialog.notes["trees"].text.contains(woods) and dialog.notes["textures"].text.contains("Meshy"),
+		check(dialog.notes["trees"].text.contains(woods) and dialog.notes["textures"].text.contains(GraphicsDialog.DEV_TEXTURES),
 			"Developer on: the tails are back: %s / %s" % [dialog.notes["trees"].text, dialog.notes["textures"].text])
 		dialog.set_developer(false)
 		dialog.refresh()
