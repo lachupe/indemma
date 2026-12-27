@@ -14,39 +14,27 @@ deep_check: "hud_lower_right_smoke"
 # FIX.2108 — Keep the New zone found card clear of the right-hand toolbox during slide and display
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user asked “Do the buttons not clash with the notifications?” and then “Fix it now” on 2026-12-27. Keep the discovery card and the toolbox usable together. Depends on FEAT.832.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Hud.strip_reserve owns the space for the toolbox. ZoneNotice owns the discovery card animation. Keep the effect notices and other HUD rows unchanged.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 1280×720 and 1920×1080, a New zone found card stays clear of the toolbox while entering, resting and fading. Buttons must remain clickable.
+- A queued notice follows the same rule. Hiding or showing the toolbox updates the available space while a card is open.
+- Preserve the card's click action, timing and original placement with the toolbox hidden.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use zones_smoke for animation and interaction and hud_lower_right_smoke for adjacent HUD notices.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The original notice used the viewport edge with a 16 unit inset and ignored the toolbox reservation.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Work follows the reviewed toolbox branch.
 
 ## Note 2026-12-27
 
