@@ -36,6 +36,9 @@ SLOPE_FADE_IN = 3.8
 SLOPE_FADE_OUT = 5.3
 LAND_GAIN = 1.05
 NORTH_JOIN = 12.5
+HILL_GRASS_GAIN = np.array([1.26, 1.35, 1.46], dtype=np.float64)
+HILL_GRASS_FROM = 3.0
+HILL_GRASS_FULL = 6.0
 DRY_EARTH = np.array([0.45, 0.40, 0.31], dtype=np.float64)
 WORN_EARTH = np.array([0.52, 0.46, 0.36], dtype=np.float64)
 GRAVEL_TONE = np.array([0.51, 0.48, 0.43], dtype=np.float64)
@@ -615,6 +618,8 @@ def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
         road_t = 1.0 - smoothstep(0.55, 1.05, abs(bz))
         col = col * (1.0 - 0.65 * road_t) + (GRAVEL_TONE * LAND_GAIN) * (0.65 * road_t)
 
+    hill = smoothstep(HILL_GRASS_FROM, HILL_GRASS_FULL, -bz)
+    col = col * (1.0 - hill) + surround * HILL_GRASS_GAIN * hill
     return np.clip(col, 0.0, 1.0)
 
 
