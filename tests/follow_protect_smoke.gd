@@ -45,6 +45,7 @@ const FACING := Vector3(0.0, 0.0, -1.0)
 const FLOOR := Rect2(-8.0, -8.0, 16.0, 16.0)
 
 ## Room.Chars' ids.
+const LONG_NAME := "Gandalfthegreyofthewhitecouncil"
 const GANDALF: int = 21
 const SAM: int = 22
 const BOROMIR: int = 23
@@ -179,7 +180,8 @@ func words_have_room(id: int) -> void:
 		check(false, "a card with words for %d" % id)
 		return
 	var words := Rect2(tag.position, tag.size)
-	var taken: Array[Rect2] = [frames.name_row_of(id)]
+	var named: Rect2 = item.call("name_row")
+	var taken: Array[Rect2] = [Rect2(item.position + named.position, named.size)]
 	for bar: String in ["hp", "mana", "moves"]:
 		var line: VitalBar = item.get(bar)
 		taken.append(Rect2(item.position + line.position, line.size))
@@ -188,6 +190,20 @@ func words_have_room(id: int) -> void:
 		clear = clear and not other.intersects(words)
 	check(clear and words.size.x > 0.0, "on a %s card the words have their own room, off the name and the bars: %s, name row %s, card %s"
 		% [frames.tier_of(id), words, taken[0], Rect2(item.position, item.size)])
+
+func long_name_has_room() -> void:
+	say("Group.Update", {"id": M_GANDALF, "name": LONG_NAME})
+	for card_size: String in GroupView.SIZES:
+		frames.view.set_value("size", card_size)
+		for tier: StringName in [GroupView.CORE, GroupView.SMALL]:
+			frames.view.choose(LONG_NAME, tier)
+			package({"following": LONG_NAME, "leader": {"name": LONG_NAME, "you": false}, "players": ["Budrin"], "protect": {"protecting": ["Sam"]}})
+			check(frames.tier_of(M_GANDALF) == tier and frames.tag_of(M_GANDALF) == "leads · following" and frames.item_of(M_GANDALF).get("who") == LONG_NAME,
+				"a long name, %s %s card: %s" % [card_size, tier, frames.tag_of(M_GANDALF)])
+			words_have_room(M_GANDALF)
+	frames.view.choose(LONG_NAME, GroupView.AUTO)
+	frames.view.set_value("size", "normal")
+	say("Group.Update", {"id": M_GANDALF, "name": "Gandalf"})
 
 # -- Nothing from MMapper ------------------------------------------------------------------------
 
@@ -245,6 +261,7 @@ func fields() -> void:
 		package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": ["Budrin"], "protect": {"protecting": ["Sam", "Gandalf"]}})
 		words_have_room(M_GANDALF)
 	frames.view.choose("Gandalf", GroupView.AUTO)
+	long_name_has_room()
 	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": ["Budrin"], "protect": {"protecting": ["Sam"]}})
 	tag = frames.tags[M_GANDALF]
 	check(of(frames.member_offers(M_GANDALF), "label") == ["Stop following", "Protect Gandalf"],

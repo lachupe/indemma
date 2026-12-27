@@ -25,6 +25,7 @@ signal status_changed
 const POOLS: PackedStringArray = ["hp", "mana", "mp"]
 const SCORE_FIGURES: PackedStringArray = ["hp", "maxhp", "mana", "maxmana", "mp", "maxmp"]
 const MOVES_OLD: String = "mp-old"
+const MOVES_KEEP_SECONDS: float = 60.0
 const XpFloorsScript = preload("res://src/runtime/profile/profile_xp_floors.gd")
 
 ## MUME's prompt words, best first, each with the lowest share of the pool it still describes.
@@ -79,10 +80,22 @@ var sheet: CharSheet = null:
 var _named: bool = false
 var _room_id: float = -1.0
 var _moves_counted_at: String = ""
+var _moves_heard_at: float = -1.0
+var clock: Callable = Callable()
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.CHAR_VITALS, Protocol.CHAR_STATUS_VARS,
 		Protocol.MMAPPER_CHAR_LEVEL, Protocol.CHAR_NAME, Protocol.MMAPPER_CHAR_SCORE, Protocol.ROOM_INFO], receive)
+
+func now() -> float:
+	return float(clock.call()) if clock.is_valid() else Time.get_ticks_msec() / 1000.0
+
+func _process(_delta: float) -> void:
+	if _moves_heard_at < 0.0 or not count_is_stale(_moves_heard_at, now()):
+		return
+	_moves_heard_at = -1.0
+	if outdate(vitals):
+		vitals_changed.emit()
 
 func receive(package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -125,7 +138,7 @@ func receive(package: String, payload: Variant) -> void:
 				return
 			var moved: bool = _room_id >= 0.0 and room != _room_id
 			_room_id = room
-			if moved and walked(vitals):
+			if moved and outdate(vitals):
 				vitals_changed.emit()
 		Protocol.MMAPPER_CHAR_LEVEL:
 			level_heard(fields)
@@ -295,6 +308,7 @@ func drop_character() -> void:
 func clear() -> void:
 	vitals.clear()
 	_room_id = -1.0
+	_moves_heard_at = -1.0
 	drop_character()
 	_named = false
 	vitals_changed.emit()
@@ -347,13 +361,16 @@ func note_floor() -> void:
 func level() -> int:
 	return _level
 
-static func walked(pools: Dictionary) -> bool:
+static func count_is_stale(heard_at: float, at: float) -> bool:
+	return at - heard_at >= MOVES_KEEP_SECONDS
+
+static func outdate(pools: Dictionary) -> bool:
 	if pools.has(MOVES_OLD) or not pools.has("mp"):
 		return false
 	var said: String = str(pools.get("mp-string", "")).to_lower()
 	if said.is_empty():
 		said = word_for("mp", number(pools.get("mp"), 0.0), number(pools.get("maxmp"), INF))
-	if said == MOVE_FULL:
+	if said == MOVE_FULL or number(pools.get("mp"), 0.0) >= number(pools.get("maxmp"), INF):
 		return false
 	pools[MOVES_OLD] = true
 	return true
@@ -413,6 +430,7 @@ func describe(pool: String) -> String:
 
 func count_moves() -> void:
 	vitals.erase(MOVES_OLD)
+	_moves_heard_at = now()
 	_moves_counted_at = Time.get_time_string_from_system().left(5)
 
 ## The experience still needed for the next level, or -1 when MUME has not said. MUME's

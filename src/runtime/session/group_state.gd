@@ -52,6 +52,7 @@ var snapshot_at: float = -1.0
 ## followers package of MMapper.Char tells of them and of those not in the group, once it sends one. It is handed
 ## that package here and is cleared with the group.
 var following := FollowersState.new()
+var _moves_heard_at: Dictionary[int, float] = {}
 
 func _init() -> void:
 	following.attach(self)
@@ -65,6 +66,18 @@ func _init() -> void:
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.GROUP_SET, Protocol.GROUP_ADD, Protocol.GROUP_UPDATE, Protocol.GROUP_REMOVE,
 		Protocol.MMAPPER_CHAR_FOLLOWERS], receive)
+
+func _hear_moves(id: int, fields: Dictionary) -> void:
+	if fields.has("mp"):
+		_moves_heard_at[id] = following.now()
+
+func _process(_delta: float) -> void:
+	for id: int in _moves_heard_at.keys():
+		if not CharVitals.count_is_stale(_moves_heard_at[id], following.now()):
+			continue
+		_moves_heard_at.erase(id)
+		if members.has(id) and CharVitals.outdate(members[id]):
+			member_updated.emit(id, members[id], PackedStringArray([CharVitals.MOVES_OLD]))
 
 func receive(package: String, payload: Variant) -> void:
 	match package:
@@ -97,6 +110,7 @@ func apply_set(list: Array) -> void:
 		if id <= 0:
 			continue
 		wanted[id] = member
+		_hear_moves(id, member)
 	var first: bool = snapshots == 0
 	snapshots += 1
 	snapshot_at = following.now()
@@ -181,6 +195,7 @@ func apply_add(payload: Dictionary) -> void:
 		apply_update(payload)
 		return
 	members[id] = payload.duplicate(true)
+	_hear_moves(id, payload)
 	assign_colours()
 	member_joined.emit(id, members[id])
 	event.emit("%s joins the group." % label_of(members[id]), "group.joined")
@@ -201,10 +216,11 @@ func apply_update(payload: Dictionary) -> void:
 		if RoomChars.differs(member.get(field), payload[field]):
 			member[field] = payload[field]
 			changed.append(str(field))
+	_hear_moves(id, payload)
 	if payload.has("mp"):
 		if member.erase(CharVitals.MOVES_OLD):
 			changed.append(CharVitals.MOVES_OLD)
-	elif "mapid" in changed and CharVitals.walked(member):
+	elif "mapid" in changed and CharVitals.outdate(member):
 		changed.append(CharVitals.MOVES_OLD)
 	if changed.is_empty():
 		return
@@ -240,6 +256,7 @@ func clear() -> void:
 	snapshot_at = -1.0
 	following.clear()
 	_asked.clear()
+	_moves_heard_at.clear()
 	group_reset.emit()
 
 ## "Frodo: health hurt, now resting in The Prancing Pony", or "" when nothing worth a line changed.

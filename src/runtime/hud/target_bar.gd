@@ -106,7 +106,7 @@ func _init() -> void:
 	HudStyle.soft_button(assist, ASSIST_TEXT)
 	assist.name = "Assist"
 	assist.visible = false
-	assist.pressed.connect(press_assist)
+	assist.pressed.connect(press_offer)
 	HudStyle.soft_button(buffer, "")
 	buffer.name = "Buffer"
 	buffer.visible = false
@@ -286,8 +286,10 @@ func dispatch(command: String) -> bool:
 
 
 func press_assist() -> void:
-	var offer: Dictionary = assist_offer()
-	request_assist(str((offer if not offer.is_empty() else assist_ally()).get("word", "")))
+	request_assist(str(assist_ally().get("word", "")))
+
+func press_offer() -> void:
+	request_assist(str(assist_offer().get("word", "")))
 
 func request_assist(word: String) -> void:
 	var playing: bool = gate != null and gate.playing()
@@ -489,7 +491,13 @@ func opponent_of(id: int) -> Array:
 		var theirs: Variant = chars.occupants[other].get("fighting")
 		if other != id and (theirs is float or theirs is int) and int(theirs) == id:
 			return [RoomChars.title(chars.occupants[other]), RoomChars.is_player(chars.occupants[other])]
-	return [RoomChars.title({"name": aim}) if aim is String and not CombatFeed.is_you(aim as String) else "", false]
+	if not aim is String or CombatFeed.is_you(aim as String):
+		return ["", false]
+	var named: int = occupant_named(chars, aim as String)
+	if named >= 0:
+		return [RoomChars.title(chars.occupants[named]), RoomChars.is_player(chars.occupants[named])]
+	var member: bool = group != null and group.member_called(aim as String) != 0
+	return [RoomChars.title({"name": aim}), member or RoomChars.is_player({"name": aim})]
 
 func assist_offer() -> Dictionary:
 	if gate == null or not gate.playing() or in_fight():
@@ -563,7 +571,7 @@ func refresh() -> void:
 		name_text = spared
 	var offer: Dictionary = assist_offer()
 	var assist_text: String = "%s %s" % [ASSIST_TEXT, offer["title"]] if not offer.is_empty() else ""
-	var assist_key: String = key_of(&"assist") if not offer.is_empty() else ""
+	var assist_key: String = key_of(&"assist") if not offer.is_empty() and offer["word"] == ally.get("word") else ""
 	var assist_alpha: float = ActionNotice.alpha_of(answer_of(&"assist", about(int(offer["id"])))) if not offer.is_empty() else 1.0
 	var flee_key: String = key_of(&"flee")
 	var save_key: String = key_of(&"save")

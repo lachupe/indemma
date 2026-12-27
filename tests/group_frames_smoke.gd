@@ -62,6 +62,23 @@ static func all_of(list: Array[StringName], tier: StringName) -> bool:
 			return false
 	return not list.is_empty()
 
+func six_fit_the_least_window(hud: Hud, group: GroupState) -> void:
+	root.size = Vector2i(1280, 720)
+	hud.layout(Vector2(1280, 720))
+	group.receive("Group.Set", members(6))
+	var column: GroupFrames = hud.group
+	var screen := Rect2(0.0, 0.0, 1280.0, 720.0)
+	var taken: Array[Rect2] = [hud.frame.get_global_rect(), hud.map_corner.get_global_rect()]
+	var clear: bool = column.shown.size() == 6 and column.left_out == 0
+	for id: int in column.shown:
+		var card: Rect2 = column.item_of(id).get_global_rect()
+		clear = clear and screen.encloses(card)
+		for other: Rect2 in taken:
+			clear = clear and not other.intersects(card)
+		taken.append(card)
+	check(clear, "six members' cards fit at 1280x720, clear of the player's frame, the minimap and each other: %d left out, %s" % [column.left_out, taken])
+	root.size = Vector2i(1920, 1080)
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	var hud := Hud.new()
@@ -98,9 +115,7 @@ func run() -> void:
 	var worded: GroupFrames.CoreCard = column.item_of(11)
 	check(worded.hp.estimated and worded.hp.word == "Wounded" and worded.hp.figures.is_empty() and worded.portrait.race == "dwarf",
 		"MUME's word alone over a hatched estimate, and the race's head where it is known")
-	await settle()
-	check(first.written == PackedStringArray(["Frodo"]) and worded.written == PackedStringArray(["Sam"]),
-		"beside a health bar no health word is written: %s %s" % [first.written, worded.written])
+	check(first.state.is_empty() and worded.state.is_empty(), "beside a health bar no health word is badged: %s %s" % [first.state, worded.state])
 	check(KeyHints.hint_of(first) == "Frodo · fine" and KeyHints.hint_of(worded) == "Sam · wounded",
 		"the word stays in the card's key hint: %s, %s" % [KeyHints.hint_of(first), KeyHints.hint_of(worded)])
 	var group_end: float = hud.map_corner.position.x - Hud.REGION_GAP
@@ -250,6 +265,8 @@ func run() -> void:
 	column.view.set_value("size", "large")
 	check(column.item_of(10).size.x > GroupFrames.CARD_WIDTH, "Large cards are wider: %s" % column.item_of(10).size)
 	column.view.reset()
+
+	six_fit_the_least_window(hud, group)
 
 	hud.layout(Vector2(1920, 1080))
 	group.receive("Group.Set", members(2))

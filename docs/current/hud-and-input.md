@@ -113,7 +113,7 @@ by itself (FEAT.759). The opponent's and the tank's health are MUME's words only
 up. A target who is a friend or not to be angered stands in the warning colour as "Friend: Gandalf" in place of its name
 (`FriendRules`). In a fight the bar's ground has a thin `danger` edge. While a group member in the room fights and the
 player does not, the bar stands with "Assist NAME" (also while riding, and with Quick actions off; never against a player,
-FEAT.824). Hit, labelling and the group's calls are
+FEAT.824); the button assists whom it names, the assist key and `#assist` keep to the picked ally or the leader. Hit, labelling and the group's calls are
 commands and keys, not buttons: the attack and assist keys, `#target label` and `#target a`, `#calls` (the group's six
 calls over the bar), and the mood letters in the mode row (`tests/fight_prompt_smoke.gd`).
 
@@ -757,7 +757,7 @@ names the user file or writes it (`tests/test_settings_store.py`). The command h
 6. Escape closes only the top-most dialog (`DialogStack`); Ctrl+Shift+Esc can be rebound (`KeysDialog`).
 7. A pass phrase never reaches the transcript, history or capture (`LoginDialog`, `SessionController.send_login()`).
 8. A button and its key share one implementation: the key runs a command, and the command calls the control's own
-   function (`#slot N` presses the cell, `#assist` the Assist button).
+   function (`#slot N` presses the cell, `#assist` the fight bar's `press_assist`).
 11. Every input is a binding to a command; no key table, `#do` or `add_action` (`tests/test_no_key_table.py`, ratchet 0).
 9. Discovery mode hides every trace of an unentered room (`DiscoveryPolicy`); a door's word in a command follows the
    Discovery setting through `MapDoorWord` alone (`tests/map_doors_smoke.gd`).
