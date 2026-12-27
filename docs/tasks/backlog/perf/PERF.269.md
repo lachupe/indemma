@@ -44,3 +44,7 @@ See storage/topics/perf-228-1226/cause.md. This is separate from task execution 
 ## Handoff / resume
 
 Performance neighbours owns individual task timings. Preserve the ongoing native candidate.
+
+## Worker comparison 27 Dec
+
+Candidate dbdc986992 plus 20dd585c30 adds INDEMMA_WORKER_TRACE=1 for individual tasks. Review passed for trials. JobQueue and TileRing share a six of twelve cap except drain(true). FanOut groups bypass this cap. The separate Performance session owns PERF.228. Sample high-priority pool delay via storage/topics/crowd-native-1227/prod/worker-load.gd after release freeze.
