@@ -20674,6 +20674,26 @@
    "drawn_check": "tests/face_opening_smoke.gd (in the real rooms: no land stands in a doorway the faces open, the land at a hidden way is as it was, and the built room draws the dark behind each doorway)",
    "state": "settled",
    "ticket": "FIX.2030"
+  },
+  {
+   "id": "way.stands_unfound",
+   "sees": "what stands at a way not yet found: a doorway the room's words name, the thing they name shut, or nothing until found",
+   "stage": "edges",
+   "owner": "bake/edges/doors.py:unfound_word",
+   "record": "",
+   "readers": [
+    "src/runtime/profile/discovery_policy.gd:way_in_known",
+    "src/runtime/rooms/way_cover.gd:hang"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_way_stands.py",
+    "tests/way_stands_smoke.gd"
+   ],
+   "drawn_check": "tests/way_stands_smoke.gd (a made-up map: whether the house stands and its opening is covered, before and after the way is found)",
+   "ticket": "FIX.2036",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

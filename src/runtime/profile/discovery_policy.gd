@@ -423,7 +423,11 @@ func way_in_known(map: MapCatalogue, space: StringName) -> bool:
 	if not visited.has(from) and not HouseReach.place_seen(map, space):
 		return false
 	var direction: String = str(front["dir"])
-	if SpaceRead.house_model(map.layout, space) and (BakedRooms.sky(map, from) == BakedRooms.OPEN or not way_unknown(map, from, direction)):
+	var outdoors: bool = BakedRooms.sky(map, from) == BakedRooms.OPEN
+	var word: String = BakedEdges.unfound_word(map, from, direction)
+	if outdoors and word in [BakedEdges.UNFOUND_OPEN, BakedEdges.UNFOUND_CLOSED]:
+		return true
+	if SpaceRead.house_model(map.layout, space) and (outdoors and word != BakedEdges.UNFOUND_UNNAMED or not way_unknown(map, from, direction)):
 		return true
 	if direction.is_empty():
 		return false
