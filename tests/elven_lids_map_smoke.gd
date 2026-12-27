@@ -155,6 +155,17 @@ func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> voi
 	check(covered > 0, "Covered courts have upper rooms")
 	check(RoomPlinths.gallery_kit(map_data, "8047", "8006").is_empty(), "The fountain remains open to the sky")
 
+func open_railings(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	var south := Grid.SIDES.find("south")
+	for room: String in ["104156", "111190"]:
+		var view := MapRoomView.new()
+		view.begin_build(laid.catalogue, laid.overlay, room, index)
+		var plan := MapRoomView.CeilingScript.plan_for(view, laid.catalogue, laid.overlay)
+		check(RoomSides.side_top(view, south, true) == -INF, "The river rail at %s cannot pull the fascia down" % room)
+		check(float(plan["skirts"][south]) < 0.0, "The ceiling leaves the river view open at " + room)
+		view.end_build()
+		view.free()
+
 func check_seat(roof: MapRoof, building: Dictionary) -> void:
 	var room := roof.anchor_id
 	var layout := roof.map_catalogue.layout
@@ -184,6 +195,7 @@ func run() -> void:
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
 	courtyard_roofline(laid.catalogue, index)
+	open_railings(laid, index)
 	entrance_stairs(laid, index)
 	courtyard_galleries(laid, index)
 	var holder := MapHolder.new()
