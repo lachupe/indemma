@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "prclaude fixer PERF.254"
 verification: {"measurement": "Editing tuft_sink invalidates only actual consumers, without missed active edits, report held counts and start times"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Differential include checks for nested, disabled, missing, changed and shared inputs across renderers"
 deep_check: "After PERF.226 compare changed and held kinds on an isolated one-include update and a control"
+implementers: ["fb7a7ffe-4e21-40b9-9316-289885336cd4", "prclaude fixer PERF.254", "worker-fixer-PERF.254-6d83af58"]
+stage: "in-progress"
+branch: "perf/shader-includes-1227"
+worktree: "mume3d-shader-includes-1227"
+assignment: {"session": "worker-fixer-PERF.254-6d83af58", "name": "prclaude fixer PERF.254", "machine": "archalpha", "worktree": "mume3d-shader-includes-1227", "branch": "perf/shader-includes-1227", "started": "2026-12-27T01:25:56Z"}
 ---
 
 # PERF.254 — Limit shader update invalidation to the includes a variant uses
