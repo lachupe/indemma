@@ -1153,8 +1153,10 @@ Sent only by the core, where the position sync runs:
 - `sync`, the **position sync (FEAT.414, ADR 0176)**. Once the game has given the core its map
   (`MumeCoreGodot.load_sync_map(path)`, the file's format at the top of indemma-libs `mumecore/src/frontend/FrontendSync.h`),
   the package carries `"sync":{"how":"tracked","room":"812","candidates":["812"],"count":1,"steps":3}`: `how` is
-  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit; `room` matched the most
-  evidence) or `searching` (none, or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
+  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit and `room` matched the most
+  evidence, or a single room is in doubt, so `count` can be 1: it was followed although something MUME showed contradicts
+  it, or MUME gave a `serverId` the map lacks and the room was found away from where the step led) or `searching` (none,
+  or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
   the keys of the game's map file (Indemma's map ids); `count` how many fit; `steps` the room displays since MUME last
   named the room.
 
