@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+Picture of main c7a5ea6b09: storage/topics/bugfixing-1224b/seen-main-c7a5/t1814-117664-90.png, close-up in zoom.png: large plain grey triangles between the gravel road and the wall, beside textured rock on both sides. Find what draws them and how many places have it.
