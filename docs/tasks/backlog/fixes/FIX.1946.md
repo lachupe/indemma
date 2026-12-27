@@ -54,3 +54,7 @@ The user, 2026-12-26: "Improve sync lib. Do not use terrain, when there is enoug
 ## State 2026-12-27
 
 Not free: built by the session Online game performance; review HOLD on f54951cb72 answered with 6ef3b1c852 (same branch in indemma-libs), not reviewed again, not handed over. Evidence: <storage>/perf/online-bm-1226/review-fix-1946.md. Next: second review, then hand-over.
+
+## Merged with FIX.2063, 2026-12-27
+
+Branch fix/sync-evidence-1226 @ 3e4dc174ee2495e04f7e7acb530bfe093029e0c6 (indemma-libs), pushed, holds main 8076c92. ctest 39 of 39. Replay of the 625 positions: dim 6 lost before, 0 after; dark 112 before, 6 after; no wrong tracked room where every step is reported (dark with unreported steps: 21 before, 23 after). A new number needs a description that agrees (ADR 0473), terrain does not count; away from the step it is a guess. Evidence: <storage>/sync-1946/fix-1946-merge.md on the laptop. Next: second independent review, then hand-over by Live session bugs. Not landed, no live walk.
