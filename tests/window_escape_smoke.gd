@@ -7,7 +7,8 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"map": "the large map is a view of the world, not a window: it has no head to drag and Escape leaves it by the camera",
 	"characters": "the account screen fills the screen and needs a login; it is not a window over the game",
 	"profile": "the profile screen fills the screen and needs a login; it is not a window over the game",
-	"ZoneCard": "needs a zone book from the server, which an offline run has none of: proved by reading only",
+	"ZoneCard": "a card tied to a place: it stands beside the room info panel, sized to its painting, and is never over it"
+		+ " (place_beside); Escape closing it is proved by reading DialogStack.join in ZoneCard",
 	"LogOffDialog": "opens only in a live session: proved by reading only",
 	"logoff": "opens only in a live session: proved by reading only",
 	"CommsDrawer": "tested by comms_window_move_smoke, which also holds its pin and place",
@@ -23,6 +24,16 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"HoverCard": "a card tied to a point (FEAT.684)",
 	"RoomCard": "the room card (FEAT.684)",
 	"Log": "the log (FEAT.684)",
+	"report_dialog": "a short yes/no question about one run: it stays centred",
+	"confirm": "a short yes/no question about one group member: it stays centred",
+	"bulk_dialog": "a short yes/no question about one pile of items: it stays centred",
+	"destination_dialog": "a short pick of one place for one item: it stays centred",
+}
+
+const KEPT_DIALOGS: Dictionary[String, String] = {
+	"maprequests": "MapRequestsDialog",
+	"data": "DataProgramDialog",
+	"picture_request": "RequestPictureDialog",
 }
 
 const SHIFTS: Array[Vector2] = [Vector2(-60.0, 40.0), Vector2(60.0, 40.0), Vector2(60.0, -40.0), Vector2(-60.0, -40.0)]
@@ -155,6 +166,106 @@ func native_closes(surface: Surface) -> void:
 		window.hide()
 	await settle()
 
+func place_of(window: Window) -> String:
+	return str(window.position) if window != null else "none"
+
+func native_window(surface: Surface) -> Window:
+	surface.open.call()
+	await settle(3)
+	var open: Array[Window] = shown_windows()
+	return open.back() if not open.is_empty() else null
+
+func native_places(made: Array[Surface], targets: Dictionary[String, Vector2i]) -> void:
+	for surface: Surface in made:
+		if not KEPT_DIALOGS.has(surface.name):
+			continue
+		var window: Window = await native_window(surface)
+		check(window != null, "%s: a native window is shown" % surface.name)
+		if window == null:
+			continue
+		var centred: Vector2i = window.position
+		var target: Vector2i = centred + Vector2i(50, 40)
+		window.position = target
+		window.hide()
+		await settle(2)
+		check(app.hud.window_rects.has(KEPT_DIALOGS[surface.name]), "%s: a moved window is kept in the one store of places" % surface.name)
+		var again: Window = await native_window(surface)
+		check(again != null and again.position == target, "%s: opened again it is where it was put: %s vs %s" % [surface.name, place_of(again), target])
+		targets[surface.name] = target
+		if again != null:
+			again.hide()
+		await settle(2)
+
+func native_back(made: Array[Surface], targets: Dictionary[String, Vector2i]) -> void:
+	for surface: Surface in made:
+		if not targets.has(surface.name):
+			continue
+		var window: Window = await native_window(surface)
+		check(window != null and window.position == targets[surface.name], "%s: the native window's place comes back in a new start: %s vs %s" % [surface.name, place_of(window), targets[surface.name]])
+		if window != null:
+			window.hide()
+		await settle(2)
+		app.hud.window_rects[KEPT_DIALOGS[surface.name]] = Rect2(9000.0, 9000.0, 100.0, 100.0)
+		var far: Window = await native_window(surface)
+		if far != null:
+			var screen := Rect2i(Vector2i.ZERO, Vector2i(app.hud.screen))
+			check(screen.encloses(Rect2i(far.position, far.size)), "%s: a kept place off a smaller screen is brought inside it: %s %s on %s" % [surface.name, far.position, far.size, screen])
+			far.hide()
+		await settle(2)
+		app.hud.window_rects.erase(KEPT_DIALOGS[surface.name])
+		var centred: Window = await native_window(surface)
+		check(centred != null and centred.position != targets[surface.name], "%s: with no kept place it is centred" % surface.name)
+		if centred != null:
+			centred.hide()
+		await settle(2)
+
+func grip_resizes(surface: Surface, panel: Control) -> bool:
+	var shift := Vector2(40.0, 30.0)
+	var bounds: Rect2 = WindowFrame.bounds_of(panel)
+	if not bounds.encloses(Rect2(panel.global_position, panel.size + shift + Vector2(20.0, 20.0))):
+		return false
+	var grips: Array[DockGrip] = WindowFrame.grips_of(panel)
+	var corner: DockGrip = grips.back()
+	var from: Vector2 = corner.global_position + corner.size * 0.5
+	var home: Vector2 = panel.global_position
+	var extent: Vector2 = panel.size
+	await drag(from, from + shift)
+	check(panel.global_position.is_equal_approx(home) and panel.size.x > extent.x + shift.x * 0.5 and panel.size.y > extent.y + shift.y * 0.5,
+		"%s: dragging the corner grip makes it bigger and leaves its corner: %s -> %s at %s -> %s" % [surface.name, extent, panel.size, home, panel.global_position])
+	check(WindowFrame.kept(panel) and WindowFrame.rect_of(panel).size.is_equal_approx(panel.size), "%s: the new size is kept" % surface.name)
+	return true
+
+func order_of_escapes(made: Array[Surface]) -> void:
+	var opened: Array[Control] = []
+	for surface: Surface in made:
+		if opened.size() == 3:
+			break
+		if KEPT_DIALOGS.has(surface.name) or surface.name == "picture_request":
+			continue
+		var panel := (await opened_by(surface)) as Control
+		if panel == null:
+			await native_closes(surface)
+			continue
+		if panel.size.x >= app.hud.screen.x - 1.0:
+			await key(KEY_ESCAPE)
+			continue
+		var all_up: bool = true
+		for earlier: Control in opened:
+			all_up = all_up and earlier.visible and DialogStack.open_now(earlier)
+		if not all_up:
+			opened.clear()
+		opened.append(panel)
+	check(opened.size() == 3, "three windows are open together for the order check: %d" % opened.size())
+	for at: int in range(opened.size() - 1, -1, -1):
+		check(top_dialog() == opened[at], "the newest open window is the top dialog: %s vs %s" % [top_dialog(), opened[at]])
+		await key(KEY_ESCAPE)
+		check(not opened[at].visible or not DialogStack.open_now(opened[at]), "Escape closed %s, the newest of those left" % opened[at].name)
+		for older: int in range(at):
+			check(opened[older].visible and DialogStack.open_now(opened[older]), "and left the older %s open" % opened[older].name)
+	for panel: Control in opened:
+		if panel.visible:
+			panel.hide()
+
 func run() -> void:
 	root.size = Vector2i(1600, 900)
 	app = await start_app()
@@ -165,6 +276,7 @@ func run() -> void:
 	var seen: Array[Seen] = []
 	var made: Array[Surface] = surfaces()
 	var shown: Dictionary[String, bool] = {}
+	var resized: int = 0
 	for surface: Surface in made:
 		var opened: Object = await opened_by(surface)
 		var panel := opened as Control
@@ -184,6 +296,10 @@ func run() -> void:
 		shown[String(panel.name)] = true
 		await escape_closes(surface, panel)
 
+	check(resized == 2, "the corner grip resized two real windows: %d" % resized)
+	var targets: Dictionary[String, Vector2i] = {}
+	await native_places(made, targets)
+	check(targets.size() == KEPT_DIALOGS.size(), "every native dialog that keeps its place was tried: %s" % [targets.keys()])
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(app.hud.settings()))
 	app.queue_free()
 	app = null
@@ -217,6 +333,9 @@ func run() -> void:
 			await key(KEY_ESCAPE)
 			if panel.visible:
 				panel.hide()
+
+	await native_back(made, targets)
+	await order_of_escapes(made)
 
 	var loose: Array[String] = []
 	for node: Node in app.get_tree().get_nodes_in_group(DialogStack.GROUP):

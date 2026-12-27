@@ -6,6 +6,8 @@ const KEPT: StringName = &"hud_window_rects"
 const REPLACE: StringName = &"hud_window_replace"
 const GRIPS: StringName = &"hud_window_grips"
 const MOVING: StringName = &"hud_window_moving"
+const DIALOG_AT: StringName = &"hud_dialog_placed_at"
+const DIALOG_WATCHED: StringName = &"hud_dialog_watched"
 const LEAST := Vector2(240.0, 140.0)
 const GRIP_CORNER: float = 16.0
 
@@ -140,11 +142,39 @@ static func remember(panel: Control) -> void:
 		board.windows_resized.emit()
 
 static func bounds_of(panel: Control) -> Rect2:
-	var board: Hud = WindowPlace.hud_of(panel)
+	var fallback: Rect2 = panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
+	return bounds_in(WindowPlace.hud_of(panel), fallback)
+
+static func bounds_in(board: Hud, fallback: Rect2) -> Rect2:
 	if board != null and board.screen != Vector2.ZERO:
 		var left: float = board.room_panel_rect().end.x
 		return Rect2(left, 0.0, board.screen.x - left, board.screen.y)
-	return panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
+	return fallback
+
+static func dialog_rect(board: Hud, key: String, placed: Rect2, fallback: Rect2) -> Rect2:
+	if board == null or key.is_empty() or not board.window_rects.has(key):
+		return placed
+	var bounds: Rect2 = bounds_in(board, fallback)
+	var kept_rect: Rect2 = board.window_rects[key]
+	var corner: Vector2 = kept_rect.position.clamp(bounds.position, (bounds.end - placed.size).max(bounds.position))
+	return Rect2(corner.round(), placed.size)
+
+static func watch_dialog(window: Window, board: Hud, key: String, placed_at: Vector2i) -> void:
+	if board == null or key.is_empty():
+		return
+	window.set_meta(DIALOG_AT, placed_at)
+	if window.has_meta(DIALOG_WATCHED):
+		return
+	window.set_meta(DIALOG_WATCHED, true)
+	window.visibility_changed.connect(func() -> void: keep_dialog(window, board, key))
+
+static func keep_dialog(window: Window, board: Hud, key: String) -> void:
+	if window.visible or not is_instance_valid(board):
+		return
+	if window.position == Vector2i(window.get_meta(DIALOG_AT, window.position)):
+		return
+	board.window_rects[key] = Rect2(Vector2(window.position), Vector2(window.size))
+	board.windows_resized.emit()
 
 static func to_settings(all: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
