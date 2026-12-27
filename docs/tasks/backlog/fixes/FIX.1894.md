@@ -75,3 +75,7 @@ Findings: storage/topics/bugfixing-1224b/1782-findings.md.
 - remaining: a part only: 52 faces are model work (FIX.1933); 7 gem and 111 one-frame ways not examined; after the bake pictures of 2136 11288 113066
 - source: storage/topics/bugfixing-1224b/review-independent-30.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Audit against git 2026-12-27
+
+Checked against git: 601f7ec112 (fix/bugfixing-joint-1227s) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: Second bake batch, in Bake maintenance's combined bake.
