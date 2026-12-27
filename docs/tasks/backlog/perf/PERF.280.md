@@ -10,12 +10,13 @@ verification: {"measurement": "Identical live appearance and measured startup co
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare cold, kept, overlay and kit changes with live appearance keys"
 deep_check: "Measure startup, unique appearance construction, packed bytes, misses and downstream reads"
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "perf/looks-1227"
 worktree: "mume3d-looks-1227"
 stage_note: "User chose dressing and prop preparation together, plus room access and sync audit."
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-looks-1227", "branch": "perf/looks-1227", "started": "2026-12-27T18:47:16Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "cd96a57336ea", "verdict": "land", "check": ["room_tiles_smoke", "test_room_tiles.py"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-bake-five.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.280 — Prepare static dressing appearance inputs in room tiles
@@ -59,3 +60,15 @@ perf/prep-1227 at 4f51d3284b passed architecture, scripts, room tiles (765 asser
 ## Shared dressing sequences, 27 December
 
 Local perf/dress-share-1227 at 627e713d8e. Compare against 17005ee0a6, which already carries baked appearance descriptors. The worker keys ordered own and feature kinds, kit and exact baked appearance. The main thread shares only complete sequences during one fill and releases the lookup at the end. Live descriptors, trial wood and placeholder resources bypass sharing. Measure sequence_hits, sequences, sequence_bytes, retained memory and time to first room across both kits and multiple starts. New regression checks await the end of the Arch hold.
+
+## Independent review 2026-12-27 · cd96a57336ea · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-27
+- sha: cd96a57336ea
+- verdict: land
+- check: room_tiles_smoke, test_room_tiles.py
+- remaining: The timings the acceptance asks for
+- source: <storage>/topics/performance-split-1227/review-bake-five.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
