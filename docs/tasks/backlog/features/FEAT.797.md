@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-27
 
 Stage 1 done: today's clicks and a proposed table in <storage>/readings/hardening-five-1227/FEAT.797.md. Waits for the user on two questions: may a left click hit in a fight, and doors (left menu, right examine). Build after FIX.2123 has landed.
+
+## Discussion 2026-12-27
+
+User, asked whether a left click on an enemy in a fight should also hit: "Misclicking may be VERY bad. So I do not want to hit by clicking automatically, I think. We also probably move the mobs around way too fast and too much. Clicking on a head of an orc to find out that he was quickly replaced by your friend and you insta hit in a closeable - bad outcome." And: "right click examines and offers actions. This is good, i think. Universal." Still open: "Left click - quick exam and consider and options? or left click select as a target?" Read in the code at 62c075e103: a target is kept by the creature's id (TargetState.selected) and is lost, not passed on, when it leaves; every arrival, departure and change of opponent lays the whole crowd out again (RoomOccupants.relayout).
