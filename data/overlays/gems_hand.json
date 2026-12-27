@@ -1175,7 +1175,7 @@
 			"height_class": "city",
 			"share": "auto",
 			"replaces": ["sides"],
-			"reason": "Grey Havens Forlond front (north gate 146): pre-built single-draw miniature from the western half of space:the-grey-havens (18 elven halls, 7 quays, north harbour wall), replacing the bought Grey_Havens_City.glb. Undo: drop this row.",
+			"reason": "Grey Havens Forlond front (north gate 146): pre-built single-draw miniature from the western half of space:the-grey-havens (17 elven halls, 7 quays, north harbour wall), replacing the bought Grey_Havens_City.glb. Undo: drop this row.",
 			"author": "House kit, 2026-12-25",
 			"made": "2026-12-25",
 			"request": "city-icons-1225"

@@ -17,7 +17,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.shared import grid, map_seed
-from tools.house_lab import havens_beacons, havens_halls
+from tools.house_lab import havens_beacons
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -47,14 +47,10 @@ WHITE_SHIP = np.array([0.93, 0.92, 0.89], dtype=np.float64)
 WHITE_DECK = np.array([0.78, 0.79, 0.77], dtype=np.float64)
 SAIL_WHITE = np.array([0.96, 0.95, 0.91], dtype=np.float64)
 SAIL_CREAM = np.array([0.91, 0.88, 0.79], dtype=np.float64)
-QUAY_WET = np.array([0.45, 0.50, 0.49], dtype=np.float64)
 BOAT_WOOD = np.array([0.46, 0.35, 0.24], dtype=np.float64)
 BOAT_DECK = np.array([0.60, 0.50, 0.36], dtype=np.float64)
 SHIP_GOLD = np.array([0.82, 0.67, 0.30], dtype=np.float64)
 SHIP_PATCH = np.array([0.36, 0.26, 0.17], dtype=np.float64)
-STAIR_RISE = 0.055
-STAIR_TREAD = 0.032
-STAIR_WIDE = 0.075
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
@@ -89,7 +85,7 @@ def anchor_val(key: str) -> float:
 
 def input_fingerprint(half: str) -> str:
     h = hashlib.sha256()
-    h.update(f"havens-small-v3|half={half}\n".encode())
+    h.update(f"havens-small-v2|half={half}\n".encode())
     for rel in (
         "data/house_kit/elven_roofs.json",
         "data/house_kit/elven_looks.json",
@@ -97,8 +93,7 @@ def input_fingerprint(half: str) -> str:
     ):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes())
-    for source in (Path(__file__), Path(havens_halls.__file__)):
-        h.update(source.read_bytes().replace(b"\r\n", b"\n"))
+    h.update(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
     h.update(json.dumps(lighthouse_spec(half), sort_keys=True).encode())
     h.update(json.dumps(glass_colour(), sort_keys=True).encode())
     h.update(json.dumps((havens_beacons.BRONZE, havens_beacons.MARBLE, havens_beacons.CRYSTAL)).encode())
@@ -371,27 +366,41 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
     edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
     frame = edges["frames"]["space:the-grey-havens"]
     rows = frame["rooms"]
-    kit = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))
+    er = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))
+    roofs = er["roofs"]
     ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
     fl = load_frame_land(world_dir)
     wg = load_world_ground(world_dir)
 
-    def within(r: list) -> bool:
-        return spec["x_min"] <= float(r[0]) + 0.5 * float(r[2]) <= spec["x_max"] and spec["y_min"] <= float(r[1]) + 0.5 * float(r[3]) <= spec["y_max"]
-
-    buildings = havens_halls.read_halls(rows, edges, kit, CELL, within)
-    housed = {storey["room"] for b in buildings for storey in b["storeys"]}
+    buildings = []
     quays = []
     all_pts = []
     for rid, r in rows.items():
         if r[4] != 0:
             continue
-        if not within(r):
+        cx = float(r[0]) + 0.5 * float(r[2])
+        cy = float(r[1]) + 0.5 * float(r[3])
+        if cx < spec["x_min"] or cx > spec["x_max"] or cy < spec["y_min"] or cy > spec["y_max"]:
             continue
         x0, x1 = float(r[0]) * CELL, float(r[0] + r[2]) * CELL
         z0, z1 = -float(r[1] + r[3]) * CELL, -float(r[1]) * CELL
         all_pts.append((x0, x1, z0, z1, float(r[5])))
-        if rid in fl["fronts"] and rid not in housed:
+        if rid in roofs:
+            rf = roofs[rid]
+            wh = rf.get("wall_head", {})
+            wcol = srgb_hex(wh["colour"]) if isinstance(wh, dict) and wh.get("colour") else WALL_WHITE
+            buildings.append({
+                "id": rid,
+                "x0": x0,
+                "x1": x1,
+                "z0": z0,
+                "z1": z1,
+                "floor": float(r[5]),
+                "wall_top": float(rf.get("wall_top", 4.15)),
+                "wall_col": wcol,
+                "glazing": [p for p in rf["placements"] if p["part"] in ("glass_pane", "glass_frame")],
+            })
+        elif rid in fl["fronts"]:
             quays.append({"id": rid, "x0": x0, "x1": x1, "z0": z0, "z1": z1, "floor": float(r[5])})
 
     bx0 = min(p[0] for p in all_pts)
@@ -416,7 +425,7 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
     lighthouse = {"space": LIGHTHOUSE_SPACES[half], "mouth": mouth["room"], "direction": direction,
                   "rect": (x0, z0, x1, z1)}
 
-    data = {
+    return {
         "half": half,
         "cell": spec["cell"],
         "gate_side": spec["gate_side"],
@@ -431,16 +440,6 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
         "cz": cz,
         "base_floor": base_floor,
     }
-    for group in havens_halls.group_of(buildings):
-        grounds = []
-        for b in group:
-            x0, z0, x1, z1 = hall_parts(b, data)
-            grounds += [ground_height(data, x, z) for x in (x0, (x0 + x1) / 2, x1) for z in (z0, (z0 + z1) / 2, z1)]
-        for b in group:
-            head = b["wall_head"].get("colour")
-            b["ground"], b["foot"] = sum(grounds) / len(grounds), max(0.0, min(grounds) - havens_halls.SINK)
-            b["wall_colour"] = srgb_hex(head) if head else WALL_WHITE
-    return data
 
 
 def bed_to_town(data: dict, bx: float, bz: float) -> tuple[float, float]:
@@ -513,144 +512,13 @@ def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
             builder.add_tri(p01, p10, p00, cols[j + 1, i], cols[j, i + 1], cols[j, i], norms[j + 1, i], norms[j, i + 1], norms[j, i])
 
 
-def add_far_ground(builder: MeshBuilder, data: dict, steps: int) -> None:
-    coords = np.linspace(-BED_HALF, BED_HALF, steps + 1)
-    reach = BED_HALF / steps
-    quays = [(quay_rect(data, q), _quay_top(data, q["id"])) for q in data["quays"]]
-
-    def seen(x: float, z: float) -> tuple[float, np.ndarray]:
-        for (x0, z0, x1, z1), top in quays:
-            if x0 <= x <= x1 and z0 <= z <= z1:
-                return top, QUAY_STONE
-        return ground_height(data, x, z), ground_colour(data, x, z)
-
-    def level(j: int, i: int) -> tuple[np.ndarray, np.ndarray]:
-        x, z = float(coords[i]), float(coords[j])
-        if i in (0, steps) or j in (0, steps):
-            return np.array([x, ground_height(data, x, z), z]), ground_colour(data, x, z)
-        around = [seen(x + dx, z + dz) for dx in np.linspace(-reach, reach, 9) for dz in np.linspace(-reach, reach, 9)]
-        return np.array([x, sum(y for y, _ in around) / len(around), z]), sum(tone for _, tone in around) / len(around)
-
-    held = [[level(j, i) for i in range(steps + 1)] for j in range(steps + 1)]
-    for j in range(steps):
-        for i in range(steps):
-            spots = [held[j + 1][i], held[j + 1][i + 1], held[j][i + 1], held[j][i]]
-            havens_halls.face(builder, [spot for spot, _ in spots], havens_halls.UP, None, None, [tone for _, tone in spots])
-
-
-def add_shore_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
-    fine = np.linspace(-BED_HALF, BED_HALF, 2 * steps + 1)
-    n = 2 * steps + 1
-    wet = [[sample_frame_land(data["fl"], *bed_to_town(data, float(x), float(z)))[2] != 0 for x in fine] for z in fine]
-    split = [[len({wet[2 * j + dj][2 * i + di] for dj in range(3) for di in range(3)}) > 1 for i in range(steps)] for j in range(steps)]
-    hs = np.array([[ground_height(data, float(x), float(z)) for x in fine] for z in fine])
-    cols = np.array([[ground_colour(data, float(x), float(z)) for x in fine] for z in fine])
-
-    def torn(j: int, i: int) -> bool:
-        return 0 <= j < steps and 0 <= i < steps and split[j][i]
-
-    for j in range(n):
-        for i in range(n):
-            if i % 2 and not j % 2 and not (torn(j // 2 - 1, i // 2) and torn(j // 2, i // 2)):
-                hs[j, i], cols[j, i] = (hs[j, i - 1] + hs[j, i + 1]) / 2, (cols[j, i - 1] + cols[j, i + 1]) / 2
-            elif j % 2 and not i % 2 and not (torn(j // 2, i // 2 - 1) and torn(j // 2, i // 2)):
-                hs[j, i], cols[j, i] = (hs[j - 1, i] + hs[j + 1, i]) / 2, (cols[j - 1, i] + cols[j + 1, i]) / 2
-    across = np.gradient(hs, fine[1] - fine[0], axis=1)
-    down = np.gradient(hs, fine[1] - fine[0], axis=0)
-    norms = np.dstack((-across, np.ones_like(hs), -down))
-    norms /= np.linalg.norm(norms, axis=2, keepdims=True)
-
-    def cell(j: int, i: int, size: int) -> None:
-        spots = [(j + size, i), (j + size, i + size), (j, i + size), (j, i)]
-        points = [np.array([fine[b], hs[a, b], fine[a]]) for a, b in spots]
-        slants = [np.cross(points[1] - points[0], points[2] - points[0]), np.cross(points[2] - points[0], points[3] - points[0])]
-        steep = any(float(slant @ norms[a, b]) < 0.4 * float(np.linalg.norm(slant)) for slant in slants for a, b in spots)
-        havens_halls.face(builder, points, havens_halls.UP, None, None if steep else [norms[a, b] for a, b in spots], [cols[a, b] for a, b in spots])
-
-    for j in range(steps):
-        for i in range(steps):
-            if split[j][i]:
-                for dj in (0, 1):
-                    for di in (0, 1):
-                        cell(2 * j + dj, 2 * i + di, 1)
-            else:
-                cell(2 * j, 2 * i, 2)
-
-
-def quay_rect(data: dict, quay: dict) -> tuple[float, float, float, float]:
-    return *town_to_bed(data, quay["x0"], quay["z0"]), *town_to_bed(data, quay["x1"], quay["z1"])
-
-
-def apart(one: tuple, other: tuple) -> bool:
-    return one[2] <= other[0] or other[2] <= one[0] or one[3] <= other[1] or other[3] <= one[1]
-
-
-def vessel_rects(half: str) -> list[tuple[float, float, float, float]]:
-    out = []
-    for v in harbour_vessel_specs(half)["water"]:
-        hx, hz = (v["half_beam"], v["half_len"]) if v["axis"] == "z" else (v["half_len"], v["half_beam"])
-        out.append((v["cx"] - hx - 0.25, v["cz"] - hz, v["cx"] + hx + 0.25, v["cz"] + hz))
-    return out
-
-
-def water_edges(data: dict, rect: tuple) -> list[tuple[str, float, float]]:
-    x0, z0, x1, z1 = rect
-    count = 4
-    out = []
-    for side, (ox, oz) in havens_halls.SIDES.items():
-        low, high = (x0, x1) if ox == 0.0 else (z0, z1)
-        line = {"north": z0, "south": z1, "west": x0, "east": x1}[side]
-        bays = []
-        for i in range(count):
-            a, b = low + (high - low) * i / count, low + (high - low) * (i + 1) / count
-            at = (a + b) / 2
-            x, z = (at, line + oz * 0.06) if ox == 0.0 else (line + ox * 0.06, at)
-            inside = any(r[0] < x < r[2] and r[1] < z < r[3] for r in data["quay_rects"])
-            if not inside and max(abs(x), abs(z)) < INNER_HALF + 0.1 and sample_frame_land(data["fl"], *bed_to_town(data, x, z))[2] != 0:
-                bays.append((a, b))
-        out += [(side, a, b) for a, b in havens_halls.merged(bays)]
-    return out
-
-
-def edge_box(builder: MeshBuilder, side: str, line: float, a: float, b: float, back: float, proud: float, y0: float, y1: float, wall: np.ndarray, top: np.ndarray) -> None:
-    ox, oz = havens_halls.SIDES[side]
-    ends = sorted((line - (ox + oz) * back, line + (ox + oz) * proud))
-    if ox == 0.0:
-        builder.add_box(a, y0, ends[0], b, y1, ends[1], wall, top)
-    else:
-        builder.add_box(ends[0], y0, a, ends[1], y1, b, wall, top)
-
-
-def add_quays(builder: MeshBuilder, data: dict, lod: int) -> None:
-    data = {**data, "quay_rects": [quay_rect(data, q) for q in data["quays"]]}
-    halls = [hall_parts(b, data) for b in data["buildings"]]
-    vessels = vessel_rects(data["half"])
-    for q, rect in zip(data["quays"], data["quay_rects"], strict=True):
-        x0, z0, x1, z1 = rect
-        top = _quay_top(data, q["id"])
-        builder.add_box(x0, 0.0, z0, x1, top, z1, QUAY_STONE * 0.92, QUAY_STONE)
-        stair = False
-        for side, a, b in water_edges(data, rect):
-            line = {"north": z0, "south": z1, "west": x0, "east": x1}[side]
-            edge_box(builder, side, line, a, b, 0.05, 0.018, top - 0.035, top + 0.02, QUAY_STONE * 0.98, QUAY_STONE * 1.06)
-            if lod:
-                continue
-            edge_box(builder, side, line, a, b, 0.0, 0.008, 0.0, 0.05, QUAY_WET, QUAY_WET)
-            count = max(1, round((b - a) / 0.17))
-            for i in range(count):
-                at = a + (b - a) * (i + 0.5) / count
-                edge_box(builder, side, line, at - 0.014, at + 0.014, 0.045, -0.017, top + 0.02, top + 0.075, BOAT_WOOD, SHIP_PATCH)
-            count = max(2, math.ceil(top / STAIR_RISE))
-            length = count * STAIR_TREAD
-            ox, oz = havens_halls.SIDES[side]
-            ends = sorted((line, line + (ox + oz) * STAIR_WIDE))
-            room = (a + 0.02, ends[0], a + 0.02 + length, ends[1]) if ox == 0.0 else (ends[0], a + 0.02, ends[1], a + 0.02 + length)
-            if stair or b - a < length + 0.04 or not all(apart(room, other) for other in (*vessels, *halls, *(r for r in data["quay_rects"] if r != rect))):
-                continue
-            stair = True
-            for i in range(count):
-                low = a + 0.02 + i * STAIR_TREAD
-                edge_box(builder, side, line, low, low + STAIR_TREAD, 0.0, STAIR_WIDE, 0.0, top * (count - i - 0.5) / count, QUAY_STONE * 0.86, QUAY_STONE * 0.97)
+def add_quays(builder: MeshBuilder, data: dict) -> None:
+    for q in data["quays"]:
+        x0, z0 = town_to_bed(data, q["x0"], q["z0"])
+        x1, z1 = town_to_bed(data, q["x1"], q["z1"])
+        cx, cz = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
+        by = max(0.06, ground_height(data, cx, cz))
+        builder.add_box(x0, 0.0, z0, x1, by + 0.08, z1, QUAY_STONE * 0.92, QUAY_STONE)
 
 
 def harbour_vessels_meta(half: str) -> list[str]:
@@ -776,7 +644,8 @@ def add_mast_sail(
 def _quay_top(data: dict, quay_id: str) -> float:
     for q in data["quays"]:
         if q["id"] == quay_id:
-            x0, z0, x1, z1 = quay_rect(data, q)
+            x0, z0 = town_to_bed(data, q["x0"], q["z0"])
+            x1, z1 = town_to_bed(data, q["x1"], q["z1"])
             return max(0.06, ground_height(data, 0.5 * (x0 + x1), 0.5 * (z0 + z1))) + 0.08
     return 0.14
 
@@ -853,92 +722,60 @@ def add_harbour_vessels(builder: MeshBuilder, data: dict, lod: int) -> None:
         add_mast_sail(builder, spec["cx"], spec["cz"], 0.10, mh, 0.013, mh - 0.08, 0.095, 0.18, 0.026, hull_c, sail_c, axis="x")
 
 
-def add_tower(builder: MeshBuilder, cx: float, cz: float, radius: float, top: float, lod: int) -> None:
-    sides = (8, 6, 4)[lod]
-    turn = 0.5 if lod != 1 else 0.0
-    rays = [(math.cos(math.tau * (i + turn) / sides), math.sin(math.tau * (i + turn) / sides)) for i in range(sides)]
-    shaft = radius * 0.86
-    rings = [(0.0, radius), (0.10, radius), (0.13, shaft), (top - 0.05, shaft), (top - 0.03, radius), (top, radius)] if lod == 0 else [(0.0, shaft), (top, shaft)]
-    roof = [(top, radius * 1.12), (top + 0.10, radius * 0.62), (top + 0.30, 0.0)] if lod < 2 else [(top, radius * 1.12), (top + 0.30, 0.0)]
-    if lod == 0:
-        roof.insert(0, (top - 0.012, radius * 0.9))
-    for course, tone in ((rings, WALL_WHITE), (roof, ROOF_SLATES[0])):
-        for (y0, r0), (y1, r1) in zip(course, course[1:], strict=False):
-            for i, (ax, az) in enumerate(rays):
-                bx, bz = rays[(i + 1) % sides]
-                corners = [np.array([cx + ax * r0, y0, cz + az * r0]), np.array([cx + bx * r0, y0, cz + bz * r0]),
-                           np.array([cx + bx * r1, y1, cz + bz * r1]), np.array([cx + ax * r1, y1, cz + az * r1])]
-                if r1 == 0.0:
-                    corners.pop()
-                drop = y1 - y0
-                facing = np.array([(ax + bx) * drop, 2.0 * (r0 - r1), (az + bz) * drop])
-                havens_halls.face(builder, corners, facing, tone)
-    if lod == 0:
-        flat = shaft * math.cos(math.pi / sides)
-        for ox, oz in havens_halls.SIDES.values():
-            at = [np.array([cx + ox * (flat + 0.006) + oz * a, y, cz + oz * (flat + 0.006) + ox * a]) for a, y in
-                  ((-0.022, top - 0.24), (0.022, top - 0.24), (0.022, top - 0.14), (0.0, top - 0.10), (-0.022, top - 0.14))]
-            havens_halls.face(builder, at, np.array([ox, 0.0, oz]), havens_halls.PANE)
-
-
-def add_harbour_wall(builder: MeshBuilder, data: dict, lod: int) -> None:
+def add_harbour_wall(builder: MeshBuilder, data: dict) -> None:
     h = 0.42
     t = 0.16
     edge = INNER_HALF + 0.12
     gate = 1.15
-    east = data["gate_side"] == "east"
-    radius = 0.15
-
-    def height(low: float, high: float) -> float:
-        return max(ground_height(data, *((edge, at) if east else (at, -edge))) for at in (low, high)) + h
-
-    def run(low: float, high: float, proud: float, y0: float, y1: float, wall: np.ndarray, top: np.ndarray) -> None:
-        if east:
-            builder.add_box(edge - t - proud, y0, low, edge + proud, y1, high, wall, top)
-        else:
-            builder.add_box(low, y0, -edge - proud, high, y1, -edge + t + proud, wall, top)
-
-    for low, high, top, sign in ((-edge, -gate, height(-3.0, -gate), -1.0), (gate, edge, height(gate, 3.0), 1.0)):
-        run(low, high, 0.0, 0.0, top - (0.045 if lod < 2 else 0.0), WALL_WHITE * 0.94, WALL_WHITE)
-        if lod < 2:
-            run(low, high, 0.028, top - 0.045, top, WALL_WHITE * 1.02, WALL_WHITE * 1.06)
-        if lod == 0:
-            run(low, high, 0.022, 0.0, 0.09, WALL_WHITE * 0.86, WALL_WHITE * 0.92)
-            count = round((high - low) / 0.6)
-            for i in range(1, count):
-                at = low + (high - low) * i / count
-                run(at - 0.045, at + 0.045, 0.02, 0.09, top - 0.045, WALL_WHITE * 0.99, WALL_WHITE)
-        spots = [(sign * (gate + radius), 0.22, radius)] + ([(sign * (edge - 0.09), 0.10, 0.13)] if lod < 2 else [])
-        for at, over, wide in spots:
-            line = edge - t / 2
-            add_tower(builder, *((line, at) if east else (at, -line)), wide, top + over, lod)
+    if data["gate_side"] == "east":
+        h1 = max(ground_height(data, edge, -3.0), ground_height(data, edge, -gate)) + h
+        h2 = max(ground_height(data, edge, gate), ground_height(data, edge, 3.0)) + h
+        builder.add_box(edge - t, 0.0, -edge, edge, h1, -gate, WALL_WHITE * 0.94, WALL_WHITE)
+        builder.add_box(edge - t, 0.0, gate, edge, h2, edge, WALL_WHITE * 0.94, WALL_WHITE)
+        builder.add_box(edge - t * 1.6, 0.0, -gate - 0.25, edge + 0.08, h1 + 0.22, -gate, WALL_WHITE, ROOF_SLATES[0])
+        builder.add_box(edge - t * 1.6, 0.0, gate, edge + 0.08, h2 + 0.22, gate + 0.25, WALL_WHITE, ROOF_SLATES[0])
+    else:
+        h1 = max(ground_height(data, -3.0, -edge), ground_height(data, -gate, -edge)) + h
+        h2 = max(ground_height(data, gate, -edge), ground_height(data, 3.0, -edge)) + h
+        builder.add_box(-edge, 0.0, -edge, -gate, h1, -edge + t, WALL_WHITE * 0.94, WALL_WHITE)
+        builder.add_box(gate, 0.0, -edge, edge, h2, -edge + t, WALL_WHITE * 0.94, WALL_WHITE)
+        builder.add_box(-gate - 0.25, 0.0, -edge - 0.08, -gate, h1 + 0.22, -edge + t * 1.6, WALL_WHITE, ROOF_SLATES[0])
+        builder.add_box(gate, 0.0, -edge - 0.08, gate + 0.25, h2 + 0.22, -edge + t * 1.6, WALL_WHITE, ROOF_SLATES[0])
 
 
-def hall_parts(b: dict, data: dict) -> tuple[float, float, float, float]:
-    x0, z0, x1, z1 = b["rect"]
-    return *town_to_bed(data, x0, z0), *town_to_bed(data, x1, z1)
+def hall_parts(b: dict, data: dict) -> tuple:
+    x0, z0 = town_to_bed(data, b["x0"], b["z0"])
+    x1, z1 = town_to_bed(data, b["x1"], b["z1"])
+    by = ground_height(data, 0.5 * (x0 + x1), 0.5 * (z0 + z1))
+    v = anchor_val(b["id"])
+    shade = 0.93 + 0.12 * v
+    wcol = np.clip(b["wall_col"] * shade, 0.0, 1.0)
+    rcol = np.clip(ROOF_SLATES[int(v * len(ROOF_SLATES)) % len(ROOF_SLATES)] * shade, 0.0, 1.0)
+    h_eave = max(0.32, b["wall_top"] * data["scale"] * STEEP * 1.65)
+    h_ridge = h_eave + max(0.28, min(x1 - x0, z1 - z0) * 0.72)
+    return x0, z0, x1, z1, by, by + h_eave, by + h_ridge, wcol, rcol, v > 0.62
 
 
-def add_glazing(builder: MeshBuilder, building: dict, place: havens_halls.HallPlace, data: dict, lod: int) -> None:
-    x0, z0, x1, z1 = hall_parts(building, data)
-    top = place.height(havens_halls.WALL_TOP)
+def add_glazed_hall(builder: MeshBuilder, building: dict, data: dict, lod: int) -> None:
+    x0, z0, x1, z1, by, eave, _, wall, _, _ = hall_parts(building, data)
+    top = eave + max(0.0, building["floor"]) * data["scale"] * STEEP * 1.65
+    panes = [p for p in building["glazing"] if p["part"] == "glass_pane"]
     frame = next(p for p in building["glazing"] if p["part"] == "glass_frame")
     glass = srgb_hex(glass_colour())
+    frame_colour = srgb_hex(frame["colour"])
+    builder.add_box(x0, max(0.0, by - .04), z0, x1, top, z1, wall, glass if lod == 2 else frame_colour)
     if lod == 2:
-        builder.add_box(x0, place.foot, z0, x1, top, z1, place.wall_colour, glass)
         return
-
-    def sheet(ax: float, az: float, bx: float, bz: float, y: float, colour: np.ndarray) -> None:
-        havens_halls.face(builder, [np.array([ax, y, az]), np.array([ax, y, bz]), np.array([bx, y, bz]), np.array([bx, y, az])], havens_halls.UP, colour)
-
-    sheet(x0, z0, x1, z1, top, srgb_hex(frame["colour"]))
-    for pane in building["glazing"]:
-        if pane["part"] != "glass_pane":
-            continue
+    scale = data["scale"]
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    for pane in panes:
         x, _, z = pane["origin"]
         width, _, depth = pane["size"]
-        near, far = place.at(x - width / 2, 0.0, z - depth / 2), place.at(x + width / 2, 0.0, z + depth / 2)
-        sheet(near[0], near[2], far[0], far[2], top + 0.008, glass)
+        px0, pz0 = cx + (x - width / 2) * scale, cz + (z - depth / 2) * scale
+        px1, pz1 = cx + (x + width / 2) * scale, cz + (z + depth / 2) * scale
+        y = top + .008
+        builder.add_fan([np.array([px0, y, pz0]), np.array([px0, y, pz1]),
+                         np.array([px1, y, pz1]), np.array([px1, y, pz0])], glass)
 
 
 def lighthouse_geometry(data: dict) -> tuple:
@@ -996,43 +833,51 @@ def add_lighthouse(builder: MeshBuilder, data: dict, lod: int) -> None:
     shell(y(.89), radius * .67, y(1.0), 0.0, slate)
 
 
-FAR_HOUSES = 9
-
-
 def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
-    places = [havens_halls.HallPlace(b, data["buildings"], data) for b in data["buildings"]]
-    for place in places:
-        if lod < 2:
-            havens_halls.add_hall(builder, place, lod)
-        if place.hall["glazing"]:
-            add_glazing(builder, place.hall, place, data, lod)
     if lod == 2:
-        for house in havens_halls.far_houses(places, FAR_HOUSES):
-            havens_halls.add_far_house(builder, house)
+        bins: dict[tuple[int, int], list[dict]] = {}
+        for b in data["buildings"]:
+            if b["glazing"]:
+                add_glazed_hall(builder, b, data, lod)
+                continue
+            x0, z0, x1, z1, by, y_eave, y_ridge, _, rcol, spire = hall_parts(b, data)
+            cx, cz = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
+            key = (int(math.floor((cx + 5.0) / 2.8)), int(math.floor((cz + 5.0) / 2.8)))
+            bins.setdefault(key, []).append({"x0": x0, "x1": x1, "z0": z0, "z1": z1, "y0": max(0.0, by - 0.02), "y1": y_ridge})
+            if spire:
+                builder.add_spire(x0, y_eave, y_ridge, z0, x1, z1, rcol)
+        for items in bins.values():
+            builder.add_box(
+                min(i["x0"] for i in items),
+                min(i["y0"] for i in items),
+                min(i["z0"] for i in items),
+                max(i["x1"] for i in items),
+                max(i["y1"] for i in items),
+                max(i["z1"] for i in items),
+                WALL_WHITE * 0.95,
+                ROOF_SLATES[0],
+            )
+        return
 
-
-def lod_parts(data: dict, lod: int) -> list[tuple[str, object]]:
-    ground = (add_shore_grid, add_ground_grid, add_far_ground)[lod]
-    parts = [("ground", lambda b: ground(b, data, (28, 18, 5)[lod]))]
-    if lod < 2:
-        parts += [("quays", lambda b: add_quays(b, data, lod)), ("vessels", lambda b: add_harbour_vessels(b, data, lod))]
-    return [*parts, ("wall", lambda b: add_harbour_wall(b, data, lod)), ("halls", lambda b: add_buildings(b, data, lod)), ("lighthouse", lambda b: add_lighthouse(b, data, lod))]
+    for b in data["buildings"]:
+        if b["glazing"]:
+            add_glazed_hall(builder, b, data, lod)
+            continue
+        x0, z0, x1, z1, by, y_eave, y_ridge, wcol, rcol, spire = hall_parts(b, data)
+        builder.add_elven_hall(x0, max(0.0, by - 0.04), z0, x1, y_eave, y_ridge, z1, wcol, rcol, spire=spire)
 
 
 def build_lod(data: dict, lod: int) -> MeshBuilder:
     b = MeshBuilder()
-    for _, draw in lod_parts(data, lod):
-        draw(b)
+    steps = 28 if lod == 0 else (18 if lod == 1 else 6)
+    add_ground_grid(b, data, steps)
+    if lod < 2:
+        add_quays(b, data)
+        add_harbour_vessels(b, data, lod)
+    add_harbour_wall(b, data)
+    add_buildings(b, data, lod)
+    add_lighthouse(b, data, lod)
     return b
-
-
-def triangle_split(data: dict, lod: int) -> dict[str, int]:
-    split = {}
-    for name, draw in lod_parts(data, lod):
-        b = MeshBuilder()
-        draw(b)
-        split[name] = b.tri_count()
-    return split
 
 
 def check_existing(out_dir: Path, half: str) -> int:
@@ -1084,15 +929,17 @@ def main() -> int:
                   "lighthouse": data["lighthouse"]["space"],
                   "glazed_halls": [b["id"] for b in data["buildings"] if b["glazing"]],
                   "vessels": harbour_vessels_meta(h)}
-        built = [build_lod(data, lod) for lod in range(3)]
-        counts = [b.tri_count() for b in built]
-        if any(count > limit for count, limit in zip(counts, (LOD0_LIMIT, LOD1_LIMIT, LOD2_LIMIT), strict=True)):
-            print(f"FAIL: triangle budget exceeded: havens_{h} {counts} {[triangle_split(data, lod) for lod in range(3)]}", file=sys.stderr)
+        r0 = write_glb(out_dir / f"havens_{h}.glb", build_lod(data, 0), extras)
+        r1 = write_glb(out_dir / f"havens_{h}_LOD1.glb", build_lod(data, 1), extras)
+        r2 = write_glb(out_dir / f"havens_{h}_LOD2.glb", build_lod(data, 2), extras)
+        print(
+            f"havens_{h} (buildings={len(data['buildings'])}, quays={len(data['quays'])}): "
+            f"LOD0={r0['tris']} tris, LOD1={r1['tris']} tris, LOD2={r2['tris']} tris, "
+            f"size={[round(r0['max'][i] - r0['min'][i], 3) for i in range(3)]}, min_y={r0['min'][1]:.4f}"
+        )
+        if r0["tris"] > LOD0_LIMIT or r1["tris"] > LOD1_LIMIT or r2["tris"] > LOD2_LIMIT:
+            print("FAIL: triangle budget exceeded", file=sys.stderr)
             return 1
-        made = [write_glb(out_dir / f"havens_{h}{suffix}.glb", b, extras) for suffix, b in zip(("", "_LOD1", "_LOD2"), built, strict=True)]
-        print(f"havens_{h} (buildings={len(data['buildings'])}, quays={len(data['quays'])}): size={[round(made[0]['max'][i] - made[0]['min'][i], 3) for i in range(3)]}")
-        for lod in range(3):
-            print(f"  LOD{lod} {counts[lod]}: {triangle_split(data, lod)}")
     return 0
 
 
