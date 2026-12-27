@@ -6,18 +6,13 @@ priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Live session bugs"
+owner: "unassigned"
 verification: {"live": "North from An Excavation the figure stands in Home of the Grey"}
 topic_plan: "self"
 fast_check: "indemma-libs:TestMumeSync"
 deep_check: "the user walks into Home of the Grey"
 review: {"reviewer": "Independent reviewer (position sync)", "model": "opus", "day": "2026-12-27", "sha": "indemma-libs:8076c9251754", "verdict": "land", "check": ["indemma-libs:TestMumeSync"], "remaining": "The user walks north from An Excavation into Home of the Grey", "source": "subagent report to Live session bugs, 2026-12-27: LAND, by reading only; a far room with the same words can be tracked after a step that fits nothing", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
-stage: "handed-over"
-branch: "fix/sync-unnumbered-room-1227@8076c9251754"
-worktree: "mume3d"
-stage_note: "indemma-libs branch; 39 of 39 library tests pass on arch; review: land. Needs indemma-libs main moved and libmumecore_godot.so rebuilt. No branch in this repository."
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/sync-unnumbered-room-1227@8076c9251754", "started": "2026-12-27T12:30:08Z"}
 ---
 
 # FIX.2063 — The body stays behind when MUME numbers a room our map holds without a number (Home of the Grey)
