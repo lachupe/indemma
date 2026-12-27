@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_room_facts.py"
 deep_check: "old and new rows and rooms.var, equal at 1 and 4 workers"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "perf/bake-152-1227"
+stage: "handed-over"
+branch: "perf/bake-152-1227@c80797128d"
 worktree: "mume3d-bake-152"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-152", "branch": "perf/bake-152-1227", "started": "2026-12-27T00:31:58Z"}
+stage_note: "Independently reviewed (review-152.md), fixes done and read by Bake. Holds BAKE.205. Goes with the bake after nb2-1226, together with BAKE.220. 3r: about 6 s less at 4 workers, 300 MB less in the parent; same bytes."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-152", "branch": "perf/bake-152-1227@c80797128d", "started": "2026-12-27T01:13:57Z"}
 ---
 
 # BAKE.152 — The room step (3r) packs every row a second time on one core
