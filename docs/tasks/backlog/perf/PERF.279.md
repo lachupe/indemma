@@ -10,11 +10,12 @@ verification: {"measurement": "Equivalent palette outputs with one cover read an
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "Compare old and new palette outputs, and test remaining draws against same-material controls on both Vulkan renderers"
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
 stage: "in-progress"
 branch: "perf/palette-cover-1227"
 worktree: "mume3d-palette-cover-1227"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-palette-cover-1227", "branch": "perf/palette-cover-1227", "started": "2026-12-27T18:44:10Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+review: {"reviewer": "Codex GPT-6 /root/review279", "model": "Codex GPT-6 high", "day": "2026-12-27", "sha": "7b4d27008b01", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "24/24 control groups active and all 31 additional draws quiet on Mobile and Forward+. Compatibility retained full set. 162/162 exact weather comparisons, 216/216 exact combined comparisons, gates passed.", "source": "storage/perf/palette-cover-1227/review.md and storage/perf/palette-noise-1227/results.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.279 — Share palette snow and rain inputs and verify remaining replay candidates
@@ -40,3 +41,15 @@ Fact and owner: render.palette_pbr (Palette.shade), start.held_kinds (ShaderWarm
 ## Validation
 
 Shader compile and warmup smoke tests, numeric comparisons, Mobile and Forward+ probe, Compatibility coverage, landing gate.
+
+## Independent review 2026-12-27 · 7b4d27008b01 · Codex GPT-6 /root/review279
+
+- reviewer: Codex GPT-6 /root/review279
+- model: Codex GPT-6 high
+- day: 2026-12-27
+- sha: 7b4d27008b01
+- verdict: land
+- check: shader_warmup_smoke
+- measured: 24/24 control groups active and all 31 additional draws quiet on Mobile and Forward+. Compatibility retained full set. 162/162 exact weather comparisons, 216/216 exact combined comparisons, gates passed.
+- source: storage/perf/palette-cover-1227/review.md and storage/perf/palette-noise-1227/results.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
