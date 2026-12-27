@@ -5,10 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "aa59d78bb6f54fbeb709a06690193696"
 requested_at: "2026-10-31T13:41:35Z"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "64285565-0a26-4adc-8e18-fb16884710d4", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "mapedit-216"]
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "64285565-0a26-4adc-8e18-fb16884710d4", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Ten map edits 1227", "mapedit-216"]
+stage: "in-progress"
+branch: "mapedit/ten-1227"
+worktree: "mume3d"
+stage_note: "picture on the nb3 bake first, then the fix if it still fails"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:01Z"}
 ---
 
 # MAPEDIT.216 — Iron Bridge #238 (exits north, south, down; over the River Lhun, west of A Bend in the Tributary #90
