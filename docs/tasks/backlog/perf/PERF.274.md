@@ -35,3 +35,7 @@ Compare imported surface metadata to held paths and mesh RIDs without GPU readba
 ## Handoff / resume
 
 Updated 2026-12-27 UTC. Analysis only. Next correlate retained meshes and instance allocation capacities with renderer deltas in a scheduled rendered measurement after the gate freeze. No new Godot run or bake.
+
+## Dec 27 shadow and copy measurement
+
+User asks how much sharing 336 copies and omitting shadows saves. Probe on 049c22b380 Mobile RTX 3060 Ti, Medium characters, paused after same tour. 337 calls, 251 live redundant copies. Shadow detach freed 81.03 MiB (343 of 2055 survived), then clearing copied surfaces with materials retained freed 16.69 MiB. Disposal estimate only. Two missing floor images and worker pool exit warning. See storage/topics/gpu-buffers-1227/report.md and arch.PbXyD5/render/godot.log. No shipping change.
