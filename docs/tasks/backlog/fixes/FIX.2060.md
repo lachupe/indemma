@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Group and comms colours"
 requests: ["863c7b25194d179738760dade5428d5b"]
 verification: {"scenario": "The group card shows no gtell word"}
 topic_plan: "self"
 fast_check: "group and comms smokes"
 deep_check: "landing gate"
+implementers: ["Group and comms colours", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "fix/group-comms-1227"
+worktree: "mume3d-group-comms"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group and comms colours", "machine": "archalpha", "worktree": "mume3d-group-comms", "branch": "fix/group-comms-1227", "started": "2026-12-27T12:42:25Z"}
 ---
 
 # FIX.2060 — Remove the gtell words from under a group member's card
