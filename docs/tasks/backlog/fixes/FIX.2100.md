@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"scenario": "A thing set on a host that is moved off the cave rock moves with it by the same offset (hung_rock_smoke)"}
 topic_plan: "self"
 fast_check: "hung_rock_smoke"
 deep_check: "quick_gate.sh --landing"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/2100-lamp-follows-host-1227"
+worktree: "fix-2100-1227"
+stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-2100-1227", "branch": "fix/2100-lamp-follows-host-1227", "started": "2026-12-27T22:58:44Z"}
 ---
 
 # FIX.2100 — A lamp or candle on a moved host stays at the host's old place in cave rooms
