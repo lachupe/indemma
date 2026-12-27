@@ -84,3 +84,7 @@ Asked: should a visible window let some daylight into a room whose words say not
 ## Decisions and evidence
 
 Strength 0.6, decided by the session Bugfixing on 27 Dec from seen-1949/strengths.png after the user's "Would be great"; the user can change the number.
+
+## Decisions and evidence
+
+The user on 27 Dec, shown the strengths: "Looks good to me, no opinion on the 4 presented strengths, really". 0.6 stays.
