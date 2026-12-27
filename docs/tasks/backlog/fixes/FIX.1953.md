@@ -10,12 +10,13 @@ verification: {"scenario": "Fornost's cliff reads as rock by day with an even sl
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures"
-stage: "in-progress"
-branch: "fix/1953-fornost-cliff-1227"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1953-fornost-cliff-1227", "started": "2026-12-27T03:07:21Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e79073ca0097", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "Picture of the Fornost cliff on the second bake of 27 Dec: no field of separate squares, no hard facets at split corners", "source": "storage/topics/bugfixing-1224b/review-independent-52.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227t@e98516c1f13c040a221b9ddfeb6e5ed9612a143a"
+worktree: "mume3d-bf-1787"
+stage_note: "Third batch, needs a bake."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1227t@e98516c1f13c040a221b9ddfeb6e5ed9612a143a", "started": "2026-12-27T08:22:48Z"}
 ---
 
 # FIX.1953 — Fornost's high cliff is nearly black and its slope has a saw-toothed edge
