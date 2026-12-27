@@ -1,22 +1,20 @@
 ---
 id: "FIX.1773"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "From the stored camera at 1378 no pale torn shard stands on the south-east bank"}
 topic_plan: "self"
 fast_check: "a made-up bank beside a stream channel"
 deep_check: "whole-map count of steps inside one plan cell, before and after"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "36a0ea949df7", "verdict": "land", "check": ["test_water_bake.py", "test_water_verdict.py"], "remaining": "landing; bake; look at 1378, 1199 north, 14889 west, 101600 east", "source": "storage/topics/bugfixing-1224b/review-independent-1773.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1773"
-stage_note: "package nb2-1226"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1773", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T06:00:03Z"}
+landed: "8d8984495c88 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "36a0ea949df7", "verdict": "land", "check": ["test_water_bake.py", "test_water_verdict.py"], "remaining": "landing; bake; look at 1378, 1199 north, 14889 west, 101600 east", "source": "storage/topics/bugfixing-1224b/review-independent-1773.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "8d8984495c88 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: landing; bake; look at 1378, 1199 north, 14889 west, 101600 east; a review of what landed (218 commit(s) with changes after the judged 36a0ea949df7); camera unclear: the text of FIX.1773 names request 8374f7f73ebadac0319322d008e30b8e; say whose request it is with task_index.py set FIX.1773 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.1773 — Pale straight-edged shards of land on the river bank south-east of 1162

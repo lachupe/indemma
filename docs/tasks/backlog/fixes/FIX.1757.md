@@ -1,22 +1,20 @@
 ---
 id: "FIX.1757"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"test": "tests/test_auto_display.py: a settlement drawn as its model on a fitted footprint is centred on its way"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests/test_auto_display.py"
 deep_check: "pictures of 14094 and 117802 from above after the bake"
 implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "14946d5e7481", "verdict": "land", "check": ["test_auto_display.py"], "remaining": "after the bake: pictures of 14094, 117802 and 115027 east; found.json refreshed by the landing's found step", "source": "independent review 2026-12-26 of the follow-up on fix/bugfixing-laptop-1226d", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
-stage: "baking"
-branch: "fix/bugfixing-laptop-1226"
-worktree: "mume3d"
-stage_note: "package nb2-1226"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226", "started": "2026-12-26T11:00:48Z"}
+landed: "a807a710be9a 2026-12-27"
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "14946d5e7481", "verdict": "land", "check": ["test_auto_display.py"], "remaining": "after the bake: pictures of 14094, 117802 and 115027 east; found.json refreshed by the landing's found step", "source": "independent review 2026-12-26 of the follow-up on fix/bugfixing-laptop-1226d", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "landed": "a807a710be9a 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the bake: pictures of 14094, 117802 and 115027 east; found.json refreshed by the landing's found step"
 ---
 
 # FIX.1757 — The village model at 14094 east stands on the room's corner, 8 units beside its road

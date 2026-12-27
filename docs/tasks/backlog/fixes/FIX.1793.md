@@ -1,22 +1,21 @@
 ---
 id: "FIX.1793"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"test": "on a made-up way no lying trunk reaches across it"}
 topic_plan: "self"
 fast_check: "cover_trunk_way_smoke"
 deep_check: "whole-map count of trunks across a way, before and after"
-review: {"reviewer": "independent subagent", "model": "opus", "day": "2026-12-26", "sha": "bc7e19d8d59f", "verdict": "land", "check": ["cover_trunk_way_smoke"], "source": "storage/bugfix-1226/1793-1794-review.md", "topic": {}, "recorded_by": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06"}
 implementers: ["13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "baking"
-branch: "fix/bugfixing-laptop-1226d@14946d5e74810aee0706fcd5e777e9e8ba2e6358"
-worktree: "mume3d"
-stage_note: "package nb2-1226"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226d@14946d5e74810aee0706fcd5e777e9e8ba2e6358", "started": "2026-12-26T18:31:09Z"}
+landed: "3738e2bf91be 2026-12-27"
+landed_work: "14946d5e7481"
+review: {"reviewer": "independent subagent", "model": "opus", "day": "2026-12-26", "sha": "bc7e19d8d59f", "verdict": "land", "check": ["cover_trunk_way_smoke"], "source": "storage/bugfix-1226/1793-1794-review.md", "topic": {}, "recorded_by": "13c354b5-cca4-4e4d-95bf-bf3309e5ab06", "landed": "3738e2bf91be 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged bc7e19d8d59f)"
 ---
 
 # FIX.1793 — A lying trunk is kept off paths by its middle only, so its ends can lie across the way

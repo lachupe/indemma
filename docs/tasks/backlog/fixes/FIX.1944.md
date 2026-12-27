@@ -1,21 +1,20 @@
 ---
 id: "FIX.1944"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"scenario": "props_smoke passes with the FEAT.794 crowns in the pack"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "props_smoke"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "baking"
-branch: "fix/two-surface-trees-1226@6c0de4ec9a"
-worktree: "mume3d-two-surface-trees"
-stage_note: "package nb2-1226"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-two-surface-trees", "branch": "fix/two-surface-trees-1226@6c0de4ec9a", "started": "2026-12-26T19:47:22Z"}
+landed: "6c0de4ec9a05 2026-12-27"
+landed_work: "6c0de4ec9a05"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 props_smoke passes with the FEAT.794 crowns in the pack"
 ---
 
 # FIX.1944 — The props test demands one surface of a tree, and the new crowns have two: every landing gate that runs it is red

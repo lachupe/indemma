@@ -1,21 +1,20 @@
 ---
 id: "BAKE.219"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "land_extras, coarse_bodies in step 5's clock falls with equal output"}
 topic_plan: "self"
 fast_check: "tests/test_gem_fronts.py"
 deep_check: "old and new pass on the shipped edge table, equal bytes"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "baking"
-branch: "perf/coarse-copy-1226@8cb689a7f39f2c5d6091b79b830ef56cf4a1967e"
-worktree: "mume3d-coarse-copy"
-stage_note: "package nb2-1226"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-coarse-copy", "branch": "perf/coarse-copy-1226@8cb689a7f39f2c5d6091b79b830ef56cf4a1967e", "started": "2026-12-26T16:17:29Z"}
+landed: "8cb689a7f39f 2026-12-27"
+landed_work: "8cb689a7f39f"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 land_extras, coarse_bodies in step 5's clock falls with equal output"
 ---
 
 # BAKE.219 — Step 5: the coarse bodies copy the whole edge table to the last value, 8 of its 25 to 48 seconds

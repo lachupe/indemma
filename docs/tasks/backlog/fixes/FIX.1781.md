@@ -1,22 +1,20 @@
 ---
 id: "FIX.1781"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "On a warm start the first frame the player sees has both land pictures, also after a second map load"}
 topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "rented warm start with the panel's state and the land's textures frame by frame"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "e49cc05c4abd", "verdict": "land", "check": ["kit_load_smoke"], "remaining": "landing", "source": "storage/topics/bugfixing-1224b/review-independent-1781.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1763"
-stage_note: "package nb2-1226"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1763", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:51Z"}
+landed: "8d8984495c88 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "e49cc05c4abd", "verdict": "land", "check": ["kit_load_smoke"], "remaining": "landing", "source": "storage/topics/bugfixing-1224b/review-independent-1781.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "8d8984495c88 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: landing; a review of what landed (234 commit(s) with changes after the judged e49cc05c4abd) \u00b7 planned: scenario \u00b7 On a warm start the first frame the player sees has both land pictures, also after a second map load"
 ---
 
 # FIX.1781 — The land is white for up to a few seconds when a start is warm, and stays white if a second map is loaded in the first seconds

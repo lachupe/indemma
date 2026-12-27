@@ -1,22 +1,20 @@
 ---
 id: "FIX.1473"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "From Among Long Grass 1378, stored request camera, no pale torn shard on the south-east bank and no live tree trunk without its crown to the north-west"}
 topic_plan: "self"
 fast_check: "rule test of the cause, unrun while runs are closed"
 deep_check: "not needed beyond the picture from the stored camera"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "a85a51136a4e", "verdict": "land", "check": ["test_desolation.py"], "remaining": "the picture of 1162 after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1473b.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1473"]
-stage: "baking"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1473"
-stage_note: "package nb2-1226"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1473", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T05:59:22Z"}
+landed: "8d8984495c88 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "a85a51136a4e", "verdict": "land", "check": ["test_desolation.py"], "remaining": "the picture of 1162 after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1473b.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "8d8984495c88 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the picture of 1162 after the bake; a review of what landed (253 commit(s) with changes after the judged a85a51136a4e); camera unclear: the text of FIX.1473 names request 8374f7f73ebadac0319322d008e30b8e; say whose request it is with task_index.py set FIX.1473 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 From Among Long Grass 1378, stored request camera, no pale torn shard on the south-east bank and no live tree trunk without its crown to the north-west"
 ---
 
 # FIX.1473 — 1378: pale torn shards at the south-east bank and two dark trunks without crowns to the north-west

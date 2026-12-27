@@ -1,22 +1,20 @@
 ---
 id: "BAKE.155"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "map.var holds no hash; an unchanged seed takes the file, an edited one the text"}
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "test_map_table and room_table_parts_smoke: an edited seed is read from its text"
 deep_check: "room_table_smoke with the placed file after its bake"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4e084c3ac590", "verdict": "land", "check": ["test_map_table.py", "room_table_parts_smoke"], "remaining": "bake 8g 8m 8t 9", "source": "storage/topics/bugfixing-1224b/review-independent-1727.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1727"
-stage_note: "package nb2-1226"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1727", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T08:29:22Z"}
+landed: "8d8984495c88 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4e084c3ac590", "verdict": "land", "check": ["test_map_table.py", "room_table_parts_smoke"], "remaining": "bake 8g 8m 8t 9", "source": "storage/topics/bugfixing-1224b/review-independent-1727.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "8d8984495c88 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake 8g 8m 8t 9; a review of what landed (274 commit(s) with changes after the judged 4e084c3ac590)"
 ---
 
 # BAKE.155 — map.var of 8m holds the hash of the map: compare with the map's sum in manifest.json instead

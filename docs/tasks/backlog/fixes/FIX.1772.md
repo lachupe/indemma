@@ -1,22 +1,19 @@
 ---
 id: "FIX.1772"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"scenario": "A natural rock bridge is drawn in the land's rock and its ends lie below the lowest bank a deck end may have", "visual": "From 8199 the slab over the gorge reads as rock and its west end does not hang over the bank"}
 topic_plan: "self"
 fast_check: "tests/bridge_arch_smoke.gd"
 deep_check: "whole-map count of natural rock decks; one off-screen picture"
-review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "c55476e578cc", "verdict": "land", "check": ["bridge_placeholders_smoke", "bridge_arch_smoke"], "source": "review of claude/fix-1772-bridge-1226 with pictures of this SHA; its earlier HOLD on 36e5f9024c (rock colour) is lifted; gate --landing green", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d"}
 implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "baking"
-branch: "fix/bugfixing-laptop-1226"
-worktree: "mume3d"
-stage_note: "package nb2-1226"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226", "started": "2026-12-26T11:01:01Z"}
+landed: "763b85d157d1 2026-12-27"
+review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "c55476e578cc", "verdict": "land", "check": ["bridge_placeholders_smoke", "bridge_arch_smoke"], "source": "review of claude/fix-1772-bridge-1226 with pictures of this SHA; its earlier HOLD on 36e5f9024c (rock colour) is lifted; gate --landing green", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d", "landed": "763b85d157d1 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.1772 — Stone bridge 8088 (A Sloping Bridge) is a bare pale slab with no stones, rail or edge, its west end torn over the bank

@@ -1,22 +1,21 @@
 ---
 id: "FIX.1786"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "109697 from the map view"}
 topic_plan: "self"
 fast_check: "rock_held_cut_smoke"
 deep_check: "wall_fade_cone_smoke"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "0ee69179be9a", "verdict": "land", "check": ["rock_held_cut_smoke"], "remaining": "must be merged before the joint bake reaches step 8t (it wakes 8t); a look after the landing", "source": "storage/topics/bugfixing-1224b/review-independent-1787.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0"
-worktree: "mume3d-bf-1787"
-stage_note: "package nb2-1226"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0", "started": "2026-12-26T16:53:50Z"}
+landed: "b8fd75938dfc 2026-12-27"
+landed_work: "8d8984495c88"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "0ee69179be9a", "verdict": "land", "check": ["rock_held_cut_smoke"], "remaining": "must be merged before the joint bake reaches step 8t (it wakes 8t); a look after the landing", "source": "storage/topics/bugfixing-1224b/review-independent-1787.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "b8fd75938dfc 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: must be merged before the joint bake reaches step 8t (it wakes 8t); a look after the landing; a review of what landed (2 commit(s) with changes after the judged 0ee69179be9a)"
 ---
 
 # FIX.1786 — A thin pale strip of cave rock hangs across the opened room 109697

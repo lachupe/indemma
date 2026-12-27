@@ -1,22 +1,21 @@
 ---
 id: "BAKE.216"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Performance height reduction"
+owner: "unassigned"
 verification: {"measurement": "Step 7s rebuilds only affected groups on a fit-only code edit and still rebuilds all consumers of a changed shared rule."}
 topic_plan: "self"
 fast_check: "tests/test_building_fronts.py, tests/test_side_keys.py and tests/test_side_frames.py with a fit-only change and a shared rule change"
 deep_check: "Replay the shore fix and compare all side and frame bytes, dependencies, changed views and elapsed time against a full rebuild."
-review: {"reviewer": "review216", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "a8a058ddf1d4", "verdict": "land", "check": ["test_side_keys.py", "test_building_fronts.py", "test_side_frames.py"], "measured": "Shore retry fixture 2 to 0 rebuilt frames, elapsed 4.495 to 4.073 s. Shared edits still rebuilt both. All 33 non-code rows and histories matched.", "remaining": "Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory.", "source": "<storage>/topics/performance-laptop-1226/build345/review216.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "baking"
-branch: "perf/216-1226@a8a058ddf1"
-worktree: "mume3d-perf216-1226"
-stage_note: "package nb2-1226"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf216-1226", "branch": "perf/216-1226@a8a058ddf1", "started": "2026-12-26T11:41:41Z"}
+landed: "d909554f3172 2026-12-27"
+landed_work: "a8a058ddf1d4"
+review: {"reviewer": "review216", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "a8a058ddf1d4", "verdict": "land", "check": ["test_side_keys.py", "test_building_fronts.py", "test_side_frames.py"], "measured": "Shore retry fixture 2 to 0 rebuilt frames, elapsed 4.495 to 4.073 s. Shared edits still rebuilt both. All 33 non-code rows and histories matched.", "remaining": "Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory.", "source": "<storage>/topics/performance-laptop-1226/build345/review216.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "d909554f3172 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Package full-world cold and fit-only retry comparisons, data dependencies, actual computed groups, timings and peak memory. \u00b7 planned: measurement \u00b7 Step 7s rebuilds only affected groups on a fit-only code edit and still rebuilds all consumers of a changed shared rule."
 ---
 
 # BAKE.216 — Avoid rebuilding every side when only the terrain fit of a building front changes

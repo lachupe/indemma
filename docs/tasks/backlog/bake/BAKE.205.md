@@ -1,21 +1,20 @@
 ---
 id: "BAKE.205"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "props and 3l spend at most 20 s outside their pools with equal output"}
 topic_plan: "self"
 fast_check: "tests/test_props_step.py, tests/test_layout_pieces.py, tests/test_piece_runner.py"
 deep_check: "whole map compared on a store copy; next bake"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "baking"
-branch: "perf/bake-205-1225@28677d8eb67c158ca36476d73a088092683a6817"
-worktree: "mume3d-bake-205"
-stage_note: "package nb2-1226"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-205", "branch": "perf/bake-205-1225@28677d8eb67c158ca36476d73a088092683a6817", "started": "2026-12-26T17:21:13Z"}
+landed: "3f25f8e5ec93 2026-12-27"
+landed_work: "3f25f8e5ec93"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 props and 3l spend at most 20 s outside their pools with equal output"
 ---
 
 # BAKE.205 — Steps 3l and props keep 46 seconds on one core, whatever the number of workers

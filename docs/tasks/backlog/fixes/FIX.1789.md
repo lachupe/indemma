@@ -1,22 +1,20 @@
 ---
 id: "FIX.1789"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"scenario": "No closed water bank stands over ground behind it that lies under its water"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of such banks, before and after"
-review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "988ee8eceeeb", "verdict": "land", "check": ["test_hand_floor_water.py"], "remaining": "after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264", "source": "the fc21a57cc9 review, the same diff cherry-picked on main; gate --landing green on 988ee8ece", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d"}
 implementers: ["94d0fc3b-99c8-4447-9ed6-97f2287e419d", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "baking"
-branch: "fix/bugfixing-laptop-1226"
-worktree: "mume3d"
-stage_note: "package nb2-1226"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226", "started": "2026-12-26T11:01:08Z"}
+landed: "988ee8eceeeb 2026-12-27"
+review: {"reviewer": "independent review subagent", "model": "opus", "day": "2026-12-26", "sha": "988ee8eceeeb", "verdict": "land", "check": ["test_hand_floor_water.py"], "remaining": "after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264", "source": "the fc21a57cc9 review, the same diff cherry-picked on main; gate --landing green on 988ee8ece", "topic": {}, "recorded_by": "94d0fc3b-99c8-4447-9ed6-97f2287e419d", "landed": "988ee8eceeeb 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the answer to its open question; the rest of the work: after the next bake: the bank south of 261 and 262 above 40.875, 87 over 89, the tower's foot toward 264 \u00b7 planned: scenario \u00b7 No closed water bank stands over ground behind it that lies under its water"
 ---
 
 # FIX.1789 — The bank south of water room 262 stands alone over a flat that lies 2.4 m under the water level

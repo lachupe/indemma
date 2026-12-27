@@ -1,22 +1,21 @@
 ---
 id: "BAKE.217"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "bake"
 renamed_from: []
-owner: "Performance height reduction"
+owner: "unassigned"
 verification: {"measurement": "Reduce measured edge time on representative inputs while preserving the ordered alternatives, all reads and resulting sides."}
 topic_plan: "self"
 fast_check: "tests/test_edges_land_if.py, tests/test_edges_per_room.py and tests/test_transform_edge_land.py with growing question sets"
 deep_check: "Measure production question paths after BAKE.150. Compare complete edge records, read tokens, indexes and deletions cold and after a local change."
-review: {"reviewer": "review217", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "c29fd2658105", "verdict": "land", "check": ["test_edges_land_if.py", "test_edges_per_room.py", "test_transform_edges.py", "test_transform_edge_land.py"], "measured": "1280 post-150 real records 6.611 to 6.322 CPU s. Independent sample of land entries 1.986 to 1.777 CPU s. 6970 pieces and 814 choices matched.", "remaining": "Package timing of steps 3 and 6e, separate peaks, complete output and dependency checks.", "source": "<storage>/topics/performance-laptop-1226/build345/review217.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "baking"
-branch: "perf/217-1226@c29fd26581"
-worktree: "mume3d-perf217-1226"
-stage_note: "package nb2-1226"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf217-1226", "branch": "perf/217-1226@c29fd26581", "started": "2026-12-26T11:36:27Z"}
+landed: "c29fd2658105 2026-12-27"
+landed_work: "c29fd2658105"
+review: {"reviewer": "review217", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "c29fd2658105", "verdict": "land", "check": ["test_edges_land_if.py", "test_edges_per_room.py", "test_transform_edges.py", "test_transform_edge_land.py"], "measured": "1280 post-150 real records 6.611 to 6.322 CPU s. Independent sample of land entries 1.986 to 1.777 CPU s. 6970 pieces and 814 choices matched.", "remaining": "Package timing of steps 3 and 6e, separate peaks, complete output and dependency checks.", "source": "<storage>/topics/performance-laptop-1226/build345/review217.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "c29fd2658105 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Package timing of steps 3 and 6e, separate peaks, complete output and dependency checks. \u00b7 planned: measurement \u00b7 Reduce measured edge time on representative inputs while preserving the ordered alternatives, all reads and resulting sides."
 ---
 
 # BAKE.217 — Measure and remove repeated land alternatives within one edge after BAKE.150

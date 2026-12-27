@@ -1,21 +1,20 @@
 ---
 id: "BAKE.202"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake worker"
+owner: "unassigned"
 verification: {"measurement": "steps 7, 8 and 6e give equal output with 1 and 4 workers and step 8 halves its processor time outside the pool"}
 topic_plan: "self"
 fast_check: "tests/test_layout_ground_records.py, tests/test_answered_sides.py, tests/test_game_file.py"
 deep_check: "whole map compared on a store copy; next full bake"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "Bake worker", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "baking"
-branch: "perf/bake-202-1225@b0a995781e"
-worktree: "mume3d-bake-202"
-stage_note: "package nb2-1226"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake worker", "machine": "archalpha", "worktree": "mume3d-bake-202", "branch": "perf/bake-202-1225@b0a995781e", "started": "2026-12-26T09:27:59Z"}
+landed: "b0a995781e5f 2026-12-27"
+landed_work: "b0a995781e5f"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 steps 7, 8 and 6e give equal output with 1 and 4 workers and step 8 halves its processor time outside the pool"
 ---
 
 # BAKE.202 — Step 8 searches the placement of found land on one core: 72 seconds of wall time, 7 and 6e are one-core steps too

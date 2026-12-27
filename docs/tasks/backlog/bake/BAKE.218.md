@@ -1,21 +1,20 @@
 ---
 id: "BAKE.218"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "closed_side_banks in step 5's clock at most 5 s with equal output"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "old and new bank pass on the shipped land, equal bytes"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "baking"
-branch: "perf/closed-banks-1226@78840840274dde4854f9a863fc8918c4dc4db199"
-worktree: "mume3d-closed-banks"
-stage_note: "package nb2-1226"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-closed-banks", "branch": "perf/closed-banks-1226@78840840274dde4854f9a863fc8918c4dc4db199", "started": "2026-12-26T16:14:03Z"}
+landed: "78840840274d 2026-12-27"
+landed_work: "78840840274d"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of BAKE.218 names FIX.1773; say whose request it is with task_index.py set BAKE.218 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 closed_side_banks in step 5's clock at most 5 s with equal output"
 ---
 
 # BAKE.218 — Step 5: the closed sides' banks take 27 to 33 seconds since FIX.1773, 3 before

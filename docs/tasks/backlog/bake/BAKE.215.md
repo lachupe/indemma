@@ -1,22 +1,21 @@
 ---
 id: "BAKE.215"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Performance height reduction"
+owner: "unassigned"
 verification: {"measurement": "On a story miss reduce repeated initial solves while preserving all ordered height outputs and each floor adjustment."}
 topic_plan: "self"
 fast_check: "tests/test_window_problem.py, tests/test_window_pieces.py and tests/test_story_cache.py for changed shifts, a stale input and mixed hits"
 deep_check: "Compare cold and resumed passes, dependencies, shifts and ground.bin. Measure elapsed time, memory and worker transfer."
-review: {"reviewer": "review215", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "d175ab38db36", "verdict": "land", "check": ["test_window_problem.py", "test_window_pieces.py", "test_warm_read_back.py", "test_heights_step.py", "test_story_cache.py"], "measured": "Final tip live window 2,-2 fresh 34.965 CPU s to 7.993 reused. Block 1,0 0.556 to 0.109. Matched stored outputs, dependency and code records.", "remaining": "Package verify 11 instead of 33 initial solves, identical shifts, ground.bin, changed sets, cold and resumed elapsed including transfers, memory and warm cost.", "source": "<storage>/topics/performance-laptop-1226/build345/review215.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "baking"
-branch: "perf/215-1226@d175ab38db"
-worktree: "mume3d-perf215-1226"
-stage_note: "package nb2-1226"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf215-1226", "branch": "perf/215-1226@d175ab38db", "started": "2026-12-26T11:33:42Z"}
+landed: "d175ab38db36 2026-12-27"
+landed_work: "d175ab38db36"
+review: {"reviewer": "review215", "model": "gpt-6.3-astra", "day": "2026-12-26", "sha": "d175ab38db36", "verdict": "land", "check": ["test_window_problem.py", "test_window_pieces.py", "test_warm_read_back.py", "test_heights_step.py", "test_story_cache.py"], "measured": "Final tip live window 2,-2 fresh 34.965 CPU s to 7.993 reused. Block 1,0 0.556 to 0.109. Matched stored outputs, dependency and code records.", "remaining": "Package verify 11 instead of 33 initial solves, identical shifts, ground.bin, changed sets, cold and resumed elapsed including transfers, memory and warm cost.", "source": "<storage>/topics/performance-laptop-1226/build345/review215.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "d175ab38db36 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Package verify 11 instead of 33 initial solves, identical shifts, ground.bin, changed sets, cold and resumed elapsed including transfers, memory and warm cost. \u00b7 planned: measurement \u00b7 On a story miss reduce repeated initial solves while preserving all ordered height outputs and each floor adjustment."
 ---
 
 # BAKE.215 — Reuse the initial room heights across matching windows of step 5h
