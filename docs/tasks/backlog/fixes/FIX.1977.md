@@ -15,7 +15,7 @@ branch: "fix/1907-walls-and-doors-1226"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1907-walls-and-doors-1226", "started": "2026-12-26T23:59:08Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "15fa67c8012b", "verdict": "hold", "check": ["test_side_kits.py"], "remaining": "stacked corner posts slide into each other: mark the upper course held_up in lay_posts()", "source": "storage/topics/bugfixing-1224b/review-independent-43.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b8b3e6bdfae9", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "after the bake: 60192 beside its arch, 37210 north's corner", "source": "storage/topics/bugfixing-1224b/review-independent-45.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1977 — A lower wall under a higher floor stops at one module height and leaves a gap on taller drops
@@ -85,4 +85,17 @@ Stacked lower courses are built with FIX.1908 on fix/1907-walls-and-doors-1226 @
 - remaining: stacked corner posts slide into each other: mark the upper course held_up in lay_posts()
 - source: storage/topics/bugfixing-1224b/review-independent-43.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · b8b3e6bdfae9 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: b8b3e6bdfae9
+- verdict: land
+- check: test_side_kits.py
+- remaining: after the bake: 60192 beside its arch, 37210 north's corner
+- source: storage/topics/bugfixing-1224b/review-independent-45.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
