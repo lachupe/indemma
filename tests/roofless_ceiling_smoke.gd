@@ -60,7 +60,7 @@ func run() -> void:
 	overlay.set_room_entry("10", {"roof_state": "gone"})
 	overlay.set_room_entry("12", {"roof_state": "holed"})
 	overlay.set_room_entry("13", {"roof_state": "half"})
-	overlay.set_room_entry("14", {"roof_state": "half", "masonry": "worked"})
+	overlay.set_room_entry("14", {"roof_state": "half", "materials": {"roof": "stone", "how": {"roof": "named"}}})
 	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	root.add_child(window)
