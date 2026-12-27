@@ -10,11 +10,12 @@ verification: {"scenario": "No player-race titled characters (Name the Elf/Dwarf
 topic_plan: "self"
 fast_check: "room_mobs player filter test"
 deep_check: "landing gate"
-implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
 stage: "in-progress"
 branch: "fix/1899-room-mobs-players-1227"
 worktree: "mume3d-fix-1899"
 assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1899", "branch": "fix/1899-room-mobs-players-1227", "started": "2026-12-27T08:29:46Z"}
+implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+review: {"reviewer": "4eca4b9e-2797-43e1-9acc-ee253d001209", "model": "inherit", "day": "2026-12-27", "sha": "dd41388e3f", "verdict": "land", "check": ["room_mobs_smoke"], "source": "FIX.1899 independent re-review subagent 4eca4b9e-2797-43e1-9acc-ee253d001209 (2026-12-27)", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1899 — The room mob list holds player characters from saved room contents (about 80 names, 130 rooms)
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Found
 
 While checking where orc mobs are recorded (26 December): data/mobs/room_mobs.json holds about 80 names of the form 'Name the Elf / Dwarf / Orc' in about 130 rooms, nearly all with source line, a few contents or reading. None is in data/mobs/mobs.json. They read as player characters who stood there when the room's contents were saved. tools/room_mobs.gd says it leaves players out; the rule misses this form. Effect: Mobs where they belong draws them as residents, and shipped data names players. Root to find: how the tool tells a player's line from a mob's. Mobs whose name has the same form ('X the shaman') must stay: judge by the race word and the mob database.
+
+## Independent review 2026-12-27 · dd41388e3f · 4eca4b9e-2797-43e1-9acc-ee253d001209
+
+- reviewer: 4eca4b9e-2797-43e1-9acc-ee253d001209
+- model: inherit
+- day: 2026-12-27
+- sha: dd41388e3f
+- verdict: land
+- check: room_mobs_smoke
+- source: FIX.1899 independent re-review subagent 4eca4b9e-2797-43e1-9acc-ee253d001209 (2026-12-27)
+- recorded_by: unregistered
