@@ -514,6 +514,19 @@
 		"flank",
 		"(?<!wall )slop(?:e|es|ing)"
 	],
+	"dry_nouns": [
+		"bed",
+		"riverbed",
+		"streambed",
+		"path",
+		"trail",
+		"road",
+		"ground",
+		"land",
+		"bank",
+		"banks",
+		"hills"
+	],
 	"compared_words": [
 		"here",
 		"ground",
