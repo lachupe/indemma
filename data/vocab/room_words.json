@@ -262,6 +262,7 @@
 	"denial.LIST_AND": ",\\s*(?:or|nor|and)\\b|,|\\bor\\b|\\bnor\\b|\\band\\b",
 	"denial.LIST_GOES_ON": "\\b(?:or|nor)\\b",
 	"denial.STOP_WORD": "\\b(?:the|this|that|these|those|its|his|her|their|of|in|on|at|to|from|by|with|for|into|onto|over|under|near|along|around|through|upon|among|beneath|above|below|behind|beside|between|like|as|than|but|except|save|and|yet|so|if|though|while|which|who|where|here|there|is|are|was|were|be|been|being|have|has|had|having|can|could|will|would|may|might|shall|should|must|do|does|did|it|they|we|you|one|few|several|many|some|all|only|just|more|less|other)\\b",
+	"denial.TAKEN_AFTER": "(?:\\s+(?:that|which)\\s+(?:once|formerly)\\s+(?:[a-z'-]+\\s+){1,4}?)?(?:\\s*(?:is|are|was|were|has|have|had))?(?:\\s+(?:long|all|now|since))*\\s+(?:been\\s+)?(?:pulled down|torn down|demolished|removed|taken away)\\b",
 	"denial.GONE_AFTER": "(?:\\s+(?:is|are|was|were|has|have|had))?(?:\\s+(?:long|all|now|since))*\\s+(?:gone|absent|no longer (?:here|there))\\b(?!\\s+(?:to|wild)\\b)",
 	"denial.BUT_SOME": "[^.;:!?]{0,40}?\\bexcept\\b",
 	"denial.ONLY_WHILE": "\\b(?:when|once|if|until|after|whenever)\\b[^,.;:!?]*$",

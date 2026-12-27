@@ -580,12 +580,16 @@ def named(kind, near, aliases=None):
     return re.search(r'\b(?:%s)' % names_kind(kind, aliases), near) is not None
 
 
-def quote_denies(text, quote, kind, aliases=None):
-    """Whether the room's words `text` deny every mention of `kind` inside the reading's `quote`."""
+def quote_denies(text, quote, kind, aliases=None, what=''):
+    """Whether the room's words `text` deny every mention of `kind` inside the reading's `quote`, or, where the quote
+    names it not at all while the reading's own name for the thing (`what`) does, every mention of it in the words."""
     quote = word_lists.normalize(quote)
     at = text.find(quote)
     text, at = (text, at) if at >= 0 else (quote, 0)
-    said = [m for m in re.finditer(r'\b(?:%s)[\w-]*' % names_kind(kind, aliases), text) if at <= m.start() < at + len(quote)]
+    thing = r'\b(?:%s)[\w-]*' % names_kind(kind, aliases)
+    said = [m for m in re.finditer(thing, text) if at <= m.start() < at + len(quote)]
+    if not said and re.search(thing, norm(what)):
+        said = list(re.finditer(thing, text))
     return bool(said) and all(word_lists.denied(text, m.start(), m.end()) for m in said)
 
 
@@ -863,7 +867,7 @@ class Baker:
             self.skipped_guard[kind] += 1
             decide('unverified')
             return
-        if quote_denies(ctx['said'], quote, kind, self.aliases):
+        if quote_denies(ctx['said'], quote, kind, self.aliases, p.get('what', '')):
             decide('none')
             return
         hut = {}
@@ -922,7 +926,7 @@ class Baker:
         if same is not None and not (hut and hut.get('several') and not same.get('_second')):
             decide('merged')
             same.setdefault('also', []).append('%s %s "%s"' % (category, regkey, quote))
-            merge_count(same, p, category)
+            merge_count(same, p, category, kind, names_kind(kind, self.aliases), [norm(line) for line in ctx['contents_lines']])
             apply_wall_art(same, kind, p, room.get('desc', ''))
             return
         what = str(p.get('what', '')).strip()
