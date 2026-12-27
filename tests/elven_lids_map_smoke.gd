@@ -81,6 +81,44 @@ func courtyard_roofline(map_data: MapCatalogue, index: BuildingIndex) -> void:
 		check(window.house_top() == window.horizon.level and window.levels_drawn(body).max() == window.horizon.level, "The map still cuts at the player's floor from " + body)
 	window.free()
 
+func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	var map_data := laid.catalogue
+	var layout := map_data.layout
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
+	var covered := 0
+	for frame: String in places:
+		var gallery := TypedRead.dict(TypedRead.dict(places, frame), "gallery")
+		for key: String in TypedRead.arr(gallery, "courts"):
+			var court := map_data.room_of_key(key)
+			var posts := 0
+			for upper: String in layout.taken_by(layout.rect_of(court), StringName(frame), layout.storey_of(court) + 1):
+				if not RoomPlinths.walled_storey(map_data, upper):
+					continue
+				var under: Array[String] = []
+				var depth := RoomPlinths.terrace_gap(map_data, upper, under)
+				check(under == [court] and depth > 0.0, "The upper room %s stands on the gallery at %s" % [upper, court])
+				var view := MapRoomView.new()
+				view.begin_build(map_data, laid.overlay, upper, index)
+				RoomPlinths.build_terrace(view, map_data, laid.overlay)
+				var slabs := view.find_children("Terrace", "MeshInstance3D", true, false)
+				check(slabs.size() == 1, "The gallery at %s has a slab" % upper)
+				if slabs.size() == 1:
+					var slab := slabs[0] as MeshInstance3D
+					var box := slab.transform * slab.get_aabb()
+					check(is_equal_approx(box.end.y, RoomPlinths.TERRACE_TOP) and is_equal_approx(box.position.y, -depth), "The slab meets the gallery floor at " + upper)
+				var rise := SpaceRead.floor_in_frame(layout, upper, StringName(frame)) - SpaceRead.floor_in_frame(layout, court, StringName(frame))
+				for column: Node in view.find_children("GalleryColumn*", "Node3D", true, false):
+					var post := column as Node3D
+					var bounds := post.transform * MapProps.extent_of(post)
+					check(absf(bounds.position.y + rise) < 0.01 and absf(bounds.end.y + depth) < 0.01, "The support joins the paving and the slab under " + upper)
+					posts += 1
+				view.end_build()
+				view.free()
+			check(posts == 4, "One post per corner of %s, including split galleries, got %d" % [court, posts])
+			covered += 1
+	check(covered > 0, "Covered courts have upper rooms")
+	check(RoomPlinths.gallery_kit(map_data, "8047", "8006").is_empty(), "The fountain remains open to the sky")
+
 func check_seat(roof: MapRoof, building: Dictionary) -> void:
 	var room := roof.anchor_id
 	var layout := roof.map_catalogue.layout
@@ -110,6 +148,7 @@ func run() -> void:
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
 	courtyard_roofline(laid.catalogue, index)
+	courtyard_galleries(laid, index)
 	var holder := MapHolder.new()
 	holder.catalogue = laid.catalogue
 	holder.overlay = laid.overlay

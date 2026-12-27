@@ -63,9 +63,10 @@ static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String
 	var slot: float = Grid.LEVEL_HEIGHT
 	var below: String = ""
 	for other: String in candidates:
-		if not walled_storey(catalogue, other):
+		var walled := walled_storey(catalogue, other)
+		if not walled and gallery_kit(catalogue, id, other).is_empty():
 			continue
-		var top: float = SpaceRead.floor_in_frame(layout, other, frame) + storey_walls(catalogue, other)
+		var top := SpaceRead.floor_in_frame(layout, other, frame) + (storey_walls(catalogue, other) if walled else MapRoof.wall_height())
 		if height - top + TERRACE_TOP > 0.01 and height - top < slot:
 			slot = height - top
 			below = other
@@ -73,6 +74,19 @@ static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String
 		return 0.0
 	under.append(below)
 	return slot
+
+static func gallery_kit(catalogue: MapCatalogue, upper: String, court: String) -> String:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(upper)
+	if frame == MapLayout.WORLD or layout.storey_of(upper) != layout.storey_of(court) + 1 or BakedRooms.sky(catalogue, court) != BakedRooms.OPEN:
+		return ""
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
+	var gallery := TypedRead.dict(TypedRead.dict(places, str(frame)), "gallery")
+	if gallery.is_empty() or not TypedRead.arr(gallery, "courts").has(OverlayKeys.stable_key(catalogue, court)):
+		return ""
+	if not layout.rect_of(court).encloses(layout.rect_of(upper)):
+		return ""
+	return TypedRead.text(gallery, "kit")
 
 static func walled_storey(catalogue: MapCatalogue, id: String) -> bool:
 	return BakedRooms.flag(catalogue, id, "encloses") and BakedRooms.flag(catalogue, id, "built") and BakedRooms.sky(catalogue, id) == BakedRooms.ROOFED
@@ -107,9 +121,37 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	else:
 		var colours: Array = Palette.for_room(overlay.resolve(catalogue, under[0]))
 		slab = terrace_slab(gap, (colours[0] as Color).lerp(Color.WHITE, 0.35))
+	var kit := gallery_kit(catalogue, view.id, under[0])
+	if not kit.is_empty():
+		var box := slab.mesh as BoxMesh
+		box.size = Vector3(Grid.SIZE, box.size.y, Grid.SIZE)
+		build_gallery(view, catalogue, under[0], kit, gap)
 	if "down" in view.vertical_exits:
 		open_over(slab, RoomExits.stair_hole(view))
 	RoomGroundFrame.ground_node(view).add_child(slab)
+
+static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: String, kit: String, gap: float) -> void:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(view.id)
+	var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - SpaceRead.floor_in_frame(layout, court, frame)
+	var above := layout.rect_of(view.id)
+	var below := layout.rect_of(court)
+	var parts := CaveKit.pillar_parts(kit, OverlayKeys.stable_key(catalogue, court))
+	if parts.is_empty():
+		return
+	var holder := RoomGroundFrame.land_frame(view)
+	var inset := below.size * 0.40
+	for east: float in [-inset.x, inset.x]:
+		for north: float in [-inset.y, inset.y]:
+			var foot := below.get_center() + Vector2(east, north)
+			if not above.has_point(foot):
+				continue
+			var offset := (foot - above.get_center()) * Grid.SIZE
+			var column := Node3D.new()
+			column.name = "GalleryColumn"
+			column.position = Vector3(offset.x, -rise, -offset.y)
+			MapProps.stand_parts(column, view, parts, rise - gap)
+			holder.add_child(column, true)
 
 ## The slab (terrace_slab(), fit_slab()) drawn round `hole`, the opening a way down cuts in the room's floor (RoomExits.stair_hole(), the
 ## one opening the floor, a tree's deck and this slab leave): one mesh of the boxes round it, the slab's node and place kept. Left whole where
