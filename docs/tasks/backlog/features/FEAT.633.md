@@ -5,15 +5,18 @@ status: "needs-verification"
 priority: "P1"
 area: "presentation/towns"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 verification: {"visual": "Complete and modular houses share convincing detail at street and roof level across different widths", "scenario": "Instance, miniature and placeholder respect their access and visibility. The five-room inn stays at town scale."}
 topic_plan: "docs/plan/bree-art.md"
 fast_check: "Compare a compact house and extended frontage for aligned openings, posts, eaves and roof joins"
 deep_check: "Check one house in three roles, then walk the full-size inn, compare hill and street views and measure frame cost"
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "b3c804d0ecc0 2026-12-26"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FEAT.633 names FIX.1174, FIX.1172, MAPEDIT.1450; say whose request it is with task_index.py set FEAT.633 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Instance, miniature and placeholder respect their access and visibility. The five-room inn stays at town scale."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "01a2b484-7cd8-7d62-942e-dcd483625d8a", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+stage: "handed-over"
+branch: "fix/bree-eight-walls-1227@dc46085844"
+worktree: "mume3d-bree-eight-1227"
+stage_note: "Bree eight-room shared-wall follow-up only, T11 isolated 3 failures to zero. Needs package gate and verification. Two independent reviews cleared. Do not close shared topic."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-bree-eight-1227", "branch": "fix/bree-eight-walls-1227@dc46085844", "started": "2026-12-27T14:20:31Z"}
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
