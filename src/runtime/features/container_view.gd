@@ -18,6 +18,8 @@ const MENU_IDS: Dictionary[StringName, int] = {
 	&"unlock": ID_UNLOCK, &"pick": ID_PICK, &"lock": ID_LOCK, &"get_all": ID_GET, &"butcher": ID_BUTCHER,
 	&"drag": 210, &"bury": 211, &"empty": 212}
 const ACTION: String = "interact"
+const CAMPFIRE_PIECE: String = "rustic_campfire"
+const CAMPFIRE_WIDTH: float = 1.1
 const CHEST_WORDS: Array[String] = ["chest", "coffer", "casket", "strongbox", "trunk", "box", "cabinet",
 	"cupboard", "wardrobe", "cage"]
 const STAND_INS: Dictionary = {
@@ -301,8 +303,51 @@ func refresh() -> void:
 	for record: Dictionary in FixtureTies.tie(contents.objects, props, used, ctx.session.readers.room_objects.fixed, shown_room):
 		shown.append(record)
 		show_state(record, view)
+	spawned = stand_campfires(view, props, taken, spawned)
 	settle_heights()
 	fade()
+
+static func is_campfire(object: Dictionary) -> bool:
+	if bool(object.get("container", false)):
+		return false
+	return str(object.get("keyword", "")) == "campfire" or GroundItems.shown_name(object).ends_with("campfire")
+
+static func burns(line: String) -> bool:
+	return line.contains("burn") and not line.contains("embers")
+
+static func built_campfire(props: Array[Node3D], lit: bool) -> bool:
+	for prop: Node3D in props:
+		if str(prop.get_meta("kind", "")) == "campfire" and (not lit or not prop.find_children("*", "FireView", true, false).is_empty()):
+			return true
+	return false
+
+func stand_campfires(view: Node3D, props: Array[Node3D], taken: Array[Vector3], spawned: int) -> int:
+	for object: Dictionary in contents.objects:
+		if not is_campfire(object):
+			continue
+		var line: String = str(object.get("line", ""))
+		var lit: bool = burns(line)
+		if built_campfire(props, lit):
+			continue
+		var node := Node3D.new()
+		node.name = "Campfire"
+		node.add_child(MapProps.kit_piece({"piece": CAMPFIRE_PIECE, "width": CAMPFIRE_WIDTH}, view as MapRoomView))
+		var slot: Dictionary = loot_slot(view, taken, spawned, props)
+		spawned += 1
+		var spot: Vector3 = slot["position"]
+		taken.append(Vector3(spot.x, spot.z, STAND_RADIUS))
+		_holder.add_child(node, true)
+		var extent: AABB = MapProps.extent_of(node)
+		node.set_meta("extent", extent)
+		if lit:
+			var laid: Array[String] = [CAMPFIRE_PIECE]
+			PropLights.attach(node, laid, extent, view as MapRoomView, "")
+		var record: Dictionary = {"index": int(object.get("index", -1)), "line": line, "keyword": "campfire",
+			"room": shown_room, "matched": false, "padlock": null, "hidden": [], "added": [], "floor_spot": spot,
+			"footing_extent": extent, "node": node}
+		shown.append(record)
+		show_state(record, view)
+	return spawned
 
 func settle_heights() -> void:
 	if shown.is_empty():
