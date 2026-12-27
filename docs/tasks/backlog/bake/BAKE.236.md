@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every task result of Goblin-town and Moria is equal, old against new.
+- Step 7k takes less wall time in the next bake that builds the cave shells.
 
 ## Validation
 
