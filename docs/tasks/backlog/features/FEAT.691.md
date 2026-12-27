@@ -123,3 +123,7 @@ feat/towns-dense-1226 @ 87256ed7a0 = integration/rivendell-finish-1227 @ f088a0c
 ## Gate held for House kit's green base, 2026-12-27
 
 feat/towns-dense-1226 @ 2236e99f95 has integration/rivendell-finish-1227 @ 8dae99b9b6. Town, gem, data and provenance tests green on arch. Arch job towns-gate-1227 was stopped in the queue, never ran: House kit's base is still red (its message 891e157521d0) and will change. The red GLB modules there are float noise around zero on the rental. Next: House kit sends the green SHA, merge, one quick_gate --landing on arch, handover_check, then PLEASE LAND to Bake maintenance (29a42101-26b3-5da6-908d-7615aaec9d97), dependent on House kit's branch, needs a bake.
+
+## Landing gate read, 2026-12-27 07:10
+
+Full gate on 2c8bd1a120 (arch job towns-gate2-1227): FAILED, 30 of 33 smokes, 129 of 130 Python modules. Red: face_rows_smoke, small_town_smoke, walk_ground_smoke, test_house_drawers_ratchet, all bake_reds; the smokes name the same rooms as House kit's own gates on d86b7fe51a and dde5fdf965. Then dde5fdf965 merged without conflicts: feat/towns-dense-1226 @ 9369108853b7b3272adf0cf55e3c40f18727bfe8, pushed, NOT gated itself. handover_check there refuses only for the missing gate record; main 27155dae67 has no stored result either. Asked Bake maintenance (f35cb3e7ac0e): take it on this evidence, or gate again first? Nothing started until the answer. Needs a bake and House kit's base.
