@@ -1,3 +1,7 @@
+---
+status: current
+checked: 2026-12-27
+---
 # Coordinator and bake sessions: how to run it
 
 Written 2026-12-27 by the coordinator sessions and the bake session, at the user's word.
