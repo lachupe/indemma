@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "walk through a house with a hidden street door from its other side, leave, look at the street: unchanged"}
 topic_plan: "self"
 fast_check: "tests/hidden_house_side_smoke.gd"
 deep_check: "tests/hidden_way_other_room_smoke.gd"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2004-street-rise-1227"
+worktree: "mume3d-bf-1782"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/2004-street-rise-1227", "started": "2026-12-27T05:26:45Z"}
 ---
 
 # FIX.2004 — A street rises to a hidden house door its side still covers, once the house was visited
