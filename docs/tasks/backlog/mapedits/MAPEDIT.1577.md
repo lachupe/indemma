@@ -116,7 +116,9 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- When the game says a wound is gone, or stops listing it, its icon leaves the player's status row and every card at once.
+- An icon stays only while the game still says so; what ends each wound icon is named here with its line in the session log.
+- `status_icons` checks: a recorded wound and its end, replayed, leave no icon (`tests/effects_strip_smoke.gd` or the smoke the worker names).
 
 ## Processing and acceptance
 
