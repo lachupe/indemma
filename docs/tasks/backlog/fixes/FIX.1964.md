@@ -5,14 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1542"]
-owner: "unassigned"
+owner: "Bugfixing"
 request_id: "93ed7dcc56b684fcb4857097427fdb10"
 requested_at: "2026-12-26T21:39:42Z"
 verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
-implementers: ["740882d6-588e-4702-9566-9050322204ac", "doors session"]
+implementers: ["740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
+stage: "in-progress"
+branch: "fix/1963-door-in-its-doorway-1227"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1963-door-in-its-doorway-1227", "started": "2026-12-27T01:27:09Z"}
 ---
 
 # FIX.1964 — door flickers
