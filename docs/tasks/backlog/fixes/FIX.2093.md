@@ -1,7 +1,7 @@
 ---
 id: "FIX.2093"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,10 @@ verification: {"scenario": "An interrupted stat preserves known effects and woun
 topic_plan: "self"
 fast_check: "indemma-libs:TestCharLines, indemma-libs:TestPager"
 deep_check: "C++ simulated session"
-review: {"reviewer": "libs-joint-review", "model": "Opus 5.6", "day": "2026-12-27", "sha": "indemma-libs:ffb844cb82ce", "verdict": "land", "check": ["indemma-libs:TestPager", "indemma-libs:TestCharLines"], "source": "<storage>/readings/libs-joint-1227/review.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs", "statcore"]
+landed: "indemma-libs:ffb844c 2026-12-28"
+review: {"reviewer": "libs-joint-review", "model": "Opus 5.6", "day": "2026-12-27", "sha": "indemma-libs:ffb844cb82ce", "verdict": "land", "check": ["indemma-libs:TestPager", "indemma-libs:TestCharLines"], "source": "<storage>/readings/libs-joint-1227/review.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "landed": "indemma-libs:ffb844c 2026-12-28"}
+closed: "2026-12-28"
 ---
 
 # FIX.2093 — Keep interrupted stat from erasing effects
