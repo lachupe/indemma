@@ -5,17 +5,18 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "GitHub releases"
+owner: "Releases on GitHub and IPv4 fallback"
 verification: {"test": "test_release_publish.py passes: chunks, signature and manifest reach the GitHub delta release, a broken upload leaves the old pair"}
 topic_plan: "self"
 fast_check: "test_release_publish.py, test_release_delta.py"
 deep_check: "launcher_install_smoke, launcher_run_smoke"
-stage: "in-progress"
-branch: "feat/835-github-releases"
-worktree: "mume3d-feat835"
-assignment: {"session": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "name": "GitHub releases", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat835", "branch": "feat/835-github-releases", "started": "2026-12-27T17:20:44Z"}
-implementers: ["GitHub releases", "GitHub releases session", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
 review: {"reviewer": "Opus review agent", "model": "opus", "day": "2026-12-27", "sha": "d445585b7daa", "verdict": "land", "check": ["test_release_publish.py"], "source": "2026-12-27 review of feat/835-github-releases: rename flow failed at each write and rerun cleanly; land if the gate and smokes pass", "topic": {}, "recorded_by": "acf3796b-e228-469c-b4e6-78fcaff99d1f"}
+implementers: ["GitHub releases", "GitHub releases session", "Releases on GitHub and IPv4 fallback", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
+stage: "handed-over"
+branch: "feat/835-github-releases@d445585b7d"
+worktree: "mume3d-feat835"
+stage_note: "stacked on fix/2106; land after it"
+assignment: {"session": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "name": "Releases on GitHub and IPv4 fallback", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat835", "branch": "feat/835-github-releases@d445585b7d", "started": "2026-12-27T17:20:59Z"}
 ---
 
 # FEAT.835 — Releases and future deltas live fully on GitHub, not on Cloudflare R2
