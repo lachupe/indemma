@@ -6,7 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "At both sizes the sliding, resting and fading zone card never covers or takes input from toolbox buttons, including after toggles and queued cards."}
+topic_plan: "self"
 fast_check: "zones_smoke"
 deep_check: "hud_lower_right_smoke"
 ---
