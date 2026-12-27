@@ -102,6 +102,20 @@ func figure_point(id: int) -> Vector2:
 	var view: EntityView = app.occupants.view_of(id)
 	return app.get_viewport().get_camera_3d().unproject_position(view.global_position + Vector3(0.0, 1.0, 0.0))
 
+func own_point() -> Vector2:
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var found: PackedStringArray = []
+	for tenth: int in range(1, 19):
+		for aside: float in [0.0, -12.0, 12.0]:
+			var at: Vector2 = camera.unproject_position(app.actor.global_position + Vector3(0.0, tenth * 0.1, 0.0)) + Vector2(aside, 0.0)
+			var context: Dictionary = {}
+			var kind: String = app.commands.object_at(at, false, context)
+			if kind == CommandRunner.OWN_FIGURE:
+				return at
+			found.append("%s %s %s" % [at.round(), kind, context.get("figure", "")])
+	check(false, "some point of the player's own figure is free to click (shown %s): %s" % [app.actor.is_visible_in_tree(), found])
+	return Vector2(-1.0, -1.0)
+
 ## Waits, by the clock (10 s at the most, then the test fails), until none of `ids` has moved for ten frames.
 func figures_still(ids: Array[int], what: String) -> void:
 	var state: Dictionary = {"at": [], "still": 0}
@@ -804,6 +818,8 @@ func in_the_game() -> void:
 	app.input_controller._aiming = true
 	await click_at(row_point(people, ORC))
 	check(not card.up() and app.combat.targets.shown == ORC, "with Space held, none either")
+	await click_at(own_point())
+	check(not app.own_card.up(), "nor the player's own card at a click on the own figure")
 	app.input_controller._aiming = false
 	await click_at(row_point(people, ORC2))
 	check(card.up(), "let go, a click opens one")
@@ -828,8 +844,7 @@ func in_the_game() -> void:
 	var own_card: OwnCard = app.own_card
 	link.feed([ProtocolFrames.char_vitals({"position": "standing"})])
 	await settle(3)
-	var own_at: Vector2 = app.get_viewport().get_camera_3d().unproject_position(app.actor.global_position + Vector3(0.0, 1.0, 0.0))
-	check(app.commands.object_at(own_at, false, {}) == CommandRunner.OWN_FIGURE, "the player's own figure is under the pointer at %s" % [own_at])
+	var own_at: Vector2 = own_point()
 	link.sent.clear()
 	app.commands.own_card.press(own_at)
 	own_card.release(own_at + Vector2(40.0, 0.0))
@@ -865,10 +880,6 @@ func in_the_game() -> void:
 	await click_at(figure_point(ORC2))
 	check(not own_card.up() and card.up() and card.key == ORC2, "a click on another figure closes it and opens that one's card")
 	card.close()
-	app.input_controller._aiming = true
-	await click_at(own_at)
-	app.input_controller._aiming = false
-	check(not own_card.up(), "with Space held for fleeing, a click on the own figure opens no card")
 
 	# -- A fight --
 	await click_at(row_point(people, ORC2))
