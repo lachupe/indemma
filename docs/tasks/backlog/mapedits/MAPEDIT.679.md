@@ -106,3 +106,7 @@ The cause is not a placement on the map. FIX.773 covers it; this place is in its
 - check: test_room_record.py, test_side_pieces.py
 - source: Opus re-review at 9b8c5f559c, 2026-12-27
 - recorded_by: 5ca783d7-c4f8-40ba-9cc1-e11b40cb304e
+
+## Handed to the coordinator 2026-12-27
+
+Its work is on claude/mapedit-orphans-1227-abd506 at ba7ff617707a34f188d30e357562076b5b1240c7, sent with PLEASE LAND (message 898010e3ea45). No Fixes trailer; after landing, what the review record names as remaining is still open.
