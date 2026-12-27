@@ -1,5 +1,6 @@
-"""An ice room's faces and floor are its ice (FIX.2042): the stone, the dirt and the tint of a room of rock beside it never lie over them,
-and they take over from the ice only past the ice room's side, without a step. The rock's ochre staining does not lie on ice either.
+"""An ice room's faces and floor are its ice (FIX.2042): the stone, the dirt and the tint of a room of rock beside it never lie over them.
+They come in only close to the shared side, where the seam is mostly ice, and take over past it without a step. The rock's ochre staining
+does not lie on ice either.
 
     python3 -m unittest tests.test_cave_ice_rooms
 """
@@ -33,8 +34,8 @@ class IceRoomsTest(unittest.TestCase):
         self.ice = room(ICE_AT, "ice", (1.0, 1.0, 1.0))
         self.rock = room(ROCK_AT, "", (0.4, 0.3, 0.2))
         self.both = field(self.ice, self.rock)
-        self.px = np.array([-7.0, -2.0, 0.0, 3.0, 8.0])
-        self.in_ice = np.array([8.0, 7.9, 7.0, 4.0, 0.0])
+        self.px = np.array([-7.0, -2.0, 0.0, 3.0, 7.0])
+        self.in_ice = np.array([7.0, 6.5, 6.0, 4.0, 0.0])
 
     def layers(self, py, floor=False):
         return tone.layers_at(self.both, self.px, py, floor)
@@ -49,8 +50,13 @@ class IceRoomsTest(unittest.TestCase):
     def test_no_rock_tint_lies_on_the_ice(self):
         np.testing.assert_allclose(tone.at(self.both, self.px, self.in_ice), np.ones((5, 3)))
 
+    def test_the_seam_at_the_shared_side_shows_both_and_mostly_ice(self):
+        got = self.layers(np.full(5, SIDE))[2]
+        self.assertEqual(got[:2].tolist(), [tone.LAYERS.index("ice"), tone.LAYERS.index("")])
+        self.assertTrue(160 < got[2] < 200, got[2])
+
     def test_the_rock_takes_over_past_the_ice_rooms_side_without_a_step(self):
-        py = SIDE + np.linspace(0.0, 6.0, 61)
+        py = SIDE + np.linspace(-2.0, 6.0, 81)
         px = np.zeros(py.shape)
         red = tone.at(self.both, px, py)[:, 0]
         self.assertAlmostEqual(red[0], 1.0)

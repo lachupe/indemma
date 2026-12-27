@@ -59,18 +59,22 @@ def stone_of(rooms):
     return "hewn" if 2 * sum(r.owner in HEWN_FINISHES for r in rooms) >= len(rooms) else ""
 
 
+# How far inside an ice room's side the stone beside it starts to show, and across how far it comes to its own weight (weights()): a
+# quarter of the seam's stone is the other room's.
+ICE_IN = 1.0
 ICE_REACH = 3.0
 
 
 def weights(f, px, py):
-    """[(room, (n,) weight)] of a field's rooms at plan points: near 1 within a room's middle, falling off past it over a few units. Over an
-    ice room's own ground no other stone weighs; it takes over past that room's side, across ICE_REACH."""
+    """[(room, (n,) weight)] of a field's rooms at plan points: near 1 within a room's middle, falling off past it over a few units. Inside
+    an ice room no other stone weighs; it comes in from ICE_IN inside that room's side, across ICE_REACH."""
     clear = np.ones(px.shape)
     for r in f.members:
         if r.stone == "ice":
             (cx, cy), (hx, hy) = r.centre, r.half
-            past = np.hypot(np.maximum(np.abs(px - cx) - hx, 0), np.maximum(np.abs(py - cy) - hy, 0))
-            clear = np.minimum(clear, np.clip(past / ICE_REACH, 0, 1))
+            dx, dy = np.abs(px - cx) - hx, np.abs(py - cy) - hy
+            past = np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0)
+            clear = np.minimum(clear, np.clip((past + ICE_IN) / ICE_REACH, 0, 1))
     out = []
     for r in f.members:
         (cx, cy), (hx, hy) = r.centre, r.half
