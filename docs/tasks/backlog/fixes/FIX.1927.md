@@ -65,3 +65,7 @@ Moved to the laptop. fix/wall-pieces-rock-1927-1227 @ 147a51aefb: gate, prop smo
 ## Landed 2026-12-27
 
 Fix 147a51aefb2c56f93690ad6b52b3eb1e603e1187 is on main (package r050e, bake 8e37c15069). Not yet seen in the game: look at the forge hood in 8618 and the shackles in 9241.
+
+## Correction 2026-12-27
+
+The 13 before and after views were looked at before the landing and were good. What is still open is only a look at 8618 and 9241 in the landed build.
