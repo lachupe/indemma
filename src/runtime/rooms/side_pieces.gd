@@ -840,6 +840,13 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 		return Vector2(jamb.x if jamb.x >= 0.0 else maxf(wall.x, 0.0), jamb.y if jamb.y >= 0.0 else maxf(wall.y, 0.0))
 	return Vector2(-1.0, -1.0)
 
+static func window_share(mesh_name: String) -> float:
+	var file: String = mesh_name.trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:")
+	for own: String in WallKits.windows():
+		if WallKits.kit_file(own) == file:
+			return float(WallKits.windows()[own])
+	return 0.0
+
 func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	var rect: Rect2 = layout.rect_of(id)
@@ -866,7 +873,7 @@ func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> A
 			found.append({"from": (along - half) / cells.x, "to": (along + half) / cells.x,
 				"face": Grid.SIZE * 0.5 - reach * deep, "kind": "wall", "reach": reach,
 				"rough": mesh_name.begins_with("kit:cavekit/")})
-			var share: float = WallKits.window_share(mesh_name)
+			var share: float = window_share(mesh_name)
 			if share > 0.0:
 				var hole: float = share * half * 2.0 / float((kit_meshes[mesh_name] as Dictionary)["width"])
 				holes.append({"from": (along - hole) / cells.x, "to": (along + hole) / cells.x, "face": Grid.SIZE * 0.5 - reach * deep, "kind": "window"})
