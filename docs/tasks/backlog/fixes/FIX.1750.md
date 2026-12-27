@@ -14,8 +14,9 @@ requests: []
 dropped_requests: ["FIX.979"]
 landed: "06c2f7d5000b 2026-12-26"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1750"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "06c2f7d500", "verdict": "land", "check": ["way_object_smoke"], "remaining": "picture of 10991 found and unfound", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "06c2f7d5000b 2026-12-26", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Landed on main b067bc51a2 with package nb1226 (world baked), 26 Dec; pictures of the new world next"
+stage_note: "Missing to close: the rest of the work: picture of 10991 found and unfound \u00b7 planned: scenario \u00b7 Found hidden plank door draws boards straps and latch while unfound stays plain"
 ---
 
 # FIX.1750 — A found hidden door of planks is a flat brown board without boards, straps or latch
@@ -68,3 +69,15 @@ quoted as origin only, no player camera request (requests none. dropped FIX.979,
 ## Seen in the new world
 
 2026-12-26, world of nb1226, 10991 east. Found: a plank door with straps and latch (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics/g10991found.png). Not found: a closed timber wall like the others, no door, no name (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-165913-934763/pics/x10991.png). Both acceptance lines hold.
+
+## Independent review 2026-12-27 · 06c2f7d500 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 06c2f7d500
+- verdict: land
+- check: way_object_smoke
+- remaining: picture of 10991 found and unfound
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
