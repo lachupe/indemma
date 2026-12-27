@@ -6,9 +6,12 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["group"]
 review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "2763b6a8bd5d", "verdict": "land", "check": ["group_frames_smoke"], "source": "<storage>/readings/indemma-info/secondclient.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+verification: {"scenario": "Both group card sizes distinguish exact data from estimates after a step, a minute or a word-only report. Repeated counts restore precision for that member."}
+topic_plan: "self"
+fast_check: "group_frames_smoke, group_sync_smoke, unit_frame_smoke"
+deep_check: "combined client landing gate"
 ---
 
 # FIX.2092 — Reconcile group member vitals after partial reports
