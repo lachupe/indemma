@@ -12,9 +12,10 @@ fast_check: "room_tiles_smoke with sparse slots, multiple families, ties and emp
 deep_check: "full-map queue and geometry batch parity across starts, kits and edited tiles. Check both room and side bounds after transforming frame and storey coordinates."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
-branch: "perf/239-native-1227"
-worktree: "mume3d-native239-1227"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native239-1227", "branch": "perf/239-native-1227", "started": "2026-12-27T11:13:14Z"}
+branch: "perf/native-room-1227@4284761f1e"
+worktree: "mume3d-native-prod-1227"
+stage_note: "Combined native room branch. Linked parity passed. Combined gate follows second bake per coordinator 4637637075f6."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native-prod-1227", "branch": "perf/native-room-1227@4284761f1e", "started": "2026-12-27T11:23:45Z"}
 ---
 
 # PERF.239 — Reduce room tile regrouping, repeated sort decoding and ground batch scans
