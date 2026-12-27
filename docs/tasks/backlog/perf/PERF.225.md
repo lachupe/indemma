@@ -97,3 +97,7 @@ Next action: the laptop proof (same topic, prove-225/run.sh). Not handed over un
 ## Note 2026-12-27
 
 Laptop proof complete @ 50ca7aceb0 (<storage>/topics/performance-check-1226/prove-225/run-1227-022625 and run-1227-034546): 0 writes in play, 1 whole write at the quit (585.6 MB), the next start reads that file and is proven warm, a quit with nothing new writes nothing. Cost: the quit after new pipelines took 27.5 s and 43.8 s (10.6 s before), with the window already minimized; with nothing new 9.6 s. In the 43.8 s quit the shader warm-up step took 25.0 s and the distant map's jobs 13.7 s. Not fixed by this: a freeze of 14 to 16 s just after the view in all three starts of the second run (PERF.228), and one frame of 24.8 s in play in start A (frame 5627), cause not looked up yet.
+
+## Note 2026-12-27
+
+Correction to the note above: frame 5627 (24.8 s) in start A is not in play. It is the quit itself, after the window was minimized: 20.1 s of it is the shader warm-up step waiting on a lock while the pipeline cache is written. No unexplained freeze in play is left from that start.
