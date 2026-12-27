@@ -155,3 +155,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Pictures:
 - <storage>/verify-queue/refix-1227/MAPEDIT.640/118148-close.png
 - <storage>/verify-queue/refix-1227/MAPEDIT.640/118143-eyes-east.png
+
+## Note 2026-12-27
+
+Re-fix 2026-12-27 (448a7147b0): the installed leaning-logs shelter model is put on space:crude-shelter; shows after a bake, not pictured. Judge the outside against the user's 'shelter of leaning trunks', not a house (their words of 2026-11-14).
