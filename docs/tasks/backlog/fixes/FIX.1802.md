@@ -5,15 +5,11 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"test": "ceiling_halls_smoke"}
 topic_plan: "self"
 fast_check: "ceiling_halls_smoke"
 deep_check: "ceilings_smoke"
-stage: "in-progress"
-branch: "claude/fix-1756-1802-under-doorways-50fdd9"
-worktree: "fix-1756-1802-under-doorways-50fdd9"
-assignment: {"session": "64b7a994-05e7-4325-9ca1-d27dbb25f694", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1756-1802-under-doorways-50fdd9", "branch": "claude/fix-1756-1802-under-doorways-50fdd9", "started": "2026-12-26T08:47:40Z"}
 implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-26", "sha": "b80818b535", "verdict": "land", "check": ["ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Picture of 34382 from the cave; the piece's tone there (acceptance 2), cause unproven.", "source": "<storage>/bugfix-1226/review-1802-b80818b535.md", "topic": {}, "recorded_by": "64b7a994-05e7-4325-9ca1-d27dbb25f694"}
 ---
