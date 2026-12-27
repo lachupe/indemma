@@ -213,9 +213,7 @@ static func own_name(player_name: String) -> String:
 	return words[0].trim_suffix(",")
 
 func race_titled(phrase: String) -> String:
-	var spoken: String = phrase.to_lower()
-	var race: String = str(title_races.get(spoken, archetype_of_word(spoken)))
-	return race if race in player_races else ""
+	return str(title_races.get(phrase.to_lower(), ""))
 
 func resolve_player(player_name: String, race: String = "") -> Dictionary:
 	var bare: String = player_name.strip_edges()

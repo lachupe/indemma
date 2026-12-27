@@ -4,13 +4,13 @@ extends JsonStore
 const DEFAULT_PATH: String = "user://play/players.json"
 const SECTION: String = "players"
 const ABOUT: String = "The race of each player this install has seen MUME give one for, by name. Stays on this machine, never sent."
-const NOT_A_RACE: PackedStringArray = ["slayer", "bane", "friend", "killer", "foe", "hater", "lover"]
-const VERBS: PackedStringArray = ["is", "sits", "lies", "stands"]
-const LISTED: String = "^\\s+(?:(?:\\[[^\\]]*\\]|<[^>]*>)\\s*)?(\\S+ the .+)$"
+const VERBS: PackedStringArray = ["is", "sits", "lies", "stands", "rests", "sleeps"]
+const TITLE: String = "title"
+const EXAMINE: String = "examine"
+const WHOIS: String = "whois"
+const RANKS: PackedStringArray = [TITLE, EXAMINE, WHOIS]
 const EXAMINED: String = "^(\\S+ the .+) is in .+ condition\\.$"
-const LEVELLED: String = "^(\\S.*?) is an? level \\S+ (.+) \\S+\\.$"
-const SEXED: String = "^(\\S.*?) is an? (?:\\S+ )?(?:fe)?male (.+)\\.$"
-const PLAIN: String = "^(\\S.*?) is an? (.+)\\.$"
+const LEVELLED: String = "^(\\S+)(?: .*)? is an? level \\S+ (.+)$"
 
 var catalogue: CreatureCatalogue = null
 
@@ -27,13 +27,16 @@ static func key_of(player_name: String) -> String:
 
 func race_of(mob: Dictionary) -> String:
 	var given: String = str(mob.get("name", "")).strip_edges()
-	var key: String = key_of(given)
-	var race: String = shown_race(mob)
-	if race.is_empty() and entries.has(key):
-		race = str(entries[key].get("race", ""))
+	var known: Dictionary = entries.get(key_of(given), {})
+	var race: String = str(known.get("race", "")) if rank_of(known) > RANKS.find(TITLE) else shown_race(mob)
+	if race.is_empty():
+		race = str(known.get("race", ""))
 	if race.is_empty() and (given.begins_with("*") or not given.contains(" ")):
 		race = catalogue.match_in(given, catalogue.player_races, false)
 	return race
+
+static func rank_of(known: Dictionary) -> int:
+	return RANKS.find(str(known.get("from", "")))
 
 func shown_race(mob: Dictionary) -> String:
 	var given: String = str(mob.get("name", ""))
@@ -52,55 +55,56 @@ func titled(text: String, key: String) -> String:
 		if word in VERBS:
 			break
 		title.append(word.trim_suffix("."))
-	if title.size() > 1 and title[1].to_lower() in NOT_A_RACE:
-		return ""
-	for length: int in [2, 1]:
-		if title.size() >= length:
-			var race: String = catalogue.race_titled(" ".join(title.slice(0, length)))
-			if not race.is_empty():
-				return race
-	return ""
+	return catalogue.race_titled(" ".join(title))
+
+func listen(intel: SkillIntelState, capture: ExamineCapture, quiet: QuietRead) -> void:
+	intel.people_read.connect(hear_people)
+	intel.whois_read.connect(hear_whois)
+	capture.replied.connect(hear_look)
+	quiet.ended.connect(hear_quiet)
 
 func hear_mob(mob: Dictionary) -> void:
 	if RoomChars.is_player(mob):
-		learn(key_of(str(mob.get("name", ""))), shown_race(mob))
+		learn(key_of(str(mob.get("name", ""))), shown_race(mob), TITLE)
 
-func hear_lines(text: String) -> void:
-	for raw: String in AnsiText.strip(text).split("\n"):
-		var line: String = raw.strip_edges(false, true)
-		if line.contains("\"") or line.contains(" '"):
-			continue
-		var titled_line: RegExMatch = WordLists.compiled(LISTED).search(line)
-		if titled_line == null:
-			titled_line = WordLists.compiled(EXAMINED).search(line)
-		if titled_line != null:
-			var shown: String = titled_line.get_string(1)
-			var key: String = key_of(shown.get_slice(" ", 0))
-			learn(key, titled(shown, key))
-		else:
-			hear_whois(line)
+func hear_people(list: PlayerList, source: String) -> void:
+	if source != PlayerList.WHO:
+		return
+	for person: PlayerList.Person in list.people:
+		var key: String = key_of(person.name)
+		learn(key, titled("%s %s" % [person.name, person.about], key), TITLE)
 
-func hear_whois(line: String) -> void:
-	for form: RegEx in [WordLists.compiled(LEVELLED), WordLists.compiled(SEXED), WordLists.compiled(PLAIN)]:
-		var found: RegExMatch = form.search(line)
+func hear_whois(lines: PackedStringArray) -> void:
+	for line: String in lines:
+		var found: RegExMatch = WordLists.compiled(LEVELLED).search(line.strip_edges())
 		if found == null:
 			continue
-		var who: String = found.get_string(1)
-		if form == WordLists.compiled(PLAIN) and not is_full_name(who):
-			return
-		var race: String = catalogue.race_titled(found.get_string(2))
-		if not race.is_empty():
-			learn(key_of(who), race)
-			return
-
-static func is_full_name(who: String) -> bool:
-	for word: String in who.split(" ", false):
-		if word != "of" and word != "the" and word.left(1) != word.left(1).to_upper():
-			return false
-	return true
-
-func learn(key: String, race: String) -> void:
-	if key.is_empty() or race.is_empty() or str(entries.get(key, {}).get("race", "")) == race:
+		var words: PackedStringArray = found.get_string(2).trim_suffix(".").split(" ", false)
+		for length: int in [2, 1]:
+			var race: String = catalogue.race_titled(" ".join(words.slice(0, length)))
+			if not race.is_empty():
+				learn(key_of(found.get_string(1)), race, WHOIS)
+				return
 		return
-	entries[key] = {"race": race}
+
+func hear_look(_target: Dictionary, _command: String, text: String) -> void:
+	for line: String in text.split("\n"):
+		var found: RegExMatch = WordLists.compiled(EXAMINED).search(line.strip_edges())
+		if found != null:
+			var shown: String = found.get_string(1)
+			var key: String = key_of(shown.get_slice(" ", 0))
+			learn(key, titled(shown, key), EXAMINE)
+
+func hear_quiet(reply: Dictionary) -> void:
+	var command: String = str(reply.get("text", ""))
+	if str(reply.get("status", "")) == "done" and not ExamineCapture.examine_target(command).is_empty():
+		hear_look({}, command, "\n".join(PackedStringArray(TypedRead.arr_of(reply.get("lines", [])))))
+
+func learn(key: String, race: String, from: String) -> void:
+	if key.is_empty() or race.is_empty():
+		return
+	var known: Dictionary = entries.get(key, {})
+	if rank_of(known) > RANKS.find(from) or (known.get("race", "") == race and known.get("from", "") == from):
+		return
+	entries[key] = {"race": race, "from": from}
 	touch(key)

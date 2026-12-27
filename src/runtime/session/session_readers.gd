@@ -43,7 +43,6 @@ var text_reader: TextReaderState = null
 var comms_feed: CommsFeed = null
 var skill_intel: SkillIntelState = null
 var track: TrackState = null
-var races: PlayerRaces = null
 var stat_request: CharStatRequest = null
 var actions: ActionModel = null
 ## What is known of MUME's creatures (data/mobs/mobs.json), and the fight as MMapper's combat events tell it.
@@ -79,8 +78,6 @@ func feed_terminal(text: String, go_ahead: bool) -> void:
 		text_reader.feed_terminal(lines, go_ahead)
 	if skill_intel != null:
 		skill_intel.feed_terminal(lines, go_ahead)
-	if races != null:
-		races.hear_lines(lines)
 
 func _init() -> void:
 	HeldNodes.own(self)
