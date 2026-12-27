@@ -52,3 +52,7 @@ Implemented: nothing
 Validation: none; found by reading logs and code, no test was run
 Next action: measure or replay the case, then fix
 Blockers / unverified: what is marked as read from the code or as a guess above
+
+## Fix 2026-12-27
+
+Fixed on perf/freezes-1227 @ 751323c1e8. Slow frames go out once a second, the longest in full and the length of each. Rented machine: 0.865 ms a slow frame before with a client attached, 0.001 ms after. inspector_smoke and client_port_smoke pass. Left: the laptop's median of session.inspector with a client attached.
