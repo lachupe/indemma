@@ -381,7 +381,7 @@ as an action is: some packages come that fast in a fight.
 The client has these natively, so a converted setup leaves them out:
 
 - Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, F1 to kill
-  the target, F5 to F8 for the current door, the map and its automatic doors (`oe n`, `ce n` and the
+  the target, F5 to F8 for the current door, F11 to report a bug, the map and its automatic doors (`oe n`, `ce n` and the
   Ctrl+keypad door keys; `$map.door.*` names the doors by the Discovery setting).
 - Targeting: Tab, a click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the
   prompt's numbers and the character sheet are read from MUME's own data and shown by windows.

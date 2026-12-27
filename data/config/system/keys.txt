@@ -91,7 +91,8 @@
 #bind Shift+Keypad 1=#var door=$map.door.down down
 #bind Shift+Keypad 5=#var door=exit
 # The fight: Tab the next target (in the command line it completes the word).
-# F1 to F12 press action bar slots 1 to 12 (Slot 1 defaults to Kill, Slots 5-8 to Open/Close/Unlock/Lock $door).
+# F1 to F10 and F12 press the action bar slot of the same number (Slot 1 defaults to Kill, Slots 5-8 to
+# Open/Close/Unlock/Lock $door). F11 reports a bug, so slot 11 ships with no key.
 # On macOS, hold Fn or enable standard F-keys in System Settings, or bind 1-9 in core.txt: #bind 1=#slot 1.
 # Tab is read ahead of the windows (global), or it would move the focus from control to control.
 #bind global:Tab=#target next
@@ -127,7 +128,7 @@
 #bind F8=#slot 8
 #bind F9=#slot 9
 #bind F10=#slot 10
-#bind F11=#slot 11
+#bind F11=#prompt bug report: #createticket $0
 #bind F12=#slot 12
 #bind Shift+F9=#rescue worst
 # The followers' orders go to whom the order bar addresses ($follower).

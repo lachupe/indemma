@@ -618,8 +618,10 @@ func fight_keys(link: OfflineLink) -> void:
 			"%s sends %s: %s" % [OS.get_keycode_string(pair[0]), pair[1], str(link.sent)])
 	app.combat.targets.select(-1)
 	await send(KEY_F11, 0)
-	check(not app.commands.prompt.visible, "F11 opens nothing as shipped")
-	for code: Key in [KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F10, KEY_F11]:
+	check(app.commands.prompt.visible, "F11 asks for a bug report")
+	await send(KEY_ESCAPE, 0)
+	check(not app.commands.prompt.visible, "Escape closes the bug report's field")
+	for code: Key in [KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F10, KEY_F12]:
 		var free_before: int = link.sent.size()
 		var state: Array = [app.console.expanded, app.window.grid_enabled, app.mob_panel.visible, app.collector.active()]
 		await send(code, 0)

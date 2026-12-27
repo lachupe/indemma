@@ -98,7 +98,8 @@ class TheShippedKeys(unittest.TestCase):
     def test_default_door_and_combat_bindings(self) -> None:
         by_key = {(context, event, written): command for _, context, event, written, command in entries()}
         for number in range(1, 13):
-            assert by_key[("play", "", f"F{number}")] == f"#slot {number}"
+            wanted = "#prompt bug report: #createticket $0" if number == 11 else f"#slot {number}"
+            assert by_key[("play", "", f"F{number}")] == wanted
         assert by_key[("play", "", "Shift+F9")] == "#rescue worst"
         for number in (1, 2, 3, 4, 9, 12):
             assert ("play", "", f"Ctrl+F{number}") in by_key
@@ -127,12 +128,11 @@ class TheShippedKeys(unittest.TestCase):
         removed = {chord(key) for key in ("Ctrl+T", "Ctrl+D", "Ctrl+M")}
         assert not [written for _, _, _, written, _ in entries() if chord(written) in removed]
 
-    def test_f_keys_drive_slots_and_bug_report_ships_without_keys(self) -> None:
-        bug = [f"line {number}: {written}={command}" for number, _, _, written, command in entries()
-               if "#createticket" in command]
-        assert not bug, "\n".join(bug)
+    def test_f_keys_drive_slots_and_f11_reports_a_bug(self) -> None:
+        bug = {written: command for _, _, _, written, command in entries() if "#createticket" in command}
+        assert bug == {"F11": "#prompt bug report: #createticket $0"}, bug
         slot_binds = {written: command for _, _, _, written, command in entries() if command.startswith("#slot")}
-        assert slot_binds == {f"F{n}": f"#slot {n}" for n in range(1, 13)}, slot_binds
+        assert slot_binds == {f"F{n}": f"#slot {n}" for n in range(1, 13) if n != 11}, slot_binds
 
     def test_default_slot_contents(self) -> None:
         data = json.loads(SKILLS.read_text(encoding="utf-8"))
