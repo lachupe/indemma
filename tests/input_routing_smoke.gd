@@ -864,6 +864,8 @@ func away_checks(link: OfflineLink) -> void:
 	var skipped: Array[float] = [0.0]
 	gate.clock = func() -> float: return float(seconds.call()) + skipped[0]
 	gate.answered_source = func() -> bool: return true
+	var automatic: AutoCommands = app.session_controller.auto_commands
+	automatic.clock = func() -> int: return 0
 	await settle()
 	skipped[0] += 10.0
 	await settle()
@@ -912,12 +914,13 @@ func away_checks(link: OfflineLink) -> void:
 	check(app.game_away.is_empty() and app.actor.visible, "Room.Info brings the figure back")
 	link.feed([["MMapper.Session.State", state.merged({"game": "playing"})]])
 	link.feed([["MMapper.Map.Position", position_at(app.catalogue, "1")]])
+	var notes_asked: int = automatic.said
 	# In again: the gate waits for the people and the vitals afresh, then the quiet seconds (FIX.714, FIX.743).
 	link.feed([ProtocolFrames.room_chars_set([]), ProtocolFrames.char_vitals({"hp": 50.0, "maxhp": 60.0})])
 	await settle()
 	skipped[0] += 10.0
 	await settle()
-	check(level_asks(link) == 2 and level_notes() >= 1,
+	check(level_asks(link) == 2 and automatic.said > notes_asked and level_notes() == 1,
 		"back in the game after the quit it asks again, quietly: %s" % str(link.packages))
 
 	# MUME going away under MMapper clears the same things; its coming back undoes it.
