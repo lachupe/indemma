@@ -20,7 +20,7 @@ from bake.shared.noise import value_noise
 PAST = fields.MOUTH_REACH + 2.0
 CUT, DEEP = 0.35, 3.0
 FACE_COLUMN, FACE_ROWS = 0.25, 13
-FACE_SINK = 0.7
+FACE_SINK, FOOT_LEAST = 0.7, 0.02
 BORDER_STEP, END_FADE, BESIDE = 0.5, 2.5, 0.01
 BROW, BROW_FADE, BROW_DEEP = 0.9, 2.5, 1.5
 RECESS_SLOPE = 0.4
@@ -29,7 +29,7 @@ FLARE_LEAST, FLARE_MOST, CROWN_FLARE = 0.15, 0.5, 0.2
 LIP_RINGS, LIP_TURN = 3, 0.8
 WELD, SAME, STEP_LEAST = 4, 1e-6, 1e-3
 HOLLOW = ("walls", "walls_high", "ceiling", "dark", "end", "end_high")
-GROUND = ("floor", "rim", "cap", "bed")
+GROUND, COVERS = ("floor", "bed"), ("rim", "cap")
 
 
 class Window(NamedTuple):
@@ -301,13 +301,29 @@ def shortened(parts, line, ways):
     return out, chains
 
 
+def outside(edge, along, height):
+    """How far points lie outside the outline `edge` [(along, height)], closed between its ends: negative inside it."""
+    points = np.stack([along, height], axis=1)
+    a, b = edge, np.roll(edge, -1, axis=0)
+    run = b - a
+    share = np.clip(((points[:, None] - a) * run).sum(axis=2) / np.maximum((run ** 2).sum(axis=1), 1e-12), 0.0, 1.0)
+    far = np.linalg.norm(points[:, None] - a - share[:, :, None] * run, axis=2).min(axis=1)
+    over = (a[:, 1] > height[:, None]) != (b[:, 1] > height[:, None])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        cross = a[:, 0] + (height[:, None] - a[:, 1]) * run[:, 0] / run[:, 1]
+    inside = (over & (along[:, None] < cross)).sum(axis=1) % 2 == 1
+    return np.where(inside, -far, far)
+
+
 class Opening(NamedTuple):
-    """The outline of a mouth on the rock's front: `middle` along the side, half as wide as `half`, `top` its crown's height, `floor` the ground's."""
+    """The outline of a mouth on the rock's front: `middle` along the side, half as wide as `half`, `top` its crown's height, `floor` the ground's.
+    `hollow`: the hollow's own edge [(along, height)] where that is the opening, which the outline then never cuts into; else None."""
 
     middle: float
     half: float
     top: float
     floor: float
+    hollow: np.ndarray | None
 
     def past(self, along, height, seed):
         """How far points of the front lie past the outline: negative in the opening. Upright below the spring, round over it, ragged all round."""
@@ -315,18 +331,22 @@ class Opening(NamedTuple):
         top = self.top + CROWN_FLARE * value_noise(along / 0.8 - seed, np.full(np.shape(along), self.middle))
         spring = self.floor + SPRING * (self.top - self.floor)
         across, up = np.abs(along - self.middle) / half, np.maximum(height - spring, 0.0) / (top - spring)
-        return (across ** ROUND + up ** ROUND) ** (1.0 / ROUND) - 1.0
+        out = (across ** ROUND + up ** ROUND) ** (1.0 / ROUND) - 1.0
+        return out if self.hollow is None else np.minimum(out, (outside(self.hollow, along, height) - FLARE_LEAST) / half)
 
 
 def opening_of(mouth, chain, floor):
     """The Opening of a mouth round a hollow's edge `chain` (shortened()). A way with a frame or a leaf in it: its window (field.window_of()). A
-    way with nothing in its opening: the shell's own hollow (way_records.plain_windows()), as wide as its way (field.level_ways()), as high as its roof."""
+    way with nothing in its opening: the shell's own hollow (way_records.plain_windows()), round about its way (field.level_ways()) as high as its roof."""
     along = place_of(mouth.line, chain)[0]
     mine = [(at, window) for at, window in zip(mouth.ways, mouth.windows, strict=True) if along.min() <= at <= along.max()]
     low = max(min(at - window.half for at, window in mine), float(along.min()))
     high = min(max(at + window.half for at, window in mine), float(along.max()))
     tall = [window.height for _at, window in mine if window.height is not None]
-    return Opening((low + high) / 2.0, (high - low) / 2.0, floor + max(tall) if len(tall) == len(mine) else float(chain[:, 1].max()), floor)
+    framed = len(tall) == len(mine)
+    foot = np.array([[along[-1], floor - PAST], [along[0], floor - PAST]])
+    return Opening((low + high) / 2.0, (high - low) / 2.0, floor + max(tall) if framed else float(chain[:, 1].max()), floor,
+                   None if framed else np.concatenate([np.stack([along, chain[:, 1]], axis=1), foot]))
 
 
 def zipped(one, other, at_one, at_other):
@@ -460,33 +480,53 @@ def lip(line, outer, inner):
     return np.concatenate(chains), tri if left else tri[:, ::-1]
 
 
-def apron(line, gap, ground_at, level, reach):
-    """(points, triangles) of the ground through a mouth: the cave's own from `reach` units in as far as the side, from there down (or up) to the open
-    room's, `level`, where the front's foot stands. Beside the hollow (`gap` along the side) it runs on level under the rock."""
-    along = np.linspace(max(0.0, gap[0] - joins.SILL_LAP), min(line.length, gap[1] + joins.SILL_LAP), int(np.ceil((gap[1] - gap[0]) / joins.SILL_STEP)) + 2)
-    deep = np.concatenate([np.linspace(-joins.RELIEF - joins.PROUD, 0.0, 4), np.linspace(0.0, reach, 4)[1:]])
-    A, D = (part.reshape(-1) for part in np.meshgrid(along, deep))
-    ground = ground_at(*line.at(np.clip(A, *gap), np.maximum(D, 0.0)))
-    share = eased(-D / joins.RELIEF)
-    n = len(along)
-    k = (np.arange(len(deep) - 1)[:, None] * n + np.arange(n - 1)[None, :]).reshape(-1)
-    tri = np.stack([k, k + 1, k + n, k + 1, k + n + 1, k + n], axis=1).reshape(-1, 3)
+def apron(line, gap, edge, ground_at, level):
+    """(points, triangles) of the ground through a mouth, from the cave's own ground at the side (`edge`: its points where it was cut there, so what
+    moves them moves this with them) down or up to the open room's, `level`, where the front's foot stands. Beside the hollow (`gap` along the
+    side) it runs on level under the rock, as far in as the lip."""
+    ends = np.array([max(0.0, gap[0] - joins.SILL_LAP), min(line.length, gap[1] + joins.SILL_LAP)])
+    along, deep = place_of(line, edge)
+    on = (along > ends[0]) & (along < ends[1])
+    order = np.argsort(along[on])
+    own, points = along[on][order], edge[on][order]
+    if len(own) < 2:
+        own = np.linspace(*gap, int(np.ceil((gap[1] - gap[0]) / joins.SILL_STEP)) + 2)
+        points = standing(line, own, ground_at(*line.at(own, 0.0)), np.zeros(len(own)))
+    row = np.concatenate([points[:1], points, points[-1:]])
+    along = np.concatenate([np.minimum(ends[:1], own[0]), own, np.maximum(ends[1:], own[-1])])
+    row = np.concatenate([standing(line, along[:1], row[:1, 1], np.zeros(1)), points, standing(line, along[-1:], row[-1:, 1], np.zeros(1))])
+    out, n = -np.linspace(0.0, joins.RELIEF + joins.PROUD, 5)[1:], len(row)
+    share = eased(-out / joins.RELIEF)[:, None]
+    falls = standing(line, np.tile(along, len(out)), (row[:, 1] + (level - joins.SILL_UNDER - row[:, 1]) * share).reshape(-1), np.repeat(out, n))
+    k = (np.arange(len(out))[:, None] * n + np.arange(n - 1)[None, :]).reshape(-1)
+    tri = np.concatenate([np.stack([k, k + n, k + 1], axis=1), np.stack([k + 1, k + n, k + n + 1], axis=1)])
+    v, beside = np.concatenate([row, falls]), []
+    for one, two in ((0, 1), (n - 2, n - 1)):
+        beside.append([len(v), len(v) + 1, one, two])
+        v = np.concatenate([v, standing(line, along[[one, two]], row[[one, two], 1], np.full(2, CUT))])
+    tri = np.concatenate([tri, [cell for a, b, c, d in beside for cell in ((a, c, b), (b, c, d))]])
     left = line.ux * line.step[1] - line.uy * line.step[0] < 0.0
-    return standing(line, A, ground + (level - ground) * share - joins.SILL_UNDER, D), tri if left else tri[:, ::-1]
+    return v, tri if left else tri[:, ::-1]
 
 
-def opened(f, parts, seed, ground_at, hill_at, bed_of, shafts):
+def opened(f, parts, seed, ground_at, hill_at, bed_of):
     """`parts` of a storey (mesh.build()) with its natural mouths made. `ground_at`(x, y): the cave's floor; `hill_at`(x, y, more): the hill's top, raised by
-    `more`; `bed_of`(room): the lowest the open room's ground lies; `shafts`: the boxes a sill stops short of."""
+    `more`; `bed_of`(room): the lowest the open room's ground lies."""
     for mouth in mouths_of(f) if "hill" in parts else []:
         line, over = mouth.line, mouth.over
         parts, chains = shortened(parts, line, mouth.ways)
         if not chains:
             continue
         own = standing_top(line, [parts[name][:2] for name in ("hill", "cap") if name in parts])
+        edge = np.zeros((0, 3))
         for name in GROUND:
             if name in parts:
-                parts[name] = cut_box(parts[name], before(line, 0.0))[0]
+                parts[name], rows = cut_box(parts[name], before(line, 0.0))
+                if name == "floor":
+                    edge = parts[name][0][np.unique([i for plane, a, b in rows if plane == 0 for i in (a, b)]).astype(int)]
+        for name in COVERS:
+            if name in parts:
+                parts[name] = cut_box(parts[name], before(line, DEEP))[0]
         (v, tri), rows = cut_box(parts["hill"], before(line, DEEP))
         cuts = {}
         for plane, a, b in rows:
@@ -503,13 +543,13 @@ def opened(f, parts, seed, ground_at, hill_at, bed_of, shafts):
             rim = points[walked(sorted(edges(cells) & edges(cut_away)))]
             if place_of(line, rim[[0, -1]])[0][0] > opening.middle:
                 rim = rim[::-1]
-            stands = np.nonzero(place_of(line, rim)[1] > -joins.RELIEF - joins.PROUD)[0]
+            stands = np.nonzero(rim[:, 1] > bed_of(over) - FACE_SINK + FOOT_LEAST)[0]
             foot = np.array([0.0, bed_of(over) - FACE_SINK, 0.0])
             inner = np.concatenate([chain[:1] * [1.0, 0.0, 1.0] + foot, chain, chain[-1:] * [1.0, 0.0, 1.0] + foot])
-            made.append(lip(line, rim[stands[0]:stands[-1] + 1], inner))
+            made.append(lip(line, rim[max(stands[0] - 1, 0):stands[-1] + 2], inner))
             along = place_of(line, chain)[0]
             gap = (float(along.min()), float(along.max()))
-            parts["floor"] = joined([parts["floor"], apron(line, gap, ground_at, bed_of(over), joins.sill_reach(line, gap, shafts))])
+            parts["floor"] = joined([parts["floor"], apron(line, gap, edge, ground_at, bed_of(over))])
         parts["hill"] = joined([(v, tri), (points, cells)])
         parts["walls_high"] = joined([parts["walls_high"], *made])
     return parts

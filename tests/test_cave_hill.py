@@ -227,7 +227,7 @@ class NaturalMouth(unittest.TestCase):
             for window in (None, KIT, WIDE):
                 f = mouth(x, y, window=window)
                 parts, today = mesh.build(f), plain(mouth(x, y, window=window))
-                for height in (0.4, 1.2, 1.8, joins.LIP_CLEAR_TOP - 0.1):
+                for height in np.arange(0.4, 4.0, 0.4):
                     free = clear_width(today, f, (0, -1), height)
                     least = min(free, window["width"] if window else free) - 2.0 * REACH_STEP - 1e-6
                     self.assertGreaterEqual(clear_width(parts, f, (0, -1), height), least, (x, y, window and window["width"], height))

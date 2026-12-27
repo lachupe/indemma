@@ -1229,16 +1229,13 @@ def framed_side(f, side, built):
 
 def opened_mouths(f, parts, seed):
     """`parts` with the storey's natural mouths made (mouths.opened())."""
-    from bake.cave_shell.ways import shaft_boxes
-
     def ground_at(x, y):
         return floor_field(f, x, y, f(x, y), seed)
 
     def hill_at(x, y, more):
         return under_rooms_above(f, x, y, hill_top(f, x, y, seed) + more)
 
-    return open_mouths.opened(f, parts, seed, ground_at, hill_at, lambda r: r.floor - (WATER_DEPTH if r.wet else 0.0),
-                              [box for _k, box in shaft_boxes(f.place, f.storey)])
+    return open_mouths.opened(f, parts, seed, ground_at, hill_at, lambda r: r.floor - (WATER_DEPTH if r.wet else 0.0))
 
 
 def jambs(f, seed=SEED, wall=None):
