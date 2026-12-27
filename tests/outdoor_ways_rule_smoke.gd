@@ -37,7 +37,7 @@ func run() -> void:
 	catalogue.index_room(room("22", "TUNNEL", [-110, 0, 0], {"east": "23", "west": "24"}))
 	catalogue.index_room(room("23", "FIELD", [-109, 0, 0], {"west": "22"}))
 	catalogue.index_room(room("24", "TUNNEL", [-111, 0, 0], {"east": "22"}))
-	catalogue.index_room(room("27", "TUNNEL", [-1, 1, 0], {}))
+	catalogue.index_room(room("27", "TUNNEL", [0, 1, 0], {}))
 	catalogue.index_room(room("28", "TUNNEL", [-120, 0, 0], {"east": "30", "west": "29"}))
 	catalogue.index_room(room("29", "TUNNEL", [-124, 0, 0], {"east": "28"}))
 	catalogue.index_room(room("30", "FIELD", [-119, 0, 0], {"west": "28"}))
@@ -139,6 +139,12 @@ func run() -> void:
 			if WeatherView.over(box, point):
 				over_rooms += 1
 	check(over_rooms == 0, "and no drop falls over another room: %d" % over_rooms)
+	var unfiltered: int = 0
+	for point: Vector3 in WeatherView.beyond_points(Basis.IDENTITY, lighting.open_sides()):
+		for box: AABB in lighting.covered:
+			if WeatherView.over(box, point):
+				unfiltered += 1
+	check(unfiltered > 0, "where the other rooms stand, drops would fall on them")
 	weather.exposed = true
 	lighting.enter(catalogue, overlay, "13", true)
 	check(is_zero_approx(lighting.weather_presence()), "under an opening upwards no rain falls around the character")
