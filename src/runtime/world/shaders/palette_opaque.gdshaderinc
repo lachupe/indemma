@@ -135,12 +135,11 @@ void fragment() {
 #ifdef FRAME_SOIL
 	surface = frame_surface(surface, world, face, away, UV);
 #endif
-	vec3 lit_albedo = dusting(surface, world, face);
 	float pbr_rough = 0.94;
 	float pbr_spec = 0.15;
 	float pbr_metal = 0.0;
-	palette_pbr(lit_albedo, world, face, ground_fine, pbr_rough, pbr_spec, pbr_metal);
-	ALBEDO = to_output(lit_albedo);
+	palette_pbr(surface, world, face, ground_fine, pbr_rough, pbr_spec, pbr_metal);
+	ALBEDO = to_output(surface);
 #ifdef PALETTE_SCAN
 	NORMAL = normalize((VIEW_MATRIX * vec4(scan.normal, 0.0)).xyz);
 	ROUGHNESS = clamp(pbr_rough + (scan.roughness - 0.78) * 0.7, 0.2, 1.0);

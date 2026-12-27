@@ -202,21 +202,20 @@ vec3 cover_face(vec3 world, vec3 eye) {
 	return dot(face, eye - world) < 0.0 ? -face : face;
 }
 
-vec3 dusting(vec3 albedo, vec3 world, vec3 face) {
+vec3 surface_snow(vec3 albedo, vec3 world, vec3 face, out bool exposed, out float snow) {
+	exposed = false;
+	snow = 0.0;
 	ivec2 at;
 	if (!cover_texel(world.xz, at)) {
 		return albedo;
 	}
 	vec4 texel = texelFetch(cover_map, at, 0);
-	// A roof's covering -- thatch, shingles, slate (MapRoof) -- takes the snow lying round it as a coat, not a share of
-	// it as a dusting: GroundCover puts the whole of it in alpha. detail_kind is a uniform, so this does not diverge.
 	bool roof = detail_kind >= 2 && detail_kind <= 4;
-	float snow = (roof ? texel.a : texel.r) * cover_strength;
-	// Nothing below the room's own floor, so a cave under a snowy field stays bare; and in a
-	// roofed room nothing below its roof.
+	snow = (roof ? texel.a : texel.r) * cover_strength;
 	float floor_height = cover_level + (texel.g * 2.0 - 1.0) * COVER_REACH;
 	float lowest = floor_height - 0.3 + (texel.b > 0.5 ? COVER_ROOF : 0.0);
-	if (snow <= 0.001 || world.y < lowest) {
+	exposed = world.y >= lowest;
+	if (!exposed || snow <= 0.001) {
 		return albedo;
 	}
 	if (roof) {
@@ -241,6 +240,12 @@ vec3 dusting(vec3 albedo, vec3 world, vec3 face) {
 		+ cover_noise(world.xz * 7.3 - world.y * 2.1) * 0.35;
 	float lying = smoothstep(edge, edge + 0.2, grain);
 	return mix(albedo, vec3(0.60, 0.63, 0.68), facing * lying);
+}
+
+vec3 dusting(vec3 albedo, vec3 world, vec3 face) {
+	bool exposed;
+	float snow;
+	return surface_snow(albedo, world, face, exposed, snow);
 }
 
 // A hash of a whole-numbered point, in integers, so that it holds at any distance from the
@@ -446,6 +451,9 @@ float gloss_grain(bool fine) {
 }
 
 void palette_pbr(inout vec3 albedo, vec3 world, vec3 face, bool fine, out float out_roughness, out float out_specular, out float out_metallic) {
+	bool exposed;
+	float snow;
+	albedo = surface_snow(albedo, world, face, exposed, snow);
 	float grain = gloss_grain(fine);
 	float luma = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
 	float rough = min(base_roughness, 0.88);
@@ -474,17 +482,11 @@ void palette_pbr(inout vec3 albedo, vec3 world, vec3 face, bool fine, out float 
 		rough = clamp(mix(rough, 0.60, dark_factor * 0.45) + (grain - 0.5) * 0.12, 0.24, 0.94);
 		spec = mix(0.20, 0.38, dark_factor);
 	}
-	ivec2 at;
-	if (cover_texel(world.xz, at)) {
-		vec4 texel = texelFetch(cover_map, at, 0);
-		bool roof = detail_kind >= 2 && detail_kind <= 4;
-		float floor_height = cover_level + (texel.g * 2.0 - 1.0) * COVER_REACH;
-		float lowest = floor_height - 0.3 + (texel.b > 0.5 ? COVER_ROOF : 0.0);
+	if (exposed) {
 		float rain = land_cover(world.xz).w;
-		float snow_here = (roof ? texel.a : texel.r) * cover_strength;
-		if (rain > 0.001 && world.y >= lowest) {
+		if (rain > 0.001) {
 			float slope_catch = smoothstep(-0.12, 0.48, face.y);
-			float wet_here = rain * mix(0.32, 1.0, slope_catch) * (1.0 - smoothstep(0.2, 0.6, snow_here));
+			float wet_here = rain * mix(0.32, 1.0, slope_catch) * (1.0 - smoothstep(0.2, 0.6, snow));
 			float wet_rough = detail_kind == 2 ? 0.68 : (detail_kind == 4 ? 0.20 : 0.28);
 			albedo *= mix(1.0, 0.78, wet_here);
 			rough = mix(rough, wet_rough, wet_here);

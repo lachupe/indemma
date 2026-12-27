@@ -87,6 +87,7 @@ func run() -> void:
 		return
 	shipped_list()
 	replay_layouts()
+	replay_inputs()
 	pieces()
 	shader_text()
 	await pass_spreads()
@@ -212,6 +213,30 @@ func replay_layouts() -> void:
 	check(WarmMaterials.replay(all, "mobile", "metal") == before, "other drivers keep all kinds")
 	var subset: Array[Dictionary] = [all[3], all[2]]
 	check(WarmMaterials.replay(subset, "mobile", "vulkan") == [all[3]], "the first available kind represents its layout")
+
+func replay_inputs() -> void:
+	var material := StandardMaterial3D.new()
+	var plain := ShaderWarmup.id_of(material)
+	material.vertex_color_use_as_albedo = true
+	var coloured := ShaderWarmup.id_of(material)
+	var layouts := {
+		plain: [7, 23, 39, 3127],
+		coloured: [7, 15, 23, 39, 3127],
+		"std:StandardMaterial3D|unknown": [7, 15, 23, 39, 3079, 3095, 3127],
+		FOLDER + "/stand_in_held.gdshader": [7, 15],
+		FOLDER + "/plain_held.gdshader": [7, 15, 23, 3127],
+		FOLDER + "/water_surface.gdshader": [7, 15, 3079, 3095, 3127],
+		FOLDER + "/terrain_floor.gdshader": [7, 15, 39, 3079, 3095, 3127],
+	}
+	var kinds: Array[Dictionary] = []
+	var expected: Array[Dictionary] = []
+	for path: String in layouts:
+		for format: int in [7, 15, 23, 39, 3079, 3095, 3127]:
+			var kind := {"m": path, "p": Mesh.PRIMITIVE_TRIANGLES, "f": format, "i": format in [3095, 3127]}
+			kinds.append(kind)
+			if format in layouts[path]:
+				expected.append(kind)
+	check(WarmMaterials.replay(kinds, "mobile", "vulkan") == expected, "keep colour, UV and UV2 inputs where read")
 
 func pieces() -> void:
 	var base: StandardMaterial3D = MaterialLibrary.standard(Color(0.4, 0.5, 0.6), 0.8)
@@ -455,8 +480,8 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	warm.begin(true)
 	check(warm.stage == ShaderWarmup.Stage.JUDGE and warm.holds_play() and not warm.warm_start, "until the shaders' text is read nothing opens")
 	await verdict(warm)
-	var shares_spirit := RenderPath.method() in ["mobile", "forward_plus"] and RenderingServer.get_current_rendering_driver_name() == "vulkan"
-	var replay_count := wanted - 2 if shares_spirit else wanted
+	var shares_layouts := RenderPath.method() in ["mobile", "forward_plus"] and RenderingServer.get_current_rendering_driver_name() == "vulkan"
+	var replay_count := wanted - 8 if shares_layouts else wanted
 	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == replay_count
 		and warm.total == replay_count, "a matching stamp leaves %d draws for the tail with no hold" % replay_count)
 	await process_frame
