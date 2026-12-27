@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the answer is the same during and after a room's build"}
+topic_plan: "self"
+fast_check: "a smoke red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2023 — Ten readers of a room's records answer empty in silence once the room is built (people in stalagmites, lost rock colour, flat floor on a slope)
