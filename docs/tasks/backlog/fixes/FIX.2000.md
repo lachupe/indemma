@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+From MAPEDIT.662 (115023): cover_plan.gd gives tall_grass half the short blades of meadow (GRASS 0.5 against 1.0) plus 80 tall clumps; all of it stands under 0.9 high. Changing it changes every tall_grass room.
