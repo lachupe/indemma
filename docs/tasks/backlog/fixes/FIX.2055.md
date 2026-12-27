@@ -12,17 +12,15 @@ verification: {}
 # FIX.2055 — Ordinary ways into a separately drawn place without any door or doorway in sight (105522 north, 108548 east and four more), and a single arch at 4598 north
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the count for FIX.2036.
+Outcome: 105522 north, 108548 east, 12343 north, 113066 west, 99028 west, 113321 east show neither a door nor a doorway; 4598 north is a free-standing single arch, against ADR 0427 ("Never put a single archway anywhere"). 20 more show a bare opening: listed in storage/topics/bugfixing-1224b/2036-findings.md, to be judged by their words.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At the six ways a door, a doorway or an open passage that fits the room's words is seen from the room.
+- No single arch stands at 4598 north; counted over the map that no other does.
 
 ## Validation
 

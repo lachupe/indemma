@@ -28,7 +28,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 ## Acceptance
 
 - Every found door of these 90 faces is seated in a wall or is the model's own door, seen in pictures of one face per cover kind.
-- Unfound faces are unchanged.
+- Unfound (ADR 0504): a building or a natural thing that can stand by itself stands there shut and nothing tells of the way; a mere mouth or opening shows nothing. No model appears only on finding, except such openings.
 - A test holds the rule.
 
 ## Validation
