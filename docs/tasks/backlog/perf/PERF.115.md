@@ -108,3 +108,7 @@ perf/115-tour-evidence-1226 @ 8af3d2595d (review of fe08014d4f: review-115-169.m
 - remaining: old walk_fps baselines need re-measuring as walking_fps
 - source: <storage>/topics/performance-check-1226/review-115-169.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Note 2026-12-27
+
+Landed on main in 27155dae67 (2026-12-27 05:14), no bake. The commits carry no Fixes trailer because the ticket stays open for the rest of its work, so the stage still reads handed-over.
