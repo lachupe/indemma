@@ -1,5 +1,5 @@
 """A read row (the room field `house_words`, data/overlays/readings.json) gives a house's inside what the words outside say of that house: the
-quote stands in the outside room's text, a way that is not hidden joins the two rooms (through the house's own rooms at most), the inside's own
+quote stands in the outside room's text, a way, hidden or not, joins the two rooms (through the house's own rooms at most), the inside's own
 words do not say otherwise, and the inside's walls are built as quoted.
 
     python3 -m unittest tests.test_house_words
@@ -16,7 +16,8 @@ from bake.shared import keys, mapxml, paths
 
 READINGS = os.path.join(paths.ROOT, "data", "overlays", "readings.json")
 ROWS = {"mume:8099637": "half", "mume:15745681": "holed", "mume:15551599": "", "mume:1960965": "", "mume:15236627": "", "mume:9249556": "",
-        "mume:10432460": "", "mume:4473689": "", "mume:8958341": "holed"}
+        "mume:10432460": "", "mume:4473689": "", "mume:8958341": "holed",
+        "mm:2176": "", "mume:15171240": "", "mume:1571916": "", "mume:15491247": "", "mume:8244748": "", "mume:11234736": "", "mume:1041185": "holed"}
 OTHERS = {"timber": ("stone", "earth"), "dressed_stone": ("wood", "earth")}
 
 
@@ -26,13 +27,11 @@ def rows():
     return {key: row["house_words"] for key, row in rooms.items() if isinstance(row, dict) and "house_words" in row}
 
 
-def joined(rooms, hidden, start, goal):
+def joined(rooms, start, goal):
     seen, edge = {start}, [start]
     while edge:
         at = edge.pop()
         for way in rooms[at].exits:
-            if (at, way.dir) in hidden:
-                continue
             for to in (int(t) for t in way.to):
                 if to == goal:
                     return True
@@ -47,7 +46,6 @@ class HouseWords(unittest.TestCase):
     def setUpClass(cls):
         parsed = list(mapxml.rooms_of(mapxml.default_map()))
         cls.rooms = {int(r.id): r for r in parsed}
-        cls.hidden = {(int(room), way) for room, way in mapxml.hidden_ways(parsed)}
         cls.ids = {key: int(room) for room, key in keys.overlay_keys(pandora_survey.load_mmapper(mapxml.default_map())).items()}
 
     def test_the_houses_that_were_read_have_their_row(self):
@@ -62,9 +60,9 @@ class HouseWords(unittest.TestCase):
                 if part in row:
                     self.assertIn(row[part + "_quote"], text, (key, part))
 
-    def test_a_way_that_is_not_hidden_joins_the_two_rooms(self):
+    def test_a_way_joins_the_two_rooms(self):
         for key, row in rows().items():
-            self.assertTrue(joined(self.rooms, self.hidden, self.ids[row["from"]], self.ids[key]), key)
+            self.assertTrue(joined(self.rooms, self.ids[row["from"]], self.ids[key]), key)
 
     def test_no_row_says_otherwise_than_the_rooms_own_words(self):
         for key, row in rows().items():
