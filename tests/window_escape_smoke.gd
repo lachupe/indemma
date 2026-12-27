@@ -7,6 +7,14 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"map": "the large map is a view of the world, not a window: it has no head to drag and Escape leaves it by the camera",
 	"characters": "the account screen fills the screen and needs a login; it is not a window over the game",
 	"profile": "the profile screen fills the screen and needs a login; it is not a window over the game",
+	"CommsDrawer": "tested by comms_window_move_smoke, which also holds its pin and place",
+	"UnreadBanner": "a strip of the log, not a window",
+	"PromptField": "the command line's own prompt, not a window",
+	"DoorActions": "a menu tied to a door in the room",
+	"StartupDetails": "the start screen's own details, closed with it",
+	"LoginDialog": "needs a server to reach; the first window of a run",
+	"AccountScreen": "needs a login",
+	"OfflineScreen": "the first window of a run",
 	"ExaminePopup": "a card tied to a point (FEAT.684)",
 	"ThingCard": "a card tied to a point (FEAT.684)",
 	"HoverCard": "a card tied to a point (FEAT.684)",
@@ -103,7 +111,7 @@ func drag_head(surface: Surface, panel: Control, seen: Seen) -> void:
 		var grab: Vector2 = head_of(panel)
 		await drag(grab, grab + shift)
 		check(panel.global_position.is_equal_approx(want) and panel.size.is_equal_approx(extent),
-			"%s: dragging its head moves it and keeps its size: %s -> %s, wanted %s" % [surface.name, home, panel.global_position, want])
+			"%s: dragging its head moves it and keeps its size: %s -> %s, wanted %s, sizes %s -> %s, under the pointer %s" % [surface.name, home, panel.global_position, want, extent, panel.size, panel.get_viewport().gui_get_hovered_control()])
 		seen.rect = panel.get_global_rect()
 		return
 	check(false, "%s: there is no room to drag it at all" % surface.name)
@@ -111,7 +119,7 @@ func drag_head(surface: Surface, panel: Control, seen: Seen) -> void:
 func escape_closes(surface: Surface, panel: Control) -> void:
 	await key(KEY_ESCAPE)
 	var closed: bool = not panel.visible or not DialogStack.open_now(panel)
-	check(closed, "%s: Escape closes it" % surface.name)
+	check(closed, "%s: Escape closes it (focus %s, top %s)" % [surface.name, panel.get_viewport().gui_get_focus_owner(), DialogStack.top(app.get_tree())])
 	if not closed:
 		panel.hide()
 		await settle()
@@ -125,7 +133,7 @@ func run() -> void:
 
 	var seen: Array[Seen] = []
 	var made: Array[Surface] = surfaces()
-	var shown: Dictionary[String, Control] = {}
+	var shown: Dictionary[String, bool] = {}
 	for surface: Surface in made:
 		var opened: Object = await opened_by(surface)
 		var panel := opened as Control
@@ -138,7 +146,7 @@ func run() -> void:
 		check(panel.visible and DialogStack.open_now(panel) and DialogStack.top(app.get_tree()) == panel,
 			"%s: opened by its route it is the top dialog" % surface.name)
 		await drag_head(surface, panel, kept)
-		shown[surface.name] = panel
+		shown[String(panel.name)] = true
 		await escape_closes(surface, panel)
 
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(app.hud.settings()))
@@ -175,11 +183,7 @@ func run() -> void:
 		var named: String = String(node.name)
 		if LEFT_OUT.has(named):
 			continue
-		var listed: bool = false
-		for name: String in shown:
-			if shown[name] == node:
-				listed = true
-		if not listed:
+		if not shown.has(named):
 			loose.append(named)
 	check(loose.is_empty(), "every dialog on the stack has a route in this smoke or a reason to be left out: %s" % [loose])
 	app.queue_free()
