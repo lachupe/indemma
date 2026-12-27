@@ -12,11 +12,12 @@ verification: {"scenario": "A click on a named player offers Whois and the answe
 topic_plan: "self"
 fast_check: "thing_card_smoke, info_window_smoke"
 deep_check: "landing gate"
-implementers: ["Who and where list", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "feat/who-where-tell-1227"
 worktree: "mume3d-who-where"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Who and where list", "machine": "archalpha", "worktree": "mume3d-who-where", "branch": "feat/who-where-tell-1227", "started": "2026-12-27T12:41:49Z"}
+implementers: ["Who and where list", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b58683bd5f", "verdict": "land", "check": ["thing_card_smoke", "info_window_smoke"], "source": "<storage>/reviews-1227/review-who-where-tell.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FEAT.823 — Click on a person: Whois, beside Follow, Group and Tell
@@ -48,3 +49,14 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · b58683bd5f · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: b58683bd5f
+- verdict: land
+- check: thing_card_smoke, info_window_smoke
+- source: <storage>/reviews-1227/review-who-where-tell.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
