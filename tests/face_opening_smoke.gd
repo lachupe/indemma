@@ -434,9 +434,6 @@ func leaves_in_walls(catalogue: MapCatalogue) -> void:
 	check(standing > 0, "no door leaf in a face was looked at")
 	check(walled.is_empty(), "every found door leaf that stands in a face has its opening (%d of %d): %s" % [walled.size(), standing, "; ".join(walled)])
 
-func above(layout: MapLayout, upper: String, lower: String) -> bool:
-	return layout.ground.floor_gap(upper, lower) + float(layout.storey_of(upper) - layout.storey_of(lower)) * Grid.LEVEL_HEIGHT > ElevationRead.SAME
-
 func ways_under(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	var rows: Dictionary = WayRecords.sides(catalogue)
@@ -461,7 +458,7 @@ func ways_under(catalogue: MapCatalogue) -> void:
 					or not TypedRead.flag(face, "exit") or HouseDoor.kept_from(catalogue, row, id) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
 				continue
 			var under: bool = layout.beside(id, side).any(func(over: String) -> bool:
-				return over != far and layout.frame_of(over) == layout.frame_of(id) and above(layout, over, id) and above(layout, over, far) \
+				return over != far and layout.frame_of(over) == layout.frame_of(id) and MapRoomView.stands_above(layout, over, id) and MapRoomView.stands_above(layout, over, far) \
 					and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far)))
 			var centre: float = MapRoomView.opening_centre(layout, pieces, ways, id, id, side, window)
 			if not under or absf(centre) >= half:

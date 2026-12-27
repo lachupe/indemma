@@ -638,9 +638,15 @@ static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: 
 static func leads_elsewhere(layout: MapLayout, room: String, side: int, far: String) -> bool:
 	return far.is_empty() or not (layout.room_table.has(far) and abuts(layout, room, side, far))
 
-static func passes_under(layout: MapLayout, room: String, far: String) -> bool:
-	return layout.room_table.has(far) and layout.frame_of(far) == layout.frame_of(room) and layout.storey_of(room) >= layout.storey_of(far) \
-		and layout.ground.floor_gap(room, far) > ElevationRead.SAME and RectIndex.rects_overlap(layout.rect_of(room), layout.rect_of(far))
+static func passes_under(layout: MapLayout, room: String, side: int, far: String) -> bool:
+	if not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(room):
+		return false
+	return layout.beside(room, side).any(func(over: String) -> bool:
+		return over != far and layout.frame_of(over) == layout.frame_of(room) and stands_above(layout, over, room) and stands_above(layout, over, far) \
+			and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far)))
+
+static func stands_above(layout: MapLayout, upper: String, lower: String) -> bool:
+	return layout.ground.floor_gap(upper, lower) + float(layout.storey_of(upper) - layout.storey_of(lower)) * Grid.LEVEL_HEIGHT > ElevationRead.SAME
 
 static func gap_at_line(layout: MapLayout, room: String, side: int, far: String) -> float:
 	var step: Dictionary = layout.ground.across(room, side)
@@ -697,7 +703,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 			continue
 		var far: String = str(face.get("far", ""))
 		if not TypedRead.flag(face, "exit") \
-				or not (WayRecords.shuts(row) or leads_elsewhere(layout, owner, facing, far) or passes_under(layout, id, far)) or HouseDoor.kept_from(catalogue, row, owner):
+				or not (WayRecords.shuts(row) or leads_elsewhere(layout, owner, facing, far) or passes_under(layout, owner, facing, far)) or HouseDoor.kept_from(catalogue, row, owner):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, owner, side, window)
 		var high: float = float(window.get("height", 0.0))
