@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "117725 east and 117726 east: the recorded step equals the ground gap"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_map_elevation"
 deep_check: "tests/face_opening_smoke.gd"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1978-step-sign-1227"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1978-step-sign-1227", "started": "2026-12-27T05:52:17Z"}
 ---
 
 # FIX.1978 — The step between a street and a house with a fine floor is computed with the wrong sign
