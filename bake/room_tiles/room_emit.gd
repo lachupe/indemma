@@ -101,7 +101,7 @@ static func dressing_family(site: DressingSite, own: PackedByteArray, stored_sta
 	if site.land:
 		var prev_reach: Variant = DressingSite.stored_reach(stored_stamp)
 		if prev_reach != null:
-			var kept_stamp: String = RoomTileKeys.with_own(site.stamp_at(float(prev_reach)), own)
+			var kept_stamp: String = RoomTileKeys.with_own(site.stamp_at(int(prev_reach)), own)
 			if stored_stamp == kept_stamp:
 				return {"stamp": kept_stamp}
 		var placed: Dictionary = site.place()

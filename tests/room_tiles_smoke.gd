@@ -149,10 +149,11 @@ func check_recorded_reach_case(label: String, site: DressingSite, own: PackedByt
 	var cold_before: Dictionary = RoomEmit.dressing_family(site, own, "")
 	var stored_stamp: String = str(cold_before["stamp"])
 	var flat_emit: PackedByteArray = cold_before["emit"]
-	var rec_reach: Variant = DressingSite.stored_reach(stored_stamp)
-	check(rec_reach != null and float(rec_reach) > 0.0, "%s: stored stamp carries recorded reach (%s)" % [label, stored_stamp])
-	if rec_reach == null:
+	var rec_mm: Variant = DressingSite.stored_reach(stored_stamp)
+	check(rec_mm != null and int(rec_mm) > 0, "%s: stored stamp carries recorded reach (%s)" % [label, stored_stamp])
+	if rec_mm == null:
 		return
+	var rec_reach: float = float(int(rec_mm)) / 1000.0
 	var spy: Dictionary = {"reach": -1.0, "pt": Vector3.ZERO}
 	var orig_ground: Callable = site.ground
 	var orig_heights: Callable = site.heights
@@ -174,11 +175,11 @@ func check_recorded_reach_case(label: String, site: DressingSite, own: PackedByt
 	site.heights = orig_heights
 	var true_reach: float = float(spy["reach"])
 	var furthest_pt: Vector3 = spy["pt"]
-	check(float(rec_reach) >= true_reach and float(rec_reach) <= true_reach + 0.002,
-		"%s: recorded reach (%.4f) matches actual furthest land read (%.4f)" % [label, float(rec_reach), true_reach])
+	check(rec_reach >= true_reach and rec_reach <= true_reach + 0.002,
+		"%s: recorded reach (%.4f) matches actual furthest land read (%.4f)" % [label, rec_reach, true_reach])
 	var kept_flat: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
 	check(not kept_flat.has("emit"), "%s: unchanged land keeps row" % label)
-	for bad_stamp: String in ["", "noreachhex0123456789abcd", "bad:0123456789abcdef", "-1.0:0123456789abcdef"]:
+	for bad_stamp: String in ["", "noreachhex0123456789abcd", "bad:0123456789abcdef", "-1:0123456789abcdef", "1.5:0123456789abcdef"]:
 		var redone_bad: Dictionary = RoomEmit.dressing_family(site, own, bad_stamp)
 		check(redone_bad.has("emit"), "%s: unreadable stored reach (%s) redoes row" % [label, bad_stamp])
 	var fp_world: Vector3 = placed * furthest_pt
@@ -197,7 +198,7 @@ func check_recorded_reach_case(label: String, site: DressingSite, own: PackedByt
 	if must_move:
 		check(in_cold["emit"] != flat_emit, "%s: changing furthest real-read pixel really changes the row" % label)
 	fine.set_pixel(fp_px, fp_py, Color(0.0, 0.0, 0.0, 1.0))
-	var win: Rect2i = DressingSite.land_window(frozen, placed, float(rec_reach))
+	var win: Rect2i = DressingSite.land_window(frozen, placed, rec_reach)
 	var out_x: int = mini(win.end.x, fine.get_width() - 1)
 	var out_y: int = clampi(win.position.y + win.size.y / 2, 0, fine.get_height() - 1)
 	if out_x >= win.end.x:

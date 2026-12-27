@@ -306,32 +306,29 @@ static func stored_reach(stored_stamp: String) -> Variant:
 		return null
 	var prefix: String = stored_stamp.substr(0, sep)
 	if prefix == "none":
-		return -1.0
-	if not prefix.is_valid_float():
+		return -1
+	if not prefix.is_valid_int():
 		return null
-	var val: float = float(prefix)
-	if not is_finite(val) or val < 0.0:
-		return null
-	return val
+	var val: int = int(prefix)
+	return val if val >= 0 else null
 
 static func side_facts(room_edge: SideFalloff.Room) -> Array:
 	if room_edge == null:
 		return []
 	return [room_edge.middle, room_edge.west, room_edge.north, room_edge.band, room_edge.facing]
 
-func stamp_at(reach: float) -> String:
-	var reach_text: String = "none" if reach < 0.0 else "%.3f" % (ceilf(reach * 1000.0) / 1000.0)
-	var checked_reach: float = -1.0 if reach < 0.0 else float(reach_text)
+func stamp_at(reach_mm: int) -> String:
+	var reach_text: String = "none" if reach_mm < 0 else str(reach_mm)
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(var_to_bytes(input))
-	if land and land_frozen != null and checked_reach >= 0.0:
-		context.update(land_digest(land_frozen, land_placed, checked_reach))
+	if land and land_frozen != null and reach_mm >= 0:
+		context.update(land_digest(land_frozen, land_placed, float(reach_mm) / 1000.0))
 	var digest: String = context.finish().hex_encode().substr(0, STAMP_LENGTH)
 	return reach_text + ":" + digest if land and land_frozen != null else digest
 
 func stamp() -> String:
-	return stamp_at(read_box[0])
+	return stamp_at(-1 if read_box[0] < 0.0 else ceili(read_box[0] * 1000.0))
 
 func relight(kit_light: bool) -> void:
 	light = kit_light
