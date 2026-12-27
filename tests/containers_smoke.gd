@@ -175,6 +175,12 @@ func long_prop_checks() -> void:
 		if spot.distance_to(near) < radius + ContainerView.STAND_RADIUS:
 			inside.append(spot)
 	check(inside.is_empty(), "No container stands inside any part of a long prop: " + str(inside))
+	platform.position = Vector3(0.0, 0.0, -6.4)
+	var everywhere: Array[Vector3] = [Vector3(0.0, 0.0, Grid.SIZE)]
+	var last: Vector3 = probe.loot_slot(room, everywhere, 1, props)["position"]
+	var closest: Vector3 = Geometry3D.get_closest_point_to_segment(last, platform.position - reach, platform.position + reach)
+	check(last.distance_to(closest) >= radius + ContainerView.STAND_RADIUS,
+		"With no free spot by the walls a container still stands clear of a long prop: " + str(last))
 	probe.free()
 	room.free()
 	platform.free()
