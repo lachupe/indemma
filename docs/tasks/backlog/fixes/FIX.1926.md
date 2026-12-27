@@ -6,23 +6,23 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "27 of 27 ice rooms take the ice tint, no other cave changes"}
+topic_plan: "self"
+fast_check: "rule test of the cure"
+deep_check: "landing gate and a picture"
 ---
 
 # FIX.1926 — Ice caves are drawn as brown rock (8608 Icy Cave)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: an ice cave reads as ice, not as brown rock.
+Constraints: cured at the cause for every place it affects; no room list.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 8608 Icy Cave: walls, roof and floor read as ice in the game's muted colours.
+- All 27 ice rooms take the ice's own tint, none another rock's; every other cave is unchanged.
+- A rule test is red before and green after.
 
 ## Validation
 
