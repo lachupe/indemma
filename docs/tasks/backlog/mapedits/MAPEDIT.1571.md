@@ -162,3 +162,7 @@ The 7y snapshot confirmed the new room sizes. Rebuilt 8 elven roofs and 7 home r
 ## Note 2026-12-27
 
 27 Dec, user on the revised arrival and upstairs plan: “This looks like a great design now”. Keep the north cleric bay, east mage bay and open fountain. Ground-level verification still due. Knowledge 7758ef0.
+
+## Note 2026-12-27
+
+User accepted temple passage on northern plan 27 Dec: “Ok, agreed. move on, i this this looks correct.”
