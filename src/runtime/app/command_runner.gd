@@ -603,6 +603,7 @@ func release() -> void:
 	thing_card = null
 	ground_loot = null
 	land_zones = null
+	zones = null
 	examine_popup = null
 	inspector = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
