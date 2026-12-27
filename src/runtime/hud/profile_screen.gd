@@ -1052,17 +1052,17 @@ func create_profile() -> void:
 	make_profile()
 
 func make_profile() -> void:
-	var profile: Dictionary = store.create_offline(values()) if offline else store.create(values())
+	var groups: PackedStringArray = groups_ticked()
+	var source: String = record_source()
+	var knowledge: bool = copy_knowledge.button_pressed and not source.is_empty()
+	var profile: Dictionary = store.create_offline(values(), source, groups, knowledge) if offline \
+		else store.create(values(), source, groups, knowledge)
 	if profile.is_empty():
 		problem.text = store.error
 		problem.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
 		return
-	var groups: PackedStringArray = groups_ticked()
-	var source: String = record_source()
 	if store.persist:
 		start_config(profile, groups, source)
-	if not source.is_empty() and (not groups.is_empty() or copy_knowledge.button_pressed):
-		store.copy_groups(profile, source, groups, copy_knowledge.button_pressed and start_choice() == ProfileStoreScript.START_OTHER)
 	for_character = ""
 	back_cancels = false
 	offline = false

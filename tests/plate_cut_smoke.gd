@@ -1,19 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Where the land gives way to a room's plate (GroundHeight.plate_rect(), FIX.893): the room's rectangle as it is drawn, never the
-# cells that rectangle touches. The Prancing Pony's door room (117079) stands in the inn's own frame off its cell (layout_hand.json
-# `local` at 243.1 in cell 244): cut by whole cells, the east strip of cell 244 had neither land nor plate.
-#
-#   ./run.sh --headless --script tests/plate_cut_smoke.gd
-#
-# A made-up layout on a land that owns every cell:
-#   - a built floor (INDOORS) moved off its cell's middle: its plate rectangle is its rectangle (centre 243.1), so a point of its
-#     cell east of the rectangle is under no plate (the land's);
-#   - a built floor of whole cells: its cell;
-#   - an open room the land draws (FIELD), a room on storey 1, a room of a frame drawn apart: no plate on the land;
-#   - plate_rects() holds exactly the plated rooms, with their plate_rect().
-
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
@@ -25,6 +12,11 @@ func run() -> void:
 	LayoutOrder.add_room(map, "whole", Vector3i(246, -109, 0), "INDOORS")
 	LayoutOrder.add_room(map, "open", Vector3i(245, -109, 0), "FIELD")
 	LayoutOrder.add_room(map, "upstairs", Vector3i(246, -109, 1), "INDOORS")
+	LayoutOrder.add_room(map, "branch", Vector3i(248, -109, 0), "FOREST")
+	LayoutOrder.add_room(map, "perch", Vector3i(242, -107, 0), "FOREST")
+	LayoutOrder.add_room(map, "crown", Vector3i(242, -111, 1), "FOREST")
+	LayoutOrder.add_room(map, "bridge", Vector3i(248, -107, 0), "ROAD")
+	LayoutOrder.add_room(map, "hut", Vector3i(248, -111, 0), "INDOORS")
 	var layout: MapLayout = map.layout
 	layout.rects.centres["shifted"] = Vector2(243.1, -109.0)
 	var surface := WorldSurfaceScript.new()
@@ -37,7 +29,14 @@ func run() -> void:
 	surface.owned = PackedByteArray()
 	surface.owned.resize(surface.width * surface.height)
 	surface.owned.fill(1)
-	surface.owned_cells = surface.owned.size()
+	var bare: Array[Vector2i] = [Vector2i(248, -109), Vector2i(248, -107), Vector2i(248, -111)]
+	for cell: Vector2i in bare:
+		surface.owned[(surface.north - cell.y) * surface.width + cell.x - surface.west] = 0
+	surface.owned_cells = surface.owned.count(1)
+	surface.room_fixed = {"branch": {"floor": 5.0, "kind": "aloft", "rect": [247.5, -109.5, 1, 1]},
+		"perch": {"floor": 5.0, "kind": "aloft", "rect": [241.5, -107.5, 1, 1]},
+		"crown": {"floor": 9.0, "kind": "aloft", "rect": [241.5, -111.5, 1, 1]},
+		"bridge": {"floor": 5.0, "rect": [247.5, -107.5, 1, 1]}}
 	surface.fine = Image.create_empty(surface.width * WorldSurfaceScript.FINE_PER_CELL, surface.height * WorldSurfaceScript.FINE_PER_CELL, false, Image.FORMAT_RH)
 	BakedFixture.whole_land(surface)
 	surface.loaded = true
@@ -60,8 +59,21 @@ func run() -> void:
 	check(not ground.plate_rect("upstairs").has_area(), "a room off the world's storey 0 lays no plate on the land")
 	check(not ground.plate_rect("nobody").has_area(), "an unknown room lays no plate")
 
+	for cell: Vector2i in bare:
+		check(not ground.owns(cell), "the made-up land does not own %s" % cell)
+	for id: String in ["branch", "perch"] as Array[String]:
+		check(ground.land_draws(id) and not ground.plate_rect(id).has_area(), "the land draws under a room up a tree, whether or not it owns the cell: %s" % id)
+	check(not ground.land_under_deck("branch"), "a room up a tree is no bridge's deck over owned land")
+	check(not ground.land_draws("crown"), "a room up a tree off the world's storey 0 is not the land's")
+	for id: String in ["bridge", "hut"] as Array[String]:
+		check(not ground.land_draws(id) and ground.plate_rect(id).is_equal_approx(layout.rect_of(id)),
+			"a bridge and a built floor on a cell the land does not own keep their plates: %s" % id)
+
 	var all: Dictionary[String, Rect2] = ground.plate_rects()
-	check(all.size() == 2 and all.has("shifted") and all.has("whole"), "plate_rects() holds the plated rooms alone: %s" % str(all.keys()))
+	var plated: Array[String] = []
+	plated.assign(all.keys())
+	plated.sort()
+	check(plated == (["bridge", "hut", "shifted", "whole"] as Array[String]), "plate_rects() holds the plated rooms alone: %s" % str(all.keys()))
 	for id: String in all:
 		check(all[id].is_equal_approx(ground.plate_rect(id)), "plate_rects()[%s] is plate_rect()" % id)
 	surround_cut()

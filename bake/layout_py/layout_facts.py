@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_edges, ground_model, ground_records, map_buildings, rect_index, space_nesting, space_schema, water_flow
+from bake.layout_py import ground_edges, ground_model, ground_records, map_buildings, map_elevation, rect_index, space_nesting, space_schema, water_flow
 from bake.layout_py import storeys as storeys_mod
 from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Vector2i
@@ -311,12 +311,16 @@ def space_grounds(f):
 
 
 def buildings(f):
-    return map_buildings.records(f.w, f.layout, f.catalogue.rooms)
+    return map_buildings.records(f.w, f.layout, f.catalogue.rooms, map_elevation.shelled(f.reads.catalogue))
 
 
 FILLS = {"space_grounds": space_grounds, "storeys": storeys, "buildings": buildings, "space_facts": space_facts, "forest": forest, "sea_levels": sea_levels,
          "room_rows": ground_model.room_rows}
 BEFORE_WATER = ("space_grounds", "storeys", "buildings", "space_facts", "forest")
+
+
+def neighbours(f):
+    return {rid: f.w.layout.rooms[rid]["beside"] for rid in f.catalogue.rooms}
 
 
 def fill(f, asks, grounds=None):
@@ -330,3 +334,4 @@ def fill(f, asks, grounds=None):
     water_flow.field(f.catalogue, layout)
     ml.put(layout, "sea_levels", sea_levels(f))
     ml.put(layout, "room_rows", FILLS["room_rows"](f))
+    ml.put(layout, "neighbours", neighbours(f))

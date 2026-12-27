@@ -15,6 +15,7 @@
 		"space:the-last-bridge-fortress": "old_stone_ruins",
 		"space:the-guardroom-by-the-covered-bridge": {},
 		"space:fortress": "old_stone_ruins",
+		"space:a-space-in-fornost-1": "old_stone_ruins",
 		"space:a-crude-camp": {},
 		"space:broken-hilltop": {},
 		"space:middle-of-a-camp": {}
@@ -52,7 +53,18 @@
 	"windows": {"elven_house/wall": 0.4, "elven_house_ruined/wall-window-empty": 0.65,
 		"../house_parts/rivendell/bay-window": 1.02, "../house_parts/rivendell/panel-window": 1.02, "../house_parts/grey_havens/bay-window": 1.02,
 		"../house_parts/old_stone/wall-slit": 1.0,
-		"../house_parts/tharbad/street-wall-window": 1.0},
+		"../house_parts/havens_harbour/bay-guard-slit": 0.18, "../house_parts/havens_harbour/bay-lantern": 1.7,
+		"../house_parts/lorien/guard-wall-slit": 1.0,
+		"../house_parts/tharbad/street-wall-window": 1.0,
+		"../house_parts/bree/wall-window": 1.0,
+		"../house_parts/fornost/wall-window": 1.0,
+		"../house_parts/bree/board-wall-window": 1.0,
+		"../house_parts/bree/stone-wall-window": 1.0,
+		"../house_parts/bree/brick-wall-window": 1.0,
+		"../house_parts/town_finish/blue-board-wall-window": 1.0,
+		"../house_parts/town_finish/yellow-board-wall-window": 1.0,
+		"../house_parts/town_finish/hedge-board-wall-window": 1.0,
+		"../house_parts/town_finish/grimy-board-wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"wide_open_ways": false,
@@ -80,7 +92,8 @@
 			"files": {"wall": "numenorean/wall", "wall_half": "numenorean/wall-half", "wall_detail": "numenorean/wall", "gate": "numenorean/gate", "corner": "numenorean/corner"},
 			"kept": ["numenorean/wall-pilaster", "numenorean/wall-arch-blind"],
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true},
+			"named_leaves": [{"has": ["burnished black metal"], "file": "../house_parts/town_finish/tharbad-leaf-black-metal", "size": [0.55, 2.6, 0.12], "pair": true}, {"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
 		},
 		"numenorean-ashlar": {
 			"dir": "numenorean",
@@ -88,6 +101,411 @@
 			"own_colour": true,
 			"leaf": "stone",
 			"files": {"wall": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_half": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_detail": "../props/meshy-p1/Wall_Ashlar_Straight", "gate": "../props/meshy-p1/Gate_Arch", "corner": "../props/meshy-p1/Wall_Ashlar_Corner"}
+		},
+		"bree_house": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/wall", "wall_half": "../house_parts/bree/wall-half", "wall_detail": "../house_parts/bree/wall-window", "corner": "../house_parts/bree/corner", "gate": "../house_parts/bree/gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"bree_blind": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/wall", "wall_half": "../house_parts/bree/wall-half", "wall_detail": "../house_parts/bree/wall", "corner": "../house_parts/bree/corner", "gate": "../house_parts/bree/gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"bree_board": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall-window", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/board-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"bree_board_blind": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/board-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"tall_board_opening": {"dir": "mannish", "base": "worked", "own_colour": true, "even": true, "leaf": "base", "files": {"wall": "../house_parts/bree/board-wall", "wall_half": "../house_parts/bree/board-wall-half", "wall_detail": "../house_parts/bree/board-wall", "corner": "../house_parts/bree/board-corner", "gate": "../house_parts/bree/gate-tall"}, "detail_share": 0, "pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}},
+		"bree_stone": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/stone-wall", "wall_half": "../house_parts/bree/stone-wall-half", "wall_detail": "../house_parts/bree/stone-wall-window", "corner": "../house_parts/bree/stone-corner", "gate": "../house_parts/bree/stone-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"bree_stone_blind": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/stone-wall", "wall_half": "../house_parts/bree/stone-wall-half", "wall_detail": "../house_parts/bree/stone-wall", "corner": "../house_parts/bree/stone-corner", "gate": "../house_parts/bree/stone-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"bree_footed": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/footed-wall", "wall_half": "../house_parts/bree/footed-wall-half", "wall_detail": "../house_parts/bree/footed-wall", "corner": "../house_parts/bree/footed-corner", "gate": "../house_parts/bree/footed-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"bree_brick": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/brick-wall", "wall_half": "../house_parts/bree/brick-wall-half", "wall_detail": "../house_parts/bree/brick-wall-window", "corner": "../house_parts/bree/brick-corner", "gate": "../house_parts/bree/brick-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_blue_plaster": {
+			"inside": "finish_blue_plaster_inside",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/wall", "wall_half": "../house_parts/bree/wall-half", "wall_detail": "../house_parts/bree/wall", "corner": "../house_parts/bree/corner", "gate": "../house_parts/bree/gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_blue_plaster_inside": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/blue-plaster-wall", "wall_half": "../house_parts/town_finish/blue-plaster-wall-half", "wall_detail": "../house_parts/town_finish/blue-plaster-wall", "corner": "../house_parts/town_finish/blue-plaster-corner", "gate": "../house_parts/town_finish/blue-plaster-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_yellow_plaster": {
+			"outside": "finish_grimy_board",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/yellow-plaster-wall", "wall_half": "../house_parts/town_finish/yellow-plaster-wall-half", "wall_detail": "../house_parts/town_finish/yellow-plaster-wall", "corner": "../house_parts/town_finish/yellow-plaster-corner", "gate": "../house_parts/town_finish/yellow-plaster-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_green_plaster": {
+			"inside": "finish_green_plaster_inside",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/wall", "wall_half": "../house_parts/bree/wall-half", "wall_detail": "../house_parts/bree/wall", "corner": "../house_parts/bree/corner", "gate": "../house_parts/bree/gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_green_plaster_inside": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/green-plaster-wall", "wall_half": "../house_parts/town_finish/green-plaster-wall-half", "wall_detail": "../house_parts/town_finish/green-plaster-wall", "corner": "../house_parts/town_finish/green-plaster-corner", "gate": "../house_parts/town_finish/green-plaster-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_red_plaster": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/red-plaster-wall", "wall_half": "../house_parts/town_finish/red-plaster-wall-half", "wall_detail": "../house_parts/town_finish/red-plaster-wall", "corner": "../house_parts/town_finish/red-plaster-corner", "gate": "../house_parts/town_finish/red-plaster-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-red-plaster", "size": [0.98, 2.66, 0.12], "pair": true}
+		},
+		"finish_blue_board": {
+			"outside": "bree_board",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/blue-board-wall", "wall_half": "../house_parts/town_finish/blue-board-wall-half", "wall_detail": "../house_parts/town_finish/blue-board-wall-window", "corner": "../house_parts/town_finish/blue-board-corner", "gate": "../house_parts/town_finish/blue-board-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_yellow_board": {
+			"outside": "bree_board",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/yellow-board-wall", "wall_half": "../house_parts/town_finish/yellow-board-wall-half", "wall_detail": "../house_parts/town_finish/yellow-board-wall-window", "corner": "../house_parts/town_finish/yellow-board-corner", "gate": "../house_parts/town_finish/yellow-board-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_green_board": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/green-board-wall", "wall_half": "../house_parts/town_finish/green-board-wall-half", "wall_detail": "../house_parts/town_finish/green-board-wall", "corner": "../house_parts/town_finish/green-board-corner", "gate": "../house_parts/town_finish/green-board-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_hedge_board": {
+			"outside": "bree_board",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/hedge-board-wall", "wall_half": "../house_parts/town_finish/hedge-board-wall-half", "wall_detail": "../house_parts/town_finish/hedge-board-wall-window", "corner": "../house_parts/town_finish/hedge-board-corner", "gate": "../house_parts/town_finish/hedge-board-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_ochre_board": {
+			"outside": "bree_board_blind",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/ochre-board-wall", "wall_half": "../house_parts/town_finish/ochre-board-wall-half", "wall_detail": "../house_parts/town_finish/ochre-board-wall", "corner": "../house_parts/town_finish/ochre-board-corner", "gate": "../house_parts/town_finish/ochre-board-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_grimy_board": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/grimy-board-wall", "wall_half": "../house_parts/town_finish/grimy-board-wall-half", "wall_detail": "../house_parts/town_finish/grimy-board-wall-window", "corner": "../house_parts/town_finish/grimy-board-corner", "gate": "../house_parts/town_finish/grimy-board-gate"},
+			"detail_share": 0.17,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_gapped_board": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/gapped-board-wall", "wall_half": "../house_parts/town_finish/gapped-board-wall-half", "wall_detail": "../house_parts/town_finish/gapped-board-wall", "corner": "../house_parts/town_finish/gapped-board-corner", "gate": "../house_parts/town_finish/gapped-board-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_stall": {
+			"outside": "bree_board_blind",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/stall-wall", "wall_half": "../house_parts/town_finish/stall-wall-half", "wall_detail": "../house_parts/town_finish/stall-wall", "corner": "../house_parts/town_finish/stall-corner", "gate": "../house_parts/town_finish/stall-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_log_post": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/log-post-wall", "wall_half": "../house_parts/town_finish/log-post-wall-half", "wall_detail": "../house_parts/town_finish/log-post-wall", "corner": "../house_parts/town_finish/log-post-corner", "gate": "../house_parts/town_finish/log-post-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_wool": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/wool-wall", "wall_half": "../house_parts/town_finish/wool-wall-half", "wall_detail": "../house_parts/town_finish/wool-wall", "corner": "../house_parts/town_finish/wool-corner", "gate": "../house_parts/town_finish/wool-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_drape": {
+			"inside": "finish_drape_inside",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/stone-wall", "wall_half": "../house_parts/bree/stone-wall-half", "wall_detail": "../house_parts/bree/stone-wall", "corner": "../house_parts/bree/stone-corner", "gate": "../house_parts/bree/stone-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_drape_inside": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/drape-wall", "wall_half": "../house_parts/town_finish/drape-wall-half", "wall_detail": "../house_parts/town_finish/drape-wall", "corner": "../house_parts/town_finish/drape-corner", "gate": "../house_parts/town_finish/drape-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_mahogany": {
+			"inside": "finish_mahogany_inside",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/bree/wall", "wall_half": "../house_parts/bree/wall-half", "wall_detail": "../house_parts/bree/wall", "corner": "../house_parts/bree/corner", "gate": "../house_parts/bree/gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_mahogany_inside": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/mahogany-wall", "wall_half": "../house_parts/town_finish/mahogany-wall-half", "wall_detail": "../house_parts/town_finish/mahogany-wall", "corner": "../house_parts/town_finish/mahogany-corner", "gate": "../house_parts/town_finish/mahogany-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_sooty_brick": {
+			"outside": "bree_brick",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/sooty-brick-wall", "wall_half": "../house_parts/town_finish/sooty-brick-wall-half", "wall_detail": "../house_parts/town_finish/sooty-brick-wall", "corner": "../house_parts/town_finish/sooty-brick-corner", "gate": "../house_parts/town_finish/sooty-brick-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_silver_stone": {
+			"outside": "fornost_blind",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/silver-stone-wall", "wall_half": "../house_parts/town_finish/silver-stone-wall-half", "wall_detail": "../house_parts/town_finish/silver-stone-wall", "corner": "../house_parts/town_finish/silver-stone-corner", "gate": "../house_parts/town_finish/silver-stone-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_oak_panel": {
+			"outside": "tharbad_town",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/town_finish/oak-panel-wall", "wall_half": "../house_parts/town_finish/oak-panel-wall-half", "wall_detail": "../house_parts/town_finish/oak-panel-wall", "corner": "../house_parts/town_finish/oak-panel-corner", "gate": "../house_parts/town_finish/oak-panel-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+		},
+		"finish_rust_tube": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/rust-tube-wall", "wall_half": "../house_parts/town_finish/rust-tube-wall-half", "wall_detail": "../house_parts/town_finish/rust-tube-wall", "corner": "../house_parts/town_finish/rust-tube-corner", "gate": "../house_parts/town_finish/rust-tube-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
+		},
+		"finish_mould": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/mould-wall", "wall_half": "../house_parts/town_finish/mould-wall-half", "wall_detail": "../house_parts/town_finish/mould-wall", "corner": "../house_parts/town_finish/mould-corner", "gate": "../house_parts/town_finish/mould-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
+		},
+		"finish_old_brick": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/old-brick-wall", "wall_half": "../house_parts/town_finish/old-brick-wall-half", "wall_detail": "../house_parts/town_finish/old-brick-wall", "corner": "../house_parts/town_finish/old-brick-corner", "gate": "../house_parts/town_finish/old-brick-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true},
+			"named_leaves": [{"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
+		},
+		"finish_mossy_brick": {
+			"outside": "numenorean",
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/mossy-brick-wall", "wall_half": "../house_parts/town_finish/mossy-brick-wall-half", "wall_detail": "../house_parts/town_finish/mossy-brick-wall", "corner": "../house_parts/town_finish/mossy-brick-corner", "gate": "../house_parts/town_finish/mossy-brick-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"tharbad_house": {
 			"dir": "numenorean",
@@ -263,6 +681,7 @@
 			"own_colour": true,
 			"even": true,
 			"leaf": "none",
+			"rail": "rivendell_rail",
 			"files": {"wall": "../house_parts/rivendell/bay-plain", "wall_half": "../house_parts/rivendell/bay-half", "wall_detail": "../house_parts/rivendell/bay-plain", "corner": "../house_parts/rivendell/corner", "gate": "../house_parts/rivendell/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/rivendell/gate", "gate_carved": "../house_parts/rivendell/gate-carved"},
 			"detail_share": 0,
 			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
@@ -270,18 +689,119 @@
 				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}},
 			"pillar_parts": {"foot": "../house_parts/rivendell/pillar-foot", "shaft": "../house_parts/rivendell/pillar-shaft", "head": "../house_parts/rivendell/pillar-head"}
 		},
+		"rivendell_terrace": {
+			"dir": "elven_house",
+			"base": "worked",
+			"own_colour": true,
+			"even": true,
+			"leaf": "none",
+			"rail": "rivendell_wood_rail",
+			"files": {
+				"wall": "../house_parts/rivendell/bay-plain",
+				"wall_half": "../house_parts/rivendell/bay-half",
+				"wall_detail": "../house_parts/rivendell/bay-plain",
+				"corner": "../house_parts/rivendell/corner",
+				"gate": "../house_parts/rivendell/gate",
+				"gate_hewn": "../house_parts/elven/gate-wide",
+				"gate_open": "../house_parts/rivendell/gate"
+			},
+			"detail_share": 0,
+			"own_leaf": {
+				"file": "../house_parts/rivendell/door-leaf",
+				"size": [
+					0.82,
+					3.6,
+					0.12
+				],
+				"pair": true
+			},
+			"gate_leaves": {
+				"gate_hewn": {
+					"file": "../house_parts/elven/gate-wide-leaf",
+					"size": [
+						1.4,
+						3.6,
+						0.12
+					],
+					"pair": true,
+					"finishes": {
+						"bronze": [
+							0.62,
+							0.53,
+							0.4
+						],
+						"silver": [
+							0.8,
+							0.83,
+							0.86
+						]
+					}
+				}
+			},
+			"pillar_parts": {
+				"foot": "../house_parts/rivendell/pillar-foot",
+				"shaft": "../house_parts/rivendell/pillar-shaft",
+				"head": "../house_parts/rivendell/pillar-head"
+			}
+		},
 		"havens_wall": {
 			"dir": "elven_house",
 			"base": "worked",
 			"own_colour": true,
 			"even": true,
 			"leaf": "none",
+			"rail": "havens_rail",
 			"files": {"wall": "../house_parts/grey_havens/bay-plain", "wall_half": "../house_parts/grey_havens/bay-half", "wall_detail": "../house_parts/grey_havens/bay-plain", "corner": "../house_parts/grey_havens/corner", "gate": "../house_parts/grey_havens/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/grey_havens/gate", "gate_small": "../house_parts/grey_havens/gate-small"},
 			"detail_share": 0,
 			"own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
 			"gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true,
 				"finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}},
 			"pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}
+		},
+		"havens_guard": {"dir": "elven_house", "base": "worked", "own_colour": true, "even": true, "leaf": "none", "rail": "havens_barricade", "files": {"wall": "../house_parts/grey_havens/bay-plain", "wall_half": "../house_parts/grey_havens/bay-half", "wall_detail": "../house_parts/havens_harbour/bay-guard-slit", "corner": "../house_parts/grey_havens/corner", "gate": "../house_parts/grey_havens/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/grey_havens/gate"}, "detail_share": 0, "own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}, "gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true, "finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}}, "pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}, "front": ["wall_detail"]},
+		"havens_lantern": {"dir": "elven_house", "base": "worked", "own_colour": true, "even": true, "leaf": "none", "rail": "havens_rail", "files": {"wall": "../house_parts/grey_havens/bay-plain", "wall_half": "../house_parts/grey_havens/bay-half", "wall_detail": "../house_parts/havens_harbour/bay-lantern", "corner": "../house_parts/grey_havens/corner", "gate": "../house_parts/grey_havens/gate", "gate_hewn": "../house_parts/elven/gate-wide", "gate_open": "../house_parts/grey_havens/gate"}, "detail_share": 0, "own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}, "gate_leaves": {"gate_hewn": {"file": "../house_parts/elven/gate-wide-leaf", "size": [1.4, 3.6, 0.12], "pair": true, "finishes": {"bronze": [0.62, 0.53, 0.4], "silver": [0.8, 0.83, 0.86]}}}, "pillar_parts": {"foot": "../house_parts/grey_havens/pillar-foot", "shaft": "../house_parts/grey_havens/pillar-shaft", "head": "../house_parts/grey_havens/pillar-head"}, "front": ["wall_detail"]},
+		"fornost_house": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/fornost/wall", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall-patched", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
+			"detail_share": 0.2,
+			"variants": {"wall_detail": ["../house_parts/fornost/wall-patched", "../house_parts/fornost/wall-window"]},
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"fornost_blind": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/fornost/wall", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"fornost_mended": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/fornost/wall", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall-patched", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
+			"detail_share": 0.2,
+			"variants": {"wall_detail": ["../house_parts/fornost/wall-patched"]},
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"fornost_ruined": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/fornost/wall-worn", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall-broken", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
+			"detail_share": 0.2,
+			"variants": {"wall_detail": ["../house_parts/fornost/wall-broken"]},
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
 		},
 		"old_stone": {
 			"dir": "numenorean",
@@ -359,6 +879,17 @@
 			"pillar_parts": {"foot": "mannish/pillar-foot", "shaft": "mannish/pillar-shaft", "head": "mannish/pillar-head"},
 			"own_leaf": {"file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
 			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
+		},
+		"lorien_guard": {
+			"dir": "elven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/lorien/guard-wall", "wall_half": "../house_parts/lorien/guard-wall-half", "wall_detail": "../house_parts/lorien/guard-wall-slit", "gate": "../house_parts/lorien/guard-gate", "corner": "../house_parts/lorien/guard-corner"},
+			"detail_share": 0.25,
+			"front": ["wall", "wall_detail"],
+			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
+			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
 		},
 		"cut_rock": {
 			"stone": "hewn",

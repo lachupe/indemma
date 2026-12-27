@@ -10,6 +10,7 @@ const STEPS: PackedStringArray = [MODELS, SHADERS, ENDING]
 const DRAWN_FRAMES: int = 2
 const DRAWN_MOST_MS: int = 400
 
+var region := Callable()
 var card := PanelContainer.new()
 var bar := Meter.new(&"accent")
 var line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
@@ -27,15 +28,10 @@ func _init() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	var middle := CenterContainer.new()
-	middle.name = "Middle"
-	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(middle)
 	card.name = "Card"
 	card.custom_minimum_size.x = WIDTH
 	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.ink(null, &"surface_window"), 16.0, true))
-	middle.add_child(card)
+	add_child(card)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	card.add_child(rows)
@@ -43,11 +39,20 @@ func _init() -> void:
 	bar.figures.visible = false
 	rows.add_child(bar)
 	rows.add_child(line)
+	resized.connect(place)
+
+func place() -> void:
+	card.reset_size()
+	var area: Rect2 = region.call(card.get_combined_minimum_size()) if region.is_valid() else Rect2(Vector2.ZERO, size)
+	if not area.has_area():
+		area = Rect2(Vector2.ZERO, size)
+	card.position = (area.position + (area.size - card.size) * 0.5).round()
 
 func show_step(step: String) -> void:
 	bar.set_value(STEPS.find(step) + 1, STEPS.size())
 	line.text = step
 	visible = true
+	place()
 
 ## Shows `step` and waits until it is on screen: an unfocused window draws few of its frames, a hidden one none, so
 ## drawn frames are counted, for a while at most.

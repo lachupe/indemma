@@ -34,10 +34,11 @@ WALL_MATERIALS = {"timber": "wood", "earth": "earth", "rough_stone": "stone"}
 LOOK_MATERIALS = {look.TIMBER: "wood", look.LOGS: "wood", look.EARTH: "earth", look.ROUGH: "stone", "": "stone"}
 
 
-def own(w, rid, patch, family):
+def own(w, rid, patch, family, side=""):
     t = w.catalogue.field(rid, "terrain", "FIELD")
     roofed = look.roofed(t, patch) or w.sky.look_sky(rid) != "open"
-    kit = str(patch.get("wall_kit", ""))
+    hand_side = str((patch.get("wall_kits_by_side") or {}).get(side, ""))
+    kit = hand_side or str(patch.get("wall_kit", ""))
     if roofed:
         kit = look.under_roof(kit)
     wall = look.wall_look(patch.get("materials"))
@@ -51,7 +52,7 @@ def own(w, rid, patch, family):
         kit, wall = look.built_of(culture, roofed, stated, under, stone)
         default = bool(kit) or (culture == "orcish" and not stone)
     return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "default": default, "fallback": fallback, "from": rid,
-            "hand": bool(look.hand_kit(w.overlay.data["rooms"].get(rid)))}
+            "hand": bool(hand_side or look.hand_kit(w.overlay.data["rooms"].get(rid)))}
 
 
 def stone_place(w, rid):
@@ -196,7 +197,9 @@ def street_keeps(w, rid):
     return frozenset(str(room) for room in wall_kits.street_row([w.layout.frame_of(rid)]).get("keeps", ()))
 
 
-def of(w, rid, patch, family, street=""):
+def of(w, rid, patch, family, street="", side=""):
+    if (patch.get("wall_kits_by_side") or {}).get(side):
+        return own(w, rid, patch, family, side)
     wears = in_group(w, rid, patch, family)
     if wears["roofed"] or wall_kits.placed_open(w.layout.spaces_round(rid)):
         kit = placed(w, rid, patch, family, wears["kit"], wears["culture"])

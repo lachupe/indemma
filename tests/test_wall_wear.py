@@ -100,6 +100,15 @@ def worn(w):
 
 
 class OneBuildingOneWear(unittest.TestCase):
+    def test_a_hand_side_kit_wears_only_its_face_without_voting_for_other_rooms(self):
+        hand = {"1": {"wall_kit": "finish_yellow_board", "wall_kits_by_side": {"north": "bree_stone_blind"}}}
+        w = World({**hand, "2": {}}, houses=[("1", "2")], hand=hand)
+        north = wear.of(w, "1", w.resolve("1"), "worked", side="north")
+        east = wear.of(w, "1", w.resolve("1"), "worked", side="east")
+        self.assertEqual((north["kit"], north["hand"], north["from"]), ("bree_stone_blind", True, "1"))
+        self.assertEqual(east["kit"], "finish_yellow_board")
+        self.assertEqual(wear.of(w, "2", w.resolve("2"), "worked", side="north")["kit"], "finish_yellow_board")
+
     def test_every_room_of_a_building_wears_one_kit_and_one_look(self):
         w = World({"1": timber(), "2": {}, "3": stone(), "4": timber()}, houses=[("1", "2", "3", "4")])
         got = worn(w)
@@ -427,18 +436,65 @@ class TheTownKits(unittest.TestCase):
             self.assertEqual(gate, "../house_parts/tharbad/street-gate", kit)
             self.assertTrue(os.path.exists(os.path.join(self.ROOT, wall_kits.kit_path(gate).replace("res://", ""))), kit)
 
+    def test_the_bree_kits_hang_their_own_pair_of_leaves_in_their_own_doorway(self):
+        with open(os.path.join(self.ROOT, "data", "doorway_openings.json"), encoding="utf-8") as handle:
+            measured = json.load(handle)
+        for kit in [kit for kit in wall_kits.kits() if kit.startswith(("bree_", "finish_"))]:
+            row = wall_kits.kits()[kit]
+            opening = measured["openings"][wall_kits.kit_file(row["files"]["gate"])]
+            leaf = measured["leaves"][wall_kits.kit_file(row["own_leaf"]["file"])]
+            self.assertEqual((opening["shape"], leaf["shape"], row["own_leaf"]["pair"]), ("square", "square", True), kit)
+            self.assertLess(0.0, opening["width"] - 2 * leaf["width"], kit)
+            self.assertLess(opening["width"] - 2 * leaf["width"], 0.1, kit)
+            self.assertLess(0.0, opening["height"] - leaf["height"], kit)
+            self.assertLess(opening["height"] - leaf["height"], 0.1, kit)
+
+    def test_only_the_fornost_kit_of_houses_with_windows_shows_a_window(self):
+        self.assertEqual([kit for kit in wall_kits.kits() if kit.startswith("fornost_") and wall_kits.windowed(kit)], ["fornost_house"])
+
+    def test_a_smooth_fornost_wall_is_never_patched_and_a_ruin_is_never_whole(self):
+        kits = wall_kits.kits()
+        smooth, ruined = kits["fornost_blind"], kits["fornost_ruined"]
+        self.assertEqual((smooth["files"]["wall"], smooth["detail_share"], smooth.get("variants")), (smooth["files"]["wall_detail"], 0, None))
+        for piece in ("wall", "wall_detail"):
+            self.assertNotIn(ruined["files"][piece], smooth["files"].values(), piece)
+        self.assertGreater(ruined["detail_share"], 0)
+        self.assertGreater(kits["fornost_mended"]["detail_share"], 0)
+
+    def test_a_finish_of_the_inside_stands_behind_an_outside_of_its_own(self):
+        kits = wall_kits.kits()
+        for kit in [kit for kit in kits if kit.startswith("finish_") and kit.endswith("_inside")]:
+            outer = kit.removesuffix("_inside")
+            self.assertEqual(wall_kits.inside_kit(outer), kit)
+            self.assertNotEqual(kits[outer]["files"]["wall"], kits[kit]["files"]["wall"])
+
+    def test_only_the_bree_kit_with_windows_shows_a_window(self):
+        self.assertEqual([kit for kit in wall_kits.kits() if kit.startswith("bree_") and wall_kits.windowed(kit)], ["bree_house", "bree_board", "bree_stone", "bree_brick"])
+
     def test_a_hand_kit_names_a_kit_the_table_has(self):
         with open(os.path.join(self.ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
             rooms = json.load(handle)["rooms"]
         for key, row in rooms.items():
             if "wall_kit" in row:
                 self.assertIn(row["wall_kit"], wall_kits.kits(), key)
+            for kit in (row.get("wall_kits_by_side") or {}).values():
+                self.assertIn(kit, wall_kits.kits(), key)
 
     def test_a_hand_kit_on_a_house_room_is_worn_by_every_room_of_its_house_and_no_room_outside_it(self):
         w = World({"1": {"wall_kit": "tharbad_town"}, "2": {}, "3": {}}, houses=[("1", "2")], terrains={"1": "CITY", "2": "CITY", "3": "CITY"})
         got = worn(w)
         self.assertEqual((got["1"][0], got["2"][0]), ("tharbad_town", "tharbad_town"))
         self.assertNotEqual(got["3"][0], "tharbad_town")
+
+    def test_a_hand_kit_on_a_room_without_a_house_is_worn_by_every_such_room_of_its_space(self):
+        hand = {"1": {"wall_kit": "tharbad_town"}}
+        rooms = {**hand, "2": {}, "3": {}, "4": {}}
+        w = World(rooms, houses=[("3",)], spaces={"space:town": ("1", "2", "3")}, hand=hand,
+                  terrains=dict.fromkeys(rooms, "CITY"), skies=dict.fromkeys(rooms, "open"))
+        got = worn(w)
+        self.assertEqual((got["1"][0], got["2"][0]), ("tharbad_town", "tharbad_town"))
+        self.assertNotEqual(got["3"][0], "tharbad_town")
+        self.assertNotEqual(got["4"][0], "tharbad_town")
 
 
 class EachRoomKeepsItsRoof(unittest.TestCase):

@@ -86,7 +86,45 @@ func warmed() -> void:
 	check(mesh_of(view).material_override == BodyFade.veiled_look(plain), "the look compiled for the veil is the one a veiled figure wears")
 	view.free()
 
+func motion_lifetime() -> void:
+	var view := figure()
+	root.remove_child(view)
+	for action: String in ["dodge", "lunge", "panic"]:
+		view.actions.start(action)
+		check(view.actions.acting == action, "a detached figure accepts %s" % action)
+	view.moves.recoil(Vector3.FORWARD, 1.0)
+	view.moves.lean_into({"power": 1.0})
+	view.moves.step_in(1.0, 0.2)
+	view.moves.overreach()
+	view.moves.throw(Vector2.ONE, 0.1, 0.2)
+	view.move_path(PackedVector3Array([Vector3.RIGHT]), 1.0)
+	view.face_towards(Vector3.RIGHT)
+	check(not view.moving() and view.position == Vector3.RIGHT and is_equal_approx(view.rotation.y, PI / 2.0),
+		"detached travel and turning place the figure immediately")
+	root.add_child(view)
+	var prior: Array[Tween] = view.get_tree().get_processed_tweens()
+	view.moves.glance(1.0)
+	view.moves.nudge(0.5, 1.0)
+	var started: Array[Tween] = []
+	for movement: Tween in view.get_tree().get_processed_tweens():
+		if movement not in prior and movement.is_valid() and movement.is_running():
+			started.append(movement)
+	check(started.size() == 2, "glance and nudge both resume on attachment")
+	view.rebody({"model": Silhouettes.path_of("troll")}, "")
+	for movement: Tween in started:
+		check(not movement.is_running(), "the old unpooled body releases its glance and nudge")
+	view.move_path(PackedVector3Array([Vector3.ZERO]), 1.0)
+	view.face_towards(Vector3.BACK)
+	var walk: Tween = view.motion
+	var turn: Tween = view.turning
+	check(walk != null and walk.is_valid() and turn != null and turn.is_valid(), "the new body walks and turns")
+	view.retire()
+	check(not walk.is_running() and not turn.is_running(), "retirement cancels travel and turning")
+	view.move_path(PackedVector3Array([Vector3.UP]), 1.0)
+	check(not view.moving(), "a pending deletion cannot restart travel")
+
 func run() -> void:
+	motion_lifetime()
 	warmed()
 	on_materials()
 	on_transparency()

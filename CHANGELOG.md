@@ -6,6 +6,176 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-27 — The orcs' painting of a burning village and a crude painted map now show on their cave walls.
+
+## 2026-12-27 — A burnt-out orc forge no longer shows glowing embers: the orc anvil stands there.
+
+## 2026-12-27 — Orcish wall paintings in Moria no longer hang twice in the same spot.
+
+## 2026-12-27 — The giant cavern of Felak Mahal in the Blue Mountains is a high natural cavern, and one altar stands in it.
+
+## 2026-12-27 — Where a cave has no entrance of its own, such as under the large bridge by the Grey Havens, its way in now shows as a dark opening.
+
+## 2026-12-27 — The world finishes preparing about 50 seconds sooner after the start on a laptop.
+
+## 2026-12-27 — The giant cavern of Felak Mahal in the Blue Mountains is a high natural cavern, its glowing stalactites hang from the roof and one altar stands in it.
+
+## 2026-12-27 — The Cleric Guild has a deeper chamber off the Grand Hallway and leaves the fountain square open.
+
+## 2026-12-27 — Three ways in Moria are no longer blocked: the damp side passage under the long corridor, the stairway under Hwain's Way, and the Avenue of Balin's east door to the Chamber of Mazarbul.
+
+## 2026-12-27 — Orc camps stand behind their own darker log palisade.
+
+## 2026-12-27 — The west study off Rivendell's archway keeps its door without floating walls above the pine path.
+
+## 2026-12-27 — Both southern trails now descend north toward the Bruinen one cell at a time.
+
+## 2026-12-27 — Walking across Rivendell’s courtyard leads straight across to the other lane.
+
+## 2026-12-27 — Rivendell gains rolling green slopes south of the river, a higher northern ridge and denser woodland along four paths.
+
+## 2026-12-27 — The bridge into Rivendell rises in a single off-white stone arch over the Bruinen.
+
+## 2026-12-27 — Corner pillars beside a tall drop are no longer stretched or doubled.
+
+## 2026-12-27 — The log palisades of orc camps are of darker, dirtier wood with scorched tips.
+
+## 2026-12-27 — Walls beside some passages over a tall drop no longer show a bare strip between their lower and upper parts.
+
+## 2026-12-27 — No loose leaves hang in the air by the trunk of a tree platform when its crown opens (MAPEDIT.1536)
+
+## 2026-12-27 — The land under a platform or branch room in a tree no longer shows a dark square hole (FIX.1980)
+
+## 2026-12-27 — Built rooms beside a higher floor are walled all the way up instead of showing bare earth or rock.
+
+## 2026-12-27 — In Bree, street sides under houses that stand higher are walled down to the street.
+
+## 2026-12-27 — Felak Mahal in the Blue Mountains is a natural cavern of rough rock, not a hall of laid stone (MAPEDIT.1557)
+
+## 2026-12-27 — The Caras Galadhon miniature shows the great mallorn as its tallest tree, with the nine-deck talan, Celeborn's hall and the winding stair; its bridge, gate and tower are closed from below.
+
+## 2026-12-27 — The trees of the Caras Galadhon miniature carry broad, ragged tiers of golden leaves on upward branches instead of round clumps, near and at middle distance.
+
+## 2026-12-27 — The thorn wall around the small model of Ingrove is now a dense, uneven hedge of bushes instead of a smooth bank with spikes.
+
+## 2026-12-27 — A wall or fence that looked closed from your side stays so after you have been on its other side.
+
+## 2026-12-27 — The four high windows of the Shaded Stone Building in Bree stand a little further from its corners.
+
+## 2026-12-27 — The slit guard walls of Lorien no longer show daylight through the joints between their planks.
+
+## 2026-12-27 — White ice spikes no longer close off a side just because the water there is icy or the wind is cold.
+
+## 2026-12-27 — A way you have not found no longer shows part of itself from the other side.
+
+## 2026-12-27 — The small model of Caras Galadhon on the open map now shows its rounded turf wall and fosse, round silver mallorns with layered golden crowns, their flets, the winding stair, the white path and lamps.
+
+## 2026-12-27 — The small Rivendell shows the Last Homely House with curved shingle roofs, windows, balconies, colonnade, gardens and real trees, near and from the overlooks.
+
+## 2026-12-27 — The cliff behind Fornost no longer breaks into flights of dark steps at its ends.
+
+## 2026-12-27 — The small model of Ingrove on the open map now shows its log houses with crossed log ends, thick uneven thatch, their own doors and windows, a closed living thorn wall and proper elms.
+
+## 2026-12-27 — The small Grey Havens towns show their real halls, with curved slate roofs, windows and doors, a towered harbour wall and stepped quays.
+
+## 2026-12-27 — Walls no longer hint at what you have not yet found.
+
+## 2026-12-27 — A room whose roof is gone or holed is lit by the sky above it.
+
+## 2026-12-27 — Earth between two buildings on different floors now slopes instead of standing as a flat wedge.
+
+## 2026-12-27 — Harlond's Seagull Inn, Cirdan's home, the sanctuary and Starlight Square have furnishings of their own.
+
+## 2026-12-27 — Rock no longer overlaps the walls below some ledges.
+
+## 2026-12-27 — The beams in one foul-smelling orc corridor stand as separate posts, with none lost in the rock.
+
+## 2026-12-27 — Harlond's armour shop, inner room of the inn, spider garden and the lower deck of the ship have furnishings of their own.
+
+## 2026-12-27 — A gate at a waymark is shut when it is shut, and open when it is open.
+
+## 2026-12-27 — Ingrove's watchtower, warrior's home, traveller's hut and cottages have furnishings of their own.
+
+## 2026-12-27 — Harlond's pub, watch post, ropeworks and deeds office have furnishings of their own.
+
+## 2026-12-27 — Forlond's library, garrison, post office, fountain court and shops have furnishings of their own.
+
+## 2026-12-27 — The Fornost library, briefing room and alchemist's room have furnishings of their own.
+
+## 2026-12-27 — The fortified guard post, market fence sign, hanging pots and mannequins of Bree have furnishings of their own.
+
+## 2026-12-27 — The Rivendell shelter, the shrine of Yavanna and the pet stand have furnishings of their own.
+
+## 2026-12-27 — shallow mountain streams get banks, and land no longer piles up over rooms below a river
+
+## 2026-12-27 — A wall no longer changes because of a place you visited next door.
+
+## 2026-12-27 — river banks no longer wall in the ground below them
+
+## 2026-12-27 — mountain streams run between banks, not beside deep holes
+
+## 2026-12-27 — A cellar doorway into the caves no longer shows open sky.
+
+## 2026-12-27 — Crystal in cave walls no longer looks like a chessboard of grey and black squares.
+
+## 2026-12-27 — The land past a town's edge no longer runs out to the horizon in straight ridges.
+
+## 2026-12-27 — Houses take windows on every side that looks like plain wall.
+
+## 2026-12-27 — A cave's rim no longer shows a black gap when seen from above.
+
+## 2026-12-27 — Patches of bare rock no longer show through walls that already close a drop.
+
+## 2026-12-27 — A house front beside higher ground stands on the house's own floor.
+
+## 2026-12-27 — Beside some rivers and pools the bank no longer drops as a sheer wall into the ground behind it.
+
+## 2026-12-27 — Walls of houses set into a hillside no longer hang in the air above their doors.
+
+## 2026-12-27 — Where a hall below ground meets a higher floor, its own wall now stands there.
+
+## 2026-12-27 — Rivendell's houses have grey-green shingles, carved gables, pale windows and lanterns, with white tile over the bridge.
+
+## 2026-12-27 — The Ranger's Home in a Large Tree and the Dusty Passage of the old temple are built rooms, no longer hollowed as rock caves.
+
+## 2026-12-27 — The Troll Hole and other caves no longer have a house roof standing over the rock
+
+## 2026-12-27 — Rooms inside a tree's trunk are round wooden hollows along the trunk, in place of a yard with walls and hedges
+
+## 2026-12-27 — Models with a skeleton at the scene root or skinned meshes beside it keep their geometry when animated.
+
+## 2026-12-27 — Detached figures can turn and move safely. Replacing a model stops the previous body’s motion.
+
+## 2026-12-27 — Shutdown skips unrelated cache files and invalid pipeline cache headers during repair.
+
+## 2026-12-27 — Startup reports files it could not migrate and preserves the original settings if migration fails.
+
+## 2026-12-27 — Scripts with unsupported base classes are refused before they can run. Script errors stay with the right folder.
+
+## 2026-12-27 — Automated imports and exports stay inside the rules folder. You can still type a command to choose another file.
+
+## 2026-12-27 — Inside a hollow tree trunk you now stand in a round hollow of wood that follows the trunk, wide or cramped as the room says, instead of a yard with field walls and hedges.
+
+## 2026-12-27 — Closing a session no longer lets pending rule commands reset bindings or access a closed window.
+
+## 2026-12-27 — The launcher prevents overlapping update checks and resets during downloads and retries.
+
+## 2026-12-27 — Protect shared mesh data during loading and keep the previous cache after a failed write.
+
+## 2026-12-27 — Copying a profile includes recent map discoveries and reports failed copies.
+
+## 2026-12-27 — The launcher preserves partially downloaded files when an update server replies with the wrong range and follows mixed-case redirect headers.
+
+## 2026-12-27 — Weapons keep their fade, glow and ghost appearance when they finish loading. Carried lights on ghosts also look spectral.
+
+## 2026-12-27 — A freeze in the file writer no longer stops the watchdog from recording the stall and ending the game.
+
+## 2026-12-27 — Simultaneous saves can no longer overwrite each other’s temporary files.
+
+## 2026-12-27 — A log line arriving as the file writer stops can no longer race a second drain at quit.
+
+## 2026-12-27 — Closing or reloading a map now waits for outstanding room and cave shell reads. Shells also finish loading on single-core systems.
+
 ## 2026-12-27 — The distant mallorn tree shader now works on Compatibility.
 
 ## 2026-12-27 — Nearby terrain draws with fewer texture reads, especially on rock and along roads.
@@ -127,173 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — The rooms of durbuk hai refuge are drawn as large as their descriptions say.
 
 ## 2026-12-27 — A room on a river bank is no longer lowered below the water beside it.
-
-## 2026-12-27 — The goblin chief's halls and the troll caves are drawn as large and as high as their descriptions say.
-
-## 2026-12-27 — The orkish camp cave is as wide as described.
-
-## 2026-12-27 — The orc barracks' alcove and smithy are as small as described.
-
-## 2026-12-27 — The orc camp's approach trail lies where its ways lead, and its halls, huts and alleys are sized as described.
-
-## 2026-12-27 — The rooms of the two orkish outposts are as large or small as their descriptions say.
-
-## 2026-12-27 — Orc huts, camps and holds are built of timber or cut rock instead of Men's stone, the orc outpost has its palisade ring, and an archway stands only where a room's description names one
-
-## 2026-12-27 — Webs lie on the rock and keep the ways clear.
-
-## 2026-12-27 — Gates into towns and camps now have their doors when seen from inside.
-
-## 2026-12-27 — Low cave passages meet high rooms under a proper rock wall in more places, instead of a roof that sinks down.
-
-## 2026-12-27 — Orc caves outside Moria take the size and height their descriptions give: great halls are great, tunnels are narrow
-
-## 2026-12-27 — Tharbad no longer has a high bank of earth under its roofs.
-
-## 2026-12-27 — A plain doorway or opening no longer gets an arch frame the room never mentions.
-
-## 2026-12-27 — Balconies, roof terraces and tower tops that stand over other rooms are no longer walled in by boulders and thicket.
-
-## 2026-12-27 — One goblin cave no longer gets a high roof its description does not mention.
-
-## 2026-12-27 — Underground lakes and streams are bare rock, not dressed halls, unless the room speaks of built work.
-
-## 2026-12-27 — Underground lakes, kennels, cells, cellars and tombs are open rooms instead of tunnels.
-
-## 2026-12-27 — Furniture in the resized goblin rooms stands inside the walls again.
-
-## 2026-12-27 — The goblin goblin town has new room sizes and roofs.
-
-## 2026-12-27 — The goblin mines has new room sizes and roofs.
-
-## 2026-12-27 — The goblin escape passage has new room sizes and roofs.
-
-## 2026-12-27 — The goblin outpost under the hills has new room sizes and roofs.
-
-## 2026-12-27 — The goblin beneath an overhang has new room sizes and roofs.
-
-## 2026-12-27 — The goblin gaping mountain chamber has new room sizes and roofs.
-
-## 2026-12-27 — Cave passages with a hole or stairs keep their own width
-
-## 2026-12-27 — The goblin roughly-hewn-tunnel has new room sizes and roofs.
-
-## 2026-12-27 — The goblin natural-cavern has new room sizes and roofs.
-
-## 2026-12-27 — The goblin inner caves now have a larger main cavern and smaller, tighter side caves.
-
-## 2026-12-27 — The flooded escape tunnel's passages and chambers are now as low and tight as described.
-
-## 2026-12-27 — In the Zaugurz outpost the crawlways and narrow tunnels are now small, the underground stream longer and the gathering hall higher.
-
-## 2026-12-27 — The shaman's chamber is now round and smooth, the slave pen and ritual hall are wider, and the grey tunnel is rock.
-
-## 2026-12-27 — An orc outpost that speaks of its palisade now has one round it.
-
-## 2026-12-27 — The hall of arms, armoury and eating hall are larger and higher, the chieftain's quarters wider, and the corridors narrower.
-
-## 2026-12-27 — The collapsed cavern behind the demolished gate now has a higher roof, and its side tunnels are sized as described.
-
-## 2026-12-27 — Some walls no longer show a doorway before you have found what is behind it.
-
-## 2026-12-27 — Narrow tunnels and crawlspaces in caves are narrow
-
-## 2026-12-27 — The great orc cavern at the well is now one domed hall with a smoke hole, and its tunnels and pits are sized as described.
-
-## 2026-12-27 — In the old orc caves the High Cavehall is now one tall vault, and cells, tunnels and niches are as small as described.
-
-## 2026-12-27 — The hollow at the mine entrance is a high natural cave again, with the shaft and storeroom drawn small.
-
-## 2026-12-27 — The Nether Route under Emyn-nu-Fuin has caves, crawlspaces and halls of the sizes its descriptions say.
-
-## 2026-12-27 — Rooms whose description says stone walls keep them when the rooms around them are wooden, such as the orcs' Stone Guard House.
-
-## 2026-12-27 — The rooms of the orc camps that said nothing of their makers are now the orcs'.
-
-## 2026-12-27 — The orc caves under Emyn-nu-Fuin are now as large and high as their descriptions say.
-
-## 2026-12-27 — Orc camps and huts no longer wear the walls of Men: timber above ground, cut rock below.
-
-## 2026-12-27 — A flat band no longer shows above doorways seen from a cave.
-
-## 2026-12-27 — Moria's Black Chasm, Royal Way and militia rooms show what the orcs left there: chains, skull niches, pallets, bones and defaced carvings.
-
-## 2026-12-27 — An upstairs room in a small house has its walls again.
-
-## 2026-12-27 — In Moria, the Uruk caves, barracks and militia rooms now hold their chains, pallets, skulls, bones, refuse and orc scratchings.
-
-## 2026-12-27 — In rooms larger or smaller than usual, others and markers now stop at a house's front.
-
-## 2026-12-27 — Moria's Burzruth and Uruk-Moragog rooms, outpost and kitchen now show what their descriptions name, in orc furnishings.
-
-## 2026-12-27 — Skulls, giant bones and trophies stand along the cliffs of the burnt orc outpost.
-
-## 2026-12-27 — Moria's orc guard rooms and stores now have sleeping mats, pallets, crude stools, heaped equipment and bones, and the Red Eye looks down from the guard-post's north wall.
-
-## 2026-12-27 — Cave ways no longer end in bare rock where a house stands far above or below them.
-
-## 2026-12-27 — Moria's Durghash orcs have the Red Eye behind their throne, over their battle pit and in their caves.
-
-## 2026-12-27 — Orc outposts, holds, dens and the troll caves are furnished as their descriptions say; orc forges, anvils, an alarm bell and torture racks.
-
-## 2026-12-27 — Three orc outposts have their garbage piles, trophies, racks, carcasses and skulls on poles.
-
-## 2026-12-27 — The troll caves show the goblins' barracks, kitchen and lodge and the trolls' homes and hoards.
-
-## 2026-12-27 — A ruined keep, a hidden fort and small caves held by orcs show who lives there.
-
-## 2026-12-27 — Goblin-town and the Zaugurz outpost get an orc forge, an anvil, an alarm bell and a torture rack.
-
-## 2026-12-27 — Small orc holds have their bunks, cages, fires, racks and prison chains.
-
-## 2026-12-27 — Small orc holds have their bunks, cages, fires, racks and prison chains.
-
-## 2026-12-27 — Figures and markers stop before a few more houses instead of going into them.
-
-## 2026-12-27 — Fallen trunks and other large fallen things now lie beside paths and walking lines, not across them.
-
-## 2026-12-27 — Underground doorways that lead somewhere far off now show dark rock behind them, and no earth shows in thin lines at their edges.
-
-## 2026-12-27 — Every kind of web a cave describes is hung where the rock can hold it.
-
-## 2026-12-27 — Log posts and timber frames in the orc caves reach the roof they hold up.
-
-## 2026-12-27 — The bake reuses initial room heights when only the floor shifts change between passes.
-
-## 2026-12-27 — Speed up edge baking when several land answers give the same result.
-
-## 2026-12-27 — People in outdoor rooms stand on the real ground and keep off ledges and deep water.
-
-## 2026-12-27 — Cobwebs and cocoons in caves hang flat on the rock again at a size you can see.
-
-## 2026-12-27 — No more earth slivers beside house walls and doorways on sloping ground.
-
-## 2026-12-27 — Cold and broken fires and lamps no longer stand with painted flames.
-
-## 2026-12-27 — No more brown wedges stand in the gaps beside town houses.
-
-## 2026-12-27 — Camp fires standing in the world burn again, while empty fire pits and rings of stones stay cold.
-
-## 2026-12-27 — The guard tower by the Nan Duin and its stables stand just above the river instead of below it.
-
-## 2026-12-27 — The guard tower by the Nan Duin and its stables stand just above the river instead of below it.
-
-## 2026-12-27 — Natural rock bridges are the colour of the rock around them.
-
-## 2026-12-27 — A cave passage that leads on out of sight now runs into the dark instead of ending in a wall of rock.
-
-## 2026-12-27 — Seen from a cave, the wall piece above a doorway into a built hall is rock again, not smooth pale stone.
-
-## 2026-12-27 — Camp fires that nothing speaks of as burning are now cold.
-
-## 2026-12-27 — The ground along house walls and rock now slopes cleanly instead of showing brown wedges.
-
-## 2026-12-27 — A village stands centred on the way that leads into it.
-
-## 2026-12-27 — Doorways from stone halls down into lower caverns are open again instead of filled with rock.
-
-## 2026-12-27 — The lamp of a house now hangs over its door.
-
-## 2026-12-27 — Doorways from stone halls down into lower caverns are open again instead of filled with rock.
-
-## 2026-12-27 — Fallen trees the words put on a stream's banks now lie there, on dry ground.

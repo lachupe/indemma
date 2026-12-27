@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.cave_shell.distinct import distinct
+
 
 def outline(xs, ys, f):
     """The zero lines of `f` (rows ys, columns xs) as closed loops of plan points."""
@@ -177,7 +179,7 @@ def split(pts, tri, cell, loops, wanted):
     if not len(tri):
         return pts, tri, cell, loops, np.zeros((0, 2), np.int64)
     edges = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
-    edges, back = np.unique(edges, axis=0, return_inverse=True)
+    edges, _first, back, _count = distinct(edges)
     middle = (pts[edges[:, 0]] + pts[edges[:, 1]]) / 2.0
     cut = wanted(middle[:, 0], middle[:, 1], np.hypot(*(pts[edges[:, 0]] - pts[edges[:, 1]]).T))
     if not cut.any():
@@ -249,7 +251,7 @@ def slit(pts, tri, start, end, fixed):
     off[np.abs(off) < 1e-9 * size] = 0.0
     off[[start, end]] = 0.0
     edges = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
-    edges, back = np.unique(edges, axis=0, return_inverse=True)
+    edges, _first, back, _count = distinct(edges)
 
     def crossing():
         u, v = off[edges[:, 0]], off[edges[:, 1]]

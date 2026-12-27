@@ -63,11 +63,17 @@ func run() -> void:
 	var crowded: int = 0
 	entries = [{}, {}]
 	if claimed("feet"):
-		write_feet(FootNumbers.rows(catalogue, world.overlay))
+		var feet: Array = FootNumbers.rows(catalogue, world.overlay)
+		if not write_output(out.path_join(FEET), var_to_bytes(feet)):
+			done(1)
+			return
+		print("room_tiles: floor numbers of %d footprint cells need a picture" % feet.size())
 	var block: int = -1
 	for k: int in range(ids.size()):
 		if k / BLOCK != block:
-			flush(block)
+			if not flush(block):
+				done(1)
+				return
 			block = k / BLOCK
 			mine = claimed("%06d" % block)
 		if not mine:
@@ -89,15 +95,14 @@ func run() -> void:
 			crowded += 1 if int(numbers["asked"]) > MANY_ASKS else 0
 		chunk.append(room)
 		seen += 1
-	flush(block)
-	if unclaimable:
+	if not flush(block) or unclaimable:
 		done(1)
 		return
 	print("room_tiles: floor numbers: %d rooms need a picture, %d of them ask the player's knowledge, %d change their numbers under other answers, %d extra rows (every combination of the answers), %d rows in all, most asks in one room %d, %d rooms with more than %d asks, shard %s" % [
 		pictured, asking, shifting, extra, pictured + extra, asked_most, crowded, MANY_ASKS, "/".join(parts)])
-	var dial := FileAccess.open(out.path_join("shard_%s.dial" % shard), FileAccess.WRITE)
-	dial.store_string(RoomTileKeys.dial_digest(catalogue))
-	dial.close()
+	if not write_output(out.path_join("shard_%s.dial" % shard), RoomTileKeys.dial_digest(catalogue).to_utf8_buffer()):
+		done(1)
+		return
 	print("room_tiles: %d rooms seen, %d families produced in %.1f s (the map read in %.1f s), shard %s" % [seen, made,
 		float(Time.get_ticks_msec() - loaded) / 1000.0, float(loaded - began) / 1000.0, "/".join(parts)])
 	done(0)
@@ -112,19 +117,11 @@ func claimed(work: String) -> bool:
 		unclaimable = true
 	return said == OK
 
-func write_feet(feet: Array) -> void:
-	var file := FileAccess.open(out.path_join("feet.part"), FileAccess.WRITE)
-	file.store_buffer(var_to_bytes(feet))
-	file.close()
-	DirAccess.rename_absolute(out.path_join("feet.part"), out.path_join(FEET))
-	print("room_tiles: floor numbers of %d footprint cells need a picture" % feet.size())
-
-func flush(block: int) -> void:
+func flush(block: int) -> bool:
 	if chunk.is_empty():
-		return
+		return true
 	var named: String = out.path_join("shard_%s_%06d.emit" % [shard, block])
-	var file := FileAccess.open(named + ".part", FileAccess.WRITE)
-	file.store_buffer(var_to_bytes(chunk))
-	file.close()
-	DirAccess.rename_absolute(named + ".part", named)
+	if not write_output(named, var_to_bytes(chunk)):
+		return false
 	chunk = []
+	return true

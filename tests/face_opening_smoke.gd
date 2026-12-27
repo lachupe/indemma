@@ -51,6 +51,7 @@ func run() -> void:
 		shared_walls(result.catalogue)
 		leaves_in_walls(result.catalogue)
 		ways_under(result.catalogue)
+		other_frames(result.catalogue)
 		backed_ways(result.catalogue, result.overlay)
 	end_test(0)
 
@@ -178,6 +179,51 @@ func leads_next_door(catalogue: MapCatalogue, id: String, side: int, opening: Ve
 			return true
 	return false
 
+func other_frames(catalogue: MapCatalogue) -> void:
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var touching: int = 0
+	var across: Array[String] = []
+	var doorways: int = 0
+	var lit: Array[String] = []
+	var dark_outside: Array[String] = []
+	for id: String in layout.room_table.ids():
+		if not catalogue.drawn(id):
+			continue
+		for pair: Variant in WayRecords.sides_of(catalogue, id):
+			var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+			var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+			var side: int = MapLayout.HORIZONTAL.find(str(face.get("dir", "")))
+			var far: String = str(face.get("far", ""))
+			if side < 0 or not layout.room_table.has(far) or layout.frame_of(far) == layout.frame_of(id):
+				continue
+			if layout.rect_of(id).grow(0.02).intersects(layout.rect_of(far)):
+				touching += 1
+				if MapRoomView.abuts(layout, id, side, far):
+					across.append("%s %s" % [id, Grid.SIDES[side]])
+			var window: Dictionary = TypedRead.dict(face, "window")
+			if layout.ground.surfaced(id) or BakedRooms.sky(catalogue, id) != BakedRooms.UNDERGROUND or not TypedRead.flag(face, "exit") \
+					or TypedRead.flag(face, "secret") or WayRecords.shuts(row) or not window.has("at") or not window.has("width"):
+				continue
+			if SidePieces.drawer_of(catalogue, id, side) != "bake" or pieces.wall_layout(pieces.key_of(ways, id, side)).is_empty() \
+					or MapRoomView.room_beside(catalogue, id, side, float(window.get("height", 0.0))):
+				continue
+			var blind: Array = MapRoomView.level_step(catalogue, id, side).get("blind", [] as Array[Vector3])
+			if OutdoorWays.shows_outside(catalogue, id, Grid.SIDES[side]) and not ChimneyLevels.drop_shown(catalogue, id):
+				if not blind.is_empty():
+					dark_outside.append("%s %s" % [id, Grid.SIDES[side]])
+				continue
+			doorways += 1
+			if blind.is_empty():
+				lit.append("%s %s" % [id, Grid.SIDES[side]])
+	print("ways into another frame whose rooms' rects touch: %d, underground doorways into another frame: %d" % [touching, doorways])
+	check(touching > 0 and doorways > 0, "no way into another frame was looked at")
+	check(across.is_empty(), "a room of another coordinate frame is never across a side, however their rects lie (%d of %d): %s" % [across.size(), touching, ", ".join(across.slice(0, 20))])
+	check(lit.is_empty(), "an underground doorway into another frame shows its dark (%d of %d): %s" % [lit.size(), doorways, ", ".join(lit)])
+	check(dark_outside.is_empty(), "a way out into the open in another frame shows land and sky, no dark: %s" % ", ".join(dark_outside.slice(0, 20)))
+
 func concealed_dark(catalogue: MapCatalogue) -> Dictionary:
 	var sides: int = 0
 	var dark: Array[String] = []
@@ -284,7 +330,7 @@ func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var opening: Vector3 = cut[0]
 		var held: int = 0
 		for point: Vector3 in rows.arrays[Mesh.ARRAY_VERTEX]:
-			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3:
+			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3 and point.y < opening.z - 0.1:
 				held += 1
 		check(rows.drawn() and held == 0, "the face stands beside the doorway and not in it: %d points" % held)
 	for door: Array in [["38009", 0], ["104156", 2]]:

@@ -8,9 +8,11 @@ words do not say otherwise, and the inside's walls are built as quoted.
 import json
 import os
 import unittest
+from types import SimpleNamespace
 
 from bake.inputs import pandora_survey
 from bake.room_rules.room_facts import look, words
+from bake.room_rules.room_facts import sky as room_sky
 from bake.room_rules.side_records import kit_house
 from bake.shared import keys, mapxml, paths
 
@@ -40,6 +42,12 @@ def joined(rooms, start, goal):
                     seen.add(to)
                     edge.append(to)
     return False
+
+
+def roof_of(patch, description):
+    catalogue = SimpleNamespace(name=lambda rid: "A Room", field=lambda rid, key: description if key == "description" else "")
+    sky = SimpleNamespace(look_sky=lambda rid: room_sky.ROOFED)
+    return kit_house.roof_state(SimpleNamespace(resolve=lambda rid: patch, sky=sky, catalogue=catalogue), "1")
 
 
 class HouseWords(unittest.TestCase):
@@ -91,6 +99,12 @@ class HouseWords(unittest.TestCase):
         self.assertEqual(look.outside_walls(stated, row, "A room."), stated)
         read = {"walls": "dressed_stone", "how": {"walls": "building"}}
         self.assertEqual(look.outside_walls(read, row, "The walls are made of stone."), read)
+
+    def test_the_roof_is_told_as_quoted_unless_the_rooms_own_words_or_the_hand_say(self):
+        row = {"house_words": rows()["mume:8099637"]}
+        self.assertEqual(roof_of(row, "A table stands here."), "half")
+        self.assertEqual(roof_of(row, "The roof has holes in it."), "holed")
+        self.assertEqual(roof_of(dict(row, roof_state="gone"), "A table stands here."), "gone")
 
 
 if __name__ == "__main__":

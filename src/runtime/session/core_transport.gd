@@ -52,7 +52,7 @@ func open(_url: String) -> void:
 		_link_thread = LinkThread.new(clock)
 		_link_thread.start()
 		_link_thread.ask(LinkThread.Ask.KEEP_WIRE, [_keeps_wire])
-	_link_thread.clock = clock
+	_link_thread.ask(LinkThread.Ask.CLOCK, [clock])
 	_link_thread.purge()
 	_generation += 1
 	_active = true
@@ -68,6 +68,7 @@ func close() -> void:
 
 func release() -> void:
 	close()
+	use_map(null)
 	if _link_thread != null:
 		_link_thread.stop()
 		_link_thread = null
