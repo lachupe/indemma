@@ -12,36 +12,35 @@ verification: {}
 # FEAT.811 — First-login, Gandalf tutorial and Halls of Mandos support in Log view and quick actions
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27 (chat): "For the gandalf tutorial we only need may be some support in log view and quick actions / Not some special windows and extra logic".
+Outcome: Highlight and linkify MUME's `# Hint:` / tutorial commands safely in the Log view (`ConsoleHints`), offer temporary quick-action buttons (`TutorialOffers`) for MUME's tutorial prompts, Gandalf quest steps, and Halls of Mandos race-specific pray towns, and ship `Look sign` for Mandos in `data/config/system/places.txt`. No special windows or extra dialogs.
+Depends on: none.
+Constraints: Ignore `comm`/`echo` tags against spoofing; allowlist `cmd:` links; never clear player `#quick` buttons in `TutorialOffers.clear()`; respect `PkSwitch`; zero new comments beyond `# tier: fast`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `src/runtime/features/console_panel.gd` (Log view), `src/runtime/hud/quick_buttons.gd` (quick action bar), `data/config/system/places.txt` (shipped room quick buttons).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `# Hint:` headings are emphasized and allowlisted tutorial commands in `#   ...` hints and the pray confirmation prompt become clickable `[url=cmd:...]` links in the Log view without breaking BBCode or firing on `comm`/`echo` lines.
+- Temporary quick-action buttons appear for first-login, Gandalf tutorial steps, and the pray confirmation prompt, and clear automatically on completion, room exit, PK mode, or disconnect without touching player `#quick` buttons.
+- Entering Halls of Mandos (`10578781` / `4489332`) shows `Look sign` (via `places.txt`) and race-specific pray destination buttons (never Free Peoples towns for Shadow races).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast check: `tutorial_offers_smoke`
+- Deep check: `rented.sh gate --landing` (`tutorial_offers_smoke`, `quick_buttons_smoke`, `quick_places_smoke`, `console_lines_smoke`, `wave5_ux_smoke`, `scripts_compile_smoke`, `architecture_smoke`)
+- Visual look: `tools/tutorial_log_quick_capture.gd` (`01-tutorial-log-quick.png`, `02-mandos-quick.png`).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Live log evidence: `keep/mume-logs/tutorial-2026-12-26/tutorial-readable.txt` and `tutorial-full.log`.
+- No special windows or extra config files per user direction (2026-12-27).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: pending on `feat/tutorial-log-quick-1227`
+Implemented: pending
+Validation: pending
+Next action: implement `ConsoleHints`, `TutorialOffers`, `places.txt`, `session_controller.gd`, smoke and capture script
+Blockers / unverified: none
