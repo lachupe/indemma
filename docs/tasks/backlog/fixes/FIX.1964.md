@@ -12,12 +12,12 @@ verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
-stage: "in-progress"
-branch: "fix/1963-door-in-its-doorway-1227"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1963-door-in-its-doorway-1227", "started": "2026-12-27T01:27:09Z"}
-implementers: ["740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e6980df74617", "verdict": "hold", "check": ["door_leaf_kits_smoke"], "remaining": "shots of 123232 north at bias 0.1 and 0.3 with FIX.1987 and without LEAF_LOD_BIAS", "source": "storage/topics/bugfixing-1224b/review-independent-50.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
+stage: "in-progress"
+branch: "fix/1964-far-parts-1227b"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1964-far-parts-1227b", "started": "2026-12-27T08:24:07Z"}
 ---
 
 # FIX.1964 — door flickers
