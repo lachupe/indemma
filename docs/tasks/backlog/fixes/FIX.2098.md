@@ -6,7 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "skill_slots_smoke passes"}
+verification: {"scenario": "Hints with the shipped slot keys read as decided, by skill_slots_smoke"}
 topic_plan: "self"
 fast_check: "skill_slots_smoke"
 deep_check: "landing gate"
