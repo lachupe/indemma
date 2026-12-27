@@ -60,3 +60,7 @@ Picture of main c7a5ea6b09: storage/topics/bugfixing-1224b/seen-main-c7a5/t1814-
 ## Cause
 
 Not the ground: the ruined house of the same place covers 98918 past its middle, and a hut with the side door stands inside the house. 7 of 170 side doors stand like that (98918 n, 116167 s, 104517 w, 104714 w, 9578 n, 10343 e, 118849 n). Rule: such a door goes on the house's own wall. Findings: storage/topics/bugfixing-1224b/2017-findings.md.
+
+## Trial of 27 Dec
+
+Doors hung at the footprint's face were rejected on pictures (seen-2017-sheet.png): larger than the houses and free-standing. Kept: the house stands clear of the room before it (98918). The seven doors go to FIX.2036's seat rule.
