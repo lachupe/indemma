@@ -78,23 +78,21 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var half: float = Grid.SIZE * 0.5
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cells: int = GRID if spanned else ReliefHeight.LATTICE
 	var heats := PackedFloat32Array()
-	for j: int in range(cells + 1):
-		for i: int in range(cells + 1):
+	for j: int in range(GRID + 1):
+		for i: int in range(GRID + 1):
 			var inward: float = INF
 			if not open[0]: inward = minf(inward, float(i))
-			if not open[2]: inward = minf(inward, float(cells - i))
+			if not open[2]: inward = minf(inward, float(GRID - i))
 			if not open[1]: inward = minf(inward, float(j))
-			if not open[3]: inward = minf(inward, float(cells - j))
-			heats.append(1.0 if inward == INF else clampf(inward * GRID / cells / 2.0, 0.0, 1.0))
-	var level: float = UNDER_DECK if spanned else OVER_FLOOR
-	for j: int in range(cells):
-		for i: int in range(cells):
+			if not open[3]: inward = minf(inward, float(GRID - j))
+			heats.append(1.0 if inward == INF else clampf(inward / 2.0, 0.0, 1.0))
+	var level: float = UNDER_DECK if spanned else DrawnGround.in_room(view, Vector3.ZERO) + OVER_FLOOR
+	for j: int in range(GRID):
+		for i: int in range(GRID):
 			for corner: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
-				var at := Vector3(-half + Grid.SIZE * corner.x / cells, 0.0, -half + Grid.SIZE * corner.y / cells)
-				at.y = level + (0.0 if spanned else DrawnGround.in_room(view, at))
-				molten(surface, at, heats[corner.y * (cells + 1) + corner.x])
+				var at := Vector3(-half + Grid.SIZE * corner.x / GRID, level, -half + Grid.SIZE * corner.y / GRID)
+				molten(surface, at, heats[corner.y * (GRID + 1) + corner.x])
 	var sheet: MeshInstance3D = sheet_of(surface)
 	if view.sky == BakedRooms.UNDERGROUND:
 		sheet.layers = RenderLayers.ROCK_LAYER
@@ -102,7 +100,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if not view.has_node(GLOW):
 		var light := OmniLight3D.new()
 		light.name = GLOW
-		light.position = Vector3(0.0, level + GLOW_HEIGHT + (0.0 if spanned else DrawnGround.in_room(view, Vector3.ZERO)), 0.0)
+		light.position = Vector3(0.0, level + GLOW_HEIGHT, 0.0)
 		light.light_color = GLOW_COLOR
 		light.omni_range = GLOW_RANGE
 		light.omni_attenuation = 1.1

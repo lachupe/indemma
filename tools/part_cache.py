@@ -552,6 +552,8 @@ def recorded(root: Path, name: str, command: list[str], identity: str, own: list
         with open(log, "wb") if log else open(os.devnull, "wb") as out:
             code = started(["strace", "-f", "-q", "-y", "--kill-on-exit", "--seccomp-bpf", "-e", f"trace={TRACE}", "-e", "signal=none",
                             "-o", str(trace), *command], root, out if log else None)
+        if code == 76 and name.startswith("python."):
+            return code, "sandbox unavailable"
         if code == 77 and name.startswith("python."):
             return code, "all checks skipped"
         if code != 0:

@@ -149,7 +149,7 @@ class Reexec(unittest.TestCase):
             for name, text in (("__init__", ""),
                                ("top", "import subprocess\nfrom bake.shared import step_record\nsubprocess.run(step_record.command('madeup.kid'), check=True)\n"),
                                ("kid", "from bake.shared import call_cache\nLAYER = %r\n\n\ndef made():\n    with open(LAYER) as handle:\n        return len(handle.read())\n\n\n"
-                                       "if __name__ == '__main__':\n    call_cache.kept('madeup', [], [LAYER], [], made)\n" % os.path.join(ROOT, layer))):
+                                       "if __name__ == '__main__':\n    call_cache.kept('madeup', [], [], made)\n" % os.path.join(ROOT, layer))):
                 with open(os.path.join(package, name + ".py"), "w") as handle:
                     handle.write(text)
             env = dict(os.environ, MUME_STEP_RECORD=os.path.join(folder, "record.json"), MUME_STEP_NAMES=json.dumps({os.path.join(ROOT, "data"): "data"}),

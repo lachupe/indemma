@@ -15,6 +15,7 @@ revisits its room and the rooms seeing a landmark through it, and replaces their
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 import sys
 
 from bake.inputs import masonry
@@ -22,7 +23,24 @@ from bake.inputs import sky as room_sky
 from bake.inputs.transform import Step, PER_CALL
 from bake.props import amounts, contents, decide, registry, word_rules, prop_queue
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
-from bake.shared import found_layer, keyed_table
+from bake.shared import found_layer, keyed_table, store as store_mod
+
+
+class _LazyReadings(Mapping):
+    def __init__(self, raw):
+        self._raw = raw
+
+    def __getitem__(self, key):
+        return store_mod.load(self._raw[key])
+
+    def __iter__(self):
+        return iter(self._raw)
+
+    def __len__(self):
+        return len(self._raw)
+
+    def __contains__(self, key):
+        return key in self._raw
 
 INDEXES = {prop_queue.CONTEXT: prop_queue.memberships}
 NAME = "props"
@@ -74,11 +92,7 @@ def makers(kind, key, value):
 
 
 def entries_of(tx, prefixes):
-    out = {}
-    for piece in tx.keys("entry"):
-        if piece.startswith(prefixes):
-            out[piece] = tx.get("entry", piece)
-    return out
+    return tx.all_prefixed("entry", prefixes)
 
 
 def found_facts(tx, prefix):
@@ -136,25 +150,25 @@ def compute(calls, tx, got):
     full = REPORT_KEY in calls
     mm, keys, contexts, previous, totals = whole(tx, got) if full else local(tx, calls)
     if full:
-        readings = tx.all("reading")
-        people = tx.all("people")
+        readings = _LazyReadings(tx.all_bytes("reading"))
+        people = {key: str(v or "") for key, v in tx.field("people", "people").items()}
         hand = decide.hand_rooms(entries_of(tx, HAND_ROOMS))
     else:
         readings = {key: row for key in calls if (row := tx.get("reading", key)) is not None}
-        people = {key: tx.get("people", key) or {} for key in calls}
+        people = {key: str((tx.get("people", key) or {}).get("people", "")) for key in calls}
         hand = decide.hand_rooms({prefix + key: tx.get("entry", prefix + key) for prefix in HAND_ROOMS for key in calls})
     areas = {context["area"] for context in contexts.values()}
     entries = {area: tx.get("entry", REGIONS + area) for area in areas}
     regions = {context["id"]: str(entries[context["area"]].get("region", "")) for key, context in contexts.items()
                if key in readings and isinstance(entries[context["area"]], dict)}
     baker = decide.Baker(mm, keys, readings, registry.load(), keyed_table.load(decide.RULES), hand, regions, registry.flag_sets(),
-                         amounts.load_rr7(), contents.load_contents(), {key: str(v.get("people", "")) for key, v in people.items()})
+                         amounts.load_rr7(), contents.load_contents(), people)
     if not full:
         baker.cells = prop_queue.Cells(tx)
         return prop_queue.produce(baker, contexts, totals, previous)
     from bake.room_rules.room_facts.catalogue import Catalogue
     return prop_queue.produce(baker, contexts, totals, previous,
-                              catalogue=Catalogue.read(RUN["map"]), book=word_rules.rules(), pooled=True)
+                              catalogue=Catalogue.lazy(RUN["map"]), book=word_rules.rules(), pooled=True)
 
 
 def export(tx, got, say=print):
