@@ -114,6 +114,7 @@ func pavement(map: MapCatalogue, placing: bool = false) -> Array:
 func ground_raised(map: MapCatalogue) -> bool:
 	var index := BuildingIndex.new()
 	index.catalogue = map
+	index.kept_from = HouseDoor.kept_from
 	index.renew_approaches()
 	return map.layout.ground.building_approaches.has("lane")
 
@@ -133,8 +134,12 @@ func looks(map: MapCatalogue, walled: bool, plain: Array, cut: Array, said: Stri
 	check_eq(side_of(map), plain if walled else cut, "%s: the house's side is %s" % [said, "a side without a way" if walled else "drawn as with Discovery off"])
 	check_eq(pavement(map).size(), 1 if walled or street_covers else 2, "%s: the pavement before it" % said)
 	check_eq(pavement(map, true).size(), 2, "%s: a lamp keeps off the door in every state" % said)
-	check_eq(ground_raised(map), not walled, "%s: the street rises to the threshold" % said)
-	check_eq(HouseDoor.known_face(map, "lane", "south").is_empty(), walled, "%s: the street's floor has a way to the door" % said)
+	var shut := walled or street_covers
+	check_eq(ground_raised(map), not shut, "%s: the street rises to the threshold" % said)
+	check_eq(HouseDoor.known_face(map, "lane", "south").is_empty(), shut, "%s: the street's floor has a way to the door" % said)
+	map.layout.doors.way_fronts["lane"] = {3: {"at": Vector2(0.0, -6.0), "size": Vector2(4.0, 2.0)}}
+	check_eq(is_equal_approx(RoomExits.way_reach(map, "lane", 3, 6.5), 6.5), shut, "%s: the side's marks stop short of the house" % said)
+	map.layout.doors.way_fronts.erase("lane")
 	for f: String in ["a", "b"]:
 		var way := hung(map, f)
 		check_eq(way.shown == WayObject.WALLED, walled, "%s, face %s: %s" % [said, f, way.shown])

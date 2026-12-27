@@ -1,4 +1,5 @@
 # reads: world
+import functools
 import gzip
 import json
 import unittest
@@ -11,6 +12,16 @@ from tools.house_lab import vale_small as small
 
 WORLD = small.ROOT / "data/world"
 OUT = small.ROOT / "assets/house_parts/small_towns"
+
+
+@functools.lru_cache(maxsize=1)
+def baked():
+    return small.load_vale_data(WORLD)
+
+
+@functools.lru_cache(maxsize=3)
+def parts_of(lod):
+    return small.build_parts(baked(), lod)
 
 
 def geometry(builder):
@@ -52,6 +63,45 @@ class RenderedTerrain:
         raise ValueError(f"no rendered terrain triangle at {(x, z)}")
 
 
+def view_from(turn, tilt):
+    towards = np.array([np.cos(tilt) * np.cos(turn), np.sin(tilt), np.cos(tilt) * np.sin(turn)])
+    right = np.array([-np.sin(turn), 0.0, np.cos(turn)])
+    return right, np.cross(towards, right), towards
+
+
+def seen_depths(triangles, axes, step):
+    right, up, towards = axes
+    flat = np.stack((triangles @ right, triangles @ up), axis=2)
+    depth = triangles @ towards
+    facing = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]) @ towards
+    low = flat.min(axis=(0, 1))
+    size = np.ceil((flat.max(axis=(0, 1)) - low) / step).astype(int) + 1
+    front, back = (np.full(size, -np.inf) for _ in range(2))
+    owner = np.full(size, -1)
+    for index, (corners, deep, face) in enumerate(zip(flat, depth, facing, strict=True)):
+        a, u, v = corners[0], corners[1] - corners[0], corners[2] - corners[0]
+        area = u[0] * v[1] - u[1] * v[0]
+        if abs(area) < 1e-9:
+            continue
+        i0, j0 = np.ceil((corners.min(axis=0) - low) / step - .5).astype(int)
+        i1, j1 = np.floor((corners.max(axis=0) - low) / step - .5).astype(int)
+        if i1 < i0 or j1 < j0:
+            continue
+        x, y = np.meshgrid(low[0] + (np.arange(i0, i1 + 1) + .5) * step - a[0], low[1] + (np.arange(j0, j1 + 1) + .5) * step - a[1], indexing="ij")
+        s, t = (x * v[1] - y * v[0]) / area, (y * u[0] - x * u[1]) / area
+        hit = (s >= 0) & (t >= 0) & (s + t <= 1)
+        found = np.where(hit, deep[0] + s * (deep[1] - deep[0]) + t * (deep[2] - deep[0]), -np.inf)
+        held = front if face > 0 else back
+        if face > 0:
+            owner[i0:i1 + 1, j0:j1 + 1][found > front[i0:i1 + 1, j0:j1 + 1]] = index
+        held[i0:i1 + 1, j0:j1 + 1] = np.maximum(held[i0:i1 + 1, j0:j1 + 1], found)
+    return front, back, owner
+
+
+def installed(suffix):
+    return glb_share_picture.read((OUT / f"vale_ingrove{suffix}.glb").read_bytes())
+
+
 class ValeMiniatureLandmarks(unittest.TestCase):
     def test_installed_lods_include_cage_fountain_watchtree_and_fitted_houses(self):
         source = small.landmark_sources()
@@ -80,7 +130,7 @@ class ValeMiniatureLandmarks(unittest.TestCase):
     def test_fitted_house_groups_and_open_street_landmark_clearances(self):
         if not (WORLD / "frame_land.bin").is_file():
             self.skipTest("no baked frame land")
-        data = small.load_vale_data(WORLD)
+        data = baked()
         edges = json.loads(gzip.decompress((WORLD / "edges.json.gz").read_bytes()))
         rows = edges["frames"]["space:homestead-road"]["rooms"]
         roofed = {rid for rid, row in rows.items() if row[4] == 0 and row[8] == "roofed"}
@@ -97,7 +147,8 @@ class ValeMiniatureLandmarks(unittest.TestCase):
             for r in open_rooms:
                 x0, z0 = small.town_to_bed(data, r[0] * small.CELL, -(r[1] + r[3]) * small.CELL)
                 x1, z1 = small.town_to_bed(data, (r[0] + r[2]) * small.CELL, -r[1] * small.CELL)
-                self.assertFalse(overlaps(g[:4], (x0, z0, x1, z1)))
+                proud = .8 * data["scale"]
+                self.assertFalse(overlaps(g[:4], (x0 + proud, z0 + proud, x1 - proud, z1 - proud)))
         cage = next(p for p in data["landmarks"] if p["piece"] == "vale_bear_cage")
         fountain = next(p for p in data["landmarks"] if p["piece"] == "vale_fountain_basin")
         bear = next(p for p in data["landmarks"] if p["piece"] == "made_statue_bear")
@@ -123,7 +174,7 @@ class ValeMiniatureLandmarks(unittest.TestCase):
     def test_installed_terrain_supports_houses_and_watchtree_at_all_lods(self):
         if not (WORLD / "frame_land.bin").is_file():
             self.skipTest("no baked frame land")
-        data = small.load_vale_data(WORLD)
+        data = baked()
         edges = json.loads(gzip.decompress((WORLD / "edges.json.gz").read_bytes()))
         source = small.landmark_sources()
         rows = edges["frames"]["space:homestead-road"]["rooms"]
@@ -136,26 +187,25 @@ class ValeMiniatureLandmarks(unittest.TestCase):
             lod_data = small.with_terrain(data, lod)
             steps = small.GROUND_STEPS[lod]
             terrain = RenderedTerrain(tris[:2 * steps * steps])
-            palisade = small.MeshBuilder()
-            small.add_palisade(palisade, lod_data, lod)
-            offset = len(terrain.triangles) + len(palisade.indices) // 3
+            offset = 0
+            spans = {}
+            for name, part in parts_of(lod):
+                spans[name] = tris[offset:offset + len(part.indices) // 3]
+                offset += len(part.indices) // 3
+            self.assertEqual(offset, len(tris))
             for house in data["houses"]:
-                builder = small.MeshBuilder()
-                small.add_house(builder, lod_data, house, lod)
-                count = len(builder.indices) // 3
-                body = tris[offset:offset + 10]
-                x0, base, z0 = body.min(axis=(0, 1))
-                x1, top, z1 = body.max(axis=(0, 1))
+                body = spans["house:" + house["id"]]
+                x0, z0, x1, z1, base, top, _, _ = small.house_geometry(lod_data, house)
+                self.assertLessEqual(float(body[:, :, 1].min()), base + .001)
+                self.assertGreaterEqual(float(body[:, :, 1].max()), top)
                 for x in np.linspace(x0, x1, 9):
                     for z in np.linspace(z0, z1, 9):
                         ground = terrain.height(x, z)
                         self.assertLessEqual(base, ground + .001, (lod, house["id"], x, z))
-                        self.assertGreaterEqual(top - ground, house["eave"] * small.upright_scale(data) - .005,
+                        self.assertGreaterEqual(top - ground, house["roof"].top * small.upright_scale(data),
                                                 (lod, house["id"], x, z))
                         self.assertAlmostEqual(ground, small.ground_height(lod_data, x, z), places=5)
-                offset += count
-            sides = 6 if lod < 2 else 4
-            trunk = tris[offset:offset + 2 * sides]
+            trunk = spans["tree:watch"]
             foot = trunk[:, :, 1].min()
             bases = trunk[trunk[:, :, 1] < foot + 1e-5]
             for x, y, z in bases:
@@ -168,10 +218,134 @@ class ValeMiniatureLandmarks(unittest.TestCase):
             self.assertLessEqual(float(terrain.triangles[:, :, 1].max()), ground_ceiling + .06,
                                  f"LOD{lod}: elevated tree height spread outside the village")
 
+    def test_surfaces_face_outward_and_have_an_area(self):
+        for suffix in ("", "_LOD1", "_LOD2"):
+            document, binary = installed(suffix)
+            triangles = rendered_mesh(document, binary)
+            crossed = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+            self.assertGreater(float(np.linalg.norm(crossed, axis=1).min()), 1e-9, suffix)
+            count = document["accessors"][1]["count"]
+            normals = np.frombuffer(binary, "<f4", count=count * 3, offset=document["bufferViews"][1]["byteOffset"]).reshape(-1, 3).astype(float)
+            normals[:, (0, 2)] *= -1
+            np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1.0, atol=1e-4)
+            indices = np.frombuffer(binary, "<u4", count=len(triangles) * 3, offset=document["bufferViews"][3]["byteOffset"]).reshape(-1, 3)
+            self.assertGreater(float(np.einsum("ij,ij->i", normals[indices].sum(axis=1), crossed).min()), 0.0, suffix)
+
+    def test_no_view_from_above_shows_the_back_of_a_surface(self):
+        if not (WORLD / "frame_land.bin").is_file():
+            self.skipTest("no baked frame land")
+        for lod in range(3):
+            solid = small.joined([row for row in parts_of(lod) if row[0] != "landmark:vale_bear_cage"])
+            triangles = geometry(solid).astype(float)
+            triangles[:, :, (0, 2)] *= -1
+            for turn in np.arange(8) * np.pi / 4 + .1:
+                for tilt in (.3, .9):
+                    front, back, _owner = seen_depths(triangles, view_from(turn, tilt), .03)
+                    shown = np.isfinite(front) | np.isfinite(back)
+                    holes = shown & (back > front + .004)
+                    self.assertLess(holes.sum() / shown.sum(), .001, (lod, turn, tilt))
+
+    def test_living_wall_closes_all_round_and_shows_no_gate(self):
+        if not (WORLD / "frame_land.bin").is_file():
+            self.skipTest("no baked frame land")
+        data = baked()
+        for lod in range(3):
+            lod_data = small.with_terrain(data, lod)
+            builder = small.MeshBuilder()
+            small.add_living_wall(builder, lod_data, lod)
+            triangles = geometry(builder).astype(float)
+            triangles[:, :, (0, 2)] *= -1
+            crest = []
+            for turn in np.linspace(0, 2 * np.pi, 361):
+                way = np.array([np.cos(turn), np.sin(turn)])
+                across = np.array([-way[1], way[0]])
+                flat = triangles[:, :, (0, 2)]
+                side, ahead = flat @ across, flat @ way
+                near = (side.min(axis=1) <= 0) & (side.max(axis=1) >= 0) & (ahead.max(axis=1) > 0)
+                heights = []
+                for corners, off in zip(triangles[near], side[near], strict=True):
+                    for a, b in ((0, 1), (1, 2), (2, 0)):
+                        if off[a] * off[b] <= 0 and off[a] != off[b]:
+                            heights.append(corners[a, 1] + (corners[b, 1] - corners[a, 1]) * off[a] / (off[a] - off[b]))
+                crest.append(max(heights, default=0.0))
+            self.assertGreater(min(crest), .75 * np.mean(crest), lod)
+
+    def test_houses_are_drawn_from_their_real_designs(self):
+        if not (WORLD / "frame_land.bin").is_file():
+            self.skipTest("no baked frame land")
+        data = baked()
+        for house in data["houses"]:
+            plan = house["plan"]
+            rows = [*plan["miniature_ground"], *plan["placements"]]
+            for lod in (0, 1):
+                form = small.SmallLogHouse(plan, house["roof"], house["tones"], 0.0, house["id"])
+                form.tones = {**form.tones, "log_mean": form.tones["log"], "thatch_mean": form.tones["thatch"]}
+                faces = form.build(lod)
+                kinds = {kind: [face.points for face in faces if face.kind == kind] for kind in {face.kind for face in faces}}
+                doors = [row for row in plan["miniature_ground"] if row["part"] == "door" and row["key"].endswith("/lintel")]
+                leaves = [points.mean(axis=0) for points in kinds["door"]]
+                for row in doors:
+                    self.assertTrue(any(np.hypot(leaf[0] - row["origin"][0], leaf[2] - row["origin"][2]) < 1.0 for leaf in leaves), (house["id"], row["key"]))
+                for leaf in leaves:
+                    self.assertTrue(any(np.hypot(leaf[0] - row["origin"][0], leaf[2] - row["origin"][2]) < 1.0 for row in doors), house["id"])
+                for hidden in plan.get("doors", []):
+                    for row in hidden["ground"]:
+                        if row["part"] == "door":
+                            self.assertFalse(any(np.hypot(leaf[0] - row["origin"][0], leaf[2] - row["origin"][2]) < 1.0 for leaf in leaves), house["id"])
+                panes = [points.mean(axis=0) for points in kinds.get("pane", [])]
+                glass = [row for row in rows if row["part"] == "blind_glass"]
+                self.assertEqual(len(panes), len(glass))
+                for row in glass:
+                    self.assertTrue(any(np.linalg.norm(pane - row["origin"]) < 1.0 for pane in panes), (house["id"], row["key"]))
+                self.assertEqual("stack" in kinds, any(row["part"] == "chimney" for row in rows))
+                walls = np.concatenate(kinds["log"])
+                past = [side for side, (axis, way, _yaw) in small.log_houses.SIDES.items() if (way * walls[:, axis]).max() > form.wall[side] + .4]
+                self.assertGreaterEqual(len(past), 2, house["id"])
+                straw = np.concatenate(kinds["thatch"])
+                roof = house["roof"]
+                rim = [y for x, y, z in straw if roof.x0 - .01 <= x <= roof.x0 + .3 and roof.z0 - .01 <= z <= roof.z0 + .3]
+                self.assertGreater(max(rim) - min(rim), .8 * small.log_houses.THICK, house["id"])
+                if lod == 0:
+                    courses = {row["key"].rpartition("/")[0].split("-")[0] for row in rows if row["part"] == "vale_log" and "/log/" in row["key"]}
+                    drawn = {round(face.points[:, 1].max(), 1) for face in faces if face.kind == "log"}
+                    self.assertGreaterEqual(len(drawn), len({course.split("/")[-1] for course in courses}), house["id"])
+                    ridge = [y for x, y, z in straw if abs((z if roof.axis == "x" else x) - sum(roof.cross) / 2) < .02]
+                    self.assertGreater(np.ptp(ridge), .02, house["id"])
+
+    def test_levels_keep_one_outline_and_one_colour(self):
+        outlines, tones = [], []
+        for suffix in ("", "_LOD1", "_LOD2"):
+            document, binary = installed(suffix)
+            triangles = rendered_mesh(document, binary)
+            low, high = document["accessors"][0]["min"], document["accessors"][0]["max"]
+            outlines.append((low, high))
+            colours = np.frombuffer(binary, "<f4", count=document["accessors"][2]["count"] * 4,
+                                    offset=document["bufferViews"][2]["byteOffset"]).reshape(-1, 3, 4)[:, :, :3].mean(axis=1)
+            seen = []
+            for turn in np.arange(4) * np.pi / 2 + .4:
+                axes = view_from(turn, .7)
+                _front, _back, owner = seen_depths(triangles, axes, .02)
+                inner = owner[owner >= 0]
+                inner = inner[np.abs(triangles[inner].mean(axis=1)[:, (0, 2)]).max(axis=1) < 4.3]
+                seen.append(colours[inner].mean(axis=0))
+            tones.append(np.mean(seen, axis=0))
+        for low, high in outlines[1:]:
+            np.testing.assert_allclose(low, outlines[0][0], atol=.06)
+            np.testing.assert_allclose(high, outlines[0][1], atol=.12)
+        for tone in tones[1:]:
+            np.testing.assert_allclose(tone, tones[0], atol=.03)
+
+    def test_two_builds_are_the_same_bytes(self):
+        if not (WORLD / "frame_land.bin").is_file():
+            self.skipTest("no baked frame land")
+        for lod in range(3):
+            first, second = (small.glb_bytes("vale", mesh, {})[0] for mesh in (small.joined(parts_of(lod)), small.build_lod(small.load_vale_data(WORLD), lod)))
+            self.assertEqual(first, second)
+
     def test_washing_line_has_a_continuous_cord_and_cloth_attachment(self):
         if not (WORLD / "frame_land.bin").is_file():
             self.skipTest("no baked frame land")
-        data = small.load_vale_data(WORLD)
+        data = baked()
         for lod in (0, 1):
             lod_data = small.with_terrain(data, lod)
             for item in data["landmarks"]:

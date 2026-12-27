@@ -13,7 +13,9 @@ runs (tools/godot_slot.sh --package-status), the first line leaves the queue and
 detached. `--no-start` only queues. LANDING_QUEUE_STATUS and LANDING_QUEUE_START (commands) stand in for the two (the tests).
 
 The queue is <storage>/landing-queue.txt (--queue=FILE names another), one waiting package a line, the arguments of
-tools/land_package.sh. Batching is the default, in both places a line could stay small:
+tools/land_package.sh. Legacy lines are literal whitespace-separated words. Lines prefixed with --argv use shlex quoting
+to preserve spaces. The package launcher reads the timestamp and arguments from pop-argv as NUL-separated fields.
+Batching is the default, in both places a line could stay small:
 - `add` puts the branches into the line that already waits (its name stays), unless that line or the new one is `--alone`;
 - `absorb` takes every waiting line that is not `--alone` out of the queue and prints its branches (`branch X`), changelog
   files (`changelog F`) and spec orders (`order F`), which the starting package merges with its own: so a package started by
@@ -40,14 +42,15 @@ Exit 0; 2 for usage."""
 from __future__ import annotations
 
 import fcntl
+import io
 import json
 import os
-import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -56,8 +59,8 @@ import status_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OPTIONS = ("--changelog-file=", "--spec-order=")
-REASONED = ("--sides-probe=", "--rehearsal=")
-COMMANDS = ("add", "show", "absorb", "start", "resume", "pop", "hold", "began", "watch")
+ARGV = "--argv "
+COMMANDS = ("add", "show", "absorb", "start", "resume", "pop", "pop-argv", "hold", "began", "watch")
 WATCH_JOB = "landing-hold"
 TRIES = 3
 FAILED_ASKS = 5
@@ -76,7 +79,10 @@ def default_queue() -> Path:
 
 
 def parse(line: str) -> dict:
-    words = line.split()
+    return from_words(shlex.split(line[len(ARGV):]) if line.startswith(ARGV) else line.split())
+
+
+def from_words(words: list[str]) -> dict:
     if words[0] == "--resume" and len(words) > 1:
         return {"name": words[1], "resume": True, "alone": True,
                 "options": [w for w in words[2:] if w.startswith("-")],
@@ -92,14 +98,15 @@ def parse(line: str) -> dict:
     return entry
 
 
-def cleaned(words: list[str]) -> list[str]:
-    return [re.sub(r"[\s*?\[\]]+", "_", word) if word.startswith(REASONED) else word for word in words]
+def arguments(entry: dict) -> list[str]:
+    head = ["--resume", entry["name"]] if entry.get("resume") else [entry["name"], *(["--alone"] if entry["alone"] else [])]
+    return [*head, *entry["options"], *entry["branches"]]
 
 
 def text(entry: dict) -> str:
-    if entry.get("resume"):
-        return " ".join(["--resume", entry["name"], *entry["options"], *entry["branches"]])
-    return " ".join([entry["name"], *(["--alone"] if entry["alone"] else []), *entry["options"], *entry["branches"]])
+    words = arguments(entry)
+    line = " ".join(words)
+    return line if line.split() == words and not line.startswith(ARGV) else ARGV + shlex.join(words)
 
 
 def merge(into: dict, other: dict) -> None:
@@ -139,7 +146,7 @@ def save_times(queue: Path, entries: list[dict], times: dict[str, int]) -> None:
     pruned = {k: v for k, v in times.items() if k in keep}
     path = times_path(queue)
     if pruned:
-        path.write_text(json.dumps(pruned, sort_keys=True) + "\n")
+        write_atomic(path, json.dumps(pruned, sort_keys=True) + "\n")
     elif path.exists():
         path.unlink()
 
@@ -180,7 +187,7 @@ def start(entry: dict, queued_at: int | None = None) -> None:
     """tools/land_package.sh with the line's arguments, detached: it outlives this call and the shell that made it."""
     command = shlex.split(os.environ.get("LANDING_QUEUE_START", "")) or [str(ROOT / "tools/land_package.sh")]
     env = {**os.environ, "LAND_PACKAGE_QUEUED_AT": str(queued_at)} if queued_at is not None else None
-    subprocess.Popen([*command, *text(entry).split()], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+    subprocess.Popen([*command, *arguments(entry)], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL, start_new_session=True, env=env)
     print(f"landing_queue: no package ran: started {entry['name']} (tools/land_package.sh {text(entry)})")
 
@@ -190,26 +197,55 @@ def take_first(entries: list[dict], times: dict[str, int]) -> tuple[dict, int]:
     return first, times.pop(entry_key(first), time.time_ns())
 
 
+def write_atomic(path: Path, data: str) -> None:
+    fd, name = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, "w") as fresh:
+            fresh.write(data)
+            fresh.flush()
+            os.fsync(fresh.fileno())
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
+@contextmanager
+def queue_lock(queue: Path):
+    with open(queue.with_name(queue.name + ".lock"), "a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def lines(queue: Path) -> list[str]:
+    kept = load_hold(queue).get("line") or ""
+    rest = queue.read_text().splitlines() if queue.is_file() else []
+    return [line for line in [kept, *rest] if line.split()]
+
+
 @contextmanager
 def opened(queue: Path):
-    with open(queue, "a+") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
-        handle.seek(0)
-        kept = load_hold(queue).get("line")
-        entries = [parse(line) for line in [kept or "", *handle.read().splitlines()] if line.split()]
+    output = io.StringIO()
+    with queue_lock(queue), redirect_stdout(output):
+        entries = [parse(line) for line in lines(queue)]
         times = load_times(queue)
-        yield entries, times
-        hold = load_hold(queue)
-        kept = text(entries[0]) if holds(hold) and entries else ""
-        if holds(hold) and hold.get("line") != kept:
-            save_hold(queue, {**hold, "line": kept})
-        handle.seek(0)
-        handle.truncate()
-        handle.write("".join(text(entry) + "\n" for entry in entries[1 if kept else 0:]))
-        handle.flush()
-        if hold.get("line") and not kept:
-            save_hold(queue, {**hold, "line": ""})
-        save_times(queue, entries, times)
+        before = load_hold(queue)
+        old_times = times.copy()
+        old_entries = entries.copy()
+        try:
+            yield entries, times
+            hold = load_hold(queue)
+            kept = text(entries[0]) if holds(hold) and entries else ""
+            if hold and hold.get("line", "") != kept:
+                save_hold(queue, {**hold, "line": kept})
+            save_times(queue, entries, times)
+            write_atomic(queue, "".join(text(entry) + "\n" for entry in entries[1 if kept else 0:]))
+        except BaseException:
+            if load_hold(queue) != before:
+                save_hold(queue, before)
+            if load_times(queue) != old_times:
+                save_times(queue, old_entries, old_times)
+            raise
+    print(output.getvalue(), end="")
 
 
 def hold_path(queue: Path) -> Path:
@@ -228,9 +264,7 @@ def save_hold(queue: Path, hold: dict) -> None:
     if not hold:
         path.unlink(missing_ok=True)
         return
-    fresh = path.with_name(f"{path.name}.{os.getpid()}")
-    fresh.write_text(json.dumps(hold, indent=1) + "\n")
-    fresh.replace(path)
+    write_atomic(path, json.dumps(hold, indent=1) + "\n")
 
 
 def holds(hold: dict) -> bool:
@@ -310,11 +344,7 @@ def hold_queue(queue: Path, args: list[str]) -> int:
         return 2
     at = args.index("--")
     named = dict(word[2:].split("=", 1) for word in args[:at] if word.startswith("--") and "=" in word)
-    words = cleaned(args[at + 1:])
-    if any(re.search(r"\s", word) for word in words):
-        print("landing_queue: a line of the queue cannot hold a word with a space in it", file=sys.stderr)
-        return 2
-    entry = parse(" ".join(words))
+    entry = from_words(args[at + 1:])
     after = named.get("after", "")
     import package_status
     with opened(queue) as (entries, times):
@@ -415,9 +445,10 @@ def tell_if_lost(queue: Path) -> None:
 
 def waiting(queue: Path) -> list[str]:
     tell_if_lost(queue)
-    hold = load_hold(queue)
-    lines = queue.read_text().splitlines() if queue.is_file() else []
-    return [line for line in [hold.get("line") or "", *lines] if line.split()]
+    if not queue.parent.is_dir():
+        return []
+    with queue_lock(queue):
+        return lines(queue)
 
 
 def watch(queue: Path, ident: str) -> int:
@@ -452,7 +483,7 @@ def watch(queue: Path, ident: str) -> int:
 
 def begin(queue: Path, entry: dict, queued_at: int) -> None:
     if queue == default_queue():
-        status_store.append("queue", {"package": entry["name"], "line": text(entry), "branches": entry["branches"], "started": "yes"}, root=ROOT)
+        status_store.emit("queue", {"package": entry["name"], "line": text(entry), "branches": entry["branches"], "started": "yes"}, root=ROOT)
     start(entry, queued_at)
 
 
@@ -499,7 +530,7 @@ def absorb(entries: list[dict], rest: list[str]) -> None:
 
 
 def resume(entries: list[dict], times: dict[str, int], name: str, held: bool) -> None:
-    resumed = parse(f"--resume {name}")
+    resumed = from_words(["--resume", name])
     first = entries[:1] if held else []
     entries[:] = [*first, resumed, *(e for e in entries[len(first):] if not covers(resumed, e))]
     times[entry_key(resumed)] = time.time_ns()
@@ -531,7 +562,10 @@ def main() -> int:
     if (command in ("resume", "watch") and (len(rest) != 1 or rest[0].startswith("-"))) or (command in ("add", "began") and len(rest) < 2):
         print(f"landing_queue: {command} NAME{' BRANCH...' if command == 'add' else ''}" if command != "began" else "landing_queue: began -- LINE...", file=sys.stderr)
         return 2
-    new = parse(" ".join(rest)) if command == "add" else None
+    if any(word.splitlines() != [word] for word in rest):
+        print("landing_queue: expected nonempty, single-line arguments", file=sys.stderr)
+        return 2
+    new = from_words(rest) if command == "add" else None
     if new is not None and not new["branches"]:
         print("landing_queue: name at least one branch", file=sys.stderr)
         return 2
@@ -548,18 +582,21 @@ def main() -> int:
         held = holds(load_hold(queue))
         if command == "show":
             show(queue, entries)
-        elif command == "pop" and not held:
+        elif command in ("pop", "pop-argv") and not held:
             save_hold(queue, {})
             if entries and not one_waits_for_the_machine(entries):
                 popped, queued_at = take_first(entries, times)
-                print(f"{queued_at} {text(popped)}")
+                if command == "pop-argv":
+                    print(queued_at, *arguments(popped), sep="\0", end="\0")
+                else:
+                    print(f"{queued_at} {text(popped)}")
         elif command == "absorb":
             absorb(entries, rest)
             hold = load_hold(queue)
             if held and hold.get("line") not in map(text, entries):
                 save_hold(queue, {**hold, "state": "lifted"})
         elif command == "began":
-            began(queue, entries, parse(" ".join(re.sub(r"\s+", "_", word) for word in cleaned(rest[1:]))))
+            began(queue, entries, from_words(rest[1:]))
         elif command == "resume":
             resume(entries, times, rest[0], held)
         elif command == "add":
@@ -574,7 +611,7 @@ def main() -> int:
             elif command == "start":
                 print("landing_queue: a package runs; it starts the next line when it ends")
     if new is not None and queue == default_queue():
-        status_store.append("queue", {"package": new["name"], "line": text(target), "branches": new["branches"]}, root=ROOT)
+        status_store.emit("queue", {"package": new["name"], "line": text(target), "branches": new["branches"]}, root=ROOT)
     if held and command in ("start", "add", "resume") and not no_start:
         renew(queue)
     if starting is not None:

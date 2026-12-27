@@ -92,9 +92,12 @@ func land_room_ids() -> Dictionary:
 		_land_rooms_of = land.surface
 	return _land_rooms
 
+func on_world_floor(map: MapLayout, id: String) -> bool:
+	return map != null and owns_any() and map.room_table.has(id) and map.frame_of(id) == MapLayout.WORLD and map.storey_of(id) == 0
+
 func land_under_lift(id: String) -> bool:
 	var map: MapLayout = layout()
-	if map == null or not owns_any() or not map.room_table.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
+	if not on_world_floor(map, id):
 		return false
 	return surface_answer(map.version, "l" + id, func() -> bool:
 		var cell: Vector3i = map.cell_of(id)
@@ -102,14 +105,17 @@ func land_under_lift(id: String) -> bool:
 
 func land_under_deck(id: String) -> bool:
 	var map: MapLayout = layout()
-	if map == null or not owns_any() or not map.room_table.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
+	if not on_world_floor(map, id):
 		return false
 	return surface_answer(map.version, "d" + id, func() -> bool:
 		var cell: Vector3i = map.cell_of(id)
 		return is_fixed(id) and owns(Vector2i(cell.x, cell.y)))
 
+func land_under_aloft(id: String) -> bool:
+	return is_aloft(id) and on_world_floor(layout(), id)
+
 func land_draws(id: String) -> bool:
-	return land_holds(id) or land_under_deck(id) or land_under_lift(id)
+	return land_holds(id) or land_under_deck(id) or land_under_lift(id) or land_under_aloft(id)
 
 func plate_rect(id: String) -> Rect2:
 	var map: MapLayout = layout()

@@ -157,13 +157,23 @@ def threshold(door, xs, ys):
     return w_along * w_in * w_out, out
 
 
+REACH = (max(DOOR_IN, DOOR_OUT, DOOR_HALF) + DOOR_FADE + 2.0 * DOOR_WANDER) / 16.0
+
+
+def touched(doors, xs, ys):
+    out = np.zeros((len(ys), len(xs)), bool)
+    for d in doors:
+        if xs[0] - REACH <= d["x"] <= xs[-1] + REACH and ys.min() - REACH <= d["y"] <= ys.max() + REACH:
+            out |= threshold(d, xs, ys)[0] > 0.0
+    return out
+
+
 def _window(door, box, rows, columns):
     """The fine points [j0, j1) x [i0, i1) the threshold of `door` can reach, and their (xs, ys) in cells."""
-    reach = (max(DOOR_IN, DOOR_OUT, DOOR_HALF) + DOOR_FADE + 2.0 * DOOR_WANDER) / 16.0
-    i0 = max(int(math.floor((door["x"] - reach - box["west"] + 0.5) * FINE - 0.5)), 0)
-    i1 = min(int(math.ceil((door["x"] + reach - box["west"] + 0.5) * FINE - 0.5)) + 1, columns)
-    j0 = max(int(math.floor((box["north"] + 0.5 - door["y"] - reach) * FINE - 0.5)), 0)
-    j1 = min(int(math.ceil((box["north"] + 0.5 - door["y"] + reach) * FINE - 0.5)) + 1, rows)
+    i0 = max(int(math.floor((door["x"] - REACH - box["west"] + 0.5) * FINE - 0.5)), 0)
+    i1 = min(int(math.ceil((door["x"] + REACH - box["west"] + 0.5) * FINE - 0.5)) + 1, columns)
+    j0 = max(int(math.floor((box["north"] + 0.5 - door["y"] - REACH) * FINE - 0.5)), 0)
+    j1 = min(int(math.ceil((box["north"] + 0.5 - door["y"] + REACH) * FINE - 0.5)) + 1, rows)
     xs = east_cells(box, np.arange(i0, i1))
     ys = north_cells(box, np.arange(j0, j1))
     return (j0, j1, i0, i1), xs, ys
