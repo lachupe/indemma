@@ -321,7 +321,7 @@ func cut_of(map: MapCatalogue, id: String, patch: Dictionary = {}) -> bool:
 	cave_frame(map, Vector2(-100.0, -100.0))
 	var asked: bool = RoomFloor.cuts_down(map, id, patch)
 	var wells: Array[Rect2] = LandHoles.room_well(map, id, 1, Vector3i.ZERO, patch)
-	check(asked == not wells.is_empty(), "%s: the land's cut and the floor's cut agree (floor %s, land wells %d)" % [id, asked, wells.size()])
+	check(asked != wells.is_empty(), "%s: the land's cut and the floor's cut agree (floor %s, land wells %d)" % [id, asked, wells.size()])
 	return asked
 
 func check_floor_rule() -> void:
