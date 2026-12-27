@@ -107,6 +107,11 @@ class PostOverLowerRoom(unittest.TestCase):
         p.z, p.h, p.floor = UNDER_FLOOR, 5.0 - UNDER_FLOOR, OWN
         self.assertAlmostEqual(self.seated(g, p), OWN - 1.0, 3)
 
+    def test_a_room_far_below_the_foot_does_not_cover_the_open_ground(self):
+        g = ground(UNDER_FLOOR + 1.0)
+        g.under += piece_footing.rooms_under({"deep": [-0.5, -0.5, 1.0, 1.0, -3, 0.0, 1.0]}, 0)
+        self.assertAlmostEqual(self.seated(g, post(1.0)), UNDER_FLOOR + 1.0, 3)
+
     def test_the_posts_own_floor_is_the_lowest_built_one_beside_it(self):
         self.assertEqual(piece_footing.own_floor([2.0, -1.0, -1.5], [True, True]), -1.0)
         self.assertEqual(piece_footing.own_floor([2.0, -1.0, -1.5], [True, False]), 2.0)
