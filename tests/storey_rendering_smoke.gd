@@ -62,7 +62,7 @@ func read_cut_y(mesh: GeometryInstance3D) -> float:
 			var cut_val: Variant = override_mat.get_shader_parameter(&"cut_y")
 			if cut_val is float or cut_val is int:
 				return float(cut_val)
-		elif Palette.is_fade(override_mat.shader):
+		elif override_mat.shader == Palette.FADE_SHADER:
 			var inst_val: Variant = mesh.get_instance_shader_parameter(&"cut_y")
 			if inst_val is float or inst_val is int:
 				return float(inst_val)

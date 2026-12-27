@@ -49,7 +49,6 @@ func run() -> void:
 	second_layout_needs_its_owner()
 	mouth_panel_declared()
 	missing_layout_rejected()
-	faded_opening_keeps_its_look()
 	unseen_layouts_declared()
 	expiry_keeps_owned()
 	aged_material_needs_its_owner()
@@ -192,18 +191,6 @@ func missing_layout_rejected() -> void:
 	check(census.walk_only().is_empty(), "no walk took part in the rejection")
 	icon.free()
 	census.warm.free()
-
-
-func faded_opening_keeps_its_look() -> void:
-	for dark: ShaderMaterial in [OpeningDark.arch(0.6, 1.2), OpeningDark.fan(), OpeningDark.flat(), OpeningDark.shaft()]:
-		for twin: ShaderMaterial in [Palette.faded(dark), Palette.shelled(dark)]:
-			var lost: PackedStringArray = []
-			for property: Dictionary in dark.shader.get_shader_uniform_list():
-				var parameter: StringName = property["name"]
-				if twin.get_shader_parameter(parameter) != dark.get_shader_parameter(parameter):
-					lost.append(str(parameter))
-			check(twin.shader == Palette.OPENING_FADE and lost.is_empty(), "a faded opening keeps every value of its dark (shape %s): %s"
-				% [dark.get_shader_parameter("shape"), ", ".join(lost)])
 
 
 func unseen_layouts_declared() -> void:

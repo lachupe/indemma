@@ -19,8 +19,6 @@ extends RefCounted
 const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
 const HOUSE_WALL: Shader = preload("res://src/runtime/houses/shaders/house_wall.gdshader")
 const HOUSE_WALL_FADE: Shader = preload("res://src/runtime/houses/shaders/house_wall_fade.gdshader")
-const OPENING_SHADER: Shader = preload("res://src/runtime/world/shaders/opening_dark.gdshader")
-const OPENING_FADE: Shader = preload("res://src/runtime/world/shaders/opening_dark_fade.gdshader")
 const HELD_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_held.gdshader")
 const SCAN_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan.gdshader")
 const SCAN_CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan_cut.gdshader")
@@ -351,24 +349,15 @@ static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 		copy.set_shader_parameter(name, material.get_shader_parameter(name))
 	return copy
 
-static func own_fade(shader: Shader) -> Shader:
-	if shader == HOUSE_WALL:
-		return HOUSE_WALL_FADE
-	return OPENING_FADE if shader == OPENING_SHADER else null
-
-static func is_fade(shader: Shader) -> bool:
-	return shader in [FADE_SHADER, OPENING_FADE]
-
 static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
 	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
 	if _faded.has(key):
 		return _faded[key]
 	var copy: ShaderMaterial
-	var own: Shader = own_fade(material.shader)
-	if own != null:
+	if material.shader == HOUSE_WALL:
 		copy = ShaderMaterial.new()
-		copy.shader = own
-		for property: Dictionary in material.shader.get_shader_uniform_list():
+		copy.shader = HOUSE_WALL_FADE
+		for property: Dictionary in HOUSE_WALL.get_shader_uniform_list():
 			var parameter: StringName = property["name"]
 			var value: Variant = material.get_shader_parameter(parameter)
 			if parameter != &"cut_y" and value != null:
@@ -380,7 +369,7 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 	return copy
 
 static func shelled(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
-	if own_fade(material.shader) != null:
+	if material.shader == HOUSE_WALL:
 		return faded(material, opacity)
 	var key: String = "shell|%d|%.3f" % [material.get_instance_id(), opacity]
 	if _faded.has(key):
