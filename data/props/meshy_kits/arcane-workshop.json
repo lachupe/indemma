@@ -318,6 +318,7 @@
 			"name": "Arcane_Cauldron_Trivet",
 			"piece": "cauldron_trivet",
 			"what": "black iron cauldron with a side handle on a three-footed trivet",
+			"painted_light": false,
 			"culture": "general"
 		},
 		"58": {"target": {"none": "retired by the user 2026-11-19 (triage page)"}, "skip": true, 

@@ -311,7 +311,8 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 57,
-			"what": "black iron cauldron with a side handle on a three-footed trivet"
+			"what": "black iron cauldron with a side handle on a three-footed trivet",
+			"painted_light": false
 		},
 		"arcane_chain_hanging_a": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Chain_Hanging_A.glb",
