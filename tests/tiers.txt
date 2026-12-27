@@ -63,6 +63,7 @@ window_seen_smoke fast
 geometry_ops_smoke fast
 mapedit_request_smoke fast
 grid_smoke fast
+group_cards_drag_smoke fast
 group_figures_smoke fast
 friends_fight_smoke fast
 friend_guard_smoke fast
