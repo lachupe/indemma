@@ -32,6 +32,7 @@ func run() -> void:
 	discovery()
 	prepared_guard()
 	found()
+	await notice_clearance()
 	descriptions()
 	shader()
 	if not failed:
@@ -243,6 +244,40 @@ func found() -> void:
 	zones.card.free()
 	zones.notice.free()
 	zones.tip.free()
+
+func notice_clearance() -> void:
+	var hud := Hud.new()
+	root.add_child(hud)
+	var notice := ZoneNotice.new()
+	hud.add_overlay(notice)
+	await process_frame
+	for screen: Vector2 in [Vector2(1280, 720), Vector2(1920, 1080)]:
+		hud.layout(screen)
+		var buttons: Rect2 = hud.toolbox.get_global_rect()
+		notice.announce("bree", "Bree")
+		notice.announce("shire", "The Shire")
+		check(notice.clip_contents and notice.size.x > 0.0 and notice.get_global_rect().end.x <= buttons.position.x,
+			"the first visible slice and its hit area stop before the toolbox at %s" % screen)
+		notice.advance(ZoneNotice.SLIDE * 0.5)
+		var partial: Rect2 = notice.get_global_rect()
+		check(partial.end.x <= buttons.position.x, "the sliding notice leaves every button clickable at %s" % screen)
+		hud.set_toolbox_shown(false)
+		check(is_equal_approx(notice.get_global_rect().end.x, screen.x), "the slide reaches the screen edge with the toolbox hidden")
+		hud.set_toolbox_shown(true)
+		check(notice.get_global_rect().is_equal_approx(partial), "showing the toolbox immediately reclaims the button strip")
+		notice.advance(ZoneNotice.SLIDE * 0.5)
+		var settled: Rect2 = notice.get_global_rect()
+		check(settled.size.x > partial.size.x and settled.end.x <= buttons.position.x, "the whole card fits beside the toolbox")
+		hud.set_toolbox_shown(false)
+		check(is_equal_approx(notice.get_global_rect().end.x, screen.x - ZoneNotice.RIGHT), "the hidden toolbox reserves no space")
+		hud.set_toolbox_shown(true)
+		notice.advance(ZoneNotice.STAY - ZoneNotice.SLIDE + ZoneNotice.FADE * 0.5)
+		check(notice.modulate.a < 1.0 and notice.get_global_rect().is_equal_approx(settled), "the fading card stays clear")
+		notice.advance(ZoneNotice.FADE)
+		check(notice.zone == "shire" and notice.get_global_rect().end.x <= buttons.position.x, "the queued card also slides clear")
+		notice.finish()
+	hud.queue_free()
+	await process_frame
 
 func descriptions() -> void:
 	var book := ZoneBook.load_from()
