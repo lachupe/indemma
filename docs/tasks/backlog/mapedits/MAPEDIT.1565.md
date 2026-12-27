@@ -162,3 +162,7 @@ o100528, w100528: walls are natural rock on main now; NOT met: the floor is dry 
 - check: place_floor_smoke
 - source: <storage>/mapedits-1227/ten/review-1533-1565.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Note 2026-12-27
+
+Cause of the dry floor: the empty cells round a room in its own space counted as open land, so a lone water room's shore level stayed at 0.5625, under the 0.6 that draws water. Round an underground room they now count as rock (needs a bake). About 35 other underground water rooms had the same fault. About 10 lone water rooms under the open sky in their own space (such as 119686, 104402, 102845) stay dry: not covered by this change.
