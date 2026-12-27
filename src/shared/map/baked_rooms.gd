@@ -97,6 +97,14 @@ static func sky(catalogue: MapCatalogue, id: String) -> String:
 static func look_sky(catalogue: MapCatalogue, id: String) -> String:
 	return word(catalogue, id, "look_sky")
 
+static func leads_outdoors(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	if WayRecords.side_concealed(catalogue, id, direction):
+		return false
+	for far: String in catalogue.known_targets(id, direction):
+		if far != id and catalogue.room_table.has(far) and not deathtrap(catalogue, far) and look_sky(catalogue, far) in [OPEN, ROOFED]:
+			return true
+	return false
+
 static func roof_state(catalogue: MapCatalogue, id: String) -> String:
 	var held: BakedRooms = of(catalogue)
 	if held == null or not held.baked(catalogue) or not held.rows.knows(TABLE, "roof_state"):

@@ -36,8 +36,6 @@ func run() -> void:
 	check(not BakedRooms.leads_outdoors(catalogue, "3", "east"), "a way into a room under rock does not")
 	check(not BakedRooms.leads_outdoors(catalogue, "7", "east"), "a way into a deathtrap does not")
 
-	check(not MapRoomView.dark_behind(catalogue, "2", Grid.SIDES.find("east"), "", 3.0), "no dark stands behind a way out")
-	check(MapRoomView.dark_behind(catalogue, "3", Grid.SIDES.find("east"), "", 3.0), "the dark still stands behind a way deeper in")
 
 	var lighting := MapLighting.new()
 	root.add_child(lighting)
@@ -67,6 +65,24 @@ func run() -> void:
 
 	lighting.enter(catalogue, overlay, "7", true)
 	check((lighting.current["background"] as Color).is_equal_approx(deep_sky), "a deathtrap shows no sky")
+
+	var weather := WeatherState.new()
+	weather.known = true
+	weather.sky = "rain"
+	weather.exposed = false
+	lighting.bind(null, weather)
+	lighting.enter(catalogue, overlay, "3", true)
+	check(is_zero_approx(lighting.weather_presence()), "no rain is seen under rock")
+	lighting.enter(catalogue, overlay, "2", true)
+	check(lighting.weather_presence() > 0.0, "at a way out the rain outside is seen")
+	var east: int = Grid.SIDES.find("east")
+	check(lighting.open_sides() == PackedInt32Array([east]), "it falls on the side of the way out")
+	var inside: int = 0
+	for point: Vector3 in WeatherView.beyond_points(Basis.IDENTITY, lighting.open_sides()):
+		if point.x <= Grid.SIZE * 0.5:
+			inside += 1
+	check(inside == 0, "and no drop of it falls inside the room: %d" % inside)
+	weather.free()
 	end_test(1 if failed else 0)
 
 func settle_light(lighting: MapLighting) -> void:

@@ -19872,6 +19872,25 @@
    "drawn_check": "tests/rock_held_cut_smoke.gd ceiling_stays() and arrived() (drawn pixels of held props in and beyond the cut)",
    "ticket": "FIX.1708",
    "state": "settled"
+  },
+  {
+   "id": "way.leads_outdoors",
+   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap, and the way is not down and not an unfound hidden one; at such a way the sky is the sky outside unmixed, and a door on it shows that only while MUME says it is open",
+   "stage": "game runtime",
+   "owner": "src/shared/map/baked_rooms.gd:leads_outdoors",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd:ways_outdoors"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/outdoor_ways_smoke.gd",
+    "tests/outdoor_ways_rule_smoke.gd"
+   ],
+   "drawn_check": "tests/outdoor_ways_smoke.gd (a made-up map: the sky the room is lit with at an open way, a shut and an opened door, a deathtrap)",
+   "ticket": "FIX.1909",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

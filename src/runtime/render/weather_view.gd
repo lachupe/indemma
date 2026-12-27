@@ -72,6 +72,7 @@ var lighting: MapLighting = null
 var rain_shown: float = 0.0
 var snow_shown: float = 0.0
 var _heavy: bool = true
+var _open_sides := PackedInt32Array()
 var driven: bool = false
 var _bolt_left: float = 0.0
 var _bolt_strength: float = 0.0
@@ -95,6 +96,34 @@ func bind(map_lighting: MapLighting) -> void:
 ## Where the character is. The box moves with them; what is already falling does not.
 func follow(point: Vector3) -> void:
 	position = point
+
+const BEYOND_NEAR: float = 3.0
+const BEYOND_DEPTH: float = 30.0
+const BEYOND_POINTS: int = 300
+
+func fall_beyond(place: Transform3D, sides: PackedInt32Array) -> void:
+	if not sides.is_empty():
+		position = place.origin
+	if sides == _open_sides:
+		return
+	_open_sides = sides.duplicate()
+	var points: PackedVector3Array = beyond_points(place.basis, sides)
+	for falling: CPUParticles3D in [rain, snow]:
+		falling.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX if sides.is_empty() else CPUParticles3D.EMISSION_SHAPE_POINTS
+		falling.emission_points = points
+		falling.restart()
+
+static func beyond_points(basis: Basis, sides: PackedInt32Array) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	var draw := RandomNumberGenerator.new()
+	draw.seed = 1
+	for side: int in sides:
+		var out := Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
+		var along: Vector3 = out.cross(Vector3.UP)
+		for at: int in range(BEYOND_POINTS):
+			points.append(basis * (out * (Grid.SIZE * 0.5 + draw.randf_range(BEYOND_NEAR, BEYOND_DEPTH)) \
+				+ along * draw.randf_range(-Grid.SIZE, Grid.SIZE)))
+	return points
 
 func build_rain() -> void:
 	rain.name = "Rain"
@@ -230,7 +259,7 @@ func show_weather() -> void:
 ## weather is being shown at all.
 func on_lightning(strength: float) -> void:
 	var presence: float = lighting.weather_presence() if lighting != null else 0.0
-	if strength <= 0.0 or presence <= 0.05:
+	if strength <= 0.0 or presence <= 0.05 or not _open_sides.is_empty():
 		return
 	# Beyond the character as the camera sees them, so a bolt never stands in front of them.
 	var ahead: float = randf() * TAU
