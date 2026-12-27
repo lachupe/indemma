@@ -44,6 +44,8 @@ func _init() -> void:
 func place() -> void:
 	card.reset_size()
 	var area: Rect2 = region.call(card.get_combined_minimum_size()) if region.is_valid() else Rect2(Vector2.ZERO, size)
+	if not area.has_area():
+		area = Rect2(Vector2.ZERO, size)
 	card.position = (area.position + (area.size - card.size) * 0.5).round()
 
 func show_step(step: String) -> void:
