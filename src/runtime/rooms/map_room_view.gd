@@ -80,6 +80,70 @@ var ground: Node3D
 var ground_sides: Array[Node3D] = [null, null, null, null]
 var ground_twins: Dictionary = {}
 var freed_sides: Dictionary[int, Dictionary] = {}
+const BUILT_CATALOGUE_READ: String = "MapRoomView: catalogue asked after end_build"
+
+class BuiltFacts:
+	extends RefCounted
+
+	const VERTICAL_DIRS: Array[String] = ["up", "down"]
+
+	var area_sides: Array[Dictionary] = []
+	var area_swings: Array[Rect2] = []
+	var wall_faces: Array[float] = []
+	var wall_parts: Array[Array] = []
+	var land_rock: Color = Color.TRANSPARENT
+	var natural_ground: bool = false
+	var open_air: Dictionary[String, bool] = {}
+	var way_trees: Dictionary[String, Dictionary] = {}
+	var way_models: Dictionary = {}
+	var space_heads: Dictionary[String, bool] = {}
+	var way_lids: Dictionary[String, Dictionary] = {}
+	var has_overlay: bool = false
+	var wall_look: String = ""
+	var formation_kinds: Array = []
+	var side_facts: Array[Dictionary] = []
+
+	func record(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, patch: Dictionary) -> void:
+		var room_id: String = view.id
+		var layout: MapLayout = catalogue.layout if catalogue != null else null
+		var in_table: bool = catalogue != null and catalogue.room_table.has(room_id)
+		view.ground_facts.on_slope = layout != null and layout.ground != null and layout.ground.on_slope(room_id)
+		if layout != null:
+			area_sides = BakedRooms.all_side_facts(catalogue, room_id)
+			area_swings = ActiveArea.swings_of_room(catalogue, room_id, area_sides)
+			var bands: Array[Dictionary] = []
+			for side: int in range(4):
+				bands.append(BakedEdges.side_facts_on(catalogue, room_id, side, layout.beside(room_id, side)))
+			side_facts = bands
+		wall_faces = PropSlots.wall_faces(layout, room_id) if layout != null and in_table else PropSlots.UNIT_FACES
+		if in_table and PropWallArt.pieces_of(catalogue) != null:
+			var parts: Array[Array] = []
+			for side: int in range(4):
+				parts.append(PropWallArt.wall_parts_for(view, catalogue, side))
+			wall_parts = parts
+		land_rock = LandRock.at(catalogue, view)
+		natural_ground = BakedRooms.flag(catalogue, room_id, "natural_ground")
+		for direction: String in VERTICAL_DIRS:
+			open_air[direction] = WayMouth.open_air(catalogue, room_id, direction)
+			way_trees[direction] = WayMouth.tree_of(catalogue, room_id, direction)
+			if catalogue != null and overlay != null:
+				way_lids[direction] = BakedEdges.lid_on(catalogue, room_id, direction)
+		if in_table and overlay != null:
+			var hand_ways: Variant = patch.get("way_models", {})
+			if hand_ways is Dictionary and not (hand_ways as Dictionary).is_empty():
+				way_models = (hand_ways as Dictionary).duplicate()
+		for direction: String in VERTICAL_DIRS:
+			if RoomWaysBuilder.space_head_of(catalogue, room_id, direction):
+				space_heads[direction] = true
+		for direction: String in Grid.SIDES:
+			if RoomWaysBuilder.space_head_of(catalogue, room_id, direction):
+				space_heads[direction] = true
+		has_overlay = overlay != null
+		wall_look = BakedRooms.word(catalogue, room_id, "wall_look") if in_table else ""
+		formation_kinds = TileStore.of(catalogue).formation_kinds if catalogue != null else []
+
+var _built: bool = false
+var built_facts := BuiltFacts.new()
 var _catalogue: MapCatalogue
 var _overlay: MapOverlay
 var _side_records: Dictionary[int, Dictionary] = {}
@@ -113,6 +177,8 @@ func land_spans_of(catalogue: MapCatalogue) -> Array:
 	return catalogue.layout.ground.land_spans(id)
 
 func catalogue_of() -> MapCatalogue:
+	if _built:
+		push_error(BUILT_CATALOGUE_READ + " for room " + id)
 	return _catalogue
 
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
@@ -134,6 +200,8 @@ const PIECE_WAYS: int = 6
 
 func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, index: BuildingIndex = null) -> void:
 	id = room_id
+	_built = false
+	built_facts = BuiltFacts.new()
 	_build_step = PIECE_GROUND
 	name = "MapRoom_" + id
 	_catalogue = catalogue
@@ -203,6 +271,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	shell_facts = RoomFill.of(catalogue).shell_facts(catalogue, overlay, id, index)
 	if has_meta(CaveRoomField.SHELL):
 		CaveWebSeats.start(self, CaveRoomField.of(self), catalogue, id, overlay.room_props(catalogue, id), HungOnRock.wanted(catalogue, overlay, id))
+	built_facts.record(self, catalogue, overlay, patch)
 	if phases != null: phases.lap(RoomPhases.FACTS)
 
 func build_next_piece() -> bool:
@@ -355,6 +424,7 @@ func end_build() -> void:
 	_side_records.clear()
 	room_build = null
 	_patch = {}
+	_built = true
 
 const LAMP_HEIGHT: float = 2.9
 const LAMP_RANGE: float = 11.0
@@ -795,7 +865,7 @@ static func way_arrow(direction: String) -> Label3D:
 	return arrow
 
 func natural_rock() -> bool:
-	return BakedRooms.flag(_catalogue, id, "natural_ground")
+	return built_facts.natural_ground
 
 func buried_way(frame: Node3D) -> bool:
 	var box := AABB()

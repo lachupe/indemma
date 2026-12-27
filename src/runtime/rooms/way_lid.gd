@@ -28,12 +28,10 @@ static func bars_leaf() -> WallKits.Leaf:
 	var bars: WallKits.Leaf = WallKits.iron_gate_leaf()
 	return bars if bars != null and ResourceLoader.exists(bars.path) else null
 
-## The lid of the way `direction` (up or down) of the room being built: the edge's door with its baked lid leaf, {} for none.
 static func lid_of(view: MapRoomView, direction: String) -> Dictionary:
-	var build: RoomBuild = view.room_build
-	if build == null or build.catalogue == null or build.overlay == null:
+	if view == null:
 		return {}
-	return BakedEdges.lid_on(build.catalogue, view.id, direction)
+	return view.built_facts.way_lids.get(direction, {})
 
 ## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening `clear` the arch's piece cuts (DoorwayOpenings.clear() of
 ## its file: half its width, its height, half its depth; FIX.922), carried through the arch's own place and stretch. WayOpening is the ONE
