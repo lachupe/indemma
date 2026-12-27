@@ -90,6 +90,17 @@ class Queue(unittest.TestCase):
             self.assertNotIn("credit_name", (self.root / rows[f"{seq:032x}"]["path"]).read_text())
         self.assertNotIn("credit_name", rows.get(f"{1:032x}", {}))
 
+    def test_a_contact_is_kept_in_keep_and_the_public_ticket_has_only_the_reporters_tag(self):
+        self.fake.records.append(record(5, contact="frodo@shire.example"))
+        finds.accept(self.worker, finds.chosen(self.worker, f"{5:032x}", self.root), self.out, True, self.root)
+        row = next(r for r in task_index.load(self.root) if r.get("request_id") == f"{5:032x}")
+        self.assertEqual(row["reporter"], "ab" * 4)
+        text = (self.root / row["path"]).read_text()
+        self.assertNotIn("frodo@shire", text)
+        self.assertNotIn("Idwar", text)
+        kept = json.loads((self.out / "contacts.json").read_text())
+        self.assertEqual((kept["ab" * 4]["contact"], kept["ab" * 4]["character"]), ("frodo@shire.example", "Idwar"))
+
     def test_pull_stores_finds_deletes_them_and_leaves_requests_waiting(self):
         summary = finds.pull(self.worker, self.out, self.root)
         self.assertEqual(summary["finds"], {"examine": 1, "look": 1})
