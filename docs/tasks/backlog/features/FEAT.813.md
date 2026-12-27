@@ -10,11 +10,12 @@ verification: {"scenario": "Pictures of 111518 from the south edge and from the 
 topic_plan: "self"
 fast_check: "tests/exact_hand_smoke.gd, tests/test_overlay_check.py"
 deep_check: "pictures of 111518 and 111657 after the next bake"
-implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "Map edits: rock overhang 111518, Animal Pen 8343"]
 stage: "in-progress"
 branch: "claude/mapedit-rock-1227-6ebb1b"
 worktree: "dreamy-mclean-8271e7"
 assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:43:10Z"}
+implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "Map edits: rock overhang 111518, Animal Pen 8343"]
+review: {"reviewer": "indemma-reviewer-a3ae2d44", "model": "opus", "day": "2026-12-27", "sha": "2d566aa76cb0", "verdict": "land", "check": ["test_hand_parity.py", "exact_hand_smoke"], "remaining": "pictures of 111518 after the next bake", "source": "side-session notes: review-1342-941-813.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
 ---
 
 # FEAT.813 — An overhanging rock slab form, for a ledge that juts over a drop
@@ -48,3 +49,15 @@ Branch claude/mapedit-rock-1227-6ebb1b.
 ## Note 2026-12-27
 
 From MAPEDIT.1342 (111518): the words ask for a rugged slab of rock hanging over the charred valley to the south; no rock form overhangs, and the ground falls only gently there.
+
+## Independent review 2026-12-27 · 2d566aa76cb0 · indemma-reviewer-a3ae2d44
+
+- reviewer: indemma-reviewer-a3ae2d44
+- model: opus
+- day: 2026-12-27
+- sha: 2d566aa76cb0
+- verdict: land
+- check: test_hand_parity.py, exact_hand_smoke
+- remaining: pictures of 111518 after the next bake
+- source: side-session notes: review-1342-941-813.md
+- recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
