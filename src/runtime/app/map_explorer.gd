@@ -1019,6 +1019,8 @@ func _notification(what: int) -> void:
 			get_window().mode = Window.MODE_MINIMIZED
 			DisplayServer.force_process_and_drop_events()
 			QuitClock.mark("the window is minimized (the rest goes on out of sight)")
+		if QuitExit.planned():
+			startup_watch.warmup.keeps_compiled()
 		KitLoad.close()
 		while KitLoad.reading():
 			await get_tree().process_frame

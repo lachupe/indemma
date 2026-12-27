@@ -37,17 +37,6 @@ extends Node3D
 #      rooms, whatever they are, are compiled the same way before they are drawn; switched on once they are built
 #      and the marker has run (view_built());
 #
-# Where it runs (wanted(), default_on()): on Mobile and on Forward+ by default (Forward+ since 2026-10-02, the
-# user's yes), on every adapter; on an Intel one with the hidden hold, and the pipeline cache's chunk is
-# INTEL_CHUNK_MB there (default_hold(), default_chunk(); since 2026-10-07). Intel on by default since 2026-10-09 (the
-# user's yes): the release 20e8c90b on the ThinkPad hung the GPU with the warm-up OFF, on a start cold for the day's
-# shaders, and started clean with it on (TODO P.14), so off was no safer than on. History: on
-# 2026-10-02 the pass with the blind hold hung the ThinkPad's Intel iGPU on every cold Mobile start (3 of 3: i915 GPU
-# HANG, the Vulkan device lost, a crash 50-90 s in; archive: tasks/igpu-rerun/TASK.md (git tag docs-archive-2026-10-21), "First: the shader warm-up hangs
-# the iGPU"), so Intel was off; the round of 2026-10-07 on the same Mesa and kernel hung in none of its six runs, and
-# the hidden hold was the one with no long frame at all (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"). The hang was not
-# reproduced, not explained, on the same driver; the start ladder (StartLadder) is what catches it if it comes back. `--warm-up=on|off` after `--` forces it either way. The Compatibility renderer keeps MapLighting's own pass. Main thread only.
-#
 # The modes (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"). On the ThinkPad a cold start without the pass is one frame of 30 to 47 s; with
 # the pass and warm caches it is clean; with the pass, cold, and the blind hold the GPU hung on 2026-10-02 in the
 # frame that shows the held view, where the whole first view is culled in at once after everything was compiled in
@@ -65,10 +54,6 @@ extends Node3D
 #       compile is the in-frame kind that does not hang there. No hold after it.
 #   --warm-free-view=early|late: the pass's own view freed in the frame the held view is shown, or (late) four
 #       frames after.
-#   --pipeline-cache-chunk=MB: the engine writes the whole pipeline cache out, under the device's lock, every time
-#       it has grown by rendering_device/pipeline_cache/save_chunk_size_mb (0.25 in this project, read at every
-#       pipeline made: rendering_device.cpp:8643), so on a driver whose pipelines are 0.4 MB each nearly every one
-#       saves 130 MB and more. The flag is the chunk from the load's beginning until the start has settled.
 
 const SHIPPED: String = "res://data/render/warm_kinds.json"
 const WALK: String = "user://warm_walk.json"
@@ -76,7 +61,7 @@ const WALK: String = "user://warm_walk.json"
 ## and the rooms are not in its sun's shadow passes.
 const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
 const LEAVE_MOST_MS: int = 30000
-const LEAVE_QUIET_MS: int = 10000
+const LEAVE_WAIT_MS: int = 10000
 ## A pass is cold (cold_by()) where no stamp of a pass gone through exists for this device (a first start, a new
 ## driver), or where the engine's shader cache (rendering/shader_compiler/shader_cache/enabled) gained a file during
 ## the set (some shader was compiled from its source: a new Godot, a changed shader). The time a pipeline took is no
@@ -88,6 +73,7 @@ const SHADER_CACHE: String = "user://shader_cache"
 const STAMP: String = "user://warm_up_stamp.json"
 const TEXT_UNREAD: String = "shaders_unread"
 const FEATURES_NEW: String = "features_new"
+const RECIPE: int = 1
 ## Where the engine keeps its pipeline cache (one file a renderer and device: pipelines.*.cache).
 const PIPELINE_CACHE: String = "user://vulkan"
 const PIPELINE_CACHE_SETTING: String = "rendering/rendering_device/pipeline_cache/enable"
@@ -146,11 +132,6 @@ const SPRITE_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sid
 const PALETTE: String = "res://src/runtime/world/shaders/palette.gdshader"
 const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdshader"
 const SENTINEL_FRAMES: int = 120
-## The pipeline cache's chunk on an Intel adapter while a start lasts (default_chunk()): what the round of 2026-10-07
-## ran with. ANV's pipelines are about 0.4 MB each and the cache 135 to 168 MB there.
-const INTEL_CHUNK_MB: float = 64.0
-## The project's setting `--pipeline-cache-chunk` sets for the start.
-const CHUNK_SETTING: String = "rendering/rendering_device/pipeline_cache/save_chunk_size_mb"
 ## How far the camera sees at the first step of Hold.HIDDEN's release; every step doubles it, up to its own.
 const STEP_FAR_FIRST: float = 8.0
 const TRACE_AFTER_FRAMES: int = 120
@@ -172,7 +153,7 @@ enum Pass { BACKGROUND, PLAIN }
 const HOLD_NAMES: Dictionary[String, Hold] = {"blind": Hold.BLIND, "none": Hold.NONE, "hidden": Hold.HIDDEN}
 const PASS_NAMES: Dictionary[String, Pass] = {"background": Pass.BACKGROUND, "plain": Pass.PLAIN}
 
-enum Stage { OFF, PUMP, KICK, MARK, ATTACH, REVEAL, PLAIN, CLEAR, AWAIT_VIEW, HOLD, OPEN, STEP, CLOSE, JUDGE }
+enum Stage { OFF, PUMP, KICK, MARK, ATTACH, REVEAL, PLAIN, CLEAR, AWAIT_VIEW, HOLD, OPEN, STEP, CLOSE, JUDGE, SAVE }
 ## What each stage does in a frame, for the log's line (the longest frame's stage).
 const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the view's first frames",
 	Stage.KICK: "making the materials", Stage.MARK: "waiting for the compiler", Stage.ATTACH: "putting a batch on the stage",
@@ -180,7 +161,7 @@ const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the 
 	Stage.CLEAR: "taking the pass's own view down", Stage.AWAIT_VIEW: "waiting for the load",
 	Stage.HOLD: "the first view's rooms being built", Stage.OPEN: "showing the first view",
 	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown",
-	Stage.JUDGE: "reading the shaders' text"}
+	Stage.JUDGE: "reading the shaders' text", Stage.SAVE: "saving the pipeline cache before the world is shown"}
 const UNDRAWN_HELD: Array[Stage] = [Stage.OPEN, Stage.STEP]
 
 var record_all: bool = false
@@ -200,12 +181,16 @@ var cache_files: Callable = ShaderWarmup.shader_cache_files
 var pipeline_cache_folder: String = PIPELINE_CACHE
 var pipeline_cache_file: String = ""
 var seal: PipelineCacheSeal = PipelineCacheSeal.new()
-var _chunk_before_seal: Variant = null
+var _stamp_owed: bool = false
 ## A stamp exists for this device, matching or not (cold_by()).
 var _stamped: bool = false
 var cache_evidence: Dictionary = {}
 var stamp_stale: bool = false
 var shader_text: Callable = ShaderCatalogue.text_hash
+var shader_hashes: Callable = ShaderCatalogue.kind_hashes
+var _hashes: Dictionary = {}
+var _drawn_ids: Dictionary[String, bool] = {}
+var _stamp_barred: bool = false
 var _text: Array[String] = []
 var _text_task: int = -1
 var _growth: Array[int] = []
@@ -232,13 +217,10 @@ var hold: Hold = Hold.BLIND
 var pass_mode: Pass = Pass.BACKGROUND
 ## `--warm-free-view=early`.
 var free_early: bool = false
-## `--pipeline-cache-chunk`: megabytes, -1 for the project's own.
 var chunk_mb: float = -1.0
 ## `--warm-up=on|off`, "" where the command line says nothing.
 var forced: String = ""
-## What the hold and the chunk are on this adapter where no flag names them (adopt()): modes_default() is by them.
 var hold_default: Hold = Hold.BLIND
-var chunk_default: float = -1.0
 var _adopted: bool = false
 var ladder_path: String = StartLadder.RECORD
 var sentinel_key: String = ""
@@ -361,9 +343,11 @@ var _pass_entered: bool = false
 var _start_watched: bool = false
 var _start_open: bool = false
 var _settled_ms: int = -1
-## The project's own chunk while `--pipeline-cache-chunk` holds another.
-var _chunk_raised: bool = false
-var _chunk_own: Variant = null
+var _chunk_in_play: bool = false
+var _chunk_own: float = -1.0
+var _world_shown: bool = false
+var _after_save: Stage = Stage.AWAIT_VIEW
+var _stamp_saved: bool = false
 var _view_built: bool = false
 var _view_opened: bool = false
 var _hold_started_ms: int = 0
@@ -406,9 +390,9 @@ static func flag_value(arguments: PackedStringArray, name: String) -> String:
 			return argument.trim_prefix("--%s=" % name)
 	return ""
 
-static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.BLIND, chunk_by_default: float = -1.0) -> Dictionary:
+static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.BLIND) -> Dictionary:
 	var said: PackedStringArray = []
-	var modes: Dictionary = {"hold": hold_by_default, "pass": Pass.BACKGROUND, "free_early": false, "chunk_mb": chunk_by_default}
+	var modes: Dictionary = {"hold": hold_by_default, "pass": Pass.BACKGROUND, "free_early": false, "chunk_mb": -1.0}
 	var given: String = flag_value(arguments, "warm-hold")
 	var hold_given: bool = HOLD_NAMES.has(given)
 	if hold_given:
@@ -460,7 +444,7 @@ static func number(value: float) -> String:
 ## Whether every mode is this adapter's default: the log then says nothing of them.
 func modes_default() -> bool:
 	return hold == hold_default and pass_mode == Pass.BACKGROUND and not free_early \
-		and ((chunk_mb <= 0.0 and chunk_default <= 0.0) or is_equal_approx(chunk_mb, chunk_default))
+		and chunk_mb <= 0.0
 
 func graphics_extra() -> Dictionary:
 	var extra: Dictionary = {"cache_check": cache_evidence} if not cache_evidence.is_empty() else {}
@@ -504,27 +488,35 @@ func start_settled(land_idle: bool, now_ms: int = Time.get_ticks_msec()) -> void
 		_start_open = false
 		StartLadder.clean(ladder_path)
 
-# --- The pipeline cache's chunk -----------------------------------------------------------------------------------
-
-## `--pipeline-cache-chunk`: the chunk for the start, from the load's beginning (StartupWatch.begin_warmup()).
 func raise_chunk() -> void:
-	if chunk_mb <= 0.0 or _chunk_raised:
+	if _world_shown:
 		return
-	_chunk_raised = true
-	_chunk_own = ProjectSettings.get_setting(CHUNK_SETTING)
-	ProjectSettings.set_setting(CHUNK_SETTING, chunk_mb)
-	print("Pipeline cache: written every %s MB it grows while this start lasts (the project's: %s MB)." % [
-		number(chunk_mb), str(_chunk_own)])
+	_keep_own_chunk()
+	_chunk_in_play = false
+	var mb: float = chunk_mb if chunk_mb > 0.0 else PipelineCacheSeal.HOLD_MB
+	PipelineCacheSeal.set_chunk(mb)
+	print("Pipeline cache: written every %s MB it grows while this start lasts." % number(mb))
 
-## The project's own chunk back, once the start has settled (StartupWatch.watch_startup()): the engine writes the cache
-## at the next pipeline made that finds it grown by that much, or as the program ends.
 func restore_chunk() -> void:
-	if not _chunk_raised:
+	if _chunk_in_play:
 		return
-	_chunk_raised = false
-	if not seal.running():
-		ProjectSettings.set_setting(CHUNK_SETTING, _chunk_own)
-	print("Pipeline cache: the project's chunk again (%s MB)." % str(_chunk_own))
+	_keep_own_chunk()
+	_chunk_in_play = true
+	if TypedRead.num_of(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)) < PipelineCacheSeal.NEVER_MB:
+		seal.closed_ms = int(seal.clock_ms.call())
+	PipelineCacheSeal.set_chunk(PipelineCacheSeal.NEVER_MB)
+	print("Pipeline cache: not written in play; once at the quit, if it grew.")
+
+func release_chunk() -> void:
+	if _chunk_own < 0.0:
+		return
+	PipelineCacheSeal.set_chunk(_chunk_own)
+	_chunk_own = -1.0
+	_chunk_in_play = false
+
+func _keep_own_chunk() -> void:
+	if _chunk_own < 0.0:
+		_chunk_own = TypedRead.num_of(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING))
 
 ## Whether the warm-up runs by default on this renderer and this adapter: on Mobile and Forward+, on every adapter,
 ## Intel's too since 2026-10-09 (the header). `vendor` and `adapter` stay in the signature for the callers and the
@@ -538,14 +530,6 @@ static func default_on(method: String, vendor: String, adapter: String) -> bool:
 static func default_hold(method: String, vendor: String, adapter: String) -> Hold:
 	return Hold.HIDDEN if method in ["mobile", "forward_plus"] and is_intel(vendor, adapter) else Hold.BLIND
 
-## The pipeline cache's chunk for the start where `--pipeline-cache-chunk` does not say: INTEL_CHUNK_MB on an Intel
-## adapter, with the warm-up or without it; -1, the project's own, elsewhere (no other card was measured with it, and
-## on the NVIDIA card the cache is a few MB).
-static func default_chunk(method: String, vendor: String, adapter: String) -> float:
-	return INTEL_CHUNK_MB if method in ["mobile", "forward_plus"] and is_intel(vendor, adapter) else -1.0
-
-## Takes this machine's adapter for the defaults of the hold and the chunk, once, before the chunk is raised and the
-## pass begun (StartupWatch.begin_warmup()). Not headless nor on Compatibility, where there is no device to ask.
 func adopt_device() -> void:
 	if _adopted or DisplayServer.get_name() == "headless" or RenderPath.srgb_output():
 		return
@@ -553,18 +537,16 @@ func adopt_device() -> void:
 		_read_device()
 	adopt(str(device_facts.get("method", "")), str(device_facts.get("vendor", "")), str(device_facts.get("adapter", "")), OS.get_cmdline_user_args())
 
-## The same for an adapter given by hand: its defaults, and over them what `arguments` say (modes_by()).
 func adopt(method: String, vendor: String, adapter: String, arguments: PackedStringArray) -> void:
 	_adopted = true
 	hold_default = default_hold(method, vendor, adapter)
-	chunk_default = default_chunk(method, vendor, adapter)
-	var modes: Dictionary = modes_by(arguments, hold_default, chunk_default)
+	var modes: Dictionary = modes_by(arguments, hold_default)
 	hold = modes["hold"]
 	pass_mode = modes["pass"]
 	chunk_mb = modes["chunk_mb"]
-	if hold_default != Hold.BLIND or chunk_default > 0.0:
-		print("Shader warm-up: on this adapter (%s, %s) the default is hold=%s%s; in force: %s." % [vendor, adapter,
-			HOLD_NAMES.find_key(hold_default), " chunk=%s" % number(chunk_default) if chunk_default > 0.0 else "", flags()])
+	if hold_default != Hold.BLIND:
+		print("Shader warm-up: on this adapter (%s, %s) the default is hold=%s; in force: %s." % [vendor, adapter,
+			HOLD_NAMES.find_key(hold_default), flags()])
 
 static func is_intel(vendor: String, adapter: String) -> bool:
 	return vendor.to_lower().contains("intel") or adapter.to_lower().contains("intel")
@@ -607,8 +589,7 @@ func _exit_tree() -> void:
 	_growth_task = -1
 	if seal.running():
 		seal.step = PipelineCacheSeal.Step.IDLE
-		_end_seal_chunk()
-	restore_chunk()
+	release_chunk()
 	StartLadder.closed(ladder_path)
 	if _wait != null:
 		_wait.finish()
@@ -1032,6 +1013,7 @@ func begin(force: bool = false) -> void:
 	_queue = parts[0]
 	dropped = int(parts[1])
 	total = _queue.size()
+	_drawn_ids.clear()
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick))
 	if pass_mode == Pass.PLAIN:
@@ -1059,9 +1041,14 @@ func begin(force: bool = false) -> void:
 
 func _read_text() -> void:
 	var into: Array[String] = []
+	var hashes: Dictionary = {}
 	var read: Callable = shader_text
+	var read_each: Callable = shader_hashes
 	_text = into
-	_text_task = Workers.start(func() -> void: into.append(str(read.call())), null, true, "the shaders' text")
+	_hashes = hashes
+	_text_task = Workers.start(func() -> void:
+		into.append(str(read.call()))
+		hashes.merge(TypedRead.dict_of(read_each.call())), null, true, "the shaders' text")
 
 func _text_known() -> bool:
 	if _text_task < 0:
@@ -1079,7 +1066,7 @@ func _judge() -> void:
 	var warm: bool = warm_by(_saved, _observed, cache_evidence)
 	var reason: String = TypedRead.text(cache_evidence, "reason")
 	var note_reason: String = stamp_reason(_noted, _observed) if not warm and not _noted.is_empty() else "none"
-	if TEXT_UNREAD in [reason, note_reason] and _text_task >= 0 and pass_mode == Pass.BACKGROUND:
+	if pass_mode == Pass.BACKGROUND and _text_task >= 0 and (TEXT_UNREAD in [reason, note_reason] or not warm and _saved.has("proven")):
 		stage = Stage.JUDGE
 		return
 	report_shader("verdict", "reason=%s note=%s" % [reason, note_reason])
@@ -1089,19 +1076,67 @@ func _judge() -> void:
 		_begin_warm()
 		return
 	stage = Stage.PUMP
-	if note_reason == "match" and pass_mode == Pass.BACKGROUND:
-		_resume()
-	elif not note_reason in ["match", "none"]:
+	if not note_reason in ["match", "none"]:
 		pass_note.drop()
+		var fresh := WarmNote.new()
+		fresh.path = pass_note.path
+		pass_note = fresh
+	if pass_mode != Pass.BACKGROUND:
+		return
+	var proven: Dictionary[String, bool] = _proven_by_stamp()
+	if note_reason == "match":
+		for id: String in TypedRead.strings(_noted, "sealed"):
+			proven[id] = true
+	if not proven.is_empty():
+		_resume(proven)
 
-func _resume() -> void:
-	var sealed: Dictionary[String, bool] = {}
-	for id: String in TypedRead.strings(_noted, "sealed"):
-		sealed[id] = true
+static func reusable(saved: Dictionary, now: Dictionary) -> bool:
+	var then: PackedStringArray = TypedRead.strings(saved, "features")
+	var here: PackedStringArray = TypedRead.strings(now, "features")
+	for group: String in FeatureGroups.GROUPS:
+		if (group in then) != (group in here):
+			return false
+	var rebased: Dictionary = saved.duplicate()
+	for key: String in ["build", "shaders", "features"]:
+		rebased[key] = now.get(key)
+	return warm_by(rebased, now)
+
+func _hash_of(id: String) -> String:
+	var material: String = id.get_slice("#", 0)
+	return TypedRead.text(_hashes, material if material.begins_with("res://") else "")
+
+func _proven_by_stamp() -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	if not reusable(_saved, _observed):
+		return found
+	var saved: Dictionary = TypedRead.dict(_saved, "proven")
+	for id: String in saved:
+		if not _hash_of(id).is_empty() and str(saved[id]) == _hash_of(id):
+			found[id] = true
+	return found
+
+func _add_proven() -> void:
+	if sentinel_key.is_empty() or _saved.is_empty() or view_words() != str(_observed.get("view", "")):
+		return
+	var stamp: Dictionary = _saved.duplicate()
+	stamp["recipe"] = RECIPE
+	stamp["proven"] = _proven_now()
+	write_stamp(stamp_path, sentinel_key, stamp)
+
+func _proven_now() -> Dictionary:
+	var found: Dictionary = {}
+	for id: String in _proven_by_stamp():
+		found[id] = _hash_of(id)
+	for id: String in _drawn_ids:
+		if not _hash_of(id).is_empty():
+			found[id] = _hash_of(id)
+	return found
+
+func _resume(proven: Dictionary[String, bool]) -> void:
 	var rest: Array[Dictionary] = []
 	for kind: Dictionary in _queue:
 		var id: String = kind_id(kind)
-		if sealed.has(id):
+		if proven.has(id):
 			_trusted[id] = true
 			_later.append(kind)
 		else:
@@ -1115,7 +1150,7 @@ func _resume() -> void:
 	var trusted_materials: Array[String] = materials_of(_later, needs)
 	_kick = materials_of(_queue, needs)
 	_kick.append_array(unlisted(_kick + trusted_materials))
-	print("Shader warm-up: the last start was cut short; %d of its kinds are noted as compiled and saved and come after the view, %d are held for." % [
+	print("Shader warm-up: %d kinds were compiled here before and are unchanged, and come after the view; %d are held for." % [
 		_later.size(), _queue.size()])
 
 func _begin_warm() -> void:
@@ -1259,13 +1294,15 @@ func _free_view() -> void:
 ## Whether the load should wait before it opens the view: the set is still being compiled, or (Hold.HIDDEN) the
 ## pass's own view is still being taken down.
 func holding_load() -> bool:
-	return stage != Stage.OFF and (not set_done or stage == Stage.CLEAR)
+	return stage != Stage.OFF and (not set_done or stage in [Stage.CLEAR, Stage.SAVE])
 
 func view_opening(viewport: Viewport, device: bool = RenderingServer.get_rendering_device() != null) -> void:
 	report_shader("view_open", "stage=%s cold=%s" % [Stage.keys()[stage], cold])
 	_view_opened = true
 	if not begun and stage == Stage.OFF and device:
 		play.start()
+	if stage != Stage.AWAIT_VIEW or viewport == null or not holds_first_view():
+		restore_chunk()
 	if stage != Stage.AWAIT_VIEW:
 		return
 	if holds_first_view() and viewport != null:
@@ -1348,6 +1385,8 @@ func _let_go() -> void:
 		RenderingServer.frame_pre_draw.disconnect(_mask)
 
 func _released() -> void:
+	_world_shown = true
+	restore_chunk()
 	if _released_frames >= 0:
 		return
 	_released_frames = 0
@@ -1394,6 +1433,9 @@ func _say_step(word: String, far: float, frame_ms: float) -> void:
 	step_lines.append("WARM step %s far=%s objects=%d draw_calls=%d primitives=%d frame_ms=%.0f t=%d all=%d" % [word, number(far),
 		seen[0], seen[1], seen[2], frame_ms, Time.get_ticks_msec() - _started_ms, pipelines_all()])
 	say_now(step_lines[step_lines.size() - 1])
+
+func left_for_later() -> Array[Dictionary]:
+	return _later.duplicate()
 
 func progress() -> Dictionary:
 	var waiting: bool = stage in [Stage.MARK, Stage.HOLD, Stage.OPEN, Stage.STEP]
@@ -1446,6 +1488,7 @@ func _count_drawn() -> bool:
 		var kind: Dictionary = piece.get_meta(&"warm_kind")
 		_note_shown(kind)
 		_shown_ids.append(kind_id(kind))
+		_drawn_ids[kind_id(kind)] = true
 		shown += 1
 	return WarmMaterials.unfade(_unfade)
 
@@ -1632,6 +1675,15 @@ func _advance(frame_ms: float) -> void:
 				_free_view()
 			elif _wait_frames >= 6:
 				stage = Stage.AWAIT_VIEW
+		Stage.SAVE:
+			if not seal.running():
+				_piece = ""
+				_wait_frames = 0
+				if _view_opened:
+					_released()
+					stage = Stage.CLOSE
+				else:
+					stage = _after_save
 		Stage.AWAIT_VIEW:
 			pass
 		Stage.HOLD:
@@ -1776,10 +1828,15 @@ func _end_set() -> void:
 	if _view_opened:
 		_released()
 		stage = Stage.CLOSE
-	elif hold == Hold.HIDDEN and _view != null:
-		stage = Stage.CLEAR
-	else:
-		stage = Stage.AWAIT_VIEW
+		return
+	stage = Stage.CLEAR if hold == Hold.HIDDEN and _view != null else Stage.AWAIT_VIEW
+	if not capped and not let_in_pressed and shown > 0 and pipeline_cache_state(cache_file()) != "off":
+		_after_save = stage
+		stage = Stage.SAVE
+		_piece = "the pipeline cache's save"
+		seal.proves = true
+		restore_chunk()
+		_begin_seal()
 
 func _close() -> void:
 	_building = true
@@ -1800,75 +1857,84 @@ func _close() -> void:
 	if features_compiled.is_valid():
 		features_compiled.call(feature_groups)
 	stage = Stage.OFF
-	if not capped and not sentinel_key.is_empty():
-		_begin_seal()
+	if warm_start and not stamp_stale and not capped and not _saved.has("proven"):
+		_add_proven()
+	if not capped and not sentinel_key.is_empty() and _stamps_anew() and not _stamp_saved:
+		_stamp_owed = true
+		if pipeline_cache_state(cache_file()) == "off":
+			_stamp_owed = false
+			_stamp_through()
 	print(summary())
 
 func cache_file() -> String:
 	return pipeline_cache_file if not pipeline_cache_file.is_empty() else PipelineCacheSeal.file_of(pipeline_cache_folder)
 
 func _begin_seal() -> void:
-	if pipeline_cache_state(cache_file()) == "off":
-		if _stamps_anew():
-			_stamp_through()
-		return
-	_save_cache()
+	seal.begin(cache_file())
 
 func _stamp_through() -> bool:
 	if view_words() == str(_observed.get("view", "")):
-		write_stamp(stamp_path, sentinel_key, stamp_now())
+		var stamp: Dictionary = stamp_now()
+		stamp["proven"] = _proven_now()
+		write_stamp(stamp_path, sentinel_key, stamp)
 		return true
 	remove_stamp(stamp_path, sentinel_key)
 	return false
 
 func _stamps_anew() -> bool:
-	return not warm_start or stamp_stale
-
-func _save_cache() -> void:
-	_chunk_before_seal = ProjectSettings.get_setting(CHUNK_SETTING)
-	ProjectSettings.set_setting(CHUNK_SETTING, PipelineCacheSeal.CHUNK_MB)
-	seal.begin(cache_file())
+	return (not warm_start or stamp_stale) and not _stamp_barred
 
 func leaving() -> bool:
 	return _leaving_since_ms >= 0
 
 func keeps_compiled() -> bool:
+	if not is_inside_tree():
+		return false
 	var now: int = clock_ms.call()
 	if not leaving():
-		if stage == Stage.OFF and not seal.running():
-			return false
-		if warm_start and not _tail_compiled():
+		if _trusting():
+			_tail_compiled()
+		var compiling: bool = stage != Stage.OFF and not warm_start
+		if not (compiling or seal.running() or _stamp_owed or seal.grew()):
 			return false
 		if pipeline_cache_state(cache_file()) == "off":
 			return false
 		_leaving_since_ms = now
-		if seal.running():
-			_end_seal_chunk()
-		seal.in_flight_ms = 0
-		seal.quiet_ms = LEAVE_QUIET_MS
 		seal.proves = true
-		_save_cache()
-	return seal.running() and now - _leaving_since_ms <= LEAVE_MOST_MS
-
-func _end_seal_chunk() -> void:
-	ProjectSettings.set_setting(CHUNK_SETTING, chunk_mb if _chunk_raised else (_chunk_own if _chunk_own != null else _chunk_before_seal))
+		if not seal.running():
+			_begin_seal()
+		seal.in_flight_ms = 0
+	if not seal.running():
+		return false
+	var waited: int = now - _leaving_since_ms
+	if waited <= LEAVE_WAIT_MS or seal.writing() and waited <= LEAVE_MOST_MS:
+		return true
+	print("Pipeline cache: no whole write seen %d s after the quit was asked, not counted as saved; no stamp." % (waited / 1000))
+	seal.step = PipelineCacheSeal.Step.IDLE
+	return false
 
 func _tick_seal() -> void:
 	if not seal.tick():
 		return
-	_end_seal_chunk()
-	if leaving():
+	var held: bool = stage == Stage.SAVE
+	if leaving() and stage != Stage.OFF and not held:
 		print("Shader warm-up: cut short by the quit after %d of %d kinds; the pipeline cache holds %.1f MB of them for the next start." % [
 			shown, total, maxi(seal.bytes, 0) / 1048576.0])
 		if seal.proven() and _notes():
 			pass_note.seal(_note_fields(), seal.bytes, cache_files)
 		return
 	if seal.bytes < 0:
-		print("Shader warm-up: no pipeline cache was saved after the pass; no stamp, the next start holds the world.")
+		print("Pipeline cache: no whole write seen after the ask, not counted as saved%s." % ("; no stamp" if held or _stamp_owed else ""))
 		return
-	if not _stamps_anew() and seal.bytes >= TypedRead.int_of(_saved, "pipeline_cache_bytes", -1):
-		print("Shader warm-up: nothing was compiled from its source; the stamp stays as it was.")
+	var stamps: bool = not capped and (_stamp_owed or held and _later.is_empty() and _stamps_anew() and not sentinel_key.is_empty())
+	if not stamps:
+		if held and seal.proven() and _notes():
+			pass_note.seal(_note_fields(), seal.bytes, cache_files)
+		print("Pipeline cache: %s, %.1f MB." % ["nothing new since the last save" if seal.queued == PipelineCacheSeal.Queued.NONE else "saved",
+			seal.bytes / 1048576.0])
 		return
+	_stamp_owed = false
+	_stamp_saved = true
 	var stamped: bool = _stamp_through()
 	pass_note.drop()
 	print("Shader warm-up: the pipeline cache is saved with the pass's pipelines (%.1f MB); %s." % [seal.bytes / 1048576.0,
@@ -1886,6 +1952,8 @@ func _begin_tail() -> void:
 	_bind_ms = SLOW_MS
 	_show = 1
 	_step = 2
+	if resumed and not let_in_pressed:
+		_cache_files0 = int(cache_files.call())
 	_tail_started_ms = Time.get_ticks_msec()
 	_tail_pipelines0 = pipelines_all()
 	_wait_frames = 0
@@ -1903,7 +1971,7 @@ func unlisted(kicked: Array[String]) -> Array[String]:
 	return found
 
 func _end_tail() -> void:
-	if warm_start:
+	if _trusting():
 		_tail_compiled()
 	tail_ms = Time.get_ticks_msec() - _tail_started_ms
 	tail_pipelines = pipelines_all() - _tail_pipelines0
@@ -1919,7 +1987,7 @@ func _tail_compiled() -> bool:
 	return stamp_stale
 
 func _watch_growth() -> void:
-	if not warm_start or stamp_stale:
+	if not _trusting() or stamp_stale:
 		return
 	if _growth_task >= 0:
 		if not Workers.is_done(_growth_task):
@@ -1938,9 +2006,15 @@ func _judge_growth(files: int) -> void:
 	if not cold_by(true, _cache_files0, files):
 		return
 	stamp_stale = true
-	_kept_features = []
 	remove_stamp(stamp_path, sentinel_key)
 	pass_note.drop()
+	if not warm_start:
+		_stamp_barred = true
+		_stamp_owed = false
+		print("Shader warm-up: a kind counted as compiled here before was compiled after the view; no stamp is written and the next start holds the world.")
+		return
+	_stamp_owed = true
+	_kept_features = []
 	print("Shader warm-up: the stamp said warm but a shader was compiled in the tail; the stamp is deleted, and a true one is written once the pass is through.")
 
 ## Whether the pass is over, its tail included, or not running (before begin() too: begin() is called as the load
@@ -1958,6 +2032,8 @@ func let_in() -> void:
 	if not offers_let_in():
 		return
 	let_in_pressed = true
+	if stage == Stage.SAVE and seal.step == PipelineCacheSeal.Step.WAIT:
+		seal.step = PipelineCacheSeal.Step.IDLE
 	if _wait != null:
 		_wait.finish()
 	if not set_done:
@@ -1986,7 +2062,7 @@ func stamp_now() -> Dictionary:
 	return {"engine": str(Engine.get_version_info().get("hash", "")), "build": build, "device": sentinel_key,
 		"view": view_words(), "shader_cache_files": cache_files.call(), "pipeline_cache": pipeline_cache_state(cache_file()),
 		"pipeline_cache_bytes": int(PipelineCacheSeal.state_of(cache_file())[0]), "kinds": total,
-		"shaders": _text_hash(), "features": _features_warmed()}
+		"shaders": _text_hash(), "features": _features_warmed(), "recipe": RECIPE}
 
 func view_words() -> String:
 	var root: Viewport = get_tree().root if is_inside_tree() else null
@@ -2021,6 +2097,8 @@ static func stamp_reason(saved: Dictionary, now: Dictionary) -> String:
 			return key + "_changed"
 		if key != "view" and str(saved[key]).is_empty():
 			return key + "_missing"
+	if TypedRead.int_of(saved, "recipe", 1) != TypedRead.int_of(now, "recipe", 1):
+		return "recipe_changed"
 	var files_then: int = TypedRead.int_of(saved, "shader_cache_files", -1)
 	var files_now: int = TypedRead.int_of(now, "shader_cache_files", -1)
 	if files_then >= 0 and files_now < files_then:
@@ -2094,7 +2172,7 @@ func summary() -> String:
 	if warm_start:
 		said += "; proven warm by its stamp, nothing held"
 	if resumed:
-		said += "; went on where the last start was cut short, %d kinds not held for" % _trusted.size()
+		said += "; %d kinds not held for, compiled before and unchanged" % _trusted.size()
 	if tail_done:
 		said += "; after LET ME IN, or on a warm or resumed start, %d kinds in play: %d pipelines in %.1f s" % [tail_kinds,
 			tail_pipelines, tail_ms / 1000.0]
