@@ -8584,6 +8584,24 @@
    "state": "settled"
   },
   {
+   "id": "minimap.entrance",
+   "sees": "which space fronts have an entrance arrow on the minimap when discovery and zoom allow it",
+   "stage": "runtime view",
+   "owner": "src/runtime/map/place_labels.gd:entrances",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/minimap_source.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/place_labels_smoke.gd"
+   ],
+   "drawn_check": "tests/place_labels_smoke.gd checks the arrow list includes the cave entrance and excludes a valley front whose compass direction leads to another outside room",
+   "ticket": "MAPEDIT.1566",
+   "state": "settled"
+  },
+  {
    "id": "minimap.cell",
    "sees": "where a room stands on the minimap, which rooms share a cell, the exits and lines between rooms, the mapper's texts, lines and arrows, the names and group marks drawn there",
    "stage": "runtime view",
