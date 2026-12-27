@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1568.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Related evidence · 27 December 2026
+
+FEAT.763 matched the lane heights. Recheck the separate north and vertical exits. FIX.1990 covers stretched-room arrivals.

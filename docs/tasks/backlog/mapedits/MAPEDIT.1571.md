@@ -126,3 +126,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1571.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Related evidence · 27 December 2026
+
+8007 explicitly describes upper floors above the plaza, leaving the central fountain open. Check the precise footprints of both guilds against the routes. Their exact positions are inferred.

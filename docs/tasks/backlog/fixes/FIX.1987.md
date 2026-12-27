@@ -12,42 +12,105 @@ requests: ["673792d82288292ecf49328dd7b865e8"]
 ---
 
 # FIX.1987 — Forlond wall textures break at distance on Lhun Street
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Forlond wall textures break at distance on Lhun Street.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Covers
+
+### Lhun Street (104477)
+
+> This elven wall textures are broken from this distance, but if you come closer, they get fixed
+
+673792d82288292ecf49328dd7b865e8 · <keep>/finds/request-pictures/673792d82288292ecf49328dd7b865e8.webp
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "104477",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "104477"
+  },
+  "created_at": "2026-12-27T00:03:50Z",
+  "description": "This elven wall textures are broken from this distance, but if you come closer, they get fixed",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 133062,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 39.7,
+      "looking_down_degrees": 14.3,
+      "position": [
+        -29.02,
+        5.9,
+        671.68
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "673792d82288292ecf49328dd7b865e8",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          25,
+          -76
+        ],
+        "frame": "space:the-grey-havens",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-grey-havens",
+        "position": [
+          25,
+          -76,
+          0
+        ]
+      },
+      "key": "mume:16338703",
+      "map_id": "104477",
+      "mmapper_cell": [
+        25,
+        -76,
+        0
+      ],
+      "name": "Lhun Street"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:03:57.420Z"
+  }
+}
+```
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Compare the same façade near and far at 104477. Preserve surface continuity across detail transitions.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Replay the captured view and the return approach on the candidate build. Record the build and matched views.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Request link 2026-12-27
-
-## Covers rooms: Lhun Street (104477) · 673792d82288292ecf49328dd7b865e8 > This elven wall textures are broken from this distance, but if you come closer, they get fixed <keep>/finds/request-pictures/673792d82288292ecf49328dd7b865e8.webp ## Acceptance Compare the same façade near and far at 104477. Preserve surface continuity across detail transitions.
+Filed from the 27 December reports. No runtime verification yet.

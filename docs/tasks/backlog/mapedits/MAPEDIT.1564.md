@@ -129,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1564.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Related evidence · 27 December 2026
+
+FIX.1988 tracks the floating span separately from this replacement.

@@ -12,42 +12,107 @@ requests: ["7ce5530fcd23d95c6e6e378feaa2d511"]
 ---
 
 # FIX.1992 — Rivendell northern entrance has an opening in the building shell
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Rivendell northern entrance has an opening in the building shell.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Covers
+
+### Northern Entrance of the Last Homely Home (105225)
+
+> There is a hole in the building
+
+7ce5530fcd23d95c6e6e378feaa2d511 · <keep>/finds/request-pictures/7ce5530fcd23d95c6e6e378feaa2d511.webp
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "105225",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "105225"
+  },
+  "created_at": "2026-12-27T00:22:11Z",
+  "description": "There is a hole in the building",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 239934,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 160.7,
+      "looking_down_degrees": 36.7,
+      "position": [
+        5875.45,
+        33.52,
+        -265.6
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "7ce5530fcd23d95c6e6e378feaa2d511",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          398.5,
+          -4
+        ],
+        "frame": "space:northern-entrance-of-the-last-homely-home",
+        "size": [
+          2,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:rivendell-2",
+        "position": [
+          394,
+          -21,
+          0
+        ]
+      },
+      "key": "mume:14834",
+      "map_id": "105225",
+      "mmapper_cell": [
+        398,
+        -4,
+        0
+      ],
+      "name": "Northern Entrance of the Last Homely Home"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:22:18.085Z"
+  }
+}
+```
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Inspect 105225 on approach and return. Close the unintended hole while preserving the south entrance and the stair. Check FIX.1729 separately.
+
+MAPEDIT.1570 covers the main house entrance shown from the same room.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Replay the captured view and the return approach on the candidate build. Record the build and matched views.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Request link 2026-12-27
-
-## Covers rooms: Northern Entrance of the Last Homely Home (105225) · 7ce5530fcd23d95c6e6e378feaa2d511 > There is a hole in the building <keep>/finds/request-pictures/7ce5530fcd23d95c6e6e378feaa2d511.webp ## Acceptance Inspect 105225 on approach and return. Close the unintended hole while preserving the south entrance and the stair. Check FIX.1729 separately.
+Filed from the 27 December reports. No runtime verification yet.

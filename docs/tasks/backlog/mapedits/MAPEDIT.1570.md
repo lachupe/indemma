@@ -125,3 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1570.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Related evidence · 27 December 2026
+
+Check together with the shell gap in FIX.1992 and the route in MAPEDIT.1569.

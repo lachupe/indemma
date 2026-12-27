@@ -12,42 +12,115 @@ requests: ["ffba2092f042eb607751c985b801a8b6"]
 ---
 
 # FIX.1990 — Shared arrivals in long rooms and a direct crossing in Rivendell courtyard 114373
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Shared arrivals in long rooms and a direct crossing in Rivendell courtyard 114373.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Covers
+
+### The Courtyard (114373)
+
+> center of this room should be more south. Player should not go like A letter when traversing from west to east
+
+ffba2092f042eb607751c985b801a8b6 · <keep>/finds/request-pictures/ffba2092f042eb607751c985b801a8b6.webp
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "114373",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "114373"
+  },
+  "created_at": "2026-12-27T00:17:47Z",
+  "description": "center of this room should be more south. Player should not go like A letter when traversing from west to east",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 216548,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 3.8,
+      "looking_down_degrees": 46.7,
+      "position": [
+        5841.77,
+        27.06,
+        -110.56
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "ffba2092f042eb607751c985b801a8b6",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          391.25,
+          -26
+        ],
+        "frame": "space:rivendell-2",
+        "size": [
+          0.5,
+          3
+        ],
+        "storey": -2
+      },
+      "display": {
+        "frame": "space:rivendell-2",
+        "position": [
+          391,
+          -26,
+          -2
+        ]
+      },
+      "key": "mume:15866573",
+      "map_id": "114373",
+      "mmapper_cell": [
+        395,
+        -25,
+        0
+      ],
+      "name": "The Courtyard"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:18:00.765Z"
+  }
+}
+```
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Check both directions at 114373. Move the walking point south toward the direct line while keeping it on walkable ground. Also check Rivendell and Moria north–south stretches by entering from opposite ends. Prefer compact rooms with connector roads. Retained long rooms should converge on the same safe standing area along their long axis. Preserve separate door crossings and avoid forcing everyone to the geometric centre.
 
-## Validation
+User in chat, 27 December 2026
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+> I am not a fan of huge long rooms. Not in moria, not in rivendell.
+> They are confusing. It is better to use this connector roads.
+> Well, we can keep them, but then the person entering from south and from the north should still land in about the same spot. If the room is stretched N to S.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+114373 is half a cell wide and three cells long. Its centre sits one cell north of both 8039 and 114372. Walk both ways, check the approach to the temple and preserve upper supports. Compare arrivals from opposite ends of 101335 and Moria’s Dark Road 34361. See <storage>/topics/feat-633/intake-1227/arrivals.md.
+
+## Validation
+
+Replay the captured view and the return approach on the candidate build. Record the build and matched views.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Request link 2026-12-27
-
-## Covers rooms: The Courtyard (114373) · ffba2092f042eb607751c985b801a8b6 > center of this room should be more south. Player should not go like A letter when traversing from west to east <keep>/finds/request-pictures/ffba2092f042eb607751c985b801a8b6.webp ## Acceptance Check both directions at 114373. Move the walking point south toward the direct line while keeping it on walkable ground. Also check Rivendell and Moria north–south stretches by entering from opposite ends. Prefer compact rooms with connector roads. Retained long rooms should converge on the same safe standing area along their long axis. Preserve separate door crossings and avoid forcing everyone to the geometric centre. User in chat, 27 December 2026 > I am not a fan of huge long rooms. Not in moria, not in rivendell. > They are confusing. It is better to use this connector roads. > Well, we can keep them, but then the person entering from south and from the north should still land in about the same spot. If the room is stretched N to S.
+Filed from the 27 December reports. No runtime verification yet.

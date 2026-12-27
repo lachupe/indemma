@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1566.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Related evidence · 27 December 2026
+
+Carries the exterior view from MAPEDIT.1367. Preserve its valley and bridge checks alongside the High Moors and seek behaviour. FIX.1995 tracks the full-size Bruinen crossing.

@@ -12,42 +12,189 @@ requests: ["200f2cfabd452897a4d94eda4211ecd9", "640ce74567a73f2df7a863bfb1918d5f
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Ingrove house panels show old surfaces and gaps.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Covers
+
+### Humble Home (9547)
+
+> And this house inside - uses old wall kit?
+
+200f2cfabd452897a4d94eda4211ecd9 · <keep>/finds/request-pictures/200f2cfabd452897a4d94eda4211ecd9.webp
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "9547",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "9547"
+  },
+  "created_at": "2026-12-27T00:27:10Z",
+  "description": "And this house inside - uses old wall kit?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 192346,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 85.5,
+      "looking_down_degrees": 24.6,
+      "position": [
+        7565.26,
+        10.7,
+        610.49
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "200f2cfabd452897a4d94eda4211ecd9",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          501,
+          -73
+        ],
+        "frame": "space:humble-home",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "space:humble-home",
+        "position": [
+          501,
+          -73,
+          -1
+        ]
+      },
+      "key": "mume:8488284",
+      "map_id": "9547",
+      "mmapper_cell": [
+        501,
+        -73,
+        -1
+      ],
+      "name": "Humble Home"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:27:17.006Z"
+  }
+}
+```
+
+### Homestead Road (9569)
+
+> Broken wall kit, with holes.
+
+640ce74567a73f2df7a863bfb1918d5f · <keep>/finds/request-pictures/640ce74567a73f2df7a863bfb1918d5f.webp
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "9569",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "9569"
+  },
+  "created_at": "2026-12-27T00:30:46Z",
+  "description": "Broken wall kit, with holes.",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 167854,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 255.4,
+      "looking_down_degrees": -2,
+      "position": [
+        7856,
+        1.55,
+        464
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "640ce74567a73f2df7a863bfb1918d5f",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          517,
+          -64
+        ],
+        "frame": "space:homestead-road",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:homestead-road",
+        "position": [
+          517,
+          -64,
+          0
+        ]
+      },
+      "key": "mume:13718106",
+      "map_id": "9569",
+      "mmapper_cell": [
+        517,
+        -64,
+        0
+      ],
+      "name": "Homestead Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:30:52.607Z"
+  }
+}
+```
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Replay the captured view and the return approach on the candidate build. Record the build and matched views.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Request link 2026-12-27
-
-## Covers rooms: Humble Home (9547) · 200f2cfabd452897a4d94eda4211ecd9 > And this house inside - uses old wall kit? <keep>/finds/request-pictures/200f2cfabd452897a4d94eda4211ecd9.webp rooms: Homestead Road (9569) · 640ce74567a73f2df7a863bfb1918d5f > Broken wall kit, with holes. <keep>/finds/request-pictures/640ce74567a73f2df7a863bfb1918d5f.webp ## Acceptance Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows.
+Filed from the 27 December reports. No runtime verification yet.
