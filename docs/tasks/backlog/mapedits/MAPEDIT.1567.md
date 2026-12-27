@@ -153,3 +153,7 @@ Terrain-first visual HOLD at 120618dd9b. 170 focused Python tests and two static
 ## Note 2026-12-27
 
 User steering 27 December — Keep working on it, and likely skip a release. I will let you know. Just keep pushing. Continue the terrain and architecture trial on its branch. Defer release handoff pending user direction.
+
+## Note 2026-12-27
+
+Pushed ab74965ed7, under test, no release. Trial 4eac3ef5ad saved 13/13 on Arch after the earlier LOD crash. New terrain, old overlay, both falls missing. Follow-up swaps both hand waterfall rows in a trial copy, unchanged other overlay values. buildings_smoke flagged 1.32 m at 123231. Existing main low walls independently confirmed for 123230 and 123231. A synthetic CITY pair reproduces sky roofed but indoor false, and both become indoor with the interior readings.
