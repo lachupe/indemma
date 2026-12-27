@@ -8,11 +8,12 @@ renamed_from: []
 owner: "Map edits: rock overhang 111518, Animal Pen 8343"
 request_id: "7f36a6f490f92594eb09b1fed1530bf2"
 requested_at: "2026-11-17T20:20:08Z"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "6403b04e-c62a-49a2-ae8c-4093629084d1", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedit orphans", "Mapedits"]
 stage: "in-progress"
 branch: "claude/mapedit-rock-1227-6ebb1b"
 worktree: "dreamy-mclean-8271e7"
 assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:24:31Z"}
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "6403b04e-c62a-49a2-ae8c-4093629084d1", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedit orphans", "Mapedits"]
+review: {"reviewer": "indemma-reviewer-a3ae2d44", "model": "opus", "day": "2026-12-27", "sha": "2d566aa76cb0", "verdict": "land", "check": ["test_height_grid.py"], "remaining": "after the bake: level floor, fence with gate on the north, pictures", "source": "side-session notes: review-1342-941-813.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
 ---
 
 # MAPEDIT.941 — make this rooms floor more even and if possible, as description suggests "enclosed ingranite"
@@ -95,3 +96,15 @@ A cause outside the map data is filed as FIX.1372 (What a reading says about a s
 ## 2026-12-27
 
 Released: waits on FIX.1372 (a reading's side kind does not reach the pieces; too wide for one rule without the user's look, 2026-12-24) and on the land solve for an even floor.
+
+## Independent review 2026-12-27 · 2d566aa76cb0 · indemma-reviewer-a3ae2d44
+
+- reviewer: indemma-reviewer-a3ae2d44
+- model: opus
+- day: 2026-12-27
+- sha: 2d566aa76cb0
+- verdict: land
+- check: test_height_grid.py
+- remaining: after the bake: level floor, fence with gate on the north, pictures
+- source: side-session notes: review-1342-941-813.md
+- recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
