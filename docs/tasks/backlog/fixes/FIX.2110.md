@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+tests/terrain_smoke.gd:1148 in check_mask_cells(): 'Out of bounds get index 0 (on base: PackedByteArray)'; terrain._mask_base was empty. Once on fix/hand-records-1227 @ fee30017eb (arch rented/results/fix-hand-records-1227-1227-190548-1388815), passed alone on the same commit and on the commit before. Likely the test does not wait for the mask; not proven. The branch changed no terrain code. Bugfixing (aa55e664) knows.
