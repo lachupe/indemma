@@ -55,6 +55,7 @@ const OWNERS: Dictionary[String, String] = {
 	"audio_player": "res://src/runtime/audio/sound_engine.gd",
 	"audio_server": "res://src/runtime/audio/sound_engine.gd",
 	"discovery_reach": "res://src/runtime/profile/discovery_policy.gd",
+	"discovery_swap": "res://src/runtime/profile/discovery_policy.gd",
 	"round_mesh_new": "res://src/runtime/render/shape_library.gd",
 }
 const COUNTED_DIRS: Dictionary[String, Array] = {
@@ -85,7 +86,8 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 	"session_time": ["res://src/runtime/session/"],
 	"hud_colour_literal": ["res://src/runtime/hud/"], "hud_colour_const": ["res://src/runtime/hud/"],
 }
-const TEST_KINDS: Array[String] = ["fake_link"]
+const TEST_KINDS: Array[String] = ["fake_link", "discovery_swap"]
+const FOUND_KINDS: Array[String] = ["map_bake_read", "discovery_swap"]
 const HEIGHT_IMPL: Array = [
 	"res://src/shared/map/height/ground_height.gd", "res://tools/found_gd/ground/terrain_facts.gd", "res://src/runtime/ground/room_relief.gd",
 	"res://src/runtime/ground/land_height.gd", "res://src/runtime/map/near_window.gd", "res://src/shared/map/height/relief_height.gd",
@@ -179,6 +181,7 @@ const KINDS: Dictionary[String, String] = {
 	"fake_link": "^\\s*(?:class\\s+\\w+\\s+)?extends\\s+MumeLink\\b",
 	"reader_receive": "\\.receive\\(",
 	"tests_from_tools": "res://tests/",
+	"discovery_swap": "\\.discovery\\s*=(?!=|\\s*explorer\\.discovery\\b)|\\bset(?:_deferred|_indexed)?\\(\\s*[&^]?\"discovery\"",
 	"tools_from_src": "res://(?:tools|bake)/",
 	"surround_shell": "\\bTileStore\\b|\"shell\"\\s*:",
 	"props_ahead": "\\b(?:derive_ahead|_derive_ahead|derived_ahead|ahead_usec|_derived_lock|_derived_generation|_ahead_(?:lock|done|asked|queue|task|catalogue))\\b",
@@ -210,6 +213,7 @@ func run() -> void:
 	check_bake_read()
 	check_map_bake_read()
 	check_net_edge()
+	check_discovery_swap()
 	check_typing()
 	var layers_read: bool = count_upward(counts)
 	count_forwarders(counts)
@@ -578,7 +582,7 @@ static func kinds_of(path: String) -> PackedStringArray:
 	for kind: String in KINDS:
 		if not every and kind != "space_family" and not (script and (kind == REACH \
 				or (kind in TEST_KINDS and path.begins_with("res://tests/")) \
-				or (kind == "map_bake_read" and (path.begins_with("res://bake/") or found_gd)))):
+				or (kind in FOUND_KINDS and (path.begins_with("res://bake/") or found_gd)))):
 			continue
 		if OWNERS.get(kind, "") == path or (OWNER_DIRS.get(kind, []) as Array).any(begins):
 			continue
@@ -623,6 +627,23 @@ func check_net_edge() -> void:
 		check(decode.search(line) != null, "net_decode counts %s" % line)
 	for line: String in ["JsonFile.parse_quiet(line)", "ReleaseManifest.parse_bytes(reply.body, where)"]:
 		check(decode.search(line) == null, "net_decode leaves %s alone" % line)
+
+func check_discovery_swap() -> void:
+	for path: String in ["res://tools/found_gd/rooms/secrets_hidden.gd", "res://tools/lib/baked_fixture.gd", "res://tests/face_opening_smoke.gd",
+			"res://src/shared/map/map_catalogue.gd", "res://bake/a_step.gd"]:
+		check("discovery_swap" in kinds_of(path), "discovery_swap is looked for in %s" % path)
+	var rx := RegEx.create_from_string(KINDS["discovery_swap"])
+	var old_swap: String = """static func known(catalogue: MapCatalogue, ask: Callable) -> Variant:
+	var hidden: RefCounted = catalogue.KNOWLEDGE
+	catalogue.KNOWLEDGE = null
+	var said: Variant = ask.call()
+	catalogue.KNOWLEDGE = hidden
+	return said""".replace("KNOWLEDGE", "discovery")
+	check_eq(rx.search_all(old_swap).size(), 2, "discovery_swap counts both writes of the swap that emptied the live map")
+	for line: String in ["copy.KNOWLEDGE = null", "world.KNOWLEDGE = policy", "_map.KNOWLEDGE = kept", 'map.set(&"KNOWLEDGE", null)', 'map.set("KNOWLEDGE", null)']:
+		check(rx.search(line.replace("KNOWLEDGE", "discovery")) != null, "discovery_swap counts %s" % line)
+	for line: String in ["if map.KNOWLEDGE == null:", "var held: RefCounted = map.KNOWLEDGE", "cameras.KNOWLEDGE = explorer.KNOWLEDGE"]:
+		check(rx.search(line.replace("KNOWLEDGE", "discovery")) == null, "discovery_swap leaves %s alone" % line)
 
 func check_bake_read() -> void:
 	var rx := RegEx.create_from_string(bake_read_pattern())

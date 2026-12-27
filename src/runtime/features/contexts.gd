@@ -324,7 +324,22 @@ class UiContext extends RefCounted:
 	func notice() -> String:
 		return status.text
 
+	var _position_depth: int = 0
+	var _present_pending: bool = false
+
+	func begin_position() -> void:
+		_position_depth += 1
+
+	func end_position() -> void:
+		_position_depth -= 1
+		if _position_depth == 0 and _present_pending:
+			_present_pending = false
+			refresh_present()
+
 	func refresh_present() -> void:
+		if _position_depth > 0:
+			_present_pending = true
+			return
 		if host_refresh_present.is_valid():
 			host_refresh_present.call()
 
