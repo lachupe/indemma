@@ -22,6 +22,7 @@ func run() -> void:
 	check_the_game_does_not_redo_what_the_launcher_wrote()
 	check_writes_through_the_owners()
 	check_a_preset_keeps_its_other_rows()
+	check_preset_texture_tiers()
 	check_the_weak_presets_lower_the_room_cache()
 	check_auto_takes_the_rows_away()
 	check_performance_switches()
@@ -205,6 +206,20 @@ func check_a_preset_keeps_its_other_rows() -> void:
 			check(is_equal_approx(rows["scale"], float(GraphicsSettings.PRESETS[name]["scale"])) and rows["land"] == GraphicsSettings.PRESETS[name]["land"],
 				"%s is offered with the game's own rows" % name)
 	check(not preset.has("warm_up"), "Minimum leaves the warm-up alone")
+
+
+func check_preset_texture_tiers() -> void:
+	reset()
+	var panel: LauncherGraphics = state(OTHER)
+	var tiers: Dictionary[String, String] = {"full": "high", "minimum": "minimum", "balanced": "medium", "laptop": "low"}
+	for preset: String in tiers:
+		panel.choose("full_textures", true)
+		panel.choose("character_textures", "high")
+		panel.choose_preset(preset)
+		check(panel.selection["model_textures"] == tiers[preset] and panel.selection["character_textures"] == "medium"
+			and not panel.selection["full_textures"], "%s resets each texture row" % preset)
+		check(panel.apply().is_empty() and GraphicsSettings.model_textures_in(cfg) == tiers[preset]
+			and GraphicsSettings.character_textures_in(cfg) == "medium" and not GraphicsSettings.full_textures_in(cfg), "%s writes the tiers for the next launch" % preset)
 
 
 func check_the_weak_presets_lower_the_room_cache() -> void:

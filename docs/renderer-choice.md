@@ -148,17 +148,35 @@ The default is 100 % on every adapter, including integrated GPUs. Existing autom
 on the next start; explicit choices are preserved. 75 % remains available in Game > Graphics… and via
 `--render-scale=0.75` as a performance option. The Balanced preset continues to offer 75 %.
 
-## Model texture detail (2026-10-11)
+## Model texture detail (2026-12-27)
 
-Game > Graphics… > Model textures offers High (up to 1024 px, default) and Low (up to 256 px).
-The setting is stored as `[indemma] model_textures="high"` or `"low"` in renderer.cfg and applies
-on restart. The previous `character_textures` key is read as a fallback. Render scale is independent.
-The profile preview always uses High, a viewport four times its display dimensions, and MSAA 4x.
+Choose a preset in the launcher or Game > Graphics, then restart. On Mobile and Forward+ the
+preset selects how much detail eligible model textures can show nearby. Render scale stays independent.
 
-All 832 installed Meshy models have both variants, including players, NPCs, creatures, weapons,
-props and fitted wall kits. `data/meshy_texture_variants.json` maps canonical catalogue paths to
-Low resources. The body loader, world loaders, material pinning and background kit warmer resolve
-that mapping before reading resources; missing variants fall back to High. Other packs are unchanged.
+| Preset | Model textures | Initial longest edge | Nearby longest edge |
+|---|---|---:|---:|
+| Minimum | Minimum | 32 px | 128 px |
+| Laptop | Low | 64 px | 256 px |
+| Balanced | Medium | 128 px | 512 px |
+| Full | High | 256 px | Native |
+
+Each preset selects Medium for visible characters with a Medium copy and switches off the
+uncompressed override. Choose a different character tier after choosing the preset for a custom setup.
+A smaller source stays at its own size. The profile preview still requests the best installed character tier.
+
+The game keeps the chosen mip chain in RAM. It uploads a smaller image first, gives visible characters
+first access to available space, then restores scenery detail. After four seconds without demand a
+texture becomes eligible to shrink. This costs system RAM and saves graphics memory. The upload
+budget uses the renderer's total usage and leaves room for replacement. It cannot guarantee that
+the whole game fits a particular card. Compatibility, the uncompressed override, images without mipmaps
+and unsupported imports keep their previous loading paths.
+
+On Mobile, switching shadows off releases dedicated shadow meshes. Switching shadows back on uses
+ordinary surfaces for models whose dedicated meshes have been released. Forward+ keeps the meshes for depth rendering.
+
+The setting is stored as `[indemma] model_textures` in renderer.cfg. The previous `character_textures`
+key is read as a fallback. Minimum and Low use the Low model variant from
+`data/meshy_texture_variants.json` where installed. Characters use their own tier list.
 Player Low resources remain under `players/low`; other Low resources are under
 `assets/texture_variants/meshy/low`, retaining the original relative directory structure.
 
