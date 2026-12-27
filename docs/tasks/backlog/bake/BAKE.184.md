@@ -6,45 +6,43 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "equal bytes against a full run; seconds and memory before and after"}
+topic_plan: "self"
+fast_check: "the new stale tree test and the room tiles' Python tests"
+deep_check: "replay of the room tiles on a kept world, full and after one height change"
 ---
 
 # BAKE.184 — Room tiles: a tree's kept stamp samples the land at 5x5 points, its plants ask at their own: a small height change could keep a stale tree
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Found by reading on 2026-12-23 (note below): the stamp that keeps a room tile's trees samples the land at 5x5 points, while the trees and
+plants stand at points of their own. A height change between the sampled points can leave a kept tree at its old height.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: a tree or plant is kept only when the land it read is the same. Any other kept row of the room tiles that samples coarser than it reads is
+cured with it (the user's rule: at the root cause, every place affected). Not in scope: making the tiles faster (BAKE.190, part 2, which waits for this).
+
+Depends on: none.
+Constraints: `docs/contracts/bake-rules.md`: a step's key holds what it really reads, no list kept by hand beside the code, one path only.
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A test on the made-up map changes the land only between the 5x5 points, under a tree: the old code keeps the stale tree, the new code moves it.
+- An unchanged land keeps every row, and a change elsewhere in the tile redoes only the rows that read it.
+- On the real map the output is the same bytes as a full run of the old code; the seconds and memory of the step before and after are named.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- The Python tests of the touched modules, the new test among them, seen failing on the old code.
+- A replay of the room tiles on a kept world, full and after one small height change, compared with a full run.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+`<storage>/bake-review-1221/checks/morning/ROOMTILES-149.md`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: show the fault on the made-up map.
 
 ## Note 2026-12-23
 
