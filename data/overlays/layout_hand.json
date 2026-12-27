@@ -2801,9 +2801,6 @@
 		"mume:12067283": {
 			"position": {"at": [244.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4606 one north (244,-83) to (244,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [244.0, -83.0, 0.0]}
 		},
-		"mume:12075672": {
-			"wall_kit": "bree_stone_blind"
-		},
 		"mume:12080617": {
 			"local": {"at": [31.0, -47.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [29.0, -47.0, 0.0]}
 		},
@@ -5853,7 +5850,6 @@
 			"way_models": {"up": "stair_flight_weathered"}
 		},
 		"mume:15502255": {
-			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:15515798": {
@@ -7539,7 +7535,6 @@
 			"local": {"at": [446.0, -89.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): A Steep Tunnel (9323), its words: \"The tunnel begins a slight decline to the north.\". today x 445.5 y -89.5 1x1 storey 0 floor 0; after x 445.5 y -89.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [446.0, -89.0, 0.0]}
 		},
 		"mume:2496138": {
-			"wall_kit": "bree_board",
 			"elevation": 2.3
 		},
 		"mume:2499087": {
@@ -8254,7 +8249,6 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mume:3441889": {
-			"wall_kit": "bree_stone_blind",
 			"elevation": 0.0
 		},
 		"mume:3442357": {
@@ -12558,7 +12552,6 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
 		"mume:8483210": {
-			"wall_kit": "bree_house",
 			"elevation": 1.7,
 			"local": {"at": [245.0625, -111.0, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 6 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -111.0, 0.0]},
 			"size": {"cells": [1.625, 1.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
@@ -12960,7 +12953,6 @@
 		},
 		"mume:8944781": {
 			"doorway_kits": {"south": "mannish"},
-			"wall_kit": "bree_board_blind",
 			"elevation": 0.0
 		},
 		"mume:8945618": {
@@ -13274,7 +13266,6 @@
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:9247510": {
-			"wall_kit": "finish_drape",
 			"elevation": 0.0
 		},
 		"mume:9253225": {
@@ -13495,9 +13486,6 @@
 		"mume:9499292": {
 			"local": {"at": [324.25, -224.75, 0.0], "evidence": "FEAT.776 room scale: its words: \"tells of great force being used in the construction\". today x 323.5 y -225.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, gaping-mountain-chamber)", "origin": "hand", "space": "space:gaping-mountain-chamber", "was": [324.0, -225.0, 0.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, gaping-mountain-chamber)", "in": "local", "origin": "hand"}
-		},
-		"mume:9504238": {
-			"wall_kit": "bree_stone_blind"
 		},
 		"mume:9506489": {
 			"local": {"at": [165.5, -66.5, 0.0], "space": "space:the-green-dragon", "was": [164.0, -77.0, 0.0]},
