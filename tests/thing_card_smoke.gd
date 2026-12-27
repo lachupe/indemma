@@ -257,6 +257,12 @@ func verb_of(verbs: Array[Dictionary], id: StringName) -> Dictionary:
 			return one
 	return {}
 
+func read_buttons(own: OwnCard) -> PackedStringArray:
+	var words: PackedStringArray = []
+	for button: Button in own.buttons:
+		words.append(button.text)
+	return words
+
 func run() -> void:
 	lists_alone()
 	await in_the_game()
@@ -818,6 +824,49 @@ func in_the_game() -> void:
 	app.camera_controller.look.set_looking(false)
 	app.camera_controller.set_first_person(false)
 	await settle(90)
+
+	# -- The player's own card --
+	var own_card: OwnCard = app.own_card
+	link.feed([ProtocolFrames.char_vitals({"position": "standing"})])
+	await settle(3)
+	var own_at: Vector2 = app.get_viewport().get_camera_3d().unproject_position(app.actor.global_position + Vector3(0.0, 1.0, 0.0))
+	check(app.commands.object_at(own_at, false, {}) == CommandRunner.OWN_FIGURE, "the player's own figure is under the pointer at %s" % [own_at])
+	link.sent.clear()
+	await click_at(own_at)
+	check(own_card.up() and not card.up() and read_buttons(own_card) == PackedStringArray(["Sleep", "Rest"]) and link.sent.is_empty(),
+		"a left click on the own figure opens the own card, standing: Sleep and Rest, nothing sent: %s" % [read_buttons(own_card)])
+	check(own_card.card.get_global_rect().intersects(card.player_rect()) == false, "the own card stands beside the player's figure")
+	link.feed([ProtocolFrames.char_vitals({"position": "resting"})])
+	await settle(30)
+	check(own_card.up() and read_buttons(own_card) == PackedStringArray(["Sleep", "Stand"]), "resting, the buttons change while it is up: %s" % [read_buttons(own_card)])
+	link.feed([ProtocolFrames.char_vitals({"position": "sleeping"})])
+	await settle(30)
+	check(own_card.up() and read_buttons(own_card) == PackedStringArray(["Wake", "Stand"]), "asleep: Wake and Stand: %s" % [read_buttons(own_card)])
+	link.sent.clear()
+	own_card.button_of("Stand").pressed.emit()
+	await settle(3)
+	check(link.sent == ["wake", "stand"], "Stand from sleep sends wake, then stand: %s" % [link.sent])
+	link.feed([ProtocolFrames.char_vitals({"position": "standing"})])
+	await settle(30)
+	link.sent.clear()
+	own_card.button_of("Rest").pressed.emit()
+	await settle(3)
+	check(link.sent == ["rest"], "Rest sends rest: %s" % [link.sent])
+	await click_at(own_at)
+	check(not own_card.up(), "a second click on the own figure puts it away")
+	await click_at(own_at)
+	check(own_card.up(), "and another opens it")
+	await key(KEY_ESCAPE, true)
+	await key(KEY_ESCAPE, false)
+	check(not own_card.up(), "Escape puts it away")
+	await click_at(own_at)
+	await click_at(figure_point(ORC2))
+	check(not own_card.up() and card.up() and card.key == ORC2, "a click on another figure closes it and opens that one's card")
+	card.close()
+	app.input_controller._aiming = true
+	await click_at(own_at)
+	app.input_controller._aiming = false
+	check(not own_card.up(), "with Space held for fleeing, a click on the own figure opens no card")
 
 	# -- A fight --
 	await click_at(row_point(people, ORC2))

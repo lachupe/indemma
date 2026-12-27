@@ -636,7 +636,16 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   condition first), MUME's sentence after them, and its verbs as buttons: the first that may be pressed alone on the
   top row as the primary (`lead_verb()`), the rest in rows under it, the marks last. A left click opens it out of a fight; in a fight a click only selects (a container's or a
   corpse's card still opens). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject
-  leaving, the room changing or a fight starting.
+  leaving, the room changing or a fight starting. A mount the player leads (a bound `mount` follower of
+  `MMapper.Char.Followers`, never the ridden one) has Abandon (`abandon`); a player who follows has "Abandon NAME"
+  (`drop name`, from `FollowersState.bond_offers()` only while the name is among `players`); both are asked of the action
+  model as `abandon`.
+- **Own card** (`OwnCard`): a left click on the player's own figure in the world (not in first person, not with Space
+  held, never where another figure or a heap's picture is under the pointer) opens a card with two buttons by the
+  present position: standing, Sleep and Rest; resting or sitting, Sleep and Stand; asleep, Wake and Stand (`wake`, then
+  `stand`); riding, Dismount. The buttons change while it is up. It closes on a second click, a click elsewhere, Escape,
+  the camera moving, the room changing or a fight. The words and commands are `AvatarState.card_choices()` and
+  `posture_commands()`, which the avatar's menu at the state word (`UnitFrame`, with Sit besides) reads too.
 - **One list of verbs** (`SubjectVerbs`): `figure()`, `thing()`, `container()`, `keeper()`, `mount()` give entries
   shown by the card, the details dialog and the room menu alike. A keeper's role verbs (Trade, Practise, Rent) come
   first; Rent asks the inn's price, then becomes "Rent now" with a 0.4 s guard (`ThingCard.ARM_GUARD`). Role verbs are

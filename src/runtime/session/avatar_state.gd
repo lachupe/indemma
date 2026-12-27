@@ -72,6 +72,38 @@ const WORDS: Dictionary[String, String] = {
 	"dead": DEAD,
 }
 
+## The words of what the player can do about how it stands, and the commands each sends, in order: the one list the
+## avatar's menu (UnitFrame) and the own card (OwnCard) both read. Stand from sleep is two: waking leaves one sitting.
+const DISMOUNT: String = "dismount"
+const POSTURE_COMMANDS: Dictionary[String, PackedStringArray] = {
+	"Stand": ["stand"], "Rest": ["rest"], "Sit": ["sit"], "Sleep": ["sleep"], "Wake": ["wake"], "Dismount": [DISMOUNT]}
+const WAKE_THEN_STAND: PackedStringArray = ["wake", "stand"]
+
+## The menu at the state word: all four postures, and from sleep waking and standing.
+static func frame_choices(at: String) -> PackedStringArray:
+	if at == SLEEPING:
+		return ["Wake", "Stand"]
+	return ["Stand", "Rest", "Sit", "Sleep"]
+
+## The own card's two buttons by how the player stands: none while it cannot act on its own (incap, dead, not said).
+static func card_choices(at: String) -> PackedStringArray:
+	match at:
+		STANDING, FIGHTING:
+			return ["Sleep", "Rest"]
+		RESTING:
+			return ["Sleep", "Stand"]
+		SLEEPING:
+			return ["Wake", "Stand"]
+		RIDING:
+			return ["Dismount"]
+	return []
+
+## What a button of `label` sends when the player stands as `at`.
+static func posture_commands(label: String, at: String) -> PackedStringArray:
+	if label == "Stand" and at == SLEEPING:
+		return WAKE_THEN_STAND
+	return POSTURE_COMMANDS.get(label, PackedStringArray())
+
 var vitals: CharVitals
 var group: GroupState
 var chars: RoomChars

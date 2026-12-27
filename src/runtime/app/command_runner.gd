@@ -29,6 +29,7 @@ var main_menu: MainMenu
 var room_menu: RoomMenu
 var start_controller: StartController
 var thing_card: ThingCard
+var own_card: OwnCard
 var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
@@ -1007,6 +1008,10 @@ func mouse(button: InputEventMouseButton) -> bool:
 	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
 		land_zones.open_card(TypedRead.text(context, "zone"))
 		return true
+	if on.is_empty() and button.button_index == MOUSE_BUTTON_LEFT and not looking and own_card != null \
+			and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed) \
+			and object_at(point, false, {}) == OWN_FIGURE:
+		own_card.click()
 	var command: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
