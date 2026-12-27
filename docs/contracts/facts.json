@@ -8639,7 +8639,13 @@
     "src/runtime/hud/minimap.gd",
     "src/runtime/app/room_menu.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "native/band_body/src/minimap_edges.cpp",
+     "of": "src/runtime/hud/minimap.gd:room_edges",
+     "parity": "tests/minimap_source_smoke.gd"
+    }
+   ],
    "forbid": [
     {
      "pattern": "\\bcatalogue\\.(room_table\\b|coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b|markers\\b)",

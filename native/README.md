@@ -149,3 +149,19 @@ starts the game on it (docs/current/session-and-protocol.md, "Two transports").
 `tools/build_tracy.sh` (into native/tracy/bin/, beside its own .gdignore so the editor never lists it) and loaded only
 with `INDEMMA_TRACY=1`; `tools/build_native.sh`, `tools/native_libs.py` and the export know nothing of it. How to capture
 and view: docs/manual/profiling.md.
+
+## Minimap preparation
+
+With native bands enabled the whole-map edge pass runs in the library
+(`INDEMMA_NATIVE_BANDS=0` keeps the script path). The loading worker packs the current profile's visible directed exits,
+including every target of a multi-target exit. Positions are signed XYZ triples
+in source grid order. The four bytes per room follow west, north, east, south.
+Open, wall and door use the minimap values 0, 1 and 2. Value 3 prevents incoming
+ways from disclosing a secret or a hidden room. Arc pairs hold a source side
+index and a target room index. C++ merges reverse edges only across adjacent
+cells on the same level. Door takes precedence and an inferred opening can
+never create another opening. Missing or rejected batches use script edges.
+
+Discovery changes and redraws keep the live script path. No new map files or
+thread pool are required. Compare complete cells, links and extents in
+`minimap_source_smoke` and check `native_edges` in the startup minimap timings.
