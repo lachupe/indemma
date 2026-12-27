@@ -1,22 +1,21 @@
 ---
 id: "PERF.261"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
+owner: "unassigned"
 verification: {"measurement": "Reduce terrain work on like inputs, keep Mobile below 6000 instructions and preserve near land appearance."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Mesa Intel land variants and test_land_shader.py"
 deep_check: "Compare original and candidate colours and slopes, mixed terrain and road edges, and compile all renderers."
-review: {"reviewer": "Independent Claude Opus 5b0332cf", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "71c06ae5b6", "verdict": "land", "check": ["test_land_shader.py", "shader_compile_smoke"], "measured": "Near terrain RTX 3060 Ti isolated GPU mean Mobile 14.52 to 12.77 us across 37 tiles and 6 scales. No 8-bit colour changes. Intel 5757 to 5724 instructions. Draws passed all three renderer families including Compatibility after FIX.2032. Gate 2/2.", "source": "storage/perf/near-terrain-1227/review.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
-stage: "baking"
-branch: "perf/near-terrain-1227@007c987758"
-worktree: "mume3d-near-terrain-1227"
-stage_note: "package nr0935"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-near-terrain-1227", "branch": "perf/near-terrain-1227@007c987758", "started": "2026-12-27T08:22:35Z"}
+landed: "71c06ae5b612 2026-12-27"
+landed_work: "007c9877583a"
+review: {"reviewer": "Independent Claude Opus 5b0332cf", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "71c06ae5b6", "verdict": "land", "check": ["test_land_shader.py", "shader_compile_smoke"], "measured": "Near terrain RTX 3060 Ti isolated GPU mean Mobile 14.52 to 12.77 us across 37 tiles and 6 scales. No 8-bit colour changes. Intel 5757 to 5724 instructions. Draws passed all three renderer families including Compatibility after FIX.2032. Gate 2/2.", "source": "storage/perf/near-terrain-1227/review.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "landed": "71c06ae5b612 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 71c06ae5b6) \u00b7 planned: measurement \u00b7 Reduce terrain work on like inputs, keep Mobile below 6000 instructions and preserve near land appearance."
 ---
 
 # PERF.261 — Simplify near terrain material and road work while preserving the approved land

@@ -5,19 +5,17 @@ status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "Full-map stand-place census against side pieces has 0 hits or obstacle list includes side rocks"}
 topic_plan: "self"
 fast_check: "room obstacle smoke"
 deep_check: "full map stand-place census"
-landed: "3f4483c477d6 2026-12-26"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b7efeb82e577", "verdict": "land", "check": ["bridge_deck_crowd_smoke"], "remaining": "stairs_smoke, room_ladder_smoke, map_smoke, one_building_map_smoke to be compared with main; rooms left with no free place not counted", "source": "storage/topics/bugfixing-1224b/review-independent-56.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1747"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860"
-worktree: "mume3d-bf-1770"
-stage_note: "package nr0935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860", "started": "2026-12-27T07:55:33Z"}
+landed: "3ccc3d399bd3 2026-12-27"
+landed_work: "60b245105de8"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b7efeb82e577", "verdict": "land", "check": ["bridge_deck_crowd_smoke"], "remaining": "stairs_smoke, room_ladder_smoke, map_smoke, one_building_map_smoke to be compared with main; rooms left with no free place not counted", "source": "storage/topics/bugfixing-1224b/review-independent-56.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "3ccc3d399bd3 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: stairs_smoke, room_ladder_smoke, map_smoke, one_building_map_smoke to be compared with main; rooms left with no free place not counted; a review of what landed (4 commit(s) with changes after the judged b7efeb82e577) \u00b7 planned: scenario \u00b7 Full-map stand-place census against side pieces has 0 hits or obstacle list includes side rocks"
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces

@@ -1,22 +1,20 @@
 ---
 id: "FIX.2013"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Performance"
-review: {"reviewer": "Opus reviewer a7591bb8ecd19a129 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "a4b0941020df", "verdict": "land", "check": ["edge_faces_discovery_smoke", "architecture_smoke", "instance_surround_smoke"], "source": "storage/topics/performance-check-1226/review-2013.md (round 1 HOLD on b92713c919, round 2 LAND)", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+owner: "unassigned"
 verification: {"test": "edge_faces_discovery_smoke, architecture_smoke and instance_surround_smoke pass"}
 topic_plan: "self"
 fast_check: "edge_faces_discovery_smoke"
 deep_check: "landing gate with town_sides_smoke"
 implementers: ["Performance", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
-stage: "baking"
-branch: "fix/2013-value-empty-1227@433024820b7e93818acedee59bed21c55aa9788a"
-worktree: "mume3d"
-stage_note: "package nr0935"
-assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/2013-value-empty-1227@433024820b7e93818acedee59bed21c55aa9788a", "started": "2026-12-27T08:00:12Z"}
+landed: "433024820b7e 2026-12-27"
+landed_work: "433024820b7e"
+review: {"reviewer": "Opus reviewer a7591bb8ecd19a129 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "a4b0941020df", "verdict": "land", "check": ["edge_faces_discovery_smoke", "architecture_smoke", "instance_surround_smoke"], "source": "storage/topics/performance-check-1226/review-2013.md (round 1 HOLD on b92713c919, round 2 LAND)", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "433024820b7e 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.2013 — Building rooms: a value turns empty between check and use on a worker thread (town_sides_smoke fails now and then)

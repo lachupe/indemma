@@ -1,22 +1,21 @@
 ---
 id: "FIX.2022"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the answer is the same during and after a room's build"}
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "1277dedc020b", "verdict": "land", "check": ["cave_floor_holes_smoke"], "remaining": "the smoke does not cover an ordinary way, a storey change or a rebuild after the find; gather time not measured", "source": "storage/topics/bugfixing-1224b/review-independent-59.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860"
-worktree: "mume3d-bf-1770"
-stage_note: "package nr0935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860", "started": "2026-12-27T07:55:36Z"}
+landed: "60b245105de8 2026-12-27"
+landed_work: "60b245105de8"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "1277dedc020b", "verdict": "land", "check": ["cave_floor_holes_smoke"], "remaining": "the smoke does not cover an ordinary way, a storey change or a rebuild after the find; gather time not measured", "source": "storage/topics/bugfixing-1224b/review-independent-59.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "60b245105de8 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the smoke does not cover an ordinary way, a storey change or a rebuild after the find; gather time not measured \u00b7 planned: scenario \u00b7 the answer is the same during and after a room's build"
 ---
 
 # FIX.2022 — A cave wall's opening may be cut for a way the player has not found, when the room is drawn again after its build (cave_shell_draw.cut_holes skips the unknown-way check)
