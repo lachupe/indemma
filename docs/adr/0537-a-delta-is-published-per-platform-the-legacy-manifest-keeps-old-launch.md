@@ -1,5 +1,5 @@
 # 0537 — A delta is published per platform; the legacy manifest keeps old launchers safe
-Status: accepted
+Status: accepted, revised in part by 0572
 Date: 2026-12-23   Decided by: the user (the goal), via the coordinator; the mechanism by the FEAT.740 worker, for review
 Tags: release, launcher, distribution, tooling   Tickets: FEAT.740
 

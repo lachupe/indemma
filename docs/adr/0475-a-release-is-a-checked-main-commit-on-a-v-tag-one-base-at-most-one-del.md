@@ -1,5 +1,5 @@
 # 0475 — A release is a checked main commit on a v tag: one base, at most one delta, under MUME's wing
-Status: accepted
+Status: accepted, revised in part by 0572
 Date: 2026-12-21   Decided by: the user (source decisions 2026-11-26 to 2026-12-06)
 Tags: release, distribution, tooling   Tickets: FEAT.418, FEAT.424, FEAT.425, FEAT.426
 
