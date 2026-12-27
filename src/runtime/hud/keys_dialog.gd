@@ -291,7 +291,7 @@ func detail_column() -> VBoxContainer:
 	detail.add_child(edit)
 	HudStyle.window_button(remove_button, "Delete", &"danger", remove_entry)
 	edit.add_child(remove_button)
-	HudStyle.window_button(reset_button, "Reset to shipped", &"", reset_entry)
+	HudStyle.window_button(reset_button, "Reset to built-in", &"", reset_entry)
 	edit.add_child(reset_button)
 	HudStyle.window_button(switch_button, "Switch off", &"", switch_entry)
 	edit.add_child(switch_button)
@@ -997,6 +997,8 @@ func save_raw() -> void:
 	engine.changed.emit(InputProfile.kind_of_key(key), into)
 	refresh()
 	pick(shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == key and str(row[3]) == into.name))
+	if tab == "bindings":
+		note.text = saved_note(key, into.line_of(key))
 
 func stands_already(into: InputProfile, key: String, line: String) -> bool:
 	if key.is_empty() or (picked_from == into.name and key == picked_key) or not into.has_line(key):
@@ -1071,15 +1073,30 @@ func save_entry() -> void:
 			pick(index)
 			break
 	if tab == "bindings" and not engine.stopped():
-		var command: String = command_text().strip_edges()
-		var covered: String = built_in_under(key)
-		note.text = "%s now does%s%s." % [input_field.text, ": " + command if not command.is_empty() else " nothing",
-			", over built-in: " + covered if not covered.is_empty() and covered != command else ""]
+		note.text = saved_note(key, command_text().strip_edges()) + silenced_note(moving)
+
+func saved_note(key: String, command: String) -> String:
+	var id: String = RuleRows.id_of(key)
+	var covered: String = built_in_under(key)
+	return "%s now does%s%s." % [InputBindings.shown_key(id) if key.begins_with("bind|") else id,
+		": " + command if not command.is_empty() else " nothing",
+		", over built-in: " + covered if not covered.is_empty() and covered != command else ""]
+
+func silenced_note(moved: String) -> String:
+	if moved.is_empty():
+		return ""
+	var key: String = InputBindings.key_of(moved)
+	if built_in_under("bind|" + key).is_empty() or not engine.binding(key.get_slice("|", 0), RuleRows.id_of(key)).is_empty():
+		return ""
+	return " %s now does nothing; pick its row and press \"Reset to built-in\" to bring it back." % InputBindings.shown_key(key)
 
 func built_in_under(key: String) -> String:
 	var found: String = ""
 	for layer: InputProfile in engine.shipped:
-		found = str(layer.bindings.get(RuleRows.id_of(key), found))
+		if key.begins_with("bind|"):
+			found = str(layer.bindings.get(RuleRows.id_of(key), found))
+		elif layer.has_line(key):
+			found = layer.line_of(key)
 	return found
 
 func hides_character_key(key: String) -> bool:
@@ -1117,11 +1134,17 @@ func reset_entry() -> void:
 	if engine == null or key.is_empty():
 		return
 	engine.reset_binding(key)
-	var now: String = engine.binding(key.get_slice("|", 0), key.substr(key.find("|") + 1))
+	var bound: Array = engine.effective_bindings().get(key, ["", ""])
+	var now: String = str(bound[0])
+	var holder: String = str(bound[1])
 	refresh()
 	var shown_key: String = InputBindings.shown_key(key)
-	note.text = "%s is built-in again: %s." % [shown_key, now] if not built_in_under("bind|" + key).is_empty() \
-		else "%s has no built-in command: %s." % [shown_key, now if not now.is_empty() else "it does nothing"]
+	if holder == "system" and not now.is_empty():
+		note.text = "%s is built-in again: %s." % [shown_key, now]
+	elif holder.is_empty() or holder == "system":
+		note.text = "%s has no built-in command: it does nothing." % shown_key
+	else:
+		note.text = "%s %s, as %s says." % [shown_key, "does: " + now if not now.is_empty() else "does nothing", shown_source(holder)]
 
 func switch_entry() -> void:
 	var row: Array = picked_row()

@@ -1168,7 +1168,9 @@ func reset_binding(key: String) -> void:
 	for layer: InputProfile in [core, character]:
 		if layer.bindings.has(key):
 			drop(layer, "bind|" + key)
-			said.emit("%s back to %s (%s)." % [InputBindings.shown_key(key), "shipped", layer.name], false)
+			var bound: Array = effective_bindings().get(key, ["", "system"])
+			var after: String = "back to built-in" if str(bound[1]) == "system" else "reset, but %s still has a line for it" % str(bound[1])
+			said.emit("%s %s (%s)." % [InputBindings.shown_key(key), after, layer.name], false)
 			changed.emit("bindings", layer)
 
 ## A Client command run with its arguments as given, not split at `;` and not substituted: a Prompted field's text

@@ -1,22 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The Keys and aliases window's Press… capture (FIX.658; the user, 2026-11-26: "i failed to bind F5 to open door, key
-# did not react and press button in the dialog did not work"), driven as the player drives it, in the explorer with
-# no map and a session played:
-#   - a click on Press… starts a capture, and a real F5 press is taken;
-#   - a key a built-in binding holds (F5, the fifth cell's) is saved at once over it, and the note names the built-in
-#     command it now covers;
-#   - on a new entry running `open exit`, a key the player's own line holds is shown as taken, by whom, and Save turns
-#     into "Move it here"; the move stores the binding in the Core profile and the resolver gives the key to it;
-#   - built-in rows are marked built-in, the player's row over one says so, Reset brings the built-in command back,
-#     and a built-in command moved to another key leaves its old key silent;
-#   - with the window closed, that key in play sends "open exit";
-#   - a key free for the taking is saved at once; one with no name says so and the capture waits on; a key with no
-#     keycode is read by its place.
-#
-#   ./run.sh --headless --script tests/keys_capture_smoke.gd
-
 var ROOT: String = "user://keys_capture_smoke-%d" % OS.get_process_id()
 var failed: bool = false
 var app: Node3D
@@ -31,7 +15,6 @@ func wipe(path: String) -> void:
 		DirAccess.remove_absolute(path.path_join(name))
 	DirAccess.remove_absolute(path)
 
-## A press and release of the left button in the middle of a control, as the mouse gives it.
 func click(control: Control) -> void:
 	var at: Vector2 = root.get_final_transform() * control.get_global_rect().get_center()
 	var motion := InputEventMouseMotion.new()
@@ -72,6 +55,69 @@ func item_at(dialog: KeysDialog, index: int) -> TreeItem:
 func play_command(keys: InputBindings, chord: String) -> String:
 	return keys.command_for(InputBindings.PLAY, InputBindings.parse_chord(chord).event())
 
+func moved_in_each_profile(dialog: KeysDialog, keys: InputBindings) -> void:
+	var engine: CommandEngine = app.commands.engine
+	for at: int in range(2):
+		var profile: InputProfile = engine.core if at == 0 else engine.character
+		var chord: String = "Ctrl+F%d" % (7 + at)
+		var input: String = "U" if at == 0 else "C"
+		var was: String = play_command(keys, input)
+		check(not was.is_empty() and play_command(keys, chord).is_empty(), "%s is built-in and %s free" % [input, chord])
+		dialog.pick(row_of(dialog, input))
+		dialog.layer_picker.select(at)
+		dialog.input_field.text = chord
+		dialog.save_entry()
+		check(play_command(keys, chord) == was and play_command(keys, input).is_empty() and profile.bindings.get("play|" + input, "?") == "",
+			"%s: the command moves and %s is silent: %s" % [profile.name, input, profile.bindings])
+		check(dialog.note.text.contains("%s now does nothing" % input), "%s: the note says so: '%s'" % [profile.name, dialog.note.text])
+		dialog.pick(row_of(dialog, input))
+		dialog.reset_entry()
+		check(play_command(keys, input) == was, "%s: Reset brings %s back: '%s'" % [profile.name, input, dialog.note.text])
+
+	dialog.new_entry()
+	dialog.layer_picker.select(1)
+	dialog.input_field.text = "U"
+	dialog.command_field.text = "say character"
+	dialog.save_entry()
+	dialog.new_entry()
+	dialog.layer_picker.select(0)
+	dialog.input_field.text = "U"
+	dialog.command_field.text = "say core"
+	dialog.save_entry()
+	check(dialog.save_button.text == "Move it here" and dialog.note.text.contains("say character"),
+		"a character line over a built-in key still asks: '%s'" % dialog.note.text)
+	engine.run("#unbind -char U")
+	engine.reset_binding("play|U")
+
+func reset_under_an_include(dialog: KeysDialog) -> void:
+	var engine: CommandEngine = app.commands.engine
+	var path: String = ConfigTree.own_include_path(engine.tree.root, "held")
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("#bind F=say included\n")
+	file.close()
+	engine.run("#include held")
+	engine.run("#bind F=say mine")
+	dialog.refresh()
+	dialog.pick(row_of(dialog, "F"))
+	dialog.reset_entry()
+	check(not dialog.note.text.contains("built-in again") and dialog.note.text.contains("say included"),
+		"Reset says what the included file holds: '%s'" % dialog.note.text)
+
+func raw_line_over_built_in(dialog: KeysDialog) -> void:
+	var found: int = dialog.shown.find_custom(func(row: Array) -> bool: return str(row[0]).begins_with("#list view") and str(row[3]) == "system")
+	check(found >= 0, "the built-in view list is listed")
+	if found < 0:
+		return
+	dialog.pick(found)
+	check(dialog.raw_line, "as a raw line")
+	dialog.layer_picker.select(0)
+	dialog.command_field.text = "#list view=transcript, log"
+	dialog.check_syntax()
+	dialog.save_entry()
+	check(dialog.note.text.contains("view now does") and dialog.note.text.contains("over built-in: "),
+		"a raw line over a built-in one gets the fields' note: '%s'" % dialog.note.text)
+
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -89,19 +135,17 @@ func run() -> void:
 	var keys: InputBindings = app.hud.bindings
 	var fight: FightKeys = app.hud.fight_keys()
 	fight.bind(keys, null, null, app.hud.skill_buttons, app.hud.spell_buttons, app.combat.targets, SessionGate.playing_when(func() -> bool: return true))
-	# The hands on the command line, as in play.
 	app.console.input.grab_focus()
 	await settle()
 	var f5: InputEventKey = InputBindings.parse_chord("F5").event()
 	var held: String = keys.command_for(InputBindings.PLAY, f5)
-	check(not held.is_empty(), "F5 is held by a shipped binding: '%s'" % held)
+	check(not held.is_empty(), "F5 is held by a built-in binding: '%s'" % held)
 
 	app.commands.open_dialog()
 	await settle(3)
 	var dialog: KeysDialog = app.commands.dialog
 	check(dialog.is_visible_in_tree() and dialog.tab == "bindings", "the window opens on its Bindings tab")
 
-	# A built-in key is no conflict: the player's line goes on top at once.
 	dialog.new_entry()
 	check(dialog.state_label.text.begins_with("New entry: Save adds it to the"), "the editor says a new entry and its profile: %s" % dialog.state_label.text)
 	dialog.command_field.text = "say first"
@@ -112,7 +156,6 @@ func run() -> void:
 	check(dialog.note.text.contains("now does") and dialog.note.text.contains("over built-in: " + held) and not dialog.conflict_label.visible,
 		"the note names the built-in command now covered: '%s'" % dialog.note.text)
 
-	# The user's way: a binding to open the door, Press…, F5, which a line of the player's own now holds.
 	dialog.new_entry()
 	dialog.layer_picker.select(0)
 	dialog.command_field.text = "open exit"
@@ -138,7 +181,7 @@ func run() -> void:
 		"the row says it covers a built-in: '%s' / '%s'" % [covering.get_text(2), covering.get_tooltip_text(2)])
 	var shipped: int = row_of(dialog, "T")
 	dialog.pick(shipped)
-	check(item_at(dialog, shipped).get_text(2) == "built-in", "a shipped row is marked: '%s'" % item_at(dialog, shipped).get_text(2))
+	check(item_at(dialog, shipped).get_text(2) == "built-in", "a built-in row is marked: '%s'" % item_at(dialog, shipped).get_text(2))
 	check(dialog.state_label.text.contains("built-in") and not dialog.state_label.text.contains("system"),
 		"the editor calls it built-in: %s" % dialog.state_label.text)
 	check(not dialog.count_label.text.contains("system"), "the count line too: %s" % dialog.count_label.text)
@@ -148,7 +191,6 @@ func run() -> void:
 	dialog.filter.text = ""
 	dialog.refresh()
 
-	# Reset to shipped brings the built-in command back.
 	var tee: String = play_command(keys, "T")
 	check(not tee.is_empty(), "T is held by a built-in binding: '%s'" % tee)
 	dialog.new_entry()
@@ -161,7 +203,6 @@ func run() -> void:
 	check(play_command(keys, "T") == tee and dialog.note.text.contains("built-in again"),
 		"Reset brings the built-in command back: %s, '%s'" % [play_command(keys, "T"), dialog.note.text])
 
-	# A built-in command moved to another key leaves its old key silent.
 	dialog.pick(row_of(dialog, "T"))
 	check(play_command(keys, "Ctrl+F10").is_empty(), "Ctrl+F10 is free")
 	dialog.start_capture()
@@ -169,7 +210,21 @@ func run() -> void:
 	check(play_command(keys, "Ctrl+F10") == tee and play_command(keys, "T").is_empty(),
 		"the command moves and T is silent: '%s' / '%s', '%s'" % [play_command(keys, "Ctrl+F10"), play_command(keys, "T"), dialog.note.text])
 
-	# A free key on a new entry is saved at once.
+	check(dialog.note.text.contains("T now does nothing") and dialog.note.text.contains("Reset to built-in"),
+		"the note names the silent old key and the way back: '%s'" % dialog.note.text)
+	dialog.pick(row_of(dialog, "T"))
+	await click(dialog.reset_button)
+	check(play_command(keys, "T") == tee and dialog.note.text.contains("built-in again"),
+		"Reset brings the moved command's old key back: %s, '%s'" % [play_command(keys, "T"), dialog.note.text])
+
+	link.feed([["Char.Name", {"name": "Kili", "fullname": "Kili the Brave"}]])
+	await settle(3)
+	dialog.open()
+	check(not dialog.layer_picker.is_item_disabled(1) and not app.commands.engine.character.character.is_empty(), "a character is played")
+	moved_in_each_profile(dialog, keys)
+	reset_under_an_include(dialog)
+	raw_line_over_built_in(dialog)
+
 	dialog.new_entry()
 	dialog.command_field.text = "open exit"
 	dialog.start_capture()
@@ -178,7 +233,6 @@ func run() -> void:
 	check(keys.command_for(InputBindings.PLAY, ctrl_f11) == "open exit" and dialog.note.text.contains("now does"),
 		"a free key is taken at once: %s, '%s'" % [keys.command_for(InputBindings.PLAY, ctrl_f11), dialog.note.text])
 
-	# A key with no keycode is read by its place; one with no name at all says so and the capture waits.
 	dialog.new_entry()
 	dialog.start_capture()
 	var placed := InputEventKey.new()
@@ -196,7 +250,6 @@ func run() -> void:
 	dialog.close()
 	await settle(2)
 
-	# In play, with the window closed: F5 is the door's.
 	app.console.input.release_focus()
 	await settle()
 	link.sent.clear()
