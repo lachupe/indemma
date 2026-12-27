@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+Found by the review of FIX.1931 (storage/topics/bugfixing-1224b/review-independent-53.md): container_view.gd:248 ignores a prop's length, while props and people keep clear of the whole piece through PropPlan.footprints. Example: Beorn's sleeping platform, footprint 1.5, length 9.3. Not checked whether a room with such a piece has containers.
