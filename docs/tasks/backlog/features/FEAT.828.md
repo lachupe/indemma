@@ -11,13 +11,13 @@ verification: {"scenario": "Pinned Communications stays through Escape and a res
 topic_plan: "self"
 fast_check: "comms_window_move_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "056d7fdceca4", "verdict": "land", "check": ["comms_pin_smoke", "comms_look_smoke", "comms_window_move_smoke"], "remaining": "User look at pinned_comms pictures (first visible change); run settings_sections_smoke + full landing gate after merging onto e724f61da4; minor non-blocking nit: _in_use() returning true when hidden causes a 1-frame solid/flaps flash on open() and Ctrl rebuilds while hidden", "source": "<storage>/reviews-1227/review-feat-828-and-joint.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "92ee9db9-4e55-42f1-beaa-d2be05120150", "Communications window", "Communications window can be moved"]
 stage: "handed-over"
 branch: "feat/comms-see-through-1227b@a293b43d11e63caafdd8ed1d1763863abe4ba4c2"
 worktree: "comms-1227b"
 stage_note: "In feat/comms-see-through-1227b, gate 92 of 92 at a293b43d11."
 assignment: {"session": "92ee9db9-4e55-42f1-beaa-d2be05120150", "name": "Communications window can be moved", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "comms-1227b", "branch": "feat/comms-see-through-1227b@a293b43d11e63caafdd8ed1d1763863abe4ba4c2", "started": "2026-12-27T19:18:08Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "92ee9db9-4e55-42f1-beaa-d2be05120150", "Communications window", "Communications window can be moved"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-27", "sha": "a293b43d11e6", "verdict": "land", "check": ["comms_window_move_smoke"], "source": "side-session-notes/review-feat-828-a293b43d11.md", "topic": {}, "recorded_by": "92ee9db9-4e55-42f1-beaa-d2be05120150"}
 ---
 
 # FEAT.828 — Communications can stay on screen, half transparent, where the player puts it
@@ -72,3 +72,13 @@ Blockers / unverified: none
 ## The user's word
 
 2026-12-27, on the three pictures of 056d7fdcec (pinned, pinned bare, settings bar), asked whether the window goes in as they show: "Yes, take it in". It lands after integration/client-fixes-1227b.
+
+## Independent review 2026-12-27 · a293b43d11e6 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- day: 2026-12-27
+- sha: a293b43d11e6
+- verdict: land
+- check: comms_window_move_smoke
+- source: side-session-notes/review-feat-828-a293b43d11.md
+- recorded_by: 92ee9db9-4e55-42f1-beaa-d2be05120150
