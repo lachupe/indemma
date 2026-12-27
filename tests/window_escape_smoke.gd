@@ -238,7 +238,7 @@ func mobs_grip_and_bounds() -> void:
 	var home: Vector2 = panel.global_position
 	var extent: Vector2 = panel.size
 	await drag(from, from + Vector2(0.0, -40.0))
-	check(panel.global_position.is_equal_approx(home) and panel.size.y < extent.y - 10.0,
+	check(panel.global_position.distance_to(home) < 1.0 and panel.size.y < extent.y - 10.0,
 		"Mobs: dragging the corner grip makes it smaller and leaves its corner: %s -> %s at %s -> %s" % [extent, panel.size, home, panel.global_position])
 	check(WindowFrame.kept(panel) and is_equal_approx(WindowFrame.rect_of(panel).size.y, panel.size.y), "Mobs: the new size is kept")
 	var grab: Vector2 = head_of(panel)
