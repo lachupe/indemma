@@ -154,3 +154,7 @@ Pushed integration/rivendell-routes-1227 @ 601dc5a9ff. The two exterior gates st
 ## Note 2026-12-27
 
 User 27 Dec: “THe exit north was a door, but it should be some small house.” Keep up visibly continuous and north a distinct timber cottage as in 95144.
+
+## Note 2026-12-27
+
+integration/rivendell-routes-1227 @ 4f87647172 includes timber cottage, grapevines, small pointed window, slate roof and working north gate 5 m west of centre. Two static reviews cleared. Verify 8020 N and 101335 S closed, open and direct climb once baked.
