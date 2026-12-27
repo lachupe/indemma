@@ -222,7 +222,7 @@ class NaturalMouth(unittest.TestCase):
         self.assertEqual([sorted(np.round(at, 6).tolist()) for at in on_side], [[0.0, 1.0]])
 
     def test_two_openings_on_one_side_keep_their_lips_apart(self):
-        def two(_f, _side, _step, _wall=None, _ways=()):
+        def two(*_given):
             return [(0.0, 5.0), (7.0, 9.0), (11.0, 16.0)], [(5.0, 7.0), (9.0, 11.0)]
 
         def stand_in(_f, line, gap, *_rest):

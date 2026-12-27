@@ -83,6 +83,9 @@ def split(v, tri, value):
 
     def cross(i, j):
         nonlocal at
+        for end in (i, j):
+            if value[end] == 0.0:
+                return end
         key = (min(i, j), max(i, j))
         if key not in made:
             a, b = key
@@ -98,7 +101,12 @@ def split(v, tri, value):
         one, two = np.array([[a, ab, ac]]), np.array([[ab, b, c], [ab, c, ac]])
         (rest if n == 1 else keep).append(one)
         (keep if n == 1 else rest).append(two)
-    return np.concatenate(points), np.concatenate(keep), np.concatenate(rest), np.concatenate([value, np.zeros(at - len(v))])
+    return np.concatenate(points), whole(np.concatenate(keep)), whole(np.concatenate(rest)), np.concatenate([value, np.zeros(at - len(v))])
+
+
+def whole(tri):
+    """The triangles with three corners of their own: a cut through a corner leaves none with the same one twice."""
+    return tri[(tri != np.roll(tri, 1, axis=1)).all(axis=1)]
 
 
 def edges(tri):
