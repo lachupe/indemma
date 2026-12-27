@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Improvement"
 verification: {"scenario": "Mobile without shadows holds no shadow meshes and draws them again without file reads"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "kit_load_smoke"
 deep_check: "Mobile graphics counters on the same route"
+implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "perf/278-texture-detail"
+worktree: "mume3d-perf278"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf278", "branch": "perf/278-texture-detail", "started": "2026-12-27T21:46:34Z"}
 ---
 
 # PERF.277 — Release dedicated shadow meshes on Mobile when shadows are off
