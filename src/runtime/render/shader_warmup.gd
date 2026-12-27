@@ -1593,7 +1593,7 @@ func _advance(frame_ms: float) -> void:
 				stage = _after_mark
 			elif not _wait.begun():
 				_paced("marks", 1)
-				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _trusting())
+				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, _proof())
 			elif _wait.through(now, _drawing):
 				report_shader("wait_timeout" if _wait.timed_out else "wait_end", "next=%s marker_ms=%d quiet_ms=%d shown=%d drawn_since=%d kinds=%s" % [
 					STAGE_NAMES[_after_mark], _wait.marker_ms, _wait.quiet_ms, shown, _shown_ids.size(), _waited_ids()])
@@ -1760,6 +1760,9 @@ func _mark(next: Stage, wait: int, settle: bool = false) -> void:
 	_settle = settle
 	_wait_since_ms = clock_ms.call()
 	stage = Stage.MARK
+
+func _proof() -> CompileWait.Proof:
+	return CompileWait.Proof.ONE_ROUND if _trusting() else CompileWait.Proof.STILL
 
 ## Whether a batch goes on to the next without waiting for the marker (FIX.821 P2): on a start proven warm by its
 ## stamp, between batches only (not after the last, not before the materials are bound, and never with `--warm-trace`).

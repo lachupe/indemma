@@ -49,6 +49,23 @@ class Probe extends ShaderWarmup:
 		stage = Stage.REVEAL
 
 
+class RoundClock extends PlantedClock:
+	var restarts: int = 0
+	var held_round: int = 0
+
+	func restart() -> void:
+		restarts += 1
+
+	func working() -> bool:
+		return true
+
+	func compiled() -> bool:
+		return false
+
+	func through() -> bool:
+		return restarts != held_round
+
+
 class UnreadClock extends WorkerClock:
 	func readable() -> bool:
 		return false
@@ -61,6 +78,9 @@ func run() -> void:
 	check_stall()
 	await check_long_compile()
 	await check_full_pool()
+	await check_second_round()
+	await check_low_marker_each_round()
+	check_unread_rounds()
 	await check_first_view()
 	await check_view_that_never_comes()
 	await check_batch_gives_up()
@@ -109,7 +129,7 @@ func check_long_compile() -> void:
 	var clock := PlantedClock.new()
 	clock.busy = true
 	var wait := CompileWait.new(clock)
-	wait.begin(0, CompileWait.pipelines_asked(), 0, true, false, false)
+	wait.begin(0, CompileWait.pipelines_asked(), 0, true, false, CompileWait.Proof.STILL)
 	check(await await_until(wait.marker_ran, 10.0, "the wait's marker"), "the marker runs")
 	var open: bool = false
 	for second: int in range(1, COMPILE_S + 1):
@@ -131,7 +151,7 @@ func check_full_pool() -> void:
 	var asked: Array[int] = [0]
 	var wait := CompileWait.new(clock)
 	wait.asked = func() -> int: return asked[0]
-	wait.begin(0, 0, 0, false, false, false)
+	wait.begin(0, 0, 0, false, false, CompileWait.Proof.STILL)
 	var most: int = CompileStall.MOST_MS / 1000
 	var open: bool = false
 	for second: int in range(1, COMPILE_S + 1):
@@ -149,6 +169,75 @@ func check_full_pool() -> void:
 	await await_until(func() -> bool:
 		Workers.collect_let_go()
 		return wait.markers_out() == 0, 10.0, "the let-go markers")
+
+
+func rounds_wait(clock: RoundClock, proof: CompileWait.Proof) -> CompileWait:
+	var wait := CompileWait.new(clock)
+	wait.asked = func() -> int: return 0
+	wait.begin(0, 0, 0, false, false, proof)
+	return wait
+
+
+func steps_to(wait: CompileWait, at: Array[int], done: Callable, what: String) -> bool:
+	return await await_until(func() -> bool:
+		at[0] += 1000
+		wait.through(at[0])
+		return done.call(), 10.0, what)
+
+
+func opens_within(wait: CompileWait, at: Array[int], seconds: int) -> bool:
+	for second: int in range(seconds):
+		at[0] += 1000
+		if wait.through(at[0]):
+			return true
+	return false
+
+
+func check_second_round() -> void:
+	var at: Array[int] = [0]
+	var single := RoundClock.new()
+	var one: CompileWait = rounds_wait(single, CompileWait.Proof.ONE_ROUND)
+	await steps_to(one, at, func() -> bool: return not one.begun(), "a wait of one round")
+	check(single.restarts == 1 and one.rounds_done == 1, "a wait of one round ends when every worker broke off once")
+	var clock := RoundClock.new()
+	clock.held_round = 2
+	var wait: CompileWait = rounds_wait(clock, CompileWait.Proof.TWO_ROUNDS)
+	at[0] = 0
+	await steps_to(wait, at, func() -> bool: return clock.restarts == 2 or not wait.begun(), "the second round")
+	check(wait.begun() and wait.rounds_done == 1, "a worker that paused once and runs on is not through after the first round")
+	check(not opens_within(wait, at, COMPILE_S) and not wait.timed_out, "it is waited for as long as it runs, and never given up on")
+	clock.held_round = 0
+	check(opens_within(wait, at, 1) and not wait.timed_out and wait.rounds_done == 2, "and is through once it broke off again")
+	check(wait.marker_ms + wait.quiet_ms == at[0], "the times of both rounds add up to the whole wait")
+
+
+func check_low_marker_each_round() -> void:
+	var at: Array[int] = [0]
+	var clock := RoundClock.new()
+	clock.held_round = 1
+	var wait: CompileWait = rounds_wait(clock, CompileWait.Proof.TWO_ROUNDS)
+	await steps_to(wait, at, func() -> bool: return clock.restarts == 1, "the first round's markers")
+	var gate := Semaphore.new()
+	var blockers: Array[int] = []
+	for index: int in range(OS.get_processor_count() * 2):
+		blockers.append(WorkerThreadPool.add_task(gate.wait, false, "no_early_open_smoke late low job"))
+	clock.held_round = 0
+	check(not opens_within(wait, at, 1) and wait.rounds_done == 1, "the first round ends")
+	await await_until(wait.marker_ran, 10.0, "the second round's urgent marker")
+	check(not opens_within(wait, at, COMPILE_S) and clock.restarts == 1 and not wait.timed_out,
+		"low priority jobs queued after the first round's markers hold the second round")
+	gate.post(blockers.size())
+	for task: int in blockers:
+		WorkerThreadPool.wait_for_task_completion(task)
+	await steps_to(wait, at, func() -> bool: return not wait.begun(), "the second round's end")
+	check(clock.restarts == 2 and wait.rounds_done == 2 and not wait.timed_out, "and it ends once they are done")
+
+
+func check_unread_rounds() -> void:
+	var wait := CompileWait.new(UnreadClock.new())
+	wait.begin(0, 0, 0, false, false, CompileWait.Proof.TWO_ROUNDS)
+	check(wait.proof == CompileWait.Proof.STILL, "where the threads' clocks cannot be read no rounds are claimed")
+	wait.finish()
 
 
 func planted(clock: WorkerClock) -> Probe:
@@ -369,7 +458,7 @@ func check_minimised_wait() -> void:
 	check(stood(stall, from + most * 1000, 2, Vector2i.ZERO, clock), "and a hang while drawing ends it")
 	var idle := NeverCompiled.new()
 	var wait := CompileWait.new(idle)
-	wait.begin(0, CompileWait.pipelines_asked(), 0, true, false, false)
+	wait.begin(0, CompileWait.pipelines_asked(), 0, true, false, CompileWait.Proof.STILL)
 	await await_until(wait.marker_ran, 10.0, "the wait's marker")
 	var open: bool = false
 	for second: int in range(1, COMPILE_S + 1):

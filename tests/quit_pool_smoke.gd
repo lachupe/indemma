@@ -14,7 +14,7 @@ func run() -> void:
 
 func check_markers_left() -> void:
 	var wait := CompileWait.new()
-	wait.begin(Time.get_ticks_msec(), 0, Time.get_ticks_msec(), false, false, false)
+	wait.begin(Time.get_ticks_msec(), 0, Time.get_ticks_msec(), false, false, CompileWait.Proof.STILL)
 	check(wait.markers_out() == 2, "a begun wait holds its two markers: %d" % wait.markers_out())
 	wait.finish()
 	Workers.end_all()
