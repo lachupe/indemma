@@ -31,16 +31,20 @@ TWO_SIDES = "To the south the hills become sharp and impassable, and to the west
 MOORS = "Land lies between the river and the cliff that marks the western edge of the high moors to the south."
 
 
+ROUND = "In all directions save to the %s the ground slopes downwards."
+
+
 def row(sense, where="here"):
     return {"side": "south", "kind": "sheer_cliff", "sense": sense, "where": where, "basis": "stated", "quote": "to the south"}
 
 
-def walls(desc, sense=None, hand=None, climb=False, quote=None, kind="cliff"):
+def walls(desc, sense=None, hand=None, climb=False, quote=None, kind="cliff", kind_of="sheer_cliff", passage=None, here=False):
     exs, flags = ({"s": [2]}, {"s": {"CLIMB"}}) if climb else ({}, {})
     room = {"name": "River", "desc": desc, "terrain": "FIELD", "area": "Here", "x": 0, "y": 0, "z": 0, "exs": exs, "xf": flags}
     rooms = {1: room, 2: dict(room, desc="", exs={}, xf={}, y=-1)}
     readings = {1: {"features": [["blocked", "south", kind, "stated", quote]]}} if quote else {}
-    sides = {1: {"sides": [dict(row(sense), where="next")]}} if sense else {}
+    said = dict(row(sense, "here" if here else "next"), kind=kind_of, way=passage)
+    sides = {1: {"sides": [said]}} if sense else {}
     with tempfile.TemporaryDirectory() as folder:
         hand_path = os.path.join(folder, "readings.json")
         if hand:
@@ -78,6 +82,14 @@ class FeatureWay(unittest.TestCase):
     def test_a_drop_said_of_another_side_says_nothing_about_this_one(self):
         self.assertEqual(walls(TWO_SIDES, quote="the hills become sharp and impassable")[("cliff", "reading")], "up")
         self.assertEqual(walls(MOORS, quote="the cliff that marks")[("cliff", "reading")], "up")
+
+    def test_a_steep_slope_that_blocks_is_a_wall_and_a_walked_one_is_not(self):
+        self.assertEqual(walls(WALLED, "up", kind_of="steep_slope", passage="blocked", here=True)[("cliff", "sides")], "up")
+        self.assertNotIn(("cliff", "sides"), walls(WALLED, "up", kind_of="steep_slope", passage="climbs", here=True))
+
+    def test_all_directions_save_one_speaks_of_the_sides_it_leaves_unnamed(self):
+        self.assertEqual(walls(ROUND % "north", climb=True)[("cliff", "exit")], "down")
+        self.assertIsNone(walls("To the north the ground slopes downwards.", climb=True)[("cliff", "exit")])
 
 
 if __name__ == "__main__":
