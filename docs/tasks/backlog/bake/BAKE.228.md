@@ -67,3 +67,7 @@ Hold at 96b1e451a1: numbers right, tests do not guard the bound, NaN hidden, sma
 ## Note 2026-12-27
 
 Review fixes on perf/bake-228-1227 @ 519b23528e: CULL_MIN=5000 (rows*points >= 5000), np.isfinite(least) guard, updated nearest()/in_blocks() docstrings, tight 2R diagonal bound tests for all 3 readers (verified 1R/1.5R/1.9R/x-only mutations fail, culling asserted active) + non-finite table tests. test_cave_shell_blocks/test_cave_shell/test_cave_shell_ways 162/162 OK; test_look_ahead + test_step_folders OK on arch; 216/216 task hashes match frames_227_final.txt (frames_228_final.txt); rented landing gate PASSED in 41s (34/34).
+
+## Measured in the bake 2026-12-27
+
+Measured in real bakes on arch, 2026-12-27, nb2 (02:48) against nb3 (15:06), both a full step: 7k 894 s to 358 s, processor time 5,698 s to 2,335 s (user and system). BAKE.226, 227 and 228 together; the map and other cave changes differ between the two bakes, so the output is not compared byte for byte here (that was shown on 216 tasks before).
