@@ -47,12 +47,14 @@ func opening_until_found() -> void:
 		policy.configure(map, {}, true)
 		policy.visit(BEFORE)
 		var icon := PortalIcon.new()
-		icon.model_path = HOLLOW
 		root.add_child(icon)
+		check(icon.place_model(HOLLOW, 4.0, 4.0, INF, 0.0, false, "Shell"), said + ": the hollow tree stands")
 		var cover := WayCover.hang(icon, map, BEFORE, SIDE)
 		check_eq(cover != null, word in [BakedEdges.UNFOUND_CLOSED, BakedEdges.UNFOUND_OPEN], said + ": whether the model is watched")
 		if cover != null:
-			check_eq(cover.parts.is_empty(), word == BakedEdges.UNFOUND_OPEN, said + ": whether its opening is covered")
+			check_eq(cover.parts.size(), int(word == BakedEdges.UNFOUND_CLOSED), said + ": whether its hollow is grown over")
+			check(cover.parts.all(func(part: MeshInstance3D) -> bool: return part.material_override == icon.pieces[0].material_override),
+				said + ": in the trunk's own bark")
 			check(cover.parts.all(func(part: MeshInstance3D) -> bool: return part.visible), said + ": covered while the way is not found")
 			check(icon.unlit, said + ": no lamp at a hollow tree not found")
 			policy.learn(BEFORE, SIDE)

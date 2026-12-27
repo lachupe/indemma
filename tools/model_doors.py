@@ -31,8 +31,11 @@ has an exit.
 the way is not found ("leaf" in a building's doorway, "bark" on a tree, "rubble" in a broken wall), and `opening` {width, height, sill, x, z}
 where the front elevation measures a doorway let into the wall (measure_opening()): x its middle across the face, sill over the model's foot,
 z the plane of the wall around it, in the model's file units. A tree row is a natural thing: PortalIcon lights no lamp at it (WayCover).
+A "bark" model with such an opening also has a row in data/model_skins.json (tools/model_skins.py): the trunk closed over its hollow, which
+WayCover draws instead of boards. This tool writes and checks both tables.
 
-Readers: bake/room_rules/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer), tools/door_fit.py, tests.
+Readers: bake/room_rules/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer), tools/door_fit.py,
+src/runtime/rooms/way_cover.gd, tests.
 """
 import argparse
 import glob
@@ -51,6 +54,7 @@ from bake.room_rules.side_records import kit_house  # noqa: E402
 from tools import doorway_openings  # noqa: E402  (the glb reader and the leaf outline measure: one measurer of a leaf's form)
 
 OUT = os.path.join("data", "model_doors.json")
+SKINS = os.path.join("data", "model_skins.json")
 PIECES = os.path.join("data", "props", "imported_pieces.json")
 BEARING = {"front": 90.0, "back": 270.0, "left": 0.0, "right": 180.0}
 LEAF_PREFIX = "leaf_"           # HouseDoor's and GemLeaves.NODE_PREFIX's leaf nodes
@@ -142,6 +146,12 @@ def measure_opening(tris):
     """{width, height, sill, x, z} of the doorway let into the front wall of the model's triangles `tris`, None where there is none: the
     largest hollow of the front elevation (a closing of a fifth of the width, deeper than 0.08 of the depth) that starts near the foot, stands
     near the middle, is a door's width and height and fills its outline."""
+    found = hollow(tris)
+    return found[0] if found else None
+
+
+def hollow(tris):
+    """(measure_opening()'s record, its elevation cells as a mask, the cell's side) of the model's triangles `tris`, None where there is none."""
     points = tris.reshape(-1, 3)
     lo, hi = points.min(0), points.max(0)
     size = hi - lo
@@ -157,10 +167,13 @@ def measure_opening(tris):
         if (abs(middle - (lo[0] + hi[0]) / 2.0) <= 0.2 * size[0] and 0.12 * size[0] <= wide <= 0.5 * size[0] and high >= 0.15 * size[1]
                 and y0 * cell <= 0.2 * size[1] and len(cells) * cell * cell >= 0.45 * wide * high):
             found.append((len(cells), {"width": wide, "height": high, "sill": y0 * cell, "x": middle,
-                                       "z": float(np.median(closed[cells[:, 0], cells[:, 1]]))}))
+                                       "z": float(np.median(closed[cells[:, 0], cells[:, 1]]))}, cells))
     if not found:
         return None
-    return {key: round(float(value), 2) for key, value in max(found, key=lambda f: f[0])[1].items()}
+    _count, record, cells = max(found, key=lambda f: f[0])
+    mask = np.zeros(z.shape, bool)
+    mask[cells[:, 0], cells[:, 1]] = True
+    return {key: round(float(value), 2) for key, value in record.items()}, mask, cell
 
 
 def record_faces(root=HERE):
@@ -238,6 +251,27 @@ def table(root=HERE):
     return models
 
 
+def skins(root=HERE):
+    """{model key: tools/model_skins.py skin()} of the COVERS "bark" models whose front shows a hollow."""
+    from tools import model_skins  # (it measures with this module)
+    made = {key: model_skins.skin(os.path.join(root, "assets", key + ".glb")) for key, cover in COVERS.items() if cover == "bark"}
+    return {key: record for key, record in made.items() if record}
+
+
+def write(path, by, models):
+    with open(path, "w") as handle:      # one model a line: a model's change is one line of the diff
+        handle.write('{"by": %s,\n "models": {\n' % json.dumps(by))
+        handle.write(",\n".join("  %s: %s" % (json.dumps(k), json.dumps(models[k], sort_keys=True)) for k in sorted(models)))
+        handle.write("\n }\n}\n")
+
+
+def kept_models(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path) as handle:
+        return json.load(handle).get("models", {})
+
+
 def key_of(file):
     """The table's key of a model file named as the records name it ("res://assets/x/y.glb" or "x/y")."""
     name = str(file).replace("res://assets/", "")
@@ -263,27 +297,27 @@ def main(argv=None):
     parser.add_argument("--world", default="", help="with --check: a world folder whose seats' models must all be in the table")
     args = parser.parse_args(argv)
     made = table()
-    path = os.path.join(HERE, OUT)
-    with open(path) as handle:
-        kept = json.load(handle).get("models", {})
+    path, skin_path = os.path.join(HERE, OUT), os.path.join(HERE, SKINS)
+    kept = kept_models(path)
     lost = vanishing(kept, made)
     if lost:
         print("model_doors: refused, %d rows would vanish because their model files are absent here (first: %s); run it where assets/ holds the models" % (len(lost), lost[0]))
         return 2
+    skinned = skins()
     if args.check:
         wrong = [k for k in sorted(set(kept) | set(made)) if kept.get(k) != made.get(k)]
         for k in wrong:
             print("model %s: table %s, mesh %s" % (k, kept.get(k), made.get(k)))
+        kept_skins = kept_models(skin_path)
+        stale = [k for k in sorted(set(kept_skins) | set(skinned)) if kept_skins.get(k) != skinned.get(k)]
+        for k in stale:
+            print("model %s: its skin in %s is not what the mesh gives" % (k, SKINS))
         missing = [m for m in seat_models(args.world) if m not in kept] if args.world else []
         for m in missing:
             print("model %s: a seat names it, the table lacks it" % m)
-        return 1 if wrong or missing else 0
-    doc = {"by": "tools/model_doors.py: each model's own door leaves per face, measured on its mesh (FIX.934, fact model.face_leaf)",
-           "models": made}
-    with open(path, "w") as handle:      # one model a line: a model's change is one line of the diff
-        handle.write('{"by": %s,\n "models": {\n' % json.dumps(doc["by"]))
-        handle.write(",\n".join("  %s: %s" % (json.dumps(k), json.dumps(made[k], sort_keys=True)) for k in sorted(made)))
-        handle.write("\n }\n}\n")
+        return 1 if wrong or stale or missing else 0
+    write(path, "tools/model_doors.py: each model's own door leaves per face, measured on its mesh (FIX.934, fact model.face_leaf)", made)
+    write(skin_path, "tools/model_doors.py from tools/model_skins.py: the trunk closed over a hollow (FIX.2036, fact way.stands_unfound)", skinned)
     with_leaf = {k: v["faces"] for k, v in made.items() if v["faces"]}
     print("model_doors: %d models, %d with a leaf of their own" % (len(made), len(with_leaf)))
     for k, v in sorted(with_leaf.items()):

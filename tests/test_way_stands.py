@@ -6,6 +6,8 @@ import sys
 import unittest
 from unittest import mock
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import doors  # noqa: E402
@@ -13,7 +15,7 @@ from bake.inputs import pandora_survey  # noqa: E402
 from bake.layout_py import overlay_check  # noqa: E402
 from bake.shared import keys, mapxml  # noqa: E402
 from tests.test_edges_doors import PAIR, door, piece, table, world  # noqa: E402
-from tools import model_doors  # noqa: E402
+from tools import model_doors, model_skins  # noqa: E402
 
 LEAFLESS = "res://assets/props/meshy-ks2/Tower_Small_Elven.glb"
 LEAFED = "res://assets/props/meshy-houses/Treehouse.glb"
@@ -97,6 +99,70 @@ class TheCovers(unittest.TestCase):
         self.assertEqual(bare, model_doors.COVERS)
         for key in bare:
             self.assertEqual(models[key]["faces"], {}, key)
+
+
+def shipped_skins():
+    path = os.path.join(ROOT, "data", "model_skins.json")
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)["models"]
+
+
+PAST = 2      # elevation cells past the hollow where the skin has met the trunk
+FURROW = 4    # skin grid cells: a furrow of the bark, a twentieth of the hollow's width
+
+
+def skinned_keys():
+    with open(os.path.join(ROOT, "data", "model_doors.json"), encoding="utf-8") as handle:
+        models = json.load(handle)["models"]
+    return sorted(key for key, row in models.items() if row.get("bare", {}).get("cover") == "bark" and "opening" in row["bare"])
+
+
+class TheSkins(unittest.TestCase):
+    def skinned(self):
+        for key, record in shipped_skins().items():
+            path = os.path.join(ROOT, "assets", key + ".glb")
+            if not os.path.exists(path):
+                self.skipTest("no models here")
+            yield key, record, np.array(record["points"]).reshape(-1, 3), model_skins.mesh_of(path)
+
+    def test_every_hollow_tree_with_an_opening_has_its_skin(self):
+        self.assertEqual(sorted(shipped_skins()), skinned_keys())
+        self.assertTrue(skinned_keys())
+
+    def test_no_point_leaves_the_rims_box(self):
+        for key, record, points, _mesh in self.skinned():
+            x0, y0, x1, y1 = record["box"]
+            with self.subTest(model=key):
+                self.assertTrue((points[:, 0] >= x0 - 1e-3).all() and (points[:, 0] <= x1 + 1e-3).all())
+                self.assertTrue((points[:, 1] >= y0 - 1e-3).all() and (points[:, 1] <= y1 + 1e-3).all())
+
+    def test_no_edge_of_the_skin_stands_before_the_trunk(self):
+        for key, _record, points, (pos, _normal, uv, faces, colour) in self.skinned():
+            found, mask, big = model_doors.hollow(pos[faces])
+            width = found["width"]
+            cell = width / model_skins.ACROSS
+            lo, hi = pos.min(0), pos.max(0)
+            trunk, _tone = model_skins.view(pos[faces], uv[faces], colour, lo, hi, cell)
+            bark = model_doors.window(np.where(np.isfinite(trunk), trunk, lo[2]), FURROW, np.max, lo[2])
+            past = ~model_skins.grow(mask, PAST)
+            my = np.clip(((points[:, 1] - lo[1]) / big).astype(int), 0, mask.shape[0] - 1)
+            mx = np.clip(((points[:, 0] - lo[0]) / big).astype(int), 0, mask.shape[1] - 1)
+            iy = np.clip(((points[:, 1] - lo[1]) / cell).astype(int), 0, trunk.shape[0] - 1)
+            ix = np.clip(((points[:, 0] - lo[0]) / cell).astype(int), 0, trunk.shape[1] - 1)
+            proud = (points[:, 2] - bark[iy, ix])[past[my, mx]]
+            with self.subTest(model=key):
+                self.assertTrue(len(proud))
+                self.assertLessEqual(float(proud.max()), model_skins.PROUD * width)
+
+    def test_the_hollow_lies_wholly_behind_the_skin(self):
+        for key, record, points, (pos, _normal, uv, faces, colour) in self.skinned():
+            found, mask, big = model_doors.hollow(pos[faces])
+            lo, hi = pos.min(0), pos.max(0)
+            made = np.array(record["faces"]).reshape(-1, 3)
+            over, _tone = model_skins.view(points[made], np.zeros((len(made), 3, 2)), colour, lo, hi, big)
+            rows, cols = min(mask.shape[0], over.shape[0]), min(mask.shape[1], over.shape[1])
+            with self.subTest(model=key, opening=found):
+                self.assertGreaterEqual(float(np.isfinite(over[:rows, :cols])[mask[:rows, :cols]].mean()), 0.99)
 
 
 class TheShippedWords(unittest.TestCase):
