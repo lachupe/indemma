@@ -15,36 +15,23 @@ deep_check: "Matched close game views of rocks and meadow"
 # FEAT.837 — Distinguish rock silhouettes close up and soften meadow grass
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request from the user on December 27, 2026
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Yes, let's do another pass on the rocks and soften the grass too. Can we see the rocks up close, before and after? And show me the Rose Garden once it lands. Keep working!
+
+Build on FEAT.833. Keep rock placement, grass density and detail budgets. The garden follows FIX.2051 after landing. RockDetail owns scenery.rock_detail and CoverSettle builds the shared clumps from CoverPlan.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Distinguish slabs, rounded rocks and angular rocks up close without changing the placement envelope.
+- Soften grass colour and shape without additional blades or a lighting change.
+
+Capture rooms: 14337, 97570
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run cover_plan_smoke and foliage_level_smoke and compare matched game views.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The first pass retained the original silhouettes too closely. Keep the existing shared mesh path.
