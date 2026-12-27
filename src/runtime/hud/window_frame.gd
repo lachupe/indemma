@@ -6,6 +6,9 @@ const KEPT: StringName = &"hud_window_rects"
 const REPLACE: StringName = &"hud_window_replace"
 const GRIPS: StringName = &"hud_window_grips"
 const MOVING: StringName = &"hud_window_moving"
+const DIALOG_AT: StringName = &"hud_dialog_placed_at"
+const DIALOG_WATCHED: StringName = &"hud_dialog_watched"
+const ABOVE_BARS: StringName = &"hud_window_above_bars"
 const LEAST := Vector2(240.0, 140.0)
 const GRIP_CORNER: float = 16.0
 
@@ -17,9 +20,22 @@ static func settle(panel: Control, replace: Callable) -> void:
 	var bounds: Rect2 = bounds_of(panel)
 	var least: Vector2 = panel.get_combined_minimum_size().max(LEAST).min(bounds.size)
 	var extent: Vector2 = rect.size.max(least).min(bounds.size)
-	var corner: Vector2 = rect.position.clamp(bounds.position, (bounds.end - extent).max(bounds.position))
-	panel.global_position = corner.round()
+	panel.global_position = inside(panel, rect.position, extent)
 	panel.size = extent
+
+static func inside(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
+	return inside_bounds(bounds_of(panel), corner, extent)
+
+static func inside_block(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
+	var board: Hud = WindowPlace.hud_of(panel)
+	if board == null or board.screen == Vector2.ZERO:
+		return inside(panel, corner, extent)
+	var at: Vector2 = inside_bounds(Rect2(Vector2.ZERO, board.screen), corner, extent)
+	at.x = maxf(at.x, ceilf(board.block_left(at.y, at.y + extent.y)))
+	return at
+
+static func inside_bounds(bounds: Rect2, corner: Vector2, extent: Vector2) -> Vector2:
+	return corner.clamp(bounds.position, (bounds.end - extent).max(bounds.position)).round()
 
 static func adopt(panel: Control, replace: Callable) -> void:
 	panel.set_meta(REPLACE, replace)
@@ -86,14 +102,16 @@ static func moving(panel: Control, event: InputEvent) -> void:
 		var corner: Vector2 = Vector2(start[1]) + motion.global_position - Vector2(start[0])
 		keep(panel, Rect2(corner, panel.size))
 		settle(panel, panel.get_meta(REPLACE, Callable()))
+		keep(panel, Rect2(panel.global_position, panel.size))
 		panel.accept_event()
 
 static func resize(panel: Control, point: Vector2, axes: Vector2) -> void:
 	var extent: Vector2 = panel.size
+	var edge: Vector2 = point.min(bounds_of(panel).end)
 	if axes.x != 0:
-		extent.x = point.x - panel.global_position.x
+		extent.x = edge.x - panel.global_position.x
 	if axes.y != 0:
-		extent.y = point.y - panel.global_position.y
+		extent.y = edge.y - panel.global_position.y
 	keep(panel, Rect2(panel.global_position, extent.max(LEAST)))
 	replace_now(panel)
 
@@ -135,10 +153,37 @@ static func remember(panel: Control) -> void:
 		board.windows_resized.emit()
 
 static func bounds_of(panel: Control) -> Rect2:
-	var board: Hud = WindowPlace.hud_of(panel)
+	var fallback: Rect2 = panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
+	return bounds_in(WindowPlace.hud_of(panel), fallback, bool(panel.get_meta(ABOVE_BARS, false)))
+
+static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false) -> Rect2:
 	if board != null and board.screen != Vector2.ZERO:
-		return Rect2(Vector2.ZERO, board.screen)
-	return panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
+		var left: float = minf(board.window_left(), board.screen.x)
+		var bottom: float = board.screen.y
+		if above_bars:
+			bottom = clampf(board.window_floor(), 0.0, board.screen.y)
+		return Rect2(left, 0.0, board.screen.x - left, bottom)
+	return fallback
+
+static func dialog_rect(board: Hud, key: String, placed: Rect2, fallback: Rect2) -> Rect2:
+	if board == null or key.is_empty() or not board.window_rects.has(key):
+		return placed
+	var bounds: Rect2 = bounds_in(board, fallback)
+	var kept_rect: Rect2 = board.window_rects[key]
+	var corner: Vector2 = kept_rect.position.clamp(bounds.position, (bounds.end - placed.size).max(bounds.position))
+	return Rect2(corner.round(), placed.size)
+
+static func watch_dialog(window: Window, board: Hud, key: String, placed_at: Vector2i) -> void:
+	if board == null or key.is_empty():
+		return
+	window.set_meta(DIALOG_AT, placed_at)
+	if window.has_meta(DIALOG_WATCHED):
+		return
+	window.set_meta(DIALOG_WATCHED, true)
+	window.visibility_changed.connect(board.keep_dialog.bind(window, key))
+
+static func dialog_moved(window: Window) -> bool:
+	return not window.visible and window.position != Vector2i(window.get_meta(DIALOG_AT, window.position))
 
 static func to_settings(all: Dictionary) -> Dictionary:
 	var out: Dictionary = {}

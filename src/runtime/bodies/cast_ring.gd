@@ -91,7 +91,7 @@ var _material := ShaderMaterial.new()
 
 func _init() -> void:
 	_material.shader = SHADER
-	_material.render_priority = 2
+	_material.render_priority = SeeThroughOrder.WORD
 	var quad := ShapeLibrary.make_quad(Vector2.ONE)
 	_mesh.mesh = quad
 	_mesh.material_override = _material

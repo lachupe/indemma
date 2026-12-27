@@ -29,6 +29,7 @@ func run() -> void:
 	PropPrefabs.choose(false)
 	check_warnings()
 	check_warning_rules()
+	check_no_ride_at_houses()
 	check_outlines()
 	check_signposts()
 	check_plain_boards()
@@ -220,6 +221,34 @@ func check_warning_rules() -> void:
 	check(RoomExits.sign_kinds(map, "3", "west").is_empty(), "None on the way out of those rooms: %s" % [RoomExits.sign_kinds(map, "3", "west")])
 	check(not SignKit.WARNINGS.has("one_way") and not RoomExits.sign_kinds(map, "2", "south").has("one_way"),
 		"A way with no way back has no warning sign: %s" % [RoomExits.sign_kinds(map, "2", "south")])
+
+func check_no_ride_at_houses() -> void:
+	var map := MapCatalogue.new()
+	var add := func(id: String, at: Vector2i, ridable: String, exits: Dictionary) -> void:
+		var built: Dictionary = {}
+		for direction: String in exits:
+			built[direction] = {"flags": ["EXIT"], "outgoing": [str(exits[direction])], "door_name": "", "door_flags": [], "fields": {}}
+		map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {}, "map_position_enu": [at.x, at.y, 0],
+			"fields": {"terrain": ["FIELD"], "loadflag": [], "ridable": [ridable]}, "exits": built})
+	add.call("street", Vector2i(0, 0), "RIDABLE", {"north": "place", "east": "building", "south": "wood"})
+	add.call("place", Vector2i(0, 1), "NOT_RIDABLE", {"south": "street"})
+	add.call("building", Vector2i(1, 0), "NOT_RIDABLE", {"west": "street"})
+	add.call("wood", Vector2i(0, -1), "NOT_RIDABLE", {"north": "street"})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map), "", "the made-up street's layout is baked")
+	map.layout.buildings = {"keys": {"building": "building"}, "clusters": {}}
+	map.layout.frames.frame_of["place"] = &"space:place"
+	check(RoomExits.sign_kinds(map, "street", "east").is_empty(), "No sign at a way into a building's room: %s" % [RoomExits.sign_kinds(map, "street", "east")])
+	check(Array(RoomExits.sign_kinds(map, "street", "south")) == [SignKit.NO_RIDE], "A wood no horse is ridden in keeps its sign: %s" % [
+		RoomExits.sign_kinds(map, "street", "south")])
+	for icon: String in MapLayout.ICONS + [SpaceSchema.LEGEND_DOOR]:
+		map.layout.frames.spaces[&"space:place"] = {"icon": icon}
+		var house: bool = icon in ["house", "hut", "tower", "dark_tower", "chapel", SpaceSchema.LEGEND_DOOR]
+		check(Array(RoomExits.sign_kinds(map, "street", "north")) == ([] if house else [SignKit.NO_RIDE]), "A way into a place drawn as a %s %s: %s" % [
+			icon, "has no sign" if house else "keeps its sign", RoomExits.sign_kinds(map, "street", "north")])
+	for direction: String in ["north", "east", "south"]:
+		check("noride" in ExitSigns.flag_words(map, "street", direction), "The exit list still says no riding to the %s: %s" % [
+			direction, ExitSigns.flag_words(map, "street", direction)])
 
 func check_outlines() -> void:
 	for ends: Array in [["notch", "point"], ["cut", "point"], ["notch", "notch"]]:

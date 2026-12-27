@@ -72,9 +72,9 @@ func run() -> void:
 	check(containers.shown.size() == 2, "the corpse and matched chest are drawn from the listing")
 	if containers.shown.size() == 2:
 		var corpse: Node3D = containers.shown[0]["node"]
-		check(containers.shown[1]["node"] == chest and chest.position.z != original.origin.z,
-			"the matched chest behind the viewer was moved into view")
-		check_bottoms(floor_mesh, [heap.pile, corpse, chest])
+		check(containers.shown[1]["node"] == chest and chest.transform.is_equal_approx(original),
+			"the matched chest behind the viewer stays where the room put it")
+		check_bottoms(floor_mesh, [heap.pile, corpse])
 		var original_xz := Vector2(corpse.position.x, corpse.position.z)
 
 		floor_mesh.position = Vector3.DOWN * 1.6
@@ -84,7 +84,7 @@ func run() -> void:
 		containers.process_frame_work(0.0)
 		check(is_instance_valid(corpse) and containers.shown[0]["node"] == corpse,
 			"a floor rebuild settles the existing corpse")
-		check_bottoms(floor_mesh, [heap.pile, containers.shown[0]["node"], chest])
+		check_bottoms(floor_mesh, [heap.pile, containers.shown[0]["node"]])
 		var settled: Node3D = containers.shown[0]["node"]
 		check(Vector2(settled.position.x, settled.position.z).is_equal_approx(original_xz),
 			"a floor rebuild keeps the corpse's horizontal position")

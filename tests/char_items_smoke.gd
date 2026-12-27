@@ -501,6 +501,17 @@ func asking_checks() -> void:
 	items.on_item({"action": "drop", "item": "a long sword", "text": "You drop a long sword."})
 	items.process_frame_work(CharItems.DOUBT_WAIT_S)
 	check(asked.size() == 5, "until something changes again: %d" % asked.size())
+	var clock_s: Array[float] = [float(reader.out["at"])]
+	reader.clock = func() -> float: return clock_s[0]
+	for attempt: int in range(3):
+		clock_s[0] += QuietRead.ANSWER_SECONDS + 1.0
+		reader.tick()
+		items.process_frame_work(CharItems.REFUSED_WAIT_S)
+		check(asked.size() == mini(6 + attempt, 7), "missing replies stop after three writes: %d" % asked.size())
+	items.process_frame_work(120.0)
+	check(asked.size() == 7 and items.carried_given_up() and items.carried_doubted, "lost replies leave the list in doubt without retrying forever")
+	items.want_carried()
+	check(asked.size() == 8 and not items.carried_given_up(), "a fresh request can try again after the missing replies")
 	items.free()
 	reader.free()
 

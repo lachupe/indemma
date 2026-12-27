@@ -10,10 +10,6 @@ const OPEN_DEGREES: float = 80.0
 static func group_of(room: String, direction: String) -> StringName:
 	return StringName("house_door:%s:%s" % [room, direction])
 
-static func of_house(icon: PortalIcon) -> bool:
-	var catalogue: MapCatalogue = icon.catalogue_of()
-	return catalogue != null and SpaceRead.house_model(catalogue.layout, icon.space)
-
 static func entry_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
 	var row := WayRecords.side_row(catalogue, room, direction)
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
