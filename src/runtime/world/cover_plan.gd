@@ -124,12 +124,14 @@ class Source:
 	var cells_height: int = 0
 	var cells: Array[PackedByteArray] = []
 	var field: GroundFieldFile
+	var plots: Dictionary[Vector2i, Rect2] = {}
 	var noise: PackedByteArray
 	var noise_size: int = 0
 	var west: int = 0
 	var north: int = 0
 
-	func _init(cover_cells: Array[Image], ground_field: GroundFieldFile, noise_image: Image, box_west: int, box_north: int) -> void:
+	func _init(cover_cells: Array[Image], ground_field: GroundFieldFile, noise_image: Image, box_west: int, box_north: int,
+		field_plots: Array = []) -> void:
 		for image: Image in cover_cells:
 			var c: Image = image
 			if c.get_format() != Image.FORMAT_RGBA8:
@@ -139,6 +141,23 @@ class Source:
 			cells_height = c.get_height()
 			cells.append(c.get_data().slice(0, cells_width * cells_height * 4))
 		field = ground_field
+		for item: Variant in field_plots:
+			if not item is Dictionary:
+				continue
+			var entry: Dictionary = item
+			var cell: Variant = entry.get("cell")
+			var bounds: Variant = entry.get("bounds")
+			if not cell is Array or (cell as Array).size() < 2 or not bounds is Array or (bounds as Array).size() < 4:
+				continue
+			var cell_at: Array = cell
+			var box: Array = bounds
+			var x: int = int(cell_at[0])
+			var y: int = int(cell_at[1])
+			var left: float = float(box[0])
+			var top: float = float(box[1])
+			var right: float = float(box[2])
+			var bottom: float = float(box[3])
+			plots[Vector2i(x - box_west, y + box_north)] = Rect2(Vector2(left, top), Vector2(right - left, bottom - top))
 		var n: Image = noise_image
 		if n.get_format() != Image.FORMAT_RGBA8:
 			n = noise_image.duplicate()
@@ -356,12 +375,12 @@ static func hash_at(p: Vector2, salt: int) -> float:
 	return ValueHash.cell(roundi(p.x * 100.0), roundi(p.y * 100.0), salt)
 
 static func source_of(cells: Array[Image], folder: String, field_spec: Variant, west: int, north: int, classes: Image = null,
-		country: Image = null, cells_wide: int = 0) -> Source:
+		country: Image = null, cells_wide: int = 0, field_plots: Array = []) -> Source:
 	var field: GroundFieldFile = GroundFieldFile.open(folder, field_spec) if field_spec is Dictionary else null
 	if field == null:
 		push_error("CoverPlan: %s has no ground field (world.json surface.ground_field): no near cover pieces stand" % folder)
 		return null
-	return Source.new(cells, field, LandBind.noise_image(), west, north).with_land(classes, country, cells_wide)
+	return Source.new(cells, field, LandBind.noise_image(), west, north, field_plots).with_land(classes, country, cells_wide)
 
 static func cover_dial(dial: Dictionary) -> Dictionary:
 	return dial.get("cover", {}) if DistanceDial.on(dial) else {}
@@ -504,6 +523,12 @@ static func plan_field(src: Source, c: Vector2i, tx: PackedByteArray, share: flo
 	var inset: float = SIZE * (0.5 - CoverCodecs.FIELD_MARGIN - CoverCodecs.FIELD_EDGE_BAND)
 	var middle: Vector2 = box.get_center()
 	var plot := Rect2(middle - Vector2(inset, inset), Vector2(inset, inset) * 2.0)
+	if src.plots.has(c):
+		var bounds: Rect2 = src.plots[c]
+		var field_plot := Rect2(box.position + bounds.position, bounds.size).grow(-SIZE * (CoverCodecs.FIELD_MARGIN + CoverCodecs.FIELD_EDGE_BAND))
+		plot = plot.intersection(field_plot)
+	if plot.size.x <= 0.0 or plot.size.y <= 0.0:
+		return
 	var lo_a: float = INF
 	var hi_a: float = -INF
 	var lo_l: float = INF

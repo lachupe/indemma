@@ -44,7 +44,7 @@ func put(image: Image, c: Vector2i, tx: PackedByteArray, accents: Array = [], re
 			else PackedByteArray([tx[0] & CoverCodecs.KIND_MASK, tx[1] & CoverCodecs.KIND_MASK, tx[2], 0])
 	image.set_pixel(c.x * T + CoverCodecs.REGION_TEXEL, c.y, Color8(reg[0], reg[1], reg[2], reg[3]))
 
-func source(cover: Image, noise: Image, name: String) -> CoverPlan.Source:
+func source(cover: Image, noise: Image, name: String, plots: Array = [], west: int = WEST, north: int = NORTH) -> CoverPlan.Source:
 	var wide: int = cover.get_width() / CoverCodecs.TEXELS_PER_CELL
 	var folder: String = ProjectSettings.globalize_path(test_path("cover_plan_" + name))
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -53,11 +53,11 @@ func source(cover: Image, noise: Image, name: String) -> CoverPlan.Source:
 	raw.close()
 	var printed: Array = []
 	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/cover_field_sample.py"), folder.path_join("cover.raw"),
-		str(wide), str(cover.get_height()), str(WEST), str(NORTH), folder], printed, true)
+		str(wide), str(cover.get_height()), str(west), str(north), folder], printed, true)
 	check(code == 0, "tests/cover_field_sample.py baked the ground field of %s (exit %d) %s" % [name, code, printed])
 	var field: GroundFieldFile = GroundFieldFile.open(folder, JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("field.json"))))
 	check(field != null, "the ground field of %s opens" % name)
-	return CoverPlan.Source.new(CoverCells.of(cover, wide, cover.get_height()), field, noise, WEST, NORTH)
+	return CoverPlan.Source.new(CoverCells.of(cover, wide, cover.get_height()), field, noise, west, north, plots)
 
 func run() -> void:
 	var cover := Image.create(6 * CoverCodecs.TEXELS_PER_CELL, 3, false, Image.FORMAT_RGBA8)
@@ -118,6 +118,29 @@ func run() -> void:
 	var harvested: Array = plans[Vector2i(1, 0)].map(func(r: Array) -> String: return r[0])
 	check("stubble" in harvested and ("stook" in harvested or "haycock" in harvested), "a harvested field stands stubble and stooks")
 	check(not "stalks" in harvested, "a harvested field stands no growing stalks")
+	var split_west: int = 7
+	var split_north: int = -10
+	var split_src: CoverPlan.Source = source(cover, noise, "split", [
+		{"cell": [split_west, -split_north], "bounds": [8.0, 0.0, 16.0, 16.0]},
+		{"cell": [split_west + 1, -split_north], "bounds": [8.0, 0.0, 16.0, 16.0]},
+	], split_west, split_north)
+	var growing_split: Array = CoverPlan.plan_cell(split_src, Vector2i(0, 0), detail)
+	var growing_box: Rect2 = CoverPlan.cell_box(split_src, Vector2i(0, 0))
+	var growing_plot := Rect2(growing_box.position + Vector2(8.0, 0.0), Vector2(8.0, 16.0)).grow(
+		-CoverPlan.SIZE * (CoverCodecs.FIELD_MARGIN + CoverCodecs.FIELD_EDGE_BAND))
+	for row: Array in growing_split:
+		if row[0] == "stalks":
+			check(growing_plot.has_point(row[1]), "growing grain stays inside the split field bounds at %s" % [row[1]])
+	check(growing_split.any(func(r: Array) -> bool: return r[0] == "stalks"), "a split growing plot keeps wheat rows")
+	var split_plan: Array = CoverPlan.plan_cell(split_src, Vector2i(1, 0), detail)
+	var split_box: Rect2 = CoverPlan.cell_box(split_src, Vector2i(1, 0))
+	var split_plot := Rect2(split_box.position + Vector2(8.0, 0.0), Vector2(8.0, 16.0)).grow(
+		-CoverPlan.SIZE * (CoverCodecs.FIELD_MARGIN + CoverCodecs.FIELD_EDGE_BAND))
+	for row: Array in split_plan:
+		if row[0] in ["stubble", "stook", "haycock"]:
+			check(split_plot.has_point(row[1]), "harvested %s stays inside the split field bounds at %s" % [row[0], row[1]])
+	check(split_plan.any(func(r: Array) -> bool: return r[0] == "stubble"), "a split harvested plot keeps stubble")
+	check(split_plan.any(func(r: Array) -> bool: return r[0] == "stook" or r[0] == "haycock"), "a split harvested plot keeps its sheaves")
 	var vines: int = plans[Vector2i(2, 0)].filter(func(r: Array) -> bool: return r[0] == "vine_row").size()
 	check(vines >= 10, "a vineyard stands its vine rows (%d)" % vines)
 	var trees: Array = plans[Vector2i(3, 0)].filter(func(r: Array) -> bool: return r[0] == "apple_tree")
