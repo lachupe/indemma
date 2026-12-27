@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance lines hold in pictures of the named rooms"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2069 — Hidden ways into a hillside: the land shows a level notch and a slot before the unfound mouth (111814 east, 2718 west; 140 of 303 mouths are hidden)
