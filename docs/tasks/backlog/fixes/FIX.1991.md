@@ -273,7 +273,9 @@ abf1f3af4d007b0055014609be7a7ddc · <keep>/finds/request-pictures/abf1f3af4d007b
 
 ## Acceptance
 
-Check 101329 and 105212 from both sides, including the upper floor. Distinguish freestanding geometry from wrongly drawn instance interiors. Compare FIX.1741 and the pending archway work.
+- From the pine path 101329 and both approaches to the arch 105212 there is no unsupported house above the open path. Check the upper view too.
+- The west door still leads into Sarion's Study 110065 and back. Its instance interior stays in its own frame.
+- A legend house with space for its exterior keeps it. A basement, a neighbouring edge or a room in another frame alone does not displace it.
 
 ## Validation
 
