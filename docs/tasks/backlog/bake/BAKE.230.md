@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "af654083-97a6-5dbc-ba28-41be259894a9"
 verification: {"measurement": "Seconds and box sizes on the real map, equal heights if changed"}
 topic_plan: "self"
 fast_check: "tests/test_banks.py"
 deep_check: "Replay of the real map's banks and docks"
+implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/bake-230-1227@2161abc464"
+worktree: "mume3d-bake-230"
+stage_note: "Ready for the coordinator, for a bake AFTER the second one of 27 Dec; needs a bake. Sits on perf/bake-164-1227. Bank heights are worked out only round the docks, near_water() only near water and once. Output of the decks stage and of the water sheet equal before and after; about 1 s less. Reviewed by the Bake session (diff read, test_banks and lint run); landing gate PASSED on this SHA."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "af654083-97a6-5dbc-ba28-41be259894a9", "machine": "archalpha", "worktree": "mume3d-bake-230", "branch": "perf/bake-230-1227@2161abc464", "started": "2026-12-27T05:26:54Z"}
 ---
 
 # BAKE.230 — Step 5 may work out docks' banks and the land near water over a box as wide as the map
