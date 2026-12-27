@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- When the map or the room is missing, a way counts as hidden; ordinary doors do not vanish.
 
 ## Validation
 
