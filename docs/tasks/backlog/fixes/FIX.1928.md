@@ -1,12 +1,13 @@
 ---
 id: "FIX.1928"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+closed: "2026-12-27"
 ---
 
 # FIX.1928 — Furniture cannot stand by the walls of a room wider than one cell
