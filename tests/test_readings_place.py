@@ -43,6 +43,29 @@ class Plan(unittest.TestCase):
         self.assertNotIn('ruined', rooms['b']['waterfront'])
         self.assertEqual(report['counts']['ruined'], 1)
 
+    def test_what_a_room_stands_on(self):
+        def reading(stance, basis, kind):
+            return {'features': [['place', 'kind', kind, 'stated', kind]] if kind else [],
+                    'verdicts': {'stance': [stance, basis, 'the words']}, 'text_hash': 'h'}
+        cases = {'tower': (reading('aloft_built', 'stated', 'tower_top'), 'building'),
+                 'roof': (reading('rooftop', 'implied', ''), 'building'),
+                 'flet': (reading('aloft_tree', 'stated', 'flet'), 'tree'),
+                 'deck': (reading('on_water', 'implied', 'ship'), 'ship'),
+                 'branch': (reading('aloft_tree', 'stated', 'tree_canopy'), None),
+                 'guess': (reading('aloft_built', 'context', 'tower_top'), None),
+                 'boat': (reading('on_water', 'implied', ''), None),
+                 'field': (reading('ground', 'stated', 'platform'), None)}
+        mm = {i: {'at': [3 * i, 0, 0], 'terrain': 'INDOORS', 'exs': {}, 'name': 'R', 'desc': 'D.'} for i in range(len(cases))}
+        old = rp.rr.text_hash
+        rp.rr.text_hash = lambda mm, i: 'h'
+        try:
+            rooms, _ = rp.plan(mm, {key: i for i, key in enumerate(cases)}, {key: case[0] for key, case in cases.items()})
+        finally:
+            rp.rr.text_hash = old
+        self.assertEqual({key: (rooms.get(key, {}).get('stands_on') or {}).get('on') for key in cases},
+                         {key: case[1] for key, case in cases.items()})
+        self.assertIn('the words', rooms['tower']['stands_on']['evidence'])
+
     def test_water_sides(self):
         mm = {1: {'at': [0, 0, 0], 'terrain': 'CITY', 'exs': {'e': [3]}}, 2: {'at': [-1, 0, 0], 'terrain': 'WATER', 'exs': {}},
               3: {'at': [5, 5, 0], 'terrain': 'SHALLOW', 'exs': {}}}

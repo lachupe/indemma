@@ -29,11 +29,11 @@ def room(floor, name, text=""):
     return {"x": 0, "y": 0, "z": 0, "terrain": "HILLS", "region": "r", "area": "a", "floor": floor, "text": text, "name": name, "sky": "open"}
 
 
-def laid(built, text=""):
-    rows = {"low": row(0, 0.0, "roofed"), "top": row(1, 4.0, "open")}
+def laid(built, text="", ground=False):
+    rows = {"low": row(0, 0.0, "roofed"), "top": row(0 if ground else 1, 4.0, "open")}
     edges = [closed("top", side, outdoors_a=True) for side in ("north", "east", "south", "west")]
     table = {"frames": {"space:house": {"rooms": rows}}, "edges": edges, "world": {}, "schema": edge_pieces.SCHEMA}
-    world = {"rooms": {}, "built_rooms": frozenset(built), "town_edge": {}}
+    world = {"rooms": {}, "built_rooms": {rid: built[rid] for rid in built}, "town_edge": {}}
     side_open.mark_built(world["rooms"], world["built_rooms"])
     frame = pw.make_world({"low": room(0.0, "A Dark Cellar"), "top": room(4.0, "A Flat Top", text)})
     result = {"interface": [], "pieces": {}, "ways": {}}
@@ -57,14 +57,36 @@ def laid(built, text=""):
 class BuiltRoomOfAFrame(unittest.TestCase):
 
     def test_a_built_room_over_another_takes_an_edge_of_the_building(self):
-        by_land = [kind for kind in laid(()).values() if kind not in (None, sk.KIT) + tuple(sc.BUILT)]
+        by_land = [kind for kind in laid({}).values() if kind not in (None, sk.KIT) + tuple(sc.BUILT)]
         self.assertTrue(by_land, "the made-up room takes no course of the land, so the next check would say nothing")
-        for key, kind in laid({"top"}).items():
+        for key, kind in laid({"top": ""}).items():
             self.assertEqual(kind, sk.KIT, key)
 
     def test_a_room_inside_a_hollow_tree_is_not_a_roof(self):
-        kinds = laid({"top"}, "You are inside the hollow of a great tree, under the sky.")
+        kinds = laid({"top": ""}, "You are inside the hollow of a great tree, under the sky.")
         self.assertNotIn(sk.KIT, kinds.values())
+
+
+    def test_a_room_recorded_as_standing_on_something_built_needs_no_room_below(self):
+        self.assertNotIn(sk.KIT, laid({"top": ""}, ground=True).values())
+        for key, kind in laid({"top": "tree"}, ground=True).items():
+            self.assertEqual(kind, sk.KIT, key)
+
+
+class TimberEdge(unittest.TestCase):
+
+    def edge(self, stands_on, text=""):
+        what, sentence = bl.edge_named(text, "north")
+        return bl.edge_facts(dict(bl.PLAIN_FACTS), what, sentence, {"name": "A Deck", "text": text, "stands_on": stands_on})
+
+    def test_a_tree_platform_and_a_ship_deck_take_a_wooden_rail_and_a_tower_does_not(self):
+        rail = bl.CRESTS_OF["wood_rail"]
+        self.assertEqual(self.edge("tree").get("crest"), rail)
+        self.assertEqual(self.edge("ship").get("crest"), rail)
+        self.assertIsNone(self.edge("building").get("crest"))
+
+    def test_an_edge_the_words_name_wins_over_the_timber(self):
+        self.assertIsNone(self.edge("ship", "A low stone wall runs round the deck.").get("crest"))
 
 
 class RoofRoom(unittest.TestCase):
