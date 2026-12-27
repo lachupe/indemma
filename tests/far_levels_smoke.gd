@@ -10,6 +10,7 @@ var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_
 func run() -> void:
 	check_levels_rule()
 	check_seam_rule()
+	check_long_parts()
 	check_bias()
 	check_full_points()
 	check_level_size()
@@ -323,6 +324,57 @@ func check_seam_rule() -> void:
 					across += 1
 			check(across == 0, "a far level's triangle keeps to its own patch of the texture: %d of %d cross (key %.3f, by facing %s)"
 				% [across, level.size() / 3, key, by_facing])
+
+func check_long_parts() -> void:
+	var points := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var index := PackedInt32Array()
+	add_sheet(points, uvs, index, Vector3(0.0, 0.0, 0.0), Vector2(4.0, 4.0), Vector2i(20, 20), 0.0)
+	add_sheet(points, uvs, index, Vector3(0.0, 1.01, 2.01), Vector2(4.0, 0.001), Vector2i(40, 1), 0.5)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = index
+	var source := ArrayMesh.new()
+	source.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	check_parts_kept("a sheet with a thin plank beside it", FarLevels.with_levels(source))
+	for path: String in ["res://assets/wallkits/mannish/door-leaf.glb", "res://assets/house_parts/door-leaf-left.glb"]:
+		if ResourceLoader.exists(path):
+			check_parts_kept(path, CaveKit.loaded("far_levels_smoke/parts/" + path, path))
+
+func add_sheet(points: PackedVector3Array, uvs: PackedVector2Array, index: PackedInt32Array, at: Vector3, size: Vector2, quads: Vector2i, patch: float) -> void:
+	var from: int = points.size()
+	for row: int in range(quads.y + 1):
+		for column: int in range(quads.x + 1):
+			var share := Vector2(column / float(quads.x), row / float(quads.y))
+			points.append(at + Vector3(share.x * size.x, 0.0, share.y * size.y))
+			uvs.append(Vector2(patch + share.x * 0.4, share.y))
+	for row: int in range(quads.y):
+		for column: int in range(quads.x):
+			var a: int = from + row * (quads.x + 1) + column
+			index.append_array([a, a + 1, a + quads.x + 1, a + 1, a + quads.x + 2, a + quads.x + 1])
+
+func check_parts_kept(label: String, mesh: Mesh) -> void:
+	var levelled: int = 0
+	for surface: int in range(mesh.get_surface_count()):
+		if not FarLevels.has_own(mesh, surface):
+			continue
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var islands: PackedInt32Array = FarLevels.islands_of(arrays)
+		var lengths: Dictionary[int, float] = FarLevels.lengths_of(arrays[Mesh.ARRAY_VERTEX], islands)
+		var levels: Dictionary = (mesh.get_meta(GpuReadback.WHOLE) as Array)[surface]
+		for key: float in levels:
+			levelled += 1
+			var kept: Dictionary[int, bool] = {}
+			for at: int in levels[key] as PackedInt32Array:
+				kept[islands[at]] = true
+			var gone: int = 0
+			for island: int in lengths:
+				if lengths[island] > key * 1.01 and not kept.has(island):
+					gone += 1
+			check(gone == 0, "%s: a level keeps every part longer than its cell (%d gone at key %.3f)" % [label, gone, key])
+	check(levelled > 0, "%s: has far levels to look at" % label)
 
 func box_scene(size: Vector3) -> PackedScene:
 	var box := BoxMesh.new()
