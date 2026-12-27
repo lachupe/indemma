@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Freezes 1227"
 verification: {"measurement": "Longest frame while story 3600 and story 420 are answered on a full record"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "inspector_smoke"
 deep_check: "Ask story 3600 of a game with half an hour of record and read the long-frame log"
+implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
+stage: "in-progress"
+branch: "perf/freezes-1227"
+worktree: "freezes-1227-01db12"
+assignment: {"session": "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab", "name": "Freezes 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "freezes-1227-01db12", "branch": "perf/freezes-1227", "started": "2026-12-27T14:12:45Z"}
 ---
 
 # PERF.267 — An attached session's story request freezes the game for 5 to 6 seconds and then answers that it is too large
