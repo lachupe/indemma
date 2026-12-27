@@ -9,11 +9,12 @@ owner: "Map edits: rock overhang 111518, Animal Pen 8343"
 request_id: "79fcc15fe831818972d9b2548692f6ed"
 requested_at: "2026-12-01T21:59:00Z"
 landed: "65489570f3c4 2026-12-22"
-implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "98eadd96-ad25-5797-8023-ee0843e66119", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 stage: "in-progress"
 branch: "claude/mapedit-rock-1227-6ebb1b"
 worktree: "dreamy-mclean-8271e7"
 assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:24:30Z"}
+implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "98eadd96-ad25-5797-8023-ee0843e66119", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+review: {"reviewer": "indemma-reviewer-a3ae2d44", "model": "opus", "day": "2026-12-27", "sha": "2d566aa76cb0", "verdict": "land", "check": ["test_hand_face_lines.py", "exact_hand_smoke"], "remaining": "after the bake: sheer south face, no living trees in 111657, pictures", "source": "side-session notes: review-1342-941-813.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
 ---
 
 # MAPEDIT.1342 — a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?
@@ -183,3 +184,15 @@ Pictures:
 ## Note 2026-12-27
 
 2026-12-27, not re-fixed: needs a form that does not exist, FEAT.813.
+
+## Independent review 2026-12-27 · 2d566aa76cb0 · indemma-reviewer-a3ae2d44
+
+- reviewer: indemma-reviewer-a3ae2d44
+- model: opus
+- day: 2026-12-27
+- sha: 2d566aa76cb0
+- verdict: land
+- check: test_hand_face_lines.py, exact_hand_smoke
+- remaining: after the bake: sheer south face, no living trees in 111657, pictures
+- source: side-session notes: review-1342-941-813.md
+- recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
