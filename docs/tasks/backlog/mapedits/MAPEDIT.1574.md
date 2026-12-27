@@ -153,3 +153,7 @@ Cause: the rush floor picture was thin sparse stalks on one flat straw colour (h
 - remaining: Look at 9560 in game, also on low graphics
 - source: subagent review report, Homestead mapedits session 2026-12-27
 - recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
+
+## Gate 2026-12-27
+
+Landing gate of 79b03fa24b on the rented machine: all 33 Godot parts passed; 16 Python modules failed, the same 16 that fail on the base af5d8bb0da there (byte-for-byte model rebuilds and the house drawers ratchet). Not a pass: a full gate on arch follows once nb3 has landed. Covers MAPEDIT.1573 and FIX.1994 too.
