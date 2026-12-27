@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 Measured on main c7a5ea6b09 on 2026-12-27: storage/rented/results/probe-main-1747-compare-1227-1227-082841-2036792. Find when it began and cure the rule, not the named rooms.
+
+## Overlap
+
+The Rivendell sessions are changing this layout (integration/rivendell-finish-1227): ask them before work, and look again after their landing.
