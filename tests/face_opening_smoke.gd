@@ -212,7 +212,7 @@ func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictiona
 						var dark := node as MeshInstance3D
 						near.append("%s into %s shown %s" % [view.to_local(dark.global_position), dark.get_meta(RoomFaces.BLIND), dark.is_visible_in_tree()])
 				print("DARK ", id, " ", Grid.SIDES[side], " level step ", MapRoomView.level_step(catalogue, id, side), " pieces ", view.long_sides[side].size(),
-					" drawer ", SidePieces.drawer_of(catalogue, id, side), " baked ", view.room_build.drawn_by_bake(id, side), " normal ", view.normals[side], " darks ", near)
+					" drawer ", SidePieces.drawer_of(catalogue, id, side), " drawn baked ", RoomBuild.new(catalogue, null).read_sides(id)[side].get("heights", []), " face rise ", view.side_steps[side], " normal ", view.normals[side], " darks ", near)
 		window.free()
 	check(empty.is_empty() and not doorways.is_empty(), "the built room draws the dark behind each such doorway: %s" % ", ".join(empty))
 
