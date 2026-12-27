@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No tooltip repeats its control's word and greyed window controls say why"}
+topic_plan: "self"
+fast_check: "tooltips_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2096 — tooltips_smoke is red on main: five button tooltips repeat their word, 11 disabled controls give no reason (ceiling 9)
