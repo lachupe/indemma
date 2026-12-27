@@ -12,7 +12,7 @@ verification: {}
 # FIX.2111 — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: seen by the session Bugfixing on plain main e741f3eda2 (storage/rented/results/probe-bf-main-reds-1227-1227-192240-1600568).
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- room_moves_smoke is green on main: "The west end's way east out of its miniature is wide" and "Through the eyes rooms are built 5 rooms out" hold, or the test says why the expected value changed.
+- found_equivalence_smoke ends within its time limit on the rented machine, or the test runner gives it the time it needs; what made it slower is named.
 
 ## Validation
 
