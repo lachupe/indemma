@@ -105,13 +105,13 @@ the keys still play while it is open.
 | Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
 | Ctrl+Tab | Next ally |
 | F1 to F12 | Press action bar slots 1 to 12 (Slot 1 defaults to `kill $target`, Slots 5–8 to `open`/`close`/`unlock`/`lock $door`) |
-| Keypad 0, also while typing or with a menu open; or F | `flee` |
+| Keypad 0, also while typing or with a menu open | `flee` |
 | Shift+F, Ctrl+Shift + keypad 5 / Ctrl+Shift + keypad direction | Escape / escape that way |
 | Keypad 5, or Z | Peek at exits |
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
 | Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the slots; `#quick -room Pull lever=pull lever` saves one for the room you stand in |
 | Shift+F9 | Rescue the group member worst off |
-| Keypad 9 / keypad ., or L / C | `look` / `score` |
+| Keypad 9 / keypad ., or F / C | `look` / `score` |
 | Hold keypad Enter or the key left of 1, or press Alt+P | Show MUME's `stat` |
 | H / J | Swap the mood between aggressive and wimpy / the spellcasting between quick and normal |
 | Ctrl+H / Ctrl+J | Step through every mood / spellcasting effort |

@@ -215,10 +215,13 @@ static func _restore_autowrap_width(window: Window) -> void:
 static func menu_at(menu: PopupMenu, point: Vector2) -> void:
 	menu.reset_size()
 	var wanted := Vector2(menu.get_contents_minimum_size()).max(Vector2(menu.size))
-	var area: Rect2 = menu.get_parent().get_viewport().get_visible_rect() if menu.get_parent() != null else Rect2(Vector2.ZERO, wanted)
+	var host: Node = menu.get_parent()
+	while host is Popup:
+		host = host.get_parent()
+	var area: Rect2 = host.get_viewport().get_visible_rect() if host != null else Rect2(Vector2.ZERO, wanted)
 	var placed: Vector2 = flipped(point, wanted, area)
-	if not menu.is_embedded() and menu.get_parent() != null:
-		placed = menu.get_parent().get_viewport().get_screen_transform() * placed
+	if not menu.is_embedded() and host != null:
+		placed = host.get_viewport().get_screen_transform() * placed
 	menu.popup(Rect2i(Vector2i(placed), Vector2i.ZERO))
 
 static func flipped(point: Vector2, wanted: Vector2, area: Rect2) -> Vector2:

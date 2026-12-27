@@ -146,7 +146,12 @@ func run() -> void:
 	check(link.sent == ["tell Ellara yes, at the ford"], "Enter tells them: %s" % [link.sent])
 	link.sent.clear()
 	await press("F")
-	check(link.sent == ["flee"], "F flees: %s" % [link.sent])
+	check(link.sent == ["look"], "F looks: %s" % [link.sent])
+	link.sent.clear()
+	await press("L")
+	check(link.sent.is_empty(), "L has no shipped binding: %s" % [link.sent])
+	await press_space()
+	check(link.sent == ["flee"], "the spacebar flees: %s" % [link.sent])
 
 	link.sent.clear()
 	await press("G")

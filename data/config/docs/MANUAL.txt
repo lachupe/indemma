@@ -324,10 +324,10 @@ as an action is: some packages come that fast in a fight.
   first whose options are the variable's list, separated by commas (`tellers`, or your own `#var friends=Kili, Fili`):
   Typing filters them, Up and Down step through them, Space or Tab takes the highlighted one, and its word leads `$0`.
   The shipped tell keys: `T=#prompt -pick=tellers tell: tell $0`
-  and `R=#prompt -pick=tellers -value=$tell tell: tell $0`. T offers the players named on a channel,
+  and `R=#prompt -pick=tellers -value=$tell reply: tell $0`. T offers the players named on a channel,
   seen in your room or in your group, and those you traded tells with.
-- The shipped keys: the left of the keyboard is for what is urgent (walking, F flee, Shift+F escape, F1 `kill $target`),
-  the right for calm moments (L look, C score, Z exits, O communications, Y the target, X the door, Shift+X the door back
+- The shipped keys: the left of the keyboard is for what is urgent (walking, Space flee, Shift+F escape, F1 `kill $target`,
+  and F look), the right for calm moments (C score, Z exits, O communications, Y the target, X the door, Shift+X the door back
   to `exit`, H and J swap the mood and the spellcasting, Ctrl+H and Ctrl+J step their whole lists). A plain letter acts,
   Alt with a letter is its alternative, Ctrl with a letter takes the fuller form.
 - `#bind Physical QuoteLeft=...` binds the key by its place: the one that stands where QuoteLeft stands on a US keyboard

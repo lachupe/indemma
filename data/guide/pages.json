@@ -208,9 +208,9 @@
       "id": "fighting",
       "chapter": "playing",
       "headline": "In a fight: strike, flee, and escape",
-      "footer": "F1 kills your target (slot 1), F flees and Shift+F escapes. Hold Space and left click a room on the minimap to escape in that direction; Z peeks at exits.",
+      "footer": "F1 kills your target (slot 1), Space flees and Shift+F escapes. Hold Space and left click a room on the minimap to escape in that direction; Z peeks at exits.",
       "body": [
-        "F1 kills your target; F flees at once, Shift+F escapes",
+        "F1 kills your target; Space flees, Shift+F escapes",
         "Hold Space and click a room on the minimap to escape that way",
         "Z or Keypad 5 peeks at exits without leaving the fight"
       ],
@@ -271,8 +271,8 @@
       "headline": "Keys for the visual game",
       "footer": "Every key can be rebound: gear menu › Client Settings…",
       "body": [
-        "One key, one action: F flees, Tab takes the next target, I opens what you carry",
-        "L looks, C shows your score, Z the exits; H swaps your mood, J your spellcasting",
+        "One key, one action: Space flees, Tab takes the next target, I opens what you carry",
+        "F looks, C shows your score, Z the exits; H swaps your mood, J your spellcasting",
         "The quick action bar appears above your slots with what you can do right now",
         "The hotkeys sleep while you type: on the command line, in the transcript, or in a prompt like a tell"
       ],

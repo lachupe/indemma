@@ -23,7 +23,7 @@ const SHORT_BY_SECOND: Array[String] = ["#window", "#walk", "#ghost", "#view", "
 	"#target", "#select", "#examine"]
 const SHORT_LENGTH: int = 5
 const SHORT_WORDS: Dictionary[String, String] = {
-	"forward": "fwd", "inventory": "inv", "prompt": "ask", "escape": "esc",
+	"forward": "fwd", "inventory": "inv", "narrate": "narr", "target": "tgt", "escape": "esc",
 	"keymap": "keys", "pointer": "ptr", "travel": "go", "reveal": "peek",
 }
 const LABELS: Dictionary[String, String] = {
@@ -281,6 +281,9 @@ static func short_of(command: String) -> String:
 	var first: String = first_word(command)
 	if first.is_empty():
 		return ""
+	if first == "#prompt":
+		var asked: String = prompted_word(words)
+		return SHORT_WORDS.get(asked, asked.substr(0, SHORT_LENGTH))
 	if first in SLOT_WORDS and words.size() > 1:
 		return ("q" if first == "#quick" else "#") + words[1].substr(0, 2)
 	if first in SHORT_BY_SECOND and words.size() > 1:
@@ -288,6 +291,12 @@ static func short_of(command: String) -> String:
 		return SHORT_WORDS.get(second, second.substr(0, SHORT_LENGTH))
 	var plain: String = first.lstrip("#")
 	return SHORT_WORDS.get(plain, plain.substr(0, SHORT_LENGTH))
+
+static func prompted_word(words: PackedStringArray) -> String:
+	for word: String in words.slice(1):
+		if not word.begins_with("-"):
+			return word.get_slice(":", 0).to_lower()
+	return ""
 
 func collect() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
