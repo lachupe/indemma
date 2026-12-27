@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"live": "North from An Excavation the figure stands in Home of the Grey"}
+topic_plan: "self"
+fast_check: "indemma-libs:TestMumeSync"
+deep_check: "the user walks into Home of the Grey"
 ---
 
 # FIX.2063 — The body stays behind when MUME numbers a room our map holds without a number (Home of the Grey)
