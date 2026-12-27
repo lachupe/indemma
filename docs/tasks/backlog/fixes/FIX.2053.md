@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+2026-12-27, from FIX.1919. 37518 counts 24 statues from 'niches with pulled-down statues': once FIX.1919 lands 12 would stand where the words say they are gone. bake/props/amounts.py merge_count adds two mentions of one thing: 34339 statue 3, 116656 bench 2, 795 statue 2. Of 20 merged numbers 17 name two real things, so the rule must tell the cases apart by the words. Related: FIX.1902 (denied torches).
