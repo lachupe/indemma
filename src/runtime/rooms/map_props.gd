@@ -186,13 +186,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			on_host = top_slot(hosts.get(str(item["on"])), spec["on_top"])
 			if not on_host.is_empty():
 				spec = on_top_spec(spec)
-		if item.has("amount_copy") and item.has("counted"):
+		if item.has("amount_copy") and item.has("counted") and PropAmounts.arranged(PropNames.kind_row(kind)):
 			spec = spec.merged({PropAmounts.KEEPS_WAYS: true})
 		var place_kind: String = str(spec.get("place", "edge"))
 		var way: bool = place_kind == "span" or bool(spec.get("sided", false))
 		var side: int = BakedRooms.SIDES.find(PropNames.side_of(name)) if way else -1
 		var toward: String = "" if way or seeded else PropNames.side_of(name)
-		if not seeded and spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])) and not item.has("at") and on_host.is_empty():
+		if not seeded and PropAmounts.arranged(spec) and not item.has("at") and on_host.is_empty():
 			if not grouped.has(kind):
 				var before: int = group.get_child_count()
 				grouped[kind] = arrange(group, room, catalogue, overlay, items, kind, spec, name, item, index, taken, firm, records)
@@ -200,7 +200,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 					if group.get_child_count() > before and not hosts.has(name):
 						hosts[name] = group.get_child(before)
 					continue
-			elif int(grouped[kind]) > 0 and int(item.get("amount_copy", 0)) < int(grouped[kind]):
+			elif int(grouped[kind]) > 0:
 				fates[str(item["id"])] = "part of the arranged set of %s" % kind
 				continue
 		if (side >= 0 and place_kind != "span" and PropSlots.built_across(room, catalogue, overlay, kind, side)) or edge_shared(catalogue, overlay, room.id, kind, spec, toward) or walled_across(catalogue, room.id, kind, PropNames.side_of(name)):
