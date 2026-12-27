@@ -36,6 +36,12 @@ A smoke on the room lines and packages of a campfire: made, seen on entry, burnt
 
 Picture: `<keep>/finds/request-pictures/453e13d2b7d0ad25bc412ec3b2bdc314.webp`.
 
+Cause (Live session bugs, 2026-12-27, from code and log, not tried): MUME lists the fire ("A small campfire burns here, its
+low flames giving off only a little light."). data/items/room_objects.json calls the line a fixture, so FixedObjects keeps
+it out of the things on the ground, expecting the map to build it. The room has none, so nobody draws it. A fixture MUME
+lists that the built room does not have is drawn while it is listed. The lines "embers barely giving off any light" and
+"ready to be lit" are in the same list. Log: `<storage>/perf/live-1227-position/all-2026-12-27-125105.log` lines 3542, 7137.
+
 ## Handoff / resume
 
 Updated: 2026-12-27 CET
