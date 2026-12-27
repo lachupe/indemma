@@ -152,6 +152,38 @@ func static_checks() -> void:
 	check((second["position"] as Vector3).distance_to(first["position"]) > 1.0, "and a second container stands beside it")
 	probe.free()
 	room.free()
+	long_prop_checks()
+
+func long_prop_checks() -> void:
+	var spec: Dictionary = PropNames.kind_row("sleeping_platform")
+	var radius: float = float(spec["footprint"])
+	var reach := Vector3(float(spec["length"]) * 0.5 - radius, 0.0, 0.0)
+	var platform := Node3D.new()
+	platform.position = Vector3(0.0, 0.0, ContainerView.WALL_INSET - Grid.SIZE * 0.5)
+	platform.rotation.y = PI / 2.0
+	platform.set_meta("kind", "sleeping_platform")
+	platform.set_meta("footprint", radius)
+	var room := FakeRoom.new()
+	var probe: Node3D = ContainerView.new()
+	var props: Array[Node3D] = [platform]
+	var taken: Array[Vector3] = []
+	var inside: Array[Vector3] = []
+	for order: int in range(6):
+		var spot: Vector3 = probe.loot_slot(room, taken, order, props)["position"]
+		taken.append(Vector3(spot.x, spot.z, ContainerView.STAND_RADIUS))
+		var near: Vector3 = Geometry3D.get_closest_point_to_segment(spot, platform.position - reach, platform.position + reach)
+		if spot.distance_to(near) < radius + ContainerView.STAND_RADIUS:
+			inside.append(spot)
+	check(inside.is_empty(), "No container stands inside any part of a long prop: " + str(inside))
+	platform.position = Vector3(0.0, 0.0, -6.4)
+	var everywhere: Array[Vector3] = [Vector3(0.0, 0.0, Grid.SIZE)]
+	var last: Vector3 = probe.loot_slot(room, everywhere, 1, props)["position"]
+	var closest: Vector3 = Geometry3D.get_closest_point_to_segment(last, platform.position - reach, platform.position + reach)
+	check(last.distance_to(closest) >= radius + ContainerView.STAND_RADIUS,
+		"With no free spot by the walls a container still stands clear of a long prop: " + str(last))
+	probe.free()
+	room.free()
+	platform.free()
 
 func refresh_checks() -> void:
 	var probe := CountingView.new()
