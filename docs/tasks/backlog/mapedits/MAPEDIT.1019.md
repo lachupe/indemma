@@ -5,14 +5,11 @@ status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "acc070f17580a3870d5c908fc4c00aed"
 requested_at: "2026-11-18T23:46:05Z"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227", "d168e386-1efa-4b99-888d-e750baee4f8e", "mapedit-1019"]
-stage: "in-progress"
-branch: "mapedit/1019-1227"
-worktree: "mume3d-mapedit-1019-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1019-1227", "branch": "mapedit/1019-1227", "started": "2026-12-27T22:25:20Z"}
+blocked_on: "user"
 ---
 
 # MAPEDIT.1019 — mmm, landmarks, this needds to be much, much higher and special
@@ -126,3 +123,7 @@ Looked into today; it waits on a model: a special bed of several cells, and the 
 ## Session 2026-12-27
 
 Checked with a stand-in piece, nothing changed: the gem_fit KeyError 22617 does not come back on today's main (rows without a plate are refused by R7 first). The made model is 27 x 28 m at 24 m high, its cell is 16 m. A bed of two cells takes in river room 8930 (four cells: also 8931 and the bank 9605); the bed rules forbid water and unnamed rooms under a bed. 9601's text puts the rock west of it, right in the path of the Great Anduin. Notes: <storage>/mapedits-1227/ten/work-1019.md.
+
+## Question for the user
+
+- The Carrock model is 27 m wide and its place is 16 m. Let the great rock stand out into the Anduin at full size, with the river flowing round it (recommended, as the room text says; needs a new rule for a rock standing in water), or keep it on its one place, as high but narrower?
