@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Cause: MapCatalogue.drawn() and placed() leave out every DEATHTRAP room (70), and docs/current/map-layout.md says so too. That contradicts ADR 0492 (the user, 2026-11-22 and 11-25): only a death trap that is also a fall is not drawn; any other death trap is drawn as its words say. 13343 (Captured Geyser) is a geyser that throws you up, not a fall, so it has to be drawn. To do: count the 70 by fall / not fall, then drawn() and placed() leave out only the falls, and the doc line follows the ADR.
+
+## Decisions and evidence
+
+Decided within ADR 0492 (Bugfixing, 27 Dec): 70 death traps, 43 falls today. Falls by their words although classed as water: 7136, 8468, 119698, 60234; they stay undrawn. A death trap with no name and no words stays undrawn, there is nothing to draw it by. The rest are drawn as their words say; client and bake land together.
