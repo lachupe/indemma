@@ -29,7 +29,7 @@ def room(floor, name, text=""):
     return {"x": 0, "y": 0, "z": 0, "terrain": "HILLS", "region": "r", "area": "a", "floor": floor, "text": text, "name": name, "sky": "open"}
 
 
-def laid(built, text="", ground=False):
+def laid(built, text="", ground=False, whole=False):
     rows = {"low": row(0, 0.0, "roofed"), "top": row(0 if ground else 1, 4.0, "open")}
     edges = [closed("top", side, outdoors_a=True) for side in ("north", "east", "south", "west")]
     table = {"frames": {"space:house": {"rooms": rows}}, "edges": edges, "world": {}, "schema": edge_pieces.SCHEMA}
@@ -51,7 +51,7 @@ def laid(built, text="", ground=False):
     for f in frames:
         for held in ("composed", "sides"):
             records.update(f["result"].get(held) or {})
-    return {e["key"]: records.get(e["key"], {}).get("blocker") for e in edges}
+    return {e["key"]: records.get(e["key"], {}) if whole else records.get(e["key"], {}).get("blocker") for e in edges}
 
 
 class BuiltRoomOfAFrame(unittest.TestCase):
@@ -68,9 +68,8 @@ class BuiltRoomOfAFrame(unittest.TestCase):
 
 
     def test_a_room_recorded_as_standing_on_something_built_needs_no_room_below(self):
-        self.assertNotIn(sk.KIT, laid({"top": ""}, ground=True).values())
-        for key, kind in laid({"top": "tree"}, ground=True).items():
-            self.assertEqual(kind, sk.KIT, key)
+        for key, record in laid({"top": "tree"}, ground=True, whole=True).items():
+            self.assertEqual((record.get("blocker"), record["faces"]["a"].get("crest")), (sk.KIT, "wood_rail"), key)
 
 
 class TimberEdge(unittest.TestCase):
@@ -100,6 +99,11 @@ class RoofRoom(unittest.TestCase):
         self.assertFalse(bl.roof_room(self.world(sky="underground"), "top"))
         self.assertFalse(bl.roof_room(self.world(built=False), "top"))
         self.assertFalse(bl.roof_room(self.world(deathtrap=True), "top"))
+
+    def test_a_room_recorded_as_standing_on_something_built_is_a_roof_with_nothing_under_it(self):
+        self.assertTrue(bl.roof_room(self.world(deck=0, stands_on="tree"), "top"))
+        self.assertFalse(bl.roof_room(self.world(deck=0, stands_on=""), "top"))
+        self.assertFalse(bl.roof_room(self.world(built=False, stands_on="tree"), "top"))
 
     def test_a_roof_is_not_open_land(self):
         edge, record = {"a": "top", "kind": "closed"}, {"blocker": "drystone_wall"}
