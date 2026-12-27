@@ -64,9 +64,9 @@ def ground_of(records):
     return {d: e for d, e in records.items() if e.get("ground")}
 
 
-def reads_change(tx, kind, key):
+def reads_change(tx, kind, key, since):
     from bake.ways import land_ways
-    return land_ways.reads_change(tx, kind, key)
+    return land_ways.reads_change(tx, kind, key, since)
 
 
 def main(argv=None):

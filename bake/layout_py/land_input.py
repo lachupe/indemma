@@ -18,11 +18,13 @@ from collections import namedtuple
 from bake.layout_py import godot_values as gv
 from bake.layout_py import world_surface as ws
 from bake.shared import land_surface_pieces
+from bake.shared.overlay_defaults import EDGE_ONLY_FIELDS
 
-Mode = namedtuple("Mode", "story rules shell")
-MODES = {"6e": Mode(False, False, False), "6w": Mode(True, True, False), "8s": Mode(True, True, True), "8": Mode(True, False, True)}
+Mode = namedtuple("Mode", "story rules shell withheld")
+MODES = {"6e": Mode(False, False, False, ()), "6w": Mode(True, True, False, EDGE_ONLY_FIELDS), "8s": Mode(True, True, True, EDGE_ONLY_FIELDS),
+         "8": Mode(True, False, True, ())}
 SCHEMA = 1
-Inputs = namedtuple("Inputs", "mode folder source surface story ends front people shell")
+Inputs = namedtuple("Inputs", "mode folder source surface story ends front people shell withheld")
 
 
 class NotALandStep(ValueError):
@@ -48,7 +50,8 @@ def of_step(mode, source, heights_on=True, ends=None, people=None, front=None, s
         story = story_of_store(source, heights_on) if is_store else story_of(folder, heights_on)
     else:
         story = None
-    return Inputs(mode, folder, source, surface, story, None if held.rules else ends, gv.as_godot_json(front), people, dict(shell) if held.shell else {})
+    return Inputs(mode, folder, source, surface, story, None if held.rules else ends, gv.as_godot_json(front), people, dict(shell) if held.shell else {},
+                  held.withheld)
 
 
 def height_story(data, path, loaded):

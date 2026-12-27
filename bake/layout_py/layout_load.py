@@ -33,7 +33,7 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     made.props["bake_folder"] = bake_folder or (land.folder if land is not None else "")
     made.meta["cave_shells"] = land.shell if land is not None else {}
     layout = made.props["layout"]
-    overlay = overlay_load.load_files(catalogue, project, props, props_path, layers)
+    overlay = overlay_load.load_files(catalogue, project, props, props_path, layers, land.withheld if land is not None else ())
     overlay.props["bound_to"] = made
     data = overlay.props["data"]
     made.props["open_skies"] = overlay_load.open_skies(data)
