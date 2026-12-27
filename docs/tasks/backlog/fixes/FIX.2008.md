@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 Red on main afe17b05de and 27155dae67 (2026-12-27): 37083 (Shaman's Chamber) hangs orc-frieze-crimson-runes 0.39, 3.20 and 3.93 m apart; other orc cave rooms in the first run: 38150, 37470, 37976, 37977, 7881. Came with the orc caves of FEAT.776 (nb2).
+
+## Note 2026-12-27
+
+Taken by the Orcish caves house kit session. Fixes are already handed over for the second bake of 27 Dec: feat/orc-palisade-776-1227 @ dfd8146951 removes the doubled hand rows in 37083, 38150, 37470, 37976, 37977; fix/orc-rock-pictures-776-1227 @ 84fa0ac7f4 names the rock pictures of 38150 and 7881 (those two failures are gone in its run). The repeats need the bake: murals_smoke is to be run on the baked world before this closes.
