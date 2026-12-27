@@ -60,6 +60,7 @@ var relief_scale: float = 1.0
 var land: bool = false
 var land_frozen: GroundHeight = null
 var land_placed: Transform3D = Transform3D.IDENTITY
+var read_reach: float = -1.0
 var ground: Callable = Callable()
 var heights: Callable = Callable()
 var light: bool = false
@@ -129,8 +130,15 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	var placed: Transform3D = RectIndex.room_transform(layout, room) if site.land or sample_faces else Transform3D.IDENTITY
 	if site.land:
 		var frozen: GroundHeight = layout.ground.frozen()
-		site.ground = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
-		site.heights = LandPoints.land_heights(frozen, Vector3i.ZERO, placed)
+		var read_ground: Callable = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
+		var read_heights: Callable = LandPoints.land_heights(frozen, Vector3i.ZERO, placed)
+		site.ground = func(local: Vector3) -> float:
+			site.note_land_read(local)
+			return float(read_ground.call(local))
+		site.heights = func(points: PackedVector3Array) -> PackedFloat64Array:
+			for point: Vector3 in points:
+				site.note_land_read(point)
+			return read_heights.call(points)
 		site.land_frozen = frozen
 		site.land_placed = placed
 	else:
@@ -211,83 +219,10 @@ static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, 
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
 		and floor_terrain != "INDOORS"
 
-static func max_foot_share() -> float:
-	var most: float = 0.0
-	for share: float in DressingPlan.FOOT_SHARES:
-		most = maxf(most, share)
-	return most
+func note_land_read(local: Vector3) -> void:
+	read_reach = maxf(read_reach, maxf(absf(local.x), absf(local.z)))
 
-static func stand_tall_radius(piece: String, height: float, kit_light: bool) -> float:
-	var spread: float = height / maxf(NatureKit.height_of(piece, kit_light), 0.001) / TerrainPlacing.DEEP_STRETCH
-	return NatureKit.radius_of(piece, kit_light) * spread
-
-func spot_limit() -> float:
-	var limit: float = maxf(Grid.SIZE * 0.5, float(ForestStand.numbers().get("reach", 7.4)))
-	if on_dial:
-		for kind_class: int in [DistanceDial.TREE, DistanceDial.ROCK, DistanceDial.STONE, DistanceDial.UNDERGROWTH,
-				DistanceDial.COUNTED, DistanceDial.PIECE, DistanceDial.LINE]:
-			limit = maxf(limit, float(DistanceDial.class_numbers(dial, kind_class).get("reach", 7.0)))
-	return limit
-
-func max_crown_radius() -> float:
-	var radius: float = TerrainPlacing.MAX_FOOTPRINT
-	if deep:
-		var tall_pair: Array = patch.get("tree_height", TreeHeights.pair("dark_wood"))
-		var max_h: float = maxf(float(tall_pair[0]), float(tall_pair[1]))
-		var kit: Dictionary = NatureKit.trial_deep(id, mood, region, species)
-		var taller: float = NatureKit.trial_tall(id, mood)
-		if not kit.is_empty():
-			for model: Variant in kit["trees"]:
-				var name_m: String = str(model)
-				radius = maxf(radius, stand_tall_radius(name_m, max_h * NatureKit.trial_height(name_m) * taller, light))
-			for model: Variant in kit["dead"]:
-				var name_m: String = str(model)
-				radius = maxf(radius, stand_tall_radius(name_m, max_h * 0.85 * NatureKit.trial_height(name_m) * taller, light))
-		else:
-			for model: Variant in NatureKit.TREES["tree_mirk"]:
-				radius = maxf(radius, stand_tall_radius(str(model), max_h, light))
-			radius = maxf(radius, NatureKit.radius_of("tree_dead", light) * max_h * 0.8)
-	elif wood:
-		var max_h: float = TreeHeights.most(CanopyStand.GROWTH[canopy_tier])
-		var v: int = clampi(variant, 0, NatureKit.FOREST_TREES.size() - 1)
-		var pool: Array = NatureKit.trial_trees(id, v, NatureKit.TREES[NatureKit.FOREST_TREES[v]], mood, region, species)
-		var taller: float = NatureKit.trial_tall(id, mood)
-		for model: Variant in pool:
-			var name_m: String = str(model)
-			radius = maxf(radius, stand_tall_radius(name_m, max_h * NatureKit.trial_height(name_m) * taller, light))
-		if canopy_tier == Canopy.CLOSED and gnarled:
-			radius = maxf(radius, NatureKit.radius_of("tree_dead", light) * max_h * 0.8)
-	elif has_stand():
-		var pool: Array = NatureKit.trial_trees(id, variant, NatureKit.TREES[NatureKit.FOREST_TREES[variant]], mood, region, species)
-		var taller: float = NatureKit.trial_tall(id, mood)
-		var cap_h: float = TreeHeights.cap("room") * TerrainPlacing.TREE_UNEVEN.y
-		for model: Variant in pool:
-			var name_m: String = str(model)
-			var h: float = cap_h * NatureKit.trial_height(name_m) * (taller if NatureKit.is_kit_tree(name_m) else 1.0)
-			var s: float = NatureKit.scale_for(name_m, h, light)
-			radius = maxf(radius, NatureKit.radius_of(name_m, light) * s)
-	if canopy_tier == Canopy.LONE:
-		var max_h: float = TreeHeights.most(CanopyStand.LONE_GROWTH)
-		var pool: Array = NatureKit.trial_trees(id, 0, NatureKit.TREES[NatureKit.FOREST_TREES[0]], mood, region, species)
-		for model: Variant in pool:
-			radius = maxf(radius, stand_tall_radius(str(model), max_h, light))
-	for entry: Dictionary in features:
-		var k: String = str(entry.get("kind", ""))
-		if k == "ruined_wall":
-			var wall_h: float = FeatureDressing.size_of(entry, "h", 1.9, 0.9, 2.8)
-			for piece: String in FeatureDressing.present(FeatureDressing.RUINED_WALL_PIECES, "rock_flat"):
-				radius = maxf(radius, NatureKit.radius_of(piece, light) * NatureKit.scale_for(piece, wall_h, light))
-		elif k == "arch":
-			radius = maxf(radius, FeatureDressing.size_of(entry, "w", 3.0, 2.0, 4.0) * 0.5)
-	return radius
-
-func land_reach() -> float:
-	return spot_limit() + max_crown_radius() * max_foot_share()
-
-static func land_window(frozen: GroundHeight, placed: Transform3D, half_extent: float) -> Rect2i:
-	var gl: GroundLand = frozen.land
-	if gl.source != GroundHeight.Source.FINE:
-		return Rect2i()
+static func cell_bounds(placed: Transform3D, half_extent: float) -> PackedFloat32Array:
 	var world := PackedVector3Array([
 		placed * Vector3(-half_extent, 0.0, -half_extent),
 		placed * Vector3(half_extent, 0.0, -half_extent),
@@ -305,15 +240,22 @@ static func land_window(frozen: GroundHeight, placed: Transform3D, half_extent: 
 		max_e = maxf(max_e, e)
 		min_n = minf(min_n, n)
 		max_n = maxf(max_n, n)
+	return PackedFloat32Array([min_e, max_e, min_n, max_n])
+
+static func land_window(frozen: GroundHeight, placed: Transform3D, half_extent: float) -> Rect2i:
+	var gl: GroundLand = frozen.land
+	if gl.source != GroundHeight.Source.FINE or half_extent < 0.0:
+		return Rect2i()
+	var bounds: PackedFloat32Array = cell_bounds(placed, half_extent)
 	var half: float = 0.5
 	var west_line: float = gl.west - half
 	var east_line: float = gl.west + gl.wide - half
 	var north_line: float = gl.north + half
 	var south_line: float = gl.north - gl.deep + 1 - half
-	var lo_e: float = maxf(min_e, west_line)
-	var hi_e: float = minf(max_e, east_line)
-	var lo_n: float = maxf(min_n, south_line)
-	var hi_n: float = minf(max_n, north_line)
+	var lo_e: float = maxf(bounds[0], west_line)
+	var hi_e: float = minf(bounds[1], east_line)
+	var lo_n: float = maxf(bounds[2], south_line)
+	var hi_n: float = minf(bounds[3], north_line)
 	if lo_e > hi_e or lo_n > hi_n:
 		return Rect2i()
 	var per: float = float(gl.per)
@@ -326,7 +268,7 @@ static func land_window(frozen: GroundHeight, placed: Transform3D, half_extent: 
 
 static func land_digest(frozen: GroundHeight, placed: Transform3D, half_extent: float) -> PackedByteArray:
 	var gl: GroundLand = frozen.land
-	if gl.source == GroundHeight.Source.NONE:
+	if gl.source == GroundHeight.Source.NONE or half_extent < 0.0:
 		return PackedByteArray()
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
@@ -345,27 +287,11 @@ static func land_digest(frozen: GroundHeight, placed: Transform3D, half_extent: 
 					cut_piece.convert(Image.FORMAT_R8)
 					context.update(cut_piece.get_data())
 		return context.finish()
-	var world := PackedVector3Array([
-		placed * Vector3(-half_extent, 0.0, -half_extent),
-		placed * Vector3(half_extent, 0.0, -half_extent),
-		placed * Vector3(-half_extent, 0.0, half_extent),
-		placed * Vector3(half_extent, 0.0, half_extent),
-	])
-	var min_e: float = INF
-	var max_e: float = -INF
-	var min_n: float = INF
-	var max_n: float = -INF
-	for at: Vector3 in world:
-		var e: float = at.x / Grid.SIZE
-		var n: float = -at.z / Grid.SIZE
-		min_e = minf(min_e, e)
-		max_e = maxf(max_e, e)
-		min_n = minf(min_n, n)
-		max_n = maxf(max_n, n)
-	var i0: int = floori(min_e)
-	var i1: int = floori(max_e) + 1
-	var j0: int = floori(min_n)
-	var j1: int = floori(max_n) + 1
+	var bounds: PackedFloat32Array = cell_bounds(placed, half_extent)
+	var i0: int = floori(bounds[0])
+	var i1: int = floori(bounds[1]) + 1
+	var j0: int = floori(bounds[2])
+	var j1: int = floori(bounds[3]) + 1
 	var vals := PackedFloat32Array()
 	for j: int in range(j0, j1 + 1):
 		for i: int in range(i0, i1 + 1):
@@ -374,18 +300,38 @@ static func land_digest(frozen: GroundHeight, placed: Transform3D, half_extent: 
 	context.update(vals.to_byte_array())
 	return context.finish()
 
+static func stored_reach(stored_stamp: String) -> Variant:
+	var sep: int = stored_stamp.find(":")
+	if sep <= 0:
+		return null
+	var prefix: String = stored_stamp.substr(0, sep)
+	if prefix == "none":
+		return -1.0
+	if not prefix.is_valid_float():
+		return null
+	var val: float = float(prefix)
+	if not is_finite(val) or val < 0.0:
+		return null
+	return val
+
 static func side_facts(room_edge: SideFalloff.Room) -> Array:
 	if room_edge == null:
 		return []
 	return [room_edge.middle, room_edge.west, room_edge.north, room_edge.band, room_edge.facing]
 
-func stamp() -> String:
+func stamp_at(reach: float) -> String:
+	var reach_text: String = "none" if reach < 0.0 else "%.3f" % (ceilf(reach * 1000.0) / 1000.0)
+	var checked_reach: float = -1.0 if reach < 0.0 else float(reach_text)
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(var_to_bytes(input))
-	if land and land_frozen != null:
-		context.update(land_digest(land_frozen, land_placed, land_reach()))
-	return context.finish().hex_encode().substr(0, STAMP_LENGTH)
+	if land and land_frozen != null and checked_reach >= 0.0:
+		context.update(land_digest(land_frozen, land_placed, checked_reach))
+	var digest: String = context.finish().hex_encode().substr(0, STAMP_LENGTH)
+	return reach_text + ":" + digest if land and land_frozen != null else digest
+
+func stamp() -> String:
+	return stamp_at(read_reach)
 
 func relight(kit_light: bool) -> void:
 	light = kit_light
@@ -395,6 +341,7 @@ func kit_word() -> String:
 	return "light" if light else "full"
 
 func place() -> Dictionary:
+	read_reach = -1.0
 	side = SideDressing.Wood.new()
 	side.edge = side_edge
 	side.light = light

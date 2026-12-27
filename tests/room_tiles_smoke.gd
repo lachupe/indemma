@@ -142,6 +142,70 @@ func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) 
 	layout.grounds = old_grounds
 	layout.ground.hold(old_land)
 
+func check_recorded_reach_case(label: String, site: DressingSite, own: PackedByteArray, fine: Image,
+		west: int, north: int, per: int, must_move: bool) -> void:
+	var placed: Transform3D = site.land_placed
+	var frozen: GroundHeight = site.land_frozen
+	var cold_before: Dictionary = RoomEmit.dressing_family(site, own, "")
+	var stored_stamp: String = str(cold_before["stamp"])
+	var flat_emit: PackedByteArray = cold_before["emit"]
+	var rec_reach: Variant = DressingSite.stored_reach(stored_stamp)
+	check(rec_reach != null and float(rec_reach) > 0.0, "%s: stored stamp carries recorded reach (%s)" % [label, stored_stamp])
+	if rec_reach == null:
+		return
+	var spy: Dictionary = {"reach": -1.0, "pt": Vector3.ZERO}
+	var orig_ground: Callable = site.ground
+	var orig_heights: Callable = site.heights
+	site.ground = func(local: Vector3) -> float:
+		var d: float = maxf(absf(local.x), absf(local.z))
+		if d > float(spy["reach"]):
+			spy["reach"] = d
+			spy["pt"] = local
+		return float(orig_ground.call(local))
+	site.heights = func(points: PackedVector3Array) -> PackedFloat64Array:
+		for pt: Vector3 in points:
+			var d: float = maxf(absf(pt.x), absf(pt.z))
+			if d > float(spy["reach"]):
+				spy["reach"] = d
+				spy["pt"] = pt
+		return orig_heights.call(points)
+	site.place()
+	site.ground = orig_ground
+	site.heights = orig_heights
+	var true_reach: float = float(spy["reach"])
+	var furthest_pt: Vector3 = spy["pt"]
+	check(float(rec_reach) >= true_reach and float(rec_reach) <= true_reach + 0.002,
+		"%s: recorded reach (%.4f) matches actual furthest land read (%.4f)" % [label, float(rec_reach), true_reach])
+	var kept_flat: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
+	check(not kept_flat.has("emit"), "%s: unchanged land keeps row" % label)
+	for bad_stamp: String in ["", "noreachhex0123456789abcd", "bad:0123456789abcdef", "-1.0:0123456789abcdef"]:
+		var redone_bad: Dictionary = RoomEmit.dressing_family(site, own, bad_stamp)
+		check(redone_bad.has("emit"), "%s: unreadable stored reach (%s) redoes row" % [label, bad_stamp])
+	var fp_world: Vector3 = placed * furthest_pt
+	var fp_e: float = fp_world.x / Grid.SIZE
+	var fp_n: float = -fp_world.z / Grid.SIZE
+	var px_f: float = (fp_e - (float(west) - 0.5)) * float(per) - 0.5
+	var py_f: float = ((float(north) + 0.5) - fp_n) * float(per) - 0.5
+	var fp_px: int = clampi(floori(px_f) + (1 if px_f - floor(px_f) > 1e-4 else 0), 0, fine.get_width() - 1)
+	var fp_py: int = clampi(floori(py_f), 0, fine.get_height() - 1)
+	fine.set_pixel(fp_px, fp_py, Color(-5.0, 0.0, 0.0, 1.0))
+	var in_kept: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
+	var in_cold: Dictionary = RoomEmit.dressing_family(site, own, "")
+	check(in_kept.has("emit"), "%s: changing furthest real-read pixel (%d,%d) redoes row" % [label, fp_px, fp_py])
+	if in_kept.has("emit"):
+		check_eq(in_kept["emit"], in_cold["emit"], "%s: redone row equals cold run" % label)
+	if must_move:
+		check(in_cold["emit"] != flat_emit, "%s: changing furthest real-read pixel really changes the row" % label)
+	fine.set_pixel(fp_px, fp_py, Color(0.0, 0.0, 0.0, 1.0))
+	var win: Rect2i = DressingSite.land_window(frozen, placed, float(rec_reach))
+	var out_x: int = mini(win.end.x, fine.get_width() - 1)
+	var out_y: int = clampi(win.position.y + win.size.y / 2, 0, fine.get_height() - 1)
+	if out_x >= win.end.x:
+		fine.set_pixel(out_x, out_y, Color(-5.0, 0.0, 0.0, 1.0))
+		var out_kept: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
+		check(not out_kept.has("emit"), "%s: changing pixel just outside recorded window keeps row" % label)
+		fine.set_pixel(out_x, out_y, Color(0.0, 0.0, 0.0, 1.0))
+
 func land_reach_and_edge_cases(edited: String, sibling: String) -> void:
 	var layout: MapLayout = catalogue.layout
 	var old_land: GroundLand = layout.ground.land
@@ -177,64 +241,43 @@ func land_reach_and_edge_cases(edited: String, sibling: String) -> void:
 		if id == edited:
 			res["canopy"] = 1.0
 			res["tree_height"] = [16.0, 20.0]
+		elif id == sibling:
+			res["variant"] = 1
 		return res
 	var knowledge := RecordingKnowledge.new()
-	var rf: RoomFloor = RoomFloor.of(catalogue, overlay, edited, knowledge)
-	var site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf.facts, false)
-	var reach: float = site.land_reach()
-	check(reach > 13.2, "deep forest site reach (%0.2f) exceeds old 13.2 bound" % reach)
+	var rf_e: RoomFloor = RoomFloor.of(catalogue, overlay, edited, knowledge)
+	var own_e: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, edited)
+	var deep_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	check_recorded_reach_case("deep_forest", deep_site, own_e, surf.fine, surf.west, surf.north, per, true)
+	var light_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, true)
+	check_recorded_reach_case("light_kit", light_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var wood_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	wood_site.deep = false
+	wood_site.canopy_tier = Canopy.CLOSED
+	wood_site.wood = true
+	check_recorded_reach_case("closed_wood", wood_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var lone_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	lone_site.deep = false
+	lone_site.wood = false
+	lone_site.stand = "none"
+	lone_site.canopy_tier = Canopy.LONE
+	lone_site.one_tree = true
+	check_recorded_reach_case("lone_tree", lone_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var dial_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	dial_site.on_dial = true
+	check(DistanceDial.on(dial_site.dial), "dial_extras case has DistanceDial enabled")
+	check_recorded_reach_case("dial_extras", dial_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var rf_s: RoomFloor = RoomFloor.of(catalogue, overlay, sibling, knowledge)
+	var own_s: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, sibling)
+	var boulder_site: DressingSite = DressingSite.of(catalogue, overlay, sibling, rf_s.facts, false)
+	boulder_site.massif = false
+	boulder_site.terrain = "MOUNTAINS"
+	check_recorded_reach_case("boulder_group", boulder_site, own_s, surf.fine, surf.west, surf.north, per, false)
 	var frozen: GroundHeight = layout.ground.frozen()
 	var placed: Transform3D = RectIndex.room_transform(layout, edited)
+	var reach: float = maxf(deep_site.read_reach, 14.0)
 	var win: Rect2i = DressingSite.land_window(frozen, placed, reach)
-	var first_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
-	var stored: Dictionary = {}
-	for kit: String in DressingStore.TREE_KITS:
-		stored[edited + "|trees." + kit] = first_e["families"]["trees." + kit]["stamp"]
-	var flat_emit: PackedByteArray = first_e["families"]["trees.full"]["emit"]
 	var mid_y: int = win.position.y + win.size.y / 2
-	var inside_x: int = win.end.x - 1
-	var outside_x: int = win.end.x
-	surf.fine.set_pixel(inside_x, mid_y, Color(-3.0, 0.0, 0.0, 1.0))
-	var in_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
-	var cold_in: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
-	check((in_e["families"]["trees.full"] as Dictionary).has("emit"), "pixel just inside deep-forest reach redoes room")
-	if (in_e["families"]["trees.full"] as Dictionary).has("emit"):
-		check_eq(in_e["families"]["trees.full"]["emit"], cold_in["families"]["trees.full"]["emit"], "remade deep-forest room matches cold run")
-	surf.fine.set_pixel(inside_x, mid_y, Color(0.0, 0.0, 0.0, 1.0))
-	surf.fine.set_pixel(outside_x, mid_y, Color(-3.0, 0.0, 0.0, 1.0))
-	var out_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
-	check(not (out_e["families"]["trees.full"] as Dictionary).has("emit"), "pixel just outside deep-forest reach keeps room")
-	surf.fine.set_pixel(outside_x, mid_y, Color(0.0, 0.0, 0.0, 1.0))
-	var placed_plans: Dictionary = site.place()
-	var own_plan: DressingPlan = placed_plans["own"]
-	var furthest_x: float = 0.0
-	var furthest_pt := Vector3.ZERO
-	for kind: String in own_plan.settled:
-		for pose: Transform3D in own_plan.settled[kind]:
-			var r: float = maxf(NatureKit.radius_of(kind, false) * pose.basis.get_scale().x, 0.2) if NatureKit.has(kind) else 0.5
-			var at := Vector3(pose.origin.x, 0.0, pose.origin.z)
-			for fp: Vector3 in DressingPlan.footprint(at, r):
-				if fp.x > furthest_x:
-					furthest_x = fp.x
-					furthest_pt = fp
-	check(furthest_x > 8.0, "deep forest has a tree footprint reaching into the neighbour cell (%0.2f)" % furthest_x)
-	var fp_world: Vector3 = placed * furthest_pt
-	var fp_e: float = fp_world.x / Grid.SIZE
-	var fp_n: float = -fp_world.z / Grid.SIZE
-	var fp_px_f: float = (fp_e - (surf.west - 0.5)) * per - 0.5
-	var fp_py_f: float = ((surf.north + 0.5) - fp_n) * per - 0.5
-	var fp_px: int = clampi(int(floor(fp_px_f)) + (1 if fp_px_f - floor(fp_px_f) > 1e-4 else 0), 0, surf.width * per - 1)
-	var fp_py: int = clampi(int(floor(fp_py_f)), 0, surf.height * per - 1)
-	check(win.has_point(Vector2i(fp_px, fp_py)), "furthest tree footprint pixel (%d,%d) is inside land_window" % [fp_px, fp_py])
-	surf.fine.set_pixel(fp_px, fp_py, Color(-4.0, 0.0, 0.0, 1.0))
-	var fp_moved: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
-	var fp_cold: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
-	check((fp_moved["families"]["trees.full"] as Dictionary).has("emit"), "changing furthest tree footprint pixel redoes room")
-	check(fp_cold["families"]["trees.full"]["emit"] != flat_emit, "changing furthest tree footprint pixel actually sinks the tree")
-	var short_reach: float = maxf(furthest_x - Grid.SIZE / float(per), 0.1)
-	var short_win: Rect2i = DressingSite.land_window(frozen, placed, short_reach)
-	check(not short_win.has_point(Vector2i(fp_px, fp_py)), "a window one pixel shorter than the tree footprint misses that pixel")
-	surf.fine.set_pixel(fp_px, fp_py, Color(0.0, 0.0, 0.0, 1.0))
 	var rotated: Transform3D = Transform3D(Basis(Vector3.UP, PI * 0.25), placed.origin)
 	var rot_win: Rect2i = DressingSite.land_window(frozen, rotated, reach)
 	check(rot_win.size.x > win.size.x and rot_win.size.y > win.size.y, "a 45-degree turned room widens its land window")
