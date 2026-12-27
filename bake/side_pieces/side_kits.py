@@ -1082,14 +1082,23 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     return out
 
 
+def unmet(a, right, b, left):
+    spans = [(max(a.z, b.z), min(a.z + a.h, b.z + b.h))]
+    for p, others in ((a, right), (b, left)):
+        for q in others:
+            if q.role == KIT and abs(q.v - p.v) <= LIFT_IN / 2.0:
+                spans = [part for foot, top in spans for part in ((foot, min(top, q.z)), (max(foot, q.z + q.h), top))]
+                spans = [(foot, top) for foot, top in spans if top > foot]
+    return [(foot, top) for foot, top in spans if top - foot > TIER_SINK + 0.01]
+
+
 def returns(P, g, spans):
     out = []
     for (_, end, left, near), (start, _, right, far) in itertools.pairwise(spans):
         if abs(end - start) > TILE_LEAST:
             continue
         for a, b in itertools.product([p for p in left if p.role == KIT], [p for p in right if p.role == KIT]):
-            foot, top = max(a.z, b.z), min(a.z + a.h, b.z + b.h)
-            if abs(a.v - b.v) <= LIFT_IN / 2.0 or top - foot <= TIER_SINK:
+            if abs(a.v - b.v) <= LIFT_IN / 2.0:
                 continue
             fore = a if abs(a.v) > abs(b.v) else b
             aft = b if fore is a else a
@@ -1097,7 +1106,8 @@ def returns(P, g, spans):
             yaw = math.atan2(-g.dx, g.dy) if aft is b else math.atan2(g.dx, -g.dy)
             wide, shift = laid_width(file, abs(a.v - b.v) + FACE_DEPTH)
             v = (a.v + b.v) / 2.0 + shift * (math.cos(yaw) * g.nx + math.sin(yaw) * g.ny)
-            out.append(piece(P, g, mesh_name(file), KIT, end, v, wide, top - foot, yaw, fore.tint >> 8, fore.tint & 255, foot, False, module_depth(file)))
+            for foot, top in unmet(a, right, b, left):
+                out.append(piece(P, g, mesh_name(file), KIT, end, v, wide, top - foot, yaw, fore.tint >> 8, fore.tint & 255, foot, False, module_depth(file)))
     return out
 
 
