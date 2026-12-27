@@ -46,3 +46,7 @@ Filed 2026-12-26 CET for later work. No implementation or verification yet. Star
 ## Worker comparison 27 Dec
 
 Candidate b9b6ea46b2 plus 20dd585c30 reuses live target and exit decisions in each room look. No static profile data or new pack. Full comparison probe storage/topics/crowd-native-1227/minimap/compare.gd. Independent review permits testing. Await release freeze clearance.
+
+## Native preparation 27 Dec
+
+User: “DO implement minimap preparation, for sure!” Proceed with a C++ batch for resolving incoming and outgoing edges from the live profile snapshot. Keep secrets and directional signs under existing rules. Compare both paths on the same profiles before changing default.
