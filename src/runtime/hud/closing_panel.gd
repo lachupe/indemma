@@ -27,15 +27,13 @@ func _init() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	var middle := CenterContainer.new()
-	middle.name = "Middle"
-	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(middle)
 	card.name = "Card"
 	card.custom_minimum_size.x = WIDTH
 	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.ink(null, &"surface_window"), 16.0, true))
-	middle.add_child(card)
+	card.set_anchors_preset(Control.PRESET_CENTER)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(card)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	card.add_child(rows)

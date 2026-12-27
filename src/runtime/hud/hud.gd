@@ -1117,6 +1117,11 @@ func window_floor() -> float:
 		bottom = minf(bottom, status_corner.window_top())
 	return bottom
 
+func keep_dialog(window: Window, key: String) -> void:
+	if WindowFrame.dialog_moved(window):
+		window_rects[key] = Rect2(Vector2(window.position), Vector2(window.size))
+		windows_resized.emit()
+
 func window_left() -> float:
 	var left: float = room_panel_rect().end.x
 	for panel: Control in left_side:
