@@ -1,9 +1,10 @@
 extends RefCounted
 
 const _BushSprays = preload("res://src/runtime/rooms/bush_sprays.gd")
-const HEIGHTS: Dictionary[String, float] = {"blackthorn": 1.45, "hawthorn": 1.90, "wild_rose": 1.20}
-const BARK: Dictionary[String, Color] = {"blackthorn": Color("443935"), "hawthorn": Color("69513b"), "wild_rose": Color("77503b")}
-const GREEN: Dictionary[String, Color] = {"blackthorn": Color(0.61, 0.74, 0.97), "hawthorn": Color(0.89, 0.96, 0.75), "wild_rose": Color(0.70, 0.90, 0.86)}
+const FieldFoliage = preload("res://src/runtime/rooms/field_foliage.gd")
+const SPECIES: Array[String] = ["blackthorn", "hawthorn", "wild_rose", "blackberry"]
+const BARK: Dictionary[String, Color] = {"blackthorn": Color("443935"), "hawthorn": Color("69513b"), "wild_rose": Color("77503b"), "blackberry": Color("574436")}
+const GREEN: Dictionary[String, Color] = {"blackthorn": Color(0.61, 0.74, 0.97), "hawthorn": Color(0.89, 0.96, 0.75), "wild_rose": Color(0.70, 0.90, 0.86), "blackberry": Color(0.56, 0.72, 0.48)}
 const NEAR := 0
 const MIDDLE := 1
 const FAR := 2
@@ -122,25 +123,43 @@ class PlantLevel:
 			result.append(data)
 		return result
 
-static func mesh(piece: String) -> ArrayMesh:
-	if not HEIGHTS.has(piece):
+static func species_of(piece: String) -> String:
+	var species: String = TypedRead.text(NatureKit.entry_of(piece), "thorn_species")
+	return species if SPECIES.has(species) else ""
+
+static func supports(piece: String) -> bool:
+	return not species_of(piece).is_empty()
+
+static func available() -> bool:
+	return MaterialLibrary.texture(FieldFoliage.LEAF_ATLAS) != null
+
+static func mesh(piece: String, reduced: bool = false) -> ArrayMesh:
+	var species: String = species_of(piece)
+	if species.is_empty():
 		return null
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 736 + HEIGHTS.keys().find(piece)
+	rng.seed = 736 + SPECIES.find(species)
 	var levels: Array[PlantLevel] = [PlantLevel.new(NEAR), PlantLevel.new(MIDDLE), PlantLevel.new(FAR)]
 	for i: int in CANES:
-		_cane(piece, i, levels, rng)
+		_cane(species, i, levels, rng)
 	var bounds := levels[NEAR].bounds()
-	var height := HEIGHTS[piece]
+	var height: float = TypedRead.num(ImportedPieces.row(species), "height", 0.0)
+	if height <= 0.0:
+		return null
 	var size := bounds.size * (height / bounds.size.y)
 	var target := AABB(Vector3(-0.5 * size.x, 0.0, -0.5 * size.z), size)
 	var matte := MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE | MaterialLibrary.CULL_OFF)
-	var atlas := ResourceLoader.load("res://assets/props/leaf-crowns/apple.png") as Texture2D
+	var atlas: Texture2D = MaterialLibrary.texture(FieldFoliage.LEAF_ATLAS)
 	if atlas == null:
 		return null
-	var cards := Palette.bush_material(matte, atlas, false)
-	var keys := NatureMeshes.lod_keys(height, 2, NatureMeshes.BUSH_PIXELS)
-	return NatureMeshes.with_lod_blocks(levels[NEAR].surfaces(target), [levels[MIDDLE].surfaces(target), levels[FAR].surfaces(target)], [matte, cards],
+	var cards := MaterialLibrary.bush_cutout(matte, atlas)
+	cards.set_meta(PlantColours.MODEL, PlantColours.key_of(FieldFoliage.BUSH_MODEL))
+	cards.set_meta(Palette.CANOPY_CUTOUT, true)
+	cards.set_meta(Palette.BUSH_CARDS, false)
+	var keys: Array[float] = NatureMeshes.lod_keys(height, 1 if reduced else 2, NatureMeshes.BUSH_PIXELS_FROM_MIDDLE if reduced else NatureMeshes.BUSH_PIXELS)
+	var base: Array = levels[MIDDLE].surfaces(target) if reduced else levels[NEAR].surfaces(target)
+	var coarse: Array = levels[FAR].surfaces(target)
+	return NatureMeshes.with_lod_blocks(base, [coarse] if reduced else [levels[MIDDLE].surfaces(target), coarse], [matte, cards],
 		[Mesh.PRIMITIVE_TRIANGLES, Mesh.PRIMITIVE_TRIANGLES], keys, ["canes", "sprays"])
 
 static func _cane(piece: String, index: int, levels: Array[PlantLevel], rng: RandomNumberGenerator) -> void:
@@ -150,7 +169,7 @@ static func _cane(piece: String, index: int, levels: Array[PlantLevel], rng: Ran
 	var radius := sqrt((float(index) + 0.2) / float(CANES))
 	var stretch := rng.randf_range(0.91, 1.10)
 	var root := out * (radius * 0.12)
-	if piece == "wild_rose":
+	if piece in ["wild_rose", "blackberry"]:
 		root = side * sin(angle * 2.5) * 0.16 - out * 0.07
 	var bark := BARK[piece].lightened(rng.randf_range(0.0, 0.13))
 	var thick := 0.022 if piece == "hawthorn" else 0.015
@@ -169,6 +188,11 @@ static func _cane(piece: String, index: int, levels: Array[PlantLevel], rng: Ran
 			"hawthorn":
 				p += out * radius * (0.73 * t + 0.12 * sin(t * PI)) + side * sway
 				p.y = (1.66 - 0.56 * radius * radius) * t * stretch
+			"blackberry":
+				var arch := 1.68 + 0.45 * radius + sin(angle * 2.1) * 0.18
+				var sweep := sin(t * 3.2 + angle) * 0.13 + t * sin(angle * 1.7) * 0.09
+				p += out * (0.32 + radius * 0.70) * t + side * sweep
+				p.y = sin(t * arch) * (0.83 - radius * 0.43) * stretch + t * 0.06
 			"wild_rose":
 				var rise := 1.18 - radius * 0.87
 				var lean := 0.28 + radius * 0.78
@@ -185,14 +209,14 @@ static func _cane(piece: String, index: int, levels: Array[PlantLevel], rng: Ran
 		if step > 1:
 			var branch := (p - last).normalized()
 			var reach := out * rng.randf_range(0.14, 0.65) + side * sign_ + Vector3.UP * rng.randf_range(0.15, 0.83)
-			if piece == "wild_rose":
+			if piece in ["wild_rose", "blackberry"]:
 				reach.y *= 0.65 if step % 2 == 0 else -0.27
 			var tip := p + reach.normalized() * rng.randf_range(0.13, 0.28)
 			var axis := (tip - p).normalized()
 			for level: PlantLevel in [levels[NEAR], levels[MIDDLE]]:
 				level.stem(p, tip, thick * 0.43, 0.002, bark)
 			var spur := (out - side * sign_ * 0.27 - branch * 0.42).normalized()
-			var thorn_length := 0.12 if piece == "blackthorn" else 0.046
+			var thorn_length := 0.12 if piece == "blackthorn" else 0.075 if piece == "blackberry" else 0.046
 			levels[NEAR].thorn(p, p + spur * thorn_length, bark)
 			_fan(piece, p, tip, out, levels, rng)
 			_flower_or_fruit(piece, tip, (out + axis + Vector3.UP * rng.randf_range(0.1, 0.8)).normalized(), levels, rng)
@@ -200,7 +224,7 @@ static func _cane(piece: String, index: int, levels: Array[PlantLevel], rng: Ran
 
 static func _fan(piece: String, collar: Vector3, tip: Vector3, out: Vector3, levels: Array[PlantLevel], rng: RandomNumberGenerator) -> void:
 	var phase := rng.randf_range(0.0, TAU)
-	var size := 0.265 if piece == "hawthorn" else 0.215
+	var size := 0.265 if piece == "hawthorn" else 0.215 if piece != "blackberry" else 0.29
 	var light := rng.randf_range(0.70, 0.97)
 	var tint := GREEN[piece]
 	for i: int in 11:
@@ -239,6 +263,15 @@ static func _flower_or_fruit(piece: String, tip: Vector3, normal: Vector3, level
 			levels[NEAR].berry(center, 0.019, sloe)
 			if i < 2:
 				levels[MIDDLE].berry(center, 0.023, sloe)
+	elif piece == "blackberry":
+		far_tint = Color("352448")
+		radius = 0.042
+		for i: int in 5:
+			var center := tip + right.rotated(normal, float(i) * TAU / 5.0) * 0.027 - Vector3.UP * 0.015
+			var berry := far_tint.lightened(0.09 * float(i % 3))
+			levels[NEAR].berry(center, 0.018, berry)
+			if i < 3:
+				levels[MIDDLE].berry(center, 0.022, berry)
 	elif piece == "hawthorn":
 		far_tint = Color("fff4d8")
 		radius = 0.070

@@ -3,15 +3,26 @@ extends NatureKit
 
 const FieldFoliage = preload("res://src/runtime/rooms/field_foliage.gd")
 const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
 
 static func cached(piece: String) -> bool:
-	return ModelMeshes.has(MESH_KEY + piece)
+	if ModelMeshes.has(MESH_KEY + piece):
+		return true
+	var thorn_species: String = ThornMeshes.species_of(piece)
+	return not thorn_species.is_empty() and ModelMeshes.has(MESH_KEY + thorn_species)
 
 static func mesh(piece: String, reduced: bool = false) -> Mesh:
 	var key: String = (REDUCED_KEY if reduced else MESH_KEY) + piece
 	var found: Mesh = ModelMeshes.found(key)
 	if found != null:
 		return found
+	var thorn_species: String = ThornMeshes.species_of(piece)
+	if not thorn_species.is_empty() and ThornMeshes.available():
+		var thorn_key: String = (REDUCED_KEY if reduced else MESH_KEY) + thorn_species
+		if thorn_key == key:
+			return ModelMeshes.of(thorn_key, func() -> Mesh: return ThornMeshes.mesh(thorn_species, reduced))
+		return ModelMeshes.of(key, func() -> Mesh:
+			return ModelMeshes.of(thorn_key, func() -> Mesh: return ThornMeshes.mesh(thorn_species, reduced)))
 	var path: String = model_path(piece)
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
