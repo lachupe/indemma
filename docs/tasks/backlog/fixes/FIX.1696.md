@@ -1,7 +1,7 @@
 ---
 id: "FIX.1696"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "one whole check on main"
 landed: "f014e5ed7237 2026-12-25"
 landed_work: "4df96ab8612d"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f014e5ed72", "verdict": "land", "check": ["test_room_reading.py"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "f014e5ed7237 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged f014e5ed72) \u00b7 planned: scenario \u00b7 room_reading.py check runs to its end over the whole store"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "049c22b380", "verdict": "land", "check": ["test_room_reading.py"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "f014e5ed7237 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-27"
 ---
 
 # FIX.1696 — room_reading.py check stops with KeyError '?' in height_census: an exit direction '?' is unknown to it
@@ -75,6 +74,17 @@ Found by the FIX.1664 worker, not asked for by the user. `room_reading.py check`
 - model: opus
 - day: 2026-12-27
 - sha: f014e5ed72
+- verdict: land
+- check: test_room_reading.py
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 049c22b380 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 049c22b380
 - verdict: land
 - check: test_room_reading.py
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
