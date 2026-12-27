@@ -1,24 +1,22 @@
 ---
 id: "FEAT.768"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"
+owner: "unassigned"
 worker_size: "medium"
 requests: ["FEAT.757"]
 verification: {"scenario": "census before and after over the baked world: nobody off the floor in the 461 rooms, scenery unchanged"}
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke, fight_wells_smoke"
-review: {"reviewer": "a53e71356b3024e61", "day": "2026-12-27", "sha": "65116e9476f5", "verdict": "land", "check": ["bridge_deck_crowd_smoke", "crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-768-cure.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
-stage: "baking"
-branch: "fix/768-floor-on-the-view-1227"
-worktree: "mume3d-combat768"
-stage_note: "package nr0600"
-assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat768", "branch": "fix/768-floor-on-the-view-1227", "started": "2026-12-27T05:50:14Z"}
+landed: "75f59352c3b2 2026-12-27"
+landed_work: "75f59352c3b2"
+review: {"reviewer": "a53e71356b3024e61", "day": "2026-12-27", "sha": "65116e9476f5", "verdict": "land", "check": ["bridge_deck_crowd_smoke", "crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-768-cure.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "landed": "75f59352c3b2 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FEAT.768 — Every outdoor land room gets a measured floor for people

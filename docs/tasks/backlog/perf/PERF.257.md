@@ -1,22 +1,21 @@
 ---
 id: "PERF.257"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "Measure work before and after the change with identical outputs and no stale state."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Focused regression tests comparing results and work counts."
 deep_check: "Compare the same online route and exclusive frame timings on the laptop."
-review: {"reviewer": "review257", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "82cd15e08d16", "verdict": "land", "check": ["containers_smoke"], "measured": "Over 120 frames each, unlisted 0 refreshes, unmatched 0 and lost view 1. Previously 120 by control flow per case. Empty and fixture footprint scans 0. All 152 checks passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review257.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "baking"
-branch: "perf/257-listing-1227@82cd15e08d"
-worktree: "mume3d-perf257-1227"
-stage_note: "package nr0540"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf257-1227", "branch": "perf/257-listing-1227@82cd15e08d", "started": "2026-12-27T03:45:32Z"}
+landed: "82cd15e08d16 2026-12-27"
+landed_work: "82cd15e08d16"
+review: {"reviewer": "review257", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "82cd15e08d16", "verdict": "land", "check": ["containers_smoke"], "measured": "Over 120 frames each, unlisted 0 refreshes, unmatched 0 and lost view 1. Previously 120 by control flow per case. Empty and fixture footprint scans 0. All 152 checks passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review257.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "82cd15e08d16 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Online laptop effect unmeasured. \u00b7 planned: measurement \u00b7 Measure work before and after the change with identical outputs and no stale state."
 ---
 
 # PERF.257 — Avoid repeated container refreshes and unused placement scans

@@ -1,22 +1,20 @@
 ---
 id: "FIX.1996"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
+owner: "unassigned"
 verification: {"scenario": "Elevation never reduces terrain material, road, weather, zone, or light loop counts on any renderer"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Compare the actual loop bounds at 0 and \u00b14.6 m and run tools/land_shader_size.py --gate"
 deep_check: "Compile both land variants across renderer paths and verify the same terrain work below the origin"
-review: {"reviewer": "Independent Claude Opus terrain reviewer 376e0379", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "227595debf", "verdict": "land", "check": ["test_land_shader.py"], "measured": "13 loops x 2 shaders x 3 renderers, 78 old-bound failures, 0 after. Mesa Mobile 5757 of 6000.", "source": "storage/perf/shader-resume-1227/terrain-review.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "cedd6936-32dd-4912-8e86-f749bd11cf5c", "prclaude fixer FIX.1996", "worker-fixer-FIX.1996-652ca32a"]
-stage: "baking"
-branch: "fix/terrain-loop-1227@f0662dc94a"
-worktree: "mume3d-terrain-loop-1227"
-stage_note: "package nr0600"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-terrain-loop-1227", "branch": "fix/terrain-loop-1227@f0662dc94a", "started": "2026-12-27T01:44:06Z"}
+landed: "227595debf7b 2026-12-27"
+landed_work: "f0662dc94a21"
+review: {"reviewer": "Independent Claude Opus terrain reviewer 376e0379", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "227595debf", "verdict": "land", "check": ["test_land_shader.py"], "measured": "13 loops x 2 shaders x 3 renderers, 78 old-bound failures, 0 after. Mesa Mobile 5757 of 6000.", "source": "storage/perf/shader-resume-1227/terrain-review.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "landed": "227595debf7b 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.1996 — Keep terrain shader loop counts independent of player elevation

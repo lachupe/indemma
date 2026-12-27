@@ -1,22 +1,21 @@
 ---
 id: "PERF.260"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "Compare identical floor candidates and durations with fresh and reused door lists and transforms."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare crowd_smoke candidates with a reference using the original individual checks."
 deep_check: "Check blocked doors, room transforms and crowded placement on the same laptop route."
-review: {"reviewer": "review260", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "5b51a213d27b", "verdict": "land", "check": ["crowd_smoke"], "measured": "1452 crowd floor candidate checks on Arch, single 6535 us and prepared 4857 us. Candidate membership, measured floors and fresh placement passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review260.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "baking"
-branch: "perf/260-stage-1227@5b51a213d2"
-worktree: "mume3d-perf260-1227"
-stage_note: "package nr0600"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf260-1227", "branch": "perf/260-stage-1227@5b51a213d2", "started": "2026-12-27T05:21:39Z"}
+landed: "15abd63abb0c 2026-12-27"
+landed_work: "5b51a213d27b"
+review: {"reviewer": "review260", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "5b51a213d27b", "verdict": "land", "check": ["crowd_smoke"], "measured": "1452 crowd floor candidate checks on Arch, single 6535 us and prepared 4857 us. Candidate membership, measured floors and fresh placement passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review260.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "landed": "15abd63abb0c 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Online laptop effect unmeasured. \u00b7 planned: measurement \u00b7 Compare identical floor candidates and durations with fresh and reused door lists and transforms."
 ---
 
 # PERF.260 — Prepare crowd floor checks once per candidate pass
