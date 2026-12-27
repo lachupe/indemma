@@ -98,3 +98,7 @@ User requested continuing the native transition and spreading worker load. Trial
 ## Comparison approved 27 Dec
 
 User confirmed “Yes! Unless I already confirmed.” Keep the C++ worker trial and compare time to visible terrain against fully prebaked geometry on Arch once the freeze lifts. No default change.
+
+## Implementation approved 27 December
+
+User: “Go on with prebaking the Adaptive terrain geometry, align with the bake session. Why can’t we prebake those rock faces as well?” Implement sparse precomputed terrain, keep worker fallback and parity measurements. Investigate rock faces independently.
