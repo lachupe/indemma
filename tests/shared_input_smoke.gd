@@ -3,13 +3,17 @@ extends "res://tests/test_support.gd"
 
 class RecordingTransport extends LinkTransport:
 	var open_flag: bool = true
+	var accepting: bool = true
 	var sent: Array[Dictionary] = []
 
 	func is_open() -> bool:
 		return open_flag
 
-	func send(package: String, payload: Variant = null) -> void:
+	func send(package: String, payload: Variant = null) -> bool:
+		if not accepting:
+			return false
 		sent.append({"package": package, "payload": payload})
+		return true
 
 var failed: bool = false
 
@@ -61,6 +65,18 @@ func check_roles_and_sending() -> void:
 	check(link.is_driving() and not link.is_shared(), "driving link drives and is not shared")
 	check(sink.send("score") and transport.sent.size() == 2, "driving sink sends command")
 
+	var recorded: Array[String] = []
+	transport.accepting = false
+	sink.remote_echo = func() -> bool: return true
+	sink.echo = func(text: String) -> void: recorded.append(text)
+	sink.taps.append(func(text: String) -> void: recorded.append(text))
+	sink.player_sent = func(text: String) -> void: recorded.append(text)
+	sink.on_private = func(text: String, _secret: bool) -> void: recorded.append(text)
+	check(not sink.send("look") and not sink.send_login("example", true), "an open link can still reject a write")
+	check(not sink.send_package(Protocol.MMAPPER_INPUT_QUIET, {"id": "test", "text": "stat"}), "quiet write refusal reaches the caller")
+	check(recorded.is_empty() and transport.sent.size() == 2, "rejected writes cause no echoes or capture events")
+	transport.accepting = true
+	check(sink.send("score") and recorded == ["> score", "score", "score"], "only the next accepted command is recorded")
 	var status := LinkStatus.new()
 	status.show_state("connected", "connected", "shared")
 	var reading: Array = status.reading()

@@ -180,10 +180,7 @@ func target() -> String:
 ## Sends one line of player input. MMapper routes it through the same path the built-in
 ## client uses, so mapper commands and movement tracking still apply.
 func send_command(text: String) -> bool:
-	if not is_open():
-		return false
-	send_package(Protocol.MMAPPER_INPUT_COMMAND, {"text": text})
-	return true
+	return send_package(Protocol.MMAPPER_INPUT_COMMAND, {"text": text})
 
 func keep_wire(on: bool) -> void:
 	_keeps_wire = on
@@ -193,11 +190,11 @@ func keep_wire(on: bool) -> void:
 func no_wire() -> String:
 	return current_transport().no_wire()
 
-func send_package(package: String, payload: Variant = null) -> void:
-	if not is_open():
-		return
+func send_package(package: String, payload: Variant = null) -> bool:
+	if not is_open() or not transport.send(package, payload):
+		return false
 	package_sent.emit(package, payload)
-	transport.send(package, payload)
+	return true
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"session")
