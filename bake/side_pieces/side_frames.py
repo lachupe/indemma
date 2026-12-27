@@ -620,7 +620,7 @@ def hill_front(here, e):
     if "hill_flank" not in portal or portal.get("face") != "a" or not e.get("across"):
         return e
     p, q = pw.corners_of(here[e["a"]], e["dir_a"])
-    return dict(e, stretch=[[a + t * (b - a) for a, b in zip(p, q)] for t in portal["hill_flank"]])
+    return dict(e, stretch=[[a + t * (b - a) for a, b in zip(p, q, strict=True)] for t in portal["hill_flank"]])
 
 
 def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None):
