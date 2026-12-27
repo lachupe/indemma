@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "7c9c9544-631c-59f0-8b4a-404938212f80"
 request_id: "566b1970ce34d629fbebe7853d9d3b7c"
 requested_at: "2026-12-25T00:12:29Z"
 follows: "MAPEDIT.1477, MAPEDIT.345"
@@ -16,10 +16,9 @@ fast_check: "affected geometry tests"
 deep_check: "bake and view of the miniature"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Ten map edits 1227"]
 stage: "in-progress"
-branch: "mapedit/ten-1227"
-worktree: "mume3d"
-stage_note: "picture on the nb3 bake first, then the fix if it still fails"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:24Z"}
+branch: "mapedit/1533-bree-north-1227"
+worktree: "mume3d-mapedit-1533-bree-north-1227"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1533-bree-north-1227", "branch": "mapedit/1533-bree-north-1227", "started": "2026-12-27T19:41:17Z"}
 ---
 
 # MAPEDIT.1533 — We can keep it this way, but the dike is HUGE on this miniature and the north side, i.e. the hill is
