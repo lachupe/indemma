@@ -47,10 +47,7 @@ def own(w, rid, patch, family):
     if fallback:
         stated = w.layout.space_walls(rid)
         under = w.sky.look_sky(rid) == sky.UNDERGROUND
-        if culture == "orcish":
-            stone = bool(own_walls(patch)) or (not under and stone_place(w, rid))
-        else:
-            stone = t == "INDOORS" and own_walls(patch) in PLACE_STONES
+        stone = bool(own_walls(patch)) or (not under and stone_place(w, rid)) if culture == "orcish" else t == "INDOORS" and own_walls(patch) in PLACE_STONES
         kit, wall = look.built_of(culture, roofed, stated, under, stone)
         default = bool(kit) or (culture == "orcish" and not stone)
     return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "default": default, "fallback": fallback, "from": rid,
