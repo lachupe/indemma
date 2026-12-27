@@ -30,6 +30,7 @@ from bake.land import face_line
 from bake.cave_shell import joins, outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
+from bake.cave_shell import trunk_hollow
 from bake.cave_shell.space import PLAN_MOST
 from bake.cave_shell.ways import SEAT_CLEAR
 from bake.side_pieces.shell_rock import EDGE_OUT, MASSIF_GROW
@@ -976,6 +977,7 @@ class StoreyField:
         self._shapes, self._kept = {}, {}
         self.reaching = any(r.reach for r in self.members)
         self.beside_built = built_beside(place, storey)
+        self.trunk = not self.beside_built and trunk_hollow.whole(self.members)
         self.built = [b for b, level, passing in self.beside_built if level or not passing]
         self.passed = [(b, level, passing) for b, level, passing in self.beside_built if passing]
         self.open = place.open_on(storey)
@@ -1114,6 +1116,8 @@ class StoreyField:
         hx, hy = r.half
         f = FINISHES[r.form]
         s = self.seed
+        if r.trunk and r.bore:
+            return trunk_hollow.shape(r)
         bore = r.tight and not (r.chamber or r.small)
         share = min((r.way - (f.melt / 4.0 if r.id in self.walked else 0.0)) / min(hx, hy) if bore else (f.chamber if r.chamber else f.passage) * r.size.plan, PLAN_MOST)
         jitter = 0.0 if bore else f.jitter
