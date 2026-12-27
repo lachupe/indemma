@@ -418,6 +418,7 @@ STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
 YARD_GATE_SHAPE = CUT_SHAPES[1]
 YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
+SEAT_LINE, SEAT_OPEN, SEAT_FRONT = "line", "open", "front"
 FREE_FRAME = "posts"
 FREE_FRAME_BY = "no course stands either side of the leaf's window on any face: a free-standing frame of posts and a lintel (way_records.free_frame(), ADR 0297)"
 OWN_STANDING = UNFRAMED_LEAVES + ("thicket", "branches", "burrow")
@@ -554,11 +555,26 @@ def hung_ok(hung, faces):
         and all(math.isfinite(stand["out"]) and math.isfinite(stand["foot"]) and isinstance(stand["turned"], bool) for stand in hung["stands"].values())
 
 
+def seat_faces(row, ans):
+    faces, leaf, drawer = row.get("faces") or {}, row.get("leaf"), str(row.get("drawer", "way_object"))
+    for face in faces.values():
+        face.pop("seat", None)
+    if not drawer.startswith("model:") or drawer.startswith("model:gem:") or ans.get("hung") or not isinstance(leaf, dict) \
+            or leaf.get("kind", "none") in ("none", "") or "closed" not in (row.get("states") or ()) \
+            or len({face.get("frame") for face in faces.values()}) < 2 or any(face.get("secret") for face in faces.values()):
+        return
+    line = bool(ans.get("asks_gate")) and any(face_yard(face) for face in faces.values())
+    own = ans.get("own_door") or {}
+    for f, face in faces.items():
+        if f in own and face.get("frame") != drawer[len("model:"):] and not face.get("leafless") and not face.get("falls"):
+            face["seat"] = SEAT_LINE if line else SEAT_OPEN if own[f] else SEAT_FRONT
+
+
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None, "shell": bool}} as face_walls() gave them; for every
     row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover), `window.depth`, in a kit wall `window.near` (how far into the room a leaf shut in it stands) and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
-    a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
+    on an outer face of a model's door `seat` (fact face.seat, seat_faces()); a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
     the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Where the answer says the cave shell takes the edge (fact side.shell_take) the leaf's `square` candidate of the edge step (way_sides.square_leaf()) is
     the row's opening, leaf model and size; no row keeps the candidate. Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
@@ -647,6 +663,7 @@ def set_walls(doc, answers):
                 if not hung_ok(ans["hung"], faces):
                     raise ValueError("%s: hung %r is not leaf.hung's shape" % (key, ans["hung"]))
                 leaf["hung"] = ans["hung"]
+        seat_faces(row, ans)
         changed += json.dumps(row, sort_keys=True) != before or square is not None
     return changed
 

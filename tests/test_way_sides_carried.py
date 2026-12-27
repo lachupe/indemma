@@ -153,6 +153,42 @@ class Carried(unittest.TestCase):
         got["faces"]["a"]["seat"] = "line"
         self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [])
 
+    def seated(self, secret=False, gate=False, own=False, course="course:fence", **ans):
+        row = {"key": "k", "drawer": "model:space:x", "kind": "door", "states": ["closed", "open"], "leaf": {"kind": "door", "size": [1.2, 2.2]},
+               "faces": {"a": {"room": "1", "dir": "east", "frame": "world", "window": {}},
+                         "b": {"room": "2", "dir": "west", "frame": "space:x", "window": {}}}}
+        if secret:
+            row["faces"]["b"]["secret"] = True
+        doc = {"sides": {"schema": 1, "rows": {"k": json.loads(json.dumps(row))}}}
+        answers = {"k": dict({"faces": {"a": {"wall": course, "depth": 0.6}, "b": {"wall": "model:space:x", "depth": 0.6}},
+                              "own_door": {"a": own, "b": False}, "asks_gate": gate}, **ans)}
+        way_records.set_walls(doc, answers)
+        got = doc["sides"]["rows"]["k"]
+        self.assertEqual(way_records.set_walls(doc, answers), 0, "a second stamp changes nothing")
+        self.assertNotIn("seat", got["faces"]["b"], "the face inside the building takes no seat")
+        return row, got
+
+    def test_every_outer_face_of_a_models_door_says_what_stands_on_it(self):
+        for kwargs, seat in (({"own": True}, "open"), ({"own": False}, "front"), ({"own": False, "gate": True}, "line"),
+                             ({"own": True, "gate": True}, "line"), ({"own": False, "gate": True, "course": "land"}, "front")):
+            row, got = self.seated(**kwargs)
+            self.assertEqual(got["faces"]["a"]["seat"], seat, kwargs)
+            self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [], kwargs)
+
+    def test_a_hidden_way_takes_no_seat(self):
+        self.assertNotIn("seat", self.seated(secret=True)[1]["faces"]["a"])
+
+    def test_a_building_has_its_own_door_by_its_front_leaf_or_its_hole(self):
+        from bake.room_rules import model_doors
+        from bake.shared import outer_crowns
+        cabin, stables = "res://assets/props/meshy-houses/Small_Cabin.glb", "res://assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet.glb"
+        edges = [{"key": "k", "portal": {}, "door": {"read": "gate"}}, {"key": "h", "portal": {"hole": {"size": 1}}}]
+        faces = model_doors.Faces({"models": {"1": cabin, "2": stables}, "edges": edges})
+        self.assertEqual([faces.has_own_door("k", room, "space:x") for room in ("1", "2", "3")], [True, False, False])
+        self.assertTrue(faces.has_own_door("h", "3", "space:x"), "a hole with no model draws its own door")
+        self.assertTrue(faces.has_own_door("k", "2", sorted(outer_crowns.crowned())[0]), "a crown draws its own door")
+        self.assertEqual((faces.asks_gate("k"), faces.asks_gate("h")), (True, False))
+
     def test_the_square_candidate_is_the_row_only_where_the_shell_takes_the_edge(self):
         arch, square = {"width": 2.7, "height": 3.4, "shape": "arch", "depth": 0.6}, {"width": 1.9, "height": 3.4, "shape": "square", "depth": 0.6}
         model, was = {"file": "res://assets/a/square.glb"}, {"file": "res://assets/a/arch.glb"}

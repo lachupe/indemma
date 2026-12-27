@@ -17,6 +17,8 @@ import os
 
 from bake.shared import vocab
 from bake.shared import code_ran
+from bake.shared import outer_crowns
+from bake.room_rules import model_pool
 
 TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "model_doors.json")
 SHELLS = "res://data/house_kit/shells/"
@@ -98,6 +100,20 @@ class Faces:
         if portal.get("model"):
             return {"file": portal["model"], "face": "front", "leaf": own_leaf(portal["model"], "front")}
         return None
+
+    def has_own_door(self, key, room, space):
+        if space in outer_crowns.crowned():
+            return True
+        e = self.by_key.get(key) or {}
+        portal = e.get("portal") or {}
+        piece = model_pool.records().get(str(portal.get("entrance_piece") or "")) or {}
+        file = self.models.get(str(room)) or portal.get("model") or piece.get("path")
+        if file:
+            return own_leaf(file, "front")
+        return bool(portal.get("hole") or e.get("home"))
+
+    def asks_gate(self, key):
+        return ((self.by_key.get(key) or {}).get("door") or {}).get("read") == "gate"
 
 
 def own_leaf(file, face):

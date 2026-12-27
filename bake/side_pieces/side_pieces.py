@@ -2400,6 +2400,12 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
             if got:
                 answers[key]["faces"][f]["model"] = got
+        drawer = str(row.get("drawer", ""))
+        space = drawer[len("model:"):] if drawer.startswith("model:") else next((w[len("model:"):] for w in walls.values() if w.startswith("model:")), "")
+        if model_faces is not None and space and len(faces) == 2:
+            rooms = {f: str(face.get("room", "")) for f, face in faces.items()}
+            answers[key]["own_door"] = {f: model_faces.has_own_door(key, next(r for g, r in rooms.items() if g != f), space) for f in faces}
+            answers[key]["asks_gate"] = model_faces.asks_gate(key)
         keys = [key] + ["%s:%s|" % (face.get("room", ""), face.get("dir", "")) for face in faces.values()]
         if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")) or (gates and any(k in gate_cuts for k in keys)):
             through_wall = max(a["through"] for a in stands.values())
