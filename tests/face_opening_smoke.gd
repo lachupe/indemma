@@ -44,6 +44,7 @@ func run() -> void:
 		learnt_ways(result.catalogue)
 		unfound_stay_shut(result.catalogue)
 		shared_walls(result.catalogue)
+		leaves_in_walls(result.catalogue)
 		backed_ways(result.catalogue, result.overlay)
 	end_test(0)
 
@@ -263,9 +264,9 @@ func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3:
 				held += 1
 		check(rows.drawn() and held == 0, "the face stands beside the doorway and not in it: %d points" % held)
-	for shut: Array in [["38009", 0], ["104156", 2]]:
-		var whole: Dictionary = step_at(catalogue, overlay, str(shut[0]), int(shut[1]))
-		check(float(whole.get("rise", 0.0)) > 0.5 and not whole.has("openings"), "a secret way and a way with a door keep their whole face, room %s: %s" % [shut[0], whole])
+	for door: Array in [["38009", 0], ["104156", 2]]:
+		var doored: Dictionary = step_at(catalogue, overlay, str(door[0]), int(door[1]))
+		check(float(doored.get("rise", 0.0)) > 0.5 and doored.has("openings"), "a way with a door that nothing hides opens its face, room %s: %s" % [door[0], doored])
 
 func learnt_ways(catalogue: MapCatalogue) -> void:
 	var found: Array = way_under_face(catalogue)
@@ -332,11 +333,12 @@ func cutting(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -
 	return MapRoomView.step_openings(catalogue, id, side, step).filter(func(opening: Vector3) -> bool:
 		return absf(opening.x) - opening.y < half - 0.05 and opening.z > bottom + 0.05)
 
-func without_unshown(catalogue: MapCatalogue, rows: Dictionary) -> Dictionary:
+func without_unshown(catalogue: MapCatalogue, rows: Dictionary, seen: bool) -> Dictionary:
 	var stripped: Dictionary = rows.duplicate(true)
 	for key: String in stripped:
 		for face: Dictionary in TypedRead.dict(stripped[key], "faces").values():
-			if TypedRead.flag(face, "secret") or HouseDoor.kept_from(catalogue, rows[key], TypedRead.text(face, "room")):
+			var unshown: bool = HouseDoor.kept_from(catalogue, rows[key], TypedRead.text(face, "room")) if seen else DiscoveryPolicy.row_conceals(rows[key])
+			if unshown:
 				face.erase("window")
 	return stripped
 
@@ -345,22 +347,12 @@ func unfound_stay_shut(catalogue: MapCatalogue) -> void:
 	var rows: Dictionary = records.side_rows
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var built: Array[Array] = faces_built(catalogue)
-	policy.configure(catalogue, {}, false)
-	var secret: Dictionary = without_unshown(catalogue, rows)
-	var opened: int = 0
-	for face: Array in built:
-		var drawn: Array[Vector3] = cutting(catalogue, face[0], face[1], face[2])
-		records.side_rows = secret
-		opened += int(drawn != cutting(catalogue, face[0], face[1], face[2]))
-		records.side_rows = rows
-	print("faces opened by a secret way with discovery off: %d of %d" % [opened, built.size()])
-	check(opened == 0, "no secret way opens a face with discovery off (%d of %d)" % [opened, built.size()])
 	for seen: bool in [false, true]:
 		policy.configure(catalogue, {}, true)
 		if seen:
 			for id: String in catalogue.layout.room_table.ids():
 				policy.visit(id)
-		var stripped: Dictionary = without_unshown(catalogue, rows)
+		var stripped: Dictionary = without_unshown(catalogue, rows, seen)
 		var leaking: Array[String] = []
 		for face: Array in built:
 			var drawn: Array[Vector3] = cutting(catalogue, face[0], face[1], face[2])
@@ -375,6 +367,48 @@ func unfound_stay_shut(catalogue: MapCatalogue) -> void:
 		print("faces opened by an unfound way, %s: %d of %d: %s" % [state, leaking.size(), built.size(), ", ".join(leaking)])
 		check(leaking.is_empty(), "no unfound way opens a face, %s (%d of %d): %s" % [state, leaking.size(), built.size(), ", ".join(leaking)])
 	policy.configure(catalogue, {}, false)
+
+func leaves_in_walls(catalogue: MapCatalogue) -> void:
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	var standing: int = 0
+	var secret: int = 0
+	var walled: Array[String] = []
+	for wall: Array in faces_built(catalogue):
+		var id: String = wall[0]
+		var side: int = wall[1]
+		var step: Dictionary = wall[2]
+		var cut: Array[Vector3] = cutting(catalogue, id, side, step)
+		var half: float = layout.rect_of(id).size[0 if side % 2 == 1 else 1] * Grid.SIZE / 2.0
+		var owners: Array = MapRoomView.step_neighbours(catalogue, id, side, step).filter(func(other: Variant) -> bool:
+			return not str(other).is_empty() and MapRoomView.abuts(layout, id, side, str(other)))
+		owners.append(id)
+		for owner: String in owners:
+			var facing: int = side if owner == id else (side + 2) % 4
+			var floor_at: float = 0.0 if owner == id else layout.ground.floor_gap(owner, id)
+			for pair: Variant in WayRecords.sides_of(catalogue, owner):
+				var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+				var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+				var window: Dictionary = TypedRead.dict(face, "window")
+				var leaf: String = TypedRead.text(TypedRead.dict(row, "leaf"), "kind")
+				if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != facing or not window.has("at") or not window.has("width") \
+						or not TypedRead.flag(face, "exit") or not WayRecords.shuts(row) or leaf in ["", "none"]:
+					continue
+				var centre: float = MapRoomView.opening_centre(layout, pieces, ways, id, owner, side, window)
+				var low: float = maxf(floor_at, minf(0.0, float(step["rise"])))
+				var high: float = minf(floor_at + float(window.get("height", 0.0)), maxf(0.0, float(step["rise"])))
+				if absf(centre) >= half or high - low <= 0.05:
+					continue
+				standing += 1
+				secret += int(DiscoveryPolicy.row_conceals(row))
+				if not cut.any(func(opening: Vector3) -> bool: return absf(opening.x - centre) < 0.05 and opening.z >= high - 0.05):
+					walled.append("%s %s: %s %s, %s by %s%s" % [id, Grid.SIDES[side], owner, str(face.get("dir", "")), leaf,
+						TypedRead.text(row, "drawer"), ", hidden" if DiscoveryPolicy.row_conceals(row) else ""])
+	print("door leaves standing in a face: %d, of them on a hidden way: %d, behind a face without an opening: %d: %s" % [standing, secret, walled.size(), "; ".join(walled)])
+	check(standing > 0, "no door leaf in a face was looked at")
+	check(walled.is_empty(), "every found door leaf that stands in a face has its opening (%d of %d): %s" % [walled.size(), standing, "; ".join(walled)])
 
 func lintel_at(openings: Array[Vector3], along: float, low: float, high: float) -> float:
 	var lintel: float = low
