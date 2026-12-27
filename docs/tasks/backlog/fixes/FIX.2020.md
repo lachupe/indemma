@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 Run storage/rented/results/fix-1747-probe-1227-1227-062800-458184 (a branch on 27155dae67) and the FIX.2002 branch show the same three names and numbers, so neither branch's own change makes them; not yet run on main c7a5ea6b09 itself. Find when they began, then cure the seating (src/runtime/world/model_footing.gd or the bake's stands), not the three places. Check 3157 north too: an underwater room whose mouth keeps 10 wet points though off_water() accepts only 0.
+
+## Finding
+
+The same reds were seen on a774a1a1a7 (second bake batch, before the FIX.2002 change).
