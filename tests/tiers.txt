@@ -724,6 +724,7 @@ wall_fade_cone_smoke fast
 main_thread_writes_smoke fast
 quick_buttons_smoke fast
 quick_places_smoke fast
+tutorial_offers_smoke fast
 input_output_delay_smoke fast
 ui_sounds_smoke fast
 place_bed_smoke fast
