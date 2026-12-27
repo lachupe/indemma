@@ -38,3 +38,7 @@ SyncMap.Job creates the file on a worker and keys it by format and part of the s
 ## Fuzzy name lookup size, Arch
 
 Exact normalized buckets have median 1, p95 5, maximum 184. Across 15,883 synthetic one-byte misses the trigram fallback touched median 5,741 and p95 13,114 distinct room counters before filtering. Measure frequency and duration on recorded walks first. If hot, try per-sync reusable counters and reset only touched IDs, preserving ordering. Reproduce with storage/topics/crowd-native-1227/prod/name_fanout.py.
+
+## Laptop trace prerequisites
+
+Laptop performance confirms the current LinkThread._load_sync reports only success or failure. Add elapsed time around load_sync_map and count fuzzy queries inside the actually linked native core before relying on the next online trace. Laptop performance can read both. PERF.247 does not overlap the new room tile records.
