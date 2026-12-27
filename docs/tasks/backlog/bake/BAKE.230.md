@@ -6,42 +6,41 @@ priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Seconds and box sizes on the real map, equal heights if changed"}
+topic_plan: "self"
+fast_check: "tests/test_banks.py"
+deep_check: "Replay of the real map's banks and docks"
 ---
 
 # BAKE.230 — Step 5 may work out docks' banks and the land near water over a box as wide as the map
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: "raw performance of the baking" and "send more tasks to antigravity" (the user, 2026-12-26).
+Found by reading, not measured: `bake/water/dock_root.py` `bank_heights()` and `bake/water/banks.py` `near_water()` may do
+what BAKE.164 cured in `banks.py` for the bank rule: work on one box round all their points, although the points stand in
+a few places far apart.
+Measure first on the real map: seconds of each, the box's size and the share of it that is needed. If both together cost
+under 1 s, write the numbers here and close the ticket without a change. Else cut the box into runs as BAKE.164 does, with
+its helpers and not a second copy, same bytes.
+Depends on: BAKE.164 (perf/bake-164-1227 @ 1e405a85b0, handed over).
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The measured seconds and box sizes stand here.
+- If changed: byte equal heights on the real map and on made-up lands, and the seconds before and after, side by side.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_banks.py and every other Python test that imports the changed files, directly or through others: the landing
+gate does not run them all.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Replay scripts of BAKE.164: storage/bake-review-1221/bake-164/.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Next action: measure
+Blockers / unverified: whether it costs anything
