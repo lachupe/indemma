@@ -10,11 +10,12 @@ verification: {"measurement": "27 of 27 ice rooms take the ice tint, no other ca
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "fix/ice-and-sky-1227"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/ice-and-sky-1227", "started": "2026-12-27T08:28:49Z"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "32c27648c3", "verdict": "land", "check": ["test_cave_ice_colour.py"], "source": "Claude subagent review, pictures 8608 60219 119239 and the 8607 seam seen by the builder", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 ---
 
 # FIX.1926 — Ice caves are drawn as brown rock (8608 Icy Cave)
@@ -58,3 +59,14 @@ The ice look is chosen but takes the brown rock of its frame (STONE_OWN 0 for ic
 ## Cure (2026-12-27): the shader gives the ice layer the ice colour
 
 src/runtime/world/shaders/cave_shell_top.gdshader: where a point's layer is ice (ICE_LAYER 1) its base colour is ICE_BODY = vec3(0.624, 0.694, 0.722), the bake's tone.ICE_ROCK 9fb1b8, whatever the frame's rock; the ice picture gives only its grain (STONE_GRAIN 0.37). tests/test_cave_ice_colour.py holds the two together. Do NOT give ice a STONE_OWN share (drawing the ice picture in its own colour): tried at 0.85, it read as veined green marble under the lantern and darkened the ice-frame caves that already looked right, because the picture averages (123,136,135) with strong dark cells. No bake. 27 of 27 ice rooms are on the ice layer. The vertex shades (ochre, creases) no longer reach ice pixels.
+
+## Independent review 2026-12-27 · 32c27648c3 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: opus
+- day: 2026-12-27
+- sha: 32c27648c3
+- verdict: land
+- check: test_cave_ice_colour.py
+- source: Claude subagent review, pictures 8608 60219 119239 and the 8607 seam seen by the builder
+- recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
