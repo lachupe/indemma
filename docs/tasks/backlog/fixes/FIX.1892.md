@@ -85,3 +85,7 @@ Left over from FIX.1796 (review 2026-12-26 assumes this ticket). At 60218, 37391
 ## Note 2026-12-26
 
 Merged into fix/bugfixing-laptop-1226b @ f69b1d5c6e (tree identical to 9ed1ac80c1, gate passed, review land). Acceptance line 3 is now FIX.1912, so the Fixes trailer on a34254ee7d holds. After the 7k bake look at 60218, 37391, 116613; and at 123176 and 123174, whose exits still end at rock because the built room 123186 stands level beside them.
+
+## Seen after nb2 (2026-12-27)
+
+Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. 60218 S and 37391 S end in the dark now, no lit rock. 116613 N is open too and shows its door; the hole above that door is FIX.1791's. Good; 123176 and 123174 end at rock because a room stands level beside them.
