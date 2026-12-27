@@ -112,7 +112,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From 105225 the south arch must read as the way into the main house. No adjacent gap should look like a second entrance.
+- Check the stair and the return from 105227 in the combined world. Preserve both directions and compare the reported view independently of the shell fix in FIX.1992.
 
 ## Processing and acceptance
 
