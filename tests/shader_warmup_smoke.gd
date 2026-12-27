@@ -44,6 +44,7 @@ const MORIA_ROOM: String = "mume:14605767"
 ## The shaders of the project's the shipped list must have.
 const SHADERS: Array[String] = ["terrain_floor", "palette", "water_surface", "horizon"]
 const FOLDER: String = "res://src/runtime/world/shaders"
+const HEAVY: String = FOLDER + "/fire.gdshader"
 ## The most one frame of the pass may take its own script (ms), by the wall clock on a busy machine.
 const SCRIPT_MS: float = 250.0
 ## The most kinds the walks may meet that the shipped list lacks, and the most pipelines they may ask for after the
@@ -80,15 +81,37 @@ class PlantedClock extends WorkerClock:
 class RoundClock extends PlantedClock:
 	var still: bool = true
 	var broke: bool = true
+	var refused: int = 0
 
 	func working() -> bool:
 		return not still or not broke
 
 	func compiled() -> bool:
+		refused += int(not still)
 		return still
 
 	func through() -> bool:
 		return broke
+
+
+class ShaderLines extends Logger:
+	var _lines: PackedStringArray = []
+	var _lock := Mutex.new()
+
+	func _log_message(message: String, _error: bool) -> void:
+		if message.contains("SHADER phase="):
+			_lock.lock()
+			_lines.append(message.strip_edges())
+			_lock.unlock()
+
+	func of(phase: String) -> PackedStringArray:
+		var found: PackedStringArray = []
+		_lock.lock()
+		for line: String in _lines:
+			if line.contains("SHADER phase=%s " % phase):
+				found.append(line)
+		_lock.unlock()
+		return found
 
 
 func _initialize() -> void:
@@ -518,7 +541,8 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	await batch_timed_out(make, stamp)
 	await cold_proofs(make, stamp, list, folder)
 	await cold_rounds_held(make, stamp)
-	await cold_rounds_noted(make, stamp)
+	await cold_rounds_last(make, stamp)
+	await cold_rounds_noted(make, stamp, folder)
 	await heavy_held(make, stamp, folder)
 	await pass_undrawn(make, stamp, wanted)
 	await pass_hidden(make, stamp, wanted)
@@ -583,13 +607,18 @@ func two_starts(make: Callable, stamp: String, text: Array[String], files: Array
 	var before: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
 	var same: ShaderWarmup = make.call()
 	same.cold_rounds = true
+	var journal := ShaderLines.new()
+	OS.add_logger(journal)
 	same.begin(true)
 	await verdict(same)
 	check(same.warm_start and not same.holding_load(), "the start after a compiling tail is warm again")
 	await run_through(same)
 	check(not same.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == before,
 		"a warm start that compiles nothing leaves the stamp as it was")
-	check(same._wait.proof == CompileWait.Proof.ONE_ROUND, "and waits one round, the cold trial on or off")
+	OS.remove_logger(journal)
+	var waits: PackedStringArray = journal.of("wait_end")
+	var single: Array = Array(waits).filter(func(line: String) -> bool: return line.contains(" proof=one_round rounds=1 "))
+	check(not waits.is_empty() and single.size() == waits.size(), "and waits one round each time, the cold trial on: %d of %d" % [single.size(), waits.size()])
 	same.queue_free()
 	text[0] = "t2"
 	var updated: ShaderWarmup = make.call()
@@ -1212,68 +1241,70 @@ func cold_start(make: Callable, stamp: String, list: String, clock: RoundClock) 
 	cold.hold = ShaderWarmup.Hold.BLIND
 	cold.threads = clock
 	cold.begin(true)
-	cold._batch_size = ShaderWarmup.BATCH_LEAST
 	return cold
 
-func binds_heavy(cold: ShaderWarmup) -> bool:
-	return cold._batch.any(func(piece: Node3D) -> bool:
-		var kind: Dictionary = piece.get_meta(&"warm_kind")
-		return ShaderWarmup.is_heavy(ShaderWarmup.need_of(kind, cold.needs)))
-
-func see_proof(cold: ShaderWarmup, seen: Dictionary[String, bool]) -> void:
-	if cold.stage != ShaderWarmup.Stage.MARK or not cold._wait.begun():
-		return
-	var before: String = "between"
-	if cold._after_mark == ShaderWarmup.Stage.OPEN:
-		before = "open"
-	elif cold._after_mark == ShaderWarmup.Stage.ATTACH:
-		before = "bind"
-	elif binds_heavy(cold):
-		before = "heavy"
-	elif cold._queue.is_empty():
-		before = "last"
-	seen["%s %s" % [before, CompileWait.Proof.find_key(cold._wait.proof)]] = true
+func proofs_in(waits: PackedStringArray) -> String:
+	var opening: String = ShaderWarmup.STAGE_NAMES[ShaderWarmup.Stage.OPEN]
+	var binding: String = ShaderWarmup.STAGE_NAMES[ShaderWarmup.Stage.ATTACH]
+	var seen: Dictionary[String, bool] = {}
+	var last: int = -1
+	for index: int in range(waits.size()):
+		if waits[index].contains(" next=%s " % ShaderWarmup.STAGE_NAMES[ShaderWarmup.Stage.REVEAL]):
+			last = index
+	for index: int in range(waits.size()):
+		var line: String = waits[index]
+		var before: String = "between"
+		if line.contains(" next=%s " % opening):
+			before = "open"
+		elif line.contains(" next=%s " % binding):
+			before = "bind"
+		elif line.get_slice(" kinds=", 1).contains(HEAVY):
+			before = "heavy"
+		elif index == last:
+			before = "last"
+		seen["%s %s" % [before, line.get_slice(" proof=", 1).get_slice(" ", 0)]] = true
+	var said: Array[String] = seen.keys()
+	said.sort()
+	return ", ".join(said)
 
 func proofs_of(make: Callable, stamp: String, list: String) -> String:
-	var seen: Dictionary[String, bool] = {}
+	var journal := ShaderLines.new()
+	OS.add_logger(journal)
 	var cold: ShaderWarmup = cold_start(make, stamp, list, RoundClock.new())
 	var frames: int = 0
 	while cold.holding_load() and frames < 6000:
 		await process_frame
 		frames += 1
-		see_proof(cold, seen)
 	cold.view_opening(root)
 	cold.view_built(true)
 	while cold.holding_view() and frames < 8000:
 		await process_frame
 		frames += 1
-		see_proof(cold, seen)
 	check(cold.set_done and not cold.holding_view() and not cold.capped, "the cold start opens its view")
 	cold.queue_free()
 	root.disable_3d = false
 	await process_frame
-	var said: Array[String] = seen.keys()
-	said.sort()
-	return ", ".join(said)
+	OS.remove_logger(journal)
+	return proofs_in(journal.of("wait_end"))
 
 func heavy_list(folder: String) -> String:
 	return folder + "/heavy.json"
 
 func cold_proofs(make: Callable, stamp: String, list: String, folder: String) -> void:
 	var file := FileAccess.open(heavy_list(folder), FileAccess.WRITE)
-	file.store_string(FileAccess.get_file_as_string(list).trim_suffix("}") + ", \"needs\": {\"%s/fire.gdshader\": {\"heavy\": true}}}" % FOLDER)
+	file.store_string(FileAccess.get_file_as_string(list).trim_suffix("}") + ", \"needs\": {\"%s\": {\"heavy\": true}}}" % HEAVY)
 	file.close()
 	var before: String = OS.get_environment(ShaderWarmup.COLD_ROUNDS_ENV)
 	OS.unset_environment(ShaderWarmup.COLD_ROUNDS_ENV)
 	var off: String = await proofs_of(make, stamp, heavy_list(folder))
-	check_eq(off, "between STILL, bind STILL, heavy STILL, open STILL",
+	check_eq(off, "between still, bind still, heavy still, open still",
 		"with the trial off every wait of a cold start is the fixed quiet one")
 	OS.set_environment(ShaderWarmup.COLD_ROUNDS_ENV, "1")
 	var heavy: String = await proofs_of(make, stamp, heavy_list(folder))
-	check_eq(heavy, "between TWO_ROUNDS, bind STILL, heavy STILL, open STILL",
+	check_eq(heavy, "between two_rounds, bind still, heavy still, open still",
 		"with it on two rounds stand between light batches only: not before a bind, after a heavy kind or before the world opens")
 	var light: String = await proofs_of(make, stamp, "")
-	check_eq(light, "between TWO_ROUNDS, bind STILL, last STILL, open STILL",
+	check_eq(light, "between two_rounds, bind still, last still, open still",
 		"nor after the last batch")
 	if before.is_empty():
 		OS.unset_environment(ShaderWarmup.COLD_ROUNDS_ENV)
@@ -1288,10 +1319,13 @@ func frames_until(cold: ShaderWarmup, done: Callable) -> bool:
 	return done.call()
 
 func first_batch_bound(cold: ShaderWarmup) -> bool:
-	return await frames_until(cold, func() -> bool: return cold.stage == ShaderWarmup.Stage.MARK and cold._after_mark == ShaderWarmup.Stage.REVEAL)
+	return await frames_until(cold, func() -> bool: return batches(cold) > 0)
 
-func waits_still(cold: ShaderWarmup) -> bool:
-	return cold.stage == ShaderWarmup.Stage.MARK and cold._wait.begun() and cold._wait.proof == CompileWait.Proof.STILL
+func batches(cold: ShaderWarmup) -> int:
+	return int(cold.pace["set"]["batches"])
+
+func held_still(cold: ShaderWarmup, clock: RoundClock) -> bool:
+	return cold.stage == ShaderWarmup.Stage.MARK and clock.refused > 0
 
 func cold_rounds_held(make: Callable, stamp: String) -> void:
 	var clock := RoundClock.new()
@@ -1301,33 +1335,41 @@ func cold_rounds_held(make: Callable, stamp: String) -> void:
 	clock.broke = false
 	for frame: int in range(120):
 		await process_frame
-	check(cold.holding_load() and cold.shown == 0 and int(cold.pace["set"]["batches"]) == 1 and not cold.capped,
+	check(cold.holding_load() and cold.shown == 0 and batches(cold) == 1 and not cold.capped,
 		"while a worker never breaks off no batch is shown and no other is bound")
 	clock.broke = true
 	check(await frames_until(cold, func() -> bool: return cold.shown > 0), "once it does the batches go on")
 	cold.queue_free()
 	await process_frame
 
-func at_last_wait(make: Callable, stamp: String, clock: RoundClock) -> ShaderWarmup:
-	var cold: ShaderWarmup = cold_start(make, stamp, "", clock)
+func at_still_wait(make: Callable, stamp: String, list: String, clock: RoundClock) -> ShaderWarmup:
+	var cold: ShaderWarmup = cold_start(make, stamp, list, clock)
 	cold.cold_rounds = true
 	await first_batch_bound(cold)
 	clock.still = false
-	var reached: bool = await frames_until(cold, waits_still.bind(cold))
+	await frames_until(cold, held_still.bind(cold, clock))
 	for frame: int in range(120):
 		await process_frame
-	check(reached and waits_still(cold) and cold._queue.is_empty() and cold.shown > 0,
-		"batches go on by rounds up to the last one's wait: %d shown" % cold.shown)
+	check(held_still(cold, clock) and cold.shown > 0, "batches go on by rounds up to a wait for still workers: %d shown" % cold.shown)
 	check(cold.holding_load() and not cold.capped and not cold.seal.running() and not ShaderWarmup.read_stamps(stamp).has("test|device"),
-		"which holds the load, the save and the stamp until the workers are still")
-	IoQueue.settle(WarmNote.path_of(stamp))
-	check(WarmNote.read(WarmNote.path_of(stamp)).is_empty(), "and no kind shown after rounds only is noted")
+		"which holds the load, the save and the stamp until they are")
 	return cold
 
-func cold_rounds_noted(make: Callable, stamp: String) -> void:
-	var note: String = WarmNote.path_of(stamp)
+func cold_rounds_last(make: Callable, stamp: String) -> void:
 	var clock := RoundClock.new()
-	var cut: ShaderWarmup = await at_last_wait(make, stamp, clock)
+	var cold: ShaderWarmup = await at_still_wait(make, stamp, "", clock)
+	var bound: int = batches(cold)
+	clock.still = true
+	await frames_until(cold, func() -> bool: return cold.set_done)
+	check(cold.set_done and not cold.capped and batches(cold) == bound, "with light kinds only that wait is the last batch's: %d of %d" % [bound, batches(cold)])
+	cold.queue_free()
+	await process_frame
+
+func cold_rounds_noted(make: Callable, stamp: String, folder: String) -> void:
+	var note: String = WarmNote.path_of(stamp)
+	var cut: ShaderWarmup = await at_still_wait(make, stamp, heavy_list(folder), RoundClock.new())
+	IoQueue.settle(note)
+	check(batches(cut) > 2 and WarmNote.read(note).is_empty(), "no kind shown after rounds only is noted, %d batches in" % batches(cut))
 	var frames: int = 0
 	while cut.keeps_compiled() and frames < 4000:
 		await process_frame
@@ -1336,8 +1378,8 @@ func cold_rounds_noted(make: Callable, stamp: String) -> void:
 	check(TypedRead.strings(WarmNote.read(note), "sealed").is_empty(), "nor when the start is cut short there and its pipelines are saved")
 	cut.queue_free()
 	await process_frame
-	clock = RoundClock.new()
-	var whole: ShaderWarmup = await at_last_wait(make, stamp, clock)
+	var clock := RoundClock.new()
+	var whole: ShaderWarmup = await at_still_wait(make, stamp, heavy_list(folder), clock)
 	var shown_before: int = whole.shown
 	clock.still = true
 	check(await frames_until(whole, func() -> bool: return not WarmNote.read(note).is_empty()), "the still wait notes what the rounds left")
@@ -1346,7 +1388,8 @@ func cold_rounds_noted(make: Callable, stamp: String) -> void:
 	await process_frame
 
 func heavy_held(make: Callable, stamp: String, folder: String) -> void:
-	var heavy: String = FOLDER + "/fire.gdshader"
+	var journal := ShaderLines.new()
+	OS.add_logger(journal)
 	var clock := RoundClock.new()
 	var compiled: Dictionary[String, bool] = {}
 	var cold: ShaderWarmup = cold_start(make, stamp, heavy_list(folder), clock)
@@ -1354,14 +1397,17 @@ func heavy_held(make: Callable, stamp: String, folder: String) -> void:
 	cold.materials_compiled = func(ids: PackedStringArray) -> void:
 		for id: String in ids:
 			compiled[id] = true
-	check(await frames_until(cold, binds_heavy.bind(cold)), "a heavy kind is bound")
+	var heavy_bound := func() -> bool:
+		return Array(journal.of("bind")).any(func(line: String) -> bool: return line.contains(" kind=" + HEAVY))
+	check(await frames_until(cold, heavy_bound), "a heavy kind is bound")
 	clock.still = false
 	for frame: int in range(120):
 		await process_frame
-	check(waits_still(cold) and binds_heavy(cold) and not compiled.is_empty() and not compiled.has(heavy),
+	check(held_still(cold, clock) and not compiled.is_empty() and not compiled.has(HEAVY),
 		"a heavy kind counts as compiled only once the workers are still, though every one broke off")
 	clock.still = true
-	check(await frames_until(cold, func() -> bool: return compiled.has(heavy)), "and does then")
+	check(await frames_until(cold, func() -> bool: return compiled.has(HEAVY)), "and does then")
+	OS.remove_logger(journal)
 	cold.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(heavy_list(folder))
