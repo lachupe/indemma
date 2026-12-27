@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"measurement": "whole-map list before and after, gains and losses named"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "fix/side-heights-1227"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/side-heights-1227", "started": "2026-12-27T16:04:22Z"}
 ---
 
 # FIX.2039 — The feature catalogue guesses up or down from its own word lists: at least 39 walls go against the sides reading
