@@ -225,3 +225,7 @@ Model files cleared for upload (<storage>/topics/mapedits-1226/review-1536-oak.m
 ## Landing 2026-12-27
 
 Store push done (store 3325c512; now 4d955a6a with the orc palisade). It lands with feat/orc-palisade-776-1227, which contains cee171a32c, in the second bake. Its own landing gate was refused (packs not on the rented machine), so it counts as not run.
+
+## Forest pictures 2026-12-27
+
+@ cee171a32c, storage/ticket-shots/mapedits-1536-forest-1227/. From the ground (2989 low) the oaks look right. From above, pale leaf-shaped gaps with the ground's colour in the crowns: cause open, compared with main next. On the deck 118067 a few dark leaf pieces of the crown below come through the boards: also to compare.
