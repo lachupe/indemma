@@ -95,6 +95,35 @@ class ObservedTiles extends Ring0TilesScript:
 			received[tile.at] = tile.arrays
 		super._take(batch)
 
+	func synchronous() -> Dictionary[Vector2i, Array]:
+		var expected: Dictionary[Vector2i, Array] = {}
+		for at: Vector2i in _wanted:
+			var cut: PackedByteArray = tile_cuts(ground, at, to_ground)
+			if any_own_cut(cut):
+				expected[at] = tile_arrays(cut)
+				_mesh(expected[at])
+		return expected
+
+	func requested() -> int:
+		return _wanted.size()
+
+	func pending(at: Vector2i) -> bool:
+		return _pending.has(at) and not _wanted.has(at)
+
+	func queued() -> bool:
+		return _jobs.pending() > 0
+
+	func outstanding() -> bool:
+		return not _pending.is_empty() or _jobs.pending() > 0
+
+	func drain() -> void:
+		_jobs.drain()
+		_jobs.poll()
+
+	func finish(lane: GroundJobs) -> void:
+		while build_step(-1, lane):
+			_jobs.drain()
+
 func worker() -> void:
 	var ground := fixture()
 	for i: int in range(256):
@@ -106,18 +135,12 @@ func worker() -> void:
 	tiles.show_square(Vector2i.ZERO)
 	var lane := GroundJobs.new()
 	lane.guarded(Callable())
-	var expected: Dictionary[Vector2i, Array] = {}
-	var requested: int = tiles._wanted.size()
+	var requested: int = tiles.requested()
 	var started: int = Time.get_ticks_usec()
-	for at: Vector2i in tiles._wanted:
-		var cut: PackedByteArray = Ring0TilesScript.tile_cuts(ground, at)
-		if Ring0TilesScript.any_own_cut(cut):
-			expected[at] = Ring0TilesScript.tile_arrays(cut)
-			tiles._mesh(expected[at])
+	var expected: Dictionary[Vector2i, Array] = tiles.synchronous()
 	var live: int = Time.get_ticks_usec() - started
 	started = Time.get_ticks_usec()
-	while tiles.build_step(-1, lane):
-		tiles._jobs.drain()
+	tiles.finish(lane)
 	var elapsed: int = Time.get_ticks_usec() - started
 	print("Adaptive diagonal cliff, %d requested, %d refined. Synchronous %.2f ms, worker main %.2f ms, drained wall %.2f ms" % [
 		requested, expected.size(), live / 1000.0, tiles.built_ms, elapsed / 1000.0])
@@ -129,24 +152,22 @@ func worker() -> void:
 	tiles.received.clear()
 	tiles.use_ground(ground, Vector2(16, 0))
 	tiles.build_step(-1, lane)
-	check(tiles._jobs.pending() > 0, "a shift requests new topology")
+	check(tiles.queued(), "a shift requests new topology")
 	tiles.use_ground(ground, Vector2(0, 16))
-	tiles._jobs.drain()
-	tiles._jobs.poll()
+	tiles.drain()
 	check(tiles.received.is_empty() and tiles.meshes.is_empty(), "a second shift rejects old worker results")
 	tiles.build_step(-1, lane)
-	check(tiles._jobs.pending() > 0, "the current ground has outstanding work")
+	check(tiles.queued(), "the current ground has outstanding work")
 	var replacement := fixture()
 	replacement.land.cuts.set_pixel(130, 130, Color8(3, 0, 0))
 	tiles.use_ground(replacement, Vector2(0, 16))
-	tiles._jobs.drain()
-	tiles._jobs.poll()
+	tiles.drain()
 	check(tiles.received.is_empty() and tiles.meshes.is_empty(), "replacing the ground rejects old worker results")
 	tiles.build_step(-1, lane)
-	check(tiles._jobs.pending() > 0, "replacement cuts request topology")
+	check(tiles.queued(), "replacement cuts request topology")
 	replacement.land.cuts = null
 	tiles.use_ground(replacement, Vector2(0, 16))
-	tiles._jobs.drain()
+	tiles.drain()
 	tiles.build_step(-1, lane)
 	check(tiles.received.is_empty() and tiles.complete() and tiles.meshes.values().count(tiles.lattice_mesh) == requested, "disabling cuts discards outstanding topology")
 	walk(tiles, lane)
@@ -165,16 +186,15 @@ func walk(tiles: ObservedTiles, lane: GroundJobs) -> void:
 		ground.land.cuts.set_pixel(point.x, point.y, Color8(3, 0, 0))
 	tiles.use_ground(ground)
 	tiles.build_step(-1, lane)
-	check(tiles._pending.has(departing) and tiles._pending.has(Vector2i.ZERO), "departing and overlapping tiles are pending before a step")
+	check(tiles.pending(departing) and tiles.pending(Vector2i.ZERO), "departing and overlapping tiles are pending before a step")
 	var before: float = tiles.built_ms
 	var started: int = Time.get_ticks_usec()
 	tiles.show_square(step)
-	check(not tiles._wanted.has(Vector2i.ZERO), "the overlap reuses work already requested")
-	while tiles.build_step(-1, lane):
-		tiles._jobs.drain()
+	check(tiles.pending(Vector2i.ZERO), "the overlap reuses work already requested")
+	tiles.finish(lane)
 	var elapsed: int = Time.get_ticks_usec() - started
 	print("Adaptive pending step, build main %.2f ms, drained wall with window move %.2f ms" % [tiles.built_ms - before, elapsed / 1000.0])
-	check(tiles.complete() and tiles._pending.is_empty(), "walking resolves the new window")
+	check(tiles.complete() and not tiles.outstanding(), "walking resolves the new window")
 	check(tiles.received.has(departing) and not tiles.meshes.has(departing), "a departed worker result is never uploaded")
 	check(tiles.received.has(Vector2i.ZERO) and tiles.received.has(arriving), "the overlap and new column both receive geometry")
 	for j: int in range(-reach, reach + 1):
