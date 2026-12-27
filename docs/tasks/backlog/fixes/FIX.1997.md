@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"scenario": "the acceptance lines hold in a test and in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "e1d2e95a96", "verdict": "land", "check": ["outdoor_ways_rule_smoke"], "remaining": "15 census rooms keep their own sky (4020 4599 11090 13377 13671 15604 37370 37498 60183 66718 100838 103988 111354 112397 119477); rooms one behind a cave mouth keep the mixed sky", "source": "Claude subagent review; sky pictures 81 1499 545 6919 seen by the builder", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-laptop-1227e@ade6c6407dc181a330658933c74a37191e6a159f"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227e@ade6c6407dc181a330658933c74a37191e6a159f", "started": "2026-12-27T10:35:06Z"}
 ---
 
 # FIX.1997 — Underground rooms beside open land show a sky mixed with rock, or a black one
