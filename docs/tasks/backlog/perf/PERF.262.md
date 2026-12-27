@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Read each file once per pass without changing valid cache keys."}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "Count reads and compare saved hashes"
+deep_check: "shader_warmup_smoke with partial reuse and missing files"
 ---
 
 # PERF.262 — Read each shader and include once when proving restart cache reuse
