@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2024-stand-on-stairs-1227"
 worktree: "mume3d-bf-2029"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/2024-stand-on-stairs-1227", "started": "2026-12-27T08:13:38Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "eae08d428df1", "verdict": "land", "check": ["test_cave_shell_ways.py"], "remaining": "after the bake: stairs_smoke green on 107215 and 108615; one large move seen (115137 or 122718)", "source": "storage/topics/bugfixing-1224b/review-independent-71.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2024 — stairs_smoke is red on main: people stand on the stairs up in two tunnels (107215 Rough Tunnel, 108615 Underground Ravine)
@@ -56,3 +57,15 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 Measured on main c7a5ea6b09 on 2026-12-27: storage/rented/results/probe-main-1747-compare-1227-1227-082841-2036792. Find when it began and cure the rule, not the named rooms.
+
+## Independent review 2026-12-27 · eae08d428df1 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: eae08d428df1
+- verdict: land
+- check: test_cave_shell_ways.py
+- remaining: after the bake: stairs_smoke green on 107215 and 108615; one large move seen (115137 or 122718)
+- source: storage/topics/bugfixing-1224b/review-independent-71.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
