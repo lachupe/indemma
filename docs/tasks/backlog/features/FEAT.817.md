@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "FEAT.817 inventory"
 verification: {"scenario": "Only needed reads go out and stale replies cannot validate an item action"}
 topic_plan: "self"
 fast_check: "Count actual writes with inventory, equipment, ground, containers and automatic carried recovery"
 deep_check: "Replay idle, gift, theft, drag burst, busy gate, late reply, trade and reopen with dropped answers"
+implementers: ["01a2b689-195a-7190-9177-35abab5b144c", "FEAT.817 inventory"]
+stage: "in-progress"
+branch: "feat/817-inventory"
+worktree: "mume3d-817"
+assignment: {"session": "01a2b689-195a-7190-9177-35abab5b144c", "name": "FEAT.817 inventory", "machine": "archalpha", "worktree": "mume3d-817", "branch": "feat/817-inventory", "started": "2026-12-27T08:06:33Z"}
 ---
 
 # FEAT.817 — Coordinate inventory and related dialog reads across idle periods and competing requests
