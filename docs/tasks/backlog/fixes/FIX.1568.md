@@ -10,12 +10,12 @@ verification: {"visual": "the ridge north of 5370 has no flat steps"}
 topic_plan: "self"
 fast_check: "a made-up ridge of two rooms"
 deep_check: "bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "6b47c3adae26 2026-12-25"
 landed_work: "d2efcd3de754"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "6b47c3adae", "verdict": "land", "check": ["test_coarse_bodies.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1568.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6b47c3adae26 2026-12-25"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "111fddf496", "verdict": "land", "check": ["test_coarse_bodies.py"], "remaining": "picture of the ridge north of 5370, count after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "6b47c3adae26 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 6b47c3adae)"
+stage_note: "Missing to close: the rest of the work: picture of the ridge north of 5370, count after the bake"
 ---
 
 # FIX.1568 — A border ridge's crest stands as one flat level per map column
@@ -73,4 +73,16 @@ Bugfixing read the whole diff of 6b47c3adae and would land it: both strips give 
 - verdict: land
 - check: test_coarse_bodies.py
 - source: storage/topics/bugfixing-1224b/review-independent-1568.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 111fddf496 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 111fddf496
+- verdict: land
+- check: test_coarse_bodies.py
+- remaining: picture of the ridge north of 5370, count after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
