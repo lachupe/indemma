@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "d2f17a0810edbf225ef72c73690fc0c1"
 requested_at: "2026-12-27T00:28:34Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "headless rule tests for the changed rule"
+deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 ---
 
 # MAPEDIT.1573 — There are too few logs, can see through them from the outside
