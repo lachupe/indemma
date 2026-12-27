@@ -27,7 +27,7 @@ CENTRED_WINDOW = re.compile(r"\bpopup_centered\w*\(")
 ## Developer windows, not in-game ones: the file pickers and the props report (FEAT.256).
 CENTRED_WINDOW_ALLOWED = re.compile(r"_picker\.popup_centered_ratio\(|props_report\.popup_centered\(")
 
-WINDOW_CALL = re.compile(r"WindowPlace\.popup\(|add_popup\(|\.mount\(")
+WINDOW_CALL = re.compile(r"WindowPlace\.popup\(|add_popup\(|(?<!\bTreeDeck)(?<!\bSubjectVerbs)\.mount\(")
 ## Every file that stands a window up, with how many calls it makes (FIX.2088). A new call makes the test fail until
 ## tests/window_escape_smoke.gd opens that window (Escape, head drag, place kept) or lists it in LEFT_OUT with a reason.
 WINDOW_CALLS = {
@@ -51,7 +51,6 @@ WINDOW_CALLS = {
     "src/runtime/hud/request_picture_dialog.gd": 1,
     "src/runtime/hud/skills_list.gd": 1,
     "src/runtime/hud/text_dialogs.gd": 6,
-    "src/runtime/hud/thing_card.gd": 1,
     "src/runtime/hud/trade_windows.gd": 1,
     "src/runtime/hud/window_place.gd": 1,
 }

@@ -46,6 +46,8 @@ func run() -> void:
 	check(RoomLamps.from_props([fire, torch]).get("kind") == "wall_torches"
 			and RoomLamps.from_props([torch, fire]).get("kind") == "wall_torches", "Torches along the walls light the room over its fire")
 	check(RoomLamps.from_props([{"prop": "war_drum"}]).is_empty(), "A prop that does not burn gives no lamp")
+	check(RoomLamps.from_props([{"prop": "hearth", "state": "out"}, {"prop": "campfire", "state": "out"}]).is_empty(),
+			"A fire that is out gives its room no lamp")
 	var great: Dictionary = {"kind": "great_fire"}
 	var great_lit: Dictionary = lamp_settings(SkyRule.OPEN, great)
 	check(OverlaySchema.valid_value("lamp", great) and bool(great_lit["whole_place"])

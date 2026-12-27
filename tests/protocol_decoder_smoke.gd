@@ -51,6 +51,12 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func decoder_checks() -> void:
+	var edge := ProtocolDecoder.new()
+	var wide: String = "é".repeat(LinkLimits.MAX_MESSAGE_BYTES >> 1)
+	check(not edge.decode(Protocol.MMAPPER_TERMINAL_OUTPUT, '{"text":"%s"}' % wide)
+		and edge.drops.get(ProtocolDecoder.DROP_TOO_BIG, 0) == 1, "limit counts encoded bytes")
+	check(edge.decode(Protocol.CORE_HELLO, "") and edge.decode(Protocol.ROOM_KNOWN_LIST, "[]"),
+		"bodyless greeting and empty room list remain valid")
 	var link := MumeLink.new()
 	var heard: Array[String] = []
 	var router: PackageRouter = PackageRouter.of(link)
@@ -80,6 +86,11 @@ func decoder_checks() -> void:
 		Protocol.MMAPPER_CHAR_NEEDS + ' {"hungry":"yes"}',
 		Protocol.MMAPPER_CHAR_NEEDS + ' [1,2]',
 		Protocol.MMAPPER_CHAR_NEEDS + ' "text"',
+		Protocol.MMAPPER_SESSION_STATE + " null",
+		Protocol.MMAPPER_TERMINAL_OUTPUT,
+		Protocol.MMAPPER_LOG_LINE + " []",
+		Protocol.MMAPPER_CHAR_BURDEN + ' {"pounds":[]}',
+		Protocol.ROOM_KNOWN_LIST + " true",
 		Protocol.ROOM_CHARS_REMOVE + ' "x"',
 		Protocol.GROUP_SET + ' [1, 2]',
 		Protocol.MMAPPER_MAP_POSITION + ' {"serverId": {"a": 1}}',

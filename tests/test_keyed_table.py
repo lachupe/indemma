@@ -596,7 +596,7 @@ class LayerReaders(Folder):
         room = SimpleNamespace(id="1", x=1, y=0, z=0, terrain="FIELD", name="a room", area="A", desc="", loadflags=())
         for owner, name, value in (
                 (mapxml, "rooms_of", lambda *_map: [room]), (room_reading, "load", lambda *_map: {1: {}}), (room_reading, "by_key", lambda _rooms: ({1: "k1"}, {"k1": 1})),
-                (sky, "stamp", lambda _rooms: {}), (plan_world, "massif_rooms", lambda _overlays: []), (plan_world.desolation, "record", lambda _map: ({}, {})),
+                (sky, "skies_for_map", lambda *_map: sky.Skies({}, {}, {})), (plan_world, "massif_rooms", lambda _overlays: []), (plan_world.desolation, "record", lambda _map: ({}, {})),
                 (hand_layers, "read", lambda _layer: {}), (space, "CEILING_LAYER", self.at("readings_ceilings.json")),
                 (space, "ENVELOPE_LAYER", self.at("places_envelopes.json")), (hand_layer_files, "path_of", lambda layer: self.at(layer + "_hand.json"))):
             patch = mock.patch.object(owner, name, value)

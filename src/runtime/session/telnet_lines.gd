@@ -1,6 +1,7 @@
 class_name TelnetLines
 extends RefCounted
 
+const LINE_MOST: int = 65536
 const IAC: int = 255
 const DONT: int = 254
 const DO: int = 253
@@ -20,6 +21,7 @@ const OFFERED: PackedInt32Array = [ECHO, CHARSET, GMCP]
 
 enum Step { TEXT, COMMAND, OPTION, SUB, SUB_COMMAND }
 
+var invalid: bool = false
 var utf8: bool = false
 var gmcp: bool = false
 var messages: Array[PackedStringArray] = []
@@ -53,9 +55,14 @@ func feed(bytes: PackedByteArray) -> PackedStringArray:
 				if byte == IAC:
 					_sub.append(byte)
 					_step = Step.SUB
-				else:
+				elif byte == SE:
 					_suboption()
 					_step = Step.TEXT
+				else:
+					invalid = true
+		if invalid or pending.size() > LINE_MOST or _sub.size() >= _sub_most():
+			invalid = true
+			return PackedStringArray()
 	return lines
 
 func _take(byte: int, lines: PackedStringArray) -> void:
@@ -64,6 +71,9 @@ func _take(byte: int, lines: PackedStringArray) -> void:
 	if byte == 0 or (byte == 10 and follows):
 		return
 	if byte == 13 or byte == 10:
+		if utf8 and not is_utf8(pending):
+			invalid = true
+			return
 		lines.append(read(pending))
 		pending.clear()
 	else:
@@ -95,9 +105,13 @@ func _sub_most() -> int:
 
 func _suboption() -> void:
 	if _sub.size() >= 2 and _sub[0] == CHARSET and _sub[1] == CHARSET_ACCEPTED:
-		utf8 = true
+		utf8 = _sub.slice(2).get_string_from_ascii().to_upper() == "UTF-8"
 	elif gmcp and _sub.size() >= 2 and _sub[0] == GMCP and _sub.size() < MESSAGE_MOST:
-		var words: String = _sub.slice(1).get_string_from_utf8()
+		var packet: PackedByteArray = _sub.slice(1)
+		if not is_utf8(packet):
+			invalid = true
+			return
+		var words: String = packet.get_string_from_utf8()
 		var space: int = words.find(" ")
 		messages.append(PackedStringArray([words, ""] if space < 0 else [words.left(space), words.substr(space + 1)]))
 
@@ -120,7 +134,7 @@ static func hides(on: bool) -> PackedByteArray:
 	return PackedByteArray([IAC, WILL if on else WONT, ECHO])
 
 func read(bytes: PackedByteArray) -> String:
-	if utf8 or is_utf8(bytes):
+	if is_utf8(bytes):
 		return bytes.get_string_from_utf8()
 	var text: String = ""
 	for byte: int in bytes:
@@ -128,17 +142,7 @@ func read(bytes: PackedByteArray) -> String:
 	return text
 
 static func is_utf8(bytes: PackedByteArray) -> bool:
-	var rest: int = 0
-	for byte: int in bytes:
-		if rest > 0:
-			if byte & 0xC0 != 0x80:
-				return false
-			rest -= 1
-		elif byte >= 0x80:
-			rest = 1 if byte & 0xE0 == 0xC0 else 2 if byte & 0xF0 == 0xE0 else 3 if byte & 0xF8 == 0xF0 else -1
-			if rest < 0:
-				return false
-	return rest == 0
+	return ProtocolDecoder.valid_utf8(bytes)
 
 func written(text: String) -> PackedByteArray:
 	var lines: String = text.replace("\r", "").replace("\n", "\r\n")

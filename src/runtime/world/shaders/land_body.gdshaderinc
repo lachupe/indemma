@@ -11,9 +11,7 @@ const vec3 COVER_LUMA = vec3(0.2126, 0.7152, 0.0722);
 void fragment() {
 	vec2 uv = world_uv(world_xz);
 	float cut_rim;
-	if (shell_left_out(uv, CAMERA_POSITION_WORLD, CAMERA_DIRECTION_WORLD, FRAGCOORD.xy, cut_rim)) {
-		discard;
-	}
+	bool hidden = shell_left_out(uv, CAMERA_POSITION_WORLD, CAMERA_DIRECTION_WORLD, FRAGCOORD.xy, cut_rim);
 	vec3 normal = normalize(slope_normal);
 	float pixel = max(length(dFdx(world_xz)), length(dFdy(world_xz)));
 	vec2 field = vec2(world_xz.x + world_origin.x * 16.0, world_xz.y - world_origin.y * 16.0);
@@ -42,9 +40,15 @@ void fragment() {
 		color = mix(color, atlas_colour(color, normal, far.road, open_water, far.marsh, far.marshland, far.fine), atlas_amount);
 		bump = normalize(mix(bump, normal, 0.88 * atlas_amount));
 	}
+	vec2 cell = vec2(world_xz.x / 16.0 + world_origin.x, -world_xz.y / 16.0 + world_origin.y);
+	vec3 marks = shell_lines(uv, cell);
+	float shell_grain = mix(0.94, 1.04, texture(noise_map, world_xz / 3.1).a);
+	if (hidden) {
+		discard;
+	}
 	LandWeather weather;
-	color = shell_marks(color, uv, bend, open_water, far.hold, far.road, weather);
-	LandLook look = land_light(color, bump, max(far.sea, pool), pool, far.marsh, weather, cut_rim, CAMERA_POSITION_WORLD);
+	color = shell_marks(color, cell, bend, marks, open_water, far.hold, far.road, weather) * shell_grain;
+	LandLook look = land_light(color, bump, max(far.sea, pool), pool, far.marsh, weather, cut_rim, CAMERA_POSITION_WORLD, pixel);
 	ALBEDO = to_output(look.colour);
 #ifdef LAND_LIT
 	NORMAL = normalize((VIEW_MATRIX * vec4(look.normal, 0.0)).xyz);

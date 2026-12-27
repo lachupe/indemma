@@ -18,6 +18,7 @@ const HISTORY_LINES: int = 100
 const HISTORY_FILE: String = "user://command-history.json"
 const FONT_SIZE: int = 12
 const TEXT_SIZE: int = 11
+const EMOTE_ICON: float = 20.0
 const SPLIT_SHARE: float = 2.0 / 3.0
 const CHANNELS: PackedStringArray = ["main", "comms", "combat", "group", "info", "log"]
 const TITLES: Dictionary[String, String] = {"main": "Main", "comms": "Comms", "combat": "Combat", "group": "Group", "info": "Info", "log": "Log"}
@@ -262,10 +263,12 @@ func _ready() -> void:
 	input_row.add_child(input)
 	emote_button.name = "EmoteButton"
 	emote_button.tooltip_text = "Emotes and smileys"
-	emote_button.flat = true
+	HudStyle.bare_button(emote_button, "")
 	emote_button.icon = SocialBillboard.load_art(EmoteMarks.art_of("smile"))
 	emote_button.expand_icon = true
-	emote_button.custom_minimum_size = Vector2(22, 20)
+	emote_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	emote_button.custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
+	HudStyle.pad_to_hit(emote_button, Vector2(EMOTE_ICON, EMOTE_ICON))
 	HudStyle.keep_keys_away(emote_button)
 	emote_button.pressed.connect(toggle_emotes)
 	input_row.add_child(emote_button)

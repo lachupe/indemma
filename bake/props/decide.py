@@ -53,6 +53,7 @@ from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang,
 from bake.props.looks import BEAMS, corpse_look, wagon_look, y13_look  # noqa: F401
 from bake.props.water import BANKED_TERRAIN, ON_WATER, UNDER_WATER_TERRAIN, WATER_GUARD
 from bake.props.word_rules import NO_KIND, kinds_of
+from bake.room_rules.room_facts import words as word_lists
 from bake.side_pieces import town_houses
 from bake.shared import count_bands
 from bake.room_rules import model_pool
@@ -578,6 +579,15 @@ def named(kind, near, aliases=None):
     return re.search(r'\b(?:%s)' % names_kind(kind, aliases), near) is not None
 
 
+def quote_denies(text, quote, kind, aliases=None):
+    """Whether the room's words `text` deny every mention of `kind` inside the reading's `quote`."""
+    quote = word_lists.normalize(quote)
+    at = text.find(quote)
+    text, at = (text, at) if at >= 0 else (quote, 0)
+    said = [m for m in re.finditer(r'\b(?:%s)[\w-]*' % names_kind(kind, aliases), text) if at <= m.start() < at + len(quote)]
+    return bool(said) and all(word_lists.denied(text, m.start(), m.end()) for m in said)
+
+
 ROOT_ROOF = re.compile(r'\b(?:ceilings?|roof|overhead|dangl\w*|hang(?:s|ing)?)\b', re.I)
 ROOT_FLOOR = re.compile(r'\b(?:floor|ground|underfoot|fallen|lying|soil)\b', re.I)
 
@@ -740,6 +750,7 @@ class Baker:
                'doors': set(answer.get('doors', ())), 'open': set(answer.get('open', ())), 'r': r, 'roofed': roofed,
                'words': norm(' '.join([room.get('desc', ''), *contents_lines])), 'contents_lines': contents_lines,
                'texts': (room.get('desc', ''), *contents_lines),
+               'said': word_lists.normalize(' '.join([room.get('desc', ''), *contents_lines])),
                'word_sides': {w['kind']: w['side'] for w in answer.get('words', ()) if w.get('side')}}
         if reading:
             said = self.rr7.get(key, {})
@@ -850,6 +861,9 @@ class Baker:
                 not named(kind, words[max(0, near_at - NEAR):near_at + len(norm(quote)) + NEAR], self.aliases):
             self.skipped_guard[kind] += 1
             decide('unverified')
+            return
+        if quote_denies(ctx['said'], quote, kind, self.aliases):
+            decide('none')
             return
         hut = {}
         if kind in FRONTAGE_KINDS:

@@ -59,6 +59,7 @@ var _target_synced: bool = false
 ## The label of the alias button being edited in the Prompted field, "" when one is added.
 var _editing_button: String = ""
 var _stamps: Dictionary[String, String] = {}
+var _released: bool = false
 var _reload_waits: bool = false
 var _reload_says: bool = false
 var _mirrored: bool = false
@@ -568,6 +569,9 @@ func setup() -> void:
 ## holds the runner it was made in, so runner -> engine -> lambda -> runner is a cycle that reference counting never
 ## frees: the runner, its engine and profiles were alive at exit (console_lines_smoke's leak count).
 func release() -> void:
+	_released = true
+	if engine.tree.settled.is_connected(reload_settled):
+		engine.tree.settled.disconnect(reload_settled)
 	engine.handlers.clear()
 	places.release()
 	engine.help.clear()
@@ -603,6 +607,7 @@ func release() -> void:
 	thing_card = null
 	ground_loot = null
 	land_zones = null
+	zones = null
 	examine_popup = null
 	inspector = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
@@ -1460,7 +1465,7 @@ func rules_stamps() -> Dictionary[String, String]:
 	return stamps
 
 func poll_rules() -> bool:
-	if engine.tree.saving():
+	if _released or engine.tree.saving():
 		return false
 	FrameBudget.begin(&"session.rules")
 	var now: Dictionary[String, String] = rules_stamps()
@@ -1481,8 +1486,8 @@ func poll_rules() -> bool:
 			changed.append(path.get_file())
 	for layer: InputProfile in owned_layers():
 		var path: String = engine.tree.own_path(layer)
-		if path.get_file() in changed:
-			IoQueue.ask(CharConfigCopy.keep_lost.bind(path, layer.seen), "", tell_lost)
+		if now.has(path) and now[path] != _stamps.get(path, ""):
+			IoQueue.ask(CharConfigCopy.keep_lost.bind(path, layer.seen), path, tell_lost)
 	main_menu.load_key_layers()
 	_stamps = rules_stamps()
 	ports.ui.console.write_to("info", "Rules: %s read again%s." % [", ".join(changed),
@@ -1491,7 +1496,7 @@ func poll_rules() -> bool:
 	return true
 
 func tell_lost(words: String) -> void:
-	if not words.is_empty():
+	if not _released and not words.is_empty():
 		engine.said.emit("Rules: " + words, true)
 
 func reload(say: bool = false) -> void:
@@ -1514,11 +1519,17 @@ func reload_settled() -> void:
 	if dialog != null:
 		dialog.refresh()
 
-func file_in_folder(args: String, fallback: String) -> String:
+func file_in_folder(args: String, fallback: String, writing: bool) -> String:
 	var name: String = args.strip_edges()
 	if name.is_empty():
 		name = fallback
-	return name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
+	var path: String = name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
+	if engine.by_hand:
+		return path
+	var safe: String = ConfigTree.automated_path(root, path, writing)
+	if safe.is_empty():
+		engine.said.emit("Rules can only import and export files inside the config folder. Type the command yourself to choose another file.", true)
+	return safe
 
 func import_file(args: String) -> void:
 	var into: InputProfile = engine.core
@@ -1529,7 +1540,9 @@ func import_file(args: String) -> void:
 			return
 		into = engine.character
 		text = text.trim_prefix("-char").strip_edges()
-	var path: String = file_in_folder(text, "import.txt")
+	var path: String = file_in_folder(text, "import.txt", false)
+	if path.is_empty():
+		return
 	if not FileAccess.file_exists(path):
 		engine.said.emit("#import: no file %s." % ProjectSettings.globalize_path(path), true)
 		return
@@ -1564,7 +1577,9 @@ func import_file(args: String) -> void:
 
 ## #export [FILE]: every rule of both profiles to one file of Client commands.
 func export_file(args: String) -> void:
-	var path: String = file_in_folder(args, "export.txt")
+	var path: String = file_in_folder(args, "export.txt", true)
+	if path.is_empty():
+		return
 	if path.get_extension().to_lower() != "txt":
 		engine.said.emit("#export writes a .txt file, not %s." % path.get_file(), true)
 		return
@@ -1601,6 +1616,8 @@ static func stands(path: String) -> bool:
 	return FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path)
 
 func open_standing(there: bool, path: String) -> void:
+	if _released:
+		return
 	if not there:
 		engine.said.emit("Rules: there is no file %s." % ProjectSettings.globalize_path(path), true)
 		return
@@ -1742,6 +1759,8 @@ func owned_layers() -> Array[InputProfile]:
 	return owned
 
 func clear_bindings(made: CharConfigCopy.Outcome, stood: Dictionary[String, Dictionary], then: Callable) -> void:
+	if _released:
+		return
 	var names: PackedStringArray = []
 	for path: String in made.files:
 		names.append(path.get_file())

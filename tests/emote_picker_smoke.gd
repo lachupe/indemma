@@ -62,6 +62,9 @@ func press(panel: ConsolePanel, code: Key) -> void:
 	panel.emotes.search.gui_input.emit(event)
 
 func picker_checks(panel: ConsolePanel) -> void:
+	for state: StringName in [&"normal", &"hover", &"pressed"]:
+		var room: Vector2 = panel.emote_button.size - panel.emote_button.get_theme_stylebox(state).get_minimum_size()
+		check(minf(room.x, room.y) >= ConsolePanel.EMOTE_ICON, "the smiley on its button is drawn large enough to read (%s): %s" % [state, room])
 	panel.input.text = "say hi"
 	panel.input.caret_column = 6
 	panel.emote_button.pressed.emit()
