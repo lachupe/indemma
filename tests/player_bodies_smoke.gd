@@ -46,7 +46,7 @@ func run() -> void:
 	asked("whois ennor", "Ennor the Stubborn is a level forty-two Firebeard Warrior.\n")
 	asked("whois mirel", "Mirel the Elf is a level thirty Dwarf Warrior.\n")
 	asked("whois trix", "Trix the Wabbit is a level forty-eight Mountain Troll Warrior [Retired].\nBob is a level one Elf Mage.\n")
-	asked("who", "      Uldin the Troll\n  <WC> Adûnaic the Half-elf\n      Mirel the Elf\n")
+	asked("who", "      Uldin the Troll\n <WC> Adûnaic the Half-elf\n      Mirel the Elf\n")
 	await bodied()
 	drawn_as(4, "dwarf", "a whois answer")
 	drawn_as(3, "troll", "a who line")
