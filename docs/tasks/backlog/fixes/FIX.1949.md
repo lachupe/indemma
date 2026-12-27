@@ -78,3 +78,7 @@ Asked: should a visible window let some daylight into a room whose words say not
 ## Question for the user
 
 - How strong should window daylight be: 0.35, 0.6 or 0.85?
+
+## Decisions and evidence
+
+Strength 0.6, decided by the session Bugfixing on 27 Dec from seen-1949/strengths.png after the user's "Would be great"; the user can change the number.
