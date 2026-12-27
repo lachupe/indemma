@@ -1,0 +1,118 @@
+{
+ "name": "branching-tunnels",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:14161",
+   "frame": "space:branching-tunnels",
+   "at": [
+    331.8125,
+    -217.1875,
+    -1
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This corridor seems to have been carved by some underground torrent\". today x 331.5 y -217.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:14174",
+   "frame": "space:branching-tunnels",
+   "at": [
+    327.0,
+    -219.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A rectangular chamber of cut rock\". today x 327.5 y -219.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:14175",
+   "frame": "space:branching-tunnels",
+   "at": [
+    328.5,
+    -219.0,
+    -1
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"in the middle of this large cavern\". today x 328.5 y -219.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:14173",
+   "frame": "space:branching-tunnels",
+   "at": [
+    328.1875,
+    -220.0,
+    -1
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"the linking passage consists only of a cracked and pitted slope\". today x 327.5 y -220.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:14167",
+   "frame": "space:branching-tunnels",
+   "at": [
+    331.25,
+    -220.25,
+    -1
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"In this corner of the vast hall fresh warriors are taught\". today x 330.5 y -220.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:14166",
+   "frame": "space:branching-tunnels",
+   "at": [
+    332.75,
+    -220.25,
+    -1
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"this eastern part of the hall\". today x 331.5 y -220.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:14168",
+   "frame": "space:branching-tunnels",
+   "at": [
+    331.25,
+    -221.75,
+    -1
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"in this corner of the huge hall\". today x 330.5 y -221.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:14169",
+   "frame": "space:branching-tunnels",
+   "at": [
+    332.75,
+    -221.75,
+    -1
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The walls of the rooms are covered in beds\". today x 331.5 y -221.5 1x1 storey -1. Undo: drop this line"
+  }
+ ]
+}

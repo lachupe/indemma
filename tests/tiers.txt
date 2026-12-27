@@ -922,6 +922,7 @@ house_marks_smoke map
 cave_faces_wait_smoke fast
 rock_held_cut_smoke capture
 hung_ways_smoke map
+way_room_size_smoke fast
 hung_rock_smoke map
 tree_foliage_smoke fast
 shared_input_smoke fast

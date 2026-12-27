@@ -54,7 +54,7 @@ def boxes(world, edges, openings):
     secret = set()
     for e in edges:
         for room, word, face in ((e.get("a"), e.get("dir_a"), "a"), (e.get("b"), e.get("dir_b"), "b")):
-            if (e.get("door") or {}).get("secret") and portals.covered_on(e, face) or (e.get("discovery") or {}).get("secret"):
+            if ((e.get("door") or {}).get("secret") and portals.covered_on(e, face)) or (e.get("discovery") or {}).get("secret"):
                 secret.add((str(room), mouth_land.SIDES.get(word, "")))
     out = []
     for (room, letter), row in sorted(openings.items()):
@@ -132,7 +132,7 @@ def shift(sp, g, p, u, ground):
     """Moves piece `p` to `u` along side `g` and stands it there again; False, and `p` as it was, where it does not stand."""
     was = p.u, p.x, p.y, p.z, p.r, p.h
     p.x, p.y, p.u = p.x + g.dx * (u - p.u), p.y + g.dy * (u - p.u), u
-    if sp.stand(ground, [p], side=g)[0]:
+    if sp.stand(ground, [p], side=g)[0] and sp.sw.out_of_water([p], ground)[0]:
         return True
     p.u, p.x, p.y, p.z, p.r, p.h = was
     return False

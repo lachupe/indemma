@@ -39,6 +39,7 @@ func run() -> void:
 	word_checks()
 	layout_checks()
 	model_checks()
+	ring_ground_checks()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	end_test(1 if failed else 0)
@@ -126,6 +127,17 @@ func layout_checks() -> void:
 	check(str(lair.get("icon_rooms", "")) == "cave" and str(lair.get("kind", "")) == "cave" and not bool(lair.get("ruin", true)),
 		"the spider's lair was a cave by its rooms and stays a cave inside (its kind): %s %s" % [lair.get("icon_rooms"), lair.get("kind")])
 	check(not map.layout.space(&"space:test:bower").get("ruin", true), "a bower's walls of living wood are no ruin")
+
+func ring_ground_checks() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i(0, 0, 0), "FIELD", "A Yard")
+	add_room(map, "2", Vector3i(0, 1, 0), "FIELD", "Below a Tower")
+	add_room(map, "3", Vector3i(0, 1, 1), "FOREST", "Lookout in the Trees")
+	add_room(map, "4", Vector3i(0, 1, -1), "CAVERN", "Storage Cave")
+	both(map, "1", "north", "2")
+	both(map, "2", "up", "3")
+	var found: Array = ["1", "2", "3", "4"].map(func(id: String) -> bool: return Settlements.stands_on_ground(map, id))
+	check(found == [true, true, false, false], "a palisade stands on ground, not in a cave or round a perch: %s" % [found])
 
 func model_checks() -> void:
 	for size: float in [16.0, 7.0]:

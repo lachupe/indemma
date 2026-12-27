@@ -64,7 +64,7 @@ def low_rooms(water, plates):
     levels = {reach["id"]: reach["level"] for reach in water["reaches"]}
     wet_rooms = {room: levels[reach] for room, reach in water["rooms"].items() if reach in levels and room in plates}
     cells = collections.defaultdict(list)
-    for room, level in wet_rooms.items():
+    for room in wet_rooms:
         x, y = middle(plates[room])
         cells[(int(np.floor(x + 0.5)), int(np.floor(y + 0.5)))].append(room)
     marsh = set(water.get("marsh") or {})

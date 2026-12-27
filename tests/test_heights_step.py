@@ -54,7 +54,7 @@ def a_pass(objects, **changes):
     made = dict(
         rooms=rooms(), height={"3": 1.0, "20": 1.1, "7": -0.3, "40": 2.0}, box=BOX, texels=TEXELS, rows=ROWS, width=WIDTH, per_room=per_room, story=story(),
         solve={"flows": [("3", "20"), ("20", "40")], "beds": {BED: {"height": 3.25, "of": "20"}}, "house_rooms": {"40"}, "landform": {"7": {"rel": 2, "form": "crown"}},
-               "areas": "asked by nobody"},
+               "silent": {"21": True}, "areas": "asked by nobody"},
         layer={"absent": {"7"}}, height_report={"steps": {"over": 1, "b": 2, "a": 3}, "corridor_cells": 5}, fit_report={"coast": {"carved": [1, 2]}},
         hand_courses=[{"id": "z", "points": [(1.0, 2.5), (3.0, 4.0)], "width": 0.5}, {"id": "a", "points": [(0.0, 0.0)]}],
         surface=rng.integers(-900, 900, ROWS * WIDTH).astype(np.float16).astype(np.float64).tolist(), rooms_height={5: 0.1, 2: 7.25, ROWS * WIDTH - 1: 1.0 / 3.0},
@@ -96,6 +96,7 @@ class HandedOn(unittest.TestCase):
         self.assertEqual(got.far_rivers.tobytes(), want.far_blue.tobytes())
         for name in ("flows", "beds", "house_rooms", "landform"):
             self.assertEqual(got.solve[name], want.solve[name], name)
+        self.assertEqual(got.solve["silent"], {"21"})
         self.assertEqual(list(got.solve["landform"]["7"]), ["rel", "form"])
 
     def test_the_story_of_stacked_rooms_comes_back_whole(self):

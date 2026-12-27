@@ -1,4 +1,5 @@
-"""The rooms the cave shell draws and the frames it bakes (its waves), release step 6c: put as pieces, `shell_room` (key room, value its frame) and
+"""The rooms the cave shell draws and the frames it bakes (its waves), release step 6c: put as pieces, `shell_room` (key room, value its frame and
+its ways' radius, cave_way_size.way_radius()) and
 `shell_frame` (key frame, value its place in the waves' order), writer cave_shell_members. record_of() is the one reader: the ways (bake/ways/land_ways.py,
 seat_pieces.py) place the shell's rooms by their rock's rule, the frames' land (bake/side_pieces/frame_land.py) lays the frames by it, the layout on the
 final land (bake/layout_py/land_input.py) takes rooms_of().
@@ -37,20 +38,22 @@ def reads_change(tx, kind, key):
 
 
 def members(table, map_path=None):
-    """({room: frame} of every room the cave shell draws (rooms.frame_rooms() of every frame it bakes), [the frames it bakes (step.wave_frames()),
+    """({room: {"frame", "way"}} of every room the cave shell draws (rooms.frame_rooms() of every frame it bakes), [the frames it bakes (step.wave_frames()),
     in the waves' order]) from this bake's edge table."""
-    from bake.cave_shell import masonry, rooms as room_data, step
+    from bake.cave_shell import masonry, rooms as room_data, step, tight_ways
+    from bake.shared.cave_way_size import way_radius
     resolved_map = map_path or room_data.default_map()
     names = room_data.read_map(resolved_map)
     with open(step.PILOT) as handle:
         pilot = json.load(handle)
     forms, chambers = masonry.forms(table, map_path), masonry.chambers(table, map_path)
+    tight = tight_ways.tight_rooms(resolved_map)
     frames = list(step.wave_frames(table=table))
     out = {}
     for frame in frames:
         rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
         if rows:
-            out.update((k, frame) for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
+            out.update((k, {"frame": frame, "way": way_radius(k in tight)}) for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
     return out, frames
 
 
@@ -66,7 +69,7 @@ def shell_record(edges_path, map_path=None):
 
 def put(tx, rooms, frames):
     from bake.ways import way_records
-    way_records.put_kind(tx, ROOM, {rid: {"frame": fid} for rid, fid in rooms.items()}, BY)
+    way_records.put_kind(tx, ROOM, rooms, BY)
     return way_records.put_kind(tx, FRAME, {fid: {"order": at} for at, fid in enumerate(frames)}, BY)
 
 
@@ -77,9 +80,13 @@ def record_of(tx):
 
 
 def rooms_of(tx):
-    """The rooms of record_of(), None where step 6c has put no frame: it puts one for every frame of the waves, rooms in it or not."""
-    held = record_of(tx)
-    return held["rooms"] if held["frames"] else None
+    """{room: its ways' radius} of the rooms of record_of(), None where step 6c has put no frame: it puts one for every frame of the waves,
+    rooms in it or not."""
+    return way_radii(tx) if tx.keys(FRAME) else None
+
+
+def way_radii(tx):
+    return {rid: float(row["way"]) for rid, row in tx.all(ROOM).items()}
 
 
 def read(store_path):
