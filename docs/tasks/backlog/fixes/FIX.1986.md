@@ -10,11 +10,12 @@ verification: {"scenario": "The named sides read right in a picture and the same
 topic_plan: "self"
 fast_check: "a unit test on the rule"
 deep_check: "views before and after"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1986-lone-posts-1227"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1986-lone-posts-1227", "started": "2026-12-27T08:24:10Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "d2fa39f63c7d", "verdict": "hold", "check": ["test_post_foot.py"], "remaining": "count the lower room's floor; never raise a foot above its own storey's ground beside the lower room", "source": "storage/topics/bugfixing-1224b/review-independent-73.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1986 — Rivendell 111188 north: a corner pilaster of the room above hangs down in front of the door
@@ -61,3 +62,16 @@ The FIX.1977 mark does not cure it: 7991 south has one single post at that corne
 ## Finding
 
 2026-12-27: still so in main c7a5ea6b09, storage/topics/bugfixing-1224b/seen-main-c7a5/t1925-111188-0.png.
+
+## Independent review 2026-12-27 · d2fa39f63c7d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: d2fa39f63c7d
+- verdict: hold
+- check: test_post_foot.py
+- remaining: count the lower room's floor; never raise a foot above its own storey's ground beside the lower room
+- source: storage/topics/bugfixing-1224b/review-independent-73.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
