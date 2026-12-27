@@ -158,11 +158,25 @@ class Step(World):
         if edge["b"]:
             edge["closure_b"] = accents.closure(self, edge["b"], SIDES.index(edge["dir_b"]))
         far = kinds.group(self.catalogue.field(edge["b"], "terrain", "")) if edge["b"] else ""
+        flights = boundary.doored_flight(self, edge["a"], [edge["b"]]) if edge["b"] else {}
         edge["class_pair"] = "%s>%s/none" % (kinds.group(self.catalogue.field(edge["a"], "terrain", "")), far)
         hand = "none" if boundary.hand_none(self, edge["a"], side, self.layout.beside(edge["a"], side)) else ""
         pierced = bool(edge["b"]) and edge["closure_a"]["opening"] and edge["closure_b"]["opening"] and boundary.flight_beside(self, edge["a"], [edge["b"]])
         edge["kind"], edge["kind_by"] = kinds.kind_from(hand=hand, flight=pierced)
+        if flights and edge["closure_a"]["door"] and edge["closure_b"]["door"]:
+            self.decide_flight_door(edge, doors, flights)
         edge["doorway_prop"] = doors.doorway_prop(edge)
+
+    def decide_flight_door(self, edge, doors, flights):
+        edge["flight_a"], edge["flight_b"] = flights.get(edge["a"], ""), flights.get(edge["b"], "")
+        entries = {f: self.catalogue.exits_of(edge[f]).get(edge["flight_" + f], {}) for f in ("a", "b") if edge["flight_" + f]}
+        secret = any(p.secret_door(entry) for entry in entries.values())
+        hidden = any("HIDDEN" in entry.get("door_flags", ()) for entry in entries.values())
+        edge["discovery"] = dict({"secret": secret, "hidden": hidden},
+                                 **{"secret_" + f: f in entries and p.secret_door(entries[f]) for f in ("a", "b")})
+        edge["door"] = doors.flight(edge)
+        edge["way_kind"] = "hidden" if edge["door"]["cover"] else "door"
+        edge["kind"], edge["kind_by"] = kinds.kind_from(flight=True)
 
 
 def emitted(held, edge):

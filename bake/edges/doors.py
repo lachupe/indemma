@@ -465,8 +465,8 @@ def door_read(step, rid, direction):
 def mume_door(step, edge):
     for face in ("a", "b"):
         room = edge.get(face, "")
-        direction = edge.get("dir_" + face, "")
-        if room in step.catalogue.rooms and direction in SIDES and "DOOR" in step.catalogue.exits_of(room).get(direction, {}).get("flags", ()):
+        direction = edge.get("flight_" + face) or edge.get("dir_" + face, "")
+        if room in step.catalogue.rooms and direction and "DOOR" in step.catalogue.exits_of(room).get(direction, {}).get("flags", ()):
             return True
     return False
 
@@ -520,6 +520,32 @@ class Doors:
         if stated:
             made["leaf_said"] = stated
         return made
+
+    def flight(self, edge):
+        from bake.edges import door_look
+        step = self.step
+        chosen = next((f for f in ("b", "a") if edge["flight_" + f] == "up"), "a" if edge["flight_a"] else "b")
+        other = "b" if chosen == "a" else "a"
+        rid, direction, far = edge[chosen], edge["flight_" + chosen], edge[other]
+        side_way = edge["dir_" + chosen]
+        entry = step.catalogue.exits_of(rid).get(direction, {})
+        names = [door_name(step, edge[f], edge["flight_" + f] or edge["dir_" + f]) for f in ("a", "b")]
+        called = door_name(step, rid, direction)
+        named = door_named(called, names, False)
+        look = boundary.door_look(step, rid, SIDES.index(side_way), named)
+        covered = edge["discovery"]["hidden"]
+        held = {"flags": list(entry.get("door_flags", ())), "names": names, "called": called, "named": named,
+                "family": boundary.door_family(named), "look": look, "secret": p.secret_door(entry),
+                "cover": cover_of(look, named) if covered else "", "face": chosen, "size": 1.0}
+        facts = self.look_facts(rid, side_way, held=held, record=edge, entry=entry, far=far)
+        return dict(held, **door_look.of(facts))
+
+    def flight_door(self, rid, direction):
+        step = self.step
+        if not boundary.doored_flight(step, rid, list(step.layout.beside(rid, SIDES.index(direction)))):
+            return {}
+        edge = self.records.record(rid, direction)
+        return edge["door"] if edge is not None and (edge.get("flight_a") or edge.get("flight_b")) else {}
 
     def unmapped(self, rid, direction):
         own = self.step.catalogue.exits_of(rid).get(direction, {})
@@ -593,19 +619,19 @@ class Doors:
         own = self.step.catalogue.exits_of(rid).get(direction, {}) if rid in self.step.catalogue.rooms else {}
         return p.visible_exit(own) and to in own.get("outgoing", ()) and "DOOR" in own.get("flags", ()) and not self.face_secret(rid, direction)
 
-    def look_facts(self, rid, direction):
+    def look_facts(self, rid, direction, held=None, record=None, entry=None, far=""):
         from bake.edges import door_look, kit_face
         from bake.room_rules.room_facts import look as look_rules
-        held = self.own_door(rid, direction)
+        held = held or self.own_door(rid, direction)
         if not held or direction not in SIDES:
             return {}
         step = self.step
         side = SIDES.index(direction)
-        edge = self.records.record(rid, direction)
+        edge = record if record is not None else self.records.record(rid, direction)
         closure = {} if edge is None else edge["closure_a"] if rid == edge["a"] else edge["closure_b"] if rid == edge["b"] else {}
         kind = str(closure.get("kind", "none"))
         wall = look_rules.wall_look(step.resolve(rid).get("materials"))
-        far = p.far_end(step, rid, direction)
+        far = far or p.far_end(step, rid, direction)
         if not wall and far in step.catalogue.rooms:
             wall = look_rules.wall_look(step.resolve(far).get("materials"))
         beside = step.layout.beside(rid, side)
@@ -617,7 +643,7 @@ class Doors:
         reading = next((row for row in self.door_words(rid, direction, far) if str(row.get("kind", "")) in door_look.KIND_FAMILIES), {})
         kit = kit_face.of(step, rid, side)
         built = kit or (kit_face.of(step, far, SIDES.index(OPPOSITE[direction])) if far in step.catalogue.rooms else {})
-        return {"door": held, "shuts": mume_door(step, edge or {}), "entry": door_entry(step, rid, side), "side_kind": kind, "kit": kit, "built_kit": built, "wall_look": wall,
+        return {"door": held, "shuts": mume_door(step, edge or {}), "entry": entry or door_entry(step, rid, side), "side_kind": kind, "kit": kit, "built_kit": built, "wall_look": wall,
                 "palisade": boundary.palisade_gate(step, rid, side),
                 "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind, step.land).get("gate", False)),
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
