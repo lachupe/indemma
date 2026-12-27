@@ -263,7 +263,7 @@ direction sent or pressed): that exit's path, else a straight step across its si
 side (`Walker.meeting_side()`), a straight step by that one. With no direction known it takes the meeting side, else the
 first path. A RANDOM or FALL exit walked is no step.
 
-Pre-test: a shown compass exit of the world frame, both rooms on one storey and band, neither an undrawn deathtrap nor under
+Pre-test: a shown compass exit of the world frame, both rooms on one storey and band, neither a deathtrap nor under
 cover (terrain INDOORS, CAVERN, TUNNEL, UNDERWATER, or a sky not open). A **free cell** holds no room of that storey, no
 footprint, claim, hole or model, and is not sea (`classes` water ≥ `SEA` 0.86). With g the exit's step and S = a + g:
 

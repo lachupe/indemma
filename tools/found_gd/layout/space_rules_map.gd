@@ -295,6 +295,9 @@ static func death_kind(words: String) -> String:
 func fall_cell(i: int) -> bool:
 	return deathtrap(i) and death_kind(text_of(i)) == "fall"
 
+func undrawn(i: int) -> bool:
+	return deathtrap(i) and (fall_cell(i) or (_name[i] + _rooms.field(_ids[i], "description")).strip_edges().is_empty())
+
 ## Whether a room is the inside of a building (MapBuildings.encloses): what the overlay says, else
 ## whether it is roofed.
 func encloses(i: int) -> bool:
