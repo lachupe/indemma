@@ -17,6 +17,8 @@ branch: "fix/bugfixing-nobake-1227h@a6550ae3f106aac907f9aac8187e6bd873f91df2"
 worktree: "mume3d-bf-1784"
 stage_note: "Reviewed (73, LAND); no bake; waits for the gate of the no-bake branch."
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1227h@a6550ae3f106aac907f9aac8187e6bd873f91df2", "started": "2026-12-27T12:07:56Z"}
+requests: []
+dropped_requests: ["FIX.1964"]
 ---
 
 # FIX.2038 — Far models lose their long thin parts: door braces, edge strips, door width
@@ -78,3 +80,7 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-73.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Request link 2026-12-27
+
+only quoted: the flicker at 123232 is FIX.1964 and stays open (requests none. dropped FIX.1964, which held camera in room 123232 at 1232:15.79:222.65:0:45.8)
