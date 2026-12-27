@@ -1,0 +1,96 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const HOLLOW: String = "props/meshy-houses/Small_Cabin"
+const TOWER: String = "props/meshy-ks2/Tower_Small_Elven"
+const CELL: float = 16.0
+
+func _initialize() -> void: call_deferred("run")
+
+func run() -> void:
+	var tower := _model(TOWER)
+	_check_front(tower)
+	_check_line()
+	_check_nothing("open", "a building that already shows a door hangs nothing")
+	_check_nothing("", "no seat from the bake (an unfound way, an old pack): nothing drawn")
+	_free(tower)
+	var cabin := _model(HOLLOW)
+	_check_no_opening()
+	_free(cabin)
+	end_test(0)
+
+func _model(key: String) -> PortalIcon:
+	var icon := PortalIcon.new()
+	icon.space = &"space:x"
+	root.add_child(icon)
+	check(icon.place_model("res://assets/%s.glb" % key, CELL, CELL, CELL, 0.0, false, "x"), "the model %s loads" % key)
+	return icon
+
+func _free(node: Node) -> void:
+	node.get_parent().remove_child(node)
+	node.free()
+
+func _row(seat: String) -> Dictionary:
+	var outer := {"room": "2", "dir": "south", "frame": "world", "wall": "course:drystone_wall",
+			"window": {"at": [0.0, -12.0], "width": 1.2, "height": 2.2, "depth": 0.2}}
+	if seat != "":
+		outer["seat"] = seat
+	return {"key": "1:north|2:south", "drawer": "model:space:x", "kind": "door", "states": ["closed"],
+			"leaf": {"kind": "plank", "material": "timber", "size": [1.2, 2.2], "hinge": "a"},
+			"faces": {"a": {"room": "1", "dir": "north", "frame": "space:x", "wall": "model:space:x",
+					"window": {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 0.2}}, "b": outer}}
+
+func _way(seat: String) -> WayObject:
+	var way: WayObject = WayObject.make(_row(seat), "b")
+	if way != null:
+		root.add_child(way)
+		way.settle()
+	return way
+
+func _face(way: WayObject) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(way.row, "faces"), "b")
+
+func _check_front(icon: PortalIcon) -> void:
+	var way := _way("front")
+	check(way != null, "a face seated on the front gets its way object")
+	if way == null:
+		return
+	var opening := WaySeat.doorway(WaySeat.model_key(icon))
+	check(not opening.is_empty(), "the table measures the doorway of %s" % TOWER)
+	var frame: Transform3D = icon.global_transform * icon.model_seat * Transform3D(Basis(Vector3.UP, PI))
+	var at := frame * Vector3(TypedRead.num(opening, "x"), TypedRead.num(opening, "sill"), TypedRead.num(opening, "z"))
+	check(WayObject.seats_face(way.row, "b"), "a leaf hangs")
+	check_eq(TypedRead.text(_face(way), "wall"), "model:space:x", "on the model, not in the course")
+	check(way.position.distance_to(at) < 0.05, "the leaf stands in the measured doorway, at %s not %s" % [way.position, at])
+	check_eq(WayObject.seated_leaf(way.row, "b")["kind"], "plank", "the way's own leaf")
+	var width: float = TypedRead.num(opening, "width") * frame.basis.x.length()
+	check(absf(TypedRead.num(TypedRead.dict(_face(way), "window"), "width") - width) < 0.01, "as wide as the measured opening, %.2f" % width)
+	way.settle()
+	check_eq(TypedRead.text(_face(way), "wall"), "model:space:x", "settling twice keeps the seat")
+	check(way.position.distance_to(at) < 0.05, "settling twice keeps the place")
+	_free(way)
+
+func _check_line() -> void:
+	var way := _way("line")
+	check(way != null, "a face seated in the line gets its way object")
+	if way == null:
+		return
+	check(WayObject.seats_face(way.row, "b"), "a leaf hangs in the line")
+	check_eq(TypedRead.text(_face(way), "wall"), "course:drystone_wall", "the course keeps it")
+	check(absf(way.position.z - 12.0) < 0.3, "at the window of the line, not on the model: %.2f" % way.position.z)
+	_free(way)
+
+func _check_nothing(seat: String, why: String) -> void:
+	var way := _way(seat)
+	check(way == null or not WayObject.seats_face(way.row, "b"), why)
+	if way != null:
+		_free(way)
+
+func _check_no_opening() -> void:
+	var way := _way("front")
+	if way == null:
+		check(false, "a face seated on the front waits for its model")
+		return
+	check_eq(TypedRead.text(_face(way), "wall"), "course:drystone_wall", "a model with its own leaf is not measured: the row stays as baked")
+	check(not WayObject.seats_face(way.row, "b"), "and nothing hangs")
+	_free(way)
