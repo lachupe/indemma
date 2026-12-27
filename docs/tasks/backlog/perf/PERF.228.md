@@ -10,11 +10,12 @@ verification: {"measurement": "Report first visible frame wall, draw, fill, samp
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Synthetic first-frame attribution and disabled-path tests"
 deep_check: "Serial isolated warm Mobile first-view trace with valid frame boundaries"
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "661c8757-02fd-5bae-ba6c-b85cffa4a597", "Shader Performance Implementation"]
 stage: "in-progress"
 branch: "perf/first-view-1226"
 worktree: "mume3d-first-view-1226"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-first-view-1226", "branch": "perf/first-view-1226", "started": "2026-12-27T02:17:04Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "661c8757-02fd-5bae-ba6c-b85cffa4a597", "Shader Performance Implementation"]
+review: {"reviewer": "Independent Claude Opus 36c39b00", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "b03281b719", "verdict": "land", "check": ["first_view_trace_smoke"], "measured": "First visible frame 1450 ms, next frame 16711 ms including work 7089 (tile fill 2050) and draw 9621 (blocked 9612), requests 4 surface and 1 specialization. 11 of 11 frames joined. Gate passed 4/4 with 73 trace checks and architecture green.", "source": "storage/perf/shader-resume-1227/first-view-recheck.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.228 — Attribute the first visible frame freeze before changing shader or tile scheduling
@@ -48,3 +49,15 @@ Two repeat starts point to the same early phase. Intel Mobile @ 50ca7aceb0 in st
 ## Note 2026-12-27
 
 VALID Mobile stamp match at f5376ce0bb. storage/topics/perf-228-1226/runs/2026-12-27-031340-first-view-mobile-f5376ce0bb/first-view.txt. 11 joined frames, all post_draw matched. FIRST_VIEW frame 381 wall 16711 ms, work 7089 including fill 2050, draw and after 9621 including blocked 9612. Overlapping futex 10267 ms, 4 surface and 1 specialization in draw. No cause from adjacency. Board correction 91b7cb43eab4. Cover signal handlers and clean unused code before landing.
+
+## Independent review 2026-12-27 · b03281b719 · Independent Claude Opus 36c39b00
+
+- reviewer: Independent Claude Opus 36c39b00
+- model: Claude Opus 5.6 high
+- day: 2026-12-27
+- sha: b03281b719
+- verdict: land
+- check: first_view_trace_smoke
+- measured: First visible frame 1450 ms, next frame 16711 ms including work 7089 (tile fill 2050) and draw 9621 (blocked 9612), requests 4 surface and 1 specialization. 11 of 11 frames joined. Gate passed 4/4 with 73 trace checks and architecture green.
+- source: storage/perf/shader-resume-1227/first-view-recheck.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
