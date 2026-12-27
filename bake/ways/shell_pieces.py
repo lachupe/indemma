@@ -63,8 +63,7 @@ def lay_seats(doc, seated):
         if end is None or direction != "down" or anchor.get("stays"):
             continue
         end["at"] = [round(float(v), 2) for v in anchor["at"][:2]] + list(end["at"][2:])
-        if anchor.get("support") and end.get("support"):
-            end["support"] = anchor["support"]
+        way_records.lay_support(end, anchor.get("support"))
 
 
 def lay_ends(doc, tx):

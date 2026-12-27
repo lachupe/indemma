@@ -1,0 +1,20 @@
+{
+ "name": "a-wolf-den-scale",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:98165",
+   "frame": "space:a-wolf-den",
+   "at": [
+    464.0,
+    -160.0,
+    0
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 a-wolf-den layout (A Wolf Den, 98165): its words: \"The cave is large, yet not very high.\". today x 463.5 y -160.5 1x1 storey 0; after x 463 y -161 2x2 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ]
+}

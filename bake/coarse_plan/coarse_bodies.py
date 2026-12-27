@@ -814,11 +814,11 @@ def extras(map_path, edges_table, floors, overlays_dir, out_dir):
     face off the world's land (bake/inputs/spaces.py land_floors(), by the table's own `frames`) keeps no mark (the side passes leave it to its frame),
     while the bodies and ridges stay planned on all of `floors`: a room of an instance still holds the land at its cell (avoid, caps), as before
     the fix (pits verify)."""
-    import copy
     from bake.inputs.spaces import land_floors
-    table = copy.deepcopy(edges_table() if callable(edges_table) else edges_table)
-    world = load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
     from bake.sockets import gem_fronts
+    given = edges_table() if callable(edges_table) else edges_table
+    table = dict(given, edges=gem_fronts.own(given["edges"]))
+    world = load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
     apply_marks(table["edges"], result)
@@ -920,7 +920,6 @@ def coarse_plan(map_path, edges_table, floors, overlays_dir, out_dir, edges_dige
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned."""
     return call_cache.kept("coarse_bodies", [floors, edges_digest],
-                           [map_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_table, floors, overlays_dir, out_dir),
                            call_cache.roots(map_path=map_path, overlays_dir=overlays_dir, out_dir=out_dir))

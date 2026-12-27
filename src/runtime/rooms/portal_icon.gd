@@ -192,6 +192,11 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	refresh_extent()
 	attach_inhabited_porch(kind, record)
 
+static func front_door(icon: Node3D, box: AABB) -> Array[Vector3]:
+	if icon.has_meta(HouseKitCrown.DOOR_FOOT_META) and icon.has_meta(HouseKitCrown.DOOR_SIDE_META):
+		return [icon.get_meta(HouseKitCrown.DOOR_FOOT_META), RectIndex.side_normal(Grid.SIDES.find(str(icon.get_meta(HouseKitCrown.DOOR_SIDE_META))))]
+	return [Vector3(float(icon.get_meta(DOOR_LEAF_MIDDLE, box.get_center().x)), box.position.y, box.position.z), Vector3.FORWARD]
+
 func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 	if extent.size == Vector3.ZERO or not icon_kind in ["house", "hut", "tower"]:
 		return
@@ -205,12 +210,8 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 		if title.contains(bad) or lower_model.contains(bad):
 			return
 	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
-	var porch_at := Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35)
-	if has_meta(HouseKitCrown.DOOR_FOOT_META):
-		var door_foot: Vector3 = get_meta(HouseKitCrown.DOOR_FOOT_META)
-		var out := RectIndex.side_normal(Grid.SIDES.find(str(get_meta(HouseKitCrown.DOOR_SIDE_META))))
-		porch_at = door_foot + Vector3.UP * y + out * 0.35
-	glows.append(PropLights.attach_porch(self, porch_at))
+	var door: Array[Vector3] = front_door(self, extent)
+	glows.append(PropLights.attach_porch(self, door[0] + Vector3.UP * y + door[1] * 0.35))
 	if not model_path.is_empty():
 		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
 		if panes != null:

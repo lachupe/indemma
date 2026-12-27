@@ -1,0 +1,124 @@
+{
+ "name": "natural-cavern-2",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:13904",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    339.0,
+    -190.1875,
+    -1
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A small cave excavated roughly from the stone\". today x 338.5 y -190.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:13907",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    337.5,
+    -192.5,
+    -1
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A large cavern, excavated recently without much skill, extends north and east\". today x 337.5 y -192.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:13908",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    339.25,
+    -192.5,
+    -1
+   ],
+   "size": [
+    1.5,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"marks the end of a large cavern\". today x 338.5 y -192.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:13910",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    338.0,
+    -192.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"a huge natural fissure, which still extends high above you\". today x 337.5 y -192.5 1x1 storey -2. Undo: drop this line"
+  },
+  {
+   "room": "map:13909",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    339.0,
+    -192.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"It has been dug in a winding fashion\". today x 338.5 y -192.5 1x1 storey -2. Undo: drop this line"
+  },
+  {
+   "room": "map:13912",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    335.0,
+    -192.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"a high natural expanse much bigger than this burrowed one\". today x 335.5 y -192.5 1x1 storey -2. Undo: drop this line"
+  },
+  {
+   "room": "map:13911",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    336.5,
+    -192.5,
+    -2
+   ],
+   "size": [
+    2.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The original cavern, naturally made\". today x 336.5 y -192.5 1x1 storey -2. Undo: drop this line"
+  },
+  {
+   "room": "map:13905",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    339.0,
+    -191.0,
+    -1
+   ],
+   "evidence": "Primitive Tunnel (13905) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  },
+  {
+   "room": "map:13906",
+   "frame": "space:natural-cavern-2",
+   "at": [
+    338.0,
+    -191.0,
+    -1
+   ],
+   "evidence": "Badly-Cut Tunnel (13906) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432)"
+  }
+ ]
+}
