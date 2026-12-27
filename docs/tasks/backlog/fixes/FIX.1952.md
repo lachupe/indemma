@@ -79,3 +79,7 @@ Blockers / unverified: user confirmation on whether `Bimbadur` itself fails to a
 - check: indemma-libs:TestAccountLines
 - source: storage/small-fixes-1225/review-account-names.md
 - recorded_by: unregistered
+
+## Handover 2026-12-27
+
+indemma-libs landed b38058c1a8 on origin/main (8076c92517). Worktree mume3d-libs-account-names and local branch fix/account-unicode-names-1226 removed. Awaits MMapper external/indemma-libs submodule bump (currently 780a841e) to reach the client.
