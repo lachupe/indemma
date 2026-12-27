@@ -12,17 +12,13 @@ verification: {}
 # FIX.1984 — 117690 north: no lower wall under the higher of two roofed rooms
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the bug fixing session on 2026-12-27; no words of the user. Details in the notes below.
+Outcome: the side between two roofed rooms on different floors is closed from the lower floor up.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 117690 north reads closed from the lower floor up, from both rooms.
+- The same case (two roofed rooms, FACE_STEP or more apart, no lower wall) is counted over the map.
 
 ## Validation
 

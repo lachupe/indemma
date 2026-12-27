@@ -12,17 +12,14 @@ verification: {}
 # FIX.1983 — Hidden ways into rooms of no building are covered by planks or gates that may give them away
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the bug fixing session on 2026-12-27; no words of the user. Details in the notes below.
+Outcome: no unfound hidden way shows planks, a gate or another sign of a passage (ADR 0504).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each of the 41 faces is judged against the room's words: right, or giving a way away.
+- 1048 east and 2227 north read as the plain side of their room before the way is found, in a picture.
+- The rule is cured where the cover is chosen, not by a list of rooms.
 
 ## Validation
 

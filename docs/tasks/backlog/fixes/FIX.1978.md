@@ -12,17 +12,13 @@ verification: {}
 # FIX.1978 — The step between a street and a house with a fine floor is computed with the wrong sign
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the bug fixing session on 2026-12-27; no words of the user. Details in the notes below.
+Outcome: map_elevation.across() gives the step between a street and a house with a fine floor the right sign.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The step at 117725 east and 117726 east has the sign and size of the real ground gap.
+- Every reader of raise_of() is listed with what changes for it; no other side changes unexplained.
 
 ## Validation
 
