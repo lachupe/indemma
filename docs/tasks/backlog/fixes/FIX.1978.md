@@ -57,3 +57,7 @@ map_elevation.across() subtracts raise_of() (bake/layout_py/ground_choice.py:312
 ## Decisions and evidence
 
 2026-12-27: the cause named above is wrong, no fine floor is involved. raise_of() is a floor's height over the room's OWN ground: a realised house holds floor minus drawn ground (0.3), a street its land elevation over 0 (2.7); across() subtracts the two. 108 of 17771 records differ from the floor gap, 62 of them with a lifted house (the fault, 33 pairs, 42 rooms), 46 between unlifted rooms (meant). Cure approved by Bugfixing: in across() only, the floor difference where either room is lifted. raise_of() and its about 40 readers stay.
+
+## Cure
+
+across() in bake/layout_py/map_elevation.py: where either room is a lifted house the step is the difference of the floors (the ticket's first cause, the fine floor, was wrong). 62 of 806 side records next to a lifted room change, 16965 other sides are untouched; 15 joined sides move from metres off to 0-0.15. Branch fix/1978-step-sign-1227b @ e0ad16023f21320ba73ed6343bd40912ee0b1275 (the same files as 6ba89fb122, without its unproven changelog line; 1227 without b never merges). Gate 16/17, the red one is face_rows 15333 (FIX.2007, on the base too). Views after the bake: storage/topics/bugfixing-1224b/1978-findings.md.
