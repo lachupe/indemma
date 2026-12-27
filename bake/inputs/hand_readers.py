@@ -86,7 +86,7 @@ def read_land_extras(path=None):
     out: the room ids), `not_hill` ({id, room, reason, ...}: a room that is never a hill member whatever its words, FIX.1385; read by
     bake/surface/land_compile.py into land_hills.hills(); out: the room ids), `level_floor` ({id, room, reason, ...}: a room whose floor the hand
     holds level, whatever tilt its ground may take, MAPEDIT.941; read by bake/planes/planes_faces_stage.py into room_planes.solve() and
-    planes_region.level_core(), which keeps the whole floor flat up to a drop; out: the room ids) and `walks` ({id, rooms [a, b], grade, reason, ...}: the walked way
+    planes_region.level_core(), which keeps the whole floor flat to its edges; out: the room ids) and `walks` ({id, rooms [a, b], grade, reason, ...}: the walked way
     between two rooms at most `grade` steep, walk_grades()). Entries without reason, author and date are refused as the summits are."""
     data = hand_layers.read(path or "land")
     out = {"lakes": [], "open_water_sides": {}, "ridges": [], "not_canyon": [], "not_crest": [], "not_hill": [], "level_floor": [], "walks": []}

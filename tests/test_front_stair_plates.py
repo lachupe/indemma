@@ -53,15 +53,17 @@ class Footing(unittest.TestCase):
 class LevelByHand(unittest.TestCase):
     ENTRY = {"core": [12, 14, 12, 14], "inset": [1, 2, 2, 2]}
 
-    def test_the_whole_block_is_level_but_the_point_a_face_starts_from(self):
-        self.assertEqual(R.level_core(self.ENTRY, {"e", "s", "w"}), (11, 15, 12, 15))
-
-    def test_a_side_without_a_face_keeps_its_inset(self):
-        self.assertEqual(R.level_core(self.ENTRY, set()), tuple(self.ENTRY["core"]))
+    def test_the_whole_block_is_level_but_one_point_a_side(self):
+        self.assertEqual(R.level_core(self.ENTRY), (11, 15, 12, 15))
 
     def test_a_smaller_inset_is_never_widened(self):
-        entry = {"core": [10, 14, 12, 14], "inset": [0, 2, 2, 0]}
-        self.assertEqual(R.level_core(entry, {"n", "w"}), (10, 14, 12, 14))
+        self.assertEqual(R.level_core({"core": [10, 14, 12, 14], "inset": [0, 2, 2, 0]}), (10, 15, 12, 15))
+
+    def test_a_whole_cell_is_level_five_units_from_its_middle_on_every_side(self):
+        c0, c1, c2, c3 = R.level_core({"core": [10, 14, 10, 14], "inset": [2, 2, 2, 2]})
+        middle = (8 + 16 - 1) / 2.0
+        for edge in (middle - c0, c1 - 1 - middle, middle - c2, c3 - 1 - middle):
+            self.assertGreaterEqual(edge * pf.UNIT, 5.0)
 
 
 class PlateAtTheStair(unittest.TestCase):
