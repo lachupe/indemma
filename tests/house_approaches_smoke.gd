@@ -68,6 +68,7 @@ func index_of(map: MapCatalogue) -> BuildingIndex:
 	var index := BuildingIndex.new()
 	index.catalogue = map
 	index.kept_from = kept_from
+	index.revealed_since = DiscoveryPolicy.revealed_since
 	return index
 
 func same_as_whole(what: String, index: BuildingIndex, rooms: Array[String]) -> Dictionary:
@@ -94,6 +95,9 @@ func run() -> void:
 	at_once()
 	taken_away()
 	other_profile()
+	no_policy_yet()
+	other_policy()
+	no_source()
 	other_houses()
 	end_test(1 if failed else 0)
 
@@ -164,6 +168,59 @@ func other_profile() -> void:
 	same_as_whole("a find of the second profile", index, ["lane"])
 	policy.configure(map, {}, false)
 	same_as_whole("Discovery off", index, ["barn", "cellar", "lane"])
+
+func no_policy_yet() -> void:
+	var map := town()
+	check(map.discovery == null, "a map starts without a policy")
+	var index := index_of(map)
+	same_as_whole("no policy", index, ["barn", "cellar", "lane"])
+	var before := map.layout.ground.building_approaches
+	index.renew_approaches()
+	check(is_same(before, map.layout.ground.building_approaches), "still no policy: the approaches stay the same table")
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	same_as_whole("the first policy", index, [])
+	policy.learn("home", "east")
+	same_as_whole("a find of the first policy", index, ["lane"])
+
+func answers_for(asked: Array[MapCatalogue]) -> Callable:
+	return func(_map: MapCatalogue, last: HouseApproaches.Reveals) -> HouseApproaches.Reveals: return DiscoveryPolicy.revealed_since(asked[0], last)
+
+func other_policy() -> void:
+	var map := town()
+	var long_known := DiscoveryPolicy.of(map)
+	long_known.configure(map, {}, true)
+	for way: Array in [["home", "east"], ["shop", "west"], ["loft", "west"]]:
+		long_known.learn(str(way[0]), str(way[1]))
+	var fresh_map := town()
+	var fresh := DiscoveryPolicy.of(fresh_map)
+	fresh.configure(fresh_map, {}, true)
+	check(fresh.map_revision < long_known.map_revision, "the other policy has a lower revision")
+	var bare := town()
+	var asked: Array[MapCatalogue] = [map]
+	var index := index_of(map)
+	index.revealed_since = answers_for(asked)
+	same_as_whole("the first policy", index, ["barn", "lane"])
+	for other: MapCatalogue in [fresh_map, bare, map]:
+		asked[0] = other
+		shut[HOME_WAY] = true
+		shut[SHOP_WAY] = true
+		var rooms: Array[String] = ["barn"]
+		if other == bare:
+			shut.clear()
+			rooms = ["barn", "lane"]
+		same_as_whole("another policy, or none", index, rooms)
+	shut.clear()
+
+func no_source() -> void:
+	var map := town()
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	index.revealed_since = Callable()
+	same_as_whole("no source, nothing found", index, [])
+	policy.learn("home", "east")
+	same_as_whole("no source, one house", index, ["lane"])
 
 func other_houses() -> void:
 	var map := town()

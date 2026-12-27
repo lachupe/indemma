@@ -7,6 +7,7 @@ const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
+var revealed_since := Callable()
 var house_approaches := HouseApproaches.new()
 
 var planned_keys: Dictionary[String, String] = {}
@@ -71,9 +72,11 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 		connect_hillsides()
 	return candidates
 
-func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Callable(), street_kept := Callable()) -> void:
+func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Callable(), street_kept := Callable(), reveals := Callable()) -> void:
 	if street_kept.is_valid():
 		kept_from = street_kept
+	if reveals.is_valid():
+		revealed_since = reveals
 	if map_data != null:
 		map_data.derived_drop(PLANS)
 	var candidates := planned(map_data, plans)
@@ -194,7 +197,7 @@ static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clus
 
 func renew_approaches() -> void:
 	if catalogue != null and catalogue.layout != null:
-		catalogue.layout.ground.building_approaches = house_approaches.standing(catalogue, resolved(catalogue, "sockets"), kept_from)
+		catalogue.layout.ground.building_approaches = house_approaches.standing(catalogue, resolved(catalogue, "sockets"), kept_from, revealed_since)
 
 func compatible_plans(plans: Dictionary) -> Dictionary:
 	var candidates := {}

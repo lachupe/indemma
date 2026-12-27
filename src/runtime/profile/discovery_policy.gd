@@ -178,6 +178,16 @@ func changes_since(revision: int) -> Array[Array]:
 		first -= 1
 	return changes.slice(first)
 
+static func revealed_since(map: MapCatalogue, last: HouseApproaches.Reveals) -> HouseApproaches.Reveals:
+	var policy := map.discovery as DiscoveryPolicy
+	var reveals := HouseApproaches.Reveals.new()
+	reveals.source = policy
+	reveals.revision = policy.map_revision if policy != null else 0
+	reveals.whole = last == null or not is_same(last.source, policy) or (policy != null and policy.configured_at > last.revision)
+	if policy != null and not reveals.whole:
+		reveals.rooms = policy.rooms_changed_since(last.revision)
+	return reveals
+
 func rooms_changed_since(revision: int) -> Array[String]:
 	var rooms: Array[String] = []
 	for change: Array in changes_since(revision):

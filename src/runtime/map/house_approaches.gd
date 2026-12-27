@@ -1,6 +1,12 @@
 class_name HouseApproaches
 extends RefCounted
 
+class Reveals:
+	var source: RefCounted
+	var revision: int
+	var whole: bool = true
+	var rooms: Array[String] = []
+
 class Doorway:
 	var row: Dictionary
 	var at: int
@@ -12,10 +18,10 @@ var _basis: Array = []
 var _doorways: Dictionary[String, Array] = {}
 var _ramped: Dictionary[String, bool] = {}
 var _heard: Dictionary[String, Dictionary] = {}
-var _followed: int = -1
+var _followed: Reveals = null
 var _standing: Dictionary = {}
 
-func standing(catalogue: MapCatalogue, sockets: Dictionary, kept_from: Callable) -> Dictionary:
+func standing(catalogue: MapCatalogue, sockets: Dictionary, kept_from: Callable, revealed_since: Callable) -> Dictionary:
 	var layout := catalogue.layout
 	var edges := BakedEdges.of(catalogue) if BakedEdges.stands(catalogue) else null
 	var basis: Array = [catalogue, layout, layout.version, layout.places.version, sockets, WayRecords.sides(catalogue), edges, kept_from]
@@ -25,17 +31,18 @@ func standing(catalogue: MapCatalogue, sockets: Dictionary, kept_from: Callable)
 		_kept_from = kept_from
 		_basis = basis
 		_index(sockets, edges)
-	var whole := not indexed or catalogue.discovery_restarted_since(_followed)
+	var reveals: Reveals = revealed_since.call(catalogue, _followed) if revealed_since.is_valid() else Reveals.new()
+	var whole := not indexed or reveals.whole
 	var asked: Dictionary[String, bool] = {}
 	if whole:
 		for room: String in _doorways:
 			asked[room] = true
 		asked.merge(_ramped)
 	else:
-		for room: String in catalogue.rooms_changed_since(_followed):
+		for room: String in reveals.rooms:
 			if _heard.has(room):
 				asked.merge(_heard[room])
-	_followed = catalogue.discovery_revision()
+	_followed = reveals
 	if asked.is_empty() and not whole:
 		return _standing
 	var next: Dictionary = {} if whole else _standing.duplicate()
