@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
 verification: {"visual": "Recognizable rock shapes and softer varied meadow grass with stable ground contact"}
 topic_plan: "self"
 fast_check: "cover_plan_smoke and foliage_level_smoke"
 deep_check: "Matched game close-ups before and after"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+stage: "in-progress"
+branch: "feat/stone-meadow-1227"
+worktree: "mume3d-stone1227"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-stone1227", "branch": "feat/stone-meadow-1227", "started": "2026-12-27T18:17:19Z"}
 ---
 
 # FEAT.837 — Distinguish rock silhouettes close up and soften meadow grass
