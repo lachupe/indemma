@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "On the same bindings compare repeated key lookups and full-list reconstruction count. Keep display and controls identical."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare all aim key contexts, release, arguments, unbind and rebinding. Check displayed text and avoid per-refresh entries."
 deep_check: "Compare repeated target bar hint lookups on default bindings and verify the actual target bar on refresh."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/250-target-1227"
+worktree: "mume3d-perf250-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf250-1227", "branch": "perf/250-target-1227", "started": "2026-12-27T00:40:05Z"}
 ---
 
 # PERF.250 — Resolve the target bar aim and flee key once without rebuilding the bindings list
