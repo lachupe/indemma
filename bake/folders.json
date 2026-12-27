@@ -397,6 +397,7 @@
     "bake.props.kinds",
     "bake.props.prop_queue",
     "bake.props.prop_receipts",
+    "bake.props.reread_match",
     "bake.props.looks",
     "bake.props.pieces",
     "bake.props.registry",
