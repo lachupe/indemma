@@ -67,6 +67,14 @@ class WordsOverAReading(unittest.TestCase):
                  'stone and timber', 'finely cut wooden planks', 'timber')):
             self.assertEqual(self.walls(desc, material, quote), kind, desc)
 
+    def test_a_reading_its_own_quote_of_the_house_contradicts_gives_way(self):
+        for desc, material, quote, kind in (
+                ('The door leads out to the stone building to the east.',
+                 'timber, stone', 'the stone building to the east', 'dressed_stone'),
+                ('To the north is a small wooden cottage.',
+                 'stone and wood', 'a small wooden cottage', 'timber')):
+            self.assertEqual(self.walls(desc, material, quote), kind, desc)
+
     def test_a_reading_of_the_walls_or_words_naming_two_materials_stand(self):
         for desc, material, quote, kind in (
                 ('Propped against a black stone wall, this wooden contraption leans.',
