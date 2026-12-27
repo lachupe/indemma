@@ -12,28 +12,24 @@ verification: {}
 # FIX.1982 — Rooms up a tree inside a miniature with its own land may still cut a hole in that land (suspected, instance_surround.gd)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the review of FIX.1980 (2026-12-27), not reported by the user.
+Outcome: the land of a miniature draws whole under its rooms up a tree, or this is shown to be so already.
+Depends on: FIX.1980 (the same rule on the world's own floor).
+Constraints: one rule, no room list.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: src/runtime/rooms or world instance_surround.gd:450 (plates and holes of a frame's own land)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- One probe or picture of such a room says whether the land under it has a hole; if it has, the hole is gone afterwards and a test guards the rule.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+First step is the proof, by data or one picture; drawn_ground_smoke would not report it today.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+SUSPECTED, not traced: 94 room-cells up a tree inside frames with their own land still count as plates and holes. <storage>/topics/mapedits-1226/review-1980.md, finding 3.
 
 ## Handoff / resume
 
