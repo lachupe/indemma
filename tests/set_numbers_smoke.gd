@@ -15,10 +15,10 @@ func run() -> void:
 		check_set("statue", count, "along the walls", "", ["north", "south", "east", "west"])
 	for count: int in [6, 8]:
 		check_set("statue", count, "along the walls", "", ["north", "south", "east"])
-	check_set("column", 12, "along the walls", "a hall that is perfectly round", ["north", "east"], 1)
+	check_set("column", 12, "along the walls", "a hall that is perfectly round", ["north", "east"], true)
 	end_test(1 if failed else 0)
 
-func check_set(kind: String, count: int, where: String, evidence: String, ways: Array, climb: int = 0) -> void:
+func check_set(kind: String, count: int, where: String, evidence: String, ways: Array, ramped: bool = false) -> void:
 	var beyond: Dictionary = {"north": [Vector3i(0, 1, 0), "south"], "south": [Vector3i(0, -1, 0), "north"],
 		"east": [Vector3i(1, 0, 0), "west"], "west": [Vector3i(-1, 0, 0), "east"]}
 	var exits: Dictionary = {}
@@ -27,8 +27,7 @@ func check_set(kind: String, count: int, where: String, evidence: String, ways: 
 		var there: String = str(rooms.size() + 1)
 		var side: Array = beyond[way]
 		exits[way] = there
-		var cell: Vector3i = side[0]
-		rooms[there] = {"cell": cell + Vector3i(0, 0, climb if way == "north" else 0), "terrain": "INDOORS", "exits": {side[1]: "1"}}
+		rooms[there] = {"cell": side[0], "terrain": "INDOORS", "exits": {side[1]: "1"}}
 	var map: MapCatalogue = made_up_catalogue(rooms)
 	var overlay := MapOverlay.new()
 	for held: Dictionary in [overlay.data, overlay.base]:
@@ -38,6 +37,8 @@ func check_set(kind: String, count: int, where: String, evidence: String, ways: 
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "1")
+	if ramped:
+		view.ground_facts.relief = ramp_up(1, 2.3)
 	if not view.has_node("Props"):
 		MapProps.build(view, map, overlay)
 	var area: ActiveArea = RoomArea.dressing_of(view)
@@ -59,7 +60,7 @@ func check_set(kind: String, count: int, where: String, evidence: String, ways: 
 	for a: int in range(stood.size()):
 		for b: int in range(a + 1, stood.size()):
 			least = minf(least, stood[a].distance_to(stood[b]))
-	if climb == 0:
+	if not ramped:
 		check(stood.size() == count, "A set of %d %s %s stands that many: %d" % [count, kind, where, stood.size()])
 	else:
 		check(not ramps.is_empty() and on_ramp == 0 and stood.size() > count / 2,
@@ -67,3 +68,10 @@ func check_set(kind: String, count: int, where: String, evidence: String, ways: 
 	check(in_a_way == 0 and least >= 1.99, "clear of the ways and apart: %d in a way, %.2f apart" % [in_a_way, least])
 	check(tables == 1, "and the room keeps its table: %d" % tables)
 	view.free()
+
+func ramp_up(side: int, gap: float) -> PackedFloat32Array:
+	var relief := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, float(1 << ReliefMaths.BUILT_AT),
+		0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+	relief[ReliefMaths.LIFT_AT + 1 + side] = gap
+	relief.append_array(PackedFloat32Array([float(side) + ReliefMaths.STRAIGHT_CODE + ReliefMaths.RAMP_CODE, -8.0, 8.0, gap, 0.0, 0.0]))
+	return relief
