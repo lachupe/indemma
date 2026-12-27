@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_cave_shell_blocks.py"
 deep_check: "Every task of Moria and Goblin-town replayed old against new"
 implementers: ["Bake improvements", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "perf/bake-227-1227"
+stage: "handed-over"
+branch: "perf/bake-227-1227@7e14542b9d"
 worktree: "mume3d-bake-227"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake improvements", "machine": "archalpha", "worktree": "mume3d-bake-227", "branch": "perf/bake-227-1227", "started": "2026-12-27T02:24:57Z"}
+stage_note: "Review findings fixed (folders.json row, guard, tests). All 216 task results equal on this commit; CPU over all tasks with BAKE.226: Moria 2628 to 391 s, Goblin-town 463 to 331 s, separate runs. Open: step 7k's time and cave_shell.bin in the bake that carries it."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake improvements", "machine": "archalpha", "worktree": "mume3d-bake-227", "branch": "perf/bake-227-1227@7e14542b9d", "started": "2026-12-27T02:57:14Z"}
 ---
 
 # BAKE.227 — Step 7k builds every partial sum over a storey's rooms and sorts its edges as raw bytes
