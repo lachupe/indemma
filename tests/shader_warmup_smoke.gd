@@ -53,6 +53,7 @@ const ASKED_MOST: int = 24
 const PACE: int = 6
 
 var failed: bool = false
+var _writes: Array[int] = []
 var app: MapExplorer
 var project_chunk: Variant = null
 
@@ -89,6 +90,7 @@ func run() -> void:
 	pieces()
 	shader_text()
 	await pass_spreads()
+	finish_writes()
 	record()
 	if drawn:
 		await in_the_game(map_path)
@@ -838,10 +840,17 @@ func warm_up_off() -> void:
 	ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, chunk)
 
 func queued_write(cache: String, bytes: int, delay_ms: int) -> int:
-	return Workers.start(func() -> void:
+	var task: int = Workers.start(func() -> void:
 		OS.delay_msec(delay_ms)
 		if bytes > 0:
 			whole_cache(cache, bytes), null, true, "a fake engine save")
+	_writes.append(task)
+	return task
+
+func finish_writes() -> void:
+	for task: int in _writes:
+		Workers.wait(task)
+	_writes.clear()
 
 func slow_save_in_pass(make: Callable, stamp: String, cache: String) -> void:
 	ShaderWarmup.remove_stamp(stamp, "test|device")
@@ -910,24 +919,23 @@ func seal_facts(cache: String) -> void:
 	check(numbered, "the engine numbers worker tasks one after the other, which the seal reads a queued save from")
 	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	var asks: Array[int] = [0]
-	var tasks: Array[int] = []
 	var cases: Dictionary[String, Callable] = {
 		"skipped": func() -> void:
 			asks[0] += 1
 			if asks[0] == 2:
-				tasks.append(queued_write(cache, 33, 10)),
+				queued_write(cache, 33, 10),
 		"longer": func() -> void: asks[0] += 1,
 		"damaged": func() -> void: asks[0] += 1,
 		"nothing": func() -> void: asks[0] += 1,
-		"late": func() -> void: tasks.append(queued_write(cache, 30, 300)),
-		"failed": func() -> void: tasks.append(queued_write(cache, 0, 10)),
+		"late": func() -> void: queued_write(cache, 30, 300),
+		"failed": func() -> void: queued_write(cache, 0, 10),
 		"within": func() -> void:
 			asks[0] += 1
 			var task: int = queued_write(cache, 31, 0)
 			Workers.wait(task),
 		"two": func() -> void:
-			tasks.append(queued_write(cache, 0, 10))
-			tasks.append(queued_write(cache, 0, 10)),
+			queued_write(cache, 0, 10)
+			queued_write(cache, 0, 10),
 		"invalid": func() -> bool: return false,
 		"running": func() -> void: pass}
 	for name: String in cases:
@@ -948,7 +956,7 @@ func seal_facts(cache: String) -> void:
 		seal.proves = true
 		seal.begin(cache)
 		if name == "skipped":
-			tasks.append(queued_write(cache, 32, 200))
+			queued_write(cache, 32, 200)
 		var frames: int = 0
 		while not seal.tick() and frames < 3:
 			await process_frame
@@ -975,8 +983,7 @@ func seal_facts(cache: String) -> void:
 				check(seal.sealed() and seal.bytes == size + 31 and asks[0] == 1, "a save written before the ask returns is asked for once")
 			"two", "invalid", "running":
 				check(not at_once, "%s: the task numbers say nothing, so the file is waited on" % name)
-	for task: int in tasks:
-		WorkerThreadPool.wait_for_task_completion(task)
+	finish_writes()
 	var long_one := PackedByteArray(FileAccess.get_file_as_bytes(cache))
 	long_one.append(0)
 	bytes_to(cache, long_one)
