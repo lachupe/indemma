@@ -1572,29 +1572,34 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 	var taken: Array[PackedVector2Array] = gone + stones
 	var rows: Array[Array] = BrokenVault.by_row(variant, taken)
 	var marks: PackedFloat32Array = BrokenVault.marks(variant)
+	var heights: Array[Vector2] = []
 	for row: int in range(BrokenVault.ROWS):
+		heights.append(Vector2(vault_at(plan, Vector2(0.0, marks[row])), vault_at(plan, Vector2(0.0, marks[row + 1]))))
 		var from := Vector2(-half, -half)
 		for shape: PackedVector2Array in rows[row] + [BrokenVault.piece(marks[row], marks[row + 1], Vector2(half, half), Vector2(half, half))]:
 			var to: Vector2 = BrokenVault.left_of(shape).max(from)
 			if to.x - from.x > 0.001 or to.y - from.y > 0.001:
-				patch(soffit, plan, BrokenVault.piece(marks[row], marks[row + 1], from, to), 0.0, whole, uv, mural)
+				patch(soffit, plan, BrokenVault.piece(marks[row], marks[row + 1], from, to), Vector2(marks[row], marks[row + 1]),
+					heights[row], 0.0, whole, uv, mural)
 			from = from.max(BrokenVault.right_of(shape))
 	for i: int in range(stones.size()):
 		var stone: PackedVector2Array = stones[i]
 		var shade: float = 0.84 + 0.16 * (lattice(seed, i, 3) * 0.5 + 0.5)
 		var sink: float = 0.04 * (lattice(seed, i, 4) * 0.5 + 0.5)
-		patch(soffit, plan, stone, 0.0, BED, uv, false)
+		var row: int = marks.bsearch((stone[0].y + stone[3].y) / 2.0) - 1
+		var span := Vector2(marks[row], marks[row + 1])
+		patch(soffit, plan, stone, span, heights[row], 0.0, BED, uv, false)
 		var in_x := Vector2(STONE_JOINT, STONE_JOINT)
 		var face: PackedVector2Array = BrokenVault.piece(stone[0].y + STONE_JOINT, stone[3].y - STONE_JOINT,
 			BrokenVault.left_of(stone) + in_x, BrokenVault.right_of(stone) - in_x)
-		patch(soffit, plan, face, -0.01 - sink, Color(shade, shade, shade), uv, false)
+		patch(soffit, plan, face, span, heights[row], -0.01 - sink, Color(shade, shade, shade), uv, false)
 	break_faces(faces, plan, uv, gone)
 
 const BED := Color(0.55, 0.55, 0.55)
 const STONE_JOINT: float = 0.025
 
-static func patch(surface: SurfaceTool, plan: Dictionary, shape: PackedVector2Array, lift: float, colour: Color, uv: Vector2,
-		mural: bool) -> void:
+static func patch(surface: SurfaceTool, plan: Dictionary, shape: PackedVector2Array, span: Vector2, heights: Vector2,
+		lift: float, colour: Color, uv: Vector2, mural: bool) -> void:
 	var domed: bool = bool(plan.get("domed", false))
 	for part: PackedVector2Array in less_shaft(shape, plan["hole"]):
 		var slices: int = maxi(ceili(BrokenVault.bounds(part).size.x), 1) if domed else 1
@@ -1606,7 +1611,8 @@ static func patch(surface: SurfaceTool, plan: Dictionary, shape: PackedVector2Ar
 				var front: int = 1 if corner < 2 else 2
 				var share: float = float(s + int(corner == 1 or corner == 2)) / slices
 				var at: Vector2 = part[back].lerp(part[front], share)
-				points.append(Vector3(at.x, vault_at(plan, at) + lift, at.y))
+				var height: float = vault_at(plan, at) if domed else lerpf(heights.x, heights.y, (at.y - span.x) / (span.y - span.x))
+				points.append(Vector3(at.x, height + lift, at.y))
 				uvs.append(dome_uv(plan, at.x, at.y) if domed and mural else uv)
 			if domed:
 				dome_quad(surface, points[0], points[1], points[2], points[3], uvs[0], uvs[1], uvs[2], uvs[3], colour)
@@ -1614,8 +1620,7 @@ static func patch(surface: SurfaceTool, plan: Dictionary, shape: PackedVector2Ar
 				quad(surface, points[0], points[1], points[2], points[3], Vector3.DOWN, colour, uv)
 
 static func less_shaft(shape: PackedVector2Array, hole: Rect2) -> Array[PackedVector2Array]:
-	var box: Rect2 = BrokenVault.bounds(shape)
-	if not hole.has_area() or not box.intersects(hole):
+	if not hole.has_area() or not BrokenVault.bounds(shape).intersects(hole):
 		return [shape]
 	var z0: float = shape[0].y
 	var z1: float = shape[3].y
