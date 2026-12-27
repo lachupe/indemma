@@ -112,7 +112,7 @@ static func seats_face(row_in: Dictionary, f: String) -> bool:
 	if space.is_empty():
 		return false
 	if frames_of(row_in).size() > 1:
-		return TypedRead.text(TypedRead.dict(faces, f), "frame") == space or hangs_apart(row_in, f)
+		return TypedRead.text(TypedRead.dict(faces, f), "frame") == space
 	return WayRecords.shuts(row_in) and not space.begins_with(KIT_DOORS) and f != model_face(row_in)
 
 const APART: String = "apart"
@@ -142,14 +142,6 @@ static func far_room_apart(catalogue: MapCatalogue, faces: Dictionary, f: String
 
 static func stands_apart(row_in: Dictionary, f: String) -> bool:
 	return TypedRead.flag(TypedRead.dict(TypedRead.dict(row_in, "faces"), f), APART)
-
-static func hangs_apart(row_in: Dictionary, f: String) -> bool:
-	var space := model_space(row_in)
-	var side := TypedRead.dict(TypedRead.dict(row_in, "faces"), f)
-	if space.is_empty() or space.begins_with(KIT_DOORS) or frames_of(row_in).size() < 2 or TypedRead.text(side, "frame") == space:
-		return false
-	return stands_apart(row_in, f) and WayRecords.shuts(row_in) and not TypedRead.text(TypedRead.dict(row_in, "leaf"), "kind") in ["", "none"] \
-			and not side.has("model")
 
 static func frames_of(row_in: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -456,7 +448,7 @@ static func seats(row_in: Dictionary) -> Array[String]:
 		var seated: Array[String] = []
 		for f: String in faces:
 			var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
-			if seats_face(row_in, f) and not leafless(row_in, f) and (not frame in seated or stands_apart(row_in, f)):
+			if seats_face(row_in, f) and not leafless(row_in, f) and not frame in seated:
 				seated.append(frame)
 				out.append(f)
 		return out
@@ -1205,7 +1197,7 @@ func cover_node() -> Node3D:
 	var view: MapRoomView = room_view()
 	match str(cover.get("of", "")):
 		"leaf":
-			if view == null or hangs_apart(row, face):
+			if view == null:
 				return node
 			var side: int = Grid.SIDES.find(direction())
 			var leaf: Dictionary = unfinished(seated_leaf(row, face))

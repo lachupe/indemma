@@ -11709,13 +11709,12 @@
   },
   {
    "id": "way.far_room_apart",
-   "sees": "a hidden face whose far room does not stand beside this one draws its own leaf once found where a built wall of ours (kit or course) stands on its own edge to hold it; where the edge is bare or a building model stands on it, no leaf is added; until the way is found, a face that only got its leaf this way draws nothing (FIX.1957, ADR 0504)",
+   "sees": "a hidden face of a way our drawer draws, whose far room does not stand beside this one, draws its own leaf once found where a built wall of ours (kit or course) stands on its own edge to hold it; where the edge is bare, a building model stands on it or the way's door is a model's, no leaf is added (FIX.1957, ADR 0504)",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/way_object.gd:placed",
    "record": "the face key `apart`, set on the row a view draws from (MapLayout.beside()); never written to ways.json.gz",
    "readers": [
     "src/runtime/rooms/way_object.gd:seats",
-    "src/runtime/rooms/way_object.gd:hangs_apart",
     "src/runtime/world/house_fronts.gd:doors_of"
    ],
    "mirrors": [],
@@ -11723,7 +11722,7 @@
    "guards": [
     "tests/hidden_way_other_room_smoke.gd"
    ],
-   "drawn_check": "tests/hidden_way_other_room_smoke.gd each_far_room_draws_its_own() (every hidden face whose far room is not beside shows its leaf once found where its wall is kit or course, and none stands on a bare edge; an unfound model way shows nothing where it drew nothing)",
+   "drawn_check": "tests/hidden_way_other_room_smoke.gd each_far_room_draws_its_own() (every hidden face whose far room is not beside drawn by our drawer shows its leaf once found where its wall is kit or course, and none is added on a bare edge or beside a model's door; an unfound model way shows nothing where it drew nothing)",
    "ticket": "FIX.1957",
    "state": "settled"
   },
