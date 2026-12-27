@@ -74,7 +74,7 @@ import os
 import re
 import sys
 
-from bake.shared import exit_rule
+from bake.shared import code_ran, exit_rule, map_seed
 from bake.shared import keys as room_keys  # noqa: E402
 from bake.shared import mapxml, vocab  # noqa: E402
 
@@ -149,10 +149,10 @@ def prompt_text(path=PROMPT_FILE):
     return re.sub(r'\n?<!-- /?(elevation|scene) -->\n?', '\n', text)
 
 
-def load(path):
-    """Every room, with the fields the overlay keys need (name, desc, terrain, server, exs, xf) and the rest."""
+@code_ran.memo(2, key=lambda seed: id(seed))
+def _load_of_seed(seed):
     rooms = {}
-    for r in mapxml.rooms_of(path):
+    for r in mapxml._rooms_of_seed(seed):
         exs, xf, door, dflags = {}, {}, {}, {}
         for e in r.exits:
             d = DIRS.get(e.dir, '?')
@@ -170,6 +170,11 @@ def load(path):
             load=[(f or '').strip() for f in r.loadflags], flags=flags,
             exs=exs, xf=xf, door=door, dflags=dflags)
     return rooms
+
+
+def load(path):
+    """Every room, with the fields the overlay keys need (name, desc, terrain, server, exs, xf) and the rest."""
+    return {i: dict(r) for i, r in _load_of_seed(map_seed.read_cached(path)).items()}
 
 
 def exit_dirs(room):

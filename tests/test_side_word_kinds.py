@@ -66,6 +66,13 @@ class Ice(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn("ice", said(text))
 
+    def test_a_sentence_running_on_into_the_room_across_is_read_whole(self):
+        rooms = {"1": {"text": "Far down the valley lie the peaks;"}, "2": {"text": "the rocks are covered in a thin casing of ice."}}
+        edge = {"a": "1", "dir_a": "east", "b": "2", "dir_b": "west"}
+        self.assertNotIn("ice", sc.words_of({"rooms": rooms}, edge)[0])
+        rooms["1"]["text"] = "Far down the valley lie the peaks."
+        self.assertIn("ice", sc.words_of({"rooms": rooms}, edge)[0])
+
 
 if __name__ == "__main__":
     unittest.main()
