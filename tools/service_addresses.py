@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The project's web services from data/services.json, the one place they are written (facts row service.addresses).
 
-    python3 tools/service_addresses.py NAME     # prints the address (uploads, releases, releases_repository)
+    python3 tools/service_addresses.py NAME     # prints the address (uploads, releases_repository)
 """
 import json
 import os

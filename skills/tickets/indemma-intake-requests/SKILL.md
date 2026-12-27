@@ -15,12 +15,16 @@ Runs: this session (the session's model) ([agent workflow, "Fresh agents and mod
 Tool: `tools/finds.py` (its header has every command); intake rules: docs/current/mapedit-process.md, step 1-2. A request never
 becomes a ticket by itself (the user, 2026-11-07: "I would like the mapedits to go through your control first").
 1. `python3 tools/finds.py pull` (stores finds, clears requests already filed, fetches the pictures on the test host), then
-   `review` (arrival, install tag, rooms, words).
+   `review` (arrival, reporter, contact, rooms, words).
+   **Always note who reported it**, for feedback and questions (the user, 2026-12-27: "always pull the ID or char name of the
+   one reporting"). `review` prints the character name, the install tag and the contact the player gave when joining the data
+   collection program. The ticket gets the tag as `reporter`; the tag's latest contact is in <keep>/finds/remote/contacts.json.
+   Tickets are public: never write a contact or a character name into one (ADR 0296).
 2. Assess each: is it a real defect or wish for the map; which category (map edit, bug, model wanted, feature, finds of
    another kind); which goal it serves (docs/plan/goals.md); a duplicate of an open ticket (`task_index.py find "words"`).
 3. Requests from the user's own install: file directly, `accept ID,ID --write` (it reads each picture into the ticket and keeps the picture for good in keep/finds/request-pictures/<ID>.webp, named under `## Request picture`; FIX.791, the user: "keep the screenshots with the tickets for later use"), set A request on a room whose map edit is at `in-progress`, `handed-over`, `shots` or `user` is filed with `follows: OLD`, and the old ticket closes via `tools/task_index.py supersede OLD --by=NEW --why="..."` (never done; FIX.791 step 6), so the page shows the new one only.
    priority by skill indemma-prioritize; a model wish goes through skill indemma-request-model.
-4. Requests from anyone else: do not file yet. Make a review table (id, rooms, words, picture, your verdict take/drop and
+4. Requests from anyone else: do not file yet. Make a review table (id, install tag, rooms, words, picture, your verdict take/drop and
    why) as a ticket with a `## Cases to check` table, and open it for the user with `tools/accept.py ID` (the page shows
    each case's room; the pictures are in the storage `request-shots/` folder), or a picture page when the user is remote.
    The user's verdicts decide: take → `accept --write`; drop → `reject ID --reason="..."`.

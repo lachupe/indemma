@@ -99,6 +99,109 @@ func check_cave_pocket_and_fates() -> void:
 		"MapProps records expanded asked counts per item: %s" % JSON.stringify(asked_map))
 	view.free()
 
+func check_stated_numbers_of_arranged_kinds() -> void:
+	var map := MapCatalogue.new()
+	for n: int in range(5):
+		map.index_room({"room_id": str(n + 1), "server_id": str(1001 + n), "name": "Hall", "map_position_enu": [n * 4, 0, 0],
+			"fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	var overlay := MapOverlay.new()
+	var bench: Dictionary = {"prop": "bench", "origin": "reading", "builder": "props", "evidence": "reading: bench \"sturdy benches\""}
+	for held: Dictionary in [overlay.data, overlay.base]:
+		held["rooms"]["1"] = {"props": [{"prop": "bench", "n": 2}]}
+		held["rooms"]["2"] = {"baked_props": [bench.merged({"n": 3})]}
+		held["rooms"]["3"] = {"baked_props": [bench.merged({"n": 2, "where": "along the walls"})]}
+		held["rooms"]["4"] = {"baked_props": [bench.duplicate()]}
+		held["rooms"]["5"] = {"baked_props": [{"prop": "torch", "origin": "reading", "builder": "props", "n": 16, "where": "along the walls",
+			"evidence": "reading: torch \"sixteen torches\""}]}
+	overlay.forget_resolved()
+	bake_made_up(map, overlay)
+	var hand: Array = stood(map, overlay, "1", "bench")
+	var read: Array = stood(map, overlay, "2", "bench")
+	var set_out: Array = stood(map, overlay, "3", "bench")
+	var single: Array = stood(map, overlay, "4", "bench")
+	var past_the_set: Array = stood(map, overlay, "5", "torch")
+	check(past_the_set[0] > 1 and past_the_set[0] <= PropArrangement.MOST, "No loose torches stand beside a set along the walls: %d" % past_the_set[0])
+	var counted: Array[Dictionary] = [{"id": "hand:column#0", "prop": "column", "origin": "hand", "n": PropArrangement.MOST + 8}]
+	var pieces: int = PropAmounts.expand(counted, "1", 1.0).size()
+	check(pieces == PropArrangement.MOST, "A counted arranged kind stands no more than a room ever stands: %d" % pieces)
+	check(hand[0] == 2, "A hand line of two benches in a room whose words name no wall stands two: %d" % hand[0])
+	check(read[0] == 3, "Three benches the reading counted stand three though no words set them out: %d" % read[0])
+	check(set_out[0] == 2, "Two benches the words set along the walls stand as that set, not doubled: %d" % set_out[0])
+	check(single[0] == 1, "A bench with no number stands one: %d" % single[0])
+
+func check_a_further_piece_keeps_out_of_the_way() -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.id = "1"
+	var half: float = Grid.SIZE / 2
+	RoomArea.keep(view, ActiveArea.inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), [Vector3(-half, 0.0, 0.0)] as Array[Vector3]))
+	var spec: Dictionary = {"place": "quadrant", "footprint": 0.5}
+	var on_way: Dictionary = {"position": Vector3(-4.0, 0.0, 0.0), "yaw": 0.0, "side": -1}
+	var off_way: Dictionary = {"position": Vector3(-4.0, 0.0, 5.0), "yaw": 0.0, "side": -1}
+	var further: Dictionary = spec.merged({PropAmounts.KEEPS_WAYS: true})
+	check(PropSlots.usable(view, on_way, spec, [] as Array[Vector3]) and not PropSlots.usable(view, on_way, further, [] as Array[Vector3]),
+		"A further piece of a counted item stands in no way, also indoors")
+	check(PropSlots.usable(view, off_way, further, [] as Array[Vector3]), "and stands beside the way")
+	view.free()
+
+func check_the_further_pieces_of_a_room_stand_beside_its_ways() -> void:
+	var map: MapCatalogue = made_up_catalogue({
+		"1": {"cell": Vector3i(0, 0, 0), "terrain": "INDOORS", "exits": {"north": "2", "south": "3", "east": "4", "west": "5"}},
+		"2": {"cell": Vector3i(0, 1, 0), "terrain": "INDOORS", "exits": {"south": "1"}},
+		"3": {"cell": Vector3i(0, -1, 0), "terrain": "INDOORS", "exits": {"north": "1"}},
+		"4": {"cell": Vector3i(1, 0, 0), "terrain": "INDOORS", "exits": {"west": "1"}},
+		"5": {"cell": Vector3i(-1, 0, 0), "terrain": "INDOORS", "exits": {"east": "1"}}})
+	var overlay := MapOverlay.new()
+	for held: Dictionary in [overlay.data, overlay.base]:
+		held["rooms"]["1"] = {"props": [{"prop": "statue", "n": PropArrangement.MOST}]}
+	overlay.forget_resolved()
+	bake_made_up(map, overlay)
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "1")
+	if not view.has_node("Props"):
+		MapProps.build(view, map, overlay)
+	var area: ActiveArea = RoomArea.dressing_of(view)
+	var further: int = 0
+	var in_a_way: int = 0
+	for holder: Node3D in view.get_node("Props").get_children():
+		if not str(holder.get_meta("item", "")).contains("~"):
+			continue
+		further += 1
+		var at := Vector3(holder.position.x, 0.0, holder.position.z)
+		in_a_way += int(area.on_way(at, float(holder.get_meta("footprint", 0.5))))
+	check(further > 0 and in_a_way == 0, "The further statues of a stated number stand in no way: %d of %d do" % [in_a_way, further])
+	view.free()
+
+func check_a_stated_number_takes_nothing_from_the_room() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"terrain": "INDOORS"}})
+	var alone: Dictionary = others(map, 1)
+	var many: Dictionary = others(map, PropArrangement.MOST)
+	var lost: Array = alone.keys().filter(func(item: String) -> bool: return alone[item] != many.get(item))
+	check(alone.size() > 1 and lost.is_empty(),
+		"More benches move or remove nothing else of the room: %s of %d" % [lost, alone.size()])
+
+func others(map: MapCatalogue, benches: int) -> Dictionary:
+	var overlay := MapOverlay.new()
+	for held: Dictionary in [overlay.data, overlay.base]:
+		held["rooms"]["1"] = {"props": [{"prop": "bench", "n": benches}, {"prop": "hearth"}, {"prop": "barrel"}, {"prop": "crate"},
+			{"prop": "chair", "n": 3}, {"prop": "rubble", "amount": "many"}]}
+	overlay.forget_resolved()
+	bake_made_up(map, overlay)
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "1")
+	if not view.has_node("Props"):
+		MapProps.build(view, map, overlay)
+	var found: Dictionary = {}
+	for holder: Node3D in view.get_node("Props").get_children():
+		var item: String = str(holder.get_meta("item", ""))
+		if item.begins_with("hand:bench") and item.contains("~"):
+			continue
+		found[item] = holder.position
+	view.free()
+	return found
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	var counted := func(n: int) -> Dictionary: return PiecePlacer.amount(PiecePlacer.COUNTED, n)
@@ -182,5 +285,9 @@ func run() -> void:
 	check(one == 1, "A room with bones and no amount stands one: %d" % one)
 	check(troughs[0] == 3 and boulders[0] == 7 and troughs[1].is_empty(),
 		"Three troughs and seven boulders the words count stand exactly so, none unplaced: %d, %d" % [troughs[0], boulders[0]])
+	check_stated_numbers_of_arranged_kinds()
+	check_a_further_piece_keeps_out_of_the_way()
+	check_the_further_pieces_of_a_room_stand_beside_its_ways()
+	check_a_stated_number_takes_nothing_from_the_room()
 	check_cave_pocket_and_fates()
 	end_test(1 if failed else 0)

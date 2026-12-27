@@ -48,6 +48,8 @@ extends SceneTree
 # code before the line, it is the comparison. It prints `STATUS key=value` lines with the canvas sizes and the
 # groups' rectangles. Nothing is written to the player's settings, and the run quits by itself after --limit.
 
+const LIGHT_WOUND: Dictionary = {"name": "wound", "source": "stat", "severity": "light", "location": "head", "state": "clean"}
+const DEEP_WOUND: Dictionary = {"name": "wound", "source": "stat", "severity": "deep", "location": "leg", "state": "clean"}
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 ## How much of the picture's bottom a crop keeps, in pixels.
 const CROP: int = 120
@@ -163,7 +165,8 @@ func run() -> void:
 	# Hungry and thirsty: the troubles at the right end of the line's middle.
 	link.feed([[Protocol.GROUP_SET, [{"id": 1, "name": "Tester", "type": "you", "hungry": true}]]])
 	link.feed([[Protocol.MMAPPER_CHAR_STAT, {"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 30, "affects": [], "condition": ["thirsty"],
-		"wounds": ["a light wound at the head (clean)"]}]])
+		"wounds": ["a light wound at the head (clean)"]}],
+		[Protocol.MMAPPER_CHAR_AFFECTS, {"affects": [LIGHT_WOUND]}]])
 	await take("r2-06-hungry-thirsty-1920x1080")
 
 	# The hints, as after Alt has been held.
@@ -349,8 +352,8 @@ const FOURTEEN: PackedStringArray = ["armour", "shield", "strength", "bless", "s
 
 ## MMapper's own list of the effects (MMapper.Char.Affects): `names` on since 14 minutes before the clock's start,
 ## `renewed` renewed now, `told` known from stat only.
-func give(names: PackedStringArray, renewed: PackedStringArray = [], told: PackedStringArray = []) -> void:
-	var list: Array = []
+func give(names: PackedStringArray, renewed: PackedStringArray = [], told: PackedStringArray = [], wounds: Array[Dictionary] = []) -> void:
+	var list: Array = wounds.duplicate()
 	for effect: String in names:
 		var entry: Dictionary = {"name": effect, "since": UNIX + 1000.0 - 840.0, "source": "line"}
 		if effect in renewed:
@@ -452,7 +455,7 @@ func effects_pictures() -> void:
 		link.feed([[Protocol.GROUP_SET, [{"id": 1, "name": "Tester", "type": "you", "hungry": true, "thirsty": true, "wound": true, "poison": true}]]])
 		link.feed([[Protocol.MMAPPER_CHAR_STAT, {"ob": 74, "db": 12, "pb": 55, "armour": 66, "wimpy": 30, "mood": "aggressive",
 			"wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]}]])
-		give(["armour", "shield", "bless", "strength"], [], ["poison"])
+		give(["armour", "shield", "bless", "strength"], [], ["poison"], [LIGHT_WOUND, DEEP_WOUND])
 		clock += 10.0
 		link.feed([[Protocol.GROUP_SET, [{"id": 1, "name": "Tester", "type": "you", "hungry": true, "thirsty": true, "wound": true, "poison": true, "blind": true}]]])
 		strip.refresh()

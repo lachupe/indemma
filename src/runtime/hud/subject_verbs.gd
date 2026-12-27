@@ -140,9 +140,12 @@ static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], m
 		var words: PackedStringArray = RoomChars.bare_name(mob).split(" ", false)
 		var tell: String = "tell %s " % words[0] if not words.is_empty() else ""
 		verbs.append(verb(&"tell", "Tell", LINE, tell, driving and not tell.is_empty(), LINE_HINT % tell.strip_edges()))
+		if RoomChars.goes_by_own_name(mob):
+			verbs.append(verb(&"whois", "Whois", SEND, "whois " + words[0], driving))
 	else:
 		verbs.append(verb(&"ask", "Ask", LINE, "ask %s " % target, named, LINE_HINT % ("ask " + target) if not target.is_empty() else NO_WORD))
 	verbs.append(verb(&"say", "Say", LINE, "say ", driving, LINE_HINT % "say"))
+	verbs.append(verb(&"nod", "Nod", SEND, "nod " + target, named, "" if not target.is_empty() else NO_WORD, &"nod"))
 	for offer: Dictionary in offers:
 		var kind: String = str(offer["kind"])
 		var bond := verb(StringName(kind), str(offer["label"]), SEND, str(offer["command"]), driving and not bool(offer["waiting"]), "",

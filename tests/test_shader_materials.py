@@ -29,15 +29,14 @@ class TheTree(unittest.TestCase):
         stale = shader_materials.differences()
         self.assertEqual(stale, [], "run python3 tools/shader_materials.py:\n" + "\n".join(stale))
 
-    def test_every_saved_material_the_code_loads_is_written_by_the_tool(self):
+    def test_export_materials_never_load_in_runtime_scripts(self):
         named = re.compile(r'res://(%s/[^"]+\.tres)' % re.escape(shader_materials.FOLDER))
-        wanted = shader_materials.wanted()
         found = []
         for folder, _dirs, files in os.walk(os.path.join(ROOT, "src")):
             for name in files:
                 if name.endswith(".gd"):
                     with open(os.path.join(folder, name), encoding="utf-8") as handle:
-                        found += [path for path in named.findall(handle.read()) if path not in wanted]
+                        found += named.findall(handle.read())
         self.assertEqual(found, [])
 
 

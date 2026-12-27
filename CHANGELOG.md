@@ -6,6 +6,226 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-27 — The character list keeps its details beside it on smaller screens.
+
+## 2026-12-27 — In the character sheet the comment on your burden stands beside the weight.
+
+## 2026-12-27 — The full character sheet fits on one page again at 1280x800, and the Group button no longer pushes windows down when you have no group.
+
+## 2026-12-27 — The login window stands in the middle of the screen again.
+
+## 2026-12-27 — The game finds your place on the map sooner after the start and needs less memory for it.
+
+## 2026-12-27 — The skills and character sheet no longer go missing when a fight starts just as they are asked for.
+
+## 2026-12-27 — Bree's small form on the map runs up into Bree-hill in the hill's own green, with no brown patch.
+
+## 2026-12-27 — Your experience and travel points are two separate lines in the lower right, one over the other.
+
+## 2026-12-27 — Floating props share water checks while a room is being built.
+
+## 2026-12-27 — The map loader prepares the floor data used to place people before the first room is drawn.
+
+## 2026-12-27 — Bree's miniature ground now runs up into Bree-hill with no cut edge or raised corners.
+
+## 2026-12-27 — When you join the data collection program you can say how to reach you with questions about your reports.
+
+## 2026-12-27 — The New zone found notice slides in beside the toolbox, leaving its buttons clickable.
+
+## 2026-12-27 — Pinned Communications keeps its channel buttons, and its gear opens settings: transparent, border, title, ornaments, and the time always, while Ctrl is held, or never.
+
+## 2026-12-27 — Communications has a Pin: it stays on screen while you play, half transparent where you put it, and turns solid under the pointer.
+
+## 2026-12-27 — The toolbox stands in the bottom-right corner above the system row, and Group has its own button beside the group cards.
+
+## 2026-12-27 — The max hit-point flee button next to the own avatar is removed; the wimpy bar and the typed command remain.
+
+## 2026-12-27 — A column of icon buttons on the right edge opens Who, Where, Whois, Comms, Group, Quests, Achievements, News, Track, Locate and Scout.
+
+## 2026-12-27 — The west view from the mages’ balcony stays open above the wooden railing when you climb upstairs.
+
+## 2026-12-27 — Climbing to the covered balcony in Bree keeps the tower spire at the same height and lifts the roof on entry.
+
+## 2026-12-27 — A tall lantern spire marks the mages’ tower on Bree’s western hill. Its arched garden entry and covered west balcony share one timber-framed house.
+
+## 2026-12-27 — The smiley button on the command line shows its smiley.
+
+## 2026-12-27 — Updates now come from GitHub only; Cloudflare is no longer needed to get a new version.
+
+## 2026-12-27 — The smiley button on the command line is as large as the other buttons.
+
+## 2026-12-27 — The launcher and reports now work when your IPv6 connection to the server is broken.
+
+## 2026-12-27 — A long tell or say now stands as one line in Communications and in floating tells.
+
+## 2026-12-27 — The long freeze right after the world appears is much shorter.
+
+## 2026-12-27 — Every window can be moved, closes on Escape and remembers its place
+
+## 2026-12-27 — Every window can be moved, closes on Escape and remembers its place
+
+## 2026-12-27 — Every window can be moved, closes on Escape and remembers its place
+
+## 2026-12-27 — Most beds, chests, shelves and hearths now stand clear of bulging cave walls.
+
+## 2026-12-27 — Map requests, the data program, the picture request and the guide file dialogs remember where you moved them.
+
+## 2026-12-27 — The Mobs panel can be moved and resized by its head and remembers its place; the window smoke checks every window.
+
+## 2026-12-27 — Greyed buttons in the login, new-character and discovery settings say why on hover; the Kill, Open, Close, Lock and Unlock cells no longer show a tooltip that repeats their word.
+
+## 2026-12-27 — The armour name in the status corner takes the new colours when the palette is changed.
+
+## 2026-12-27 — Fixed: asking a running game for its story no longer freezes it for seconds.
+
+## 2026-12-27 — Fixed: a second client or a helper attached to the running game no longer slows every frame.
+
+## 2026-12-27 — Fixed: the game no longer stops for up to half a second when what you met is saved.
+
+## 2026-12-27 — The minute lines about hunger and thirst are no longer kept as what an exit looks like
+
+## 2026-12-27 — A game window on another workspace no longer falls back to one frame a second every few seconds
+
+## 2026-12-27 — The Mobs panel can be moved and resized by its head and remembers its place.
+
+## 2026-12-27 — Resizing a window past the screen's edge stops there instead of pushing the window sideways.
+
+## 2026-12-27 — The Communications window no longer writes "the speaker:" before a line that already starts with the speaker's name.
+
+## 2026-12-27 — Group tells and private tells keep MUME's colour in the Log and in Communications, your own included.
+
+## 2026-12-27 — A creature you backstab stays where it was struck and then turns on you, instead of walking off at once.
+
+## 2026-12-27 — In the keys window your own key now goes on top of a built-in one at once, and the client's own keys are marked "built-in".
+
+## 2026-12-27 — The mouse over the Transcript, a window or a menu no longer shows names and tooltips of things hidden behind it.
+
+## 2026-12-27 — The Log and Transcript gear opens quick options. More settings keeps line rules below display options.
+
+## 2026-12-27 — Entering or standing in a room full of creatures is quicker: the room list and the marks over the figures are worked out once a frame, not once for every creature.
+
+## 2026-12-27 — Butchering is now shown: the figure gets off its mount, bends over the corpse until done, and mounts again.
+
+## 2026-12-27 — Other players with MUME's standard titles, such as "the Dwarf Adventurer" or "the Man Warden", are now drawn as that race.
+
+## 2026-12-27 — Moves you have had no news of for a minute are no longer shown as current, except when full.
+
+## 2026-12-27 — Reports about recorded creatures ("Updated ...", "Mobs saved: ...") go to the client's log file only, no longer to the Transcript.
+
+## 2026-12-27 — A sent tell stands once in the Transcript.
+
+## 2026-12-27 — The Communications window can be dragged by its head and resized, and keeps its place for the next start; a double-click puts it back. No window can be dragged over Room Info.
+
+## 2026-12-27 — No-ride signs no longer stand in front of houses; the exit list still says where you cannot ride.
+
+## 2026-12-27 — The tell prompt offers the players of the last who and where
+
+## 2026-12-27 — The game clock and moon stand under the minimap; hover for the time, click for the date, day and night hours of every month and the moon.
+
+## 2026-12-27 — The tell prompt offers the players of the last who and where
+
+## 2026-12-27 — Other players are drawn as their race: troll kinds are recognised, a whois answer corrects what a title suggested, and titles like "the Orc Hunter" no longer pick a race.
+
+## 2026-12-27 — Group cards can be dragged: drop one on another to change the order, or drag the whole block elsewhere; both are kept, with a reset in the card's menu.
+
+## 2026-12-27 — A sent tell stands once in the Transcript, also when two tells are sent quickly.
+
+## 2026-12-27 — A sent tell stands once in the Transcript, also when two tells are sent quickly.
+
+## 2026-12-27 — Closing a report prompt after clicking the world no longer steals the keyboard.
+
+## 2026-12-27 — Closing a report prompt after clicking the world no longer steals the keyboard.
+
+## 2026-12-27 — Every status icon says on hover what it is, "No quit" shows a padlock instead of a scroll, and the wound icon goes when MUME says you have no wounds to bind.
+
+## 2026-12-27 — F11 reports a bug again (action bar slot 11 no longer has a key; bind one if you use it).
+
+## 2026-12-27 — The moves tooltip says at what time the last count was heard.
+
+## 2026-12-27 — Group cards no longer write "healthy" and the like beside the health bar; hold Alt to read the word.
+
+## 2026-12-27 — The floating tell messages sit a bit higher above the action bar.
+
+## 2026-12-27 — The tell prompt suggests more of the players you have seen, those you traded tells with first, and Tab picks a name as Space does.
+
+## 2026-12-27 — $tell and $tellers can be set with #var again, so older tell rules no longer give an error.
+
+## 2026-12-27 — A campfire in the room is now shown, with its flame, when you enter or look.
+
+## 2026-12-27 — Who and Where list each player with Tell and Whois buttons
+
+## 2026-12-27 — Other players are drawn as their own race, and each keeps the same model.
+
+## 2026-12-27 — A tell you send shows once in the Transcript, as the game's `You tell ...` line; a refused tell still shows what you typed.
+
+## 2026-12-27 — Who and Where list each player with Tell and Whois buttons
+
+## 2026-12-27 — After a report or any command-line prompt in the full-screen Transcript, the command line keeps the keyboard.
+
+## 2026-12-27 — Other players are drawn as their own race, and each keeps the same model.
+
+## 2026-12-27 — An Assist button appears as soon as a group member fights, also while riding.
+
+## 2026-12-27 — Who and Where list the players one a row, with Tell and Whois beside each name; Escape closes the window; a click on a player in the room offers Whois.
+
+## 2026-12-27 — Moves no longer show an old count as current after walking; MUME's word is shown until the next count.
+
+## 2026-12-27 — On group cards, words like "leads - following" no longer cover the name.
+
+## 2026-12-27 — Your own "You tell the group" lines, in the Log and in Communications, take the tell colour MUME sends.
+
+## 2026-12-27 — The "gtell" button under the group member cards is gone.
+
+## 2026-12-27 — Tells and other highlighted lines no longer leave an empty line under them in the Log.
+
+## 2026-12-27 — Things that lie on the floor of a room no longer stand inside long furniture.
+
+## 2026-12-27 — Ice caves look like ice again, not brown rock.
+
+## 2026-12-27 — Built-room reader smoke now verifies on_slope is recorded during begin_build.
+
+## 2026-12-27 — Built-room reader checks now pass with zero new private-reach violations.
+
+## 2026-12-27 — Keep built-room reader queries stable after room builds clear their working inputs.
+
+## 2026-12-27 — Caves beside open land show the real sky and weather at their openings.
+
+## 2026-12-27 — Mobs where they belong is rebuilt cleanly without player characters.
+
+## 2026-12-27 — A big tree or building between you and the camera now turns lightly see-through instead of into a dark blob.
+
+## 2026-12-27 — Long thin parts, such as the battens and braces on a door, no longer vanish when it is seen from afar
+
+## 2026-12-27 — Starting the game through the launcher or run.sh while the previous run is still writing the pipeline cache now waits for it to finish (up to 30 s, giving up if it stops growing).
+
+## 2026-12-27 — Mountains and hills marked as deep forest under a dark canopy now grow full deep-wood trees while keeping their rocks.
+
+## 2026-12-27 — Where a room counts its benches, tables or shelves, that many now stand, not just one.
+
+## 2026-12-27 — Built rooms now retain the facts their post-build readers need (area doors/swings, slopes, wall faces/parts, land rock, way finish/air/tree/lid/model, pillar parts, cave formations, side facts) instead of answering empty after build.
+
+## 2026-12-27 — Mobs where they belong no longer shows player characters from saved room contents or readings.
+
+## 2026-12-27 — The smooth green balls and discs that hung among the trees of a wood are gone; only leaves hang there now.
+
+## 2026-12-27 — A big tree or building between you and the camera now turns lightly see-through instead of into a dark blob.
+
+## 2026-12-27 — The Chasm of Unqalome is an open shaft below its trail; no sheet of rock hides the drop any more.
+
+## 2026-12-27 — Added an emote and smiley picker beside the command line, with type-to-search; emotes and smileys in others' speech show as small icons.
+
+## 2026-12-27 — The loot list names all that get all takes, a room's containers keep their place, and a teleport with no room text is followed by a quiet look
+
+## 2026-12-27 — The ground loot list now names everything Grab all takes, a room's chests and crates stay where they are, and a teleport with no room text now fetches the room's name.
+
+## 2026-12-27 — Added Nod and Follow to people's menus and a Follow button when someone beckons you, drew Thurn as a dwarf, and made the card say when a figure is marked as friend or not to be angered.
+
+## 2026-12-27 — The Log no longer shows the client's own automatic commands (they are in the Transcript, and a Log setting brings them back), and a cast's spell is named once.
+
+## 2026-12-27 — The Night, weather and ground lists open at their buttons; keymap keys that open a prompt say what they ask; the Drawn and Missing lines are off unless "Room props info" is ticked; F is now look, the spacebar flees, and L is free.
+
+## 2026-12-27 — Riding behind another player now shows you on their mount, and the state under your portrait is clickable: dismount, or stand, rest, sleep and wake.
+
 ## 2026-12-27 — The orcs' painting of a burning village and a crude painted map now show on their cave walls.
 
 ## 2026-12-27 — A burnt-out orc forge no longer shows glowing embers: the orc anvil stands there.
@@ -77,223 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — The small model of Ingrove on the open map now shows its log houses with crossed log ends, thick uneven thatch, their own doors and windows, a closed living thorn wall and proper elms.
 
 ## 2026-12-27 — The small Grey Havens towns show their real halls, with curved slate roofs, windows and doors, a towered harbour wall and stepped quays.
-
-## 2026-12-27 — Walls no longer hint at what you have not yet found.
-
-## 2026-12-27 — A room whose roof is gone or holed is lit by the sky above it.
-
-## 2026-12-27 — Earth between two buildings on different floors now slopes instead of standing as a flat wedge.
-
-## 2026-12-27 — Harlond's Seagull Inn, Cirdan's home, the sanctuary and Starlight Square have furnishings of their own.
-
-## 2026-12-27 — Rock no longer overlaps the walls below some ledges.
-
-## 2026-12-27 — The beams in one foul-smelling orc corridor stand as separate posts, with none lost in the rock.
-
-## 2026-12-27 — Harlond's armour shop, inner room of the inn, spider garden and the lower deck of the ship have furnishings of their own.
-
-## 2026-12-27 — A gate at a waymark is shut when it is shut, and open when it is open.
-
-## 2026-12-27 — Ingrove's watchtower, warrior's home, traveller's hut and cottages have furnishings of their own.
-
-## 2026-12-27 — Harlond's pub, watch post, ropeworks and deeds office have furnishings of their own.
-
-## 2026-12-27 — Forlond's library, garrison, post office, fountain court and shops have furnishings of their own.
-
-## 2026-12-27 — The Fornost library, briefing room and alchemist's room have furnishings of their own.
-
-## 2026-12-27 — The fortified guard post, market fence sign, hanging pots and mannequins of Bree have furnishings of their own.
-
-## 2026-12-27 — The Rivendell shelter, the shrine of Yavanna and the pet stand have furnishings of their own.
-
-## 2026-12-27 — shallow mountain streams get banks, and land no longer piles up over rooms below a river
-
-## 2026-12-27 — A wall no longer changes because of a place you visited next door.
-
-## 2026-12-27 — river banks no longer wall in the ground below them
-
-## 2026-12-27 — mountain streams run between banks, not beside deep holes
-
-## 2026-12-27 — A cellar doorway into the caves no longer shows open sky.
-
-## 2026-12-27 — Crystal in cave walls no longer looks like a chessboard of grey and black squares.
-
-## 2026-12-27 — The land past a town's edge no longer runs out to the horizon in straight ridges.
-
-## 2026-12-27 — Houses take windows on every side that looks like plain wall.
-
-## 2026-12-27 — A cave's rim no longer shows a black gap when seen from above.
-
-## 2026-12-27 — Patches of bare rock no longer show through walls that already close a drop.
-
-## 2026-12-27 — A house front beside higher ground stands on the house's own floor.
-
-## 2026-12-27 — Beside some rivers and pools the bank no longer drops as a sheer wall into the ground behind it.
-
-## 2026-12-27 — Walls of houses set into a hillside no longer hang in the air above their doors.
-
-## 2026-12-27 — Where a hall below ground meets a higher floor, its own wall now stands there.
-
-## 2026-12-27 — Rivendell's houses have grey-green shingles, carved gables, pale windows and lanterns, with white tile over the bridge.
-
-## 2026-12-27 — The Ranger's Home in a Large Tree and the Dusty Passage of the old temple are built rooms, no longer hollowed as rock caves.
-
-## 2026-12-27 — The Troll Hole and other caves no longer have a house roof standing over the rock
-
-## 2026-12-27 — Rooms inside a tree's trunk are round wooden hollows along the trunk, in place of a yard with walls and hedges
-
-## 2026-12-27 — Models with a skeleton at the scene root or skinned meshes beside it keep their geometry when animated.
-
-## 2026-12-27 — Detached figures can turn and move safely. Replacing a model stops the previous body’s motion.
-
-## 2026-12-27 — Shutdown skips unrelated cache files and invalid pipeline cache headers during repair.
-
-## 2026-12-27 — Startup reports files it could not migrate and preserves the original settings if migration fails.
-
-## 2026-12-27 — Scripts with unsupported base classes are refused before they can run. Script errors stay with the right folder.
-
-## 2026-12-27 — Automated imports and exports stay inside the rules folder. You can still type a command to choose another file.
-
-## 2026-12-27 — Inside a hollow tree trunk you now stand in a round hollow of wood that follows the trunk, wide or cramped as the room says, instead of a yard with field walls and hedges.
-
-## 2026-12-27 — Closing a session no longer lets pending rule commands reset bindings or access a closed window.
-
-## 2026-12-27 — The launcher prevents overlapping update checks and resets during downloads and retries.
-
-## 2026-12-27 — Protect shared mesh data during loading and keep the previous cache after a failed write.
-
-## 2026-12-27 — Copying a profile includes recent map discoveries and reports failed copies.
-
-## 2026-12-27 — The launcher preserves partially downloaded files when an update server replies with the wrong range and follows mixed-case redirect headers.
-
-## 2026-12-27 — Weapons keep their fade, glow and ghost appearance when they finish loading. Carried lights on ghosts also look spectral.
-
-## 2026-12-27 — A freeze in the file writer no longer stops the watchdog from recording the stall and ending the game.
-
-## 2026-12-27 — Simultaneous saves can no longer overwrite each other’s temporary files.
-
-## 2026-12-27 — A log line arriving as the file writer stops can no longer race a second drain at quit.
-
-## 2026-12-27 — Closing or reloading a map now waits for outstanding room and cave shell reads. Shells also finish loading on single-core systems.
-
-## 2026-12-27 — The distant mallorn tree shader now works on Compatibility.
-
-## 2026-12-27 — Nearby terrain draws with fewer texture reads, especially on rock and along roads.
-
-## 2026-12-27 — People no longer stand inside the rocks at the sides of a room.
-
-## 2026-12-27 — Cave torches beside passages hang on the rock wall instead of inside it, and none float in open passages.
-
-## 2026-12-27 — Walls and other pieces seen from farther away no longer show dark slashes and smeared patches of their texture.
-
-## 2026-12-27 — Walking updates the room list once per move.
-
-## 2026-12-27 — People in outdoor rooms now really stand on the measured ground, off ledges and steep rock.
-
-## 2026-12-27 — Crowd placement reuses doorway positions and the room transform while checking floor spots.
-
-## 2026-12-27 — Houses whose walls have windows of their own no longer show square shuttered ones drawn over them outside.
-
-## 2026-12-27 — Empty rooms avoid repeated ground-container refreshes and unnecessary placement work.
-
-## 2026-12-27 — Reuse preloaded recordings when choosing and starting sounds during play.
-
-## 2026-12-27 — At a way out of a cave or mine into open land you see the sky and plain outside, at the hour and in the weather, and rain or snow falls only out there.
-
-## 2026-12-27 — The ground below the starting height keeps its full detail, roads, light and weather.
-
-## 2026-12-27 — After an update the game recompiles only the shaders that changed.
-
-## 2026-12-27 — No more freezes in play from the shader cache being written out; it is saved when you quit.
-
-## 2026-12-27 — Keys and mouse buttons bound for play do nothing on the login screen: I no longer opens the inventory there.
-
-## 2026-12-27 — Closing the game shows a line with a bar and what it is doing, and ends without first taking the drawn world apart.
-
-## 2026-12-27 — Lava in Moria lies level instead of climbing the stairs, and ruins whose roof is gone no longer show a ceiling.
-
-## 2026-12-27 — Inside a ruin whose roof is gone you now see the sky, not a whole plank ceiling.
-
-## 2026-12-27 — The lava in Moria's pools lies level: it no longer climbs the stairs and banks of its room.
-
-## 2026-12-27 — Tutorial hints in the Log view are styled and clickable, and contextual Quick Action buttons appear during the Gandalf tutorial and Halls of Mandos.
-
-## 2026-12-27 — The room list does less work on repeated creature sightings.
-
-## 2026-12-27 — The room list prepares target names together in crowded rooms.
-
-## 2026-12-27 — The target bar reuses the active key layout when updating its hints.
-
-## 2026-12-27 — Interactive character creation wizard with live MUME output/input pane, automatic roster refresh, accented name and Unicode config-slug support, and subrace forwarding into first-login setup.
-
-## 2026-12-27 — The soft grounds behind the HUD corners are shaded again only where something changed, not all of them at every step.
-
-## 2026-12-27 — Adaptive terrain prepares nearby cliffs on a worker while walking.
-
-## 2026-12-27 — The minimap no longer checks every entrance of the world each time it is drawn.
-
-## 2026-12-27 — The minimap no longer goes through every name and mark of the world at each step.
-
-## 2026-12-27 — Stepping into a room with things on the ground no longer reads the whole item table again (35 to 54 ms a step).
-
-## 2026-12-27 — Updated the remaining three guide slides to use the wizard mascot instead of the old hobbit mascot.
-
-## 2026-12-27 — Walking into a room with people in it no longer freezes the game for a second or more, as it did in the Blue Mountains halls.
-
-## 2026-12-27 — Torches and wall pictures in low caves hang under the ceiling instead of inside the rock.
-
-## 2026-12-27 — Torches and chains in big caves hang on the rock wall instead of inside it.
-
-## 2026-12-27 — Climbs in narrow caves stand free on the floor where no rock wall is close enough to lean on.
-
-## 2026-12-27 — The Orkish Outpost's north gate now hangs in its palisade instead of standing in a hole twice its width.
-
-## 2026-12-27 — Cave walls are drawn as lit rock again, not black.
-
-## 2026-12-27 — Some hidden holes and ladders in caves no longer give themselves away by a bulge in the rock.
-
-## 2026-12-27 — Beorn's farmstead stands at its gate, not half a room beside it.
-
-## 2026-12-27 — The roof round a hole in a cave no longer has a sliver folded onto itself.
-
-## 2026-12-27 — From outside, a cave's roof no longer sticks out of the hill like a lid, and cave walls no longer fold into themselves.
-
-## 2026-12-27 — A cramped hall in a cave is a small room again instead of a tunnel.
-
-## 2026-12-27 — Cave rock no longer smears sideways or speckles black by lantern light.
-
-## 2026-12-27 — The burnt outpost climbs between cliffs, as its rooms describe.
-
-## 2026-12-27 — The big orc camp has its palisade, and its barracks halls are as large as they are described.
-
-## 2026-12-27 — The small ledge in the orc fort is now wide enough to stand on.
-
-## 2026-12-27 — Doors and gates in narrow or wide rooms now fill their openings instead of being squeezed or stretched.
-
-## 2026-12-27 — A rock door you have found in a hillside now stands in the rock face you look at, not across the grass in front of it.
-
-## 2026-12-27 — Cave rock no longer smears sideways or speckles black by lantern light.
-
-## 2026-12-27 — The roofs of the orc throne hall, the concealed fort and two dens are as high as their descriptions say.
-
-## 2026-12-27 — The rooms of smelly chamber are drawn as large as their descriptions say.
-
-## 2026-12-27 — The rooms of escape passage are drawn as large as their descriptions say.
-
-## 2026-12-27 — The rooms of entering a damp chamber are drawn as large as their descriptions say.
-
-## 2026-12-27 — The rooms of dirty cave are drawn as large as their descriptions say.
-
-## 2026-12-27 — The rooms of a wolf den are drawn as large as their descriptions say.
-
-## 2026-12-27 — The rooms of dilapidated hut are drawn as large as their descriptions say.
-
-## 2026-12-27 — The great hall and the ruined hall of the keep in the savage garden are drawn larger.
-
-## 2026-12-27 — A wall beside a floor built high overhead stands on its own floor again instead of hanging in the air.
-
-## 2026-12-27 — The rooms of concealed fort in the rock are drawn as large as their descriptions say.
-
-## 2026-12-27 — The rooms of durbuk hai refuge are drawn as large as their descriptions say.
-
-## 2026-12-27 — A room on a river bank is no longer lowered below the water beside it.

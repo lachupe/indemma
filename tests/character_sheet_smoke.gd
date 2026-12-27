@@ -1,19 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The character sheet (TODO 10.4, src/runtime/hud/character_sheet.gd and character_sheet_window.gd) in the
-# explorer, with synthetic MMapper frames fed through a fake link as MMapper writes them (the same
-# figures as tests/char_sheet_smoke.gd). P opens and closes it, each opening asking `info` once
-# quietly (FEAT.30); Escape closes it,
-# or first frees the pointer in the first-person view; letters do not walk while it is open. Each
-# part shows what MMapper.Char.Stat, .Score, .Burden and .Level and GMCP said, "—" for what MUME
-# never stated; each part's dot is hollow before its figures came, green, yellow and red as they
-# age, and red once gear worn or a new mood has put them in doubt (CharSheet.mark_stale()).
-# Refresh and the Unmodified, Unaffected and Reference buttons ask quietly; MMapper.Char.Abilities
-# fills the abilities' columns. Opening the inventory closes the sheet and the other way round.
-#
-#   ./run.sh --headless --script tests/character_sheet_smoke.gd
-
 const SmallWorld = preload("res://tests/small_world.gd")
 const SheetScript = preload("res://src/runtime/hud/character_sheet.gd")
 
@@ -83,6 +70,237 @@ func age_by(seconds: float) -> void:
 		for figure: Variant in times:
 			times[figure] = float(times[figure]) - seconds
 		sheet.received_at[part] = float(sheet.received_at[part]) - seconds
+
+func marked_reads(quiet: QuietRead) -> void:
+	var gate: SessionGate = quiet.gate
+	var old_attached: bool = link.attached
+	var old_driving: bool = link.driving
+	link.attached = true
+	link.driving = true
+	var sink := CommandSink.over(link)
+	var blocked: Dictionary[String, bool] = {"fight":false, "trade":false, "pager":false}
+	quiet.gate = SessionGate.new()
+	quiet.gate.sink_source = func() -> CommandSink: return sink
+	quiet.gate.room_fight_source = func() -> bool: return blocked["fight"]
+	quiet.gate.trade_source = func() -> bool: return blocked["trade"]
+	quiet.gate.answered_source = func() -> bool: return not blocked["pager"]
+	quiet.quiet = 2
+	var model: CharSheet = app.char_sheet
+	var vitals: CharVitals = app.vitals
+	var prior: Callable = model.clock
+	var prior_read: Callable = quiet.clock
+	var prior_vitals: Callable = vitals.clock
+	var at: Array[float] = [1000000.0]
+	model.clock = func() -> float: return at[0]
+	quiet.clock = model.clock
+	vitals.clock = model.clock
+	quiet.gate.clock = model.clock
+	quiet.gate.vitals_source = func() -> CharVitals: return vitals
+	quiet.tick()
+	answer_quiet()
+	at[0] += 1.0
+	quiet.tick()
+	link.receive(INFO_FRAME)
+	link.receive('Char.Vitals {"hp":121,"maxhp":175,"mana":33,"maxmana":50,"mp":45,"maxmp":99,"position":"standing"}')
+	var first: int = link.packages.size()
+	feature.open()
+	check(quiet_asked(first).is_empty(), "a recent manual info satisfies the full read")
+	at[0] += 3.0
+	feature.poll(300000)
+	check(quiet_asked(first).is_empty(), "automatic refresh pauses after five idle minutes")
+	feature.poll(0)
+	check(quiet_asked(first) == ["info"] and (link.packages.back()[1] as Dictionary).get("sheet") == true, "version two asks for the missing fields")
+	if quiet.out.is_empty():
+		feature.close()
+		model.clock = prior
+		quiet.clock = prior_read
+		vitals.clock = prior_vitals
+		quiet.gate = gate
+		link.attached = old_attached
+		link.driving = old_driving
+		return
+	var request: String = quiet.out["id"]
+	link.receive('Char.Vitals {"hp":121,"maxmp":101}')
+	link.receive('MMapper.Char.Stat {"armour":98,"ob":101}')
+	var values: Dictionary = {"armour":12, "hp":90, "maxhp":190, "mana":40, "maxmana":80, "mp":66, "maxmp":100, "ob":88, "db":91, "pb":12,
+		"citizen":"Bree", "warFame":"known (5)", "playedHours":123}
+	var reply: Dictionary = {"id":"old", "text":"info", "status":"done", "complete":true, "lines":[], "sheet":values}
+	link.feed([[Protocol.MMAPPER_INPUT_REPLY, reply]])
+	check(model.value("citizen") == null and not quiet.out.is_empty(), "a different request cannot claim the sheet")
+	reply["id"] = request
+	link.feed([[Protocol.MMAPPER_INPUT_REPLY, reply]])
+	check(model.value("armour") == 98 and model.value("ob") == 101 and model.value("db") == 91, "manual figures win individually")
+	check(vitals.hit_points() == 121 and vitals.max_hit_points() == 175, "a repeated GMCP value protects its pair")
+	check(vitals.vitals.get("mp") == 45 and vitals.vitals.get("maxmp") == 101, "a maximum alone protects its pair")
+	check(vitals.vitals.get("mana") == 40 and vitals.vitals.get("maxmana") == 80, "untouched vital pairs update")
+	check(feature.window.part_text("person").contains("Citizenship Bree") and feature.window.part_text("person").contains("War fame known (5)")
+		and feature.window.part_text("progress").contains("Hours played 123"), "the marked fields keep distinct names")
+	feature.close()
+	first = link.packages.size()
+	feature.open()
+	feature.poll(0)
+	check(quiet_asked(first).is_empty(), "fresh reopen skips both reads")
+	at[0] += 3.0
+	link.receive('Char.Vitals {"position":"sitting"}')
+	link.receive('Char.Vitals {"mood":"wimpy"}')
+	at[0] += 0.3
+	feature.poll(0)
+	check(quiet_asked(first).is_empty(), "posture and mood wait for the rest of the burst")
+	at[0] += 0.3
+	link.receive(STAT_FRAME)
+	feature.poll(0)
+	check(quiet_asked(first).is_empty(), "a matching stat satisfies the scheduled bonus refresh")
+	at[0] += 10.0
+	feature.poll(0)
+	check(quiet_asked(first) == ["info"], "the visible sheet polls after ten seconds")
+	answer_quiet()
+	at[0] += 10.0
+	feature.poll(0)
+	answer_quiet()
+	at[0] += 10.0
+	feature.poll(0)
+	check(quiet_asked(first).size() == 2, "two replies without fields stop automatic polling")
+	feature.close()
+	feature.open()
+	answer_quiet()
+	link.receive(INFO_FRAME)
+	first = link.packages.size()
+	link.receive('MMapper.Char.Item {"action":"wear","item":"a ring"}')
+	link.receive('Char.Vitals {"position":"standing"}')
+	at[0] += 3.0
+	feature.poll(0)
+	feature.poll(0)
+	check(quiet_asked(first) == ["info"] and not (link.packages.back()[1] as Dictionary).has("sheet"), "gear and posture coalesce into one full read")
+	link.receive(INFO_FRAME)
+	answer_quiet()
+	link.receive('MMapper.Char.Item {"action":"get","item":"a coin"}')
+	link.receive(INFO_FRAME)
+	check(feature.full_due(), "plain info without weight cannot answer a pending burden read")
+	link.receive(BURDEN_FRAME)
+	check(not feature.full_due(), "the burden alone satisfies that remaining need")
+	link.receive('MMapper.Char.Affects {"affects":[{"name":"armour","source":"line"}]}')
+	check(feature.full_due(), "a change of affect requests a complete sheet")
+	link.receive(INFO_FRAME)
+	check(not feature.full_due(), "manual info covers the affected abilities and bonuses")
+	for refused: bool in [false, true]:
+		feature.close()
+		feature.open()
+		first = link.packages.size()
+		link.receive('Char.Vitals {"position":"%s"}' % ("sitting" if not refused else "standing"))
+		for attempt: int in range(3):
+			at[0] += 3.0
+			quiet.tick()
+			feature.poll(0)
+			if not quiet.out.is_empty():
+				var response: Dictionary = {"id":quiet.out["id"], "text":"info", "status":"done", "complete":true, "lines":[], "sheet":{"citizen":"Bree"}}
+				if refused:
+					response = {"id":quiet.out["id"], "text":"info", "status":"refused", "complete":false, "lines":[], "reason":"not idle"}
+				link.feed([[Protocol.MMAPPER_INPUT_REPLY, response]])
+		check(quiet_asked(first).size() == 2 and not quiet.waiting_for("info"), "two incomplete or refused updates pause retries, refused=%s" % refused)
+	feature.close()
+	feature.open()
+	first = link.packages.size()
+	link.receive('Char.Vitals {"position":"sitting"}')
+	for attempt: int in range(4):
+		at[0] += 3.0
+		quiet.tick()
+		feature.poll(0)
+		check(quiet_asked(first).size() == attempt + 1, "a refusal because of a fight does not stop the open sheet, ask %d" % (attempt + 1))
+		if not quiet.out.is_empty():
+			link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": quiet.out["id"], "text": "info", "status": "refused", "complete": false,
+				"lines": [], "reason": "fight"}]])
+	link.receive(INFO_FRAME)
+	feature.close()
+	model.clear()
+	link.receive('MMapper.Char.Score {"reply":"info","swim":"enabled"}')
+	check(model.last_info == -INF, "a standalone swim toggle is not a full sheet")
+	link.receive(INFO_FRAME)
+	at[0] += 31.0
+	quiet.gate.in_game = true
+	quiet.gate.chars_known = true
+	blocked["fight"] = true
+	first = link.packages.size()
+	link.receive('Char.Vitals {"position":"sleeping"}')
+	feature.open()
+	link.receive(STAT_FRAME)
+	link.receive('MMapper.Char.Score {"reply":"info","climb":"enabled"}')
+	check(quiet.holds("info") and quiet_asked(first).is_empty(), "stat and climb leave overdue full read behind the combat gate")
+	blocked["fight"] = false
+	blocked["pager"] = true
+	at[0] += 6.0
+	quiet.tick()
+	check(quiet_asked(first).is_empty(), "unanswered input holds the read")
+	blocked["pager"] = false
+	blocked["trade"] = true
+	at[0] += 6.0
+	quiet.tick()
+	check(quiet_asked(first).is_empty(), "trade holds the read")
+	blocked["trade"] = false
+	quiet.tick()
+	check(quiet_asked(first) == ["info"] and not quiet.out.has("sheet"), "the overdue read leaves once, after trade")
+	link.receive(INFO_FRAME)
+	answer_quiet()
+	at[0] += 11.0
+	feature.poll(0)
+	check(quiet.out.has("sheet"), "compact update is in flight")
+	feature.ask("info")
+	feature.ask("info")
+	feature.close()
+	check(quiet.queue.size() == 1, "one explicit full read stays behind a marked read after close")
+	answer_quiet()
+	quiet.tick()
+	check(quiet.out.is_empty(), "the explicit read waits for settling")
+	at[0] += 1.0
+	quiet.tick()
+	check(quiet_asked(first) == ["info", "info", "info"] and not quiet.out.has("sheet"), "one plain refresh follows the compact read")
+	answer_quiet()
+	first = link.packages.size()
+	at[0] += 11.0
+	feature.poll(300000)
+	blocked["fight"] = true
+	feature.poll(0)
+	blocked["fight"] = false
+	at[0] += 6.0
+	quiet.quiet = 1
+	feature.poll(0)
+	quiet.quiet = 2
+	link.receive('Char.Vitals {"hp":121,"maxhp":175,"mana":33,"maxmana":50,"mp":45,"maxmp":99}')
+	feature.poll(0)
+	check(quiet_asked(first).is_empty(), "closed sheet skips idle, legacy combat and fresh vitals")
+	at[0] += 10.1
+	quiet.quiet = 3
+	blocked["fight"] = true
+	feature.poll(0)
+	feature.poll(0)
+	check(quiet_asked(first) == ["info"] and quiet.out.has("sheet"), "one marked refresh for stale avatar in combat with sheet closed")
+	blocked["fight"] = false
+	if quiet.out.has("sheet"):
+		link.receive('MMapper.Char.Score {"reply":"score","hp":77,"maxhp":175}')
+		reply["id"] = quiet.out["id"]
+		link.feed([[Protocol.MMAPPER_INPUT_REPLY, reply]])
+		check(vitals.hit_points() == 77 and vitals.vitals.get("mp") == 66, "new score protects HP while moves update")
+	at[0] += 9.0
+	feature.poll(0)
+	check(quiet_asked(first).size() == 1, "no early background retry")
+	at[0] += 31.0
+	first = link.packages.size()
+	quiet.ask("inventory")
+	feature.open()
+	check(quiet_asked(first) == ["inventory"] and quiet.holds("info"), "the sheet waits for the inventory reply")
+	answer_quiet()
+	at[0] += 6.0
+	quiet.tick()
+	check(quiet_asked(first) == ["inventory", "info"], "the shared queue sends the sheet after inventory")
+	quiet.stop()
+	feature.poll(0)
+	check(not quiet.waiting_for("info") and quiet_asked(first).size() == 2, "disconnect stops further sheet reads")
+	feature.close()
+	link.attached = old_attached
+	link.driving = old_driving
+	quiet.gate = gate
+	quiet.clock = prior_read
+	vitals.clock = prior_vitals
+	model.clock = prior
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -227,6 +445,7 @@ func run() -> void:
 		await settle(1)
 	check(WindowPlace.top_band() == 0.0, "the loading line has gone before the page is measured: %s" % WindowPlace.top_band())
 	var prev_size: Vector2i = root.size
+	link.receive('MMapper.Char.Score {"playedHours":123,"warFame":"known (5)","citizen":"Bree"}')
 	root.size = Vector2i(1280, 800)
 	app.hud.layout(Vector2(1280, 800))
 	app.hud.windows.place(window)
@@ -324,7 +543,7 @@ func run() -> void:
 	check(window.visible, "P opens it again")
 	await key(KEY_P)
 	check(not window.visible, "and P closes it")
-	check(quiet_asked(sent_before) == ["info"], "each opening asks once, closing nothing: %s" % str(quiet_asked(sent_before)))
+	check(quiet_asked(sent_before) == ["info"], "the pickup left the burden stale, reopening asks once: %s" % str(quiet_asked(sent_before)))
 
 	# -- One dialog at a time: the inventory and the sheet close each other --
 	var inventory: Node = null
@@ -408,6 +627,7 @@ func run() -> void:
 	feature.close()
 	check(quiet.waiting_for("stat") and not quiet.waiting_for("info"), "closing leaves other readers alone")
 	answer_quiet()
+	marked_reads(quiet)
 
 	if failed:
 		print("character sheet smoke FAILED")

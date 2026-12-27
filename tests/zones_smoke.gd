@@ -32,6 +32,7 @@ func run() -> void:
 	discovery()
 	prepared_guard()
 	found()
+	await notice_clearance()
 	descriptions()
 	shader()
 	if not failed:
@@ -232,17 +233,89 @@ func found() -> void:
 	check(zones.notice.visible and zones.notice.modulate.a > 0.99, "it stays")
 	zones.notice.advance(ZoneNotice.FADE + 0.2)
 	check(not zones.notice.visible, "then fades away")
-	zones.notice.announce("bree", "Bree")
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	zones.notice._gui_input(press)
-	check(not zones.notice.visible and zones.card.visible and zones.card.zone == "bree", "a click on it opens the Zone card")
 	check(knowledge.save_copy().has("zones") and ProfileKnowledge.empty().has("zones"), "kept with the profile's knowledge")
 	knowledge.free()
 	zones.card.free()
 	zones.notice.free()
 	zones.tip.free()
+
+func notice_clearance() -> void:
+	var hud := Hud.new()
+	root.add_child(hud)
+	var zones := ZoneController.new()
+	zones.setup(hud)
+	var notice: ZoneNotice = zones.notice
+	var registry := MenuRegistry.new()
+	var clicks: Array[StringName] = []
+	var record: Callable = func(key: StringName) -> void: clicks.append(key)
+	for group: Array in SideColumn.GROUPS:
+		for pair: Array in group:
+			var id: StringName = pair[1]
+			registry.add(id, "HUD", str(pair[0]), record.bind(id))
+	hud.toolbox.bind(registry)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.content_scale_factor = 1.0
+	for screen: Vector2 in [Vector2(1280, 720), Vector2(1920, 1080)]:
+		root.size = Vector2i(screen)
+		await settle()
+		hud.layout(screen)
+		await settle(2)
+		var buttons: Rect2 = hud.toolbox.get_global_rect()
+		notice.announce("bree", "Bree")
+		notice.announce("shire", "The Shire")
+		check(notice.clip_contents and notice.size.x > 0.0 and notice.get_global_rect().end.x <= buttons.position.x,
+			"the first visible slice and its hit area stop before the toolbox at %s" % screen)
+		notice.advance(ZoneNotice.SLIDE * 0.5)
+		var partial: Rect2 = notice.get_global_rect()
+		check(partial.end.x <= buttons.position.x, "the sliding notice leaves every button clickable at %s" % screen)
+		hud.set_toolbox_shown(false)
+		check(is_equal_approx(notice.get_global_rect().end.x, screen.x), "the slide reaches the screen edge with the toolbox hidden")
+		hud.set_toolbox_shown(true)
+		check(notice.get_global_rect().is_equal_approx(partial), "showing the toolbox immediately reclaims the button strip")
+		notice.advance(ZoneNotice.SLIDE * 0.5)
+		var settled: Rect2 = notice.get_global_rect()
+		check(settled.size.x > partial.size.x and settled.end.x <= buttons.position.x, "the whole card fits beside the toolbox")
+		hud.set_toolbox_shown(false)
+		check(is_equal_approx(notice.get_global_rect().end.x, screen.x - ZoneNotice.RIGHT), "the hidden toolbox reserves no space")
+		hud.set_toolbox_shown(true)
+		notice.advance(ZoneNotice.STAY - ZoneNotice.SLIDE + ZoneNotice.FADE * 0.5)
+		check(notice.modulate.a < 1.0 and notice.get_global_rect().is_equal_approx(settled), "the fading card stays clear")
+		notice.advance(ZoneNotice.FADE)
+		check(notice.zone == "shire" and notice.get_global_rect().end.x <= buttons.position.x, "the queued card also slides clear")
+		notice.finish()
+		for age: float in [ZoneNotice.SLIDE * 0.5, ZoneNotice.SLIDE, ZoneNotice.STAY + ZoneNotice.FADE * 0.5]:
+			notice.announce("bree", "Bree")
+			notice.set_process(false)
+			notice.advance(age)
+			await settle(2)
+			var area: Rect2 = notice.get_global_rect()
+			for group: Array in SideColumn.GROUPS:
+				for pair: Array in group:
+					var id: StringName = pair[1]
+					clicks.clear()
+					click_at(hud.toolbox.button_of(id).get_global_rect().get_center())
+					check(clicks == [id] and notice.visible and not zones.card.visible,
+						"%s at %.2f s: %s receives its own click" % [screen, age, id])
+			clicks.clear()
+			click_at(area.get_center())
+			check(clicks.is_empty() and not notice.visible and zones.card.visible and zones.card.zone == "bree",
+				"%s at %.2f s: clicking the visible notice opens its Zone card" % [screen, age])
+			zones.card.dismiss()
+	hud.queue_free()
+	await process_frame
+
+func click_at(point: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	motion.global_position = point
+	root.push_input(motion, true)
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = point
+		event.global_position = point
+		root.push_input(event, true)
 
 func descriptions() -> void:
 	var book := ZoneBook.load_from()
