@@ -1302,6 +1302,12 @@ func say_corpse() -> void:
 		ports.ui.flash("Your corpse: %s, %d step%s: %s" % [place, steps.size(), "" if steps.size() == 1 else "s",
 			KnownRoute.short(steps)])
 func apply_remote_position() -> bool:
+	ports.ui.begin_position()
+	var placed: bool = place_remote_position()
+	ports.ui.end_position()
+	return placed
+
+func place_remote_position() -> bool:
 	var placed: Dictionary = map_match.place(ports.map.catalogue(), ports.session.last_position())
 	var how: String = str(placed["how"])
 	var id: String = str(placed["room"])

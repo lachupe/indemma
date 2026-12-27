@@ -765,6 +765,9 @@ func room_flags(id: String) -> PackedStringArray:
 	return words
 
 func refresh_present() -> void:
+	contexts.ui.refresh_present()
+
+func rebuild_present() -> void:
 	if body_view.current.is_empty() and mume_room().is_empty():
 		return
 	if mume_room().is_empty() and (body_view.current != body_view.body_room or not (navigator.body_observed() or not game_away.is_empty())):
