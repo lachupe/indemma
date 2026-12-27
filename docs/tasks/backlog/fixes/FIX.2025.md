@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold in the named smoke"}
 topic_plan: "self"
 fast_check: "the named smoke, red today"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2025-shaft-at-entry-1227"
+worktree: "mume3d-bf-1997"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/2025-shaft-at-entry-1227", "started": "2026-12-27T09:23:06Z"}
 ---
 
 # FIX.2025 — map_smoke is red on main: three places entered by a way up or down have no stair head or shaft (Durbuk-hai refuge, escape-passage-2, nether-route)
