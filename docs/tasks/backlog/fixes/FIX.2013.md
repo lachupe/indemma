@@ -69,3 +69,7 @@ Reworked @ a4b0941020: door questions pass all_known and read the room table, no
 - check: edge_faces_discovery_smoke, architecture_smoke, instance_surround_smoke
 - source: storage/topics/performance-check-1226/review-2013.md (round 1 HOLD on b92713c919, round 2 LAND)
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Note 2026-12-27
+
+Review round 2, two low notes for the next change of these tests: the discovery rule's exception is too wide (exempt explorer_root.gd by path; subscript writes pass too), and edge_faces_discovery_smoke covers one named hidden door only. Split off: FIX.2028. The bake's Python SecretsHidden still swaps its field; bake/edges and bake/shared start no threads that could read it (searched 2026-12-27).
