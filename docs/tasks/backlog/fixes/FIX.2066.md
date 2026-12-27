@@ -6,12 +6,17 @@ priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Group card, moves, assist"
 requests: ["75d0677a9447930c73b9113955fe8018"]
 verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "group card smokes"
 deep_check: "landing gate"
+implementers: ["Group card, moves, assist", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "fix/group-card-1227"
+worktree: "mume3d-group-card"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group card, moves, assist", "machine": "archalpha", "worktree": "mume3d-group-card", "branch": "fix/group-card-1227", "started": "2026-12-27T13:18:30Z"}
 ---
 
 # FIX.2066 — Moves do not update: your own bar and the group member's card
