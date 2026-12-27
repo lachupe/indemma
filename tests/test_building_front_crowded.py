@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 
 from bake.planes import building_fronts
+from bake.tools import seat_census
 
 
 class BeforeFace(unittest.TestCase):
@@ -21,10 +22,10 @@ class BeforeFace(unittest.TestCase):
         self.assertIsNone(self.spot())
         self.assertIsNone(self.spot(lambda trial: None))
 
-    def test_a_box_over_another_house_on_the_line_steps_inside_until_it_is_clear(self):
+    def test_a_box_over_another_house_on_the_line_stands_inside_where_the_seat_census_knows_it(self):
         back = self.spot(lambda trial: "a house pad" if not trial.get("inside") or trial["back"] < 1.0 else None)
-        self.assertGreaterEqual(back, 1.0)
-        self.assertLess(back, 1.0 + building_fronts.POINT)
+        self.assertEqual(back, building_fronts.BACKS[-1])
+        self.assertTrue(seat_census.seat_rule_door({"inside": True, "back": back}))
 
 
 if __name__ == "__main__":

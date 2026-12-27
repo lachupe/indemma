@@ -622,11 +622,16 @@ def before_face(hd, out, along, floor, width, depth, at, core, over=None):
     if not crowded and face_rise(hd, out, along - at, floor, width, depth) <= FACE_KEEP:
         return None
     reach = float(max(-out[core].max(), 0.0)) if core is not None and core.any() else -float(out.min())
+    def free(back):
+        box = (out >= -depth - back) & (out <= -back) & across
+        return (back + depth + CORE_CLEAR <= reach + 1e-9 and not (core is not None and (box & core).any())
+                and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})))
+    if crowded:
+        return next((back for back in BACKS if free(back)), None)
     best, least = None, np.inf
     back = BACK_IN
     while back + depth + CORE_CLEAR <= reach + 1e-9:
-        box = (out >= -depth - back) & (out <= -back) & across
-        if not (core is not None and (box & core).any()) and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})):
+        if free(back):
             rise = face_rise(hd, -out - back, along - at, floor, width, depth)
             if rise < least:
                 best, least = round(back, 2), rise
