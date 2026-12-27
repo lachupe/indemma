@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Left over from FIX.1997
+
+2026-12-27. Counted by Bugfixing (storage/topics/bugfixing-1224b/1997-findings.md on arch): 91 rooms one room behind the mouth keep about 24 % sky in the background, and 2976, 18381, 37498 about 70 %. Looked at by our caves session: from 1501 west only rock is in view, in other sample rooms a dim patch shows through a far opening, so it is minor. Do not turn the background black: 86 of them would then look black through the neighbour's lit mouth (7918 south, 8137 east). Wanted: what is seen through the neighbour's mouth is the real sky, by the same rule as FIX.1997 (OutdoorWays).
