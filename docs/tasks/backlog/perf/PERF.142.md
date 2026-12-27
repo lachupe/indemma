@@ -89,3 +89,7 @@ User on 2026-12-27: “Go on with the runtime approach for sparse terrain.” Su
 - remaining: Adaptive in-game GPU upload and first visible forest frame unmeasured. Extra shader comparison fails identically on main under FIX.1439.
 - source: <storage>/topics/performance-laptop-1226/spatial/build/reviewruntime.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Adaptive native trial 27 Dec
+
+User requested continuing the native transition and spreading worker load. Trial 2679eabc43 on top of 4284761f1e, combined 20dd585c30. INDEMMA_NATIVE_TERRAIN=1 enables the optional batch path on the existing ground lane. Compare queue, lock, topology, take-up and submission separately. No default change. Build and timing held for release bake.
