@@ -88,3 +88,7 @@ Blockers / unverified: none
 - remaining: Re-confirm unit_frame_smoke and architecture_smoke on the joint branch run including 8a725108a6 / 1c007a4852
 - source: <storage>/reviews-1227/review-console-merge-1227.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Note 2026-12-27
+
+User approved the recommended quiet marked info refresh after 10s stale outside combat, with idle stop, “Please, get on this recommented topics. Ths seems critical”. Follow-up FIX.2091/2092/2095 includes joint branch 1c007a4852 and extends count expiry to full.
