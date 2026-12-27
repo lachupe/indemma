@@ -16,7 +16,7 @@ FAMILY_OF_WALLS = {"dressed_stone": "worked", "rough_stone": "worked", "hewn_roc
                    "brick": "worked"}
 UNCUT_SAID_WALLS = {"earth": "natural", "living_rock": "natural", "rough_stone": "worked"}
 OWN_WORDS = ("stated", "desc")
-DENIES_WALLS = {"timber": ("stone", "earth"), "dressed_stone": ("wood", "earth")}
+DENIES_WALLS = {"timber": ("stone", "earth"), "dressed_stone": ("wood", "earth"), "brick": ("wood", "earth")}
 CULTURE_MASONRY = {"dwarven": "worked", "numenorean": "worked", "elven": "worked", "orcish": "natural", "trollish": "natural"}
 TIMBER, ROUGH, EARTH, CANVAS, LEATHER = "timber", "rough", "earth", "canvas", "leather"
 LOGS = "logs"

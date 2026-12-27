@@ -1024,7 +1024,7 @@ static func valid_land(value: Variant) -> bool:
 	return true
 
 static func valid_house_words(value: Variant) -> bool:
-	const SAID: Dictionary = {"walls": ["timber", "dressed_stone"], "roof": ["half", "holed"]}
+	const SAID: Dictionary = {"walls": ["timber", "dressed_stone", "brick"], "roof": ["half", "holed"]}
 	if not value is Dictionary or str((value as Dictionary).get("from", "")).strip_edges().is_empty():
 		return false
 	var row: Dictionary = value

@@ -1000,7 +1000,7 @@ def valid_span(value):
 
 
 def valid_house_words(value):
-    said = {"walls": ("timber", "dressed_stone"), "roof": ("half", "holed")}
+    said = {"walls": ("timber", "dressed_stone", "brick"), "roof": ("half", "holed")}
     if not isinstance(value, dict) or blank_text(value.get("from")) or not set(value) <= {"from", *said, *(part + "_quote" for part in said)}:
         return False
     parts = [part for part in said if part in value or part + "_quote" in value]

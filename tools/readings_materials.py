@@ -189,6 +189,8 @@ def _rx(pattern, plural=False):
 
 
 MATERIAL_RX = [(k, _rx(p)) for k, p in MATERIAL_WORDS]
+FAMILY_OF_WORD = {**{kind: kind for kind, _ in MATERIAL_WORDS}, 'marble': 'stone', 'brick': 'stone', 'rock': 'stone', 'timber': 'wood', 'living_wood': 'wood'}
+HOUSE_RX = re.compile(r'\b(?:building|house|structure|tower|cottage|hut|cabin|keep)s?\b')
 FLOOR_RX = [(k, _rx(p)) for k, p in FLOOR_WORDS]
 GRAVEL_RX = dict(FLOOR_RX)['gravel']
 TONE_RX = [(k, _rx(p)) for k, p in TONES]
@@ -215,6 +217,15 @@ def first_named(text, table):
         if m and (best is None or m.start() < best[0]):
             best = (m.start(), kind)
     return best[1] if best else None
+
+
+def house_quoted(text, quote):
+    """The quote in the value's stead where it names a house and one material, which the value lists after another."""
+    said = {FAMILY_OF_WORD[kind] for kind, rx in MATERIAL_RX if rx.search(quote)}
+    first = first_named(text, MATERIAL_RX)
+    if len(said) != 1 or first is None or not HOUSE_RX.search(quote) or FAMILY_OF_WORD[first] in said:
+        return text
+    return quote if said <= {FAMILY_OF_WORD[kind] for kind, rx in MATERIAL_RX if rx.search(text)} else text
 
 
 def tone_of(text):
@@ -409,12 +420,12 @@ def walls_of(room, reading, count):
     under = isinstance(sky, list) and bool(sky) and sky[0] == 'under_rock'
     found = []
     for value, basis, quote in rows(reading, 'built', 'walls_inside'):
-        kind = wall_kind(text_of(value), cave, quote.lower(), under)
+        kind = wall_kind(house_quoted(text_of(value), quote.lower()), cave, quote.lower(), under)
         if kind:
             found.append((kind, basis, said(value, quote), tone_of(text_of(value) + ' ' + quote.lower())))
     for value, basis, quote in rows(reading, 'built', 'material'):
-        text = text_of(value)
         context = quote.lower()
+        text = house_quoted(text_of(value), context)
         if names_a_floor(context):
             count['walls: a material of the floor (taken for the floor)'] += 1
             continue

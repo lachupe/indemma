@@ -13114,7 +13114,8 @@
   },
   "mume:10588086": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber, stone: \"the stone building to the east\"; floor planks (stated) ground boards: \"smooth, polished wooden floor\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) timber, stone: \"the stone building to the east\"; floor planks (stated) ground boards: \"smooth, polished wooden floor\"; roof timber (desc, its own words)",
+    "family": "worked",
     "floor": "planks",
     "how": {
      "floor": "stated",
@@ -13122,7 +13123,7 @@
      "walls": "stated"
     },
     "roof": "timber",
-    "walls": "timber"
+    "walls": "dressed_stone"
    }
   },
   "mume:10588451": {
@@ -36575,7 +36576,8 @@
   "mume:13361144": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber, black stone: \"A tower composed of black stone\"; built by mannish, the wall, bridge and black tower (implied) \"An old, hay-covered stonewall\"; ruined (implied) \"dilapidated wooden arch bridge\"; roof stone (implied, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) timber, black stone: \"A tower composed of black stone\"; built by mannish, the wall, bridge and black tower (implied) \"An old, hay-covered stonewall\"; ruined (implied) \"dilapidated wooden arch bridge\"; roof stone (implied, its own words)",
+    "family": "worked",
     "how": {
      "culture": "implied",
      "roof": "implied",
@@ -36584,7 +36586,8 @@
     },
     "roof": "stone",
     "state": "ruined",
-    "walls": "timber"
+    "tone": "dark",
+    "walls": "dressed_stone"
    }
   },
   "mume:13362714": {
@@ -41542,7 +41545,8 @@
   },
   "mume:13994944": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as Jasper's Tavern, 1 step away, timber, stone: \"the stone building to the east\"; floor planks (building) as Jasper's Tavern, 1 step away, ground boards: \"smooth, polished wooden floor\"; worn (implied) \"places it has been scratched\"; roof timber (building, the rooms of its building)",
+    "evidence": "reading (Y.21): walls dressed_stone (building) as Jasper's Tavern, 1 step away, timber, stone: \"the stone building to the east\"; floor planks (building) as Jasper's Tavern, 1 step away, ground boards: \"smooth, polished wooden floor\"; worn (implied) \"places it has been scratched\"; roof timber (building, the rooms of its building)",
+    "family": "worked",
     "floor": "planks",
     "how": {
      "floor": "building",
@@ -41552,7 +41556,7 @@
     },
     "roof": "timber",
     "state": "worn",
-    "walls": "timber"
+    "walls": "dressed_stone"
    }
   },
   "mume:1399634": {
@@ -53546,16 +53550,15 @@
   "mume:15407214": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls timber (stated) timber and stone: \"structures that were built of stone\"; built by mannish (implied) \"two dozen houses built of logs\"; forgotten (stated) \"ancient ruins of a village\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) timber and stone: \"structures that were built of stone\"; built by mannish (implied) \"two dozen houses built of logs\"; forgotten (stated) \"ancient ruins of a village\"",
+    "family": "worked",
     "how": {
      "culture": "implied",
-     "roof": "implied",
      "state": "stated",
      "walls": "stated"
     },
-    "roof": "timber",
     "state": "forgotten",
-    "walls": "timber"
+    "walls": "dressed_stone"
    }
   },
   "mume:15407682": {
@@ -119178,16 +119181,17 @@
   "mume:8341875": {
    "materials": {
     "culture": "hobbit",
-    "evidence": "reading (Y.21): walls timber (stated) wood and stone: \"a larger stone building\"; built by hobbit (implied) \"the home of the farmer\"; worn (implied) \"a broken old cart that\"; roof timber (implied, its walls)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) wood and stone: \"a larger stone building\"; built by hobbit (implied) \"the home of the farmer\"; worn (implied) \"a broken old cart that\"; roof timber (building, the rooms of its building)",
+    "family": "worked",
     "how": {
      "culture": "implied",
-     "roof": "implied",
+     "roof": "building",
      "state": "implied",
      "walls": "stated"
     },
     "roof": "timber",
     "state": "worn",
-    "walls": "timber"
+    "walls": "dressed_stone"
    }
   },
   "mume:8343358": {
