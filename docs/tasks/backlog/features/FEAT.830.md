@@ -6,7 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Move the minimap beneath Room Info and recover a titleless window through the client while Communications stays pinned"}
+topic_plan: "self"
+fast_check: "hud_corners_smoke and window_frame_smoke check reserved space and recovery"
+deep_check: "Switch text sides, expand Log, vary Room Info and restart with a smaller screen and pinned Communications"
 ---
 
 # FEAT.830 — Customize Combined mode layout and pin Communications
