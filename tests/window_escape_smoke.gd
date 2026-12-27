@@ -212,7 +212,7 @@ func run() -> void:
 			await button(grab, false)
 			await button(grab, true, true)
 			await button(grab, false)
-			check(not WindowFrame.kept(panel), "%s: a double-click on its head puts it back at its own place" % kept.name)
+			check(not WindowFrame.kept(panel), "%s: a double-click on its head puts it back at its own place (under the pointer %s, rects %s)" % [kept.name, panel.get_viewport().gui_get_hovered_control(), WindowFrame.rects(panel).keys()])
 			await key(KEY_ESCAPE)
 			if panel.visible:
 				panel.hide()
