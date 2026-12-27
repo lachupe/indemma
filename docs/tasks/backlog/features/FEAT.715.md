@@ -5,17 +5,12 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"scenario": "play server: spam and trade plans pass with the real client; ctest covers the list and its states"}
 worker_size: "large"
 topic_plan: "self"
 fast_check: "indemma-libs test of the command list"
 deep_check: "play server plans with the real client"
-stage: "in-progress"
-branch: "feat/715-step5-checks-1226"
-worktree: "mume3d-libs-715-step5"
-stage_note: "Steps 3 (f61cd4f926f0) and 4 core (17c247a57f1c) handed over (held pending public indemma-libs push); starting Step 5 core half (unclear costly checks + deal ITEMS replay clear)"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-libs-715-step5", "branch": "feat/715-step5-checks-1226", "started": "2026-12-26T09:55:55Z"}
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync", "Small fixes"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:52ec2eb8b448", "verdict": "land", "check": ["indemma-libs:TestCommandFlow", "indemma-libs:TestCommandList", "indemma-libs:TestCommandRunner"], "source": "storage/small-fixes-1225/review-715-step7.md", "topic": {}, "recorded_by": "unregistered"}
 ---
