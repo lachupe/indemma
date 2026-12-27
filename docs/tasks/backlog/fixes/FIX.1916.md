@@ -13,10 +13,9 @@ deep_check: "landing gate and a picture after the change"
 review: {"reviewer": "indemma-reviewer-a07b4d51", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "2986aaab7310", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "4641 and 101109 south wait for FIX.1922; picture of 113256 north after the bake", "source": "<storage>/bugfix-1226/review-1916-2034.md", "topic": {}, "recorded_by": "de52c945-873b-42b2-9429-6602102e5a67"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227d@81ae7617bed3a08636cd3b0958ec7ace6694d5cf"
+branch: "fix/bugfixing-laptop-1227h@3535d1066ddbcd436b5b48ceb7471c118f5debaa"
 worktree: "mume3d"
-stage_note: "on the next-bake list of Bake maintenance"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227d@81ae7617bed3a08636cd3b0958ec7ace6694d5cf", "started": "2026-12-27T09:30:36Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227h@3535d1066ddbcd436b5b48ceb7471c118f5debaa", "started": "2026-12-27T14:16:16Z"}
 ---
 
 # FIX.1916 — The mannish wall pieces leave a thin see-through slit at their stepped joints (4641, 101109 south)
