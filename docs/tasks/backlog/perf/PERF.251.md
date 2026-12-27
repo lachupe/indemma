@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Check exact ordered target parity and total preparation cost across small and crowded rooms."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare exact_for for duplicated names, keyword conflicts, labels, departures, reordered or retyped people and missing names."
 deep_check: "Compare room list work at increasing population sizes with identical target strings."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/251-people-1227"
+worktree: "mume3d-perf251-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf251-1227", "branch": "perf/251-people-1227", "started": "2026-12-27T00:41:19Z"}
 ---
 
 # PERF.251 — Build exact person targets once per room list, in room order
