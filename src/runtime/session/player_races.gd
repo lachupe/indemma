@@ -6,18 +6,8 @@ const SECTION: String = "players"
 const ABOUT: String = "The race of each player this install has seen MUME give one for, by name. Stays on this machine, never sent."
 const NOT_A_RACE: PackedStringArray = ["slayer", "bane", "friend", "killer", "foe", "hater", "lover"]
 const VERBS: PackedStringArray = ["is", "sits", "lies", "stands"]
-const LISTED: String = "^\\s+(?:(?:\\[[^\\]]*\\]|<[^>]*>)\\s*)?(\\S+ the .+)$"
-const EXAMINED: String = "^(\\S+ the .+) is in .+ condition\\.$"
-const LEVELLED: String = "^(\\S.*?) is an? level \\S+ (.+) \\S+\\.$"
-const SEXED: String = "^(\\S.*?) is an? (?:\\S+ )?(?:fe)?male (.+)\\.$"
-const PLAIN: String = "^(\\S.*?) is an? (.+)\\.$"
 
 var catalogue: CreatureCatalogue = null
-var _listed: RegEx = RegEx.create_from_string(LISTED)
-var _examined: RegEx = RegEx.create_from_string(EXAMINED)
-var _levelled: RegEx = RegEx.create_from_string(LEVELLED)
-var _sexed: RegEx = RegEx.create_from_string(SEXED)
-var _plain: RegEx = RegEx.create_from_string(PLAIN)
 
 func _init() -> void:
 	name = "PlayerRaces"
@@ -75,9 +65,9 @@ func hear_lines(text: String) -> void:
 		var line: String = raw.strip_edges(false, true)
 		if line.contains("\"") or line.contains(" '"):
 			continue
-		var titled_line: RegExMatch = _listed.search(line)
+		var titled_line: RegExMatch = WordLists.rx("player_races.LISTED").search(line)
 		if titled_line == null:
-			titled_line = _examined.search(line)
+			titled_line = WordLists.rx("player_races.EXAMINED").search(line)
 		if titled_line != null:
 			var shown: String = titled_line.get_string(1)
 			var key: String = key_of(shown.get_slice(" ", 0))
@@ -86,12 +76,12 @@ func hear_lines(text: String) -> void:
 			hear_whois(line)
 
 func hear_whois(line: String) -> void:
-	for form: RegEx in [_levelled, _sexed, _plain]:
+	for form: RegEx in [WordLists.rx("player_races.LEVELLED"), WordLists.rx("player_races.SEXED"), WordLists.rx("player_races.PLAIN")]:
 		var found: RegExMatch = form.search(line)
 		if found == null:
 			continue
 		var who: String = found.get_string(1)
-		if form == _plain and not is_full_name(who):
+		if form == WordLists.rx("player_races.PLAIN") and not is_full_name(who):
 			return
 		var race: String = catalogue.race_titled(found.get_string(2))
 		if not race.is_empty():

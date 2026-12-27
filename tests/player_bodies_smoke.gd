@@ -68,7 +68,6 @@ func hear(lines: String) -> void:
 	var readers := SessionReaders.new()
 	readers.races = occupants.races
 	readers.feed_terminal(lines, false)
-	readers.free()
 
 func drawn_as(id: int, race: String, what: String) -> void:
 	var drawn: String = str(RoomOccupantsBodies.appearance_for(occupants, chars.occupants[id]).get("archetype", ""))

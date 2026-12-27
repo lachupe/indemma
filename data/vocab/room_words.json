@@ -255,5 +255,10 @@
 	"kit_house.ROOF_NEGATED": "\\b(?:not|never|no|nothing|none|nobody|nor|neither|without)\\b|n't",
 	"kit_house.ROOF_ELSEWHERE": "\\b(?:you (?:can )?see [^.!?]*\\b(?:hut|houses?|buildings?|farms?|barns?|cottages?|shacks?|structures?|towers?|inns?|taverns?|mills?|sheds?|dwellings?|halls?|ruins?)\\b|(?:north|south|east|west) of here|to the (?:north|south|east|west))\\b",
 	"kit_house.ROOF_UNDER": "\\b(?:to|onto|on|over|under|above|below|from|into|toward|towards|against|around|round|beside|near|behind|past|through)\\s+(?:the|a|an|its|their|this|that|his|her|my|your)\\s*$",
-	"kit_house.ROOF_OUTSIDE": "\\b(?:outside|in front of|beyond|opposite|overlooking|view of)\\b"
+	"kit_house.ROOF_OUTSIDE": "\\b(?:outside|in front of|beyond|opposite|overlooking|view of)\\b",
+	"player_races.LISTED": "^\\s+(?:(?:\\[[^\\]]*\\]|<[^>]*>)\\s*)?(\\S+ the .+)$",
+	"player_races.EXAMINED": "^(\\S+ the .+) is in .+ condition\\.$",
+	"player_races.LEVELLED": "^(\\S.*?) is an? level \\S+ (.+) \\S+\\.$",
+	"player_races.SEXED": "^(\\S.*?) is an? (?:\\S+ )?(?:fe)?male (.+)\\.$",
+	"player_races.PLAIN": "^(\\S.*?) is an? (.+)\\.$"
 }
