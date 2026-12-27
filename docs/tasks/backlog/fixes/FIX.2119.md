@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Seen while working on FIX.2057. is_place takes 'surrounding fields', 'surrounding plains', 'surrounding grasses' and 'surroundings' for an enclosure, so open rooms get a seeded course (117402, 116829; 15740 drystone). Dry count over 30057 rooms: ignoring 'surroundings' alone un-places 177 rooms, 'surround... grass/plains/fields' 148. Details: storage/topics/bugfixing-1224b/2057-findings.md, last sections. Each of these rooms' words must be read before the rule changes; it needs a bake.
