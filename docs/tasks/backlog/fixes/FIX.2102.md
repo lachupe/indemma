@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "tests/log_blank_lines_smoke.gd"
 deep_check: "landing gate"
 implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "2f496a981f06", "verdict": "land", "check": ["log_blank_lines_smoke"], "remaining": "Non-blocking nit: blank row codes += row.replace(\" \",\"\").replace(\"\\t\",\"\") retains non-space ctrl bytes (<=32) and lone trailing ESC (strip swallows joining space); optional extra smoke checks for say/blank-row colour change/floating bbcode; await joint-evening-1227 result", "source": "<storage>/reviews-1227/review-fix-2102.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2102 — A wrapped tell or say stands as two rows in Communications; it should be one line as in the Log
@@ -43,3 +44,15 @@ Next action: Sonnet worker, branch fix/comms-one-line-1227 from origin/integrati
 ## Handover 2026-12-27
 
 Built, not tested: fix/comms-one-line-1227b @ 2f496a981f (one commit on integration/client-fixes-1227b @ a9914bfecd). Ignore fix/comms-one-line-1227: it stands on the old joint branch, whose history holds players' names. Left: log_blank_lines_smoke and the comms smokes on the rented machine, a check that the new case was red before, one independent review, the landing gate.
+
+## Independent review 2026-12-27 · 2f496a981f06 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 2f496a981f06
+- verdict: land
+- check: log_blank_lines_smoke
+- remaining: Non-blocking nit: blank row codes += row.replace(" ","").replace("\t","") retains non-space ctrl bytes (<=32) and lone trailing ESC (strip swallows joining space); optional extra smoke checks for say/blank-row colour change/floating bbcode; await joint-evening-1227 result
+- source: <storage>/reviews-1227/review-fix-2102.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
