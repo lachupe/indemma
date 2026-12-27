@@ -176,6 +176,9 @@ const BOULDER_SINK: float = 0.14
 const MOSS_TONE := Color(0.66, 0.8, 0.5)
 const IVY_CLUMPS: Array[String] = ["temple_ivy_hanging_a", "temple_ivy_hanging_b"]
 const IVY_BROW: float = 0.05
+const IVY_TRIES: int = 5
+const IVY_FACING: float = 0.6
+const IVY_PROUD: float = 0.04
 
 static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false, covering: Array = []) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -258,22 +261,21 @@ static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bound
 			var mesh: Mesh = NatureMeshes.mesh(clumps[rng.randi() % clumps.size()])
 			if mesh == null:
 				continue
-			var x: float = centre.x + lerpf(-0.32, 0.32, (n + rng.randf_range(0.2, 0.8)) / count) * bounds.size.x
-			var crest: Dictionary = shape.intersect_ray(Vector3(x, bounds.end.y + 1.0, centre.z), Vector3.DOWN)
-			if crest.is_empty():
-				continue
-			var level: float = (crest["position"] as Vector3).y - bounds.size.y * IVY_BROW
-			var wall: Dictionary = shape.intersect_ray(Vector3(x, level, centre.z + face * (bounds.size.z + 1.0)), Vector3(0.0, 0.0, -face))
+			var wall: Dictionary = {}
+			for attempt: int in range(IVY_TRIES):
+				wall = brow_hit(shape, bounds, face, centre.x + lerpf(-0.32, 0.32, (n + rng.randf_range(0.2, 0.8)) / count) * bounds.size.x)
+				if not wall.is_empty():
+					break
 			if wall.is_empty():
 				continue
 			var own: AABB = mesh.get_aabb()
 			var scale: float = bounds.size.y * stretch.y * rng.randf_range(0.5, 0.75) / maxf(own.size.y, 0.01)
 			var facing: Vector3 = wall["normal"]
 			var normal: Vector3 = (facing if facing.z * face > 0.0 else -facing) * unstretch
+			var proud: Vector3 = (facing if facing.z * face > 0.0 else -facing) * bounds.size.z * IVY_PROUD
 			var yaw: float = atan2(normal.x, normal.z) + rng.randf_range(-0.2, 0.2)
 			var turn := Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3.ONE * scale)
 			var top := Vector3(own.get_center().x, own.end.y, own.get_center().z)
-			var out: Vector3 = Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, own.size.z * scale * 0.3)
 			var clump := MeshInstance3D.new()
 			clump.name = "DoorVines"
 			clump.mesh = mesh
@@ -281,8 +283,19 @@ static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bound
 			clump.material_override = material
 			clump.set_meta("opaque_material", material)
 			clump.set_meta(WayLid.OUTSIDE_BOUNDS, true)
-			clump.transform = Transform3D(unstretch * turn, (wall["position"] as Vector3) + unstretch * out - unstretch * (turn * top))
+			clump.transform = Transform3D(unstretch * turn, (wall["position"] as Vector3) + proud - unstretch * (turn * top))
 			leaf.add_child(clump, true)
+
+static func brow_hit(shape: TriangleMesh, bounds: AABB, face: float, x: float) -> Dictionary:
+	var centre: Vector3 = bounds.get_center()
+	var crest: Dictionary = shape.intersect_ray(Vector3(x, bounds.end.y + 1.0, centre.z), Vector3.DOWN)
+	if crest.is_empty():
+		return {}
+	var level: float = (crest["position"] as Vector3).y - bounds.size.y * IVY_BROW
+	var wall: Dictionary = shape.intersect_ray(Vector3(x, level, centre.z + face * (bounds.size.z + 1.0)), Vector3(0.0, 0.0, -face))
+	if wall.is_empty() or absf((wall["normal"] as Vector3).z) < IVY_FACING:
+		return {}
+	return wall
 
 ## How many smaller stones lie against a heap's boulder, and how big they are across.
 const HEAP_STONES: int = 6

@@ -315,6 +315,24 @@ func hung_boulder(view: MapRoomView, covering: Array) -> Dictionary:
 	WayLooks.hang_boulder_leaf(view, holder, turn, 1, Vector2(2.7, 3.4), false, covering)
 	return {"holder": holder, "leaf": leaf_in(holder)}
 
+func distance_to_surface(shape: TriangleMesh, point: Vector3) -> float:
+	var faces: PackedVector3Array = shape.get_faces()
+	var best: float = INF
+	for i: int in range(0, faces.size() - 2, 3):
+		var a: Vector3 = faces[i]
+		var b: Vector3 = faces[i + 1]
+		var c: Vector3 = faces[i + 2]
+		var plane := Plane(a, b, c)
+		var flat: Vector3 = plane.project(point)
+		var inside: bool = (b - a).cross(flat - a).dot(plane.normal) >= 0.0 and (c - b).cross(flat - b).dot(plane.normal) >= 0.0 \
+			and (a - c).cross(flat - c).dot(plane.normal) >= 0.0
+		if inside:
+			best = minf(best, point.distance_to(flat))
+		else:
+			for edge: Array in [[a, b], [b, c], [c, a]]:
+				best = minf(best, point.distance_to(Geometry3D.get_closest_point_to_segment(point, edge[0], edge[1])))
+	return best
+
 func vine_clumps(leaf: MeshInstance3D) -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []
 	for child: Node in leaf.get_children():
@@ -345,9 +363,8 @@ func check_vine_cover() -> void:
 			var top: Vector3 = clump.transform * Vector3(own.get_center().x, own.end.y, own.get_center().z)
 			var face: float = signf(top.z - box.get_center().z)
 			faces[face] += 1
-			var wall: Dictionary = shape.intersect_ray(Vector3(top.x, top.y, box.get_center().z + face * (box.size.z + 1.0)), Vector3(0.0, 0.0, -face))
-			check(not wall.is_empty() and absf((wall["position"] as Vector3).z - top.z) <= box.size.z * 0.25,
-				"a vine clump's top lies on the boulder's surface (%s)" % [top])
+			var gap: float = distance_to_surface(shape, top)
+			check(gap <= box.size.z * 0.1, "a vine clump's top lies on the boulder's surface (%s, %.3f off)" % [top, gap])
 			check(clump.has_meta("opaque_material") and clump.material_override != null, "a vine clump carries the room's material and fades with the wall")
 		check(faces[-1.0] >= 2 and faces[-1.0] <= 3 and faces[1.0] >= 2 and faces[1.0] <= 3, "two or three vine clumps on each face (%s)" % [faces])
 		var door_plain: Door = Door.of(plain)
