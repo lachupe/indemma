@@ -47,3 +47,7 @@ Requested for Improvement on Arch, 27 December 2026 CET. First capture the basel
 ## Improvement topic
 
 Arch handover requested by the user on 27 December. Start with PERF.282 sync JSON and fuzzy lookup counts. The related work covers PERF.283 packed map startup, PERF.284 keyed room features, PERF.285 secret approaches, PERF.286 profile knowledge and PERF.287 row cache contention. Pick up each ticket through the board. Laptop Performance can read new trace counters. Performance neighbours retains PERF.238 prop demand and PERF.280 dressing.
+
+## Note 2026-12-27
+
+Measured 2026-12-27, no code changed: load on the main thread 1.8 ms on the one real file on arch (456 rooms, offline steps only), 32 ms at 3,000, 88 ms at 8,000 and 502 ms at 30,000 made-up rooms, once per profile opening. A repeated visit, secret or exit costs 3 to 10 us: not worth changing. A background load adds a half-loaded state that puts saved progress at risk. Next: measure a knowledge file from long live play before deciding. Evidence: <storage>/topics/room-data-1227/286.md, probe-286.gd
