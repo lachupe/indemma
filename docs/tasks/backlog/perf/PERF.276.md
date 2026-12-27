@@ -10,11 +10,12 @@ verification: {"measurement": "No extra requests for coalesced cases on Forward+
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "Retained-first renderer challenge across the original 121 candidates and actual omissions"
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
 stage: "in-progress"
 branch: "perf/replay-keys-1227"
 worktree: "mume3d-replay-keys-1227"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-replay-keys-1227", "branch": "perf/replay-keys-1227", "started": "2026-12-27T17:49:52Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+review: {"reviewer": "Codex GPT-6 /root/review276", "model": "Codex GPT-6 high", "day": "2026-12-27", "sha": "de0672178916", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "514 to 424 warm draws. All 121 old candidates and 3 additional omissions gave zero requests on both Vulkan renderers, 393 positive controls each. Compatibility kept all 517, zero skips. Arch 6/6 uncached plus 12 Python modules.", "source": "storage/perf/replay-keys-1227/review.md and storage/perf/replay-keys-1227/results.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.276 — Verify and coalesce redundant overlay pipeline replay by renderer
@@ -47,3 +48,15 @@ Implemented: pending
 Validation: pending
 Next action: measure challenges
 Blockers / unverified: release has slot priority
+
+## Independent review 2026-12-27 · de0672178916 · Codex GPT-6 /root/review276
+
+- reviewer: Codex GPT-6 /root/review276
+- model: Codex GPT-6 high
+- day: 2026-12-27
+- sha: de0672178916
+- verdict: land
+- check: shader_warmup_smoke
+- measured: 514 to 424 warm draws. All 121 old candidates and 3 additional omissions gave zero requests on both Vulkan renderers, 393 positive controls each. Compatibility kept all 517, zero skips. Arch 6/6 uncached plus 12 Python modules.
+- source: storage/perf/replay-keys-1227/review.md and storage/perf/replay-keys-1227/results.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
