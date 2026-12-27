@@ -13,10 +13,10 @@ deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "15417fca5f83", "verdict": "land", "check": ["test_layout_py_placement.py"], "remaining": "after the bake: hand_edits_hold_smoke; pictures of 98918 n, 98914, 117421", "source": "storage/topics/bugfixing-1224b/review-independent-77.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@f3fc8731f103304f16185120c0341b1933aca5b5"
+branch: "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da"
 worktree: "mume3d-bf-2017"
-stage_note: "Reviewed (77, LAND), in the third batch; needs its bake."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-joint-1227t@f3fc8731f103304f16185120c0341b1933aca5b5", "started": "2026-12-27T13:37:09Z"}
+stage_note: "Third bake batch, handed to Bake maintenance."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da", "started": "2026-12-27T19:05:00Z"}
 ---
 
 # FIX.2017 — A house front's door is half buried in the slope before it (98918 north)
