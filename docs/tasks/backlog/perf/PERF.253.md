@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Sightings once a frame"
 verification: {"measurement": "Time and list count of the same entry and updates before and after on Arch"}
 topic_plan: "self"
 fast_check: "room_card_smoke"
 deep_check: "hud, keeper_card, thing_card, mobs, crowd and link smokes"
+implementers: ["Sightings once a frame", "dd7d4f80-6cc1-4f06-93a1-407de61a868a"]
+stage: "in-progress"
+branch: "perf/sightings-once-1227"
+worktree: "elated-burnell-d3717f"
+assignment: {"session": "dd7d4f80-6cc1-4f06-93a1-407de61a868a", "name": "Sightings once a frame", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "elated-burnell-d3717f", "branch": "perf/sightings-once-1227", "started": "2026-12-27T13:30:45Z"}
 ---
 
 # PERF.253 — A creature sighting refreshes the room's figures and list once a frame, not once per sighting
