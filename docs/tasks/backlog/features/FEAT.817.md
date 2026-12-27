@@ -13,10 +13,10 @@ deep_check: "Replay idle, gift, theft, drag burst, busy gate, late reply, trade 
 review: {"reviewer": "second817", "model": "Codex high", "day": "2026-12-27", "sha": "787d32c46b03", "verdict": "land", "check": ["inventory_smoke", "char_items_smoke"], "source": "<storage>/feat817-second/review.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "01a2b689-195a-7190-9177-35abab5b144c", "FEAT.817 inventory"]
 stage: "handed-over"
-branch: "feat/816-character@cdbb56c7fe618b9f77c3484cc3d1ce2c93fa8248"
+branch: "fix/avatar-vitals-2091@2763b6a8bd5d955c2fe9c9ba71e671d962c7d013"
 worktree: "mume3d-816"
-stage_note: "Local combined client changes for sheet and inventory. quick_gate --landing PASSED 14/14 in 444 s (indemma-gate-3860604). Pair with local indemma-libs feat/819-820-protocol @ 5bc51487dc1a. No live character or packaged tests, no bake. Unpublished, pending integration."
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-816", "branch": "feat/816-character@cdbb56c7fe618b9f77c3484cc3d1ce2c93fa8248", "started": "2026-12-27T08:52:10Z"}
+stage_note: "Combined player/group reconciliation, status and marked hidden reads, inventory. Includes joint 6bd7f906d4. Pushed, two reviews LAND. Rented quick_gate --landing PASSED 82/82 and 32 Python modules in 367 s. No bake. Requires shared core fix/2093-stat @ 526ff3af for marked quiet v2. No live character test."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-816", "branch": "fix/avatar-vitals-2091@2763b6a8bd5d955c2fe9c9ba71e671d962c7d013", "started": "2026-12-27T14:46:32Z"}
 ---
 
 # FEAT.817 — Coordinate inventory and related dialog reads across idle periods and competing requests
