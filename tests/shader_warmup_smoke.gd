@@ -1437,7 +1437,7 @@ func cold_tail_still(make: Callable, stamp: String) -> void:
 		frames += 1
 	OS.remove_logger(journal)
 	check(pressed.tail_done and not pressed.capped, "its kinds are compiled in the tail")
-	check_eq(proofs_in(journal.of("wait_end").slice(before)), "between still, bind still, last still",
+	check_eq(proofs_in(journal.of("wait_end").slice(before), ""), "between still, bind still, last still",
 		"and with the world open no wait is of rounds, the cold trial on")
 	pressed.queue_free()
 	root.disable_3d = false
