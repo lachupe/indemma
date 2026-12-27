@@ -10,11 +10,12 @@ verification: {"measurement": "whole-map list before and after, gains and losses
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "fix/side-heights-1227"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/side-heights-1227", "started": "2026-12-27T16:04:22Z"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "claude-sonnet-5-6 session"]
+review: {"reviewer": "claude-opus subagent", "model": "claude-opus", "day": "2026-12-27", "sha": "1e0231423ee1", "verdict": "land", "check": ["test_feature_way.py"], "remaining": "101673 north and 5521 west still read wrong by the word rule (no sides sense); drop_said() looks only at compass words before the phrase; terrain_facts.py and landform_facts.py keep their own word lists", "source": "fresh subagent review a8b61107a2459c979, HOLD at 9c2b25732d then LAND at 1e0231423e, 2026-12-27", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 ---
 
 # FIX.2039 — The feature catalogue guesses up or down from its own word lists: at least 39 walls go against the sides reading
@@ -59,3 +60,15 @@ Blockers / unverified: <explicit, or none>
 ## Found while doing FIX.1940
 
 2026-12-27, session water-course. tools/feature_catalogue.py (SAYS_DOWN, SAYS_UP, STRONG_DOWN, way_in()) decides up or down for cliffs and walls by words, as bake/side_plan/side_facts.py did until FIX.1940 (fix/river-land-1227 @ dcee646f1d, side_facts.sense_of()). At least 39 of its walls go the other way from the stored sides reading; look first at 118277 east and 16413 south. Its results are read by bake/planes/land_features.py and bake/inputs/room_reading.py. Wanted: the sides reading decides, words only where it says nothing, from the same function as FIX.1940; every changed side judged from the room's words. Start after FIX.1940 has landed.
+
+## Independent review 2026-12-27 · 1e0231423ee1 · claude-opus subagent
+
+- reviewer: claude-opus subagent
+- model: claude-opus
+- day: 2026-12-27
+- sha: 1e0231423ee1
+- verdict: land
+- check: test_feature_way.py
+- remaining: 101673 north and 5521 west still read wrong by the word rule (no sides sense); drop_said() looks only at compass words before the phrase; terrain_facts.py and landform_facts.py keep their own word lists
+- source: fresh subagent review a8b61107a2459c979, HOLD at 9c2b25732d then LAND at 1e0231423e, 2026-12-27
+- recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
