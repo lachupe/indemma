@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 implementers: ["group"]
-review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "28c188b11e7b", "verdict": "land", "check": ["group_frames_smoke"], "source": "<storage>/readings/indemma-info/secondclient.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "2763b6a8bd5d", "verdict": "land", "check": ["group_frames_smoke"], "source": "<storage>/readings/indemma-info/secondclient.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FIX.2092 — Reconcile group member vitals after partial reports
@@ -58,6 +58,17 @@ User “Ok, i observed stale hp in avatar window and the same actually got my gr
 - model: Codex high
 - day: 2026-12-27
 - sha: 28c188b11e7b
+- verdict: land
+- check: group_frames_smoke
+- source: <storage>/readings/indemma-info/secondclient.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Independent review 2026-12-27 · 2763b6a8bd5d · secondclient
+
+- reviewer: secondclient
+- model: Codex high
+- day: 2026-12-27
+- sha: 2763b6a8bd5d
 - verdict: land
 - check: group_frames_smoke
 - source: <storage>/readings/indemma-info/secondclient.md
