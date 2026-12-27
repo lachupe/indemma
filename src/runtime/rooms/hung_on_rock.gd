@@ -20,16 +20,9 @@ static func _hangs(spec: Variant) -> bool:
 		return (spec as Dictionary).has("hang") or (spec as Dictionary).values().any(_hangs)
 	return spec is Array and (spec as Array).any(_hangs)
 
-static func hang_all(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, records: Array[Dictionary]) -> void:
-	for holder: Node3D in group.get_children():
-		var from: Vector3 = holder.position
-		hang(holder, room, catalogue)
-		if holder.position.is_equal_approx(from):
-			continue
-		for record: Dictionary in records:
-			if record["item"] == holder.get_meta("item", "") and record["index"] == holder.get_meta("index", -1):
-				record["position"] = holder.position
-				record["yaw"] = holder.rotation.y
+static func hang_all(group: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+	for holder: Node in group.get_children():
+		hang(holder as Node3D, room, catalogue)
 
 static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var job: CaveWebSeats = CaveWebSeats.of(room)
@@ -78,13 +71,13 @@ static func _held(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vec
 static func _beside(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: MapRoomView, catalogue: MapCatalogue,
 		children: Array[Node], stood: Array[Vector3]) -> bool:
 	var field: CaveRoomField = CaveRoomField.of(room)
-	if field == null:
+	var held: HungSeat = HungSeat.of(holder)
+	if field == null or held == null:
 		return false
 	var from: Transform3D = holder.transform
 	var ground: Callable = Placement.under_ground(room, holder.get_parent() as Node3D)
 	var level: float = ground.call(from.origin)
 	var keep: float = field.depth_at(from.origin.x, from.origin.z)
-	var named: int = Grid.SIDES.find(PropNames.side_of(str(holder.get_meta("name", ""))))
 	var ends: Array[Vector3] = [from.origin, from.origin]
 	for step: int in range(BESIDE * 2):
 		var turn: int = step % 2
@@ -92,7 +85,7 @@ static func _beside(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: 
 			continue
 		var seat: Vector3 = field.along_wall(ends[turn], 1.0 - 2.0 * turn, PropSlots.SEAT_STEP, keep)
 		ends[turn] = seat
-		if seat == Vector3.INF or named >= 0 and PropSlots.nearest_side(room, seat) != named or not _free(room, holder, seat):
+		if seat == Vector3.INF or not held.free_at(room, seat):
 			continue
 		var out: Vector3 = field.into(seat.x, seat.z)
 		holder.position = Vector3(seat.x, from.origin.y + float(ground.call(seat)) - level, seat.z)
@@ -100,19 +93,10 @@ static func _beside(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: 
 		_put(children, stood)
 		if not PropSlots.reaches_way(catalogue, room, holder) and _fits(job, holder, hung, room, catalogue) \
 				and not PropSlots.reaches_way(catalogue, room, holder):
+			held.moved(holder)
 			return true
 	holder.transform = from
 	return false
-
-static func _free(room: MapRoomView, holder: Node3D, seat: Vector3) -> bool:
-	var radius: float = float(holder.get_meta("footprint", 0.5))
-	if PropSlots.in_stairwell(room, seat, radius):
-		return false
-	for other: Node3D in holder.get_parent().get_children():
-		var between: Vector3 = other.position - seat
-		if other != holder and Vector2(between.x, between.z).length() < radius + float(other.get_meta("footprint", 0.5)):
-			return false
-	return true
 
 static func _stood(children: Array[Node]) -> Array[Vector3]:
 	var at: Array[Vector3] = []

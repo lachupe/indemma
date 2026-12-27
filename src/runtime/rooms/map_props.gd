@@ -409,12 +409,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"],
 			"place": place_kind, "index": index, "item": item["id"], "origin": item["origin"],
 			"pinned": bool(item.get("by_hand", false))})
+		HungSeat.keep(holder, records[-1], float(spec.get("footprint", 0.5)), PropSlots.footprints(spec, slot), taken)
 		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
 	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
-	HungOnRock.hang_all(group, room, catalogue, records)
+	HungOnRock.hang_all(group, room, catalogue)
 	group.set_meta("records", records)
 	group.set_meta("unplaced", unplaced)
 	group.set_meta("shared", shared)
@@ -729,6 +730,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		firm.append_array(PropSlots.footprints(spec, slot))
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"], "place": "arranged",
 			"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
+		HungSeat.keep(holder, records[-1], radius, PropSlots.footprints(spec, slot), taken)
 		stood += 1
 	if stood > 0:
 		group.set_meta("arranged_" + kind, plan)
