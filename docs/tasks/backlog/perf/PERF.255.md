@@ -10,11 +10,12 @@ verification: {"measurement": "Measure work before and after the change with ide
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Focused regression tests comparing results and work counts."
 deep_check: "Compare the same online route and exclusive frame timings on the laptop."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "perf/255-roster-1227"
 worktree: "mume3d-perf255-1227"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf255-1227", "branch": "perf/255-roster-1227", "started": "2026-12-27T02:26:38Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "review255", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "cea2fae40a2e", "verdict": "land", "check": ["room_card_smoke"], "measured": "Paired run on Arch, roster rebuilds per mapped move 4 to 1, same-room reconfirmation 1 to 1, during peek 3 to 1. Immediate rows and visibility match.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review255.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # PERF.255 — Batch redundant roster rebuilds during a single room transition
@@ -48,3 +49,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-27 · cea2fae40a2e · review255
+
+- reviewer: review255
+- model: gpt-6.3-astra
+- day: 2026-12-27
+- sha: cea2fae40a2e
+- verdict: land
+- check: room_card_smoke
+- measured: Paired run on Arch, roster rebuilds per mapped move 4 to 1, same-room reconfirmation 1 to 1, during peek 3 to 1. Immediate rows and visibility match.
+- remaining: Online laptop effect unmeasured.
+- source: <storage>/topics/runtime-review-1227/review255.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
