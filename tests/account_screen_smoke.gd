@@ -288,25 +288,15 @@ func run() -> void:
 
 	# -- Create --
 	(screen.get("create_button") as Button).pressed.emit()
-	check(not (screen.get("rows_scroll") as Control).is_visible_in_tree() and (screen.get("create_title") as Control).visible
-		and not (screen.get("play_selected") as Button).is_visible_in_tree(), "Create character is its own step: the list goes while it shows")
-	# FIX.776 A3: one page at a time, no list part left over; the problem under the field; the buttons in a foot.
+	var wizard: CharCreateWizard = screen.get("create_wizard")
 	var page: Control = screen.get("list_page")
-	var cfoot: Control = screen.get("create_foot")
-	check(not page.visible and cfoot.visible and (screen.get("create_go") as Button).get_parent() == cfoot,
-		"the list's page goes whole, and Create's buttons stand in a foot of their own")
-	var field: LineEdit = screen.get("create_field")
-	field.text = "Frodo2"
-	field.text_changed.emit(field.text)
-	(screen.get("create_go") as Button).pressed.emit()
-	check(not link.sent.has("create Frodo2"), "a name with a digit is refused")
-	var problem_label: Control = screen.get("create_problem")
-	check(problem_label.visible and problem_label.get_index() == (screen.get("create_row") as Control).get_index() + 1,
-		"and why stands right under the field")
-	field.text = "Frodo"
-	(screen.get("create_go") as Button).pressed.emit()
-	check(link.sent.back() == "create Frodo", "Create sends `create Frodo`: %s" % [link.sent])
-	field.release_focus()
+	check(not (screen.get("rows_scroll") as Control).is_visible_in_tree() and wizard.visible
+		and not (screen.get("play_selected") as Button).is_visible_in_tree(), "Create character is its own step: the list goes while it shows")
+	check(not page.visible and wizard.mume_pane.visible and link.sent.back() == "create",
+		"the list's page goes whole, the wizard shows the MUME pane, and bare `create` is sent: %s" % [link.sent])
+	press(KEY_ESCAPE)
+	await settle()
+	check(screen.visible and not bool(screen.get("creating")) and not wizard.visible, "Escape closes creation before MUME starts")
 
 	# -- MUME's pager in the middle of a long list --
 	await pager(screen, rows)
@@ -330,11 +320,11 @@ func run() -> void:
 	var restore: Button = app.hud.characters_button
 	screen.call("select", "Azazello")
 	var picked: String = str(screen.get("selected"))
-	sent_before = link.sent.size()
 	screen.call("show_create")
 	press(KEY_ESCAPE)
 	await settle()
 	check(screen.visible and not screen.get("creating") and not restore.visible, "Escape leaves creation at character selection")
+	sent_before = link.sent.size()
 	for step: int in 2:
 		press(KEY_ESCAPE)
 		await settle()

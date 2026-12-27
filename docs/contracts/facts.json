@@ -2907,6 +2907,24 @@
    "state": "settled"
   },
   {
+   "id": "ground.ring0_tiles",
+   "sees": "which Adaptive near terrain tiles share the lattice and which refine the cut quads and their neighbours",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/ring0_tiles.gd:topology",
+   "record": "cuts.bin",
+   "readers": [
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ring0_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/ring0_tiles_smoke.gd compares worker geometry with the full grid and checks shared edges",
+   "ticket": "PERF.142",
+   "state": "settled"
+  },
+  {
    "id": "ground.ring0_vertex",
    "sees": "where a near-land ring 0 vertex is drawn and at what height: the vertex snapped onto a cut line of its quad and the ground read there (land_vertex.gdshaderinc ring0_snap and ring0_height_known), which the walker's ground height follows so the figure stands on the drawn ground",
    "stage": "game runtime",
@@ -10861,7 +10879,7 @@
    "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/room_rules/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/ways/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's file and turn are the house record's (fact house.front, edges.json.gz#houses)",
    "readers": [
     "bake/room_rules/model_doors.py",
-        "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/portal_icon.gd",
     "bake/side_pieces/side_pieces.py",
     "bake/ways/way_records.py",
     "tools/door_fit.py",
@@ -20218,27 +20236,27 @@
    "drawn_check": "tests/ground_entry_smoke.gd",
    "ticket": "FIX.1727",
    "state": "settled"
-   },
-   {
-    "id": "props.web_seat",
-    "sees": "where a cobweb or cocoon hangs in a cave shell room: only where both upper ends of the drawn sheet reach the shell's own drawn wall or top triangles, seen from the room's walked floor; a room with no such face draws none",
-    "stage": "game runtime",
-    "owner": "src/runtime/rooms/cave_web_seats.gd:CaveWebSeats",
-    "record": "",
-    "readers": [
-      "src/runtime/rooms/map_props.gd",
-      "src/runtime/rooms/room_build.gd",
-      "src/runtime/world/room_ladder.gd",
-      "tools/lib/capture_looks.gd"
-    ],
-    "mirrors": [],
-    "forbid": [],
-    "guards": [
-      "tests/cobweb_holds_smoke.gd"
-    ],
-    "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
-    "ticket": "FIX.1708",
-    "state": "settled"
+  },
+  {
+   "id": "props.web_seat",
+   "sees": "where a cobweb or cocoon hangs in a cave shell room: only where both upper ends of the drawn sheet reach the shell's own drawn wall or top triangles, seen from the room's walked floor; a room with no such face draws none",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/cave_web_seats.gd:CaveWebSeats",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/world/room_ladder.gd",
+    "tools/lib/capture_looks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cobweb_holds_smoke.gd"
+   ],
+   "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
+   "ticket": "FIX.1708",
+   "state": "settled"
   },
   {
    "id": "props.held_cut",

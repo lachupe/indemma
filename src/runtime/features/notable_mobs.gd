@@ -701,8 +701,8 @@ func keeper_answered(keeper: String, role: String, refused: bool, words: String)
 	var given: String = str(ANSWER_ROLES.get(role.strip_edges().to_lower(), ""))
 	var standing: Dictionary = character_standing()
 	var database: MobDatabase = ctx.session.mob_db
-	var seen: Dictionary = database.seen_of(key).duplicate(true)
-	var before: String = JSON.stringify(seen)
+	var before: Dictionary = database.seen_of(key)
+	var seen: Dictionary = before.duplicate(true)
 	var kept: Dictionary = seen.get("keeper", {}) if seen.get("keeper") is Dictionary else {}
 	kept["provenance"] = ANSWERED
 	var refusals: Array = kept.get("refused", [])

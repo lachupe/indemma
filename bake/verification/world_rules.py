@@ -7,6 +7,7 @@ import math
 import numpy as np
 
 from bake.edges import checks as edge_checks
+from bake.edges import portals as portal_rules
 from bake.edges import records
 from bake.inputs import hand_receipts
 from bake.planes import mouth_choice
@@ -38,7 +39,7 @@ def edge_faults(table, rooms):
 
 def off_model_faults(edges):
     """A way on a side into a place whose entrance model is off that is still drawn as that place's way in."""
-    return [edge["key"] for edge in edges if edge.get("dir_a") in WALKED and (edge.get("portal") or {}).get("look") == "none"
+    return [edge["key"] for edge in edges if edge.get("dir_a") in WALKED and portal_rules.unmodelled(edge)
             and (edge["kind"] == "drawn" or edge.get("way_kind") == "portal" or edge.get("passage") == "into-space")]
 
 

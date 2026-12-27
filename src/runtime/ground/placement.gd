@@ -442,3 +442,6 @@ static func building_base(layout: MapLayout, rooms: Array, placed: Transform3D, 
 		if not GroundHeight.built_floor(layout, str(room)):
 			return Transform3D(placed.basis, Vector3(placed.origin.x, highest, placed.origin.z))
 	return placed
+
+static func hang_at(node: Node3D, level: float) -> void:
+	node.position.y = level

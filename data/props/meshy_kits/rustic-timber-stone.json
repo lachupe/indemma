@@ -132,6 +132,7 @@
 		},
 		"21": {
 			"name": "Rustic_Barrel",
+			"painted_light": false,
 			"piece": "barrel",
 			"what": "wooden barrel with iron bands"
 		},

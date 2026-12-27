@@ -38,6 +38,7 @@ func run() -> void:
 	await few_as_ever()
 	await steady_size()
 	await size_eases()
+	await next_room_laid_once()
 	await battle_lines()
 	await shapes()
 	await knots()
@@ -136,6 +137,31 @@ func stand(ground: Floor, side: Vector2, from_eyes: bool, names: Array = NAMES) 
 	occupants.rebuild()
 	await process_frame
 	return occupants
+
+func next_room_laid_once() -> void:
+	var chars: RoomChars = room_of(NAMES.slice(0, 4))
+	var occupants := RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.bind(chars)
+	var north := Vector3(0.0, 0.0, -1.0)
+	occupants.set_viewer(Vector3(0.0, 0.0, 3.0), north, false, Rect2(-8.0, -8.0, 16.0, 16.0), [], north)
+	occupants.rebuild()
+	await process_frame
+	var stood: Dictionary[int, Vector3] = {}
+	for id: int in occupants.views:
+		stood[id] = occupants.views[id].position
+	var far := Vector3(160.0, 0.0, 0.0)
+	occupants.await_floor()
+	occupants.set_anchor(far)
+	occupants.set_spots({}, far, false)
+	occupants.set_room_scale(0.5)
+	check(occupants.views.size() == 4 and occupants.views.keys().all(func(id: int) -> bool: return occupants.views[id].position.is_equal_approx(stood[id])),
+		"nobody is laid out for the next room before its floor is given")
+	var floor_there := Rect2(156.0, -4.0, 8.0, 8.0)
+	occupants.set_viewer(far + Vector3(0.0, 0.0, 1.5), north, true, floor_there, [], north)
+	check(occupants.views.values().all(func(view: EntityView) -> bool: return floor_there.has_point(Vector2(view.position.x, view.position.z))),
+		"and with its floor given everyone stands on it")
+	await close(occupants)
 
 func close(occupants: RoomOccupants) -> void:
 	var chars: RoomChars = occupants.chars
