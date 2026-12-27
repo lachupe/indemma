@@ -35,12 +35,13 @@ from bake.inputs import hand_layers, input_view
 from bake.layout import baked_layout
 from bake.layout.drawn_rooms import LAYOUT_FIELDS, Laid
 from bake.play_zones import FIGURE_ROOM, HALF, area2, edge_distance, hand_records, inside, mask_outline, simple
-from bake.shared import game_rows, grid, land_codecs, land_samples, land_surface_pieces, vocab, wading
+from bake.shared import game_rows, grid, land_codecs, land_samples, land_surface_pieces, piece_runner, vocab, wading
 from bake.shared.store import Store, store_path
 from bake.shared.world_io import WorldFolder
 from bake.side_plan import closed_sides
 
 FILE = "people_floors.json"
+STEP = "people_floor"
 ROOM_ACROSS = 2 * HALF
 
 Limits = collections.namedtuple("Limits", "off slope step margin way_half tolerance")
@@ -297,13 +298,18 @@ def stand_of(placed):
 
 def records(reader, limits=LIMITS):
     """({room id: {"zone"}}, {why: how many land rooms got none}) of the laid land and the rooms `reader`'s store holds."""
+    rooms = {room.id: room for room in land_rooms(reader)}
+
+    def measured(rid):
+        room = rooms[rid]
+        return floor_of(room.height, room.size, room.floor, room.stand, room.ways, limits, room.deep)
+
     out, none = {}, collections.Counter()
-    for room in land_rooms(reader):
-        found = floor_of(room.height, room.size, room.floor, room.stand, room.ways, limits, room.deep)
+    for rid, found in piece_runner.compute(STEP, list(rooms), measured).items():
         if "none" in found:
             none[found["none"]] += 1
         else:
-            out[room.id] = {"zone": found["zone"]}
+            out[rid] = {"zone": found["zone"]}
     return out, dict(none)
 
 
