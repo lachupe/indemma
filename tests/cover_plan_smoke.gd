@@ -2312,7 +2312,6 @@ func check_thicket_opacity(dense: Array[Mesh], airy: Array[Mesh], dense_box: AAB
 		"dense thicket is substantially more opaque than the open thicket across normal and light levels")
 
 func check_scenery() -> void:
-	# The tuft shader culls back faces. Godot sees clockwise triangles from above.
 	var head: Array = [[], [], [], []]
 	CoverSettle._flower_head(head, Vector3.ZERO, 0.12, Color.WHITE, Vector3.RIGHT, Vector3.BACK)
 	var order: Array = head[3]
