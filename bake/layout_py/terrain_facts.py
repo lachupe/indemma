@@ -21,7 +21,7 @@ NONE, MERGED, FACED = 0, 1, 2
 EASE_LEAST = 0.4
 
 
-def relief_of(view, layout, rid, hills=True, found_ways=False):
+def relief_of(view, layout, rid, hills=True, found_ways=False, lift=None):
     if gridded(layout, rid):
         return []
     cell = map_layout.cell_of(layout, rid)
@@ -38,7 +38,8 @@ def relief_of(view, layout, rid, hills=True, found_ways=False):
                 rm.shared_rise([around[4], around[5], around[1], around[2]]),
                 rm.shared_rise([around[4], around[3], around[1], around[0]]),
             ]
-    lift = map_elevation.controls(view, layout, rid, found_ways)
+    if lift is None:
+        lift = map_elevation.controls(view, layout, rid, found_ways)
     if max(controls) <= 0.0 and not lift:
         return []
     result = [v32.r(cell[0] * SIZE), v32.r(-cell[1] * SIZE)]

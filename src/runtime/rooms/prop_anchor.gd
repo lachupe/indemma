@@ -4,6 +4,9 @@ extends RefCounted
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 
+const AIR: float = 0.35
+const LID_OUT: float = 0.5
+
 static func exact(item: Dictionary) -> bool:
 	return item.has("anchor")
 
@@ -25,16 +28,52 @@ static func on_the_rock(slot: Dictionary, line: Dictionary, room: MapRoomView) -
 		return slot
 	var flat: Vector3 = slot["position"]
 	var off: float = float(line["off"])
-	if not CaveRoomField.in_rock(room, flat, 0.0):
+	var field: CaveRoomField = CaveRoomField.of(room)
+	if field == null:
 		return slot
-	var seat: Vector3 = CaveRoomField.clear_of_rock(room, flat, off)
+	var seat: Vector3 = Vector3.INF
+	if CaveRoomField.in_rock(room, flat, 0.0):
+		seat = CaveRoomField.clear_of_rock(room, flat, off)
+	elif in_the_air(field, flat, line):
+		seat = field.nearest_wall(flat, off)
 	if seat == Vector3.INF:
 		return slot
 	slot["position"] = Vector3(seat.x, flat.y, seat.z)
-	var out: Vector3 = CaveRoomField.of(room).into(seat.x, seat.z)
+	var out: Vector3 = field.into(seat.x, seat.z)
 	if out != Vector3.ZERO:
 		slot["yaw"] = atan2(out.x, out.z) - deg_to_rad(float(line.get("facing", 0.0)))
 	return slot
+
+static func hung_up(line: Dictionary) -> bool:
+	return str(line["anchor"]) == "wall" and float(line["up"]) > 0.0
+
+static func in_the_air(field: CaveRoomField, flat: Vector3, line: Dictionary) -> bool:
+	if not hung_up(line) or field.depth_at(flat.x, flat.z) <= float(line["off"]) + AIR:
+		return false
+	var behind: Vector3 = PropPlan.OUTWARD[str(line["side"])]
+	for step: int in range(roundi(CaveRoomField.LOOK_MOST / CaveRoomField.WALL_STEP) + 1):
+		var at: Vector3 = flat + behind * (step * CaveRoomField.WALL_STEP)
+		if field.depth_at(at.x, at.z) <= 0.0:
+			return false
+	return true
+
+static func under_the_lid(holder: Node3D, field: CaveRoomField, facing: float) -> void:
+	if not field.rock.is_valid():
+		return
+	var toward: Vector3 = Basis(Vector3.UP, holder.rotation.y + deg_to_rad(facing)).z
+	var high: float = MapProps.extent_of(holder).size.y * holder.scale.y
+	var middle: Vector3 = holder.position + Vector3.UP * (high * 0.5)
+	if field.rock.call(field.to_rock * (middle + toward * field.clearest(middle, toward)), field.to_rock * (middle - toward * CaveRoomField.LOOK_MOST)) != null:
+		return
+	var at: Vector3 = holder.position + toward * LID_OUT
+	var floor: float = field.floor_at(at.x, at.z)
+	var low := Vector3(at.x, floor + LID_OUT, at.z)
+	var met: Variant = field.rock.call(field.to_rock * low, field.to_rock * Vector3(at.x, holder.position.y + high, at.z))
+	if met == null:
+		return
+	var lid: float = (field.to_rock.affine_inverse() * (met as Vector3)).y
+	if lid - high > floor:
+		holder.position.y = lid - high
 
 static func meet_the_rock(holder: Node3D, anchor: String, room: MapRoomView, group: Node3D, facing: float = 0.0) -> void:
 	var field: CaveRoomField = CaveRoomField.of(room)
@@ -42,6 +81,8 @@ static func meet_the_rock(holder: Node3D, anchor: String, room: MapRoomView, gro
 		return
 	match anchor:
 		"wall":
+			if holder.position.y > 0.0:
+				under_the_lid(holder, field, facing)
 			CaveWallArt.onto_rock(holder)
 			if holder.find_child("ArtOnRock*", true, false) == null:
 				hang_on_rock(holder, field, facing)

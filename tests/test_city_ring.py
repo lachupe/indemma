@@ -346,8 +346,8 @@ class Fronts(unittest.TestCase):
         # the Dunland camp's hide hut (the user, 2026-11-16): the ring goes round a building drawn as a model, the side is the model's
         self.assertEqual(ring.front_of(self.edge(), "a"), (0.0, 7.0, 6.0))
         self.assertEqual(ring.front_of(self.edge(along=1.0, width=11.2, depth=11.2, inside=False), "a"), (1.0, 11.2, 11.2))
-        from bake.planes import building_fronts
-        self.assertTrue(building_fronts.beyond(self.edge(), "a"))
+        from bake.planes import front_rules
+        self.assertTrue(front_rules.beyond(self.edge(), "a"))
 
     def test_not_beyond(self):
         self.assertIsNone(ring.front_of(self.edge(), "b"))                                         # the other face's way
@@ -624,18 +624,32 @@ class OuterFace(unittest.TestCase):
                 self.assertTrue(self.lay("t1:south|", row=row, **{k: v for k, v in split.items() if k != "key"}))
                 self.assertIsNone(row["cut"])
 
+    def test_a_palisade_gate_with_no_gatehouse_fits_its_leaf_and_an_open_one_stays_wide(self):
+        from bake.side_pieces import side_pieces as sp
+        way = {"key": "t1:south|", "u": 8.0, "w": 2.75, "cx": 8.0, "cy": 0.0}
+        cut = {}
+        for leaf in (True, False):
+            row = self.palisade_side(discovery={"secret": True})
+            with mock.patch.object(ring, "clear", side_effect=lambda pieces, ways, ground: pieces), \
+                    mock.patch.object(sp, "leaf_way", return_value=leaf):
+                self.assertTrue(self.lay("t1:south|", row=row, ways=[way]))
+            cut[leaf] = row["cut"]["width"]
+        self.assertGreaterEqual(cut[True], 2.75)
+        self.assertLess(cut[True], 2.75 + 1.0)
+        self.assertEqual(cut[False], ring.GATE[ring.PALISADE])
+
     def test_an_open_town_gate_of_a_palisade_town_keeps_its_gatehouse(self):
         row = self.palisade_side(closure_a={"kind": "fence"})
         self.assertEqual(ring.gate_model_of(row)["path"], "props/meshy-openings/Palisade_Gate_Tower")
 
-    def lay(self, key, gate_model=None, row=None, **said):
+    def lay(self, key, gate_model=None, row=None, ways=(), **said):
         from bake.side_pieces import side_pieces as sp
         world, _, rows = self.planned()
         row = rows[key] if row is None else row
         g = sp.Geo(key, (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course(key, 1, 3.2))
         edge = {"key": key, "a": "t1", "dir_a": row["side"], **said}
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
-        return ring.lay_side(sp, world, edge, row, g, (0.0, 0.0), ground, [], gate_model=gate_model)
+        return ring.lay_side(sp, world, edge, row, g, (0.0, 0.0), ground, list(ways), gate_model=gate_model)
 
     def test_the_wall_side_lays_the_pale_ashlar_at_its_outer_height(self):
         pieces = self.lay("t1:west|")

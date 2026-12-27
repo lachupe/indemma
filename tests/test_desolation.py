@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import code_ran  # noqa: E402
 from bake.shared import cover_codecs as cc  # noqa: E402
@@ -147,6 +149,40 @@ class Yield(unittest.TestCase):
             self.assertEqual(r["variant"], cc.VARIANT_WILD)
             self.assertEqual(r["lc3_state"], lc3)
 
+    def test_a_kept_room_takes_its_fallen_tree_once(self):
+        desol = {"1": {"state": "kept", "marks": [], "basis": "none", "quote": "", "strong": False, "pieces": [("fallen_trees", "few")]}}
+        for drawn, want in ((set(), 1), ({"1"}, 0)):
+            records = {"1": {"base": [("grass", 1.0)], "accents": [], "state": "unknown", "variant": cc.VARIANT_PLAIN}}
+            cs.apply_desolation(records, desol, {}, drawn)
+            self.assertEqual(len([a for a in records["1"]["accents"] if a[0] == "fallen_trees"]), want)
+            self.assertEqual(records["1"]["state"], "unknown")
+
+    def test_a_water_room_takes_the_trees_its_words_lay_on_its_banks(self):
+        desol = {"1": {"state": "kept", "marks": [], "basis": "none", "quote": "", "strong": False, "pieces": [("fallen_trees", "few")]},
+                 "2": {"state": "kept", "marks": [], "basis": "none", "quote": "", "strong": False, "pieces": []}}
+        shores = {"1": {"cell": (1, 0)}, "2": {"cell": (2, 0)}}
+        banks = cs.bank_pieces(shores, desol)
+        self.assertEqual(banks, {"1": [("fallen_trees", "few")]})
+        self.assertEqual(cs.bank_pieces(shores, desol, {"1"}), {}, "a room whose props draw a trunk takes no second one")
+        for taken, want in (({}, ["1"]), ({(1, 0): "9"}, [])):
+            tex = np.zeros((1, 3 * cc.TEXELS_PER_CELL, 4), np.uint8)
+            self.assertEqual(sorted(cs.lay_banks(tex, taken, shores, banks)), want)
+            self.assertEqual(int(tex[0, cc.TEXELS_PER_CELL + 1, 0]) == cc.accent_byte(cc.A["fallen_trees"], cc.S["few"], True), bool(want))
+
+    def test_a_tree_that_is_the_bridge_lays_no_trunk(self):
+        for text in ("An ancient oak looms overhead, laid across the river. The fallen tree forms a natural bridge across the river.",):
+            self.assertNotIn("fallen_trees", [a for a, _s in d.pieces_of(rec(text=text), text, "WATER", W)])
+        bank = "Remains of fallen trees lie along the rocky banks of the stream."
+        self.assertIn("fallen_trees", [a for a, _s in d.pieces_of(rec(text=bank), bank, "WATER", W)])
+
+    def test_a_trunk_the_props_draw_is_known(self):
+        for prop, evidence, drawn in (("log", "", True), ("log@west", "", True), ("bridge:log", "", True),
+                                      ("tree", 'leaning, fallen over "the trees have fallen"', True),
+                                      ("tree", '"a fallen leaf" tall oaks', False), ("bush", "", False)):
+            entry = {"baked_props": [{"prop": prop, "evidence": evidence}]}
+            self.assertEqual(cs.trunk_drawn(entry, W), drawn, prop + evidence)
+        self.assertFalse(cs.trunk_drawn(None, W))
+
     def test_razed_field_is_burnt(self):
         self.assertEqual(self.cover("growing", "razed")["state"], "burnt")
 
@@ -205,7 +241,8 @@ class Pieces(unittest.TestCase):
     def test_a_tree_the_words_lay_down_is_a_fallen_one_not_a_standing_trunk(self):
         for text in ("The remains of a tall tree lie among the ashes.", "A fallen trunk smoulders here.",
                      "Charred remains of a young tree lie as a lone sign.", "Scattered trunks still lie\nrotten on the ground.",
-                     "Here are the remains of a tree torn from the ground."):
+                     "Here are the remains of a tree torn from the ground.",
+                     "A few scattered trunks still lie\nrotten on the ground as in memory of an old fire."):
             got = self.accents("kept", text, ["burned"])
             self.assertIn("fallen_trees", got, text)
             self.assertNotIn("burned_trees", got, text)
@@ -243,6 +280,43 @@ class Pieces(unittest.TestCase):
 
     def test_a_tree_fallen_elsewhere_lays_none_here(self):
         self.assertNotIn("fallen_trees", self.accents("kept", "To the north a fallen tree blocks the way.", ["burned"]))
+
+    def test_a_tree_the_words_lay_down_lies_in_a_room_that_never_burned(self):
+        for state in ("kept", "overgrown"):
+            got = self.accents(state, "Fallen trees restrict movement on all sides.", terrain="FOREST")
+            self.assertIn("fallen_trees", got, state)
+
+    def test_words_that_lay_no_tree_on_this_ground_lay_none(self):
+        for text in ("Although there are no fallen trees, the ground is rough.", "Here no fallen trees can be seen.",
+                     "Judging by the path, the fallen trunks have been removed.", "The opposite shore is covered with fallen trees.",
+                     "Fallen trunks seem to dominate the parts deeper in the forest.",
+                     "The vines are so thick that even some trees have fallen victim to them.",
+                     "The tree has fallen and only a gigantic stump remains.",
+                     "Whether it was a trunk of a long-fallen tree it is now impossible to tell.",
+                     "Husks of uprooted trees lie on the bottom of the river.",
+                     "The remains of tree stumps, which lie amid the grass, mark the clearing.",
+                     "You remember the fallen trees of your home.", "A carved log lies here.",
+                     "Fallen logs have been cut up for firewood.", "Only a short way into the forest an old tree has fallen."):
+            for marks in ((), ("burned",)):
+                self.assertNotIn("fallen_trees", self.accents("overgrown", text, marks, "FOREST"), text)
+
+    def test_a_tree_that_is_a_built_way_or_a_hollow_gives_no_second_one(self):
+        for text in ("Formed by a mossy fallen tree, this pier extends into the river.",
+                     "A Fallen Tree Bridges the River.\nThe fallen tree has lain here for long.",
+                     "Inside the dark, fallen trunk the air is moist.",
+                     "A small hole appears to be the exit from a massive fallen tree."):
+            self.assertNotIn("fallen_trees", self.accents("overgrown", text, terrain="FOREST"), text)
+
+    def test_a_kept_room_lays_no_other_piece(self):
+        got = self.accents("kept", "A barn and a farmhouse stand by a fallen tree.")
+        self.assertEqual(got, ["fallen_trees"])
+
+    def test_burned_forest_keeps_no_standing_trunk_where_the_words_only_lay_trees_down(self):
+        got = self.accents("kept", "Blackened trunks lie strewn here. Ash covers the ground.", ["burned"], "FOREST")
+        self.assertNotIn("burned_trees", got)
+        self.assertIn("fallen_trees", got)
+        for text in ("Burnt trunks stand here among fallen logs.", "Ash covers the ground."):
+            self.assertIn("burned_trees", self.accents("kept", text, ["burned"], "FOREST"), text)
 
     def test_at_most_pieces_most(self):
         self.assertLessEqual(len(self.accents("ruined", "A ruined farmhouse and barn, boards and trees.", ["burned"], "FOREST")), d.PIECES_MOST)

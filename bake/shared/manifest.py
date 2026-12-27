@@ -278,6 +278,7 @@ OUTPUTS = {
     "sites.json": ("git", False),
     "people.json": ("git", True),
     "play_zones.json": ("git", True),
+    "people_floors.json": ("git", True),
     "room_floors.json": ("git", True),
     "mouth_seats.json": ("git", True),
     "landform_groups.json": ("world", True),

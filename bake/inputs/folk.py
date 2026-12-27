@@ -171,10 +171,11 @@ def _read(rel, project=PROJECT):
     path = os.path.join(project, rel)
     if any(rel == _rel(hand_layer_files.path_of(layer)) for layer in ("layout", "readings", "instances")):
         return hand_layers.read(path)
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle)
+    except FileNotFoundError:
         return {}
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
 
 
 def layers(project=PROJECT):

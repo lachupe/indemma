@@ -44,6 +44,8 @@ FLOOR_MB = {
     "people": 200,
     "props": 400,
     "layout_rooms": 400,
+    "layout_grounds": 650,
+    "game_rows": 150,
     "pmap": 1000,
     "rooms": 200,
     "far_levels": 200,

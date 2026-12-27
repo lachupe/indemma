@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const TWINNED: Array[String] = ["world.json", "heights.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
-	"edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json", "rooms.json.gz",
+	"edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "people_floors.json", "room_floors.json", "mouth_seats.json", "front_stairs.json", "rooms.json.gz",
 	"side_banks.json"]
 const ROW_FILES: Array[String] = [BakeFolder.ROOMS, BakeFolder.EDGES, BakeFolder.SIDE_BANKS]
 const FIXTURE: String = "res://tests/fixtures/world_pack/variant_fixture"

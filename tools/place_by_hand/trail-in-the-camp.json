@@ -1,0 +1,297 @@
+{
+ "name": "trail-in-the-camp-scale",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:115251",
+   "frame": "space:trail-in-the-camp",
+   "at": [
+    512.0,
+    -174.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Trail before a Bloody Gate, 115251): moved so its ways still meet. today x 510.5 y -153.5 1x1 storey 0; after x 511.5 y -174.5 1x1 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115249",
+   "frame": "space:trail-in-the-camp",
+   "at": [
+    512.0,
+    -175.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Blackened Trail near a Camp, 115249): moved so its ways still meet. today x 510.5 y -154.5 1x1 storey 0; after x 511.5 y -175.5 1x1 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115250",
+   "frame": "space:trail-in-the-camp",
+   "at": [
+    511.0,
+    -175.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Burning Knoll, 115250): moved with the trail so its ways still meet. today x 509.5 y -154.5 1x1 storey 0; after x 510.5 y -175.5 1x1 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115252",
+   "frame": "space:trail-in-the-camp",
+   "at": [
+    513.0,
+    -175.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Small Knoll, 115252): moved with the trail so its ways still meet. today x 511.5 y -154.5 1x1 storey 0; after x 512.5 y -175.5 1x1 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115248",
+   "frame": "space:trail-in-the-camp",
+   "at": [
+    512.0,
+    -176.0,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Trail to a Camp, 115248): moved so its ways still meet. today x 510.5 y -155.5 1x1 storey 0; after x 511.5 y -176.5 1x1 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115537",
+   "frame": "space:inside-the-orc-barracks",
+   "at": [
+    508.5,
+    -168.0,
+    0
+   ],
+   "size": [
+    2,
+    1
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Inside the Orc Barracks, 115537): its words: \"Tables and benches are loosely scattered around this large room.\". today x 508.5 y -168.5 1x1 storey 0; after x 507.5 y -168.5 2x1 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115538",
+   "frame": "space:inside-the-orc-barracks",
+   "at": [
+    507.5,
+    -169.5,
+    0
+   ],
+   "size": [
+    2,
+    2
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Orc Sleeping Chambers, 115538): its words: \"Rows of crude slabs covered in furs line the walls of this massive hall.\". today x 508.5 y -169.5 1x1 storey 0; after x 506.5 y -170.5 2x2 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115539",
+   "frame": "space:trail-in-the-camp",
+   "at": [
+    509.125,
+    -170.0,
+    0
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Silent Hut, 115539): its words: \"this circular, windowless hut\". today x 508.5 y -170.5 1x1 storey 0; after x 508.75 y -170.375 0.75x0.75 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115605",
+   "frame": "space:stone-guard-house",
+   "at": [
+    512.75,
+    -166.0,
+    0
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Hidden Cache, 115605): its words: \"This is a small room, more like a closet.\". today x 512.5 y -166.5 1x1 storey 0; after x 512.5 y -166.25 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115494",
+   "frame": "space:trail-in-the-camp",
+   "at": [
+    512.0,
+    -170.0,
+    0
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Narrow Alleyway, 115494): its name, Narrow Alleyway. today x 511.5 y -170.5 1x1 storey 0; after x 511.5 y -170.25 1x0.5 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115495",
+   "frame": "space:trail-in-the-camp",
+   "at": [
+    511.0,
+    -170.0,
+    0
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Narrow Alley, 115495): its name, Narrow Alley. today x 510.5 y -170.5 1x1 storey 0; after x 510.5 y -170.25 1x0.5 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:115479",
+   "frame": "space:trail-in-the-camp",
+   "at": [
+    513.0,
+    -172.25,
+    0
+   ],
+   "size": [
+    1,
+    0.5
+   ],
+   "evidence": "FEAT.776 trail-in-the-camp layout (Trail in the Camp, 115479): its words: \"The space here is quite limited, creating a corridor.\". today x 512.5 y -172.5 1x1 storey 0; after x 512.5 y -172.5 1x0.5 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:inside-the-orc-barracks": {
+   "display": "miniature",
+   "front": "map:115503 west",
+   "portals": {
+    "map:115503 west": {
+     "at": [
+      508.0,
+      -169.0
+     ],
+     "size": [
+      3.0,
+      3.0
+     ]
+    }
+   },
+   "evidence": "FEAT.776 the barracks at their rows' size, not squeezed into a house footprint: 115537 \"Tables and benches are loosely scattered around this large room\", 115538 \"Rows of crude slabs covered in furs line the walls of this massive hall\". Undo: drop this line."
+  },
+  "space:trail-in-the-camp": {
+   "ring_course": [
+    {
+     "parts": [
+      {
+       "kind": "palisade",
+       "assembly": "bree-west",
+       "points": [
+        [
+         506.5,
+         -170.5
+        ],
+        [
+         506.5,
+         -168.5
+        ],
+        [
+         507.5,
+         -168.5
+        ],
+        [
+         507.5,
+         -167.5
+        ],
+        [
+         508.5,
+         -167.5
+        ],
+        [
+         508.5,
+         -165.5
+        ]
+       ],
+       "reason": "115512 \"A massive wooden guard tower looms above, on top of a buttress in the palisade\"; 115538 \"the chaotic noise of the camp still penetrates the thin walls\": the line goes round the barracks"
+      },
+      {
+       "kind": "palisade",
+       "assembly": "bree-west",
+       "points": [
+        [
+         508.5,
+         -165.5
+        ],
+        [
+         515.5,
+         -165.5
+        ]
+       ],
+       "reason": "115511 \"The trail comes to an abrupt stop at the wooden palisade\"; 115488 \"a crude but effective palisade has been built to the north\""
+      },
+      {
+       "kind": "palisade",
+       "assembly": "bree-west",
+       "points": [
+        [
+         515.5,
+         -165.5
+        ],
+        [
+         515.5,
+         -173.5
+        ]
+       ],
+       "reason": "the east side of the camp, closing the line from 115488's north palisade to the gate's side"
+      },
+      {
+       "kind": "palisade",
+       "assembly": "bree-west",
+       "points": [
+        [
+         515.5,
+         -173.5
+        ],
+        [
+         508.5,
+         -173.5
+        ]
+       ],
+       "reason": "115477 \"a broad gate to the south, consisting of two swinging doors, reinforced with strips of charred metal\" and \"A palisade has been built on both sides of the trail\"; 115481 \"The rugged palisade lies to the south\""
+      },
+      {
+       "kind": "palisade",
+       "assembly": "bree-west",
+       "points": [
+        [
+         508.5,
+         -173.5
+        ],
+        [
+         508.5,
+         -170.5
+        ],
+        [
+         506.5,
+         -170.5
+        ]
+       ],
+       "reason": "115515 \"a crude but effective palisade built to the west of here\""
+      }
+     ]
+    }
+   ],
+   "evidence": "FEAT.776 the big camp's palisade as the rooms describe it, one gate, south at 115477 (study-outposts section 3). No orc gate model exists: the timber gate and palisade of assembly bree-west stand in."
+  }
+ }
+}
