@@ -15,7 +15,7 @@ branch: "fix/1922-wall-gaps-1226"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T18:03:22Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "f3e58f21b854", "verdict": "hold", "check": ["hidden_way_other_room_smoke"], "remaining": "16 kit walls gain a gate or gap piece after a visit next door; 8 kerbs open; 51 leaf covers not hung.", "source": "storage/topics/bugfixing-1224b/review-independent-37.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b8ca68a568af", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "none blocking; a test that the exit mark returns once found", "source": "storage/topics/bugfixing-1224b/review-independent-47.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1936 — A hidden way gives itself away: its doorway arch shows through the faded near wall before it is found (1590 south, 1691 north)
@@ -87,4 +87,17 @@ fix/1922-wall-gaps-1226 @ c71329bbe3: 178 faces in a whole wall no longer show t
 - remaining: 16 kit walls gain a gate or gap piece after a visit next door; 8 kerbs open; 51 leaf covers not hung.
 - source: storage/topics/bugfixing-1224b/review-independent-37.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · b8ca68a568af · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: b8ca68a568af
+- verdict: land
+- check: hidden_way_other_room_smoke
+- remaining: none blocking; a test that the exit mark returns once found
+- source: storage/topics/bugfixing-1224b/review-independent-47.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
