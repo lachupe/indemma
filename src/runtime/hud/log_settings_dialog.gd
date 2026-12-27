@@ -22,6 +22,10 @@ var set_full_screen: Callable
 
 var title := HudStyle.label(TITLE, HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
+var settings_popup := PopupPanel.new()
+var quick_rows := VBoxContainer.new()
+var quick_controls: Dictionary[String, CheckBox] = {}
+var more_button := Button.new()
 var scroll := ScrollContainer.new()
 var rows := VBoxContainer.new()
 var column: VBoxContainer
@@ -44,8 +48,49 @@ func _init() -> void:
 	rows.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
 	scroll.add_child(rows)
 
+func bind_gear() -> void:
+	settings_popup.name = "LogSettingsPopover"
+	settings_popup.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var panel := PanelContainer.new()
+	HudStyle.window_ground(panel, 10.0)
+	settings_popup.add_child(panel)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 6)
+	panel.add_child(stack)
+	stack.add_child(HudStyle.text(TITLE.to_upper(), HudStyle.TINY_SIZE, &"title"))
+	stack.add_child(HudStyle.rule())
+	stack.add_child(quick_rows)
+	stack.add_child(HudStyle.window_button(more_button, "More settings…", &"", open))
+	console.add_child(settings_popup)
+	console.settings_requested.connect(open_quick)
+
+func open_quick() -> void:
+	if visible:
+		close()
+	if settings_popup.visible:
+		settings_popup.hide()
+		return
+	quick_controls.clear()
+	for old: Node in quick_rows.get_children():
+		quick_rows.remove_child(old)
+		old.queue_free()
+	fill_switches(true)
+	settings_popup.reset_size()
+	var wanted := Vector2(settings_popup.get_contents_minimum_size())
+	var gear: Rect2 = console.gear.get_global_rect()
+	var point := Vector2(gear.end.x, gear.position.y - 4.0)
+	var area: Rect2 = console.get_viewport_rect()
+	var at: Vector2 = WindowPlace.flipped(point, wanted, area)
+	if at.y == point.y:
+		at.y = minf(gear.end.y + 4.0, area.end.y - wanted.y)
+	if not settings_popup.is_embedded():
+		at = console.get_viewport().get_screen_transform() * at
+	settings_popup.popup(Rect2i(Vector2i(at), Vector2i(wanted)))
+
 func open() -> void:
+	settings_popup.hide()
 	refresh()
+	scroll.scroll_vertical = 0
 	DialogStack.present(self)
 	place()
 
@@ -67,12 +112,35 @@ func refresh() -> void:
 	for old: Node in rows.get_children():
 		rows.remove_child(old)
 		old.queue_free()
+	fill_switches(false)
 	if console != null:
 		fill_both()
 		fill_log()
-	fill_transcript()
+		fill_line_rules()
 	HudStyle.window_type(self)
 	_filling = false
+
+func fill_switches(quick: bool) -> void:
+	if not quick:
+		section("Quick options")
+	if descriptions != null:
+		if full_screen.is_valid():
+			check(quick, "transcript_full", "Full screen transcript", full_screen.call(), set_full_screen)
+		check(quick, "descriptions", "Room descriptions", descriptions.shown, func(on: bool) -> void:
+			descriptions.set_descriptions_shown(on)
+			changed.emit())
+		check(quick, "show_boards", "Show boards & viewed texts", descriptions.show_boards, func(on: bool) -> void:
+			descriptions.set_boards_shown(on)
+			changed.emit())
+	if console == null:
+		return
+	check(quick, "always_times", "Always show times", console.always_times, func(on: bool) -> void: console.set_view_setting("always_times", on))
+	check(quick, "echo_in_log", "Your own commands in Log", console.echo_in_log, func(on: bool) -> void:
+		console.set_view_setting("echo_in_log", on))
+	check(quick, "auto", "Automatic commands in Log", console.auto_shown(), func(on: bool) -> void:
+		console.set_auto_shown("", on)
+		if not quick:
+			refresh())
 
 func fill_both() -> void:
 	section("Both")
@@ -85,22 +153,18 @@ func fill_both() -> void:
 	var lengths: Array = Array(ConsolePanel.SCROLLBACKS)
 	choice("scrollback", "Scrollback", lengths, lengths.map(func(lines: int) -> String: return "%d lines" % lines),
 		console.scrollback_lines)
-	check("always_times", "Always show times", console.always_times, func(on: bool) -> void: console.set_view_setting("always_times", on))
 	choice("split_share", "Split scrollback", Array(SHARES), Array(SHARE_NAMES), console.split_share)
 
 func fill_log() -> void:
-	section("Log")
+	section("Automatic commands by source")
 	var all_shown: bool = console.auto_shown()
-	check("auto", "Automatic commands", all_shown, func(on: bool) -> void:
-		console.set_auto_shown("", on)
-		refresh())
 	for source: String in AutoCommands.SOURCES:
-		var box: CheckBox = check("auto:" + source, source.left(1).to_upper() + source.substr(1), console.auto_shown(source),
+		var box: CheckBox = check(false, "auto:" + source, source.left(1).to_upper() + source.substr(1), console.auto_shown(source),
 			func(on: bool) -> void: console.set_auto_shown(source, on), 1)
 		box.disabled = not all_shown
 		SettingsWindow.row_of(box).set_enabled(all_shown)
-	check("echo_in_log", "Your own commands", console.echo_in_log, func(on: bool) -> void:
-		console.set_view_setting("echo_in_log", on))
+
+func fill_line_rules() -> void:
 	var rules: CommandEngine = engine.call() if engine.is_valid() else null
 	if rules != null:
 		var counts: PackedStringArray = []
@@ -112,19 +176,6 @@ func fill_log() -> void:
 		buttons.add_theme_constant_override("separation", HudStyle.GAP)
 		buttons.add_child(button("reload", "Reload rules", reload))
 		column.add_child(buttons)
-
-func fill_transcript() -> void:
-	if descriptions == null:
-		return
-	section("Transcript")
-	if full_screen.is_valid():
-		check("transcript_full", "Full screen transcript", full_screen.call(), set_full_screen)
-	check("descriptions", "Room descriptions", descriptions.shown, func(on: bool) -> void:
-		descriptions.set_descriptions_shown(on)
-		changed.emit())
-	check("show_boards", "Show boards & viewed texts", descriptions.show_boards, func(on: bool) -> void:
-		descriptions.set_boards_shown(on)
-		changed.emit())
 
 func fill_rules(rules: CommandEngine) -> void:
 	var table := LogRulesTable.new()
@@ -177,7 +228,7 @@ func choice(key: String, words: String, values: Array, names: Array, current: Va
 	controls[key] = picker
 	return picker
 
-func check(key: String, words: String, on: bool, toggled: Callable, indent: int = 0) -> CheckBox:
+func check(quick: bool, key: String, words: String, on: bool, toggled: Callable, indent: int = 0) -> CheckBox:
 	var box := CheckBox.new()
 	box.button_pressed = on
 	box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -185,6 +236,11 @@ func check(key: String, words: String, on: bool, toggled: Callable, indent: int 
 	box.toggled.connect(func(pressed: bool) -> void:
 		if not _filling:
 			toggled.call(pressed))
+	if quick:
+		box.text = words
+		quick_rows.add_child(box)
+		quick_controls[key] = box
+		return box
 	var made: SettingsWindow.Row = SettingsWindow.row(words, box)
 	if indent > 0:
 		var margin := MarginContainer.new()

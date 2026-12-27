@@ -56,8 +56,9 @@ no key labels and play has no tooltips except the creature and item cards.
 
 The **Log** shows recent lines flowing up over the command line; **Ctrl+L** switches between the Log and the transcript.
 Scrolling back splits the view: history above, live lines below; Escape joins them.
-The gear right of the command line opens the Log and Transcript settings; **Full screen transcript** there covers the
-screen with the transcript. A right click on a Log line offers to
+Click the gear beside the command line to switch **Full screen transcript**, room descriptions, boards and viewed texts,
+timestamps, or the Log’s own and automatic commands on or off. Choose **More settings…** for text size, backgrounds
+and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
 ## Moving
