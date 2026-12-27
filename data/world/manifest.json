@@ -52331,10 +52331,10 @@
     "godot engine": "4.7.2.stable.official.ed1daf0bf",
     "native/band_body.gdextension": "faa4a47ab6bad22c62af4ef0e546b2cd7e0ad266e26b77acae856cb688c347e7",
     "native/mumecore_godot.gdextension": "61cb5dd0f4af2628866d387ebc9d4e302591f98f06f9cbd7f76cf5d58f828d04",
-    "project.godot": "98a456e7183e2636ba9437b50a617a64301951573d8138d712ed0b98642cf21c",
-    "run.sh": "1d1b3dbb2836526ea566efebee06fbb652747c65da0b77f3b3d1b63ff557a4a7",
+    "project.godot": "88df6354146049e73e3b30d7e97ca422d20f816018206c71ad4ac63158c7ffa0",
+    "run.sh": "e150ac952142179e75fd95af59005accc7aca0adbc7f027a939f55daf450b0b2",
     "src/shared/core/compressed_file.gd": "53ec8dcbb26980d7b9bbf290ff06511b1c3a0c02f60c1adddd6510261f02d0d6",
-    "src/shared/core/fan_out.gd": "3f1c71603c4ff93b4128f2028956440b86decb074f8eb08c88f3942063c2d434",
+    "src/shared/core/fan_out.gd": "f2b8eb814b396aab19186963d11c07c5410037a4328c5819ec7a5b338507201a",
     "src/shared/core/grid.gd": "9e69728548e809e3bb281de10f9dc3f53c35b6f406a311ec17b656c8af015eda",
     "src/shared/map/bake_folder.gd": "9fb4f26f40d9f2c42f04f51e501964239b7d7dd843e664521526139feb0837dd",
     "src/shared/map/baked_file.gd": "4606b412ef4f1edd5b5fc48cc261bf86a403c7089e539d2e0337ba2950fd77bc",
@@ -52473,12 +52473,12 @@
     "godot engine": "4.7.2.stable.official.ed1daf0bf",
     "native/band_body.gdextension": "faa4a47ab6bad22c62af4ef0e546b2cd7e0ad266e26b77acae856cb688c347e7",
     "native/mumecore_godot.gdextension": "61cb5dd0f4af2628866d387ebc9d4e302591f98f06f9cbd7f76cf5d58f828d04",
-    "project.godot": "98a456e7183e2636ba9437b50a617a64301951573d8138d712ed0b98642cf21c",
-    "run.sh": "1d1b3dbb2836526ea566efebee06fbb652747c65da0b77f3b3d1b63ff557a4a7",
+    "project.godot": "88df6354146049e73e3b30d7e97ca422d20f816018206c71ad4ac63158c7ffa0",
+    "run.sh": "e150ac952142179e75fd95af59005accc7aca0adbc7f027a939f55daf450b0b2",
     "src/shared/core/atomic_file.gd": "20140360310d0b0ff1c9976944277ad9210a65442ef2a0c3c9ff127867aa87e6",
     "src/shared/core/build_clock.gd": "2b2ad1720bf0b72be7cd029161971d575c6e69a516ca48a988d810df3ccdfbf1",
     "src/shared/core/compressed_file.gd": "53ec8dcbb26980d7b9bbf290ff06511b1c3a0c02f60c1adddd6510261f02d0d6",
-    "src/shared/core/fan_out.gd": "3f1c71603c4ff93b4128f2028956440b86decb074f8eb08c88f3942063c2d434",
+    "src/shared/core/fan_out.gd": "f2b8eb814b396aab19186963d11c07c5410037a4328c5819ec7a5b338507201a",
     "src/shared/core/grid.gd": "9e69728548e809e3bb281de10f9dc3f53c35b6f406a311ec17b656c8af015eda",
     "src/shared/core/json_file.gd": "97ad64f95b61780c6cc848c34eec09bcc02ff185d68e9807a993387e0ab2279f",
     "src/shared/core/table_parts.gd": "6a6c697248156d592cf5d7c38c81e3d8f10a1bbe858254aedc27b957b0d8b5e3",
@@ -62260,12 +62260,12 @@
     "godot engine": "4.7.2.stable.official.ed1daf0bf",
     "native/band_body.gdextension": "faa4a47ab6bad22c62af4ef0e546b2cd7e0ad266e26b77acae856cb688c347e7",
     "native/mumecore_godot.gdextension": "61cb5dd0f4af2628866d387ebc9d4e302591f98f06f9cbd7f76cf5d58f828d04",
-    "project.godot": "98a456e7183e2636ba9437b50a617a64301951573d8138d712ed0b98642cf21c",
-    "run.sh": "1d1b3dbb2836526ea566efebee06fbb652747c65da0b77f3b3d1b63ff557a4a7",
+    "project.godot": "88df6354146049e73e3b30d7e97ca422d20f816018206c71ad4ac63158c7ffa0",
+    "run.sh": "e150ac952142179e75fd95af59005accc7aca0adbc7f027a939f55daf450b0b2",
     "src/shared/core/atomic_file.gd": "20140360310d0b0ff1c9976944277ad9210a65442ef2a0c3c9ff127867aa87e6",
     "src/shared/core/build_clock.gd": "2b2ad1720bf0b72be7cd029161971d575c6e69a516ca48a988d810df3ccdfbf1",
     "src/shared/core/compressed_file.gd": "53ec8dcbb26980d7b9bbf290ff06511b1c3a0c02f60c1adddd6510261f02d0d6",
-    "src/shared/core/fan_out.gd": "3f1c71603c4ff93b4128f2028956440b86decb074f8eb08c88f3942063c2d434",
+    "src/shared/core/fan_out.gd": "f2b8eb814b396aab19186963d11c07c5410037a4328c5819ec7a5b338507201a",
     "src/shared/core/graphics_words.gd": "6c7c63c65e6c4d95152d1d5a6042d9f11e8eb64c7e653f89f14e89d917418042",
     "src/shared/core/grid.gd": "9e69728548e809e3bb281de10f9dc3f53c35b6f406a311ec17b656c8af015eda",
     "src/shared/core/json_file.gd": "97ad64f95b61780c6cc848c34eec09bcc02ff185d68e9807a993387e0ab2279f",
@@ -62275,7 +62275,7 @@
     "src/shared/core/typed_read.gd": "0406f06d7252500f428fccde68cd04e08f467c5ad7527cdcb12436f632e7eb13",
     "src/shared/core/value_hash.gd": "cf0155cf7b41d33fd8b11c13e54a1ed2d2bcc8711a199c4e0cde824d492e8aed",
     "src/shared/core/vocab.gd": "88f98263de403fc7069afa2abc36ebdbba663127c16759d65487410bc4a1875c",
-    "src/shared/ground/room_ground_facts.gd": "bc67f4090913e6ed2be4c500f9ed0510e0e2ca7f1f229301e66ba17a79e44449",
+    "src/shared/ground/room_ground_facts.gd": "477aff75054cf3690c28020335fb61ee5c67ef827f7ab7b9bb54fb4b26c1b983",
     "src/shared/map/bake_folder.gd": "9fb4f26f40d9f2c42f04f51e501964239b7d7dd843e664521526139feb0837dd",
     "src/shared/map/baked_edges.gd": "4bf75f5addb1e46b7a9b3e0661331385b05607a67d7f95b25710dab872c2ccd2",
     "src/shared/map/baked_file.gd": "4606b412ef4f1edd5b5fc48cc261bf86a403c7089e539d2e0337ba2950fd77bc",
@@ -62360,14 +62360,14 @@
     "src/shared/map/world_pack.gd": "ae88294911608bbfbedc657bf02f405763ac2f489518f3be9917c5184f585602",
     "src/shared/map/world_rows.gd": "026adcf66d29d508a64ddc091990f766f146a3d15e79b09f243d10c8007d1c08",
     "src/shared/map/world_surface.gd": "33ae6950a7b3a0214342100db749af5d187917ed1461ab51dacd7008e36af845",
-    "src/shared/rooms/active_area.gd": "9f74d310827b215232dba2f719762ae6db1f0d1a4da337aa3f491918a5b450d4",
+    "src/shared/rooms/active_area.gd": "d266bc8bdb8961773a4d9710f3173d88cf1ba91a708b46914cf4beee71977e64",
     "src/shared/rooms/bridge_catalogue.gd": "c253cf6aa6923fa648ce71d1218228e711ecc2054209140655b23d6505c8c4a0",
     "src/shared/rooms/canopy_stand.gd": "1f93c35b55fde83f9b507ea29063bed928b7fc9db3745606028d4ccb1eca05bf",
     "src/shared/rooms/distance_dial.gd": "6de8cfe4805e29abae25f999e62477598c5c0094481340d42b3b61024eb741e3",
     "src/shared/rooms/dressing_keep_outs.gd": "82cde2bbdb8c4b1da06aec939d705c5eeb973de7c945dc0ba50fda4e3ad65121",
     "src/shared/rooms/dressing_plan.gd": "90baeebba5e7f52a653ae6f09b268140149c835c7b5d8886835b89add6dbc16e",
     "src/shared/rooms/dressing_rows.gd": "156a6e2de24e136ce399b569181635bbb91ec7839edc5b86f5193bfb53e0a2dd",
-    "src/shared/rooms/dressing_site.gd": "1deeb8e1e611a7fc914a8dd7cfe097e4b5f1370e7e85543a3fdda05217ab7c84",
+    "src/shared/rooms/dressing_site.gd": "395f0cdfba457e3f323f468889970ced265f9e99d065a1e90712c54aea5da9a1",
     "src/shared/rooms/dressing_store.gd": "a58789470b1015f82f5a62600221ca884de7bd9ed6cc9e88cd39f4c4a32631e7",
     "src/shared/rooms/feature_dressing.gd": "aaa194e8c8d12fc5098d8cf391dff23010ab2d61df7e21f23ccafb5477d31e2c",
     "src/shared/rooms/feature_layer.gd": "d1d013247e2d3801ade59086da5486af7aa631f1d396f0ff3ba67b3c4a4cc12a",
@@ -62460,11 +62460,6 @@
     "data/vocab/terrain_kinds.json": "07c6aeff1cc0660c8946177d18fd915f577aa48835137110630041ef3044bee2"
    },
    "reads": [
-    [
-     "f",
-     "data/floor_pictures_layout.json",
-     "8cedf878e7f3d484f888a7261e97a47af6f669fe119354eb9a5e71f79cf26784"
-    ],
     [
      "f",
      "data/render/floor_tiles.json",
@@ -62970,7 +62965,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data:data/house_kit/roof_walks.json": "9cfa02aa14a335c53936cd4c709daf6ffcbe0ce21c67ce7a19710e6acd918079"
  },
- "key": "17820584f35cc610ceee4b5da4f4beb83b83c5b23ed0bc740a5e8ec69ddb4369",
+ "key": "4316a0ef44d940680c18e1132bcb87a500dddb26b8b605f54745679ece20c777",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -63089,8 +63084,8 @@
    "sha256": "3bb285b5ba312d8e5ec6f6b8c71ba27b2344e9366f8b64477240669825dfc2b8"
   },
   "land_place.0.bin": {
-   "bytes": 94688733,
-   "sha256": "b7074bf566116fd6286f45edba932e13b429c6ba50bad274feb85829f832359a"
+   "bytes": 94689907,
+   "sha256": "78fe1f3fcb5cc397275e3d63b734acf8a9e7268f0ada0fd0bd898145290aeadb"
   },
   "land_place.1.bin": {
    "bytes": 2297089,
@@ -63205,8 +63200,8 @@
    "sha256": "8e8eacc8ba51d617584b5ec0de2d7b7d1c034399515dfdb9a05e2c2387f62266"
   },
   "room_tiles.bin": {
-   "bytes": 34887437,
-   "sha256": "2fe7a0beeb547b4f02fcaabc3cd804b6ce3d33e690adfc3977792deac8b997b2"
+   "bytes": 34835489,
+   "sha256": "8c1f55bc7fd1b9ce882670bc9ca16c1bec3de87c52c59758500d0b190577a8f4"
   },
   "rooms.json.gz": {
    "bytes": 13259066,

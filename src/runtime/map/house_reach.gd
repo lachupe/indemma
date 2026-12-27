@@ -4,6 +4,7 @@ extends RefCounted
 const PLACES := &"house_places"
 const HOUSES := &"house_sights"
 const ACROSS: float = 2.0
+const HOUSE_ICONS: Array[String] = ["house", "hut", "tower", "dark_tower", "chapel", SpaceSchema.LEGEND_DOOR]
 
 var catalogue: MapCatalogue
 var layout: MapLayout
@@ -157,6 +158,11 @@ static func house_place(map: MapCatalogue, space: StringName) -> bool:
 	var front := map.layout.front_way(space)
 	return Grid.SIDES.has(TypedRead.text(front, "dir")) and TypedRead.dict(map.layout.buildings, "keys").has(TypedRead.text(front, "to")) \
 			and not SpaceRead.members_of(map.layout, space).any(func(room: String) -> bool: return BakedRooms.sky(map, room) == BakedRooms.OPEN)
+
+
+static func in_house(map: MapCatalogue, room: String) -> bool:
+	return not TypedRead.text(TypedRead.dict(map.layout.buildings, "keys"), room).is_empty() \
+			or TypedRead.text(map.layout.space(map.layout.space_of(room)), "icon") in HOUSE_ICONS
 
 
 static func places(map: MapCatalogue) -> Dictionary:

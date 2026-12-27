@@ -40,16 +40,14 @@ const UNREAD_PATH: String = UnreadLines.PATH
 ## The most of them kept in memory.
 const UNREAD_KEPT: int = 50
 
-## How old a listing may be before opening the window asks for it again, in milliseconds.
 const STALE_MS: int = 5000
-const INVENTORY_POLL_MS: int = 10000
+const IDLE_PAUSE_MS: int = 300000
 ## How long after a drag's command the listings are asked for, so that several drags in a row
 ## are answered by one pair of listings.
 const REFRESH_DELAY_MS: int = 1200
 ## The least time between two requests for the same listing.
 const ASK_GAP_MS: int = 3000
-## After this long a refresh still waiting for a moment to speak is dropped.
-const GIVE_UP_MS: int = 30000
+const GIVE_UP_MS: int = 10000
 ## How long a pickup or drop waits for MUME's answer before another ground move may go (FIX.819): the answer, never a
 ## room listing, frees the Ground list.
 const GROUND_REPLY_MS: int = 5000
@@ -94,8 +92,10 @@ var _external_ground_pending: bool = false
 var _recovery_commands: Array[String] = []
 var _recovery_command: String = ""
 var _recovery_retry_ms: int = 0
+var _read_failures: int = 0
 var _recovery_result: String = ""
 var _carried_sought: bool = false
+var _opening_read: bool = false
 var _automatic_refresh_failed: bool = false
 var _read_command: String = ""
 var _room_key: String = ""
@@ -158,6 +158,8 @@ func _init() -> void:
 			model.revert()
 			refresh_if_open()
 		gift_settled(status, message)
+		if status == "observed":
+			_read_failures = 0
 		if status != "observed":
 			_queued_move.clear()
 		if status == "unknown" and _operation_mutates and operations.last_lines.size() > 0:
@@ -179,7 +181,7 @@ func _init() -> void:
 			_refresh_due_ms = 0
 			window.say(message + " Automatic refresh paused; reopen Inventory when the action finishes.", HudStyle.ink(null, &"warning"))
 		elif _operation_mutates:
-			schedule_recovery(message, _ground_operation, status in ["observed", "refused"])
+			schedule_recovery(message, _ground_operation)
 		elif status != "observed" and not _inspect_action and not _operation_echo and not _read_command.is_empty():
 			read_again(_read_command, message)
 		_read_command = ""
@@ -443,6 +445,9 @@ func is_open() -> bool:
 
 func open() -> void:
 	_automatic_refresh_failed = false
+	_read_failures = 0
+	if not confirmed_mode and char_items != null:
+		char_items.resume_carried()
 	# One dialog at a time (the user, 2026-10-16): the character sheet closes as the inventory opens.
 	if is_inside_tree():
 		for other: Node in get_tree().get_nodes_in_group(&"one_dialog"):
@@ -459,8 +464,10 @@ func open() -> void:
 	refresh_status()
 	ask_what_moved()
 	if confirmed_mode and not operations.active:
-		schedule_recovery("Inventory opened.")
+		schedule_recovery("Inventory opened.", false, true)
 		_recovery_retry_ms = 0
+		request_recovery()
+		return
 	request_fresh()
 
 ## Give mode for the figure `id` of the room (FEAT.58, the details dialog's Give): the window opens titled "Give to
@@ -838,15 +845,23 @@ func request_ground() -> bool:
 	read(room_query())
 	return true
 
-## Carried objects can change through gifts or theft, without any UI operation.
+func poll_visible(idle_ms: int) -> void:
+	if idle_ms >= IDLE_PAUSE_MS:
+		return
+	if _asked_inventory_ms < _asked_ground_ms:
+		if not request_inventory_poll():
+			request_ground()
+	elif not request_ground():
+		request_inventory_poll()
+
 func request_inventory_poll() -> bool:
 	if not window.visible or not _external_item_commands.is_empty() or _automatic_refresh_failed or not may_speak() or operations.active or not _recovery_commands.is_empty() or choosing_items():
 		return false
 	var now: int = Time.get_ticks_msec()
-	if now - maxi(model.inventory_ms, _asked_inventory_ms) < INVENTORY_POLL_MS:
+	if now - maxi(model.inventory_ms, _asked_inventory_ms) < STALE_MS or char_items.carried_asked() or char_items.carried_given_up():
 		return false
 	_asked_inventory_ms = now
-	return char_items.ask_carried()
+	return char_items.ask_carried(self)
 
 ## Sends one command a drag asked for. False, with the window saying why, when it cannot go.
 func perform(command: String, source: Dictionary = {}, target: Dictionary = {}) -> bool:
@@ -973,7 +988,7 @@ func request_fresh() -> bool:
 		asked = true
 		if confirmed_mode:
 			return true
-	if stale(model.inventory_ms, now) and may_ask(_asked_inventory_ms, now) and (char_items.carried_asked() or char_items.ask_carried()):
+	if stale(model.inventory_ms, now) and may_ask(_asked_inventory_ms, now) and (char_items.carried_asked() or char_items.ask_carried(self)):
 		_asked_inventory_ms = now
 		asked = true
 		if confirmed_mode:
@@ -1006,8 +1021,10 @@ func stale(listed_ms: int, now: int) -> bool:
 	return listed_ms < 0 or listed_ms < _last_command_ms or now - listed_ms > STALE_MS
 
 ## Reconciliation never replays the mutation and stops on the first failed query.
-func schedule_recovery(result: String = "", ground_operation: bool = false, _settled: bool = true) -> void:
+func schedule_recovery(result: String = "", ground_operation: bool = false, opening: bool = false) -> void:
+	_opening_read = opening
 	_recovery_result = result
+	_read_failures = 0
 	_carried_sought = false
 	_automatic_refresh_failed = false
 	if not window.visible:
@@ -1019,16 +1036,25 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, _set
 		_recovery_commands.append(room_query())
 	if _equipment_dirty or not model.equipment_known:
 		_recovery_commands.append("equipment")
-	_recovery_commands.append("inventory")
+	var now: int = Time.get_ticks_msec()
+	if not opening or _carried_cut or char_items.carried_wanted() or char_items.carried_given_up() or stale(model.inventory_ms, now):
+		_recovery_commands.append("inventory")
 	if not _relook.is_empty():
 		_recovery_commands.append("@containers")
-	if not ground_operation and result == "Inventory opened.":
+	if opening and (_ground_dirty or stale(_ground_ms, now)):
 		_recovery_commands.append(room_query())
 	_recovery_retry_ms = Time.get_ticks_msec() + (0 if ground_operation else REFRESH_DELAY_MS)
 	_refresh_due_ms = 0
 
 func read_again(command: String, why: String) -> void:
 	if not window.visible:
+		return
+	_read_failures += 1
+	if _read_failures >= 3:
+		_automatic_refresh_failed = true
+		_recovery_commands.clear()
+		_refresh_due_ms = 0
+		window.say("Refresh paused after three failed reads. Reopen Inventory to try again.", HudStyle.ink(null, &"warning"))
 		return
 	if _recovery_commands.is_empty() or _recovery_commands[0] != command:
 		_recovery_commands.push_front(command)
@@ -1061,11 +1087,17 @@ func recover_carried() -> bool:
 		_carried_sought = true
 		_asked_inventory_ms = Time.get_ticks_msec()
 		window.say("Refreshing state: inventory…")
-		char_items.want_carried()
-		return true
+		if not _opening_read or char_items.carried_wanted():
+			char_items.want_carried()
+			return true
+		char_items.resume_carried()
 	if char_items.carried_given_up():
-		_recovery_commands.pop_front()
+		_recovery_commands.clear()
+		_automatic_refresh_failed = true
 		window.say(char_items.carried_note(), HudStyle.ink(null, &"warning"))
+	elif _opening_read and not char_items.carried_asked() and not char_items.carried_wanted():
+		_recovery_retry_ms = Time.get_ticks_msec() + ASK_GAP_MS
+		return char_items.ask_carried(self)
 	return false
 
 func carried_listed() -> void:
@@ -1359,7 +1391,7 @@ func on_command_observed(event: Dictionary) -> void:
 	# arrives. An item line alone must not cause a refresh to overlap the command.
 	if not owned and _external_ground_pending and event.get("status") != "pending" and event.get("action") in ["get", "drop"]:
 		_external_ground_pending = false
-		schedule_recovery("Ground operation finished.", true, event.get("status") in ["observed", "refused"])
+		schedule_recovery("Ground operation finished.", true)
 
 func carried_asked_beside(command: String) -> bool:
 	return command == "inventory" and operations.command != "inventory" and char_items != null and char_items.carried_asked()
@@ -1454,8 +1486,6 @@ func process_frame_work(_delta: float) -> void:
 		operations.cancel("Session unavailable; remaining commands cancelled.")
 	elif operations.active and not _operation_mutates and ctx.session.gate.fight_in_room():
 		operations.cancel("Fighting: the window's refresh waits.")
-	var link: MumeLink = ctx.session.link
-	var attached: bool = link != null and link.is_open() and ctx.session.mume_upstream() == "connected"
 	if not window.visible or not _external_item_commands.is_empty():
 		return
 	if not operations.active and not _queued_move.is_empty():
@@ -1483,15 +1513,24 @@ func process_frame_work(_delta: float) -> void:
 		window.look_button.disabled = busy
 		refresh_status()
 		if _refresh_due_ms == 0:
-			if not request_ground():
-				request_inventory_poll()
-	if not operations.active and _refresh_due_ms > 0 and Time.get_ticks_msec() >= _refresh_due_ms:
-		var now: int = Time.get_ticks_msec()
-		request_fresh()
-		var waiting: bool = (stale(model.equipment_ms, now) and _asked_equipment_ms < _last_command_ms) \
-			or (stale(model.inventory_ms, now) and _asked_inventory_ms < _last_command_ms) or not _relook.is_empty()
-		if not waiting or (may_speak() and now - _last_command_ms > GIVE_UP_MS):
-			_refresh_due_ms = 0
+			poll_visible(IoQueue.idle_ms())
+		else:
+			refresh_scheduled(Time.get_ticks_msec())
+
+func refresh_scheduled(now: int) -> void:
+	if _refresh_due_ms == 0 or now < _refresh_due_ms:
+		return
+	var scheduled_ms: int = _refresh_due_ms - REFRESH_DELAY_MS
+	if now - scheduled_ms >= GIVE_UP_MS:
+		_refresh_due_ms = 0
+		return
+	if operations.active:
+		return
+	request_fresh()
+	var waiting: bool = ((_equipment_dirty or not model.equipment_known) and _asked_equipment_ms < _last_command_ms) \
+		or (stale(model.inventory_ms, now) and _asked_inventory_ms < _last_command_ms) or not _relook.is_empty()
+	if not waiting:
+		_refresh_due_ms = 0
 
 # -- Keys -----------------------------------------------------------------------------------------------
 

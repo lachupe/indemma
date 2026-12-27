@@ -169,7 +169,7 @@ func ask_save() -> void:
 		saver.add_filter("*.md", "Markdown guide")
 		saver.file_selected.connect(save_bundle)
 		add_child(saver)
-	WindowPlace.popup(saver, Vector2i(720, 520))
+	WindowPlace.popup(saver, Vector2i(720, 520), "SaveGuideDialog")
 
 func save_bundle(path: String) -> void:
 	var text: String = ClientDocs.bundle()
@@ -189,7 +189,7 @@ func ask_load() -> void:
 		loader.add_filter("*.md, *.txt", "AI reply or rule files")
 		loader.file_selected.connect(load_import_file)
 		add_child(loader)
-	WindowPlace.popup(loader, Vector2i(720, 520))
+	WindowPlace.popup(loader, Vector2i(720, 520), "LoadGuideDialog")
 
 func load_import_file(path: String) -> void:
 	var loaded: String = FileAccess.get_file_as_string(path)

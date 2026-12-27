@@ -26,13 +26,24 @@ func add(line: String, time: float, kind: String = "") -> void:
 	_times.append(time)
 	_kinds.append(kind)
 
-func set_last(line: String, time: float) -> bool:
+func set_last(line: String, time: float, kind: String = "") -> bool:
 	if size() <= 0:
 		return false
 	var last: int = _lines.size() - 1
 	_lines[last] = line
 	_times[last] = time
+	if not kind.is_empty():
+		_kinds[last] = kind
 	return true
+
+func set_at(number: int, line: String, time: float, kind: String) -> void:
+	var at: int = _head + number - dropped
+	_lines[at] = line
+	_times[at] = time
+	_kinds[at] = kind
+
+func kind_at(index: int) -> String:
+	return _kinds[_head + index]
 
 func size() -> int:
 	return _lines.size() - _head

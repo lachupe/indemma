@@ -60,7 +60,8 @@ static func warm_drawn() -> Array[Dictionary]:
 
 func draw_over() -> void:
 	no_depth_test = true
-	render_priority = 2
+	render_priority = SeeThroughOrder.WORD
+	outline_render_priority = SeeThroughOrder.WORD_OUTLINE
 
 func point_out(named: String, from: Node3D, fixed: String) -> void:
 	_way_named = named

@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # The wheel over a panel or a window stays there (FIX.23, the user's live test of 2026-10-03): a list scrolled to its
 # end, or one too short to scroll, handed the notch on to the camera behind it, which zoomed. Godot passes the wheel
 # through a control that stops the mouse unless the control takes it (mouse_force_pass_scroll_events), so the map's
-# camera asks whether the pointer stands over such a control (OrbitRig.pointer_over_panel()) before it zooms.
+# camera asks whether the pointer stands over such a control (WorldPointer.covered()) before it zooms.
 #
 # Checked here with the engine's own input path (Input.parse_input_event): over a window holding a list at its end, over a
 # list too short to scroll, over the rows of the room card's drawn list (RoomList) with no scroll, the camera keeps its

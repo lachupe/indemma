@@ -108,7 +108,8 @@ static func look_at_opacity(look: Material, opacity: float, veiled: bool) -> Mat
 	var plain := look as BaseMaterial3D
 	if plain == null:
 		return look
-	return MaterialLibrary.see_through(plain, opacity, false, veiled and plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+	return MaterialLibrary.see_through(plain, opacity,
+		SeeThroughOrder.FIGURE_COLOUR if veiled and plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED else 0)
 
 static func veiled_look(look: Material) -> Material:
 	var plain := look as BaseMaterial3D

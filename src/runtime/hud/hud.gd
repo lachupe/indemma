@@ -40,8 +40,10 @@ const STATUS_HEIGHT: float = StatusCorner.ROW
 const STATUS_GUTTER: float = StatusCorner.ROW_GAP
 const ORDER_GAP: float = 4.0
 const STRIP_GAP: float = 6.0
+const MESSAGE_LIFT: float = 0.075
 const SELECTED_GAP: float = 10.0
 const CORNER_SHARE: float = 0.22
+const CORNER_WINDOW_TALL: float = 440.0
 const SELECTED_LINE: float = 30.0
 const GAME_TIME_HEIGHT: float = 20.0
 const GAP_BELOW_MENU: float = 4.0
@@ -310,6 +312,7 @@ func _ready() -> void:
 	frame.with_xp = false
 	frame.tooltip_text = ""
 	group.view.changed.connect(queue_layout)
+	group.block_moved.connect(queue_layout)
 	frame.hold_effects(frame_effects)
 	frame_effects.minimum_size_changed.connect(func() -> void: layout())
 	effects.minimum_size_changed.connect(func() -> void: layout())
@@ -436,7 +439,7 @@ func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 	console.expand_toggled.connect(console_toggled)
 	console.input.focus_exited.connect(func() -> void: keep_keyboard.call_deferred())
 	transcript_ground.name = "TranscriptGround"
-	transcript_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	transcript_ground.mouse_filter = Control.MOUSE_FILTER_STOP
 	transcript_ground.visible = false
 	log_layer.add_child(transcript_ground)
 	log_layer.move_child(transcript_ground, 0)
@@ -744,6 +747,8 @@ func add_left_panel(panel: Control) -> void:
 func add_side_panel(panel: Control) -> void:
 	base.add_child(panel)
 	side.append(panel)
+	panel.set_meta(WindowFrame.ABOVE_BARS, true)
+	WindowFrame.adopt(panel, layout)
 	panel.visibility_changed.connect(func() -> void: layout())
 	if is_inside_tree():
 		layout.call_deferred()
@@ -915,7 +920,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	place_resize_grips(room_grips, info.get_rect(), false, info.visible)
 	place_resize_grips(log_grips, console.get_rect() if console != null else Rect2(), true, grip.visible)
 
-	var corner_width: float = clampf(size.x * CORNER_SHARE, 240.0, 420.0)
+	var corner_width: float = stats_width()
 	status_corner.size = size
 	status_corner.place_rows(Rect2(size.x - EDGE_PAD - corner_width, 0.0, corner_width, size.y - BOTTOM_INSET))
 	var menu_bottom: float = menu_back.get_rect().end.y + GAP_BELOW_MENU
@@ -923,12 +928,13 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	art_corner.visible = map_row.visible and info.art_thumb.visible
 	var row_size: Vector2 = map_row.get_combined_minimum_size()
 	var row_gap: float = MARGIN if row_size.y > 0.0 else 0.0
-	var stats_top: float = status_corner.minimap_floor() - (row_size.y + row_gap if map_row.visible else 0.0)
+	var clock_row: float = map_clock.get_combined_minimum_size().y + HudStyle.GAP_ROW if map_row.visible and map_clock.visible else 0.0
+	var stats_top: float = status_corner.minimap_floor() - (row_size.y + row_gap + clock_row if map_row.visible else 0.0)
 	var awareness_right: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if frame.visible else 0.0)
 	map_corner = minimap.corner_rect(size, menu_bottom, stats_top - MARGIN, awareness_right + REGION_GAP)
 	var default_map_side: float = Minimap.default_side(size.y)
 	map_row.size = row_size
-	map_row.position = Vector2(map_corner.end.x - row_size.x, map_corner.end.y + row_gap)
+	map_row.position = Vector2(map_corner.end.x - row_size.x, map_corner.end.y + clock_row + row_gap)
 	status_corner.place_upper(under_map() + MARGIN)
 	var notice_left: float = frame.get_rect().end.x + margin
 	highlight_notice.position = Vector2(notice_left, below_line(maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0)))
@@ -968,6 +974,9 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		var width: float = panel.get_combined_minimum_size().x
 		panel.position = Vector2(edge - width, side_top)
 		panel.size = Vector2(width, maxf(side_bottom - side_top, 120.0))
+		if WindowFrame.kept(panel):
+			WindowFrame.settle(panel, layout)
+			continue
 		edge -= width + margin
 
 	if map_large:
@@ -995,24 +1004,33 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		message_left = log_right + margin
 		message_width = maxf(message_right - message_left, 160.0)
 	messages.position = Vector2(message_left, message_top)
-	messages.size = Vector2(message_width, maxf(strip_top - margin - message_top, 40.0))
+	messages.size = Vector2(message_width, maxf(strip_top - margin - size.y * MESSAGE_LIFT - message_top, 40.0))
 
 	crosshair.centre_on(size * 0.5)
 	var top_band: float = maxf(frame.get_rect().end.y if frame.visible else EDGE_PAD,
 		map_corner.position.y + minf(map_corner.size.y, default_map_side))
 	var free_bottom: float = action_rest_top()
 	free_rect = Rect2(left_edge, top_band, size.x - margin - left_edge, maxf(free_bottom - margin - top_band, 40.0))
-	place_text_overlays(log_right, corner_width, corner_left, bars_top, awareness_right)
+	place_text_overlays(log_right, corner_left, bars_top, awareness_right)
 	grounds.refresh()
 	place_door_actions()
 	windows.place_all()
 	laid_out.emit()
 	FrameBudget.end(&"hud.layout")
 
+func stats_width() -> float:
+	return clampf(screen.x * CORNER_SHARE, 240.0, 420.0)
+
+func corner_region(least: Vector2) -> Rect2:
+	var area: Rect2 = window_area()
+	var ceiling: float = maxf(under_map() + MARGIN, area.position.y)
+	var extent := Vector2(maxf(stats_width(), least.x), clampf(area.end.y - ceiling, least.y, CORNER_WINDOW_TALL))
+	return Rect2(area.end - extent, extent)
+
 func place_clock() -> void:
 	map_clock.size = map_clock.get_combined_minimum_size()
 	if map_row.visible:
-		map_clock.position = map_corner.end - map_clock.size - Vector2.ONE * HudStyle.GAP_ROW
+		map_clock.position = Vector2(map_corner.end.x - EDGE_PAD - map_clock.size.x, map_corner.end.y + HudStyle.GAP_ROW)
 	else:
 		map_clock.position = Vector2(screen.x - EDGE_PAD - map_clock.size.x, top_strip.get_rect().end.y + HudStyle.GAP_ROW)
 
@@ -1038,21 +1056,9 @@ func place_top_strip(size: Vector2) -> void:
 	menu_back.size = backing.size
 	menu_back.add_theme_stylebox_override("panel", _menu_panel_empty if top_strip.status.visible else _menu_panel_pregame)
 
-func place_text_overlays(log_right: float, corner_width: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
+func place_text_overlays(log_right: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
 	var top_bar_end: float = top_strip.get_rect().end.y + EDGE_PAD
 	var pill_bottom: float = strip.position.y - MARGIN if strip.visible else bars_top - MARGIN
-	if is_instance_valid(comms_drawer) and comms_drawer.visible:
-		var drawer_w: float = clampf(corner_width, 320.0, 420.0)
-		var right_edge: float = screen.x - EDGE_PAD
-		var bottom_edge: float = status_corner.rest_top() - MARGIN
-		var top_floor: float = maxf(under_map() + MARGIN, top_bar_end)
-		var drawer_h: float = clampf(bottom_edge - top_floor, 180.0, 440.0)
-		WindowPlace.apply_class(comms_drawer, Vector2(drawer_w, drawer_h))
-		var fitted_comms: Vector2 = WindowPlace.fit_content(comms_drawer, drawer_h)
-		drawer_w = minf(drawer_w, maxf(fitted_comms.x, 320.0))
-		drawer_h = minf(drawer_h, maxf(fitted_comms.y, 180.0))
-		comms_drawer.position = Vector2(roundf(right_edge - drawer_w), roundf(bottom_edge - drawer_h))
-		comms_drawer.size = Vector2(roundf(drawer_w), roundf(drawer_h))
 	if is_instance_valid(track_pill) and track_pill.visible:
 		var pill_cap: float = minf(maxf(corner_left - log_right - 2.0 * MARGIN, 320.0), 620.0)
 		if track_pill.has_method("fit_width"):
@@ -1111,16 +1117,26 @@ func window_floor() -> float:
 		bottom = minf(bottom, status_corner.window_top())
 	return bottom
 
-func window_left() -> float:
+func keep_dialog(window: Window, key: String) -> void:
+	if WindowFrame.dialog_moved(window):
+		window_rects[key] = Rect2(Vector2(window.position), Vector2(window.size))
+		windows_resized.emit()
+
+func block_left(top: float = -INF, bottom: float = INF) -> float:
 	var left: float = room_panel_rect().end.x
 	for panel: Control in left_side:
 		if panel.is_visible_in_tree():
 			left = maxf(left, panel.get_rect().end.x)
-	if base.visible and frame.is_visible_in_tree():
+	if base.visible and frame.is_visible_in_tree() and top < frame.get_rect().end.y and bottom > frame.position.y:
 		left = maxf(left, frame.get_rect().end.x)
 	if console != null and log_layer.visible and console.is_visible_in_tree() and not transcript_covers_screen():
-		left = maxf(left, console.get_rect().end.x)
-	var members: Rect2 = group_rect()
+		if top < console.get_rect().end.y and bottom > console.position.y:
+			left = maxf(left, console.get_rect().end.x)
+	return left
+
+func window_left() -> float:
+	var left: float = block_left()
+	var members: Rect2 = group_band()
 	if members.has_area() and not group.view.across():
 		left = maxf(left, members.end.x)
 	return left
@@ -1136,6 +1152,9 @@ func group_rect() -> Rect2:
 		var at := Rect2(group.position + card.position, card.size)
 		union = at if not union.has_area() else union.merge(at)
 	return union
+
+func group_band() -> Rect2:
+	return group_rect() if group.at_home() else Rect2()
 
 func window_area(_wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	return sheet_region(Vector2(screen.x, window_floor()), window_left(), window_top(over_roster))
@@ -1154,7 +1173,7 @@ func window_top(over_roster: bool = false) -> float:
 	var top: float = maxf(MARGIN, menu_back.get_rect().end.y + GAP_BELOW_MENU)
 	if WindowPlace.top_band() > 0.0:
 		top = maxf(top, WindowPlace.top_band() + MARGIN)
-	var members: Rect2 = group_rect()
+	var members: Rect2 = group_band()
 	if members.has_area() and group.view.across() and not over_roster:
 		top = maxf(top, members.end.y + MARGIN)
 	return top
@@ -1166,13 +1185,13 @@ func loading_slot() -> Rect2:
 	var top_y: float = top_strip.get_rect().end.y + GAP_BELOW_MENU if top_strip.status.visible else MARGIN
 	var left: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if base.visible and frame.is_visible_in_tree() else 0.0) + MARGIN
 	var right: float = (shown_map().position.x if shown_map().has_area() and not map_large else screen.x) - MARGIN
-	var members: Rect2 = group_rect()
+	var members: Rect2 = group_band()
 	if members.has_area() and not group.view.across():
 		left = maxf(left, members.end.x + MARGIN)
 	return Rect2(left, top_y, maxf(right - left, 0.0), 0.0)
 
 func roster_across() -> bool:
-	return group_rect().has_area() and group.view.across()
+	return group_band().has_area() and group.view.across()
 
 func shown_map() -> Rect2:
 	return map_corner if minimap.visible and top.visible else Rect2()
