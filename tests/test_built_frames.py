@@ -100,6 +100,13 @@ class EdgeWords(unittest.TestCase):
         self.assertEqual(bl.edge_named(text, "north")[0], "run")
         self.assertEqual(bl.edge_named(text, "south")[0], "wood_rail")
 
+    def test_a_platforms_name_says_what_it_is_made_of(self):
+        facts = bl.edge_facts(bl.PLAIN_FACTS, None, "", {"name": "Wooden Platform", "text": ""})
+        self.assertEqual(facts.get("crest"), "wood_rail")
+
+    def test_an_edge_seen_in_the_distance_names_no_side(self):
+        self.assertIsNone(bl.edge_named("Battlements can be seen in the distance.", "north")[0])
+
     def test_a_view_to_the_wilderness_names_no_side(self):
         text = "There is an iron fence, with a view of the eastern wilderness."
         self.assertEqual(bl.edge_named(text, "west")[0], "iron")

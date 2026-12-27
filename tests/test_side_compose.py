@@ -5,6 +5,7 @@
 import random
 import types
 import unittest
+from unittest import mock
 from collections import Counter
 
 from bake.coarse_plan import coarse_bodies as cb
@@ -583,6 +584,26 @@ class RoofRooms(unittest.TestCase):
 
     def test_a_built_place_keeps_its_course_on_a_roof(self):
         self.assertTrue(all(rec.get("blocker") in sc.BUILT for rec in self.upper(text="You are standing in a walled garden.")))
+
+    def test_a_course_dressed_with_grass_does_not_stand_on_an_upper_floor(self):
+        with mock.patch.object(sc, "PLACE_KINDS", ("field_fence",)):
+            upper = self.upper(text="You are standing in a muddy farmyard.")
+            ground = self.upper(text="You are standing in a muddy farmyard.", under=False)
+        self.assertEqual({rec.get("blocker") for rec in upper}, {"kit_wall"})
+        self.assertEqual({rec.get("blocker") for rec in ground}, {"field_fence"})
+
+    def test_what_is_seen_elsewhere_is_not_this_rooms_edge(self):
+        for text in ("Below you, the city lies quietly, with the ruined western part and the rebuilt eastern part.",
+                     "To the far south small fences surrounding cultivated fields can be spotted."):
+            self.assertEqual({rec.get("blocker") for rec in self.upper(text=text)}, {"kit_wall"}, text)
+
+    def test_what_runs_far_from_here_still_stands_here(self):
+        recs = self.upper(text="A hedge stretches far to the north.")
+        self.assertEqual(recs[0].get("blocker"), "hedgerow")
+
+    def test_a_place_takes_no_course_from_what_is_seen_elsewhere(self):
+        rooms = {"yard": room(0, 0, text="You are standing in a muddy farmyard. A ruined wall can be seen in the distance.")}
+        self.assertEqual(sc.place_courses(rooms)["yard"][1], "place")
 
 
 class BuiltPlaces(unittest.TestCase):
