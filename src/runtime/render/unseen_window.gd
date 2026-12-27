@@ -19,15 +19,6 @@ extends Node
 # is held; HELD_FRAMES held frames in a row that together took HELD_SPAN_USEC (POINTER_SPAN_USEC while the pointer is in
 # the window) tell a window that is not seen, from a window that had the keyboard once and has it no more. A few
 # shader-compile hitches in a visible window are shorter than that.
-#
-# The rule. Then the game stops drawing (render_loop_enabled off: nothing is presented, so nothing waits on the
-# display) and the loop goes on in low-processor mode: every frame's process, the link's among them, at the frame cap
-# (Engine.max_fps) or, with none, one low-processor sleep a frame (~145 a second), never a second a frame. It draws
-# again at once on the keyboard coming back, the pointer entering the window, a key or a click, or a probe:
-# PROBE_FIRST_USEC after stopping it draws PROBE_FRAMES frames and goes back to drawing if none was held; each probe
-# held again doubles the wait, up to PROBE_MAX_USEC, so a window hidden for long pays one held present a minute. A
-# window with the keyboard is never stopped; vsync, the swapchain and the window's size are never touched, so drawing
-# again needs no new swapchain and shows no resize. What was set before stopping is put back.
 
 ## A frame's drawing this long is a present held by the display, not a slow frame.
 const STALL_USEC: int = 500_000
@@ -36,8 +27,7 @@ const HELD_FRAMES: int = 3
 const HELD_SPAN_USEC: int = 3_000_000
 ## The time they must take with the pointer in the window (it is likelier in sight).
 const POINTER_SPAN_USEC: int = 10_000_000
-## A probe's frames: the first after a pause often goes through at once and the hold shows on the next.
-const PROBE_FRAMES: int = 3
+const PROBE_FRAMES: int = 12
 const PROBE_FIRST_USEC: int = 1_000_000
 const PROBE_MAX_USEC: int = 60_000_000
 const DIM_FPS: int = GraphicsSettings.DIM_DEFAULT
@@ -213,7 +203,6 @@ func _probe() -> void:
 	state = State.PROBING
 	_probe_left = PROBE_FRAMES
 	_reset_held()
-	# In low-processor mode the engine draws only what changed: a probe has to draw.
 	OS.low_processor_usage_mode = _low_processor_before
 	RenderingServer.render_loop_enabled = true
 
