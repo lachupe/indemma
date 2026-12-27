@@ -45,6 +45,7 @@ from bake.side_pieces import side_houses as sh, side_miniature
 from bake.side_pieces.hold_proofs import OPEN_HELD
 from bake.water import fall_cliff as fc
 from bake.rooms import drawn_sides
+from bake.room_rules.room_facts import words as word_lists
 from bake.shared import words
 from bake.side_pieces.side_open import UNSTATED, plate_pair, plate_rooms, roof_side, unstated
 
@@ -139,7 +140,7 @@ WORD_KINDS = [
     ("cliff_face", r"cliffs?|precipices?|escarpments?|sheer"),
     ("rockfall", r"landslides?|rockfalls?|rock ?slides?|fallen rocks?|avalanche"),
     ("scree", r"scree|loose stones?|shingle"),
-    ("ice", r"glaciers?|icy|ice|frozen"),
+    ("ice", None),
     ("snow", r"snow\w*|snowdrifts?"),
     ("crag", r"crags?|tors?|outcrops?|pinnacles?"),
     ("boulder_field", r"boulders?"),
@@ -157,7 +158,7 @@ WORD_KINDS = [
     ("dune", r"dunes?"),
     ("gully", r"gullys?|gullies|" + HOLLOW_GROUND),
 ]
-WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in WORD_KINDS]
+WORD_RES = [(k, re.compile(r"\b(%s)\b" % rx) if rx else None) for k, rx in WORD_KINDS]
 ORNAMENTS = [("keystone", r"keystones?"), ("sign", r"signs?|signboards?"), ("lantern", r"lanterns?|lamps?"), ("skulls", r"skulls?"),
              ("carving", r"carv\w+|carved")]
 ORNAMENT_RES = [(k, re.compile(r"\b(%s)\b" % rx)) for k, rx in ORNAMENTS]
@@ -338,9 +339,21 @@ def faces_of(world, e):
     return out
 
 
+def ice_said(text, here=False):
+    """Whether a sentence of `text` puts ice where it says: not denied, not seen from afar, not the past's; with `here`, on the room's own
+    ground, rock or walls."""
+    there, away, ground = (word_lists.rx("ice." + name) for name in ("THERE", "AWAY", "HERE"))
+    for said in re.split(r"(?<=[.!?])\s+", " ".join(text.lower().split())):
+        if away.search(said) or (here and not ground.search(said)):
+            continue
+        if any(not word_lists.denied(said, m.start(), m.end()) for m in there.finditer(said)):
+            return True
+    return False
+
+
 def words_of(world, e):
     """({kind: weight} of the words, the sentences). Side sentences of either face count strong, the descriptions weak; built kinds only from
-    the side sentences (D4)."""
+    the side sentences (D4), ice from a description only where it is the room's own."""
     side_text, whole = [], []
     for _, room, side in faces_of(world, e):
         side_text.append(sentences_for(room, side))
@@ -349,7 +362,12 @@ def words_of(world, e):
     side_text, whole = " ".join(side_text).strip(), " ".join(whole)
     found = {}
     for i, (kind, rx) in enumerate(WORD_RES):
-        if rx.search(side_text):
+        if kind == "ice":
+            if ice_said(side_text):
+                found[kind] = 8.0 - 0.1 * i
+            elif ice_said(whole, here=True):
+                found[kind] = 2.0 - 0.01 * i
+        elif rx.search(side_text):
             found[kind] = 8.0 - 0.1 * i
         elif kind not in BUILT and rx.search(whole):
             found[kind] = 2.0 - 0.01 * i
