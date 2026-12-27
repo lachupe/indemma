@@ -40,7 +40,7 @@ static func over_town(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 			if asked.has(room):
 				continue
 			asked[room] = true
-			if layout.realised(room) or layout.deathtrap(room) \
+			if layout.realised(room) or layout.undrawn(room) \
 					or SkyRule.on(catalogue, overlay, layout).sky(room) == SkyRule.UNDERGROUND:
 				continue
 			if not town_under(catalogue, overlay, layout, room).is_empty():
@@ -48,7 +48,7 @@ static func over_town(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 			for foot: String in catalogue.room_table.leads(room, "down"):
 				if layout.frame_of(foot) != frame or layout.storey_of(foot) != storey - 1:
 					continue
-				if layout.realised(foot) or layout.deathtrap(foot) or SkyRule.on(catalogue, overlay, layout).sky(foot) == SkyRule.UNDERGROUND:
+				if layout.realised(foot) or layout.undrawn(foot) or SkyRule.on(catalogue, overlay, layout).sky(foot) == SkyRule.UNDERGROUND:
 					continue
 				if room in catalogue.room_table.leads(foot, "up") and not town_under(catalogue, overlay, layout, foot, 0).is_empty():
 					return true
@@ -127,7 +127,7 @@ static func bank_rooms(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 			if asked.has(room):
 				continue
 			asked[room] = true
-			if layout.realised(room) or layout.deathtrap(room) or not layout.terrain_of(room) in water \
+			if layout.realised(room) or layout.undrawn(room) or not layout.terrain_of(room) in water \
 					or SkyRule.on(catalogue, overlay, layout).sky(room) != SkyRule.OPEN:
 				continue
 			if not banks_of(catalogue, overlay, layout, room).is_empty():
@@ -139,7 +139,7 @@ static func banks_of(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLa
 	var own: Rect2 = layout.rect_of(id).grow(BANK_TOUCH)
 	var reach: float = maxf(own.size.x, own.size.y) * 0.5
 	for other: String in RectIndex.near_point(layout, own.get_center(), reach, layout.frame_of(id), layout.storey_of(id) + 1):
-		if layout.realised(other) or layout.deathtrap(other) or not own.intersects(layout.rect_of(other)):
+		if layout.realised(other) or layout.undrawn(other) or not own.intersects(layout.rect_of(other)):
 			continue
 		if SkyRule.on(catalogue, overlay, layout).sky(other) == SkyRule.OPEN:
 			found.append(other)

@@ -6,7 +6,7 @@ static func leads_outdoors(catalogue: MapCatalogue, id: String, direction: Strin
 		return false
 	var here: StringName = catalogue.layout.frame_of(id)
 	for far: String in catalogue.known_targets(id, direction):
-		if catalogue.room_table.has(far) and catalogue.layout.frame_of(far) != here and not BakedRooms.deathtrap(catalogue, far) \
+		if catalogue.room_table.has(far) and catalogue.layout.frame_of(far) != here and not catalogue.layout.undrawn(far) \
 				and BakedRooms.look_sky(catalogue, far) == BakedRooms.OPEN and catalogue.field(far, "terrain", "") != "UNDERWATER":
 			return true
 	return false
@@ -25,7 +25,7 @@ static func sky_would_show_behind(catalogue: MapCatalogue, id: String) -> bool:
 
 static func stands_beside(catalogue: MapCatalogue, id: String, direction: String, far: String) -> bool:
 	var layout: MapLayout = catalogue.layout
-	if layout.frame_of(far) != layout.frame_of(id) or not catalogue.drawn(far) or BakedRooms.deathtrap(catalogue, far):
+	if layout.frame_of(far) != layout.frame_of(id) or not catalogue.drawn(far):
 		return false
 	var side: int = Grid.SIDES.find(direction)
 	return side < 0 or (layout.beside(id, side).has(far) and absf(layout.ground.floor_gap(far, id)) < Grid.LEVEL_HEIGHT)

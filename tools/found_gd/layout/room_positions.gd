@@ -282,7 +282,7 @@ static func place_detached(layout: MapLayout) -> void:
 				continue
 		elif step == Grid.OFFSETS[side]:
 			continue
-		if layout.places.moved.has(target) or layout.kept(target) or layout.deathtrap(target) or layout.deathtrap(anchor):
+		if layout.places.moved.has(target) or layout.kept(target) or layout.undrawn(target) or layout.undrawn(anchor):
 			continue
 		var wanted: Array[Vector3i] = belongs_at(layout, anchor, direction, target)
 		if wanted.is_empty():
@@ -386,7 +386,7 @@ static func treetop_words(layout: MapLayout, room: String, words: RegEx) -> bool
 	return words.search(text) != null
 
 static func only_way_anchor(layout: MapLayout, room: String) -> String:
-	if layout.frame_of(room) != MapLayout.WORLD or layout.places.moved.has(room) or layout.kept(room) or layout.deathtrap(room):
+	if layout.frame_of(room) != MapLayout.WORLD or layout.places.moved.has(room) or layout.kept(room) or layout.undrawn(room):
 		return ""
 	var exits: Dictionary = layout.room_table.exits(room)
 	var anchor: String = ""
@@ -404,7 +404,7 @@ static func only_way_anchor(layout: MapLayout, room: String) -> String:
 			if not anchor.is_empty() and anchor != target:
 				return ""
 			anchor = target
-	if anchor.is_empty() or ways != 1 or layout.frame_of(anchor) != MapLayout.WORLD or layout.deathtrap(anchor):
+	if anchor.is_empty() or ways != 1 or layout.frame_of(anchor) != MapLayout.WORLD or layout.undrawn(anchor):
 		return ""
 	layout.build_incoming()
 	for other: Variant in layout.frames.incoming.get(room, []):
@@ -498,7 +498,7 @@ static func detached_group(layout: MapLayout, start: String, anchor: String, mos
 			if seen.has(other) or layout.frame_of(other) != MapLayout.WORLD:
 				continue
 			seen[other] = true
-			if layout.deathtrap(other):
+			if layout.undrawn(other):
 				continue
 			group.append(other)
 			if group.size() > most:
@@ -551,7 +551,7 @@ static func stored_detached_holds(layout: MapLayout, stored: Array) -> bool:
 		seen[room] = true
 		cells[move[1]] = true
 		if layout.frame_of(room) != MapLayout.WORLD or layout.frame_of(anchor) != MapLayout.WORLD or layout.places.moved.has(room) \
-				or layout.kept(room) or layout.deathtrap(room) or layout.cell_of(room) != why["from"]:
+				or layout.kept(room) or layout.undrawn(room) or layout.cell_of(room) != why["from"]:
 			return false
 	return true
 

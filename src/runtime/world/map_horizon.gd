@@ -231,7 +231,7 @@ func level_rooms(catalogue: MapCatalogue, in_frame: StringName, in_level: int) -
 static func space_rooms(layout: MapLayout, in_frame: StringName, in_level: int) -> PackedStringArray:
 	var found: PackedStringArray = []
 	for id: String in SpaceRead.members_at(layout, in_frame, in_level):
-		if not layout.deathtrap(id):
+		if not layout.undrawn(id):
 			found.append(id)
 	return found
 
@@ -771,7 +771,7 @@ static func level_rooms_of(catalogue: MapCatalogue) -> Dictionary[int, PackedStr
 	var layout: MapLayout = catalogue.layout
 	var sorted: Dictionary[int, Array] = {}
 	for candidate: String in catalogue.room_table.ids():
-		if layout.frame_of(candidate) != MapLayout.WORLD or layout.deathtrap(candidate):
+		if layout.frame_of(candidate) != MapLayout.WORLD or layout.undrawn(candidate):
 			continue
 		if layout.storey_in_space(candidate) != 0:
 			continue
