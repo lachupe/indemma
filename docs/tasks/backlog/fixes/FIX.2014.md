@@ -13,10 +13,10 @@ deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "9cb87fd61934", "verdict": "land", "check": ["containers_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-70.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-nobake-1227h@4cd4c055ae9c3b669374d89ec89c1d098127381b"
+branch: "fix/bugfixing-nobake-1227h@6d73d7253d"
 worktree: "mume3d-bf-2035"
-stage_note: "Reviewed (70: land); waits for a gate with the next no-bake fixes."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/bugfixing-nobake-1227h@4cd4c055ae9c3b669374d89ec89c1d098127381b", "started": "2026-12-27T11:17:04Z"}
+stage_note: "Joint no-bake branch, landing gate PASSED at this commit on the rented machine; handed to the coordinator for 0.5.0."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/bugfixing-nobake-1227h@6d73d7253d", "started": "2026-12-27T19:35:53Z"}
 ---
 
 # FIX.2014 — A container may be placed in the ends of a long prop: container_view.gd reads its radius and not its length
