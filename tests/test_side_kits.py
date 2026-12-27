@@ -1168,10 +1168,10 @@ class DoorwayBesideItsCourse(unittest.TestCase):
             edges[at].update({k: dict(edges[at][k], built=False) for k in ("kit_a", "kit_b") if k in edges[at]})
         composed, result = laid(rooms, edges, ground_of(fn))
         ps = result["pieces"][edge_of]
-        doors, walls = [p for p in ps if p.role == "kit_door"], [p for p in ps if p.role == sk.KIT]
-        self.assertEqual(len(doors), 1)
+        (door, *cover), walls = [p for p in ps if p.role == "kit_door"], [p for p in ps if p.role == sk.KIT]
+        for p in cover:
+            self.assertTrue(p.z + p.h <= door.z + 1e-3 or p.z >= door.z + door.h - sk.TIER_SINK - 1e-3, "the wall stands in the doorway")
         self.assertTrue(walls)
-        door = doors[0]
         _, shift = sk.fit_of(composed["sides"][edge_of], edge_of, door.mesh[4:])
         self.result, self.laid = result, (composed, result)
         return door, walls, shift

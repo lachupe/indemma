@@ -498,15 +498,10 @@ class WayAcrossALine(unittest.TestCase):
     def open_beside(self, ps):
         door, cover = self.door_and_cover(ps)
         walls = [p for p in ps if p.role == sk.KIT]
-        spans = sorted((p.z, p.z + p.h) for p in [door, *cover])
-        reach = min(p.z for p in walls)
-        gaps = []
-        for foot, top in spans:
-            if foot > reach + sk.SEAM_STEP:
-                gaps.append((round(reach, 2), round(foot, 2)))
-            reach = max(reach, top)
-        crown = min(max(p.z + p.h for p in walls if p.u < CELL / 2), max(p.z + p.h for p in walls if p.u > CELL / 2))
-        return gaps + ([(round(reach, 2), round(crown, 2))] if crown > reach + sk.SEAM_STEP else [])
+        beside = [[p for p in walls if p.u < CELL / 2], [p for p in walls if p.u > CELL / 2]]
+        stands = lambda course, z: any(p.z <= z <= p.z + p.h for p in course)
+        heights = np.arange(min(p.z for p in walls), max(p.z + p.h for p in walls), 0.05)
+        return [round(float(z), 2) for z in heights if all(stands(c, z) for c in beside) and not stands([door, *cover], z)]
 
     def cases(self):
         low = self.LOW
@@ -532,6 +527,12 @@ class WayAcrossALine(unittest.TestCase):
 
     def test_the_wall_is_whole_round_a_doorway_no_relief_is_known_for(self):
         self.assertEqual(self.open_beside(self.pieces({"h0r1": -self.LOW}, None)), [])
+
+    def test_a_room_that_does_not_climb_to_its_outer_side_leaves_the_wall_as_it_stands(self):
+        rec = {"walk": {"height": 0.001, "joined": False}}
+        self.assertEqual(sk.with_crossing(rec, [0.0, 5.0, 0.0]), ([0.0, 5.0, 0.0], False))
+        self.assertEqual(sk.with_crossing(rec, [-4.6, -4.6, -4.6]), ([0.001, -4.6, -4.6], True))
+        self.assertEqual(sk.with_crossing({"walk": {"height": 0.001, "joined": True}}, [-4.6, -4.6, -4.6]), ([-4.6, -4.6, -4.6], False))
 
     def test_two_reliefs_that_do_not_meet_give_no_height(self):
         floors = {"h0r1": -self.LOW}
@@ -872,11 +873,11 @@ class KitWalls(unittest.TestCase):
             reach = max(reach, top) if foot <= reach else reach
         self.assertGreaterEqual(reach, 9.0, feet)
 
-    def test_a_side_left_open_under_a_one_way_exit_above_is_printed_as_known_open(self):
+    def test_the_wall_is_closed_under_a_one_way_exit_above(self):
         table, facts = self.below_a_higher_room(door={})
         framed = laid(table, facts)
         self.assertEqual(self.t12(framed), [])
-        self.assertIn("h0r0 west", self.report(table, framed))
+        self.assertNotIn("h0r0 west", self.report(table, framed))
 
     def test_a_side_below_a_secret_door_is_left_whole_and_not_named(self):
         from bake.side_pieces import foot_course

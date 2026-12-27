@@ -972,9 +972,8 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     through = closing_slot(rec, g, list(gaps) + list(ceded))
     for i, (u, slot, along) in enumerate(slots + through):
         across_way = i == len(slots)
-        floors = ground_sides(g, ground, u, SEGMENT / 2.0, faces)
-        lows = with_crossing(rec, floors)
-        slab = on_slab(lows, faces) or lows[0] > floors[0]
+        lows, climbs = with_crossing(rec, ground_sides(g, ground, u, SEGMENT / 2.0, faces))
+        slab = on_slab(lows, faces) or climbs
         chosen, no_air = [], across_way or walled_up(rec, u, g.L) or None
         for k, face in enumerate(("a", "b")):
             if faces[face].get("rock_behind"):
@@ -1098,7 +1097,9 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed, faces=None):
 
 def with_crossing(rec, lows):
     walk = rec.get("walk")
-    return lows if not walk or walk["joined"] else [max(lows[0], walk["height"]), *lows[1:]]
+    if not walk or walk["joined"] or walk["height"] <= max(lows[0] + sstand.FLOOR_AGREE, lows[1] - sstand.FLOOR_AGREE):
+        return lows, False
+    return [walk["height"], *lows[1:]], True
 
 
 def closing_slot(rec, g, gaps):
