@@ -10,11 +10,12 @@ verification: {"test": "last_teller_smoke: the old starter rule and #var tell ar
 topic_plan: "self"
 fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/client_bindings_smoke.gd"
-implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
 stage: "in-progress"
 branch: "feat/tell-names-1227"
 worktree: "mume3d-tell-names"
 assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-tell-names", "branch": "feat/tell-names-1227", "started": "2026-12-27T12:06:42Z"}
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+review: {"reviewer": "reviewer-1227", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "b30a82178790", "verdict": "land", "check": ["last_teller_smoke", "client_bindings_smoke"], "source": "<storage>/log-blank-lines-1227/review-tell-names.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35"}
 ---
 
 # FIX.2056 — Every tell prints that the tell variable is read-only: the old starter rule still sets it
@@ -49,3 +50,14 @@ Fact and owner: `comm.tellers`; `CommandEngine.read_only` (src/runtime/hud/comma
 ## Handoff / resume
 
 Next action: Sonnet worker in worktree mume3d-tell-names, branch feat/tell-names-1227, before FEAT.822.
+
+## Independent review 2026-12-27 · b30a82178790 · reviewer-1227
+
+- reviewer: reviewer-1227
+- model: claude-sonnet-5-5
+- day: 2026-12-27
+- sha: b30a82178790
+- verdict: land
+- check: last_teller_smoke, client_bindings_smoke
+- source: <storage>/log-blank-lines-1227/review-tell-names.md
+- recorded_by: 1cb99d09-4418-5005-b37b-87790bdf2f35
