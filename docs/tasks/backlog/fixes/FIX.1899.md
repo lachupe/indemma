@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tools/room_mobs.gd` excludes player-character lines of the form `Name the <race>` when absent from `data/mobs/mobs.json`, while keeping genuine titled mobs (such as `X the shaman`) and database mobs.
+- `data/mobs/room_mobs.json` contains no player characters removed by that rule (rebuilt by the fixed rule/tool, not a hardcoded name list).
+- A focused regression test fails before the fix and passes after it, proving player lines are excluded and genuine titled mobs remain.
 
 ## Validation
 
