@@ -86,3 +86,7 @@ Measuring built at e8e1ce5f5f (bake/people_floor.py, tests/test_people_floor.py,
 - check: bridge_deck_crowd_smoke, crowd_smoke
 - source: storage/topics/crowd-review-1224/review-768-cure.md
 - recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
+
+## Note 2026-12-27
+
+Exceptions, 12-27: 6964 (measured floor only 2.5) and 16294 (road point 0.18 outside its floor) keep the old circle; in 6964 some people still stand on or against the rock.
