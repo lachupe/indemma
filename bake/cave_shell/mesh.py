@@ -1929,7 +1929,8 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     coarse cell with any point of rock out to where the cap ends (`M` under EDGE_OUT) or of the rim `rim` (points, triangles; FIX.1932: without
     these it stopped short of them, and a cut there looked into nothing). The rim leans out over the hollow past the floor's edge. A coarse
     corner more than BED_PAST past the cap's end is drawn back to there (onto_line()), as the cap's are: kept where the grid has it, the bed
-    stood out in steps over the void. It stays where drawing it back would bare the rim (drawn_back())."""
+    stood out in steps over the void. It stays where drawing it back would bare the rim (drawn_back()). Over a built room the cave passes over
+    it keeps to that room's ceiling (over_passed()), one cell of the grid further than the rest of the rock: its own cells are two wide."""
     jx, ix = (np.unique(np.append(np.arange(0, n, 2), n - 1)) for n in CF.shape)
     at = np.ix_(jx, ix)
     rock = (CF > 0.0) & (M < EDGE_OUT)
@@ -1947,7 +1948,12 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     for _ in range(2):
         p = np.pad(low, 1, mode="edge")
         low = np.minimum.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
-    v, tri = grid_mesh(CX[at], CY[at], low[at] - BED_UNDER, ~built[at], True, need)
+    low = low - BED_UNDER
+    if f.passed:
+        p = np.pad(over_passed(f, CX, CY), 1, mode="edge")
+        foot = np.maximum.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
+        low = np.maximum(low, np.minimum(foot, floor - BED_UNDER))
+    v, tri = grid_mesh(CX[at], CY[at], low[at], ~built[at], True, need)
     px, py = v[:, 0].copy(), -v[:, 2]
     end = EDGE_OUT + BED_PAST
     past = rock_edge(f, px, py) > end
