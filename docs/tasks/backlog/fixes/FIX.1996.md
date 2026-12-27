@@ -15,36 +15,21 @@ deep_check: "Compile both land variants across renderer paths and verify the sam
 # FIX.1996 — Keep terrain shader loop counts independent of player elevation
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user requested a shader review on 2026-12-27 and said “When some big findings happen - don't hesitate, build, land”. Keep the accepted land appearance and instruction limit (ADR 0553). The shader owns loop bounds. GroundCover owns the height used for snow. No change to world data.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The same inputs to land and land_lit give identical material, road, zone, light and weather loop bounds at, above and below the origin. A storey down must still evaluate both road candidates.
+- Preserve dynamic bounds where required for compiler size. Mobile must stay within 6000 instructions and Compatibility must still compile.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare actual preprocessed bounds with signed elevations, tests/test_land_shader.py and tools/land_shader_size.py --gate. Include shader compile checks in the landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+At 7f21d64c93 ground_cover.gd publishes the signed height from the current cell relative to the window origin plus the floor offset. At -4.6 m the old KEEP_LOOP yields -4. This shortens 13 loops even though their sample counts have no relation to player height. No player capture yet.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-27. Branch fix/terrain-loop-1227. Check the compiler size before handover.

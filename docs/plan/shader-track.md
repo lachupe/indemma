@@ -13,6 +13,19 @@ Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0
 
 Where things stand and what comes next: [handover of 2026-12-22](shader-handover-1222.md).
 
+## Review on 2026-12-27
+
+User: “Go ahead. Have Claude finish the shader coverage gaps while you coordinate with Performance on the laptop tests.
+
+I am very curious about - why shader take so long to compile every time.
+And if there are any purely programmatical improvements possible. 
+Again, data structures, used math functions. simple stuff like that even.
+And plain - do we need it this complex, can we do it some other way.
+
+Review our shaders” and “When some big findings happen - don't hesitate, build, land”.
+
+Continue the cache proof and producer coverage. In parallel check repeat work, data structures, arithmetic and simpler ways to render the same picture. Build and submit significant verified fixes as they emerge. [FIX.1996](../tasks/backlog/fixes/FIX.1996.md) covers the elevation-dependent terrain loops. Keep decisions 0539, 0553 and 0561 in force.
+
 ## Priority one on 2026-12-26 · Compiling during play
 
 The user asked to put on-the-fly shader compilation first and align with Performance. This comes before further shader cost and appearance work. Keep the floor and land measurements in their own tickets. The next check is whether a first visit can draw immediately on both a cold start and a repeat start. Keep the existing look, launcher choice and connection rules (0477, 0478, 0536, 0539).
