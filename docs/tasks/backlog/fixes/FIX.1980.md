@@ -69,3 +69,7 @@ fix/land-under-tree-rooms-1227 @ e21724bdff: land_under_aloft() in land_draws(),
 - remaining: picture of 109989 and 109990
 - source: <storage>/topics/mapedits-1226/review-1980.md
 - recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
+
+## Picture 2026-12-27
+
+On e21724bdff (rented run fix-land-under-tree-rooms-1227-1227-005959-2934872), <storage>/ticket-shots/fix1980-1227/: branch.png, branch-low.png (109989), garden.png (109990): the land under the deck draws whole, no dark square; no visible step at the cell's edge; the ground there is barer and a shade cooler than round it. deck-in.png (118067) unchanged.
