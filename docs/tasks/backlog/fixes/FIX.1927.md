@@ -53,3 +53,7 @@ Rule-placed wall pieces take one depth for all heights (prop_slots.gd wall_slot(
 ## Note 2026-12-27
 
 Reworked after review: the sideways search asks the planner's own seat rules (HungSeat.stands_beside). Measured over 12060 pieces of the cave rooms: 289 move, none lost, heights over the floor unchanged, over 0.4 m in the rock 110 -> 3 of those moved, 12 stay as laid for want of a free seat. Room 558's way out is free. Gate and second review run.
+
+## Note 2026-12-27
+
+Moved to the laptop. fix/wall-pieces-rock-1927-1227 @ 147a51aefb: gate, prop smokes and review passed; only the before/after pictures are to be looked at (job cave-pictures-1227), then hand over. No bake.
