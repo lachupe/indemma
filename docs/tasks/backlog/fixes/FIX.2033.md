@@ -10,11 +10,12 @@ verification: {"visual": "At 1950 from above and in third person the figure read
 topic_plan: "self"
 fast_check: "space_model_smoke"
 deep_check: "portal_icons_smoke, warm_kinds_smoke"
-implementers: ["529e8701-64c8-4a77-bb58-26253e29991f", "Dark tree at 1950"]
 stage: "in-progress"
 branch: "fix/tree-between-camera-and-figure-1227"
 worktree: "mume3d-tree-fade-1227"
 assignment: {"session": "529e8701-64c8-4a77-bb58-26253e29991f", "name": "Dark tree at 1950", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-fade-1227", "branch": "fix/tree-between-camera-and-figure-1227", "started": "2026-12-27T08:14:20Z"}
+implementers: ["529e8701-64c8-4a77-bb58-26253e29991f", "Dark tree at 1950"]
+review: {"reviewer": "independent Opus reviewer (fresh context)", "model": "opus", "day": "2026-12-27", "sha": "7119661f6332", "verdict": "land", "check": ["space_model_smoke"], "source": "storage/topics/fix-2033/review-final.md", "topic": {}, "recorded_by": "529e8701-64c8-4a77-bb58-26253e29991f"}
 ---
 
 # FIX.2033 — A big tree between the camera and the character turns into a dark see-through blob (seen at Old East Road 1950)
@@ -42,9 +43,27 @@ space_model_smoke (check_one_layer), material_kinds_smoke, material_library_smok
 ## Decisions and evidence
 
 Cause: PortalIcon faded its models with the engine's alpha depth pre-pass at 50 %. That pre-pass writes depth only for what is over 0.99 opaque, so at 50 % it wrote none and every layer of the mesh was blended over the last. The oak is one two-sided surface of 5,598 triangles: a sight line through its crown crosses a median of 6 layers (90th percentile 14 to 16), half of them back faces in shade, so 1.6 % of what is behind came through instead of 50 % (offline ray count on the .glb, 400 rays per tilt). House models already had the working rule (a depth pass of their own, FEAT.271); trees did not. The palette fade of built trees and hills had the same fault.
-Fix: one fade for all models, MaterialLibrary.faded_model(); the pre-pass path and its 97 saved material kinds are gone. The drawing order has one owner, SeeThroughOrder: veiled figure, model, words.
+Fix: one fade for all models, MaterialLibrary.faded_model(): the see-through colour is drawn over a depth pass of its own, so only the nearest layer shows. The colour keeps the engine's pre-pass mode, because a plain see-through material casts no shadow and the oak would lose its shadow while faded. The drawing order has one owner, SeeThroughOrder: veiled figure, model, words, stamps.
+Reviews: first review (independent, at 651c09ce60) held it for the stale warm-up list, an old expectation in warm_kinds_smoke and the cast ring's own order number. The second look found the lost shadow and the place names. All fixed in 04c6a68a8f and e86f79af0e.
+Accepted: rain, smoke and other see-through things in front of a faded model are halved with it. A model with cut-out leaves would lay solid cards in the depth pass; no such model was found.
+
+Pictures (one run, e86f79af0e against main c7a5ea6b09, storage/ticket-shots/fix2033-1227/pair, sheets c1 to c3 and crop): at 1950 from above the figure was wholly lost behind a near-black crown (above-right) and is now plain to see, its ring too; in third person the dark crown and trunk are now one light veil. The oak's shadow stays. Where the oak does not cover the figure the views are unchanged.
+Tests: space_model, material_kinds, material_library, architecture, body_fade_steps, portal_icons, shader_warmup, way_out_labels, label_kinds, nameplate_wrap, socials, tangents, house_door, scripts_compile and warm_held smokes pass at e86f79af0e; warm_kinds_smoke passes at 7119661f63. skill_acts_smoke fails three checks (an orc that fights back keeps its place, its back turned, faces the player) on this branch and the same three on main c7a5ea6b09: not from this work.
+Warm-up list: regenerated on arch; one row only past walks had seen (two-sided see-through without the pre-pass, the old house fade) was removed by hand. If a later walk brings it back, a wall, roof, chamber or wall-art fade draws it and must declare it: do not remove it by hand again.
+Final re-check of the code at 7119661f63: LAND (storage/topics/fix-2033/review-final.md). Also accepted: way letters and exit lines that do not draw over are halved behind a faded model; no test guards the order of the cast ring or the place names.
 
 ## Handoff / resume
 
 Implemented: branch fix/tree-between-camera-and-figure-1227
 Next action: reviews, then tests and pictures
+
+## Independent review 2026-12-27 · 7119661f6332 · independent Opus reviewer (fresh context)
+
+- reviewer: independent Opus reviewer (fresh context)
+- model: opus
+- day: 2026-12-27
+- sha: 7119661f6332
+- verdict: land
+- check: space_model_smoke
+- source: storage/topics/fix-2033/review-final.md
+- recorded_by: 529e8701-64c8-4a77-bb58-26253e29991f
