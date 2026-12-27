@@ -28,7 +28,7 @@ class VineyardCottage(unittest.TestCase):
     def setUp(self):
         self.catalogue = read("props/imported_pieces.json")["pieces"]
         self.drawn = read("overlays/readings.json")["rooms"]
-        self.item, = self.drawn[VINEYARD]["hand"]
+        self.item, = [item for item in self.drawn[VINEYARD]["hand"] if "rivendell_vineyard_cottage_roof" in item.get("pieces", [])]
         self.bounds = {}
         for key in self.item["pieces"]:
             path = landmarks.ROOT / self.catalogue[key]["path"].removeprefix("res://")

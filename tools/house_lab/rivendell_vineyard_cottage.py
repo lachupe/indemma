@@ -14,6 +14,7 @@ CUT = srgb_hex("#ad7c4c")
 SLATE = srgb_hex("#667280")
 STONE = srgb_hex("#ada590")
 GREEN = srgb_hex("#5a8136")
+PALE = srgb_hex("#ded5b4")
 BACK = -3.50
 EAVE = 4.54
 RIDGE = 6.27
@@ -36,13 +37,26 @@ def vine(m: WatertightMesh, side: int) -> None:
     m.add_tube(points, [0.038] * len(points), 5, lambda _s, _i: BARK)
 
 
+def lancet(x: float, y: float, radius: float, spring: float, tip: float) -> list[tuple[float, float]]:
+    shoulder = spring + (tip - spring) * 0.52
+    return [(x - radius, y), (x + radius, y), (x + radius, spring),
+            (x + radius * 0.76, shoulder), (x, tip), (x - radius * 0.76, shoulder), (x - radius, spring)]
+
+
 def window(m: WatertightMesh) -> None:
-    m.add_box(1.71, 1.51, -0.52, 2.39, 2.61, -0.44, BARK)
-    m.add_box(1.77, 1.58, -0.45, 2.33, 2.55, -0.425, srgb_hex("#ecbd71"))
-    m.add_box(2.025, 1.53, -0.43, 2.075, 2.6, -0.39, OAK)
-    for y in (1.90, 2.22):
-        m.add_box(1.75, y, -0.432, 2.35, y + 0.045, -0.385, OAK)
-    m.add_box(1.67, 1.45, -0.56, 2.41, 1.56, -0.28, CUT)
+    glass = srgb_hex("#4c777e")
+    m.add_extruded_xy(lancet(2.05, 1.51, 0.34, 2.26, 2.76), -0.54, -0.42, PALE)
+    for x in (1.91, 2.19):
+        m.add_extruded_xy(lancet(x, 1.58, 0.116, 2.13, 2.37), -0.44, -0.405, glass)
+
+    def ring(radius: float) -> list[tuple[float, float]]:
+        return [(2.05 + radius * math.cos(t), 2.46 + radius * math.sin(t))
+                for t in (math.tau * i / 16 for i in range(16))]
+
+    m.add_extruded_xy(ring(0.135), -0.43, -0.37, PALE)
+    m.add_extruded_xy(ring(0.104), -0.38, -0.36, glass)
+    m.add_extruded_xy([(2.05, 2.35), (2.10, 2.45), (2.05, 2.54), (2.00, 2.45)], -0.365, -0.34, PALE)
+    m.add_box(1.67, 1.45, -0.56, 2.41, 1.56, -0.28, PALE)
 
 
 def wing(side: int) -> WatertightMesh:
@@ -56,9 +70,9 @@ def wing(side: int) -> WatertightMesh:
         m.add_box(a, y, BACK + 0.40, b, y + 0.286, -0.51, OAK * (1.0 + 0.11 * math.sin(2.7 * i)))
     for z in (-0.57, BACK + 0.61):
         m.add_box(x - 0.19, 0.0, z - 0.19, x + 0.19, 0.68, z + 0.19, STONE)
-        m.add_box(x - 0.16, 0.64, z - 0.16, x + 0.16, EAVE + 0.05, z + 0.16, BARK)
+        m.add_box(x - 0.16, 0.64, z - 0.16, x + 0.16, EAVE + 0.05, z + 0.16, PALE)
         for y in (0.66, 3.99, 4.28):
-            m.add_box(x - 0.20, y, z - 0.20, x + 0.20, y + 0.10, z + 0.20, CUT)
+            m.add_box(x - 0.20, y, z - 0.20, x + 0.20, y + 0.10, z + 0.20, PALE * 0.78)
     if side == 1:
         window(m)
     vine(m, side)
