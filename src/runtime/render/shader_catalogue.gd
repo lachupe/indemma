@@ -66,6 +66,8 @@ static func scan(under: String = UNDER, read: Callable = FileAccess.get_file_as_
 		sources[path] = bytes.get_string_from_utf8()
 		if bytes.is_empty():
 			complete = false
+		if not complete:
+			continue
 		sum.update(("%s|%d\n" % [path.trim_prefix(under), bytes.size()]).to_utf8_buffer())
 		sum.update(bytes)
 	if complete:

@@ -27,8 +27,6 @@ uniform float sun_cos = 0.9996;
 // A sunrise's or a sunset's glow, along the horizon towards the sun.
 uniform vec3 glow_color : source_color = vec3(1.0, 0.62, 0.40);
 uniform float glow : hint_range(0.0, 1.0) = 0.0;
-// How much the scattering model shapes the dome around the sun (below): none at night, under
-// overcast or in the Darkness, where there is no sunlit air to see.
 uniform vec3 air_horizon = vec3(1.0);
 uniform vec3 air_zenith = vec3(1.0);
 uniform float atmosphere : hint_range(0.0, 1.0) = 0.0;
