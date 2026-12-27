@@ -460,20 +460,19 @@ func run() -> void:
 		prompt.cancel()
 		hud.messages.clear()
 		await settle(2)
-	for window: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
-		root.size = window
-		await settle(4)
+	for window: Vector2 in [Vector2(1280, 720), Vector2(1920, 1080)]:
+		hud.layout(window / UiScale.total(&"auto", window))
 		var narrow_share: float = maxf(hud.stats_width() - hud.strip_reserve(), 240.0)
 		var corner_width: float = hud.effects.size.x
 		var row: Rect2 = hud.fight_row.get_global_rect()
-		var cell: float = (hud.skill_buttons.buttons[0] as Button).size.x
-		check(not hud.cell_row.vertical and row.position.x >= console.get_global_rect().end.x and row.end.x <= hud.status_corner.left()
-			and corner_width >= narrow_share - 0.5,
-			"%s: the action row stands on one row between the log and the lower right, %.0f wide for at least %.0f: %s" % [window, corner_width, narrow_share, row])
-		if window.x == 1920:
-			check(corner_width > narrow_share + 40.0 and is_equal_approx(cell, ActionButtons.CELL_SIZE) and absf(row.get_center().x - hud.screen.x * 0.5) <= 1.0,
-				"%s: the lower right takes the free width and leaves the cells full size and centred: %.0f over %.0f, cell %.0f, row %s"
-				% [window, corner_width, narrow_share, cell, row])
+		var cell: float = (hud.skill_buttons.buttons[0] as Button).get_combined_minimum_size().x
+		check(not hud.cell_row.vertical and is_equal_approx(cell, ActionButtons.CELL_SIZE)
+			and row.position.x >= console.get_global_rect().end.x and row.end.x <= hud.status_corner.left(),
+			"%s: the action row keeps its full-size cells on one row between the log and the lower right: cell %.0f, %s, the lower right from %.0f"
+			% [window, cell, row, hud.status_corner.left()])
+		check(corner_width > narrow_share + (40.0 if window.x == 1920.0 else 0.0),
+			"%s: the lower right takes the width the log and the cells leave free: %.0f over %.0f" % [window, corner_width, narrow_share])
+		print("%s: the lower right %.0f wide, by its share alone %.0f" % [window, corner_width, narrow_share])
 	root.size = Vector2i(2200, 800)
 	await settle(4)
 

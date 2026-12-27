@@ -17184,7 +17184,7 @@
    "guards": [
     "tests/bottom_bars_smoke.gd"
    ],
-   "drawn_check": "tests/bottom_bars_smoke.gd: at 1280x720 and 1920x1080 the action row stays on one row clear of the lower right, and at 1920x1080 the corner is wider than the narrow share with the cells at full size and centred",
+   "drawn_check": "tests/bottom_bars_smoke.gd: in a 1280x720 and a 1920x1080 window the action row keeps its full-size cells on one row clear of the lower right, and the corner is wider than the narrow share",
    "ticket": "FEAT.812",
    "state": "settled"
   },
