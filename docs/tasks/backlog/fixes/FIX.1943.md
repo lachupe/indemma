@@ -10,12 +10,13 @@ verification: {"scenario": "no flight of steps in a town's hillside, counted ove
 topic_plan: "self"
 fast_check: "test_frame_land.py"
 deep_check: "pictures of Fornost"
-stage: "in-progress"
-branch: "fix/1910-earth-wedge-1226"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1910-earth-wedge-1226", "started": "2026-12-26T20:21:53Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "76627bb9d623", "verdict": "land", "check": ["test_frame_land.py"], "remaining": "Look at Fornost after the bake.", "source": "storage/topics/bugfixing-1224b/review-independent-35.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
+worktree: "mume3d-bf-935"
+stage_note: "joint branch, needs bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:27Z"}
 ---
 
 # FIX.1943 — Fornost seen from the south: a huge black rock of hundreds of steps stands behind the town, with flecks of light on every step
