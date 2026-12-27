@@ -136,3 +136,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1562.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Havens 2026-12-27
+
+Cause: a boat read from the description is an edge piece, stood on the floor even on a quay, and a quay with rooms on all sides had no water slot. Change (branch claude/mapedit-havens-1227-118c91): on a quay the kind becomes boat_afloat (data/props/rules.json at_a_quay, map_props.gd) and, with no water of its own, moors in a neighbouring quay's water (prop_slots.gd); other waterfront quays with boats change the same way (1664, 1723, 1662, 1721, 1650, 1651, 1652, 1655, 1661, 17243, 11576, 13144, 11653, 95764, 114593). Evidence: waterfront_smoke (no quay boat over a dry floor); picture from the stored camera: 1727's planks are clear, its ships lie in 1726's water. Left: ships still stand on the paving in that view; they are Shipyard 1728/1729, whose words say ships are built and repaired there, so they stay ashore unless the user wants them in the water too (this narrows acceptance bullet 1 to quay rooms). Other quays not pictured.
