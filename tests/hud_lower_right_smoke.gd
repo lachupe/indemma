@@ -175,6 +175,12 @@ func run() -> void:
 			order.append("|")
 	check(order == ["Info", "Inventory", "Skills", "Trophies", "|", "Trading", "Inn", "Guild", "|", "Account", "Profile"],
 		"the strip stands in three groups with an upright divider between: %s" % [order])
+	var line := system.get_node("Divider1/Line") as ColorRect
+	var before: Rect2 = (system.get_node("Trophies") as Button).get_global_rect()
+	var after: Rect2 = (system.get_node("Trading") as Button).get_global_rect()
+	check(line.color.is_equal_approx(HudStyle.ink(line, &"text")) and line.get_global_rect().position.x - before.end.x >= HudStyle.GAP_ROW
+		and after.position.x - line.get_global_rect().end.x >= HudStyle.GAP_ROW,
+		"the divider is as light as the icons and stands clear of both groups: %s in %s..%s" % [line.get_global_rect(), before, after])
 	shop_open[0] = true
 	inn_open[0] = true
 	system.refresh()
