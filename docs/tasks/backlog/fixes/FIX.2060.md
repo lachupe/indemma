@@ -12,11 +12,12 @@ verification: {"scenario": "The group card shows no gtell word"}
 topic_plan: "self"
 fast_check: "group and comms smokes"
 deep_check: "landing gate"
-implementers: ["Group and comms colours", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "fix/group-comms-1227"
 worktree: "mume3d-group-comms"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group and comms colours", "machine": "archalpha", "worktree": "mume3d-group-comms", "branch": "fix/group-comms-1227", "started": "2026-12-27T12:42:25Z"}
+implementers: ["Group and comms colours", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b8e0dd219b3d", "verdict": "land", "check": ["group_asks_smoke"], "source": "<storage>/reviews-1227/review-group-comms.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2060 — Remove the gtell words from under a group member's card
@@ -46,3 +47,14 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · b8e0dd219b3d · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: b8e0dd219b3d
+- verdict: land
+- check: group_asks_smoke
+- source: <storage>/reviews-1227/review-group-comms.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
