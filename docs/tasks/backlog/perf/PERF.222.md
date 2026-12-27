@@ -5,18 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Tile preparation after Loading (PERF.131)"
+owner: "Performance"
 worker_size: "small"
 verification: {"measurement": "laptop tiles elapsed_ms lower than 252 s at the same settings, with fill_facts_wait_smoke green"}
 topic_plan: "self"
 fast_check: "fill_facts_wait_smoke"
 deep_check: "laptop cold and warm start, startup.jsonl tiles row"
-implementers: ["713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "Performance worker A", "Tile preparation after Loading (PERF.131)"]
+implementers: ["713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "Performance", "Performance worker A", "Tile preparation after Loading (PERF.131)", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
 stage: "handed-over"
-branch: "claude/perf-tiles-after-loading-1226-99274a@935f6afe41"
-worktree: "perf-tiles-after-loading-1226-99274a"
-stage_note: "order fix; laptop runs to repeat, gain unproved"
-assignment: {"session": "713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "name": "Tile preparation after Loading (PERF.131)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-tiles-after-loading-1226-99274a", "branch": "claude/perf-tiles-after-loading-1226-99274a@935f6afe41", "started": "2026-12-26T12:40:22Z"}
+branch: "perf/222-tiles-1227@826b11ee73"
+worktree: "mume3d"
+stage_note: "Review LAND, landing gate run @ 826b11ee73; needs the next bake; merge main and gate once more when that package is put together (told the coordinator 2026-12-27 05:37)"
+assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "perf/222-tiles-1227@826b11ee73", "started": "2026-12-27T04:36:15Z"}
 ---
 
 # PERF.222 — Loading: the walls' facts are made beside the fill's other stages, not after them
