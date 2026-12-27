@@ -12,11 +12,12 @@ verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
-implementers: ["740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
 stage: "in-progress"
 branch: "fix/1963-door-in-its-doorway-1227"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1963-door-in-its-doorway-1227", "started": "2026-12-27T01:27:09Z"}
+implementers: ["740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e6980df74617", "verdict": "hold", "check": ["door_leaf_kits_smoke"], "remaining": "shots of 123232 north at bias 0.1 and 0.3 with FIX.1987 and without LEAF_LOD_BIAS", "source": "storage/topics/bugfixing-1224b/review-independent-50.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1964 — door flickers
@@ -142,3 +143,16 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Not reproduced (2026-12-27)
 
 Not fixed. Renders on the rented machine of main 7f21d64c93 at the request camera, at noon and at hour 3, Forward+ and Mobile: the north door is one closed leaf with planks and iron bands, clean. The Compatibility run fell back to llvmpipe and was thrown away. Probe of everything within 1.5 m: one leaf (door-leaf, z 200.40..200.65), HouseFrame and HousePanels; no second leaf. The request picture does show the fault: irregular dark shapes over the orange leaf and no planks or bands, like a second surface or something behind showing through (guess: the visitor the tutorial puts behind the door). Not checked: the player's own renderer and release, and a live tutorial session with the visitor in the next room. Next: ask the user for the renderer in Settings and whether it still happens, or replay that tutorial step.
+
+## Independent review 2026-12-27 · e6980df74617 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: e6980df74617
+- verdict: hold
+- check: door_leaf_kits_smoke
+- remaining: shots of 123232 north at bias 0.1 and 0.3 with FIX.1987 and without LEAF_LOD_BIAS
+- source: storage/topics/bugfixing-1224b/review-independent-50.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
