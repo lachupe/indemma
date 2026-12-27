@@ -6,14 +6,17 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "list over the whole map before and after"}
+topic_plan: "self"
+fast_check: "rule test of the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.1901 — A hand row under a misspelled room key is dropped in silence: no test or check says the room does not exist
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: a hand row whose room key names no room of the map is refused with its text, in every hand layer.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The one validator of the hand layers compares every room key with data/map; a key that is no room fails with the file, the key and the row's text.
+- Every hand layer that takes room keys goes through it; layers that do not are listed.
+- Rows that are dropped today are listed over all layers and each is corrected or named; a corrected row's effect on the world is stated, and the user's own rows are not changed in meaning.
+- A rule test is red before and green after.
+- Valid rows and the bake's result from them stay as they are.
 
 ## Validation
 
