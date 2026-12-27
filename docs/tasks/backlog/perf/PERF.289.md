@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"scenario": "No unjoined cave web group after map replacement or exit with unused results."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "props_smoke with unused and consumed jobs"
@@ -13,38 +13,19 @@ deep_check: "Compare normal exit, planned quit, map replacement and startup canc
 ---
 
 # PERF.289 — Drain unused cave web worker groups on map replacement and shutdown
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+On 27 December the player asked “Go on with all 5, parallel workers. Align with the bake and laptop performance sessions so we don't duplicate the work. Still no tests or bakes on arch for now.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Join unused cave web groups before replacing a map and during ordinary shutdown. Keep a local desk reference until registration finishes. Preserve seat choices and avoid opening a shell for cleanup.
 
-## Acceptance
+The existing owner is props.web_seat in CaveWebSeats.
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+## Acceptance and validation
 
-## Validation
+Leave one result unused. Verify its group and desk are cleared. Check the original warning separately because its source remains uncertain.
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+## Progress
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Local branch perf/web-drain-1227 at 4008e00323. Static inspection only. Execution, measurements and landing await the end of the Arch hold.

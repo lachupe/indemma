@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Measure people floor loading separately and remove file checks from prepared rooms."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "bake_folder_smoke for reload and missing files"
@@ -13,38 +13,19 @@ deep_check: "Compare startup, first room, peak memory and floor answers before a
 ---
 
 # PERF.291 — Prepare people floors during map loading before the first room
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+On 27 December the player asked “Go on with all 5, parallel workers. Align with the bake and laptop performance sessions so we don't duplicate the work. Still no tests or bakes on arch for now.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Read people floors once during map loading and retain the table on that catalogue. Keep standalone fallback and record people_floors_ms within layout time.
 
-## Acceptance
+The existing owner is people.floor in PeopleFloor.takes.
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+## Acceptance and validation
 
-## Validation
+Check replacement, missing files and changed folders. Compare total loading, first room and peak memory because every map load now pays the read.
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+## Progress
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Local branch perf/first-room-1227 at 0c9567975b. Static inspection only. Execution, measurements and landing await the end of the Arch hold.

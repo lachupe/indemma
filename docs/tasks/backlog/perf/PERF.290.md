@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Reduce repeated props.slot sampling with identical placements and RNG state."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "props_placed_smoke with water edges and occupancy changes"
@@ -13,38 +13,19 @@ deep_check: "Compare first and repeat costs and placements on identical room wal
 ---
 
 # PERF.290 — Reuse water samples for repeated floating props in one room build
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+On 27 December the player asked “Go on with all 5, parallel workers. Align with the bake and laptop performance sessions so we don't duplicate the work. Still no tests or bakes on arch for now.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Reuse the most recent matching water grid within one room build. Preserve preferred points, seeded shuffling, live occupancy checks and the footprint test.
 
-## Acceptance
+The existing owner is prop.afloat in PropSlots.floating_slot.
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+## Acceptance and validation
 
-## Validation
+Compare placement, RNG state and sample counts on repeated and changed footprints, then measure the first scan and subsequent calls separately.
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+## Progress
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Local branch perf/float-water-1227 at f69be38304. Static inspection only. Execution, measurements and landing await the end of the Arch hold.
