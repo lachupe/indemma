@@ -1541,10 +1541,6 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 	var cut: Array[Dictionary] = broken_stones(plan)
 	var half: float = Grid.SIZE / 2.0
 	var domed: bool = bool(plan.get("domed", false))
-	var xs: PackedFloat32Array = [-half, half]
-	var zs: PackedFloat32Array = grid_lines(DOME_STEPS if domed else COURSES, 0.0, 0.0, false)
-	if domed:
-		xs = zs
 	var seed: int = int(plan["variant"]) * 104729 + 3
 	for i: int in range(cut.size()):
 		if bool(cut[i]["gone"]):
@@ -1554,7 +1550,7 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 		var at: Vector2 = cut[i]["at"]
 		var sink: float = 0.0 if mural else 0.07 * (lattice(seed, i, 4) * 0.5 + 0.5)
 		if mural:
-			fan_under(soffit, plan, BrokenVault.pieces(shape, plan["hole"], xs, zs), 0.0, Color.WHITE, uv, domed)
+			fan_under(soffit, plan, BrokenVault.pieces(shape, plan["hole"]), 0.0, Color.WHITE, uv, domed)
 		else:
 			var shade: float = 0.82 + 0.20 * (lattice(seed, i, 3) * 0.5 + 0.5)
 			var centre := Vector2.ZERO
@@ -1563,8 +1559,8 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 			var inner: PackedVector2Array = []
 			for point: Vector2 in shape:
 				inner.append(point.move_toward(centre, 0.05))
-			fan_under(soffit, plan, BrokenVault.pieces(shape, plan["hole"], xs, zs), 0.05, Color(0.55, 0.55, 0.55), uv, false)
-			fan_under(soffit, plan, BrokenVault.pieces(inner, plan["hole"], xs, zs), -sink, Color(shade, shade, shade), uv, false)
+			fan_under(soffit, plan, BrokenVault.pieces(shape, plan["hole"]), 0.05, Color(0.55, 0.55, 0.55), uv, false)
+			fan_under(soffit, plan, BrokenVault.pieces(inner, plan["hole"]), -sink, Color(shade, shade, shade), uv, false)
 		for k: int in range(shape.size()):
 			var j: int = next[k]
 			if j < 0 or not bool(cut[j]["gone"]):
@@ -1573,18 +1569,10 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 			var b: Vector2 = shape[(k + 1) % shape.size()]
 			var thick: float = 0.5 + 0.25 * (lattice(seed, i, j) * 0.5 + 0.5)
 			var beyond: Vector2 = (cut[j]["at"] as Vector2) - at
-			var marks: Array[float] = [0.0, 1.0]
-			for z: float in zs:
-				if (a.y - z) * (b.y - z) < 0.0:
-					marks.append((z - a.y) / (b.y - a.y))
-			marks.sort()
-			for m: int in range(marks.size() - 1):
-				var p: Vector2 = a.lerp(b, marks[m])
-				var q: Vector2 = a.lerp(b, marks[m + 1])
-				var hp: float = vault_at(plan, p) - sink
-				var hq: float = vault_at(plan, q) - sink
-				quad(faces, Vector3(p.x, hp, p.y), Vector3(q.x, hq, q.y), Vector3(q.x, hq + thick, q.y),
-					Vector3(p.x, hp + thick, p.y), Vector3(beyond.x, 0.0, beyond.y), Color(0.66, 0.66, 0.66), uv)
+			var ha: float = vault_at(plan, a) - sink
+			var hb: float = vault_at(plan, b) - sink
+			quad(faces, Vector3(a.x, ha, a.y), Vector3(b.x, hb, b.y), Vector3(b.x, hb + thick, b.y),
+				Vector3(a.x, ha + thick, a.y), Vector3(beyond.x, 0.0, beyond.y), Color(0.66, 0.66, 0.66), uv)
 
 static func vault_at(plan: Dictionary, at: Vector2) -> float:
 	return dome_height(plan, at.x, at.y) if bool(plan.get("domed", false)) else course_height(plan, at.y)

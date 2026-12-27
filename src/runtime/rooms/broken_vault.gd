@@ -58,6 +58,11 @@ static func cells(seed: int) -> Array[Dictionary]:
 	return result
 
 static func clipped(shape: PackedVector2Array, next: PackedInt32Array, normal: Vector2, reach: float, label: int) -> Array:
+	var over: bool = false
+	for point: Vector2 in shape:
+		over = over or normal.dot(point) > reach
+	if not over:
+		return [shape, next]
 	var kept: PackedVector2Array = []
 	var labels: PackedInt32Array = []
 	for k: int in range(shape.size()):
@@ -145,30 +150,18 @@ static func held_runs(cut: Array[Dictionary], from: Vector2, to: Vector2, beside
 		runs.append(Vector2(0.0, reach) if end == 0 else Vector2(length - reach, length))
 	return runs
 
-static func pieces(shape: PackedVector2Array, hole: Rect2, xs: PackedFloat32Array, zs: PackedFloat32Array) -> Array[PackedVector2Array]:
+static func pieces(shape: PackedVector2Array, hole: Rect2) -> Array[PackedVector2Array]:
 	var whole: Array[PackedVector2Array] = []
-	var bounds := Rect2(shape[0], Vector2.ZERO)
-	for point: Vector2 in shape:
-		bounds = bounds.expand(point)
-	for i: int in range(xs.size() - 1):
-		if xs[i + 1] <= bounds.position.x or xs[i] >= bounds.end.x:
-			continue
-		var column: PackedVector2Array = between(shape, Vector2.RIGHT, xs[i], xs[i + 1])
-		for j: int in range(zs.size() - 1):
-			if zs[j + 1] <= bounds.position.y or zs[j] >= bounds.end.y:
-				continue
-			var piece: PackedVector2Array = between(column, Vector2.DOWN, zs[j], zs[j + 1])
-			if piece.size() < 3:
-				continue
-			if not hole.has_area():
-				whole.append(piece)
-				continue
-			for part: PackedVector2Array in [between(piece, Vector2.RIGHT, -Grid.SIZE, hole.position.x),
-					between(piece, Vector2.RIGHT, hole.end.x, Grid.SIZE),
-					between(between(piece, Vector2.RIGHT, hole.position.x, hole.end.x), Vector2.DOWN, -Grid.SIZE, hole.position.y),
-					between(between(piece, Vector2.RIGHT, hole.position.x, hole.end.x), Vector2.DOWN, hole.end.y, Grid.SIZE)]:
-				if part.size() >= 3:
-					whole.append(part)
+	if not hole.has_area():
+		whole.append(shape)
+		return whole
+	var middle: PackedVector2Array = between(shape, Vector2.RIGHT, hole.position.x, hole.end.x)
+	for part: PackedVector2Array in [between(shape, Vector2.RIGHT, -Grid.SIZE, hole.position.x),
+			between(shape, Vector2.RIGHT, hole.end.x, Grid.SIZE),
+			between(middle, Vector2.DOWN, -Grid.SIZE, hole.position.y),
+			between(middle, Vector2.DOWN, hole.end.y, Grid.SIZE)]:
+		if part.size() >= 3:
+			whole.append(part)
 	return whole
 
 static func between(shape: PackedVector2Array, axis: Vector2, low: float, high: float) -> PackedVector2Array:
