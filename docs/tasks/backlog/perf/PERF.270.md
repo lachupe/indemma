@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Identify which preparation stage overlaps the observed disk wait without changing readiness."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "frame_budget_smoke and room_tiles_smoke with balanced and disabled scopes"
 deep_check: "Compare laptop startup first room fill with swap, disk reads, frame duration and stage timing"
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/269-worker-timing"
+worktree: "mume3d-worker269-1227"
+stage_note: "Trace disk reads and blocked time in the first room fill separately from group priority."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-worker269-1227", "branch": "perf/269-worker-timing", "started": "2026-12-27T15:15:11Z"}
 ---
 
 # PERF.270 — Explain disk waits during the first room fill and split setup from worker dispatch
