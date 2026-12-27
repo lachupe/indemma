@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Live session bugs"
 verification: {"scenario": "skill_acts_smoke passes unchanged: the stabbed orc keeps its place, its back turned, then faces the player"}
 topic_plan: "self"
 fast_check: "skill_acts_smoke"
 deep_check: "combat_smoke, crowd_smoke"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+stage: "in-progress"
+branch: "fix/stab-holds-victim-1227"
+worktree: "mume3d"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/stab-holds-victim-1227", "started": "2026-12-27T13:50:24Z"}
 ---
 
 # FIX.2087 — A backstabbed orc that fights back leaves its place and turns: skill_acts_smoke is red on main
