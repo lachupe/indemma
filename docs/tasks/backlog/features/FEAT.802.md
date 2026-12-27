@@ -17,7 +17,7 @@ worktree: "mume3d-char-create-802"
 stage_note: "MUME create wizard with output/input subwindow, ProfileStore Unicode, ProfileScreen handoff"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-char-create-802", "branch": "feat/802-char-create-wizard-1226", "started": "2026-12-26T21:38:05Z"}
 implementers: ["Small fixes"]
-review: {"reviewer": "indemma-reviewer-medium (2dd007e7-6a2c-4dea-b3f4-b9fc69ac8fc3)", "model": "inherit", "day": "2026-12-26", "sha": "3b3efa7e7859", "verdict": "land", "check": ["char_create_wizard_smoke", "account_screen_smoke", "account_profiles_smoke", "profiles_smoke"], "source": "storage/small-fixes-1225/review-802-final.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer-medium (2dd007e7-6a2c-4dea-b3f4-b9fc69ac8fc3)", "model": "inherit", "day": "2026-12-27", "sha": "c3c7d57f742e", "verdict": "land", "check": ["char_create_wizard_smoke", "account_screen_smoke", "account_profiles_smoke", "profiles_smoke"], "source": "storage/small-fixes-1225/review-802-final.md (identical tree to 3b3efa7e78; commit-message-only Duplicate-touched trailer added)", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.802 — MUME character-creation wizard driven by interactive create dialog
@@ -74,4 +74,15 @@ For the character-creation wizard (session Small fixes, Antigravity), from the u
 - verdict: land
 - check: char_create_wizard_smoke, account_screen_smoke, account_profiles_smoke, profiles_smoke
 - source: storage/small-fixes-1225/review-802-final.md
+- recorded_by: unregistered
+
+## Independent review 2026-12-27 · c3c7d57f742e · indemma-reviewer-medium (2dd007e7-6a2c-4dea-b3f4-b9fc69ac8fc3)
+
+- reviewer: indemma-reviewer-medium (2dd007e7-6a2c-4dea-b3f4-b9fc69ac8fc3)
+- model: inherit
+- day: 2026-12-27
+- sha: c3c7d57f742e
+- verdict: land
+- check: char_create_wizard_smoke, account_screen_smoke, account_profiles_smoke, profiles_smoke
+- source: storage/small-fixes-1225/review-802-final.md (identical tree to 3b3efa7e78; commit-message-only Duplicate-touched trailer added)
 - recorded_by: unregistered
