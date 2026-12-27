@@ -523,6 +523,42 @@ class LeanKeepsTheSeat(unittest.TestCase):
         self.assertTrue(up["support"]["seated"])
         self.assertGreater(up["at"][0], 1.0)
 
+    def test_a_climb_whose_rock_is_out_of_reach_stands_free_at_both_ends(self):
+        """nb2-1226, 18 ways: a narrow tunnel over a wide hall keeps the column off the hall's wall; the record named that wall all the same."""
+        from bake.verification import way_rules
+        from bake.ways import shell_pieces
+        lower = R.Room("2", "Hall", "CAVERN", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "natural", True)
+        upper = R.Room("1", "Tunnel", "TUNNEL", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        for wall, free in ((7.0, True), (3.0, False)):
+            with self.subTest(wall=wall):
+                p = R.Place("test", {"1": upper, "2": lower})
+                p.vertical += [("1", "down", "2", "climb"), ("2", "up", "1", "climb")]
+                face = {"kind": "face", "at": [6.0, 0.0], "normal": [-1.0, 0.0]}
+                doc = {"schema": 1, "ends": {"1": {"down": record("down", "climb", at=(1.0, 0.0), shell_linked=True, far="2", support=dict(face, column=True))},
+                                             "2": {"up": record("up", "climb", at=(1.0, 0.0), far="1", branch="shell", support=face)}}}
+                R.spot_ways(p, doc, set())
+                cx = lower.centre[0]
+                ways.seat({-1: WallEast(cx + wall), 0: lambda x, y, cx=cx: np.abs(np.asarray(x, float) - cx) - 4.5}, p)
+                shell_pieces.lay_seats(doc, ways.seated(p))
+                up, down = doc["ends"]["2"]["up"], doc["ends"]["1"]["down"]
+                if free:
+                    self.assertEqual((up["support"], up["branch"]), ({"kind": "none"}, "free"))
+                    self.assertEqual(down["support"], {"kind": "none", "column": True})
+                else:
+                    self.assertEqual((up["support"]["kind"], up["support"]["seated"], up["branch"]), ("face", True, "shell"))
+                self.assertEqual(up["at"][:2], down["at"][:2])
+                self.assertEqual(way_rules.lean_faults(doc["ends"]), [])
+
+    def test_a_long_way_is_seated_with_its_whole_footprint_in_its_room(self):
+        """nb2-1226, 115782: stairs lying along x were held in by their narrow side alone and ran past their room's line."""
+        p = cave("up", "stairs", at=(3.0, 0.0))
+        anchor = p.way_spots[("1", "up")]
+        anchor["footprint_off"] = [-2.5, -0.9, 2.5, 0.9]
+        cx = p.rooms["1"].centre[0]
+        ways.seat({0: lambda x, y: (cx + 5.0) - np.asarray(x, float)}, p)
+        x0, _y0, x1, _y1 = ways.piece_box("up", anchor, p.rooms["1"])
+        self.assertLessEqual(max(x1 - cx, cx - x0), 8.0 + 1e-6)
+
     def test_a_column_never_leans_its_way_down_into_a_neck(self):
         p, fields = self.column(3.0)
         down = p.way_spots[("1", "down")]
@@ -582,13 +618,17 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
         p = R.Place("test", {"1": upper, "2": lower})
         p.vertical += [("1", "down", "2", "ladder"), ("2", "up", "1", "ladder")]
         up = record("up", "ladder", at=(0.0, 4.45))
+        up["arrow_off"] = [0.0, -0.65]
         up["support"] = {"kind": "face", "side": "north", "at": [0.0, 5.1], "normal": [0.0, -1.0]}
         down = record("down", "ladder", at=(4.0, -1.78), shell_linked=True)
         down["far"], down["support"] = "2", dict(up["support"], at=[4.0, -1.46], column=True)
+        down["arrow_off"] = [0.0, -0.65]
         doc = {"schema": 1, "ends": {"1": {"down": down}, "2": {"up": up}}}
         R.spot_ways(p, doc, set())
-        ways.seat({-1: StoreyField(p, -1), 0: StoreyField(p, 0)}, p)
+        rock = lower.centre[1] + 5.0
+        ways.seat({storey: lambda x, y: np.asarray(y, float) - rock for storey in (-1, 0)}, p)
         shell_pieces.lay_seats(doc, ways.seated(p))
+        self.assertTrue(doc["ends"]["2"]["up"]["support"]["seated"])
         for of in (lambda end: end["at"], lambda end: end["support"]["at"]):
             above, below = upper.way_frame.in_plan(of(doc["ends"]["1"]["down"])), lower.way_frame.in_plan(of(doc["ends"]["2"]["up"]))
             self.assertLess(math.dist(above, below), 0.03)

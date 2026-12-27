@@ -123,7 +123,8 @@ def seat(fields, place):
     once (`seated`: this function's own mark, set nowhere else): clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth
     (way_records.arrow_spot(), where a foot leaves it and its arrow lies) mouth_clear() deep inside its own room; else moved to the nearest
     point where it is (nearest_clear()), then leant back to its support (lean_back()) only as far as every end's mouth stays as clear and
-    off the necks as where it was seated, so a column never leans its way down into a framed side's rock. A way whose anchor `stays` (way_records.shell_spots()) never moves:
+    off the necks as where it was seated, so a column never leans its way down into a framed side's rock. A climb whose face of rock is out of
+    reach there (a narrow tunnel over a wide hall) stands free (way_records.NO_SUPPORT, ADR 0408): no record names a face it does not lean on. A way whose anchor `stays` (way_records.shell_spots()) never moves:
     its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same plan
     point in both rooms, each reading it in its own frame (a room of another size or middle has other numbers for it): the down end's mouth is
     read in its own room's frame and storey's field, and the down end follows (follow()). Where the room
@@ -170,7 +171,9 @@ def seat(fields, place):
             return all(holds(x, y) for holds in within)
         at = nearest_clear(spot, clearance, inside)
         least = min(0.0, ends_clear(*at))
-        lean_back(depth, anchor, at, frame, lambda x, y: inside(x, y) and ends_clear(x, y) >= least)
+        leans = lean_back(depth, anchor, at, frame, lambda x, y: inside(x, y) and ends_clear(x, y) >= least)
+        if not leans and (anchor.get("support") or {}).get("kind") == "face":
+            anchor["support"] = dict(way_records.NO_SUPPORT)
         back = frame.from_plan(at)
         anchor["at"] = (round(back[0], 2), round(back[1], 2))
         for _upper, under, own in linked:
@@ -264,28 +267,30 @@ LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1
 
 
 def in_room(anchor, frame):
-    """Whether a plan point keeps the way's middle inside its room: within half a cell of the room's middle (in its frame, as `at` is
-    read: RoomFrame), less half the way's narrower side (its own shape, frame.shape()), so that its back stays within the room's line."""
+    """Whether a way whose middle stands on a plan point stays inside its room: its whole footprint (way_records.print_off())
+    within half a cell of the room's middle (in its frame, as `at` is read: RoomFrame), or its middle on the room's middle line where the room
+    is no wider than the way."""
     from bake.shared import grid
-    size = anchor.get("size") or (0.0, 0.0)
-    margin = frame.shape(min(float(size[0]), float(size[1])) / 2.0) if len(size) >= 2 else 0.0
-    half = grid.CELL_UNITS / 2.0
+    from bake.ways import way_records
+    x0, y0, x1, y1 = way_records.print_off(anchor, frame)
+    half = [grid.CELL_UNITS / 2.0 * d for d in frame.dims]
+    spans = [(min(-half[0] - x0, 0.0), max(half[0] - x1, 0.0)), (min(-half[1] - y0, 0.0), max(half[1] - y1, 0.0))]
 
     def inside(x, y):
         at = frame.from_plan((x, y))
-        return abs(at[0]) * frame.dims[0] <= half * frame.dims[0] - margin and abs(at[1]) * frame.dims[1] <= half * frame.dims[1] - margin
+        return all(lo <= v * d <= hi for (lo, hi), v, d in zip(spans, at, frame.dims, strict=True))
     return inside
 
 
 def lean_back(depth, anchor, at, frame, inside=None):
     """`at` (a seated way up's spot in plan units, changed in place; `depth` read in plan) moved along its support's normal so that its back
     (half its size's depth behind its middle, against the normal) has rock within LEAN_REACH behind it while its middle stays LEAN_CLEAR deep
-    in the hollow; the support's `at` set to the rock found behind it, in the room's frame. `frame` the room's RoomFrame (bake/ways/way_records.py,
+    in the hollow; the support's `at` set to the rock found behind it, in the room's frame. Whether it found any. `frame` the room's RoomFrame (bake/ways/way_records.py,
     FIX.905): the support's normal and the way's size read through it. A way with no support (or none with a normal) is left as it is."""
     support = anchor.get("support") or {}
     normal = support.get("normal") or ()
     if len(normal) != 2 or (normal[0] == 0 and normal[1] == 0):
-        return
+        return False
     nx, ny = frame.normal(normal)
     half = frame.shape(anchor["size"][1]) / 2.0
 
@@ -320,6 +325,7 @@ def lean_back(depth, anchor, at, frame, inside=None):
         support["at"] = [round(found[0], 2), round(found[1], 2)]
     support["seated"] = found is not None
     anchor["support"] = support
+    return found is not None
 
 
 OPENING_ROUND = 0.9

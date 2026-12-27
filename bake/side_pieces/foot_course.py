@@ -55,7 +55,7 @@ def _sides(rooms, under, edges):
 def gaps(pieces, world, edges):
     """[(room, side, frame, facts, facts key, covering key, u0, u1, foot)]: the stretches [u0, u1] along a lower room's side with no way of its
     own, where every piece on the line starts over the room's floor, the lowest at `foot` under `covering key`, a wall of a higher underground
-    room."""
+    room. A corner post that itself starts over the floor closes nothing under it and is passed over, as standing() reads it."""
     out = []
     rooms, under = world["rooms"], _underground(world)
     hidden = {e["key"] for e in edges if (e.get("discovery") or {}).get("secret") or (e.get("door") or {}).get("secret")}
@@ -71,7 +71,8 @@ def gaps(pieces, world, edges):
         on = []
         for key, p in laid:
             u, v = g.uv(p.x, p.y)
-            if abs(v) <= across and -p.ar < u < g.L + p.ar and abs(math.cos(p.yaw - g.face_yaw)) >= closer_band.ALONG:
+            floating_post = p.role == "kit_post" and p.z > floor + side_stand.FLOOR_AGREE
+            if abs(v) <= across and -p.ar < u < g.L + p.ar and abs(math.cos(p.yaw - g.face_yaw)) >= closer_band.ALONG and not floating_post:
                 on.append((u - p.ar, u + p.ar, p.z, key, p.role in side_stretches.WAY_ROLES))
         if not on:
             continue
