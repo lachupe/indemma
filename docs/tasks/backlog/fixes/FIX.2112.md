@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request 2026-12-27
+
+The user: "Fix the skill pulling tickets, always pull the ID or char name of the one reporting. For feedback and to be able to ask questions"; "Not the who command, really. We would better ask whom to contact for feedback in the agreement form"; "Like discord handle or email or something"; "Or mume char name"; "We have a form, its asked once". Acceptance: the form has one optional contact line; the contact goes with each request; review shows character name, install tag and contact; a filed ticket (public) holds only the tag as reporter, the contact stays in <keep>/finds/remote/contacts.json. Check: finds_share_smoke, tests/test_finds_pull.py.
