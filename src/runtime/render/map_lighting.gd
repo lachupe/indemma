@@ -462,7 +462,9 @@ static func ways_outdoors(catalogue: MapCatalogue, id: String) -> Array[Dictiona
 		var door: bool = ExitRule.map_door(TypedRead.dict(catalogue.exits_of(id), direction))
 		for far: String in catalogue.known_targets(id, direction):
 			door = door or (id in catalogue.known_targets(far, back) and ExitRule.map_door(TypedRead.dict(catalogue.exits_of(far), back)))
-		found.append({"direction": direction, "door": door})
+		var beside: bool = Array(catalogue.known_targets(id, direction)).any(func(far: String) -> bool:
+			return catalogue.room_table.has(far) and catalogue.layout.frame_of(far) == catalogue.layout.frame_of(id))
+		found.append({"direction": direction, "door": door, "beside": beside})
 	return found
 
 func way_out_open() -> bool:
@@ -639,11 +641,17 @@ static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
 	lit["mist"] = lerpf(float(rock["mist"]), float(open_now["mist"]), share)
 	return lit
 
+func land_beside_shows() -> bool:
+	return _ways_out.any(func(way: Dictionary) -> bool: return bool(way["beside"]) and way_shows(way))
+
+func sunlit_beside() -> bool:
+	return sky == BakedRooms.UNDERGROUND and (mouth > 0.0 or land_beside_shows())
+
 func open_sun_outside() -> bool:
-	return sky == BakedRooms.OPEN or (sky == BakedRooms.UNDERGROUND and mouth > 0.0)
+	return sky == BakedRooms.OPEN or sunlit_beside()
 
 func outside_sun(open_now: Dictionary, wanted: Dictionary) -> float:
-	if sky == BakedRooms.UNDERGROUND and mouth > 0.0:
+	if sunlit_beside():
 		return float(open_now["sun"])
 	return float(wanted["sun"])
 
