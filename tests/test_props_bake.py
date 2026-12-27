@@ -379,6 +379,17 @@ class ClosedOutcomes(unittest.TestCase):
 
 
 class Doorways(unittest.TestCase):
+    def test_an_opening_the_words_call_no_arch_gets_no_archway(self):
+        for said, quote in (('doorway', 'a rough doorway'), ('opening', 'small openings to the east'), ('portal', 'a tall portal')):
+            entry, report, _ = bake(exits={'east': {'kind': [said, 'stated', quote]}})
+            self.assertEqual(names(entry), [], quote)
+            self.assertEqual(report['outcomes, exit kinds'], {'decided:no_arch': 1}, quote)
+
+    def test_a_doorway_the_words_call_arched_keeps_its_archway(self):
+        for said, quote in (('doorway', 'an arched doorway'), ('opening', 'a vast arcade extends east'), ('doorway', 'the gateway')):
+            entry, _, _ = bake(exits={'east': {'kind': [said, 'stated', quote]}})
+            self.assertEqual(names(entry), ['archway@east'], quote)
+
     def test_an_exit_archway_with_no_prop_is_the_sides_opening(self):
         entry, report, _ = bake(exits={'east': {'kind': ['archway', 'stated', 'an archway to the east']}})
         item = entry['baked_props'][0]

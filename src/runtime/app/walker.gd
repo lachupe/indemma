@@ -134,7 +134,7 @@ func drawn_opening(id: String, side: int) -> Vector3:
 	return Vector3.INF
 
 static func footprint_front(layout: MapLayout, id: String, side: int) -> Vector3:
-	var near: float = SpaceRead.front_reach(layout, id, side)
+	var near: float = RoomExits.front_reach(layout, id, side)
 	return Vector3.INF if near == INF else RectIndex.side_normal(side) * near
 
 func crossing_door(id: String, side: int) -> Vector3:

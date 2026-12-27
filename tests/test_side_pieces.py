@@ -6,6 +6,7 @@ import colorsys
 import math
 import random
 import statistics
+import types
 import unittest
 from itertools import pairwise
 from unittest import mock
@@ -14,6 +15,7 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import mouth_opening
 from bake.side_pieces import piece_footing
 from bake.side_pieces import gap_rule
 from bake.side_pieces import way_clear
@@ -177,6 +179,17 @@ class MouthOpening(unittest.TestCase):
         as_today = row(self.lay(secret=True, openings=False)[1])
         self.assertTrue(as_today)
         self.assertEqual(row(self.lay(secret=True)[1]), as_today)
+
+
+class MouthShiftWater(unittest.TestCase):
+    def test_a_piece_moved_off_an_opening_does_not_move_into_water(self):
+        g = types.SimpleNamespace(dx=0.0, dy=1.0)
+        for kept, x_y_u in ((1, (2.0, 7.0, 6.0)), (0, (2.0, 3.0, 2.0))):
+            p = types.SimpleNamespace(u=2.0, x=2.0, y=3.0, z=0.0, r=0.4, h=1.0)
+            water = types.SimpleNamespace(out_of_water=lambda ps, _ground, kept=kept: (ps[:kept], len(ps) - kept))
+            laid = types.SimpleNamespace(stand=lambda _ground, ps, side: (ps, 0), sw=water)
+            self.assertEqual(mouth_opening.shift(laid, g, p, 6.0, None), bool(kept))
+            self.assertEqual((p.x, p.y, p.u), x_y_u)
 
 
 class Lip(unittest.TestCase):

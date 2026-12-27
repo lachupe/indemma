@@ -887,6 +887,26 @@ class KitWalls(unittest.TestCase):
         found, known = read(0.0, 2.0)
         self.assertEqual(([row[:2] for row in found], known), ([("low", "west")], []))
 
+    def test_a_corner_post_over_the_floor_closes_nothing_under_the_higher_wall(self):
+        from types import SimpleNamespace
+
+        from bake.side_pieces import foot_course
+
+        rooms = {"low": {"rect": [0, 0, 1, 1], "floor": 0.0, "sky": "underground"},
+                 "high": {"rect": [-1, 0, 0, 1], "floor": 4.6, "sky": "underground"}}
+        x, _ = sp.plan_to_world((0, 0.5))
+        corners = sorted(sp.plan_to_world((0, end))[1] for end in (0, 1))
+        edge = {"key": "low:west|", "a": "low", "dir_a": "west", "kind": "closed", "kit_a": {"kit": "cave"}}
+
+        def spans(post_foot):
+            wall = SimpleNamespace(x=x, y=sum(corners) / 2, z=4.6, h=4.2, ar=CELL / 2, yaw=math.atan2(-1, 0), role="kit_wall")
+            post = SimpleNamespace(x=x, y=corners[0], z=post_foot, h=5.0, ar=0.6, yaw=math.atan2(-1, 0), role="kit_post")
+            found = foot_course.gaps({"high:east|": [wall], "low:west|": [post]}, {"rooms": rooms}, [edge])
+            return round(sum(b - a for _, _, _, _, _, _, a, b, _ in found), 2)
+
+        self.assertEqual(spans(0.8), CELL)
+        self.assertEqual(spans(0.0), CELL - 0.6)
+
     def test_a_room_stacked_over_another_has_its_walls_on_its_own_floor(self):
         # FEAT.67 S3.4 C1b: two rooms drawn in one cell and storey a wall's height apart (Rivendell's 110120 over 119851) each get their sides,
         # each on its own floor: the upper's walls stood on the lower floor, under the upper's, and the platform was open on three sides.

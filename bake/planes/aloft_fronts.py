@@ -9,7 +9,7 @@ building.size): the model is scaled evenly, never past size_of(). building_front
 import numpy as np
 
 from bake.planes import building_fronts as bf
-from bake.planes import building_size, house_faults
+from bake.planes import building_size, front_rules, house_faults
 from bake.planes import mouth_land as ml
 from bake.room_rules import model_doors
 from bake.shared.grid import CELL_UNITS as CELL
@@ -73,7 +73,7 @@ def stand(m, plate, land, win, box, keep, wet, house_doors, held, houses=(), cla
     jj, ii = np.mgrid[j0:j1, i0:i1]
     out, along, run = ml.frame(plate, m["side"], east_cells(box, ii), north_cells(box, jj))
     floor, ground = ml.door_floor(plate), land.astype(np.float64)
-    width, depth = bf.size_of(m)
+    width, depth = front_rules.size_of(m)
     tall, sill = model_of(m, width, depth)
     at0 = bf.along_of(m, run, width)
     row = {"key": m["key"], "room": m["room"], "side": m["side"], "piece": m["piece"], "along": 0.0}

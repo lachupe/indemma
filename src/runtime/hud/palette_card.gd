@@ -60,10 +60,10 @@ func _draw() -> void:
 	_centred(font, origin + Vector2(0.0, 228.0) * k, DESIGN.x * k, UiTheme.label(palette), 15.0 * k, ink(&"title"))
 	_centred(font, origin + Vector2(0.0, 244.0) * k, DESIGN.x * k, UiTheme.note(palette), 10.0 * k, ink(&"text_dim"))
 	if button_pressed:
-		draw_rect(card.grow(-1.0), ink(&"focus"), false, 2.0)
-		var mark := card.position + Vector2(card.size.x - 14.0 * k, 14.0 * k)
-		draw_circle(mark, 8.0 * k, ink(&"focus"))
-		_centred(font, mark + Vector2(-8.0, 4.0) * k, 16.0 * k, "✓", 11.0 * k, Color(ink(&"surface_window"), 1.0))
+		draw_rect(card.grow(-1.5), ink(&"focus"), false, 3.0)
+		var mark := card.position + Vector2(card.size.x - 15.0 * k, 15.0 * k)
+		draw_circle(mark, 9.5 * k, ink(&"focus"))
+		_centred(font, mark + Vector2(-9.5, 4.5) * k, 19.0 * k, "✓", 12.0 * k, Color(ink(&"surface_window"), 1.0))
 	else:
 		draw_rect(card, ink(&"focus") if is_hovered() and not disabled else ink(&"outline"), false, 1.0)
 

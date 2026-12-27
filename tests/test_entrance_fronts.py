@@ -15,6 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.planes import building_fronts as bf  # noqa: E402
 from bake.planes import entrance_fronts as ef  # noqa: E402
+from bake.planes import front_rules
 from bake.room_rules import model_pool  # noqa: E402
 
 RECS = {"a_house": {"path": "res://x/a.glb", "width": 2.0, "depth": 1.0, "height": 1.0, "entrance": {"looks": ["cottage"], "tallest": 8.0}},
@@ -157,11 +158,11 @@ class Extra(unittest.TestCase):
         recs = {"x/a": {"width": 4.0, "depth": 1.0, "height": 2.0, "entrance": {"looks": ["cottage"], "tallest": 8.0}}}
         front = {"key": "1 east", "room": "1", "side": "e", "dir": "east", "piece": "house", "look": "cottage", "hand": {"along": 1.0, "width": 8.8, "depth": 6.59}}
         tower = dict(front, key="2 east", room="2", piece="tower", look="tower")
-        got = ef.fit_fronts([front, tower], {"1:east": "x/a", "2:east": "x/a"}, bf.size_of, recs)
+        got = ef.fit_fronts([front, tower], {"1:east": "x/a", "2:east": "x/a"}, front_rules.size_of, recs)
         self.assertEqual((got[0]["hand"]["width"], got[0]["hand"]["depth"], got[0]["hand"]["along"]), (8.8, 2.2, 1.0))
         self.assertEqual(got[1], tower, "a tower keeps its size")
         self.assertEqual(front["hand"]["width"], 8.8, "pure")
-        self.assertEqual(ef.fit_fronts([front], {}, bf.size_of, recs), [front])
+        self.assertEqual(ef.fit_fronts([front], {}, front_rules.size_of, recs), [front])
 
     def test_an_extra_fronts_people_are_the_people_of_the_room_it_leads_into(self):
         people = {"1": "mannish", "19": "dunland"}
@@ -177,9 +178,9 @@ class Extra(unittest.TestCase):
         edges = [way("1:east", "1", "east", entrance_model="cottage", entrance_piece="a_house", space="space:a",
                      hand_front={"along": 1.0, "width": 4.0, "depth": 3.0})]
         m = ef.extra_fronts(edges, set(), RECS, self.tmp.name)[0]
-        self.assertEqual(bf.size_of(m), (4.0, 3.0))
+        self.assertEqual(front_rules.size_of(m), (4.0, 3.0))
         m.pop("hand")
-        self.assertEqual(bf.size_of(m), tuple(m["size"]))
+        self.assertEqual(front_rules.size_of(m), tuple(m["size"]))
 
     def test_an_unlaid_row_says_why_and_no_row_carries_a_piece(self):
         fronts = ef.extra_fronts(self.edges(), set(), RECS, self.tmp.name)

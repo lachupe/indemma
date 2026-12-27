@@ -48,7 +48,7 @@ def of_step(mode, source, heights_on=True, ends=None, people=None, front=None, s
         story = story_of_store(source, heights_on) if is_store else story_of(folder, heights_on)
     else:
         story = None
-    return Inputs(mode, folder, source, surface, story, None if held.rules else ends, gv.as_godot_json(front), people, dict.fromkeys(shell, True) if held.shell else {})
+    return Inputs(mode, folder, source, surface, story, None if held.rules else ends, gv.as_godot_json(front), people, dict(shell) if held.shell else {})
 
 
 def height_story(data, path, loaded):

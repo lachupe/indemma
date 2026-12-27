@@ -124,8 +124,6 @@ const BROW_TOP: float = 4.45
 const VEIL_OUT: float = 1.28
 const VEIL_HALF: float = 2.08
 const VEIL_TOP: float = 3.9
-## The rock's colour under the country's palette: a muted grey-brown.
-const ROCK_TONE := Color(0.62, 0.6, 0.6)
 
 ## Each look's shape: the crown's height over the floor at its peak, how steeply the rock leaves its edge
 ## (rising inward, falling outward), how far out a flank runs where nothing stands beyond, the rise and fall
@@ -175,7 +173,7 @@ static func style_for(terrain: String, words: String = "") -> String:
 static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Array[Dictionary], seed: int,
 		style: String, look: Dictionary, massif: Array[Vector2i] = [], ground: Dictionary[Vector2i, float] = {},
 		floors: Array[Vector2i] = [], land: Callable = Callable()) -> MeshInstance3D:
-	var rock_colour: Color = look.get("rock_colour", Palette.COUNTRY * ROCK_TONE)
+	var rock_colour: Color = look.get("rock_colour", Palette.COUNTRY * RockSkin.TONE)
 	var turf_colour: Color = look.get("turf_colour", Color(Vocab.ground_colour("FIELD")))
 	var heights: PackedStringArray = []
 	var keys: Array[Vector2i] = ground.keys()
@@ -186,7 +184,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 		rock_colour.to_html(), turf_colour.to_html(), land.is_valid()]
 	if not _made.has(key):
 		_made[key] = make(cells, mouths, crowded, seed, style, massif, ground, floors, rock_colour, turf_colour, land)
-		_made[key]["material"] = rock_material(_made[key]["base"])
+		_made[key]["material"] = RockSkin.material(_made[key]["base"])
 	var made: Dictionary = _made[key]
 	var node := MeshInstance3D.new()
 	node.name = "RockCap"
@@ -203,8 +201,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 		var veil := MeshInstance3D.new()
 		veil.name = "Mouth"
 		veil.mesh = made["veil"]
-		# The opening's dark, fitting the kit rock's hole (OPENING_HALF wide either side, its crown springing under OPENING_TOP).
-		var dark: ShaderMaterial = OpeningDark.arch(OPENING_HALF, OPENING_TOP - OPENING_HALF, ROCK_TONE)
+		var dark: ShaderMaterial = OpeningDark.arch(OPENING_HALF, OPENING_TOP - OPENING_HALF, RockSkin.TONE)
 		veil.material_override = dark
 		veil.set_meta("opaque_material", dark)
 		DrawReach.none(veil)
@@ -227,16 +224,6 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 		node.add_child(part)
 	return node
 
-## The rock's own shader (rock_mass.gdshader): the palette's colours with the land's mountain rock as grain and relief.
-const SHADER: Shader = Palette.ROCK_SHADER
-## The land's own rock pictures (WorldTerrain.MOUNTAIN_MAPS' ms_rock_map and ms_normal_map, the store's mountain pack,
-## assets/mountain/README.md), by the shader parameter they go to; kept in _made under MAPS_KEY once read, empty where
-## the pack is not installed, when the rock is the palette's flat colour as before (WorldTerrain warns of the pack).
-const MAPS: Dictionary[String, String] = {
-	"rock_map": "res://assets/mountain/rock_albedo_height.png",
-	"rock_normals": "res://assets/mountain/mountain_normals.png",
-}
-const MAPS_KEY: String = "#mountain maps"
 const SHELL_FACES: StringName = &"shell_faces"
 const SHELL_SHADER: Shader = Palette.CAVE_TOP_SHADER
 const CAVE_STONES: Dictionary[String, String] = {
@@ -245,53 +232,6 @@ const CAVE_STONES: Dictionary[String, String] = {
 }
 const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
 	"limestone", "chalk", "sandstone", "slate", "obsidian"]
-## B9 (caves/b9-ice-hewn-textures; the user, 2026-11-30, the CC0 picks): the pictures of a stone other than the land's rock, the same two
-## parameters, packed as the land's (assets/mountain/README.md, tools/pack_cave_stone.py): ambientCG Ice001 for "ice", Rock050 for "hewn"
-## (rock cut by hand); a stone whose pictures are not installed falls back to the land's rock. The cave shell reads every cave surface
-## from its own texture arrays instead (CAVE_STONES, FEAT.453).
-const STONE_MAPS: Dictionary[String, Dictionary] = {
-	"ice": {"rock_map": "res://assets/mountain/ice_albedo_height.png", "rock_normals": "res://assets/mountain/ice_normals.png"},
-	"hewn": {"rock_map": "res://assets/mountain/hewn_albedo_height.png", "rock_normals": "res://assets/mountain/hewn_normals.png"},
-}
-
-## The material of a rock tinted `base`: the palette material's parameters, so that its see-through twin
-## (Palette.faded()) is the same colour, on rock_mass.gdshader, textured where the mountain pack is installed; in `stone`'s
-## pictures (STONE_MAPS) where it names one that is installed, else the land's rock.
-static func rock_material(base: Color, stone: String = "") -> ShaderMaterial:
-	var palette: ShaderMaterial = Palette.shade(null, base, 1.0, 0.0, Palette.DETAIL_ROCK)
-	var maps: Dictionary = maps_of(stone)
-	if maps.is_empty() and not stone.is_empty():
-		maps = maps_of("")
-	# A copy of the palette material, its parameters and all, on the rock's shader.
-	var material: ShaderMaterial = palette.duplicate() as ShaderMaterial
-	material.shader = SHADER
-	material.set_shader_parameter("rock_textured", not maps.is_empty())
-	if not maps.is_empty():
-		for parameter: String in maps:
-			material.set_shader_parameter(parameter, maps[parameter])
-	return material
-
-static func pictures() -> PackedStringArray:
-	var out := PackedStringArray(MAPS.values())
-	for maps: Dictionary in STONE_MAPS.values():
-		out.append_array(PackedStringArray(maps.values()))
-	return out
-
-## The pictures of `stone` (STONE_MAPS; "" the land's rock, MAPS) by shader parameter, read once; empty where any is not installed.
-static func maps_of(stone: String) -> Dictionary:
-	var key: String = MAPS_KEY + (" " + stone if not stone.is_empty() else "")
-	if not _made.has(key):
-		var paths: Dictionary = STONE_MAPS.get(stone, {}) if not stone.is_empty() else MAPS
-		var read: Dictionary = {}
-		for parameter: String in paths:
-			var texture: Texture2D = loaded(paths[parameter]) as Texture2D
-			if texture == null:
-				read.clear()
-				break
-			read[parameter] = texture
-		_made[key] = read
-	return _made[key]
-
 static func loaded(path: String) -> Resource:
 	return load(path) if ResourceLoader.exists(path) else null
 
@@ -312,7 +252,7 @@ static func shell_face(catalogue: MapCatalogue, id: String) -> ShaderMaterial:
 	return kept
 
 static func shell_rock(base: Color, layers: Array) -> ShaderMaterial:
-	var made: ShaderMaterial = RockMass.rock_material(base).duplicate() as ShaderMaterial
+	var made: ShaderMaterial = RockSkin.material(base).duplicate() as ShaderMaterial
 	made.shader = SHELL_SHADER
 	var arrays: Dictionary = stone_arrays(layers)
 	made.set_shader_parameter("rock_textured", not arrays.is_empty())
@@ -341,13 +281,6 @@ static func stone_arrays(layers: Array) -> Dictionary:
 static func _flat(why: String) -> Dictionary:
 	push_warning("RockMass: the caves are drawn in flat colour: " + why)
 	return {}
-
-## rock_material() of `base`, made once and shared (BarrierRocks' one material: one batch key, one see-through twin).
-static func shared_material(base: Color, stone: String = "") -> ShaderMaterial:
-	var key: String = "#shared " + base.to_html() + (" " + stone if not stone.is_empty() else "")
-	if not _made.has(key):
-		_made[key] = {"material": rock_material(base, stone)}
-	return _made[key]["material"]
 
 ## The rocks made so far, by what they were made from: a cave's rock is the same in every build, and
 ## making one costs some milliseconds on the main thread as the window brings it in.

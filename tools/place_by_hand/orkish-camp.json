@@ -1,0 +1,20 @@
+{
+ "name": "orkish-camp-scale",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:111413",
+   "frame": "space:orkish-camp",
+   "at": [
+    601.25,
+    -77.0,
+    0
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 orkish-camp layout (Orkish Camp, 111413): its words: \"A wide rocky cave has been turned into an orkish camp.\". today x 600.5 y -77.5 1x1 storey 0; after x 600.5 y -77.75 1.5x1.5 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ]
+}

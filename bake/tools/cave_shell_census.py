@@ -89,7 +89,8 @@ COVER_MOST = 0.1
 COVER_UP = 3.0
 FRAME_GAP = 0.6
 FRAME_BACK = 0.8
-FLOOR, WALLS, RIM_CAP, HIGH, DARK, BED = 0, 1, 2, 3, 4, 5
+FLOOR, WALLS, RIM_CAP, HIGH, DARK, BED, END, END_HIGH = 0, 1, 2, 3, 4, 5, 6, 7
+WALL_SEEN = (WALLS, HIGH, END, END_HIGH)
 CELL = R.CELL
 WELD = pack.QUANTUM      # points a unit: the file's own grid, so two tiles' copies of a point weld
 WALKED_TO = 0.75            # share of a room's half its walked lines are sampled to (the hollow keeps in from a side)
@@ -132,7 +133,7 @@ ON_EDGE = 1e-6              # a line through a shared edge or point of two faces
 LID_ROOF = 4.0              # units past the highest room a lid over a line's end is looked for: the roof rises away from the walls
                             # (mesh.roof_field()), over an unseen room's ceiling too, where the line ended under it (FIX.796)
 LID_LEAST = 3               # lines through the lid a room needs to count (one may graze a seam)
-LID_SEEN = (FLOOR, WALLS, RIM_CAP, HIGH, DARK)
+LID_SEEN = (FLOOR, WALLS, RIM_CAP, HIGH, DARK, END, END_HIGH)
 EXIT_PAST = 0.5             # units past the side it ends
 OUT_PAST = MOUTH_REACH + 0.5
 WATER_OPEN = 0.6            # share of a side between a cave and its water the hollow spans, at least
@@ -459,7 +460,7 @@ def eye_line(r, points, view):
 def way_blocked(r, points, view):
     """Whether the walking line `points` [(x, y)] (plan units), at EYE over the ground (eye_line()), passes through a wall."""
     line = eye_line(r, points, view)
-    for b in (WALLS, HIGH):
+    for b in WALL_SEEN:
         if b not in view:
             continue
         v, t = view[b]
@@ -476,7 +477,7 @@ def open_edges(place, storey, view, cuts=()):
     # the low band, its top closed by the rim (its top row slopes down with the rock's top by a way out): walls_high shares its file
     # batch with the ceiling, whose edge meets no wall by design
     # batch with the ceiling, whose edge meets no wall by design; the floor welded on too: the wall's foot is its edge (FIX.796 step 3)
-    v, t, owner = welded(view, (FLOOR, WALLS, RIM_CAP), owners=True)
+    v, t, owner = welded(view, (FLOOR, WALLS, RIM_CAP, END), owners=True)
     ends = band_ends(v, t, owner == WALLS)
     if not len(ends):
         return []
@@ -556,7 +557,7 @@ def hollow_at(x, z, floor, view):
     return all(found)
 
 
-SEEN = (FLOOR, WALLS, RIM_CAP, HIGH)
+SEEN = (FLOOR, WALLS, RIM_CAP, HIGH, END, END_HIGH)
 
 
 def over_pit(place, storey):
@@ -838,7 +839,7 @@ def way_boxes(place, storey):
 
 def way_seams(place, storey, view):
     """{room: [direction]} of way_seam."""
-    v, t = welded(view, (FLOOR, WALLS, HIGH, DARK))
+    v, t = welded(view, (FLOOR, WALLS, HIGH, DARK, END, END_HIGH))
     if not len(t):
         return {}
     e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1)
@@ -878,7 +879,7 @@ def ways_covered(place, storey, view):
                     ins, h = covered(RX[ring], -RY[ring], v, t[face_up(v, t) >= FLAT])
                     if ins.any():
                         roof = max(roof, float(np.where(ins, h, -np.inf).max()))
-        for b in (FLOOR, WALLS, HIGH, DARK):
+        for b in (FLOOR, WALLS, HIGH, DARK, END, END_HIGH):
             if b not in view:
                 continue
             v, t = view[b]
@@ -894,7 +895,7 @@ def ways_covered(place, storey, view):
                 ins, _h = covered(px, pz, v, t)
                 hit |= ins.any(axis=1)
                 continue
-            if b in (WALLS, HIGH) and len(t):
+            if b in WALL_SEEN and len(t):
                 ins, h = covered(px, pz, v, t)
                 hit |= (ins & (h > r.floor + 0.3) & (h < r.floor + COVER_UP)).any(axis=1)
         share = float(hit.mean())
@@ -930,7 +931,7 @@ def frame_gaps(place, storey, view):
                 p0 = (mx, h, -my)
                 p1 = (mx + sign * ux * (w + reach), h, -(my + sign * uy * (w + reach)))
                 first = w + reach
-                for b in (WALLS, HIGH):
+                for b in WALL_SEEN:
                     if b not in view:
                         continue
                     v, t = view[b]
@@ -1045,7 +1046,7 @@ def way_ends(place, storey):
 def rim_steps(place, storey, view, cuts=()):
     """[(x, z, height, how far it stands over what lies past it)] of the edges where the rock's top ends in a step (the class rim_step)."""
     # the floor welded on too: the wall's foot is the floor's edge (FIX.796 step 3), no step; only the top's own edges count
-    v, t, owner = welded(view, (FLOOR, WALLS, RIM_CAP), owners=True)
+    v, t, owner = welded(view, (FLOOR, WALLS, RIM_CAP, END), owners=True)
     if not len(t):
         return []
     e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
@@ -1074,7 +1075,7 @@ def rim_steps(place, storey, view, cuts=()):
         fine |= along & ((np.abs(mid[:, 0] - lo_x) < ON_CUT) | (np.abs(mid[:, 0] - hi_x) < ON_CUT)
                          | (np.abs(mid[:, 2] - lo_z) < ON_CUT) | (np.abs(mid[:, 2] - hi_z) < ON_CUT))
     mid, qx, qz = mid[~fine], qx[~fine], qz[~fine]
-    under = highest_under(qx, qz, view, (FLOOR, WALLS, RIM_CAP))
+    under = highest_under(qx, qz, view, (FLOOR, WALLS, RIM_CAP, END))
     foot = np.full(len(mid), np.inf)
     for r in place.on(storey):
         x0, z0, x1, z1 = plan(r)
@@ -1101,7 +1102,7 @@ def stray_shards(view):
 def seam_gaps(rect, patch, main):
     """[(x, z, height, gap)] where a hidden way's patch's wall ends at its cut and the rock round it (`main`, the tiles outside the cut)
     stands more than SEAM_GAP off: the game lays the patch in, and the two do not meet."""
-    v, t = welded(patch, (WALLS, HIGH))
+    v, t = welded(patch, WALL_SEEN)
     ends = band_ends(v, t)
     if not len(ends):
         return []
@@ -1111,7 +1112,7 @@ def seam_gaps(rect, patch, main):
     at_cut = mid[edge < SEAM_NEAR]
     if not len(at_cut):
         return []
-    wv, wt = welded(main, (WALLS, HIGH))
+    wv, wt = welded(main, WALL_SEEN)
     wt = near_box(wv, wt, x0, z0, x1, z1, pad=3.0)
     if not len(wt):
         return [(float(m[0]), float(m[2]), float(m[1]), 99.0) for m in at_cut]

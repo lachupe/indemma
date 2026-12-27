@@ -1,0 +1,104 @@
+{
+ "name": "a-flooded-escape-tunnel",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:9181",
+   "frame": "space:a-flooded-escape-tunnel",
+   "at": [
+    480.8125,
+    -52.1875,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The ceiling of this tiny room is at most four feet high\". today x 480.5 y -52.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:9187",
+   "frame": "space:a-flooded-escape-tunnel",
+   "at": [
+    478.0,
+    -50.1875,
+    -1
+   ],
+   "size": [
+    1.0,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This particular section of the passageway is sloped upwards\". today x 477.5 y -50.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:9186",
+   "frame": "space:a-flooded-escape-tunnel",
+   "at": [
+    479.0,
+    -50.25,
+    -1
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"quite tough for anyone either very tall or rotund\". today x 478.5 y -50.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:9185",
+   "frame": "space:a-flooded-escape-tunnel",
+   "at": [
+    480.0,
+    -50.25,
+    -1
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"isn't more than about four or five feet high and not much wider\". today x 479.5 y -50.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:9184",
+   "frame": "space:a-flooded-escape-tunnel",
+   "at": [
+    480.75,
+    -50.25,
+    -1
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The small tunnel turns sharply southwards\". today x 480.5 y -50.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:9183",
+   "frame": "space:a-flooded-escape-tunnel",
+   "at": [
+    480.75,
+    -51.0,
+    -1
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This old tunnel was once dry\". today x 480.5 y -51.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:9182",
+   "frame": "space:a-flooded-escape-tunnel",
+   "at": [
+    480.8125,
+    -52.0,
+    -1
+   ],
+   "size": [
+    0.625,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"this small chamber was once part of the secret escape route\". today x 480.5 y -52.5 1x1 storey -1. Undo: drop this line"
+  }
+ ]
+}

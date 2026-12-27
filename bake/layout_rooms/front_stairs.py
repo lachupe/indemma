@@ -11,7 +11,7 @@ from bake.layout import land_layout
 from bake.layout_py import ground_records
 from bake.layout_py import map_layout as ml
 from bake.layout_rooms import seat_vertical
-from bake.shared import exit_rule
+from bake.shared import exit_rule, piece_runner
 from bake.shared import vec32 as v32
 from bake.ways import kinds, way_encode, way_heights, way_records
 from bake.shared import grid
@@ -46,11 +46,17 @@ def ask(asked, room, way):
 
 
 def made(ways, layout, margin):
-    rooms = {}
-    for room, fronts in asked_of(ways.laid, layout).items():
-        own = room_records(ways, layout, room, fronts, margin)
-        if own:
-            rooms[room] = own
+    asked = asked_of(ways.laid, layout)
+    by_room = {
+        room: own
+        for _, chunk in piece_runner.parts(
+            "layout_rooms", list(asked),
+            lambda part: [(room, room_records(ways, layout, room, asked[room], margin)) for room in part],
+        )
+        for room, own in chunk
+        if own
+    }
+    rooms = {room: by_room[room] for room in asked if room in by_room}
     return {"schema": SCHEMA, "rooms": rooms}
 
 
