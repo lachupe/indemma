@@ -90,11 +90,11 @@ func kept_only_whole(map: MapCatalogue, path: String) -> void:
 	var newer: PackedByteArray = whole.duplicate()
 	newer.encode_u32(SyncMap.MAGIC.length(), SyncMap.VERSION + 1)
 	for damaged: PackedByteArray in [whole.slice(0, whole.size() - 1), whole.slice(0, 10), PackedByteArray(), newer] as Array[PackedByteArray]:
-		check(AtomicFile.write_bytes(path, damaged) == OK and not SyncMap.is_whole(path), "a cut file or one of another version is not whole")
+		check(_put(path, damaged) and not SyncMap.is_whole(path), "a cut file or one of another version is not whole")
 		check(SyncMap.ensure(map, path).is_empty() and FileAccess.get_file_as_bytes(path) == SyncMap.bytes_of(map), "and is written again")
 	DirAccess.remove_absolute(path)
 	var unstamped: String = test_path("position_sync_%s.sync" % SyncMap.UNSTAMPED)
-	check(AtomicFile.write_bytes(unstamped, whole) == OK and SyncMap.ensure(map, unstamped).is_empty()
+	check(_put(unstamped, whole) and SyncMap.ensure(map, unstamped).is_empty()
 		and FileAccess.get_file_as_bytes(unstamped) == SyncMap.bytes_of(map), "a map with no stamp is written every time")
 	DirAccess.remove_absolute(unstamped)
 
@@ -296,3 +296,12 @@ var _transport: CoreTransport = null
 
 func link_transport() -> CoreTransport:
 	return _transport
+
+
+func _put(path: String, bytes: PackedByteArray) -> bool:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	var stored: bool = file.store_buffer(bytes)
+	file.close()
+	return stored

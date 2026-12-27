@@ -111,8 +111,23 @@ static func write(map: MapCatalogue, path: String, maze: Callable = Callable()) 
 	var made: Error = DirAccess.make_dir_recursive_absolute(folder)
 	if made != OK and not DirAccess.dir_exists_absolute(folder):
 		return "cannot make %s (error %d)" % [folder, made]
-	var wrote: Error = AtomicFile.write_bytes(path, bytes_of(map, maze))
+	var wrote: Error = store(path, bytes_of(map, maze))
 	return "" if wrote == OK else "cannot write %s (error %d)" % [path, wrote]
+
+
+static func store(path: String, bytes: PackedByteArray) -> Error:
+	var pending: String = AtomicFile.staging_path(path)
+	var file := FileAccess.open(pending, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	var stored: bool = file.store_buffer(bytes)
+	file.close()
+	var result: Error = OK if stored and is_whole(pending) else ERR_FILE_CANT_WRITE
+	if result == OK:
+		result = DirAccess.rename_absolute(pending, path)
+	if result != OK:
+		DirAccess.remove_absolute(pending)
+	return result
 
 
 static func ensure(map: MapCatalogue, path: String, maze: Callable = Callable()) -> String:
