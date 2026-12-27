@@ -62,6 +62,17 @@ class UnderAWay(unittest.TestCase):
         self.rows["far"] = row(5, 5, -1, 1.0)
         self.untouched()
 
+    def test_a_wall_that_only_sinks_below_a_floor_over_the_way_s_head_stands_as_it_is(self):
+        self.rows["over"] = row(0, 1, 1, 0.0)
+        _, piece = self.wall("over:south|", "over", "south")
+        piece.z = -0.3
+        self.assertEqual([(p.z, p.h) for p in self.cut("over:south|", piece)], [(-0.3, 6.0)])
+
+    def test_a_course_wholly_under_the_way_s_floor_stands(self):
+        _, piece = self.wall("over:south|", "over", "south")
+        piece.z, piece.h = self.FOOT - 5.0, 2.0
+        self.assertEqual([(p.z, p.h) for p in self.cut("over:south|", piece)], [(self.FOOT - 5.0, 2.0)])
+
     def test_the_way_s_own_side_is_not_cut(self):
         self.untouched("low:north|", "low", "north")
 
