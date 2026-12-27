@@ -5,17 +5,14 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no two neighbouring pieces of a wall stand apart, counted over the whole map"}
 topic_plan: "self"
 fast_check: "rule test on the wall pieces"
 deep_check: "pictures of 102075 north, 9204 east, 37927 north after the bake"
-stage: "in-progress"
-branch: "fix/1922-wall-gaps-1226"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T15:57:44Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ec66f3f9a9e8", "verdict": "land", "check": ["test_wall_kit_culling.py"], "remaining": "only together with the eight turned models, their stand-ins and a green run", "source": "storage/topics/bugfixing-1224b/review-independent-26.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+blocked_on: "user"
 ---
 
 # FIX.1922 — 102075 north: dark upright gaps stand open between the wall pieces of a closed stone wall
@@ -75,3 +72,7 @@ The same upright gap stands at 9204 east, right of the arch (FIX.1669's second a
 - remaining: only together with the eight turned models, their stand-ins and a green run
 - source: storage/topics/bugfixing-1224b/review-independent-26.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Question for the user
+
+- May the three unfinished wall models of the other session be replaced in the store with our finished ones?
