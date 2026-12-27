@@ -12,9 +12,9 @@ fast_check: "Focused regression tests comparing results and work counts."
 deep_check: "Compare the same online route and exclusive frame timings on the laptop."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
-branch: "perf/257-ground-1227"
+branch: "perf/257-listing-1227"
 worktree: "mume3d-perf257-1227"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf257-1227", "branch": "perf/257-ground-1227", "started": "2026-12-27T02:22:32Z"}
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf257-1227", "branch": "perf/257-listing-1227", "started": "2026-12-27T02:28:17Z"}
 ---
 
 # PERF.257 — Avoid repeated container refreshes and unused placement scans
