@@ -934,7 +934,5 @@ char_create_wizard_smoke fast
 roofless_ceiling_smoke fast own
 unfound_bare_ground_smoke fast
 first_view_trace_smoke fast
-char_create_wizard_smoke fast
-roofless_ceiling_smoke fast own
 outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
