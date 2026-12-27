@@ -306,6 +306,7 @@ func _ready() -> void:
 	var hint_of: Callable = func(command: String) -> String: return menu.bindings.hint(command) if menu.bindings != null else ""
 	system.bind(menu.registry, hint_of)
 	toolbox.bind(menu.registry, hint_of)
+	group.group_button.bind(menu.registry, hint_of)
 	menu.registry.developer_changed.connect(func(on: bool) -> void:
 		if console != null:
 			console.side_status.visible = on)
@@ -940,9 +941,9 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	place_resize_grips(room_grips, info.get_rect(), false, info.visible)
 	place_resize_grips(log_grips, console.get_rect() if console != null else Rect2(), true, grip.visible)
 
-	var corner_width: float = stats_width()
+	var corner_width: float = maxf(stats_width() - strip_reserve(), minf(240.0, stats_width()))
 	status_corner.size = size
-	status_corner.place_rows(Rect2(right_edge(size) - corner_width, 0.0, corner_width, size.y - BOTTOM_INSET))
+	status_corner.place_rows(Rect2(right_edge(size) - corner_width, 0.0, corner_width, size.y - BOTTOM_INSET), size.x - EDGE_PAD)
 	var menu_bottom: float = menu_back.get_rect().end.y + GAP_BELOW_MENU
 	map_row.visible = minimap.visible and not map_large
 	art_corner.visible = map_row.visible and info.art_thumb.visible
@@ -974,7 +975,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	Nameplate.covered = Rect2(bars.position + fight_row.position, fight_row.size).grow(4.0) if bars.visible and fight_row.visible else Rect2()
 	var bars_top: float = bars.position.y if bars.visible else size.y - BOTTOM_INSET
 
-	var group_left: float = awareness_right + REGION_GAP
+	var group_left: float = awareness_right + REGION_GAP + GroupButton.ROOM
 	var group_width: float = maxf(map_corner.position.x - REGION_GAP - group_left, 0.0)
 	var group_top: float = top_strip.get_rect().end.y + EDGE_PAD
 	var band_bottom: float = bars_top - margin
@@ -1014,7 +1015,8 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	map_tools.position = Vector2(right_edge(size) - map_tools.size.x, map_corner.position.y)
 	place_clock()
 	toolbox.size = toolbox.get_combined_minimum_size()
-	toolbox.position = Vector2(size.x - EDGE_PAD - toolbox.size.x, menu_bottom)
+	var toolbox_foot: float = system.position.y if system.visible else size.y - BOTTOM_INSET
+	toolbox.position = Vector2(size.x - EDGE_PAD - toolbox.size.x, toolbox_foot - HudStyle.GAP_LIST_ROW - toolbox.size.y)
 	var strip_top: float = (bars_top if bars.visible else size.y - BOTTOM_INSET) - STRIP_GAP - QuickStrip.HEIGHT
 	strip.place(Rect2(size.x * 0.5 - default_map_side * 0.5, strip_top, default_map_side, QuickStrip.HEIGHT), map_large or covered)
 

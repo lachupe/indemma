@@ -144,7 +144,7 @@ func place_selection() -> void:
 	var width: float = clampf(_area.size.x, minf(LEAST_WIDTH, _area.size.x), _area.size.x)
 	set_row(selection, _area.end.x, selection.position.y, selection.wanted_width(width), selection.size.y)
 
-func place_rows(area: Rect2) -> void:
+func place_rows(area: Rect2, system_right: float = INF) -> void:
 	_area = area
 	rows.size = size
 	var right: float = area.end.x
@@ -153,10 +153,11 @@ func place_rows(area: Rect2) -> void:
 	var widest: float = width
 	var system_size: Vector2 = system.get_combined_minimum_size()
 	var system_height: float = maxf(ROW, system_size.y)
-	set_row(system, right, foot - system_height, system_size.x, system_height)
+	var row_right: float = right if is_inf(system_right) else system_right
+	set_row(system, row_right, foot - system_height, system_size.x, system_height)
 	if system.visible:
 		foot = system.position.y - GROUP_GAP
-		widest = maxf(widest, system_size.x)
+		widest = maxf(widest, system_size.x - (row_right - right))
 	var modes_width: float = modes.get_combined_minimum_size().x
 	var purse_width: float = purse_money.get_combined_minimum_size().x
 	var dot_width: float = purse_dot.get_combined_minimum_size().x + PURSE_DOT_PAD * 2.0

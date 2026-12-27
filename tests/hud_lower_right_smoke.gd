@@ -160,7 +160,7 @@ func run() -> void:
 	check((system.get_node("Trading") as Button).disabled and (system.get_node("Inn") as Button).disabled and (system.get_node("Guild") as Button).disabled,
 		"Trading, Inn and Guild follow their menu entry state")
 	var pictured: bool = true
-	for word: String in ["Account", "Profile", "Inventory", "Info", "Trophies", "News", "Comms", "Trading", "Inn", "Guild"]:
+	for word: String in ["Account", "Profile", "Inventory", "Info", "Trophies", "Trading", "Inn", "Guild"]:
 		var button: Button = system.get_node(word)
 		var named: bool = button.tooltip_text.begins_with(word) if not button.disabled else (not button.tooltip_text.is_empty() and button.tooltip_text != word)
 		pictured = pictured and button.icon != null and button.text.is_empty() and named

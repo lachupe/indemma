@@ -2,8 +2,7 @@ class_name SideColumn
 extends VBoxContainer
 
 const GROUPS: Array[Array] = [
-	[["Who", &"toolbox.who"], ["Where", &"toolbox.where"], ["Whois", &"toolbox.whois"], ["Comms", &"game.comms"],
-		["Group", &"toolbox.group"]],
+	[["Who", &"toolbox.who"], ["Where", &"toolbox.where"], ["Whois", &"toolbox.whois"], ["Comms", &"game.comms"]],
 	[["Quests", &"toolbox.quests"], ["Achievements", &"toolbox.achievements"], ["News", &"game.news"]],
 	[["Track", &"toolbox.track"], ["Locate", &"toolbox.locate"], ["Scout", &"toolbox.scout"]],
 ]
@@ -20,10 +19,10 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	HudStyle.on_theme(self, repaint)
 	add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
-	for index: int in GROUPS.size():
-		if index > 0:
+	for index: int in range(GROUPS.size() - 1, -1, -1):
+		if index < GROUPS.size() - 1:
 			var divider := HSeparator.new()
-			divider.name = "Divider%d" % index
+			divider.name = "Divider%d" % (index + 1)
 			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(divider)
 		for pair: Array in GROUPS[index]:

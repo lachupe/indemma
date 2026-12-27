@@ -112,7 +112,7 @@ func run() -> void:
 		var row: Rect2 = hud.map_row.get_global_rect()
 		check(absf(picture.end.x - map.end.x) < 0.5 and absf(row.position.y - (hud.map_clock.get_global_rect().end.y + Hud.MARGIN)) < 0.5 and absf(picture.position.y - row.position.y) < 0.5,
 			"%s: the place picture under the clock at the minimap's right edge: %s %s" % [said, picture, map])
-		check(map.encloses(find) and map.encloses(grid) and absf(find.get_center().x - hud.menu.menu_button.get_global_rect().get_center().x) < 0.5
+		check(map.encloses(find) and map.encloses(grid) and absf(find.get_center().x - hud.menu.menu_button.get_global_rect().get_center().x + hud.strip_reserve()) < 0.5
 			and absf(find.position.y - map.position.y) < 0.5 and grid.end.x <= find.position.x + 0.5 and not hud.map_tools.get_global_rect().intersects(hud.compass.get_global_rect()),
 			"%s: Find right below the gear with the room grid beside it, in the minimap's upper right corner, clear of the compass: %s %s %s" % [said, grid, find, map])
 		check(not row.intersects(map) and not row.intersects(hud.status_corner.words_rect()) and not row.intersects(strip),

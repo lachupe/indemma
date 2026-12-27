@@ -175,7 +175,7 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 		and (hud.log_layer.layer > hud.base.layer or (hud.log_layer.layer == hud.base.layer and hud.log_layer.get_index() > hud.base.get_index())),
 		"drawn under the transcript, whose layer is drawn over the frame's")
 	var group: GroupFrames = hud.group
-	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
+	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP + GroupButton.ROOM, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
 		and near(group.column_width, maxf(hud.map_corner.position.x - Hud.REGION_GAP - group.position.x, 0.0), 0.5),
 		"the group's place runs across the top from the frame's right to the minimap's left: %s, %f wide" % [group.position, group.column_width])
 	check(hud.bars.position.x >= console.get_rect().end.x and near(hud.bars.get_rect().end.y, screen.y - Hud.BOTTOM_INSET, 0.5)
@@ -395,7 +395,7 @@ func menu_checks(hud: Hud) -> void:
 		"the ping, the link mark, the report flag and the gear in that order, over the minimap: %s" % strip)
 	var search: Rect2 = hud.menu.search_button.get_global_rect()
 	var grid: Rect2 = hud.menu.grid_button.get_global_rect()
-	check(hud.map_corner.encloses(search) and hud.map_corner.encloses(grid) and near(search.get_center().x, gear.get_center().x, 0.5)
+	check(hud.map_corner.encloses(search) and hud.map_corner.encloses(grid) and near(search.get_center().x, gear.get_center().x - hud.strip_reserve(), 0.5)
 		and grid.end.x <= search.position.x + 0.5 and near(search.position.y, hud.map_corner.position.y, 1.0) and near(grid.position.y, search.position.y, 0.5),
 		"find right below the gear and the room grid beside it, in the minimap's upper right corner: %s %s" % [search, grid])
 	check(not strip.intersects(hud.info.get_rect()) and not strip.intersects(hud.frame.get_rect()),

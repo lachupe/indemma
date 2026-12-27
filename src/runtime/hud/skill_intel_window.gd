@@ -7,12 +7,7 @@ signal tell_requested(named: String)
 signal open_disc_requested(title: String, disc_text: String)
 signal whois_requested
 
-const TAB_GROUPS: Array[PackedStringArray] = [
-	["who", "where", "whois"],
-	["quests", "achievements"],
-	["track", "locate", "scout"],
-	["custom"],
-]
+const TAB_GROUPS: Array[String] = ["who where whois", "quests achievements", "track locate scout", "custom"]
 const TABS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "track", "locate", "scout", "custom"]
 const TAB_LABELS: Dictionary = {
 	"track": "Track",
@@ -107,14 +102,14 @@ func _init() -> void:
 	tabs_row.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
 	tabs_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	frame.add_child(tabs_row)
-	for group: PackedStringArray in TAB_GROUPS:
+	for group: String in TAB_GROUPS:
 		if tabs_row.get_child_count() > 0:
 			var divider := VSeparator.new()
 			divider.name = "TabDivider%d" % tabs_row.get_child_count()
 			tabs_row.add_child(divider)
-		for tab: String in group:
+		for tab: String in group.split(" "):
 			var btn := Button.new()
-			HudStyle.window_button(btn, str(TAB_LABELS[tab]))
+			HudStyle.window_button(btn, str(TAB_LABELS.get(tab, tab.capitalize())))
 			btn.name = "Tab_" + tab.capitalize()
 			btn.toggle_mode = true
 			btn.pressed.connect(select_tab.bind(tab))

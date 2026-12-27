@@ -208,7 +208,7 @@ func run() -> void:
 	var tp_at: Rect2 = hud.status_corner.tp_bar.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
 	var right_edge: float = hud.right_edge(screen)
-	check(hud.system.visible and absf(system_at.end.x - right_edge) < 0.01 and absf(system_at.end.y - (screen.y - Hud.EDGE_PAD * 0.5)) < 0.01
+	check(hud.system.visible and absf(system_at.end.x - right_edge - hud.strip_reserve()) < 0.01 and absf(system_at.end.y - (screen.y - Hud.EDGE_PAD * 0.5)) < 0.01
 		and absf(purse_at.end.x - right_edge) < 0.01 and settings_at.end.x <= purse_at.position.x + 0.01
 		and badges.alertness.get_index() < badges.mood.get_index() and badges.mood.get_index() < stats.effort.get_index()
 		and settings_at.end.y <= system_at.position.y - StatusCorner.GROUP_GAP

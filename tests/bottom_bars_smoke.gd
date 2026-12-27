@@ -78,7 +78,7 @@ func run() -> void:
 	var purse_at: Rect2 = hud.status_corner.purse_money.get_global_rect()
 	var progress_at: Rect2 = hud.status_corner.progress_row.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
-	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(purse_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge) < 0.5
+	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(purse_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge - hud.strip_reserve()) < 0.5
 		and settings_at.end.x <= purse_at.position.x + 0.5
 		and absf(system_at.end.y - (hud.screen.y - Hud.EDGE_PAD * 0.5)) < 0.5
 		and settings_at.end.y <= system_at.position.y

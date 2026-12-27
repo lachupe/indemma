@@ -128,8 +128,8 @@ func people_listed() -> void:
 	intel.feed_terminal("o HP:Fine>", true)
 	check(window.active_tab == "achievements" and window.text_views["achievements"].text.contains("Walker"), "achievements has its own tab")
 	var grouped: PackedStringArray = []
-	for group: PackedStringArray in SkillIntelWindow.TAB_GROUPS:
-		grouped.append_array(group)
+	for group: String in SkillIntelWindow.TAB_GROUPS:
+		grouped.append_array(group.split(" "))
 	grouped.sort()
 	var every: PackedStringArray = PackedStringArray(SkillIntelWindow.TABS)
 	every.sort()
