@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "GitHub releases"
 verification: {"test": "test_release_publish.py passes: chunks, signature and manifest reach the GitHub delta release, a broken upload leaves the old pair"}
 topic_plan: "self"
 fast_check: "test_release_publish.py, test_release_delta.py"
 deep_check: "launcher_install_smoke, launcher_run_smoke"
+implementers: ["GitHub releases", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
+stage: "in-progress"
+branch: "feat/835-github-releases"
+worktree: "mume3d-feat835"
+assignment: {"session": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "name": "GitHub releases", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat835", "branch": "feat/835-github-releases", "started": "2026-12-27T17:20:44Z"}
 ---
 
 # FEAT.835 — Releases and future deltas live fully on GitHub, not on Cloudflare R2
