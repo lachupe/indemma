@@ -12,39 +12,30 @@ verification: {}
 # FEAT.813 — An overhanging rock slab form, for a ledge that juts over a drop
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: MAPEDIT.1342 (the user, 2026-12-01, at 111518 Precarious Overhang): "a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?"
+Outcome: an existing rock model can be let into a drop's edge by a hand line, so it overhangs. The land grid itself cannot overhang. No new model, no general rule.
+Depends on: MAPEDIT.1342 (the room it is for).
+Constraints: ADR 0210 (exact hand lines), ADR 0212 (one owner).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the exact hand line's fields, src/shared/map/overlay_schema.gd exact_hand_error() and its twin bake/layout_py/overlay_check.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From the south edge of 111518 and from the valley 111657, a rugged slab juts out over a clear drop.
+- A hand line on a side may stand its item under the floor, by the item's own height at the most; lines already written read as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/exact_hand_smoke.gd, tests/test_overlay_check.py. Deep: pictures of 111518 and 111657 after the next bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The model is the town pack's flat rock (NatureKit `rock_ledge`, 19.6 wide), drawn smaller (4.4 high, 13.7 wide), as `overhang_rock_ledge`.
+- `up` of a wall line may be below 0. Nothing else in the exact line changes.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Branch claude/mapedit-rock-1227-6ebb1b.
 
 ## Note 2026-12-27
 
