@@ -12,36 +12,29 @@ verification: {}
 # FEAT.829 — Keys window: your key goes on top of a built-in one at once, and built-in keys are marked
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27: "Why do we not allow user to rebind main built-in keys? Just add a binding on top, put a marker, that it is core or builtin"
+Now: a player's line for a shipped key already wins (system < core < character), and `config/system` is never written. But the keys window treats a shipped key as a conflict: "X is taken: ... (system)", and it wants a second press on "Move it here" before it saves. A shipped line's source reads "system", which names nothing to a player.
+Outcome: taking a shipped key is no conflict. The window saves the player's line on top at once, says which built-in command it covers, and marks every shipped key as built-in. "Taken" stays for a key that a line of the player's own holds.
+Constraints: ADR 0483 point 5 (every key can be rebound), FIX.1397 (the window's own rules on taken keys). No new way to store a binding.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: src/runtime/hud/keys_dialog.gd (`owner_of`, `take`, `show_conflict`, `source_words`); the effective binding stays `CommandEngine.effective_bindings`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Press a shipped key for a command, for example T: it is saved at once in the chosen profile, and the note says it now stands over the built-in command.
+- A shipped row carries the marker "built-in" where it said "system"; a player's row that covers one says so, for example "yours, over built-in: COMMAND".
+- "Reset to shipped" on such a row brings the built-in command back.
+- A key held by the player's own line still asks before it is replaced.
+- Keys the client reads outside the bindings are listed in this ticket with their place (Escape, Enter and the arrows inside some windows); none is changed here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: the keys window's smoke the worker extends, by file name
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- none yet
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: Sonnet worker, own worktree, tests on the rented machine only while the gate freeze stands.
