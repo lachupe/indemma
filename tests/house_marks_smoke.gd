@@ -8,6 +8,7 @@ const UNFOUND: String = "12861:south"
 const SLACK: float = 0.01
 const FREE: float = 6.5
 const FAR_TRIES: int = 8
+const HOUSE_FRONTS: Array[String] = ["house", "hut", "tower", "dark_tower", "chapel"]
 
 var app: MapExplorer
 var faces: Array[String] = []
@@ -33,6 +34,7 @@ func run() -> void:
 			if app.catalogue.room_table.has(id) and not SpaceRead.house_front(layout, id, side).is_empty():
 				faces.append("%s:%s" % [id, Grid.SIDES[side]])
 	check(not faces.is_empty(), "The map has ways into a house standing before them")
+	no_ride_signs_away_from_houses()
 	var chosen: Array[String] = NAMED.duplicate()
 	choose(chosen, "a sign", func(id: String, direction: String) -> bool: return RoomExits.has_signs(app.catalogue, id, direction))
 	choose(chosen, "a death post", func(id: String, direction: String) -> bool: return ExitSigns.warning(app.catalogue, id, direction) == "DEATH")
@@ -44,6 +46,31 @@ func run() -> void:
 	await far_ways_before_the_house()
 	await unfound_stays(UNFOUND)
 	end_test(0)
+
+func drawn_house(id: String, direction: String, taken: String) -> bool:
+	var front: Dictionary = BuildingFront.of(app.catalogue, {"room": id, "dir": direction})
+	return HouseDoor.house_on(app.catalogue.layout, taken) or TypedRead.text(front, "piece") in HOUSE_FRONTS
+
+func no_ride_signs_away_from_houses() -> void:
+	var before_houses: Array[String] = []
+	var elsewhere: int = 0
+	var told: int = 0
+	for id: String in app.catalogue.room_table:
+		for direction: String in app.catalogue.room_table.exits(id):
+			var taken: String = KnownExits.target(app.catalogue, id, direction)
+			if taken.is_empty() or not BakedRooms.exit_flag(app.catalogue, id, direction, "into_noride"):
+				continue
+			var house: bool = drawn_house(id, direction, taken)
+			told += int(house and "noride" in ExitSigns.flag_words(app.catalogue, id, direction))
+			if not RoomExits.SIGN_NO_RIDE in RoomExits.sign_kinds(app.catalogue, id, direction):
+				continue
+			if house:
+				before_houses.append("%s:%s" % [id, direction])
+			else:
+				elsewhere += 1
+	check(before_houses.is_empty(), "No no-ride sign stands at a way into a drawn house: %d do: %s" % [before_houses.size(), before_houses.slice(0, 12)])
+	check(elsewhere > 0, "No-ride signs still stand at ways elsewhere")
+	check(told > 0, "The exit list still says no riding into a house")
 
 func choose(chosen: Array[String], what: String, has: Callable) -> void:
 	for face: String in faces:
