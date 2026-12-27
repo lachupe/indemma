@@ -12,8 +12,8 @@ verification: {}
 # FIX.2002 — Cave mouths beside water are moved off the side their way leaves by (8466 north by 6, 3157 north by 1)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found by the bug fixing session on 2026-12-27 while studying FIX.1989; no words of the user.
+Outcome: a cave mouth beside water stands on the side its way leaves by, and dry.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every cave mouth that stands at a room's side stays in line with that side's way: 0 moved along the side by off_water() on the whole map (8466 north and 3157 north named).
+- No mouth stands in water that did not before; the count before and after is given.
 
 ## Validation
 
