@@ -5,17 +5,13 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Clock card"
+owner: "unassigned"
 requests: ["eec032499407429dd674c6ab39065688"]
 verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "ticket smoke"
 deep_check: "landing gate"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Clock card"]
-stage: "in-progress"
-branch: "feat/map-clock-1227"
-worktree: "mume3d"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Clock card", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "feat/map-clock-1227", "started": "2026-12-27T12:44:24Z"}
 ---
 
 # FEAT.826 — The game clock and moon stand beside the minimap, with a card on click: day and night times, months, moon phase
