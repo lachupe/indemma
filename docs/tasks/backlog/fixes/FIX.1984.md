@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The named sides read right in a picture and the same case is counted over the map"}
+topic_plan: "self"
+fast_check: "a unit test on the rule"
+deep_check: "views after the bake"
 ---
 
 # FIX.1984 — 117690 north: no lower wall under the higher of two roofed rooms
