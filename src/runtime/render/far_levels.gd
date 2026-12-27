@@ -135,7 +135,7 @@ static func levels_of(arrays: Array, size: float) -> Dictionary:
 	# whatever way they face, the light of a leaf being no surface's to keep.
 	return levels if not levels.is_empty() else clustered(arrays, size, false, islands)
 
-static func clustered(arrays: Array, size: float, by_facing: bool, islands: PackedInt32Array) -> Dictionary:
+static func clustered(arrays: Array, size: float, by_facing: bool, islands: PackedInt32Array = PackedInt32Array()) -> Dictionary:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var levels: Dictionary = {}
@@ -158,6 +158,8 @@ static func clustered(arrays: Array, size: float, by_facing: bool, islands: Pack
 	if by_facing and normals is PackedVector3Array and (normals as PackedVector3Array).size() == points.size():
 		for i: int in range(points.size()):
 			faces[i] = facing((normals as PackedVector3Array)[i])
+	if islands.is_empty():
+		islands = islands_of(arrays)
 	var last: int = index.size()
 	var remap := PackedInt32Array()
 	remap.resize(points.size())
