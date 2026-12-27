@@ -124,6 +124,8 @@ func check_land_under_drawn_floors(world: BakedMapLoad.Loaded) -> void:
 	var covered: Array[String] = []
 	var made_most: int = 0
 	var made_frame: String = ""
+	var ways: int = 0
+	var walled: Array[String] = []
 	for name: String in TypedRead.dict(land.header, "frames"):
 		var frame := StringName(name)
 		var e: Dictionary = land.entry(frame)
@@ -138,6 +140,16 @@ func check_land_under_drawn_floors(world: BakedMapLoad.Loaded) -> void:
 			var values: Dictionary = known["land"]
 			var grounds: Array = values["grounds"]
 			var floors: Array = values["floors"]
+			var drawn: PackedFloat32Array = FrameLand.drawn_heights(land, frame, Vector3i.ZERO, shown, floors)
+			var out: Dictionary = InstanceSurround.ways_by_room(land.way_out_cells(frame))
+			for id: String in out:
+				if not catalogue.drawn(id) or layout.frame_of(id) != frame or layout.storey_of(id) >= shown:
+					continue
+				var floor: float = RectIndex.room_transform(layout, id, frame, Vector3i.ZERO).origin.y
+				for mouth: Rect2 in InstanceSurround.mouths_of(catalogue, id, SurroundMesh.window_rect(layout.rect_of(id), Vector3i.ZERO), out[id]):
+					ways += 1
+					if upper_floor_over(drawn, land, e, mouth, layout.storey_of(id)) > floor + 0.5:
+						walled.append("%s %s storey %d" % [frame, id, shown])
 			var started: int = Time.get_ticks_usec()
 			var made: Dictionary = FrameLand.make(land, frame, Vector3i.ZERO, grounds, shown, floors)
 			var took: int = Time.get_ticks_usec() - started
@@ -172,10 +184,29 @@ func check_land_under_drawn_floors(world: BakedMapLoad.Loaded) -> void:
 				if most > 0.001:
 					covered.append("%s %s (land %.2f over its drawn floor)" % [frame, id, most])
 	window.free()
+	print("instance_floors_smoke: %d ways out seen from a storey above, %d walled by an upper room's ground %s" % [ways, walled.size(), walled.slice(0, 20)])
+	check(walled.is_empty(), "No upper room's ground stands across a way out below it: %s" % [walled.slice(0, 12)])
 	print("instance_floors_smoke: land as drawn over %d frames, %d rooms (%d with relief), %d covered %s; the longest land %s, %.0f ms" % [
 		frames, rooms, shaped, covered.size(), covered.slice(0, 12), made_frame, made_most / 1000.0])
 	check(rooms > 0, "Some frame with a land draws a room's floor")
 	check(covered.is_empty(), "No frame land as drawn stands over a room's floor as drawn: %s" % [covered.slice(0, 12)])
+
+func upper_floor_over(heights: PackedFloat32Array, land: FrameLandFile, e: Dictionary, area: Rect2, storey: int) -> float:
+	var per: int = TypedRead.int_of(land.header, "per", 8)
+	var wide: int = int(e["wide"]) * per
+	var deep: int = int(e["deep"]) * per
+	var step: float = Grid.SIZE / float(per)
+	var west: float = FrameLand.window_x(e, per, Vector3i.ZERO, 0)
+	var north: float = FrameLand.window_z(e, per, Vector3i.ZERO, 0)
+	var kinds: int = int(e["offset"]) + 2 * int(e["count"])
+	var levels: int = int(e["offset"]) + 5 * int(e["count"])
+	var most: float = -INF
+	for j: int in range(maxi(ceili((area.position.y - north) / step - 0.5), 0), mini(floori((area.end.y - north) / step - 0.5), deep - 1) + 1):
+		for i: int in range(maxi(ceili((area.position.x - west) / step - 0.5), 0), mini(floori((area.end.x - west) / step - 0.5), wide - 1) + 1):
+			var k: int = j * wide + i
+			if land.body[kinds + k] == FrameLand.ROOM and land.body.decode_s8(levels + k) > storey:
+				most = maxf(most, heights[k])
+	return most
 
 func columns_of(area: Rect2, corner: Vector2, per: int) -> Array[Vector2i]:
 	var from := Vector2i(((area.position - corner) * per / Grid.SIZE + Vector2.ONE * 0.001).floor())

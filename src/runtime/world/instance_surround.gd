@@ -489,10 +489,6 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				var doorways: Array[Dictionary] = LandDoorways.of(catalogue, id, rect, floor_y)
 				if not doorways.is_empty():
 					hole["doorways"] = doorways
-				var mouths: Array[Rect2] = mouths_of(catalogue, id, rect, (state["ways"] as Dictionary).get(id, []))
-				if not mouths.is_empty():
-					hole["mouths"] = mouths
-					hole["storey"] = layout.storey_of(id)
 			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
 				hole["sea"] = true
 				state["has_sea"] = true
@@ -643,6 +639,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 			look["sea_y"] = level - RectIndex.units(origin).y
 	var seed: int = hash(str(space))
 	var job: Dictionary = {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]), "frame_land": state["land"], "grounds": land["grounds"], "storey": int(state["storey"]), "floors": FrameLand.floors_of(holes) if bool(state["land"]) else []}
+	var below: Array[Dictionary] = mouths_below(state)
+	if not below.is_empty() and not (job["floors"] as Array).is_empty():
+		job["floors"][0]["below"] = below
 	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
@@ -694,6 +693,21 @@ static func ways_by_room(ways: Array) -> Dictionary:
 	for way: Array in ways:
 		sides.get_or_add(str(way[0]), []).append(str(way[1]))
 	return sides
+
+static func mouths_below(state: Dictionary) -> Array[Dictionary]:
+	var catalogue: MapCatalogue = state["catalogue"]
+	var layout: MapLayout = catalogue.layout
+	var space: StringName = state["space"]
+	var origin: Vector3i = state["origin"]
+	var below: Array[Dictionary] = []
+	var ways: Dictionary = state["ways"] if bool(state["land"]) else {}
+	for id: String in ways:
+		if not catalogue.drawn(id) or layout.frame_of(id) != space or layout.storey_of(id) >= int(state["storey"]):
+			continue
+		var mouths: Array[Rect2] = mouths_of(catalogue, id, SurroundMesh.window_rect(layout.rect_of(id), origin), ways[id])
+		if not mouths.is_empty():
+			below.append({"floor": RectIndex.room_transform(layout, id, space, origin).origin.y, "storey": layout.storey_of(id), "mouths": mouths})
+	return below
 
 static func mouths_of(catalogue: MapCatalogue, id: String, rect: Rect2, sides: Array) -> Array[Rect2]:
 	var mouths: Array[Rect2] = []

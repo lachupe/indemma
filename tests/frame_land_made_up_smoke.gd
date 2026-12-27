@@ -202,7 +202,8 @@ func check_way_mouth() -> void:
 	var room := Rect2(-8, -8, 16, 16)
 	var mouths: Array[Rect2] = InstanceSurround.mouths_of(null, "a", room, ["east"])
 	check_eq(mouths, [Rect2(8, -8, 16, 16)] as Array[Rect2], "A way's mouth is the cell past its side")
-	var floors := FrameLand.floors_of([{"rect": room, "floor": 0.0, "mouths": mouths, "storey": 0}] as Array[Dictionary])
+	var floors := FrameLand.floors_of([{"rect": Rect2(-40, -40, 8, 8), "floor": 3.4}] as Array[Dictionary])
+	floors[0]["below"] = [{"floor": 0.0, "storey": 0, "mouths": mouths}]
 	var low := SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 	var drawn := FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, 1, floors)
 	check(is_equal_approx(drawn[2], low) and is_equal_approx(drawn[7], low), "No higher floor's ground stands across an open way")

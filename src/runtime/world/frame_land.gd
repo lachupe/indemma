@@ -435,9 +435,6 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 		var plot := {"rect": hole["rect"], "floor": floor}
 		if hole.has("doorways"):
 			plot["doorways"] = hole["doorways"]
-		if hole.has("mouths"):
-			plot["mouths"] = hole["mouths"]
-			plot["storey"] = int(hole.get("storey", 0))
 		if bool(hole.get("over_dike", false)):
 			plot["over_dike"] = true
 		if hole.has("drawn_relief"):
@@ -470,7 +467,7 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 			heights[k] = minf(heights[k], cut)
 		if body[kinds + k] == ROOM:
 			heights[k] += room_offset
-	if plots.is_empty() and floors.any(func(record: Dictionary) -> bool: return record.has("socket") or record.has("mouths")):
+	if plots.is_empty() and floors.any(func(record: Dictionary) -> bool: return record.has("socket") or record.has("below")):
 		plots = body.slice(kinds, kinds + count)
 	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray(), sockets,
 			body.slice(storeys, storeys + count) if not plots.is_empty() else PackedByteArray())
@@ -573,15 +570,18 @@ static func under_mouths(heights: PackedFloat32Array, plots: PackedByteArray, le
 		wide: int, deep: int) -> void:
 	if plots.is_empty() or levels.is_empty():
 		return
-	for found: Dictionary in floors:
+	var below: Array = []
+	for record: Dictionary in floors:
+		below.append_array(record.get("below", []))
+	for found: Dictionary in below:
 		var top: float = float(found["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
-		for mouth: Rect2 in found.get("mouths", []):
+		for mouth: Rect2 in found["mouths"]:
 			var first := Vector2i(((mouth.position - corner) / step - Vector2.ONE * 0.5).ceil()).max(Vector2i.ZERO)
 			var last := Vector2i(((mouth.end - corner) / step - Vector2.ONE * 0.5).floor()).min(Vector2i(wide - 1, deep - 1))
 			for j: int in range(first.y, last.y + 1):
 				for i: int in range(first.x, last.x + 1):
 					var k: int = j * wide + i
-					if plots[k] == ROOM and levels.decode_s8(k) > int(found.get("storey", 0)):
+					if plots[k] == ROOM and levels.decode_s8(k) > int(found["storey"]):
 						heights[k] = minf(heights[k], top)
 
 static func under_plot(heights: PackedFloat32Array, plots: PackedByteArray, dug: Dictionary[int, bool], plot: Dictionary, rect: Rect2, top: float,
