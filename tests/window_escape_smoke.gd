@@ -285,6 +285,15 @@ func order_of_escapes(made: Array[Surface]) -> void:
 		if panel.visible:
 			panel.hide()
 
+func picker_closes() -> String:
+	var picker: EmotePicker = app.console.emotes
+	app.console.toggle_emotes()
+	await settle()
+	check(picker.visible and top_dialog() == picker and picker.search.has_focus(), "the emote picker opens over the command line as the top dialog, its search in focus")
+	await key(KEY_ESCAPE)
+	check(not picker.visible and top_dialog() != picker, "the emote picker: Escape closes it from its search")
+	return String(picker.name)
+
 func run() -> void:
 	root.size = Vector2i(1600, 900)
 	app = await start_app()
@@ -359,6 +368,7 @@ func run() -> void:
 	await native_back(made, targets)
 	await mobs_grip_and_bounds()
 	await order_of_escapes(made)
+	shown[await picker_closes()] = true
 
 	var loose: Array[String] = []
 	for node: Node in app.get_tree().get_nodes_in_group(DialogStack.GROUP):
