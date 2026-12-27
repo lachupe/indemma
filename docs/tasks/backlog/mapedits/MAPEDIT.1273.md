@@ -5,18 +5,18 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit refix 1227"
+owner: "12 map-edit re-fixes: check and finish"
 request_id: "d1c4ab2d33c46f36ae93254c94684c85"
 requested_at: "2026-11-28T00:46:07Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "in-progress"
+review: {"reviewer": "refix-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "b94300a684", "verdict": "land", "remaining": "bake; place_by_hand check at landing; picture 14881 (land rises behind, the back may sit in the hill)", "source": "<storage>/verify-queue/refix-1227/review-opus-1227.md", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
+implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+stage: "handed-over"
 branch: "claude/mapedit-refix-check-1227-326b7a"
 worktree: "mapedit-refix-check-1227-326b7a"
-stage_note: "finishing the 1224 refix branches taken over from Tickets Verification"
-assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "mapedit refix 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-26T23:21:07Z"}
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
-review: {"reviewer": "refix-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "b94300a684", "verdict": "land", "remaining": "bake; place_by_hand check at landing; picture 14881 (land rises behind, the back may sit in the hill)", "source": "<storage>/verify-queue/refix-1227/review-opus-1227.md", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
+stage_note: "claude/mapedit-1273-barn-1227 @ b94300a684 sent to the coordinator 2026-12-27; needs a bake"
+assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "12 map-edit re-fixes: check and finish", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-26T23:21:07Z"}
 ---
 
 # MAPEDIT.1273 — the building to the east is long, rectangular, stretches to the east
