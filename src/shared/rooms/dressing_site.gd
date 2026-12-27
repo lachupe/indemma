@@ -131,7 +131,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		var frozen: GroundHeight = layout.ground.frozen()
 		site.ground = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
 		site.heights = LandPoints.land_heights(frozen, Vector3i.ZERO, placed)
-		land_bytes = frozen.land_digest(placed, LAND_REACH)
+		land_bytes = land_digest(frozen, placed, LAND_REACH)
 	else:
 		var relief_now: PackedFloat32Array = site.relief
 		var edge_now: PackedFloat32Array = site.edge
@@ -209,6 +209,55 @@ func has_stand() -> bool:
 static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, small: bool, floor_terrain: String) -> bool:
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
 		and floor_terrain != "INDOORS"
+
+static func land_digest(frozen: GroundHeight, placed: Transform3D, half_extent: float) -> PackedByteArray:
+	var gl: GroundLand = frozen.land
+	if gl.source == GroundHeight.Source.NONE:
+		return PackedByteArray()
+	var world := PackedVector3Array([
+		placed * Vector3(-half_extent, 0.0, -half_extent),
+		placed * Vector3(half_extent, 0.0, -half_extent),
+		placed * Vector3(-half_extent, 0.0, half_extent),
+		placed * Vector3(half_extent, 0.0, half_extent),
+	])
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	if gl.source == GroundHeight.Source.FINE:
+		var corners := PackedVector2Array()
+		corners.resize(4)
+		var window: Rect2i = frozen.quads_under(world, 0.0, 0.0, corners)
+		context.update(var_to_bytes([GroundHeight.Source.FINE, window.position, window.size, gl.west, gl.north, gl.wide, gl.deep, gl.per]))
+		if window.has_area():
+			var piece: Image = gl.image.get_region(window)
+			piece.convert(Image.FORMAT_RF)
+			context.update(piece.get_data())
+			if gl.cuts != null and gl.cuts.get_size() == gl.image.get_size():
+				var cut_piece: Image = gl.cuts.get_region(window)
+				cut_piece.convert(Image.FORMAT_R8)
+				context.update(cut_piece.get_data())
+		return context.finish()
+	var min_x: float = INF
+	var max_x: float = -INF
+	var min_y: float = INF
+	var max_y: float = -INF
+	for at: Vector3 in world:
+		var cx: float = at.x / Grid.SIZE
+		var cy: float = -at.z / Grid.SIZE
+		min_x = minf(min_x, cx)
+		max_x = maxf(max_x, cx)
+		min_y = minf(min_y, cy)
+		max_y = maxf(max_y, cy)
+	var i0: int = floori(min_x)
+	var i1: int = floori(max_x) + 1
+	var j0: int = floori(min_y)
+	var j1: int = floori(max_y) + 1
+	var vals := PackedFloat32Array()
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			vals.append(float(gl.sampler.call(i, j)))
+	context.update(var_to_bytes([GroundHeight.Source.SAMPLER, i0, j0, i1, j1]))
+	context.update(vals.to_byte_array())
+	return context.finish()
 
 static func side_facts(room_edge: SideFalloff.Room) -> Array:
 	if room_edge == null:
