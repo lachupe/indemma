@@ -55,6 +55,7 @@ const WALL_SINK: float = 0.6
 const WALL_SEEK: float = 0.4
 const WALL_LEVEL: float = 0.8
 const POOL_DEPTH: float = 1.1
+const BASIN_DEPTH: float = 1.8
 const POOL_SPREAD: float = 0.8
 const POOL_SEGMENTS: int = 16
 
@@ -199,7 +200,8 @@ func rebuild() -> void:
 
 static func shape_key(fall: Dictionary, spray: bool) -> String:
 	return var_to_str([fall["top"], fall["foot"], fall["side"], fall["profile"], fall["width"], fall["scale"],
-		fall.get("hanging", false), fall["tint"], spray, fall.get("behind", ""), fall.get("reaches", false), fall.get("hole", false), fall.get("sheet", false)])
+		fall.get("hanging", false), fall["tint"], spray, fall.get("behind", ""), fall.get("reaches", false), fall.get("hole", false), fall.get("sheet", false),
+		TypedRead.num(fall, "basin")])
 
 func placed(window: MapWindow, field: GroundField, id: String) -> Dictionary:
 	var before: Dictionary = _placed.get(id, {})
@@ -308,7 +310,8 @@ func place(window: MapWindow, field: GroundField, id: String, entry: Dictionary)
 				best = measured
 	if best.is_empty():
 		return {"why": why}
-	if str(entry.get("behind", "")) == "opening" and not bool(best.get("hanging", false)):
+	if TypedRead.text(entry, "behind") == "opening" and not TypedRead.flag(best, "hanging") \
+			and not DiscoveryPolicy.of(window.catalogue).way_unknown(window.catalogue, id, TypedRead.text(entry, "side")):
 		best["behind"] = "opening"
 	if entry.has("width") and not bool(best.get("hanging", false)):
 		best["width"] = minf(float(entry["width"]) * float(best.get("scale", 1.0)), Grid.SIZE * float(best.get("scale", 1.0)) * HAND_SIDE_MOST)
@@ -440,6 +443,7 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 	var opening: bool = TypedRead.text(entry, "behind") == "opening"
 	if not opening and not window.catalogue.known_targets(id, Grid.SIDES[side]).is_empty():
 		return {"why": "a way leaves by that side"}
+	var shown_opening := opening and not DiscoveryPolicy.of(window.catalogue).way_unknown(window.catalogue, id, Grid.SIDES[side])
 	if not window.views.has(id):
 		return {"why": "not built in detail"}
 	var placed: Transform3D = window.placement(id)
@@ -454,16 +458,23 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 	var half: float = Grid.SIZE * 0.5
 	var shift: Vector3 = along * hand_shift(entry, side)
 	var sheet: bool = is_water(window.catalogue, id) and FrameLandFile.sheet_room(window.catalogue.layout, id)
-	var middle_y: float = placed.origin.y if sheet else ground_y(window, field, id, placed * Vector3.ZERO)
+	var basin := TypedRead.num(entry, "basin") * scale
 	var foot := Vector3(NAN, NAN, NAN)
-	var from: float = half - WALL_SINK * scale / (placed.basis * normal).length()
-	while from > half * 0.25:
-		var point: Vector3 = placed * (normal * from + shift)
-		var y: float = middle_y if sheet else ground_y(window, field, id, point)
-		if not is_nan(y) and (is_nan(middle_y) or absf(y - middle_y) <= WALL_LEVEL * scale):
-			foot = Vector3(point.x, y, point.z)
-			break
-		from -= WALL_SEEK
+	if basin > 0.0:
+		var layout := window.catalogue.layout
+		var frame := layout.frame_of(id)
+		var edge: Vector3 = placed * (normal * half + shift)
+		foot = basin_foot(FrameLandFile.of(window.catalogue), frame, edge, out, basin, window.origin)
+	else:
+		var middle_y: float = placed.origin.y if sheet else ground_y(window, field, id, placed * Vector3.ZERO)
+		var from: float = half - WALL_SINK * scale / (placed.basis * normal).length()
+		while from > half * 0.25:
+			var point: Vector3 = placed * (normal * from + shift)
+			var y: float = middle_y if sheet else ground_y(window, field, id, point)
+			if not is_nan(y) and (is_nan(middle_y) or absf(y - middle_y) <= WALL_LEVEL * scale):
+				foot = Vector3(point.x, y, point.z)
+				break
+			from -= WALL_SEEK
 	if is_nan(foot.y):
 		return {"why": "no drawn ground found"}
 	var rock: float = rock_past(window.catalogue, id, side, float(entry.get("along", 0.0)), float(entry["hole"]) + HOLE_HIGH) if entry.has("hole") else NAN
@@ -476,9 +487,16 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 	var side_length: float = (placed * (normal * half + along * half) - placed * (normal * half - along * half)).length()
 	var width: float = minf(float(entry.get("width", WIDTH_LAND)) * scale, side_length * SIDE_SHARE)
 	return {"top": id, "foot": id, "side": side, "lip": lip, "out": out, "drop": high, "width": width,
-		"hole": bored, "behind": "opening" if opening else "", "sheet": sheet, "scale": scale, "profile": PackedVector3Array([lip, foot]), "hanging": true, "wall": true, "reaches": false,
+		"hole": bored, "behind": "opening" if shown_opening else "", "sheet": sheet, "scale": scale, "basin": basin,
+		"profile": PackedVector3Array([lip, foot]), "hanging": true, "wall": true, "reaches": false,
 		"reach_lip": Vector3(NAN, NAN, NAN), "reach_out": Vector3.ZERO, "foot_unseen": false, "unseen": false,
 		"tint": STREAM_TINT}
+
+static func basin_foot(land: FrameLandFile, frame: StringName, edge: Vector3, out: Vector3, basin: float, origin: Vector3i) -> Vector3:
+	var foot := edge - out * basin
+	var centre := Vector2(origin.x + foot.x / Grid.SIZE, origin.y - foot.z / Grid.SIZE)
+	foot.y = land.bed_at(frame, centre) + BASIN_DEPTH - origin.z * Grid.LEVEL_HEIGHT
+	return foot
 
 static func rock_past(catalogue: MapCatalogue, id: String, side: int, along: float, high: float) -> float:
 	var layout: MapLayout = catalogue.layout
@@ -666,6 +684,11 @@ static func pool_mesh(fall: Dictionary) -> ArrayMesh:
 	var reach: float = POOL_DEPTH * scale
 	var centre: Vector3 = section[section.size() - 1] + out * reach * 0.8 + Vector3.UP * LIFT * 0.5 * scale
 	var half: float = float(fall["width"]) * POOL_SPREAD
+	var basin := TypedRead.num(fall, "basin")
+	if basin > 0.0:
+		reach = basin * 0.65
+		centre = section[section.size() - 1] + out * basin * 0.35
+		half *= 1.35
 	var tint: Color = fall["tint"]
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -677,7 +700,11 @@ static func pool_mesh(fall: Dictionary) -> ArrayMesh:
 		var ragged: float = 1.0 + (hashed(centre, 1300 + k) - 0.5) * RAGGED
 		tool.set_color(Color(tint.r * DEEP.r, tint.g * DEEP.g, tint.b * DEEP.b))
 		tool.set_normal(Vector3.UP)
-		tool.add_vertex(centre + (along * cos(angle) * half + out * sin(angle) * reach) * ragged)
+		var radial := Vector2(cos(angle), sin(angle))
+		if basin > 0.0:
+			radial /= maxf(absf(radial.x), absf(radial.y))
+			ragged = 1.0
+		tool.add_vertex(centre + (along * radial.x * half + out * radial.y * reach) * ragged)
 	for k: int in range(POOL_SEGMENTS):
 		tool.add_index(0)
 		tool.add_index(1 + k)
