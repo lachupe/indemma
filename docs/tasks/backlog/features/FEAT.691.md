@@ -111,3 +111,7 @@ Board message ed794c58f321 from 01a2b484 (House kit) quotes the user: "Also not 
 ## Green valley, part 1 made, 2026-12-27
 
 feat/rivendell-green-1227 @ 4ce27e7b60: 31 rows in growth_hand.json, 117 cells turn to grass and thicker bushes; 234 Python tests green on arch; no bake, no picture yet. Cause: the ground vote in cover_stage.py gives grass half the weight of heather and gravel; NOT the Angmar region, as I first told the user. Part 2, land shape: eight height rows proposed (HS.847, 848, 854, 878, 889, 902, 983, 987), asked of the user. HS.65 (7487) is left out: raising it goes against the user's words of 2026-12-25, "the drop from high moors to the valley shouldn't be as dramatic as now".
+
+## Gate run on the three towns, 2026-12-27
+
+Landing gate on 7fe1d3abf7 (arch job miniatures-gate-1227): red. Our four findings (3 ruff, one copied LEVEL_HEIGHT) are fixed at 4b086eb9c3cb3e2261d9d3cee1842457915f3c75, models regenerated with identical geometry. Left red, not our files: small_town_smoke, props_smoke, warm_kinds_smoke, test_house_drawers_ratchet; told House kit (c5fe8cb2ebec). Waits for House kit's base after nb2. The user is asleep (coordinator, d0466dee3896): the eight Rivendell heights reverse a decision of the user and stay unasked-for until the user answers.
