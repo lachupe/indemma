@@ -8,6 +8,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:3e4dc174ee24", "verdict": "land", "check": ["indemma-libs:TestMumeSync", "indemma-libs:TestMumeCore", "indemma-libs:TestFrontend"], "remaining": "fix-1946-merge.md is on laptop (not on arch); update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core pin bump; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->75 wrong tracked (vs 4866->515 wrong guesses)", "source": "<storage>/reviews-1227/review-sync-1946.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.1946 — Position sync: wrong terrain or an id the map lacks loses the player
@@ -58,3 +59,15 @@ Not free: built by the session Online game performance; review HOLD on f54951cb7
 ## Merged with FIX.2063, 2026-12-27
 
 Branch fix/sync-evidence-1226 @ 3e4dc174ee2495e04f7e7acb530bfe093029e0c6 (indemma-libs), pushed, holds main 8076c92. ctest 39 of 39. Replay of the 625 positions: dim 6 lost before, 0 after; dark 112 before, 6 after; no wrong tracked room where every step is reported (dark with unreported steps: 21 before, 23 after). A new number needs a description that agrees (ADR 0473), terrain does not count; away from the step it is a guess. Evidence: <storage>/sync-1946/fix-1946-merge.md on the laptop. Next: second independent review, then hand-over by Live session bugs. Not landed, no live walk.
+
+## Independent review 2026-12-27 · indemma-libs:3e4dc174ee24 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: indemma-libs:3e4dc174ee24
+- verdict: land
+- check: indemma-libs:TestMumeSync, indemma-libs:TestMumeCore, indemma-libs:TestFrontend
+- remaining: fix-1946-merge.md is on laptop (not on arch); update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core pin bump; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->75 wrong tracked (vs 4866->515 wrong guesses)
+- source: <storage>/reviews-1227/review-sync-1946.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
