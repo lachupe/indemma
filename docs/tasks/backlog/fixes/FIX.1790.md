@@ -10,11 +10,12 @@ verification: {"visual": "118520 south shows its flame"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "hung_ways_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e125720fada7 2026-12-27"
 landed_work: "8d8984495c88"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e125720fad", "verdict": "land", "check": ["hung_rock_smoke"], "remaining": "picture of 118520 south", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "e125720fada7 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: picture of 118520 south; a review of what landed (48 commit(s) with changes after the judged e125720fad)"
 ---
 
 # FIX.1790 — Hung torches sit on the room's flat wall plane, so the drawn cave rock can cover the flame: 118520 south
@@ -94,4 +95,16 @@ Blockers / unverified: <explicit, or none>
 - check: props_smoke, hung_ways_smoke
 - remaining: a picture of 118520 south after the bake
 - source: storage/topics/bugfixing-1224b/review-independent-1784.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · e125720fad · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: e125720fad
+- verdict: land
+- check: hung_rock_smoke
+- remaining: picture of 118520 south
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
