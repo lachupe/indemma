@@ -89,3 +89,7 @@ Branch claude/fix-1845-1842-river-banks-fed486 @ 30a827fde658693eb3f8d7c9015cf0d
 ## Note 2026-12-26
 
 Part merged on fix/bugfixing-laptop-1226c @ 7c8cd5370cddbe05ba056566eea33d98076ac56e (with FIX.1892 and FIX.1796), landing gate passed on that SHA; handed to Bake maintenance. Ticket stays open. After the bake: tools/low_banks.py again (wanted 78 left of 103), and look at 118799, 15008.
+
+## Released, 2026-12-27
+
+Nobody works on it now. The part that landed is described above; open is the rest, best taken after tonight's bake together with FIX.1939 and FIX.1895 (rivers come down, banks are not raised). Branch claude/fix-1845-1842-river-banks-fed486 is no longer needed.
