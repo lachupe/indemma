@@ -1,11 +1,11 @@
 ---
 id: "FIX.1839"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "AGY Stage E"
+owner: "unassigned"
 verification: {"test": "native_bands_smoke"}
 worker_size: "medium"
 topic_plan: "self"
@@ -13,11 +13,8 @@ fast_check: "native_bands_smoke"
 deep_check: "Exercise failure and recovery in local fixtures and run the combined landing gate"
 review: {"reviewer": "Codex second_e and refresh_high", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "29505615b4e4", "verdict": "land", "check": ["native_bands_smoke"], "source": "Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
 implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
-stage: "handed-over"
-branch: "fix/agy-e-batch@29505615b4e4f6823b105c085600876db40c3088"
-worktree: "mume3d-agy-e-batch"
-stage_note: "Both reviews LAND. 78 Python modules passed plus local Worker suites. 58/59 Godot, shared town geometry failures verified on 1806083aea with exact matching checks. Coordinator bake and main verification pending. Includes Stage C at 6040b17f5a. Service migration and deployment separate."
-assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage E", "machine": "archalpha", "worktree": "mume3d-agy-e-batch", "branch": "fix/agy-e-batch@29505615b4e4f6823b105c085600876db40c3088", "started": "2026-12-26T11:22:15Z"}
+closed: "2026-12-27"
+superseded_by: "FIX.1709"
 ---
 
 # FIX.1839 — Reject incomplete native body palettes before geometry generation
@@ -53,3 +50,7 @@ AGY remaining audit checked against 1806083aea. See storage/agy-stage-e/world.md
 - check: native_bands_smoke
 - source: Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.
 - recorded_by: 01a2af9d-7834-72a1-b37a-bdfb61c122b3
+
+## Superseded 2026-12-27 by FIX.1709
+
+FIX.1709 (577fecbdb1, on main) removed the native band body whose palettes this ticket checks; the merge of fix/agy-e-batch dropped d3f3202b82 and native_bands_smoke with it
