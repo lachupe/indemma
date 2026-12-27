@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Work 2026-12-27
+
+Agreed with Performance neighbours (Codex): perf/253-sighting-refresh-1227 @ 79a2b9f881, on PERF.251, PERF.252 and FIX.1942. room_card_smoke counts one refresh for five changes. Not run yet; waits for package nb2-1226. No measured gain yet.
