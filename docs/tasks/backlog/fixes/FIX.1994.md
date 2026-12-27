@@ -206,3 +206,7 @@ Replay the captured view and the return approach on the candidate build. Record 
 ## Handoff / resume
 
 Filed from the 27 December reports. No runtime verification yet.
+
+## Homestead work 2026-12-27
+
+Cause: the builder-people step took 'mannish' from a room reading over the site's Beorning word, so 9547 and others wore the Mannish stone kit (the old kit, with holes at 9569). Change (357fa9f3d8, ADR 0568): a word that only names what the site's people are sized as gives way to the site's word, and a Beorning room with no stated walls wears log walls, not a kit. All Ingrove is now Beorning. Not the same cause as MAPEDIT.1573 (that one is log thickness). Other rooms change too: table in MAPEDIT.1572. Evidence: tests.test_folk_people, tests.test_beorning_walls. Left: needs the bake (people step, rooms), then look at 9547 and 9569.
