@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 ## Found
 
 26 December: keys written as mume:mume:N in data/overlays/readings.json passed test_overlay_check, test_readings_*, test_hand_* (418 tests) while none of the rows applied. Root: the one validator of hand layers never compares a room key with the map. Cure there: a key that is no room of data/map/rooms is refused with its text.
+
+## Note 2026-12-27
+
+fix/hand-records-1227 f05d01afb5: one key check (overlay_check.shipped_key_faults). Two dead generated rows corrected, world unchanged. Not compared: data/world/ but *_hand.json, data/overlays/drafts/, data/props/meshy_kits/, .jsonl files, and bare numbers under fields other than rooms/room/summits/gate_rooms (hand_gatehouse.json, found.json bake/*).
