@@ -10,11 +10,12 @@ verification: {"measurement": "Time and list count of the same entry and updates
 topic_plan: "self"
 fast_check: "room_card_smoke"
 deep_check: "hud, keeper_card, thing_card, mobs, crowd and link smokes"
-implementers: ["Sightings once a frame", "dd7d4f80-6cc1-4f06-93a1-407de61a868a"]
 stage: "in-progress"
 branch: "perf/sightings-once-1227"
 worktree: "elated-burnell-d3717f"
 assignment: {"session": "dd7d4f80-6cc1-4f06-93a1-407de61a868a", "name": "Sightings once a frame", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "elated-burnell-d3717f", "branch": "perf/sightings-once-1227", "started": "2026-12-27T13:30:45Z"}
+implementers: ["Sightings once a frame", "dd7d4f80-6cc1-4f06-93a1-407de61a868a"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "287839227ff3", "verdict": "land", "check": ["room_card_smoke"], "remaining": "Measurement from arch, laptop, or a recorded session once arch is unfrozen (rented probe already measured 24 creatures 169.65-182.31 -> 36.18-36.59 ms enter, 380.66-408.92 -> 98.44-98.70 ms update)", "source": "<storage>/reviews-1227/review-sightings-253.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # PERF.253 — A creature sighting refreshes the room's figures and list once a frame, not once per sighting
@@ -78,3 +79,15 @@ Blockers / unverified: no time from Arch, from a recorded session or from the la
 ## Work 2026-12-27
 
 Agreed with Performance neighbours (Codex): perf/253-sighting-refresh-1227 @ 79a2b9f881, on PERF.251, PERF.252 and FIX.1942. room_card_smoke counts one refresh for five changes. Not run yet; waits for package nb2-1226. No measured gain yet.
+
+## Independent review 2026-12-27 · 287839227ff3 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 287839227ff3
+- verdict: land
+- check: room_card_smoke
+- remaining: Measurement from arch, laptop, or a recorded session once arch is unfrozen (rented probe already measured 24 creatures 169.65-182.31 -> 36.18-36.59 ms enter, 380.66-408.92 -> 98.44-98.70 ms update)
+- source: <storage>/reviews-1227/review-sightings-253.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
