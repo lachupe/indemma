@@ -238,7 +238,7 @@ func check_mesh(label: String, mesh: Mesh, missing: Array[String]) -> int:
 		if count < FarLevels.TRIANGLES_LEAST:
 			continue
 		heavy = true
-		if not FarLevels.has_own(mesh, surface):
+		if not FarLevels.has_own(mesh, surface) and mesh.get_meta(FarLevels.MADE, true):
 			missing.append(label)
 			return 1
 	return 1 if heavy else 0
