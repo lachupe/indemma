@@ -156,6 +156,77 @@ and 220 observations respectively. No code shipped. No laptop or whole-step gain
 Prefer precomputed static wall facts and direct neighbours to repeating that work in native code.
 Avoid moving live UI, scene ownership, packet routing or hearing policy into a second engine.
 
+### Linked native room library trial, 2026-12-27
+
+The user requested an implementation, link and test of the crowd proof of concept and parallel
+investigations of the other three areas. [PERF.264](../tasks/backlog/perf/PERF.264.md) uses local
+branch `trial/crowd-native-1227` at 653685a1ba on 049c22b380. Keep the trial opt-in.
+The online session owns unsuccessful size searches. Performance confirmed the tile investigations
+were free and flagged PERF.228 work in the same queue callers. Coordinate before touching those files.
+
+**Native core.** Keep one room library and separate computation from bindings. The first header,
+`native/band_body/src/crowd_clearance.h`, has no Godot dependency. NativeBands accepts packed
+points, prop circles, doors and clearance values, and returns survivors in original order.
+The same call serves ordinary placement and legal combat grids. No persistent copy of world state.
+Room policy, retries, sorting and scene access stay in GDScript. An absent method or unavailable
+library leaves the script checks active. Build with `tools/build_native.sh --only=band_body` and
+opt in with `INDEMMA_NATIVE_CROWD=1`. Test default and native together on identical inputs.
+The standalone address and undefined behavior sanitizer run checked 184,500 candidate points.
+
+**Linked results.** Headless Arch, Godot 4.7.2, ten alternating pairs after warmup, ms per fresh
+set_viewer, including packing and live placement. Both paths use the prepared combat grid loop.
+The native path rejects obstructed points before visibility, so savings include the change of order.
+All six fixtures include three doors.
+
+| Fixture | Script | Native | Faster pairs |
+|---|---:|---:|---:|
+| Open, 8 | 1.34 | 1.29 | 10/10 |
+| Furnished, 24 | 10.58 | 8.53 | 10/10 |
+| Ledge, 24 | 13.41 | 10.78 | 10/10 |
+| Paired combat, 12 | 6.86 | 6.64 | 9/10 |
+| Furnished combat, 12 | 6.55 | 5.33 | 10/10 |
+| Fully obstructed stress case, 8 | 262.56 | 19.22 | 10/10 |
+
+The linked probe recorded 264 observations with no discrepancies in ordered candidates, grids,
+positions or fallback state. Ordinary repeat relayout medians changed by at most 0.011 ms.
+The fully obstructed case repeated the unsuccessful search (262.26 vs 19.07 ms).
+The crowd smoke passed 8,171 checks with the filter active and 8,171 with a missing library
+override. An older binary was checked by code inspection only. No real-map sweep, laptop walk,
+package gate or rollout. The test scripts and verified incremental Git bundle are in
+`storage/topics/crowd-native-1227/poc/` on Arch.
+
+**Rust later.** Keep C++ for this proof because the project already builds and distributes this
+library. If memory safety or ownership across worker threads becomes a reason to adopt Rust, compare
+one pure routine behind the same Godot binding and replay the ordered test corpus. Include build
+and packaging cost on each target, peak memory, conversions and end-to-end time. A later port
+would replace the templated loop and add an adapter for contiguous buffers. It need not change
+GDScript callers. No Rust dependency or speed claim in this trial.
+
+**Tile preparation, PERF.239 and PERF.236.** The current pack has 29,864 rows in 3,098 room tiles
+and 6,508 side tiles. The standalone C++ experiment on the actual rows measured 285 to 68 µs
+for full grouping and 319,532 to 158,588 bytes of vector storage, excluding allocator metadata.
+These are C++ layout comparisons. Godot allocation and startup savings remain unmeasured.
+Mapping frame names once can avoid 3,002,246 comparisons. Cache priorities but retain each wave's
+sort. That preserved order and reduced selection from 2.30 to 1.02 ms. Skipping later sorts
+changed 2,016 delivery positions at the origin. First try cached keys and the frame map in script.
+Measure queue time and peak allocations after PERF.228 before porting grouping or changing workers.
+
+**Adaptive terrain, PERF.142.** Neither supplied laptop trace enabled Adaptive. The cut mask
+census over 20,808 plate centres and four alignment cases gave median 30 and p95 66 refined
+tiles out of 225. The forest sample had 53–63, above the synthetic 43. On a cold Adaptive arrival,
+time the wait for the ground worker lock, topology production and first visible upload separately.
+Only the topology loop is a candidate for a packed native batch. The pre-landing first-view
+freeze trace supplied by Performance cannot serve as a baseline for this change.
+
+**Minimap, PERF.235.** Preparation finished 233 s before world tiles on both laptop starts.
+Worker contention and cancellation are unmeasured. Just 7,540 of 180,342 possible sides in
+the raw seed could have an irregular link. Try a candidate direction mask before a native port.
+Keep profile and discovery checks live, and account for edits. This is separate from the redraw
+work in PERF.249. The 95.8% reduction is an upper bound on direction checks for this stage only.
+
+Evidence and reproduction scripts on Arch are in `storage/topics/crowd-native-1227/` under
+`poc/`, `tiles/`, `terrain/` and `minimap/`.
+
 ## Adaptive terrain and walking, 2026-12-27
 
 The user said “Go on with the runtime approach for sparse terrain. Also check how often the perimeter search is called while walking.”
