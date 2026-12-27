@@ -67,3 +67,7 @@ Diagnosis only, nothing built: three causes, no wrong record found. Findings: st
 ## Diagnosis 2026-12-27 (session water-course)
 
 No wrong record at any of the nine. Six are secret doors (96000|96001, 34374|38534, 34276|38018, 37316|37756; probably 34061|34062, 37597|37598): the secret way's ramp is kept in hr, the doorway stage (walk_line.crossing()) reads only rl. Lead's decision: build that cure once hr is confirmed for the six; an unfound secret door must look exactly as today. The other three are an open-air room beside a house: 7989|7990 has a real step (the words name steps), 8020|99001 differs by 0.31, 8044|18155 by 0.45; not part of this cure. Findings: <storage>/bugfix-1226/2040-findings.md.
+
+## Note 2026-12-27
+
+Secret-door cure not built: reading hr in the bake would lift five unfound doors (0 to 4.6). Cause confirmed for all six secret doors. Options in storage/bugfix-1226/2040-findings.md
