@@ -5,18 +5,13 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "Live session bugs"
+owner: "unassigned"
 verification: {"scenario": "An interrupted stat preserves known effects and wounds and passes through the interrupting score. A complete stat clears effects normally."}
 topic_plan: "self"
 fast_check: "indemma-libs:TestCharLines, indemma-libs:TestPager"
 deep_check: "C++ simulated session"
 review: {"reviewer": "libs-joint-review", "model": "Opus 5.6", "day": "2026-12-27", "sha": "indemma-libs:ffb844cb82ce", "verdict": "land", "check": ["indemma-libs:TestPager", "indemma-libs:TestCharLines"], "source": "<storage>/readings/libs-joint-1227/review.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs", "statcore"]
-stage: "handed-over"
-branch: "land/libs-joint-1227b@2efeca16f3f01bc1441e11b0d816aa95bc4d09ea"
-worktree: "mume3d"
-stage_note: "In the joint indemma-libs branch, 39/39 library tests on the test machine, fresh non-Codex review LAND. Waits for libs main, native rebuild and pin."
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "land/libs-joint-1227b@2efeca16f3f01bc1441e11b0d816aa95bc4d09ea", "started": "2026-12-27T21:08:38Z"}
 ---
 
 # FIX.2093 — Keep interrupted stat from erasing effects
