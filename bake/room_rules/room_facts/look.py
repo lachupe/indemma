@@ -1,5 +1,8 @@
 """A room's look: the layers' patches of its terrain, region and room merged, and the decided half of the resolve (RoomLook.resolve():
-masonry by MasonryRule and ComplexRule, the street floor by MaterialRule, the builders' culture, the wall kit by WallKitRule)."""
+masonry by MasonryRule and ComplexRule, the street floor by MaterialRule, the builders' culture, the wall kit by WallKitRule).
+
+A house's inside whose own words say nothing of its walls takes them from its read row (the room field `house_words`: the outside room
+that says it and the quote), outside_walls()."""
 from __future__ import annotations
 
 import copy
@@ -13,6 +16,7 @@ FAMILY_OF_WALLS = {"dressed_stone": "worked", "rough_stone": "worked", "hewn_roc
                    "brick": "worked"}
 UNCUT_SAID_WALLS = {"earth": "natural", "living_rock": "natural", "rough_stone": "worked"}
 OWN_WORDS = ("stated", "desc")
+DENIES_WALLS = {"timber": ("stone", "earth"), "dressed_stone": ("wood", "earth"), "brick": ("wood", "earth")}
 CULTURE_MASONRY = {"dwarven": "worked", "numenorean": "worked", "elven": "worked", "orcish": "natural", "trollish": "natural"}
 TIMBER, ROUGH, EARTH, CANVAS, LEATHER = "timber", "rough", "earth", "canvas", "leather"
 LOGS = "logs"
@@ -161,7 +165,7 @@ def built_of(culture, roofed, stated="", under=False, stone=False):
         if under:
             return [under_roof(ORC_ROCK_KIT) if roofed else ORC_ROCK_KIT, ""]
         return ["", ORC_LOOK]
-    if culture in INDOOR_LOOKS:
+    if culture in INDOOR_LOOKS and not (stone and INDOOR_LOOKS[culture] == TIMBER):
         return ["", INDOOR_LOOKS[culture]]
     return [under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]
 
@@ -205,6 +209,20 @@ def named_walls(materials, name, terrain):
     how = dict(said.get("how")) if isinstance(said.get("how"), dict) else {}
     how["walls"] = "name"
     return dict(said, walls=walls, how=how)
+
+
+def outside_walls(materials, row, description):
+    walls = str(row.get("walls", "")) if isinstance(row, dict) else ""
+    if not walls:
+        return materials
+    said = materials if isinstance(materials, dict) else {}
+    how = said.get("how") if isinstance(said.get("how"), dict) else {}
+    own = bool(said.get("walls")) and str(how.get("walls", "")) in OWN_WORDS + ("name",)
+    if own or any(words.walls_said(material, description) for material in DENIES_WALLS[walls]):
+        return materials
+    evidence = 'walls %s (stated) "%s"; %s' % (walls, row["walls_quote"], said.get("evidence", ""))
+    kept = {part: value for part, value in said.items() if part != "tone"}
+    return dict(kept, walls=walls, how=dict(how, walls="stated"), evidence=evidence)
 
 
 def wall_look(materials):
@@ -532,6 +550,7 @@ def resolve(catalogue, overlay, people, floors, sky, rid):
     else:
         result["culture"] = builders
     said = named_walls(result.get("materials"), name, terrain)
+    said = outside_walls(said, room_patch.get("house_words") if isinstance(room_patch, dict) else None, description)
     if said is not result.get("materials"):
         result["materials"] = said
     kit = kit_for(str(result.get("culture", "")), str(said.get("state", "")) if isinstance(said, dict) else "",
