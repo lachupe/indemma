@@ -795,7 +795,7 @@ func square(half_x: float, half_z: float, middle_x: float = 0.0) -> Array:
 
 func stood_on(view: MapRoomView, today: ActiveArea, record: Dictionary, place: Place, list: Array[Dictionary]) -> RoomOccupants:
 	RoomArea.keep(view, today)
-	PeopleFloor.keep(view, record)
+	view.people_floor = record
 	var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
 	occupants.bodies_per_frame = 0
 	occupants.ground_view = view
@@ -864,10 +864,14 @@ func measured_flat(view: MapRoomView, place: Place) -> void:
 		wide.crowd_pitch, wide.crowd_scale])
 	check(not outside_area(view, wide).is_empty(), "some stand past the circle")
 	await close(wide)
-	var missed: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, []), {"zone": square(1.0, 1.0, 4.0)}, place, people(8, "standing"))
+	var missed: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, []), {"zone": square(2.0, 2.0, 5.0)}, place, people(8, "standing"))
 	check(PeopleFloor.measured(view) == null, "a record that misses the stand point is not used")
 	check(outside_area(view, missed).is_empty(), "and today's area holds: %s" % [outside_area(view, missed)])
 	await close(missed)
+	var tiny: RoomOccupants = await stood_on(view, ActiveArea.outdoor(Vector3.ZERO, []), {"zone": square(0.5, 2.5)}, place, people(8, "standing"))
+	check(PeopleFloor.measured(view) == null, "a floor too small for a few people is not used")
+	check(is_equal_approx(tiny.crowd_scale, 1.0), "and nobody shrinks to fit it: %.2f" % tiny.crowd_scale)
+	await close(tiny)
 
 func stretched_ledge(view: MapRoomView, label: String, stretch: Vector2, ledge: Vector2) -> void:
 	view.scale = Vector3(stretch.x, 1.0, stretch.y)
