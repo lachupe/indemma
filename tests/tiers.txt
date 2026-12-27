@@ -82,6 +82,7 @@ equipment_doll_smoke fast
 inventory_actions_smoke fast
 item_classifier_smoke fast
 job_queue_smoke fast
+fan_out_smoke fast timeout=120
 workers_smoke fast
 key_hints_smoke fast
 found_doors_smoke fast
