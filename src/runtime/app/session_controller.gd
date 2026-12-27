@@ -219,6 +219,8 @@ func setup_link() -> void:
 	if readers.skill_intel != null:
 		ports.ui.add_node(readers.skill_intel)
 		important_log.held_for_info = readers.skill_intel.holds
+		readers.skill_intel.people_read.connect(func(list: PlayerList, _source: String) -> void:
+			commands.note_people(list.names()))
 	if readers.track != null:
 		ports.ui.add_node(readers.track)
 		readers.track.listen(ports.session.link_now())
@@ -833,7 +835,7 @@ func on_speech_heard(element: Dictionary) -> void:
 		hear_tell(kind, LastTeller.from_speech(element, kind), XmlStream.text(element), LastTeller.Source.MARKUP)
 	if commands != null:
 		commands.note_candidate(LastTeller.sent_from_speech(element), LastTeller.Tier.TELL)
-		commands.note_candidate(LastTeller.narrate_from_speech(element), LastTeller.Tier.NARRATE)
+		commands.note_candidate(LastTeller.speaker_from_speech(element), LastTeller.Tier.SEEN)
 	hud.group_calls().speech(element)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_speech(element)
@@ -847,7 +849,7 @@ func on_channel_text(payload: Dictionary) -> void:
 		hear_tell(kind, LastTeller.from_channel(payload, kind), TypedRead.text(payload, "text"), LastTeller.Source.CHANNEL)
 	if commands != null:
 		commands.note_candidate(LastTeller.sent_from_channel(payload), LastTeller.Tier.TELL)
-		commands.note_candidate(LastTeller.narrate_from_channel(payload), LastTeller.Tier.NARRATE)
+		commands.note_candidate(LastTeller.speaker_from_channel(payload), LastTeller.Tier.SEEN)
 	hud.group_calls().channel_text(payload)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_channel_text(payload)
@@ -880,6 +882,8 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 	var speaker: String = TypedRead.text(fields, "speaker")
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_group_tell(fields)
+	if commands != null:
+		commands.note_candidate(LastTeller.teller(speaker), LastTeller.Tier.SEEN)
 	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), TypedRead.text(fields, "text"), LastTeller.Source.GROUP)
 
 func hear_tell(kind: String, named: String, text: String, source: LastTeller.Source) -> void:
@@ -887,6 +891,8 @@ func hear_tell(kind: String, named: String, text: String, source: LastTeller.Sou
 		return
 	if kind == LastTeller.DIRECT:
 		commands.told_by(named)
+	else:
+		commands.note_candidate(named, LastTeller.Tier.SEEN)
 	var plain: String = AnsiText.plain(text)
 	var parts: Dictionary = GroupCalls.split_line(plain)
 	var words: String = TypedRead.text(parts, "said") if LastTeller.teller(TypedRead.text(parts, "who")) == named else plain
@@ -919,7 +925,7 @@ func on_reaction(verdict: Dictionary) -> void:
 	var kind: String = TypedRead.text(verdict, "kind_id")
 	place_line(kind, verdict)
 	if kind == "comm.narrate" and commands != null:
-		commands.note_candidate(LastTeller.narrate_from_line(TypedRead.text(verdict, "cleaned")), LastTeller.Tier.NARRATE)
+		commands.note_candidate(LastTeller.speaker_from_line(TypedRead.text(verdict, "cleaned")), LastTeller.Tier.SEEN)
 	if kind in [LastTeller.DIRECT, LastTeller.GROUP]:
 		var parts: Dictionary = GroupCalls.split_line(TypedRead.text(verdict, "cleaned"))
 		var speaker: String = LastTeller.teller(TypedRead.text(parts, "who"))

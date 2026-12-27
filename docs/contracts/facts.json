@@ -8406,7 +8406,7 @@
   },
   {
    "id": "comm.tellers",
-   "sees": "who told the player something, newest first, read as the read-only $tell (the last) and $tellers (all of them, comma separated); a keeper's quote, a group tell and the player's own tell name nobody",
+   "sees": "who told the player something ($tell, the one session variable told_by() writes and the player may #var too) and whom the tell prompt offers ($tellers, until the player sets their own): private tells either way first, latest first, then everyone else by recency (channel speakers, the same side in the room and the group), 512 at most; a keeper, a mob, an enemy, an emote and the player's own name are never offered",
    "stage": "6 game",
    "owner": "src/runtime/app/command_runner.gd",
    "record": "",
@@ -8421,7 +8421,7 @@
      "pattern": "set_var\\(LastTeller",
      "allow": [],
      "known": [],
-     "removed_by": "FEAT.670: $tell is read-only, read from the tellers",
+     "removed_by": "FIX.2056: told_by() alone writes the game's $tell into engine.vars, never set_var()",
      "sample": [
       "commands.engine.set_var(LastTeller.VAR_NAME, named)"
      ]
