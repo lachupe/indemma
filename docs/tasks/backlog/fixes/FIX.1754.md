@@ -10,12 +10,13 @@ verification: {"scenario": "Underground hall closed sides show own wall or rock 
 topic_plan: "self"
 fast_check: "whole-map count test of unbacked underground hall sides"
 deep_check: "eye-level pictures of 116587, 96979, 38534, 5425, 37597"
-stage: "in-progress"
-branch: "fix/1754-rest-1226"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1754-rest-1226", "started": "2026-12-26T15:40:54Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1754"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "1505776fbba3", "verdict": "land", "check": ["face_rows_smoke"], "remaining": "116587 west and 96979 east after the 7s bake; 14 rests() sides.", "source": "storage/topics/bugfixing-1224b/review-independent-33.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1754"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
+worktree: "mume3d-bf-1784"
+stage_note: "joint branch, needs bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:36:32Z"}
 ---
 
 # FIX.1754 — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour
