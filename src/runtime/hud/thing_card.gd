@@ -232,8 +232,21 @@ func figure_verbs(id: int) -> Array[Dictionary]:
 	if is_mount(mob):
 		first = first.duplicate()
 		first.append_array(SubjectVerbs.mount(room.exact_for(id), driving()))
+		if is_led_mount(id):
+			first.append(SubjectVerbs.abandon(driving()))
 	return SubjectVerbs.figure(mob, room.exact_for(id), offers, friends.mark_of(named),
 		friends.unmarked_verdict(room, ctx.session.group, id), driving(), first)
+
+func is_led_mount(id: int) -> bool:
+	var room: RoomChars = chars()
+	var group: GroupState = ctx.session.group
+	if room == null or group == null or room.is_own_mount(id):
+		return false
+	var own: Dictionary[int, int] = group.own_figures(room)
+	if not own.has(id):
+		return false
+	var item: Dictionary = group.following.entry(own[id])
+	return FollowersState.bound(item) and str(item.get("kind", "")) == FollowersState.MOUNT
 
 ## Whether the figure is a mount by the mob database (FEAT.58 decision 9): never a player, never by its name.
 func is_mount(mob: Dictionary) -> bool:
