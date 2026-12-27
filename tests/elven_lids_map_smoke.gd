@@ -155,16 +155,21 @@ func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> voi
 	check(covered > 0, "Covered courts have upper rooms")
 	check(RoomPlinths.gallery_kit(map_data, "8047", "8006").is_empty(), "The fountain remains open to the sky")
 
-func open_railings(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
-	var south := Grid.SIDES.find("south")
-	for room: String in ["104156", "111190"]:
+func open_railings(laid: BakedMapLoad.Loaded, index: BuildingIndex, room: String) -> int:
+	var kinds := TypedRead.dict(laid.overlay.resolve(laid.catalogue, room), "side_kinds")
+	var checked := 0
+	for side: int in Grid.SIDES.size():
+		if TypedRead.text(TypedRead.dict(kinds, Grid.SIDES[side]), "kind") != "railing":
+			continue
 		var view := MapRoomView.new()
 		view.begin_build(laid.catalogue, laid.overlay, room, index)
 		var plan := MapRoomView.CeilingScript.plan_for(view, laid.catalogue, laid.overlay)
-		check(RoomSides.side_top(view, south, true) == -INF, "The river rail at %s cannot pull the fascia down" % room)
-		check(float(plan["skirts"][south]) < 0.0, "The ceiling leaves the river view open at " + room)
+		check(RoomSides.side_top(view, side, true) == -INF, "A rail cannot pull the fascia down at %s %s" % [room, Grid.SIDES[side]])
+		check(float(plan["skirts"][side]) < 0.0, "The ceiling leaves the rail open at %s %s" % [room, Grid.SIDES[side]])
 		view.end_build()
 		view.free()
+		checked += 1
+	return checked
 
 func check_seat(roof: MapRoof, building: Dictionary) -> void:
 	var room := roof.anchor_id
@@ -195,7 +200,7 @@ func run() -> void:
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
 	courtyard_roofline(laid.catalogue, index)
-	open_railings(laid, index)
+	var railings := 0
 	entrance_stairs(laid, index)
 	courtyard_galleries(laid, index)
 	var holder := MapHolder.new()
@@ -226,6 +231,8 @@ func run() -> void:
 		if not in_elven_place:
 			continue
 		elven_buildings += 1
+		for member: Variant in building["rooms"]:
+			railings += open_railings(laid, index, str(member))
 		var roof := MapRoof.new()
 		roof.map_catalogue = holder.catalogue
 		roof.map_overlay = holder.overlay
@@ -255,6 +262,7 @@ func run() -> void:
 	print("elven buildings: %d; not elven: %d" % [elven_buildings, wrong.size()])
 	for line: String in wrong:
 		print("  " + line)
+	check(railings > 0, "Elven buildings have open railings")
 	check(elven_buildings > 0, "the map has buildings in elven places")
 	check(wrong.is_empty(), "every lid over a building in an elven place is elven: %d are not" % wrong.size())
 	var missed: Array = plans.keys().filter(func(room: String) -> bool: return not drawn.has(room))

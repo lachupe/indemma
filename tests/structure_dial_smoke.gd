@@ -49,6 +49,12 @@ class PostedSides extends RoomBuild:
 	func own_top_by_bake(_id: String, _side: int) -> float:
 		return 4.15
 
+class BalconySides extends PostedSides:
+	func bake_sides(id: String) -> Array[Dictionary]:
+		var sides := super(id)
+		sides[2] = {"walled": true, "stretches": RUN, "top": 1.1, "railing": true}
+		return sides
+
 class HouseRow extends SidePieces:
 	const FRONT: String = "home:south|lane:north"
 	const BACK: String = "home:north|yard:south"
@@ -1099,6 +1105,8 @@ func gable_foot_rule() -> void:
 	var targets: Array[Dictionary] = [{"crown": plan, "shift": Vector3.ZERO}]
 	HouseKitCrown.draw_plans(roof, "a", targets)
 	HouseKitRoofs.keep_true(roof, targets)
+	roof.seat_on_plan(BalconySides.new())
+	check(is_zero_approx(roof.bearings["a"][2]) and is_equal_approx(roof.base, 4.4), "A rail leaves the gable open below the supporting posts")
 	roof.seat_on_plan(PostedSides.new())
 	check(is_equal_approx(roof.base, 4.4), "The roof rests on the corner post")
 	var wanted: Array[float] = [4.15, 4.4, 4.15, 0.0]
