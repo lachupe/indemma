@@ -10,11 +10,12 @@ verification: {"measurement": "Editing tuft_sink invalidates only actual consume
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Differential include checks for nested, disabled, missing, changed and shared inputs across renderers"
 deep_check: "After PERF.226 compare changed and held kinds on an isolated one-include update and a control"
-implementers: ["fb7a7ffe-4e21-40b9-9316-289885336cd4", "prclaude fixer PERF.254", "worker-fixer-PERF.254-6d83af58"]
 stage: "in-progress"
 branch: "perf/shader-includes-1227"
 worktree: "mume3d-shader-includes-1227"
 assignment: {"session": "worker-fixer-PERF.254-6d83af58", "name": "prclaude fixer PERF.254", "machine": "archalpha", "worktree": "mume3d-shader-includes-1227", "branch": "perf/shader-includes-1227", "started": "2026-12-27T01:25:56Z"}
+implementers: ["fb7a7ffe-4e21-40b9-9316-289885336cd4", "prclaude fixer PERF.254", "worker-fixer-PERF.254-6d83af58"]
+review: {"reviewer": "Independent Claude Opus 48a96c49", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "5df8fd081f", "verdict": "land", "check": ["test_shader_inputs.py"], "measured": "50 unnecessary include edges removed. tuft_sink affected shader rows 128 to 2, rock_held 229 to 91, no missed active dependencies across three renderer families.", "remaining": "Live held counts and startup times after a tuft_sink-only edit versus a control with PERF.226.", "source": "storage/perf/shader-resume-1227/includes-resolution.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.254 — Limit shader update invalidation to the includes a variant uses
@@ -38,3 +39,16 @@ At 7f21d64c93 a conservative walk reaches 16 roots and 128 catalogue rows for tu
 ## Handoff / resume
 
 2026-12-27. No edits to Performance's active cache files or the warm catalogue.
+
+## Independent review 2026-12-27 · 5df8fd081f · Independent Claude Opus 48a96c49
+
+- reviewer: Independent Claude Opus 48a96c49
+- model: Claude Opus 5.6 high
+- day: 2026-12-27
+- sha: 5df8fd081f
+- verdict: land
+- check: test_shader_inputs.py
+- measured: 50 unnecessary include edges removed. tuft_sink affected shader rows 128 to 2, rock_held 229 to 91, no missed active dependencies across three renderer families.
+- remaining: Live held counts and startup times after a tuft_sink-only edit versus a control with PERF.226.
+- source: storage/perf/shader-resume-1227/includes-resolution.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
