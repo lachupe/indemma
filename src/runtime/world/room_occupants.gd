@@ -1087,9 +1087,10 @@ func mark_dead(id: int) -> void:
 		for other: int in _hint_foe.keys():
 			if _hint_foe[other] == id:
 				_hint_foe.erase(other)
-		if views[id] == own_mount_view():
+		var own: bool = views[id] == own_mount_view()
+		if own:
 			seat_player(null)
-		else:
+		if carried or not own:
 			relayout(true)
 
 ## The text has just knocked this figure down: see BASH_HOLD_SECONDS.
@@ -1124,26 +1125,26 @@ func sync_pairs(arriving: int = -1) -> void:
 		return
 	var pairs: Dictionary[int, int] = chars.mount_pairs()
 	var own: int = int(pairs.get(RoomChars.PLAYER, -1))
+	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
 	for id: int in views.keys():
 		var view: EntityView = views[id]
 		if id == own or view == own_mount_view():
 			continue
 		var mount: EntityView = null
 		var mount_id: int = int(pairs.get(id, -1))
-		if mount_id >= 0 and mount_id != own and views.has(mount_id) and not _dead.has(id) \
-				and not _dead.has(mount_id):
+		if mount_id >= 0 and views.has(mount_id) and not _dead.has(id) and not _dead.has(mount_id):
 			mount = views[mount_id]
+		view.saddle.take_seat(chars.seat_of(id) if mount != null else 0)
 		if view.saddle.mount == mount:
 			continue
 		if mount == null:
 			if view.saddle.mount != null and is_instance_valid(view.saddle.mount):
 				view.saddle.set_mounted(null)
 			continue
-		if mount_id == arriving:
+		if mount_id == arriving and mount_id != own:
 			mount.snap(view.position)
 			mount.rotation.y = view.rotation.y
 		view.saddle.set_mounted(mount)
-	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
 
 ## Seats the player's figure on the mount Room.Chars pairs them with (sync_pairs()), when MUME's word has them riding
 ## and the figure sits nothing (EntityView.saddle_wanted): up again after a throw, or remounted. One owner for "the
@@ -1163,6 +1164,7 @@ func seat_player(mount: EntityView) -> void:
 	var was: EntityView = own_mount_view()
 	if was == mount:
 		if mount != null:
+			player.saddle.take_seat(chars.seat_of(RoomChars.PLAYER))
 			_own_mount_name = who(mob_of(id_of(mount)))
 		return
 	if mount == null:
@@ -1182,6 +1184,7 @@ func seat_player(mount: EntityView) -> void:
 	var standing: Vector3 = player.global_position if player.is_inside_tree() else player.position
 	mount.snap(to_local(standing) if is_inside_tree() and player.is_inside_tree() else standing)
 	mount.rotation.y = player.global_rotation.y if player.is_inside_tree() else player.rotation.y
+	player.saddle.seat = chars.seat_of(RoomChars.PLAYER)
 	player.saddle.set_mounted(mount)
 	_own_mount_name = who(mob_of(id_of(mount)))
 	if walking:
@@ -1349,7 +1352,7 @@ func add_occupant(id: int, mob: Dictionary) -> void:
 	var view: EntityView = make_figure(id, mob)
 	sync_pairs(id)
 	relayout(true, id)
-	if view == own_mount_view():
+	if view == own_mount_view() or (view.saddle.mount != null and view.saddle.mount == own_mount_view()):
 		return
 	var partner: int = partner_of(id)
 	if partner < 0:
