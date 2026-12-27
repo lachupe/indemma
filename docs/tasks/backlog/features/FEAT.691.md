@@ -107,3 +107,7 @@ The user: "Do both / Bigger Havens joined to gate and sea, and a greener valley;
 ## More words of the user on the valley, relayed 2026-12-27
 
 Board message ed794c58f321 from 01a2b484 (House kit) quotes the user: "Also not satisfied with south valley, lack of terrain north, lack of actually some better terrain around in general. This is a very green place, isn't it?" It asks the outside to match the inside: wooded south descent, green river bowl, north pine slope, bare rock at the falls. House kit holds the full-size instance; the outside is feat/rivendell-green-1227.
+
+## Green valley, part 1 made, 2026-12-27
+
+feat/rivendell-green-1227 @ 4ce27e7b60: 31 rows in growth_hand.json, 117 cells turn to grass and thicker bushes; 234 Python tests green on arch; no bake, no picture yet. Cause: the ground vote in cover_stage.py gives grass half the weight of heather and gravel; NOT the Angmar region, as I first told the user. Part 2, land shape: eight height rows proposed (HS.847, 848, 854, 878, 889, 902, 983, 987), asked of the user. HS.65 (7487) is left out: raising it goes against the user's words of 2026-12-25, "the drop from high moors to the valley shouldn't be as dramatic as now".
