@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+Review 58 of FIX.1978 names places alike in kind, their effect not counted: map_buildings.over() (line 514), path_rules.py:223, rect_index.gd:210, room_floor.gd:700, instance_surround.gd:464; map_elevation.continuous() (line 137) has no effect on today's map; the old copy in tools/found_gd still reports the old step to face_report and terrain_faults_probe. Count each over the map first (where either room is lifted), then one function that gives the step between two rooms for all of them.
