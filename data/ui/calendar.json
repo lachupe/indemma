@@ -1,0 +1,17 @@
+{
+	"source": "MMapper's clock: g_dawnHour, g_duskHour, the Westron month names and toSeason() in mumeproto/mumeclock.cpp, mumeclock.h and mumemoment.cpp of indemma-libs at 99bb65052526 (2026-12-22), read 2026-12-27; the hours are those of MUME's `help calendars`",
+	"months": [
+		{"name": "Afteryule", "season": "winter", "dawn": 8, "dusk": 18},
+		{"name": "Solmath", "season": "winter", "dawn": 9, "dusk": 17},
+		{"name": "Rethe", "season": "winter", "dawn": 8, "dusk": 18},
+		{"name": "Astron", "season": "spring", "dawn": 7, "dusk": 19},
+		{"name": "Thrimidge", "season": "spring", "dawn": 7, "dusk": 20},
+		{"name": "Forelithe", "season": "spring", "dawn": 6, "dusk": 20},
+		{"name": "Afterlithe", "season": "summer", "dawn": 5, "dusk": 21},
+		{"name": "Wedmath", "season": "summer", "dawn": 4, "dusk": 22},
+		{"name": "Halimath", "season": "summer", "dawn": 5, "dusk": 21},
+		{"name": "Winterfilth", "season": "autumn", "dawn": 6, "dusk": 20},
+		{"name": "Blotmath", "season": "autumn", "dawn": 7, "dusk": 20},
+		{"name": "Foreyule", "season": "autumn", "dawn": 7, "dusk": 19}
+	]
+}

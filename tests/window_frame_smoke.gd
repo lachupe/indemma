@@ -21,6 +21,7 @@ extends "res://tests/test_support.gd"
 ## Windows with no head at all, with the reason (decided by Fable, 2026-11-12, user asleep).
 const NO_HEAD: Dictionary[String, String] = {
 	"prompt_field": "a one-line prompt over the command line; Escape cancels it",
+	"emote_picker": "a small picker over the command line, its search on top; Escape closes it (window_escape_smoke)",
 }
 ## Windows whose head has no "×", with the reason (decided by Fable, 2026-11-12, user asleep).
 const NO_CLOSE: Dictionary[String, String] = {

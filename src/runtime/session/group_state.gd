@@ -52,6 +52,7 @@ var snapshot_at: float = -1.0
 ## followers package of MMapper.Char tells of them and of those not in the group, once it sends one. It is handed
 ## that package here and is cleared with the group.
 var following := FollowersState.new()
+var _moves_heard_at: Dictionary[int, float] = {}
 
 func _init() -> void:
 	following.attach(self)
@@ -65,6 +66,24 @@ func _init() -> void:
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.GROUP_SET, Protocol.GROUP_ADD, Protocol.GROUP_UPDATE, Protocol.GROUP_REMOVE,
 		Protocol.MMAPPER_CHAR_FOLLOWERS], receive)
+
+func _hear_moves(id: int, fields: Dictionary) -> void:
+	if fields.has("mp"):
+		_moves_heard_at[id] = following.now()
+
+func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.group_state")
+	expire_stale_moves()
+	FrameBudget.end(&"session.group_state")
+
+
+func expire_stale_moves() -> void:
+	for id: int in _moves_heard_at.keys():
+		if not CharVitals.count_is_stale(_moves_heard_at[id], following.now()):
+			continue
+		_moves_heard_at.erase(id)
+		if members.has(id) and CharVitals.outdate(members[id]):
+			member_updated.emit(id, members[id], PackedStringArray([CharVitals.MOVES_OLD]))
 
 func receive(package: String, payload: Variant) -> void:
 	match package:
@@ -88,6 +107,7 @@ func receive(package: String, payload: Variant) -> void:
 ## everything derived (the followers' list, the frames, the picks, the danger marks, whom Rescue names, the figures)
 ## is read again from it; the same snapshot again is nothing at all.
 func apply_set(list: Array) -> void:
+	_moves_heard_at.clear()
 	var wanted: Dictionary[int, Dictionary] = {}
 	for item: Variant in list:
 		if not item is Dictionary:
@@ -97,6 +117,7 @@ func apply_set(list: Array) -> void:
 		if id <= 0:
 			continue
 		wanted[id] = member
+		_hear_moves(id, member)
 	var first: bool = snapshots == 0
 	snapshots += 1
 	snapshot_at = following.now()
@@ -181,6 +202,7 @@ func apply_add(payload: Dictionary) -> void:
 		apply_update(payload)
 		return
 	members[id] = payload.duplicate(true)
+	_hear_moves(id, payload)
 	assign_colours()
 	member_joined.emit(id, members[id])
 	event.emit("%s joins the group." % label_of(members[id]), "group.joined")
@@ -194,20 +216,25 @@ func apply_update(payload: Dictionary) -> void:
 		return
 	var member: Dictionary = members[id]
 	var before: Dictionary = member.duplicate(true)
-	var changed: PackedStringArray = []
 	for field: Variant in payload:
-		if str(field) == "id":
-			continue
-		if RoomChars.differs(member.get(field), payload[field]):
+		if str(field) != "id" and RoomChars.differs(member.get(field), payload[field]):
 			member[field] = payload[field]
-			changed.append(str(field))
+	for pool: String in POOLS:
+		CharVitals.reconcile_pool(member, payload, pool)
+	if not member.has("mp"):
+		_moves_heard_at.erase(id)
+	elif payload.has("mp"):
+		_hear_moves(id, payload)
+	elif RoomChars.differs(before.get("mapid"), member.get("mapid")):
+		CharVitals.outdate(member)
+		_moves_heard_at.erase(id)
+	var changed: PackedStringArray = fields_changed(before, member)
 	if changed.is_empty():
 		return
 	members[id] = member
 	if "type" in changed:
 		assign_colours()
 	member_updated.emit(id, member, changed)
-	# Back in the player's room: where they went is said no longer.
 	if "mapid" in changed:
 		var moved: Array[int] = [id]
 		settle_overlays(moved)
@@ -220,6 +247,7 @@ func apply_remove(id: int) -> void:
 		return
 	var member: Dictionary = members[id]
 	members.erase(id)
+	_moves_heard_at.erase(id)
 	assign_colours()
 	member_left.emit(id, member)
 	settle_overlays()
@@ -235,6 +263,7 @@ func clear() -> void:
 	snapshot_at = -1.0
 	following.clear()
 	_asked.clear()
+	_moves_heard_at.clear()
 	group_reset.emit()
 
 ## "Frodo: health hurt, now resting in The Prancing Pony", or "" when nothing worth a line changed.

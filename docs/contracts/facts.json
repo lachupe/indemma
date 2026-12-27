@@ -7259,6 +7259,24 @@
    "state": "settled"
   },
   {
+   "id": "prop.pieces",
+   "sees": "how many pieces one item of a room's props stands as: a stated number (n of 2 or more) is that many for every kind, an arranged kind no more than PropArrangement.MOST; where the arranger places a set (prop.arrangement) the set is all that stands, where it declines each piece takes a place of its own, after every other piece and the house furniture, and a further piece of an arranged kind stands in no way, also indoors",
+   "stage": "runtime props",
+   "owner": "src/runtime/rooms/prop_amounts.gd:expand",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/prop_amounts_smoke.gd"
+   ],
+   "drawn_check": "tests/prop_amounts_smoke.gd check_stated_numbers_of_arranged_kinds() (benches counted from the drawn nodes in made-up rooms)",
+   "ticket": "FIX.1919",
+   "state": "settled"
+  },
+  {
    "id": "prop.arrangement",
    "sees": "how several columns, torches or shelves the words name stand (along the walls, in rows, in the corners, in a ring, in the middle): by the place words of their own clause, never of another thing in the sentence",
    "stage": "runtime props",
@@ -7953,7 +7971,7 @@
   },
   {
    "id": "log.info_reply",
-   "sees": "which reply goes to the information window (the Track, locate & scout window, `#window intel`) instead of the Log: the reply to a command of data/ui/info_commands.json, from the command to the next prompt; while the window is shown its Log lines that MMapper claimed for nothing else (tag `text` alone) are routed `info` and not drawn in the Log, a claimed line (a tell, a fight line) still is; with the window closed the reply stays in the Log; the Transcript keeps it all (FEAT.526, ADR 0433)",
+   "sees": "which reply goes to the information window (the Who, where, track & scout window, `#window intel`) instead of the Log: the reply to a command of data/ui/info_commands.json, from the command to the next prompt; while the window is shown its Log lines that MMapper claimed for nothing else (tag `text` alone) are routed `info` and not drawn in the Log, a claimed line (a tell, a fight line) still is; with the window closed the reply stays in the Log; the Transcript keeps it all (FEAT.526, ADR 0433)",
    "stage": "game runtime",
    "owner": "src/runtime/session/skill_intel_state.gd:holds",
    "record": "data/ui/info_commands.json",
@@ -8063,7 +8081,7 @@
   },
   {
    "id": "group.shown_as",
-   "sees": "how each player of the group is shown: core (a card with a small avatar, the name and thin hp, mana and moves bars), small (the name and three thin lines hp, mana, moves), no place (counted on a +N chip), hidden, or waiting to be enabled (a chip); the core places and most shown cut to what fits, hand choices first in their stored order, then automatic members in the group's order; hidden or waiting means no card, no minimap mark and no group mark on the figure in the world; stored per profile by name",
+   "sees": "how each player of the group is shown: core (a card with a small avatar, the name and thin hp, mana and moves bars), small (the name and three thin lines hp, mana, moves), no place (counted on a +N chip), hidden, or waiting to be enabled (a chip); the core places and most shown cut to what fits, hand choices first; the places run in the order the player dragged the cards to, then the hand choices' stored order, then the group's order; hidden or waiting means no card, no minimap mark and no group mark on the figure in the world; stored per profile by name",
    "stage": "game runtime",
    "owner": "src/runtime/session/group_view.gd:arrange",
    "record": "profile.json group_view",
@@ -8083,6 +8101,7 @@
     }
    ],
    "guards": [
+    "tests/group_cards_drag_smoke.gd",
     "tests/group_view_smoke.gd",
     "tests/group_window_smoke.gd"
    ],
@@ -8433,7 +8452,7 @@
   },
   {
    "id": "comm.tellers",
-   "sees": "who told the player something, newest first, read as the read-only $tell (the last) and $tellers (all of them, comma separated); a keeper's quote, a group tell and the player's own tell name nobody",
+   "sees": "who told the player something ($tell, the one session variable told_by() writes and the player may #var too) and whom the tell prompt offers ($tellers, until the player sets their own): private tells either way first, latest first, then everyone else by recency (channel speakers, the same side in the room and the group), 512 at most; a keeper, a mob, an enemy, an emote and the player's own name are never offered",
    "stage": "6 game",
    "owner": "src/runtime/app/command_runner.gd",
    "record": "",
@@ -8448,7 +8467,7 @@
      "pattern": "set_var\\(LastTeller",
      "allow": [],
      "known": [],
-     "removed_by": "FEAT.670: $tell is read-only, read from the tellers",
+     "removed_by": "FIX.2056: told_by() alone writes the game's $tell into engine.vars, never set_var()",
      "sample": [
       "commands.engine.set_var(LastTeller.VAR_NAME, named)"
      ]
@@ -9479,7 +9498,7 @@
    "sees": "whether a start holds the world back for the shader warm-up (a start proven warm by its stamp does not; ADR 0242)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:warm_by",
-   "record": "user://warm_up_stamp.json (stamp_now(), by device key; with one hash of every shipped shader's text and the settings that enter generated code, ShaderCatalogue.text_hash(), and the features compiled; written only after PipelineCacheSeal saw the pipeline cache saved after a pass that compiled, with its size, FIX.1009, PERF.18); user://warm_up_stamp_note.json (WarmNote: the kinds a start that was cut short had compiled, under the same fields; only those whose pipelines are proven to be in the saved pipeline cache are not held for again)",
+   "record": "user://warm_up_stamp.json (stamp_now(), by device key; with one hash of every shipped shader's text and the settings that enter generated code, ShaderCatalogue.scan().digest, and the features compiled; written only after PipelineCacheSeal saw the pipeline cache saved after a pass that compiled, with its size, FIX.1009, PERF.18); user://warm_up_stamp_note.json (WarmNote: the kinds a start that was cut short had compiled, under the same fields; only those whose pipelines are proven to be in the saved pipeline cache are not held for again)",
    "readers": [
     "src/runtime/app/startup_watch.gd",
     "src/runtime/core/startup_monitor.gd",
@@ -9595,6 +9614,30 @@
    ],
    "drawn_check": "tests/warm_pick_smoke.gd (an off feature's kinds never picked; underground holds no land, sea or horizon kind; no heavy kind held on an unproven adapter; every shipped kind with its feature on compiled once, in the hold or the tail)",
    "ticket": "PERF.18; FIX.996 S10; FIX.1415",
+   "state": "settled"
+  },
+  {
+   "id": "render.sky_scatter",
+   "sees": "how sunlit air shapes the sky, relative to the scattering at the horizon and zenith for the current sun",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/shaders/sky_dome.gdshaderinc:scatter",
+   "record": "",
+   "readers": [
+    "src/runtime/render/sky_dome.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/render/sky_dome.gd:air_sample",
+     "of": "src/runtime/world/shaders/sky_dome.gdshaderinc:scatter",
+     "parity": "tests/weather_smoke.gd"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/weather_smoke.gd"
+   ],
+   "drawn_check": "tests/weather_smoke.gd compares the two uniforms to reference scattering for overhead and setting suns. Repeat the sky pixel comparison when changing the model.",
+   "ticket": "PERF.187",
    "state": "settled"
   },
   {
@@ -10114,7 +10157,7 @@
   },
   {
    "id": "window.unseen_draw",
-   "sees": "whether the player's game window draws while it is not seen: once it has had the keyboard and lost it, held presents in a row (each 0.5 s or more, 3 s together, 10 s with the pointer inside) stop the drawing and the loop goes on in low-processor mode at the frame cap, so the link, telnet answers and sent lines keep their per-frame rate; drawing again at once on the keyboard, the pointer, a key or a probe (1 s after stopping, doubling to 60 s) whose frames go through; vsync and the window's size untouched; tools, probes and tests never have one (FIX.898); out of use (had the keyboard, lost it, the pointer outside) it is dimmed: low-processor mode and the frames a second fact window.dim_rate sets drawn, the loop's process at the cap, every frame drawn again at once on the keyboard, the pointer, a key or a click (PERF.53); whether the window draws, and how many frames were drawn, is asked of CompileStall.window_draws() and frames_drawn(); the shader warm-up's frames behind such a window (CompileStall.draw_hidden()) are not presented and not measured by UnseenWindow; FrameBudget does take them in, so frame figures recorded behind a covered window are off (PERF.18)",
+   "sees": "whether the player's game window draws while it is not seen: once it has had the keyboard and lost it, held presents in a row (each 0.5 s or more, 3 s together, 10 s with the pointer inside) stop the drawing and the loop goes on in low-processor mode at the frame cap, so the link, telnet answers and sent lines keep their per-frame rate; drawing again at once on the keyboard, the pointer, a key or a probe (1 s after stopping, doubling to 60 s) whose 12 frames in a row go through (a hidden window's display takes up to five into free buffers before it holds one, FIX.2085); vsync and the window's size untouched; tools, probes and tests never have one (FIX.898); out of use (had the keyboard, lost it, the pointer outside) it is dimmed: low-processor mode and the frames a second fact window.dim_rate sets drawn, the loop's process at the cap, every frame drawn again at once on the keyboard, the pointer, a key or a click (PERF.53); whether the window draws, and how many frames were drawn, is asked of CompileStall.window_draws() and frames_drawn(); the shader warm-up's frames behind such a window (CompileStall.draw_hidden()) are not presented and not measured by UnseenWindow; FrameBudget does take them in, so frame figures recorded behind a covered window are off (PERF.18)",
    "stage": "game runtime",
    "owner": "src/runtime/render/unseen_window.gd:UnseenWindow",
    "record": "",
@@ -10891,6 +10934,32 @@
    ],
    "drawn_check": "tests/rules_build_smoke.gd check_shell_surrounds (the surround draws no face on any storey's shell plane rock)",
    "ticket": "FIX.974",
+   "state": "settled"
+  },
+  {
+   "id": "frame.open_shaft",
+   "sees": "where a cave that shows what lies below (`below: shown`) is an open shaft: the cells of an undrawn fall, on its own storey and down to the first room under any of its cells, which closes the whole fall from its storey down; no rock of the shell, the surround or the frame's land stands over them. A fall the shell draws as a room is no shaft. The game also leaves a fall under the open sky to the land; the bake opens its rectangle, where the shell draws nothing (FIX.639)",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/rooms.py:open_over",
+   "record": "",
+   "readers": [
+    "src/runtime/map/chimney_levels.gd",
+    "src/runtime/world/instance_surround.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/storey_read.gd:open_columns",
+     "of": "bake/cave_shell/rooms.py:open_over",
+     "parity": "tests/test_shaft_cells.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/storeys_below_smoke.gd",
+    "tests/test_shaft_cells.py"
+   ],
+   "drawn_check": "tests/chasm_smoke.gd (the surround made for the first turn's storey has no point over the shaft's falls)",
+   "ticket": "FIX.639",
    "state": "settled"
   },
   {
@@ -16301,12 +16370,13 @@
   },
   {
    "id": "ui.window_rect",
-   "sees": "where a game window stands and how big it is: its placer's own place, or the place and size the user dragged it to (title or free background to move; right, bottom and corner grips to resize; never under 240 x 140 or its content's least), kept per window in the HUD settings for the next start and brought inside a smaller screen; a double-click puts it back",
+   "sees": "where a game window stands and how big it is: its placer's own place, or the place and size the user dragged it to (title or free background to move; right, bottom and corner grips to resize; never under 240 x 140 or its content's least), kept per window in the HUD settings for the next start and brought inside a smaller screen; a double-click puts it back; the block of group cards is kept the same way (dragged by a card, put back from its menu or the Group window's Reset)",
    "stage": "game runtime",
    "owner": "src/runtime/hud/window_frame.gd:settle",
    "record": "the Hud's window_rects, saved as hud.windows in the user settings",
    "readers": [
     "src/runtime/hud/window_place.gd",
+    "src/runtime/hud/group_frames.gd",
     "src/runtime/hud/group_window.gd",
     "src/runtime/hud/settings_window.gd",
     "src/runtime/hud/log_settings_dialog.gd",
@@ -16331,6 +16401,7 @@
     }
    ],
    "guards": [
+    "tests/group_cards_drag_smoke.gd",
     "tests/window_move_resize_smoke.gd",
     "tests/room_window_interaction_smoke.gd",
     "tests/wave4_dialogs_smoke.gd"
@@ -18560,8 +18631,7 @@
       "src/runtime/bodies/social_billboard.gd",
       "src/runtime/bodies/steady_label.gd",
       "src/runtime/demo/creature_gallery.gd",
-      "src/runtime/rooms/prop_wall_art.gd",
-      "src/runtime/world/place_label_view.gd"
+      "src/runtime/rooms/prop_wall_art.gd"
      ],
      "removed_by": "PERF.202 (label and sprite draw flags come from one owner whose looks the warm-up compiles); a base material's flag in these files goes with PERF.143"
     },
@@ -20540,7 +20610,7 @@
   },
   {
    "id": "way.leads_outdoors",
-   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "sees": "whether a way out of a room under rock leads outdoors: a room behind it is drawn open, is no deathtrap and is not under water, and stands in another frame or beside this one, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not beside it keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
    "stage": "game runtime",
    "owner": "src/runtime/render/outdoor_ways.gd:leads_outdoors",
    "record": "",
@@ -20614,6 +20684,175 @@
    "drawn_check": "tests/props_unlit_drawn_smoke.gd check_models() (the models an unlit state of every kind can draw hold no painted light)",
    "ticket": "FIX.1897",
    "state": "open"
+  },
+  {
+   "id": "loot.get_all_takes",
+   "sees": "what the On the ground list names and Grab all counts: everything a `get all` takes in the room (loose things, a carried container lying on the floor, what lies on furniture)",
+   "stage": "6 game",
+   "owner": "src/runtime/session/fixed_objects.gd:taken_by_get_all",
+   "record": "",
+   "readers": [
+    "src/runtime/session/loot_rows.gd",
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/loot_dialog_smoke.gd"
+   ],
+   "drawn_check": "tests/loot_dialog_smoke.gd get_all_takes()",
+   "ticket": "FIX.1966",
+   "state": "settled"
+  },
+  {
+   "id": "container.place",
+   "sees": "where a room's observed container stands: the same spot on every visit, whatever way the player came or looks",
+   "stage": "game runtime",
+   "owner": "src/runtime/features/container_view.gd:placing_order",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/containers_smoke.gd"
+   ],
+   "drawn_check": "tests/containers_smoke.gd spawned_checks()",
+   "ticket": "FIX.1967",
+   "state": "settled"
+  },
+  {
+   "id": "players.listed",
+   "sees": "the players the Who and Where tabs list, one a row: name, title or room, mark and state, read from MUME's reply to who and where (FEAT.801)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/player_list.gd:read",
+   "record": "",
+   "readers": [
+    "src/runtime/session/skill_intel_state.gd",
+    "src/runtime/hud/people_page.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/info_window_smoke.gd"
+   ],
+   "drawn_check": "tests/info_window_smoke.gd (the rows of a who and a where reply, their Tell and Whois)",
+   "ticket": "FEAT.801",
+   "state": "settled"
+  },
+  {
+   "id": "model.seen_through",
+   "sees": "how a model that stands for a place (a tree, a house, a tower, a hill, a cave mouth) shows while it is between the camera and the figure: one see-through layer, the surface nearest the eye, at one opacity; its depth is laid first, so its other leaves, walls and back faces never add up to a dark mass, and it goes on casting its shadow. Among the see-through things a veiled figure draws first, then the model, then names and stamps (SeeThroughOrder), so neither a sneaking figure nor a name is lost behind it",
+   "stage": "6 game",
+   "owner": "src/runtime/render/material_library.gd:faded_model",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/hill_door.gd",
+    "src/runtime/render/see_through_order.gd",
+    "src/runtime/bodies/body_fade.gd",
+    "src/runtime/bodies/nameplate.gd",
+    "src/runtime/bodies/steady_label.gd",
+    "src/runtime/bodies/social_billboard.gd",
+    "src/runtime/bodies/cast_ring.gd",
+    "src/runtime/world/place_label_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "TRANSPARENCY_ALPHA_DEPTH_PRE_PASS",
+     "allow": [
+      "src/runtime/render/material_library.gd",
+      "tools/frame_cost_probe.gd"
+     ],
+     "known": [],
+     "sample": [
+      "twin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS"
+     ],
+     "removed_by": "FIX.2033 (the engine's pre-pass keeps the shadow but writes no depth at a fade's opacity: only faded_model() may use it, with a depth pass of its own)"
+    }
+   ],
+   "guards": [
+    "tests/space_model_smoke.gd"
+   ],
+   "drawn_check": "tests/space_model_smoke.gd check_one_layer(): the materials every piece of a tree, a house, a tower and the built shapes wears while seen through, their depth pass and their place in the order",
+   "ticket": "FIX.2033",
+   "state": "settled"
+  },
+  {
+   "id": "way.no_ride_sign",
+   "sees": "at which ways the no-ride sign stands: from a ridable room into one no horse is ridden in, except into a house (the user, 2026-12-27: \"just remove no-rides away from infront of every house\"). A house is a room that stands in a building (layout buildings.keys) or in a place whose way in is drawn as a house, hut, tower, dark tower, chapel or legend's home (space.kind). The exit list and the tooltip say `noride` there all the same",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_exits.gd:sign_kinds",
+   "record": "none stored; asked of the exit's into_noride and HouseReach.in_house() (src/runtime/map/house_reach.gd)",
+   "readers": [
+    "src/runtime/rooms/room_exits.gd:exit_signs",
+    "src/runtime/rooms/room_exits.gd:has_signs"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/sign_kit_smoke.gd",
+    "tests/house_marks_smoke.gd"
+   ],
+   "drawn_check": "tests/house_marks_smoke.gd: over the whole map no way at which a house is drawn has the no-ride sign, ways elsewhere still have it, and the exit words into a house still say noride",
+   "ticket": "FEAT.809",
+   "state": "settled"
+  },
+  {
+   "id": "pointer.covered",
+   "sees": "whether something of the interface covers the world under the pointer: a world that is not drawn (the full screen Transcript), an open menu or dialog, or a control that stops the mouse; there no name, card, tooltip or highlight of the world shows, and a click or the wheel is not the world's; a gap in a container that passes the mouse on is the world",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/world_pointer.gd:covered",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd:mouse",
+    "src/runtime/app/world_hover.gd:update",
+    "src/runtime/hud/ground_loot.gd:blocked",
+    "src/runtime/hud/hover_card.gd:blocked",
+    "src/runtime/rooms/prop_tooltip.gd:pointer_on_world",
+    "src/runtime/world/camera_rig.gd:_unhandled_input"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "gui_get_hovered_control",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/world_pointer.gd",
+      "src/runtime/features/console_panel.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.2078"
+    }
+   ],
+   "guards": [
+    "tests/hover_behind_windows_smoke.gd",
+    "tests/wheel_panels_smoke.gd"
+   ],
+   "drawn_check": "tests/hover_behind_windows_smoke.gd (the pointer over the Transcript, full screen or not, a window or a menu hovers nothing of the world; beside them it does)",
+   "ticket": "FIX.2078",
+   "state": "settled"
+  },
+  {
+   "id": "player.race",
+   "sees": "what race a player is drawn as, and so which body: what a whois or examine answer said (kept per name; whois outranks examine), else a title that is the race or house name, alone or followed by one of MUME's default level words in data/creature_catalogue.json (the room line's, else the one kept from a room line or who), else a race word of the name itself; the body is picked by name among that race's models",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/player_races.gd:race_of",
+   "record": "user://play/players.json",
+   "readers": [
+    "src/runtime/world/room_occupants_bodies.gd:own_appearance",
+    "src/runtime/world/social_director.gd:race_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/player_bodies_smoke.gd"
+   ],
+   "drawn_check": "tests/player_bodies_smoke.gd (the body drawn for each seen player, before and after a restart)",
+   "ticket": "FIX.2059",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

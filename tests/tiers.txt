@@ -63,6 +63,7 @@ window_seen_smoke fast
 geometry_ops_smoke fast
 mapedit_request_smoke fast
 grid_smoke fast
+group_cards_drag_smoke fast
 group_figures_smoke fast
 friends_fight_smoke fast
 friend_guard_smoke fast
@@ -81,6 +82,7 @@ equipment_doll_smoke fast
 inventory_actions_smoke fast
 item_classifier_smoke fast
 job_queue_smoke fast
+fan_out_smoke fast timeout=120
 workers_smoke fast
 key_hints_smoke fast
 found_doors_smoke fast
@@ -383,6 +385,7 @@ lockpick_examine_smoke fast
 log_rent_smoke fast
 log_settings_smoke fast
 occupant_bodies_smoke fast
+player_bodies_smoke fast
 occupant_spots_smoke fast
 offline_avatar_smoke fast
 quiet_looks_smoke fast
@@ -400,6 +403,7 @@ building_fronts_smoke map
 body_scale_smoke map
 # parked 2026-12-09 (the user: "Disable, land", huntbake): lid_fit_checks lays the map out with the bake's LayoutPipeline and draws it with the game's readers: door 18534's leaf reaches into its building's lid; its made-up checks are green; run by name when lids or door leaves change
 buildings_smoke parked
+campfire_smoke fast
 ceilings_smoke map own
 character_sheet_smoke fast
 containers_smoke fast
@@ -524,6 +528,7 @@ water_shore_smoke fast
 finds_share_smoke fast
 tree_leaves_smoke fast
 door_words_smoke fast
+door_both_sides_smoke map
 doorways_smoke fast
 arches_smoke fast
 cave_mouths_smoke map
@@ -820,6 +825,7 @@ prop_prefabs_smoke fast
 prop_tops_ahead_smoke fast
 side_release_smoke fast
 door_over_zone_smoke fast
+hover_behind_windows_smoke fast
 dome_ceiling_smoke fast
 curtain_wall_seat_smoke fast
 dressing_field_variety_smoke fast
@@ -937,6 +943,8 @@ way_room_size_smoke fast
 hung_rock_smoke map
 tree_foliage_smoke fast
 shared_input_smoke fast
+emote_picker_smoke fast
+teleport_look_smoke fast
 great_house_group_smoke fast
 ingrove_walls_smoke fast
 hidden_way_other_room_smoke map timeout=900
@@ -947,3 +955,12 @@ outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
 cave_floor_holes_smoke fast
 texture_stream_smoke fast
+log_blank_lines_smoke fast own
+tell_echo_smoke fast
+posture_controls_smoke fast
+comms_window_move_smoke fast
+map_clock_smoke fast
+wood_crowns_smoke fast
+https_dialer_smoke fast
+built_room_readers_smoke fast
+wall_piece_rock_smoke fast

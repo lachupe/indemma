@@ -618,8 +618,10 @@ func fight_keys(link: OfflineLink) -> void:
 			"%s sends %s: %s" % [OS.get_keycode_string(pair[0]), pair[1], str(link.sent)])
 	app.combat.targets.select(-1)
 	await send(KEY_F11, 0)
-	check(not app.commands.prompt.visible, "F11 opens nothing as shipped")
-	for code: Key in [KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F10, KEY_F11]:
+	check(app.commands.prompt.visible, "F11 asks for a bug report")
+	await send(KEY_ESCAPE, 0)
+	check(not app.commands.prompt.visible, "Escape closes the bug report's field")
+	for code: Key in [KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F10, KEY_F12]:
 		var free_before: int = link.sent.size()
 		var state: Array = [app.console.expanded, app.window.grid_enabled, app.mob_panel.visible, app.collector.active()]
 		await send(code, 0)
@@ -834,6 +836,15 @@ func session_checks(link: OfflineLink) -> void:
 	check(app.body_view.current == "1", "and letting go changes nothing")
 
 ## How many MMapper.Input.Quiet packages asked for the level so far.
+func level_notes() -> int:
+	var count: int = 0
+	for line: String in app.console.all_lines():
+		if "MMXP" in line:
+			if not "(auto: " in line or "> " in line:
+				return -1
+			count += 1
+	return count
+
 func level_asks(link: OfflineLink) -> int:
 	return link.packages.filter(func(one: Array) -> bool: return one[0] == Protocol.MMAPPER_INPUT_QUIET and (one[1] as Dictionary).get("text") == LevelRequest.REQUEST).size()
 
@@ -855,6 +866,8 @@ func away_checks(link: OfflineLink) -> void:
 	var skipped: Array[float] = [0.0]
 	gate.clock = func() -> float: return float(seconds.call()) + skipped[0]
 	gate.answered_source = func() -> bool: return true
+	var automatic: AutoCommands = app.session_controller.auto_commands
+	automatic.clock = func() -> int: return 0
 	await settle()
 	skipped[0] += 10.0
 	await settle()
@@ -862,7 +875,7 @@ func away_checks(link: OfflineLink) -> void:
 	check(not app.room_chars.occupants.is_empty() and not app.vitals.vitals.is_empty(), "with a wolf beside it and its pools known")
 	# FIX.14: coming into the game asks MUME quietly for the level, experience and travel points.
 	check(level_asks(link) == 1, "entering the game sends the level request once, as a quiet command: %s" % str(link.packages))
-	check(not "MMXP" in str(app.console.all_lines()), "and it is not echoed in the transcript")
+	check(level_notes() == 1, "and the transcript notes it once as automatic, never as typed: %d" % level_notes())
 	link.feed([["MMapper.Session.State", state.merged({"game": "playing"})]])
 	check(level_asks(link) == 1 and not link.sent.has(LevelRequest.REQUEST), "a second session state while playing asks nothing more, and nothing is typed")
 
@@ -903,12 +916,13 @@ func away_checks(link: OfflineLink) -> void:
 	check(app.game_away.is_empty() and app.actor.visible, "Room.Info brings the figure back")
 	link.feed([["MMapper.Session.State", state.merged({"game": "playing"})]])
 	link.feed([["MMapper.Map.Position", position_at(app.catalogue, "1")]])
+	var notes_asked: int = automatic.said
 	# In again: the gate waits for the people and the vitals afresh, then the quiet seconds (FIX.714, FIX.743).
 	link.feed([ProtocolFrames.room_chars_set([]), ProtocolFrames.char_vitals({"hp": 50.0, "maxhp": 60.0})])
 	await settle()
 	skipped[0] += 10.0
 	await settle()
-	check(level_asks(link) == 2 and not "MMXP" in str(app.console.all_lines()),
+	check(level_asks(link) == 2 and automatic.said > notes_asked and level_notes() == 1,
 		"back in the game after the quit it asks again, quietly: %s" % str(link.packages))
 
 	# MUME going away under MMapper clears the same things; its coming back undoes it.

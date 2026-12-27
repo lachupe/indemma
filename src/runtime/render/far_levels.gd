@@ -160,7 +160,10 @@ static func clustered(arrays: Array, size: float, by_facing: bool, islands: Pack
 			faces[i] = facing((normals as PackedVector3Array)[i])
 	if islands.is_empty():
 		islands = islands_of(arrays)
-	var last: int = index.size()
+	var lengths: Dictionary[int, float] = lengths_of(points, islands)
+	var has := PackedByteArray()
+	has.resize(points.size())
+	var drawn: PackedInt32Array = index
 	var remap := PackedInt32Array()
 	remap.resize(points.size())
 	for level: int in range(LEVELS_MOST):
@@ -174,6 +177,7 @@ static func clustered(arrays: Array, size: float, by_facing: bool, islands: Pack
 			else:
 				remap[i] = got
 		var coarse := PackedInt32Array()
+		has.fill(0)
 		for t: int in range(0, index.size(), 3):
 			var a: int = remap[index[t]]
 			var b: int = remap[index[t + 1]]
@@ -182,12 +186,42 @@ static func clustered(arrays: Array, size: float, by_facing: bool, islands: Pack
 				coarse.append(a)
 				coarse.append(b)
 				coarse.append(c)
+				has[islands[a]] = 1
+		var reach: float = cell * float(1 << level)
+		var lost: Dictionary[int, bool] = {}
+		for island: int in lengths:
+			if has[island] == 0 and lengths[island] > reach:
+				lost[island] = true
+		if not lost.is_empty():
+			for t: int in range(0, drawn.size(), 3):
+				if lost.has(islands[drawn[t]]):
+					coarse.append(drawn[t])
+					coarse.append(drawn[t + 1])
+					coarse.append(drawn[t + 2])
 		if coarse.size() < 3:
 			break
-		if coarse.size() <= last * KEEP_SHARE:
-			levels[cell * float(1 << level)] = coarse
-			last = coarse.size()
+		if coarse.size() <= drawn.size() * KEEP_SHARE:
+			levels[reach] = coarse
+			drawn = coarse
 	return levels
+
+static func lengths_of(points: PackedVector3Array, islands: PackedInt32Array) -> Dictionary[int, float]:
+	var least := PackedVector3Array()
+	var most := PackedVector3Array()
+	least.resize(points.size())
+	least.fill(Vector3.INF)
+	most.resize(points.size())
+	most.fill(-Vector3.INF)
+	for i: int in range(points.size()):
+		var island: int = islands[i]
+		least[island] = least[island].min(points[i])
+		most[island] = most[island].max(points[i])
+	var lengths: Dictionary[int, float] = {}
+	for island: int in range(points.size()):
+		if most[island].x >= least[island].x:
+			var extent: Vector3 = most[island] - least[island]
+			lengths[island] = extent[extent.max_axis_index()]
+	return lengths
 
 static func islands_of(arrays: Array) -> PackedInt32Array:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]

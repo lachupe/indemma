@@ -78,10 +78,8 @@ func surface_room(point: Vector3) -> Dictionary:
 
 static func beside_floor(room: Node3D, local: Vector3) -> float:
 	var off: float = absf(local.y)
-	if RoomGroundFacts.of(room).land_edge.size() != ReliefMaths.GRID_SIZE:
-		return off
-	var catalogue: MapCatalogue = DrawnGround.catalogue_of(room)
-	if catalogue == null or not catalogue.layout.ground.on_slope(str(room.get("id"))):
+	var facts: RoomGroundFacts = RoomGroundFacts.of(room)
+	if facts.land_edge.size() != ReliefMaths.GRID_SIZE or not facts.on_slope:
 		return off
 	return minf(off, absf(local.y - DrawnGround.in_room(room, local)))
 
