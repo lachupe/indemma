@@ -32,6 +32,7 @@ SLOPE_FADE_IN = 4.2
 SLOPE_FADE_OUT = 5.3
 LAND_GAIN = 1.05
 DRY_EARTH = np.array([0.46, 0.45, 0.34], dtype=np.float64)
+GROUND_SHADE = np.array([0.76, 0.76, 0.68], dtype=np.float64)
 TURF = np.array([0.40, 0.47, 0.27], dtype=np.float64)
 WALK = np.array([0.55, 0.55, 0.40], dtype=np.float64)
 FOSSE_TURF = np.array([0.31, 0.37, 0.23], dtype=np.float64)
@@ -345,11 +346,12 @@ def land_tone(data: dict, kind: str, bx: float, bz: float, u: float) -> np.ndarr
     if kind == "rim":
         return small_ground.painted(data["patch"], bx, bz)
     if kind in ("hill", "lane"):
-        return ground
+        return ground * GROUND_SHADE
     patch = 0.90 + 0.20 * hash2(round(u * 5.0), len(kind))
     tone = {"foot": 0.5 * (ground + TURF), "turf": TURF, "brow": TURF * 1.06, "crest": TURF * 1.12, "walk": WALK, "cheek": GUARD_WOOD * 0.86,
-            "fosse": FOSSE_TURF, "moat": 0.5 * (0.5 * (ground + TURF) + WATER_TONE), "water": WATER_TONE, "lip": 0.7 * small_ground.painted(data["patch"], bx, bz) + 0.3 * TURF}[kind]
-    return np.clip(tone * (1.0 if kind in ("water", "cheek") else patch), 0.0, 1.0)
+            "fosse": FOSSE_TURF, "moat": 0.5 * (0.5 * (ground + TURF) + WATER_TONE), "water": WATER_TONE, "lip": TURF}[kind]
+    tone = np.clip(tone * (1.0 if kind in ("water", "cheek") else patch) * GROUND_SHADE, 0.0, 1.0)
+    return 0.7 * small_ground.painted(data["patch"], bx, bz) + 0.3 * tone if kind == "lip" else tone
 
 
 def land_of(data: dict, lod: int) -> rampart.Terrain:
