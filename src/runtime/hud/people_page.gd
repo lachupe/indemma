@@ -1,0 +1,100 @@
+class_name PeoplePage
+extends VBoxContainer
+
+signal command_requested(command: String)
+signal tell_requested(named: String)
+
+const NAME_WIDTH: float = 96.0
+const WHOIS_HEIGHT: float = 84.0
+
+var source: String = ""
+var own_name: Callable = Callable()
+var ask_button := Button.new()
+var note := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
+var rows := VBoxContainer.new()
+var whois_view := RichTextLabel.new()
+
+func _init(command: String, words: String, hint: String) -> void:
+	source = command
+	name = words + "Page"
+	visible = false
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	add_child(head)
+	HudStyle.window_button(ask_button, "Refresh", &"primary")
+	ask_button.tooltip_text = hint
+	ask_button.pressed.connect(func() -> void: command_requested.emit(source))
+	head.add_child(ask_button)
+	note.text = "Press Refresh: " + hint.to_lower()
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head.add_child(note)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(220.0, 96.0)
+	add_child(scroll)
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	scroll.add_child(rows)
+	whois_view.name = "Whois"
+	whois_view.visible = false
+	whois_view.selection_enabled = true
+	whois_view.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	whois_view.custom_minimum_size.y = WHOIS_HEIGHT
+	whois_view.add_theme_font_size_override("normal_font_size", HudStyle.SMALL_SIZE)
+	whois_view.add_theme_font_override("normal_font", ShippedFonts.BOOK)
+	add_child(whois_view)
+
+func show_people(list: PlayerList) -> void:
+	for child: Node in rows.get_children():
+		rows.remove_child(child)
+		child.queue_free()
+	if list == null:
+		return
+	note.text = list.note
+	var own: String = str(own_name.call()).to_lower() if own_name.is_valid() else ""
+	for person: PlayerList.Person in list.people:
+		rows.add_child(_row(person, person.name.to_lower() == own))
+
+func show_whois(lines: PackedStringArray) -> void:
+	whois_view.visible = not lines.is_empty()
+	whois_view.text = "\n".join(lines)
+
+func repaint() -> void:
+	HudStyle.tint(note, &"text_dim")
+	whois_view.add_theme_color_override("default_color", HudStyle.ink(whois_view, &"text"))
+
+func _row(person: PlayerList.Person, own: bool) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.name = person.name.validate_node_name()
+	line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	var named := HudStyle.text(person.name, HudStyle.SMALL_SIZE, &"title")
+	named.custom_minimum_size.x = NAME_WIDTH
+	line.add_child(named)
+	var words: PackedStringArray = []
+	if not person.mark.is_empty():
+		words.append("[%s]" % person.mark)
+	if not person.about.is_empty():
+		words.append(person.about)
+	if not person.state.is_empty():
+		words.append("(%s)" % person.state.to_lower())
+	var about := HudStyle.text(" ".join(words), HudStyle.SMALL_SIZE, &"text_dim")
+	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	about.clip_text = true
+	about.tooltip_text = about.text
+	about.mouse_filter = Control.MOUSE_FILTER_PASS
+	line.add_child(about)
+	if own:
+		return line
+	var tell := HudStyle.window_button(null, "Tell", &"", tell_requested.emit.bind(person.name))
+	tell.name = "Tell"
+	tell.tooltip_text = "Write a tell to " + person.name
+	line.add_child(tell)
+	var whois := HudStyle.window_button(null, "Whois", &"", command_requested.emit.bind("whois " + person.name))
+	whois.name = "Whois"
+	whois.tooltip_text = "Ask the game about " + person.name
+	line.add_child(whois)
+	return line

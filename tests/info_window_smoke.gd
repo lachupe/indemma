@@ -7,6 +7,8 @@ func run() -> void:
 	root.size = Vector2i(1280, 720)
 	commands_from_the_table()
 	await reply_held_out_of_the_log()
+	people_read_from_replies()
+	await people_listed()
 	window_place()
 	if not failed:
 		print("PASS: an information command's reply goes to its window and not the Log, by the table in data")
@@ -62,6 +64,59 @@ func reply_held_out_of_the_log() -> void:
 	intel.note_command("track orc")
 	check(opened.size() == 2, "hunting one quarry keeps to the track pill and opens no window")
 	for node: Node in [intel, log, console]:
+		node.queue_free()
+	await settle(1)
+
+const WHO_REPLY: String = "Players\n-------\n      Iûlnaer the Slenderman\n      Bhurgór, The Black Knight\n      Huern\n [Va] Rolun Rolloff (Linkless)\n  <W> Duîntar the Philosopher Paladin\n      Kwarin the Broadbeam (Idle)\n\n6 allies and visible Ainur on.\n"
+const WHERE_REPLY: String = "Players in your zone\n--------------------\nKwarin               - Road through the Lower Pass\nNazgúm               - A Tunnel - Dead End\n"
+
+func people_read_from_replies() -> void:
+	var who: PlayerList = PlayerList.read(WHO_REPLY.split("\n"), PlayerList.WHO)
+	check(who.names() == PackedStringArray(["Iûlnaer", "Bhurgór", "Huern", "Rolun", "Duîntar", "Kwarin"]), "who names each player once: %s" % [who.names()])
+	check(who.people[1].about == "The Black Knight" and who.people[2].about == "" and who.people[0].about == "the Slenderman", "the title stands apart from the name")
+	check(who.people[3].mark == "Va" and who.people[3].state == "Linkless" and who.people[4].mark == "W" and who.people[5].state == "Idle", "marks and states are read")
+	check(who.note == "6 allies and visible Ainur on.", "the count is kept: %s" % who.note)
+	var where: PlayerList = PlayerList.read((WHERE_REPLY + "Some very far noise can be heard from the west.").split("\n"), PlayerList.WHERE)
+	check(where.names() == PackedStringArray(["Kwarin", "Nazgúm"]) and where.people[1].about == "A Tunnel - Dead End", "where gives each player's room, and a line between is nobody: %s" % [where.names()])
+	var refused: PlayerList = PlayerList.read(PackedStringArray(["You cannot see a thing!"]), PlayerList.WHERE)
+	check(refused.people.is_empty() and refused.note == "You cannot see a thing!", "a reply without players is said as it came")
+
+func people_listed() -> void:
+	var intel := SkillIntelState.new()
+	var window := SkillIntelWindow.new()
+	root.add_child(intel)
+	root.add_child(window)
+	window.people_pages[PlayerList.WHO].own_name = func() -> String: return "Huern"
+	window.bind(intel)
+	intel.reply_started.connect(func(tab: String) -> void: window.open(tab))
+	var asked: Array[String] = []
+	var told: Array[String] = []
+	window.command_requested.connect(func(command: String) -> void: asked.append(command))
+	window.tell_requested.connect(func(named: String) -> void: told.append(named))
+	DialogStack.join(window, window.close)
+	intel.note_command("who")
+	intel.feed_terminal(WHO_REPLY, false)
+	intel.feed_terminal("o HP:Fine>", true)
+	await settle(1)
+	var rows: VBoxContainer = window.people_pages[PlayerList.WHO].rows
+	check(window.active_tab == "who" and rows.get_child_count() == 6, "who opens its tab with a row a player: %d" % rows.get_child_count())
+	(rows.get_child(5).get_node("Tell") as Button).pressed.emit()
+	(rows.get_child(5).get_node("Whois") as Button).pressed.emit()
+	check(told == ["Kwarin"] and asked == ["whois Kwarin"], "a row tells to and asks about its own player: %s %s" % [told, asked])
+	check(rows.get_child(2).get_node_or_null("Tell") == null, "the player's own row has no Tell")
+	intel.note_command("where")
+	intel.feed_terminal(WHERE_REPLY, false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(window.active_tab == "where" and window.people_pages[PlayerList.WHERE].rows.get_child_count() == 2, "where has its own tab")
+	intel.note_command("whois Kwarin")
+	intel.feed_terminal("Kwarin the Broadbeam is a Dwarf.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(window.active_tab == "where" and window.people_pages[PlayerList.WHERE].whois_view.visible and window.people_pages[PlayerList.WHERE].whois_view.text.contains("is a Dwarf"),
+		"a whois is answered under the list it was asked from")
+	check(DialogStack.close_top(root.get_tree()) and not window.is_open(), "Close dialog closes the window")
+	intel.forget()
+	check(rows.get_child_count() == 0, "a new session starts with no players")
+	for node: Node in [intel, window]:
 		node.queue_free()
 	await settle(1)
 

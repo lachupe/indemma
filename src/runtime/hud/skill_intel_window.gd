@@ -3,13 +3,16 @@ extends PanelContainer
 
 signal closed
 signal command_requested(command: String)
+signal tell_requested(named: String)
 signal open_disc_requested(title: String, disc_text: String)
 
-const TABS: PackedStringArray = ["track", "locate", "scout", "custom"]
+const TABS: PackedStringArray = ["track", "locate", "who", "where", "scout", "custom"]
 const TAB_LABELS: Dictionary = {
 	"track": "Track",
 	"locate": "Locate",
-	"scout": "Scout & Where",
+	"who": "Who",
+	"where": "Where",
+	"scout": "Scout",
 	"custom": "Custom",
 }
 const BODY_HEIGHT: float = 170.0
@@ -39,6 +42,11 @@ var scout_page := VBoxContainer.new()
 var scout_view := RichTextLabel.new()
 var scout_up := Button.new()
 var scout_down := Button.new()
+
+var people_pages: Dictionary[String, PeoplePage] = {
+	PlayerList.WHO: PeoplePage.new(PlayerList.WHO, "Who", "List the players online"),
+	PlayerList.WHERE: PeoplePage.new(PlayerList.WHERE, "Where", "List the players in your zone or group"),
+}
 
 var custom_page := VBoxContainer.new()
 var custom_input := LineEdit.new()
@@ -98,6 +106,7 @@ func _init() -> void:
 
 	_build_track_page()
 	_build_locate_page()
+	_build_people_pages()
 	_build_scout_page()
 	_build_custom_page()
 
@@ -182,6 +191,13 @@ func _build_locate_page() -> void:
 	locate_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	locate_rows_box.add_child(locate_empty)
 
+func _build_people_pages() -> void:
+	for source: String in people_pages:
+		var page: PeoplePage = people_pages[source]
+		page.command_requested.connect(_emit_cmd)
+		page.tell_requested.connect(func(named: String) -> void: tell_requested.emit(named))
+		body_holder.add_child(page)
+
 func _build_scout_page() -> void:
 	scout_page.name = "ScoutPage"
 	scout_page.visible = false
@@ -200,14 +216,6 @@ func _build_scout_page() -> void:
 		btn.tooltip_text = "Scout " + dir
 		btn.custom_minimum_size.x = HudStyle.HIT
 		btn.pressed.connect(_emit_cmd.bind("scout " + dir))
-		tools.add_child(btn)
-
-	for pair: Array in [["Where", "where", "Show nearby players in zone"], ["Who", "who", "List players online"]]:
-		var btn := Button.new()
-		HudStyle.window_button(btn, str(pair[0]))
-		btn.tooltip_text = str(pair[2])
-		var cmd: String = str(pair[1])
-		btn.pressed.connect(_emit_cmd.bind(cmd))
 		tools.add_child(btn)
 
 	HudStyle.window_button(scout_up, "▲")
@@ -291,6 +299,9 @@ func bind(source: SkillIntelState) -> void:
 		_rebuild_locate())
 	state.scout_updated.connect(func(_dir: String, _lines: PackedStringArray, _src: String) -> void:
 		_rebuild_scout())
+	state.people_read.connect(func(list: PlayerList, source: String) -> void:
+		people_pages[source].show_people(list))
+	state.whois_read.connect(_show_whois)
 	state.custom_line_added.connect(func(_entry: Dictionary) -> void:
 		_rebuild_custom())
 	state.cleared.connect(refresh_all)
@@ -309,7 +320,8 @@ func _refresh_track() -> void:
 	_sync_pursue()
 
 func open(tab: String = "") -> void:
-	if not tab.is_empty() and tab in TABS:
+	var beside_list: bool = state != null and state.asking_whois() and people_pages.has(active_tab)
+	if tab in TABS and not beside_list:
 		show_tab(tab)
 	wanted = true
 	visible = not covered
@@ -337,6 +349,8 @@ func show_tab(tab: String) -> void:
 			btn.set_pressed_no_signal(key == tab)
 	track_page.visible = tab == "track"
 	locate_page.visible = tab == "locate"
+	for source: String in people_pages:
+		people_pages[source].visible = tab == source
 	scout_page.visible = tab == "scout"
 	custom_page.visible = tab == "custom"
 
@@ -344,6 +358,7 @@ func refresh_all() -> void:
 	_rebuild_tracks()
 	_sync_pursue()
 	_rebuild_locate()
+	_rebuild_people()
 	_rebuild_scout()
 	_rebuild_custom()
 
@@ -512,9 +527,20 @@ func _copy_text(words: String) -> void:
 	if ConsolePanel.has_clipboard():
 		DisplayServer.clipboard_set(words)
 
+func _rebuild_people() -> void:
+	if state == null:
+		return
+	for source: String in people_pages:
+		people_pages[source].show_people(state.people.get(source))
+	_show_whois(state.whois_lines)
+
+func _show_whois(lines: PackedStringArray) -> void:
+	for source: String in people_pages:
+		people_pages[source].show_whois(lines)
+
 func _rebuild_scout() -> void:
 	if state == null or state.scout_lines.is_empty():
-		scout_view.text = "Choose N / E / S / W / U / D or Where / Who"
+		scout_view.text = "Choose N / E / S / W / U / D"
 		return
 	var header: String = state.scout_source.capitalize()
 	if not state.scout_direction.is_empty():
@@ -555,5 +581,7 @@ func repaint() -> void:
 	HudStyle.tint(title, &"title")
 	HudStyle.tint(track_empty, &"text_dim")
 	HudStyle.tint(locate_empty, &"text_dim")
+	for source: String in people_pages:
+		people_pages[source].repaint()
 	scout_view.add_theme_color_override("default_color", HudStyle.ink(scout_view, &"text"))
 	custom_view.add_theme_color_override("default_color", HudStyle.ink(custom_view, &"text"))

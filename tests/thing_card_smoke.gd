@@ -291,20 +291,23 @@ func lists_alone() -> void:
 		"a keeper with no role's verbs handed in has a creature's list; one the rules speak for can be overruled: %s" % [read(keeper)])
 	var state := FollowersState.new()
 	var stranger: Array[Dictionary] = SubjectVerbs.figure({"name": "Boromir", "type": "ally"}, "boromir", state.bond_offers("Boromir", false), "", "")
-	check(read(stranger) == PackedStringArray(["Examine", "Tell", "Say", "Follow Boromir", "Stop following", "Group", "Track"]) + MARKS,
-		"a player: Examine, Tell, Say, Follow, Stop following, Group, then the marks: %s" % [read(stranger)])
+	check(read(stranger) == PackedStringArray(["Examine", "Tell", "Whois", "Say", "Follow Boromir", "Stop following", "Group", "Track"]) + MARKS,
+		"a player: Examine, Tell, Whois, Say, Follow, Stop following, Group, then the marks: %s" % [read(stranger)])
 	check(verb_of(stranger, &"tell")["command"] == "tell Boromir " and verb_of(stranger, &"tell")["kind"] == SubjectVerbs.LINE
 		and verb_of(stranger, &"examine")["command"] == "examine boromir" and verb_of(stranger, &"ask").is_empty(),
 		"Tell is for the command line, `tell Boromir `; a player is examined by his name and has no Ask")
 	check(verb_of(stranger, &"follow")["command"] == "follow boromir" and verb_of(stranger, &"follow")["action"] == &"follow"
 		and verb_of(stranger, &"follow")["kind"] == SubjectVerbs.SEND and verb_of(stranger, &"follow").has("offer"),
 		"Follow sends the offer's own command, asked of the model as a follow")
+	check(verb_of(stranger, &"whois")["command"] == "whois Boromir" and verb_of(orc, &"whois").is_empty(), "Whois asks about a player by name, never a creature")
+	var hidden: Array[Dictionary] = SubjectVerbs.figure({"name": "*an Elf*", "type": "enemy"}, "elf", none, "", "")
+	check(verb_of(hidden, &"whois").is_empty(), "a player whose name is not known has no Whois: %s" % [read(hidden)])
 	var player_group: Dictionary = verb_of(stranger, &"group")
 	check(player_group["kind"] == SubjectVerbs.SEND and player_group["command"] == "group boromir" and player_group["action"] == &"group"
 		and player_group["hint"] == "group boromir" and bool(player_group["enabled"]),
 		"Group on a player sends `group boromir`, asked of the model as group: %s" % [player_group])
 	var member: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), "", "friend")
-	check(read(member) == PackedStringArray(["Examine", "Tell", "Say", "Follow Gandalf", "Stop following", "Protect Gandalf", "Group", "Track", "Mark as friend",
+	check(read(member) == PackedStringArray(["Examine", "Tell", "Whois", "Say", "Follow Gandalf", "Stop following", "Protect Gandalf", "Group", "Track", "Mark as friend",
 		"Do not anger", "Not a friend"]), "a member of the group has Protect, Group and Track too: %s" % [read(member)])
 	check(verb_of(member, &"protect")["command"] == "protect gandalf" and verb_of(member, &"protect")["action"] == &"protect",
 		"Protect sends `protect gandalf`, asked of the model as a protect")
@@ -313,10 +316,10 @@ func lists_alone() -> void:
 		"the mark in force is off, and Clear mark takes it away: %s" % [read(marked)])
 	var watched: Array[Dictionary] = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), "", "")
 	watched = SubjectVerbs.figure({"name": "Gandalf", "type": "ally"}, "gandalf", state.bond_offers("Gandalf", true), "", "", false)
-	check(read(watched) == PackedStringArray(["(Examine)", "(Tell)", "(Say)", "(Follow Gandalf)", "(Stop following)", "(Protect Gandalf)", "(Group)", "(Track)"]) + MARKS,
+	check(read(watched) == PackedStringArray(["(Examine)", "(Tell)", "(Whois)", "(Say)", "(Follow Gandalf)", "(Stop following)", "(Protect Gandalf)", "(Group)", "(Track)"]) + MARKS,
 		"while this client observes, everything that sends or types is off; the marks stay: %s" % [read(watched)])
 	var parts: Array = SubjectVerbs.parted(member)
-	check(read(parts[0]) == read(member).slice(0, 8) and read(parts[1]) == read(member).slice(8), "the marks are the list's second part")
+	check(read(parts[0]) == read(member).slice(0, 9) and read(parts[1]) == read(member).slice(9), "the marks are the list's second part")
 	# Things.
 	var classifier: RefCounted = SessionReaders.new().classifier()
 	var sword: Array[Dictionary] = SubjectVerbs.thing("sword")
@@ -621,7 +624,7 @@ func in_the_game() -> void:
 
 	await click_at(row_point(people, BOROMIR))
 	var boromir: PackedStringArray = read(card.verbs)
-	check(card.key == BOROMIR and boromir.slice(0, 4) == PackedStringArray(["Examine", "Tell", "Say", "Follow Boromir"]) and "Group" in boromir and not "Protect Boromir" in boromir
+	check(card.key == BOROMIR and boromir.slice(0, 5) == PackedStringArray(["Examine", "Tell", "Whois", "Say", "Follow Boromir"]) and "Group" in boromir and not "Protect Boromir" in boromir
 		and "Player, an ally" in card.text() and "Boromir, son of Denethor, is standing here." in card.text(),
 		"a player who is not in the group: Examine, Tell, Say, Follow, Group, the marks: %s | %s" % [boromir, card.text().replace("\n", " / ")])
 	var at_boromir: Vector2 = figure_point(BOROMIR)
