@@ -48,7 +48,7 @@ def thickness(corners):
     normals, areas, rims = measured(corners)
     start, one, two = corners[:, 0], corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]
     found = np.full(len(corners), np.inf)
-    for face, (ray, middle) in enumerate(zip(normals, corners.mean(axis=1))):
+    for face, (ray, middle) in enumerate(zip(normals, corners.mean(axis=1), strict=True)):
         side = np.cross(ray, two)
         turn = (one * side).sum(axis=1)
         met = np.abs(turn) > 1e-14
