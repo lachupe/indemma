@@ -40,6 +40,8 @@ def climbs_between(rooms, rid, other):
 
 
 def across(view, layout, rid, side):
+    """The step from the room to the one across `side`. Where either room is a lifted house, the two raises are measured from different
+    grounds, so the step is the difference of the floors."""
     if er.on_grid(layout, rid) or town_hill.stands(layout, rid):
         return {}
     beyond = map_layout.beside(layout, rid, side)
@@ -51,6 +53,8 @@ def across(view, layout, rid, side):
     if gap is not None:
         rise = gap
     ground = room_floor(layout, other) - room_floor(layout, rid) if gap is None else gap
+    if rid in layout.lifted.lifts or other in layout.lifted.lifts:
+        rise = ground
     joined = er.joined_across(view.rooms, rid, side, other) or er.eased_between(layout, rid, other) or squeezed(view, layout, rid, other)
     ledge = er.ledge_between(layout, rid, other)
     cliff = not joined and (abs(ground) > face_step(layout, rid, other) or ledge)
