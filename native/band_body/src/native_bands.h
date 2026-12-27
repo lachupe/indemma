@@ -1,9 +1,9 @@
-// NativeBands: the room tiles' mesh arrays unpacked in C++ as GDScript sees them (RoomFill).
 #pragma once
 
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/packed_byte_array.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <godot_cpp/variant/vector2i.hpp>
 #include <godot_cpp/variant/vector3i.hpp>
 
@@ -18,7 +18,9 @@ protected:
 public:
 	Array tile_arrays(const PackedByteArray &raw, int64_t at, int64_t points, int64_t indices, int64_t layers,
 			Vector3i base, int64_t flags, Vector2i uv, Vector2i uv2) const;
+	PackedVector3Array crowd_clearance(const PackedVector3Array &points, const PackedVector3Array &props,
+			const PackedVector3Array &doors, double radius, double margin, double door_clearance) const;
 	String version() const;
 };
 
-} // namespace godot
+}

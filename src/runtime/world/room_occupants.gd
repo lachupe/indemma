@@ -510,12 +510,12 @@ func take_spots() -> void:
 	_grid_known = false
 	_deck_known = false
 	_legal.clear()
-	var lattice: Array[Vector3] = RoomOccupantsFloor.floor_lattice(self)
-	_spots = RoomOccupantsFloor.seen_spots(self, lattice)
+	var floor_pass := RoomOccupantsFloor.FloorPass.new(self, RoomOccupantsFloor.floor_lattice(self))
+	_spots = RoomOccupantsFloor.seen_spots(self, floor_pass)
 	_spot_known.clear()
 	for spot: Vector3 in _spots:
 		_spot_known[Vector2(spot.x, spot.z)] = true
-	_spare = RoomOccupantsFloor.spare_spots(self, lattice)
+	_spare = RoomOccupantsFloor.spare_spots(self, floor_pass)
 	_spare_known.clear()
 	for spot: Vector3 in _spare:
 		_spare_known[Vector2(spot.x, spot.z)] = true
@@ -726,7 +726,11 @@ func nearest_place(near: Vector3) -> Vector3:
 
 func legal_places() -> Array[Vector3]:
 	if not _grid_known:
-		_grid.assign(RoomOccupantsFloor.floor_grid(self).filter(func(at: Vector3) -> bool: return RoomOccupantsFloor.clear_floor(self, at)))
+		var floor_pass := RoomOccupantsFloor.FloorPass.new(self, RoomOccupantsFloor.floor_grid(self))
+		_grid.clear()
+		for point: Vector3 in floor_pass.points:
+			if RoomOccupantsFloor.clear_floor(self, point, floor_pass):
+				_grid.append(point)
 		_grid_known = true
 	return _grid
 
