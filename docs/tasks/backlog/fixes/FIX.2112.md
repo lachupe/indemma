@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The form keeps and sends an optional contact; a filed ticket has the reporter tag and never the contact"}
+topic_plan: "self"
+fast_check: "finds_share_smoke, tests/test_finds_pull.py"
+deep_check: "quick_gate landing on the tip"
 ---
 
 # FIX.2112 — A pulled ticket does not say who reported it, and a player cannot leave a contact for questions
