@@ -26,6 +26,15 @@ def west_bank():
 
 
 class BridgeEndDoor(unittest.TestCase):
+    def test_the_touched_points_are_those_of_every_door_at_any_distance(self):
+        for side in ("north", "east", "south", "west"):
+            for cells in ([], [(516.0, -152.0)]):
+                door = dict(DOOR, side=side, cells=cells)
+                for west in np.arange(-2.0, 2.0, 0.21):
+                    xs, ys = door["x"] + west + np.arange(3) / FINE, door["y"] + west / 3.0 - np.arange(3) / FINE
+                    expected = D.threshold(door, xs, ys)[0] > 0.0
+                    np.testing.assert_array_equal(D.touched([door, dict(door, x=900.0)], xs, ys), expected)
+
     def test_a_door_on_a_deck_end_is_marked_and_a_side_door_is_not(self):
         side = dict(DOOR, side="north", y=-151.5, x=516.0)
         self.assertEqual(D.mark_deck_ends([DOOR, side], PLATES), 1)
