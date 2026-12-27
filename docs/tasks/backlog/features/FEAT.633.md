@@ -876,3 +876,7 @@ Prioritise the walk through Rivendell over further card work. Keep the approved 
 ## 27 December · first visit inside Rivendell
 
 integration/rivendell-finish-1227 @ d00182e856 based on 6ac39195ab. FIX.1990 shared arrivals and crossing anchors, FIX.1995 pale Bruinen arch, MAPEDIT.1567 slopes and four wooded paths, FIX.1992 northern entrance regression for prior fix. Reviewed twice. Evidence and inside.views in storage/topics/feat-633/rivendell-finish-1227. Keep five-room descent trial 7008612469 separate until checked. FIX.1991 traced to the automatic study exterior above the pine path. Knowledge readings/seven-towns-2026-12-27/rivendell/house.html shows the levels. After new bake inspect river, both approaches and north doorway, walk courtyard, vineyard and Moria from both directions. No city signed off by component tests.
+
+## Note 2026-12-27
+
+The eight pictures extracted from the Beorn farm models were never committed, so a fresh checkout could not load the models and warm_kinds_smoke was red on main afe17b05de. fix/beorn-pictures-1227 @ c4cdcb76d362684a2a9eb9ce4171395d05ec547a adds them (review LAND, landing gate passed, handed over 2026-12-27). integration/seven-towns-1226 holds other barn, byre and shed pictures for its repainted models: on its merge take the GLB and its PNG from the same side.
