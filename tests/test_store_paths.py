@@ -49,7 +49,6 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 from bake.shared import paths as store_paths  # noqa: E402
-from tools.gate_lists import SCANNED, SKIPPED  # noqa: E402
 
 HOME_PATH = re.compile(r"^/home/|^/Users/|^~/|^[A-Za-z]:\\")
 PROSE = {"notes", "note", "evidence", "why", "what", "about", "_comment", "comment", "prompt", "prompt_source",
@@ -66,6 +65,8 @@ KNOWN = {
 # An absolute home folder of one machine, in code, a comment or a string. Spelled in pieces so that this file's scan of
 # itself is a matter for EXEMPT alone.
 ABSOLUTE = re.compile("/" + "home/[A-Za-z0-9_.-]|/" + "Users/[A-Za-z0-9_.-]")
+SCANNED = (".gd", ".py", ".sh", ".json", ".tscn", ".tres", ".cfg", ".conf", ".toml", ".yml", ".yaml", ".txt")
+SKIPPED = ("assets/", "storage/", "docs/", ".godot/", "native/")
 # Files that may still spell a machine path, each with why. Data text that records where something once was (provenance,
 # history, a generated file's header) stays; code, comments and usage examples never. Only shrinks: lower MOST_EXEMPT
 # with it, and delete an entry when its file no longer needs it (test_every_exemption_is_still_used).

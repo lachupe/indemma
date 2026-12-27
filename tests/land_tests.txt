@@ -32,7 +32,6 @@ test_no_shadowed_imports.py     py
 test_undefined_names.py         py
 test_records.py                 py
 test_status_store.py            py
-test_store_paths.py             committed
 test_release_sparse_checkouts.py py,workflows
 test_store_check.py             data,py
 test_store_reads.py             data,bake

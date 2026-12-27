@@ -26,6 +26,25 @@ class Gate(Scratch):
         self.assertEqual(self.engine_ran(), [])
         self.assertIn("PASSED", said)
 
+    def test_every_gate_scans_the_tracked_files_for_a_home_folder(self):
+        scans = ("no_committed_file_spells_a_machine", "no_data_file_names_a_home_folder", "every_exemption_is_still_used")
+        (self.repo / "tests/test_store_paths.py").write_text(
+            "# reads: world\nimport pathlib\nimport unittest\nclass Guard(unittest.TestCase):\n" + "".join(
+                f"    def test_{name}(self):\n        self.assertFalse(pathlib.Path('{name}').exists(), 'kept.gd: line 7')\n"
+                for name in scans))
+        self.commit("the scan")
+        code, said = self.gate()
+        self.assertEqual(code, 0, said)
+        self.assertIn("home paths: none", said)
+        for name in scans:
+            with self.subTest(scan=name):
+                (self.repo / name).write_text("")
+                code, said = self.gate()
+                self.assertEqual(code, 1, said)
+                self.assertIn("FAILED: a tracked file spells a home folder", said)
+                self.assertIn("kept.gd: line 7", said)
+                (self.repo / name).unlink()
+
     def test_the_gate_leaves_gate_json_and_run_all_summary_json(self):
         logs = self.tmp / "gate-out"
         self.git("checkout", "-q", "-b", "work")

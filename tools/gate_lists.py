@@ -13,10 +13,8 @@ LAND_LIST = "tests/land_tests.txt"
 VALID_SCOPES = frozenset({
     "any", "gd", "data", "overlay", "props", "assets", "warm_kinds",
     "py", "bake", "workflows", "rules", "overlay_merge",
-    "slot", "landing", "gates", "hand", "readings", "made", "shader", "committed",
+    "slot", "landing", "gates", "hand", "readings", "made", "shader",
 })
-SCANNED = (".gd", ".py", ".sh", ".json", ".tscn", ".tres", ".cfg", ".conf", ".toml", ".yml", ".yaml", ".txt")
-SKIPPED = ("assets/", "storage/", "docs/", ".godot/", "native/")
 # What the text hash is made of (room_reading.text_hash): the readings test wakes when one of them changes.
 READINGS_CODE = ("bake/inputs/room_reading.py", "bake/shared/exit_rule.py", "bake/shared/mapxml.py")
 SCOPE_FILES = {
@@ -123,8 +121,6 @@ def scopes_of(changed: list[str], root: Path = ROOT) -> set[str]:
     active: set[str] = set()
     rules = rule_code_files(root)
     for path in changed:
-        if path.endswith(SCANNED) and not path.startswith(SKIPPED):
-            active.add("committed")
         if path.startswith(".github/workflows/") and path.endswith((".yml", ".yaml")):
             active.add("workflows")
             active.add("any")
