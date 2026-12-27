@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold in a test and at the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2030-shared-openings-1227"
+worktree: "mume3d-bf-1770"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2030-shared-openings-1227", "started": "2026-12-27T08:13:29Z"}
 ---
 
 # FIX.2030 — Two rooms draw their shared wall with different openings, the upper one more open (37854/37852, 117675/119463, 117712/119366, 117713/119462)
