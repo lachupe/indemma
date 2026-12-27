@@ -86,3 +86,7 @@ Judged tip de7f2b8c51f0579ac63eb19151e873b3582f1e99 (supersedes 7b7655312a): 171
 - remaining: placed sets stay short of their stated number, as on main (FIX.2054); wrong readings not corrected (FIX.2052, FIX.2053)
 - source: subagent re-review 2026-12-27 after the lead's HOLD at de7f2b8c51; storage/bugfix-1226/1919-findings.md
 - recorded_by: 5e341e68-4e1d-42c8-b985-b59ab043149b
+
+## Note 2026-12-27
+
+Judged tip 31537ff5a1b5eccd2246d9af941f8a3dd6c8dc5d, supersedes the de7f2b8c51 note: that tip was held because the copies took floor first and 35 pieces of main went missing (hearths, chairs, rubble); 402 was a wrong net figure. Now further pieces are built last. Every kind, 277 rooms against main: 1438 to 1862, 424 added in 181 room and kind pairs, none lost or moved. New test red on the held code; gate --landing --no-cache passed; review LAND.
