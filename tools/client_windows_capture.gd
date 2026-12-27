@@ -196,27 +196,35 @@ func pinned_comms() -> void:
 	if lever.is_empty():
 		return
 	await stand_in(lever)
-	for line: Array in [["tell", "Elrond tells you 'Are you near the bridge?'"], ["say", "Beren says 'The guard is asleep.'"],
-			["narrate", "Varda narrates 'Good evening, all.'"], ["tell", "Elrond tells you 'We wait at the gate.'"],
-			["yell", "Luthien yells 'Trolls on the road!'"]]:
-		app.readers.comms_feed.on_speech({"tag": line[0], "text": line[1]})
-	app.commands.run("#comms")
+	for line: Array in [["tell", 32, "Elrond tells you 'Are you near the bridge?'"], ["say", 36, "Beren says 'The guard is asleep.'"],
+			["narrate", 33, "Varda narrates 'Good evening, all.'"], ["tell", 32, "Elrond tells you 'We wait at the gate.'"],
+			["yell", 35, "Luthien yells 'Trolls on the road!'"]]:
+		app.readers.comms_feed.on_speech({"tag": line[0], "text": "\u001b[%dm%s\u001b[0m" % [line[1], line[2]]})
+	app.commands.run("#comms pin on")
 	var drawer := app.hud.comms_drawer as CommsDrawer
 	need(drawer != null and drawer.visible, "Communications is open")
 	if drawer == null:
 		return
-	point_at(app.hud.screen * Vector2(0.5, 0.3))
-	await take("comms-unpinned")
-	drawer.set_pinned(true)
-	var size: Vector2 = drawer.size
-	WindowFrame.keep(drawer, Rect2(app.hud.screen * Vector2(0.52, 0.42), size))
+	WindowFrame.keep(drawer, Rect2(app.hud.screen * Vector2(0.52, 0.42), drawer.size))
 	app.hud.windows.place(drawer)
+	point_at(app.hud.screen * Vector2(0.4, 0.3))
 	await take("comms-pinned")
 	need(is_equal_approx(drawer.self_modulate.a, HudFade.PINNED_ALPHA), "away from the pointer it is half transparent")
+	need(drawer.chips_flow.is_visible_in_tree(), "its channel buttons stay")
+	for part: String in ["border", "title", "ornament"]:
+		app.commands.run("#comms %s off" % part)
+	app.commands.run("#comms times ctrl")
+	await take("comms-pinned-bare")
+	need(not drawer.title.is_visible_in_tree(), "its title is off")
+	for part: String in ["border", "title", "ornament"]:
+		app.commands.run("#comms %s on" % part)
+	app.commands.run("#comms times always")
+	app.commands.run("#comms settings")
 	point_at(drawer.get_global_rect().get_center())
-	await take("comms-pinned-under-pointer")
+	await take("comms-settings-bar")
 	need(is_equal_approx(drawer.self_modulate.a, 1.0), "under the pointer it is solid")
-	drawer.set_pinned(false)
+	need(drawer.settings_bar.is_visible_in_tree(), "the settings bar is open")
+	app.commands.run("#comms pin off")
 	drawer.close()
 
 func point_at(place: Vector2) -> void:

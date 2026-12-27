@@ -15420,7 +15420,8 @@
    "readers": [
     "src/runtime/hud/action_buttons.gd",
     "src/runtime/hud/target_bar.gd",
-    "src/runtime/features/console_panel.gd"
+    "src/runtime/features/console_panel.gd",
+    "src/runtime/hud/comms_drawer.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -17780,6 +17781,27 @@
    ],
    "drawn_check": "tests/test_layout_ground_records.py (marshiness read through WorldSurface.of_store on a real StoreSurface) and tests/test_land_surface_pieces.py (folder and store WorldSurface/Land/WorldFolder parity)",
    "ticket": "FEAT.586",
+   "state": "settled"
+  },
+  {
+   "id": "hud.comms_look",
+   "sees": "how the pinned Communications window looks (transparent, border, title, ornaments) and when its lines show their time, pinned or not",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/comms_look.gd:run",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/comms_drawer.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/hud/text_dialogs.gd",
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/comms_look_smoke.gd"
+   ],
+   "drawn_check": "tests/comms_look_smoke.gd presses every switch in the game and checks the window, the lines and the kept settings",
+   "ticket": "FEAT.828",
    "state": "settled"
   },
   {

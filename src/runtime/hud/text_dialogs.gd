@@ -188,6 +188,7 @@ func ensure_comms_drawer() -> CommsDrawer:
 		hud.comms_drawer = comms_drawer
 		hud.add_popup(comms_drawer)
 		DialogStack.join(comms_drawer, comms_drawer.close, comms_drawer.is_dialog)
+		comms_drawer.wear(hud.comms_look)
 		comms_drawer.set_pinned(hud.comms_pinned)
 		comms_drawer.pin_changed.connect(func(on: bool) -> void:
 			hud.set_comms_pinned(on)

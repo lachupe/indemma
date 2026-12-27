@@ -87,8 +87,10 @@ static func window_ground(window: Control, margin: float) -> StyleBoxFlat:
 	return box
 
 static func _draw_window_ornaments(window: Control) -> void:
-	if window.get_theme_stylebox(&"panel") is StyleBoxEmpty:
+	var ground: StyleBox = window.get_theme_stylebox(&"panel")
+	if ground is StyleBoxEmpty:
 		return
+	var edged: bool = not ground is StyleBoxFlat or (ground as StyleBoxFlat).border_width_left > 0
 	var kind: int = ornament_kind(window)
 	if kind == UiTheme.ORNAMENT_OFF:
 		return
@@ -100,7 +102,8 @@ static func _draw_window_ornaments(window: Control) -> void:
 	var inner := Rect2(inset, inset, w - inset * 2.0, h - inset * 2.0)
 	if kind == UiTheme.ORNAMENT_SHADOW:
 		var iron: Color = ink(window, &"ornament_dark")
-		window.draw_rect(inner, Color(iron, iron.a * 0.30), false, 1.0)
+		if edged:
+			window.draw_rect(inner, Color(iron, iron.a * 0.30), false, 1.0)
 		var stroke: Color = Color(iron, iron.a * 0.72)
 		var rivet: Color = Color(iron, iron.a * 0.65)
 		for corner: Array in [
@@ -120,7 +123,8 @@ static func _draw_window_ornaments(window: Control) -> void:
 			window.draw_circle(o + Vector2(3.5 * s.x, 3.5 * s.y), 1.2, rivet)
 	else:
 		var metal: Color = free_peoples_metal(window)
-		window.draw_rect(inner, Color(metal, metal.a * 0.28), false, 1.0)
+		if edged:
+			window.draw_rect(inner, Color(metal, metal.a * 0.28), false, 1.0)
 		var stroke: Color = Color(metal, metal.a * 0.72)
 		var dot: Color = Color(metal, metal.a * 0.78)
 		for corner: Array in [

@@ -127,6 +127,7 @@ var gauges := GaugesRow.new()
 var mode_row: ModeBadges
 var comms_drawer: Control = null
 var comms_pinned: bool = false
+var comms_look := CommsLook.new()
 var skill_intel: SkillIntelWindow = null
 var track_pill: Control = null
 var window_rects: Dictionary = {}
@@ -573,7 +574,7 @@ func settings() -> Dictionary:
 		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown,
 		"hide_console_in_shared": hide_console_in_shared,
 		"shown_view": kept_view, "transcript_full": full_transcript,
-		"windows": WindowFrame.to_settings(window_rects), "comms_pinned": comms_pinned}
+		"windows": WindowFrame.to_settings(window_rects), "comms_pinned": comms_pinned, "comms_look": comms_look.to_settings()}
 
 func restore_settings(kept: Dictionary) -> void:
 	dock_share = clampf(TypedRead.num(kept, "dock", DOCK_HEIGHT), 0.05, 0.95)
@@ -591,6 +592,7 @@ func restore_settings(kept: Dictionary) -> void:
 	set_hide_console_in_shared(TypedRead.flag(kept, "hide_console_in_shared", true))
 	window_rects = WindowFrame.from_settings(kept.get("windows", {}))
 	windows.place_all()
+	comms_look.from_settings(kept.get("comms_look", {}))
 	set_comms_pinned(TypedRead.flag(kept, "comms_pinned", false))
 	var old: String = TypedRead.text(kept, "view", "")
 	full_transcript = TypedRead.flag(kept, "transcript_full", old == "transcript")

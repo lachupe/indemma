@@ -27,8 +27,8 @@ func run() -> void:
 	var lines: float = drawer.log_view.size.y
 	check(is_equal_approx(drawer.self_modulate.a, HudFade.PINNED_ALPHA) and is_equal_approx(drawer.log_view.modulate.a, 1.0),
 		"away from the pointer its ground is half transparent and its text is not")
-	check(not drawer.chips_flow.visible and not drawer.reply_input.is_visible_in_tree() and drawer.pin_button.is_visible_in_tree(),
-		"its controls fold away, the head with the pin stays")
+	check(drawer.chips_flow.is_visible_in_tree() and not drawer.reply_input.is_visible_in_tree() and drawer.pin_button.is_visible_in_tree(),
+		"its reply line folds away, the channel buttons and the head with the pin stay")
 	check(drawer.get_global_rect().is_equal_approx(solid), "folding keeps its place and size: %s -> %s" % [solid, drawer.get_global_rect()])
 	check(DialogStack.top(self) == null and not app.commands.close_dialog() and drawer.visible, "Close dialog passes it by")
 	app.commands.escape_contexts()
@@ -37,7 +37,8 @@ func run() -> void:
 
 	await pointer(drawer.get_global_rect().get_center())
 	await settle(4)
-	check(drawer.log_view.size.y < lines and drawer.chips_flow.visible, "the folded controls give their room to the lines")
+	check(is_equal_approx(drawer.log_view.size.y, lines) and drawer.reply_input.is_visible_in_tree(),
+		"the reply line comes back beside the window and the lines keep their room: %s -> %s" % [lines, drawer.log_view.size.y])
 	await press(drawer.log_view)
 	check(root.gui_get_focus_owner() == null or not drawer.is_ancestor_of(root.gui_get_focus_owner()), "a click on its lines takes no key focus")
 	app.readers.comms_feed.on_speech({"tag": "tell", "text": "Elrond tells you 'Wait!'"})

@@ -12,12 +12,20 @@ const SWITCH_ITEMS: Array = [
 	["Show ignored (ignore)", "ignore"],
 ]
 const BODY_HEIGHT: float = 220.0
+const LEAST_LINES: float = 80.0
+const LOOK_WORDS: Dictionary[StringName, String] = {
+	&"transparent": "Transparent", &"border": "Border", &"title": "Title", &"ornament": "Ornaments"}
+const TIMES_WORDS: Dictionary[StringName, String] = {&"always": "Always", &"ctrl": "Ctrl held", &"never": "Never"}
 
 var send_command: Callable
 var run_command: Callable
 var title := HudStyle.label("Communications", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var pin_button := Button.new()
+var settings_button := Button.new()
+var settings_bar := HFlowContainer.new()
+var look_buttons: Dictionary[StringName, Button] = {}
+var times_buttons: Dictionary[StringName, Button] = {}
 var server_button := Button.new()
 var server_menu := PopupMenu.new()
 var chips_flow := HFlowContainer.new()
@@ -43,36 +51,46 @@ var _recipient: String = ""
 var _drafts: Dictionary[String, Dictionary] = {}
 var _draft_at: String = "all:"
 var pinned: bool = false
+var look := CommsLook.new()
+var frame := VBoxContainer.new()
+var head: HBoxContainer
+var foot := VBoxContainer.new()
+var head_flap := PanelContainer.new()
+var foot_flap := PanelContainer.new()
+var _grounds: Array[StyleBoxFlat] = []
 var _whole: bool = true
-var _folding: Array[Control] = []
+var _stamped: bool = true
 var _lines_focus: Control.FocusMode = Control.FOCUS_NONE
 
 func _init() -> void:
 	name = "CommsDrawer"
 	visible = false
-	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
+	_grounds.append(HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN))
 	WindowPlace.fit(self, &"compact", true)
 	WindowPlace.set_corner(self)
 	HudStyle.on_theme(self, repaint)
 
-	var frame := VBoxContainer.new()
 	frame.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_child(frame)
 
-	HudStyle.window_button(server_button, "⚙")
-	server_button.tooltip_text = "Channel switches and ignore list"
-	server_button.custom_minimum_size.x = HudStyle.HIT
-	server_button.pressed.connect(_open_server_menu)
+	settings_button.name = "Settings"
+	HudStyle.window_button(settings_button, "⚙")
+	settings_button.tooltip_text = "Communications settings"
+	settings_button.toggle_mode = true
+	settings_button.custom_minimum_size.x = HudStyle.HIT
+	settings_button.pressed.connect(func() -> void: _command("settings"))
 
 	pin_button.name = "Pin"
 	HudStyle.window_button(pin_button, "Pin")
-	pin_button.tooltip_text = "Keep this window on screen while you play, half transparent; Escape leaves it open"
+	pin_button.tooltip_text = "Keep on screen"
 	pin_button.toggle_mode = true
 	pin_button.toggled.connect(set_pinned)
 
 	close_button.name = "Close"
 	close_button.tooltip_text = "Close window"
-	frame.add_child(HudStyle.window_head(title, close, [server_button, pin_button], close_button))
+	head = HudStyle.window_head(title, close, [settings_button, pin_button], close_button)
+	frame.add_child(head)
+	_build_settings_bar()
 
 	server_menu.name = "ServerMenu"
 	server_menu.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -129,7 +147,10 @@ func _init() -> void:
 
 	scroll_row.name = "ScrollControls"
 	scroll_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	frame.add_child(scroll_row)
+	foot.name = "Foot"
+	foot.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	frame.add_child(foot)
+	foot.add_child(scroll_row)
 	count_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	scroll_row.add_child(count_label)
@@ -151,13 +172,12 @@ func _init() -> void:
 	latest_button.pressed.connect(jump_to_latest)
 	scroll_row.add_child(latest_button)
 
-	var reply_rule: Control = HudStyle.rule()
-	frame.add_child(reply_rule)
+	foot.add_child(HudStyle.rule())
 
 	var reply_row := HBoxContainer.new()
 	reply_row.name = "QuickReply"
 	reply_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	frame.add_child(reply_row)
+	foot.add_child(reply_row)
 	reply_prefix.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	reply_row.add_child(reply_prefix)
 
@@ -172,13 +192,119 @@ func _init() -> void:
 	send_button.pressed.connect(send_reply)
 	reply_row.add_child(send_button)
 
-	_folding = [server_button, chips_flow, scroll_row, reply_rule, reply_row]
+	_build_flap(head_flap, "HeadFlap")
+	_build_flap(foot_flap, "FootFlap")
+	for part: Control in [head, foot, settings_bar]:
+		part.minimum_size_changed.connect(_share_room)
+	item_rect_changed.connect(_stand_flaps)
 	_lines_focus = log_view.focus_mode
 	repaint()
 	_sync_controls()
+	wear(look)
+	var inputs: HudInputs = HudInputs.on(self, &"hud.comms", _follow_player)
+	inputs.fact(_in_use)
+	inputs.fact(_times_wanted)
 
-func _ready() -> void:
-	set_process(pinned)
+func _build_settings_bar() -> void:
+	settings_bar.name = "SettingsBar"
+	settings_bar.visible = false
+	settings_bar.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
+	settings_bar.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	settings_bar.visibility_changed.connect(func() -> void:
+		settings_button.set_pressed_no_signal(settings_bar.visible)
+		_share_room())
+	frame.add_child(settings_bar)
+	settings_bar.add_child(HudStyle.text("Pinned", HudStyle.TINY_SIZE, &"text_dim"))
+	for part: StringName in CommsLook.SWITCHES:
+		look_buttons[part] = _setting(LOOK_WORDS[part], String(part))
+	settings_bar.add_child(HudStyle.text("Times", HudStyle.TINY_SIZE, &"text_dim"))
+	for when: StringName in CommsLook.TIMES:
+		times_buttons[when] = _setting(TIMES_WORDS[when], "times " + String(when))
+	HudStyle.window_button(server_button, "MUME channels…")
+	server_button.tooltip_text = "Channel switches and ignore list"
+	server_button.pressed.connect(_open_server_menu)
+	settings_bar.add_child(server_button)
+
+func _setting(words: String, command: String) -> Button:
+	var button: Button = HudStyle.window_button(null, words)
+	button.toggle_mode = true
+	button.pressed.connect(func() -> void: _command(command))
+	settings_bar.add_child(button)
+	return button
+
+func _command(args: String) -> void:
+	if run_command.is_valid():
+		run_command.call("#comms " + args)
+	elif args == "settings":
+		settings_bar.visible = not settings_bar.visible
+	else:
+		look.run(args.split(" "))
+	_sync_look()
+
+func _build_flap(flap: PanelContainer, words: String) -> void:
+	flap.name = words
+	flap.top_level = true
+	flap.visible = false
+	flap.mouse_filter = Control.MOUSE_FILTER_STOP
+	var ground: StyleBoxFlat = HudStyle.panel(&"surface_window", HudStyle.WINDOW_MARGIN, true)
+	flap.add_theme_stylebox_override("panel", ground)
+	_grounds.append(ground)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	flap.add_child(column)
+	flap.gui_input.connect(func(event: InputEvent) -> void: WindowFrame.moving(self, event))
+	flap.minimum_size_changed.connect(_stand_flaps)
+	add_child(flap)
+
+func wear(worn: CommsLook) -> void:
+	if look.changed.is_connected(_dress):
+		look.changed.disconnect(_dress)
+	look = worn
+	look.changed.connect(_dress)
+	_dress()
+
+func _dress() -> void:
+	_put(head, head_flap if pinned and not look.has(&"title") else null, 0)
+	_put(foot, foot_flap if pinned else null, -1)
+	var edge: int = 0 if pinned and not look.has(&"border") else 1
+	for ground: StyleBoxFlat in _grounds:
+		ground.set_border_width_all(edge)
+	theme = _plain_theme() if pinned and not look.has(&"ornament") else null
+	head.queue_redraw()
+	_sync_look()
+	_share_room()
+	_show_ground()
+	_stamp()
+
+static func _plain_theme() -> Theme:
+	var plain := Theme.new()
+	plain.set_constant(UiTheme.ORNAMENT_CONSTANT, UiTheme.TOKEN_TYPE, UiTheme.ORNAMENT_OFF)
+	return plain
+
+func _put(part: Control, flap: PanelContainer, at: int) -> void:
+	var holder: Node = flap.get_child(0) if flap != null else frame
+	if part.get_parent() == holder:
+		return
+	part.get_parent().remove_child(part)
+	holder.add_child(part)
+	holder.move_child(part, at)
+
+func _sync_look() -> void:
+	settings_button.set_pressed_no_signal(settings_bar.visible)
+	for part: StringName in look_buttons:
+		look_buttons[part].set_pressed_no_signal(look.has(part))
+	for when: StringName in times_buttons:
+		times_buttons[when].set_pressed_no_signal(look.times == when)
+
+func _share_room() -> void:
+	var room: float = BODY_HEIGHT
+	for part: Control in [head, foot]:
+		if part.get_parent() != frame:
+			room += part.get_combined_minimum_size().y + HudStyle.GAP_ROW
+	if settings_bar.visible:
+		room -= settings_bar.get_combined_minimum_size().y + HudStyle.GAP_ROW
+	HudStyle.shrinkable(log_view, maxf(room, LEAST_LINES))
+	WindowPlace.ask_again(self)
 
 func bind(source: CommsFeed) -> void:
 	feed = source
@@ -232,46 +358,103 @@ func set_pinned(on: bool) -> void:
 	pinned = on
 	log_view.focus_mode = Control.FOCUS_NONE if on else _lines_focus
 	reply_input.focus_mode = Control.FOCUS_CLICK if on else Control.FOCUS_ALL
-	set_process(on)
-	if not on:
-		show_whole(true)
+	_whole = _in_use()
+	_dress()
 	pin_changed.emit(on)
 
 func is_dialog() -> bool:
 	return visible and not pinned
 
-func _process(_delta: float) -> void:
-	if visible:
-		show_whole(_in_use())
+func _follow_player() -> void:
+	_stamp()
+	show_whole(_in_use())
+
+func _times_wanted() -> bool:
+	return look.times_shown(KeyPresses.ctrl_held())
 
 func _in_use() -> bool:
-	if reply_input.has_focus() or server_menu.visible:
+	if not pinned or not visible:
 		return true
-	return Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and get_global_rect().grow(DockGrip.REACH).has_point(get_global_mouse_position())
+	if reply_input.has_focus() or server_menu.visible or has_meta(WindowFrame.MOVING):
+		return true
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		return false
+	var at: Vector2 = get_global_mouse_position()
+	for part: Control in [self, head_flap, foot_flap]:
+		if part.visible and part.get_global_rect().grow(DockGrip.REACH).has_point(at):
+			return true
+	return false
 
 func show_whole(on: bool) -> void:
 	if _whole == on:
 		return
 	_whole = on
-	var before: float = get_combined_minimum_size().y
-	for part: Control in _folding:
-		part.visible = on
-	var freed: float = maxf(before - get_combined_minimum_size().y, 0.0)
-	HudStyle.shrinkable(log_view, BODY_HEIGHT if on else BODY_HEIGHT + freed)
-	self_modulate.a = 1.0 if on else HudFade.PINNED_ALPHA
+	_show_ground()
+
+func _seen_through() -> bool:
+	return pinned and not _whole and look.has(&"transparent")
+
+func _show_ground() -> void:
+	self_modulate.a = HudFade.PINNED_ALPHA if _seen_through() else 1.0
 	_outline_lines()
+	head_flap.visible = _whole and head.get_parent() != frame
+	foot_flap.visible = _whole and foot.get_parent() != frame
+	_stand_flaps()
+
+func _stand_flaps() -> void:
+	if not is_inside_tree():
+		return
+	var body: Rect2 = get_global_rect()
+	var tall: float = get_viewport_rect().size.y
+	var top: float = body.position.y
+	var bottom: float = body.end.y
+	for flap: PanelContainer in [foot_flap, head_flap]:
+		if not flap.visible:
+			continue
+		var height: float = flap.get_combined_minimum_size().y
+		flap.size = Vector2(body.size.x, height)
+		var above: bool = top - height >= 0.0
+		var below: bool = bottom + height <= tall
+		if below and (flap == foot_flap or not above):
+			flap.global_position = Vector2(body.position.x, bottom)
+			bottom += height
+		elif above:
+			top -= height
+			flap.global_position = Vector2(body.position.x, top)
+		else:
+			flap.global_position = Vector2(body.position.x, body.end.y - height if flap == foot_flap else body.position.y)
+
+func _stamp() -> void:
+	var on: bool = _times_wanted()
+	if _stamped == on:
+		return
+	_stamped = on
+	var bar: VScrollBar = log_view.get_v_scroll_bar()
+	var at_end: bool = bar.value >= bar.max_value - bar.page - 4.0
+	var paragraph: int = top_paragraph()
+	rebuild()
+	if not at_end:
+		log_view.scroll_to_paragraph(paragraph)
+
+func top_paragraph() -> int:
+	var at: float = log_view.get_v_scroll_bar().value
+	for paragraph: int in range(log_view.get_paragraph_count() - 1, 0, -1):
+		if log_view.get_paragraph_offset(paragraph) <= at:
+			return paragraph
+	return 0
 
 func _outline_lines() -> void:
-	if _whole:
+	if _seen_through():
+		HudStyle.glance(log_view)
+	else:
 		log_view.remove_theme_color_override("font_outline_color")
 		log_view.remove_theme_constant_override("outline_size")
-	else:
-		HudStyle.glance(log_view)
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
+	settings_bar.visible = false
 	if feed != null:
 		feed.set_drawer_open(false)
 	opened_changed.emit(false)
@@ -357,9 +540,9 @@ func rebuild() -> void:
 		var ch: String = str(entry.get("channel", "room"))
 		var spk: String = str(entry.get("speaker", ""))
 		var body_bb: String = str(entry.get("bbcode", AnsiText.escape(str(entry.get("plain", "")))))
-		var prefix: String = "[color=%s][code]%s[/code][/color]" % [dim_hex, stamp]
+		var prefix: String = "[color=%s][code]%s[/code][/color] " % [dim_hex, stamp] if _stamped else ""
 		if labelled:
-			prefix += " [color=%s][%s][/color]" % [tell_hex if ch == "tell" else dim_hex, str(CommsFeed.CHANNEL_LABELS.get(ch, ch))]
+			prefix += "[color=%s][%s][/color] " % [tell_hex if ch == "tell" else dim_hex, str(CommsFeed.CHANNEL_LABELS.get(ch, ch))]
 		if not spk.is_empty():
 			var name_text: String = AnsiText.escape(spk)
 			var link: String = "[url=speaker:%s][b]%s[/b][/url]" % [name_text, name_text]
@@ -373,15 +556,14 @@ func rebuild() -> void:
 			if named.nocasecmp_to(name_text) == 0 and rest.begins_with(" "):
 				body_bb = body_bb.left(at) + "[url=speaker:%s][b]%s[/b][/url]" % [name_text, named] + body_bb.substr(at + name_text.length())
 			else:
-				prefix += " " + link + ":"
-		var line: String = "%s %s" % [prefix, body_bb]
+				prefix += link + ": "
+		var line: String = prefix + body_bb
 		if bool(entry.get("enemy", false)):
 			line = "[color=%s]%s[/color]" % [enemy_hex, line]
 		formatted.append(line)
+	log_view.scroll_following = not scroll_locked
 	log_view.text = EmoteMarks.pictured("\n".join(formatted), log_view.get_theme_font_size("normal_font_size") + 4)
 	count_label.text = "1 message" if rows.size() == 1 else "%d messages" % rows.size()
-	if not scroll_locked:
-		log_view.scroll_following = true
 
 func _sync_controls() -> void:
 	var by_ch: Dictionary = feed.unread_by_channel if feed != null else {}
