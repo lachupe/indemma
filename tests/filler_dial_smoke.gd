@@ -242,34 +242,34 @@ func crowns(window: MapWindow) -> void:
 	var wrong: Array[String] = []
 	for view: Variant in window.views.values():
 		var trunk_class: Color = Color(0, 0, 0, 0)
-		var crown_batch: MultiMeshInstance3D = null
 		for child: Node in (view as Node).get_children():
 			var batch := child as MultiMeshInstance3D
 			if batch == null or not batch.has_meta(DialRanks.CUSTOM):
 				continue
-			if str(batch.name) == WoodCrowns.NAME:
-				crown_batch = batch
+			if str(batch.name).begins_with(WoodCrowns.NAME):
+				continue
 			elif NatureKit.is_tree(str(batch.name).trim_prefix("Terrain_")):
 				trunk_class = DialRanks.custom_at(batch, 0)
-		if crown_batch == null:
-			continue
 		var ground: Callable = Placement.view_ground(view)
-		var poses: Array = BatchPoses.of(crown_batch)
-		for i: int in range(poses.size()):
-			hung += 1
-			var pose: Transform3D = poses[i]
-			var data: Color = DialRanks.custom_at(crown_batch, i)
-			var over: float = pose.origin.y - float(ground.call(Vector3(pose.origin.x, 0.0, pose.origin.z)))
-			if data.g != trunk_class.g or data.b != trunk_class.b:
-				wrong.append("%s #%d class %s, its trees' %s" % [view.name, i, data, trunk_class])
+		for crown_batch: MultiMeshInstance3D in WoodCrowns.batches(view as Node):
+			if not crown_batch.has_meta(DialRanks.CUSTOM):
 				continue
-			for k: int in range(11):
-				var t: float = k / 10.0
-				var middle: float = over - DistanceDial.drop_at(dial, t, data) * pose.basis.get_scale().y
-				if absf(middle - over * DistanceDial.size_at(dial, t, trunk_class)) > 0.01:
-					wrong.append("%s #%d at t %.1f: %.2f over the ground, the trees' share %.2f" % [view.name, i, t, middle, over * DistanceDial.size_at(dial, t, trunk_class)])
-					break
-		check(crown_batch.custom_aabb.position.y <= over_ground_min(crown_batch, ground) + 0.01, "%s: the crowns' bounds reach the ground" % view.name)
+			var poses: Array = BatchPoses.of(crown_batch)
+			for i: int in range(poses.size()):
+				hung += 1
+				var pose: Transform3D = poses[i]
+				var data: Color = DialRanks.custom_at(crown_batch, i)
+				var over: float = pose.origin.y - float(ground.call(Vector3(pose.origin.x, 0.0, pose.origin.z)))
+				if data.g != trunk_class.g or data.b != trunk_class.b:
+					wrong.append("%s #%d class %s, its trees' %s" % [view.name, i, data, trunk_class])
+					continue
+				for k: int in range(11):
+					var t: float = k / 10.0
+					var middle: float = over - DistanceDial.drop_at(dial, t, data) * pose.basis.get_scale().y
+					if absf(middle - over * DistanceDial.size_at(dial, t, trunk_class)) > 0.01:
+						wrong.append("%s #%d at t %.1f: %.2f over the ground, the trees' share %.2f" % [view.name, i, t, middle, over * DistanceDial.size_at(dial, t, trunk_class)])
+						break
+			check(crown_batch.custom_aabb.position.y <= over_ground_min(crown_batch, ground) + 0.01, "%s: the crowns' bounds reach the ground" % view.name)
 	check(hung > 0 and wrong.is_empty(), "A dark wood's %d crowns stay over its trees at every t: %s" % [hung, wrong.slice(0, 6)])
 
 func levels_follow_size(window: MapWindow, filler: Node) -> void:
@@ -310,10 +310,10 @@ func levels_follow_size(window: MapWindow, filler: Node) -> void:
 	check(ringed > 0 and product.is_empty(), "A layer's level bias is its own scale x the dial's size x the far ring's factor (%d with both): %s" % [ringed, product.slice(0, 6)])
 	var crowned: int = 0
 	for view: Variant in window.views.values():
-		var hung := (view as Node).get_node_or_null(WoodCrowns.NAME) as MultiMeshInstance3D
-		if hung != null and hung.has_meta(DialRanks.CUSTOM):
-			crowned += 1 if is_equal_approx(hung.lod_bias, float(hung.get_meta(DrawReach.META_OWN_BIAS)) * float(hung.get_meta(DrawReach.META_DIAL_SHARE, 1.0))) \
-				and float(hung.get_meta(DrawReach.META_DIAL_SHARE, 1.0)) < 1.0 else -1000
+		for hung: MultiMeshInstance3D in WoodCrowns.batches(view as Node):
+			if hung.has_meta(DialRanks.CUSTOM):
+				crowned += 1 if is_equal_approx(hung.lod_bias, float(hung.get_meta(DrawReach.META_OWN_BIAS)) * float(hung.get_meta(DrawReach.META_DIAL_SHARE, 1.0))) \
+					and float(hung.get_meta(DrawReach.META_DIAL_SHARE, 1.0)) < 1.0 else -1000
 	check(crowned > 0, "The hung crowns follow with their trees: %d rooms" % crowned)
 	follow.follow(window, middle, 300.0, true)
 	filler.build_all(window)
