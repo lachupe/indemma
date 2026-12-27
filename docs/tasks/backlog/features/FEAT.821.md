@@ -13,38 +13,28 @@ deep_check: "Compare recorded timing with MUME instant command limits and contro
 ---
 
 # FEAT.821 — Evaluate queue checkpoints and instant info timing before combat exceptions
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-27
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> We need to check if info command takes command cycles. May be it does not and then the ban may be lifted. (VERY MPORTANT)
+
+Assess a sparse queue checkpoint requested by the user after ten commands and before further input. Keep FIX.714 until a decision on combat.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compare zero through five preceding instant commands with a following normal action. Measure latency using server responses rather than prompts. Test casts, failed commands, user aliases, interrupted commands, disconnect, pager and queue clears.
+- Mark only progress through the transmitted prefix. Never infer success or animation completion. Avoid injecting a marker into the editor, paging, combat or password input. Only use live character with user present and advance notice.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+CommandRunner and SessionGate. Exercise TestCommandFlow and TestCommandRunner with recorded sequences. See checks above.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+MUME news 2693 allows up to four instant commands ahead of any command in a heartbeat. WebCockpit stage 77 lines 911–931 measured four info plus look in one heartbeat, info after four looks in the fifth. Their combat experiment checked output shape, not saturation. https://ewww.mume.org/news/game/2693.php [Measurements](https://github.com/Khazdul/webcockpit/blob/4032ca4e1eb74214618bce5b43ce81633968a09a/docs/stages/77-character-pane.md#L911)
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Source comparison and refinement, 2026-12-27.

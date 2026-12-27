@@ -13,38 +13,28 @@ deep_check: "Repeated identical text, multiline chunks, Unicode, quiet replies, 
 ---
 
 # FEAT.820 — Verify XML coverage and carry exact tag ranges into line rules
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-27
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Lets just make sure we produce gmcp for everything in xml?
+
+Keep the intermediate protocol and test every XML tag, nested and unknown elements. Preserve one tree per outer element. Provide unambiguous per-occurrence context to the line engine.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Check every tag with attributes and children from tracker to MMapper.Xml.Element. Document session wrappers, synthetic elements, suppressed private text and limits. Examine watch-room early return after tracker.take().
+- Repeated text inside and outside speech must resolve to the right occurrence while streaming. Respect split chunks, multiline text, Unicode, ANSI, truncation, reset and unknown tags. Do not recover positions by searching strings.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+XmlElementTracker, FrontendMessagesXml, XmlStream and LineEngine. Exercise TestXmlElements, TestMumeCore and TestLineEngine. See checks above.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The current tree includes attributes, text, children and categories. Description spans and origin ranges do not locate arbitrary XML occurrences. [Measurements](https://github.com/Khazdul/webcockpit/blob/4032ca4e1eb74214618bce5b43ce81633968a09a/docs/stages/77-character-pane.md#L911)
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Source comparison and refinement, 2026-12-27.

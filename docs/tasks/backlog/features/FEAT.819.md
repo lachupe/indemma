@@ -13,38 +13,29 @@ deep_check: "Exercise embedded core and frontend with a mixed pulse, disconnect 
 ---
 
 # FEAT.819 — Correlate formatted info replies with unique markers in the shared core
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-27
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Use info trick witk markers for us!
+
+Add a versioned marked character read to the existing shared C++ command runner. Keep normal info, MMXP and MMAB. No automatic changes to game width.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Use a fresh ASCII token per send, exact boundaries and a bounded format. Reject unrelated or stale markers and partial or malformed results. Handle ANSI, wrapping, missing vitals and ordinary traffic without losing player text.
+- Carry typed citizenship %c, war fame %K, played hours %P, bonuses and vital pairs in the protocol for FEAT.816. Never equate citizenship with welcome locations. Only valid replies from the active request may change state.
+- Keep existing character reads and older frontends working. No additional combat command.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+CommandRunner, QuietCapture and MMapper.Input.Reply. Exercise TestCommandRunner and TestMumeCore. See checks above.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+WebCockpit stage 77 measured wrapping at 97 columns despite accepting width 500. The server maximum is unverified. Keep NAWS. [Measurements](https://github.com/Khazdul/webcockpit/blob/4032ca4e1eb74214618bce5b43ce81633968a09a/docs/stages/77-character-pane.md#L911)
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Source comparison and refinement, 2026-12-27.

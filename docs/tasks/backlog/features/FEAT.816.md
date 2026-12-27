@@ -28,7 +28,7 @@ Existing owners — CharSheet field times, character_sheet.gd, SessionGate and Q
 ## Acceptance
 
 - Fresh reopen sends nothing. Gear, mood, position and affect changes coalesce. A newer manual answer cancels covered needs only. Closing cancels unneeded automatic work. Explicit refresh stays available.
-- Compare plain info with a bounded formatted read for missing values including %c, %K and %P. Verify semantics, wrapping, missing fields, interrupted replies and newer GMCP before adopting fields. Preserve MMXP, MMAB, transcript and replay. No fight polling, width changes or unconditional periodic commands.
+- Compare plain info with a bounded formatted read for missing values including %c, %K and %P. Verify semantics, wrapping, missing fields, interrupted replies and newer GMCP before adopting fields. Preserve MMXP, MMAB, transcript and replay. While visible, refresh stale values on a 10 s default cadence, with 30 s freshness on reopen, inactivity suppression, coalescing and bounded failures. No combat polling or width changes. Use FEAT.819 for marked fields.
 
 ## Validation
 
@@ -44,4 +44,4 @@ Open for implementation. Source review only.
 
 ## Refinement
 
-User 2026-12-27 “Use info trick witk markers for us!” “And how they refresh - apply for us as well!” “Add pieces missing to the char sheet!” “They record the state of the GMCP vitals when a hidden request is sent.\n\ncopy” “scheduling refreshes on actions is good too.” Preserve intermediate protocol, protect each newer vital, add compact citizenship, war fame and numeric played hours. Keep ban pending explicit decision.
+User 2026-12-27 “Use info trick witk markers for us!” “And how they refresh - apply for us as well!” “Add pieces missing to the char sheet!” “They record the state of the GMCP vitals when a hidden request is sent. copy” “scheduling refreshes on actions is good too.” Preserve intermediate protocol, protect each newer vital, add compact citizenship, war fame and numeric played hours. Keep ban pending explicit decision.
