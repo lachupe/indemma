@@ -5,18 +5,13 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "Count leaf lookups and verify same rendered doors after transitions."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "door_state_smoke with changed rooms and shared openings."
 deep_check: "Compare exclusive door reader time on the same laptop route."
 review: {"reviewer": "review259", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "4ffc75f05471", "verdict": "land", "check": ["door_state_smoke", "doors_smoke"], "measured": "3 open directions on first entry took 3 leaf lookups, formerly 6 by control flow. Arrival and door tests passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review259.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "handed-over"
-branch: "perf/259-doors-1227@4ffc75f054"
-worktree: "mume3d-perf259-1227"
-stage_note: "DoorState only, independent. Pre-nb2 per f66680a0ca8c. Landing checks green. Laptop frame-time effect unmeasured."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf259-1227", "branch": "perf/259-doors-1227@4ffc75f054", "started": "2026-12-27T03:16:59Z"}
 ---
 
 # PERF.259 — Resolve open door views once per Room.Info transition

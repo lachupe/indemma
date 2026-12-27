@@ -5,18 +5,13 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
+owner: "unassigned"
 requests: ["a2a70c86f29a523a549182169230838e", "dbccc4e37a0f5221e78cf4b6963bb864", "abf1f3af4d007b0055014609be7a7ddc"]
 verification: {"scenario": "An open path beneath the automatic house keeps its full width and the door works both ways.", "visual": "The path in 101329 and the arch in 105212 show no floating exterior."}
 topic_plan: "self"
 fast_check: "tests.test_layout_py_placement.LegendHouseTest"
 deep_check: "Inspect the two approaches and enter the west study in both directions after baking."
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b519-b087-72a1-b066-a858a9728f49", "House kit Rivendell pine"]
-stage: "handed-over"
-branch: "integration/rivendell-finish-1227@af5d8bb0da"
-worktree: "mume3d-rivendell-finish-1227"
-stage_note: "Included in nb3. Pending combined package checks and visual inspection. Staggered descents joined, 31 town and hill tests passed. See storage/topics/feat-633/rivendell-finish-1227/verification.md."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227@af5d8bb0da", "started": "2026-12-27T08:19:25Z"}
 ---
 
 # FIX.1991 — Rivendell shows floating upper boxes and a neighbouring instance on the pine approach

@@ -5,17 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "5706:270 without spikes after the bake"}
 topic_plan: "self"
 fast_check: "test_water_bake.py"
 deep_check: "test_edges_sides.py"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0"
-worktree: "mume3d-bf-1776"
-stage_note: "Joint branch 1225k with main (nr1614) merged in, needs a bake; smokes on the merge still to run (rented machine lacks the new props pack)."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0", "started": "2026-12-26T16:53:23Z"}
 ---
 
 # FIX.1770 — Forest under the Ridge 5706 looking west: two tall boulders stand in the cave mouth and a sharp pyramid of ground stands beside it

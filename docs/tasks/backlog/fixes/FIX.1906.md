@@ -5,18 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the whole-map count of walls starting above both floors is 0 or named"}
 topic_plan: "self"
 fast_check: "test_side_frames.py"
 deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "5d3516c66050", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "bake (7s and what follows); then only the 14 named keys changed, floating starts 0; pictures of 102807 102808, 18808 west, 22040 west and north, 105225 south", "source": "storage/topics/bugfixing-1224b/review-independent-1906.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0"
-worktree: "mume3d-bf-1784"
-stage_note: "Joint branch 1225k with main (nr1614) merged in, needs a bake; smokes on the merge still to run (rented machine lacks the new props pack)."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0", "started": "2026-12-26T16:53:47Z"}
 ---
 
 # FIX.1906 — A wall between two ground rooms hangs in the air where another room stands above one of them (102808 south, 8 walls, most in Angmar)

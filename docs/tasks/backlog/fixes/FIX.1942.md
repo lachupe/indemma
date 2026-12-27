@@ -6,7 +6,7 @@ priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Online game performance"
+owner: "unassigned"
 worker_size: "small"
 verification: {"live": "Walking the Blue Mountains halls online with people about, no step freezes"}
 topic_plan: "self"
@@ -14,11 +14,6 @@ fast_check: "crowd_smoke"
 deep_check: "long_frames_probe --live --crowd=4 through the halls"
 review: {"reviewer": "indemma-fixer review aafd8a31", "model": "sonnet-5.5", "day": "2026-12-26", "sha": "3871dfdc1d65", "verdict": "land", "check": ["crowd_smoke"], "remaining": "Live walk in the Blue Mountains halls online; the full 50-size search still runs where a floor truly cannot hold its people", "source": "<storage>/perf/online-bm-1226/review-fix-1942.md", "topic": {}, "recorded_by": "870c8649-0c73-5a63-b5e2-79e2cf91247b"}
 implementers: ["870c8649-0c73-5a63-b5e2-79e2cf91247b", "Online game performance", "Online game performance session"]
-stage: "handed-over"
-branch: "fix/step-crowd-layout-1226@3871dfdc1d"
-worktree: "mume3d-step-crowd-1226"
-stage_note: "Reviewed (land), landing gate passed on the tip, no bake; live walk in the halls still due"
-assignment: {"session": "870c8649-0c73-5a63-b5e2-79e2cf91247b", "name": "Online game performance", "machine": "archalpha", "worktree": "mume3d-step-crowd-1226", "branch": "fix/step-crowd-layout-1226@3871dfdc1d", "started": "2026-12-26T19:48:05Z"}
 ---
 
 # FIX.1942 — Every step into a room with people in it freezes the game 1-3 s in the Blue Mountains halls: the crowd is laid out on the last room's floor first

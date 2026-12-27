@@ -5,17 +5,12 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake improvements"
+owner: "unassigned"
 verification: {"measurement": "Step 7k's wall and CPU time before and after with an equal cave_shell.bin"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell_blocks.py"
 deep_check: "Every task of Moria and Goblin-town replayed old against new"
 implementers: ["Bake improvements", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/bake-227-1227@7e14542b9d"
-worktree: "mume3d-bake-226"
-stage_note: "Lands inside BAKE.227's branch. Every task of Goblin-town and Moria equal, old against new. Open: step 7k's time in the bake that carries it."
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake improvements", "machine": "archalpha", "worktree": "mume3d-bake-226", "branch": "perf/bake-227-1227@7e14542b9d", "started": "2026-12-27T02:57:11Z"}
 ---
 
 # BAKE.226 — Step 7k works the cave roof's limit out again for every loft and walks every built room in Python

@@ -5,17 +5,13 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Vegetation"
+owner: "unassigned"
 verification: {"scenario": "On the light tree kit every tree with own levels is drawn from its own middle level at its placed height, and a piece without levels keeps its stand-in"}
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "tree_kit_switch_smoke"
 review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "83402dabdf", "verdict": "land", "check": ["far_levels_smoke"], "source": "storage/topics/vegetation-1221/review-merge-trees.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9"}
 implementers: ["75206043-e4f5-53a8-be5c-65f53e58dfd9", "Laptop trees", "Vegetation"]
-stage: "handed-over"
-branch: "fix/1500-bush-switch-1222"
-worktree: "mume3d-laptoptrees"
-assignment: {"session": "75206043-e4f5-53a8-be5c-65f53e58dfd9", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-laptoptrees", "branch": "fix/1500-bush-switch-1222", "started": "2026-12-24T18:11:27Z"}
 ---
 
 # FEAT.728 — Laptop setting: trees start at their own middle level instead of the simple stand-in trees

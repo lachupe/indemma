@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 requests: ["673792d82288292ecf49328dd7b865e8"]
 verification: {"scenario": "The facade at 104477 looks the same near and far"}
 topic_plan: "self"
@@ -13,11 +13,6 @@ fast_check: "far_levels_smoke"
 deep_check: "pictures near and far"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "eba62df529aa", "verdict": "land", "check": ["far_levels_smoke"], "remaining": "picture after the landing", "source": "storage/topics/bugfixing-1224b/review-independent-50.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/far-models-1227b@5f5ed88d9385e1ca01dc3df5a0ef9cb5f96485a4"
-worktree: "mume3d-bf-1770"
-stage_note: "Queued at Orga Small, gate passed."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/far-models-1227b@5f5ed88d9385e1ca01dc3df5a0ef9cb5f96485a4", "started": "2026-12-27T08:23:28Z"}
 ---
 
 # FIX.1987 — Forlond wall textures break at distance on Lhun Street
