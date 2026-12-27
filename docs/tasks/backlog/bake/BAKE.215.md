@@ -84,3 +84,7 @@ Study only. Next measure the parent transfer and dependency tracking on the pack
 ## Implementation and live window replay, 2026-12-26
 
 At d175ab38db, 171 combined and 105 final focused tests passed. Arch build345/live215-final.log under storage/topics/performance-laptop-1226 shows exact first trial and final stored bytes and reads for two fresh map windows, and matching final code sets with and without reuse. Final solve CPU fresh to reused 0.556 to 0.109 s for 1,0 and 34.965 to 7.993 s for 2,-2. An earlier run was 24.849 to 5.235 s for the large window. Arch was busy. Transferred snapshots measured 162254 and 2171665 bytes. This excludes real worker scheduling. A diagnostic that pickled the entire input changed story ordering on both baseline and branch, so the accepted probe uses live prepared inputs. Guard added for changing source and for closing the record on worker failure. Full comparison of step 5h remains with the package.
+
+## Note 2026-12-27
+
+The live bake solved 11 initial heights and reused 22 (three passes: 11 computed and 0 reused, then twice 0 computed and 11 reused), where 33 were solved before: the acceptance count is met. Step 5h took 137.4 s against 144.4 s the night before, so the gain in wall time is small. Source: <storage>/packages/nb2-1226 (tonight's bake, landed afe17b05de) against <storage>/packages/nb2256 (the bake of 2026-12-26), same machine. Not a controlled comparison: other changes landed in between and the inputs differ. Still open: identical ground bytes and peak memory not compared on this package.
