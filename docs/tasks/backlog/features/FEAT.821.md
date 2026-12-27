@@ -38,3 +38,13 @@ MUME news 2693 allows up to four instant commands ahead of any command in a hear
 ## Handoff / resume
 
 Source comparison and refinement, 2026-12-27.
+
+## Evidence from refinement, 2026-12-27
+
+User “send 10 commands, send one requesting marker, send more commands. As soon as marker returned you know your previous command was executed.”
+
+The prefix is what crossed the core's send boundary before the marker. In ADR 0520's CommandList use send order, not button order. Exclude dropped, cancelled and still-held entries. Mark an unresolved earlier entry as passed with result unknown. Keep costly actions unclear without their own confirmation and never repeat them. A read outside the batch cannot establish a mid-batch boundary because quiet reads wait for idle. Use a distinct core checkpoint if approved. Reuse an existing marked read opportunistically for a trailing boundary. No synthetic command per item.
+
+MUME news 2693 lists info, change, stat, sneak, alias and label as instant. A simulation of its four-instant prefix plus one command rule matches the five ordinary burst examples in WebCockpit stage 77. With 0–3 preceding instant commands a marker leaves the next ordinary action in pulse one. With four it moves the next action to pulse two. This is a modeled counterexample, not a live benchmark. Mood bonuses can lag. Waits, clear, edits and loss of connection invalidate inference. Our core asks for pretype on. WebCockpit saw one prompt for a five-command pulse. Compare with our setting before mapping prompts to sends.
+
+[Prompt options](https://mume.org/help/prompt) and [combat data](https://github.com/Khazdul/webcockpit/blob/4032ca4e1eb74214618bce5b43ce81633968a09a/docs/decisions/0166-character-card-poll-and-clicks.md#L1550). No combat exception approved.

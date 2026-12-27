@@ -39,3 +39,7 @@ WebCockpit stage 77 measured wrapping at 97 columns despite accepting width 500.
 ## Handoff / resume
 
 Source comparison and refinement, 2026-12-27.
+
+## Evidence from refinement, 2026-12-27
+
+[MUME width help](https://mume.org/help/change_width) distinguishes fixed width, terminal and a ceiling. One column is reserved. The documented syntax gives no numeric maximum. No width setting is changed. [MUME info format](https://mume.org/help/info_format) confirms %c is a citizen list, %K war fame and %P hours played. These are separate from welcome prose and session duration.

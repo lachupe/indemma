@@ -38,3 +38,7 @@ The current tree includes attributes, text, children and categories. Description
 ## Handoff / resume
 
 Source comparison and refinement, 2026-12-27.
+
+## Evidence from refinement, 2026-12-27
+
+Probe into the shared core based on b38058c. All 39 known names plus an unknown name passed tracker to serializer with a nested unknown child, attribute and repeated words. Feeding split bytes through MumeCore produced 39 of 40. Closing xml cleared the tree before take(). A watched object produced Terminal.Output and Log.Line only. Preserve the remote scope, including for old clients. Byte origins identify the chunk, not which repeated word was tagged.
