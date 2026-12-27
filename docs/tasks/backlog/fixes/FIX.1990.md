@@ -105,7 +105,8 @@ ffba2092f042eb607751c985b801a8b6 · <keep>/finds/request-pictures/ffba2092f042eb
 
 ## Acceptance
 
-Check both directions at 114373. Move the walking point south toward the direct line while keeping it on walkable ground. Also check Rivendell and Moria north–south stretches by entering from opposite ends. Prefer compact rooms with connector roads. Retained long rooms should converge on the same safe standing area along their long axis. Preserve separate door crossings and avoid forcing everyone to the geometric centre.
+- Verify the direct line both ways and compare the final position after opposite entries.
+- Check both directions at 114373. Move the walking point south toward the direct line while keeping it on walkable ground. Also check Rivendell and Moria north–south stretches by entering from opposite ends. Prefer compact rooms with connector roads. Retained long rooms should converge on the same safe standing area along their long axis. Preserve separate door crossings and avoid forcing everyone to the geometric centre.
 
 User in chat, 27 December 2026
 

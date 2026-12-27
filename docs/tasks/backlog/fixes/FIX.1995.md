@@ -19,7 +19,8 @@ User, 27 December 2026: “The bridge is also missing? Current one is plain ston
 
 ## Acceptance
 
-A single pale arch spans the Bruinen, without a rail or kerb. Preserve the walking line and clearance.
+- Check the walking surface against the visual arch at both banks and the crown.
+- A single pale arch spans the Bruinen, without a rail or kerb. Preserve the walking line and clearance.
 
 ## Validation
 

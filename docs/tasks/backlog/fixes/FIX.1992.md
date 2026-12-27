@@ -105,7 +105,8 @@ Rivendell northern entrance has an opening in the building shell.
 
 ## Acceptance
 
-Inspect 105225 on approach and return. Close the unintended hole while preserving the south entrance and the stair. Check FIX.1729 separately.
+- Look back through the same opening from 105227 and compare both the inner and outer faces.
+- Inspect 105225 on approach and return. Close the unintended hole while preserving the south entrance and the stair. Check FIX.1729 separately.
 
 MAPEDIT.1570 covers the main house entrance shown from the same room.
 

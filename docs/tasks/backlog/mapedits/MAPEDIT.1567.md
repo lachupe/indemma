@@ -116,7 +116,9 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Descending via 7994, see rooted oak and beech on a continuous southern slope, opening onto the lower paths near 7998. Show the green valley and house on the opposite bank.
+- Compare the current descent with the proposed one-cell southward stagger. Verify each exit and landing in both directions. Keep a proposed move separate from vegetation until the footprint is checked.
+- Check from the bridge back toward the south and from the ridge toward the northern pines. Keep the river, path openings and house visible. Verify the instance separately from FEAT.733.
 
 ## Processing and acceptance
 

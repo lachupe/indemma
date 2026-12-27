@@ -848,3 +848,27 @@ Player should see all seven towns at both scales, with doors and upper walls int
 ## Seven settlements and both Havens, Dec 26
 
 nb1226 landed b067bc51a2. Exact matched capture deferred until release publication per f68e2316bcc4. Follow-up integration/seven-towns-1226 includes Bree, Fornost, Tharbad, both Havens, Lórien, Rivendell and Ingrove full models and miniatures. 776/777 passed on e15294b6ea with the prior world still drawing four Stoor houses the old way. New plans checked but still need next bake. Bruinen stone mass and 12 carved statues, new civic interiors, Fornost gateway, Lórien tree and thrones, Tharbad dry landing, new Havens boats. Verification and review continue.
+
+## Rivendell first · 27 December 2026
+
+The user in chat on 27 December 2026
+
+> I was not convinced with some moves and placement. I think my main concern was - it was not clear, what is the main house, what is above courtyard, which lanes lead where.
+>
+> Also not satisfied with south valley, lack of terrain north, lack of actually some better terrain around in general.
+> This is a very green place, isn't it?
+>
+> So, continue, please. and focus on finishing the cities. Finishing properly, with proper terrain, proper research and layout. proper inner and outer walls design.
+> Bree looks nice, rivendell looks like still semi-broken old kit
+>
+> Many, many people will use rivendell as their first glance.
+> So really try to polish it
+
+### Topic acceptance
+
+Prioritise the walk through Rivendell over further card work. Keep the approved Bree standard for the other six towns and use their own materials, routes and landscape. No town is finished on a miniature or an asset count.
+
+- From the moors and the full-size descent see a sheltered green bowl, the Bruinen crossing and one dominant house on the north bank. The outside worker owns FEAT.733. Compare inside on MAPEDIT.1566–1568. Preserve distant sightlines through oak and beech, pines and stepped vines.
+- From the crossing see the fork and the painted arch with its silver plaque to the east. Take the other trails into woods. Check FIX.1995 on both banks.
+- At 8037 take east into the covered court and open fountain square, then return and go up at the same entrance to 8050. Read the upper house as one connected gallery. Follow the portraits east to the guilds. Check views back down and over the river. Keep the fountain open. Verify the actual stacked plan against MAPEDIT.1571 before changing positions.
+- Walk both ways through 114373, the northern path and the garden approach. Compare FIX.1990–1992 and MAPEDIT.1569–1570. Check the outside and inside of each opening for missing panels, old fallback surfaces, floating upper rooms, obscured doors and overlap. Preserve walkable lanes. Use the same camera and light before and after the bake. Record the build and each remaining gap.
