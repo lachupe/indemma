@@ -13,7 +13,8 @@ rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one
   which edges   decide(): every face of the edge stands on the world's land and has kit facts, and one of them is a cave's or a building's
                 (`lay`); a stone side between rooms of the open land is the bake's low field wall, never the room-high kit wall (the user,
                 2026-11-08, Q2: `field`, side_compose lays a drystone wall), also where a room MMapper calls INDOORS is under the open sky (a
-                deathtrap's fall: KitFace's `built` honours outdoors(), S4 B5) unless it stands over another room (a tower's top: grounded()); a face with none while the other has some (a small room, a room up
+                deathtrap's fall: KitFace's `built` honours outdoors(), S4 B5) unless it stands over another room (a tower's top: grounded()); a face
+                with none while the other has some (a small room, a room up
                 a tree) leaves the edge to the room's builders (`client`: no piece, no record, `kit_client`). On the world's land and its storeys
                 (`open_world`) only a building model's inside keeps its kit walls (model_inside(), FEAT.271 step 5): every other side is the land's
   heights       each segment stands on the lowest ground under it on either side of the line (RoomGroundFrame.lowest_ground()'s rule); over a
@@ -1268,7 +1269,9 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         parts = tiers(lows, min(POST_TOP * s, height), built, False, slab)
         for foot, tall, lifted in parts:
             p = piece(P, g, mesh_name(file), "kit_post", u, 0.0, width, tall, 0.0, look_of(rec["faces"]["a"]["look"]), 2, foot, lifted, s)
-            p.x, p.y, p.held_up = x, y, slab and lifted and len(parts) > 1
+            p.x, p.y, p.held_up = x, y, lifted and len(parts) > 1
+            if not lifted and foot > parts[0][0]:
+                p.held_up, p.lift = STACKED, 0.01
             posts.append(p)
         if in_ways(P, g, posts, stands, index):
             counts["kit_posts_left_for_ways"] += 1
