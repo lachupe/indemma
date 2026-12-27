@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the dry run and the test hold the acceptance lines"}
+topic_plan: "self"
+fast_check: "tests/test_side_compose.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2057 — Side words: a sentence about elsewhere hides the room's own railing (115013), and six wordings about far things still choose an edge
