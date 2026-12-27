@@ -194,6 +194,13 @@ class Blocks(unittest.TestCase):
             expected = np.unique(rows, axis=0, return_index=True, return_inverse=True, return_counts=True)
             for got, want in zip(distinct.distinct(rows), expected, strict=True):
                 self.assertEqual((got.dtype, got.tobytes()), (want.dtype, want.tobytes()), (count, width, low, high))
+        least, most = np.iinfo(np.int64).min, np.iinfo(np.int64).max
+        tables = [np.array([[-2 ** 31, 0], [2 ** 31 - 1, 0], [-1, 1], [-2 ** 31, 0]], np.int32), np.array([[least, 1], [most, 0], [0, 1], [least, 1]]),
+                  np.array([[0, 0], [2 ** 33, 2 ** 31], [2 ** 32, 0], [0, 1], [2 ** 33 - 1, 2 ** 31]]), np.array([[0, 0], [2 ** 32, 2 ** 32], [2 ** 32 - 1, 1]])]
+        for rows in tables:
+            expected = np.unique(rows, axis=0, return_index=True, return_inverse=True, return_counts=True)
+            for got, want in zip(distinct.distinct(rows), expected, strict=True):
+                self.assertEqual((got.dtype, got.tobytes()), (want.dtype, want.tobytes()), rows.tolist())
 
     def test_a_sum_over_the_rooms_runs_in_their_order(self):
         X, Y = points()
