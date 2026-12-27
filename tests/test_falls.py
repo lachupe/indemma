@@ -60,11 +60,12 @@ class Falls(unittest.TestCase):
         for name, description, fall, undrawn in rows:
             self.assertEqual((death_kind.is_fall(name, description), death_kind.undrawn(True, name, description)), (fall, undrawn), name)
 
-    def test_a_drawn_deathtrap_is_no_drop_and_still_no_walk(self):
+    def test_a_drawn_deathtrap_is_no_drop_and_its_side_is_open(self):
         mm = {1: {"exs": {"n": [9]}, "xf": {"n": set()}, "load": [], "name": "A Path", "desc": ""},
               9: {"exs": {}, "xf": {}, "load": ["DEATHTRAP"], "name": "Deadly Mud", "desc": "The mud drags you downwards."}}
         self.assertEqual(side_facts.death_facts(mm[1], mm), {})
-        self.assertEqual(side_facts.death_sides(mm[1], mm), {"n"})
+        self.assertEqual(side_facts.death_sides(mm[1], mm), set())
+        self.assertEqual(side_facts.walked_sides(mm[1], mm), {"n"})
 
     def test_walk_kind(self):
         trap = lambda t: t == "9"
