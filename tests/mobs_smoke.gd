@@ -36,7 +36,53 @@ func write(path: String, data: Dictionary) -> void:
 	handle.store_string(JsonFile.text(data))
 	handle.close()
 
+func repeated_sightings() -> void:
+	var db := MobDatabase.new()
+	db.persist = false
+	var data: Dictionary = imported_file()
+	data["mobs"]["line:a willow sways gently here"]["sources"]["mobs.yml"][0]["description"] = "Long branches."
+	db.take_in(data)
+	var changes: Array[String] = []
+	db.changed.connect(func(key: String) -> void: changes.append(key))
+	db.room = "mume:123"
+	var mob: Dictionary = {"name": "a willow", "type": "npc", "desc": "A willow sways gently here.", "labels": ["w"]}
+	db.record_seen(7, mob)
+	var original: Dictionary = db.seen_of("willow")
+	var saved: Dictionary = db.own_entry("willow")
+	check(db.described("willow") and not db.described("unknown") and not db.described("dark wraith"), "only the imported line has a description")
+	db.record_seen(8, mob)
+	db.record_update(8, mob, PackedStringArray(["labels"]))
+	check(changes == ["willow"] and is_same(original, db.seen_of("willow")), "an unchanged sighting retains its record and emits nothing")
+	db.room = "mume:124"
+	db.record_seen(8, mob)
+	mob["name"] = "a crooked willow"
+	db.record_update(8, mob, PackedStringArray(["name"]))
+	check(changes == ["willow", "willow", "willow"] and db.described("crooked willow"), "a room and alias change both notify and still resolve the imported line")
+	check(original["rooms"] == ["mume:123"] and saved["sources"]["seen"][0]["names"] == ["a willow"], "earlier save data stays isolated")
+	check(db.seen_of("willow")["rooms"] == ["mume:123", "mume:124"], "both sightings stay in order")
+	db.mobs["willow"]["examined"] = {"description": ""}
+	check(db.described("willow"), "local examination counts even with an empty description")
+	var current: Dictionary = db.seen_of("willow")
+	var copy := current.duplicate(true)
+	var started: int = Time.get_ticks_usec()
+	var matches: int = 0
+	for iteration: int in 200:
+		var encoded: String = JSON.stringify(current)
+		JsonFile.parse_quiet(encoded)
+		if JSON.stringify(copy) == encoded and JSON.stringify(copy) == encoded:
+			matches += 1
+	var encoded_us: int = Time.get_ticks_usec() - started
+	started = Time.get_ticks_usec()
+	for iteration: int in 200:
+		if current == copy:
+			matches += 1
+	var compared_us: int = Time.get_ticks_usec() - started
+	check(matches == 400, "serialized and direct comparisons agree on repeated sightings")
+	print("200 sighting comparisons: JSON %d us, direct %d us" % [encoded_us, compared_us])
+	db.free()
+
 func run() -> void:
+	repeated_sightings()
 	var path: String = "user://mobs_smoke_%d.json" % OS.get_process_id()
 	write(path, imported_file())
 	var link := OfflineLink.new()

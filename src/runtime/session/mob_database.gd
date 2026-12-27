@@ -596,17 +596,20 @@ func entry(key: String) -> Dictionary:
 		view["model"] = own["model"]
 	return view
 
-## Whether any source holds a description of the creature `key`: this client's examine, or an imported one (MumeDB's,
-## an examine filed from another machine). A creature with none is still to be examined (FEAT.125's mark).
 func described(key: String) -> bool:
-	var view: Dictionary = entry(key)
-	if view.has("description"):
+	var filed: String = primary(key)
+	if filed.is_empty():
+		return false
+	var own: Dictionary = mobs.get(filed, {})
+	var examined: Dictionary = own.get("examined", {})
+	if examined.has("description"):
 		return true
-	var sources: Dictionary = view.get("sources", {})
-	for facts: Variant in sources.values():
-		for fact: Variant in facts if facts is Array else []:
-			if fact is Dictionary and not str((fact as Dictionary).get("description", "")).is_empty():
-				return true
+	for part: Dictionary in written_about(filed):
+		var sources: Dictionary = part.get("sources", {})
+		for facts: Variant in sources.values():
+			for fact: Variant in facts if facts is Array else []:
+				if fact is Dictionary and not str((fact as Dictionary).get("description", "")).is_empty():
+					return true
 	return false
 
 ## What the importer has about a creature: its own entry, and any line it could not name that
@@ -693,8 +696,8 @@ func record_seen(id: int, mob: Dictionary) -> void:
 		return
 	var filed: String = filed_under(key)
 	_by_id[id] = filed
-	var seen: Dictionary = seen_of(filed).duplicate(true)
-	var before: String = JSON.stringify(seen)
+	var before: Dictionary = seen_of(filed)
+	var seen: Dictionary = before.duplicate(true)
 	JsonStore.remember(seen, "names", shown, NAME_LIMIT)
 	if not seen.has("first_seen"):
 		seen["first_seen"] = JsonStore.today()
@@ -712,31 +715,29 @@ func record_update(id: int, mob: Dictionary, fields: PackedStringArray) -> void:
 	if filed.is_empty():
 		record_seen(id, mob)
 		return
-	var seen: Dictionary = seen_of(filed).duplicate(true)
-	var before: String = JSON.stringify(seen)
+	var before: Dictionary = seen_of(filed)
+	var seen: Dictionary = before.duplicate(true)
 	if "name" in fields:
 		JsonStore.remember(seen, "names", str(mob.get("name", "")).strip_edges(), NAME_LIMIT)
 	absorb_fields(seen, mob)
 	store_seen(filed, seen, before)
 
-func store_seen(key: String, seen: Dictionary, before: String) -> void:
-	var was: Variant = JsonFile.parse_quiet(before)
-	if JSON.stringify(seen) != before:
-		if not mobs.has(key) or not was is Dictionary or (was as Dictionary).is_empty():
-			if not key in _new_keys:
-				_new_keys.append(key)
-		else:
-			var old: Dictionary = was
-			for field: String in ["names", "rooms", "room", "labels", "flags"]:
-				var grew: int = (seen.get(field, []) as Array).size() - (old.get(field, []) as Array).size()
-				if grew > 0:
-					note_update(key, ("%d %s" % [grew, field]) if field == "rooms" else field)
+func store_seen(key: String, seen: Dictionary, before: Dictionary) -> void:
+	if seen == before:
+		return
+	if before.is_empty():
+		if not key in _new_keys:
+			_new_keys.append(key)
+	else:
+		for field: String in ["names", "rooms", "room", "labels", "flags"]:
+			var grew: int = (seen.get(field, []) as Array).size() - (before.get(field, []) as Array).size()
+			if grew > 0:
+				note_update(key, ("%d %s" % [grew, field]) if field == "rooms" else field)
 	var own: Dictionary = mobs.get(key, {})
 	own["seen"] = seen
 	mobs[key] = own
 	index_seen(key)
-	if JSON.stringify(seen) != before:
-		touch(key)
+	touch(key)
 
 func absorb_fields(seen: Dictionary, mob: Dictionary) -> void:
 	var line: String = str(mob.get("desc", "")).strip_edges()
