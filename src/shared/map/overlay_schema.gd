@@ -1087,6 +1087,7 @@ const EXACT_HAND_COMMON: Array[String] = ["prop", "pieces", "anchor", "facing", 
 const EXACT_HAND_ANCHORS: Dictionary = {"wall": ["side", "along", "off", "up"], "floor": ["at"], "ceiling": ["at", "drop"]}
 const EXACT_HAND_SIDES: Array[String] = ["north", "east", "south", "west"]
 const EXACT_HAND_TALLEST: float = 40.0
+const EXACT_HAND_STATES: Array[String] = ["whole", "worn", "ruined", "broken", "out", "empty"]
 const IN_PLACE_ICONS: Array[String] = ["house", "hut", "tower", "chapel"]
 
 static func exact_hand_error(line: Dictionary) -> String:
@@ -1102,8 +1103,10 @@ static func exact_hand_error(line: Dictionary) -> String:
 		if not line.has(key):
 			return "missing `%s`" % key
 	for key: Variant in line:
-		if not str(key) in wanted:
+		if not str(key) in wanted and str(key) != "state":
 			return "`%s` is not a field of a %s line" % [key, anchor]
+	if line.has("state") and not line["state"] in EXACT_HAND_STATES:
+		return "`state` is one of %s" % [EXACT_HAND_STATES]
 	if not line["prop"] is String or not PropNames.has_kind(PropNames.kind_of(line["prop"])):
 		return "`prop` names no known kind"
 	var pieces: Variant = line["pieces"]

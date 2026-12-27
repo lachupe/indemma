@@ -6,7 +6,7 @@ fields (<storage>/advice-2026-12-01-props/EXACT-HAND-LINE.md, the Blue Mountains
   wall:  {"prop", "pieces", "anchor": "wall", "side", "along", "off", "up", "facing", "height", "tint", "evidence"}
   floor: {"prop", "pieces", "anchor": "floor", "at": [east, north], "facing", "height", "tint", "evidence"}
 
-`pieces` is always a list of catalogue keys in laying order. A copy is on a wall where it hangs or stands within WALL_REACH of its
+Either may carry `state`, a read row's own (`out`: a fire the room's words call cold). `pieces` is always a list of catalogue keys in laying order. A copy is on a wall where it hangs or stands within WALL_REACH of its
 side line, `off` measured from that line (the resolver adds nothing); anything else stands on the floor at `at`. A wall line's `facing` is turned from the wall (0 into the room), a floor line's is the room's bearing (0 north, clockwise).
 A line the game drew nowhere goes to the curator list with its reason, never to a line. The tool only PROPOSES: it writes a
 candidate file and a summary, and changes no overlay (the user's step 3 plan: the freeze is checked before it is applied).
