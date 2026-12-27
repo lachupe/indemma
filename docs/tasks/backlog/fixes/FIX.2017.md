@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+Picture of main c7a5ea6b09: storage/topics/bugfixing-1224b/seen-main-c7a5/t1814-98918-0.png (brightened in zoom.png): the ground climbs across the round door from the right foot to over a third of its height on the left. The front is known to the layout since FIX.1814; the ground before it is not level. Count the fronts whose ground covers the door's foot.
