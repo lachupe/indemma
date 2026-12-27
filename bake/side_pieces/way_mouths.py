@@ -20,8 +20,8 @@ SILL = 0.3
 def cut(pieces, world, base, frame_rooms, edges_of):
     """Cuts the mouths out of `pieces` {key: [Piece]} of this storey's walls; every room of the frame may be the way's own or its far one.
     Returns {key: the keys of the ways under it} of the sides it cut."""
-    from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_frames as sf
+    from bake.side_pieces import side_pieces as sp
     faces = defaultdict(list)
     for over, room in sf.storey_rooms(base, frame_rooms, sorted(world["rooms"])).items():
         for side in pw.SIDES:
