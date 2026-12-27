@@ -1485,7 +1485,7 @@ static func left_out(plan: Dictionary) -> Array[Rect2]:
 	var row: float = Grid.SIZE / PLANKS
 	var variant: int = int(plan["variant"]) % BUILT_VARIANTS
 	var seed: int = variant * 7001 + 29
-	match str(plan.get("roof", "")):
+	match str(plan.get("roof", "")) if str(plan["kind"]) == TIMBER else "":
 		HALF:
 			for p: int in range(PLANKS):
 				var broken: float = lattice(seed, p / 4, 0) * 1.1 + lattice(seed, p, 1) * 0.5
