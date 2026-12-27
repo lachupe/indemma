@@ -5871,26 +5871,30 @@
   },
   "mm:18858": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) oak timbers and granite: \"Massive oak timbers frame the\"; floor flagstones (building) as Master Bedroom, 1 step away, ground stone: \"on the stone floor\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (desc) \"granite walls\"; floor flagstones (building) as Master Bedroom, 1 step away, ground stone: \"on the stone floor\"; roof timber (desc, its own words)",
+    "family": "worked",
     "floor": "flagstones",
     "how": {
      "floor": "building",
      "roof": "desc",
-     "walls": "stated"
+     "walls": "desc"
     },
     "roof": "timber",
-    "walls": "timber"
+    "tone": "grey",
+    "walls": "dressed_stone"
    }
   },
   "mm:18859": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (building) as A Hunting Lodge, 1 step away, oak timbers and granite: \"Massive oak timbers frame the\"; floor flagstones (building) as Master Bedroom, 2 steps away, ground stone: \"on the stone floor\"",
+    "evidence": "reading (Y.21): walls dressed_stone (building) as A Hunting Lodge, 1 step away, \"granite walls\"; floor flagstones (building) as Master Bedroom, 2 steps away, ground stone: \"on the stone floor\"",
+    "family": "worked",
     "floor": "flagstones",
     "how": {
      "floor": "building",
      "walls": "building"
     },
-    "walls": "timber"
+    "tone": "grey",
+    "walls": "dressed_stone"
    }
   },
   "mm:18860": {
@@ -24086,17 +24090,17 @@
   },
   "mume:11865611": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) timber and packed earth: \"hard-packed dirt.\"; floor planks (stated) ground boards: \"ceiling and floor are of thick\"; ruined (stated) \"state of decay, piles of dirt\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls earth (desc) \"walls are of hard-packed dirt\"; floor planks (stated) ground boards: \"ceiling and floor are of thick\"; ruined (stated) \"state of decay, piles of dirt\"; roof timber (desc, its own words)",
     "floor": "planks",
     "how": {
      "floor": "stated",
      "roof": "desc",
      "state": "stated",
-     "walls": "stated"
+     "walls": "desc"
     },
     "roof": "timber",
     "state": "ruined",
-    "walls": "timber"
+    "walls": "earth"
    }
   },
   "mume:11867031": {
@@ -81906,15 +81910,14 @@
   },
   "mume:3821180": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) planks with jars: \"Wooden planks, filled with\"; floor planks (implied) a timber building (walls timber (stated) planks with jars: \"Wooden planks, filled with\"); roof timber (desc, its own words)",
-    "floor": "planks",
+    "evidence": "reading (Y.21): walls dressed_stone (desc) \"stone walls\"; roof timber (desc, its own words)",
+    "family": "worked",
     "how": {
-     "floor": "implied",
      "roof": "desc",
-     "walls": "stated"
+     "walls": "desc"
     },
     "roof": "timber",
-    "walls": "timber"
+    "walls": "dressed_stone"
    }
   },
   "mume:382232": {
@@ -91527,14 +91530,15 @@
   },
   "mume:4956618": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (stated) stone and timber: \"finely cut wooden planks painted brightly\"; roof timber (desc, its own words)",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls timber (desc) \"walls are made from finely cut wooden\"; floor planks (implied) a timber building (walls timber (desc) \"walls are made from finely cut wooden\"); roof timber (desc, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "desc",
-     "walls": "stated"
+     "walls": "desc"
     },
     "roof": "timber",
-    "walls": "dressed_stone"
+    "walls": "timber"
    }
   },
   "mume:49567": {

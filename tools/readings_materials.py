@@ -78,6 +78,7 @@ FLOORS = ('flagstones', 'cobbles', 'tiles', 'marble', 'planks', 'earth', 'rushes
           'broken')
 STONE_WALLS = {'dressed_stone': 'worked', 'rough_stone': 'worked', 'hewn_rock': 'worked', 'living_rock': 'natural',
                'marble': 'worked', 'brick': 'worked'}
+MATERIAL_OF_WALLS = {'timber': 'wood', 'earth': 'earth', **{kind: 'stone' for kind in STONE_WALLS if kind != 'brick'}}
 CULTURES = ('dwarven', 'numenorean', 'elven', 'silvan', 'mannish', 'dunlending', 'hobbit', 'orcish', 'trollish')
 STATES = ('ruined', 'forgotten', 'abandoned', 'neglected', 'worn', 'defiled')
 QUOTED = ('stated', 'implied')
@@ -392,6 +393,15 @@ def names_a_floor(context):
     return bool(FLOORISH_RX.search(context)) and not re.search(r'\bwalls?\b', context)
 
 
+def walls_named(room):
+    """(kind material, match) where an indoor room's words name its walls as one of timber, earth or stone, else None."""
+    if room['terrain'] != 'INDOORS':
+        return None
+    hits = [(material, word_lists.walls_said(material, room['desc'])) for material in ('wood', 'earth', 'stone')]
+    named = [(material, m) for material, m in hits if m]
+    return named[0] if len(named) == 1 else None
+
+
 def walls_of(room, reading, count):
     """(kind, basis, evidence, tone) of the room's walls from its reading and words, or None."""
     walled, cave = has_walls(room, reading), in_cave(room, reading)
@@ -428,6 +438,7 @@ def walls_of(room, reading, count):
                 found.append((kind, 'desc', '"%s"' % phrase.strip(), tone_of(phrase)))
                 break
     found.sort(key=lambda f: ORDER.get(f[1], 6))
+    named = walls_named(room)
     cave_said = natural_cave(room, reading)
     tent = walled and not cave and in_a_tent([(room['name'], room['desc'])])
     for kind, basis, evidence, tone in found:
@@ -444,6 +455,11 @@ def walls_of(room, reading, count):
             # smooth, polished or dug walls of a natural cave whose words name no hand that cut them: its own rock (FIX.482)
             count['walls: hewn rock of a natural cave the map calls INDOORS, no word of cutting: living rock'] += 1
             kind = 'living_rock'
+        quote = evidence.partition('"')[2].lower()
+        if named and MATERIAL_OF_WALLS.get(kind, named[0]) != named[0] and not re.search(r'\bwalls?\b', quote):
+            phrase = named[1].group(0).lower()
+            count['walls: the words name the walls another material than the reading'] += 1
+            return ('timber' if named[0] == 'wood' else wall_kind(phrase, cave, '', under)), 'desc', '"%s"' % phrase, tone_of(phrase)
         return kind, basis, evidence, tone
     # A natural cave the map calls INDOORS whose words name no walls of their own: the living rock (natural_cave(), FIX.482).
     if cave_said:
