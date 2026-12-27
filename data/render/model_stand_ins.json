@@ -1546,6 +1546,7 @@
     "res://assets/props/meshy-orcish/Fur_Heap.glb": ["block",[-0.4759,0.0,-0.5],[0.9518,0.4813,1.0],"fe517ce1638c7e82"],
     "res://assets/props/meshy-orcish/Hide_Partition.glb": ["block",[-0.48,0.0,-0.1558],[0.96,0.5752,0.3115],"29983eb02da0a017"],
     "res://assets/props/meshy-orcish/Junk_Heap_Loot.glb": ["block",[-0.5,0.0,-0.4227],[1.0,0.5066,0.8454],"eb5e93a50b77adf0"],
+    "res://assets/props/meshy-orcish/Palisade_Run_Orc.glb": ["fence",[-2.0031,0.0,-0.2199],[4.0061,2.4,0.4399],"133557c0b2510ad3"],
     "res://assets/props/meshy-orcish/Pallet_Furs.glb": ["block",[-0.363,0.0,-0.5],[0.726,0.4248,1.0],"84c9154072a4634a"],
     "res://assets/props/meshy-orcish/Shop_Counter.glb": ["house",[-0.4785,0.0,-0.1787],[0.957,0.459,0.3574],"61c535919f698e2a"],
     "res://assets/props/meshy-orcish/Skull_Arch.glb": ["house",[-0.5005,0.0,-0.1661],[1.0005,0.9875,0.3322],"fa0809ca71e60da5"],

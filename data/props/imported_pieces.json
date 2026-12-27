@@ -2917,6 +2917,16 @@
 			"item": 27,
 			"what": "an orcish torture rack: a low plank bed with rollers and straps, a crank wheel at one end (the file front); the long side runs in depth"
 		},
+		"orc_palisade_run": {
+			"path": "res://assets/props/meshy-orcish/Palisade_Run_Orc.glb",
+			"width": 4.0061,
+			"depth": 0.4399,
+			"height": 2.4,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 28,
+			"what": "a 4 m run of an orc camp's palisade: the village palisade's logs (urgent_palisade_run_village) with darker, dirtier wood, scorched tips and mud at the foot"
+		},
 		"outpost_banner_skull": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb",
 			"width": 0.1665,
