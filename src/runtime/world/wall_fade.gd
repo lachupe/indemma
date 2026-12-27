@@ -474,7 +474,7 @@ static func clear_storey_cut(piece: MeshInstance3D) -> void:
 
 static func is_fade_material(mat: Material) -> bool:
 	var shaded := mat as ShaderMaterial
-	return shaded != null and shaded.shader == Palette.FADE_SHADER
+	return shaded != null and Palette.is_fade(shaded.shader)
 
 static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
 	if not piece.has_meta("storey_cut_y") or not is_equal_approx(float(piece.get_meta("storey_cut_y")), cut_y):
@@ -522,7 +522,7 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 				for index: int in range(piece.get_surface_override_material_count()):
 					var mat := piece.get_active_material(index) as ShaderMaterial
 					if mat != null:
-						if mat.shader == Palette.FADE_SHADER:
+						if is_fade_material(mat):
 							piece.set_instance_shader_parameter(&"cut_y", cut_y)
 							piece.set_meta("storey_cut_fade", true)
 						else:

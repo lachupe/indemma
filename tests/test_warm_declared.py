@@ -57,7 +57,6 @@ HELD_ELSEWHERE = {
     "world/combat_director.gd": "a tether on a box (format 23), held",
     "world/combat_group.gd": "an arrow on a prism (format 23), held",
     "world/combat_tethers.gd": "a tether on a box (format 23), held",
-    "world/frame_land.gd": "the water rows of the census",
     "world/side_dial.gd": "declared by SideDraw.warm_drawn",
     "world/wall_fade.gd": "MaterialLibrary.see_through twins of held plain materials, held by ShaderWarmup.twins(); the palette shaders it fades are Palette.fades(), declared by Palette.warm_drawn() and, for house_relief, HouseScans.warm_drawn()",
     "world/window_roofs.gd": "MaterialLibrary.see_through twins of held plain materials, held by ShaderWarmup.twins(); a shell of any palette shader is drawn as palette_shell (palette_fade for a house wall) on the formats of Palette.fade_sources(), declared by Palette.warm_drawn() and, for house_relief, HouseScans.warm_drawn()",

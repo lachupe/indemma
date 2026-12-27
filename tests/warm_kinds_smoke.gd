@@ -49,6 +49,8 @@ func run() -> void:
 	second_layout_needs_its_owner()
 	mouth_panel_declared()
 	missing_layout_rejected()
+	faded_opening_keeps_its_look()
+	unseen_layouts_declared()
 	expiry_keeps_owned()
 	aged_material_needs_its_owner()
 	unmapped_write_refused()
@@ -189,6 +191,49 @@ func missing_layout_rejected() -> void:
 	check(undeclared(census, icon).size() == 1, "the solid panel's declaration does not cover the faded panel")
 	check(census.walk_only().is_empty(), "no walk took part in the rejection")
 	icon.free()
+	census.warm.free()
+
+
+func faded_opening_keeps_its_look() -> void:
+	for dark: ShaderMaterial in [OpeningDark.arch(0.6, 1.2), OpeningDark.fan(), OpeningDark.flat(), OpeningDark.shaft()]:
+		for twin: ShaderMaterial in [Palette.faded(dark), Palette.shelled(dark)]:
+			var lost: PackedStringArray = []
+			for property: Dictionary in dark.shader.get_shader_uniform_list():
+				var parameter: StringName = property["name"]
+				if twin.get_shader_parameter(parameter) != dark.get_shader_parameter(parameter):
+					lost.append(str(parameter))
+			check(twin.shader == Palette.OPENING_FADE and lost.is_empty(), "a faded opening keeps every value of its dark (shape %s): %s"
+				% [dark.get_shader_parameter("shape"), ", ".join(lost)])
+
+
+func unseen_layouts_declared() -> void:
+	var census := Census.new()
+	census.root = root
+	census.warm = ShaderWarmup.new()
+	for owner_script: Script in [OpeningDark, FrameLand, WaterShaders, RoomTone]:
+		for entry: Dictionary in owner_script.call(Census.ASK):
+			census.read_entry(owner_script, entry)
+	census.put_over()
+	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3.ZERO, Vector3.BACK, 1.0, 2.0)
+	var sheet: ArrayMesh = FrameLand.mesh_of([PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]),
+		PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP]), PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])])
+	var drawn: Array[Array] = [[fan, Palette.faded(OpeningDark.fan()), "a faded opening's fan"],
+		[sheet, MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN), "a frame's water"],
+		[sheet, MaterialLibrary.shaded(WaterShaders.SURFACE_SSR), "a frame's reflecting water"]]
+	for kit: String in WallKits.kits():
+		if not WallKits.stone_of(kit).is_empty():
+			var wall: Mesh = CaveKit.mesh("wall", WallKits.base(kit), kit)
+			drawn.append([wall, RoomTone.kit_surface(wall, 0, Color.WHITE, 1.0), "a wall of the cut stone kit %s" % kit])
+	for each: Array in drawn:
+		var piece := MeshInstance3D.new()
+		piece.mesh = each[0]
+		piece.material_override = each[1]
+		var missing: PackedStringArray = []
+		for kind: Dictionary in census.warm.kinds_of(piece):
+			if not census.found.has(ShaderWarmup.kind_id(kind)):
+				missing.append(ShaderWarmup.kind_id(kind))
+		check(missing.is_empty(), "%s is drawn in a kind its owner declares: %s" % [each[2], ", ".join(missing)])
+		piece.free()
 	census.warm.free()
 
 
