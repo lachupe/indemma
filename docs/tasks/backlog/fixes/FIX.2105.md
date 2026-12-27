@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found in the nb3-1227 landing, 2026-12-27
+
+test_outer_crowns (test_the_outer_homes_fit_their_ways_door_sides_and_sites) says 'rock stands in it' for space:an-old-mountain-hut, door at the west side of 8558. In the released world (049c22b380) the rocks at local along -5.09 and -6.46 have half widths 0.70 and 0.985; in the nb3 bake they are 1.09 and 1.54, and one more rock stands at -5.84/1.78. The nearest reaches to about 0.4 short of the body side. Cause not looked at. The user's answer: "Land with it. Park that one test, file a ticket, fix the boulder next bake". The test is skipped on the bake branch until this is fixed; remove the skip with the fix.
