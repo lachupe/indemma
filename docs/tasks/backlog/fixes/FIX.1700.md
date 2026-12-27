@@ -97,3 +97,7 @@ Capture rooms: 105228, 105229
 - remaining: pictures of 105228 west and from below, and 105229
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Pictures on main 27 Dec
+
+NOT CURED: from 105228 looking west a full wall still hangs over the bridge with its foot in the air. Find whose wall it is now. (main 049c22b380, storage/topics/bugfixing-1224b/seen-close-doubt.png; seen by the session Bugfixing.)
