@@ -3,6 +3,8 @@ import os
 import re
 import unittest
 
+import numpy as np
+
 from bake.inputs import hand_layers
 from tools.house_lab import forts, part_mesh
 
@@ -23,6 +25,21 @@ def gates(spec):
     elif isinstance(spec, list):
         for value in spec:
             yield from gates(value)
+
+
+def brick_towers(places):
+    shapes = [shape for spec in places.values() for shape in spec["shapes"] if shape["kind"] == "brick_watchtower"]
+    return [(shape, {each["surface"]: each["vertices"][each["triangles"]] for each in forts.mesh_of(shape["file"])}) for shape in shapes]
+
+
+def struck(corners, axis, reach, across, up):
+    flat = corners[:, :, [2 - axis, 1]] - np.array([across, up])
+    turns = np.stack([flat[:, i, 0] * flat[:, (i + 1) % 3, 1] - flat[:, i, 1] * flat[:, (i + 1) % 3, 0] for i in range(3)], axis=1)
+    area = turns.sum(axis=1)
+    inside = (abs(area) > 1e-9) & ((turns >= 0).all(axis=1) | (turns <= 0).all(axis=1))
+    weight = np.roll(turns[inside], -1, axis=1) / area[inside, None]
+    depth = (weight * corners[inside][:, :, axis]).sum(axis=1)
+    return bool(((depth >= reach[0]) & (depth <= reach[1])).any())
 
 
 class Forts(unittest.TestCase):
@@ -81,6 +98,56 @@ class Forts(unittest.TestCase):
                 wide = box[1] - box[0] if gate["side"] in ("north", "south") else box[3] - box[2]
                 self.assertGreater(wide, gate["wide"] + 2.0, space)
                 self.assertGreater(block["high"], gate["tall"] + 0.6, space)
+
+    def test_a_brick_watchtower_opens_only_at_its_front(self):
+        for shape, surfaces in brick_towers(self.spec):
+            left, right = shape["base"]
+            half, wall = shape["across"] / 2, 0.4
+            brick = surfaces["body"]
+            sides = {"front": (2, -half, 1, left, right), "back": (2, half, -1, left, right), "left": (0, left, 1, -half, half), "right": (0, right, -1, -half, half)}
+            for name, (axis, face, inward, start, end) in sides.items():
+                spots = np.arange(start + 0.6, end - 0.6, 0.1)
+                open_at = [not struck(brick, axis, sorted((face - inward * 0.2, face + inward * wall)), spot, 1.2) for spot in spots]
+                doorways = sum(here and not before for before, here in zip([False, *open_at], open_at, strict=False))
+                self.assertEqual(doorways, 1 if name == "front" else 0, (shape["file"], name))
+
+    def test_a_brick_watchtower_is_wood_above_its_brick(self):
+        for shape, surfaces in brick_towers(self.spec):
+            self.assertLess(surfaces["body"][:, :, 1].max(), shape["high"] + 0.3, shape["file"])
+            top = max(corners[:, :, 1].max() for corners in surfaces.values())
+            self.assertTrue(8.5 <= top - shape["high"] <= 11.5, shape["file"])
+
+    def test_the_watchtower_annex_stands_east_with_its_window_in_the_north_closet(self):
+        shape, surfaces = next(row for row in brick_towers(self.spec) if row[0]["file"] == "rohan-watchtower")
+        wood = surfaces["accent"].reshape(-1, 3)
+        annex = shape["annex"]
+        self.assertLess(annex["to"], shape["base"][0])
+        trim = wood[(wood[:, 0] < annex["to"] - 0.105) & (wood[:, 1] > 1.0) & (wood[:, 1] < 2.1)]
+        self.assertGreater(len(trim), 0)
+        self.assertGreater(trim[:, 2].min(), sum(annex["deep"]) / 2)
+
+    def test_earth_forts_face_each_other_with_shut_gates_under_their_spikes(self):
+        shapes = [shape for spec in self.spec.values() for shape in spec["shapes"] if shape["kind"] == "earth_forts"]
+        self.assertGreater(len(shapes), 0)
+        for shape in shapes:
+            share, ground = shape["drawn"], shape["island"]["high"]
+            found = {each["surface"]: each["vertices"][each["triangles"]] / share for each in forts.mesh_of(shape["file"])}
+            north, south = shape["forts"]
+            self.assertLess(north["box"][1], -shape["road"] / 2)
+            self.assertGreater(south["box"][0], shape["road"] / 2)
+            for fort, face in ((north, north["box"][1]), (south, south["box"][0])):
+                x0, x1, z0, z1 = fort["box"]
+                self.assertTrue(struck(found["accent"], 0, (face - 0.3, face + 0.3), 0.3, ground + fort["gate"]["tall"] / 2), shape["file"])
+                for spot in (z0 + 2.0, z1 - 2.0):
+                    self.assertFalse(struck(found["accent"], 0, (face - 0.3, face + 0.3), spot, ground + 1.2), shape["file"])
+                wood = found["accent"].reshape(-1, 3)
+                earth = found["body"].reshape(-1, 3)
+                within = lambda spots, x0=x0, x1=x1: spots[(spots[:, 0] > x0) & (spots[:, 0] < x1)]
+                self.assertGreater(within(wood)[:, 1].max(), within(earth)[:, 1].max() + 0.5, shape["file"])
+            cloth = found["trim"].reshape(-1, 3)
+            flown = cloth[cloth[:, 1] > max(fort["lookout"]["eave"] for fort in shape["forts"])]
+            self.assertGreater(len(flown), 0)
+            self.assertLess(flown[:, 0].max(), north["box"][1])
 
     def test_no_place_tells_of_a_hidden_way(self):
         for space, spec in self.spec.items():

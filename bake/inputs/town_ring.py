@@ -29,6 +29,7 @@ SIDES = ("west", "north", "east", "south")
 RING_LETTER = "r"
 OPEN_BY = ("waterfront", "sea", "bridge", "bank", "hand")
 WALL_SAID = re.compile(r"\b(?:city|town|outer|curtain|defensive)[ -]walls?\b|\bwalls? of the (?:city|town|fortress|citadel)\b|\bramparts?\b|\bbattlements?\b", re.I)
+COMPOUND_SIDE = re.compile(r"\b(?:north|south)-?(?:east|west)(?:ern)?\b", re.I)
 PALISADE_SAID = re.compile(r"\bpalisades?\b|\bstockades?\b", re.I)
 WATERFRONT = re.compile(r"\b(?:coves?|beach(?:es)?|piers?|quays?|docks?|wharf|wharves|jetty|jetties|harbou?rs?|landing|ferry|ferries|ship|deck|gangway)\b", re.I)
 OPENING_SAID = re.compile(r"\b(?:openings?|gaps?|breach\w*|way out|ways out|exit|exits|leads? out|open to the)\b", re.I)
@@ -93,7 +94,7 @@ def fill_between(rows, facts, member, sky, rounds=2):
 
 def towns(table, facts, town_edge):
     areas, stated = town_edge or ({}, {})
-    out = {"kind": {}, "town": {}, "sides": {}, "stacked": set(), "gates": {}, "places": {}, "ringed": set(), "open": set(),
+    out = {"kind": {}, "town": {}, "sides": {}, "stacked": set(), "gates": {}, "places": {}, "ringed": set(), "open": set(), "named": {},
            "frame": {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}}
     groups = {fid: (f["rooms"], f.get("rings") or ()) for fid, f in (table.get("frames") or {}).items()}
     moved = table.get("world") or {}
@@ -173,7 +174,17 @@ def towns(table, facts, town_edge):
                     if o != r and int(rows[o][4]) < storey and overlap(rect[o], box):
                         out["stacked"].add("%s:%s" % (r, side))
                         break
+        if kind == STONE and not rings:
+            for r in open_city:
+                sides = named_below(facts.get(r) or {}) if int(rows[r][4]) < storey else ()
+                if sides:
+                    out["kind"][r], out["named"][r] = kind, sides
     return out
+
+
+def named_below(fact):
+    text = COMPOUND_SIDE.sub("corner", str(fact.get("text") or ""))
+    return tuple(side for side in SIDES if WALL_SAID.search(side_words.side_sentences(text, side)))
 
 
 def islands(rects, streets):
@@ -253,6 +264,9 @@ class Outside:
 def outlined(ring, outside, e, here, there, side, stretch):
     town, tag = ring["town"], "%s:%s" % (here, side)
     way = e.get("kind") in WAY_KINDS
+    named = (ring.get("named") or {}).get(here)
+    if named is not None and (side not in named or e.get("kind") not in NO_EXIT):
+        return False
     if town.get(here) in (ring.get("ringed") or ()):
         return tag in (ring.get("sides") or {}) or (way and (ring.get("gates") or {}).get(here, ("",))[0] == side)
     if (there and town.get(there) == town.get(here)) or (tag in (ring.get("stacked") or ()) and not (way and there)):

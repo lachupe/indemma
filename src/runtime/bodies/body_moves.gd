@@ -31,12 +31,20 @@ var _throwing: Tween
 func _init(figure: EntityView) -> void:
 	view = figure
 
-## The old body is going (BodyModel.surrender()): the glance, which turns the body itself, stops.
-func forget_body() -> void:
-	if _glancing != null and _glancing.is_valid():
-		_glancing.kill()
+func _can_move() -> bool:
+	return is_instance_valid(view) and view.is_inside_tree() and not view.is_queued_for_deletion() and is_instance_valid(view.model)
 
-## Back in the saddle's line after a dismount (BodySaddle.set_mounted()): nothing thrown.
+func forget_body() -> void:
+	for movement: Tween in [_glancing, _nudging, _swaying, _recoiling, _leaning, _throwing]:
+		if movement != null and movement.is_valid():
+			movement.kill()
+	nudge_z = 0.0
+	sway_x = 0.0
+	recoil_by = Vector2.ZERO
+	lean_by = 0.0
+	thrown = Vector2.ZERO
+	recoiled_at = -10.0
+
 func settle_throw() -> void:
 	thrown = Vector2.ZERO
 	view.place_model()
@@ -74,6 +82,8 @@ func _set_thrown(value: Vector2) -> void:
 ## the world -- no more than SURGE_BEARING abeam and no nearer the saddle than BODY_GAP allows. The player's own
 ## mount stays put while the camera looks out through the player's eyes.
 func step_in(distance: float, lands: float, back: float = 0.35, weight: float = -1.0, towards: Vector3 = Vector3.INF) -> void:
+	if not _can_move():
+		return
 	var plan: Dictionary = view.actions.asked_plan
 	var power: float = TypedRead.num(plan, "power")
 	if weight >= 0.0:
@@ -90,7 +100,7 @@ func step_in(distance: float, lands: float, back: float = 0.35, weight: float = 
 	var travel: float = TypedRead.num_of(EntityView.STRIKE_TRAVEL.get(clip, EntityView.TRAVEL_DEFAULT)) * tall
 	var lean: float = sin(EntityView.LEAN_IN * power) * EntityView.LEAN_HEIGHT * tall
 	step = maxf(minf(step, distance - EntityView.BODY_GAP * tall - travel - lean), -(travel + lean))
-	if absf(step) <= 0.02 or view.model == null or not is_instance_valid(view.model):
+	if absf(step) <= 0.02:
 		return
 	_step(step, lands, back)
 
@@ -110,7 +120,7 @@ func _step(step: float, lands: float, back: float) -> void:
 ## SURGE_BEARING abeam of the mount or nearer the saddle than BODY_GAP of the rider's height. With no `towards`
 ## the other is taken to stand where the stance puts it, MOUNT_BEARING to the right.
 func surge(rider: EntityView, distance: float, drive: float, lands: float, back: float, towards: Vector3) -> void:
-	if view.model == null or not is_instance_valid(view.model) or view.dead or view.moving():
+	if not _can_move() or view.dead or view.moving():
 		return
 	var other := Vector2(-sin(EntityView.MOUNT_BEARING), cos(EntityView.MOUNT_BEARING)) * distance
 	if towards != Vector3.INF and view.is_inside_tree() and rider.is_inside_tree():
@@ -131,7 +141,7 @@ func surge(rider: EntityView, distance: float, drive: float, lands: float, back:
 ## A missed blow carried through: the body goes on a little past where it swung (OVERREACH) and comes
 ## back, from wherever a step in has it. No clip of the library is an over-swing, so this is the body alone.
 func overreach() -> void:
-	if view.model == null or not is_instance_valid(view.model) or view.dead:
+	if not _can_move() or view.dead:
 		return
 	if view.saddle.mount != null:
 		# From the saddle the miss carries the trunk on, not the mount.
@@ -155,7 +165,7 @@ func overreach() -> void:
 ## away from the blow (SaddleLock.bend), its legs where they were. The player's own mount stays put while the
 ## camera looks out through the player's eyes.
 func recoil(from: Vector3, weight: float, delay: float = 0.0, lean: bool = true, share: float = 1.0) -> void:
-	if view.model == null or not is_instance_valid(view.model) or view.dead:
+	if not _can_move() or view.dead:
 		return
 	weight = clampf(weight, 0.0, 1.0)
 	var away: Vector3 = view.global_position - from
@@ -166,7 +176,7 @@ func recoil(from: Vector3, weight: float, delay: float = 0.0, lean: bool = true,
 	var back: float = 0.35 + 0.3 * weight
 	if view.saddle.mount != null:
 		recoiled_at = Time.get_ticks_msec() / 1000.0
-		if view.saddle.carried() and not view.first_person:
+		if view.saddle.carried() and view.saddle.mount.is_inside_tree() and not view.first_person:
 			view.saddle.mount.moves.recoil(view.saddle.mount.global_position - away, weight, delay, false, EntityView.RIDER_RECOIL)
 			if weight >= EntityView.SHY_FROM and view.saddle.mount.actions.acting.is_empty():
 				view.saddle.mount.actions.act("flinch")
@@ -203,7 +213,7 @@ func recoil(from: Vector3, weight: float, delay: float = 0.0, lean: bool = true,
 ## held through the stop, and eased back over the follow-through; a parried blow is thrown back instead.
 func lean_into(plan: Dictionary) -> void:
 	var power: float = TypedRead.num(plan, "power")
-	if power <= 0.0 or view.model == null or not is_instance_valid(view.model):
+	if power <= 0.0 or not _can_move():
 		return
 	var windup: float = maxf(0.05, TypedRead.num(plan, "windup", 0.1))
 	var strike: float = maxf(0.03, TypedRead.num(plan, "impact") - windup)
@@ -228,6 +238,8 @@ func lean_into(plan: Dictionary) -> void:
 ## A rider's trunk thrown `reach` (x to its right, y forward, radians before SADDLE_LEAN) over `out` seconds after
 ## `delay`, and eased back over `back`.
 func throw(reach: Vector2, out: float, back: float, delay: float = 0.0) -> void:
+	if not _can_move():
+		return
 	if _throwing != null and _throwing.is_valid():
 		_throwing.kill()
 	_throwing = view.create_tween()
@@ -239,7 +251,7 @@ func throw(reach: Vector2, out: float, back: float, delay: float = 0.0) -> void:
 ## Moves the body along the way the figure faces, `distance` forward (back where negative) and home
 ## again within `seconds`: the lunge, the shove, the balk. Only the model moves, as for the sway.
 func nudge(distance: float, seconds: float) -> void:
-	if view.model == null or not is_instance_valid(view.model):
+	if not _can_move():
 		return
 	if _nudging != null and _nudging.is_valid():
 		_nudging.kill()
@@ -251,7 +263,7 @@ func nudge(distance: float, seconds: float) -> void:
 
 ## Turns the body aside and back, a glance for a way out, to either side in turn like the sway.
 func glance(seconds: float) -> void:
-	if view.model == null or not is_instance_valid(view.model):
+	if not _can_move():
 		return
 	if _glancing != null and _glancing.is_valid():
 		_glancing.kill()
@@ -266,7 +278,7 @@ func glance(seconds: float) -> void:
 ## (the earthquake's totter is a smaller one). Only the model moves, so the room's layout keeps the
 ## figure where it stands.
 func sway(reach: float = EntityView.DODGE_SWAY, seconds: float = EntityView.DODGE_SWAY_SECONDS) -> void:
-	if view.model == null or not is_instance_valid(view.model):
+	if not _can_move():
 		return
 	if _swaying != null and _swaying.is_valid():
 		_swaying.kill()

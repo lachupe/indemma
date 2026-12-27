@@ -34,7 +34,7 @@ FIELDS = {
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",
     "streets": "streets", "complex": "flag", "boundaries": "boundaries", "town_edge": "town_edge", "elven_roof": "elven_roof",
     "door_leaves": "door_leaves", "door_looks": "door_looks", "door_sizes": "door_sizes", "one_sided_doors": "one_sided_doors",
-    "doorway_kits": "doorway_kits",
+    "doorway_kits": "doorway_kits", "wall_kits_by_side": "wall_kits_by_side",
     "side_kinds": "side_kinds", "tree_scale": "scale", "vegetation": "scale", "variant": "variant", "canopy": "scale",
     "tree_height": "span", "dead_trees": "scale", "cobwebs": "variant", "eyes": "scale", "gloom": "scale", "filler": "filler",
     "snow": "scale", "land": "land", "suppress": "names", "accents": "names", "props": "props", "add": "props",
@@ -44,14 +44,14 @@ FIELDS = {
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
     "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
-    "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "house_inside": "flag",
+    "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "daylight": "flag",
     "house_words": "house_words", "envelope": "envelope", "path_course": "path_course", "trodden": "trodden",
 }
 SPACE_FIELDS = {
     "name": "name", "family": "family", "rooms": "keys", "add": "keys", "remove": "keys", "house_join": "keys", "rule": "rule",
     "seed": "key", "front": "way", "into": "key", "portals": "portals", "display": "display", "icon": "icon", "scale": "space_scale",
-    "origin": "space_origin", "evidence": "text", "state": "state", "note": "text", "ground": "terrain", "floor": "floor",
+    "origin": "space_origin", "evidence": "text", "state": "state", "note": "text", "by": "text", "ground": "terrain", "floor": "floor",
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
@@ -86,12 +86,12 @@ BOUNDARY_SIDES = ("west", "north", "east", "south")
 PATH_COURSES = ("straight",)
 BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
 TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall")
-ELVEN_ROOFS = ("white_tile",)
+ELVEN_ROOFS = ("white_tile", "weathered_shingle")
 ROOF_STATES = ("whole", "holed", "half", "gone", "unknown")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
-SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make")
-RAIL_MAKES = ("rivendell_rail", "havens_rail")
+SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps")
+RAIL_MAKES = ("rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
@@ -846,6 +846,12 @@ def valid_side_kinds(value):
             return False
         if ("make" in entry) != (entry["kind"] == "railing") or ("make" in entry and not among(entry["make"], RAIL_MAKES)):
             return False
+        if "end_gaps" in entry:
+            gaps = entry["end_gaps"]
+            ends = ("west", "east") if side in ("north", "south") else ("south", "north")
+            if entry["kind"] != "railing" or not isinstance(gaps, dict) or not gaps or any(
+                    end not in ends or not finite_number(width) or width <= 0.0 for end, width in gaps.items()):
+                return False
         if not isinstance(entry.get("evidence", ""), str):
             return False
     return True
@@ -1049,6 +1055,7 @@ CHECKS = {
     "door_leaves": lambda value: per_side(value, lambda word: not blank(word)),
     "one_sided_doors": lambda value: per_side(value, lambda word: not blank(word)),
     "doorway_kits": lambda value: per_side(value, lambda word: not blank(word)),
+    "wall_kits_by_side": lambda value: per_side(value, lambda word: not blank(word)),
     "side_kinds": valid_side_kinds,
     "ways": lambda value: way_shape.valid_ways(value),
     "house_model": lambda value: valid_house_model(value),

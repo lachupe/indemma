@@ -3431,6 +3431,19 @@
 			],
 			"max": 1
 		},
+		"merchant_vessel": {
+			"place": "water",
+			"footprint": 1.26,
+			"length": 6.5,
+			"pieces": [
+				{
+					"piece": "tharbad_merchant_vessel",
+					"height": 4.6871,
+					"dy": -0.48
+				}
+			],
+			"max": 1
+		},
 		"cart": {
 			"scatter_max": 3,
 			"_comment": "Drawn by the Meshy kit rustic-timber-stone (data/props/meshy_kits/rustic-timber-stone.json): a two-wheeled box cart in place of the fantasy town kit's.) Also the Meshy kit singles-2026-10-08's (the weathered stake cart beside the rustic one (2026-10-08, the desktop's integration))",
@@ -7820,7 +7833,7 @@
 			],
 			"indoor": true,
 			"description": "\\bchandeliers?\\b",
-			"not": "\\b(?:crystal|glass|silver|gold(?:en)?|mithril|gild\\w*|exotic|once hung|fallen|shattered|broken|smashed|burned|like a chandelier|no chandeliers?)\\b"
+			"not": "\\b(?:crystal|glass|silver|gold(?:en)?|mithril|gild\\w*|exotic|once hung|fallen|shattered|broken|smashed|burned|like a chandelier)\\b"
 		},
 		{
 			"id": "torch-desc",

@@ -26,6 +26,7 @@ import numpy as np  # noqa: E402
 
 from bake.far import land_drawn  # noqa: E402
 from bake.shared import cover_codecs as cc  # noqa: E402
+from tests.test_far_roads import run as shader_value  # noqa: E402
 
 SIZE = 32
 PALETTE = {"grass_color": (0.4, 0.42, 0.35), "meadow_color": (0.42, 0.43, 0.36)}
@@ -190,9 +191,13 @@ class Set(unittest.TestCase):
         want = rows.encoded(colours.layers[5][:3]) if rows.mean_drawn_encodes() else colours.layers[5][:3]
         self.assertTrue(np.allclose(colours.cover_mean_drawn(5), want))
 
-    def test_the_stone_shader_takes_its_patches(self):
+    def test_stone_cells_repeat_across_each_side_of_the_tile(self):
         text = land_tiles.stone_fitted(land_tiles_gl.flat(land_tiles.STONE_SHADER))
-        self.assertIn("stone_wrap(int(col), unit_len)", text)
+        for period, nominal, count in ((8.0, 0.27, 30), (9.0, 2.0, 5), (1.0, 4.0, 1)):
+            unit = shader_value(text, "stone_fit", nominal, stone_period=period)
+            self.assertAlmostEqual(unit * count, period)
+            for column in (-count - 1, -1, 0, count - 1, count, 2 * count + 1):
+                self.assertEqual(shader_value(text, "stone_wrap", column, unit, stone_period=period), column % count)
 
     def test_raw_and_pack_make_one_array_per_picture(self):
         with tempfile.TemporaryDirectory() as out:

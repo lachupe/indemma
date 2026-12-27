@@ -85,7 +85,7 @@ class Reads:
         self.layout = LayoutBeside(layout)
         self.sky = sky_mod.Sky(self.catalogue, self.overlay, self.layout)
         self.catalogue.reads = self
-        self.worked, self.folk = {}, None
+        self.worked, self.folk, self.looks = {}, None, {}
 
     @property
     def floors(self):
@@ -93,6 +93,14 @@ class Reads:
 
     def up_a_tree(self, rid):
         return trees.up_a_tree(self.catalogue, self.overlay, rid)
+
+    def resolve(self, rid):
+        from bake.room_rules.room_facts import look, people
+        if rid not in self.looks:
+            if self.folk is None:
+                self.folk = people.People.of_doc(self.catalogue, self.catalogue.state.meta["place_people"])
+            self.looks[rid] = look.resolve(self.catalogue, self.overlay, self.folk, self.floors, self.sky, rid)
+        return self.looks[rid]
 
 
 def floors_of(catalogue, layout, view=None):

@@ -839,7 +839,18 @@ func house_wall_rule() -> void:
 	SideKitDraw.yard_fence(fence, Vector3.ZERO, Vector3.RIGHT, 3.65, 1.0)
 	var limits := MapProps.extent_of(fence)
 	check(limits.position.y < -1.0 and limits.end.y > 3.6 and is_equal_approx(limits.size.z, Grid.SIZE), "The boundary spans both street grades")
+	check(fence.has_node("FenceBoards"), "a closed yard keeps its boards")
 	fence.free()
+	var market_fence := Node3D.new()
+	SideKitDraw.yard_fence(market_fence, Vector3.ZERO, Vector3.RIGHT, 1.75, 0.0, 8.0, Callable(), true)
+	check(market_fence.has_node("FencePosts") and market_fence.has_node("FenceRails"),
+		"Mill Road has a post and rail fence")
+	for course: MeshInstance3D in market_fence.get_children():
+		var surface := GpuReadback.triangles(course.mesh)
+		var eye := Vector3(0, 1.4, 0)
+		check(surface.intersect_segment(eye + Vector3.LEFT, eye + Vector3.RIGHT).is_empty(),
+			"the market remains visible through the posts")
+	market_fence.free()
 	var short := Node3D.new()
 	SideKitDraw.yard_fence(short, Vector3.ZERO, Vector3.RIGHT, 3.65, 1.0, 5.0)
 	check(is_equal_approx(MapProps.extent_of(short).size.z, 10.0), "A fence ends with the stretch it stands on")
@@ -1074,7 +1085,7 @@ func house_wall_rule() -> void:
 	pale.free()
 	check_eq(gable.get_shader_parameter("even"), 0.0, "The rough plaster of other peoples keeps its blotches")
 	var looks := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/house_kit/elven_looks.json")), "looks")
-	for look: String in ["", "white_tile"]:
+	for look: String in ["", "white_tile", "weathered_shingle"]:
 		var plastered := TypedRead.dict(TypedRead.dict(looks, look), "gable")
 		var plaster := HouseScans.material_for(TypedRead.text(plastered, "material"), TypedRead.text(plastered, "colour")) as ShaderMaterial
 		check(TypedRead.num_of(plaster.get_shader_parameter("even")) > 0.5, "An elven gable is as even as the wall under it: %s" % look)
