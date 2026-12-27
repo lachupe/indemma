@@ -1,7 +1,7 @@
 ---
 id: "FIX.1952"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "fix"
@@ -12,8 +12,10 @@ verification: {"scenario": "TestAccountLines and full indemma-libs ctest pass wi
 topic_plan: "self"
 fast_check: "TestAccountLines"
 deep_check: "ctest in indemma-libs"
-review: {"reviewer": "indemma-reviewer (c78b8749-8073-4113-8059-501055536c58)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:b38058c1a828", "verdict": "land", "check": ["indemma-libs:TestAccountLines"], "source": "storage/small-fixes-1225/review-account-names.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
+landed: "indemma-libs:b38058c1a828 2026-12-27"
+review: {"reviewer": "indemma-reviewer (c78b8749-8073-4113-8059-501055536c58)", "model": "inherit", "day": "2026-12-26", "sha": "indemma-libs:b38058c1a828", "verdict": "land", "check": ["indemma-libs:TestAccountLines"], "source": "storage/small-fixes-1225/review-account-names.md", "topic": {}, "recorded_by": "unregistered", "landed": "indemma-libs:b38058c1a828 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.1952 — AccountLines drops non-ASCII character names and short no-host Delete columns
