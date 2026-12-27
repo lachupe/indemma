@@ -107,8 +107,8 @@ func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) 
 	var cell: Vector3i = layout.cell_of(edited)
 	var ox: int = (cell.x - surf.west) * per
 	var oy: int = (surf.north - cell.y) * per
-	for py: int in range(1, per - 1):
-		for px: int in range(1, per - 1):
+	for py: int in range(2, per - 2):
+		for px: int in range(2, per - 2):
 			if ((px + py) & 1) == 1:
 				surf.fine.set_pixel(ox + px, oy + py, Color(2.5, 0.0, 0.0, 1.0))
 	var moved_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
