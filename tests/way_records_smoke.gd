@@ -87,6 +87,8 @@ func stood_flight_checks() -> void:
 	map.set_meta(WayRecords.HELD, held)
 	check(WayRecords.stood(map, "1", "up") and WayRecords.stood(map, "2", "down") and not WayRecords.stood(map, "1", "west"),
 		"A side face that stands for an exit up or down is that exit's")
+	check(RoomExits.leaf_replaces_hatch(map, "1", "up") and not RoomExits.leaf_replaces_hatch(map, "2", "down"),
+		"The leaf replaces the hatch of the room below; the room above keeps its own look")
 	check(WayRecords.side_row(map, "1", "west") == row and WayRecords.side_row(map, "1", "up") == row, "The row is read by its side and by its exit")
 	var policy := DiscoveryPolicy.of(map)
 	policy.enabled = true
