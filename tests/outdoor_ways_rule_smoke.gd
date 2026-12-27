@@ -84,7 +84,7 @@ func run() -> void:
 	check(OutdoorWays.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn open beside this one leads outdoors")
 	lighting.enter(catalogue, overlay, "11", true)
 	check(shows_sky(lighting), "and the sky stands there unmixed with rock")
-	check(is_zero_approx(lighting.mouth) and lighting.sun.light_energy > 0.0, "the sun lights that land though the room has no mouth")
+	check(lighting.sun.light_energy > 0.0, "and the sun lights that land")
 	lighting.enter(catalogue, overlay, "3", true)
 	check(is_zero_approx(lighting.sun.light_energy), "no sun shines under rock away from the land")
 	check(not OutdoorWays.leads_outdoors(catalogue, "37", "east"), "a way into a room drawn elsewhere in the same space does not")
@@ -138,7 +138,8 @@ func run() -> void:
 		"a shut door to the land beside shows no sky and lets in no sun")
 	doors["open"] = true
 	settle_light(lighting)
-	check(shows_sky(lighting) and lighting.sun.light_energy > 0.0, "and open, the sky and the sun outside")
+	check(shows_sky(lighting) and is_zero_approx(lighting.mouth) and lighting.sun.light_energy > 0.0,
+		"and open, the sky and the sun outside, though the room has no mouth")
 	doors["open"] = false
 
 	var weather := WeatherState.new()
