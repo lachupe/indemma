@@ -10,12 +10,13 @@ verification: {"scenario": "whole-map count before and after, red test first", "
 topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1782-covers-and-panels-1226"
-worktree: "mume3d-bf-1782"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T12:00:31Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "dedea56489c1", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "a part only: 52 faces are model work (FIX.1933); 7 gem and 111 one-frame ways not examined; after the bake pictures of 2136 11288 113066", "source": "storage/topics/bugfixing-1224b/review-independent-30.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227s@601f7ec112cc4ffaf7503e6b45be9a2960353ec1"
+worktree: "mume3d-bf-1782"
+stage_note: "Second bake batch, in Bake maintenance's combined bake."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-joint-1227s@601f7ec112cc4ffaf7503e6b45be9a2960353ec1", "started": "2026-12-27T08:22:32Z"}
 ---
 
 # FIX.1894 — A way drawn by a model without a leaf looks open when it is shut
