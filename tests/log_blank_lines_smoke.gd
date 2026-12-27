@@ -1,0 +1,90 @@
+# tier: fast own
+extends "res://tests/test_support.gd"
+
+const Bytes = preload("res://tests/mume_session_bytes.gd")
+
+var failed: bool = false
+var app: Node3D
+var link: OfflineLink
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func from_core(bytes: PackedByteArray) -> Array[Array]:
+	var seen: Array[Array] = []
+	var core := MumeLink.new()
+	var transport := CoreTransport.new()
+	transport.connect_to_mume = false
+	transport.clock = SessionClock.frozen_at(50.0)
+	core.use_transport(transport)
+	root.add_child(core)
+	core.set_process(false)
+	PackageRouter.of(core).on_every(func(package: String, payload: Variant) -> void:
+		if package == Protocol.MMAPPER_LOG_LINE or package == Protocol.MMAPPER_TERMINAL_OUTPUT:
+			seen.append([package, payload]))
+	core.open()
+	transport.flush()
+	transport.feed_from_mud(Bytes.will_gmcp())
+	transport.flush()
+	seen.clear()
+	transport.feed_from_mud(bytes)
+	transport.clock.advance(0.5)
+	transport.flush()
+	core.close()
+	core.queue_free()
+	await process_frame
+	return seen
+
+func played() -> PackedByteArray:
+	var out := Bytes.prompt()
+	for block: String in ["<tell>\u001b[32mOrin tells you 'hi'\u001b[0m</tell>", "<narrate>Orin narrates 'anyone near the ford?'</narrate>", "You are hungry.",
+			"A grey heron stands in the shallows.", "The notice reads:\r\nFirst paragraph.\r\n\r\nSecond paragraph."]:
+		out.append_array(("\r\n" + block + "\r\n").to_utf8_buffer())
+		out.append_array(Bytes.prompt())
+	return out
+
+func logged(words: String) -> String:
+	for line: String in app.console.lines_of("log"):
+		if line.contains(words):
+			return ConsolePanel.strip_bbcode(line)
+	return ""
+
+func run() -> void:
+	var missing: String = CoreTransport.library_missing()
+	if not missing.is_empty():
+		print("log_blank_lines_smoke: skipped: %s" % missing)
+		end_test(0)
+		return
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	app.session_controller.auto_commands.write = Callable()
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "log": 1}]])
+	await settle(2)
+	app.commands.engine.run_client("mark", "^You are hungry.=yellow")
+	app.commands.engine.run_client("mark", "^A grey $1=green bold {heron}")
+	for package: Array in await from_core(played()):
+		link.feed([package])
+	await settle(2)
+	for words: String in ["tells you 'hi'", "narrates 'anyone", "You are hungry.", "grey heron"]:
+		var shown: String = logged(words)
+		check(not shown.is_empty() and not shown.contains("\n"), "\"%s\" stands in the Log with no empty line: %s" % [words, JSON.stringify(shown)])
+	for words: String in ["You are hungry.", "grey heron"]:
+		check(app.console.lines_of("log").any(func(line: String) -> bool: return line.contains("[color=") and ConsolePanel.strip_bbcode(line).contains(words.right(5))),
+			"\"%s\" is marked, so the check is of a highlighted line" % words)
+	var main: PackedStringArray = []
+	for line: String in app.console.lines_of("main"):
+		main.append(ConsolePanel.strip_bbcode(line).strip_edges())
+	var told: int = main.find("Orin tells you 'hi'")
+	check(told > 0 and told + 1 < main.size() and not main[told - 1].is_empty() and not main[told + 1].is_empty(),
+		"the full transcript has no empty line around the tell: %s" % [main])
+	var first: int = main.find("First paragraph.")
+	check(first >= 0 and first + 2 < main.size() and main[first + 1].is_empty() and main[first + 2] == "Second paragraph.",
+		"the empty line inside MUME's page stays: %s" % [main])
+	print("log_blank_lines_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
+	end_test(1 if failed else 0)
