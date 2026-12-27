@@ -221,6 +221,10 @@ func the_reads() -> void:
 	t += 5.1
 	reads.tick()
 	check(packages.size() == previous + 4 and reads.out.get("text") == "stat" and reads.holds("prac"), "eligible held read bypasses blocked practice only")
+	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": reads.out["id"], "text": "stat", "status": "done", "lines": []}]])
 	fight = false
+	t += 6.0
+	reads.tick()
+	check(reads.out.get("text") == "prac" and packages.back()[1].get("auto") == true, "the core also knows practice is automatic")
 	stat.free()
 	reads.free()
