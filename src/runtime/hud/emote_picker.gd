@@ -8,8 +8,7 @@ const COLUMNS: int = 10
 const RECENT_LIMIT: int = 10
 const ICON_PIXELS: int = 24
 const CELL := Vector2(34, 34)
-const WIDTH: float = 392.0
-const HEIGHT: float = 320.0
+const LIST_SIZE := Vector2(380, 260)
 
 var search := LineEdit.new()
 var scroll := ScrollContainer.new()
@@ -27,7 +26,6 @@ func _init() -> void:
 	visible = false
 	top_level = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	custom_minimum_size = Vector2(WIDTH, HEIGHT)
 	HudStyle.window_ground(self, 6.0)
 	DialogStack.join(self, close)
 	_chosen = HudStyle.panel(&"button_pressed", 2.0, true)
@@ -41,7 +39,7 @@ func _init() -> void:
 	search.text_changed.connect(func(_text: String) -> void: fill())
 	search.gui_input.connect(_on_search_input)
 	column.add_child(search)
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = LIST_SIZE
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -157,23 +155,18 @@ func pick(at: int) -> void:
 	picked.emit(value, EmoteMarks.is_emote(value))
 
 func _on_search_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key == null or not key.pressed:
+	if event.is_action_pressed("ui_accept"):
+		pick(selected)
+	elif event.is_action_pressed("ui_left", true):
+		_step(-1)
+	elif event.is_action_pressed("ui_right", true):
+		_step(1)
+	elif event.is_action_pressed("ui_up", true):
+		_step(-COLUMNS)
+	elif event.is_action_pressed("ui_down", true):
+		_step(COLUMNS)
+	else:
 		return
-	match key.keycode:
-		KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
-			if not key.echo:
-				pick(selected)
-		KEY_LEFT:
-			_step(-1)
-		KEY_RIGHT:
-			_step(1)
-		KEY_UP:
-			_step(-COLUMNS)
-		KEY_DOWN:
-			_step(COLUMNS)
-		_:
-			return
 	search.accept_event()
 
 func _step(by: int) -> void:
