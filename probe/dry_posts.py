@@ -1,4 +1,5 @@
 import copy
+import glob
 import json
 import os
 import subprocess
@@ -26,7 +27,7 @@ if not os.path.exists(os.path.join(WORLD, "sides.json")):
                     "--heights", os.path.join(WORLD, "heights.json"), "--out", os.path.join(planned, "sides.json")], check=True)
     WORLD = planned
 real, rooms_under = sk.seat, piece_footing.rooms_under
-NAMES, POSTS = [], {}
+NAMES = []
 
 
 def under_named(rows, storey):
@@ -46,6 +47,9 @@ def seat(pieces, ground):
     real(old, ground)
     ground.under = under
     n = real(pieces, ground)
+    if under and not any(o is under for o, _, _ in NAMES):
+        raise RuntimeError("rooms under of an unknown storey")
+    lines = []
     for (key, _, p), (laid, floor), q in zip(posts, start, was):
         floor = laid if floor is None else floor
         reach = max(p.wr, p.r) / grid.CELL_UNITS
@@ -59,8 +63,12 @@ def seat(pieces, ground):
         if free:
             X, Y = ((np.array(v) - 0.5) * grid.CELL_UNITS for v in zip(*free, strict=True))
             own = float(np.min(at(X, Y)))
-        POSTS[id(p)] = (p, {"key": key, "px": p.x, "py": p.y, "level": level, "floor": floor, "old": q.z, "old_top": q.z + q.h, "reach": reach,
-                            "lower": lower, "own": own, "free": len(free) / 39.0 ** 2})
+        row = {"key": key, "px": p.x, "py": p.y, "level": level, "floor": floor, "old": q.z, "old_top": q.z + q.h, "reach": reach,
+                            "lower": lower, "own": own, "free": len(free) / 39.0 ** 2, "new": p.z, "new_h": p.h}
+        lines.append(json.dumps(row) + "\n")
+    if lines:
+        with open(os.path.join(OUT, "seat.%d.jsonl" % os.getpid()), "a", encoding="utf-8") as handle:
+            handle.write("".join(lines))
     return n
 
 
@@ -104,24 +112,40 @@ shell = shell_members.shell_record(os.path.join(WORLD, "edges.json.gz"), "data/m
 result, framed, text = sp.stage("data/map", WORLD, os.path.join("data", "overlays"), shell, os.path.join(OUT, "frames"))
 print(text)
 sets = [(result, 0)] + [(f["result"], f["storey"]) for f in framed]
-alive = {id(p) for r, _ in sets for ps in r["pieces"].values() for p in ps if p.role == "kit_post"}
+def mark(key, px, py, z, h):
+    return (key, round(px, 3), round(py, 3), round(z, 3), round(h, 3))
+
+
+alive = {}
+for r, storey in sets:
+    for key, ps in r["pieces"].items():
+        for p in ps:
+            if p.role == "kit_post":
+                alive.setdefault(mark(key, p.x, p.y, p.z, p.h), set()).add(storey)
 boxes = walls(sets)
+POSTS = {}
+for path in glob.glob(os.path.join(OUT, "seat.*.jsonl")):
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            row = json.loads(line)
+            POSTS[mark(row["key"], row["px"], row["py"], row["new"], row["new_h"]) + (row["level"], round(row["floor"], 3))] = row
+print("posts seated", len(POSTS), "posts in the results", len(alive), "seated not in the results", sum(k[:5] not in alive for k in POSTS), "in the results not seated", len(set(alive) - {k[:5] for k in POSTS}))
 with open(os.path.join(OUT, "posts.jsonl"), "w", encoding="utf-8") as handle:
-    for ident, (p, row) in POSTS.items():
+    for ident, row in POSTS.items():
         lift = row["level"] * grid.LEVEL_HEIGHT
         shown = []
         for rid, x0, y0, x1, y1, bottom, top in row["lower"]:
             rx0, rx1 = ((v - 0.5) * grid.CELL_UNITS for v in (x0, x1))
             ry0, ry1 = ((v - 0.5) * grid.CELL_UNITS for v in (y0, y1))
             half = row["reach"] * grid.CELL_UNITS
-            lo = (max(rx0, p.x - half), max(ry0, p.y - half), max(bottom, p.z) + lift)
-            hi = (min(rx1, p.x + half), min(ry1, p.y + half), min(top, p.z + p.h) + lift)
+            lo = (max(rx0, row["px"] - half), max(ry0, row["py"] - half), max(bottom, row["new"]) + lift)
+            hi = (min(rx1, row["px"] + half), min(ry1, row["py"] + half), min(top, row["new"] + row["new_h"]) + lift)
             deep, wide = hi[2] - lo[2], (hi[0] - lo[0], hi[1] - lo[1])
             if deep > 0.01 and min(wide) > 0.01:
                 shown.append({"room": rid, "bottom": bottom, "top": top, "deep": deep, "wide": wide, "post": 2.0 * half,
                               "hidden": hidden(boxes.get(rid, []), lo, hi), "walls": len(boxes.get(rid, []))})
         row["lower"] = [[r[0], r[5], r[6]] for r in row["lower"]]
-        row.update(new=p.z, new_h=p.h, gone=ident not in alive, shown=shown)
+        row.update(gone=ident[:5] not in alive, shown=shown)
         handle.write(json.dumps(row) + "\n")
 if WORLD.startswith(OUT):
     import shutil
