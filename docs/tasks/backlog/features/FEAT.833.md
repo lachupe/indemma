@@ -15,36 +15,25 @@ deep_check: "Matched before and after in real rooms and measured triangle budget
 # FEAT.833 — Refine common rocks, grass, wildflowers and the remaining shrub distance levels
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request from the user 2026-12-27. “Yes, let's do the rocks, grass and wildflowers. And finish the remaining bushes in parallel with workers. Show me the before and after in the actual game. Keep working!”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Improve the common scenery meshes on top of FIX.2051. Preserve all placement and natural sharing under ADR 0498. Keep model.replacement and plant.bush_sprays as the existing selection and generation owners.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Distinguish slab, boulder and angular rock at a glance. Grass varies in lean and height. Wildflowers read as flower heads.
+- Juniper and heather retain their outline across detail changes. Review bilberry, hazel, gorse and brambles without erasing species differences.
+- Preserve room content, camera, house colours, lighting and level budgets. Compare actual game views before and after.
+Capture rooms: 13860, 97570, 120909, 14337
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+cover_plan_smoke, barrier_preload_smoke and matched real-room images.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The 2026-12-27 model review found 110011 edge rocks and a change of projected area at the first authored shrub switch. Compare like for like on the same baked map.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Before and after the runtime changes, use identical camera and preset.
