@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+Pictures of main c7a5ea6b09, rented machine, eyes north, taken after the capture reported tiles idle and shaders ready: storage/topics/bugfixing-1224b/seen-main-c7a5/t1779-21229-0.png, t1779-5862-0.png, t1779-98802-0.png, close-ups in zoom.png there. Flat green rounded shapes at crown height, several trees away. They look like the broadleaf stand-in shape of src/runtime/render/stand_ins.gd. Open: is it a model still loading on a busy machine (then the capture must wait for it), or one that never replaces its stand-in in play? Prove which first.
