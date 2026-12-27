@@ -198,7 +198,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 					if group.get_child_count() > before and not hosts.has(name):
 						hosts[name] = group.get_child(before)
 					continue
-			elif int(grouped[kind]) > 0:
+			elif int(grouped[kind]) > 0 and int(item.get("amount_copy", 0)) < int(grouped[kind]):
 				fates[str(item["id"])] = "part of the arranged set of %s" % kind
 				continue
 		if (side >= 0 and place_kind != "span" and PropSlots.built_across(room, catalogue, overlay, kind, side)) or edge_shared(catalogue, overlay, room.id, kind, spec, toward) or walled_across(catalogue, room.id, kind, PropNames.side_of(name)):

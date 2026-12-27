@@ -7213,6 +7213,24 @@
    "state": "settled"
   },
   {
+   "id": "prop.pieces",
+   "sees": "how many pieces one item of a room's props stands as: a stated number (n of 2 or more) is exactly that many for every kind, also one the words could set along the walls; where the arranger places a set (prop.arrangement) the copies up to the set's size are part of that set and the rest take places of their own, where it declines each takes a place of its own",
+   "stage": "runtime props",
+   "owner": "src/runtime/rooms/prop_amounts.gd:expand",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/prop_amounts_smoke.gd"
+   ],
+   "drawn_check": "tests/prop_amounts_smoke.gd check_stated_numbers_of_arranged_kinds() (benches counted from the drawn nodes in made-up rooms)",
+   "ticket": "FIX.1919",
+   "state": "settled"
+  },
+  {
    "id": "prop.arrangement",
    "sees": "how several columns, torches or shelves the words name stand (along the walls, in rows, in the corners, in a ring, in the middle): by the place words of their own clause, never of another thing in the sentence",
    "stage": "runtime props",

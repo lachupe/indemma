@@ -27,9 +27,9 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 		if item["origin"] == "seeded" or item.has("at"):
 			continue
 		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(str(item["prop"])))
-		if spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])):
-			continue
 		var how: Dictionary = of(item)
+		if how["class"] != PiecePlacer.COUNTED and spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])):
+			continue
 		var strewn: bool = how["class"] == PiecePlacer.LITTERED and strews(spec)
 		if how["class"] == PiecePlacer.LITTERED and not strewn:
 			how = PiecePlacer.amount(PiecePlacer.MANY)

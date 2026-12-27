@@ -101,7 +101,7 @@ func check_cave_pocket_and_fates() -> void:
 
 func check_stated_numbers_of_arranged_kinds() -> void:
 	var map := MapCatalogue.new()
-	for n: int in range(4):
+	for n: int in range(5):
 		map.index_room({"room_id": str(n + 1), "server_id": str(1001 + n), "name": "Hall", "map_position_enu": [n * 4, 0, 0],
 			"fields": {"terrain": ["INDOORS"]}, "exits": {}})
 	var overlay := MapOverlay.new()
@@ -111,12 +111,16 @@ func check_stated_numbers_of_arranged_kinds() -> void:
 		held["rooms"]["2"] = {"baked_props": [bench.merged({"n": 3})]}
 		held["rooms"]["3"] = {"baked_props": [bench.merged({"n": 2, "where": "along the walls"})]}
 		held["rooms"]["4"] = {"baked_props": [bench.duplicate()]}
+		held["rooms"]["5"] = {"baked_props": [{"prop": "torch", "origin": "reading", "builder": "props", "n": 16, "where": "along the walls",
+			"evidence": "reading: torch \"sixteen torches\""}]}
 	overlay.forget_resolved()
 	map.layout = LayoutPipeline.relayout(map, overlay).layout
 	var hand: Array = stood(map, overlay, "1", "bench")
 	var read: Array = stood(map, overlay, "2", "bench")
 	var set_out: Array = stood(map, overlay, "3", "bench")
 	var single: Array = stood(map, overlay, "4", "bench")
+	var past_the_set: Array = stood(map, overlay, "5", "torch")
+	check(past_the_set[0] == 16, "The pieces past the most a set holds take places of their own: %d" % past_the_set[0])
 	check(hand[0] == 2, "A hand line of two benches in a room whose words name no wall stands two: %d" % hand[0])
 	check(read[0] == 3, "Three benches the reading counted stand three though no words set them out: %d" % read[0])
 	check(set_out[0] == 2, "Two benches the words set along the walls stand as that set, not doubled: %d" % set_out[0])
