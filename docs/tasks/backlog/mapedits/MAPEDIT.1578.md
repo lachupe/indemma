@@ -13,9 +13,9 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: once the secret stair is found, open the upper room's floor above it so the stair is seen (from MAPEDIT.741)
+Rooms / stable keys: 5400 over 5424, 109557 over 109560
+Expected result: see Scope 2026-12-27
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -28,7 +28,7 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 5424, 5400, 109560, 109557
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
