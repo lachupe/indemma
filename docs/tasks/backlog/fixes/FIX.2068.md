@@ -6,16 +6,12 @@ priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Campfire and butchering shown"
+owner: "unassigned"
 requests: ["453e13d2b7d0ad25bc412ec3b2bdc314"]
 verification: {"scenario": "A campfire made, seen on entry and burnt out is drawn and removed with the room lines"}
 topic_plan: "self"
 fast_check: "campfire smoke"
 deep_check: "quick gate landing"
-stage: "in-progress"
-branch: "feat/butcher-clock-1227"
-worktree: "mume3d-butcher-clock"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Campfire and butchering shown", "machine": "archalpha", "worktree": "mume3d-butcher-clock", "branch": "feat/butcher-clock-1227", "started": "2026-12-27T12:26:12Z"}
 implementers: ["Campfire and butchering shown", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:060414f8ed", "verdict": "land", "check": ["indemma-libs:TestRoomContents", "indemma-libs:TestMumeCore"], "remaining": "not yet built into a release binary/MMapper bump; not verified live ('flickers and diminishes into ashes' from a player story); no visual capture; LOW two-campfire removeOne() mismatch", "source": "<storage>/reviews-1227/review-campfire-libs.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
