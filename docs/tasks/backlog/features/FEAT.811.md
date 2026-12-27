@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"scenario": "Log hint links and tutorial/Mandos quick actions pass tutorial_offers_smoke, quick_places_smoke, console_lines_smoke"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tutorial_offers_smoke"
 deep_check: "rented.sh gate"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/tutorial-log-quick-1227"
+worktree: "mume3d-tutorial-log-quick"
+stage_note: "Log hint links and tutorial/Mandos quick actions"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-tutorial-log-quick", "branch": "feat/tutorial-log-quick-1227", "started": "2026-12-27T00:51:55Z"}
 ---
 
 # FEAT.811 — First-login, Gandalf tutorial and Halls of Mandos support in Log view and quick actions
