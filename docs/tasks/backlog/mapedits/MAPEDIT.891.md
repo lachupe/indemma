@@ -14,7 +14,6 @@ implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "7a023b8d-2233-4480-8d71-
 stage: "handed-over"
 branch: "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334"
 worktree: "mume3d-trunk-inside-1226"
-stage_note: "with nb2-base merged; found refresh, then a bake"
 assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trunk-inside-1226", "branch": "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334", "started": "2026-12-26T21:18:08Z"}
 ---
 
