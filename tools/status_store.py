@@ -20,6 +20,7 @@ import socket
 import subprocess
 import sys
 from collections.abc import Callable
+from contextvars import ContextVar
 from pathlib import Path
 
 import status_harnesses
@@ -34,6 +35,9 @@ BOARD_ENV = ("INDEMMA_STATUS_REPO", "INDEMMA_SESSION_ID", "INDEMMA_SESSION_NAME"
              "INDEMMA_WAKE", "INDEMMA_MACHINE", "INDEMMA_SESSIONS_DIR", "CODEX_THREAD_ID", "CODEX_SESSION_ID",
              "CLAUDE_CODE_SESSION_ID", "CLAUDE_PID")
 IN_PROGRESS = {"rebase-merge": "rebase", "rebase-apply": "rebase", "MERGE_HEAD": "merge", "CHERRY_PICK_HEAD": "cherry-pick"}
+
+
+HELD: ContextVar[frozenset[Path]] = ContextVar("status_locks", default=frozenset())
 
 
 class Unsettled(RuntimeError):
@@ -149,10 +153,18 @@ def place(cwd=None) -> dict:
 
 
 @contextlib.contextmanager
-def locked(store: Path):
-    with open(store / ".git" / "status.lock", "w") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
+def locked(store: Path, name: str = "status.lock"):
+    path = (store / ".git" / name).resolve()
+    if path in HELD.get():
         yield
+        return
+    with open(path, "a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        token = HELD.set(HELD.get() | {path})
+        try:
+            yield
+        finally:
+            HELD.reset(token)
 
 
 def ready(store: Path) -> bool:
@@ -193,29 +205,76 @@ def union_merge(store: Path) -> None:
     with_union(Path(git(store, "rev-parse", "--path-format=absolute", "--git-path", "info/attributes").stdout.strip()))
 
 
-def union_tracked(store: Path) -> None:
-    if with_union(store / ".gitattributes"):
-        commit(store, ".gitattributes", f"{machine()}: event logs merge as a union")
-
-
-def pull(store: Path) -> tuple[subprocess.CompletedProcess, str]:
-    union_merge(store)
-    operation = in_progress(store)
-    if operation:
-        git(store, operation, "--abort")
-    pulled = git(store, "pull", "-q", "--rebase", "origin", "main", timeout=90)
-    said = unsettled(store)
-    if said:
-        git(store, in_progress(store) or "rebase", "--abort")
-        return pulled, f"the pull from origin was undone ({said}): {pulled.stderr.strip()[-200:]}"
-    union_tracked(store)
-    return pulled, ""
+def checked(store: Path, *args: str) -> str:
+    done = git(store, *args)
+    if done.returncode:
+        reason = (done.stderr.strip() or done.stdout.strip() or f"exit {done.returncode}")[-300:]
+        raise OSError(f"status: git {args[0]} failed: {reason}")
+    return done.stdout.strip()
 
 
 def commit(store: Path, relative: str, message: str) -> None:
     require_settled(store)
-    git(store, "add", "--", relative)
-    git(store, "commit", "-q", "-m", message, "--", relative)
+    checked(store, "diff", "--cached", "--quiet", "--", relative)
+    checked(store, "add", "--", relative)
+    try:
+        checked(store, "commit", "-q", "-m", message, "--", relative)
+    except OSError:
+        checked(store, "reset", "-q", "--", relative)
+        raise
+
+
+@contextlib.contextmanager
+def change(store: Path, relative: str, message: str, append_only: bool = False):
+    target = store / relative
+    size = target.stat().st_size if target.exists() else None
+    before = target.read_bytes() if size is not None and not append_only else None
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        yield target
+        if before is None or target.read_bytes() != before:
+            commit(store, relative, message)
+    except BaseException:
+        if size is None:
+            target.unlink(missing_ok=True)
+        elif before is None:
+            os.truncate(target, size)
+        else:
+            target.write_bytes(before)
+        raise
+
+
+def union_tracked(store: Path) -> None:
+    with change(store, ".gitattributes", f"{machine()}: event logs merge as a union") as target:
+        with_union(target)
+
+
+def pull(store: Path) -> tuple[str, str]:
+    try:
+        with locked(store, "status-pull.lock"):
+            with locked(store):
+                if not git(store, "rev-parse", "--verify", "-q", "HEAD").stdout.strip():
+                    return "", "the state store has no commit yet: run tools/status.py setup"
+                operation = in_progress(store)
+                if operation:
+                    checked(store, operation, "--abort")
+            fetched = git(store, "fetch", "-q", "--no-write-fetch-head", "origin", "refs/heads/main:refs/remotes/origin/main", timeout=90)
+            if fetched.returncode:
+                return "", f"pull from origin failed: {fetched.stderr.strip()[-200:]}"
+            with locked(store):
+                require_settled(store)
+                union_merge(store)
+                rebased = git(store, "rebase", "-q", "refs/remotes/origin/main", timeout=90)
+                said = unsettled(store)
+                if said:
+                    checked(store, in_progress(store) or "rebase", "--abort")
+                    return "", f"the pull from origin was undone ({said}): {rebased.stderr.strip()[-200:]}"
+                if rebased.returncode:
+                    return "", f"rebase failed: {rebased.stderr.strip()[-200:]}"
+                union_tracked(store)
+                return checked(store, "rev-parse", "--verify", "HEAD"), ""
+    except (Unsettled, OSError) as error:
+        return "", str(error)
 
 
 def push_later(store: Path) -> None:
@@ -242,16 +301,10 @@ def append(kind: str, fields: dict | Callable[[list[dict]], dict] | None = None,
         event = {"at": stamp(at), "machine": machine(), **session(), "kind": kind, **(fields or {})}
         event = {key: value for key, value in event.items() if value not in ("", None, [], {})}
         relative = f"events/{event['machine']}/{at.strftime('%Y-%m-%d')}.jsonl"
-        target = store / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
         line = (json.dumps(event, sort_keys=True, ensure_ascii=False) + "\n").encode()
-        handle = os.open(target, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
-        try:
-            if os.write(handle, line) != len(line):
+        with change(store, relative, f"{machine()}: {kind}", append_only=True) as target, target.open("ab", buffering=0) as handle:
+            if handle.write(line) != len(line):
                 raise OSError(f"status: the event line to {target} was written short")
-        finally:
-            os.close(handle)
-        commit(store, relative, f"{machine()}: {kind}")
     if push:
         push_later(store)
     return event
@@ -267,7 +320,8 @@ def here(root=ROOT) -> dict:
 def emit(kind: str, fields: dict | None = None, root=ROOT, **named) -> dict | None:
     try:
         return append(kind, fields, root=root, **named)
-    except Exception:
+    except Exception as error:
+        print(f"status: could not record {kind}: {error}", file=sys.stderr)
         return None
 
 
@@ -276,12 +330,10 @@ def put_machine(snapshot: dict, store: Path | None = None, push: bool = True) ->
     relative = f"machines/{machine()}.json"
     with locked(store):
         require_settled(store)
-        target = store / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        temporary = target.with_suffix(".tmp")
-        temporary.write_text(json.dumps(snapshot, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
-        temporary.replace(target)
-        commit(store, relative, f"{machine()}: snapshot")
+        with change(store, relative, f"{machine()}: snapshot") as target:
+            temporary = target.with_suffix(".tmp")
+            temporary.write_text(json.dumps(snapshot, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+            temporary.replace(target)
     if push:
         push_later(store)
 
@@ -290,27 +342,24 @@ def sync(store: Path | None = None) -> tuple[bool, str]:
     store = store or store_root()
     if not ready(store):
         return False, f"no state store at {store}: run tools/status.py setup"
-    if not git(store, "rev-parse", "--verify", "-q", "HEAD").stdout.strip():
-        return False, "the state store has no commit yet: run tools/status.py setup"
-    with locked(store):
-        pulled, undone = pull(store)
-    if undone:
-        return False, undone
-    pushed = git(store, "push", "-q", "origin", "HEAD:main", timeout=90)
-    if pushed.returncode != 0:
-        with locked(store):
-            pulled, undone = pull(store)
-        if undone:
-            return False, undone
-        pushed = git(store, "push", "-q", "origin", "HEAD:main", timeout=90)
-    if pushed.returncode != 0:
-        said = (pushed.stderr or pulled.stderr).strip().splitlines()
-        return False, said[-1] if said else "the push failed"
-    return True, "in step with origin"
+    for _ in range(2):
+        revision, error = pull(store)
+        if error:
+            return False, error
+        pushed = git(store, "push", "-q", "origin", f"{revision}:refs/heads/main", timeout=90)
+        if not pushed.returncode:
+            return True, "in step with origin"
+    said = pushed.stderr.strip().splitlines()
+    return False, said[-1] if said else "the push failed"
 
 
 def read_events(store: Path | None = None, since: datetime.datetime | None = None) -> list[dict]:
     store = store or store_root()
+    with locked(store) if ready(store) else contextlib.nullcontext():
+        return events_in(store, since)
+
+
+def events_in(store: Path, since: datetime.datetime | None) -> list[dict]:
     first = since.strftime("%Y-%m-%d") if since else ""
     events = []
     for file in sorted((store / "events").glob("*/*.jsonl")):
@@ -331,7 +380,8 @@ def read_events(store: Path | None = None, since: datetime.datetime | None = Non
 
 def read_machines(store: Path | None = None) -> list[dict]:
     store = store or store_root()
-    return [json.loads(file.read_text()) for file in sorted((store / "machines").glob("*.json"))]
+    with locked(store) if ready(store) else contextlib.nullcontext():
+        return [json.loads(file.read_text()) for file in sorted((store / "machines").glob("*.json"))]
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["board-env"]:

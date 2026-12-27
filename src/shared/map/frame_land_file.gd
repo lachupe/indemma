@@ -31,12 +31,12 @@ var body: PackedByteArray = PackedByteArray()
 var reason: String = ""
 var loaded: bool = false
 
-## The rock ceilings and shell planes kept (cap_of(), shell_plane()), the newest.
 const CAPS_MOST: int = 8
 ## Points a room's or a body's ceiling for the surround's rock reaches past it (cap_of()): a fine step of the surround's mesh
 ## (InstanceSurround.FINE), so that no triangle of it reaches from rock standing high over a room.
 const CAP_REACH: int = 2
-static var _caps: Dictionary = {}
+var _caps: Dictionary[String, Dictionary] = {}
+var _caps_lock := Mutex.new()
 const FILE: String = BakeFolder.FRAME_LAND
 const HELD: StringName = &"frame_land"
 
@@ -164,10 +164,25 @@ func hill_as_rock(kinds: PackedByteArray, e: Dictionary, shell: Dictionary, show
 		if i < 0 or j < 0 or i >= rock_wide or j >= rock_deep or rock[j * rock_wide + i] == 1:
 			kinds[k] = ROCK
 
+func _cached(key: String) -> Variant:
+	_caps_lock.lock()
+	var kept: Variant = _caps.get(key)
+	_caps_lock.unlock()
+	return kept
+
+func _keep(key: String, made: Dictionary) -> Dictionary:
+	_caps_lock.lock()
+	var kept: Dictionary = _caps.get_or_add(key, made)
+	if _caps.size() > CAPS_MOST:
+		_caps.erase(_caps.keys()[0])
+	_caps_lock.unlock()
+	return kept
+
 func cap_of(frame: StringName, shown: int = 127) -> Dictionary:
-	var key: String = "%s|%d|%d" % [frame, shown, get_instance_id()]
-	if _caps.has(key):
-		return _caps[key]
+	var key: String = "cap|%s|%d" % [frame, shown]
+	var kept: Variant = _cached(key)
+	if kept is Dictionary:
+		return kept
 	var e: Dictionary = entry(frame)
 	if e.is_empty():
 		return {}
@@ -210,10 +225,7 @@ func cap_of(frame: StringName, shown: int = 127) -> Dictionary:
 	var said: Dictionary = {"west": float(e["west"]), "north": float(e["north"]), "per": per, "wide": wide, "deep": deep,
 		"level_height": float(header.get("level_height", Grid.LEVEL_HEIGHT)), "cap": cap, "rock": rock,
 		"box": Rect2i(lo, hi - lo + Vector2i.ONE) if hi.x >= 0 else Rect2i()}
-	_caps[key] = said
-	while _caps.size() > CAPS_MOST:
-		_caps.erase(_caps.keys()[0])
-	return said
+	return _keep(key, said)
 
 ## A kind plane as the land draws it: a point of the shell's rock (SHELL) is rock, which the land leaves to others. In place.
 static func as_rock(kinds: PackedByteArray) -> void:
@@ -221,16 +233,11 @@ static func as_rock(kinds: PackedByteArray) -> void:
 		if kinds[k] == SHELL:
 			kinds[k] = ROCK
 
-## Who owns the rock at each point of storey `storey` of a frame the cave shell draws (FIX.652 option C; the bake decides by the storey's
-## rooms alone, FIX.974): {"west", "north", "per", "wide", "deep" (points), "plane": PackedByteArray, 1 where the shell's rock stands (no
-## surround there)}, from the header's `shells` (bake/side_pieces/frame_land.py shell_plane(), every frame of the shell, land or none, a
-## plane each storey it has rooms on); {} for a frame the shell does not draw or a storey it has no rooms on. Past the plane a shell
-## frame's surround is open: the bake's plane reaches `shell_reach` cells past kept rooms. The one reader of the shell's rock for the
-## surround (SurroundField). Worked out once a frame and storey.
 func shell_plane(frame: StringName, storey: int) -> Dictionary:
-	var key: String = "shell|%s|%d|%d" % [frame, storey, get_instance_id()]
-	if _caps.has(key):
-		return _caps[key]
+	var key: String = "shell|%s|%d" % [frame, storey]
+	var kept: Variant = _cached(key)
+	if kept is Dictionary:
+		return kept
 	var said: Dictionary = {}
 	var per: int = int(header.get("per", 8))
 	var only: Variant = (header.get("shells", {}) as Dictionary).get(str(frame)) if loaded else null
@@ -244,10 +251,7 @@ func shell_plane(frame: StringName, storey: int) -> Dictionary:
 		for k: int in range(count):
 			plane[k] = (bits[k >> 3] >> (7 - (k & 7))) & 1
 		said = {"west": float(s["west"]), "north": float(s["north"]), "per": per, "wide": int(s["wide"]) * per, "deep": int(s["deep"]) * per, "plane": plane}
-	_caps[key] = said
-	while _caps.size() > CAPS_MOST:
-		_caps.erase(_caps.keys()[0])
-	return said
+	return _keep(key, said)
 
 func wet_at(frame: StringName, lattice: Vector2, body_id: int) -> bool:
 	var index: int = index_of(frame, lattice)

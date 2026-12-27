@@ -711,5 +711,55 @@ class RoomTilesTables(unittest.TestCase):
         self.assertEqual(self.run_step(), 0)
 
 
+class RoomTilesPackedPool(unittest.TestCase):
+    def _put(self, store, rooms):
+        seen = set()
+        produce.put_chunk(store, rooms, CODE, seen, DATA)
+        with store.tx() as tx:
+            tx.put(kinds.FILE, "code", {"src/x.gd": "ab" * 32}, produce.STEP)
+            tx.put(kinds.FILE, "dial", "cd" * 32, produce.STEP)
+
+    def _run_pack(self, store, workers):
+        with patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers)}):
+            return packed.run(store, lambda _line: None)
+
+    def _snapshot(self, store, out_dir):
+        os.makedirs(out_dir, exist_ok=True)
+        export.run(store, out_dir, lambda _line: None)
+        r = store.reader()
+        return r.all_bytes(kinds.TILE), r.all_bytes(kinds.TILE_OF), Path(out_dir, kinds.OUT).read_bytes()
+
+    def test_one_and_four_workers_pack_identical_bytes_full_and_partial(self):
+        from bake.shared import piece_runner
+        pts = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]], np.float32)
+        rooms = [room(str(100 + k), (k * kinds.CELLS, 0), pts + float(k), f"s{k}", trees=2 if k % 2 == 0 else 0)
+                 for k in range(12)]
+        with tempfile.TemporaryDirectory() as tmp:
+            s1 = Store(os.path.join(tmp, "s1.sqlite"))
+            s4 = Store(os.path.join(tmp, "s4.sqlite"))
+            try:
+                self._put(s1, rooms)
+                self._put(s4, rooms)
+                n1 = self._run_pack(s1, 1)
+                since = len(piece_runner.RUNS)
+                n4 = self._run_pack(s4, 4)
+                self.assertEqual(n1, 12)
+                self.assertEqual(n4, 12)
+                self.assertTrue(any(w > 1 for name, _c, w, _s, _p in piece_runner.RUNS[since:] if name == packed.STEP))
+                self.assertEqual(self._snapshot(s1, os.path.join(tmp, "o1")),
+                                 self._snapshot(s4, os.path.join(tmp, "o4")))
+                edited = [room(str(100 + k), (k * kinds.CELLS, 0), pts + float(k) + 0.5, f"e{k}", trees=3)
+                          for k in (0, 5)]
+                self._put(s1, edited)
+                self._put(s4, edited)
+                self.assertEqual(self._run_pack(s1, 1), 2)
+                self.assertEqual(self._run_pack(s4, 4), 2)
+                self.assertEqual(self._snapshot(s1, os.path.join(tmp, "o1p")),
+                                 self._snapshot(s4, os.path.join(tmp, "o4p")))
+            finally:
+                s1.close()
+                s4.close()
+
+
 if __name__ == "__main__":
     unittest.main()

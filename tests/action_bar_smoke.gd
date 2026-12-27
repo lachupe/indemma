@@ -348,8 +348,17 @@ func run() -> void:
 	check(extras.slots.get(extras.place_named("Look")) == 13, "its cell is slot 13: %s" % [extras.slots])
 	typed("#slot 13 Look=look")
 	check(extras.entries.size() == 1, "a cell put again takes its own place")
-	typed("#slot 25 =x")
-	check(true, "a slot past the bar is refused with a line")
+	var before_invalid: Dictionary = kept(extras).duplicate(true)
+	var refusals: Array[String] = []
+	var listen := func(line: String, bad: bool) -> void:
+		if bad:
+			refusals.append(line)
+	app.commands.engine.said.connect(listen)
+	var sent: Array[String] = typed("#slot 25 =x")
+	app.commands.engine.said.disconnect(listen)
+	check(refusals == ["#slot wants a slot number, 1 to 24, while the skill cells stand."] and sent.is_empty()
+		and kept(extras) == before_invalid and names(extras) == ["Look"],
+		"a slot past the bar is refused and changes no binding: %s" % [refusals])
 
 	skills.open_slot(skills.first_free())
 	await settle()

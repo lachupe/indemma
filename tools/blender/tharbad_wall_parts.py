@@ -3,6 +3,7 @@ import os
 import shutil
 import sys
 import tempfile
+from functools import partial
 
 import bpy
 import numpy as np
@@ -159,12 +160,6 @@ def corner(part):
 BUILD = {"street-wall": (wall, {}), "street-wall-half": (wall_half, {"half": True}), "street-wall-window": (wall_window, {"window": True}), "street-corner": (corner, {}), "street-gate": (gate, {"gate": True})}
 
 
-def modelled(name, sheet):
-    part = G.Gate(name, sheet, False)
-    BUILD[name][0](part)
-    return part
-
-
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Models the stone street walls of Tharbad in the house kit's stone (docs/current/house-parts.md) and writes one GLB each; never over an existing file")
@@ -181,7 +176,7 @@ def main():
         if os.path.exists(target):
             raise SystemExit("tharbad_wall_parts: %s exists, nothing written over it" % target)
     with tempfile.TemporaryDirectory() as folder:
-        made = {name: G.write(name, sheet_of(picture, **BUILD[name][1]), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
+        made = {name: G.write(name, sheet_of(picture, **BUILD[name][1]), folder, folder, partial(G.modelled, BUILD, name)) for name in names}
         for name in names:
             shutil.copyfile(os.path.join(folder, name + ".glb"), os.path.join(args.out, name + ".glb"))
             if name == "street-corner":

@@ -21,6 +21,12 @@ class Store(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
+    def test_nested_set_members_stay_hashable(self):
+        value = {"edges": {((2, 3), (4, 5)), ((1, 2), (3, 4))}}
+        with self.store.tx() as tx:
+            tx.put("k", "1", value, "source")
+        self.assertEqual(self.store.reader().get("k", "1"), value)
+
     def test_field_history_survives_rollback_and_untracked_writes_wake_every_reader(self):
         with self.store.tx() as tx:
             tx.put("r", "key", {"position": 2}, "map", fields=True)

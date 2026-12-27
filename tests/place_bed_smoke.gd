@@ -68,8 +68,9 @@ func walk_to(engine: SoundEngine, id: String) -> void:
 		return engine.beds.place.settled(), 30.0, "the place bed's load")
 
 func playing(engine: SoundEngine) -> AudioStreamPlayer:
-	for voice: AudioStreamPlayer in engine.beds.place.voices:
-		if voice.stream != null and voice.stream.resource_path.get_file() == "smithy.ogg":
+	for index: int in engine.beds.place.voices.size():
+		var voice: AudioStreamPlayer = engine.beds.place.voices[index]
+		if voice.stream != null and engine.beds.place.files[index].get_file() == "smithy.ogg":
 			return voice
 	return null
 

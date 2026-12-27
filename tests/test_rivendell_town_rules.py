@@ -130,6 +130,22 @@ class ShippedTown(unittest.TestCase):
             table = json.load(handle)
         self.assertEqual(deck_over_water(self.rooms, self.layer, self.members, table["rooms"], table["not_decks"]), [])
 
+    def test_southern_trails_descend_without_a_step_to_the_flat_bridge_landing(self):
+        hill = meet.hills_of(self.layer, self.rooms)["space:rivendell-2"]
+        spots = town_spots(self.rooms, self.layer, self.members)
+        for upper, lower in (("7996", "7995"), ("7995", "7997"), ("17786", "7993"), ("7994", "7998")):
+            with self.subTest(upper=upper, lower=lower):
+                a, b = spots[upper][1], spots[lower][1]
+                self.assertEqual(a.north(), b.south())
+                self.assertEqual(a.x, b.x)
+                seam = hill.floor(upper, a.x, a.north())
+                self.assertAlmostEqual(seam, hill.floor(lower, b.x, b.south()))
+                self.assertGreater(hill.floor(upper, a.x, a.y), seam)
+                self.assertGreater(seam, hill.floor(lower, b.x, b.y))
+        bank = spots["7998"][1]
+        for y in (bank.y, bank.north()):
+            self.assertAlmostEqual(hill.floor("7998", bank.x, y), 0.0)
+
     def test_ordinary_ways_of_the_town_meet_in_place_and_height(self):
         with open(RATCHET) as handle:
             ceiling = json.load(handle)

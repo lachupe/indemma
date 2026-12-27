@@ -28,6 +28,10 @@ GODOT_CACHE_DIRS = frozenset(("editor", "imported", "shader_cache"))
 GODOT_IMPORTED_FILE = re.compile(r"^.+-[0-9a-f]{32}\.[A-Za-z0-9_.]+$")
 CACHE_KINDS = ("native", "bake-calls", "bake-tasks")
 CALL_CACHES = CACHE_KINDS[1:]
+FLAT_CACHES = {
+    "bake-arda": re.compile(r"(?:pictures-)?[0-9a-f]{64}\.(?:pkl|code\.json)"),
+    "bake-story": re.compile(r"[0-9a-f]{64}\.(?:pkl|(?:parts|reads)\.json)"),
+}
 CACHE_LEFTOVER = re.compile(r"^.+\.pkl\.[0-9]+\.part$")
 
 
@@ -153,21 +157,27 @@ def _cache_listing(cache_dirs):
             depth = 0 if rel == "." else rel.count(os.sep) + 1
             for name in dirs:
                 full = os.path.join(base, name)
-                if os.path.islink(full) or kind == "native" or depth >= 1:
+                if os.path.islink(full) or kind not in CALL_CACHES or depth >= 1:
                     _put(out, full, folder=not os.path.islink(full))
             for name in files:
                 full = os.path.join(base, name)
                 allowed = (kind == "native" and depth == 0 and name.endswith(".so")) or (
-                    kind in CALL_CACHES and depth == 1 and name.endswith(".pkl"))
+                    kind in CALL_CACHES and depth == 1 and name.endswith(".pkl")) or (
+                    kind in FLAT_CACHES and depth == 0 and FLAT_CACHES[kind].fullmatch(name) and os.path.isfile(full))
                 if os.path.islink(full) or not allowed:
                     _put(out, full)
     return out
 
 
 def _swept(path, now, cache_dirs):
-    """Whether `path` is a killed run's half-written cache entry that the step's own prune removed (call_cache.TaskStore.prune()): gone, never new."""
+    """Whether `path` is a killed run's half-written cache entry that the step removed during call or story cache pruning: gone, never new."""
     base, name = os.path.split(path)
-    return path not in now and bool(CACHE_LEFTOVER.match(name)) and any(kind in CALL_CACHES and os.path.dirname(base) == at for kind, at in cache_dirs)
+    if path in now:
+        return False
+    if ("bake-story", base) in map(tuple, cache_dirs):
+        parts = name.rsplit(".", 2)
+        return len(parts) == 3 and parts[2] == "part" and parts[1].isdigit() and bool(FLAT_CACHES["bake-story"].fullmatch(parts[0]))
+    return bool(CACHE_LEFTOVER.match(name)) and any(kind in CALL_CACHES and os.path.dirname(base) == at for kind, at in cache_dirs)
 
 
 def world(work, base, data, store_file, godot, strict, caches):

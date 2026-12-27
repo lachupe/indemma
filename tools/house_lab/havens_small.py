@@ -16,7 +16,8 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from bake.shared import grid
+from bake.shared import grid, map_seed
+from tools.house_lab import havens_beacons
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -42,9 +43,19 @@ ROOF_SLATES = (
 )
 WATER_SEA = np.array([0.24, 0.34, 0.40], dtype=np.float64)
 WATER_LAKE = np.array([0.27, 0.37, 0.42], dtype=np.float64)
+WHITE_SHIP = np.array([0.93, 0.92, 0.89], dtype=np.float64)
+WHITE_DECK = np.array([0.78, 0.79, 0.77], dtype=np.float64)
+SAIL_WHITE = np.array([0.96, 0.95, 0.91], dtype=np.float64)
+SAIL_CREAM = np.array([0.91, 0.88, 0.79], dtype=np.float64)
+BOAT_WOOD = np.array([0.46, 0.35, 0.24], dtype=np.float64)
+BOAT_DECK = np.array([0.60, 0.50, 0.36], dtype=np.float64)
+SHIP_GOLD = np.array([0.82, 0.67, 0.30], dtype=np.float64)
+SHIP_PATCH = np.array([0.36, 0.26, 0.17], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
+
+LIGHTHOUSE_SPACES = {"harlond": "space:inside-the-lighthouse", "forlond": "space:lighthouse-2"}
 
 HALVES = {
     "harlond": {"cell": (61, -76), "x_min": 33.5, "x_max": 48.0, "y_min": -92.0, "y_max": -73.0, "gate_side": "east"},
@@ -74,7 +85,7 @@ def anchor_val(key: str) -> float:
 
 def input_fingerprint(half: str) -> str:
     h = hashlib.sha256()
-    h.update(f"havens-small-v1|half={half}\n".encode())
+    h.update(f"havens-small-v2|half={half}\n".encode())
     for rel in (
         "data/house_kit/elven_roofs.json",
         "data/house_kit/elven_looks.json",
@@ -82,7 +93,21 @@ def input_fingerprint(half: str) -> str:
     ):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes())
+    h.update(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
+    h.update(json.dumps(lighthouse_spec(half), sort_keys=True).encode())
+    h.update(json.dumps(glass_colour(), sort_keys=True).encode())
+    h.update(json.dumps((havens_beacons.BRONZE, havens_beacons.MARBLE, havens_beacons.CRYSTAL)).encode())
     return h.hexdigest()
+
+
+def lighthouse_spec(half: str) -> dict:
+    layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text())
+    space = LIGHTHOUSE_SPACES[half]
+    return layout["spaces"][space]["portals"]
+
+
+def glass_colour() -> str:
+    return json.loads((ROOT / "data/house_kit/materials.json").read_text())["materials"]["clear_glass"]["colour"]
 
 
 def load_frame_land(world_dir: Path) -> dict:
@@ -339,7 +364,8 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
 def load_havens_data(world_dir: Path, half: str) -> dict:
     spec = HALVES[half]
     edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
-    rows = edges["frames"]["space:the-grey-havens"]["rooms"]
+    frame = edges["frames"]["space:the-grey-havens"]
+    rows = frame["rooms"]
     er = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))
     roofs = er["roofs"]
     ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
@@ -372,6 +398,7 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
                 "floor": float(r[5]),
                 "wall_top": float(rf.get("wall_top", 4.15)),
                 "wall_col": wcol,
+                "glazing": [p for p in rf["placements"] if p["part"] in ("glass_pane", "glass_frame")],
             })
         elif rid in fl["fronts"]:
             quays.append({"id": rid, "x0": x0, "x1": x1, "z0": z0, "z1": z1, "floor": float(r[5])})
@@ -384,12 +411,26 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
     cx = 0.5 * (bx0 + bx1)
     cz = 0.5 * (bz0 + bz1)
     base_floor = min(0.0, min(p[4] for p in all_pts))
+    portal, site = next(iter(lighthouse_spec(half).items()))
+    child = edges["frames"][LIGHTHOUSE_SPACES[half]]
+    owner, direction = portal.split()
+    mouth = child["front"]
+    keys = {room.key: str(room.id) for room in map_seed.read_cached(ROOT / "data/map").rooms}
+    if mouth["room"] != keys[owner] or mouth["dir"] != direction or f"{mouth['room']}:{direction}" not in frame["models"]:
+        raise ValueError(f"missing lighthouse front {portal}")
+    x, y = site["at"]
+    width, depth = site["size"]
+    x0, x1 = (x - width / 2) * CELL, (x + width / 2) * CELL
+    z0, z1 = -(y + depth / 2) * CELL, -(y - depth / 2) * CELL
+    lighthouse = {"space": LIGHTHOUSE_SPACES[half], "mouth": mouth["room"], "direction": direction,
+                  "rect": (x0, z0, x1, z1)}
 
     return {
         "half": half,
         "cell": spec["cell"],
         "gate_side": spec["gate_side"],
         "buildings": buildings,
+        "lighthouse": lighthouse,
         "quays": quays,
         "ground_colours": ground_colours,
         "fl": fl,
@@ -480,6 +521,207 @@ def add_quays(builder: MeshBuilder, data: dict) -> None:
         builder.add_box(x0, 0.0, z0, x1, by + 0.08, z1, QUAY_STONE * 0.92, QUAY_STONE)
 
 
+def harbour_vessels_meta(half: str) -> list[str]:
+    if half == "harlond":
+        return ["white_ship_1707"]
+    return ["fishing_boat_1725", "shipyard_1728", "shipyard_1729", "small_boats_1721"]
+
+
+def harbour_vessel_specs(half: str) -> dict:
+    if half == "harlond":
+        return {
+            "water": [
+                {"name": "white_ship_1707", "cx": -4.32, "cz": -0.70, "half_len": 0.98, "half_beam": 0.26, "axis": "z"},
+            ],
+            "quay": [],
+        }
+    return {
+        "water": [
+            {"name": "fishing_boat_1725", "cx": 0.82, "cz": 2.86, "half_len": 0.54, "half_beam": 0.18, "axis": "x"},
+            {"name": "small_boat_1721_a", "cx": 1.48, "cz": 1.98, "half_len": 0.17, "half_beam": 0.075, "axis": "z"},
+            {"name": "small_boat_1721_b", "cx": 1.92, "cz": 2.02, "half_len": 0.16, "half_beam": 0.07, "axis": "z"},
+            {"name": "small_boat_1721_c", "cx": 1.82, "cz": 2.58, "half_len": 0.18, "half_beam": 0.08, "axis": "z"},
+            {"name": "shipyard_1729_launched", "cx": -1.62, "cz": 3.68, "half_len": 0.28, "half_beam": 0.12, "axis": "x"},
+        ],
+        "quay": [
+            {"name": "shipyard_1728_repair", "quay_id": "1728", "cx": -0.83, "cz": 2.84, "half_len": 0.30, "half_beam": 0.14, "axis": "x"},
+            {"name": "shipyard_1729_ribcage", "quay_id": "1729", "cx": -1.65, "cz": 2.86, "half_len": 0.32, "half_beam": 0.14, "axis": "x"},
+        ],
+    }
+
+
+def add_boat_hull(
+    builder: MeshBuilder,
+    cx: float,
+    cz: float,
+    half_len: float,
+    half_beam: float,
+    y0: float,
+    y1: float,
+    hull_col: np.ndarray,
+    deck_col: np.ndarray,
+    axis: str = "z",
+) -> None:
+    def ring(hl: float, hb: float, y: float) -> list[np.ndarray]:
+        if axis == "z":
+            pts = (
+                (cx, cz - hl),
+                (cx - hb, cz - hl * 0.56),
+                (cx - hb, cz + hl * 0.56),
+                (cx, cz + hl),
+                (cx + hb, cz + hl * 0.56),
+                (cx + hb, cz - hl * 0.56),
+            )
+        else:
+            pts = (
+                (cx - hl, cz),
+                (cx - hl * 0.56, cz + hb),
+                (cx + hl * 0.56, cz + hb),
+                (cx + hl, cz),
+                (cx + hl * 0.56, cz - hb),
+                (cx - hl * 0.56, cz - hb),
+            )
+        return [np.array([px, y, pz], dtype=np.float64) for px, pz in pts]
+
+    bot = ring(half_len * 0.86, half_beam * 0.78, y0)
+    top = ring(half_len, half_beam, y1)
+    builder.add_fan(top, deck_col)
+    for i in range(len(top)):
+        j = (i + 1) % len(top)
+        builder.add_fan([bot[i], bot[j], top[j], top[i]], hull_col)
+
+
+def add_mast_sail(
+    builder: MeshBuilder,
+    mx: float,
+    mz: float,
+    y0: float,
+    top_y: float,
+    mast_r: float,
+    yard_y: float,
+    yard_half: float,
+    sail_h: float,
+    sail_billow: float,
+    mast_col: np.ndarray,
+    sail_col: np.ndarray,
+    axis: str = "x",
+    lateen: bool = False,
+) -> None:
+    builder.add_box(mx - mast_r, y0, mz - mast_r, mx + mast_r, top_y, mz + mast_r, mast_col)
+    yr = max(0.010, mast_r * 0.55)
+    thick = max(0.016, sail_billow * 0.5)
+    if lateen:
+        s0 = mz - yard_half
+        s1 = mz + yard_half
+        y_lo = yard_y - sail_h
+        builder.add_box(mx - yr, yard_y - yr, s0, mx + yr, yard_y + yr * 1.6, s1, mast_col)
+        builder.add_box(mx + mast_r, y_lo, s0 + 0.02, mx + mast_r + thick, yard_y - 0.02, s1 - 0.02, sail_col)
+        return
+    if axis == "x":
+        builder.add_box(mx - yard_half, yard_y - yr, mz - yr, mx + yard_half, yard_y + yr, mz + yr, mast_col)
+        builder.add_box(
+            mx - yard_half * 0.90,
+            yard_y - sail_h,
+            mz + mast_r,
+            mx + yard_half * 0.90,
+            yard_y - yr * 0.5,
+            mz + mast_r + thick,
+            sail_col,
+        )
+    else:
+        builder.add_box(mx - yr, yard_y - yr, mz - yard_half, mx + yr, yard_y + yr, mz + yard_half, mast_col)
+        builder.add_box(
+            mx + mast_r,
+            yard_y - sail_h,
+            mz - yard_half * 0.90,
+            mx + mast_r + thick,
+            yard_y - yr * 0.5,
+            mz + yard_half * 0.90,
+            sail_col,
+        )
+
+
+def _quay_top(data: dict, quay_id: str) -> float:
+    for q in data["quays"]:
+        if q["id"] == quay_id:
+            x0, z0 = town_to_bed(data, q["x0"], q["z0"])
+            x1, z1 = town_to_bed(data, q["x1"], q["z1"])
+            return max(0.06, ground_height(data, 0.5 * (x0 + x1), 0.5 * (z0 + z1))) + 0.08
+    return 0.14
+
+
+def add_harbour_vessels(builder: MeshBuilder, data: dict, lod: int) -> None:
+    if data["half"] == "harlond":
+        spec = harbour_vessel_specs("harlond")["water"][0]
+        cx, cz = spec["cx"], spec["cz"]
+        add_boat_hull(builder, cx, cz, spec["half_len"], spec["half_beam"], 0.0, 0.22, WHITE_SHIP, WHITE_DECK, axis="z")
+        builder.add_box(cx - 0.19, 0.20, -1.62, cx + 0.19, 0.26, -1.12, WHITE_SHIP, WHITE_DECK)
+        builder.add_box(cx - 0.19, 0.20, -0.24, cx + 0.19, 0.26, 0.22, WHITE_SHIP, WHITE_DECK)
+        if lod == 0:
+            builder.add_box(cx - 0.06, 0.20, 0.18, cx + 0.06, 0.36, 0.32, WHITE_SHIP)
+            builder.add_box(cx - 0.05, 0.34, 0.28, cx + 0.05, 0.48, 0.40, WHITE_SHIP)
+            builder.add_box(cx - 0.032, 0.42, 0.38, cx + 0.032, 0.48, 0.44, SHIP_GOLD)
+            for bz in (-0.82, -0.58):
+                builder.add_box(cx + spec["half_beam"], 0.16, bz - 0.04, -3.84, 0.20, bz + 0.04, WHITE_DECK)
+        else:
+            builder.add_box(cx - 0.055, 0.20, 0.20, cx + 0.055, 0.46, 0.38, WHITE_SHIP)
+            builder.add_box(cx - 0.032, 0.41, 0.36, cx + 0.032, 0.47, 0.43, SHIP_GOLD)
+        add_mast_sail(builder, cx, -0.70, 0.20, 1.04, 0.024, 0.72, 0.34, 0.34, 0.04, WHITE_SHIP, SAIL_WHITE, axis="x")
+        builder.add_box(cx - 0.03, 1.03, -0.73, cx + 0.03, 1.08, -0.67, SHIP_GOLD)
+        add_mast_sail(builder, cx, 0.02, 0.20, 0.88, 0.020, 0.62, 0.26, 0.26, 0.036, WHITE_SHIP, SAIL_WHITE, axis="x")
+        if lod == 0:
+            builder.add_box(cx - 0.18, 0.76, 0.008, cx + 0.18, 0.785, 0.032, WHITE_SHIP)
+            builder.add_box(cx - 0.16, 0.66, 0.036, cx + 0.16, 0.76, 0.056, SAIL_WHITE)
+        add_mast_sail(builder, cx, -1.36, 0.20, 0.78, 0.018, 0.72, 0.21, 0.36, 0.036, WHITE_SHIP, SAIL_WHITE, lateen=True)
+        return
+
+    specs = harbour_vessel_specs("forlond")
+    fish = specs["water"][0]
+    add_boat_hull(builder, fish["cx"], fish["cz"], fish["half_len"], fish["half_beam"], 0.0, 0.18, BOAT_WOOD, BOAT_DECK, axis="x")
+    for mx, mh, sy, sh in (
+        (0.46, 0.64, 0.54, 0.24),
+        (0.70, 0.78, 0.66, 0.30),
+        (0.94, 0.76, 0.64, 0.28),
+        (1.18, 0.62, 0.52, 0.22),
+    ):
+        add_mast_sail(builder, mx, fish["cz"], 0.16, mh, 0.016, sy, 0.14, sh, 0.032, BOAT_WOOD, SAIL_CREAM, axis="z")
+    if lod == 0:
+        for sz in (-1.0, 1.0):
+            builder.add_box(0.48, 0.12, fish["cz"] + sz * 0.165 - 0.015, 1.16, 0.21, fish["cz"] + sz * 0.165 + 0.015, SHIP_PATCH)
+
+    qy28 = _quay_top(data, "1728")
+    r28 = specs["quay"][0]
+    add_boat_hull(builder, r28["cx"], r28["cz"], r28["half_len"], r28["half_beam"], qy28, qy28 + 0.18, WHITE_SHIP, WHITE_DECK, axis="x")
+    builder.add_box(r28["cx"] - 0.11, qy28 + 0.06, r28["cz"] + 0.125, r28["cx"] + 0.09, qy28 + 0.15, r28["cz"] + 0.16, SHIP_PATCH)
+    builder.add_box(r28["cx"] - 0.02, qy28 + 0.16, r28["cz"] - 0.02, r28["cx"] + 0.02, qy28 + 0.42, r28["cz"] + 0.02, WHITE_SHIP)
+    builder.add_box(-1.06, qy28, 3.02, -0.60, qy28 + 0.06, 3.16, BOAT_DECK)
+    for sx in (-1.04, -0.62):
+        builder.add_box(sx - 0.02, qy28 + 0.05, 3.04, sx + 0.02, qy28 + 0.26, 3.14, BOAT_DECK)
+    builder.add_box(-1.06, qy28 + 0.20, 3.02, -0.60, qy28 + 0.25, 3.16, BOAT_WOOD)
+
+    qy29 = _quay_top(data, "1729")
+    r29 = specs["quay"][1]
+    builder.add_box(r29["cx"] - 0.30, qy29, r29["cz"] - 0.035, r29["cx"] + 0.30, qy29 + 0.08, r29["cz"] + 0.035, BOAT_WOOD)
+    builder.add_box(r29["cx"] + 0.26, qy29 + 0.06, r29["cz"] - 0.03, r29["cx"] + 0.33, qy29 + 0.34, r29["cz"] + 0.03, WHITE_SHIP)
+    rib_offsets = (-0.22, -0.11, 0.0, 0.11, 0.22) if lod == 0 else (-0.20, 0.0, 0.20)
+    for dx in rib_offsets:
+        rx = r29["cx"] + dx
+        builder.add_box(rx - 0.015, qy29 + 0.04, r29["cz"] - 0.10, rx + 0.015, qy29 + 0.075, r29["cz"] + 0.10, BOAT_WOOD)
+        for sz in (-1.0, 1.0):
+            builder.add_box(rx - 0.018, qy29 + 0.06, r29["cz"] + sz * 0.10 - 0.022, rx + 0.018, qy29 + 0.22, r29["cz"] + sz * 0.10 + 0.022, BOAT_DECK)
+
+    launched = specs["water"][4]
+    add_boat_hull(builder, launched["cx"], launched["cz"], launched["half_len"], launched["half_beam"], 0.0, 0.15, WHITE_SHIP, WHITE_DECK, axis="x")
+
+    for spec, hull_c, deck_c, sail_c, mh in (
+        (specs["water"][1], WHITE_SHIP, WHITE_DECK, SAIL_WHITE, 0.44),
+        (specs["water"][2], BOAT_WOOD, BOAT_DECK, SAIL_CREAM, 0.42),
+        (specs["water"][3], WHITE_SHIP, WHITE_DECK, SAIL_WHITE, 0.48),
+    ):
+        add_boat_hull(builder, spec["cx"], spec["cz"], spec["half_len"], spec["half_beam"], 0.0, 0.11, hull_c, deck_c, axis="z")
+        add_mast_sail(builder, spec["cx"], spec["cz"], 0.10, mh, 0.013, mh - 0.08, 0.095, 0.18, 0.026, hull_c, sail_c, axis="x")
+
+
 def add_harbour_wall(builder: MeshBuilder, data: dict) -> None:
     h = 0.42
     t = 0.16
@@ -514,10 +756,90 @@ def hall_parts(b: dict, data: dict) -> tuple:
     return x0, z0, x1, z1, by, by + h_eave, by + h_ridge, wcol, rcol, v > 0.62
 
 
+def add_glazed_hall(builder: MeshBuilder, building: dict, data: dict, lod: int) -> None:
+    x0, z0, x1, z1, by, eave, _, wall, _, _ = hall_parts(building, data)
+    top = eave + max(0.0, building["floor"]) * data["scale"] * STEEP * 1.65
+    panes = [p for p in building["glazing"] if p["part"] == "glass_pane"]
+    frame = next(p for p in building["glazing"] if p["part"] == "glass_frame")
+    glass = srgb_hex(glass_colour())
+    frame_colour = srgb_hex(frame["colour"])
+    builder.add_box(x0, max(0.0, by - .04), z0, x1, top, z1, wall, glass if lod == 2 else frame_colour)
+    if lod == 2:
+        return
+    scale = data["scale"]
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    for pane in panes:
+        x, _, z = pane["origin"]
+        width, _, depth = pane["size"]
+        px0, pz0 = cx + (x - width / 2) * scale, cz + (z - depth / 2) * scale
+        px1, pz1 = cx + (x + width / 2) * scale, cz + (z + depth / 2) * scale
+        y = top + .008
+        builder.add_fan([np.array([px0, y, pz0]), np.array([px0, y, pz1]),
+                         np.array([px1, y, pz1]), np.array([px1, y, pz0])], glass)
+
+
+def lighthouse_geometry(data: dict) -> tuple:
+    a, b, c, d = data["lighthouse"]["rect"]
+    x0, z0 = town_to_bed(data, a, b)
+    x1, z1 = town_to_bed(data, c, d)
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    radius = min(x1 - x0, z1 - z0) * .36
+    by = ground_height(data, cx, cz)
+    height = 2.15 if data["half"] == "harlond" else 1.75
+    return cx, cz, radius, by, height
+
+
+def add_lighthouse(builder: MeshBuilder, data: dict, lod: int) -> None:
+    cx, cz, radius, base, height = lighthouse_geometry(data)
+    sides = (12, 8, 4)[lod]
+    angles = [math.tau * (i + .5) / sides for i in range(sides)]
+    rays = [(math.cos(a), math.sin(a)) for a in angles]
+    marble = np.asarray(havens_beacons.MARBLE)
+    bronze = np.asarray(havens_beacons.BRONZE)
+    crystal = np.asarray(havens_beacons.CRYSTAL)
+    slate = ROOF_SLATES[0]
+
+    def loop(y, r):
+        return [np.array([cx + rx * r, y, cz + rz * r]) for rx, rz in rays]
+
+    def shell(y0, r0, y1, r1, colour, cap=False):
+        low, high = loop(y0, r0), loop(y1, r1)
+        for i in range(sides):
+            j = (i + 1) % sides
+            builder.add_fan([low[i], high[i], high[j], low[j]], colour)
+        if cap and r1 > 0:
+            builder.add_fan(high[::-1], colour)
+
+    def y(fraction):
+        return base + fraction * height
+
+    shell(0.0, radius, y(.09), radius, marble * .88)
+    shell(y(.09), radius, y(.20), radius * .64, marble)
+    shell(y(.20), radius * .64, y(.57), radius * .43, marble)
+    shell(y(.57), radius * .43, y(.65), radius * .63, marble)
+    shell(y(.65), radius * .63, y(.70), radius * .63, slate, cap=True)
+    if lod == 2:
+        shell(y(.70), radius * .50, y(.84), radius * .50, crystal)
+    else:
+        for rx, rz in rays:
+            x, z = cx + rx * radius * .53, cz + rz * radius * .53
+            half = radius * .075
+            builder.add_box(x - half, y(.70), z - half, x + half, y(.84), z + half, marble)
+        support = bronze if data["half"] == "harlond" else marble
+        shell(y(.70), radius * .19, y(.735), radius * .14, support)
+        shell(y(.735), 0.0, y(.775), radius * .24, crystal)
+        shell(y(.775), radius * .24, y(.815), 0.0, crystal)
+    shell(y(.84), radius * .67, y(.89), radius * .67, slate)
+    shell(y(.89), radius * .67, y(1.0), 0.0, slate)
+
+
 def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
     if lod == 2:
         bins: dict[tuple[int, int], list[dict]] = {}
         for b in data["buildings"]:
+            if b["glazing"]:
+                add_glazed_hall(builder, b, data, lod)
+                continue
             x0, z0, x1, z1, by, y_eave, y_ridge, _, rcol, spire = hall_parts(b, data)
             cx, cz = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
             key = (int(math.floor((cx + 5.0) / 2.8)), int(math.floor((cz + 5.0) / 2.8)))
@@ -538,6 +860,9 @@ def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
         return
 
     for b in data["buildings"]:
+        if b["glazing"]:
+            add_glazed_hall(builder, b, data, lod)
+            continue
         x0, z0, x1, z1, by, y_eave, y_ridge, wcol, rcol, spire = hall_parts(b, data)
         builder.add_elven_hall(x0, max(0.0, by - 0.04), z0, x1, y_eave, y_ridge, z1, wcol, rcol, spire=spire)
 
@@ -548,8 +873,10 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
     add_ground_grid(b, data, steps)
     if lod < 2:
         add_quays(b, data)
+        add_harbour_vessels(b, data, lod)
     add_harbour_wall(b, data)
     add_buildings(b, data, lod)
+    add_lighthouse(b, data, lod)
     return b
 
 
@@ -598,7 +925,10 @@ def main() -> int:
     for h in halves:
         data = load_havens_data(world_dir, h)
         fp = input_fingerprint(h)
-        extras = {"havens_small_fingerprint": fp, "half": h, "buildings": len(data["buildings"])}
+        extras = {"havens_small_fingerprint": fp, "half": h, "buildings": len(data["buildings"]),
+                  "lighthouse": data["lighthouse"]["space"],
+                  "glazed_halls": [b["id"] for b in data["buildings"] if b["glazing"]],
+                  "vessels": harbour_vessels_meta(h)}
         r0 = write_glb(out_dir / f"havens_{h}.glb", build_lod(data, 0), extras)
         r1 = write_glb(out_dir / f"havens_{h}_LOD1.glb", build_lod(data, 1), extras)
         r2 = write_glb(out_dir / f"havens_{h}_LOD2.glb", build_lod(data, 2), extras)
