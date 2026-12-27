@@ -129,3 +129,7 @@ The user, 2026-12-27, on the palisade of the orc camps: "keep it, may be make a 
 ## Note 2026-12-27
 
 2026-12-27: the orc camps' palisade copy is on feat/orc-palisade-776-1227 @ 0955878322 (also carries fix/orc-two-rows-776-1226), for the package after nb2-1226. Rule: side_families.json `palisade`, by the people most of the place's rooms belong to. Side stage on the kept nb2 inputs: 48 keys, 205 runs change model, nothing else differs (Orkish Outpost with its barracks, the camp in the rolling hills 117803 to 117946). 129 ring and family tests OK. Open: landing gate, and the store push of props/meshy-orcish/Palisade_Run_Orc (2 files, on arch in mume3d-orc-depths), which the gate on the rented machine needs first.
+
+## Note 2026-12-27
+
+nb2-1226 step 8y: fix/orc-nb2-8y-1227 @ 8f82fcc5f2 handed to Bake maintenance. A climb whose rock is out of reach stands free (ADR 0408) at both ends; a long stair keeps its whole footprint in its room. 598 cave frames: 19 faults before, 0 after, 24 way ends differ. Landing gate and Godot smokes not run. After the bake look at 109733, 9461, 115753/115782.
