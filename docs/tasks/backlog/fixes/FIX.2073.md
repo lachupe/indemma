@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["f779a31ee8d564a36985ffc51c6be352"]
+verification: {"scenario": "A card with a health bar has no health word"}
+topic_plan: "self"
+fast_check: "group card smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2073 — The word healthy goes from a group member's card
