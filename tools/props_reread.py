@@ -138,9 +138,9 @@ def answers(runs, wanted):
 
 def items_of(key, have, readings):
     """The layer items of the room `key`'s answers `have`, each with `asked`, what it was asked about ([kind, quote] of the
-    item of `readings[key]`): without it the bake applies the answer to nothing."""
+    item of `readings[key]`); an answer whose item the reading does not hold is left out, the bake could apply it to nothing."""
     asked = asked_of(readings.get(key, {}))
-    return {i: dict(item_dict(a), **({'asked': asked[i]} if i in asked else {})) for i, a in have.items()}
+    return {i: dict(item_dict(a), asked=asked[i]) for i, a in have.items() if i in asked}
 
 
 def add(runs, scope, model, date, path=OUT, missing_path=None, readings=None):
@@ -231,6 +231,8 @@ def check(path=OUT):
                     out.append((d['key'], i, 'item id'))
                 for p in problems([item.get(k) for k in FIELDS], vocab):
                     out.append((d['key'], i, p))
+                if not item.get('asked'):
+                    out.append((d['key'], i, 'no asked'))
                 if 'amount' in item and (item['amount'] not in AMOUNTS or item.get('n') != 0):
                     out.append((d['key'], i, 'amount %r with n %r' % (item['amount'], item.get('n'))))
     return out

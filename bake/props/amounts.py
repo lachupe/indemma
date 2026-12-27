@@ -108,6 +108,10 @@ def merge_count(same, p, category, kind, thing, contents):
         return
     n = p.get('n')
     n = int(n) if isinstance(n, (int, float)) and not isinstance(n, bool) and 1 <= n <= 99 else 1
+    if theirs and part_only(kind, thing, theirs):
+        if max(n, same.get('n', 1)) > 1:
+            same['n'] = max(n, same.get('n', 1))
+        return
     if n == 1 and same.get('n', 1) == 1 and one_thing(thing, mine, theirs, contents):
         return
     same['n'] = min(99, int(same.get('n', 1)) + n)

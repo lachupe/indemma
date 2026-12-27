@@ -7319,7 +7319,7 @@
   },
   {
    "id": "prop.reread_match",
-   "sees": "which item of a room's reading an answer of the props reread decides: the one of the same kind it was asked about, by its words, never by its place in the list alone (FIX.2052)",
+   "sees": "which item of a room's reading an answer of the props reread decides: the one its words fit best, the same label first and another label only on three words in a row, never by its place in the list alone (FIX.2052)",
    "stage": "props bake",
    "owner": "bake/props/reread_match.py:answers_for",
    "record": "data/props/readings_rr7.jsonl.gz, each item's `asked` [kind, quote]",

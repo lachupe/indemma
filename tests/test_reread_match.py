@@ -47,6 +47,20 @@ class MatchedByWords(unittest.TestCase):
         entry, report, _ = bake(props=[DESKS], desc=DESC, rr7_items={'p0': answer('table', ['counter', 'two solid oak desks'], 2)})
         self.assertEqual(counts(entry), {'table': 2})
 
+    def test_an_answer_goes_to_the_row_that_draws_not_to_one_before_it(self):
+        rows = [['provenance', 'built_by', 'none', 'guess', 'stand of thorny bushes which tear'],
+                ['vegetation', 'trees', 'thornbushes', 'stated', 'stand of thorny bushes which tear']]
+        entry, _, _ = bake(features=rows, desc='A stand of thorny bushes which tear at you.', rr7_items={
+            'f9': answer('bush', ['vegetation.undergrowth', 'a stand of thorny bushes'])})
+        self.assertEqual(names(entry), ['bush'])
+
+    def test_an_answer_that_fits_two_rows_takes_the_closer(self):
+        rows = [['vegetation', 'density', 'impenetrable', 'stated', 'the tall thorny bushes'],
+                ['vegetation', 'trees', 'thornbushes', 'stated', 'tall thorny bushes']]
+        entry, _, _ = bake(features=rows, desc='The tall thorny bushes close in.', rr7_items={
+            'f0': answer('bush', ['vegetation.undergrowth', 'tall thorny bushes'])})
+        self.assertEqual(entry['baked_props'][0]['evidence'].count('vegetation.trees'), 1)
+
     def test_an_answer_that_does_not_say_what_it_was_asked_about_decides_nothing(self):
         entry, report, _ = bake(props=[DESKS], desc=DESC, rr7_items={'p0': answer('table', None, 2)})
         self.assertEqual(report['reread: items it decided, by category'], {})

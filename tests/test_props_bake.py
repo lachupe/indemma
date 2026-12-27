@@ -572,7 +572,8 @@ class RereadAnswerTests(unittest.TestCase):
                 f.write('not json\n{"k": broken\n')
             out = os.path.join(tmp, 'rr7.jsonl.gz')
             miss = os.path.join(tmp, 'missing.txt')
-            rep = rr7.merge([os.path.join(tmp, 'run')], scope, 'm', 'd', out, miss)
+            read = {'mume:1': {'props': [prop('table', 'a table')], 'exits': {'west': {'kind': ['doorway', 'stated', 'a door']}}}}
+            rep = rr7.merge([os.path.join(tmp, 'run')], scope, 'm', 'd', out, miss, readings=read)
             self.assertEqual((rep['rooms'], rep['items'], rep['rooms_incomplete'], rep['bad_lines']), (1, 2, 1, 1))
             self.assertEqual(open(miss).read().split(), ['mume:2'])
             self.assertEqual(rr7.check(out), [])
