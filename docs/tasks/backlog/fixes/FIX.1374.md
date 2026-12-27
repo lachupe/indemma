@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY mapedits+fixes"
 verification: {"scenario": "Made-up land beyond the last row of rooms has no flat plate wider than half a cell beside a riser over 1.0"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits"]
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "in-progress"
+branch: "fix/1374-north-border-hills-1227"
+worktree: "mume3d-fix-1374"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1374", "branch": "fix/1374-north-border-hills-1227", "started": "2026-12-27T08:39:47Z"}
 ---
 
 # FIX.1374 — The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms

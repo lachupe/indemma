@@ -5,10 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY mapedits+fixes"
 request_id: "e58848d262e6dcb314b998df7999ddb6"
 requested_at: "2026-11-07T17:38:26Z"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits"]
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "in-progress"
+branch: "fix/1374-north-border-hills-1227"
+worktree: "mume3d-fix-1374"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1374", "branch": "fix/1374-north-border-hills-1227", "started": "2026-12-27T08:39:48Z"}
 ---
 
 # MAPEDIT.502 — the hill here, to the north. They look real strange with this stone pieces, which look like they wer
