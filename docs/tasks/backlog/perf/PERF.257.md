@@ -10,11 +10,12 @@ verification: {"measurement": "Measure work before and after the change with ide
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Focused regression tests comparing results and work counts."
 deep_check: "Compare the same online route and exclusive frame timings on the laptop."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "perf/257-listing-1227"
 worktree: "mume3d-perf257-1227"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf257-1227", "branch": "perf/257-listing-1227", "started": "2026-12-27T02:28:17Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "review257", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "82cd15e08d16", "verdict": "land", "check": ["containers_smoke"], "measured": "Over 120 frames each, unlisted 0 refreshes, unmatched 0 and lost view 1. Previously 120 by control flow per case. Empty and fixture footprint scans 0. All 152 checks passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review257.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # PERF.257 — Avoid repeated container refreshes and unused placement scans
@@ -48,3 +49,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-27 · 82cd15e08d16 · review257
+
+- reviewer: review257
+- model: gpt-6.3-astra
+- day: 2026-12-27
+- sha: 82cd15e08d16
+- verdict: land
+- check: containers_smoke
+- measured: Over 120 frames each, unlisted 0 refreshes, unmatched 0 and lost view 1. Previously 120 by control flow per case. Empty and fixture footprint scans 0. All 152 checks passed.
+- remaining: Online laptop effect unmeasured.
+- source: <storage>/topics/runtime-review-1227/review257.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
