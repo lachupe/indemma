@@ -77,6 +77,8 @@ func release() -> void:
 	main_menu = null; commands = null; navigator = null; discovery = null; camera_controller = null
 	profiles_controller = null
 	step_cautions = null
+	tutorial_offers.release()
+	tutorial_offers = null
 	ports = null
 	readers = null
 	HeldNodes.release(self)
@@ -94,6 +96,7 @@ var quiet: QuietRead = null
 var transcript: TranscriptFilter = null
 var important_log: ImportantLog = null
 var tell_receipts := LastTeller.new()
+var tutorial_offers := TutorialOffers.new()
 var auto_commands := AutoCommands.new()
 var sink := CommandSink.new()
 var events := ClientEvents.new()
@@ -181,6 +184,9 @@ func setup_link() -> void:
 	occupants.party = func() -> Dictionary: return hud.group.party_figures()
 	group.member_updated.connect(on_member_updated)
 	group.following.changed.connect(on_group_changed)
+	group.following.changed.connect(func() -> void:
+		if tutorial_offers != null:
+			tutorial_offers.note_following(hud, group.following))
 	room_chars.occupants_reset.connect(note_room_players)
 	room_chars.occupant_added.connect(func(_id: int, mob: Dictionary) -> void: note_room_player(mob))
 	room_chars.occupant_updated.connect(func(_id: int, mob: Dictionary, changed: PackedStringArray) -> void:
@@ -325,6 +331,7 @@ func setup_link() -> void:
 	hud.group_calls().bind(hud.bindings, group, sink.send, gate, PackageRouter.of(ports.session.link_now()))
 	if readers != null and readers.pk_switch != null:
 		hud.bind_pk(readers.pk_switch)
+		tutorial_offers.bind_pk(readers.pk_switch, hud)
 	PackageRouter.of(ports.session.link_now()).on(Protocol.MMAPPER_COMM_GROUP, on_group_tell)
 	setup_actions(gate)
 	ports.ui.add_node(combat_camera)
@@ -460,6 +467,9 @@ func _on_console_link(kind: String, payload: String) -> void:
 		"tell":
 			if not payload.is_empty():
 				console.propose("tell %s " % payload.to_lower())
+		"cmd":
+			if ConsoleHints.is_safe_command(payload):
+				sink.send(payload)
 
 func _quick_gag_line(entry: Dictionary) -> void:
 	var plain: String = str(entry.get("plain", entry.get("text", ""))).strip_edges()
@@ -1093,6 +1103,8 @@ func note_group_tell_sent(text: String) -> void:
 			"source": "group_tell", "tags": ["comm", "comm.gtell"]})
 
 func on_log_line(entry: Dictionary) -> void:
+	if not TypedRead.flag(entry, "local"):
+		tutorial_offers.hear_log(hud, entry)
 	if str(entry.get("route", "log")) != "screen" or is_moved(TypedRead.dict(entry, "fate")):
 		return
 	var text: String = str(entry.get("text", entry.get("plain", "")))
@@ -1147,6 +1159,7 @@ func forget_features() -> void:
 		commands.timers.forget()
 		commands.forget_tellers()
 	hud.group_calls().forget()
+	tutorial_offers.clear(hud)
 	hud.quick.clear()
 	hud.gauges.clear()
 	ground_cover.forget()
@@ -1238,14 +1251,20 @@ func on_game_package(package: String, payload: Variant) -> void:
 	var frame: Dictionary = payload if payload is Dictionary else {}
 	if package == Protocol.ROOM_INFO and not ports.body_view.body_placed():
 		ports.ui.update_room_details()
+	if package == Protocol.ROOM_INFO and payload is Dictionary and (frame.get("id") is int or frame.get("id") is float):
+		tutorial_offers.sync_room(hud, TypedRead.int_val(frame.get("id")), ports.session.profile(), ports.session.race_table())
 	if package == Protocol.MMAPPER_CHAR_REFUSED and payload is Dictionary:
 		actions.refused_event(frame)
 		group.following.refused(frame)
 		if str(frame.get("reason", "")) != ActionModel.REASON_QUEUED:
 			navigator.stop_route(str(frame.get("text", "refused")).strip_edges())
-	if package == Protocol.MMAPPER_COMBAT_EVENT and payload is Dictionary and str(frame.get("kind", "")) == "refused" \
-			and str(frame.get("detail", "")) in STEP_REFUSALS:
-		step_cautions.answered()
+	if package == Protocol.MMAPPER_COMBAT_EVENT and payload is Dictionary:
+		var kind: String = str(frame.get("kind", ""))
+		var detail: String = str(frame.get("detail", ""))
+		if kind == "refused" and detail in STEP_REFUSALS:
+			step_cautions.answered()
+		elif kind == "ride" and str(frame.get("actor", "")) == "you":
+			tutorial_offers.note_ride(hud, detail)
 	if _login_ended and package in [Protocol.MMAPPER_ACCOUNT_MENU, Protocol.MMAPPER_ACCOUNT_CHARS]:
 		_login_ended = false
 		ports.ui.account_screen().reopen()
@@ -1274,6 +1293,7 @@ func on_remote_position(payload: Dictionary) -> void:
 	ports.session.set_last_position(payload)
 	if ports.session.game_away() in ["rented", "quit", "menu", "void"]:
 		return
+	tutorial_offers.sync_room(hud, MumeLink.server_id(payload), ports.session.profile(), ports.session.race_table())
 	if ports.session.game_away() == "gone":
 		return_to_game()
 	if ports.map.catalogue() == null or ports.map.loading():

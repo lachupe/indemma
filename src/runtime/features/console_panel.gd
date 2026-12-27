@@ -726,7 +726,7 @@ func restore_auto_filter(settings: Variant) -> void:
 func write_log(line: String, entry: Dictionary) -> void:
 	if line.is_empty() or not _store.has("log"):
 		return
-	var linked: String = linkify_bbcode(line)
+	var linked: String = ConsoleHints.linkify(linkify_bbcode(line), entry)
 	var time: float = float(entry.get("received", now()))
 	var plain: String = str(entry.get("plain", "")).strip_edges()
 	if plain.is_empty():
