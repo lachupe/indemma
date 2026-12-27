@@ -10,12 +10,13 @@ verification: {"scenario": "every found way is drawn in its room, counted over a
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures"
-stage: "in-progress"
-branch: "fix/1957-found-ways-1227c"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1957-found-ways-1227c", "started": "2026-12-27T08:24:04Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "536359ad8b25", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "the third batch's gate and landing", "source": "storage/topics/bugfixing-1224b/review-independent-64.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227t@9f693841486f1ef3ef67176278d89e4af9ab373e"
+worktree: "mume3d-bf-935"
+stage_note: "Reviewed (64: land) at 536359ad8b; in the third batch, waits for its gate and landing. The 90 faces before a model are FIX.2036."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/bugfixing-joint-1227t@9f693841486f1ef3ef67176278d89e4af9ab373e", "started": "2026-12-27T08:46:17Z"}
 ---
 
 # FIX.1957 — Three found ways are drawn by neither room: 11312 east, 11319 north, 2237 south
