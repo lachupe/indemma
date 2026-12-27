@@ -6,13 +6,16 @@ priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Live-session-bugs"
 verification: {"scenario": "The same word inside and outside speech is distinguishable without losing nested tags"}
 topic_plan: "self"
 fast_check: "Enumerate full XML vocabulary and unknown tags through tracker and frontend"
 deep_check: "Repeated identical text, multiline chunks, Unicode, quiet replies, watch lines, truncation and reset through both transports"
-implementers: ["xml"]
-review: {"reviewer": "reviewlibs", "model": "Codex high", "day": "2026-12-27", "sha": "indemma-libs:f6dda0226d77", "verdict": "land", "check": ["indemma-libs:TestMumeCore", "indemma-libs:TestXmlElements"], "remaining": "Exact occurrence mapping for script lines and the separate MMapper GUI host remain outside embedded transport.", "source": "<storage>/readings/indemma-info/review-libs.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs", "xml"]
+stage: "in-progress"
+branch: "feat/xml-ranges-820-1227"
+worktree: "libs-xml-ranges-820"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live-session-bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "libs-xml-ranges-820", "branch": "feat/xml-ranges-820-1227", "started": "2026-12-27T22:39:43Z"}
 ---
 
 # FEAT.820 — Verify XML coverage and carry exact tag ranges into line rules
