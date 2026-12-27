@@ -4,7 +4,7 @@ extends Node
 signal track_room_updated(tracks: Array[Dictionary], raw_lines: PackedStringArray)
 signal hunting_changed(active: bool, info: Dictionary)
 signal locate_updated(rows: Array[Dictionary], disc_text: String)
-signal scout_updated(direction: String, lines: PackedStringArray, source: String)
+signal scout_updated(direction: String, lines: PackedStringArray)
 signal people_read(list: PlayerList, source: String)
 signal whois_read(lines: PackedStringArray)
 signal custom_line_added(entry: Dictionary)
@@ -29,7 +29,6 @@ var locate_rows: Array[Dictionary] = []
 var locate_disc: String = ""
 var scout_direction: String = ""
 var scout_lines: PackedStringArray = []
-var scout_source: String = ""
 var people: Dictionary[String, PlayerList] = {}
 var whois_lines: PackedStringArray = []
 var custom_pattern: String = ""
@@ -56,7 +55,6 @@ func forget() -> void:
 	locate_disc = ""
 	scout_direction = ""
 	scout_lines.clear()
-	scout_source = ""
 	people.clear()
 	whois_lines.clear()
 	_mode = ""
@@ -210,10 +208,9 @@ func _flush_mode() -> void:
 			whois_read.emit(whois_lines)
 	elif _mode == "scout":
 		if not _buf.is_empty():
-			scout_source = _mode
 			scout_direction = _mode_arg
 			scout_lines = _buf.duplicate()
-			scout_updated.emit(scout_direction, scout_lines, scout_source)
+			scout_updated.emit(scout_direction, scout_lines)
 	_mode = ""
 	_buf.clear()
 

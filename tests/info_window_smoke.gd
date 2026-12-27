@@ -68,7 +68,7 @@ func reply_held_out_of_the_log() -> void:
 	await settle(1)
 
 const WHO_REPLY: String = "Players\n-------\n      Iûlnaer the Slenderman\n      Bhurgór, The Black Knight\n      Huern\n [Va] Rolun Rolloff (Linkless)\n  <W> Duîntar the Philosopher Paladin\n      Kwarin the Broadbeam (Idle)\n\n6 allies and visible Ainur on.\n"
-const WHERE_REPLY: String = "Players in your zone\n--------------------\nKwarin               - Road through the Lower Pass\nNazgúm               - A Tunnel - Dead End\n"
+const WHERE_REPLY: String = "Player               Distance    Direction  Room\n───────────────────────────────────────────────────────────────\nBimbarin             Very near              Felak Uzbad Khuzdul\nKwarín               Very near   North      Felak Khazâd-Baruk\n"
 
 func people_read_from_replies() -> void:
 	var who: PlayerList = PlayerList.read(WHO_REPLY.split("\n"), PlayerList.WHO)
@@ -76,8 +76,13 @@ func people_read_from_replies() -> void:
 	check(who.people[1].about == "The Black Knight" and who.people[2].about == "" and who.people[0].about == "the Slenderman", "the title stands apart from the name")
 	check(who.people[3].mark == "Va" and who.people[3].state == "Linkless" and who.people[4].mark == "W" and who.people[5].state == "Idle", "marks and states are read")
 	check(who.note == "6 allies and visible Ainur on.", "the count is kept: %s" % who.note)
+	var full: PlayerList = PlayerList.read(PackedStringArray(["<WCE> Urgúlok, Elf-bane", "      Tio - The Unexplained Elf", "118 players engaged in the war, with 17 recently active.", "2 allies on."]), PlayerList.WHO)
+	check(full.names() == PackedStringArray(["Urgúlok", "Tio"]) and full.people[0].mark == "WCE" and full.people[1].about == "The Unexplained Elf", "a full mark column hides nobody: %s" % [full.names()])
+	check(full.note.contains("118 players") and full.note.contains("2 allies"), "both counts are kept: %s" % full.note)
 	var where: PlayerList = PlayerList.read((WHERE_REPLY + "Some very far noise can be heard from the west.").split("\n"), PlayerList.WHERE)
-	check(where.names() == PackedStringArray(["Kwarin", "Nazgúm"]) and where.people[1].about == "A Tunnel - Dead End", "where gives each player's room, and a line between is nobody: %s" % [where.names()])
+	check(where.names() == PackedStringArray(["Bimbarin", "Kwarín"]), "where names each player, and a line between is nobody: %s" % [where.names()])
+	check(where.people[0].about == "Felak Uzbad Khuzdul" and where.people[0].state == "Very near", "a player in the same room has no direction")
+	check(where.people[1].about == "Felak Khazâd-Baruk" and where.people[1].state == "Very near, north", "room, distance and direction are read by column")
 	var refused: PlayerList = PlayerList.read(PackedStringArray(["You cannot see a thing!"]), PlayerList.WHERE)
 	check(refused.people.is_empty() and refused.note == "You cannot see a thing!", "a reply without players is said as it came")
 
@@ -115,7 +120,7 @@ func people_listed() -> void:
 		"a whois is answered under the list it was asked from")
 	check(DialogStack.close_top(root.get_tree()) and not window.is_open(), "Close dialog closes the window")
 	intel.forget()
-	check(rows.get_child_count() == 0, "a new session starts with no players")
+	check(rows.get_child_count() == 0 and not window.people_pages[PlayerList.WHO].note.text.contains("6 allies"), "a new session starts with no players and no count")
 	for node: Node in [intel, window]:
 		node.queue_free()
 	await settle(1)

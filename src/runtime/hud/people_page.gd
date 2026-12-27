@@ -8,6 +8,7 @@ const NAME_WIDTH: float = 96.0
 const WHOIS_HEIGHT: float = 84.0
 
 var source: String = ""
+var unasked: String = ""
 var own_name: Callable = Callable()
 var ask_button := Button.new()
 var note := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
@@ -27,7 +28,8 @@ func _init(command: String, words: String, hint: String) -> void:
 	ask_button.tooltip_text = hint
 	ask_button.pressed.connect(func() -> void: command_requested.emit(source))
 	head.add_child(ask_button)
-	note.text = "Press Refresh: " + hint.to_lower()
+	unasked = "Press Refresh: " + hint.to_lower()
+	note.text = unasked
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.add_child(note)
@@ -52,9 +54,9 @@ func show_people(list: PlayerList) -> void:
 	for child: Node in rows.get_children():
 		rows.remove_child(child)
 		child.queue_free()
+	note.text = unasked if list == null else list.note
 	if list == null:
 		return
-	note.text = list.note
 	var own: String = str(own_name.call()).to_lower() if own_name.is_valid() else ""
 	for person: PlayerList.Person in list.people:
 		rows.add_child(_row(person, person.name.to_lower() == own))

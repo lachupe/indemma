@@ -297,7 +297,7 @@ func bind(source: SkillIntelState) -> void:
 		_sync_pursue())
 	state.locate_updated.connect(func(_rows: Array[Dictionary], _disc: String) -> void:
 		_rebuild_locate())
-	state.scout_updated.connect(func(_dir: String, _lines: PackedStringArray, _src: String) -> void:
+	state.scout_updated.connect(func(_dir: String, _lines: PackedStringArray) -> void:
 		_rebuild_scout())
 	state.people_read.connect(func(list: PlayerList, source: String) -> void:
 		people_pages[source].show_people(list))
@@ -542,7 +542,7 @@ func _rebuild_scout() -> void:
 	if state == null or state.scout_lines.is_empty():
 		scout_view.text = "Choose N / E / S / W / U / D"
 		return
-	var header: String = state.scout_source.capitalize()
+	var header: String = "Scout"
 	if not state.scout_direction.is_empty():
 		header += " (%s)" % state.scout_direction
 	scout_view.text = "[b]%s[/b]\n%s" % [header, AnsiText.escape("\n".join(state.scout_lines))]
