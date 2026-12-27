@@ -191,13 +191,18 @@ def _cut_off_ways(frame, id):
     return ways
 
 
+_GODOT_INT = re.compile(r"\s*[-+]?\d+")
+
+
 def _godot_int(text):
-    match = re.match(r"\s*[-+]?\d+", text)
+    if text.isdigit():
+        return int(text)
+    match = _GODOT_INT.match(text)
     return int(match.group(0)) if match else 0
 
 
 def _sorted(ids):
-    return gm.sorted_by(list(ids), lambda a, b: _godot_int(a) < _godot_int(b) if _godot_int(a) != _godot_int(b) else a < b)
+    return sorted(ids, key=lambda s: (_godot_int(s), s))
 
 
 def _middle(rect):
