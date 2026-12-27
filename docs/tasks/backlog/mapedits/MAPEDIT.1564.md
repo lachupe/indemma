@@ -158,3 +158,7 @@ Cause: bridge 257 was a raft of 16 logs with no rails or supports. Change (branc
 - check: bridge_placeholders_smoke
 - source: fresh indemma-reviewer subagent, 2026-12-27, judged ed95a4c6c3
 - recorded_by: dde89bf7-a5a8-4a42-b994-209da2021bfc
+
+## Note 2026-12-27
+
+Havens 2026-12-27, pictures at c9760ad949 (main e741f3eda2 world, not yet baked for this branch): from 1122 and from the river the plank slab reads as a log bridge with stringers and rails resting on both banks. Gate and the five bridge and waterfront smokes passed. Left: the look after the next bake.
