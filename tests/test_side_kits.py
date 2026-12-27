@@ -810,7 +810,9 @@ class Drops(unittest.TestCase):
             edges[0]["kit_b"] = dict(edges[0]["kit_b"], roofed=roofed)
             _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(X > CELL * 0.5, 15.8, 10.0)))
             ps = result["pieces"]["f:east|h:west"]
-            self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
+            gate, *cover = [p for p in ps if p.role == "kit_door"]
+            self.assertEqual(gate.mesh, "kit:" + edges[0]["doorway"]["file"])
+            self.assertTrue(all(p.z + p.h <= gate.z + 1e-3 or p.z >= gate.z + gate.h - sk.TIER_SINK - 1e-3 for p in cover), "the wall stands in the doorway")
             got.append(sorted((p.role, p.mesh, round(p.u, 3), round(p.z, 3), round(p.h, 3)) for p in ps))
         self.assertEqual(got[0], got[1])
 
