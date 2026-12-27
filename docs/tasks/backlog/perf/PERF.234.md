@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Performance neighbours"
+owner: "unassigned"
 verification: {"measurement": "Reduce traversal CPU while preserving probe order. Record loop visits, probes, query time and walking frame tails."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "exit_lines_smoke and a reference square traversal comparing actual room lists for radius zero, negative positions, overlaps, empty cells and clipped windows."
 deep_check: "ordered near and far queries on the full map, including local frames, changed cells and truncated windows during walking."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "433b1448-0a78-46f6-8f12-cf87da295a9b", "Performance neighbours"]
-stage: "in-progress"
-branch: "perf/234-walk-1227"
-worktree: "mume3d-perf234-1227"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf234-1227", "branch": "perf/234-walk-1227", "started": "2026-12-26T23:49:00Z"}
 ---
 
 # PERF.234 — Visit only the perimeter of each RectIndex.near_point ring
