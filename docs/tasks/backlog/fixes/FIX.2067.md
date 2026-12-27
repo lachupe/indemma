@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "bottom_bars_smoke: the lowest floating line ends 7.5 % of the height higher and five lines clear the prompt field"}
+topic_plan: "self"
+fast_check: "tests/bottom_bars_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.2067 — Floating tells sit a bit higher above the action bar
