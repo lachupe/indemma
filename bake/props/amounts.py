@@ -108,7 +108,8 @@ def merge_count(same, p, category, kind, thing, contents):
         return
     n = p.get('n')
     n = int(n) if isinstance(n, (int, float)) and not isinstance(n, bool) and 1 <= n <= 99 else 1
-    if theirs and part_only(kind, thing, theirs):
+    if theirs and part_only(kind, thing, theirs) and not same.get('_whole'):
+        same['_whole'] = True
         same.pop('n', None)
         if n > 1:
             same['n'] = n

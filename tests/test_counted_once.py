@@ -29,6 +29,12 @@ class CountedOnce(unittest.TestCase):
         desc = 'Two heads lie on the floor beneath a statue of stone.'
         self.assertEqual(two('statue', 'Two heads lie', 'a statue of stone', desc, n=2), 1)
 
+    def test_two_statues_named_after_a_head_stay_two(self):
+        desc = 'A head lies here. A statue of a king stands here. A statue of a queen stands there.'
+        entry, _, _ = bake(props=[prop('statue', 'A head lies'), prop('statue', 'A statue of a king'),
+                                  prop('statue', 'A statue of a queen')], desc=desc)
+        self.assertEqual(numbers(entry)['statue'], 2)
+
     def test_two_statues_stay_two(self):
         desc = 'A statue of a bear stands here. A statue of a ranger with a carved head of an elk stands there.'
         self.assertEqual(two('statue', 'A statue of a bear', 'A statue of a ranger with a carved head of an elk', desc), 2)
