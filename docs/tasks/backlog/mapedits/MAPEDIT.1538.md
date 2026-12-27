@@ -79,3 +79,7 @@ The first spec (529bada8b8) applied clean. The one with the longer stairway 3790
 ## Applied 2026-12-27
 
 The whole spec applied clean on the rented machine (run mapedit-1538-1557-1226-1227-021614-3755265): exits that do not meet 15 before, 13 after, none new. Mazarbul keeps the normal size of MAPEDIT.1468. In review. Whether the openings are clear is shown only by pictures after a bake.
+
+## Review 2026-12-27
+
+Fix first (<storage>/topics/mapedits-1226/review-1538-1557.md, on dee9649239): the raised corridor's own side would stand in 37927 north / 37926 south. Cure: both rooms reach up to the corridor (1 x 1.5), as 37905 does. The two other ways compute open. Suspected, for the picture: the road edge may cut the top 0.3 m of 37905's door; stairs 37198/37193 at both ends, not lined up.
