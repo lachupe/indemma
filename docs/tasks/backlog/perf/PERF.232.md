@@ -15,7 +15,7 @@ implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "433b1448-0a78-46f6-8f12-
 stage: "handed-over"
 branch: "perf/bake2-222-232-1227@67915b5f88"
 worktree: "mume3d"
-stage_note: "Joint branch for the second bake of 2026-12-27; reviews LAND; landing gate rerunning since 05:58 after a fix in tools/world_memory_probe.gd"
+stage_note: "Joint branch for the second bake of 2026-12-27; reviews LAND; landing gate 6 of 6 passed 07:00, handover_check ok"
 assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "perf/bake2-222-232-1227@67915b5f88", "started": "2026-12-27T04:58:32Z"}
 ---
 
