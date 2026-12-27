@@ -153,3 +153,7 @@ Proven from the picture of 901 and the baked heights: no pit in the ground. The 
 ## Note 2026-12-27
 
 Pictures of 900, 901 and 238 with the branch mapedit/215-banks-1227 @ 975054c489 (the water's edge now follows the land as drawn): the dark pits at 901 shrink, but the water's rounded corners become hard right angles, because the land's own edge goes in square steps there. Not handed over. The square steps are in the baked land, near bridges where the bend of a channel is held still (FIX.295); rounding them is work in the bake's planes step.
+
+## Note 2026-12-27
+
+The user, 2026-12-27, asked whether to round the banks in the bake as its own job, map-wide, with trial bakes: "better yes".
