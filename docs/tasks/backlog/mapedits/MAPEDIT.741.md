@@ -116,3 +116,7 @@ Looked into today; it waits on FEAT.272 (ways up and down drawn from the words).
 ## Handed to the coordinator 2026-12-27
 
 Its work is on claude/mapedit-orphans-1227-abd506 at ba7ff617707a34f188d30e357562076b5b1240c7, sent with PLEASE LAND (message 898010e3ea45). No Fixes trailer; after landing, what the review record names as remaining is still open.
+
+## What is built, 2026-12-27
+
+The secret stair up to 5400 has a leaf (Hatch_up/DoorLeaf): a flat stone 1.5 x 0.7 x 1.9 at the FOOT of the stair, which reads as rubble, not a door; nothing hangs at the top, though the door's name from 5424 is 'stairtop'. Cause: a stair climbed on the ground (ground_way anchor) takes the fixed 'ground' hatch row at the way's start (way_shape.hatch); 73 doored vertical edges share the rule's code. Open question for the user: a slab at the stair's top, or the stone at the foot.
