@@ -16,4 +16,4 @@ Open a compact popup at the command gear in either mode. Apply the common switch
 A player can change the way text appears during play without searching through the rules.
 
 ## Consequences
-ADR 0554 still governs Ctrl+L and the full screen preference. The popup and full dialog use the same setting owners. ADR 0565 still governs automatic commands.
+Replaces the gear clause of ADR 0491 rule 10. ADR 0554 still governs Ctrl+L and the full screen preference. The popup and full dialog use the same setting owners. ADR 0565 still governs automatic commands.

@@ -1,5 +1,5 @@
 # 0491 — Windows keep the player's room and controls in view, fit their content, move and resize, and use one type step over the HUD at one UI scale
-Status: accepted
+Status: accepted, revised in part by 0571
 Date: 2026-12-21 (merge; the decisions date from 2026-11-30 to 2026-12-19)   Decided by: the user; the type step and the scale by an adviser, confirmed by the user 2026-12-03
 Tags: hud, ui, windows, layout, settings, room-info   Tickets: FEAT.431, FEAT.475, FIX.918, FEAT.684, FEAT.27, FIX.1146
 Replaces: 0195, 0224, 0225, 0319, 0344, 0394, 0435
@@ -33,7 +33,7 @@ Replaces: 0195, 0224, 0225, 0319, 0344, 0394, 0435
 
 **The panels round the area**
 
-10. The prompt starts with the room light glyph and the clickable mode letters; the gear at its right and the menu shortcuts open the one Log & Transcript settings dialog. (from 0344)
+10. The prompt starts with the room light glyph and the clickable mode letters; the gear at its right and the menu shortcuts open the one Log & Transcript settings dialog. (from 0344) The gear clause is replaced by ADR 0571.
 11. The Stats panel starts with the current target and door. The target button cycles targets; the door button opens the door actions, including the control to cycle doors. Stat peek replaces the Stats rows while held. (from 0344)
 12. The minimap has a bottom-left resize grip; its top-right corner stays anchored between the Menu and Stats. The size is a character preference held to the space on the viewport. (from 0344)
 
