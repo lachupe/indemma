@@ -211,10 +211,20 @@ class PatchChecks(unittest.TestCase):
         self.assertEqual(oc.patch_error({"hand": [dict(EXACT, n=2.0)]}), "Invalid value for 'hand': hand line 0: an exact line is one item: no `n`")
         self.assertEqual(oc.hand_error([dict(EXACT, anchor="roof")]), 'hand line 0: anchor must be one of ["wall", "floor", "ceiling"]')
         self.assertEqual(oc.hand_error([dict(EXACT, pieces=[1.0])]), "hand line 0: piece 1.0 is not in data/props/imported_pieces.json")
-        self.assertEqual(oc.hand_error([dict(EXACT, at=[9.0, 0.0])]), "hand line 0: `at` lies within 8 of the room's middle")
+        self.assertEqual(oc.hand_error([dict(EXACT, at=[9.0])]), "hand line 0: `at` is [east, north]")
         wall = {key: value for key, value in EXACT.items() if key != "at"}
         wall.update(anchor="wall", side="north", along=0.5, off=17.0, up=1.0)
         self.assertEqual(oc.hand_error([wall]), "hand line 0: `off` is metres into the room, 0..16")
+
+    def test_a_floor_or_ceiling_row_is_judged_for_numbers_not_for_the_room(self):
+        for anchor, extra in (("floor", {}), ("ceiling", {"drop": 1.0})):
+            for at in ([14.0, 0.0], [0.0, -30.0]):
+                with self.subTest(anchor=anchor, at=at):
+                    self.assertEqual(oc.patch_error({"hand": [dict(EXACT, anchor=anchor, at=at, **extra)]}), "")
+            for at in ([float("inf"), 0.0], [0.0, float("nan")], [True, 0.0], ["1", 0.0]):
+                with self.subTest(anchor=anchor, bad=at):
+                    self.assertEqual(oc.patch_error({"hand": [dict(EXACT, anchor=anchor, at=at, **extra)]}),
+                                     "Invalid value for 'hand': hand line 0: `at` is two finite numbers, metres east and north of the room's middle")
 
     def test_numbers_are_numbers_not_flags(self):
         self.assertFalse(oc.valid_value("scale", True))

@@ -280,6 +280,26 @@ func room_items(catalogue: MapCatalogue, id: String, seeded: bool = true) -> Arr
 	BuildClock.leave(&"overlay.room_items", clock_at)
 	return result
 
+static func hand_reach_fault(item: Dictionary, dims: Vector2) -> String:
+	if not item.has("anchor") or not str(item["anchor"]) in ["floor", "ceiling"]:
+		return ""
+	var at: Array = item["at"]
+	var half: Vector2 = dims * Grid.SIZE / 2.0
+	if absf(float(at[0])) <= half.x and absf(float(at[1])) <= half.y:
+		return ""
+	return "%s %s stands at [%.1f, %.1f] east and north, outside the room's %.1f east and %.1f north" % [item["anchor"], item["id"], float(at[0]), float(at[1]), half.x, half.y]
+
+func hand_reach_faults(catalogue: MapCatalogue, id: String) -> Array[String]:
+	var faults: Array[String] = []
+	var exact: Array = resolve(catalogue, id).get("hand", []).filter(func(line: Variant) -> bool: return line is Dictionary and (line as Dictionary).has("anchor"))
+	if exact.is_empty():
+		return faults
+	for item: Dictionary in room_items(catalogue, id, false):
+		var fault: String = hand_reach_fault(item, catalogue.layout.dims_of(id))
+		if not fault.is_empty():
+			faults.append("room %s: %s" % [id, fault])
+	return faults
+
 func _room_items_body(catalogue: MapCatalogue, id: String, seeded: bool = true) -> Array[Dictionary]:
 	return _shown_items(catalogue, id, seeded, false)
 

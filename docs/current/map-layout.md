@@ -93,7 +93,8 @@ is converted as it is read (`OverlayIO.convert_v2()`: a sized room's centre move
 
 **Checked as read.** Every field of a room (`OverlaySchema.FIELDS`) and of a space (`SPACE_FIELDS`) has a value kind;
 a bad value or an unknown field is reported, not silently ignored. Placed things carry `at`, `facing`, `scale`
-(`PLACEMENT_KEYS`) inside a room's ±8 frame (`ROOM_HALF`).
+(`PLACEMENT_KEYS`) inside a room's ±8 frame (`ROOM_HALF`). An exact floor or ceiling hand row's `at` is only checked as two finite numbers there; that it lies in its own room (half the drawn size,
+`MapLayout.dims_of()` × 8 each way) is judged by `MapOverlay.hand_reach_fault()`, and the room_tiles step fails on a row outside.
 
 **Unsaying a layer.** For a space's `display`, `icon` or `scale`, the edited file may write `"auto"`
 (`OverlaySchema.AUTO`): the field is taken as unsaid, so the fit decides, though a layer under says it. A save writes

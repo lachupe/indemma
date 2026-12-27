@@ -9,6 +9,7 @@ var shard: String = ""
 var chunk: Array = []
 var mine: bool = false
 var unclaimable: bool = false
+var outside: bool = false
 var entries: Array[Dictionary] = []
 
 func _initialize() -> void:
@@ -72,6 +73,11 @@ func run() -> void:
 			mine = claimed("%06d" % block)
 		if not mine:
 			continue
+		for fault: String in world.overlay.hand_reach_faults(catalogue, str(ids[k])):
+			push_error("room_tiles: %s" % fault)
+			outside = true
+		if outside:
+			continue
 		reads.clear()
 		var room: Dictionary = RoomEmit.entry(catalogue, world.overlay, str(ids[k]), knowledge, stored, floors)
 		if room.is_empty():
@@ -90,7 +96,7 @@ func run() -> void:
 		chunk.append(room)
 		seen += 1
 	flush(block)
-	if unclaimable:
+	if unclaimable or outside:
 		done(1)
 		return
 	print("room_tiles: floor numbers: %d rooms need a picture, %d of them ask the player's knowledge, %d change their numbers under other answers, %d extra rows (every combination of the answers), %d rows in all, most asks in one room %d, %d rooms with more than %d asks, shard %s" % [

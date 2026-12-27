@@ -1135,8 +1135,8 @@ static func exact_hand_error(line: Dictionary) -> String:
 			if not at is Array or (at as Array).size() != 2:
 				return "`at` is [east, north]"
 			for axis: Variant in at:
-				if not finite_number(axis) or absf(float(axis)) > ROOM_HALF:
-					return "`at` lies within %.0f of the room's middle" % ROOM_HALF
+				if not finite_number(axis):
+					return "`at` is two finite numbers, metres east and north of the room's middle"
 			if anchor == "ceiling" and (not finite_number(line["drop"]) or float(line["drop"]) < 0.0 or float(line["drop"]) > EXACT_HAND_TALLEST):
 				return "`drop` is metres down from the ceiling"
 	return ""

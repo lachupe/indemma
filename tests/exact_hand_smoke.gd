@@ -46,6 +46,7 @@ func run() -> void:
 		skip("no two catalogue pieces load here")
 		return
 	check_schema(pieces)
+	check_reach(pieces)
 	check_resolver()
 	check_lit_exact()
 	check_on_the_rock()
@@ -54,6 +55,7 @@ func run() -> void:
 		for bridge: bool in [false, true]:
 			check_drawn(lines, terrain, bridge)
 	check_baked_walls()
+	check_baked_reach()
 	end_test(1 if failed else 0)
 
 func check_baked_walls() -> void:
@@ -96,6 +98,38 @@ func check_baked_walls() -> void:
 	print("  hung on baked cave walls: %d pieces, %d before a wall that stands proud, slowest room's props %d us" % [pieces, moved, slowest])
 	check(pieces > 0 and moved > 0, "baked cave rooms with hung pieces are found, and walls that stand proud of the plan")
 
+func check_reach(pieces: Array[String]) -> void:
+	var floor_row: Dictionary = lines_of(pieces)[0].duplicate(true)
+	var ceiling_row: Dictionary = lines_of(pieces)[3].duplicate(true)
+	for row: Dictionary in [floor_row, ceiling_row]:
+		row["at"] = [14.0, 0.0]
+		check(OverlaySchema.exact_hand_error(row).is_empty(), "a %s row far from the middle passes the schema, which knows no room" % row["anchor"])
+		row["id"] = "hand:%s#0" % row["prop"]
+		check(MapOverlay.hand_reach_fault(row, Vector2(2.0, 1.0)).is_empty(), "a %s row at 14 east stands in a room of 2 by 1 cells" % row["anchor"])
+		check(not MapOverlay.hand_reach_fault(row, Vector2.ONE).is_empty(), "a %s row at 14 east is outside a room of one cell" % row["anchor"])
+		row["at"] = [0.0, 14.0]
+		check(not MapOverlay.hand_reach_fault(row, Vector2(2.0, 1.0)).is_empty(), "a %s row at 14 north is outside a room of 2 by 1 cells" % row["anchor"])
+		check(MapOverlay.hand_reach_fault(row, Vector2(1.0, 2.0)).is_empty(), "a %s row at 14 north stands in a room of 1 by 2 cells" % row["anchor"])
+		row["at"] = [0.0, 9.0]
+		check(not MapOverlay.hand_reach_fault(row, Vector2.ONE).is_empty(), "a %s row at 9 north is outside a room of one cell" % row["anchor"])
+		row["at"] = [8.0, -8.0]
+		check(MapOverlay.hand_reach_fault(row, Vector2.ONE).is_empty(), "a %s row on the edge of a room of one cell stands in it" % row["anchor"])
+	var wall_row: Dictionary = lines_of(pieces)[1].duplicate(true)
+	wall_row["id"] = "hand:torch#0"
+	check(MapOverlay.hand_reach_fault(wall_row, Vector2.ONE).is_empty(), "a wall row is not judged by the floor's reach")
+
+func check_baked_reach() -> void:
+	var map_path: String = MapSource.require()
+	if map_path.is_empty():
+		return
+	var opened: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not opened.error.is_empty():
+		return
+	var outside: Array[String] = []
+	for id: String in opened.catalogue.room_table.ids():
+		outside.append_array(opened.overlay.hand_reach_faults(opened.catalogue, id))
+	check(outside.is_empty(), "every exact floor and ceiling row lies in its own room: %s" % [outside.slice(0, 5)])
+
 func check_schema(pieces: Array[String]) -> void:
 	var lines: Array[Dictionary] = lines_of(pieces)
 	for line: Dictionary in lines:
@@ -113,7 +147,7 @@ func check_schema(pieces: Array[String]) -> void:
 		["a short tint", {"tint": "#abc"}], ["a signed tint", {"tint": "#-12345"}], ["an unknown piece", {"pieces": ["no_such_piece_x"]}],
 		["empty pieces", {"pieces": []}], ["a piece as text", {"pieces": pieces[0]}], ["no height", {"height": 0}],
 		["an unknown kind", {"prop": "no_such_kind"}], ["empty evidence", {"evidence": " "}], ["an anchor word", {"anchor": "roof"}],
-		["`at` with a height", {"at": [1.0, 4.5, 0.5]}], ["`at` outside the room", {"at": [9.0, 0.0]}], ["a wall field on the floor", {"side": "west"}],
+		["`at` with a height", {"at": [1.0, 4.5, 0.5]}], ["`at` at no finite place", {"at": [INF, 0.0]}], ["a wall field on the floor", {"side": "west"}],
 	]
 	for case: Array in bad:
 		var line: Dictionary = lines[0].duplicate(true)

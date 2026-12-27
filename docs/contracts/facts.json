@@ -1180,6 +1180,25 @@
    "state": "settled"
   },
   {
+   "id": "room.hand_reach",
+   "sees": "how far from a room's middle an exact floor or ceiling hand row may stand: half the room's drawn size, 8 metres a cell, axis for axis",
+   "stage": "bake",
+   "owner": "src/shared/map/map_overlay.gd:hand_reach_fault",
+   "record": "A layer's schema judges only that `at` is two finite numbers, since size and rows sit in different layers; the drawn size (MapLayout.dims_of) is known only after the layout. The room_tiles step asks every room with exact rows through hand_reach_faults and fails, naming room, row and reach.",
+   "readers": [
+    "bake/room_tiles/produce.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/exact_hand_smoke.gd",
+    "tests/test_overlay_check.py"
+   ],
+   "drawn_check": "tests/exact_hand_smoke.gd",
+   "ticket": "FIX.1928",
+   "state": "settled"
+  },
+  {
    "id": "river.course_points",
    "sees": "where a river's course runs (the hand's course points)",
    "stage": "1 hand",

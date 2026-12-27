@@ -546,8 +546,8 @@ def exact_hand_error(line):
     at = line["at"]
     if not isinstance(at, list) or len(at) != 2:
         return "`at` is [east, north]"
-    if not all(finite_number(axis) and abs(float(axis)) <= ROOM_HALF for axis in at):
-        return "`at` lies within %.0f of the room's middle" % ROOM_HALF
+    if not all(finite_number(axis) for axis in at):
+        return "`at` is two finite numbers, metres east and north of the room's middle"
     if anchor == "ceiling" and (not finite_number(line["drop"]) or not 0.0 <= float(line["drop"]) <= EXACT_HAND_TALLEST):
         return "`drop` is metres down from the ceiling"
     return ""
