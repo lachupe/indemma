@@ -16769,6 +16769,25 @@
    "state": "settled"
   },
   {
+   "id": "water.frame_current",
+   "sees": "how rapidly a current moves on an instance river and where its surface breaks into whitewater below a fall or in rapids",
+   "stage": "world rendering",
+   "owner": "src/runtime/world/surround_mesh.gd:river_reach",
+   "record": "per-reach surface speed and whitewater fraction on the frame land job, then the river mesh UV (speed less one, whitewater)",
+   "readers": [
+    "src/runtime/world/frame_land.gd:current_at",
+    "src/runtime/world/shaders/water_surface_body.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/frame_shore_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_shore_smoke.gd (the plunge dissipates downstream, rapids accelerate past the bridge and a quiet stretch keeps its pace)",
+   "ticket": "MAPEDIT.1567",
+   "state": "settled"
+  },
+  {
    "id": "water.waves",
    "sees": "the ripples of rivers, lakes, shore foam and the water in rooms: their height and slope, and how the current carries them",
    "stage": "world rendering",

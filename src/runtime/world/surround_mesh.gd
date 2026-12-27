@@ -7,21 +7,57 @@ static func work_of(known: Dictionary) -> Callable:
 	return make_all.bind(known["holes"], known["look"], int(known["seed"]), known.get("land", {}))
 
 static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vector3i, grounds: Array, storey: int, floors: Array = [],
-		wells: Array[Rect2] = []) -> Dictionary:
+		wells: Array[Rect2] = [], overlay: MapOverlay = null) -> Dictionary:
 	var file := FrameLandFile.of(catalogue)
 	var reaches: Dictionary[int, Dictionary] = {}
+	var rooms := overlay.rooms() if overlay != null else Dictionary()
 	var paces := TypedRead.dict_of(TypedRead.meta(catalogue.layout, &"water_pace"))
 	for body: Dictionary in TypedRead.arr(file.entry(space), "bodies"):
 		if body.get("kind") != "river" or not body.has("current"):
 			continue
 		var river: Dictionary[Rect2, Vector2] = {}
-		for id: String in TypedRead.strings(body, "rooms"):
+		var ids := TypedRead.strings(body, "rooms")
+		var rapids: Dictionary[String, bool] = {}
+		for id: String in ids:
+			if BakedRooms.water_terrain(catalogue, id) == "RAPIDS":
+				rapids[id] = true
+		for id: String in ids:
 			var rect := window_rect(catalogue.layout.rect_in(id, space), origin)
-			var rapid: bool = BakedRooms.water_terrain(catalogue, id) == "RAPIDS"
-			river[rect] = Vector2(TypedRead.num(paces, id, 1.0), 1.0 if rapid else 0.0)
+			var rapid := id in rapids
+			var pace := TypedRead.num(paces, id, 1.8 if rapid else 1.0)
+			var fall := TypedRead.dict(TypedRead.dict(rooms, id), "waterfall")
+			river_reach(river, rect, pace, rapid, not rapids.is_empty(), fall)
 		reaches[TypedRead.int_of(body, "id")] = river
 	return {"file": file, "reaches": reaches, "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
 		"floors": floors, "wells": wells, "key": "%s %s %d %d %d" % [space, origin, storey, floors.hash(), wells.hash()]}
+
+static func river_reach(river: Dictionary[Rect2, Vector2], rect: Rect2, pace: float, rapid: bool, broken_water: bool, fall: Dictionary) -> void:
+	var foam := 1.0 if rapid else (smoothstep(1.0, 1.6, pace) if broken_water else 0.0)
+	var flow := Vector2(pace * (1.0 + 0.35 * foam), foam)
+	var side := Grid.SIDES.find(TypedRead.text(fall, "side"))
+	var drop := TypedRead.num(fall, "drop")
+	if side < 0 or drop <= 0.0 or TypedRead.text(fall, "partner") != "wall" or pace <= 0.0:
+		river[rect] = flow
+		return
+	var offset := Grid.OFFSETS[side]
+	var axis := 0 if offset.x != 0 else 1
+	var from_end := offset.x > 0 or offset.y < 0
+	var left := rect
+	var run := drop * 6.0
+	var plunge := Vector2(flow.x + 0.2 * sqrt(19.62 * drop), 1.0)
+	for step: int in 3:
+		var strip := left
+		var width := minf(run / 3.0, left.size[axis])
+		strip.size[axis] = width
+		if from_end:
+			strip.position[axis] = left.end[axis] - width
+		else:
+			left.position[axis] += width
+		river[strip] = plunge.lerp(flow, smoothstep(0.0, 1.0, step / 3.0))
+		left.size[axis] -= width
+		if not left.has_area():
+			return
+	river[left] = flow
 
 static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary) -> Dictionary:
 	var made: Dictionary = make(holes, look, seed)

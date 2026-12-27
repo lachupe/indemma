@@ -58,9 +58,38 @@ func run() -> void:
 	var lifted := FrameLand.make(river(FrameLand.OPEN), &"river", Vector3i(4, -4, 1), [Color.GRAY], 1)
 	for point: Vector3 in lifted["water"][1][0]:
 		check(is_equal_approx(point.y, -4.6), "A storey change keeps the water at the same physical height")
+	check_swift_channel()
 	check_quay()
 	check_land_taken_away()
 	end_test()
+
+func check_swift_channel() -> void:
+	var channel: Dictionary[Rect2, Vector2] = {}
+	var fall := {"side": "east", "partner": "wall", "drop": 6.0}
+	SurroundMesh.river_reach(channel, Rect2(0, 0, 80, 16), 1.2, false, true, fall)
+	SurroundMesh.river_reach(channel, Rect2(-96, 0, 96, 16), 0.8, false, true, {})
+	SurroundMesh.river_reach(channel, Rect2(-112, 0, 16, 16), 1.2, false, true, {})
+	SurroundMesh.river_reach(channel, Rect2(-128, 0, 16, 16), 1.8, true, true, {})
+	var plunge := FrameLand.current_at(Vector2(78, 8), channel)
+	var wake := FrameLand.current_at(Vector2(60, 8), channel)
+	var downstream := FrameLand.current_at(Vector2(10, 8), channel)
+	var bridge := FrameLand.current_at(Vector2(-104, 8), channel)
+	var rapids := FrameLand.current_at(Vector2(-120, 8), channel)
+	check(plunge.x > wake.x and wake.x > downstream.x, "The plunge accelerates the reach nearest the lip")
+	check(plunge.y > wake.y and wake.y > downstream.y, "Whitewater disperses away from the foot of the waterfall")
+	check_eq(FrameLand.current_at(Vector2(-48, 8), channel), Vector2(0.8, 0), "The calm reach keeps its pace and stays free of whitewater")
+	check(rapids.x > bridge.x and rapids.y > bridge.y and bridge.y > 0.0, "Foam builds where the channel accelerates into rapids")
+	check_eq(FrameLand.current_at(Vector2(-152, 8), channel), rapids, "The torrent carries on through the mouth of the gorge")
+	channel.clear()
+	SurroundMesh.river_reach(channel, Rect2(0, 0, 16, 80), 1.2, false, true, {"side": "north", "partner": "wall", "drop": 6.0})
+	check_eq(FrameLand.current_at(Vector2(8, 2), channel), plunge, "North is the low Z end of a river")
+	check_eq(FrameLand.current_at(Vector2(8, 70), channel), downstream, "North bank turbulence dissipates to the south")
+	channel.clear()
+	SurroundMesh.river_reach(channel, Rect2(0, 0, 16, 16), 1.2, false, false, {})
+	check_eq(FrameLand.current_at(Vector2(8, 8), channel), Vector2(1.2, 0), "Unbroken rivers keep their flow without rapids")
+	channel.clear()
+	SurroundMesh.river_reach(channel, Rect2(0, 0, 16, 16), 0.0, false, true, fall)
+	check_eq(FrameLand.current_at(Vector2(8, 8), channel), Vector2.ZERO, "A still reach does not gain a current")
 
 func check_land_taken_away() -> void:
 	for turned: bool in [false, true]:

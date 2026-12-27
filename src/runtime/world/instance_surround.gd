@@ -595,7 +595,7 @@ static func land_of(state: Dictionary, grounds: Array, floors: Array) -> Diction
 	if not bool(state["land"]):
 		return {}
 	var shown := TypedRead.int_of(state, "land_level", TypedRead.int_of(state, "storey"))
-	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, shown, floors, state["wells"])
+	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, shown, floors, state["wells"], state.get("overlay") as MapOverlay)
 
 static func job_floors(state: Dictionary, holes: Array[Dictionary]) -> Array:
 	if not bool(state["land"]):
