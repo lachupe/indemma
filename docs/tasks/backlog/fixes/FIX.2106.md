@@ -12,39 +12,30 @@ verification: {}
 # FIX.2106 — Launcher and reports cannot reach Cloudflare when a player's IPv6 is broken: connect over IPv4 too
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-27 (quoted under "Report and cause").
+Outcome: every HTTPS client of the game and launcher reaches its host over IPv4 when the IPv6 connection is silently dropped. One connector, `HttpsDialer`, for the launcher source and finds/map-edit upload. Not: a change of hosts or of what is uploaded.
+Constraints: ADR 0207 (signed manifests), ADR 0475.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A silent first address does not stop a download or a report: the next family is tried within a fraction of a second.
+- TLS still checks the certificate against the host name, and the request names the host.
+- A new direct HTTPClient or HTTPRequest under `src` that does not use the dialer fails a test.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `https_dialer_smoke`, `test_https_clients.py`. Deeper: `launcher_http_smoke`, `finds_share_smoke`, `launcher_install_smoke`, and a live probe of 2026-12-27 on the rented machine: Cloudflare dialled by IPv4 with the name override answered HTTP 200, without it the TLS handshake failed. A machine with a really broken IPv6 has not run it.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+A launcher already installed (0.3.0, 0.4.x) does not have the fix and stops when it cannot read the update server, so a player with broken IPv6 downloads the new launcher from the release once. The release notes must say so.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Implemented: `src/runtime/core/https_dialer.gd`, used by `launcher_http_source.gd` and `finds_share.gd`.
+Next action: land, then publish a release holding it.
+Blockers / unverified: no run on a really broken IPv6 line.
 
 ## Report and cause, 2026-12-27
 
