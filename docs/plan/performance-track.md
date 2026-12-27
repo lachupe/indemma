@@ -7,6 +7,47 @@ checked: 2026-12-26
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
+## First-room waits and global preload, 27 Dec
+
+The user requested parallel investigation of shutdown, scenery and fill.ladder
+plus a shared resource manifest study. No tests or bakes on Arch for now.
+Keep the same room, visible placements, discovery and resource choices.
+These findings come from source and earlier logs. No new timing run.
+
+1. **Worker shutdown.** CaveWebSeats.launch can race with the worker clearing
+   its desk before registration. A final unused group can also miss a wait.
+   Retain a local reference for registration and drain outstanding web jobs on
+   catalogue replacement and teardown, including standalone view owners.
+   Attribute group submissions and waits by ID before blaming the allocator
+   warning on this path. The ObjectDB warning needs its own evidence.
+2. **Prop catalogue.** [PERF.238](../tasks/backlog/perf/PERF.238.md) already
+   has per-room demand on perf/prep-1227. To avoid a full ID walk, merge
+   ordered summaries at export using map order. Keep counts and first use,
+   individual bridge events, and live events for portals or unknown rows.
+   Make model, substitution, sign and kit choices in the existing game code.
+3. **Dressing catalogue.** [PERF.280](../tasks/backlog/perf/PERF.280.md)
+   already shares appearances per tile and resources per key and kind. Try
+   sharing entire sequences of look references for each kit and plan. Keep
+   exact colours, live overrides, priority and the order used by DressingJob.
+   Compare both sections independently against the per-room trial. The old
+   callback times include resource creation and do not predict savings.
+4. **Scenery.** The bridge smoke jumps between rooms. Its headless default
+   builds surround meshes synchronously. A windowed game queues them.
+   Measure gathering, mesh construction and upload separately on a drawn
+   walk. Prop placement spent 1,777 ms in one frame. Attribute room and
+   kind first. Floating items can search 841 candidate footprints each.
+5. **First room.** In bridge-nb3.log frame 715 the main thread blocked for
+   4,619 of 4,800 ms. The fill.ladder label spans room construction. A first
+   PeopleFloor.of miss may synchronously wait for pooled decompression of
+   people_floors.var. Current main changed background scheduling. Check
+   cache misses, worker queue and wait times before moving a read earlier.
+
+Arch evidence and proposed comparisons are under
+`storage/topics/crowd-native-1227/prod/` in `shutdown-trace.md`,
+`resource-manifest.md`, `scenery-trace.md` and `ladder-trace.md`.
+Bake knows of no existing aggregate in 8t, 8tp or 8te. Laptop Performance
+has the two existing libraries and hashes for its separate native comparison.
+
 ## Room access and startup, 27 Dec
 
 On Arch at e741f3eda2, the installed map has 30,057 rows, 29,099 distinct
