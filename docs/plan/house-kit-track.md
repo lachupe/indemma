@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-24
+checked: 2026-12-27
 ---
 # House kit track — one building from the approach to the interior
 
@@ -48,6 +48,26 @@ They follow the reviews in `<storage>/topics/feat-633/review-43/claude-1221/READ
 Reading of 5 and 6 together (House kit lead): the map has open ways at 11846 west and 11262 east, and the doors stand one room further in, at 11591 west and 11599 east. Both outside grilles go and a dark open mouth stands in their place. The west entrance keeps its place and stays simple: no portal building, no walls.
 
 ## Current direction
+
+### First visit to Rivendell, 27 December 2026
+
+Within the outside cities, finish the route the user wants to see first. A newcomer should recognise the main
+house on the approach from the valley, cross the Bruinen and know which way to go at the courtyard.
+Follow the room descriptions. The upper floor covers the perimeter and leaves Fountain Square open to the sky.
+Keep both guilds reachable. Check the glass observatory from inside and the north entrance from both sides.
+
+- MAPEDIT.1567 and MAPEDIT.1571 carry the descent and guild layout. The second build includes af5d8bb0da.
+  The four path seams match in the hand data. Visual acceptance waits for the combined world.
+- MAPEDIT.1570 checks the south arch from 105225 alongside the wall repair in FIX.1992.
+  MAPEDIT.1569 must align the opening between the two bushes with the rising garden path.
+  MAPEDIT.1568 must leave the uphill way clear of both vineyard doors.
+- MAPEDIT.1566 needs the High Moors compass paths distinguished from conditional entry by command.
+  Preserve the town anchor and verify entry destinations before changing the map.
+- Record pickup on each map edit when starting, including reports found while working on a related bug.
+  Use the seven town studies for comparison and judge each city from its integrated walk.
+  The remaining roofs, entrances and wall reports stay open until individually checked.
+
+### Earlier release references
 
 [Resume from the 21 December evening handover](house-kit-handover-1221.md) for the release checks, commands and branch inventory.
 
