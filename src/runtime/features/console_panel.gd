@@ -105,6 +105,7 @@ var _history_dirty: bool = false
 var _history_save_queued: bool = false
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	HeldNodes.own(self)
 	for tab: String in CHANNELS:
 		_views[tab] = TabView.new(transcript) if tab == channel else TabView.new()
@@ -535,6 +536,9 @@ func save_history() -> void:
 	for tab: String in _history:
 		kept[tab] = Array(_history[tab])
 	IoQueue.replace(history_path, JsonFile.text({"schema": 1, "tabs": kept}, JsonFile.Style.TAB))
+
+func leave_at_quit() -> void:
+	_exit_tree()
 
 func _exit_tree() -> void:
 	if _history_dirty:
