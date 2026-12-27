@@ -160,7 +160,7 @@ static func _with_own_levels(full: Mesh, levels: Array[Mesh], entry: Dictionary,
 	for index: int in range(drawn.size()):
 		drawn[index] = KitDarken.of(drawn[index], entry)
 	var near: Mesh = drawn.pop_front()
-	var measure: float = level_size(full.get_aabb().size) * float(entry.get(GROWN, 1.0))
+	var measure: float = level_measure(full.get_aabb().size, entry) * float(entry.get(GROWN, 1.0))
 	return with_lod_surfaces(near, drawn, lod_keys(measure, drawn.size(), PIXELS_FROM_MIDDLE if skipped > 0 else LEVEL_PIXELS))
 
 static func _stood(whole: Mesh, entry: Dictionary, shift: Vector3) -> Mesh:
@@ -212,6 +212,7 @@ const GROWN: StringName = &"grown"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
 const PIXELS_FROM_MIDDLE: Array[float] = [130.0, 50.0]
 const FLAT_SHARE: float = 0.5
+const BY_SIDE: StringName = &"levels_by_side"
 
 static func _is_field_source(source: String) -> bool:
 	return FieldFoliage.is_field_source(source)
@@ -285,6 +286,9 @@ const LOD_ATTRIBUTES: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.A
 static func level_size(size: Vector3) -> float:
 	var side: float = maxf(size.x, size.z)
 	return side if size.y < side * FLAT_SHARE else size.y
+
+static func level_measure(size: Vector3, entry: Dictionary) -> float:
+	return maxf(size.x, size.z) if TypedRead.flag(entry, BY_SIDE) else level_size(size)
 
 static func lod_keys(measure: float, count: int, sizes: Array[float] = LEVEL_PIXELS) -> Array[float]:
 	var keys: Array[float] = []

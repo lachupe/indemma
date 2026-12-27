@@ -350,7 +350,7 @@ func look_for(said: Array) -> Material:
 	var paint := TypedRead.text_of(said[1])
 	var key: String = kind + ":" + paint
 	if not looks.has(key):
-		looks[key] = HouseKitCrown._crown_material(kind, paint)
+		looks[key] = HouseKitCrown.crown_material(kind, paint)
 	return looks[key]
 
 

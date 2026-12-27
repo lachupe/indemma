@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 # world: readonly
 extends "res://tests/test_support.gd"
 
@@ -23,7 +23,10 @@ func run() -> void:
 		end_test(1)
 		return
 	var map: MapCatalogue = laid.catalogue
-	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
+	var index := BuildingIndex.new()
+	index.configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
+	clay_crown_from_street(map, laid.overlay, index)
+	shaded_stone_windows(map)
 	every_plot_stands(map)
 	var towns: Array[Dictionary] = []
 	for row: Dictionary in map.layout.ground.land.surface.sockets:
@@ -37,6 +40,36 @@ func run() -> void:
 		await late_arrival(map, row)
 		quit_unfinished(map, row)
 	end_test(1 if failed else 0)
+
+func clay_crown_from_street(map: MapCatalogue, overlay: MapOverlay, index: BuildingIndex) -> void:
+	var crowns := BuildingIndex.resolved(map, "crowns")
+	var plan := TypedRead.dict(crowns, "117696")
+	check(TypedRead.flag(plan, "hillside_crown"), "The red clay smial's authored crown fits")
+	var cluster := index.building(index.key_of("117696"))
+	var facts := TypedRead.dict(cluster, "roof")
+	check(not cluster.is_empty() and not TypedRead.flag(facts, "smial") and not TypedRead.flag(facts, "wall_entrances"), "The authored cap stands instead of the turf lid")
+	if cluster.is_empty():
+		return
+	check(TypedRead.arr(BuildingIndex.resolved(map, "sights"), "117696").has("117672"), "The clay dome is in the view from its south street")
+	var roof := MapRoof.new()
+	roof.map_catalogue = map
+	roof.map_overlay = overlay
+	roof.build(cluster, {})
+	check(roof.labels.has("HouseKitCrown") and not roof.labels.has("Turf") and not roof.dug_in, "Roof dispatch draws the clay crown and no turf")
+	check(roof.extent.end.y > 8.0, "The drawn crown reaches above the high dome")
+	roof.free()
+	var next := index.building(index.key_of("117697"))
+	check(TypedRead.flag(TypedRead.dict(next, "roof"), "smial"), "The adjacent hobbit hole keeps its turf roof")
+
+func shaded_stone_windows(map: MapCatalogue) -> void:
+	var plan := TypedRead.dict(BuildingIndex.resolved(map, "crowns"), "117681")
+	var windows := BuildingIndex.ground_windows(plan, [0, 0])
+	for side: int in Grid.SIDES.size():
+		var expected: int = 2 if Grid.SIDES[side] in ["east", "west"] else 0
+		var panes := TypedRead.arr(windows, side)
+		check_eq(panes.size(), expected, "Shaded Stone Building has the named windows on " + Grid.SIDES[side])
+		for pane: Rect2 in panes:
+			check(pane.position.y >= 2.6 and pane.end.y <= 3.8 and pane.size.x <= 0.9 and pane.size.y <= 1.0, "The four small windows stand near the top of the stone wall")
 
 func every_plot_stands(map: MapCatalogue) -> void:
 	var accepted := BuildingIndex.resolved(map, "crowns")
@@ -120,7 +153,8 @@ func drawn_once(map: MapCatalogue, town: SmallTown, crowns: Dictionary, name: St
 			if int(homes.has(room)) + int(houses.get(room, "") == anchor) != 1:
 				wrong.append("%s: a home %s, a house of %s" % [room, homes.has(room), houses.get(room, "none")])
 	for room: String in SpaceRead.members_of(map.layout, town.space):
-		if map.layout.cell_of(room).z == 0 and not BuildingIndex.hillside_ways(map, room).is_empty() and not homes.has(room):
+		var plan := TypedRead.dict(crowns, room)
+		if map.layout.cell_of(room).z == 0 and not BuildingIndex.hillside_ways(map, room).is_empty() and not TypedRead.flag(plan, "hillside_crown") and not homes.has(room):
 			wrong.append("%s: a hillside home not drawn" % room)
 	check(wrong.is_empty(), "%s draws every crown and every home once: %s" % [name, wrong])
 

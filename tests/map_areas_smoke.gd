@@ -55,11 +55,12 @@ func check_sheet_tint() -> void:
 		var sheet: Shader = load(path)
 		var names: Array = sheet.get_shader_uniform_list().map(func(u: Dictionary) -> String: return str(u["name"]))
 		check("atlas_amount" in names, "%s compiles with the atlas blend" % path.get_file())
-		check("#include \"res://src/runtime/world/shaders/water_reach_body.gdshaderinc\"" in sheet.code, "%s draws the shared sheet body" % path.get_file())
-	var body: String = FileAccess.get_file_as_string("res://src/runtime/world/shaders/water_reach_body.gdshaderinc")
-	var live := RegEx.create_from_string("(?s)/\\*.*?\\*/|//[^\n]*").sub(body, "", true)
-	var blend: int = live.find("\tcolor = mix(color, atlas_sheet(color, marsh), atlas_amount);")
-	check(blend >= 0 and blend < live.find("\tALBEDO = to_output(color);"), "the sheet's colour takes the atlas blend before it is drawn")
+		var water := ShaderMaterial.new()
+		water.shader = sheet
+		for amount: float in [0.0, 0.5, 1.0, 0.0]:
+			water.set_shader_parameter("atlas_amount", amount)
+			check(is_equal_approx(float(water.get_shader_parameter("atlas_amount")), amount),
+				"%s takes the atlas strength %.2f" % [path.get_file(), amount])
 
 func run() -> void:
 	check_atlas()

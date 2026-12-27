@@ -1,6 +1,11 @@
 {
 	"_comment": "TODO FEAT.17 (2026-10-17): painted and inlaid ceilings the words name, by room key: the picture (assets/murals, tools/murals/install.py) laid over the room's ceiling from below (RoomCeiling.ceiling_art()): one picture over the whole of the room's ceiling, centred on the room and fitted to it (a dome, a scene); `repeat` true for a pattern laid one picture a cell in the world's frame, running on unbroken across a hall's rooms (a painted sky, tracery). Wall art is the `mural` kind of data/props/rules.json.",
 	"ceilings": {
+		"mume:15065860": {
+			"picture": "res://assets/house_parts/bree/red-clay-ceiling.png",
+			"room": "117696 Secluded Hobbit Smial (Bree)",
+			"evidence": "FEAT.633: the high dome is covered with bright red coloured clay; a plain mottled clay coating, no added imagery."
+		},
 		"mume:6709027": {
 			"picture": "res://assets/murals/sky-dome.jpg",
 			"room": "13371 Stately Concourse (Ost-in-Edhil)",

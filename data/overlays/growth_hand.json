@@ -1,6 +1,28 @@
 {
 	"schema": 1,
 	"rooms": {
+		"mume:8848993": {
+			"trees": "thick",
+			"under": "few",
+			"reason": "7993 crosses pines above the oak and beech. Thicken this upper stand only, leaving the view from the rim and the junction below open.",
+			"request": "MAPEDIT.1567"
+		},
+		"mume:8056779": {
+			"under": "patches",
+			"reason": "7994 traverses sheltered oak and beech before leaving the trees for the valley floor. Keep the lighter stand and break up the bare ground between trunks.",
+			"request": "MAPEDIT.1567"
+		},
+		"mume:72436": {
+			"under": "patches",
+			"reason": "8044 winds through the old pine wood. Break up the floor beneath the existing stand near the roots, keeping the northward turn clear.",
+			"request": "MAPEDIT.1567"
+		},
+		"mume:4367437": {
+			"trees": "thick",
+			"under": "few",
+			"reason": "101329 bends through tall pines on the northern slope with small clearings. Continue the stand from 8044 up to the open vineyard lane.",
+			"request": "MAPEDIT.1567"
+		},
 		"mume:5503141": {"trees": "impenetrable", "under": "whole", "reason": "MAPEDIT.1159 (the user: \"room name say this is a peak, forested. I see none of this\"): towering trees over the whole floor and the small shrubs of its words. Undo: delete this row.", "request": "MAPEDIT.1159"},
 		"mume:10255052": {
 			"under": "patches",

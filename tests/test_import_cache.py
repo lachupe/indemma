@@ -2,10 +2,10 @@
 and the busy-checkout rule (a fake /proc)."""
 import fcntl
 import os
-from unittest.mock import patch
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
@@ -197,9 +197,8 @@ class BusyAndDedupe(unittest.TestCase):
     def test_cleanup_holds_default_lock_until_writes_return(self):
         lock = os.path.join(self.tmp.name, "bake.lock")
         def attempt_package(args):
-            with open(lock, "a") as package:
-                with self.assertRaises(BlockingIOError):
-                    fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with open(lock, "a") as package, self.assertRaises(BlockingIOError):
+                fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
             return 0
         with patch.dict(os.environ, BAKE_LOCK="", MUME_STORAGE=self.tmp.name), \
                 patch.object(ic, "cmd_dedupe", side_effect=attempt_package):
@@ -209,9 +208,8 @@ class BusyAndDedupe(unittest.TestCase):
 
     def test_failed_cleanup_releases_the_package_lock(self):
         lock = os.path.join(self.tmp.name, "bake.lock")
-        with patch.dict(os.environ, BAKE_LOCK=lock), patch.object(ic, "cmd_dedupe", side_effect=RuntimeError):
-            with self.assertRaises(RuntimeError):
-                ic.main(["dedupe", "--all-worktrees", "--apply"])
+        with patch.dict(os.environ, BAKE_LOCK=lock), patch.object(ic, "cmd_dedupe", side_effect=RuntimeError), self.assertRaises(RuntimeError):
+            ic.main(["dedupe", "--all-worktrees", "--apply"])
         with open(lock, "a") as package:
             fcntl.flock(package, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
@@ -355,3 +353,27 @@ class Fill(unittest.TestCase):
         a = "a.png-%s.ctex" % H1
         self.assertEqual(ic.fill_from(self.wt, self.main, link=False), (0, 1))
         self.assertFalse(os.path.samefile(self.path(self.main, a), self.path(self.wt, a)))
+
+
+class InteractiveImport(unittest.TestCase):
+    def test_busy_checkout_refuses_without_starting_another_import(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copy2(Path(HERE).parent / "run.sh", root)
+            for name in ("tools/lib", "src", "tests", "bake"):
+                (root / name).mkdir(parents=True)
+            (root / "tools/machine.sh").write_text("engine_path() { echo /bin/false; }\nNICE=0\n")
+            (root / "tools/lib/tool_user.sh").touch()
+            (root / "map.conf").touch()
+            (root / "src/a.gd").write_text("class_name Missing")
+            lock = root / "flock"
+            lock.write_text('#!/bin/sh\necho "$@" > arguments\nexit 1\n')
+            lock.chmod(0o755)
+            env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", INDEMMA_MAP_CHECK="0")
+            result = subprocess.run(["bash", "run.sh"], cwd=root, env=env, capture_output=True, timeout=5)
+            self.assertEqual(result.returncode, 75, result.stderr)
+            self.assertEqual((root / "arguments").read_text().strip(), "-w 120 9")

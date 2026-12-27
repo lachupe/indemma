@@ -38,6 +38,7 @@ func owns(child: Node) -> bool:
 	return child == selection or child == bond_ring
 
 func forget_body() -> void:
+	_ring_node = null
 	_ring_material = null
 	_overlaid.clear()
 	_laid = null
@@ -84,6 +85,15 @@ func set_selected(on: bool) -> void:
 		view.add_child(selection)
 	if selection != null:
 		selection.visible = on
+
+func refresh_equipment() -> void:
+	if view.spirit:
+		set_spirit(false)
+		set_spirit(true)
+	if overlaid():
+		lift_overlay()
+		refresh_overlay()
+	view.fader.refresh()
 
 func set_spirit(on: bool) -> void:
 	if view.spirit == on:

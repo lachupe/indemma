@@ -578,8 +578,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   out once, searching each space's seat beside its front room on the way, with the one
   list of layers that every layout of the bake reads (`bake/shared/overlay_defaults.py`) and puts `baked_layout`,
   `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with props merged in. From step 3's `side_row` it
-  writes the sides framed ways leave by (`layout/framed_sides`), which the game's walk reads. (`tools/found.gd land`
-  is retired.)
+  writes the sides framed ways leave by (`layout/framed_sides`), which the game's walk reads.
+  After vertical seating, each `baked_room` holds the four ordered `layout/neighbours` lists from the final
+  `LiveLayout` view of `MapLayout.beside` (fact `layout.placement`). The earlier dry layout precedes those moves.
 - **Why**: where a space stands beside its front room is searched in the layout, never an input of the next bake (BAKE.16); the search reads cells and claims, no land.
 - **Hard part**: the whole map is laid out after any change; `8s` has laid out the same map before (BAKE.119).
 - **Tickets**: FEAT.599 (the port), FEAT.586.
@@ -604,8 +605,12 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   the file (rule 1.5, FEAT.586).
 - **8i** (`bake/land_inputs/land_inputs.py`): the land's pictures (country, the regions' rock, owned cells, plate cuts, the
   palette) made once, kept per 64-texel tile as pieces, exported as `land_inputs.bin`.
-- **8x**: `layout.var` (binary rows, ADR 0310) and `room_rows.bin` from the baked layout pieces
-  (`bake/layout/transform_layout.py export`, `:65`).
+- **8x** writes `layout.var` (binary rows, ADR 0464) and `room_rows.bin` from the baked layout pieces.
+  In the layout header, `room_ids` follows the room rank `k` in the same pieces. For room number `r` and side
+  `s` (west, north, east, south), `neighbour_starts[4*r+s]` and the next offset delimit a range of room
+  numbers in `neighbours`. The two int32 columns take 4 bytes per offset and reference. The packed game
+  load checks the exact room order and ranges. An edited layout or a changed room table uses geometry.
+  `tools/beside_probe.gd` compares all four lists against geometry for every room and measures the calls.
 
 ### 8g and 8f: the far levels
 
