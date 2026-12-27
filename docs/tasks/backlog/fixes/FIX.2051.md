@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
 worker_size: "medium"
 requests: ["FEAT.736"]
 verification: {"visual": "Garden grassy inside, soft boundary, intact grain next door"}
 topic_plan: "self"
 fast_check: "shared crop extent regression"
 deep_check: "actual game showing both plots"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+stage: "in-progress"
+branch: "fix/garden-2051"
+worktree: "mume3d-garden2051"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-garden2051", "branch": "fix/garden-2051", "started": "2026-12-27T11:42:25Z"}
 ---
 
 # FIX.2051 — Keep crop rows and sheaves on their own side of a shared land cell in the Rose Garden
