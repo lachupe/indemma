@@ -41,7 +41,8 @@ func check_setting(setting: String) -> void:
 		view.add_child(batch)
 		var height: float = NatureKit.height_of(kind) * 4.0
 		var reach: float = NatureMeshes.drawn_radius_of(kind) * 4.0
-		placements.append(Transform3D(Basis.from_scale(Vector3(3.0, 1.2, 3.0)), pose.origin + Vector3(0.0, height * 0.7, 0.0)))
+		var leaf_at: Vector3 = high_point(TerrainDressing.mesh_for(kind), pose, minf(reach * 0.59, 4.4), height * 0.98)
+		placements.append(Transform3D(Basis.from_scale(Vector3(3.0, 1.2, 3.0)), leaf_at))
 		placements.append(Transform3D(Basis.from_scale(Vector3.ONE * 0.02),
 			pose.origin + Vector3(minf(reach * 0.59, 4.4), height * 0.999, 0.0)))
 	var rng := RandomNumberGenerator.new()
@@ -74,3 +75,14 @@ func check_setting(setting: String) -> void:
 			left += 1 if pose.basis.get_scale().x > 0.001 else 0
 	check_eq(left, 0, "%s: a taken tree takes its crown" % setting)
 	view.free()
+
+## The highest point of `mesh` posed `pose` that stands no further than `out` from the trunk and no higher than `up`: a leaf.
+func high_point(mesh: Mesh, pose: Transform3D, out: float, up: float) -> Vector3:
+	var best: Vector3 = pose.origin
+	for surface: int in range(mesh.get_surface_count()):
+		for vertex: Vector3 in GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			var at: Vector3 = pose * vertex
+			var away: float = Vector2(at.x - pose.origin.x, at.z - pose.origin.z).length()
+			if away <= out and at.y - pose.origin.y <= up and at.y > best.y:
+				best = at
+	return best
