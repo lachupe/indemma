@@ -721,6 +721,9 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		each = maxi(each, ceili(most / 2.0)) if most > each * 2 else each
 	elif maxf(grow.x, grow.z) > 1.0:
 		most = mini(roundi(most * maxf(grow.x, grow.z)), PropArrangement.MOST)
+	if int(plan["stated"]) > PropArrangement.MOST:
+		most = int(plan["stated"])
+		each = maxi(each, ceili(most / 2.0))
 	var had: Array[int] = [group.get_child_count(), taken.size(), firm.size(), records.size()]
 	var lay: Callable = func(per: int) -> int:
 		while group.get_child_count() > had[0]:
