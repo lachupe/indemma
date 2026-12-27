@@ -156,7 +156,6 @@ def _own_words(entry, site=""):
 
 
 def _closer(said, site):
-    """The site reading's word where `said` is only the people that very one is sized as (a room read "mannish" in a Beorning village)."""
     near = people_word(site.strip().lower()) if said and site else ""
     return site if near and near != people_word(said) and size_as(near) == people_word(said) else said
 
@@ -302,7 +301,7 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
                 if key not in into:
                     into[key] = word
                     site_home[key] = site_home.get(key) or home_named(name)
-                else:
+                elif into is site_read:
                     into[key] = _closer(into[key], word)
     hand_rooms = rooms_of(INPUTS[0])
     area_region = regions_mod.region_of_areas(regions_doc)
