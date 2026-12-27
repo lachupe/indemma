@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+Measured 27 Dec on main 049c22b380 (every cave shell room's drawn props): about 200 loose pieces in some 200 rooms stand more than 0.5 inside the rock, some over 3 deep, so nobody sees them: pot 53, stones 53, crate 25, log 31, stump 17, plant 12, fence 6 and a few others (90 murals show the same holder place, but their picture may be laid on the rock separately: not checked). Likely cause, not proven: seeded pieces (room accents, origin seeded) carry their own at and never pass PropSlots.usable(), the only place that asks CaveRoomField.in_rock(). Examples: 9422 pot, 38023 crate, 111858 stump, 118681 stones. Low priority: unseen, but built and drawn. Data: storage/rented/results/probe-wall-pieces-1927-1227-1227-132131-137038/old.log, compared with storage/topics/goblin-shape/round-1227-mouths/cmp.py.
