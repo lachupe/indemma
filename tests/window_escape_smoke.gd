@@ -11,7 +11,7 @@ const LEFT_OUT: Dictionary[String, String] = {
 		+ " (place_beside); Escape closing it is proved by reading DialogStack.join in ZoneCard",
 	"LogOffDialog": "opens only in a live session: proved by reading only",
 	"logoff": "opens only in a live session: proved by reading only",
-	"CommsDrawer": "tested by comms_window_move_smoke, which also holds its pin and place",
+	"CommsDrawer": "proved by comms_window_move_smoke: its drag, its place, Escape and the double-click",
 	"UnreadBanner": "a strip of the log, not a window",
 	"PromptField": "the command line's own prompt, not a window",
 	"DoorActions": "a menu tied to a door in the room",
@@ -237,6 +237,35 @@ func grip_resizes(surface: Surface, panel: Control) -> bool:
 	check(WindowFrame.kept(panel) and WindowFrame.rect_of(panel).size.is_equal_approx(panel.size), "%s: the new size is kept" % surface.name)
 	return true
 
+func mobs_grip_and_bounds() -> void:
+	app.mob_panel.toggle()
+	await settle(2)
+	var panel: Control = app.mob_panel
+	check(panel.visible, "the Mobs panel opens for the grip and edge check")
+	if not panel.visible:
+		return
+	var grips: Array[DockGrip] = WindowFrame.grips_of(panel)
+	var corner: DockGrip = grips.back()
+	var from: Vector2 = corner.global_position + corner.size * 0.5
+	var home: Vector2 = panel.global_position
+	var extent: Vector2 = panel.size
+	await drag(from, from + Vector2(-30.0, -40.0))
+	check(panel.global_position.is_equal_approx(home) and panel.size.x < extent.x - 10.0 and panel.size.y < extent.y - 10.0,
+		"Mobs: dragging the corner grip makes it smaller and leaves its corner: %s -> %s at %s -> %s" % [extent, panel.size, home, panel.global_position])
+	check(WindowFrame.kept(panel) and WindowFrame.rect_of(panel).size.is_equal_approx(panel.size), "Mobs: the new size is kept")
+	var grab: Vector2 = head_of(panel)
+	await drag(grab, Vector2(2.0, app.hud.screen.y - 2.0))
+	var placed: Rect2 = panel.get_global_rect()
+	check(placed.position.x >= app.hud.window_left() - 0.5,
+		"Mobs: dragged far to the left it stops at the Avatar, Room Info and Log edge %s: %s" % [app.hud.window_left(), placed])
+	check(placed.end.y <= app.hud.window_floor() + 0.5,
+		"Mobs: dragged far down it stays above the bottom bars %s: %s" % [app.hud.window_floor(), placed])
+	app.hud.layout()
+	await settle()
+	check(panel.get_global_rect().is_equal_approx(placed), "Mobs: a layout of the HUD leaves it where it was dragged")
+	await key(KEY_ESCAPE)
+	check(not panel.visible, "Mobs: Escape closes it after it was moved and resized")
+
 func order_of_escapes(made: Array[Surface]) -> void:
 	var opened: Array[Control] = []
 	for surface: Surface in made:
@@ -302,6 +331,7 @@ func run() -> void:
 		await escape_closes(surface, panel)
 
 	check(resized == 2, "the corner grip resized two real windows: %d" % resized)
+	await mobs_grip_and_bounds()
 	var targets: Dictionary[String, Vector2i] = {}
 	await native_places(made, targets)
 	check(targets.size() == KEPT_DIALOGS.size(), "every native dialog that keeps its place was tried: %s" % [targets.keys()])

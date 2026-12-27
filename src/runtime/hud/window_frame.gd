@@ -8,6 +8,7 @@ const GRIPS: StringName = &"hud_window_grips"
 const MOVING: StringName = &"hud_window_moving"
 const DIALOG_AT: StringName = &"hud_dialog_placed_at"
 const DIALOG_WATCHED: StringName = &"hud_dialog_watched"
+const ABOVE_BARS: StringName = &"hud_window_above_bars"
 const LEAST := Vector2(240.0, 140.0)
 const GRIP_CORNER: float = 16.0
 
@@ -143,12 +144,15 @@ static func remember(panel: Control) -> void:
 
 static func bounds_of(panel: Control) -> Rect2:
 	var fallback: Rect2 = panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
-	return bounds_in(WindowPlace.hud_of(panel), fallback)
+	return bounds_in(WindowPlace.hud_of(panel), fallback, bool(panel.get_meta(ABOVE_BARS, false)))
 
-static func bounds_in(board: Hud, fallback: Rect2) -> Rect2:
+static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false) -> Rect2:
 	if board != null and board.screen != Vector2.ZERO:
-		var left: float = board.room_panel_rect().end.x
-		return Rect2(left, 0.0, board.screen.x - left, board.screen.y)
+		var left: float = minf(board.window_left(), board.screen.x)
+		var bottom: float = board.screen.y
+		if above_bars:
+			bottom = clampf(board.window_floor(), 0.0, board.screen.y)
+		return Rect2(left, 0.0, board.screen.x - left, bottom)
 	return fallback
 
 static func dialog_rect(board: Hud, key: String, placed: Rect2, fallback: Rect2) -> Rect2:

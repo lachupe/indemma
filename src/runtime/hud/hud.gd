@@ -747,6 +747,7 @@ func add_left_panel(panel: Control) -> void:
 func add_side_panel(panel: Control) -> void:
 	base.add_child(panel)
 	side.append(panel)
+	panel.set_meta(WindowFrame.ABOVE_BARS, true)
 	WindowFrame.adopt(panel, layout)
 	panel.visibility_changed.connect(func() -> void: layout())
 	if is_inside_tree():
@@ -975,6 +976,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		panel.size = Vector2(width, maxf(side_bottom - side_top, 120.0))
 		if WindowFrame.kept(panel):
 			WindowFrame.settle(panel, layout)
+			continue
 		edge -= width + margin
 
 	if map_large:
