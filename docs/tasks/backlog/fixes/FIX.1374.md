@@ -15,7 +15,7 @@ branch: "fix/1374-north-border-hills-1227"
 worktree: "mume3d-fix-1374"
 assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1374", "branch": "fix/1374-north-border-hills-1227", "started": "2026-12-27T08:39:47Z"}
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-review: {"reviewer": "2e95ccff-51ec-40a7-bf52-032782e903d8", "model": "inherit", "day": "2026-12-27", "sha": "a3a60e509e", "verdict": "land", "check": ["test_coarse_bodies.py"], "source": "storage/reviews/FIX.1374-MAPEDIT.502-a3a60e509e.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "2e95ccff-51ec-40a7-bf52-032782e903d8", "model": "inherit", "day": "2026-12-27", "sha": "8db4b36ffd", "verdict": "land", "check": ["test_coarse_bodies.py"], "source": "storage/reviews/FIX.1374-MAPEDIT.502-8db4b36ffd.md", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
 ---
 
 # FIX.1374 — The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms
@@ -94,3 +94,14 @@ Bake-rules part 8 summary for fix/1374-north-border-hills-1227 @ a3a60e509e: Kee
 - check: test_coarse_bodies.py
 - source: storage/reviews/FIX.1374-MAPEDIT.502-a3a60e509e.md
 - recorded_by: unregistered
+
+## Independent review 2026-12-27 · 8db4b36ffd · 2e95ccff-51ec-40a7-bf52-032782e903d8
+
+- reviewer: 2e95ccff-51ec-40a7-bf52-032782e903d8
+- model: inherit
+- day: 2026-12-27
+- sha: 8db4b36ffd
+- verdict: land
+- check: test_coarse_bodies.py
+- source: storage/reviews/FIX.1374-MAPEDIT.502-8db4b36ffd.md
+- recorded_by: a9a91e17-df8f-46ad-abdc-539d15cf2989
