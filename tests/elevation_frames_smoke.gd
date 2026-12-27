@@ -92,9 +92,13 @@ func check_lifted_step() -> void:
 	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	LayoutLand.apply_elevation(layout, {"heights": {"1": 2.7}})
 	layout.lifted.lifts["2"] = 0.3
+	layout.rects.realised["1"] = &"space:t"
+	layout.rects.realised["2"] = &"space:t"
 	var east: Dictionary = MapElevation.across(map, "1", Grid.SIDES.find("east"))
 	var west: Dictionary = MapElevation.across(map, "2", Grid.SIDES.find("west"))
 	var gap: float = layout.ground.floor_gap("2", "1")
+	var raises: float = layout.ground.raise_of("2") - layout.ground.raise_of("1")
+	check(not is_equal_approx(gap, raises), "The two stand on different grounds: floors %.2f apart, raises %.2f" % [gap, raises])
 	check(is_equal_approx(float(east.get("rise", NAN)), gap) and is_equal_approx(float(west.get("rise", NAN)), -gap),
 		"Beside a lifted room the step is the difference of the floors, %.2f: %s, %s" % [gap, east.get("rise"), west.get("rise")])
 
