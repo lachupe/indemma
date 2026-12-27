@@ -562,7 +562,11 @@ room's objects (`examine <keyword>`), then carried and worn items once the room 
 - **Keywords**: at most `NOUNS_PER_LINE` 3 guesses per target, none a creature or another kind answers to; "You do
   not see that here." moves to the next word. `Collector.means` checks the capture reads a look as that target.
 - **The capture** (`ExamineCapture`): every look, typed or not, goes through it. It counts prompts so a reply is
-  only what answers that command, drops arrivals and departures, and stops at a `Room.Info`. Parsing these replies
+  only what answers that command, and stops at a `Room.Info`. A block that starts with an empty line is text nobody
+  asked for (ADR 0520): it closes no look and its prompt is not counted. In an answer's own block, the lines the shared
+  library names as something else are left out: `MMapper.Combat.Event` (not a refusal, nor somebody else's condition or
+  affect) and `MMapper.Xml.Element` of speech, movement, magic, combat, progress and weather. A block of only such lines
+  files nothing; a prompt alone is filed as `nothing` (FIX.2086). Parsing these replies
   is a client-side Stub for the planned `MMapper.Examine.Reply`.
 - **Files** (`JsonStore`): `data/world/exits.json` by `mume:<server id>` and direction (`description`, `nothing`,
   `door`, `closed`, `none`, `with`, `at`); `data/items/items.json` by `line:<reduced line>` for objects and by name

@@ -221,6 +221,7 @@ func listen(room_chars: RoomChars, mob_db: MobDatabase, link: Object = null) -> 
 		if not _asking:
 			_player_ms = now_ms())
 	if link != null:
+		capture.listen(link)
 		var router: PackageRouter = PackageRouter.of(link)
 		router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS, Protocol.MMAPPER_ROOM_CONTENTS,
 			Protocol.MMAPPER_CHAR_EQUIPMENT, Protocol.MMAPPER_CHAR_INVENTORY], on_package)
