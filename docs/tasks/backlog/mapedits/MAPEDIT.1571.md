@@ -113,7 +113,9 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Establish which rooms and roofs lie over each paved court. Leave the fountain open to the sky.
+- Keep both guilds clear of the fountain and the east court with working doors, a reachable stair and a connected northern wing.
+- Identify the main house and the way into it from the valley descent, bridge and courtyard entrance.
 
 ## Processing and acceptance
 
@@ -134,7 +136,3 @@ Outcome / batch / undo / visual acceptance: pending.
 ## 27 December · courtyard clearance
 
 User: “What i didn't like were cleric and mage guild being actually directly above the courtyard. This seems to be a mistake, they should either be more north all together (stair leading north up to upper floor too, for exmaple?) or they should be instanced or something else. It seems to me the courtyard has to be completelly free”. Check every court and 8006. 8007 explicitly describes covered edges. Asked which reading holds. First visit proof required from the descent, crossing and courtyard entrance on main.
-
-## Acceptance
-
-- Check which rooms and roofs lie over the fountain and each paved court, including the gallery and dome. - Preserve the painted entrance, stair connections, guild doors and north wing. Verify the three approach views and every moved footprint.
