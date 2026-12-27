@@ -10,12 +10,13 @@ verification: {"scenario": "the acceptance lines hold in pictures of the named r
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2046-death-traps-drawn-1227"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2046-death-traps-drawn-1227", "started": "2026-12-27T15:15:30Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "50ced57ad742", "verdict": "land", "check": ["rules_hash_smoke"], "remaining": "bake; pictures 13343, 109137, 112322; whether the found result changes (then RULES_VERSION up)", "source": "storage/topics/bugfixing-1224b/review-independent-83.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da"
+worktree: "mume3d-bf-1787"
+stage_note: "Third bake batch, handed to Bake maintenance."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da", "started": "2026-12-27T19:05:22Z"}
 ---
 
 # FIX.2046 — House of Mirdain 13343: from inside the floor and the ceiling of the room are black
