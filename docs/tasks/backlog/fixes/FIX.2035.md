@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 Seen in a picture of FIX.1983: storage/topics/bugfixing-1224b/seen-2227/l-2227n.png. The face's wall is the model Ruined_Stone_Cottage.glb with a plank leaf, not rock; likely the model seen from inside (faces without a back), not proven.
+
+## Cause
+
+The black boxes are the dark back that tools/blender/door_leaves.py builds behind a cut door; in a ruin that stays up around the player it stands in the room. Three models (Ruined_Stone_Cottage, Ruined_Cabin, House_Ruined), 26 rooms, 6 seen from inside. Cure: a ruin gets no dark back and a lining no deeper than its wall; the three models are rebuilt and need a store push.
