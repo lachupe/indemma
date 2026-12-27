@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The tree in the far view of 104477 stands on a whole trunk: camera pose -38.92:9.85:683.6, heading 39.7, pitch 14.3, `#size 320x200`, `#hour 9`.
+- Seen in the pictures of FIX.1987, before and after its cure alike (storage/topics/bugfixing-1224b/seen-1987/sheet.png, right column).
 
 ## Validation
 
