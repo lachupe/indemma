@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1563.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Havens 2026-12-27
+
+Change (branch claude/mapedit-havens-1227-118c91): 1695, 101436, 101438, 101437, 101439 and 119419 are the legend home space:the-vineyard-home, a door at 1694's west way, per the standing rule that deeper rooms are legend home too (tools/place_by_hand/havens_vineyard_home.json, layout_hand.json); the old Musical Garden stack is removed. Evidence: the spec's apply and check on the rented machine; the check's two lines are the expected 'do not meet' between 1694 and 1695. Left: not visible before a bake; look at 1694 after it.
