@@ -9,7 +9,8 @@ owner: "unassigned"
 request_id: "66fa3451de0657d8f4df44359c18b48f"
 requested_at: "2026-11-13T20:51:40Z"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "mapedit refix 1227"]
+review: {"reviewer": "refix-reviewer-1227b", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "hold", "remaining": "picture 115023 after a bake; short grass is FIX.2000", "source": "<storage>/verify-queue/refix-1227/review-opus-1227b.md", "landed": "369596246582 2026-12-21", "holders": ["refix-reviewer-1227b"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 ---
 
 # MAPEDIT.662 — Why is the trail not drawn? We have trail rooms here apparently. Overgrown! The room is bald as fuck
@@ -142,3 +143,15 @@ Pictures:
 ## Note 2026-12-27
 
 Re-fix 2026-12-27 (448a7147b0): undergrowth 'whole' on 115023; shows after a bake, not pictured. The short grass itself is FIX.2000.
+
+## Independent review 2026-12-27 · 448a7147b0 · refix-reviewer-1227b
+
+- reviewer: refix-reviewer-1227b
+- model: opus
+- day: 2026-12-27
+- sha: 448a7147b0
+- verdict: hold
+- remaining: picture 115023 after a bake; short grass is FIX.2000
+- source: <storage>/verify-queue/refix-1227/review-opus-1227b.md
+- holders: refix-reviewer-1227b
+- recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
