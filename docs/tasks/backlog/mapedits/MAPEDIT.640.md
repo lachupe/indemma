@@ -9,7 +9,8 @@ owner: "unassigned"
 request_id: "ba0991f0501921086f750b9b29cada74"
 requested_at: "2026-11-13T20:12:58Z"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "mapedit refix 1227"]
+review: {"reviewer": "refix-reviewer-1227b", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "hold", "remaining": "picture 118143 looking east after a bake", "source": "<storage>/verify-queue/refix-1227/review-opus-1227b.md", "landed": "0b5f16233bb8 2026-12-19", "holders": ["refix-reviewer-1227b"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 ---
 
 # MAPEDIT.640 — the descritpion suggest walls of logs, i.e. quite village like house
@@ -159,3 +160,15 @@ Pictures:
 ## Note 2026-12-27
 
 Re-fix 2026-12-27 (448a7147b0): the installed leaning-logs shelter model is put on space:crude-shelter; shows after a bake, not pictured. Judge the outside against the user's 'shelter of leaning trunks', not a house (their words of 2026-11-14).
+
+## Independent review 2026-12-27 · 448a7147b0 · refix-reviewer-1227b
+
+- reviewer: refix-reviewer-1227b
+- model: opus
+- day: 2026-12-27
+- sha: 448a7147b0
+- verdict: hold
+- remaining: picture 118143 looking east after a bake
+- source: <storage>/verify-queue/refix-1227/review-opus-1227b.md
+- holders: refix-reviewer-1227b
+- recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
