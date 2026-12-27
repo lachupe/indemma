@@ -11,11 +11,12 @@ verification: {"scenario": "The north way of 1384 is seen and labelled, nothing 
 topic_plan: "self"
 fast_check: "bake-side mouth tests"
 deep_check: "views before and after"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1989-mouth-under-bridge-1227"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1989-mouth-under-bridge-1227", "started": "2026-12-27T03:02:46Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "37b2f799f8c5", "verdict": "land", "check": ["test_edges_portals.py"], "remaining": "after the bake: 1384:north in mouth_seats.json and a picture", "source": "storage/topics/bugfixing-1224b/review-independent-48.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1989 — North exit missing beneath the large bridge at 1384
@@ -126,3 +127,15 @@ Filed from the 27 December reports. No runtime verification yet.
 ## Cause 2026-12-27
 
 North at 1384 is a known open exit to 100528. The hand row for space:within-a-rocky-passage says look none (MAPEDIT.128: no entrance model over the deck), and layout_placement.py:635 turns that into nothing drawn outside at all. Cure: tell 'no model' from 'nothing outside' and give the side its dark opening in the abutment (FIX.904). Needs a bake. 13 other known-open portals share the row value and are read one by one.
+
+## Independent review 2026-12-27 · 37b2f799f8c5 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 37b2f799f8c5
+- verdict: land
+- check: test_edges_portals.py
+- remaining: after the bake: 1384:north in mouth_seats.json and a picture
+- source: storage/topics/bugfixing-1224b/review-independent-48.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
