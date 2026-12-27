@@ -383,10 +383,7 @@ func run() -> void:
 		print("PASS: typed commands, bindings, the keypad slot, Escape's three Commands, prompts and profiles")
 	end_test(1 if failed else 0)
 
-## The room info panel and the Log (compact Log view and the Main transcript) let the mouse through where they show
-## nothing to take it -- below the last line, around the words, the description that cannot be selected -- and
-## keep it over their rows, their scroll bar and their buttons; a wheel over a Log that can scroll scrolls it, at its
-## end too (FIX.23).
+## No play key acts before a character is in: the login screen has no use for them (FIX.1976).
 func login_keeps_play_keys_away() -> void:
 	typed("#bind F11=look")
 	app.hud.gate.set_in_game(false)
@@ -402,15 +399,47 @@ func login_keeps_play_keys_away() -> void:
 	await press("Keypad 8")
 	check(not bool(bag.call("is_open")) and link.sent.is_empty(),
 		"no play key acts on the login screen: inventory %s, sent %s" % [bag.call("is_open"), link.sent])
+	typed("#bind global:F10=score")
+	typed("#bind Mouse Middle=look")
+	typed("#bind release:F9=stand")
+	link.sent.clear()
+	await press("F10")
+	await press("F9")
+	var middle := InputEventMouseButton.new()
+	middle.button_index = MOUSE_BUTTON_MIDDLE
+	middle.pressed = true
+	middle.position = root.get_visible_rect().size * Vector2(0.6, 0.45)
+	check(not app.commands.mouse(middle) and link.sent.is_empty(),
+		"no global key, no key let go and no mouse binding sends to the game on the login screen: %s" % [link.sent])
+	var line: LineEdit = app.console.input
+	app.hud.gate.set_terminal_login(true)
+	await settle(2)
+	line.release_focus()
+	await press("T")
+	check(root.gui_get_focus_owner() == null and link.sent.is_empty(),
+		"T opens no tell field in the terminal login: %s, sent %s" % [root.gui_get_focus_owner(), link.sent])
+	await press("Enter")
+	check(root.gui_get_focus_owner() == line, "Enter goes back to the command line in the terminal login: %s" % [root.gui_get_focus_owner()])
+	line.release_focus()
+	app.hud.gate.set_terminal_login(false)
 	app.hud.gate.set_in_game(true)
 	await press("F11")
 	check(link.sent == ["look"], "the same key acts once a character is in: %s" % [link.sent])
 	await press("I")
 	check(bool(bag.call("is_open")), "I opens the inventory in the game")
 	bag.call("close")
-	typed("#unbind F11")
+	app.commands.mouse(middle)
+	await press("F10")
+	await press("F9")
+	check("look" in link.sent and "score" in link.sent and "stand" in link.sent, "the same button and keys act in the game: %s" % [link.sent])
+	for chord: String in ["F11", "global:F10", "release:F9", "Mouse Middle"]:
+		typed("#unbind " + chord)
 	link.sent.clear()
 
+## The room info panel and the Log (compact Log view and the Main transcript) let the mouse through where they show
+## nothing to take it -- below the last line, around the words, the description that cannot be selected -- and
+## keep it over their rows, their scroll bar and their buttons; a wheel over a Log that can scroll scrolls it, at its
+## end too (FIX.23).
 func panels_pass_the_mouse() -> void:
 	var hud: Hud = app.hud
 	var console: ConsolePanel = app.console
