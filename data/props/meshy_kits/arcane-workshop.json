@@ -164,12 +164,14 @@
 		},
 		"23": {
 			"name": "Arcane_Barrel_Banded_A",
+			"painted_light": false,
 			"piece": "barrel_banded_a",
 			"what": "iron-banded wooden barrel",
 			"culture": "general"
 		},
 		"24": {
 			"name": "Arcane_Barrel_Banded_B",
+			"painted_light": false,
 			"piece": "barrel_banded_b",
 			"what": "iron-banded wooden barrel",
 			"culture": "general"
@@ -182,6 +184,7 @@
 		},
 		"27": {
 			"name": "Arcane_Barrel_Banded_C",
+			"painted_light": false,
 			"piece": "barrel_banded_c",
 			"what": "iron-banded wooden barrel",
 			"culture": "general"
@@ -200,6 +203,7 @@
 		},
 		"31": {
 			"name": "Arcane_Barrel_Banded_D",
+			"painted_light": false,
 			"piece": "barrel_banded_d",
 			"what": "iron-banded wooden barrel",
 			"culture": "general"
@@ -348,6 +352,7 @@
 		},
 		"62": {
 			"name": "Arcane_Barrel_Small_A",
+			"painted_light": false,
 			"piece": "barrel_small_a",
 			"what": "small iron-banded cask",
 			"culture": "general"
@@ -366,6 +371,7 @@
 		},
 		"65": {
 			"name": "Arcane_Barrel_Small_B",
+			"painted_light": false,
 			"piece": "barrel_small_b",
 			"what": "small iron-banded cask",
 			"culture": "general"

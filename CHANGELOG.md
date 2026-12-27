@@ -6,6 +6,40 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-27 — Keys and mouse buttons bound for play do nothing on the login screen: I no longer opens the inventory there.
+
+## 2026-12-27 — Closing the game shows a line with a bar and what it is doing, and ends without first taking the drawn world apart.
+
+## 2026-12-27 — Lava in Moria lies level instead of climbing the stairs, and ruins whose roof is gone no longer show a ceiling.
+
+## 2026-12-27 — Inside a ruin whose roof is gone you now see the sky, not a whole plank ceiling.
+
+## 2026-12-27 — The lava in Moria's pools lies level: it no longer climbs the stairs and banks of its room.
+
+## 2026-12-27 — Tutorial hints in the Log view are styled and clickable, and contextual Quick Action buttons appear during the Gandalf tutorial and Halls of Mandos.
+
+## 2026-12-27 — The room list does less work on repeated creature sightings.
+
+## 2026-12-27 — The room list prepares target names together in crowded rooms.
+
+## 2026-12-27 — The target bar reuses the active key layout when updating its hints.
+
+## 2026-12-27 — Interactive character creation wizard with live MUME output/input pane, automatic roster refresh, accented name and Unicode config-slug support, and subrace forwarding into first-login setup.
+
+## 2026-12-27 — The soft grounds behind the HUD corners are shaded again only where something changed, not all of them at every step.
+
+## 2026-12-27 — Adaptive terrain prepares nearby cliffs on a worker while walking.
+
+## 2026-12-27 — The minimap no longer checks every entrance of the world each time it is drawn.
+
+## 2026-12-27 — The minimap no longer goes through every name and mark of the world at each step.
+
+## 2026-12-27 — Stepping into a room with things on the ground no longer reads the whole item table again (35 to 54 ms a step).
+
+## 2026-12-27 — Updated the remaining three guide slides to use the wizard mascot instead of the old hobbit mascot.
+
+## 2026-12-27 — Walking into a room with people in it no longer freezes the game for a second or more, as it did in the Blue Mountains halls.
+
 ## 2026-12-27 — Torches and wall pictures in low caves hang under the ceiling instead of inside the rock.
 
 ## 2026-12-27 — Torches and chains in big caves hang on the rock wall instead of inside it.
@@ -263,37 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — An empty sconce or torch holder that a room describes is drawn as a bare iron holder.
 
 ## 2026-12-27 — Some carved doorways that stood in a wall with nothing behind them to see are now plain wall.
-
-## 2026-12-27 — Webs that the room's words speak of hang clear of where you walk, on the side the words name.
-
-## 2026-12-27 — Rocks no longer stand across the openings of some cave mouths.
-
-## 2026-12-27 — The rock over a cave's mouth into a great hall ends cleanly in the dark.
-
-## 2026-12-27 — The great halls under the mountain meet the caves beside them without a torn edge or a flat panel over the opening.
-
-## 2026-12-27 — Looking down into a cave, strips of the near wall no longer hang across the opened room and over your character.
-
-## 2026-12-27 — Torches, lamps and chains on cave walls are no longer swallowed by the rock or left hanging in the air.
-
-## 2026-12-27 — Fallen trees that a place tells of now lie among its trees.
-
-## 2026-12-27 — Burned woods whose description only tells of fallen trees no longer show standing trunks.
-
-## 2026-12-27 — The gem stalactites of the old halls now hang from the roof itself.
-
-## 2026-12-27 — Webs in caves and woods hang beside the paths through them instead of across them.
-
-## 2026-12-27 — Burnt-out torches, dark lanterns and cold hearths no longer burn.
-
-## 2026-12-27 — Where a great hall opens into a cave, rock now closes the top of the opening instead of a black sheet.
-
-## 2026-12-27 — Underground, rock walls between rooms on different levels now reach down to the lower floor.
-
-## 2026-12-27 — Smashed wooden furniture and fallen timber look like wood instead of rock.
-
-## 2026-12-27 — Wall torches burn on their heads, not beside them.
-
-## 2026-12-27 — Bake steps 8 and 7 now parallelize per-room ground record and row-file encoding through piece_runner and cut redundant layout/encoding work with byte-identical output.
-
-## 2026-12-26 — Made the guide's window palette selector more obvious with clearer prompt text, a bolder selected-card mark, and synced palette choice buttons in the row below.

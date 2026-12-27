@@ -31,10 +31,14 @@ var _line_open: bool = false
 var _own_echo: String = ""
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	name = "ClientPort"
 
 func _ready() -> void:
 	set_process(on)
+
+func leave_at_quit() -> void:
+	close()
 
 func _exit_tree() -> void:
 	close()

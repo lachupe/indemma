@@ -208,6 +208,103 @@ def walking_from_above(shots_dir, by_cmd):
     return s
 
 
+def leave_it_behind(_shots_dir, _by_cmd):
+    s = g.blank(17)
+    g.note(s, (72, 46), "your client,\nyour aliases", 26, -1.2)
+    g.terminal(s, 72, 132, 240, 160, seed=2, lines=("> look", "Old East Road", "> n"))
+    g.arrow(s, (324, 212), (512, 244), -24, 3)
+
+    s.rrect((78, 344, 242, 462), 10, fill=(140, 102, 66), outline=g.INK, width=2.8, seed=5)
+    s.rrect((78, 344, 242, 378), 8, fill=(120, 84, 52), outline=g.INK, width=2.6, seed=6)
+    s.line([(78, 382), (242, 382)], 2.6, g.INK)
+    s.rrect((148, 372, 172, 398), 4, fill=g.GOLD, outline=g.INK, width=2.0, seed=7)
+    g.note(s, (160, 478), "your seasoned\ncharacters", 26, -1.0, anchor="ma")
+    g.mascot(s, 424, 548, 0.96, "wave", seed=4)
+
+    g.note(s, (658, 56), "the door", 28, 0.8, anchor="ma")
+    dx, dy, dw, dh = 542, 118, 232, 426
+    arch = [
+        (dx, dy + dh),
+        (dx, dy + 118),
+        (dx + 22, dy + 42),
+        (dx + 72, dy + 6),
+        (dx + dw // 2, dy),
+        (dx + dw - 72, dy + 6),
+        (dx + dw - 22, dy + 42),
+        (dx + dw, dy + 118),
+        (dx + dw, dy + dh),
+    ]
+    s.blob(arch, fill=(116, 178, 214), width=3.0, seed=8)
+    s.circle(dx + 148, dy + 112, 26, fill=(246, 214, 128), outline=None, seed=9)
+    hill = [
+        (dx + 4, dy + dh),
+        (dx + 26, dy + dh - 92),
+        (dx + 78, dy + dh - 148),
+        (dx + dw // 2, dy + dh - 166),
+        (dx + dw - 78, dy + dh - 148),
+        (dx + dw - 26, dy + dh - 92),
+        (dx + dw - 4, dy + dh),
+    ]
+    s.blob(hill, fill=(118, 152, 92), width=2.6, seed=10)
+    s.blob(arch, fill=None, width=3.0, seed=11)
+
+    g.note(s, (852, 188), "for an evening,\nwalk in with\nnothing", 28, 1.0)
+    g.note(s, (852, 378), "and learn the\ngame again", 28, -1.0)
+    return s
+
+
+def how_the_world_is_drawn(shots_dir, _by_cmd):
+    s = g.blank(22)
+    minimap_src = shot_path(shots_dir, "hud-calm.png")
+    land_src = shot_path(shots_dir, "inst-outside.png")
+    room_src = shot_path(shots_dir, "world-high.png")
+    if minimap_src:
+        g.pin(s, minimap_src, (1540, 44, 1916, 380), 42, 42, 336, 224, -1.2, "MMapper's grid of rooms", 6, true_colour=True)
+    if land_src:
+        g.pin(s, land_src, (240, 80, 1680, 960), 462, 36, 356, 224, 0.8, "laid on the real lie of the land", 7, true_colour=True)
+    if room_src:
+        g.pin(s, room_src, (240, 80, 1680, 960), 896, 48, 336, 224, -0.9, "every room built", 8, true_colour=True)
+    g.arrow(s, (404, 178), (456, 166), -18, 2)
+    g.arrow(s, (842, 166), (892, 182), -18, 3)
+
+    g.mascot(s, 146, 560, 1.0, "point", seed=8)
+    s.rrect((254, 388, 694, 524), 14, fill=(248, 240, 218), outline=g.INK, width=2.4, seed=4)
+    g.note(s, (282, 412), "\"A narrow cart track leaves\nthe road there, between\ntwo weathered posts...\"", 24, 0, path=g.CAPTION)
+    g.note(s, (746, 404), "each place read from its name,\nits description and the lore,\nthen looked over by hand", 25, -1.2)
+    g.arrow(s, (1088, 396), (1094, 336), -16, 5)
+    return s
+
+
+def help_the_map_grow(shots_dir, _by_cmd):
+    s = g.Cv(572, 604)
+    s.paste(g.paper_sheet(572, 604, 97), (0, 0))
+    src = shot_path(shots_dir, "hud-calm.png")
+    if src:
+        g.pin(s, src, (1540, 44, 1916, 400), 226, 28, 304, 296, -0.6, "", 2, true_colour=True)
+    s.rrect((366, 206, 538, 324), 16, fill=g.PAPER, outline=g.INK, width=2.4, seed=3)
+    g.note(s, (452, 265), "?", 64, 0, anchor="mm", path=g.HEADING)
+    g.arrow(s, (486, 360), (470, 314), -14, 4)
+    g.note(s, (392, 364), "not on the map yet", 21, -0.8, anchor="ma")
+
+    g.note(s, (34, 72), "you say so", 24, 1.0)
+    s.rrect((26, 114, 212, 226), 12, fill=(248, 240, 218), outline=g.INK, width=2.4, seed=5)
+    g.note(s, (42, 132), "#createticket", 16, 0, path=g.MONO)
+    g.note(s, (42, 160), "the well is\nmissing here", 20, 0)
+    g.arrow(s, (180, 292), (168, 232), -14, 6)
+
+    g.mascot(s, 114, 434, 0.88, "point", seed=12)
+
+    g.note(s, (34, 514), "next version: a well", 22, -0.6)
+    g.arrow(s, (226, 466), (326, 466), -14, 7)
+
+    ex, ey = 342, 436
+    s.rrect((ex, ey, ex + 104, ey + 66), 8, fill=(248, 242, 226), outline=g.INK, width=2.4, seed=8)
+    s.line([(ex + 4, ey + 4), (ex + 52, ey + 38), (ex + 100, ey + 4)], 2.2, g.INK)
+    s.circle(ex + 52, ey + 38, 7, fill=g.RED, outline=g.INK, width=1.6, seed=9)
+    g.note(s, (394, 514), "it goes to the\nmap-makers", 21, 0.6, anchor="ma")
+    return s
+
+
 BATCH_C_WORLD = {
     "this_is_indemma": this_is_indemma,
     "what_it_gives": what_it_gives,
@@ -218,4 +315,7 @@ BATCH_C_WORLD = {
     "three_ways_to_see": three_ways_to_see,
     "walking": walking,
     "walking_from_above": walking_from_above,
+    "leave_it_behind": leave_it_behind,
+    "how_the_world_is_drawn": how_the_world_is_drawn,
+    "help_the_map_grow": help_the_map_grow,
 }

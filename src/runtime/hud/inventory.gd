@@ -68,6 +68,8 @@ var bindings: InputBindings:
 var char_items: CharItemsScript
 var _carried_cut: bool = false
 var room_contents: RoomContentsScript
+## What stays where it is: no row of the Ground list (FIX.349). One reader for the session, never one an update.
+var _fixed := FixedObjects.new()
 var operations := Operations.new()
 var confirmed_mode: bool = false
 var separate_room_queries: bool = false
@@ -277,7 +279,7 @@ func refresh_room_ground(_server_id: int, objects: Array) -> void:
 		_ground_dirty = false
 	window.ground_items.clear()
 	if room_contents != null and room_contents.seen:
-		for object: Dictionary in FixedObjects.new().without(objects):
+		for object: Dictionary in _fixed.without(objects):
 			var item: Dictionary = object.duplicate(true)
 			var label: Variant = item.get("name")
 			item["name"] = str(label) if label != null and not str(label).is_empty() else str(item.get("line", "Unknown item"))

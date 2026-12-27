@@ -56,6 +56,7 @@ cover_trunk_way_smoke fast
 editor_move_layout_smoke fast
 io_queue_smoke fast
 saved_store_smoke fast
+closing_panel_smoke fast
 frame_cache_smoke fast
 frame_state_smoke fast
 window_seen_smoke fast
@@ -725,6 +726,7 @@ wall_fade_cone_smoke fast
 main_thread_writes_smoke fast
 quick_buttons_smoke fast
 quick_places_smoke fast
+tutorial_offers_smoke fast
 input_output_delay_smoke fast
 ui_sounds_smoke fast
 place_bed_smoke fast
@@ -927,4 +929,5 @@ hung_rock_smoke map
 tree_foliage_smoke fast
 shared_input_smoke fast
 hidden_way_other_room_smoke map timeout=900
+char_create_wizard_smoke fast
 roofless_ceiling_smoke fast own

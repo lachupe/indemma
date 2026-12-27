@@ -153,6 +153,7 @@ func run() -> void:
 	hud.spell_buttons.load_entries(ActionButtons.read_dummy("spells"))
 	fight = hud.fight_keys()
 	await settle(3)
+	aim_hints()
 	await out_of_the_game()
 	await the_assist()
 	await the_rescue()
@@ -175,6 +176,60 @@ func run() -> void:
 	end_test(0)
 
 # -- The table -----------------------------------------------------------------------------------
+
+class CountedBindings extends InputBindings:
+	var reads: int = 0
+
+	func entries() -> Array[Dictionary]:
+		reads += 1
+		return super.entries()
+
+func aim_hints() -> void:
+	var table := CountedBindings.new()
+	table.lay([])
+	bar.bind_keys(table)
+	bar.refresh()
+	var expected: String = KeyHints.hint_of(bar.flee)
+	check(expected == "Space", "the shipped aim key is shown")
+	var started: int = Time.get_ticks_usec()
+	for repeat: int in 60:
+		for entry: Dictionary in table.entries():
+			if entry["context"] == InputBindings.PLAY and InputBindings.first_word(str(entry["command"])) == "#aim":
+				var spec: InputBindings.Spec = InputBindings.parse(str(entry["input"]))
+				if spec != null and spec.chord != null and spec.event != "release":
+					check(spec.chord.shown() == expected, "the first eligible aim key matches the list")
+					break
+	var scanned: int = Time.get_ticks_usec() - started
+	table.reads = 0
+	started = Time.get_ticks_usec()
+	for repeat: int in 60:
+		check(bar.key_of(&"flee") == expected, "the indexed flee hint stays current")
+	var indexed: int = Time.get_ticks_usec() - started
+	print("Flee hint, 60 lookups: list %d us, indexed %d us" % [scanned, indexed])
+	var profile := InputProfile.new()
+	profile.bindings["global|F1"] = "#aim flee"
+	profile.bindings["play|release:F2"] = "#aim flee"
+	profile.bindings["play|Middle"] = "#aim flee"
+	profile.bindings["play|F3"] = "#aimless"
+	profile.bindings["play|F4"] = "#aim look"
+	profile.bindings["play|hold:F5"] = "#aim flee"
+	profile.bindings["play|F6"] = "flee"
+	table.shipped = [profile]
+	check(table.lay([]).is_empty(), "the custom hint bindings lay")
+	bar.refresh()
+	check(KeyHints.hint_of(bar.flee) == "F4", "use the first Play aim key regardless of argument")
+	var changed := InputProfile.new()
+	changed.bindings["play|F4"] = ""
+	table.lay_one(changed)
+	bar.refresh()
+	check(KeyHints.hint_of(bar.flee) == "F5", "unbinding reveals the next aim key")
+	changed.bindings["play|hold:F5"] = ""
+	table.lay([changed])
+	bar.refresh()
+	check(KeyHints.hint_of(bar.flee) == "F6", "fall back to flee after a full relayout")
+	check(table.reads == 0, "refresh never builds the full binding list")
+	bar.bind_keys(keys)
+	bar.refresh()
 
 func the_table() -> void:
 	# The rest of this test plays with the function keys of the classic preset (F1 kill, F4 assist, F9 rescue).
