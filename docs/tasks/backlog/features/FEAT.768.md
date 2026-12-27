@@ -12,12 +12,12 @@ verification: {"scenario": "census before and after over the baked world: nobody
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke, fight_wells_smoke"
-stage: "in-progress"
-branch: "feat/768-measured-areas-1226"
-worktree: "mume3d-combat768"
-assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat768", "branch": "feat/768-measured-areas-1226", "started": "2026-12-26T08:19:05Z"}
-implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
 review: {"reviewer": "a53e71356b3024e61", "day": "2026-12-27", "sha": "65116e9476f5", "verdict": "land", "check": ["bridge_deck_crowd_smoke", "crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-768-cure.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+stage: "handed-over"
+branch: "fix/768-floor-on-the-view-1227"
+worktree: "mume3d-combat768"
+assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat768", "branch": "fix/768-floor-on-the-view-1227", "started": "2026-12-27T05:50:14Z"}
 ---
 
 # FEAT.768 — Every outdoor land room gets a measured floor for people
