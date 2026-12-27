@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Dense undergrowth and forested peak rooms draw real floor growth across the walking disc while keeping the player stand spot and walkable exit corridors clear"}
+topic_plan: "self"
+fast_check: "active_area_smoke"
+deep_check: "landing gate and bake pictures of 112121, 112047"
 ---
 
 # FIX.1999 — A thicket, forest or forested peak reads open where the player stands: the walking disc keeps all growth ankle-high
