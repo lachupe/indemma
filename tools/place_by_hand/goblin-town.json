@@ -999,11 +999,15 @@
    "room": "map:9469",
    "frame": "space:goblin-town",
    "at": [
-    442.0,
+    442.1875,
     -87.0,
     -4
    ],
-   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Narrow Tunnel (9469), its words: \"From above, this passageway heads onwards towards the east.\". today x 440.5 y -87.5 1x1 storey -4 floor 0; after x 441.5 y -87.5 1x1 storey -4 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+   "evidence": "FEAT.776 room scale: its words: \"The ceiling is so low, you often hit your head\". today x 441.5 y -87.5 1x1 storey -4. Undo: drop this line",
+   "size": [
+    0.625,
+    0.625
+   ]
   },
   {
    "room": "map:9470",
@@ -1245,6 +1249,174 @@
    "fields": {
     "elevation": 9.2
    }
+  },
+  {
+   "room": "map:9407",
+   "frame": "space:goblin-town",
+   "at": [
+    463.0,
+    -86.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The walls are oppressively close\". today x 462.5 y -86.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:9395",
+   "frame": "space:goblin-town",
+   "at": [
+    462.0,
+    -87.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"this narrow and scarred tunnel\". today x 461.5 y -87.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:9363",
+   "frame": "space:goblin-town",
+   "at": [
+    466.0,
+    -87.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"this tiny alcove serves as a guard post\". today x 465.5 y -87.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:9260",
+   "frame": "space:goblin-town",
+   "at": [
+    458.8125,
+    -88.0,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This small cramped cave was obviously built recently\". today x 458.5 y -88.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:9241",
+   "frame": "space:goblin-town",
+   "at": [
+    449.8125,
+    -89.0,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A small room which is almost completely dark\". today x 449.5 y -89.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:9250",
+   "frame": "space:goblin-town",
+   "at": [
+    453.0,
+    -90.0,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This rather narrow and rough-hewn tunnel\". today x 452.5 y -90.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:9251",
+   "frame": "space:goblin-town",
+   "at": [
+    454.0,
+    -90.0,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: see scale/study-caves.md. today x 453.5 y -90.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:109550",
+   "frame": "space:goblin-town",
+   "at": [
+    455.0,
+    -90.0,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: see scale/study-caves.md. today x 454.5 y -90.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:9253",
+   "frame": "space:goblin-town",
+   "at": [
+    456.0,
+    -90.0,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: see scale/study-caves.md. today x 455.5 y -90.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:9284",
+   "frame": "space:goblin-town",
+   "at": [
+    439.0,
+    -87.0,
+    -1
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: see scale/study-caves.md. today x 438.5 y -87.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:9285",
+   "frame": "space:goblin-town",
+   "at": [
+    439.0,
+    -88.0,
+    -1
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: see scale/study-caves.md. today x 438.5 y -88.5 1x1 storey -1. Undo: drop this line"
+  },
+  {
+   "room": "map:9287",
+   "frame": "space:goblin-town",
+   "at": [
+    439.0,
+    -90.0,
+    -1
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: see scale/study-caves.md. today x 438.5 y -90.5 1x1 storey -1. Undo: drop this line"
   }
  ],
  "watch": [

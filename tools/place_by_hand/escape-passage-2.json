@@ -1,0 +1,20 @@
+{
+ "name": "escape-passage-2-scale",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:7879",
+   "frame": "space:escape-passage-2",
+   "at": [
+    413.0,
+    -47.25,
+    0
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 escape-passage-2 layout (Musty Room, 7879): its words: \"This is merely an alcove carved out of the main hall, and the light from the fire does not reach you.\". today x 412.5 y -47.5 1x1 storey 0; after x 412.75 y -47.5 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ]
+}

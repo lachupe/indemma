@@ -14,11 +14,17 @@ from bake.water.rect_faces import faces_across
 def open_ways(zones, rooms):
     """[[water room, side, x, y]] of the closed sides `zones` (water_verdict.closed_sides()) with such a way from a room of `rooms` (the
     surface inputs' map) across them: (x, y) the middle of the two rooms' shared stretch on the side's line."""
+    into = {str(z["room"]): {} for z in zones}
+    for rid, room in sorted(rooms.items(), key=lambda kv: int(kv[0])):
+        for _d, targets, _flags in room.get("exits") or ():
+            for target in map(str, targets):
+                if target in into:
+                    into[target][rid] = room
     out = []
     for z in zones:
         w, s, ww, hh = z["rect"][:4]
         side = z["side"]
-        for rid, room in sorted(rooms.items(), key=lambda kv: int(kv[0])):
+        for rid, room in into[str(z["room"])].items():
             if str(rid) == str(z["room"]) or not faces_across(z["rect"], side, room["rect"], WATER_GAP):
                 continue
             back = exit_rule.BACK[side]
