@@ -88,6 +88,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		stood.append(PropAmounts.stood(laid, item))
 	var grouped: Dictionary[String, int] = {}
 	var spaced_memo: Dictionary = {}
+	var floating_grid: PropSlots.FloatingGrid = null
 	var ground: Color = Color.WHITE
 	for item: Dictionary in items:
 		if item["origin"] == "seeded":
@@ -246,7 +247,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			var rng := RandomNumberGenerator.new()
 			rng.seed = PropPlan.slot_seed(key, item)
 			if floats:
-				slot = PropSlots.floating_slot(room, catalogue, sides, spec, taken, rng, toward, item.get("at", []))
+				if floating_grid == null:
+					floating_grid = PropSlots.FloatingGrid.new(room, catalogue)
+				slot = PropSlots.floating_slot(floating_grid, sides, spec, taken, rng, toward, item.get("at", []))
 			elif place_kind == "water":
 				slot = PropSlots.water_slot(room, catalogue, spec, taken, rng)
 			elif item.has("strewn"):
