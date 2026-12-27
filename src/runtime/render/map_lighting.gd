@@ -462,9 +462,7 @@ static func ways_outdoors(catalogue: MapCatalogue, id: String) -> Array[Dictiona
 		var door: bool = ExitRule.map_door(TypedRead.dict(catalogue.exits_of(id), direction))
 		for far: String in catalogue.known_targets(id, direction):
 			door = door or (id in catalogue.known_targets(far, back) and ExitRule.map_door(TypedRead.dict(catalogue.exits_of(far), back)))
-		var beside: bool = Array(catalogue.known_targets(id, direction)).any(func(far: String) -> bool:
-			return catalogue.room_table.has(far) and catalogue.layout.frame_of(far) == catalogue.layout.frame_of(id))
-		found.append({"direction": direction, "door": door, "beside": beside})
+		found.append({"direction": direction, "door": door, "beside": OutdoorWays.shows_land_beside(catalogue, id, direction)})
 	return found
 
 func way_out_open() -> bool:
