@@ -9843,6 +9843,37 @@
    "state": "settled"
   },
   {
+   "id": "model.shadow_mesh",
+   "sees": "Mobile drops dedicated shadow geometry when sun shadows are off. Re-enabling shadows uses the ordinary model without another read. Other renderers keep their imported depth geometry.",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/shadow_meshes.gd:configure",
+   "record": "",
+   "readers": [
+    "src/runtime/render/kit_load.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/core/gpu_readback.gd",
+    "src/runtime/render/far_levels.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.shadow_mesh\\s*=(?!=)",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/shadow_meshes.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/kit_load_smoke.gd"
+   ],
+   "drawn_check": "tests/kit_load_smoke.gd mobile_shadow_meshes() checks cached scenes by renderer, live release including copies and re-enabling with the original surface and no model read",
+   "ticket": "PERF.277",
+   "state": "settled"
+  },
+  {
    "id": "model.kept",
    "sees": "a model of the preload list, once read in the Loading step, stays in memory for the whole session: KitLoad never releases it, so a room never waits for its file again; RigPool takes its bodies from KitLoad, never reading one itself (FIX.1198); any model file read after the step ended, by KitLoad or anyone else, is counted once (after_ready, KitLoad.watch_reads), warned of, written to the startup log (models_late) and fails a tour (ADR 0404)",
    "stage": "game runtime",

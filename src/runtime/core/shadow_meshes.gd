@@ -1,0 +1,73 @@
+class_name ShadowMeshes
+extends RefCounted
+
+const SLICE_USEC: int = 250
+
+static var _lock := Mutex.new()
+static var _mobile: bool = false
+static var _omit: bool = false
+static var _tracked: Array[WeakRef] = []
+static var _next: int = 0
+
+static func configure(method: String, shadows: bool) -> void:
+	_lock.lock()
+	_mobile = method == "mobile"
+	_omit = _mobile and not shadows
+	if not _mobile:
+		_tracked.clear()
+	_lock.unlock()
+
+static func prepare(resource: Resource) -> void:
+	if not _mobile:
+		return
+	if resource is ArrayMesh:
+		_prepare_mesh(resource as ArrayMesh)
+	elif resource is PackedScene:
+		var state: SceneState = (resource as PackedScene).get_state()
+		for node: int in state.get_node_count():
+			var nested: PackedScene = state.get_node_instance(node)
+			if nested != null:
+				prepare(nested)
+			for index: int in state.get_node_property_count(node):
+				var value: Variant = state.get_node_property_value(node, index)
+				if value is ArrayMesh:
+					_prepare_mesh(value as ArrayMesh)
+
+static func _prepare_mesh(mesh: ArrayMesh) -> void:
+	_lock.lock()
+	if mesh.shadow_mesh != null:
+		if _omit:
+			mesh.shadow_mesh = null
+		else:
+			_track(mesh)
+	_lock.unlock()
+
+static func copy_to(source: ArrayMesh, result: ArrayMesh) -> void:
+	_lock.lock()
+	if not _omit and source.shadow_mesh != null:
+		result.shadow_mesh = source.shadow_mesh
+		if _mobile:
+			_track(result)
+	_lock.unlock()
+
+static func _track(mesh: ArrayMesh) -> void:
+	for _probe: int in mini(2, _tracked.size()):
+		_next = (_next + 1) % _tracked.size()
+		if _tracked[_next].get_ref() == null:
+			_tracked[_next] = weakref(mesh)
+			return
+	_tracked.append(weakref(mesh))
+
+static func poll() -> void:
+	if not _omit or _tracked.is_empty():
+		return
+	var until: int = Time.get_ticks_usec() + SLICE_USEC
+	_lock.lock()
+	while not _tracked.is_empty():
+		var entry: WeakRef = _tracked.pop_back()
+		var mesh := entry.get_ref() as ArrayMesh
+		if mesh != null and mesh.shadow_mesh != null:
+			mesh.shadow_mesh = null
+		if Time.get_ticks_usec() >= until:
+			break
+	_lock.unlock()

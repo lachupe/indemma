@@ -660,7 +660,7 @@ static func copy(mesh: Mesh) -> Mesh:
 		result.surface_set_name(surface, source.surface_get_name(surface))
 	result.resource_name = source.resource_name
 	result.custom_aabb = source.custom_aabb
-	result.shadow_mesh = source.shadow_mesh
+	ShadowMeshes.copy_to(source, result)
 	result.lightmap_size_hint = source.lightmap_size_hint
 	return result
 

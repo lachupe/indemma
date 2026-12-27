@@ -313,6 +313,8 @@ static func _refuse(resolved: String) -> void:
 		push_error("KitLoad: %s asked for while the model reader is closed: KitLoad.open() starts a session's reading" % resolved)
 
 static func open() -> void:
+	if playing():
+		ShadowMeshes.configure(RenderPath.method(), GraphicsSettings.live_shadows())
 	reader.open()
 	_s.failed.clear()
 	_s.retried.clear()
@@ -490,6 +492,7 @@ static func _auto_poll() -> void:
 static func poll() -> void:
 	if mode != Mode.PLAY:
 		return
+	ShadowMeshes.poll()
 	if _s.ready and not _s.watched.is_empty():
 		FrameBudget.begin(&"kit.poll")
 		_watch(Time.get_ticks_msec())
@@ -562,6 +565,7 @@ static func settle(deliver: bool = true) -> void:
 	_s.fitted.clear()
 
 static func close() -> bool:
+	ShadowMeshes.configure("", false)
 	var joined: bool = reader.stop()
 	_s.flight.clear()
 	_s.urgent.clear()
@@ -777,6 +781,7 @@ static func _in_memory(resolved: String) -> Resource:
 	return ResourceLoader.get_cached_ref(resolved)
 
 static func _hold(resolved: String, resource: Resource) -> void:
+	ShadowMeshes.prepare(resource)
 	_s.held[resolved] = resource
 	if not _s.kept.has(resolved):
 		_s.releasable[resolved] = true

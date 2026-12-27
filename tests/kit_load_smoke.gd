@@ -119,6 +119,7 @@ func rooms_registered_after_their_files(reader: HeldReader) -> void:
 	window.free()
 
 func run() -> void:
+	mobile_shadow_meshes()
 	await models_listed_and_loaded()
 	await animated_read_never_waited()
 	check(not KitLoad.threaded(), "no reads on the loader's threads under the headless display (INDEMMA_KIT_WARM unset)")
@@ -945,3 +946,64 @@ func props_ready_independently() -> void:
 	ModelMeshes.forget("")
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
+
+func shadow_box() -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var shadow := ArrayMesh.new()
+	var arrays := BoxMesh.new().get_mesh_arrays()
+	GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_surface(shadow, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.shadow_mesh = shadow
+	return mesh
+
+func mobile_shadow_meshes() -> void:
+	var previous: String = RenderPath.method()
+	var setting: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SHADOWS_KEY]
+	var saved: Variant = ProjectSettings.get_setting(setting, null)
+	var reader: KitLoad.Reader = KitLoad.reader
+	KitLoad.reader = CountingReader.new()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	ProjectSettings.set_setting(setting, false)
+	for method: String in ["forward_plus", "gl_compatibility", "mobile"]:
+		RenderPath._method = method
+		KitLoad.open()
+		var mesh: ArrayMesh = shadow_box()
+		var drawn := MeshInstance3D.new()
+		drawn.mesh = mesh
+		var packed := PackedScene.new()
+		check_eq(packed.pack(drawn), OK, "the shadow fixture packs")
+		drawn.free()
+		var path: String = "user://shadow-%s.scn" % method
+		packed.take_over_path(path)
+		check(KitLoad.keep(path) and KitLoad.kept_ready(path) == packed, "the cached scene enters the preload")
+		check((mesh.shadow_mesh == null) == (method == "mobile"), "%s only drops dedicated meshes on Mobile with shadows off" % method)
+		check_eq(mesh.get_surface_count(), 1, "the ordinary surface remains")
+		KitLoad.close()
+	RenderPath._method = "mobile"
+	ProjectSettings.set_setting(setting, true)
+	KitLoad.open()
+	var source: ArrayMesh = shadow_box()
+	var reference: WeakRef = weakref(source.shadow_mesh)
+	var model: String = "user://shadow-enabled.res"
+	KitLoad._arrive(model, source, Time.get_ticks_msec())
+	check(KitLoad.keep(model), "the direct mesh enters the preload")
+	var copy := GpuReadback.copy(source) as ArrayMesh
+	check(source.shadow_mesh != null and copy.shadow_mesh == source.shadow_mesh, "Mobile keeps dedicated shadow meshes while enabled")
+	KitLoad.models_ready()
+	var before: float = KitLoad.counts()["after_ready"]
+	var lighting := MapLighting.new()
+	lighting.set_sun_shadows(false)
+	var during := GpuReadback.copy(source) as ArrayMesh
+	check(during.shadow_mesh == null, "copies made while detaching never retain the shadow")
+	KitLoad.poll()
+	KitLoad.poll()
+	check(source.shadow_mesh == null and copy.shadow_mesh == null and reference.get_ref() == null, "switching off releases both the original and copied shadow references")
+	lighting.set_sun_shadows(true)
+	check(lighting.sun.shadow_enabled and KitLoad.loaded(model) == source and source.get_surface_count() == 1, "shadow drawing resumes with the same ordinary mesh")
+	check_eq(KitLoad.counts()["after_ready"], before, "switching shadows requires no model reads")
+	lighting.free()
+	KitLoad.close()
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = reader
+	ProjectSettings.set_setting(setting, saved)
+	RenderPath._method = previous
