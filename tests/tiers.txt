@@ -102,6 +102,7 @@ presentation_smoke fast
 protocol_smoke fast
 link_frame_size_smoke fast
 render_layers_smoke fast
+cutaway_back_faces_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 rock_held_cut_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 room_chars_smoke fast
 creature_entrances_smoke fast
@@ -935,3 +936,4 @@ roofless_ceiling_smoke fast own
 outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
 cave_floor_holes_smoke fast
+cutaway_back_faces_smoke capture
