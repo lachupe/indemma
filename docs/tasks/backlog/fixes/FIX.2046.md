@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in pictures of the named r
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2046-death-traps-drawn-1227"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2046-death-traps-drawn-1227", "started": "2026-12-27T15:15:30Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "69372faabcd8", "verdict": "hold", "check": ["death_post_smoke"], "remaining": "the found run's GDScript twins, RULES_CODE with rules_hash_smoke, ground-and-ways.md:264; after the bake test_open_land_cave_kits green and pictures of 13343, 109137, 112322", "source": "storage/topics/bugfixing-1224b/review-independent-82.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2046 — House of Mirdain 13343: from inside the floor and the ceiling of the room are black
@@ -58,3 +59,16 @@ Cause: MapCatalogue.drawn() and placed() leave out every DEATHTRAP room (70), an
 ## Decisions and evidence
 
 Decided within ADR 0492 (Bugfixing, 27 Dec): 70 death traps, 43 falls today. Falls by their words although classed as water: 7136, 8468, 119698, 60234; they stay undrawn. A death trap with no name and no words stays undrawn, there is nothing to draw it by. The rest are drawn as their words say; client and bake land together.
+
+## Independent review 2026-12-27 · 69372faabcd8 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 69372faabcd8
+- verdict: hold
+- check: death_post_smoke
+- remaining: the found run's GDScript twins, RULES_CODE with rules_hash_smoke, ground-and-ways.md:264; after the bake test_open_land_cave_kits green and pictures of 13343, 109137, 112322
+- source: storage/topics/bugfixing-1224b/review-independent-82.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
