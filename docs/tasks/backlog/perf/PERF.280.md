@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Identical live appearance and measured startup cost by phase"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare cold, kept, overlay and kit changes with live appearance keys"
 deep_check: "Measure startup, unique appearance construction, packed bytes, misses and downstream reads"
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/looks-1227"
+worktree: "mume3d-looks-1227"
+stage_note: "User chose dressing and prop preparation together, plus room access and sync audit."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-looks-1227", "branch": "perf/looks-1227", "started": "2026-12-27T18:47:16Z"}
 ---
 
 # PERF.280 — Prepare static dressing appearance inputs in room tiles
