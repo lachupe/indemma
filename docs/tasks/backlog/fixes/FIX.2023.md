@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No reader answers empty for a built room; a test fails when one asks a built view for its catalogue.
+- Each of the ten named readers gives the same answer during and after the build.
 
 ## Validation
 
