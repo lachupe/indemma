@@ -12,36 +12,30 @@ verification: {}
 # PERF.276 — Verify and coalesce redundant overlay pipeline replay by renderer
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: User 2026-12-27 “Keep going. Verify those 121 combinations across renderers and remove what we don't need. Start with hover outlines and ice overlays. And look for the next most expensive shaders to simplify. Build, test, land.”
+Outcome: Reduce verified equivalent material and vertex layout combinations in background replay. Check next shader candidates.
+Depends on: PERF.272 and PERF.273 timing evidence. No requirement to merge their code.
+Constraints: ADR 0478, 0536, 0539, 0561. Preserve exact catalogue, cold and partial proof. Compatibility has no pipeline replay.
+Fact and owner: start.held_kinds, ShaderWarmup.pick. Preserve full selected set before warm verdict.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Draw the retained cases first, challenge with all omitted layouts on both RenderingDevice renderers including both opacity stages. Report Compatibility separately.
+- Unknown shaders, absent representatives and different primitive types stay covered. Cold proof does not credit undrawn cases.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+shader_warmup_smoke, shader_compile_smoke, GPU challenge of prior 121 and final omissions, landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The previous Mobile experiment counted quiet windows, not proof of equivalence. Start with the hover and ice family. Keep unverified paths.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: base e741f3eda2
+Implemented: pending
+Validation: pending
+Next action: measure challenges
+Blockers / unverified: release has slot priority

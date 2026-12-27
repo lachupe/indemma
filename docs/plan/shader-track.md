@@ -3,6 +3,8 @@ status: current
 checked: 2026-12-27
 ---
 # Shaders: looks, cost, compiling and old hardware
+PERF.276 (2026-12-27) tests the 121 Mobile candidates on all renderers. Replay only proven representatives, preserve the catalogue and cold proof. Start at hover and ice, check the next shader costs.
+
 PERF.273 at 66a4f41df4 sent in b42a28c88cd4 after 6/6 gate and 34/34 exact comparisons. Cave selector −73.8%, road results vary with slope. Of 514 distinct cases 121 were quiet including 50 hover and ice cases on Mobile. Keep coverage pending a reduced-first challenge on the target renderers. Evidence in storage/perf/soil-rock-1227/results.md. Performance owns cold-wait trial 7b0d3c1448, off by default.
 
 PERF.272 (2026-12-27) keeps every selected case and hides trusted offscreen samples after the restored draw. Rented gate 7/7 uncached plus 23 Python modules. The coordinator acknowledged 94ef1b29649d for perf/replay-draw-1227 @ 03856c0dde including sky-reuse. Await nb3, integration store verification and landing. Performance owns the freeze and laptop pair 73460477fd to 03856c0dde when authorized (split agreed in 50532e473a84). Review frame_soil next. Source ranking and limits in storage/perf/replay-draw-1227/results.md.
