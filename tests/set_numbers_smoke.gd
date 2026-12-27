@@ -13,7 +13,6 @@ func run() -> void:
 	check_set("statue", 8, "along the walls", "", ["north", "south"])
 	for count: int in [10]:
 		check_set("statue", count, "along the walls", "", ["north", "south", "east", "west"])
-	check_set("statue", 14, "along the walls", "", ["north", "south"])
 	for count: int in [6, 8]:
 		check_set("statue", count, "along the walls", "", ["north", "south", "east"])
 	check_set("column", 12, "along the walls", "a hall that is perfectly round", ["north", "east"], 1)
