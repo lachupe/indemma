@@ -20,7 +20,7 @@ worktree: "mume3d-mapedit-1533-bree-north-1227"
 stage_note: "north edge of Bree's model: Sonnet worker"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1533-bree-north-1227", "branch": "mapedit/1533-bree-north-1227", "started": "2026-12-27T19:41:17Z"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Ten map edits 1227"]
-review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "cc969d5625", "verdict": "land", "check": ["test_bree_small.py"], "source": "<storage>/mapedits-1227/ten/review-1533-1565.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+review: {"reviewer": "independent Sonnet review, second pass", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "ac86521215", "verdict": "land", "check": ["test_bree_small.py"], "source": "<storage>/mapedits-1227/ten/review-3.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # MAPEDIT.1533 — We can keep it this way, but the dike is HUGE on this miniature and the north side, i.e. the hill is
@@ -174,4 +174,15 @@ o117097: the huge dike is gone. NOT met on the north: the model's ground ends th
 - verdict: land
 - check: test_bree_small.py
 - source: <storage>/mapedits-1227/ten/review-1533-1565.md
+- recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Independent review 2026-12-27 · ac86521215 · independent Sonnet review, second pass
+
+- reviewer: independent Sonnet review, second pass
+- model: claude-sonnet-5-5
+- day: 2026-12-27
+- sha: ac86521215
+- verdict: land
+- check: test_bree_small.py
+- source: <storage>/mapedits-1227/ten/review-3.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
