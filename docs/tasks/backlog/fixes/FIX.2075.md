@@ -14,10 +14,10 @@ fast_check: "ticket smoke"
 deep_check: "landing gate"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
 stage: "handed-over"
-branch: "fix/status-icons-1227@c37fa6dda6"
+branch: "fix/status-icons-1227@33ab6f5002"
 worktree: "dreamy-mclean-8271e7"
-stage_note: "For the joined client fixes. rented run, 11 of the 14 touched smokes green at first, 12 of 14 at c37fa6dda6; the two red (hud_palette_smoke FIX.2089, effects_strip_smoke's fight-row check FIX.2090) fail the same way on main 049c22b380"
-assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/status-icons-1227@c37fa6dda6", "started": "2026-12-27T14:12:15Z"}
+stage_note: "Holds integration/client-fixes-1227 @ 9362b6564f. 12 of 14 touched smokes pass; hud_palette_smoke (FIX.2089) and one check of effects_strip_smoke (FIX.2090) fail the same way on main 049c22b380. Needs indemma-libs fix/no-wounds-to-bind-1227 @ 7f1b952b1d"
+assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/status-icons-1227@33ab6f5002", "started": "2026-12-27T14:28:43Z"}
 ---
 
 # FIX.2075 — The scroll icon beside the own status says nothing about what it is
