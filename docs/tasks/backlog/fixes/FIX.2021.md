@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+Split from FIX.1841. store.canon() (bake/shared/store.py) writes Infinity and NaN, which is not JSON. Refusing them now would stop the next bake: the landed store holds [Infinity x3] in footprint_centre of 31 pieces each in baked_space, land.baked_space and seat.baked_space, written by bake/layout_py/layout_placement.py:893 (gm.INF3). Outcome: an unset centre is stored as absent or null, its readers follow, then canon() refuses nonfinite values (allow_nan=False, as in 221696ca84) with its test. Needs a bake.
