@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1574"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "7ea1801e6ced241ebe4ba50f3ebf51a9"
+requested_at: "2026-12-27T00:30:28Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1574 — This textures are real plain, esp on low level of graphics
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "9560",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "9560"
+  },
+  "created_at": "2026-12-27T00:30:28Z",
+  "description": "This textures are real plain, esp on low level of graphics",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 134702,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 66.9,
+      "looking_down_degrees": 47.8,
+      "position": [
+        7885,
+        1.55,
+        496
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "7ea1801e6ced241ebe4ba50f3ebf51a9",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          519,
+          -66
+        ],
+        "frame": "space:homestead-road",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:homestead-road",
+        "position": [
+          519,
+          -66,
+          0
+        ]
+      },
+      "key": "mume:11889969",
+      "map_id": "9560",
+      "mmapper_cell": [
+        519,
+        -66,
+        0
+      ],
+      "name": "Fine Stables"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:30:34.527Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands at about x 7885, y 1.55 (low, roughly head height), looking northeast at heading 66.9° and tilted 47.8° down. It is aimed at the viewed room, Fine Stables (map id 9560), which is also the current room. The on-screen text lists its exit as west.
+
+**What is drawn:**
+- **Ground (centre, most of the frame):** a flat, uniform sandy tan with sparse lighter yellow-orange diagonal streaks. There is no visible grass, stone, cobble, or stable floor detail, and no shading or seams.
+- **Top-left corner:** dark brown timber or wall edge, angled, running off the top-left. It may be a beam or the room's wall corner (guess).
+- **Top centre, at the frame edge:** a small dark brown object, possibly a post or part of a wall (guess).
+- **Walls, doors, stairs, water, cliffs, props, figures:** none visible in the 3D view. The southern wall with saddles, the rafters, and the hanging buckets described in the room text are not shown.
+- **Overlays (not 3D):** a room text panel on the left, a minimap at top right, a chat log at bottom left, and a request box reading "xtures are real plain, esp on low level of graphics".
+
+**What looks wrong against the request:**
+- The floor/ground texture is a plain, flat tan with faint streaks. The request says the textures are "real plain" and especially so on low graphics, which matches this flat, detail-free surface.
+- The client's overlay says the buckets with brushes are missing, and the rafters are read but not drawn.
+
+**Also seen:** the rafters and saddles from the room description are absent; the dark timber at top-left and the top-centre object may be stray pieces (guess).
+
+**Likely target:** Fine Stables (map id 9560, key mume:11889969), since it is the viewed room. Confidence is high for the room, moderate for the texture being the problem, since the request is about textures in general.
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1574.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

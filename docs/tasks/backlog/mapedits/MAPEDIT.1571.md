@@ -1,0 +1,128 @@
+---
+id: "MAPEDIT.1571"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "2f0c6816da3f50d31f73d7c448dd3855"
+requested_at: "2026-12-27T00:24:49Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "8048",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "8048"
+  },
+  "created_at": "2026-12-27T00:24:49Z",
+  "description": "Are we sure that mage and cleric guild are ABOVE the courtyard?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 225202,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 12.6,
+      "looking_down_degrees": 54.4,
+      "position": [
+        5860.54,
+        69.6,
+        -63.7
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "2f0c6816da3f50d31f73d7c448dd3855",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          397,
+          -14
+        ],
+        "frame": "space:mage-guild",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:rivendell-2",
+        "position": [
+          393,
+          -28,
+          -1
+        ]
+      },
+      "key": "mume:405728",
+      "map_id": "8048",
+      "mmapper_cell": [
+        397,
+        -14,
+        0
+      ],
+      "name": "Mage Guild"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:24:55.718Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera is high and steep, looking down about 54° from above, with heading about 12.6° (roughly north, slightly east, north up on the map). The viewed room is Mage Guild (map id 8048). The player's own room is the same, since current_room and viewed_room are both 8048.
+
+**What is drawn:**
+- **Roofs:** Large slate-grey pitched roofs cover most of the frame. Pale cream gables and walls show at their edges, especially upper-left and at the centre-top.
+- **Courtyard:** A small open courtyard with tan or brown cobbled ground sits at centre-bottom, below the roof edges. A teal-green circular feature (a fountain or planter) is at left-centre, and a few dark figures or props stand on the cobbles.
+- **Central building:** A cream stone wall with a tan arched opening faces the courtyard at centre. Its doorway is lit warmly.
+- **Labels:** The "Mage Guild" name appears in the room panel, not on the 3D pieces. The minimap shows the Rivendell area.
+- **Arrows:** Two small "↑" markers float in the scene: one above the courtyard's right edge near the centre, and one at the top near the stone wall. These are exit arrows, not geometry.
+
+**What looks wrong against the request:**
+- The request asks whether the mage and cleric guilds sit above the courtyard. In the picture, the roofs lie over the courtyard from this high angle, so it is hard to judge height order by eye.
+- The room text lists "up" as an exit, but the overlay notes "Missing: door->rock up: hatch wood (DISAGREE)", so the up connection is not drawn as a clear hatch.
+- **Also seen:** A floating "↑" arrow stands where the up exit should be, and the guild's "kit south: hidden panel wood" is not visible from this view.
+
+**Likely target:** The Mage Guild room (8048), specifically its up exit and the height of its roof relative to the courtyard. I am fairly confident about the room and its up exit. I cannot confirm the cleric guild's position because no cleric guild room is in the captured context, so I cannot name its id or check it.
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1571.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

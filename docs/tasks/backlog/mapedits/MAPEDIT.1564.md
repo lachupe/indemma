@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1564"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "15f56abc125a7daf32db557b9ec9c5e8"
+requested_at: "2026-12-27T00:08:48Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1564 — This here does not look correct. the bridge floats, the bridge is very simple and should be replaced
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "1122",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "1122"
+  },
+  "created_at": "2026-12-27T00:08:48Z",
+  "description": "This here does not look correct. the bridge floats, the bridge is very simple and should be replaced.",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 171060,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 352.4,
+      "looking_down_degrees": 51,
+      "position": [
+        580.14,
+        39.23,
+        686.85
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "15f56abc125a7daf32db557b9ec9c5e8",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          62,
+          -76
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          62,
+          -76,
+          0.021654212847352
+        ]
+      },
+      "key": "mume:10231973",
+      "map_id": "1122",
+      "mmapper_cell": [
+        62,
+        -76,
+        0
+      ],
+      "name": "Harlond East Gate"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:08:54.973Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks almost due north (heading 352°) from a high, angled position, looking down about 51°. The viewed room is Harlond East Gate (map id 1122), which is also the current room. The player figure stands on sand near the bottom centre of the view.
+
+**What is drawn:**
+- **Ground:** Pale beige sand fills the centre and left. Blue-grey water surrounds the middle and right, with the sea to the north and east.
+- **Bridge:** A wooden plank deck runs diagonally from the centre-right toward the lower right, over water. It has two thin tan rails along its length and a short stepped ramp at its near end, close to the sand. Its far end extends over water and does not appear to rest on anything.
+- **Left, on the sand:** A raised pale-green tile with grey block buildings, a low wall, and a thin pale path along its edge, probably a town or gate model.
+- **Left, over water:** A large grey rounded boulder.
+- **Upper centre:** A grey rock cliff with green shrubs along a low stone wall at the shoreline.
+- **Bottom centre:** A low stone wall with rubble and a few bushes, running along the south edge.
+- **Labels:** Letters "A" and "D" are drawn on the sand, left and right of the player.
+- **Figure:** The player, with a cyan ring underfoot.
+
+**What looks wrong against the request:**
+- The bridge deck appears to float over the water at its far end, not sitting on supports or banks. The request says the bridge "floats" and is "very simple." It should be replaced with a sturdier, more detailed bridge that sits on the banks. The request does not say what material to use.
+- Also seen: the overlay lists "Missing: white marble walls." The picture shows no white marble walls at the gate. The only walls are grey stone at the shore and south edge. The room text describes marble towers, so the gate structure is absent.
+- Also seen: the "A" and "D" labels and the grey boulder appear to be unexplained overlay markers.
+
+**Likely target:** Harlond East Gate (map id 1122). I am fairly confident (about 85%). The bridge is the piece the request points at, and it is the main visible structure over water. The missing marble walls are a secondary possibility.
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1564.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

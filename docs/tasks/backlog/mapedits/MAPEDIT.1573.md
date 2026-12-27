@@ -1,0 +1,127 @@
+---
+id: "MAPEDIT.1573"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "d2f17a0810edbf225ef72c73690fc0c1"
+requested_at: "2026-12-27T00:28:34Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1573 — There are too few logs, can see through them from the outside
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "9548",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "9548"
+  },
+  "created_at": "2026-12-27T00:28:34Z",
+  "description": "There are too few logs, can see through them from the outside",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 237340,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 21.3,
+      "looking_down_degrees": 1.1,
+      "position": [
+        7808,
+        1.55,
+        480
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "d2f17a0810edbf225ef72c73690fc0c1",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          514,
+          -65
+        ],
+        "frame": "space:homestead-road",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:homestead-road",
+        "position": [
+          514,
+          -65,
+          0
+        ]
+      },
+      "key": "mume:4451917",
+      "map_id": "9548",
+      "mmapper_cell": [
+        514,
+        -65,
+        0
+      ],
+      "name": "Inside the Settlement Walls"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:28:40.659Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands at eye level (height about 1.55) in the room "Inside the Settlement Walls" (map id 9548, the viewed and current room). It looks north-north-east (heading 21.3°, fov 72°) and tilts down about 1°.
+
+**What is drawn:**
+- **Ground:** grey cobblestone fills the foreground and right side. A grassy patch with yellow flowers sits centre-right, against a low grey stone edge.
+- **Walls:** the large brush wall of stacked horizontal logs fills the upper half of the view, stretching left to right and receding toward a corner on the left. Its log ends are visibly spaced apart, with gaps of background between them, so the wall is thin and open. Blue sky shows above the roof at upper right.
+- **Door/opening:** a dark wooden gate or door stands at left-centre, in a pale stone building with a small window. The exit list shows "west: door".
+- **Props:** a wooden sign or board with red X marks stands at right-centre, against the wall. A second red-marked board appears at left-centre. A thatched roof rises above the logs at top-centre.
+- **Labels:** the room name and description are drawn in the text panel, not on the 3D scene.
+
+**What looks wrong against the request:** The request says there are too few logs and that one can see through the wall from outside. In the picture, the brush wall at centre-right has wide gaps between its logs, and sky and background show through them. The logs should be closer together or the gaps filled so the wall is solid. The wall in the room's north side (the wall the camera faces) is the likely target.
+
+**Also seen:** The red-X marked boards look like placeholder or unfinished pieces. The overlay lists "Missing: Guardroom north", so part of the north side may be absent.
+
+**Likely target:** Room 9548, "Inside the Settlement Walls", its north-facing brush wall segment. I am fairly confident (about 75%), since the gaps are clearly visible in this room's log wall.
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1573.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

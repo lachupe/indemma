@@ -1,0 +1,130 @@
+---
+id: "MAPEDIT.1572"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "998aef6378185f5d4a21ecccf2d7d817"
+requested_at: "2026-12-27T00:27:32Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1572 — ingrove is actually 1s of me
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "9545",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "9545"
+  },
+  "created_at": "2026-12-27T00:27:32Z",
+  "description": "ingrove is actually 1s of me",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 191440,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        7565,
+        83.68,
+        695.16
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "998aef6378185f5d4a21ecccf2d7d817",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          499,
+          -74
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          499,
+          -74,
+          2.11022424697876
+        ]
+      },
+      "key": "mume:3229767",
+      "map_id": "9545",
+      "mmapper_cell": [
+        499,
+        -74,
+        0
+      ],
+      "name": "Outside the Village Walls"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:27:38.851Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View**
+The camera stands south of the walled village, looking north (heading 0) and tilted down about 46 degrees. It is high above the ground, about 84 units up. The viewed room is "Outside the Village Walls" (map id 9545), which is also the current room. The player is not inside any other captured room.
+
+**What is drawn**
+- **Ground:** Green grass covers most of the view. A pale dirt road enters from the top centre, curves down the middle and bends left toward the lower-left corner.
+- **Walls:** The viewed room's brush wall of vines on mature elms is the south side, so it lies toward the bottom of the picture. Its exact outline is hard to read. A dark, curved edge runs along the lower-left, which may be part of it (guess).
+- **Buildings:** A wooden house with an orange-brown roof sits right of centre, above the middle. A square enclosure with a tan floor and small grey-brown props sits in the lower centre, south of the road (guess: a yard or building).
+- **Props and scenery:** Scattered trees and bushes, including large elms, plus a small wooden frame or stand at lower-left. A few small figures or stones appear near the trees.
+- **Labels and overlay:** The room-title panel shows exits north, east and west. The minimap in the upper right shows a "Small village" label. No room named "Ingrove" is visible anywhere in the picture.
+
+**What looks wrong against the request**
+The request says "ingrove is actually 1s of me", meaning Ingrove should lie one room south. The viewed room's exits are north, east and west only, and the south side is drawn as the brush wall. So the south link to Ingrove appears to be missing or blocked. This is only a guess; the picture cannot show the intended room.
+
+Also seen: the lower-centre enclosure has no visible connection to the viewed room, and the road and wall edges do not meet clearly.
+
+**Likely target**
+Room 9545 "Outside the Village Walls" is the most likely piece the request points at, since it is the only captured room and its south side is the wall. Confidence is moderate (about 60%). Ingrove itself is not captured, so its id is unknown.
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1572.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

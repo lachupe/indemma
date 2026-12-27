@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1567"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "7e350c16e17991bdbc76e9ce4865736b"
+requested_at: "2026-12-27T00:16:00Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1567 — This rooms may be placed not above each other, but with a shift 1s each time, so that they build a s
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "7994",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "7994"
+  },
+  "created_at": "2026-12-27T00:16:00Z",
+  "description": "This rooms may be placed not above each other, but with a shift 1s each time, so that they build a sort of ladder going upwards, up the valley, which is also misisng btw!",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 183026,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 15.3,
+      "looking_down_degrees": 45.3,
+      "position": [
+        5794.34,
+        61.41,
+        27.31
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "7e350c16e17991bdbc76e9ce4865736b",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          389,
+          -33
+        ],
+        "frame": "space:rivendell-2",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "space:rivendell-2",
+        "position": [
+          389,
+          -33,
+          -1
+        ]
+      },
+      "key": "mume:8056779",
+      "map_id": "7994",
+      "mmapper_cell": [
+        387,
+        -29,
+        0
+      ],
+      "name": "A Sloping Path"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:16:07.003Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands south-west of the viewed room and looks north-north-east (heading about 15° from north, east is 90°), tilted down about 45° and raised above the ground. The viewed room is A Sloping Path (map id 7994), which is also the current room. Its exits are east and down.
+
+**What is drawn:**
+- **Centre:** A dark grey, wide strip runs left to right across the view, a road or stream edge. A flat, light grey square slab sits on its near edge, slightly above the ground, toward the centre.
+- **Centre-left and foreground:** Rounded, light grey and tan boulders line the strip. Dark green and olive bushes and small trees sit along the far bank and on the grass.
+- **Far side (north of the strip):** A green lawn with a worn dirt track curving north. Oak and beech trees stand on it, and white stone buildings with arched, lattice-like walls and grey roofs fill the upper right. A brown-roofed pavilion is at the right.
+- **Left:** Brown, dry ground with green patches.
+- **Right, upper:** The minimap shows many rooms in a grid with orange lines. The current room is marked with a white circle in its lower-left part.
+
+**What looks wrong against the request:**
+- The request asks for the rooms to form a ladder going upward along the valley, each room shifted by one step rather than stacked. The capture contains only one room, 7994, on a level slope. No upward stepping or shifted rooms appear, so the ladder is missing.
+- The request says the valley is missing. Only this one path is visible, and no valley floor or slope rises in the picture.
+
+**Also seen:**
+- The flat grey slab near the centre looks like a floating or misplaced piece, not ground.
+- Orange lines in the minimap are exit links; they may be drawn over the rooms.
+
+**Likely target:** Room 7994, A Sloping Path (key mume:8056779). The request most likely concerns this room and the rooms that should follow it up the valley. I am fairly confident (about 80%) of this, since the room is the only one captured.
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1567.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

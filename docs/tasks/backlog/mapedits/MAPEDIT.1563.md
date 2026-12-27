@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1563"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "588bf9d2eb5944d4e7b38e43d4847679"
+requested_at: "2026-12-27T00:06:45Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1563 — This room, rooms west, room south are all legendhome
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "1695",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "1695"
+  },
+  "created_at": "2026-12-27T00:06:45Z",
+  "description": "This room, rooms west, room south are all legendhome",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 211546,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 356.6,
+      "looking_down_degrees": 65.6,
+      "position": [
+        256.98,
+        36.74,
+        896.32
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "588bf9d2eb5944d4e7b38e43d4847679",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          42,
+          -90
+        ],
+        "frame": "space:the-grey-havens",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-grey-havens",
+        "position": [
+          42,
+          -90,
+          0
+        ]
+      },
+      "key": "mm:1695",
+      "map_id": "1695",
+      "mmapper_cell": [
+        42,
+        -90,
+        0
+      ],
+      "name": "Vineyard"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:06:52.170Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks almost straight north (heading 356.6°), tilted about 65.6° down from a high position over the room. The player stands in the viewed room, Vineyard (#1695), which is the current room, at the centre of the frame.
+
+**2. What is drawn (relative to the viewed room):**
+- **Ground:** Grey-beige cobbled paving covers most of the room. Brown bare-earth patches sit on the west and south-west parts and in the south-east.
+- **North:** A long white stone wall with pillars and a row of about six small shrubs in front of it. Beyond the wall is more paving.
+- **East:** A column of twisted, vine-like hedge or rope runs the full east edge, with dense green bushes and trees beyond it.
+- **West:** A tall blue-grey building wall and a dark slate roof fill the left side of the frame. A small wooden sign or post sits near the west edge.
+- **South:** A low grey slate roof and a light wall edge along the bottom of the frame.
+- **Figure:** A small brown character with a cyan selection ring stands at the centre.
+- **Labels:** Floating letters "A", "D" and "S" are drawn on the ground, probably exit or direction markers.
+- **Inset map:** The top-right mini-map shows the surrounding grid.
+
+**3. What looks wrong against the request:**
+- The request says this room, the west room and the south room are "all legendhome". The picture shows only the Vineyard. No west or south room is captured or labelled by name, so the claim cannot be checked against the picture.
+- The room text describes a large fenced vineyard with grape vines, but the 3D shows paving and bare earth instead of vineyard soil. The grapes appear only as generic shrubs along the north wall.
+- The room text says "Missing: fenced enclosure (no sides)". The fence is not drawn on any side, and the north side is a stone wall instead.
+- Also seen: the brown earth patches look like unfinished ground, and the west and south edges are walls and roofs with no clear doorway.
+
+**4. Likely target:** The viewed room, Vineyard (#1695), is the only captured room, and I am fairly sure it is the main subject. The west and south neighbours are probably the intended targets, but they are not in the context, so I cannot give their names or ids. The exit markers "A", "D" and "S" may relate to them (a guess).
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1563.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

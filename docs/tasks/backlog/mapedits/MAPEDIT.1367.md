@@ -1,18 +1,16 @@
 ---
 id: "MAPEDIT.1367"
 kind: "mapedit"
-status: "blocked"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "e7346fae8624b35b653607ba2a50653f"
 requested_at: "2026-12-05T01:25:10Z"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "feat/rivendell-soft-valley-1225"
-worktree: "mume3d-soft-valley-1225"
-assignment: {"session": "House kit", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-soft-valley-1225", "branch": "feat/rivendell-soft-valley-1225", "started": "2026-12-25T10:10:54Z"}
+closed: "2026-12-27"
+superseded_by: "MAPEDIT.1566"
 ---
 
 # MAPEDIT.1367 — hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be
@@ -156,3 +154,7 @@ House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
 ## Decision 2026-12-25: a third of a room on each side
 
 2026-12-25, the user's decision: "One square is one full room size? I'd prefer to extend north and south at the same time and at best 1/3 of the room size". Read as: 119699 (north) and 7487 (south) give up about a third of their depth to the valley, no room moves a cell; the valley at the miniature goes from 16 to about 27 units.
+
+## Superseded 2026-12-27 by MAPEDIT.1566
+
+A fresh request on the same room (MAPEDIT.1566, 2026-12-27) carries its ask; the page shows the new one only (FIX.791 step 6).

@@ -1,0 +1,126 @@
+---
+id: "MAPEDIT.1565"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "5021787ae47b7c365f5951adbda931f9"
+requested_at: "2026-12-27T00:10:23Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1565 — This is not a city-walls tunnel, this is a natural passage for the river
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "100528",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "100528"
+  },
+  "created_at": "2026-12-27T00:10:23Z",
+  "description": "This is not a city-walls tunnel, this is a natural passage for the river",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 168320,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 4.2,
+      "looking_down_degrees": 44.1,
+      "position": [
+        574.9,
+        10.74,
+        658.06
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "5021787ae47b7c365f5951adbda931f9",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          62,
+          -75
+        ],
+        "frame": "space:within-a-rocky-passage",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -1
+      },
+      "display": {
+        "frame": "space:within-a-rocky-passage",
+        "position": [
+          62,
+          -75,
+          -1
+        ]
+      },
+      "key": "mume:15222853",
+      "map_id": "100528",
+      "mmapper_cell": [
+        62,
+        -75,
+        -1
+      ],
+      "name": "Within a Rocky Passage"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:10:33.475Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera is at about height 10.7, looking down about 44° and facing roughly north (heading 4.2°). The viewed room is #100528, "Within a Rocky Passage," and the player stands near the centre of it, marked by a cyan ring on the ground.
+
+**2. What is drawn:**
+- **Ground:** Dark brown earth scattered with pebbles and reddish-orange debris covers the whole floor. No water surface is visible.
+- **Walls:** Tall tan, block-cut walls enclose the room on all sides. The north wall is the largest. Its top edge has notched, battlement-like crenellations, and the upper courses look like masonry.
+- **West side:** An arched opening with a dark pile of rubble at its base. A blue arrow labelled "CLIMB" points west out of the room, and a floating label reads "Amidst Rough Waters."
+- **Other:** No stairs, buildings, figures other than the player, or props are clearly visible. The minimap in the top right shows the same room with a white position marker.
+
+**3. What looks wrong against the request:** The request says this is a natural river passage, not a city-walls tunnel. The walls are drawn as worked, battlemented masonry, which reads as city walls. They should be smooth rock walls, rounded and molded by water, with no crenellations. The floor should carry a stream. The room text says "Drawn: stream," but no water is visible. The description also says the passage reaches the outside to the west with a steep drop, but the west side shows a climbable arch rather than a drop.
+
+Also seen: the "Missing: outside west" and "large bridge south" entries show exits or features that are not drawn. The "rock" description is listed as read but not drawn. The west opening looks like a wall gap with rubble, not a clear exit.
+
+**4. Likely target:** Room #100528 "Within a Rocky Passage" (map key mume:15222853), which is the viewed and current room. Confidence is high (about 90%) that this is the room in question. The wall geometry and missing stream are the likely pieces the request points at.
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1565.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

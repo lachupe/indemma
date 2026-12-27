@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1569"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "85cd922a73356552b60d149eb3564f26"
+requested_at: "2026-12-27T00:22:56Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1569 — This connection to the north is ... broken, special, is it even really needed like this?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "115621",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "115621"
+  },
+  "created_at": "2026-12-27T00:22:56Z",
+  "description": "This connection to the north is ... broken, special, is it even really needed like this?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 195214,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 2.3,
+      "looking_down_degrees": 54.7,
+      "position": [
+        5887.08,
+        24.2,
+        -107.88
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "85cd922a73356552b60d149eb3564f26",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          394,
+          -27
+        ],
+        "frame": "space:rivendell-2",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -2
+      },
+      "display": {
+        "frame": "space:rivendell-2",
+        "position": [
+          394,
+          -27,
+          -2
+        ]
+      },
+      "key": "mume:14849802",
+      "map_id": "115621",
+      "mmapper_cell": [
+        398,
+        -25,
+        0
+      ],
+      "name": "Hunter's Guild"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-27T00:23:02.700Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks roughly north (heading 2.3°) from high above, tilted about 55° down, so it sees the ground and the north wall of the room. The viewed and current room is Hunter's Guild (map id 115621).
+
+**What is drawn:**
+- **Ground:** Grey-brown flagstone or cobble paving fills the middle and lower part of the view.
+- **North (far, top centre):** A low wall of stacked tan-grey stone blocks runs across the view in two segments, left (about x 665–905) and right (about x 1005–1245). Between them is a gap of about 100 px showing green grass and no paving. There are no bushes in the gap.
+- **West (left):** A tall beige building wall with a wooden-framed opening and wooden door/shutter pieces, plus a grey roof edge at the top left.
+- **East (right):** A pale stone pillar and a tall pale wall run down the right edge, with grass beyond it.
+- **Props:** A wooden crate or rack near the centre-right (about x 1120–1200, y 560–670).
+- **Figures:** Several small dark shapes stand along the right side (around x 1230–1290), likely statues or figures, not confirmed.
+- **Player:** A small figure with a cyan ring stands near the centre (about x 958, y 690).
+
+**What looks wrong against the request:** The north exit ("path between two large bushes") is drawn as a bare gap in the stone wall, showing grass instead of a path. The bushes that should flank it are missing, as the room text notes. The request calls this connection broken and asks whether it is needed as built.
+
+**Also seen:** A bright grey patch on the paving at the bottom centre may be a stray slab. The two wall segments are not joined to a visible path, so the north opening looks unfinished.
+
+**Likely target:** Hunter's Guild (115621), about 85% sure. The missing north path between the two large bushes is the most probable piece. The wall gap is a guess, about 60% sure.
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1569.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
