@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found while studying FIX.1989
+
+off_water in src/runtime/world/model_footing.gd moves side-stood cave mouths off their side: 8466 north by 6 units, 3157 north by 1. Red test: cbc5308cb423f26573890806055076661f430bda on fix/1989-exit-under-bridge-1227 (its Root trailer names FIX.1989 wrongly: reuse the test, not the commit).
