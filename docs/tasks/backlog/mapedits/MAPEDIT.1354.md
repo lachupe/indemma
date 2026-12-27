@@ -157,3 +157,7 @@ Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>
 ## Cause 2026-12-27
 
 The dark square is FIX.1980 (27 rooms up a tree cut a hole in the land under them), being fixed on fix/land-under-tree-rooms-1227, no bake needed. This ticket waits for its picture.
+
+## Picture 2026-12-27 (2)
+
+With FIX.1980 the dark square under the platform is gone (<storage>/ticket-shots/fix1980-1227/branch.png). Left: the deck's back edge meets the old hollow trunk of 109988 (its doorway: FIX.1626, waits for a decision). Look again once FIX.1980 has landed.
