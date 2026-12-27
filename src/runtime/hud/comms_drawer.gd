@@ -301,8 +301,15 @@ func rebuild() -> void:
 		if not spk.is_empty():
 			var name_text: String = AnsiText.escape(spk)
 			var link: String = "[url=speaker:%s][b]%s[/b][/url]" % [name_text, name_text]
-			if body_bb.begins_with(name_text + " "):
-				body_bb = link + body_bb.substr(name_text.length())
+			var at: int = 0
+			while body_bb.substr(at, 1) == "[" and body_bb.substr(at, 4) != "[lb]":
+				at = body_bb.find("]", at) + 1
+			var named: String = body_bb.substr(at, name_text.length())
+			var rest: String = body_bb.substr(at + name_text.length())
+			while rest.begins_with("[") and not rest.begins_with("[lb]"):
+				rest = rest.substr(rest.find("]") + 1)
+			if named.nocasecmp_to(name_text) == 0 and rest.begins_with(" "):
+				body_bb = body_bb.left(at) + "[url=speaker:%s][b]%s[/b][/url]" % [name_text, named] + body_bb.substr(at + name_text.length())
 			else:
 				prefix += " " + link + ":"
 		var line: String = "%s %s" % [prefix, body_bb]

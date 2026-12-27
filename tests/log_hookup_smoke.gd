@@ -308,8 +308,21 @@ func run() -> void:
 	await settle(1)
 	check(app.readers.comms_feed.shown == PackedStringArray(["group"]) and app.readers.comms_feed.shown_settings() == {"comms_channels": ["group"]},
 		"#comms only group, run as a binding runs it, leaves the Group chip alone on and is what the profile keeps")
-	check(drawer.log_view.text.contains(shown_green) and drawer.log_view.text.contains(kwarins),
+	var speaker_link: String = "[url=speaker:Kwar\u00edn][b]Kwar\u00edn[/b][/url]"
+	var kwarins_shown: String = kwarins.replace("]Kwar\u00edn[", "]%s[" % speaker_link)
+	check(drawer.log_view.text.contains(shown_green) and drawer.log_view.text.contains(kwarins_shown),
 		"the Communications window shows own and incoming group tells in colour: %s" % drawer.log_view.text)
+	app.readers.comms_feed.on_channel_text({"channel": "tales", "talker": "Kwar\u00edn", "text": "\u001b[1mKwar\u00edn\u001b[0m narrates 'bold'"})
+	app.readers.comms_feed.on_watch_line("Kwar\u00edn", {"text": "A hush falls."})
+	app.commands.run("#comms all")
+	await settle(1)
+	var seen: String = drawer.log_view.get_parsed_text()
+	check(seen.count("Kwar\u00edn tells the group 'test'") == 1 and seen.count("Kwar\u00edn narrates 'bold'") == 1
+		and not seen.contains("Kwar\u00edn: Kwar\u00edn") and drawer.log_view.text.contains("[b]%s[/b] narrates" % speaker_link),
+		"a line that names its speaker has the name once, still the speaker link, inside colour or bold (FIX.2080): %s" % seen)
+	check(seen.contains("Kwar\u00edn: A hush falls."), "a line that does not name its speaker keeps the name before it: %s" % seen)
+	app.commands.run("#comms only group")
+	await settle(1)
 	drawer.close()
 	app.commands.run("#comms")
 	await settle(1)
