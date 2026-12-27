@@ -258,7 +258,10 @@ without `log` >= 1 the Log shows the full stream. Client Line rules apply on top
   hands the words to `ReactionPlaces.show()`
   when they belong elsewhere than in its own place, or calls `ReactionPlaces.tell(words, id)`, which does both. Kinds of
   line keep the line engine's exact match; one with no shipped line has its place in the Log and leaves it when moved
-  (`ImportantLog.moved`). `link.lost` is never without a place: `off` leaves its Transcript line.
+  (`ImportantLog.moved`). `link.lost` is never without a place: `off` leaves its Transcript line. The zone
+  `system` is the client's own log file (`user://logs/play.log`, `IoQueue.log_line()`) and no window: what the mob database
+  records by itself (`creature.seen`, `updated`, `saved`, `examined`) stands there (FIX.2077); `creature.model`, a body the
+  player chose, stays in the Transcript.
 - **Reaction sounds** (FIX.1160). Use `#reaction comm.tell sound=ui.alert` to replace the direct tell ping,
   `#reaction comm.gtell sound=off` to silence group tells, or `#unreaction comm.tell` to restore the default.
   Other kinds such as `comm.narrate` have no default reaction sound. Use a one-shot catalogue ID. These
