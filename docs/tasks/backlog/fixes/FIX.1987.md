@@ -160,3 +160,7 @@ Filed from the 27 December reports. No runtime verification yet.
 - remaining: picture after the landing
 - source: storage/topics/bugfixing-1224b/review-independent-50.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Picture on main
+
+Main 049c22b380, room 104477 from the player's own camera (pose -29.02:5.9:671.68, heading 39.7, pitch 14.3), hour 9: the elven walls and windows are whole, no dark shards; whole from nearer, from farther and at 320x200 too. Seen by the session Bugfixing: storage/topics/bugfixing-1224b/seen-1987-main.png. The gap in the tree trunk is FIX.2006. The landing named the ticket only as Root, so the next branch names it with Fixes.
