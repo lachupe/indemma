@@ -15,28 +15,23 @@ deep_check: "Compare exclusive door reader time on the same laptop route."
 # PERF.259 — Resolve open door views once per Room.Info transition
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-27, after the room entry review, “Oh, continue with all of that. looks like you found some of the problems.
+Keep the C++ option in mind.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+DoorState resolves each open direction twice on arrival, first to retain the same door and then to draw it. Reuse the resolved pairs within a single call.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Resolve each open direction once. Keep adjacent leaves, animation state and currently hidden views consistent.
+- Retain no references between messages.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+door_state_smoke counts lookups on arrival and verifies door transitions.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The old reader median was 4.10 ms, including panel updates and other work. No whole-frame saving inferred.
 
 ## Handoff / resume
 
