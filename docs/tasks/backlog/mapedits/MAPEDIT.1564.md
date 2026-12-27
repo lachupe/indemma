@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "15f56abc125a7daf32db557b9ec9c5e8"
 requested_at: "2026-12-27T00:08:48Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "focused test of the changed rule"
+deep_check: "fresh review, and the stored camera view after the bake"
 ---
 
 # MAPEDIT.1564 — This here does not look correct. the bridge floats, the bridge is very simple and should be replaced
