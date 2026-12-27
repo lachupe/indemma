@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Status icons"
 verification: {"scenario": "No tooltip repeats its control's word and greyed window controls say why"}
 topic_plan: "self"
 fast_check: "tooltips_smoke"
 deep_check: "landing gate"
+implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons"]
+stage: "in-progress"
+branch: "fix/hud-reds-1227"
+worktree: "dreamy-mclean-8271e7"
+assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/hud-reds-1227", "started": "2026-12-27T15:23:22Z"}
 ---
 
 # FIX.2096 — tooltips_smoke is red on main: five button tooltips repeat their word, 11 disabled controls give no reason (ceiling 9)
