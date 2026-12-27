@@ -850,7 +850,7 @@ house_roof_detail_smoke fast
 named_trees_smoke map
 house_parts_smoke fast own
 # parked 2026-12-27 (the user: "GO without it, we need bake to land asap", FIX.2104): the cave shell takes 117690 (A Small House, Bree), so it draws no house and the smoke answers "refused 117690"; run by name when Bree houses or the cave shell change
-small_town_smoke map
+small_town_smoke parked
 client_scripts_smoke fast
 room_table_parts_smoke fast
 room_table_smoke map
