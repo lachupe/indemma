@@ -10,6 +10,7 @@ class Foreign:
 
 
 func run() -> void:
+	_check_neighbours()
 	var opts := LayoutPipeline.Options.new()
 	opts.check_edits = false
 	opts.use_rules_cache = false
@@ -43,8 +44,8 @@ func run() -> void:
 	check(fresh.catalogue.load_map(map_path), "the fixture reads again")
 	fresh.layout = fresh.catalogue.layout
 	LayoutLand.set_land(fresh.layout, opts.surface.height_at)
-	var why: String = BakedLayout.fill(fresh.catalogue, BakedLayout.open(folder))
-	check(why.is_empty(), "the row file fills the holders: %s" % why)
+	var why: String = BakedLayout.fill(fresh.catalogue, BakedLayout.open(folder), true)
+	check(why.is_empty() and fresh.layout.has_neighbours(), "the row file fills the holders and neighbour columns: %s" % why)
 	check(fresh.layout.grounds.is_empty() and fresh.layout.has_ground_records(), "the ground records stay in the row file, read a room at a time")
 	var again: Array[String] = []
 	var filled: Dictionary = BakedLayout.state_of(fresh.catalogue, again)
@@ -67,14 +68,87 @@ func run() -> void:
 		differing.size(), before.size(), differing.slice(0, 5)])
 	for id: String in laid.catalogue.room_table.ids():
 		if laid.layout.fall_cell(id) != fresh.layout.fall_cell(id) or laid.layout.storey_of(id) != fresh.layout.storey_of(id) \
-				or laid.layout.rect_of(id) != fresh.layout.rect_of(id) or laid.layout.beside(id, 0) != fresh.layout.beside(id, 0):
+				or laid.layout.rect_of(id) != fresh.layout.rect_of(id):
 			differing.append(id)
+		for side: int in range(4):
+			if laid.layout.beside(id, side) != fresh.layout.beside(id, side):
+				differing.append("%s %s" % [id, Grid.SIDES[side]])
 	check(differing.is_empty(), "the game's queries answer as the bake's layout: %s" % [differing.slice(0, 5)])
 	check(not BakedLayout.fill(fresh.catalogue, null).is_empty(), "no baked layout is said, never laid out live")
 	check(BakedLayout.open(test_path("baked-layout-none")) == null, "a folder without the layout opens nothing")
 	_check_foreign_refused(laid)
 	_check_table_complete(laid.layout, laid.catalogue)
 	end_test(0)
+
+
+func _columns(ids: PackedStringArray, starts: PackedInt32Array, rooms: PackedInt32Array) -> WorldRows:
+	var rows := WorldRows.new()
+	rows.fill({"head": {"room_ids": ids, "neighbour_starts": starts, "neighbours": rooms}})
+	return rows
+
+
+func _check_neighbours() -> void:
+	var map := MapCatalogue.new()
+	var table: RoomTable = map.room_table
+	table.add({"room_id": "hall", "map_position_enu": [0, 0, 0]})
+	for id: String in ["z", "a", "raised"]:
+		table.add({"room_id": id, "map_position_enu": [1, 0, 0]})
+	table.add({"room_id": "hill", "map_position_enu": [3, 0, 0]})
+	var layout: MapLayout = map.layout
+	var ids := PackedStringArray(table.ids())
+	var starts := PackedInt32Array([0, 0, 0, 2, 2, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 8, 8, 8, 8])
+	var rooms := PackedInt32Array([1, 2, 0, 2, 0, 1, 2, 1])
+	var rows: WorldRows = _columns(ids, starts, rooms)
+	check(BakedLayout.take_neighbours(layout, rows).is_empty(), "a complete set of side ranges reads")
+	check(is_same(layout.beside("hall", 2), table.rooms_at(Vector3i(1, 0, 0))), "the seed keeps its original cell array")
+	layout.rects.sizes["z"] = Vector2(1.0, 0.5)
+	layout.rects.sizes["a"] = Vector2(1.0, 0.5)
+	layout.rects.centres["z"] = Vector2(1.0, -0.25)
+	layout.rects.centres["a"] = Vector2(1.0, 0.25)
+	layout.lifted.lifts["raised"] = Grid.LEVEL_HEIGHT
+	layout.frames.frame_of["hill"] = &"local"
+	layout.take_grounds({"hill": {"hb": [["a", "z"], [], [], []]}})
+	check(not layout.has_neighbours(), "replacing grounds drops the previous columns")
+	check(layout.beside("hall", 2) == ["z", "a"], "fractional neighbours exclude a different lift")
+	check(BakedLayout.take_neighbours(layout, rows).is_empty(), "ready to read the packed fixture")
+	var columns: MapLayout.Neighbours = layout.neighbours
+	for id: String in ids:
+		for side: int in range(4):
+			var packed := layout.beside(id, side)
+			layout.neighbours = null
+			check(layout.beside(id, side) == packed, "geometry and packed agree for %s %s" % [id, Grid.SIDES[side]])
+			layout.neighbours = columns
+	layout.beside("hill", 0).clear()
+	layout.beside("hall", 0).append("a")
+	check(layout.beside("hill", 0) == ["a", "z"] and layout.beside("hall", 0).is_empty(), "callers own both empty and populated results")
+	check(layout.beside("a", 2).is_empty(), "a hillside override need not have a reverse")
+	var swapped := rooms.duplicate()
+	swapped[0] = 2
+	swapped[1] = 1
+	check(BakedLayout.take_neighbours(layout, _columns(ids, starts, swapped)).is_empty() and layout.beside("hall", 2) == ["a", "z"], "the lookup follows packed order")
+	var missing := WorldRows.new()
+	missing.fill({"head": {"room_ids": ids}})
+	var reversed := starts.duplicate()
+	reversed[4] = 0
+	var reordered := ids.duplicate()
+	reordered.reverse()
+	var outside := rooms.duplicate()
+	outside[4] = -1
+	for broken: WorldRows in [missing, _columns(reordered, starts, rooms), _columns(ids, PackedInt32Array([0]), rooms), _columns(ids, reversed, rooms), _columns(ids, starts, outside)]:
+		check(not BakedLayout.take_neighbours(layout, broken).is_empty() and not layout.has_neighbours(), "a missing or damaged neighbour index is rejected")
+	check(BakedLayout.take_neighbours(layout, rows).is_empty(), "restore original columns")
+	layout.version += 1
+	layout.lifted.lifts.clear()
+	check(layout.beside("hall", 2) == ["z", "a", "raised"], "a layout revision reads changed lifts")
+	layout.lifted.lifts["raised"] = Grid.LEVEL_HEIGHT
+	check(BakedLayout.take_neighbours(layout, rows).is_empty(), "restore the lifted fixture")
+	layout.places.version += 1
+	layout.rects.centres["a"] = Vector2(5.0, 0.25)
+	check(layout.beside("hall", 2) == ["z"], "a placement revision reads changed rectangles")
+	layout.rects.centres["a"] = Vector2(1.0, 0.25)
+	check(BakedLayout.take_neighbours(layout, rows).is_empty(), "restore the unchanged rectangles")
+	table.add({"room_id": "new", "map_position_enu": [-1, 0, 0]})
+	check(layout.beside("hall", 0) == ["new"], "a room revision reads new cells")
 
 
 func _hold_every_class(layout: MapLayout) -> void:
