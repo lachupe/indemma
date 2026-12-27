@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+From FIX.1747 (storage/topics/bugfixing-1224b/1747-findings.md, reader 11), by reading the code only, not seen on screen: cut_holes asks 'view.room_build != null and ... way_unknown'; after end_build() room_build is null and the check is skipped. First prove whether any runtime path reaches it after the build and whether a hidden way then shows. ADR 0504: a hidden way is never given away; when the state is not known the answer must be 'hidden'.
