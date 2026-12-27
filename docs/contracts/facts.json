@@ -11978,7 +11978,7 @@
   },
   {
    "id": "shell.natural_mouth",
-   "sees": "where a cave opens onto land of its own place or of the world as broken rock with a rounded ragged opening, from the land and from inside: a way out of a shell room whose side ends in the open (shell.side_end), from a room that is not a tree and does not stand under the open sky itself, carried by no edge drawn on the world grid; over land of the place the hill's face, lip and sill are made there (bake/cave_shell/mouths.py), no hidden way is one",
+   "sees": "where a cave opens onto land of its own place or of the world as broken rock with a rounded ragged opening, from the land and from inside: a way out of a shell room whose side ends in the open (shell.side_end), from a room that is not a tree and does not stand under the open sky itself, carried by no edge drawn on the world grid; over land of the place the hill's front, the lip and the ground through it are made there (bake/cave_shell/mouths.py), no hidden way is one",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/rooms.py:natural_mouth",
    "record": "the cave shell's meshes",

@@ -20,6 +20,8 @@ SIDES = ((0, -1), (0, 1), (1, 0), (-1, 0))
 MAP_PARTS = ("floor", "walls", "rim", "cap", "bed")
 HIGH = 7.0
 EYE = 1.55
+REACH_STEP = 0.1
+SEAM = 0.15
 
 
 def beside_the_open(x, y, side=(0, -1), owner="natural", sky="open", way=True):
@@ -79,9 +81,26 @@ def clear_width(parts, f, side, height):
         reach = 0.0
         while reach < 8.0 and not met(walls, middle + along * hand * reach + out * 1.8 + [0.0, height, 0.0],
                                       middle + along * hand * reach - out * 0.9 + [0.0, height, 0.0]):
-            reach += 0.1
+            reach += REACH_STEP
         total += reach
     return total
+
+
+def reach_out(v, tri, middle, out):
+    """How far out of the side the triangles stand over the ground."""
+    ends = np.concatenate([v[tri[:, pair]] for pair in ([0, 1], [1, 2], [2, 0])])
+    ends = ends[(ends[:, :, 1] > 0.0).any(axis=1)]
+    low, high = ends[:, :, 1].min(axis=1), ends[:, :, 1].max(axis=1)
+    first = ends[np.arange(len(ends)), ends[:, :, 1].argmin(axis=1)]
+    last = ends[np.arange(len(ends)), ends[:, :, 1].argmax(axis=1)]
+    ground = first + (last - first) * (np.maximum(-low, 0.0) / np.maximum(high - low, 1e-9))[:, None]
+    return float(max(((ground - middle) @ out).max(), ((last - middle) @ out).max()))
+
+
+def clear_height(parts, f, side):
+    middle, out, _along = frame_of(f, side)
+    rock = {name: part for name, part in parts.items() if name != "floor"}
+    return next(h for h in np.arange(0.4, 12.0, 0.05) if met(rock, middle + out * 1.8 + [0.0, h, 0.0], middle - out * 2.5 + [0.0, h, 0.0]))
 
 
 def same(one, other):
@@ -189,7 +208,10 @@ class NaturalMouth(unittest.TestCase):
             self.assertEqual(int((np.abs(proud) < 1e-4).all(axis=1).sum()), 0, said)
             near = proud[np.abs(proud).max(axis=1) < 1.5]
             self.assertGreater(float(near.max() - near.min()), 0.2, said)
-            self.assertLess(float(proud[standing].max()), joins.RELIEF + joins.PROUD + 1e-6, said)
+            ends = np.minimum(along[tri], line.length - along[tri]).min(axis=1) < mouths.END_FADE
+            self.assertLess(float(proud[standing & ~ends].max()), joins.RELIEF + joins.PROUD + 1e-6, said)
+            old, _n, used = plain(f)["hill"]
+            self.assertLess(reach_out(v, tri[standing], middle, out), reach_out(old, used, middle, out) + joins.PROUD + 1e-6, said)
 
     def test_no_sight_line_from_outside_finds_the_back_of_the_rock(self):
         for said, f, parts, side in self.cases():
@@ -207,8 +229,10 @@ class NaturalMouth(unittest.TestCase):
                 parts, today = mesh.build(f), plain(mouth(x, y, window=window))
                 for height in (0.4, 1.2, 1.8, joins.LIP_CLEAR_TOP - 0.1):
                     free = clear_width(today, f, (0, -1), height)
-                    least = min(free, window["width"] if window else free) * joins.LIP_KEEP - 0.2
+                    least = min(free, window["width"] if window else free) - 2.0 * REACH_STEP - 1e-6
                     self.assertGreaterEqual(clear_width(parts, f, (0, -1), height), least, (x, y, window and window["width"], height))
+                self.assertGreaterEqual(clear_height(parts, f, (0, -1)), min(clear_height(today, f, (0, -1)), window["height"] if window else 99.0) - 0.05 - 1e-6,
+                                        (x, y, window and window["width"]))
             f = mouth(x, y)
             parts = mesh.build(f)
             crown = next((h for h in np.arange(2.0, 9.0, 0.2) if clear_width(parts, f, (0, -1), h) < 0.05), None)
@@ -220,32 +244,38 @@ class NaturalMouth(unittest.TestCase):
         v = np.array([[-1.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 0.0, 1.0]])
         deep = mouths.place_of(line, v)[1]
         self.assertLess(deep[2] * deep[3], 0.0)
-        (points, _kept), cuts = mouths.cut_box((v, np.array([[0, 1, 2], [1, 0, 3]])), mouths.porch(line))
+        (points, _kept), cuts = mouths.cut_box((v, np.array([[0, 1, 2], [1, 0, 3]])), mouths.before(line, 0.0))
         on_side = [mouths.place_of(line, points[[a, b]])[0] for plane, a, b in cuts if plane == 0]
         self.assertEqual([sorted(np.round(at, 6).tolist()) for at in on_side], [[0.0, 1.0]])
 
-    def test_two_openings_on_one_side_keep_their_lips_apart(self):
-        def two(*_given):
-            return [(0.0, 5.0), (7.0, 9.0), (11.0, 16.0)], [(5.0, 7.0), (9.0, 11.0)]
+    def test_the_front_runs_on_into_the_hill_beside_it(self):
+        for said, f, parts, _side in self.cases():
+            line = next(m.line for m in mouths.mouths_of(f))
+            v, _n, tri = parts["hill"]
+            along, deep = mouths.place_of(line, v)
+            plan = np.stack([along, v[:, 1], -deep], axis=1)
+            for axis, at, over in ((0, 0.0, np.arange(0.1 - mouths.PAST, mouths.DEEP, 0.1)), (0, line.length, np.arange(0.1 - mouths.PAST, mouths.DEEP, 0.1)),
+                                   (1, mouths.DEEP, np.arange(0.1, line.length, 0.1))):
+                near, far = (np.maximum(mouths.crossing_heights(plan, tri, axis, at + by, over), 0.0) for by in (-0.004, 0.004))
+                self.assertLess(float(np.abs(near - far).max()), SEAM, (said, axis, at))
 
-        def stand_in(_f, line, gap, *_rest):
-            x, y = line.at(np.array([gap[0] - 4.0, gap[1] + 4.0, gap[1] + 4.0]), -3.0)
-            height = 1.0 if gap[0] < 7.0 else 2.0
-            return np.stack([x, [height, height, height + 0.1], -y], axis=1), np.array([[0, 1, 2]])
-
+    def test_two_openings_on_one_side_keep_the_rock_between_them(self):
+        f = mouth(10, 10)
+        line = mouths.mouths_of(f)[0].line
+        turn = np.linspace(np.pi, 0.0, 15)
+        middles = (5.0, 11.0)
+        chains = [mouths.standing(line, at + 1.3 * np.cos(turn), 3.0 * np.sin(turn), np.full(len(turn), mouths.CUT)) for at in middles]
         mouths_of = mouths.mouths_of
-        with mock.patch.object(mouths, "mouths_of", lambda f: [m._replace(ways=(6.0, 10.0), windows=(None, None)) for m in mouths_of(f)]), \
-                mock.patch.object(mesh, "jamb_runs", two), mock.patch.object(joins, "lip", stand_in):
-            f = mouth(10, 10)
-            line = mouths.mouths_of(f)[0].line
+        with mock.patch.object(mouths, "mouths_of", lambda f: [m._replace(ways=middles, windows=(mouths.Window(1.3, None),) * 2) for m in mouths_of(f)]), \
+                mock.patch.object(mouths, "shortened", lambda parts, *_given: (dict(parts), chains)):
             parts = mesh.build(f)
-        v, _n, tri = parts["hill"]
-        along, deep = mouths.place_of(line, v)
-        mine = tri[(np.abs(deep[tri] + 3.0) < 1e-6).all(axis=1)]
-        low, high = mine[v[mine, 1].max(axis=1) < 1.5], mine[v[mine, 1].min(axis=1) > 1.5]
-        self.assertTrue(len(low) and len(high))
-        self.assertLessEqual(float(along[low].max()), 8.0 + 1e-6)
-        self.assertGreaterEqual(float(along[high].min()), 8.0 - 1e-6)
+
+        def rock(at, height):
+            ends = mouths.standing(line, np.array([at, at]), np.array([height, height]), np.array([-3.0, mouths.CUT - 0.01]))
+            return bool(met({"hill": parts["hill"]}, *ends))
+
+        for height in (0.4, 1.2, 1.8):
+            self.assertEqual([rock(at, height) for at in (5.0, 8.0, 11.0)], [False, True, False], height)
 
 
 if __name__ == "__main__":
