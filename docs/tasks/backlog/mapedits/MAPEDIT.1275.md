@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "mapedit refix 1227"
 request_id: "5f8278ca026032bf04c00ac508f6e411"
 requested_at: "2026-11-28T00:48:14Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ee8f748283", "verdict": "hold", "check": ["test_cover_stage.py"], "remaining": "tree count not raised", "source": "<storage>/verify-queue/review-mapedit-1225.md", "holders": ["verify-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+stage: "in-progress"
+branch: "claude/mapedit-1275-saplings-1227"
+worktree: "mapedit-refix-check-1227-326b7a"
+assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "mapedit refix 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-1275-saplings-1227", "started": "2026-12-27T02:28:01Z"}
 ---
 
 # MAPEDIT.1275 — too few trees for the forest
