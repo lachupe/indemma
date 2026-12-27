@@ -138,3 +138,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Pictures:
 - <storage>/verify-queue/refix-1227/MAPEDIT.662/115023-overview.png
 - <storage>/verify-queue/refix-1227/MAPEDIT.662/115023-close.png
+
+## Note 2026-12-27
+
+Re-fix 2026-12-27 (448a7147b0): undergrowth 'whole' on 115023; shows after a bake, not pictured. The short grass itself is FIX.2000.
