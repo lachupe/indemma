@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1576"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "453e13d2b7d0ad25bc412ec3b2bdc314"
 requested_at: "2026-12-27T12:19:01Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+closed: "2026-12-27"
+superseded_by: "FIX.2068"
 ---
 
 # MAPEDIT.1576 — campfile created by a player is not seen in the room
@@ -129,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1576.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-27 by FIX.2068
+
+the same request filed twice; the client fix is FIX.2068, being worked on
