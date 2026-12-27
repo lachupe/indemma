@@ -7,6 +7,33 @@ checked: 2026-12-26
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
+## Room access and startup, 27 Dec
+
+On Arch at e741f3eda2, the installed map has 30,057 rows, 29,099 distinct
+server numbers, 958 rooms without one and 94,968 baked side links.
+RoomTable indexes IDs and seed cells. MapLayout indexes placed cells. The
+ordinary movement path uses those indexes. BakedRooms keeps 4,096 decoded
+records. A full pass through all rooms can evict useful entries.
+
+- [PERF.282, position sync](../tasks/backlog/perf/PERF.282.md) tracks the
+  second map representation. A cold write visits every room. A warm load
+  still parses the whole JSON file in mumecore. Record candidate parity
+  before changing this handoff. The laptop session owns network timing.
+- [PERF.238, prop preload](../tasks/backlog/perf/PERF.238.md) and
+  [PERF.280, dressing appearance](../tasks/backlog/perf/PERF.280.md) share
+  perf/prep-1227. The proposed fast path checks the loaded rooms.var digest
+  against room_tiles.bin. The prop pass still walks compact IDs once.
+  Compare total loading and retained memory before attributing any gain.
+- [PERF.169, memory](../tasks/backlog/perf/PERF.169.md) includes the feature
+  catalogue. A keyed export of its 12,726 keys would occupy roughly 4.37 MiB
+  with compressed rows or 10.31 MiB with plain rows before container costs.
+  Measure misses before choosing. Secret discovery separately rebuilds
+  approaches over all sockets and secret sides. Count the affected rooms
+  before changing that logic.
+
+Arch evidence lives under storage/topics/crowd-native-1227/prod in
+room-access.md, room_census.txt, indirect.md and featureindex.md.
+
 ## Adaptive terrain bake and rock faces, 27 Dec
 
 The user approved implementing the Adaptive terrain bake after the earlier

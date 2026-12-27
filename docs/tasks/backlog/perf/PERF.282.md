@@ -13,36 +13,24 @@ topic_plan: "docs/plan/performance-track.md"
 # PERF.282 — Bake the position sync map and avoid the second full room JSON load
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user on 27 December asked “In general, investigate how we read and use room data, also for syncing. I hope we load and store it in memory with helper structure for fast search and access, both spatial as per server ID. Not for loops over full room data, no json parsing during runtime”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Compare a versioned binary sync view sharing ordered room text and targets with the existing JSON cache. Coordinate the game writer and indemma-libs reader with laptop performance. Preserve body.sync_room in src/runtime/session/map_match.gd place and ADRs 0176, 0255 and 0473.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Verify the map, maze flags, normalization version and exit order before using an index. Exercise stale inputs and older cores.
+- Preserve candidates, order, confidence and decisions for known, unknown and absent IDs, ambiguous names, darkness, random and hidden exits and teleports.
+- Measure cold creation, warm load, first usable packet, peak and retained memory and movement tail latency. Confirm the new path avoids JSON and full room materialization at load.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run position_sync_smoke and compare identical recorded packets through both readers. Include missing and damaged files. Check compatibility against the actual packaged core revision.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+SyncMap.Job creates the file on a worker and keys it by format and part of the seed hash. It also reads baked maze flags. Check whether these can change independently. FrontendSync loads the whole document even from a warm cache and builds native indexes. Ordinary movement uses indexes. See storage/topics/crowd-native-1227/prod/room-access.md on Arch.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+27 December 2026 CET. Audit at e741f3eda2. Proposal only. First measure the current native reader on the same recorded inputs. No sync logic changed.
