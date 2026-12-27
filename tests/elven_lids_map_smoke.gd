@@ -81,6 +81,38 @@ func courtyard_roofline(map_data: MapCatalogue, index: BuildingIndex) -> void:
 		check(window.house_top() == window.horizon.level and window.levels_drawn(body).max() == window.horizon.level, "The map still cuts at the player's floor from " + body)
 	window.free()
 
+func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	var window := MapWindow.new()
+	window.catalogue = laid.catalogue
+	window.active_frame = laid.catalogue.layout.frame_of("8036")
+	window.current = "8036"
+	window.regime = ViewRegime.EYES
+	window.horizon.level = window.shown_storey(window.current)
+	window.hillside_top = window.hillside_above(window.current)
+	for room: String in ["8037", "8050", "8058"]:
+		var view := MapRoomView.new()
+		view.begin_build(laid.catalogue, laid.overlay, room, index)
+		for direction: String in view.vertical_exits:
+			view.build_vertical_exit(direction)
+		window.views[room] = view
+		window.add_child(view)
+	window.sync_hillside_stairs()
+	for upper: String in ["8050", "8058"]:
+		var lower := "8037" if upper == "8050" else "8050"
+		var descent := window.views[upper].stair_frames["down"].get_node("Way") as Node3D
+		var ascent := window.views[lower].stair_frames["up"].get_node("Way") as Node3D
+		check(descent.has_node("Well") and not descent.visible and ascent.visible, "The flight to %s stands clear of its descent liner" % upper)
+		var below := window.views[lower]
+		window.views.erase(lower)
+		window.sync_hillside_stairs()
+		check(descent.visible, "The descent in %s stands alone when its lower room leaves the window" % upper)
+		window.views[lower] = below
+		window.sync_hillside_stairs()
+	window.horizon.level = laid.catalogue.layout.storey_of("8050")
+	window.sync_hillside_stairs()
+	check((window.views["8050"].stair_frames["down"].get_node("Way") as Node3D).visible, "From the landing the descent is visible")
+	window.free()
+
 func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var map_data := laid.catalogue
 	var layout := map_data.layout
@@ -148,6 +180,7 @@ func run() -> void:
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
 	courtyard_roofline(laid.catalogue, index)
+	entrance_stairs(laid, index)
 	courtyard_galleries(laid, index)
 	var holder := MapHolder.new()
 	holder.catalogue = laid.catalogue
