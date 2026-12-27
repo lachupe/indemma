@@ -56,3 +56,7 @@ At 7f21d64c93 a conservative walk reaches 16 roots and 128 catalogue rows for tu
 ## Note 2026-12-27
 
 Performance reports serial A/B/C pass on 50ca7aceb0, storage/topics/performance-check-1226/prove-225/run-1227-034546/result.txt. Performance owns combined submission fix/shader-release-1227 @ 667febe1d1 including 5df8fd081f. No separate landing request per a05a0dddbba0.
+
+## Note 2026-12-27
+
+Landed in c7a5ea6b09. Holding all 479 final rows constant and walking dependencies before (27155dae67) vs after, tuft_sink reaches 132 to 2 rows, rock_held 233 to 91. Live single-include held count and elapsed time remain unverified.
