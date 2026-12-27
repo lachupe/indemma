@@ -64,3 +64,7 @@ User on the plain Rescue button: "Just keep quick action rescue, if you have a r
 ## Note 2026-12-28
 
 Built; joint branch feat/hardening-five-1228 @ 4af3c9db5a (FEAT.798, FEAT.812 with FIX.2123, one test timing commit). Tests and one fresh review running. Notes: <storage>/readings/hardening-five-1227/FEAT.798.md
+
+## Note 2026-12-28
+
+feat/hardening-five-1228 is withdrawn: its fresh review says FIX FIRST for FEAT.798 (an Alt number moves to another friend in a fight). Proposed that the owner, Hardening tickets, takes the useful parts of feat/quick-actions-798-1227 @ cb5f7c86eb.
