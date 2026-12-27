@@ -124,9 +124,6 @@ func run() -> void:
 	await settle(1)
 	check(engine.value_of("tell", {}) == "Ellara" and engine.value_of("tellers", {}) == "Ellara, Kili",
 		"a group tell after a private one leaves whom the reply key answers, and the list's order: %s" % [engine.value_of("tellers", {})])
-	typed("#var tell=Gimli")
-	check(engine.value_of("tell", {}) == "Ellara" and not engine.vars.has("tell"), "$tell is the game's, read-only: #var leaves it")
-
 	link.sent.clear()
 	await press("R")
 	check(prompt.visible and prompt.pick.text == "Ellara", "R fills in the last teller: '%s'" % prompt.pick.text)
@@ -167,11 +164,56 @@ func run() -> void:
 	await prompt_checks(engine, prompt)
 	await candidate_and_filter_checks(engine, prompt)
 	reaction_checks()
+	await older_starter_checks(engine, prompt)
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: a tell received sets the read-only $tell and $tellers from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R (#prompt -pick=tellers -value=$tell) opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; T has an empty name box; G and N open 'gtell:' and 'narrate:'; #prompt -value fills the field (an unset variable reads empty), -pick takes any variable's list; Y, X and Ctrl+W set the target, the door and the wimpy")
+		print("PASS: a tell received sets $tell and $tellers, the player's own names too, from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R (#prompt -pick=tellers -value=$tell) opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; T has an empty name box; G and N open 'gtell:' and 'narrate:'; #prompt -value fills the field (an unset variable reads empty), -pick takes any variable's list; Y, X and Ctrl+W set the target, the door and the wimpy")
 	end_test(1 if failed else 0)
+
+func hear_tell(named: String) -> void:
+	var line: String = "%s tells you 'are you there?'" % named
+	link.feed([ProtocolFrames.terminal_output(line + "\n")])
+	link.package_received.emit("MMapper.Xml.Element", tell(line, named))
+	await settle(1)
+
+func older_starter_checks(engine: CommandEngine, prompt: PromptField) -> void:
+	var refused: PackedStringArray = []
+	engine.said.connect(func(text: String, bad: bool) -> void:
+		if bad:
+			refused.append(text))
+	app.session_controller.forget_features()
+	link.feed([ProtocolFrames.session_state()])
+	typed("#var tell=nobody")
+	typed("#action >tell ^$1 tells you=#var tell=$1")
+	await hear_tell("Ellara")
+	check(refused.is_empty() and engine.value_of("tell", {}) == "Ellara",
+		"the older starter rules run with no error and $tell is the sender: '%s' %s" % [engine.value_of("tell", {}), refused])
+	link.package_received.emit("MMapper.Xml.Element", tell("Kili tells you 'here'", "Kili"))
+	link.feed([ProtocolFrames.terminal_output("Kili tells you 'here'\n")])
+	await settle(1)
+	check(refused.is_empty() and engine.value_of("tell", {}) == "Kili",
+		"the game's write before the player's rule gives the sender too: '%s' %s" % [engine.value_of("tell", {}), refused])
+	typed("#unaction >tell")
+	refused.clear()
+	typed("#var tell=Gimli")
+	check(refused.is_empty() and engine.value_of("tell", {}) == "Gimli", "$tell is the player's to set: '%s' %s" % [engine.value_of("tell", {}), refused])
+	await press("R")
+	check(prompt.visible and prompt.pick.text == "Gimli", "and R opens on it: '%s'" % prompt.pick.text)
+	prompt.cancel()
+	await hear_tell("Ellara")
+	check(engine.value_of("tell", {}) == "Ellara", "the next private tell replaces it: '%s'" % engine.value_of("tell", {}))
+	typed("#var tellers=Dori, Nori")
+	check(refused.is_empty() and engine.value_of("tellers", {}) == "Dori, Nori", "nor is $tellers refused: '%s' %s" % [engine.value_of("tellers", {}), refused])
+	await hear_tell("Kili")
+	check(str(engine.value_of("tellers", {})).begins_with("Kili, Ellara"), "the next tell brings the list back: '%s'" % engine.value_of("tellers", {}))
+	refused.clear()
+	typed("#var gmcp.x=1")
+	typed("#var map.x=1")
+	check(refused.size() == 2, "$gmcp and $map stay read-only: %s" % [refused])
+	app.session_controller.forget_features()
+	await hear_tell("Ellara")
+	check(not engine.core.vars.has("tell") or engine.core.vars["tell"] != "Ellara", "a tell is not saved into the player's file: %s" % [engine.core.vars])
 
 func prompt_checks(engine: CommandEngine, prompt: PromptField) -> void:
 	typed("#unvar target")

@@ -192,9 +192,10 @@ look in backpack
 
 `#var -core NAME=VALUE` and `#var -char NAME=VALUE` also write the starting value into core.txt or the character's
 file; a plain `#var` is for this session. `$target` is the word your fight commands use: the game sets it from Tab,
-a click on a figure and `#target`. The game's own values are read-only names read as `$gmcp.<Package>.<field>` and
-`$map.*`; a read-only value never takes a name of your own. `$tell` is who told you something last and `$tellers`
-all of them, newest first (`Ellara, Kili`): `#alias te=tell $tell $0`. `$event.FIELD` holds the fields of the event
+a click on a figure and `#target`. The game's read-only values are all under `$gmcp.<Package>.<field>` and
+`$map.*`; every other name is yours to set. `$tell` is who told you something last and `$tellers` all of them, newest
+first (`Ellara, Kili`): `#alias te=tell $tell $0`. You may set either with `#var`; the next private tell you get
+replaces it. `$event.FIELD` holds the fields of the event
 a rule runs for (section 8, Events).
 
 An unknown variable in a command you run stops that command with a notice (`$name is not set.`); in a file it stays

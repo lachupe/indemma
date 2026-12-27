@@ -34,7 +34,6 @@ var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
-var last_teller: String = ""
 var tell_candidates := LastTeller.Candidates.new()
 ## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
@@ -814,12 +813,6 @@ static func args_of(text: String) -> Dictionary:
 		args[str(n)] = words[n - 1] if n <= words.size() else ""
 	return args
 
-## The game's variables: $follower, whom the order bar addresses ("followers" for all of them); $me, the player's own
-## name. `$target` and `$door` are the player's own (#target, a click on a door, #var). The read-only data
-## (FEAT.369, CommandEngine.read_only()): `$tell` and `$tellers`, who told the player something last and all of them,
-## newest first (FEAT.670); `$gmcp.<Package>.<field>` (GmcpValues) and `$map.door.<dir>`, the word
-## of the door of the body's room that way (SessionController.door_word()), null where unknown; bare `$map.door`, the
-## word alone of the room's first secret door, else `exit` (FEAT.400, SessionController.secret_door_word()).
 func game_var(name: String) -> Variant:
 	if CommandEngine.read_only(name):
 		return read_only_value(name)
@@ -828,13 +821,13 @@ func game_var(name: String) -> Variant:
 			return ports.ui.hud.orders.address() if ports.ui.hud != null and ports.ui.hud.orders != null else "followers"
 		"me":
 			return ports.ui.hud.orders.own_word() if ports.ui.hud != null and ports.ui.hud.orders != null else ""
+		CommandEngine.TELLER:
+			return ""
+		CommandEngine.TELLERS:
+			return ", ".join(tell_candidates.ranked(own_player_name()))
 	return null
 
 func read_only_value(name: String) -> Variant:
-	if name == CommandEngine.TELLER:
-		return last_teller
-	if name == CommandEngine.TELLERS:
-		return ", ".join(tell_candidates.ranked(own_player_name()))
 	if session_controller == null:
 		return null
 	if GmcpValues.is_ours(name):
@@ -908,14 +901,16 @@ func note_candidate(named: String, tier: int) -> void:
 	tell_candidates.note(named, tier, own_player_name())
 
 func forget_tellers() -> void:
-	last_teller = ""
+	engine.vars.erase(CommandEngine.TELLER)
+	engine.vars.erase(CommandEngine.TELLERS)
 	tell_candidates.clear()
 
 func told_by(named: String) -> void:
 	var clean: String = LastTeller.teller(named)
 	if clean.is_empty():
 		return
-	last_teller = clean
+	engine.vars[CommandEngine.TELLER] = clean
+	engine.vars.erase(CommandEngine.TELLERS)
 	note_candidate(clean, LastTeller.Tier.TELL)
 
 func close_dialog() -> bool:
