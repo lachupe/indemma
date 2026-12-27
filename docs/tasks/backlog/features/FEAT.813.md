@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Pictures of 111518 from the south edge and from the valley 111657 show a rugged slab jutting over a clear drop"}
+topic_plan: "self"
+fast_check: "tests/exact_hand_smoke.gd, tests/test_overlay_check.py"
+deep_check: "pictures of 111518 and 111657 after the next bake"
 ---
 
 # FEAT.813 — An overhanging rock slab form, for a ledge that juts over a drop
