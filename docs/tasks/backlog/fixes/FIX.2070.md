@@ -12,7 +12,7 @@ verification: {}
 # FIX.2070 — Sapo's Smial 119462: the north wall shows the street's door and its leaves from inside, though the room has no way north
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: seen in the pictures of FIX.2030, storage/topics/bugfixing-1224b/seen-2030.png (middle picture; branch and main alike). 117713 has an unmapped door south, 119462 lies south of it and has only a way west.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 119462 shows its own plain wall to the north: no door, no leaves and no street masonry inside a room that has only a way west.
+- The street 117713 keeps its door to the south, seen from outside.
+- Like walls (a room that does not lead there shows the neighbour's door or plants on its inside) are counted over the map; one rule cures them.
 
 ## Validation
 
