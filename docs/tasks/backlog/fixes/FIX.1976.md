@@ -10,11 +10,12 @@ verification: {"test": "input_layer_smoke passes: no play key acts on the login 
 topic_plan: "self"
 fast_check: "input_layer_smoke"
 deep_check: "the user presses I on the login screen"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 stage: "in-progress"
 branch: "fix/login-keys-1227"
 worktree: "login-keys-1227"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "login-keys-1227", "branch": "fix/login-keys-1227", "started": "2026-12-27T02:43:34Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+review: {"reviewer": "Independent reviewer (step work and login keys)", "model": "opus", "day": "2026-12-27", "sha": "9a546e694b", "verdict": "land", "check": ["input_layer_smoke"], "remaining": "The user presses I on the login screen", "source": "subagent reports to Live session bugs, 2026-12-27: HOLD at 644f3f2228 and at b06f033647; the reviewer said the hold is met by blocking an empty command before play, with a release: check and a green gate, which 9a546e694b has", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # FIX.1976 — Play keys act on the login screen: I opens the inventory while no text field has the caret
@@ -52,3 +53,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-27
 
 fix/login-keys-1227 @ f5aec16267: the new check in input_layer_smoke passes. key_presses_smoke fails 8 checks about a held Y (window, text field, dialog, link down) and fails the same 8 on unchanged main 7f21d64c93, so they are not from this fix. Likely cause, not proven: the shipped keys now bind Y to #prompt (data/config/system/keys.txt).
+
+## Independent review 2026-12-27 · 9a546e694b · Independent reviewer (step work and login keys)
+
+- reviewer: Independent reviewer (step work and login keys)
+- model: opus
+- day: 2026-12-27
+- sha: 9a546e694b
+- verdict: land
+- check: input_layer_smoke
+- remaining: The user presses I on the login screen
+- source: subagent reports to Live session bugs, 2026-12-27: HOLD at 644f3f2228 and at b06f033647; the reviewer said the hold is met by blocking an empty command before play, with a release: check and a green gate, which 9a546e694b has
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
