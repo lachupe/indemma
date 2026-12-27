@@ -50,7 +50,7 @@ def room_rows(f):
 
 
 def listed_storey(layout, rid):
-    if ml.frame_of(layout, rid) != ml.WORLD or ml.deathtrap(layout, rid) or ground_edges.storey_in_space(layout, rid) != 0:
+    if ml.frame_of(layout, rid) != ml.WORLD or ml.undrawn(layout, rid) or ground_edges.storey_in_space(layout, rid) != 0:
         return NOT_LISTED
     return ml.storey_of(layout, rid)
 
@@ -298,7 +298,7 @@ def road_rooms(f):
             if road == 1:
                 any_road = True
                 break
-        if any_road and ml.frame_of(layout, rid) == ml.WORLD and not ml.deathtrap(layout, rid) \
+        if any_road and ml.frame_of(layout, rid) == ml.WORLD and not ml.undrawn(layout, rid) \
                 and ground_edges.storey_in_space(layout, rid) == 0 and ml.storey_of(layout, rid) == 0:
             found.append(rid)
     return found

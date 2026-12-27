@@ -921,7 +921,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     doorless = ""
     sea_across = False
     for n in neighbours:
-        if not c.drawn(n) or (c.deathtrap(n) and not c.deathtrap(rid)):
+        if not c.drawn(n):
             continue
         if small_building_across(w, rid, n):
             continue
