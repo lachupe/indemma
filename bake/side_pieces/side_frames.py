@@ -556,16 +556,12 @@ def state_tower(result, key, edge):
 
 
 def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None, land=None):
-    """The course keys of a storey that are the drop's (DROP): a composed course (its record has a blocker, no plate) whose edge is over_drop(), over_river() or, in the
-    frame's `land`, over_dike(), not a city's or interface side, a model's room nor a side a house fills. Decided from the map alone, before and whatever the laying: no piece is kept on such a
-    side, so whether it shows the drop never rests on where the seeded stones happened to fall (FIX.439: a taller wall's draws turned two such
-    sides from a stray stone into the drop and one back)."""
     from bake.side_pieces import side_pieces as sp
     held = held or {}
     out = set()
     for key in course:
         rec = sides.get(key) or {}
-        if "blocker" in rec and not rec.get("plate") and key not in listed and held.get(key) not in ("model", sp.HOUSE_HELD) and key in edge_of \
+        if "blocker" in rec and rec["blocker"] != sk.KIT and not rec.get("plate") and key not in listed and held.get(key) not in ("model", sp.HOUSE_HELD) and key in edge_of \
                 and (over_drop(here, edge_of[key]) or over_river(here, edge_of[key]) or over_dike(here, edge_of[key], land)):
             out.add(key)
     return out
@@ -1018,8 +1014,7 @@ def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, l
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
     dikes = result.setdefault("dikes", [])
-    built = frozenset(rid for rid, room in world["rooms"].items() if room.get("built"))
-    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell, dikes, world.get("places"), built) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values())
+    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell, dikes, world.get("places"), world.get("built_rooms", frozenset())) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values())
 
 
 def table_rooms(world, table, map_path, overlays_dir):
