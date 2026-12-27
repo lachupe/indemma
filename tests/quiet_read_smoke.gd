@@ -113,6 +113,7 @@ func dispatch_results() -> void:
 	check(first.ask("prac", remember, AutoCommands.SOURCE_SKILLS) == QuietRead.Way.NONE and replies.size() == 1,
 		"an immediate send failure leaves no callback pending")
 	first.gate = SessionGate.new()
+	check(first.ask("stat", remember) == QuietRead.Way.NONE and first.gate.quiet_from < 0.0, "a rejected player read leaves the quiet timer alone")
 	first.gate.room_fight_source = func() -> bool: return true
 	check(first.ask("prac", remember, AutoCommands.SOURCE_SKILLS) == QuietRead.Way.HELD, "the gate can hold the next request")
 	first.gate = null

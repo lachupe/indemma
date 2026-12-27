@@ -309,6 +309,8 @@ func cancel(id: String) -> void:
 		return
 	if sink != null and sink.send_package(CANCEL, {"id": id}):
 		sent.append({"cancel": id})
+	elif sink != null and sink.link() != null and sink.link().is_open():
+		return
 	if str(op.get("status", "")) == "sent" or sink == null or sink.link() == null or not sink.link().is_open():
 		finish(op, "cancelled", "Cancelled before MMapper answered.")
 	else:

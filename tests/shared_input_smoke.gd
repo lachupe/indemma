@@ -79,6 +79,11 @@ func check_roles_and_sending() -> void:
 	var trade := TradeState.new()
 	trade.sink = sink
 	check(trade.go(trade.next_op("shop.buy", {}, "", "")).is_empty() and not trade.busy() and trade.sent.is_empty(), "rejected purchase leaves no busy operation")
+	transport.accepting = true
+	var purchase := trade.go(trade.next_op("shop.buy", {}, "", ""))
+	transport.accepting = false
+	trade.cancel(purchase)
+	check(trade.busy() and trade.operations[purchase].status == "sent" and trade.sent.size() == 1, "failed cancellation leaves purchase pending")
 	trade.free()
 	var filters := TranscriptFilter.new()
 	filters.send_package = sink.send_package

@@ -100,8 +100,6 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 			held.append(request)
 			return Way.HELD
 		return Way.NONE
-	if not bool(request["auto"]) and gate != null:
-		gate.player_sent(text)
 	if out.is_empty() and queue.is_empty() and settled():
 		if not dispatch(request, false):
 			return Way.NONE
@@ -110,6 +108,8 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 		queue.append(request)
 	else:
 		return Way.NONE
+	if not bool(request["auto"]) and gate != null:
+		gate.player_sent(text)
 	return Way.QUIET
 
 func cancel_pending(window: Node) -> void:
