@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 ## Found while curing FIX.1977
 
 117690:north|117694:south, both rooms roofed, floors 0.7 and 4.7: only the higher room's courses are laid (feet 3.21 and 4.35), because 117690 is neither fronted nor housed in tiers() (bake/side_pieces/side_kits.py). The strip from 0.7 is left to the run-time face; whether that face is drawn is not checked. Count the same case over the map first. Source: storage/topics/bugfixing-1224b/1977-findings.md.
+
+## Evidence
+
+2026-12-27: three sides on the map (117690 north and east, 117697 north), all 'no exit', all in Bree's miniature. Pictures from both rooms: a whole wall stands, nothing to see through. No fault for a player; no code change. Close on the user's word.
