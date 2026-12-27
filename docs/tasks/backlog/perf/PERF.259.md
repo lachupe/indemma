@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: Online laptop effect unmeasured.
 - source: <storage>/topics/runtime-review-1227/review259.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Audit against git 2026-12-27
+
+Checked against git: 4ffc75f054 (perf/259-doors-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Performance neighbours, who can pick it up again for what is left. Its last stage note was: DoorState only, independent. Pre-nb2 per f66680a0ca8c. Landing checks green. Laptop frame-time effect unmeasured.
