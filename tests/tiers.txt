@@ -964,3 +964,4 @@ https_dialer_smoke fast
 built_room_readers_smoke fast
 wall_piece_rock_smoke fast
 way_stands_smoke fast
+set_numbers_smoke fast
