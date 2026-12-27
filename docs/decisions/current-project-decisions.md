@@ -142,6 +142,8 @@ Check the ticket and later decisions before reopening an old item.
 
 ## Interface
 
+- The command gear opens quick Log and Transcript options. The full dialog puts line rules last (0571).
+
 - Discovery hides undiscovered names, geometry, exit marks, models, cover and revealing land footprints; `DiscoveryPolicy` decides
   an entrance known apart from its interior (0011).
 - Dialogs leave the avatar, Room Info, Log, open left panels, action bar and Stats visible and may cover the minimap (0491).
