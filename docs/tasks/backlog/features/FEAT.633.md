@@ -880,3 +880,7 @@ integration/rivendell-finish-1227 @ d00182e856 based on 6ac39195ab. FIX.1990 sha
 ## Note 2026-12-27
 
 The eight pictures extracted from the Beorn farm models were never committed, so a fresh checkout could not load the models and warm_kinds_smoke was red on main afe17b05de. fix/beorn-pictures-1227 @ c4cdcb76d362684a2a9eb9ce4171395d05ec547a adds them (review LAND, landing gate passed, handed over 2026-12-27). integration/seven-towns-1226 holds other barn, byre and shed pictures for its repainted models: on its merge take the GLB and its PNG from the same side.
+
+## Note 2026-12-27
+
+After nb3 lands assign Bree rework separately. 15925aff7b withdrew 117080,117641–117646,117657. Preserve T11 one wall per side at 117641/120219,117080/117615,117643/117657. No restoration of old spec. Rivendell first.
