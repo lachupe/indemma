@@ -56,7 +56,6 @@ static func with_levels(mesh: Mesh) -> Mesh:
 		result.surface_set_name(surface, source.surface_get_name(surface))
 	result.resource_name = source.resource_name
 	result.custom_aabb = source.custom_aabb
-	result.shadow_mesh = source.shadow_mesh
 	for key: StringName in source.get_meta_list():
 		if key in [GpuReadback.KEPT, GpuReadback.WHOLE, GpuReadback.SURFACES]:
 			continue
