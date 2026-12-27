@@ -1,22 +1,21 @@
 ---
 id: "FIX.2086"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Window and exit look"
+owner: "unassigned"
 verification: {"scenario": "A tick with its own prompt between a look and its answer files nothing false, and the look's own answer is kept"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "collector_smoke"
 deep_check: "Replay the look south of 13:10:09 with the tick between the command and its answer"
-stage: "in-progress"
-branch: "fix/window-and-exit-1227"
-worktree: "window-exit-1227-574000"
-assignment: {"session": "56caf2f3-55e4-4406-8164-a6a6b5dc681f", "name": "Window and exit look", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "window-exit-1227-574000", "branch": "fix/window-and-exit-1227", "started": "2026-12-27T14:29:10Z"}
 implementers: ["56caf2f3-55e4-4406-8164-a6a6b5dc681f", "Window and exit look"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:92884297e138", "verdict": "land", "check": ["indemma-libs:TestItemLines"], "remaining": "core/MMapper rebuild and pin bump", "source": "<storage>/reviews-1227/review-window-and-exit.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "d9d9e6af9d13 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:92884297e138", "verdict": "land", "check": ["indemma-libs:TestItemLines"], "remaining": "core/MMapper rebuild and pin bump", "source": "<storage>/reviews-1227/review-window-and-exit.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d9d9e6af9d13 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: core/MMapper rebuild and pin bump; a review of what landed (it judged indemma-libs:92884297e138, the work is d9d9e6af9d13); a named check of this repository beside indemma-libs:TestItemLines \u00b7 planned: scenario \u00b7 A tick with its own prompt between a look and its answer files nothing false, and the look's own answer is kept"
 ---
 
 # FIX.2086 — The collector files MUME's minute lines as what an exit looks like: You are hungry. You are thirsty.

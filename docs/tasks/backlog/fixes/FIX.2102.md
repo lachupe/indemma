@@ -1,7 +1,7 @@
 ---
 id: "FIX.2102"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,7 +11,10 @@ topic_plan: "self"
 fast_check: "tests/log_blank_lines_smoke.gd"
 deep_check: "landing gate"
 implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "2f496a981f06", "verdict": "land", "check": ["log_blank_lines_smoke"], "remaining": "Non-blocking nit: blank row codes += row.replace(\" \",\"\").replace(\"\\t\",\"\") retains non-space ctrl bytes (<=32) and lone trailing ESC (strip swallows joining space); optional extra smoke checks for say/blank-row colour change/floating bbcode; await joint-evening-1227 result", "source": "<storage>/reviews-1227/review-fix-2102.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "0f058cc62adf 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "2f496a981f06", "verdict": "land", "check": ["log_blank_lines_smoke"], "remaining": "Non-blocking nit: blank row codes += row.replace(\" \",\"\").replace(\"\\t\",\"\") retains non-space ctrl bytes (<=32) and lone trailing ESC (strip swallows joining space); optional extra smoke checks for say/blank-row colour change/floating bbcode; await joint-evening-1227 result", "source": "<storage>/reviews-1227/review-fix-2102.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "0f058cc62adf 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Non-blocking nit: blank row codes += row.replace(\" \",\"\").replace(\"\\t\",\"\") retains non-space ctrl bytes (<=32) and lone trailing ESC (strip swallows joining space); optional extra smoke checks for say/blank-row colour change/floating bbcode; await joint-evening-1227 result; a review of what landed (it judged 2f496a981f06, the work is 0f058cc62adf); camera unclear: the text of FIX.2102 names FIX.1968; say whose request it is with task_index.py set FIX.2102 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.2102 — A wrapped tell or say stands as two rows in Communications; it should be one line as in the Log

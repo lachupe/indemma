@@ -1,22 +1,20 @@
 ---
 id: "FIX.2029"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the acceptance lines hold in a test and at the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "64d16446fea8", "verdict": "land", "check": ["cave_floor_holes_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-63.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1227h@6d73d7253d"
-worktree: "mume3d-bf-2029"
-stage_note: "Joint no-bake branch, landing gate PASSED at this commit on the rented machine; handed to the coordinator for 0.5.0."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/bugfixing-nobake-1227h@6d73d7253d", "started": "2026-12-27T19:36:03Z"}
+landed: "6ac666931253 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "64d16446fea8", "verdict": "land", "check": ["cave_floor_holes_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-63.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6ac666931253 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 the acceptance lines hold in a test and at the named rooms"
 ---
 
 # FIX.2029 — Two questions about hidden ways answer 'known' when the map or the room is missing (DiscoveryPolicy.way_unknown, RoomExits.hidden_hatch)

@@ -1,22 +1,22 @@
 ---
 id: "FIX.1919"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 track: "House kit"
 verification: {"measurement": "items with n over 1 that place one piece are 0 or named"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
-review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "31537ff5a1b5", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "placed sets stay short of their stated number, as on main (FIX.2054); wrong readings not corrected (FIX.2052, FIX.2053)", "source": "subagent re-review 2026-12-27 after the lead's HOLD at de7f2b8c51; storage/bugfix-1226/1919-findings.md", "topic": {}, "recorded_by": "5e341e68-4e1d-42c8-b985-b59ab043149b"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227j@6ede0de0ab977f346f703ebd3682dd7c66cfd1aa"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227j@6ede0de0ab977f346f703ebd3682dd7c66cfd1aa", "started": "2026-12-27T17:49:08Z"}
+landed: "7b7655312a93 2026-12-27"
+landed_work: "6ede0de0ab97"
+review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "31537ff5a1b5", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "placed sets stay short of their stated number, as on main (FIX.2054); wrong readings not corrected (FIX.2052, FIX.2053)", "source": "subagent re-review 2026-12-27 after the lead's HOLD at de7f2b8c51; storage/bugfix-1226/1919-findings.md", "topic": {}, "recorded_by": "5e341e68-4e1d-42c8-b985-b59ab043149b", "landed": "7b7655312a93 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: placed sets stay short of their stated number, as on main (FIX.2054); wrong readings not corrected (FIX.2052, FIX.2053) \u00b7 planned: measurement \u00b7 items with n over 1 that place one piece are 0 or named"
 ---
 
 # FIX.1919 — A stated number of benches, shelves or tables draws one when the words do not set them along the walls

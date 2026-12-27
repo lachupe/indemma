@@ -1,22 +1,20 @@
 ---
 id: "FIX.2098"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Status icons: the scroll, and a wound that stays"
+owner: "unassigned"
 verification: {"scenario": "Hints with the shipped slot keys read as decided, by skill_slots_smoke"}
 topic_plan: "self"
 fast_check: "skill_slots_smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/slot-hints-1227@8375167d8e"
-worktree: "dreamy-mclean-8271e7"
-stage_note: "skill_slots, tooltips, bottom_bars, keymap_overlay and architecture smokes pass on the rented machine; tests only"
-assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/slot-hints-1227@8375167d8e", "started": "2026-12-27T15:34:39Z"}
 implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "8375167d8e51", "verdict": "land", "check": ["skill_slots_smoke", "bottom_bars_smoke"], "source": "<storage>/reviews-1227/review-fix-2098.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "211262ed92ea 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "8375167d8e51", "verdict": "land", "check": ["skill_slots_smoke", "bottom_bars_smoke"], "source": "<storage>/reviews-1227/review-fix-2098.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "211262ed92ea 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 8375167d8e51, the work is 211262ed92ea) \u00b7 planned: scenario \u00b7 Hints with the shipped slot keys read as decided, by skill_slots_smoke"
 ---
 
 # FIX.2098 — skill_slots_smoke is red: its hints expect no slot key, F1-F12 are bound

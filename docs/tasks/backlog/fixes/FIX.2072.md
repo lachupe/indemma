@@ -1,24 +1,22 @@
 ---
 id: "FIX.2072"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Communications window can be moved"
+owner: "unassigned"
 requests: ["c9edef4f58e217ce11c712b5841fb491"]
 verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "ticket smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "985fd8b155c6", "verdict": "land", "check": ["comms_window_move_smoke", "window_move_resize_smoke", "room_window_interaction_smoke"], "source": "<storage>/reviews-1227/review-comms-moves-985f.md", "held_by": ["Reviews (Antigravity)"], "answers": "985fd8b155 commits tests/comms_window_move_smoke.gd.uid and tests/tiers.txt entry (both verified on integration/client-fixes-1227 too), re-keeps clamped rect in WindowFrame.moving(), and clamps resize point to bounds_of(panel).end; rented 16/16 and joint 9/9 pass incl. room_window_interaction_smoke", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "92ee9db9-4e55-42f1-beaa-d2be05120150", "Communications window", "Communications window can be moved"]
-stage: "handed-over"
-branch: "feat/comms-see-through-1227b@a293b43d11e63caafdd8ed1d1763863abe4ba4c2"
-worktree: "comms-1227b"
-stage_note: "In feat/comms-see-through-1227b, gate 92 of 92 at a293b43d11."
-assignment: {"session": "92ee9db9-4e55-42f1-beaa-d2be05120150", "name": "Communications window can be moved", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "comms-1227b", "branch": "feat/comms-see-through-1227b@a293b43d11e63caafdd8ed1d1763863abe4ba4c2", "started": "2026-12-27T19:17:51Z"}
+landed: "985fd8b155c6 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "985fd8b155c6", "verdict": "land", "check": ["comms_window_move_smoke", "window_move_resize_smoke", "room_window_interaction_smoke"], "source": "<storage>/reviews-1227/review-comms-moves-985f.md", "held_by": ["Reviews (Antigravity)"], "answers": "985fd8b155 commits tests/comms_window_move_smoke.gd.uid and tests/tiers.txt entry (both verified on integration/client-fixes-1227 too), re-keeps clamped rect in WindowFrame.moving(), and clamps resize point to bounds_of(panel).end; rented 16/16 and joint 9/9 pass incl. room_window_interaction_smoke", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "985fd8b155c6 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 As the acceptance says, by smoke"
 ---
 
 # FIX.2072 — The Communications window cannot be moved

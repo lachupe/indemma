@@ -1,24 +1,22 @@
 ---
 id: "FEAT.810"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "Compact smiley picker for the command prompt"
+owner: "unassigned"
 verification: {"test": "tests/emote_picker_smoke.gd: pick inserts at the caret, search and Space select, received *smile* shows as an icon"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/emote_picker_smoke.gd"
 deep_check: "One independent review; no picture stored in the request"
-review: {"reviewer": "indemma-reviewer-agent", "model": "claude", "day": "2026-12-27", "sha": "be896f288a95", "verdict": "land", "check": ["emote_picker_smoke"], "source": "reviewer agent's final report to the builder session, 2026-12-27", "topic": {}, "recorded_by": "fd3ddaba-3872-4586-8267-97afea3b5bf8"}
 implementers: ["Compact smiley picker for the command prompt", "Emote picker", "fd3ddaba-3872-4586-8267-97afea3b5bf8"]
-stage: "handed-over"
-branch: "claude/feat-emote-picker@c1fac3edb0"
-worktree: "stoic-burnell-cec3d8"
-stage_note: "merge asked of Live session bugs for integration/client-fixes-1227; 16/16 smokes on the rented machine"
-assignment: {"session": "fd3ddaba-3872-4586-8267-97afea3b5bf8", "name": "Compact smiley picker for the command prompt", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "stoic-burnell-cec3d8", "branch": "claude/feat-emote-picker@c1fac3edb0", "started": "2026-12-27T14:24:20Z"}
+landed: "051048a1984f 2026-12-27"
+review: {"reviewer": "indemma-reviewer-agent", "model": "claude", "day": "2026-12-27", "sha": "be896f288a95", "verdict": "land", "check": ["emote_picker_smoke"], "source": "reviewer agent's final report to the builder session, 2026-12-27", "topic": {}, "recorded_by": "fd3ddaba-3872-4586-8267-97afea3b5bf8", "landed": "051048a1984f 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged be896f288a95)"
 ---
 
 # FEAT.810 — Emote and smiley picker on the command line; received emotes shown as icons

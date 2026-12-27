@@ -1,23 +1,22 @@
 ---
 id: "FEAT.825"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "Campfire and butchering shown"
+owner: "unassigned"
 requests: ["2cd72c1a9c84a39a32df521836ecfcd8"]
 verification: {"scenario": "A butcher is shown at work from start to finish or interruption"}
 topic_plan: "self"
 fast_check: "butcher smoke"
 deep_check: "quick gate landing"
-stage: "in-progress"
-branch: "feat/butcher-clock-1227"
-worktree: "mume3d-butcher-clock"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Campfire and butchering shown", "machine": "archalpha", "worktree": "mume3d-butcher-clock", "branch": "feat/butcher-clock-1227", "started": "2026-12-27T12:26:12Z"}
 implementers: ["Campfire and butchering shown", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "760e16cc9c", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "own live butchering not observed in play; 3 pre-existing orc fight-back failures in skill_acts_smoke match origin/main; no visual capture", "source": "<storage>/reviews-1227/review-butcher-clock.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "25e3e9a650b6 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "760e16cc9c", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "own live butchering not observed in play; 3 pre-existing orc fight-back failures in skill_acts_smoke match origin/main; no visual capture", "source": "<storage>/reviews-1227/review-butcher-clock.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "25e3e9a650b6 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: own live butchering not observed in play; 3 pre-existing orc fight-back failures in skill_acts_smoke match origin/main; no visual capture; a review of what landed (it judged 760e16cc9c, the work is 25e3e9a650b6); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A butcher is shown at work from start to finish or interruption"
 ---
 
 # FEAT.825 — Butchering is shown: the one who butchers works on the corpse

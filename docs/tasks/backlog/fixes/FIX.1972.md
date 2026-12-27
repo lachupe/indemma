@@ -1,25 +1,23 @@
 ---
 id: "FIX.1972"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1555"]
-owner: "Person menu: nod, follow, friend marks, Thurn"
+owner: "unassigned"
 request_id: "66f29501bb35287f47f46bab54163654"
 requested_at: "2026-12-26T22:08:51Z"
 verification: {"test": "smoke test"}
 topic_plan: "self"
 fast_check: "rented smoke tests"
 deep_check: "review and landing gate"
-stage: "handed-over"
-branch: "claude/feat-people-menu-1545-1547-1555-1556-caf994@b664df9a71"
-worktree: "feat-people-menu-1545-1547-1555-1556-caf994"
-stage_note: "ready for coordinator"
-assignment: {"session": "64208652-83f0-4452-8229-dd427c229837", "name": "Person menu: nod, follow, friend marks, Thurn", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-people-menu-1545-1547-1555-1556-caf994", "branch": "claude/feat-people-menu-1545-1547-1555-1556-caf994@b664df9a71", "started": "2026-12-26T23:17:02Z"}
 implementers: ["64208652-83f0-4452-8229-dd427c229837", "Person menu: nod, follow, friend marks, Thurn", "people-menu"]
-review: {"reviewer": "Opus subagent reviewer", "model": "opus", "day": "2026-12-27", "sha": "b664df9a71", "verdict": "land", "check": ["creatures_smoke"], "source": "independent review 2026-12-27 of b664df9a71, report returned to the building session", "topic": {}, "recorded_by": "64208652-83f0-4452-8229-dd427c229837"}
+landed: "b300e671edfb 2026-12-27"
+review: {"reviewer": "Opus subagent reviewer", "model": "opus", "day": "2026-12-27", "sha": "b664df9a71", "verdict": "land", "check": ["creatures_smoke"], "source": "independent review 2026-12-27 of b664df9a71, report returned to the building session", "topic": {}, "recorded_by": "64208652-83f0-4452-8229-dd427c229837", "landed": "b300e671edfb 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (it judged b664df9a71, the work is b300e671edfb); the picture check (the request stores a camera)"
 ---
 
 # FIX.1972 — Thurn is actually a dwarf, not a man

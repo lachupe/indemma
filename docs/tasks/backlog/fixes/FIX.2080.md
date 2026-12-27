@@ -1,21 +1,18 @@
 ---
 id: "FIX.2080"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Group and comms colours"
+owner: "unassigned"
 verification: {"scenario": "A tell, group tell or say names its speaker once in Communications"}
 topic_plan: "self"
 fast_check: "log_hookup_smoke"
 deep_check: "landing gate"
 implementers: ["Group and comms colours", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-stage: "in-progress"
-branch: "fix/group-comms-1227"
-worktree: "mume3d-group-comms"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group and comms colours", "machine": "archalpha", "worktree": "mume3d-group-comms", "branch": "fix/group-comms-1227", "started": "2026-12-27T14:19:59Z"}
+landed: "5294939f9903 2026-12-27"
 ---
 
 # FIX.2080 — Communications says a speaker's name twice: Kwadir: Kwadir tells you

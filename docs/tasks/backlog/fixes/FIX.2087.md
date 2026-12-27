@@ -1,21 +1,20 @@
 ---
 id: "FIX.2087"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Live session bugs"
+owner: "unassigned"
 verification: {"scenario": "skill_acts_smoke passes unchanged: the stabbed orc keeps its place, its back turned, then faces the player"}
 topic_plan: "self"
 fast_check: "skill_acts_smoke"
 deep_check: "combat_smoke, crowd_smoke"
-stage: "in-progress"
-branch: "fix/stab-holds-victim-1227"
-worktree: "mume3d"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/stab-holds-victim-1227", "started": "2026-12-27T13:50:24Z"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b4ec634d63a8", "verdict": "land", "check": ["skill_acts_smoke", "combat_smoke"], "source": "<storage>/reviews-1227/review-stab-2087.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "2422f4c8dbb1 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b4ec634d63a8", "verdict": "land", "check": ["skill_acts_smoke", "combat_smoke"], "source": "<storage>/reviews-1227/review-stab-2087.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "2422f4c8dbb1 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged b4ec634d63a8, the work is 2422f4c8dbb1) \u00b7 planned: scenario \u00b7 skill_acts_smoke passes unchanged: the stabbed orc keeps its place, its back turned, then faces the player"
 ---
 
 # FIX.2087 — A backstabbed orc that fights back leaves its place and turns: skill_acts_smoke is red on main

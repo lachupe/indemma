@@ -1,22 +1,21 @@
 ---
 id: "PERF.268"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Freezes 1227"
+owner: "unassigned"
 verification: {"measurement": "Median session.inspector time per frame, with a client attached and without"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "inspector_smoke, client_port_smoke"
 deep_check: "Frame recorder on the laptop with and without an attached client"
-stage: "in-progress"
-branch: "perf/freezes-1227"
-worktree: "freezes-1227-01db12"
-assignment: {"session": "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab", "name": "Freezes 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "freezes-1227-01db12", "branch": "perf/freezes-1227", "started": "2026-12-27T14:12:57Z"}
 implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "e40d1d42854c", "verdict": "land", "check": ["inspector_smoke", "client_port_smoke"], "remaining": "laptop median session.inspector per frame with an attached idle client (<= 0.5 ms)", "source": "<storage>/reviews-1227/review-perf-freezes.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "d48a95a5dedf 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "e40d1d42854c", "verdict": "land", "check": ["inspector_smoke", "client_port_smoke"], "remaining": "laptop median session.inspector per frame with an attached idle client (<= 0.5 ms)", "source": "<storage>/reviews-1227/review-perf-freezes.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d48a95a5dedf 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: laptop median session.inspector per frame with an attached idle client (<= 0.5 ms); a review of what landed (it judged e40d1d42854c, the work is d48a95a5dedf); the measured number \u00b7 planned: measurement \u00b7 Median session.inspector time per frame, with a client attached and without"
 ---
 
 # PERF.268 — While another client is attached the inspector takes 3 ms of every frame

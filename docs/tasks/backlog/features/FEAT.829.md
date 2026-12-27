@@ -1,21 +1,21 @@
 ---
 id: "FEAT.829"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"
+owner: "unassigned"
 verification: {"test": "tests/keys_capture_smoke.gd: a shipped key is saved at once over the built-in command and marked built-in, the player's own key still asks, Reset brings the built-in command back"}
 topic_plan: "self"
 fast_check: "tests/keys_capture_smoke.gd"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "42300f8cfce3", "verdict": "land", "check": ["keys_capture_smoke"], "remaining": "Tell the player the old key is silent after a move; tests for chosen profile, empty command, raw line, character line over a shipped key", "source": "<storage>/log-blank-lines-1227/review-829.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35"}
 implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
-stage: "handed-over"
-branch: "feat/keys-over-builtin-1227"
-worktree: "mume3d-keys-over"
-assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-keys-over", "branch": "feat/keys-over-builtin-1227", "started": "2026-12-27T13:35:10Z"}
+landed: "42300f8cfce3 2026-12-27"
+landed_work: "42300f8cfce3"
+review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "42300f8cfce3", "verdict": "land", "check": ["keys_capture_smoke"], "remaining": "Tell the player the old key is silent after a move; tests for chosen profile, empty command, raw line, character line over a shipped key", "source": "<storage>/log-blank-lines-1227/review-829.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35", "landed": "42300f8cfce3 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Tell the player the old key is silent after a move; tests for chosen profile, empty command, raw line, character line over a shipped key"
 ---
 
 # FEAT.829 — Keys window: your key goes on top of a built-in one at once, and built-in keys are marked

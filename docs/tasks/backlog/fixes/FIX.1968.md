@@ -1,7 +1,7 @@
 ---
 id: "FIX.1968"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -11,7 +11,10 @@ request_id: "d9130612349efa30fb473a16515a59cf"
 requested_at: "2026-12-26T21:42:51Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 implementers: ["log lines side session"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "opus", "day": "2026-12-27", "sha": "6acf2a7343", "verdict": "land", "check": ["indemma-libs:TestLogRules"], "remaining": "land indemma-libs fix/log-wrapped-comm-1968 (b80974a) and rebuild the native library before the game branch", "source": "reviewer's report to the builder session, 2026-12-27: verdicts carry over to this change once config_include_smoke passes, which the landing gate at 6acf2a7343 shows", "topic": {}, "recorded_by": "143f6183-800b-4681-aee6-b333f9882fff"}
+landed: "4da6309c20de 2026-12-27"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "opus", "day": "2026-12-27", "sha": "6acf2a7343", "verdict": "land", "check": ["indemma-libs:TestLogRules"], "remaining": "land indemma-libs fix/log-wrapped-comm-1968 (b80974a) and rebuild the native library before the game branch", "source": "reviewer's report to the builder session, 2026-12-27: verdicts carry over to this change once config_include_smoke passes, which the landing gate at 6acf2a7343 shows", "topic": {}, "recorded_by": "143f6183-800b-4681-aee6-b333f9882fff", "landed": "4da6309c20de 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: land indemma-libs fix/log-wrapped-comm-1968 (b80974a) and rebuild the native library before the game branch; a review of what landed (it judged 6acf2a7343, the work is 4da6309c20de); the picture check (the request stores a camera)"
 ---
 
 # FIX.1968 — output of gandalfs says is broken in several lines in log

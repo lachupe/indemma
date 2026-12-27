@@ -1,24 +1,22 @@
 ---
 id: "FIX.2075"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Status icons: the scroll, and a wound that stays"
+owner: "unassigned"
 requests: ["2b5651b9ca065a59b5e5ede1add715b7"]
 verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "ticket smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/status-icons-1227@33ab6f5002"
-worktree: "dreamy-mclean-8271e7"
-stage_note: "Holds integration/client-fixes-1227 @ 9362b6564f. 12 of 14 touched smokes pass; hud_palette_smoke (FIX.2089) and one check of effects_strip_smoke (FIX.2090) fail the same way on main 049c22b380. Needs indemma-libs fix/no-wounds-to-bind-1227 @ 7f1b952b1d"
-assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/status-icons-1227@33ab6f5002", "started": "2026-12-27T14:28:43Z"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "33ab6f500296", "verdict": "land", "check": ["effects_strip_smoke", "effect_bubbles_smoke", "bottom_bars_smoke"], "remaining": "no MUME end line is known for unable to quit (ends at next stat); pre-existing main failures on effects_strip_smoke (512 vs 516 width, FIX.2090) and hud_palette_smoke (FIX.2089)", "source": "<storage>/reviews-1227/review-status-icons.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "7b4105df2f20 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "33ab6f500296", "verdict": "land", "check": ["effects_strip_smoke", "effect_bubbles_smoke", "bottom_bars_smoke"], "remaining": "no MUME end line is known for unable to quit (ends at next stat); pre-existing main failures on effects_strip_smoke (512 vs 516 width, FIX.2090) and hud_palette_smoke (FIX.2089)", "source": "<storage>/reviews-1227/review-status-icons.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "7b4105df2f20 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: no MUME end line is known for unable to quit (ends at next stat); pre-existing main failures on effects_strip_smoke (512 vs 516 width, FIX.2090) and hud_palette_smoke (FIX.2089); a review of what landed (it judged 33ab6f500296, the work is 7b4105df2f20); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 As the acceptance says, by smoke"
 ---
 
 # FIX.2075 — The scroll icon beside the own status says nothing about what it is

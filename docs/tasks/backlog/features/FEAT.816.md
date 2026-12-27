@@ -1,22 +1,20 @@
 ---
 id: "FEAT.816"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
+owner: "unassigned"
 verification: {"scenario": "One eligible read updates stale visible values and fresh answers suppress duplicates"}
 topic_plan: "self"
 fast_check: "Use a fake clock and command trace for open, reopen, gear, posture, affects and manual replies"
 deep_check: "Replay combat, paging, reconnect and shared inventory and trade traffic through the quiet queue"
-review: {"reviewer": "second816", "model": "Codex high", "day": "2026-12-27", "sha": "cdbb56c7fe61", "verdict": "land", "check": ["character_sheet_smoke", "char_sheet_info_smoke", "test_auto_gate_contract.py"], "source": "<storage>/review816/second.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "FEAT.816 character"]
-stage: "handed-over"
-branch: "fix/vitals-joint-1227@e00f9851a7991ba353559db9fd1289f25e414e2f"
-worktree: "mume3d-816"
-stage_note: "Supersedes earlier branch, reviewed on 92969b2190 and included in release candidate 09e4f29068. Request 2bbeb3b5cba5. Focused checks green. Final gate 98/100 and Python 32/33, protocol_smoke, warm_kinds_smoke and test_project_audit are outside the delta, reported to coordinator for joint resolution."
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-816", "branch": "fix/vitals-joint-1227@e00f9851a7991ba353559db9fd1289f25e414e2f", "started": "2026-12-27T18:08:11Z"}
+landed: "461ae28dc933 2026-12-27"
+review: {"reviewer": "second816", "model": "Codex high", "day": "2026-12-27", "sha": "cdbb56c7fe61", "verdict": "land", "check": ["character_sheet_smoke", "char_sheet_info_smoke", "test_auto_gate_contract.py"], "source": "<storage>/review816/second.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "461ae28dc933 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged cdbb56c7fe61, the work is 461ae28dc933) \u00b7 planned: scenario \u00b7 One eligible read updates stale visible values and fresh answers suppress duplicates"
 ---
 
 # FEAT.816 — Refresh stale character figures after changes without repeating fresh reads

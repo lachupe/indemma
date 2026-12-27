@@ -1,23 +1,22 @@
 ---
 id: "FEAT.823"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "Who and where list"
+owner: "unassigned"
 requests: ["1780b231a8dc6b1b7a708b9ff494f67b"]
 verification: {"scenario": "A click on a named player offers Whois and the answer shows in the info window"}
 topic_plan: "self"
 fast_check: "thing_card_smoke, info_window_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "feat/who-where-tell-1227"
-worktree: "mume3d-who-where"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Who and where list", "machine": "archalpha", "worktree": "mume3d-who-where", "branch": "feat/who-where-tell-1227", "started": "2026-12-27T12:41:49Z"}
 implementers: ["Who and where list", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b58683bd5f", "verdict": "land", "check": ["thing_card_smoke", "info_window_smoke"], "source": "<storage>/reviews-1227/review-who-where-tell.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "bcf59d911493 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b58683bd5f", "verdict": "land", "check": ["thing_card_smoke", "info_window_smoke"], "source": "<storage>/reviews-1227/review-who-where-tell.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "bcf59d911493 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (it judged b58683bd5f, the work is bcf59d911493); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A click on a named player offers Whois and the answer shows in the info window"
 ---
 
 # FEAT.823 — Click on a person: Whois, beside Follow, Group and Tell

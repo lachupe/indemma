@@ -1,22 +1,21 @@
 ---
 id: "FEAT.822"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"
+owner: "unassigned"
 verification: {"test": "last_teller_smoke: who, where and channel names offered, tells first then recency, Tab picks"}
 topic_plan: "self"
 fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/window_front_smoke.gd"
-review: {"reviewer": "reviewer-1227", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "73c4e748f0ce", "verdict": "land", "check": ["last_teller_smoke", "client_bindings_smoke"], "source": "<storage>/log-blank-lines-1227/review-tell-names.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35"}
 implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
-stage: "handed-over"
-branch: "feat/tell-names-1227"
-worktree: "mume3d-tell-names"
-assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-tell-names", "branch": "feat/tell-names-1227", "started": "2026-12-27T12:06:47Z"}
+landed: "56285f8c7db9 2026-12-27"
+review: {"reviewer": "reviewer-1227", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "73c4e748f0ce", "verdict": "land", "check": ["last_teller_smoke", "client_bindings_smoke"], "source": "<storage>/log-blank-lines-1227/review-tell-names.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35", "landed": "56285f8c7db9 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 73c4e748f0ce)"
 ---
 
 # FEAT.822 — Tell prompt: names from who, where and everywhere heard; Tab picks too

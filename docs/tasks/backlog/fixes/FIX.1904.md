@@ -1,22 +1,20 @@
 ---
 id: "FIX.1904"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "AGY mapedits+fixes"
+owner: "unassigned"
 verification: {"scenario": "Starting through run.sh or the launcher while pipelines.*.cache is newer than 60 s and shorter than its header waits up to 30 s until complete before starting Godot"}
 topic_plan: "self"
 fast_check: "pipeline cache startup wait unit test"
 deep_check: "landing gate"
-review: {"reviewer": "393c27ee-40f9-4693-a267-8b09d4b3f46f", "model": "inherit", "day": "2026-12-27", "sha": "39bb347a3a", "verdict": "land", "check": ["test_pipeline_cache_check.py", "test_launcher_export.py", "launcher_run_smoke"], "source": "FIX.1904 independent review subagent 393c27ee-40f9-4693-a267-8b09d4b3f46f (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
 implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-stage: "handed-over"
-branch: "fix/1904-cache-startup-wait-1227@39bb347a3a"
-worktree: "mume3d-fix-1904"
-stage_note: "Smokes and landing gate passed; run.sh wakes 8f/8g/8t once"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1904", "branch": "fix/1904-cache-startup-wait-1227@39bb347a3a", "started": "2026-12-27T09:26:07Z"}
+landed: "39bb347a3a7e 2026-12-27"
+landed_work: "39bb347a3a7e"
+review: {"reviewer": "393c27ee-40f9-4693-a267-8b09d4b3f46f", "model": "inherit", "day": "2026-12-27", "sha": "39bb347a3a", "verdict": "land", "check": ["test_pipeline_cache_check.py", "test_launcher_export.py", "launcher_run_smoke"], "source": "FIX.1904 independent review subagent 393c27ee-40f9-4693-a267-8b09d4b3f46f (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "landed": "39bb347a3a7e 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.1904 — A second start while the old game still writes the pipeline cache can begin with an empty cache

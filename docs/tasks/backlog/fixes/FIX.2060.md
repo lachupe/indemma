@@ -1,23 +1,22 @@
 ---
 id: "FIX.2060"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Group and comms colours"
+owner: "unassigned"
 requests: ["863c7b25194d179738760dade5428d5b"]
 verification: {"scenario": "The group card shows no gtell word"}
 topic_plan: "self"
 fast_check: "group and comms smokes"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/group-comms-1227"
-worktree: "mume3d-group-comms"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group and comms colours", "machine": "archalpha", "worktree": "mume3d-group-comms", "branch": "fix/group-comms-1227", "started": "2026-12-27T12:42:25Z"}
 implementers: ["Group and comms colours", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b8e0dd219b3d", "verdict": "land", "check": ["group_asks_smoke"], "source": "<storage>/reviews-1227/review-group-comms.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "3186be9ba90d 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b8e0dd219b3d", "verdict": "land", "check": ["group_asks_smoke"], "source": "<storage>/reviews-1227/review-group-comms.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "3186be9ba90d 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (it judged b8e0dd219b3d, the work is 3186be9ba90d); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The group card shows no gtell word"
 ---
 
 # FIX.2060 — Remove the gtell words from under a group member's card

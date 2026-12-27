@@ -1,24 +1,23 @@
 ---
 id: "FIX.1966"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1543"]
-owner: "Get all, chest place, Halls of Mandos name"
+owner: "unassigned"
 request_id: "ffd8dfdea0ce1dde1eac91bcb884b663"
 requested_at: "2026-12-26T21:40:19Z"
 verification: {"scenario": "The On the ground list names all a get all takes"}
 topic_plan: "self"
 fast_check: "loot_dialog_smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "claude/fix-loot-rooms-1543-1548-1554-106ac8"
-worktree: "fix-loot-rooms-1543-1548-1554-106ac8"
-assignment: {"session": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "name": "Get all, chest place, Halls of Mandos name", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-loot-rooms-1543-1548-1554-106ac8", "branch": "claude/fix-loot-rooms-1543-1548-1554-106ac8", "started": "2026-12-26T23:31:36Z"}
 implementers: ["Get all, chest place, Halls of Mandos name", "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "local_loot", "loot and room data"]
-review: {"reviewer": "indemma-reviewer (fresh subagent)", "model": "opus", "day": "2026-12-27", "sha": "632b390be843", "verdict": "land", "check": ["loot_dialog_smoke"], "source": "review of the merge of main c7a5ea6b09, 12-27", "topic": {}, "recorded_by": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0"}
+landed: "4d0372c54d7f 2026-12-27"
+review: {"reviewer": "indemma-reviewer (fresh subagent)", "model": "opus", "day": "2026-12-27", "sha": "632b390be843", "verdict": "land", "check": ["loot_dialog_smoke"], "source": "review of the merge of main c7a5ea6b09, 12-27", "topic": {}, "recorded_by": "f2703e80-d10d-4b01-b61e-cb81c4bd91d0", "landed": "4d0372c54d7f 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (it judged 632b390be843, the work is 4d0372c54d7f); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The On the ground list names all a get all takes"
 ---
 
 # FIX.1966 — clicked get all, while seeing just lantern, looted map too

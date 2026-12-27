@@ -1,22 +1,20 @@
 ---
 id: "PERF.262"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
+owner: "unassigned"
 verification: {"measurement": "Read each file once per pass without changing valid cache keys."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Count reads and compare saved hashes"
 deep_check: "shader_warmup_smoke with partial reuse and missing files"
-review: {"reviewer": "Claude Opus 5.6 f21a9b06 and 13095996 (test delta)", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "73460477fd", "verdict": "land", "check": ["shader_warmup_smoke", "test_shader_materials.py"], "measured": "564 to 137 reads, 17.224 to 12.385 ms median, all 76 entries and aggregate unchanged.", "source": "storage/perf/sky-reuse-1227/review-exit.md carries 25ec32cbba to this tip. storage/perf/sky-reuse-1227/delta.md lifts previous hold. storage/perf/sky-reuse-1227/scan.log and tests/", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
-stage: "handed-over"
-branch: "perf/sky-reuse-1227@73460477fd"
-worktree: "mume3d-sky-reuse-1227"
-stage_note: "Official PLEASE LAND request 6bebfc013c36 from Shaders, 7/7 gate, 23 Python modules, all three drawn renderer checks, simulated save shutdown clean isolated and shared. No holds. See storage/perf/sky-reuse-1227/results.md."
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-sky-reuse-1227", "branch": "perf/sky-reuse-1227@73460477fd", "started": "2026-12-27T14:18:08Z"}
+landed: "25ec32cbbacf 2026-12-27"
+landed_work: "73460477fd43"
+review: {"reviewer": "Claude Opus 5.6 f21a9b06 and 13095996 (test delta)", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "73460477fd", "verdict": "land", "check": ["shader_warmup_smoke", "test_shader_materials.py"], "measured": "564 to 137 reads, 17.224 to 12.385 ms median, all 76 entries and aggregate unchanged.", "source": "storage/perf/sky-reuse-1227/review-exit.md carries 25ec32cbba to this tip. storage/perf/sky-reuse-1227/delta.md lifts previous hold. storage/perf/sky-reuse-1227/scan.log and tests/", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "landed": "25ec32cbbacf 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # PERF.262 — Read each shader and include once when proving restart cache reuse

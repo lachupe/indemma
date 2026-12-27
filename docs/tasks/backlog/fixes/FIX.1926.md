@@ -1,21 +1,20 @@
 ---
 id: "FIX.1926"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"measurement": "27 of 27 ice rooms take the ice tint, no other cave changes"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
-review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "ec95ec1356", "verdict": "land", "check": ["test_cave_ice_colour.py"], "source": "Claude subagent review; pictures 8608 60219 119239 and the 8607 seam seen by the builder and the lead", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227j@6ede0de0ab977f346f703ebd3682dd7c66cfd1aa"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227j@6ede0de0ab977f346f703ebd3682dd7c66cfd1aa", "started": "2026-12-27T17:48:47Z"}
+landed: "b5a6294f41a3 2026-12-27"
+landed_work: "6ede0de0ab97"
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "ec95ec1356", "verdict": "land", "check": ["test_cave_ice_colour.py"], "source": "Claude subagent review; pictures 8608 60219 119239 and the 8607 seam seen by the builder and the lead", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623", "landed": "b5a6294f41a3 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.1926 — Ice caves are drawn as brown rock (8608 Icy Cave)

@@ -1,22 +1,21 @@
 ---
 id: "PERF.267"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Freezes 1227"
+owner: "unassigned"
 verification: {"measurement": "Longest frame while story 3600 and story 420 are answered on a full record"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "inspector_smoke"
 deep_check: "Ask story 3600 of a game with half an hour of record and read the long-frame log"
-stage: "in-progress"
-branch: "perf/freezes-1227"
-worktree: "freezes-1227-01db12"
-assignment: {"session": "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab", "name": "Freezes 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "freezes-1227-01db12", "branch": "perf/freezes-1227", "started": "2026-12-27T14:12:45Z"}
 implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "751323c1e8fa", "verdict": "land", "check": ["inspector_smoke", "client_inspect_smoke"], "remaining": "longest frame on the laptop for story 3600 on half an hour of record", "source": "<storage>/reviews-1227/review-perf-freezes.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "0cac51e66578 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "751323c1e8fa", "verdict": "land", "check": ["inspector_smoke", "client_inspect_smoke"], "remaining": "longest frame on the laptop for story 3600 on half an hour of record", "source": "<storage>/reviews-1227/review-perf-freezes.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "0cac51e66578 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: longest frame on the laptop for story 3600 on half an hour of record; a review of what landed (it judged 751323c1e8fa, the work is 0cac51e66578); the measured number \u00b7 planned: measurement \u00b7 Longest frame while story 3600 and story 420 are answered on a full record"
 ---
 
 # PERF.267 — An attached session's story request freezes the game for 5 to 6 seconds and then answers that it is too large

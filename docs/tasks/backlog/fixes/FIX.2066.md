@@ -1,23 +1,22 @@
 ---
 id: "FIX.2066"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Group card, moves, assist"
+owner: "unassigned"
 requests: ["75d0677a9447930c73b9113955fe8018"]
 verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "group card smokes"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/group-card-1227"
-worktree: "mume3d-group-card"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group card, moves, assist", "machine": "archalpha", "worktree": "mume3d-group-card", "branch": "fix/group-card-1227", "started": "2026-12-27T13:18:30Z"}
 implementers: ["Group card, moves, assist", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "1c007a485297", "verdict": "land", "check": ["unit_frame_smoke", "architecture_smoke"], "remaining": "Re-confirm unit_frame_smoke and architecture_smoke on the joint branch run including 8a725108a6 / 1c007a4852", "source": "<storage>/reviews-1227/review-console-merge-1227.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "bfc4e1c62817 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "1c007a485297", "verdict": "land", "check": ["unit_frame_smoke", "architecture_smoke"], "remaining": "Re-confirm unit_frame_smoke and architecture_smoke on the joint branch run including 8a725108a6 / 1c007a4852", "source": "<storage>/reviews-1227/review-console-merge-1227.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "bfc4e1c62817 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Re-confirm unit_frame_smoke and architecture_smoke on the joint branch run including 8a725108a6 / 1c007a4852; a review of what landed (it judged 1c007a485297, the work is bfc4e1c62817); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 As the acceptance says, by smoke"
 ---
 
 # FIX.2066 — Moves do not update: your own bar and the group member's card

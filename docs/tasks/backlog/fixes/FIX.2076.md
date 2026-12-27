@@ -1,23 +1,22 @@
 ---
 id: "FIX.2076"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Transcript"
+owner: "unassigned"
 requests: ["044574c4e01c73f95d9e72c790b62563"]
 verification: {"scenario": "A sent tell stands once in the Transcript"}
 topic_plan: "self"
 fast_check: "tell echo smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/transcript-1227"
-worktree: "mume3d"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Transcript", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/transcript-1227", "started": "2026-12-27T12:45:53Z"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Sent tells once", "Transcript", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "c148b1890e", "verdict": "land", "check": ["tell_echo_smoke"], "source": "<storage>/reviews-1227/review-transcript.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "d84161c8ee35 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "c148b1890e", "verdict": "land", "check": ["tell_echo_smoke"], "source": "<storage>/reviews-1227/review-transcript.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "d84161c8ee35 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (it judged c148b1890e, the work is d84161c8ee35); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A sent tell stands once in the Transcript"
 ---
 
 # FIX.2076 — A tell you send stands twice: the typed line and `You tell ...`

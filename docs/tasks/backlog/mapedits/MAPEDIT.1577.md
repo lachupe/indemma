@@ -1,25 +1,23 @@
 ---
 id: "MAPEDIT.1577"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Status icons: the scroll, and a wound that stays"
+owner: "unassigned"
 request_id: "fe4fdddb5c65043a5f6ff9ecaa7a91bb"
 requested_at: "2026-12-27T12:32:31Z"
 verification: {"visual": "A wound the game no longer has leaves the trouble column at once; smoke tests/effects_strip_smoke.gd"}
 topic_plan: "self"
 fast_check: "tests/effects_strip_smoke.gd"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/status-icons-1227@33ab6f5002"
-worktree: "dreamy-mclean-8271e7"
-stage_note: "Holds integration/client-fixes-1227 @ 9362b6564f. 12 of 14 touched smokes pass; hud_palette_smoke (FIX.2089) and one check of effects_strip_smoke (FIX.2090) fail the same way on main 049c22b380. Needs indemma-libs fix/no-wounds-to-bind-1227 @ 7f1b952b1d"
-assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/status-icons-1227@33ab6f5002", "started": "2026-12-27T14:29:13Z"}
 implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:7f1b952b1d68", "verdict": "land", "check": ["indemma-libs:TestCombatLines", "indemma-libs:TestFrontend"], "remaining": "core/MMapper rebuild and pin bump; visual acceptance / picture check; bound wounds remain until next stat", "source": "<storage>/reviews-1227/review-status-icons.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "6b2fc8e0a017 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:7f1b952b1d68", "verdict": "land", "check": ["indemma-libs:TestCombatLines", "indemma-libs:TestFrontend"], "remaining": "core/MMapper rebuild and pin bump; visual acceptance / picture check; bound wounds remain until next stat", "source": "<storage>/reviews-1227/review-status-icons.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "6b2fc8e0a017 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: core/MMapper rebuild and pin bump; visual acceptance / picture check; bound wounds remain until next stat; a review of what landed (it judged indemma-libs:7f1b952b1d68, the work is 6b2fc8e0a017); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1577 — wound is gone already but icon remains

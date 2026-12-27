@@ -1,22 +1,20 @@
 ---
 id: "FIX.1899"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "AGY mapedits+fixes"
+owner: "unassigned"
 verification: {"scenario": "No player-race titled characters (Name the Elf/Dwarf/Orc/etc.) pass tools/room_mobs.gd filtering or remain in data/mobs/room_mobs.json while genuine titled mobs (e.g. X the shaman) stay"}
 topic_plan: "self"
 fast_check: "room_mobs player filter test"
 deep_check: "landing gate"
-review: {"reviewer": "4eca4b9e-2797-43e1-9acc-ee253d001209", "model": "inherit", "day": "2026-12-27", "sha": "dd41388e3f", "verdict": "land", "check": ["room_mobs_smoke"], "source": "FIX.1899 independent re-review subagent 4eca4b9e-2797-43e1-9acc-ee253d001209 (2026-12-27)", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-stage: "handed-over"
-branch: "fix/1899-room-mobs-players-1227@dd41388e3f"
-worktree: "mume3d-fix-1899"
-stage_note: "Rebuilt room_mobs.json, smokes and landing gate passed"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1899", "branch": "fix/1899-room-mobs-players-1227@dd41388e3f", "started": "2026-12-27T09:28:47Z"}
+landed: "dd41388e3f09 2026-12-27"
+landed_work: "dd41388e3f09"
+review: {"reviewer": "4eca4b9e-2797-43e1-9acc-ee253d001209", "model": "inherit", "day": "2026-12-27", "sha": "dd41388e3f", "verdict": "land", "check": ["room_mobs_smoke"], "source": "FIX.1899 independent re-review subagent 4eca4b9e-2797-43e1-9acc-ee253d001209 (2026-12-27)", "topic": {}, "recorded_by": "unregistered", "landed": "dd41388e3f09 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.1899 — The room mob list holds player characters from saved room contents (about 80 names, 130 rooms)

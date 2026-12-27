@@ -1,22 +1,20 @@
 ---
 id: "FIX.2106"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Releases on GitHub and IPv4 fallback"
+owner: "unassigned"
 verification: {"test": "https_dialer_smoke passes: a silent first address is passed over and TLS holds by address"}
 topic_plan: "self"
 fast_check: "https_dialer_smoke, test_https_clients.py"
 deep_check: "launcher_install_smoke, launcher_http_smoke, finds_share_smoke"
-review: {"reviewer": "Opus review agent", "model": "opus", "day": "2026-12-27", "sha": "0740d6421f57", "verdict": "land", "check": ["https_dialer_smoke"], "source": "2026-12-27: merge with main e741f3eda2 checked, land", "topic": {}, "recorded_by": "acf3796b-e228-469c-b4e6-78fcaff99d1f"}
 implementers: ["IPv4 fallback", "IPv4 fallback session", "Releases on GitHub and IPv4 fallback", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
-stage: "handed-over"
-branch: "fix/2106-ipv4-fallback@0740d6421f"
-worktree: "mume3d-fix2106"
-stage_note: "merged with main; land first"
-assignment: {"session": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "name": "Releases on GitHub and IPv4 fallback", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fix2106", "branch": "fix/2106-ipv4-fallback@0740d6421f", "started": "2026-12-27T18:02:23Z"}
+landed: "8f7a3082da47 2026-12-27"
+landed_work: "0740d6421f57"
+review: {"reviewer": "Opus review agent", "model": "opus", "day": "2026-12-27", "sha": "0740d6421f57", "verdict": "land", "check": ["https_dialer_smoke"], "source": "2026-12-27: merge with main e741f3eda2 checked, land", "topic": {}, "recorded_by": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "landed": "8f7a3082da47 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.2106 — Launcher and reports cannot reach Cloudflare when a player's IPv6 is broken: connect over IPv4 too

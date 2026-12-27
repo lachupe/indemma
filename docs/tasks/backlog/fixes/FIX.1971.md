@@ -1,7 +1,7 @@
 ---
 id: "FIX.1971"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -11,7 +11,10 @@ request_id: "82102ab75229491f3fd95cd6ace5d1a5"
 requested_at: "2026-12-26T21:53:11Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 implementers: ["log lines side session"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "opus", "day": "2026-12-27", "sha": "6acf2a7343", "verdict": "land", "check": ["config_include_smoke"], "source": "reviewer's report to the builder session, 2026-12-27: verdicts carry over to this change once config_include_smoke passes, which the landing gate at 6acf2a7343 shows", "topic": {}, "recorded_by": "143f6183-800b-4681-aee6-b333f9882fff"}
+landed: "fd3ba842f62c 2026-12-27"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "opus", "day": "2026-12-27", "sha": "6acf2a7343", "verdict": "land", "check": ["config_include_smoke"], "source": "reviewer's report to the builder session, 2026-12-27: verdicts carry over to this change once config_include_smoke passes, which the landing gate at 6acf2a7343 shows", "topic": {}, "recorded_by": "143f6183-800b-4681-aee6-b333f9882fff", "landed": "fd3ba842f62c 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 6acf2a7343, the work is fd3ba842f62c); the picture check (the request stores a camera)"
 ---
 
 # FIX.1971 — no need to show (spell: bless) and (bless), i.e. twice, show just the latter

@@ -1,22 +1,20 @@
 ---
 id: "PERF.272"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
+owner: "unassigned"
 verification: {"measurement": "All selected trusted samples visible for two draws each"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "Landing gate and measured sample visibility"
-review: {"reviewer": "Claude Opus 5.6 session 4492b088-f378-4e3f-8bd1-b79620a59a45", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "03856c0dde79", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "33 of 33 makeable samples visible for exactly two draw ticks each, one intentional skip, one undrawn tick. 221 checks passed, landing gate 7/7 uncached and 23 Python modules.", "source": "storage/perf/replay-draw-1227/correction.md and storage/rented/results/perf-replay-draw-1227-1227-172115-39971/gate/tests/shared-0.txt.1798391681807793270.log", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
-stage: "handed-over"
-branch: "perf/replay-draw-1227@03856c0dde79f1ec8d2cb1936fc2c79831afad6c"
-worktree: "mume3d-replay-draw-1227"
-stage_note: "Trusted background samples hide after restored draw. Rented landing gate 7/7 uncached, 23 Python modules. 33/33 shown twice. Contains perf/sky-reuse-1227. Verify store on integration checkout during Arch freeze."
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-replay-draw-1227", "branch": "perf/replay-draw-1227@03856c0dde79f1ec8d2cb1936fc2c79831afad6c", "started": "2026-12-27T16:30:53Z"}
+landed: "03856c0dde79 2026-12-27"
+landed_work: "03856c0dde79"
+review: {"reviewer": "Claude Opus 5.6 session 4492b088-f378-4e3f-8bd1-b79620a59a45", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "03856c0dde79", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "33 of 33 makeable samples visible for exactly two draw ticks each, one intentional skip, one undrawn tick. 221 checks passed, landing gate 7/7 uncached and 23 Python modules.", "source": "storage/perf/replay-draw-1227/correction.md and storage/rented/results/perf-replay-draw-1227-1227-172115-39971/gate/tests/shared-0.txt.1798391681807793270.log", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "landed": "03856c0dde79 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # PERF.272 — Stop redrawing completed warm-up geometry during trusted shader replay

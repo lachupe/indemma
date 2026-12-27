@@ -1,22 +1,21 @@
 ---
 id: "PERF.266"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Freezes 1227"
+owner: "unassigned"
 verification: {"measurement": "The save scope's longest main-thread time while finishing a save, before and after, on the same database"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "mobs_smoke"
 deep_check: "Long-frame log of ten minutes of play on the laptop: no save scope over 8 ms"
-stage: "in-progress"
-branch: "perf/freezes-1227"
-worktree: "freezes-1227-01db12"
-assignment: {"session": "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab", "name": "Freezes 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "freezes-1227-01db12", "branch": "perf/freezes-1227", "started": "2026-12-27T14:12:23Z"}
 implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "751323c1e8fa", "verdict": "land", "check": ["mobs_smoke", "play_updates_smoke"], "remaining": "ten minutes of play on the laptop (save scope <= 8 ms)", "source": "<storage>/reviews-1227/review-perf-freezes.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "c4088015f8c0 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "751323c1e8fa", "verdict": "land", "check": ["mobs_smoke", "play_updates_smoke"], "remaining": "ten minutes of play on the laptop (save scope <= 8 ms)", "source": "<storage>/reviews-1227/review-perf-freezes.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "c4088015f8c0 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: ten minutes of play on the laptop (save scope <= 8 ms); a review of what landed (it judged 751323c1e8fa, the work is c4088015f8c0); the measured number \u00b7 planned: measurement \u00b7 The save scope's longest main-thread time while finishing a save, before and after, on the same database"
 ---
 
 # PERF.266 — Saving the mob database holds the game for 70 to 570 ms, some twenty times in 45 minutes of play

@@ -1,22 +1,20 @@
 ---
 id: "FIX.2001"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "AGY mapedits+fixes"
+owner: "unassigned"
 verification: {"scenario": "tests/look_sky_smoke.gd, tests/ceilings_smoke.gd, and tests/ceiling_halls_smoke.gd all pass and real look_sky=underground rooms follow the decided ceiling rule"}
 topic_plan: "self"
 fast_check: "look_sky_smoke, ceilings_smoke, ceiling_halls_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "368fe944-f6bf-4df8-9f85-cb7527a59ae1", "model": "inherit", "day": "2026-12-27", "sha": "44863566b9", "verdict": "land", "check": ["look_sky_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "source": "FIX.2001 independent review subagent 368fe944-f6bf-4df8-9f85-cb7527a59ae1 (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
 implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-stage: "handed-over"
-branch: "fix/2001-look-sky-ceiling-1227@44863566b9"
-worktree: "mume3d-fix-2001"
-stage_note: "Smokes and landing gate passed"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-2001", "branch": "fix/2001-look-sky-ceiling-1227@44863566b9", "started": "2026-12-27T09:12:08Z"}
+landed: "44863566b928 2026-12-27"
+landed_work: "44863566b928"
+review: {"reviewer": "368fe944-f6bf-4df8-9f85-cb7527a59ae1", "model": "inherit", "day": "2026-12-27", "sha": "44863566b9", "verdict": "land", "check": ["look_sky_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "source": "FIX.2001 independent review subagent 368fe944-f6bf-4df8-9f85-cb7527a59ae1 (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "landed": "44863566b928 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.2001 — look_sky_smoke is red on main: a room drawn under rock gets a vault ceiling

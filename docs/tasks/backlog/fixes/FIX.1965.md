@@ -1,25 +1,24 @@
 ---
 id: "FIX.1965"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1549"]
-owner: "Doors: sticking out, flicker, no highlight"
+owner: "unassigned"
 request_id: "4e967e90ba40c29cd2c39f017d401842"
 requested_at: "2026-12-26T21:49:36Z"
 verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "5359d801aba3", "verdict": "land", "check": ["door_both_sides_smoke"], "remaining": "Picture check of the north door at 123242; the rented run of door_both_sides_smoke at this SHA was not finished when judged (reviewed by reading and by a count over the baked edges)", "source": "reviewer subagent's hand-back message to the coordinator, FIX.1965 re-review at 5359d801ab", "topic": {}, "recorded_by": "740882d6-588e-4702-9566-9050322204ac"}
 implementers: ["740882d6-588e-4702-9566-9050322204ac", "Doors: sticking out, flicker, no highlight", "doors session"]
-stage: "handed-over"
-branch: "claude/fix-doors-1539-1542-1549-eb6911@5359d801ab"
-worktree: "modest-hermann-129dbc"
-stage_note: "PLEASE LAND sent; no bake; hover picture at 123242 north not checked"
-assignment: {"session": "740882d6-588e-4702-9566-9050322204ac", "name": "Doors: sticking out, flicker, no highlight", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "claude/fix-doors-1539-1542-1549-eb6911@5359d801ab", "started": "2026-12-27T01:53:40Z"}
+landed: "320992284236 2026-12-27"
+landed_work: "5359d801aba3"
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "5359d801aba3", "verdict": "land", "check": ["door_both_sides_smoke"], "remaining": "Picture check of the north door at 123242; the rented run of door_both_sides_smoke at this SHA was not finished when judged (reviewed by reading and by a count over the baked edges)", "source": "reviewer subagent's hand-back message to the coordinator, FIX.1965 re-review at 5359d801ab", "topic": {}, "recorded_by": "740882d6-588e-4702-9566-9050322204ac", "landed": "320992284236 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Picture check of the north door at 123242; the rented run of door_both_sides_smoke at this SHA was not finished when judged (reviewed by reading and by a count over the baked edges); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The reported north door is drawn right in the room"
 ---
 
 # FIX.1965 — the door north is no highlighted

@@ -1,22 +1,20 @@
 ---
 id: "FIX.2016"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "21229, 5862, 98802 looking north: whole trees, no smooth green shape"}
 topic_plan: "self"
 fast_check: "tests/far_levels_smoke.gd"
 deep_check: "tests/far_levels_smoke.gd"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "3830c87361fe", "verdict": "land", "check": ["wood_crowns_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-63.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1227h@6d73d7253d"
-worktree: "mume3d-bf-1787"
-stage_note: "Joint no-bake branch, landing gate PASSED at this commit on the rented machine; handed to the coordinator for 0.5.0."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-nobake-1227h@6d73d7253d", "started": "2026-12-27T19:35:59Z"}
+landed: "5b0bf4c2434e 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "3830c87361fe", "verdict": "land", "check": ["wood_crowns_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-63.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "5b0bf4c2434e 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: none \u00b7 planned: scenario \u00b7 21229, 5862, 98802 looking north: whole trees, no smooth green shape"
 ---
 
 # FIX.2016 — Smooth green blobs float among the trees where a tree's model should be (21229, 5862, 98802)

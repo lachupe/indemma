@@ -1,22 +1,20 @@
 ---
 id: "FIX.2023"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "AGY mapedits+fixes"
+owner: "unassigned"
 verification: {"scenario": "the answer is the same during and after a room's build"}
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "3fdb8e63-59d1-42f3-88c8-ad1111e2c24e", "model": "inherit", "day": "2026-12-27", "sha": "e4891edbd2", "verdict": "land", "check": ["built_room_readers_smoke", "town_hillside_smoke", "play_zone_smoke", "active_area_smoke", "crowd_smoke", "architecture_smoke"], "source": "storage/topics/bugfixing-1224b/2023-review.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-stage: "handed-over"
-branch: "fix/2023-built-room-readers-1227@b64b386b14"
-worktree: "mume3d-fix-2023"
-stage_note: "Smokes and landing gate passed; wakes 8t"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-2023", "branch": "fix/2023-built-room-readers-1227@b64b386b14", "started": "2026-12-27T09:47:29Z"}
+landed: "e4891edbd274 2026-12-27"
+landed_work: "b64b386b14f4"
+review: {"reviewer": "3fdb8e63-59d1-42f3-88c8-ad1111e2c24e", "model": "inherit", "day": "2026-12-27", "sha": "e4891edbd2", "verdict": "land", "check": ["built_room_readers_smoke", "town_hillside_smoke", "play_zone_smoke", "active_area_smoke", "crowd_smoke", "architecture_smoke"], "source": "storage/topics/bugfixing-1224b/2023-review.md", "topic": {}, "recorded_by": "unregistered", "landed": "e4891edbd274 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.2023 — Ten readers of a room's records answer empty in silence once the room is built (people in stalagmites, lost rock colour, flat floor on a slope)

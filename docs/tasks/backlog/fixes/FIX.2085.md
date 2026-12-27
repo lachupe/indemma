@@ -1,22 +1,21 @@
 ---
 id: "FIX.2085"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Window and exit look"
+owner: "unassigned"
 verification: {"live": "Five minutes on another workspace: one stop, no crawl after it, drawing at once on return"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "unseen_window_smoke"
 deep_check: "Leave the game on another workspace for five minutes and count the held frames"
-stage: "in-progress"
-branch: "fix/window-and-exit-1227"
-worktree: "window-exit-1227-574000"
-assignment: {"session": "56caf2f3-55e4-4406-8164-a6a6b5dc681f", "name": "Window and exit look", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "window-exit-1227-574000", "branch": "fix/window-and-exit-1227", "started": "2026-12-27T14:28:37Z"}
 implementers: ["56caf2f3-55e4-4406-8164-a6a6b5dc681f", "Window and exit look"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "89a8ca1a2446", "verdict": "land", "check": ["unseen_window_smoke"], "remaining": "five-minute check on another workspace on a real display", "source": "<storage>/reviews-1227/review-window-and-exit.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "64c7f1508e63 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "89a8ca1a2446", "verdict": "land", "check": ["unseen_window_smoke"], "remaining": "five-minute check on another workspace on a real display", "source": "<storage>/reviews-1227/review-window-and-exit.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "64c7f1508e63 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: five-minute check on another workspace on a real display; a review of what landed (it judged 89a8ca1a2446, the work is 64c7f1508e63) \u00b7 planned: live \u00b7 Five minutes on another workspace: one stop, no crawl after it, drawing at once on return"
 ---
 
 # FIX.2085 — A hidden game window is taken for a seen one after a few seconds, so the game crawls at one frame a second again and again

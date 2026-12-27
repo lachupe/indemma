@@ -1,22 +1,20 @@
 ---
 id: "FIX.2089"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Status icons: the scroll, and a wound that stays"
+owner: "unassigned"
 verification: {"test": "hud_palette_smoke passes with its checks unchanged"}
 topic_plan: "self"
 fast_check: "hud_palette_smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/hud-reds-1227@6b38fdad32"
-worktree: "dreamy-mclean-8271e7"
-stage_note: "hud_palette, effects_strip, tooltips, architecture, bottom_bars and group_frames smokes pass on the rented machine"
-assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/hud-reds-1227@6b38fdad32", "started": "2026-12-27T15:22:53Z"}
 implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "6b8b9fde66d3", "verdict": "land", "check": ["hud_palette_smoke"], "source": "<storage>/reviews-1227/review-hud-reds.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "adadac97d56e 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "6b8b9fde66d3", "verdict": "land", "check": ["hud_palette_smoke"], "source": "<storage>/reviews-1227/review-hud-reds.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "adadac97d56e 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 6b8b9fde66d3, the work is adadac97d56e)"
 ---
 
 # FIX.2089 — The armour name keeps the old palette's colour after a palette switch

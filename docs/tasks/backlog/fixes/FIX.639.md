@@ -1,18 +1,16 @@
 ---
 id: "FIX.639"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Caves check"
-review: {"reviewer": "indemma-reviewer afada5921e99b2b09", "model": "opus", "day": "2026-12-27", "sha": "7cc508573843", "verdict": "land", "check": ["chasm_smoke", "storeys_below_smoke"], "remaining": "from the rim 60190 the lower turns and the lit floor are not seen; the drop there is the separate pit 60840, off to one side", "source": "<storage>/topics/chasm-639/review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
+owner: "unassigned"
 implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
-stage: "handed-over"
-branch: "fix/639-open-shaft-1227@0f1cf05818"
-worktree: "mume3d-fix-639"
-stage_note: "Ready for the coordinator, no bake. The second rock layer no longer covers the open shaft beside the ledges. Stays open: from the rim 60190 the lower turns and the lit floor are not seen; the drop there is the separate pit 60840, off to one side. Also seen, outside this fix: boxy walls at 60819 and a blotchy rock pattern on the shaft walls."
-assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "Caves check", "machine": "archalpha", "worktree": "mume3d-fix-639", "branch": "fix/639-open-shaft-1227@0f1cf05818", "started": "2026-12-27T04:53:52Z"}
+landed: "c0db4a2b9e35 2026-12-27"
+review: {"reviewer": "indemma-reviewer afada5921e99b2b09", "model": "opus", "day": "2026-12-27", "sha": "7cc508573843", "verdict": "land", "check": ["chasm_smoke", "storeys_below_smoke"], "remaining": "from the rim 60190 the lower turns and the lit floor are not seen; the drop there is the separate pit 60840, off to one side", "source": "<storage>/topics/chasm-639/review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "landed": "c0db4a2b9e35 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the answer to its open question; the rest of the work: from the rim 60190 the lower turns and the lit floor are not seen; the drop there is the separate pit 60840, off to one side"
 ---
 
 # FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)

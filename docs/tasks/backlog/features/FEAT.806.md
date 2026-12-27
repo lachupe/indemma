@@ -1,25 +1,23 @@
 ---
 id: "FEAT.806"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1560"]
-owner: "HUD: night dropdown, keymap, look key, room info"
+owner: "unassigned"
 request_id: "9e6e25b17fd037c3183826e141d61bfa"
 requested_at: "2026-12-26T22:36:23Z"
 verification: {"scenario": "F sends look, Space flees, L is free; guide and keymap agree; a player's binding wins"}
 topic_plan: "self"
 fast_check: "tests/last_teller_smoke.gd and tests/test_guide_keys.py"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["test_default_bindings.py", "test_guide_keys.py", "last_teller_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156"}
 implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "HUD: night dropdown, keymap, look key, room info", "hud-keymap"]
-stage: "handed-over"
-branch: "claude/feat-hud-keymap-1540-8b0e1c@88ebff51a0"
-worktree: "feat-hud-keymap-1540-8b0e1c"
-stage_note: "main merged in, replaces 172ea4715d"
-assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "HUD: night dropdown, keymap, look key, room info", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c@88ebff51a0", "started": "2026-12-27T08:25:11Z"}
+landed: "172ea4715d8a 2026-12-27"
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["test_default_bindings.py", "test_guide_keys.py", "last_teller_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156", "landed": "172ea4715d8a 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 F sends look, Space flees, L is free; guide and keymap agree; a player's binding wins"
 ---
 
 # FEAT.806 — We have to move L look to a different button closer to wasd, so F is the only one we can take instea

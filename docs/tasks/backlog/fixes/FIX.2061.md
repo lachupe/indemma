@@ -1,23 +1,22 @@
 ---
 id: "FIX.2061"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Group and comms colours"
+owner: "unassigned"
 requests: ["dedc1693bf6537fa20b70a48ffd4a996"]
 verification: {"scenario": "A group tell has its own colour, own and others'"}
 topic_plan: "self"
 fast_check: "group and comms smokes"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/group-comms-1227"
-worktree: "mume3d-group-comms"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group and comms colours", "machine": "archalpha", "worktree": "mume3d-group-comms", "branch": "fix/group-comms-1227", "started": "2026-12-27T12:42:31Z"}
 implementers: ["Group and comms colours", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b8e0dd219b3d", "verdict": "land", "check": ["important_log_smoke", "log_hookup_smoke"], "source": "<storage>/reviews-1227/review-group-comms.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "94ac2c443fa0 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b8e0dd219b3d", "verdict": "land", "check": ["important_log_smoke", "log_hookup_smoke"], "source": "<storage>/reviews-1227/review-group-comms.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "94ac2c443fa0 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged b8e0dd219b3d, the work is 94ac2c443fa0) \u00b7 planned: scenario \u00b7 A group tell has its own colour, own and others'"
 ---
 
 # FIX.2061 — Communications keeps the lines' colours; your own group tell in the Log has the tell colour

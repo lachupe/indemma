@@ -1,22 +1,20 @@
 ---
 id: "FEAT.835"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Releases on GitHub and IPv4 fallback"
+owner: "unassigned"
 verification: {"test": "test_release_publish.py passes: chunks, signature and manifest reach the GitHub delta release, a broken upload leaves the old pair"}
 topic_plan: "self"
 fast_check: "test_release_publish.py, test_release_delta.py"
 deep_check: "launcher_install_smoke, launcher_run_smoke"
-review: {"reviewer": "Opus review agent", "model": "opus", "day": "2026-12-27", "sha": "3f4ac74da42b", "verdict": "land", "check": ["test_release_publish.py"], "source": "2026-12-27: merge with main checked, land", "topic": {}, "recorded_by": "acf3796b-e228-469c-b4e6-78fcaff99d1f"}
 implementers: ["GitHub releases", "GitHub releases session", "Releases on GitHub and IPv4 fallback", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
-stage: "handed-over"
-branch: "feat/835-github-releases@3f4ac74da4"
-worktree: "mume3d-feat835"
-stage_note: "gate passed 19:40"
-assignment: {"session": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "name": "Releases on GitHub and IPv4 fallback", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat835", "branch": "feat/835-github-releases@3f4ac74da4", "started": "2026-12-27T18:03:06Z"}
+landed: "07e1d1cdc273 2026-12-27"
+landed_work: "3f4ac74da42b"
+review: {"reviewer": "Opus review agent", "model": "opus", "day": "2026-12-27", "sha": "3f4ac74da42b", "verdict": "land", "check": ["test_release_publish.py"], "source": "2026-12-27: merge with main checked, land", "topic": {}, "recorded_by": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "landed": "07e1d1cdc273 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FEAT.835 — Releases and future deltas live fully on GitHub, not on Cloudflare R2

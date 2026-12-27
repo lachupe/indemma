@@ -1,25 +1,24 @@
 ---
 id: "FEAT.804"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1553"]
-owner: "riding and posture"
+owner: "unassigned"
 request_id: "7d9c3d417fa503d72592d4f067c26cda"
 requested_at: "2026-12-26T21:56:25Z"
 verification: {"test": "a click on riding runs dismount"}
 topic_plan: "self"
 fast_check: "tests/posture_controls_smoke.gd"
 deep_check: "none: HUD only"
-review: {"reviewer": "Opus subagent (indemma-reviewer)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4f5011bc0bbc", "verdict": "land", "check": ["posture_controls_smoke"], "source": "subagent report, riding and posture session, 2026-12-27: LAND holds at 4f5011bc0b", "topic": {}, "recorded_by": "bd34376f-9138-4d59-857f-67178cc28fe1"}
 implementers: ["bd34376f-9138-4d59-857f-67178cc28fe1", "riding and posture"]
-stage: "handed-over"
-branch: "claude/feat-riding-posture-1551-1553-94ad54@4f5011bc0b"
-worktree: "feat-riding-posture-1551-1553-94ad54"
-stage_note: "ready for coordinator"
-assignment: {"session": "bd34376f-9138-4d59-857f-67178cc28fe1", "name": "riding and posture", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-riding-posture-1551-1553-94ad54", "branch": "claude/feat-riding-posture-1551-1553-94ad54@4f5011bc0b", "started": "2026-12-26T23:13:44Z"}
+landed: "e3f2c1040653 2026-12-27"
+landed_work: "4f5011bc0bbc"
+review: {"reviewer": "Opus subagent (indemma-reviewer)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4f5011bc0bbc", "verdict": "land", "check": ["posture_controls_smoke"], "source": "subagent report, riding and posture session, 2026-12-27: LAND holds at 4f5011bc0b", "topic": {}, "recorded_by": "bd34376f-9138-4d59-857f-67178cc28fe1", "landed": "e3f2c1040653 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
 ---
 
 # FEAT.804 — clicking on ride should dismount. for example right click dismounts

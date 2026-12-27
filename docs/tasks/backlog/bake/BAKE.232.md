@@ -1,21 +1,20 @@
 ---
 id: "BAKE.232"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "af654083-97a6-5dbc-ba28-41be259894a9"
+owner: "unassigned"
 verification: {"measurement": "seconds of each part of the push; same tree, manifest and record if code changes"}
 topic_plan: "self"
 fast_check: "the Python tests of tools/store_check.py"
 deep_check: "a push of a full world into a local bare repository"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/bake-232-1227@6d4350a67e"
-worktree: "mume3d-bake-232"
-stage_note: "PLEASE LAND, no bake; not while a landing or package runs. The world's upload runs beside the landing's gate. Two outside review rounds, faults fixed and tested through land.sh; the last fix checked by the Bake session. Landing gate PASSED on arch. Not yet tried with the real store: the first landing with a bake is the trial; read there how many seconds it saves."
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "af654083-97a6-5dbc-ba28-41be259894a9", "machine": "archalpha", "worktree": "mume3d-bake-232", "branch": "perf/bake-232-1227@6d4350a67e", "started": "2026-12-27T09:08:04Z"}
+landed: "6d4350a67e1f 2026-12-27"
+landed_work: "6d4350a67e1f"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 seconds of each part of the push; same tree, manifest and record if code changes"
 ---
 
 # BAKE.232 — The store push takes 239 seconds of the bake of 27 December: find which part is work and which is the upload

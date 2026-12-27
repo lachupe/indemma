@@ -1,22 +1,22 @@
 ---
 id: "FIX.2033"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Fix the dark see-through tree at room 1950"
+owner: "unassigned"
 verification: {"visual": "At 1950 from above and in third person the figure reads through the oak and the oak is no dark mass"}
 topic_plan: "self"
 fast_check: "space_model_smoke"
 deep_check: "portal_icons_smoke, warm_kinds_smoke"
-review: {"reviewer": "independent Opus reviewer (fresh context)", "model": "opus", "day": "2026-12-27", "sha": "7119661f6332", "verdict": "land", "check": ["space_model_smoke"], "source": "storage/topics/fix-2033/review-final.md", "topic": {}, "recorded_by": "529e8701-64c8-4a77-bb58-26253e29991f"}
 implementers: ["529e8701-64c8-4a77-bb58-26253e29991f", "Dark tree at 1950", "Fix the dark see-through tree at room 1950"]
-stage: "handed-over"
-branch: "fix/tree-between-camera-and-figure-1227@1a8f0b6579221e71c344a8bca0bedd81515c5f8e"
-worktree: "mume3d-tree-fade-1227"
-assignment: {"session": "529e8701-64c8-4a77-bb58-26253e29991f", "name": "Fix the dark see-through tree at room 1950", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-fade-1227", "branch": "fix/tree-between-camera-and-figure-1227@1a8f0b6579221e71c344a8bca0bedd81515c5f8e", "started": "2026-12-27T10:26:30Z"}
+landed: "1a8f0b657922 2026-12-27"
+landed_work: "1a8f0b657922"
+review: {"reviewer": "independent Opus reviewer (fresh context)", "model": "opus", "day": "2026-12-27", "sha": "7119661f6332", "verdict": "land", "check": ["space_model_smoke"], "source": "storage/topics/fix-2033/review-final.md", "topic": {}, "recorded_by": "529e8701-64c8-4a77-bb58-26253e29991f", "landed": "1a8f0b657922 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 7119661f6332)"
 ---
 
 # FIX.2033 — A big tree between the camera and the character turns into a dark see-through blob (seen at Old East Road 1950)

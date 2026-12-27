@@ -1,25 +1,23 @@
 ---
 id: "FEAT.805"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1559"]
-owner: "HUD: night dropdown, keymap, look key, room info"
+owner: "unassigned"
 request_id: "eb7cf3850554f4cd12c7c5cc8760f0f1"
 requested_at: "2026-12-26T22:23:29Z"
 verification: {"scenario": "Drawn, Missing and Read lines under Exits show only with Room props info on; off by default, kept per character"}
 topic_plan: "self"
 fast_check: "tests/room_notes_smoke.gd"
 deep_check: "Focused smokes on the rented machine and the landing package's full gate"
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["room_notes_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156"}
 implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "HUD: night dropdown, keymap, look key, room info", "hud-keymap"]
-stage: "handed-over"
-branch: "claude/feat-hud-keymap-1540-8b0e1c@88ebff51a0"
-worktree: "feat-hud-keymap-1540-8b0e1c"
-stage_note: "main merged in, replaces 172ea4715d"
-assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "HUD: night dropdown, keymap, look key, room info", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c@88ebff51a0", "started": "2026-12-27T08:25:01Z"}
+landed: "bcd72e96b14e 2026-12-27"
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["room_notes_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156", "landed": "bcd72e96b14e 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Drawn, Missing and Read lines under Exits show only with Room props info on; off by default, kept per character"
 ---
 
 # FEAT.805 — The stuff below exits, print it only if "room props info" is enabled in room info settings above, di

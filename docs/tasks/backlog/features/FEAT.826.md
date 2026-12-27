@@ -1,23 +1,22 @@
 ---
 id: "FEAT.826"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "Clock card"
+owner: "unassigned"
 requests: ["eec032499407429dd674c6ab39065688"]
 verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "ticket smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "feat/map-clock-1227"
-worktree: "mume3d"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Clock card", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "feat/map-clock-1227", "started": "2026-12-27T12:48:33Z"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Clock and places", "Clock card", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "5978a0df9f56", "verdict": "land", "check": ["map_clock_smoke"], "source": "<storage>/reviews-1227/review-map-clock.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "db76000026b1 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "5978a0df9f56", "verdict": "land", "check": ["map_clock_smoke"], "source": "<storage>/reviews-1227/review-map-clock.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "db76000026b1 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (6 commit(s) with changes after the judged 5978a0df9f56); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 As the acceptance says, by smoke"
 ---
 
 # FEAT.826 — The game clock and moon stand beside the minimap, with a card on click: day and night times, months, moon phase

@@ -1,22 +1,20 @@
 ---
 id: "FEAT.817"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
+owner: "unassigned"
 verification: {"scenario": "Only needed reads go out and stale replies cannot validate an item action"}
 topic_plan: "self"
 fast_check: "Count actual writes with inventory, equipment, ground, containers and automatic carried recovery"
 deep_check: "Replay idle, gift, theft, drag burst, busy gate, late reply, trade and reopen with dropped answers"
-review: {"reviewer": "second817", "model": "Codex high", "day": "2026-12-27", "sha": "787d32c46b03", "verdict": "land", "check": ["inventory_smoke", "char_items_smoke"], "source": "<storage>/feat817-second/review.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "01a2b689-195a-7190-9177-35abab5b144c", "FEAT.817 inventory"]
-stage: "handed-over"
-branch: "fix/vitals-joint-1227@e00f9851a7991ba353559db9fd1289f25e414e2f"
-worktree: "mume3d-816"
-stage_note: "Supersedes earlier branch, reviewed on 92969b2190 and included in release candidate 09e4f29068. Request 2bbeb3b5cba5. Focused checks green. Final gate 98/100 and Python 32/33, protocol_smoke, warm_kinds_smoke and test_project_audit are outside the delta, reported to coordinator for joint resolution."
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-816", "branch": "fix/vitals-joint-1227@e00f9851a7991ba353559db9fd1289f25e414e2f", "started": "2026-12-27T18:08:11Z"}
+landed: "461ae28dc933 2026-12-27"
+review: {"reviewer": "second817", "model": "Codex high", "day": "2026-12-27", "sha": "787d32c46b03", "verdict": "land", "check": ["inventory_smoke", "char_items_smoke"], "source": "<storage>/feat817-second/review.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "461ae28dc933 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 787d32c46b03, the work is 461ae28dc933) \u00b7 planned: scenario \u00b7 Only needed reads go out and stale replies cannot validate an item action"
 ---
 
 # FEAT.817 — Coordinate inventory and related dialog reads across idle periods and competing requests

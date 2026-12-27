@@ -1,22 +1,20 @@
 ---
 id: "FIX.2009"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "cliff_face_smoke passes on the landed tree"}
 topic_plan: "self"
 fast_check: "tests/cliff_face_smoke.gd"
 deep_check: "tests/cliff_face_smoke.gd"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "93fff61f1315", "verdict": "land", "check": ["cliff_face_smoke"], "remaining": "the four real faces are FIX.2030", "source": "storage/topics/bugfixing-1224b/review-independent-61.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1227h@6d73d7253d"
-worktree: "mume3d-bf-1782"
-stage_note: "Joint no-bake branch, landing gate PASSED at this commit on the rented machine; handed to the coordinator for 0.5.0."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-nobake-1227h@6d73d7253d", "started": "2026-12-27T19:35:47Z"}
+landed: "72297708a486 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "93fff61f1315", "verdict": "land", "check": ["cliff_face_smoke"], "remaining": "the four real faces are FIX.2030", "source": "storage/topics/bugfixing-1224b/review-independent-61.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "72297708a486 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the four real faces are FIX.2030 \u00b7 planned: scenario \u00b7 cliff_face_smoke passes on the landed tree"
 ---
 
 # FIX.2009 — cliff_face_smoke red on main: two rooms build different cliffs for one shared face
