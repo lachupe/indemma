@@ -7,6 +7,14 @@ checked: 2026-12-26
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
+## Online room entry review, 2026-12-27
+
+The user asked “So what else is eating those 158 ms per step?” and “Send found problems to other agents, fix some most critical parts yourself.”
+This takes priority over further cave work. The separate laptop team keeps PERF.249 (room items, minimap and HUD corners), PERF.222 (tile order) and PERF.232 (neighbours). Online game performance keeps FIX.1942 (crowd layout).
+Performance neighbours is tracing session dispatch, room changes and repeated key lookups.
+Use only the 33 online steps in the 23:09–23:10 UTC window for the 157.75 ms baseline.
+Arch evidence is under storage/topics/runtime-review-1227.
+
 ## Adaptive terrain and walking, 2026-12-27
 
 The user said “Go on with the runtime approach for sparse terrain. Also check how often the perimeter search is called while walking.”
@@ -485,6 +493,8 @@ Wait for the tour and the user's manual test before deciding between static room
 4. **Optional follow-up — `PERF.150` part 2**: lazy-build remaining Tier-1 HUD windows (`InventoryWindow`, `CharacterSheetWindow`, `SkillsWindow`, `LogSettingsDialog`, `LineFateDialog`, `GroupWindow`) if frame 0 / startup RAM still shows them.
 
 ## Topic acceptance
+
+- Runtime fixes preserve displayed controls, rebinding, room contents and change order. Test stale caches after input changes. Distinguish inclusive timers, exclusive CPU work and rendering.
 
 - Spatial changes must preserve ordered geometry for full and edited layouts, keep unknown
   ways hidden and live changes current, and compare retained memory and end-to-end time

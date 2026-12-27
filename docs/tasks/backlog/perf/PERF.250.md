@@ -15,23 +15,19 @@ deep_check: "Compare repeated target bar hint lookups on default bindings and ve
 # PERF.250 — Resolve the target bar aim and flee key once without rebuilding the bindings list
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked on 2026-12-27 for a critical review of repetitive runtime work and fixes.
+InputBindings owns key layout. TargetBar reads the first eligible PLAY aim chord for the flee key or falls back to flee.
+The target bar scope measured 3.89 ms median over 33 online steps, including other work.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Preserve the first PLAY aim key with arguments, ignore releases and non-key entries, and preserve the ordinary flee fallback.
+- Rebinding and removal take effect on the next lookup without rebuilding the complete key list on each refresh.
+- Compare old and new work on identical bindings and verify rendered key text.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Exercise the target bar and binding changes with a focused smoke and count entries calls. Report the scope of any synthetic timing.
 
 ## Decisions and evidence
 
