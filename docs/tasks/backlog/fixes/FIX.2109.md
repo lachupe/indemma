@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Rooms and cause
+
+Found while FIX.2048 was checked (2026-12-27). The roof rule (bake/side_pieces/battlements.py roof_room(), edge_named()) closes a raised room's sides with a rail, kerb or parapet; it has no answer for a raised room whose words give it walls. Candidates by their texts: 17201 The Treehouse (leaf-walls), 17221 Lethorien's Tree House (large windows in the east and west walls), 111024 Tree-top Outpost (windows of this little shack), 111030 A Cosy Flet (warm and dry in the fiercest storms), 17805 A Small Alcove, 22528 Flet of the Bards, 22020 The Great Library, 22021 Hall of Celeborn, 97483 Orodreth's Private Bedroom, 111169 House of Gold and Silver (two walls), 113327, 1809 Before the Watchtower, 111431 and 111432 (webbed tunnels). Full word-match list of 31 in storage/bugfix-1226/2048-findings.md, fortifications and views included. Not established: which of these are roofed or how they look in the game. See FEAT.170, MAPEDIT.206 and MAPEDIT.207 for tree-top outposts already made instances. Wait for FIX.2048 to land; same code.
