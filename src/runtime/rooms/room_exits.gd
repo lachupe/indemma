@@ -450,7 +450,9 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
 static func hidden_hatch(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> bool:
-	if catalogue == null or not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
+	if catalogue == null:
+		return true
+	if not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
 		return false
 	var owner: BakedEdges = BakedEdges.of(catalogue)
 	return owner == null or not owner.described(view.id, direction)

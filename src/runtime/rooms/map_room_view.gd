@@ -83,6 +83,7 @@ var freed_sides: Dictionary[int, Dictionary] = {}
 var _catalogue: MapCatalogue
 var _overlay: MapOverlay
 var _side_records: Dictionary[int, Dictionary] = {}
+var side_standing: Dictionary[String, PackedVector3Array] = {}
 var room_build: RoomBuild
 var room_sink: RoomSink
 var prop_plan: Dictionary = {}
@@ -141,6 +142,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	people_floor = PeopleFloor.of(catalogue, id)
 	roof_walk = RoofWalk.of(catalogue, id)
 	_side_records.clear()
+	side_standing = SidePieces.standing_in(catalogue, id)
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_above(catalogue.layout, id)
 	wall_scale = MapLayout.room_scale(catalogue.layout, id) if catalogue != null and catalogue.room_table.has(id) else 1.0

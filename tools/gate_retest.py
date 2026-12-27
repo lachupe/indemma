@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gate_results  # noqa: E402
 
 WORLD = ("data/world", "data/store.json")
-RERUN_EACH_TIME = {"gdlint", "ruff", "uid", "untracked-uid", "syntax"}
+RERUN_EACH_TIME = {"gdlint", "ruff", "uid", "untracked-uid", "syntax", "home-path"}
 POSTPONED = re.compile(r"([\w@.]+):([A-Z]+\.\d+)")
 NEVER_POSTPONED = "scripts_compile_smoke"
 
