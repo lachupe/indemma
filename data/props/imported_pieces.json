@@ -6654,6 +6654,7 @@
 		},
 		"overhang_rock_ledge": {
 			"path": "res://assets/emaceart/models/EA03_Environment_Rock_Flat_04c.fbx",
+			"pack": "emaceart",
 			"width": 19.63,
 			"depth": 11.51,
 			"height": 6.31,

@@ -46,6 +46,7 @@ func run() -> void:
 		skip("no two catalogue pieces load here")
 		return
 	check_schema(pieces)
+	check_overhang()
 	check_resolver()
 	check_lit_exact()
 	check_lining_fade()
@@ -136,6 +137,15 @@ func check_schema(pieces: Array[String]) -> void:
 	ceiling["drop"] = -0.5
 	check(not OverlaySchema.exact_hand_error(ceiling).is_empty(), "a ceiling line with a negative drop is refused")
 	check(not OverlaySchema.patch_error({"add": [lines[0]]}).is_empty(), "an exact line belongs in `hand`, not `add`")
+
+func check_overhang() -> void:
+	var shared: Mesh = NatureMeshes.mesh("rock_ledge")
+	if shared == null:
+		return
+	var ledge: Mesh = NatureMeshes.mesh("overhang_rock_ledge")
+	check(ledge != null and ledge.get_surface_count() == shared.get_surface_count() and ledge.get_aabb().is_equal_approx(shared.get_aabb()),
+		"the overhanging ledge is the pack's one detailed model, not all its detail levels together")
+	check(ledge != null and (ledge.surface_get_material(0) as StandardMaterial3D).albedo_texture != null, "the overhanging ledge has its rock texture")
 
 func check_resolver() -> void:
 	var half: float = Grid.SIZE / 2.0
