@@ -1,31 +1,8 @@
-"""Battlements (FEAT.322, first slice): the one rule of what a wall walk's or a tower top's closed sides are, read from data, never a room list.
-
-The user, 2026-11-19 (FEAT.322's questions): the inner side of a wall walk gets a knee-high stone kerb; reuse the installed parapets where they
-fit. The user, 2026-12-01 ("ok", to "May FEAT.322's bake step (outer side a waist-high crenellated run, inner side a knee-high kerb) be built now
-with the Last Bridge fort 5633/5634 as the trial?").
-
-  which rooms   a battlement room: its NAME names battlements, a rampart, a parapet, crenellations or a wall walk (NAME), or its words say
-                that you lean on one (LEAN; no other sentence of its words, which as often look up at the wall: "the battlements above you"),
-                it stands a storey or more over its
-                frame's ground (its frame row's storey > 0: a street called Rampart Road is no walk) and it is open to the sky (its frame row's
-                sky, KitFace.outdoors() on the edge, or a face the edge bake left unroofed).
-  which side    a closed side of such a room (no way through it) faces IN where the strip of one cell beyond it holds a room of the same frame,
-                lower down, open to the sky and named as the place's inside (YARD: its courtyard, bailey, ward, the road inside the walls):
-                there a knee-high kerb (KERB), but in a room whose words say you lean on one (LEAN), whose every closed side is
-                the run. Every other closed side faces OUT (the land or the road before the gates, the roofs of the fort's
-                halls, a drop): there a waist-high crenellated run (RUN).
-  the pieces    the run is an installed merlon module laid corner to corner (PIECES, by the face's wall kit and whether it is ruined); the kerb a
-                plain course of the kit's stone (side_kits.parapet()). Never room high: every piece stands at most MOST over the walk's floor.
-
-with_facts() is the one entry: side_kits.decide() and record() read the edge through it, so a battlement face carries `low` (its height, the
-FIX.441 low-side path: no field wall, no post, a way may run beside it) and `battlement` (RUN or KERB), and a battlement face the edge bake gave
-no kit facts (116945 Crumbling Battlement: its sides were open over the drop) gets plain worked-stone facts, in the kit
-of its place where one stands under the open sky (placed_kits()). tests/test_battlements.py holds it.
-"""
 from __future__ import annotations
 
 import re
 
+from bake.edges.kit_face import PARAPET_LOW
 from bake.room_rules import wall_kits
 from bake.shared import grid, vocab
 from bake.side_pieces.ruined_kits import RUINED_KITS
@@ -56,11 +33,23 @@ PIECES = {
 PLAIN_FACTS = {"built": False, "cause": "stone", "face_kit": "numenorean", "family": "worked", "hewn": False, "kit": "numenorean", "look": "",
                "palette": "", "plain": False, "roofed": False, "saturation": -1.0, "tint": [1.0, 1.0, 1.0]}
 RUINED_NAME = re.compile(r"\b(?:crumbling|ruin(?:ed|s)?|decay(?:ing|ed)|broken|fallen|eroded|collapsed)\b", re.I)
+HOLLOW = re.compile(r"\b(?:belly|hollow|trunk|inside|interior)\s+of\s+(?:a|an|the|this)\s+(?:\w+\s+){0,2}tree\b", re.I)
+EDGE_WORDS = (
+    ("palisade", re.compile(r"\bpalisades?\b|\bwooden spikes\b", re.I)),
+    ("run", re.compile(r"\bbattlements?\b|\bcrenel+\w*|\bturretted walls?\b|\bembrasures\b", re.I)),
+    ("iron", re.compile(r"\biron (?:fence|railings?)\b|\brailings? of [\w ]{0,24}(?:iron|steel)\b", re.I)),
+    ("stone_rail", re.compile(r"\bstone (?:railing|balustrade)s?\b|\bbalustrades?\b", re.I)),
+    ("wood_rail", re.compile(r"\b(?:fence|railing)s?\b", re.I)),
+    ("high", re.compile(r"\bwalls?\b[^.]{0,20}\brises?\s+high\s+above\s+(?:you\b|the\s+(?:landing|platform|roof)\b)", re.I)),
+    ("low", re.compile(r"\blow\s+(?:stone\s+)?walls?\b|\bwalls?\b[^.]{0,60}\bfrom floor level\b", re.I)),
+)
+TOWARDS = (r"\b(?:to|on|along|at)\s+the\s+%s(?:ern)?\b(?!\s+(?:wilderness|lands?|road|horizon))|"
+           r"\b%s(?:ern)?\s+(?:side|wall|edge|part|half|palisade|battlements?|parapets?|railings?|fence)\b")
+CRESTS_OF = {"palisade": "palisade", "iron": "rivendell_rail", "stone_rail": "havens_rail", "wood_rail": "wood_rail"}
+WOODEN = re.compile(r"\b(?:planks|boards|wooden\s+(?:platform|floor|roof|part\s+of))\b", re.I)
 
 
 def room_is(world, rid, outdoors=False, facts=None):
-    """Whether room `rid` of `world` is a battlement room (the module's "which rooms"); `outdoors` the edge's KitFace.outdoors() of its face,
-    `facts` its face's kit facts (an unroofed face is open)."""
     room = (world.get("rooms") or {}).get(rid)
     row = (world.get("frame_rows") or {}).get(rid)
     if not room or row is None or len(row) <= SKY or int(row[STOREY]) <= 0 or not (NAME.search(room.get("name") or "") or LEAN.search(room.get("text") or "")):
@@ -126,8 +115,6 @@ def piece_of(kit, ruined):
 
 
 def with_facts(world, e):
-    """Edge `e` as side_kits reads it: each battlement face's kit facts carry `battlement` (RUN or KERB) and `low` (the piece's height over the
-    floor), a battlement face with none gets PLAIN_FACTS. `e` itself where no face is a battlement room's."""
     out, placed = None, world.get("placed") or {}
     for k in ("a", "b"):
         how = side_of(world, e, k)
@@ -144,3 +131,70 @@ def with_facts(world, e):
         out["kit_" + k] = facts
     return out or e
 
+
+def roof_room(world, rid):
+    room = (world.get("rooms") or {}).get(rid)
+    if not room or not room.get("built") or room.get("deathtrap") or HOLLOW.search(room.get("text") or ""):
+        return False
+    row = (world.get("frame_rows") or {}).get(rid)
+    if (row[SKY] if row and len(row) > SKY else room.get("sky")) == "underground":
+        return False
+    return int(room.get("deck") or 0) > 0 or bool(row and len(row) > STOREY and int(row[STOREY]) > 0)
+
+
+def edge_named(text, side):
+    said = []
+    for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").split())):
+        found = next((what for what, rx in EDGE_WORDS if rx.search(sentence)), None)
+        if found:
+            towards = {d for d in SIDES if re.search(TOWARDS % (d, d), sentence, re.I)}
+            said.append((found, towards, sentence))
+    mine = [s for s in said if side in s[1]] or [s for s in said if not s[1]]
+    order = [what for what, _ in EDGE_WORDS]
+    return min(((order.index(what), what, sentence) for what, _, sentence in mine), default=(None, None, ""))[1:]
+
+
+def material(world, rid):
+    for e in sorted(world.get("storey_edges") or (), key=lambda d: d["key"]):
+        for k in ("a", "b"):
+            if e.get(k) == rid and e.get("kit_" + k):
+                return dict(e["kit_" + k])
+    facts = dict(PLAIN_FACTS)
+    facts["kit"] = facts["face_kit"] = (world.get("placed") or {}).get(rid, {}).get(facts["kit"], facts["kit"])
+    return facts
+
+
+def edge_facts(facts, what, sentence, room):
+    facts = {k: v for k, v in facts.items() if k not in ("low", "crest", "battlement")}
+    kit = str(facts.get("face_kit") or facts.get("kit") or "")
+    if (what in ("run", "low") and RUINED_NAME.search(sentence + " " + (room.get("name") or ""))) or (what == "low" and "floor level" in sentence):
+        kit = RUINED_KITS.get(kit, kit)
+        facts["kit"] = facts["face_kit"] = kit
+    if what == "high":
+        return dict(facts, cause="building")
+    if what is None and WOODEN.search(room.get("text") or ""):
+        what = "wood_rail"
+    if what == "run":
+        return dict(facts, battlement=RUN, low=piece_of(kit, False)[1])
+    if what in CRESTS_OF:
+        from bake.side_pieces import side_kits as sk
+        return dict(facts, crest=CRESTS_OF[what], low=sk.CRESTS[CRESTS_OF[what]][1])
+    return dict(facts, low=KERB_LOW if what == "low" else PARAPET_LOW)
+
+
+def roof_edge(world, e):
+    from bake.side_pieces import side_compose as sc
+    from bake.side_pieces import side_open as so
+    from bake.side_plan.side_hand import hand_of
+    faces = sc.faces_of(world, e)
+    if not faces or not so.no_exit(e) or hand_of(world.get("hand_sides"), faces):
+        return None, False
+    if not all(roof_room(world, rid) and so.open_sky(e, rid) for rid, _, _ in faces):
+        return None, False
+    out, named = dict(e), False
+    for rid, room, side in faces:
+        k = so.face_letter(e, rid)
+        what, sentence = edge_named(room.get("text"), side)
+        named = named or what is not None
+        out["kit_" + k] = edge_facts(dict(e.get("kit_" + k) or material(world, rid)), what, sentence, room)
+    return out, named
