@@ -13,10 +13,10 @@ deep_check: "Check one house in three roles, then walk the full-size inn, compar
 landed: "b3c804d0ecc0 2026-12-26"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "01a2b484-7cd8-7d62-942e-dcd483625d8a", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 stage: "handed-over"
-branch: "fix/bree-eight-walls-1227@dc46085844"
-worktree: "mume3d-bree-eight-1227"
-stage_note: "Bree eight-room shared-wall follow-up only, T11 isolated 3 failures to zero. Needs package gate and verification. Two independent reviews cleared. Do not close shared topic."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-bree-eight-1227", "branch": "fix/bree-eight-walls-1227@dc46085844", "started": "2026-12-27T14:20:31Z"}
+branch: "fix/nb3-smuggler-tents-1227@da7efe44d8"
+worktree: "mume3d-nb3-smuggler-tents-1227"
+stage_note: "Release blocker only. 14/14 tests passed on b04d56861e, both reviews cleared. Bree follow-up dc46085844 remains separately queued. Do not close shared topic."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-nb3-smuggler-tents-1227", "branch": "fix/nb3-smuggler-tents-1227@da7efe44d8", "started": "2026-12-27T15:01:58Z"}
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
