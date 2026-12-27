@@ -105,6 +105,7 @@ func receive(package: String, payload: Variant) -> void:
 ## everything derived (the followers' list, the frames, the picks, the danger marks, whom Rescue names, the figures)
 ## is read again from it; the same snapshot again is nothing at all.
 func apply_set(list: Array) -> void:
+	_moves_heard_at.clear()
 	var wanted: Dictionary[int, Dictionary] = {}
 	for item: Variant in list:
 		if not item is Dictionary:
@@ -213,26 +214,25 @@ func apply_update(payload: Dictionary) -> void:
 		return
 	var member: Dictionary = members[id]
 	var before: Dictionary = member.duplicate(true)
-	var changed: PackedStringArray = []
 	for field: Variant in payload:
-		if str(field) == "id":
-			continue
-		if RoomChars.differs(member.get(field), payload[field]):
+		if str(field) != "id" and RoomChars.differs(member.get(field), payload[field]):
 			member[field] = payload[field]
-			changed.append(str(field))
-	_hear_moves(id, payload)
-	if payload.has("mp"):
-		if member.erase(CharVitals.MOVES_OLD):
-			changed.append(CharVitals.MOVES_OLD)
-	elif "mapid" in changed and CharVitals.outdate(member):
-		changed.append(CharVitals.MOVES_OLD)
+	for pool: String in POOLS:
+		CharVitals.reconcile_pool(member, payload, pool)
+	if not member.has("mp"):
+		_moves_heard_at.erase(id)
+	elif payload.has("mp"):
+		_hear_moves(id, payload)
+	elif RoomChars.differs(before.get("mapid"), member.get("mapid")):
+		CharVitals.outdate(member)
+		_moves_heard_at.erase(id)
+	var changed: PackedStringArray = fields_changed(before, member)
 	if changed.is_empty():
 		return
 	members[id] = member
 	if "type" in changed:
 		assign_colours()
 	member_updated.emit(id, member, changed)
-	# Back in the player's room: where they went is said no longer.
 	if "mapid" in changed:
 		var moved: Array[int] = [id]
 		settle_overlays(moved)
@@ -245,6 +245,7 @@ func apply_remove(id: int) -> void:
 		return
 	var member: Dictionary = members[id]
 	members.erase(id)
+	_moves_heard_at.erase(id)
 	assign_colours()
 	member_left.emit(id, member)
 	settle_overlays()

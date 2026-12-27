@@ -18,6 +18,7 @@ extends Node
 ## A request is over, however it ended: the reply as MMapper sent it {id, text, status, reason, lines, paged,
 ## complete}, or one made here for a request that never left or was never answered (`local` true).
 signal ended(reply: Dictionary)
+signal vital_request(id: String, verb: String, marked: bool, automatic: bool)
 
 ## How a request went: not at all, or as a quiet command (now, or waiting its turn).
 enum Way { NONE, QUIET, HELD }
@@ -82,15 +83,18 @@ func listen(link: MumeLink) -> void:
 ## (the command itself where empty): a read writes that line once, when it goes. `by_player`: the player pressed a button
 ## for this very read, so it is the player's command (the gate does not hold it) though its source is named.
 ## Way.HELD: an automatic read of HELD_SOURCES that waits for the gate and goes when it opens.
-func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false, window: Node = null) -> Way:
+func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false,
+		window: Node = null, mark_sheet: Callable = Callable()) -> Way:
 	if text != CommandSink.one_line(text) or not playing or not allowed():
 		return Way.NONE
 	if quiet < 1 or not send_package.is_valid():
 		return Way.NONE
-	var request: Dictionary = {"window": window, "text": text, "on_reply": on_reply, "source": source,
+	if mark_sheet.is_valid() and (quiet < 2 or text != "info" or by_player or source != AutoCommands.SOURCE_CHARACTER_SHEET):
+		return Way.NONE
+	var request: Dictionary = {"mark_sheet": mark_sheet, "window": window, "text": text, "on_reply": on_reply, "source": source,
 		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player}
 	var taken: bool = not bool(request["auto"]) and take_over(request)
-	if waiting_for(text):
+	if waiting_for(text, not mark_sheet.is_valid() and not bool(request["auto"])):
 		return Way.NONE
 	if bool(request["auto"]) and not gate_open():
 		if source in HELD_SOURCES and held.size() < HELD_LIMIT:
@@ -171,8 +175,8 @@ func allowed() -> bool:
 	return not may_send.is_valid() or bool(may_send.call())
 
 ## Whether `text` is out or waiting its turn.
-func waiting_for(text: String) -> bool:
-	if str(out.get("text", "")) == text and not out.is_empty():
+func waiting_for(text: String, plain_only: bool = false) -> bool:
+	if str(out.get("text", "")) == text and not out.is_empty() and not (plain_only and bool(out.get("sheet", false))):
 		return true
 	for one: Dictionary in queue + held:
 		if str(one["text"]) == text:
@@ -185,7 +189,17 @@ func dispatch(request: Dictionary) -> void:
 	var text: String = request["text"]
 	out = {"id": ID_PREFIX + str(_serial), "text": text, "on_reply": request["on_reply"], "at": now(), "request": request}
 	sent_quiet += 1
-	send_package.call(Protocol.MMAPPER_INPUT_QUIET, {"id": out["id"], "text": text})
+	var payload: Dictionary = {"id": out["id"], "text": text}
+	var mark_sheet: Callable = request.get("mark_sheet", Callable())
+	if mark_sheet.is_valid():
+		out["id"] = "sheet-" + Crypto.new().generate_random_bytes(12).hex_encode()
+		payload["id"] = out["id"]
+		payload["sheet"] = true
+		out["sheet"] = true
+		mark_sheet.call()
+	if text in ["info", "stat", "score"]:
+		vital_request.emit(payload["id"], text, mark_sheet.is_valid(), bool(request["auto"]))
+	send_package.call(Protocol.MMAPPER_INPUT_QUIET, payload)
 	var source: String = request.get("source", "")
 	if not source.is_empty() and note.is_valid():
 		note.call(str(request["said"]), source)
@@ -203,13 +217,14 @@ func finish(reply: Dictionary) -> void:
 	var request: Dictionary = out.get("request", {})
 	out = {}
 	_settled_at = now() + SETTLE_SECONDS
-	if str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("auto", false)) \
+	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
+	if not sheet_poll and str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("auto", false)) \
 			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 		held.append(request)
 		if gate != null:
 			gate.stir()
 		return
-	if str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("again", false)):
+	if not sheet_poll and str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("again", false)):
 		request["again"] = false
 		queue.push_front(request)
 		return
