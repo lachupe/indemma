@@ -58,7 +58,7 @@ def seat(pieces, ground):
                  if u[4] < floor - 0.01 and u[0] < x + reach and x - reach < u[2] and u[1] < y + reach and y - reach < u[3]]
         at = ground.of(key).at
         line = np.linspace(-reach, reach, 41)[1:-1]
-        free = [(x + a, y + b) for a in line for b in line if not any(u[1] < x + a < u[3] and u[2] < y + b < u[4] for u in lower)]
+        free = [(x + a, y + b) for a in line for b in line if not any(u[1] < x + a < u[3] and u[2] < y + b < u[4] for u in lower if u[6] > q.z + 0.01)]
         own = None
         if free:
             X, Y = ((np.array(v) - 0.5) * grid.CELL_UNITS for v in zip(*free, strict=True))
