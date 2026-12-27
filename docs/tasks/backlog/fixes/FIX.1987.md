@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 requests: ["673792d82288292ecf49328dd7b865e8"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f6b0d6e8e9e0", "verdict": "land", "check": ["far_levels_smoke"], "remaining": "run time being measured; far picture of a Meshy piece", "source": "storage/topics/bugfixing-1224b/review-independent-49.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 verification: {"scenario": "The facade at 104477 looks the same near and far"}
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "pictures near and far"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1987-far-wall-textures-1227"
+worktree: "mume3d-bf-1770"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1987-far-wall-textures-1227", "started": "2026-12-27T03:29:36Z"}
 ---
 
 # FIX.1987 — Forlond wall textures break at distance on Lhun Street
