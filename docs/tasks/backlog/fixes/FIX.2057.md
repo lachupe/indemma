@@ -12,7 +12,7 @@ verification: {}
 # FIX.2057 — Side words: a sentence about elsewhere hides the room's own railing (115013), and six wordings about far things still choose an edge
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: found by the review of FIX.1917 (storage/topics/bugfixing-1224b/review-independent-72.md). Code: battlements.edge_named(), side_words.side_sentences().
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 115013's own steel railing is read on all four sides: words about elsewhere are dropped by clause, not by sentence ("below you can see" is no place elsewhere).
+- 12657, 434, 439, 11336, 116797 and 117402 take no edge from something seen far off or from tree stumps.
+- A dry run over all sides, ground rooms included, lists every changed side, and each is right by its words.
 
 ## Validation
 
