@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Havens mapedits"
 request_id: "15f56abc125a7daf32db557b9ec9c5e8"
 requested_at: "2026-12-27T00:08:48Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review, and the stored camera view after the bake"
+implementers: ["Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
+stage: "in-progress"
+branch: "claude/mapedit-havens-1227-118c91"
+worktree: "mapedit-havens-1227-118c91"
+assignment: {"session": "dde89bf7-a5a8-4a42-b994-209da2021bfc", "name": "Havens mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-havens-1227-118c91", "branch": "claude/mapedit-havens-1227-118c91", "started": "2026-12-27T08:24:24Z"}
 ---
 
 # MAPEDIT.1564 — This here does not look correct. the bridge floats, the bridge is very simple and should be replaced
