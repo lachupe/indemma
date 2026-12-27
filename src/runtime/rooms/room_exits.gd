@@ -91,6 +91,14 @@ static func marker_label(text: String, point: Vector3, color: Color, parent: Nod
 	parent.add_child(label)
 	return label
 
+static func door_name_label(text: String, point: Vector3, color: Color, parent: Node3D, arrow: SteadyLabel) -> SteadyLabel:
+	var label := marker_label(text, point, color, parent) as SteadyLabel
+	if arrow != null:
+		label.yields = true
+		label.liftable = true
+		arrow.draw_over()
+	return label
+
 const WAY_MARKER_COLOR: Color = Color("d0c9ae")
 
 const FIXED_ARROWS: Dictionary[String, String] = {"up": "↑", "down": "↓"}
@@ -481,7 +489,8 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		WayLid.slow_leaves([hatch])
 	var text: String = KnownExits.label(catalogue, view.id, direction)
 	if not text.is_empty():
-		marker_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
+		door_name_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch,
+			view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel)
 
 static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
 	var box := AABB()
