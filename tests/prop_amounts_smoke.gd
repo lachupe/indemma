@@ -114,7 +114,7 @@ func check_stated_numbers_of_arranged_kinds() -> void:
 		held["rooms"]["5"] = {"baked_props": [{"prop": "torch", "origin": "reading", "builder": "props", "n": 16, "where": "along the walls",
 			"evidence": "reading: torch \"sixteen torches\""}]}
 	overlay.forget_resolved()
-	map.layout = LayoutPipeline.relayout(map, overlay).layout
+	bake_made_up(map, overlay)
 	var hand: Array = stood(map, overlay, "1", "bench")
 	var read: Array = stood(map, overlay, "2", "bench")
 	var set_out: Array = stood(map, overlay, "3", "bench")
