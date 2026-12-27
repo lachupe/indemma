@@ -81,3 +81,7 @@ Capture rooms: 17823, 93651
 - remaining: pictures of 17823 and 93651
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Pictures on main 27 Dec
+
+17823 and 93651 west: no grass comes through the floors. (main 049c22b380, storage/topics/bugfixing-1224b/seen-close-1.png; seen by the session Bugfixing.)
