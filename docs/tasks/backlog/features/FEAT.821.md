@@ -11,6 +11,8 @@ verification: {"scenario": "No marker is treated as proof of command success and
 topic_plan: "self"
 fast_check: "Model heartbeat capacity, rejected commands, delayed actions and queue clear"
 deep_check: "Compare recorded timing with MUME instant command limits and controlled live evidence before changing combat policy"
+implementers: ["checkpoint"]
+review: {"reviewer": "high821", "model": "Codex high", "day": "2026-12-27", "sha": "728370744c20", "verdict": "land", "check": ["test_queue_checkpoints.py", "indemma-libs:TestCommandRunner"], "source": "storage/readings/indemma-info/high821.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.821 — Evaluate queue checkpoints and instant info timing before combat exceptions
@@ -58,3 +60,14 @@ Ran storage/readings/indemma-info/checkpoint_model.py on arch. Section 38.2 supp
 ### Implementation and later combat decision
 
 User “Ok, go on with 2. Can we use the info markers we send anyway to see where MUME is in our command queue?” Existing marked replies now provide ordinal evidence in indemma-libs feat/info-checkpoints-821 e47d874. See client tools/queue_checkpoints.py. Four Python tests and three C++ suites pass. FEAT.838 supersedes the earlier combat hold for bounded instant reads. No extra markers.
+
+## Independent review 2026-12-27 · 728370744c20 · high821
+
+- reviewer: high821
+- model: Codex high
+- day: 2026-12-27
+- sha: 728370744c20
+- verdict: land
+- check: test_queue_checkpoints.py, indemma-libs:TestCommandRunner
+- source: storage/readings/indemma-info/high821.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
