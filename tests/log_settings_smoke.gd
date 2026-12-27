@@ -126,11 +126,12 @@ func gear_and_dialog() -> void:
 	app.settings.restore_one(&"log", {})
 
 	var registry: MenuRegistry = app.hud.menu.registry
-	check(registry.run(&"view.log_auto") and not console.auto_shown(), "Automatic commands in the Log leaves them out")
+	check(not console.auto_shown(), "the automatic commands are left out of the Log by default")
+	check(registry.run(&"view.log_auto") and console.auto_shown(), "Automatic commands in the Log shows them")
 	dialog.refresh()
-	check(not (dialog.controls["auto"] as CheckBox).button_pressed, "and the dialog says the same")
-	(dialog.controls["auto"] as CheckBox).button_pressed = true
-	check(console.auto_shown(), "the dialog's check shows them again, as the registry's tick will say")
+	check((dialog.controls["auto"] as CheckBox).button_pressed, "and the dialog says the same")
+	(dialog.controls["auto"] as CheckBox).button_pressed = false
+	check(not console.auto_shown(), "the dialog's check leaves them out again, as the registry's tick will say")
 	var filter: TranscriptFilter = app.session_controller.transcript
 	var was: bool = filter.shown
 	(dialog.controls["descriptions"] as CheckBox).button_pressed = not was

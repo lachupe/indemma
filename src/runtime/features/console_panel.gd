@@ -683,13 +683,23 @@ func redraw_log_entry(entry: Dictionary) -> void:
 			refilter_log()
 			return
 
+func write_auto(text: String, color: String, entry: Dictionary) -> void:
+	_ended_at_ga = false
+	if not _pending.is_empty():
+		commit_line()
+	_main.add("[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)], now(), "auto")
+	_main.trim(scrollback_lines)
+	if channel == "main":
+		queue_render()
+	write_log_note(text, color, entry)
+
 func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bold: bool = false) -> void:
 	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), bold), entry)
 
 
 signal auto_filter_changed
 var _log_all: Array[Dictionary] = []
-var auto_hidden: bool = false
+var auto_hidden: bool = true
 var auto_hidden_sources: Dictionary[String, bool] = {}
 var _last_log_plain: String = ""
 var _last_log_base: String = ""
@@ -727,11 +737,11 @@ func auto_filter_settings() -> Dictionary:
 	for source: String in auto_hidden_sources:
 		hidden.append(source)
 	hidden.sort()
-	return {"all": not auto_hidden, "hidden": hidden}
+	return {"in_log": not auto_hidden, "hidden": hidden}
 
 func restore_auto_filter(settings: Variant) -> void:
 	var kept: Dictionary = settings if settings is Dictionary else {}
-	auto_hidden = not bool(kept.get("all", true))
+	auto_hidden = not bool(kept.get("in_log", false))
 	auto_hidden_sources.clear()
 	var hidden: Variant = kept.get("hidden", [])
 	if hidden is Array:
