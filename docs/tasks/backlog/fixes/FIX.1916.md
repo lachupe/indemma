@@ -84,3 +84,7 @@ Taken by Bugfixing laptop: the wall pieces that stop short of the edge they shou
 ## Checked by the lead
 
 2026-12-27, Bugfixing laptop: diff read whole, gate PASSED on 2986aaab73, review LAND, merged into fix/bugfixing-laptop-1227d. Not baked, not seen in a picture. After the bake: 113256 N, 116613 N, 101335 S, 105227 W, 111188 E. Leftovers: FIX.2040, FIX.2041.
+
+## Look again after the next bake: 8512 west
+
+Main e741f3eda2 shows a thin bright upright slit in the rock wall just above the cave mouth at 8512 west (storage/bugfix-1226/after-nb3-pics2/w8512.png). Not established whether the wall fixes in fix/bugfixing-laptop-1227k close it; look after the bake that takes them.
