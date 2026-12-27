@@ -34,3 +34,7 @@ SyncMap.Job creates the file on a worker and keys it by format and part of the s
 ## Handoff / resume
 
 27 December 2026 CET. Audit at e741f3eda2. Proposal only. First measure the current native reader on the same recorded inputs. No sync logic changed.
+
+## Fuzzy name lookup size, Arch
+
+Exact normalized buckets have median 1, p95 5, maximum 184. Across 15,883 synthetic one-byte misses the trigram fallback touched median 5,741 and p95 13,114 distinct room counters before filtering. Measure frequency and duration on recorded walks first. If hot, try per-sync reusable counters and reset only touched IDs, preserving ordering. Reproduce with storage/topics/crowd-native-1227/prod/name_fanout.py.
