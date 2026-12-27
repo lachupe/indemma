@@ -153,3 +153,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: land indemma-libs fix/log-wrapped-comm-1968 (b80974a) and rebuild the native library before the game branch
 - source: reviewer's report to the builder session, 2026-12-27: verdicts carry over to this change once config_include_smoke passes, which the landing gate at 6acf2a7343 shows
 - recorded_by: 143f6183-800b-4681-aee6-b333f9882fff
+
+## The user's word on wrapped messages, 2026-12-27
+
+The user, 2026-12-27: "If Gandalf has spoken a very long like / Gandalf says aaaaaaaa bbbbb zzzzzz / Then it should stay one line, without extra line anywhere - within (between bbbbb and zzzz) or after. And one line is also correct". So a wrapped message is one line, with no line end inside and no empty line after it. The library commit b80974a (FIX.1968) joins the rows; FIX.2079 goes on top of it.
