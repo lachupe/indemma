@@ -74,6 +74,7 @@ func run() -> void:
 	check_glazing_ways(map, overlay)
 	check_glazing_rooms(map, overlay)
 	check_glazing_plans(map, overlay)
+	check_mixed_side(map)
 	print("room_windows_smoke: %d of %d inhabited rooms with a side onto the open keep windows, %d windows; %d under a building model" % [windowed, rooms.size(), windows, modelled])
 	print("room_windows_smoke: building models with their own windows: %s" % ", ".join(dressed))
 	end_test(1 if failed else 0)
@@ -242,6 +243,15 @@ func check_glazing_plans(map: MapCatalogue, overlay: MapOverlay) -> void:
 				"%s %s: a building plan's %s wall" % [id, Grid.SIDES[side], kind])
 	check(TypedRead.int_of(sides, "blank") > 0 and TypedRead.int_of(sides, "lit") > 0, "building plans have glazed and blank walls")
 	print("room_windows_smoke: building plan walls: %s" % sides)
+
+func check_mixed_side(map: MapCatalogue) -> void:
+	const ROOM: String = "117643"
+	var finishes: Dictionary = BuildingIndex.resolved(map, "finishes")
+	var side: int = Grid.SIDES.find("north")
+	var shared: Array = PropWallArt.pieces_of(map).keys_along(BakedEdges.of(map), map.layout, ROOM, side).map(func(key: String) -> bool:
+		return Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != ROOM and finishes.has(other)))
+	check(shared.has(true) and shared.has(false), "117643 north: one stretch is open and one is shared, got %s" % [shared])
+	check(PropWallArt.outer_side(map, ROOM, side), "117643 north: a side with an open stretch is outer")
 
 func windows_on(map: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> int:
 	var view := MapRoomView.new()
