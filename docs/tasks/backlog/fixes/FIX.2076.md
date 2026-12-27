@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Sent tells once"
 requests: ["044574c4e01c73f95d9e72c790b62563"]
 verification: {"scenario": "A sent tell stands once in the Transcript"}
 topic_plan: "self"
 fast_check: "tell echo smoke"
 deep_check: "landing gate"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Sent tells once"]
+stage: "in-progress"
+branch: "fix/sent-tell-once-1227"
+worktree: "mume3d"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Sent tells once", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/sent-tell-once-1227", "started": "2026-12-27T12:44:54Z"}
 ---
 
 # FIX.2076 — A tell you send stands twice: the typed line and `You tell ...`
