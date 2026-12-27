@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "4aced99f39c19e6e968175ad292ae665"
 requested_at: "2026-12-26T11:38:53Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+track: "House kit track"
 ---
 
 # MAPEDIT.1541 — The Bree miniature is empty
