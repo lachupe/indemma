@@ -86,6 +86,7 @@ var modes := ModeLetters.new()
 var skills := HBoxContainer.new()
 var fight_row := VBoxContainer.new()
 var selected_row := BoxContainer.new()
+var corner_yields: bool = false
 var cell_row := BoxContainer.new()
 var skill_buttons := ActionButtons.new("skills")
 var target := TargetBar.new()
@@ -1068,9 +1069,19 @@ func corner_room(log_right: float, covered: bool) -> float:
 	if covered:
 		return least
 	var before_cells: float = left_row.get_combined_minimum_size().x + 12.0 if left_row.visible else 0.0
-	var cells_end: float = maxf(log_right + MARGIN + before_cells + cells_width(), screen.x * 0.5 + cells_width() * 0.5)
+	var row_start: float = log_right + MARGIN + before_cells
+	var row_limit: float = right_edge(screen) - MARGIN
+	var cells_end: float = maxf(row_start + cells_width(), screen.x * 0.5 + cells_width() * 0.5)
 	var wanted: float = minf(screen.x * CORNER_WIDE_SHARE, CORNER_WIDEST) - strip_reserve()
-	return maxf(least, minf(wanted, right_edge(screen) - cells_end - MARGIN))
+	var wide: float = maxf(least, minf(wanted, row_limit - cells_end))
+	var line: float = action_line_width()
+	corner_yields = line > 0.0 and (corner_yields or line > row_limit - wide - row_start)
+	return least if corner_yields else wide
+
+func action_line_width() -> float:
+	if not target.visible:
+		return quick.full_width() if quick.visible else 0.0
+	return target.full_width() + (float(selected_row.get_theme_constant("separation")) + quick.full_width() if quick.visible else 0.0)
 
 static func cells_width() -> float:
 	return ActionButtons.CELL_SIZE * CELLS_EACH * 2 + ActionButtons.CELL_GAP * (CELLS_EACH * 2 - 1)

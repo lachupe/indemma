@@ -17172,7 +17172,7 @@
   },
   {
    "id": "hud.corner_width",
-   "sees": "how wide the lower right's rows may be: a share of the window, given up to the log and to a full-size centred row of action cells before it narrows either, never under the narrow share",
+   "sees": "how wide the lower right's rows may be: a share of the window, given up to the log and to a full-size centred row of action cells before it narrows either, never under the narrow share; it steps back to that share while the fight line and the quick buttons need the room, until both are gone",
    "stage": "game runtime",
    "owner": "src/runtime/hud/hud.gd:corner_room",
    "record": "",
@@ -17184,7 +17184,7 @@
    "guards": [
     "tests/bottom_bars_smoke.gd"
    ],
-   "drawn_check": "tests/bottom_bars_smoke.gd: in a 1280x720 and a 1920x1080 window the action row keeps its full-size cells on one row clear of the lower right, and the corner is wider than the narrow share",
+   "drawn_check": "tests/bottom_bars_smoke.gd: in a 1280x720 and a 1920x1080 window the action row keeps its full-size cells on one row clear of the lower right, and the corner is wider than the narrow share; with the fight line and quick buttons filled it steps back once, no button is hidden that the narrow share would show, and it widens again when they are gone",
    "ticket": "FEAT.812",
    "state": "settled"
   },
