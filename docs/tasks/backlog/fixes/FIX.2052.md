@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+2026-12-27, from FIX.1919. bake/props/decide.py:745 matches a reread answer (readings_rr7, p0, p1 ...) to a reading's props by list position, without checking what the answer was about. 11601: the desks' number goes to the shelf, the crates' to the table. At least mume:13315265, 2719631, 7975270, 11668488, 2401953, 3617596, mm:105919; 26 rooms have answers past the end of their list. Root cure: key the answer on the item's quote, or refuse an answer whose reading changed. Details storage/bugfix-1226/1919-findings.md.
