@@ -81,6 +81,8 @@ class Statement(unittest.TestCase):
         land = made(rows(), hill)
         self.assertTrue(land.trees)
         self.assertEqual(land.trees, made(rows(), hill).trees)
+        _, restored = fl.decode(fl.encode({TOWN: land}))
+        self.assertEqual(restored[TOWN].trees, land.trees)
         occupied = []
         for index, species, height, yaw in land.trees:
             j, i = divmod(index, land.height.shape[1])

@@ -1594,6 +1594,7 @@ def decode(data, shells=None):
         cover = np.frombuffer(body, np.uint8, count, f["cover_offset"]).reshape(shape) if "cover_offset" in f else None
         lands[fid] = Land(f["west"], f["north"], f["wide"], f["deep"], h, planes[0], planes[1], planes[2], f["base"], f["bodies"], f["storeys"],
                           storey, bool(f.get("shell", False)), cover, None, f.get("spans", ()))
+        lands[fid].trees = f.get("trees")
         if "slope_offset" in f:
             lands[fid].slope = np.frombuffer(body, np.uint8, count, f["slope_offset"]).reshape(shape).astype(bool)
     if shells is not None:
