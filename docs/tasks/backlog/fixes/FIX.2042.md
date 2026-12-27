@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "119239 north reads as ice in a picture"}
+topic_plan: "self"
+fast_check: "a red test at the cause"
+deep_check: "landing gate"
 ---
 
 # FIX.2042 — Ice cave 119239: an ochre patch of other stone over the north door
