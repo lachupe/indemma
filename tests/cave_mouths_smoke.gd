@@ -24,6 +24,7 @@ func run() -> void:
 		end_test(1 if failed else 0)
 		return
 	await real_map()
+	mouths_keep_their_side()
 	end_test(1 if failed else 0)
 
 func hand_mouth_model_is_a_mouth() -> void:
@@ -313,6 +314,33 @@ func tones_muted() -> void:
 		var made: Color = MouthFrame.muted(Color.html(rock))
 		check(made.s <= MouthFrame.MUTED_MOST + 0.005 and absf(made.get_luminance() - Color.html(rock).get_luminance()) < 0.05,
 			"a region's rock %s is drawn muted at its own brightness: %s" % [rock, made.to_html(false)])
+
+func mouths_keep_their_side() -> void:
+	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
+	check(laid.error.is_empty(), "The map is laid out: " + laid.error)
+	if not laid.error.is_empty():
+		return
+	var layout: MapLayout = laid.catalogue.layout
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var sided: int = 0
+	var moved: Array[String] = []
+	for id: StringName in SpaceRead.space_ids(layout):
+		if str(layout.space(id).get("display", "")) != "portal":
+			continue
+		var front := LocalSpaceRoot.new()
+		holder.add_child(front)
+		front.configure(laid.catalogue, laid.overlay, id, null, Vector3i.ZERO)
+		var icon: PortalIcon = front.icon
+		if icon != null and icon.kind in ModelFooting.MOUTHS and icon.has_meta(ModelFooting.AT_SIDE):
+			sided += 1
+			if icon.has_meta("off_water"):
+				var way: Dictionary = EntranceModels.way_of(laid.catalogue, front.record, icon.way_in())
+				moved.append("%s:%s %.0f" % [way.get("room"), way.get("dir"), float(icon.get_meta("off_water"))])
+		front.free()
+	holder.free()
+	print("Mouths at their side: %d, moved off water: %d" % [sided, moved.size()])
+	check(sided > 0 and moved.is_empty(), "A cave's mouth stood at its way's side stays there, at water too: %s" % [moved])
 
 func real_map() -> void:
 	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
