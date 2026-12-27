@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1577"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "fe4fdddb5c65043a5f6ff9ecaa7a91bb"
+requested_at: "2026-12-27T12:32:31Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1577 — wound is gone already but icon remains
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "74",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "74"
+  },
+  "created_at": "2026-12-27T12:32:31Z",
+  "description": "wound is gone already but icon remains",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "adaf3ee1b647c15f65f8109a3b449754177b6bdd44544bdd6f98b87ed88033ee",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 146770,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        45,
+        21.39,
+        180.1
+      ]
+    },
+    "format": "webp",
+    "height": 1032,
+    "width": 1920
+  },
+  "request_id": "fe4fdddb5c65043a5f6ff9ecaa7a91bb",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          29,
+          -45
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          29,
+          -45,
+          0
+        ]
+      },
+      "key": "mume:5583725",
+      "map_id": "74",
+      "mmapper_cell": [
+        29,
+        -45,
+        0
+      ],
+      "name": "Entranceway"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "8c461236",
+    "client_version": "0.4.3",
+    "world_key": "",
+    "received_at": "2026-12-27T12:32:41.401Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera is at about (45, 21, 180) and looks north (heading 0), tilted about 46° down, with a 40° field of view. The player Kwadir stands in Entranceway (map 74), which is the viewed room. The view is from above and behind, looking across the room toward its northern side.
+
+**2. What is drawn:**
+- **Ground:** Large square flagstones in warm grey-brown, with a lit, dim cave-hall look. The floor runs across the whole lower and middle of the picture.
+- **North (far, top):** A stone wall with a dark arched doorway and a carved stone pillar on the left (around x 855, y 380). Above it is a raised brown-roofed block, which may be a building or wall section.
+- **Centre:** A dark circular stone ring, possibly a well or fountain, near the bottom middle. The text panel says the grey stone fountain is missing, so this may be a stand-in or a different prop.
+- **Figures:** Bimbadur (blue label) with a cyan selection ring; Mountain mule with a cyan ring; two Dwarven cityguards with orange rings. Labels are drawn above each figure.
+- **Lights:** Torches or braziers along the bottom edge and a small lamp near the lower right.
+- **Right side:** Tall stone columns or pillars.
+- **Overlay:** The HUD shows Kwadir at full health (67/67) and Bimbadur as "healthy", so no wound bar or wound icon is visible on the figures.
+
+**3. What looks wrong against the request ("wound is gone already but icon remains"):**
+- I cannot see a wound icon over Bimbadur or any other figure in the 3D view, so the leftover icon is not clearly visible. The only candidate is the orange ring under the stone block at the top (around x 935, y 420), which may be a marker, but I cannot confirm it is a wound icon.
+- The fountain is labelled as missing in the room text, but a stone ring appears in the middle of the floor.
+
+Also seen: the orange rings may be selection or target markers, not wound icons.
+
+**4. Likely target:** The request most likely points at a status or wound icon on Bimbadur or the nearby group, in Entranceway (map 74). Confidence is low (about 40%), because the picture shows no clear wound icon. The fountain mismatch is a weaker second candidate, at about 20%.
+
+_Read at intake on 2026-12-27 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1577.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
