@@ -116,7 +116,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From the stored camera at room 1122, the bridge is a real bridge model with supports, not a bare plank deck with two rails.
+- No span hangs in the air: both ends meet their banks and the supports reach the bed (FIX.1988).
 
 ## Processing and acceptance
 

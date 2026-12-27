@@ -111,7 +111,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room 100528 reads as a natural rock passage for the river: rock walls, no masonry courses or crenellations.
+- The water the room describes runs through it.
 
 ## Processing and acceptance
 

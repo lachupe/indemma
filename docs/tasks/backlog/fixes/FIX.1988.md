@@ -105,6 +105,8 @@ Harlond east approach bridge hangs above its support.
 
 ## Acceptance
 
+- From the stored camera at room 1122 and from under the span at 1384, no part of bridge 257 hangs without support; both ends meet their banks.
+
 Check the actual span visible from 1122 against both banks. Keep the replacement design on the related map edit.
 
 MAPEDIT.1564 covers the replacement. Check bridge 257 from 1122 and underneath at 1384.

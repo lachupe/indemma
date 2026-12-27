@@ -114,7 +114,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From the stored camera at room 1727, no boat stands on planks or paving; every boat drawn there floats on water, moored beside the quay.
+- The same rule holds for every other quay where boats are seeded: none rests on a deck or on dry ground.
 
 ## Processing and acceptance
 

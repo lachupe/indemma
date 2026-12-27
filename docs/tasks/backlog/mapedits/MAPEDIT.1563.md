@@ -117,7 +117,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room 1695, the rooms west of it along the map's exits and the room south of it are marked as legend homes the same way other legend homes are.
+- Whatever a legend-home mark draws today is visible in those rooms; no other room changes.
 
 ## Processing and acceptance
 
