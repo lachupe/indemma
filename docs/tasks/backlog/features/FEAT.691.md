@@ -140,3 +140,13 @@ After bake 2 check in the game: Vale, Rivendell, Lorien, Bree (loading time, 117
 After bake nb3 (main e741f3eda2, 2026-12-27 18:33) Vale, Rivendell, Lorien and Bree were pictured off screen on arch at hour 13 (rooms 104493, 7492, 21821, 117097; pictures in storage/miniatures-1226/landed, sent to the user). All four stand complete. Seen: Rivendell sits well on its cliff but the land round it is still bare (feat/havens-valley-1227 greens it); from 7492 at eye level rocks hide the hall; two houses of Bree stand north of its base plate and its north side has no hedge; the Vale's square base shows as a plain rim. Time from the jump until everything was built and settled, on arch, one run: Rivendell 8.1 s, Lorien 11.8 s, Bree 14.4 s. That is the whole neighbourhood (Bree 286 rooms), not the miniature alone; when Bree's miniature itself appears was not measured. feat/havens-valley-1227 @ 62c517f87b is merged with that main; its landing gate runs as valley-gate-1227.
 
 2026-12-27 19:00: feat/havens-valley-1227 @ 62c517f87b handed over to the coordinator for the next bake. Landing gate passed on arch (5 smokes, 42 Python modules, no reds), handover_check ok. The solved land has not been tried in a bake.
+
+## Towns blend into the land 2026-12-27
+
+The user: "Bree miniature does not blend with terrain outside color wise, does it?" and chose "All with a base / Bree, Vale, Lórien; I check the Havens, Fornost and Tharbad for it too". The Havens and Tharbad have no base; Fornost's ground follows its own walls and stays.
+
+Change (branch feat/towns-blend-1227): the ground of each town is its own surface "TownGround", painted like the baked land and drawn without the room's building tint (RoomTone.kit_surface); it ends in an uneven line at the town's edge. Bree keeps its model-built hillside. Lórien's bank and moat carry the old darkening in their own colours.
+
+Evidence: before and after at landed/towns.views (storage/miniatures-1226/blend, blend2). One fresh review (Opus): no broken drawing path; its test gaps were closed with tests/test_small_ground.py and tests/town_ground_smoke.gd.
+
+Known: without its base the Vale model is 9.3 wide, so LOD1 starts at a closer distance; claude/mapedit-homestead-ingrove-1227 (14.67 wide) should cure it and should land together. Rain and snow were not looked at.
