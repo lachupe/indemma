@@ -128,6 +128,12 @@ func on_cell_edge(map: MapCatalogue, id: String, side: int) -> bool:
 	var edge: float = [cell.x - 0.5, cell.y + 0.5, cell.x + 0.5, cell.y - 0.5][side]
 	return absf(at - edge) < 0.01
 
+func bare_cave_way(edge: EdgeWay) -> bool:
+	var prop: Dictionary = edge.doorway_prop
+	return TypedRead.text(edge.portal, "icon") == "cave" and edge.door.is_empty() \
+		and (prop.is_empty() or TypedRead.flag(prop, "dropped")) \
+		and not edge.closure_a.get("accent") and not edge.closure_b.get("accent")
+
 func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: BakedEdges) -> Array[String]:
 	var found: Array[String] = []
 	var faces: int = 0
@@ -140,7 +146,7 @@ func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: BakedEdges) -> Ar
 			var edge: EdgeWay = ways.record(id, direction)
 			per_face = per_face or edge != null and edge.discovery.has("secret_a")
 			if edge != null and edge.kind == EdgeWay.DRAWN and edge.passage != EdgeWay.VERTICAL \
-					and TypedRead.text(edge.portal, "look") == "none":
+					and TypedRead.text(edge.portal, "look") == "none" and not bare_cave_way(edge):
 				found.append("%s:%s a way in with its model off is still drawn" % [id, direction])
 			if not ExitRule.exit_of(own) or not "DOOR" in own.get("flags", []) or "HIDDEN" in own.get("door_flags", []):
 				continue

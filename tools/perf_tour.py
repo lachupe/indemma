@@ -391,7 +391,7 @@ def check_measurements(lines: list[str], tours: list[dict[str, str]], asked: dic
             raise ValueError("leg %s requested %s s but stayed %s s" % (row["leg"], seconds, stayed))
         if "to" in leg:
             target, end = str(leg["to"]), row["end"]
-            if not end.isdecimal() or target not in (end, "local:" + end, row["end_server"]):
+            if not end.isdecimal() or target not in (end, row["local"].removesuffix(actual) + end, row["end_server"]):
                 raise ValueError("leg %s should end in %s but ended in %s" % (row["leg"], target, end))
     for row in tours:
         if int(row["settle_frames"]) < 0 or not 0 <= int(row["stay_filling"]) <= int(row["stay_frames"]):

@@ -177,29 +177,33 @@ from a watch tower has no row: no capture shows its reply.
 
 **Quiet reads.** `QuietRead.ask()` sends the client's read-only requests, including the figure dialog's
 `examine`, `KnownSkills`'s `prac` and `CharLevelRequest`'s `info MMXP %l %x %X %t %T`. With `quiet` >= 1 it goes as `MMapper.Input.Quiet {id,
-text}`; MMapper sends it at once when MUME is idle (else refuses it as `not idle`), answers the pager, hides the reply and ends with `MMapper.Input.Reply`
+text}`; MMapper sends it at once when MUME is idle (else refuses it as `not idle`; from `quiet` 3 on it queues the read until MUME is idle), answers the pager, hides the reply and ends with `MMapper.Input.Reply`
 ([spec §36](../specs/mmapper_frontend_protocol_spec.md#36-quiet-commands)). One out, four waiting, duplicates dropped,
 given up after 60 s while playing, driving and no trade runs. MMapper is idle only 500 ms after the last line sent, so
 the next read goes half a second after a reply (`SETTLE_SECONDS`, looked at in `tick()`), and one that waited its turn
-and is still refused as `not idle` (the player typed meanwhile) is tried once more, an automatic one only while the gate is open (FIX.1477). A read the player asks
+and is still refused as `not idle` (the player typed meanwhile) or `fight` (`QuietRead.PASSING_REFUSALS`) is tried once more, an automatic one only while the gate is open (FIX.1477). A read the player asks
 for takes over the same automatic one waiting for the gate or its turn: "Refresh skills" sends the login's held `prac` at once. Skills and level use `MMapper.Char.Skills` and
 `MMapper.Char.Level`. The details dialog uses the matched reply's lines and `MMapper.Char.Equipment` to fill its
 prose, condition and gear. A refused, failed or cut-short read writes one warning line
 in Info (`TranscriptFilter.on_read_ended()`) and is not resent but for that one retry. `prac` goes once a session after the first room and
 on "Refresh skills"; the level read on entering the game, on a level-up, and at most every 45 s after experience
-changes, never in a fight. `TeleportLook` sends one quiet `look` a second after an
+changes, in a fight only as one of the short reads below. `TeleportLook` sends one quiet `look` a second after an
 `Event.Moved` with no `dir` that no `Room.Info` followed (MUME moved the character without showing the room); a
 `Room.Info` or another move withdraws one still waiting (`QuietRead.withdraw()`).
 
-**No automatic command in a fight (FIX.714).** The user, 2026-11-29: "In fight, even with mobs, every command in the
+**No automatic command in a fight but three short reads (FIX.714, FEAT.838).** The user, 2026-11-29: "In fight, even with mobs, every command in the
 queue matters. You should not interfere." One gate, `SessionGate.auto_wait()`, decides every command the client sends
 by itself; the two ways out ask it: `CommandSink.send_auto()` / `send_auto_by()` and `QuietRead.ask()`
-(`tests/test_auto_gate_contract.py` forbids any other). It is shut while anyone in the room fights; in the game until
+(`tests/test_auto_gate_contract.py` forbids any other). It is shut while anyone in the room fights (but for the short reads below); in the game until
 the character's vitals and the room's people are known; until MUME has answered the player's last command; and for
 `SessionGate.QUIET_SECONDS` (5 s, never below 4) after the latest of the player's last command, its prompt, the fight's
 end, a room change and a delayed action or bash ending. A command the player typed or pressed a button for is never held
 (`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
-level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`. A trade window's
+level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle` or `fight`, or stops one it had
+queued because a fight began (FIX.2121: MMapper may know of a fight before the client does; nothing was sent, and Info says nothing of it).
+The open sheet asks again by its own schedule; a refusal because of a fight does not count towards the two failures that
+pause it. With `quiet` >= 3 the short reads `info`, `stat` and the level request (`QuietRead.instant_read()`) may go
+in a fight: three in five seconds at most, and five seconds after the player's last command. A trade window's
 opening request (the shop's `list`, the guild's practice table, the trophies) is owed the same way in `TradeState`
 (FIX.1645, `TradeState.HELD_SOURCES`): `request()` with one of those sources keeps it in `owed`, status `waiting` ("The practice table: waiting
 for a quiet moment to ask…"), while another trade runs, a quiet read is out or the gate is shut, and `send_owed()` sends
@@ -228,7 +232,7 @@ command for MMapper, in a fight often before its answer; a get without its line 
 wall in 364 logs (FIX.1512), so without a line nothing came; the doubt stays until the listing. `carried_doubt_changed` tells the windows when such a
 command starts and ends, since they keep the word of a drawn row; MMapper ends an unanswered command after 15 seconds. A scroll goes from the list when
 the `cast` event says it dissolved. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
-ends the doubt; the answer to a quiet read asked before the latest change is passed over, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
+ends the doubt; the answer to a read asked before the latest change, quiet or a plain `inventory`, is passed over, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
 without an open window: 3 s after the change, once the gate for automatic commands is open, as a quiet read (`quiet` >= 1)
 or a plain `inventory`; after two listings cut short it stops, and the window says to type `inventory`.
 

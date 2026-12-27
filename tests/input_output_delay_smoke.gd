@@ -7,8 +7,9 @@ class Wire extends LinkTransport:
 	func is_open() -> bool:
 		return true
 
-	func send(package: String, payload: Variant) -> void:
+	func send(package: String, payload: Variant) -> bool:
 		frames.append([Engine.get_process_frames(), package, payload])
+		return true
 
 var failed: bool = false
 var budget := FrameBudget.new()

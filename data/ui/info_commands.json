@@ -14,7 +14,9 @@
 		{"command": "scout", "shortest": "sc", "mode": "scout", "tab": "scout"},
 		{"command": "where", "shortest": "where", "mode": "where", "tab": "where"},
 		{"command": "who", "shortest": "who", "mode": "who", "tab": "who"},
-		{"command": "whois", "shortest": "whoi", "mode": "whois", "tab": "who"}
+		{"command": "whois", "shortest": "whoi", "mode": "whois", "tab": "whois"},
+		{"command": "quests", "shortest": "que", "mode": "quests", "tab": "quests"},
+		{"command": "achievements", "shortest": "achi", "mode": "achievements", "tab": "achievements"}
 	],
 	"spells": [
 		{"spell": "locate life", "mode": "locate_life", "tab": "locate"},

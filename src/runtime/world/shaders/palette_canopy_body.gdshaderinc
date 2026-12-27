@@ -1,5 +1,8 @@
+// The bush cards include these two themselves, ahead of their albedo, which needs them.
+#ifndef PALETTE_BUSH_CARDS
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
+#endif
 
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);
 #ifdef PALETTE_LEAF_CARDS
@@ -59,7 +62,11 @@ void fragment() {
 			|| leaves_out(max(sight_amount(world), foliage_amount(world) * (1.0 - in_the_way)), lens, lens_pixel)) {
 		discard;
 	}
+#ifdef PALETTE_BUSH_CARDS
+	vec4 albedo = bush_albedo(UV, UV2);
+#else
 	vec4 albedo = palette_albedo(UV);
+#endif
 	ALBEDO = to_output(dusting(surface_detail(albedo.rgb, world, face, eye), world, face));
 #ifdef PALETTE_LEAF_CARDS
 	ALPHA = albedo.a;
@@ -67,7 +74,11 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}
+#ifdef PALETTE_BUSH_CARDS
+	BACKLIGHT = UV.x < 0.0 ? vec3(0.0) : backlight;
+#else
 	BACKLIGHT = backlight;
+#endif
 #else
 	if (crown.w > 0.0) {
 		BACKLIGHT = backlight;

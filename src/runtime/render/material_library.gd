@@ -140,6 +140,16 @@ static func _texture_key(texture: Texture2D) -> String:
 		return str(texture.get_instance_id())
 	return texture.resource_path
 
+
+static func bush_cutout(source: StandardMaterial3D, atlas: Texture2D) -> StandardMaterial3D:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var bush := source.duplicate() as StandardMaterial3D
+	bush.albedo_texture = atlas
+	bush.cull_mode = BaseMaterial3D.CULL_DISABLED
+	bush.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	bush.alpha_scissor_threshold = 0.42
+	return bush
+
 static func textured(name: String, albedo: Texture2D, normal: Texture2D = null) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
 	var key: String = "textured|%s|%s" % [_texture_key(albedo), _texture_key(normal)]

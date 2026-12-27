@@ -161,8 +161,9 @@ func check_side_rocks(id: String) -> void:
 	app.link.feed([[Protocol.ROOM_CHARS_SET, crowd]])
 	await Probe.still(self, app)
 	var view: MapRoomView = app.window.view_of(id)
-	var rocks: Array[Vector3] = FigureFloor.side_obstacles(view)
-	check(view.catalogue_of() == null and not rocks.is_empty(), "%s: the built room holds no map and still knows its side rocks: %d" % [id, rocks.size()])
+	var rocks: Array[Vector3] = []
+	var map_reads: int = built_catalogue_reads_of(func() -> void: rocks.assign(FigureFloor.side_obstacles(view)))
+	check(map_reads == 0 and not rocks.is_empty(), "%s: the built room asks no map and still knows its side rocks: %d, map reads %d" % [id, rocks.size(), map_reads])
 	check(rocks.all(func(rock: Vector3) -> bool: return rock in app.occupants.obstacles), "%s: the crowd is told of every side rock" % id)
 	var inside: Array[String] = []
 	for who: int in app.occupants.views:
