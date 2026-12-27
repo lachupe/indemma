@@ -1530,8 +1530,8 @@
 			"curated": true,
 			"suppress": ["produce", "herbs", "bush"],
 			"hand": [
-				{"prop": "bush", "pieces": ["lcplants_bramble_mound_b"], "anchor": "floor", "at": [-5.6, 4.4], "facing": 90.0, "height": 2.4, "tint": "none", "evidence": "by hand: MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\""},
-				{"prop": "bush", "pieces": ["lcplants_bramble_mound_a"], "anchor": "floor", "at": [-6.0, -4.4], "facing": 60.0, "height": 1.7, "tint": "none", "evidence": "by hand: MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\""}
+				{"prop": "bush", "pieces": ["blackberry"], "anchor": "floor", "at": [-5.6, 4.4], "facing": 90.0, "height": 2.4, "tint": "none", "evidence": "by hand: MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\""},
+				{"prop": "bush", "pieces": ["blackberry"], "anchor": "floor", "at": [-6.0, -4.4], "facing": 60.0, "height": 1.7, "tint": "none", "evidence": "by hand: MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\""}
 			],
 			"note": "hand entry, 2026-12-21: Dreary Forest (6075): MAPEDIT.1209 (the user, 2026-11-25: \"this shop like batch of bags with vegetables is not whast the props say here\"); the words: \"A huge blackberry bush sits on the western edge of the forest here\". The grocer's crates and baskets are gone; the blackberry stands as two bramble thickets on the west edge, either side of the way west (\"It is certainly possible to manuever around the bush\"). Undo: drop this entry"
 		},
@@ -7185,6 +7185,33 @@
 			"suppress": ["flag"],
 			"curated": true,
 			"note": "FEAT.776: The Roof of the Tower (66711), \"they have not yet placed a standard of their own there\": no banner on the roof. Undo: drop this room"
+		},
+		"mume:12533864": {
+			"curated": true,
+			"suppress": ["bush"],
+			"hand": [
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [-3.0, -4.8], "facing": 354.0, "height": 1.16, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [-1.5, -4.8], "facing": 6.0, "height": 1.22, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [0.0, -4.8], "facing": 354.0, "height": 1.19, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [1.5, -4.8], "facing": 6.0, "height": 1.25, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [3.0, -4.8], "facing": 354.0, "height": 1.18, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the south side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [-3.0, 4.8], "facing": 6.0, "height": 1.23, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [-1.5, 4.8], "facing": 354.0, "height": 1.17, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [0.0, 4.8], "facing": 6.0, "height": 1.24, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [1.5, 4.8], "facing": 354.0, "height": 1.2, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"},
+				{"prop": "bush", "pieces": ["wild_rose"], "anchor": "floor", "at": [3.0, 4.8], "facing": 6.0, "height": 1.21, "tint": "none", "evidence": "A Rose Garden (116170): \"There are rows of rose bushes, mostly grouped by colour\"; east-west row along the north side, leaving the central path and well clear"}
+			],
+			"note": "hand entry: A Rose Garden (116170), using the wild rose model for the described planted rows. Two rows of five sit along the north and south sides of the west-half room; the central east-west path stays open for the west way and the bird bath and well stay clear."
+		},
+		"mume:12829924": {
+			"curated": true,
+			"hand": [
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [-4.5, 5.6], "facing": 0.0, "height": 1.45, "tint": "none", "evidence": "Scrubland near a Road (120909): \"blackthorn dominates the northern landscape, hindering passage in that direction\"; two bushes flank the north way"},
+				{"prop": "bush", "pieces": ["blackthorn"], "anchor": "floor", "at": [4.5, 5.6], "facing": 0.0, "height": 1.45, "tint": "none", "evidence": "Scrubland near a Road (120909): \"blackthorn dominates the northern landscape, hindering passage in that direction\"; two bushes flank the north way"},
+				{"prop": "bush", "pieces": ["hawthorn"], "anchor": "floor", "at": [-5.6, -2.8], "facing": 90.0, "height": 1.9, "tint": "none", "evidence": "Scrubland near a Road (120909): \"hawthorn is more abundant towards the west\"; two bushes on the west side leave the west way open"},
+				{"prop": "bush", "pieces": ["hawthorn"], "anchor": "floor", "at": [-5.6, 2.8], "facing": 90.0, "height": 1.9, "tint": "none", "evidence": "Scrubland near a Road (120909): \"hawthorn is more abundant towards the west\"; two bushes on the west side leave the west way open"}
+			],
+			"note": "hand entry: Scrubland near a Road (120909). Two blackthorn bushes make the north edge denser while flanking the north way; two hawthorn bushes sit toward the west while leaving its way open. Existing room cover remains."
 		}
 	},
 	"schema": 2,
