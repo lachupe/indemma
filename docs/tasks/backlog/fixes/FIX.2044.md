@@ -12,17 +12,14 @@ verification: {}
 # FIX.2044 — Dark patches in a ruin that stays up around the player: back faces of its hollow walls and rubble under the cutaway (2227)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found beside FIX.2035.
+Outcome: the cutaway (MapRoof both_faces, palette_both.gdshader) opens the hollow walls and the rubble shell of a kept-up ruin and draws their back faces, which read dark. That they read dark because of the shell's own shadow is an inference. Source: storage/topics/bugfixing-1224b/2035-findings.md.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From inside 2227, 105510, 14409 and 113746 no dark patch stands on the walls or the rubble; seen in the game.
 
 ## Validation
 
