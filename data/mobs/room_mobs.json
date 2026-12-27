@@ -7,19 +7,19 @@
    "bear": 311,
    "beast": 24,
    "bigcat": 36,
-   "bird": 395,
+   "bird": 399,
    "boar": 329,
    "brigand": 234,
    "cat": 35,
-   "cattle": 286,
+   "cattle": 287,
    "child": 84,
-   "civilian": 197,
+   "civilian": 198,
    "construct": 22,
    "crawler": 415,
    "crow": 309,
    "deer": 380,
    "demon": 1,
-   "dog": 101,
+   "dog": 103,
    "dragon": 4,
    "dunlending": 110,
    "dwarf": 120,
@@ -33,13 +33,13 @@
    "giant": 43,
    "goblin": 98,
    "hobbit": 335,
-   "horse": 504,
+   "horse": 505,
    "insect": 1127,
-   "lizard": 150,
-   "man": 671,
+   "lizard": 151,
+   "man": 672,
    "mouse": 99,
    "numenorean": 2,
-   "orc": 1062,
+   "orc": 1067,
    "pig": 25,
    "plant": 632,
    "pony": 263,
@@ -48,17 +48,18 @@
    "sheep": 372,
    "skeleton": 37,
    "smallbeast": 1256,
-   "snake": 874,
-   "soldier": 327,
+   "snake": 876,
+   "soldier": 331,
    "songbird": 542,
    "spider": 617,
    "stag": 262,
-   "townsfolk": 5,
+   "townsfolk": 4,
    "troll": 858,
    "undead": 72,
+   "unseen_beast": 1,
    "uruk": 185,
    "vapour": 7,
-   "warg": 309,
+   "warg": 310,
    "waterfowl": 98,
    "wizard": 11,
    "wolf": 805,
@@ -87,7 +88,7 @@
    "Beechbone_Elder_Tripo.glb": 1,
    "Beetle_Tripo.glb": 22,
    "Bill_Ferny_Tripo.glb": 1,
-   "Bison_Sire_Tripo.glb": 74,
+   "Bison_Sire_Tripo.glb": 75,
    "Black_Alder_Walker_Tripo.glb": 14,
    "Black_Cricket_Tripo.glb": 21,
    "Black_Fruiting_Tripo.glb": 138,
@@ -95,8 +96,7 @@
    "Black_Iron_Captain_Tripo.glb": 13,
    "Black_Numenorean_Caster_Female_Tripo.glb": 1,
    "Black_Numenorean_Caster_Male_Tripo.glb": 2,
-   "Black_Numenorean_Soldier_Male_Meshy.glb": 18,
-   "Black_Numenorean_Sorcerer_Male_Meshy.glb": 2,
+   "Black_Numenorean_Soldier_Male_Meshy.glb": 12,
    "Black_Ursus_Tripo.glb": 62,
    "Blacksmith_Armored_Male_Meshy.glb": 4,
    "Blacksmith_Medieval_Male_Meshy.glb": 4,
@@ -110,7 +110,7 @@
    "Brigand_Cutthroat_Male_Meshy.glb": 3,
    "Broghha_Tripo.glb": 2,
    "Broomrape_Spike_Tripo.glb": 17,
-   "Brownhide_Ork_Tripo.glb": 72,
+   "Brownhide_Ork_Tripo.glb": 70,
    "Brushman_Tripo.glb": 2,
    "Bullfrog_Tripo.glb": 42,
    "Bumble_Bee_Tripo.glb": 238,
@@ -123,7 +123,7 @@
    "Centipede_Bug_Tripo.glb": 68,
    "Cervus_Canadensis_Tripo.glb": 104,
    "Cervus_Red_Tripo.glb": 178,
-   "Chestnut_Riding_Steed_Tripo.glb": 174,
+   "Chestnut_Riding_Steed_Tripo.glb": 175,
    "Cockroach_Bug_Tripo.glb": 124,
    "Coiled_Fang_Green_Tripo.glb": 54,
    "Coiled_Fang_Tripo.glb": 192,
@@ -146,20 +146,20 @@
    "Dunland_Stalker_Tripo.glb": 7,
    "Dunlending_Farmer_Male_Meshy.glb": 30,
    "Dunlending_Sage_Male_Meshy.glb": 4,
-   "Dunlending_Soldier_Male_Meshy.glb": 15,
-   "Dunlending_Woman_Female_Meshy.glb": 7,
+   "Dunlending_Soldier_Male_Meshy.glb": 18,
+   "Dunlending_Woman_Female_Meshy.glb": 5,
    "Dusky_Darter_Tripo.glb": 14,
    "Dusky_Moth_Tripo.glb": 142,
-   "Dwarf_Miner_Male_Meshy.glb": 9,
-   "Dwarf_Noble_Male_Meshy.glb": 35,
-   "Dwarf_Smith_Male_Meshy.glb": 17,
+   "Dwarf_Miner_Male_Meshy.glb": 4,
+   "Dwarf_Noble_Male_Meshy.glb": 16,
+   "Dwarf_Smith_Male_Meshy.glb": 6,
    "Dwarf_Warrior_Caster_Female_Tripo.glb": 1,
    "Dwarf_Warrior_Male_Meshy.glb": 1,
    "Dwarf_Warrior_Male_Tripo.glb": 1,
    "Dwarven_Craftsman_Moss_Tripo.glb": 2,
    "Dwarven_Craftsman_Russet_Tripo.glb": 2,
    "Dwarven_Craftsman_Tripo.glb": 3,
-   "Eagle_Great_Tripo.glb": 131,
+   "Eagle_Great_Tripo.glb": 135,
    "Earth_Delver_Hulk_Tripo.glb": 126,
    "Easterling_Warrior_Male_Meshy.glb": 4,
    "Easterling_Woman_Female_Meshy.glb": 9,
@@ -173,20 +173,20 @@
    "Eldar_Smith_Tripo.glb": 3,
    "Elf_Caster_Male_Tripo.glb": 8,
    "Elf_Farmer_Female_Meshy.glb": 1,
-   "Elf_Farmer_Male_Meshy.glb": 36,
+   "Elf_Farmer_Male_Meshy.glb": 33,
    "Elf_Noble_Female_Meshy.glb": 2,
-   "Elf_Noble_Male_Meshy.glb": 33,
-   "Elf_Ranger_Male_Meshy.glb": 15,
+   "Elf_Noble_Male_Meshy.glb": 17,
+   "Elf_Ranger_Male_Meshy.glb": 8,
    "Elf_Sage_Female_Meshy.glb": 1,
-   "Elf_Sage_Male_Meshy.glb": 32,
-   "Elf_Soldier_Guard_Male_Meshy.glb": 10,
+   "Elf_Sage_Male_Meshy.glb": 16,
+   "Elf_Soldier_Guard_Male_Meshy.glb": 8,
    "Elf_Warrior_Defender_Female_Tripo.glb": 1,
    "Elf_Warrior_Male_Tripo.glb": 4,
    "Ent_Bark_Meshy.glb": 14,
    "Falcon_Tripo.glb": 36,
    "Fell_Beast_Tripo.glb": 1,
    "Fell_Drake_Tripo.glb": 1,
-   "Feral_Canid_Tripo.glb": 60,
+   "Feral_Canid_Tripo.glb": 62,
    "Ferocious_Wolfkin_Tripo.glb": 106,
    "Fish_Tripo.glb": 974,
    "Flame_Of_Udun_Tripo.glb": 1,
@@ -227,9 +227,9 @@
    "Hillfolk_Raider_Tripo.glb": 54,
    "Hired_Sword_Tripo.glb": 30,
    "Hoary_Delver_Tripo.glb": 1,
-   "Hobbit_Meshy.glb": 2,
-   "Hobbit_Noble_Male_Meshy.glb": 12,
-   "Hobbit_Old_Male_Meshy.glb": 23,
+   "Hobbit_Meshy.glb": 1,
+   "Hobbit_Noble_Male_Meshy.glb": 10,
+   "Hobbit_Old_Male_Meshy.glb": 21,
    "Hobwill_Tripo.glb": 10,
    "Hooded_Delver_Tripo.glb": 11,
    "Hornbeam_Shepherd_Copper_Tripo.glb": 1,
@@ -237,7 +237,7 @@
    "Horned_Strix_Tripo.glb": 12,
    "Huge_Black_Lupus_Tripo.glb": 381,
    "Huge_Millipede_Tripo.glb": 7,
-   "Huge_Wolfkin_Tripo.glb": 73,
+   "Huge_Wolfkin_Tripo.glb": 74,
    "Humble_Keeper_Tripo.glb": 194,
    "Hunched_Vulture_Tripo.glb": 47,
    "Huor_Tripo.glb": 1,
@@ -249,19 +249,19 @@
    "Linden_Spirit_Tripo.glb": 5,
    "Linen_Haunt_Tripo.glb": 9,
    "Lion_Tripo.glb": 36,
-   "Lizard_Tripo.glb": 94,
+   "Lizard_Tripo.glb": 95,
    "Lupine_Whelp_Tripo.glb": 93,
    "Lynx_Tripo.glb": 35,
    "Man_Caster_Female_Tripo.glb": 1,
    "Man_Caster_Male_Tripo.glb": 5,
    "Man_Child_Meshy.glb": 48,
-   "Man_Farmer_Male_Meshy.glb": 53,
+   "Man_Farmer_Male_Meshy.glb": 50,
    "Man_Noble_Male_Meshy.glb": 7,
-   "Man_Ranger_Male_Meshy.glb": 15,
+   "Man_Ranger_Male_Meshy.glb": 11,
    "Man_Scout_Male_Tripo.glb": 30,
-   "Man_Soldier_Guard_Male_Meshy.glb": 79,
+   "Man_Soldier_Guard_Male_Meshy.glb": 78,
    "Man_Warrior_Caster_Male_Tripo.glb": 2,
-   "Man_Wizard_Male_Meshy.glb": 4,
+   "Man_Wizard_Male_Meshy.glb": 3,
    "Mark_Gold_Rider_Tripo.glb": 4,
    "Mark_Spearman_Tripo.glb": 24,
    "Masked_Procyon_Tripo.glb": 60,
@@ -275,7 +275,7 @@
    "Mottled_Crawler_Tripo.glb": 29,
    "Mound_Captain_Tripo.glb": 21,
    "Mountain_Mule_Tripo.glb": 140,
-   "Mountain_Troll_Hulk_Tripo.glb": 129,
+   "Mountain_Troll_Hulk_Tripo.glb": 102,
    "Mouse_Tripo.glb": 99,
    "Muranog_Tripo.glb": 1,
    "Mustela_Ermine_Tripo.glb": 4,
@@ -292,19 +292,19 @@
    "Oozing_Tendrils_Tripo.glb": 36,
    "Orc_Caster_Female_Tripo.glb": 18,
    "Orc_Defensive_Warrior_Male_Tripo.glb": 41,
-   "Orc_Scout_Male_Tripo.glb": 142,
+   "Orc_Scout_Male_Tripo.glb": 147,
    "Orc_Shaman_Female_Tripo.glb": 9,
    "Orc_Thief_Male_Tripo.glb": 26,
    "Orc_Warrior_Caster_Female_Tripo.glb": 6,
    "Orc_Warrior_Caster_Male_Tripo.glb": 1,
    "Orc_Warrior_Defender_Male_Tripo.glb": 155,
    "Orc_Warrior_Shaman_Male_Tripo.glb": 10,
-   "Ork_Bodyguard_Tripo.glb": 38,
-   "Ork_Cave_Guard_Tripo.glb": 120,
-   "Ork_Hooded_Scout_Tripo.glb": 40,
-   "Ork_Sentry_Tripo.glb": 112,
+   "Ork_Bodyguard_Tripo.glb": 36,
+   "Ork_Cave_Guard_Tripo.glb": 116,
+   "Ork_Hooded_Scout_Tripo.glb": 39,
+   "Ork_Sentry_Tripo.glb": 109,
    "Ork_Slavemaster_Tripo.glb": 6,
-   "Ork_Warleader_Tripo.glb": 63,
+   "Ork_Warleader_Tripo.glb": 61,
    "Pale_Axolotl_Tripo.glb": 55,
    "Pale_Birch_Tripo.glb": 25,
    "Pallid_Grub_Tripo.glb": 7,
@@ -354,7 +354,7 @@
    "Silvan_Youngling_Tripo.glb": 20,
    "Skeleton_Warrior_Meshy.glb": 11,
    "Small_Wood_Sprite_Tripo.glb": 1,
-   "Snake_Tripo.glb": 628,
+   "Snake_Tripo.glb": 630,
    "Songbird_Tripo.glb": 575,
    "Spelaean_Ursus_Tripo.glb": 90,
    "Spined_Bramble_Tripo.glb": 2,
@@ -377,12 +377,12 @@
    "Town_Blacksmith_Tripo.glb": 1,
    "Town_Clerk_Tripo.glb": 10,
    "Town_Watch_Tripo.glb": 168,
-   "Townsfolk_Blacksmith_Male_Meshy.glb": 20,
+   "Townsfolk_Blacksmith_Male_Meshy.glb": 19,
    "Townsfolk_Innkeeper_Male_Meshy.glb": 46,
    "Townsfolk_Labourer_Male_Meshy.glb": 8,
-   "Townsfolk_Merchant_Male_Meshy.glb": 11,
+   "Townsfolk_Merchant_Male_Meshy.glb": 12,
    "Townsfolk_Old_Man_Male_Meshy.glb": 29,
-   "Townsfolk_Old_Woman_Female_Meshy.glb": 8,
+   "Townsfolk_Old_Woman_Female_Meshy.glb": 7,
    "Treebeard_Tripo.glb": 1,
    "Troll_Warrior_Female_2_Tripo.glb": 12,
    "Troll_Warrior_Female_Tripo.glb": 50,
@@ -393,7 +393,7 @@
    "Uruk_Warrior_Male_Tripo.glb": 16,
    "Vulpes_Brown_Tripo.glb": 302,
    "Wandering_Recluse_Tripo.glb": 8,
-   "Warg_Tripo.glb": 129,
+   "Warg_Tripo.glb": 130,
    "Warted_Hopper_Tripo.glb": 15,
    "Watchful_Guard_Tripo.glb": 31,
    "Weary_Thrall_Tripo.glb": 28,
@@ -417,35 +417,35 @@
    "silhouette:mound": 13
   },
   "by_role": {
-   "animal": 12222,
-   "guard": 622,
-   "keeper": 243,
-   "mount": 770,
-   "person": 4303
+   "animal": 12234,
+   "guard": 626,
+   "keeper": 244,
+   "mount": 771,
+   "person": 4308
   },
   "by_source": {
-   "contents": 14645,
-   "flag": 32,
+   "contents": 14646,
+   "flag": 33,
    "line": 2088,
    "loadflag": 20,
    "mark": 48,
-   "name": 220,
-   "people": 133,
-   "reading": 661,
+   "name": 222,
+   "people": 138,
+   "reading": 675,
    "seen": 313
   },
-  "dropped_in_water": 461,
-  "entries": 14461,
+  "dropped_in_water": 460,
+  "entries": 14478,
   "flags_guessed": {
-   "area": 23,
-   "reading": 130,
-   "used_by": 111
+   "area": 25,
+   "reading": 131,
+   "used_by": 114
   },
   "flags_unanswered": {
-   "AGGRESSIVE_MOB": 408,
-   "ELITE_MOB": 41,
-   "PASSIVE_MOB": 36,
-   "QUEST_MOB": 20,
+   "AGGRESSIVE_MOB": 410,
+   "ELITE_MOB": 42,
+   "PASSIVE_MOB": 37,
+   "QUEST_MOB": 21,
    "SUPER_MOB": 9
   },
   "kind_from": {
@@ -453,10 +453,9 @@
   },
   "lines_matched": 15697,
   "lines_read": 30459,
-  "lines_read_as_kind": 2326,
+  "lines_read_as_kind": 2178,
   "map": "map",
-  "map_sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
-  "mobs": 18160,
+  "mobs": 18183,
   "mobs_file": "data/mobs/mobs.json",
   "models_wanted": [
    {
@@ -503,26 +502,26 @@
     "rooms": 2
    }
   ],
-  "on": "2026-12-23",
+  "on": "2026-12-27",
   "rooms": 30057,
   "rooms_by_kind": {
    "bat": 194,
    "bear": 196,
    "beast": 22,
    "bigcat": 20,
-   "bird": 317,
+   "bird": 319,
    "boar": 239,
    "brigand": 130,
    "cat": 34,
-   "cattle": 197,
+   "cattle": 198,
    "child": 74,
-   "civilian": 178,
+   "civilian": 179,
    "construct": 11,
    "crawler": 303,
    "crow": 237,
    "deer": 330,
    "demon": 1,
-   "dog": 69,
+   "dog": 70,
    "dragon": 4,
    "dunlending": 65,
    "dwarf": 77,
@@ -536,13 +535,13 @@
    "giant": 38,
    "goblin": 54,
    "hobbit": 265,
-   "horse": 393,
+   "horse": 394,
    "insect": 870,
-   "lizard": 114,
-   "man": 544,
+   "lizard": 115,
+   "man": 545,
    "mouse": 89,
    "numenorean": 2,
-   "orc": 494,
+   "orc": 499,
    "pig": 13,
    "plant": 401,
    "pony": 201,
@@ -551,17 +550,18 @@
    "sheep": 200,
    "skeleton": 21,
    "smallbeast": 1099,
-   "snake": 634,
-   "soldier": 187,
+   "snake": 635,
+   "soldier": 189,
    "songbird": 508,
    "spider": 365,
    "stag": 237,
-   "townsfolk": 5,
+   "townsfolk": 4,
    "troll": 463,
    "undead": 62,
+   "unseen_beast": 1,
    "uruk": 83,
    "vapour": 7,
-   "warg": 208,
+   "warg": 209,
    "waterfowl": 75,
    "wizard": 10,
    "wolf": 505,
@@ -569,17 +569,17 @@
   },
   "rooms_by_source": {
    "contents": 8793,
-   "flag": 32,
+   "flag": 33,
    "line": 1359,
    "loadflag": 20,
    "mark": 48,
-   "name": 176,
-   "people": 133,
-   "reading": 471,
+   "name": 177,
+   "people": 138,
+   "reading": 479,
    "seen": 91
   },
-  "rooms_with_mobs": 10591,
-  "trimmed": 204
+  "rooms_with_mobs": 10606,
+  "trimmed": 192
  },
  "rooms": {
   "mm:101435": [
@@ -4174,6 +4174,16 @@
     "source": "contents"
    }
   ],
+  "mm:3212": [
+   {
+    "evidence": "the room's reading (life.mobs_seen, animal): \"Lebull the Dwarf, wielding a mighty\"",
+    "kind": "bird",
+    "n": 2,
+    "name": "a mother eagle",
+    "role": "animal",
+    "source": "reading"
+   }
+  ],
   "mm:3221": [
    {
     "kind": "plant",
@@ -4539,6 +4549,16 @@
     "n": 1,
     "name": "a frozen trolls, orcs and a human",
     "role": "person",
+    "source": "reading"
+   }
+  ],
+  "mm:60820": [
+   {
+    "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, monster): \"A black snake is here\"",
+    "kind": "snake",
+    "n": 2,
+    "name": "a black snake",
+    "role": "animal",
     "source": "reading"
    }
   ],
@@ -9781,10 +9801,10 @@
   "mume:10465586": [
    {
     "evidence": "seen here by this client (mobs.json, sources.seen)",
-    "kind": "",
+    "kind": "unseen_beast",
     "n": 1,
     "name": "Something",
-    "role": "person",
+    "role": "animal",
     "source": "seen"
    }
   ],
@@ -12340,6 +12360,16 @@
     "name": "a woodpecker",
     "role": "animal",
     "source": "contents"
+   }
+  ],
+  "mume:10755525": [
+   {
+    "evidence": "the room's reading (life.mobs_seen, guard): \"An Angmarian patrol-guard, wielding a warhammer\"",
+    "kind": "soldier",
+    "n": 1,
+    "name": "Angmarian patrol-guard",
+    "role": "guard",
+    "source": "reading"
    }
   ],
   "mume:10755794": [
@@ -19379,6 +19409,16 @@
     "source": "contents"
    }
   ],
+  "mume:11584571": [
+   {
+    "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
+    "kind": "orc",
+    "n": 1,
+    "name": "an orc",
+    "role": "person",
+    "source": "people"
+   }
+  ],
   "mume:11585243": [
    {
     "kind": "bear",
@@ -23059,6 +23099,16 @@
     "name": "a robin",
     "role": "animal",
     "source": "contents"
+   }
+  ],
+  "mume:12026642": [
+   {
+    "evidence": "the room's name \"The Kennels\"",
+    "kind": "dog",
+    "n": 2,
+    "name": "a hound",
+    "role": "animal",
+    "source": "name"
    }
   ],
   "mume:12027290": [
@@ -37534,6 +37584,24 @@
     "name": "a nightingale",
     "role": "animal",
     "source": "contents"
+   }
+  ],
+  "mume:1365184": [
+   {
+    "evidence": "the room's reading (life.mobs_seen, resident): \"Zud the Orc, wielding a\"",
+    "kind": "man",
+    "n": 1,
+    "name": "a sour-looking man in a cloak",
+    "role": "person",
+    "source": "reading"
+   },
+   {
+    "evidence": "the room's reading (life.mobs_seen, monster): \"Zud the Orc, wielding a\"",
+    "kind": "warg",
+    "n": 1,
+    "name": "a hungry warg",
+    "role": "animal",
+    "source": "reading"
    }
   ],
   "mume:13656109": [
@@ -66797,6 +66865,16 @@
     "source": "line"
    }
   ],
+  "mume:1918893": [
+   {
+    "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the people of Moria",
+    "kind": "orc",
+    "n": 1,
+    "name": "an orc",
+    "role": "person",
+    "source": "people"
+   }
+  ],
   "mume:1919247": [
    {
     "kind": "songbird",
@@ -88140,6 +88218,16 @@
     "source": "contents"
    }
   ],
+  "mume:4341169": [
+   {
+    "evidence": "the room's reading (life.mobs_seen, animal): \"Skynd the Hill Troll\"",
+    "kind": "lizard",
+    "n": 1,
+    "name": "a subterranean lizard",
+    "role": "animal",
+    "source": "reading"
+   }
+  ],
   "mume:4341260": [
    {
     "kind": "stag",
@@ -90224,6 +90312,16 @@
     "name": "an Elven steward",
     "role": "person",
     "source": "contents"
+   }
+  ],
+  "mume:4598738": [
+   {
+    "evidence": "a guess for MMapper's flag SUPER_MOB: the people of Moria",
+    "kind": "orc",
+    "n": 1,
+    "name": "an orc",
+    "role": "person",
+    "source": "people"
    }
   ],
   "mume:459928": [
@@ -98250,6 +98348,16 @@
     "source": "name"
    }
   ],
+  "mume:5497629": [
+   {
+    "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, animal): \"Mountain Troll is here\"",
+    "kind": "cattle",
+    "n": 1,
+    "name": "an old bull",
+    "role": "animal",
+    "source": "reading"
+   }
+  ],
   "mume:5501412": [
    {
     "kind": "deer",
@@ -98870,6 +98978,16 @@
     "name": "a sparrow",
     "role": "animal",
     "source": "contents"
+   }
+  ],
+  "mume:5555961": [
+   {
+    "evidence": "the room's reading (life.mobs_seen, guard): \"Umbe the Cave Troll\"",
+    "kind": "soldier",
+    "n": 3,
+    "name": "Urughash soldier",
+    "role": "guard",
+    "source": "reading"
    }
   ],
   "mume:5556485": [
@@ -113780,6 +113898,16 @@
     "source": "contents"
    }
   ],
+  "mume:7262178": [
+   {
+    "evidence": "MMapper's mob flag SHOP",
+    "kind": "civilian",
+    "n": 1,
+    "name": "a shopkeeper",
+    "role": "keeper",
+    "source": "flag"
+   }
+  ],
   "mume:7265231": [
    {
     "kind": "elf",
@@ -119099,6 +119227,16 @@
     "name": "a small centipede",
     "role": "animal",
     "source": "contents"
+   }
+  ],
+  "mume:7867603": [
+   {
+    "evidence": "a guess for MMapper's flag ELITE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
+    "kind": "orc",
+    "n": 1,
+    "name": "an orc",
+    "role": "person",
+    "source": "people"
    }
   ],
   "mume:786854": [
@@ -124996,6 +125134,16 @@
     "source": "contents"
    }
   ],
+  "mume:8546000": [
+   {
+    "evidence": "a guess for MMapper's flag ELITE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
+    "kind": "orc",
+    "n": 1,
+    "name": "an orc",
+    "role": "person",
+    "source": "people"
+   }
+  ],
   "mume:8546433": [
    {
     "kind": "fish",
@@ -125488,6 +125636,16 @@
     "name": "a clump of roots",
     "role": "animal",
     "source": "contents"
+   }
+  ],
+  "mume:8616851": [
+   {
+    "evidence": "the room's reading (life.mobs_seen, animal): \"Lebull the Dwarf, wielding a mighty\"",
+    "kind": "bird",
+    "n": 2,
+    "name": "a mother eagle",
+    "role": "animal",
+    "source": "reading"
    }
   ],
   "mume:8617549": [
@@ -134692,6 +134850,14 @@
     "n": 1,
     "name": "a hungry warg",
     "role": "animal",
+    "source": "contents"
+   },
+   {
+    "kind": "horse",
+    "line": "A beautiful and docile horse is standing here.",
+    "n": 1,
+    "name": "a docile horse",
+    "role": "mount",
     "source": "contents"
    }
   ],
