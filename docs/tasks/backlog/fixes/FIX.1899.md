@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY mapedits+fixes"
 verification: {"scenario": "No player-race titled characters (Name the Elf/Dwarf/Orc/etc.) pass tools/room_mobs.gd filtering or remain in data/mobs/room_mobs.json while genuine titled mobs (e.g. X the shaman) stay"}
 topic_plan: "self"
 fast_check: "room_mobs player filter test"
 deep_check: "landing gate"
+implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "in-progress"
+branch: "fix/1899-room-mobs-players-1227"
+worktree: "mume3d-fix-1899"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1899", "branch": "fix/1899-room-mobs-players-1227", "started": "2026-12-27T08:29:46Z"}
 ---
 
 # FIX.1899 — The room mob list holds player characters from saved room contents (about 80 names, 130 rooms)
