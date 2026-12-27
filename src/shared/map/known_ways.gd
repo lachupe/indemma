@@ -48,6 +48,6 @@ static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
 	var faces: Dictionary = TypedRead.dict(row, "faces")
 	for f: String in faces:
 		var face: Dictionary = TypedRead.dict_of(faces[f])
-		if str(face.get("room", "")) == id and str(face.get("dir", "")) == direction:
+		if str(face.get("room", "")) == id and WayRecords.exit_of(face) == direction:
 			return TypedRead.flag(face, "secret")
 	return false

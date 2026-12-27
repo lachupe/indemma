@@ -98,9 +98,14 @@ func stood_flight_checks() -> void:
 	way.follow(map, null, policy)
 	check(not way.is_found() and not policy.way_found(map, "1", "west") and not policy.way_found(map, "2", "down"),
 		"A secret flight's leaf is hidden until its exit is found")
+	check(KnownWays.secret_of(map, "1", "up") and KnownWays.secret_of(map, "2", "down")
+		and policy.way_unknown(map, "1", "up") and policy.way_unknown(map, "2", "down"),
+		"The exits up and down behind the leaf stay secret until found")
 	policy.learn("1", "up")
 	check(way.is_found() and policy.way_found(map, "1", "west") and policy.way_found(map, "2", "down"),
 		"Finding the exit up shows the leaf from both rooms")
+	check(KnownWays.secret_of(map, "1", "up") and not policy.way_unknown(map, "1", "up") and way.exit_direction() == "up",
+		"Found, the exit up is still a secret one, and the leaf answers for it")
 	var doors := UpDoorOpen.new()
 	way.follow(map, doors, policy)
 	check(way.is_open(), "The leaf opens with the exit's door, not the side's")

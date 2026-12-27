@@ -278,7 +278,7 @@ static func middle_of(view: MapRoomView, side: int) -> Vector3:
 static func meshes_at(view: Node3D, direction: String) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
 	for way: WayObject in of_view(view):
-		if way.direction() == direction:
+		if way.exit_direction() == direction:
 			for node: Node in way.find_children("*", "MeshInstance3D", true, false):
 				out.append(node as MeshInstance3D)
 	return out
@@ -1069,7 +1069,7 @@ static func hold_open(view: Node3D, open: bool) -> void:
 
 static func open_at(view: Node3D, direction: String) -> bool:
 	for way: WayObject in of_view(view):
-		if way.direction() == direction and WayRecords.shuts(way.row) and (way.held_open or way.is_open()):
+		if way.exit_direction() == direction and WayRecords.shuts(way.row) and (way.held_open or way.is_open()):
 			return true
 	return false
 
@@ -1093,6 +1093,9 @@ func own_room() -> String:
 
 func direction() -> String:
 	return str((row["faces"][face] as Dictionary).get("dir", ""))
+
+func exit_direction() -> String:
+	return WayRecords.exit_of(row["faces"][face] as Dictionary)
 
 func room_view() -> MapRoomView:
 	var holder: Node = get_parent()
@@ -1139,6 +1142,8 @@ func labelled(view: MapRoomView) -> void:
 	var entry: Dictionary = view.door_entries[side]
 	if entry.is_empty() and _catalogue != null and is_found():
 		entry = KnownExits.entry_on(_catalogue, str((row["faces"][face] as Dictionary).get("room", "")), side)
+	if exit_direction() == "up" and _catalogue != null and is_found():
+		entry = {"label": KnownExits.label(_catalogue, own_room(), "up")}
 	if entry.is_empty() or int(entry.get("shown_face", 0)) != 0:
 		return
 	var text: String = str(entry.get("label", ""))
