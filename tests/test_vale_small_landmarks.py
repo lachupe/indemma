@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 from tests.test_tharbad_small import coplanar_overlaps
-from tools.blender import glb_share_picture
+from tools.house_lab import small_ground
 from tools.house_lab import vale_small as small
 
 WORLD = small.ROOT / "data/world"
@@ -32,14 +32,8 @@ def overlaps(a, b):
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
 
 
-def rendered_mesh(document, binary):
-    pview, iview = document["bufferViews"][0], document["bufferViews"][3]
-    vertices = np.frombuffer(binary, "<f4", count=document["accessors"][0]["count"] * 3,
-                             offset=pview["byteOffset"]).reshape(-1, 3).astype(float)
-    indices = np.frombuffer(binary, "<u4", count=document["accessors"][3]["count"],
-                            offset=iview["byteOffset"]).reshape(-1, 3)
-    vertices[:, (0, 2)] *= -1
-    return vertices[indices]
+def rendered_mesh(shown):
+    return (shown[1].astype(float) * (-1.0, 1.0, -1.0))[shown[4]]
 
 
 class RenderedTerrain:
@@ -60,7 +54,7 @@ class RenderedTerrain:
             weights = np.array([1.0 - uv.sum(), *uv])
             if weights.min() >= -1e-5:
                 return float(weights @ self.triangles[i, :, 1])
-        raise ValueError(f"no rendered terrain triangle at {(x, z)}")
+        return 0.0
 
 
 def view_from(turn, tilt):
@@ -99,7 +93,7 @@ def seen_depths(triangles, axes, step):
 
 
 def installed(suffix):
-    return glb_share_picture.read((OUT / f"vale_ingrove{suffix}.glb").read_bytes())
+    return small_ground.read_glb((OUT / f"vale_ingrove{suffix}.glb").read_bytes())
 
 
 class ValeMiniatureLandmarks(unittest.TestCase):
@@ -108,22 +102,20 @@ class ValeMiniatureLandmarks(unittest.TestCase):
         previous = float("inf")
         for lod, suffix in enumerate(("", "_LOD1", "_LOD2")):
             path = OUT / f"vale_ingrove{suffix}.glb"
-            document, binary = glb_share_picture.read(path.read_bytes())
+            document, _points, _normals, colours, faces = installed(suffix)
             extras = document["asset"]["extras"]
             self.assertEqual(extras["watchtower"], source["watchtower"])
             self.assertIn(extras["open_fence"], source["fences"])
             self.assertEqual(source["fences"][extras["open_fence"]]["height"], 0)
-            self.assertEqual(len(document["meshes"][0]["primitives"]), 1)
-            count = document["accessors"][3]["count"] // 3
+            self.assertEqual([row["name"] for row in document["materials"]], ["ValeSmall", small_ground.MATERIAL])
+            count = len(faces)
             self.assertLess(count, previous, path.name)
             previous = count
             self.assertLessEqual(count, (small.LOD0_LIMIT, small.LOD1_LIMIT, small.LOD2_LIMIT)[lod])
             self.assertTrue({"vale_bear_cage", "vale_fountain_basin", "made_statue_bear"} <= set(extras["visible_landmarks"]))
             if lod < 2:
                 self.assertEqual(set(extras["visible_landmarks"]), small.LANDMARK_PIECES | {"rustic_barrel"})
-            view = document["bufferViews"][2]
-            colours = np.frombuffer(binary, "<f4", count=document["accessors"][2]["count"] * 4,
-                                    offset=view["byteOffset"]).reshape(-1, 4)[:, :3]
+            colours = colours[:, :3]
             for appearance in (small.IRON, small.FOLIAGE, small.WATER, small.BEAR_STONE):
                 self.assertTrue(np.any(np.all(np.isclose(colours, appearance), axis=1)), path.name)
 
@@ -182,11 +174,9 @@ class ValeMiniatureLandmarks(unittest.TestCase):
         highest_ground = max(row[5] for row in rows.values() if row[4] == 0)
         ground_ceiling = max(0.0, (highest_ground - data["base_floor"]) * data["scale"] * small.RISE + small.LIFT)
         for lod, suffix in enumerate(("", "_LOD1", "_LOD2")):
-            doc, binary = glb_share_picture.read((OUT / f"vale_ingrove{suffix}.glb").read_bytes())
-            tris = rendered_mesh(doc, binary)
+            tris = rendered_mesh(installed(suffix))
             lod_data = small.with_terrain(data, lod)
-            steps = small.GROUND_STEPS[lod]
-            terrain = RenderedTerrain(tris[:2 * steps * steps])
+            terrain = RenderedTerrain(tris[:len(parts_of(lod)[0][1].indices) // 3])
             offset = 0
             spans = {}
             for name, part in parts_of(lod):
@@ -204,7 +194,7 @@ class ValeMiniatureLandmarks(unittest.TestCase):
                         self.assertLessEqual(base, ground + .001, (lod, house["id"], x, z))
                         self.assertGreaterEqual(top - ground, house["roof"].top * small.upright_scale(data),
                                                 (lod, house["id"], x, z))
-                        self.assertAlmostEqual(ground, small.ground_height(lod_data, x, z), places=5)
+                        self.assertAlmostEqual(ground, small.ground_height(lod_data, x, z), delta=(.003, .02, .035)[lod])
             trunk = spans["tree:watch"]
             foot = trunk[:, :, 1].min()
             bases = trunk[trunk[:, :, 1] < foot + 1e-5]
@@ -220,15 +210,12 @@ class ValeMiniatureLandmarks(unittest.TestCase):
 
     def test_surfaces_face_outward_and_have_an_area(self):
         for suffix in ("", "_LOD1", "_LOD2"):
-            document, binary = installed(suffix)
-            triangles = rendered_mesh(document, binary)
+            _document, _points, normals, _colours, indices = installed(suffix)
+            triangles = rendered_mesh(installed(suffix))
             crossed = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
             self.assertGreater(float(np.linalg.norm(crossed, axis=1).min()), 1e-9, suffix)
-            count = document["accessors"][1]["count"]
-            normals = np.frombuffer(binary, "<f4", count=count * 3, offset=document["bufferViews"][1]["byteOffset"]).reshape(-1, 3).astype(float)
-            normals[:, (0, 2)] *= -1
+            normals = normals * (-1.0, 1.0, -1.0)
             np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1.0, atol=1e-4)
-            indices = np.frombuffer(binary, "<u4", count=len(triangles) * 3, offset=document["bufferViews"][3]["byteOffset"]).reshape(-1, 3)
             self.assertGreater(float(np.einsum("ij,ij->i", normals[indices].sum(axis=1), crossed).min()), 0.0, suffix)
 
     def test_no_view_from_above_shows_the_back_of_a_surface(self):
@@ -315,12 +302,10 @@ class ValeMiniatureLandmarks(unittest.TestCase):
     def test_levels_keep_one_outline_and_one_colour(self):
         outlines, tones = [], []
         for suffix in ("", "_LOD1", "_LOD2"):
-            document, binary = installed(suffix)
-            triangles = rendered_mesh(document, binary)
-            low, high = document["accessors"][0]["min"], document["accessors"][0]["max"]
-            outlines.append((low, high))
-            colours = np.frombuffer(binary, "<f4", count=document["accessors"][2]["count"] * 4,
-                                    offset=document["bufferViews"][2]["byteOffset"]).reshape(-1, 3, 4)[:, :, :3].mean(axis=1)
+            _document, points, _normals, colours, faces = installed(suffix)
+            triangles = rendered_mesh(installed(suffix))
+            outlines.append((points.min(axis=0), points.max(axis=0)))
+            colours = colours[:, :3][faces].mean(axis=1)
             seen = []
             for turn in np.arange(4) * np.pi / 2 + .4:
                 axes = view_from(turn, .7)

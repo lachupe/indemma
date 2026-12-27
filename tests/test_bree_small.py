@@ -4,7 +4,6 @@ import contextlib
 import hashlib
 import io
 import json
-import struct
 import tempfile
 import unittest
 from itertools import pairwise
@@ -16,6 +15,7 @@ import numpy as np
 from bake.inputs import hand_layers
 from bake.sockets import gem_layout, socket_fit
 from tools.house_lab import bree_small as small
+from tools.house_lab import small_ground
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/house_parts/small_towns"
@@ -80,34 +80,33 @@ class BreeSmallTests(unittest.TestCase):
     def test_world_fingerprint_reads_the_actual_baked_inputs(self):
         with tempfile.TemporaryDirectory() as temp:
             world = Path(temp)
-            fields = {"box": {"west": 0, "north": 0}, "ground": {"file": "ground.bin", "width": 1, "height": 1, "texels_per_room": 1},
+            fields = {"box": {"west": 0, "north": 0},
                       "height_fine": {"file": "height.bin", "width": 1, "height": 1, "points_per_cell": 1, "codec": "zstd"}}
             (world / "world.json").write_text(json.dumps(fields))
-            inputs = ("edges.json.gz", "frame_land.bin", "ground.bin", "height.bin")
+            inputs = ("edges.json.gz", "frame_land.bin", "height.bin")
             for name in inputs:
                 (world / name).write_bytes(b"first")
-            before = small.world_fingerprint(world)
-            for name in inputs:
-                (world / name).write_bytes(b"changed")
-                self.assertNotEqual(before, small.world_fingerprint(world), name)
-                (world / name).write_bytes(b"first")
-                self.assertEqual(before, small.world_fingerprint(world))
+            patches = {"painted": np.zeros((2, 2, 3))}
+            with patch.object(small_ground, "painted_patch", side_effect=lambda *_: patches["painted"]):
+                before = small.world_fingerprint(world)
+                for name in inputs:
+                    (world / name).write_bytes(b"changed")
+                    self.assertNotEqual(before, small.world_fingerprint(world), name)
+                    (world / name).write_bytes(b"first")
+                    self.assertEqual(before, small.world_fingerprint(world))
+                patches["painted"] = np.ones((2, 2, 3))
+                self.assertNotEqual(before, small.world_fingerprint(world), "the painted land")
 
-    def test_prebuilt_models_are_current_single_draws_with_valid_normals_and_lods(self):
+    def test_prebuilt_models_are_current_two_surfaces_with_valid_normals_and_lods(self):
         self.assertEqual(0, small.check_existing(ASSETS, "bree", 1.5))
         catalogue = gem_layout.pieces()[small.load_bree_gem()["piece"]]
         stand_ins = json.loads((ROOT / "data/render/model_stand_ins.json").read_text())["models"]
         previous = float("inf")
         for path, limit in zip([catalogue["path"], *catalogue["lod"]], [small.LOD0_LIMIT, small.LOD1_LIMIT, small.LOD2_LIMIT], strict=True):
             raw = (ROOT / path.removeprefix("res://")).read_bytes()
-            length = struct.unpack_from("<I", raw, 12)[0]
-            doc = json.loads(raw[20:20 + length])
-            blob = raw[28 + length:]
+            doc, positions, normals, _colours, indices = small_ground.read_glb(raw)
             self.assertEqual(1, len(doc["meshes"]))
-            self.assertEqual(1, len(doc["meshes"][0]["primitives"]))
-            accessors = doc["accessors"]
-            positions, normals = [np.frombuffer(blob, "<f4", count=accessors[i]["count"] * 3, offset=doc["bufferViews"][i]["byteOffset"]).reshape(-1, 3) for i in (0, 1)]
-            indices = np.frombuffer(blob, "<u4", count=accessors[3]["count"], offset=doc["bufferViews"][3]["byteOffset"]).reshape(-1, 3)
+            self.assertEqual(["BreeSmall", small_ground.MATERIAL], [doc["materials"][part["material"]]["name"] for part in doc["meshes"][0]["primitives"]])
             self.assertLessEqual(len(indices), limit)
             self.assertLess(len(indices), previous)
             previous = len(indices)

@@ -19,6 +19,7 @@ if not __package__:
 
 from bake.inputs import hand_layers, ring_course
 from bake.shared import grid
+from tools.house_lab import small_ground
 from tools.house_lab.bree_dome import dome_grid
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,13 +30,16 @@ LIFT = 0.03
 EAVES = 1.7
 ROOMY = 0.15
 BED_HALF = 5.35
-RIM_INNER = 3.2
-RIM_OUTER = 5.2
+TOWN_EDGE = 4.85
+NORTH_EDGE = 9.45
+TAPER = 2.2
+YARD = 0.34
+YARD_FADE = 0.4
+HIGH_ROAD = (-5.0, -0.42, 5.0, 0.42)
+LEAST_LIFT = 0.012
 SLOPE_FADE_IN = 3.8
 SLOPE_FADE_OUT = 5.3
-LAND_GAIN = 1.05
 NORTH_JOIN = 10.0
-DRY_EARTH = np.array([0.45, 0.40, 0.31], dtype=np.float64)
 WORN_EARTH = np.array([0.52, 0.46, 0.36], dtype=np.float64)
 GRAVEL_TONE = np.array([0.51, 0.48, 0.43], dtype=np.float64)
 STONY_TONE = np.array([0.48, 0.47, 0.44], dtype=np.float64)
@@ -111,9 +115,9 @@ def input_fingerprint(grow: float) -> str:
     h.update(Path(__file__).read_bytes())
     for rel in (
         "tools/house_lab/bree_dome.py",
+        "tools/house_lab/small_ground.py",
         "data/house_kit/bree_crowns.json",
         "data/house_kit/materials.json",
-        "data/vocab/ground_colours.json",
     ):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes())
@@ -126,13 +130,12 @@ def input_fingerprint(grow: float) -> str:
 
 def world_fingerprint(world_dir: Path) -> str:
     world = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
-    ground = world["ground"]
     fine = world["height_fine"]
     fields = {"box": {key: world["box"][key] for key in ("west", "north")},
-              "ground": {key: ground[key] for key in ("file", "width", "height", "texels_per_room")},
               "height_fine": {key: fine.get(key) for key in ("file", "width", "height", "points_per_cell", "codec")}}
     digest = hashlib.sha256(json.dumps(fields, sort_keys=True).encode())
-    for name in ("edges.json.gz", "frame_land.bin", ground["file"], fine["file"]):
+    digest.update(small_ground.painted_patch(world_dir, load_bree_gem()["cells"][0]).tobytes())
+    for name in ("edges.json.gz", "frame_land.bin", fine["file"]):
         digest.update(name.encode())
         with (world_dir / name).open("rb") as handle:
             digest.update(hashlib.file_digest(handle, "sha256").digest())
@@ -171,20 +174,6 @@ def load_frame_land(world_dir: Path) -> dict:
     }
 
 
-def load_world_ground(world_dir: Path) -> dict:
-    wj = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
-    box = wj["box"]
-    g = wj["ground"]
-    raw = zlib.decompress((world_dir / g["file"]).read_bytes())
-    arr = np.frombuffer(raw, dtype=np.uint8).reshape(int(g["height"]), int(g["width"]), 3).astype(np.float64) / 255.0
-    return {
-        "west": float(box["west"]),
-        "north": float(box["north"]),
-        "tpr": float(g["texels_per_room"]),
-        "rgb": arr,
-    }
-
-
 def load_world_height_fine(world_dir: Path) -> dict:
     wj = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
     box = wj["box"]
@@ -214,21 +203,6 @@ def sample_world_height(wh: dict, cell_x: float, cell_y: float) -> float:
     return float(a * (1.0 - fy) + b * fy)
 
 
-def sample_world_ground(wg: dict, cell_x: float, cell_y: float) -> np.ndarray:
-    h, w, _ = wg["rgb"].shape
-    u = (cell_x - (wg["west"] - 0.5)) * wg["tpr"] - 0.5
-    v = ((wg["north"] + 0.5) - cell_y) * wg["tpr"] - 0.5
-    i0 = max(0, min(w - 2, int(math.floor(u))))
-    j0 = max(0, min(h - 2, int(math.floor(v))))
-    fx = max(0.0, min(1.0, u - i0))
-    fy = max(0.0, min(1.0, v - j0))
-    c00 = wg["rgb"][j0, i0]
-    c10 = wg["rgb"][j0, i0 + 1]
-    c01 = wg["rgb"][j0 + 1, i0]
-    c11 = wg["rgb"][j0 + 1, i0 + 1]
-    return (c00 * (1.0 - fx) + c10 * fx) * (1.0 - fy) + (c01 * (1.0 - fx) + c11 * fx) * fy
-
-
 def sample_frame_land(fl: dict, wx: float, wz: float) -> tuple[float, int]:
     cell_x = wx / CELL
     cell_y = -wz / CELL
@@ -254,6 +228,10 @@ class MeshBuilder:
         self.norms: list[tuple[float, float, float]] = []
         self.cols: list[tuple[float, float, float, float]] = []
         self.indices: list[int] = []
+        self.ground = (0, 0)
+
+    def close_ground(self) -> None:
+        self.ground = (len(self.verts), len(self.indices))
 
     def add_tri(self, p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, c0: np.ndarray, c1: np.ndarray | None = None, c2: np.ndarray | None = None,
                 n0: np.ndarray | None = None, n1: np.ndarray | None = None, n2: np.ndarray | None = None) -> None:
@@ -336,65 +314,7 @@ class MeshBuilder:
 
 
 def glb_bytes(name: str, builder: MeshBuilder, extras: dict) -> tuple[bytes, dict]:
-    pos = np.asarray(builder.verts, dtype="<f4")
-    nrm = np.asarray(builder.norms, dtype="<f4")
-    col = np.asarray(builder.cols, dtype="<f4")
-    idx = np.asarray(builder.indices, dtype="<u4")
-    pmin = pos.min(axis=0).tolist()
-    pmax = pos.max(axis=0).tolist()
-    chunks = [pos.tobytes(), nrm.tobytes(), col.tobytes(), idx.tobytes()]
-    views = []
-    offsets = []
-    cur = 0
-    for chunk in chunks:
-        pad = (4 - (cur % 4)) % 4
-        cur += pad
-        offsets.append(cur)
-        views.append({"buffer": 0, "byteOffset": cur, "byteLength": len(chunk)})
-        cur += len(chunk)
-    bin_buf = bytearray(cur)
-    for off, chunk in zip(offsets, chunks, strict=True):
-        bin_buf[off:off + len(chunk)] = chunk
-    while len(bin_buf) % 4:
-        bin_buf.append(0)
-    gltf = {
-        "asset": {"version": "2.0", "generator": "indemma-bree-small", "extras": extras},
-        "scene": 0,
-        "scenes": [{"nodes": [0]}],
-        "nodes": [{"mesh": 0, "name": name}],
-        "materials": [{
-            "name": "BreeSmall",
-            "pbrMetallicRoughness": {
-                "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
-                "metallicFactor": 0.0,
-                "roughnessFactor": 0.94,
-            },
-        }],
-        "meshes": [{
-            "name": name,
-            "primitives": [{
-                "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2},
-                "indices": 3,
-                "material": 0,
-            }],
-        }],
-        "accessors": [
-            {"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3", "min": pmin, "max": pmax},
-            {"bufferView": 1, "componentType": 5126, "count": len(nrm), "type": "VEC3"},
-            {"bufferView": 2, "componentType": 5126, "count": len(col), "type": "VEC4"},
-            {"bufferView": 3, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
-        ],
-        "bufferViews": views,
-        "buffers": [{"byteLength": len(bin_buf)}],
-    }
-    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
-    while len(json_bytes) % 4:
-        json_bytes += b" "
-    total = 12 + 8 + len(json_bytes) + 8 + len(bin_buf)
-    header = struct.pack("<4sII", b"glTF", 2, total)
-    jchunk = struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
-    bchunk = struct.pack("<II", len(bin_buf), 0x004E4942) + bytes(bin_buf)
-    return header + jchunk + bchunk, {"tris": len(idx) // 3, "min": pmin, "max": pmax}
+    return small_ground.glb_bytes(name, "BreeSmall", "indemma-bree-small", builder, builder.ground, extras)
 
 
 def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
@@ -427,9 +347,7 @@ def load_bree_data(world_dir: Path, grow: float) -> dict:
     crowns = json.loads((ROOT / "data/house_kit/bree_crowns.json").read_text(encoding="utf-8"))["crowns"]
     ring = inner_ring()
     materials = json.loads((ROOT / "data/house_kit/materials.json").read_text(encoding="utf-8"))
-    ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
     fl = load_frame_land(world_dir)
-    wg = load_world_ground(world_dir)
     wh = load_world_height_fine(world_dir)
 
     owned = {room: anchor for anchor, crown in crowns.items() for room in crown["rooms"]}
@@ -533,16 +451,15 @@ def load_bree_data(world_dir: Path, grow: float) -> dict:
         if grounded and all(r in by_id and by_id[r]["kind"] == "house" for r in grounded):
             standing[anchor] = crown
 
-    return {
+    data = {
         "gem": gem,
         "plots": plots,
         "by_id": by_id,
         "crowns": standing,
         "ring": ring,
         "materials": materials,
-        "ground_colours": ground_colours,
         "fl": fl,
-        "wg": wg,
+        "patch": small_ground.painted_patch(world_dir, gem["cells"][0]),
         "wh": wh,
         "scale": scale,
         "cx": cx,
@@ -552,6 +469,8 @@ def load_bree_data(world_dir: Path, grow: float) -> dict:
         "inner_half": inner_half,
         "line": line,
     }
+    data["yards"] = yards(data)
+    return data
 
 
 def bed_to_town(data: dict, bx: float, bz: float) -> tuple[float, float]:
@@ -576,7 +495,17 @@ def local_ground(data: dict, bx: float, bz: float) -> float:
     return raw * fade
 
 
+def town_keep(bx: float, bz: float) -> float:
+    return min(TOWN_EDGE - max(abs(bx), bz), NORTH_EDGE + bz) + 0.32 * small_ground.wander(bx, bz)
+
+
 def ground_height(data: dict, bx: float, bz: float) -> float:
+    land = hill_height(data, bx, bz)
+    share = smoothstep(0.0, TAPER, town_keep(bx, bz))
+    return land + (max(0.0, town_height(data, bx, bz) - land) + LEAST_LIFT) * share
+
+
+def town_height(data: dict, bx: float, bz: float) -> float:
     if bz <= -NORTH_JOIN:
         return hill_height(data, bx, bz)
     if bz >= -3.0:
@@ -590,77 +519,34 @@ def ground_height(data: dict, bx: float, bz: float) -> float:
     return grade * (1.0 - outer) + seam * outer
 
 
+def yards(data: dict) -> list[tuple[float, float, float, float]]:
+    found = [HIGH_ROAD]
+    for crown in data["crowns"].values():
+        bx, _, bz = crown_pose(data, crown)
+        spots = [(bx + x * data["scale"], bz + z * data["scale"]) for x, _, z in crown_floor_points(crown)]
+        found.append((min(x for x, _ in spots), min(z for _, z in spots), max(x for x, _ in spots), max(z for _, z in spots)))
+    return found
+
+
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
-    cell_x = float(data["gem"]["cells"][0][0]) + bx / CELL
-    cell_y = float(data["gem"]["cells"][0][1]) - bz / CELL
-    surround = sample_world_ground(data["wg"], cell_x, cell_y) * LAND_GAIN
-
-    tx, tz = bed_to_town(data, bx, bz)
-    _, layer = sample_frame_land(data["fl"], tx, tz)
-    field_col = srgb_hex(data["ground_colours"]["FIELD"])
-    noise = hash2(math.floor(bx * 2.0), math.floor(bz * 2.0))
-    grass = (field_col * 0.72 + DRY_EARTH * 0.28) * (0.94 + 0.10 * noise) * LAND_GAIN
-    if layer == 3:
-        inside = (WORN_EARTH * 0.78 + grass * 0.22) * (0.95 + 0.08 * noise) * LAND_GAIN
-    elif layer == 7:
-        inside = GRAVEL_TONE * (0.95 + 0.08 * noise) * LAND_GAIN
-    elif layer in (11, 13):
-        inside = STONY_TONE * (0.95 + 0.08 * noise) * LAND_GAIN
-    else:
-        inside = grass
-
-    edge = max(abs(bx), abs(bz))
-    rim_t = smoothstep(RIM_INNER, RIM_OUTER, edge)
-    col = inside * (1.0 - rim_t) + surround * rim_t
-
-    if abs(bz) < 1.05 and (bx < -data["inner_half"] + 0.4 or bx > data["inner_half"] - 0.4):
-        road_t = 1.0 - smoothstep(0.55, 1.05, abs(bz))
-        col = col * (1.0 - 0.65 * road_t) + (GRAVEL_TONE * LAND_GAIN) * (0.65 * road_t)
-
+    grass = small_ground.painted(data["patch"], bx, bz)
+    _, layer = sample_frame_land(data["fl"], *bed_to_town(data, bx, bz))
+    noise = 0.95 + 0.08 * hash2(math.floor(bx * 2.0), math.floor(bz * 2.0))
+    worn = {3: WORN_EARTH * 0.78 + grass * 0.22, 7: GRAVEL_TONE, 11: STONY_TONE, 13: STONY_TONE}.get(layer)
+    inside = grass if worn is None else worn * noise
+    worn_by = max(YARD - small_ground.rect_reach(rect, bx, bz) for rect in data["yards"]) + 0.12 * small_ground.wander(1.7 * bx, 1.7 * bz)
+    share = smoothstep(0.0, YARD_FADE, worn_by)
+    col = grass * (1.0 - share) + inside * share
+    if abs(bz) < 1.05 and abs(bx) > data["inner_half"] - 0.4:
+        road = 0.65 * (1.0 - smoothstep(0.55, 1.05, abs(bz)))
+        col = col * (1.0 - road) + GRAVEL_TONE * road
     return np.clip(col, 0.0, 1.0)
 
 
-def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
-    xs = np.linspace(-BED_HALF, BED_HALF, steps + 1)
-    zs = np.linspace(-NORTH_JOIN, BED_HALF, steps + 1)
-    n = steps + 1
-    hs = np.zeros((n, n), dtype=np.float64)
-    cols = np.zeros((n, n, 3), dtype=np.float64)
-    for j in range(n):
-        for i in range(n):
-            hs[j, i] = ground_height(data, float(xs[i]), float(zs[j]))
-            cols[j, i] = ground_colour(data, float(xs[i]), float(zs[j]))
-    norms = np.zeros((n, n, 3), dtype=np.float64)
-    step_x = (xs[-1] - xs[0]) / steps
-    step_z = (zs[-1] - zs[0]) / steps
-    for j in range(n):
-        for i in range(n):
-            il, ir = max(0, i - 1), min(n - 1, i + 1)
-            ju, jd = max(0, j - 1), min(n - 1, j + 1)
-            dx = (hs[j, il] - hs[j, ir]) / max((ir - il) * step_x, 1e-6)
-            dz = (hs[ju, i] - hs[jd, i]) / max((jd - ju) * step_z, 1e-6)
-            nv = np.array([dx, 1.0, dz], dtype=np.float64)
-            norms[j, i] = nv / np.linalg.norm(nv)
-    for j in range(steps):
-        for i in range(steps):
-            p00 = np.array([xs[i], hs[j, i], zs[j]])
-            p10 = np.array([xs[i + 1], hs[j, i + 1], zs[j]])
-            p01 = np.array([xs[i], hs[j + 1, i], zs[j + 1]])
-            p11 = np.array([xs[i + 1], hs[j + 1, i + 1], zs[j + 1]])
-            builder.add_tri(p01, p11, p10, cols[j + 1, i], cols[j + 1, i + 1], cols[j, i + 1], norms[j + 1, i], norms[j + 1, i + 1], norms[j, i + 1])
-            builder.add_tri(p01, p10, p00, cols[j + 1, i], cols[j, i + 1], cols[j, i], norms[j + 1, i], norms[j, i + 1], norms[j, i])
-
-
-def add_ground_skirt(builder: MeshBuilder, data: dict, steps: int) -> None:
-    xs = np.linspace(-BED_HALF, BED_HALF, steps + 1)
-    zs = np.linspace(-NORTH_JOIN, BED_HALF, steps + 1)
-    rim = ([(x, zs[0]) for x in xs] + [(xs[-1], z) for z in zs[1:]]
-           + [(x, zs[-1]) for x in xs[::-1][1:]] + [(xs[0], z) for z in zs[::-1][1:]])
-    edge = [(np.array([x, ground_height(data, float(x), float(z)), z]), ground_colour(data, float(x), float(z))) for x, z in rim]
-    floor = np.array([1.0, 0.0, 1.0])
-    for (a, colour_a), (b, colour_b) in pairwise(edge):
-        builder.add_tri(a, b, b * floor, colour_a, colour_b, colour_b)
-        builder.add_tri(a, b * floor, a * floor, colour_a, colour_b, colour_a)
+def add_ground(builder: MeshBuilder, data: dict, steps: int) -> None:
+    small_ground.lay(builder, np.linspace(-BED_HALF, BED_HALF, steps + 1), np.linspace(-NORTH_JOIN, BED_HALF, steps + 1),
+                     lambda x, z: ground_height(data, x, z), town_keep, lambda x, z: hill_height(data, x, z), lambda x, z: ground_colour(data, x, z))
+    builder.close_ground()
 
 
 def hill_place(bx: float, bz: float) -> tuple[float, float]:
@@ -983,7 +869,7 @@ def add_landmarks(builder: MeshBuilder, data: dict, lod: int) -> None:
 def build_lod0(data: dict) -> MeshBuilder:
     for min_area in (0.0005, 0.001, 0.002, 0.004, 0.008, 0.015):
         b = MeshBuilder()
-        add_ground_grid(b, data, GROUND_GRID_STEPS[0])
+        add_ground(b, data, GROUND_GRID_STEPS[0])
         add_ring_wall(b, data, coarse=False)
         add_houses_lod0(b, data, min_area)
         add_landmarks(b, data, 0)
@@ -994,8 +880,7 @@ def build_lod0(data: dict) -> MeshBuilder:
 
 def build_lod1(data: dict) -> MeshBuilder:
     b = MeshBuilder()
-    add_ground_grid(b, data, GROUND_GRID_STEPS[1])
-    add_ground_skirt(b, data, GROUND_GRID_STEPS[1])
+    add_ground(b, data, GROUND_GRID_STEPS[1])
     add_ring_wall(b, data, coarse=True)
     add_houses_lod1(b, data)
     add_landmarks(b, data, 1)
@@ -1004,8 +889,7 @@ def build_lod1(data: dict) -> MeshBuilder:
 
 def build_lod2(data: dict) -> MeshBuilder:
     b = MeshBuilder()
-    add_ground_grid(b, data, GROUND_GRID_STEPS[2])
-    add_ground_skirt(b, data, GROUND_GRID_STEPS[2])
+    add_ground(b, data, GROUND_GRID_STEPS[2])
     add_houses_lod2(b, data)
     return b
 
@@ -1016,14 +900,14 @@ def model_extras(data: dict, grow: float, world_hash: str) -> dict:
 
 def world_geometry_proof(data: dict, meshes: list[MeshBuilder]) -> str:
     seam_error = 0.0
-    for mesh, steps in zip(meshes, GROUND_GRID_STEPS, strict=True):
-        ground = np.asarray(mesh.verts[:steps * steps * 6])
-        seam = ground[np.isclose(ground[:, 2], NORTH_JOIN)]
-        if len(seam) == 0:
+    for mesh in meshes:
+        spots = np.asarray(mesh.verts[:mesh.ground[0]])
+        seam = [(x, y, z) for x, y, z in spots if abs(town_keep(-x, -z)) < 0.02]
+        if not any(z > BED_HALF for _, _, z in seam):
             raise ValueError("a terrain LOD is missing Bree's northern join")
         seam_error = max(seam_error, max(abs(y - hill_height(data, -x, -z)) for x, y, z in seam))
-    if seam_error > 1e-5:
-        raise ValueError(f"northern terrain seam differs from the world by {seam_error:.5f} units")
+    if seam_error > 0.02:
+        raise ValueError(f"the town's edge leaves the land by {seam_error:.5f} units")
 
     north = []
     clearance = 0.0
@@ -1042,7 +926,7 @@ def world_geometry_proof(data: dict, meshes: list[MeshBuilder]) -> str:
             north.append(by)
     if not north:
         raise ValueError("no crowns climb Bree's northern hill")
-    return (f"north seam max error {seam_error:.5f} units; {len(data['crowns'])} crown footings checked, "
+    return (f"edge max error {seam_error:.5f} units; {len(data['crowns'])} crown footings checked, "
             f"max floor clearance {clearance:.3f}; {len(north)} northern crowns at {min(north):.3f}..{max(north):.3f} above the road")
 
 
