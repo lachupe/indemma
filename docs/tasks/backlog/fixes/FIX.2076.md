@@ -27,7 +27,7 @@ Outcome: a sent tell stands once in the Transcript; Communications keeps `You te
 
 ## Acceptance
 
-- `> tell Kwadir hello` followed by `You tell Kwadir 'hello'` shows one line in the Transcript; the same for the group.
+- `> tell Kwadir hello` followed by `You tell Kwadir 'hello'` shows one line in the Transcript. A group tell shows `> tell group hello` and MUME's `Ok.`: MUME sends no `You tell the group`, so its words stand once already.
 - A tell the game refuses still shows what was typed.
 - Communications shows `You tell Kwadir 'hello'` as before.
 
