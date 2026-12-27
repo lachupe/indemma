@@ -54,6 +54,41 @@ func top_left(hud: Hud) -> Dictionary:
 			return ground
 	return {}
 
+## PERF.249: a ground's triangles are what its shade says at every point (shade_at() under centre_cap()), they are kept while
+## nothing of the ground changes, and a change of one ground shades that one alone.
+func geometry_checks(grounds: HudCorners, said: String) -> void:
+	var plain_usec: int = 0
+	var made_usec: int = 0
+	for ground: Dictionary in grounds.shown:
+		var began: int = Time.get_ticks_usec()
+		var made: HudCorners.Geometry = grounds.shade(ground)
+		made_usec += Time.get_ticks_usec() - began
+		began = Time.get_ticks_usec()
+		var wanted := PackedFloat32Array()
+		for y: float in HudCorners.grid_lines(ground, Vector2.AXIS_Y):
+			for x: float in HudCorners.grid_lines(ground, Vector2.AXIS_X):
+				wanted.append(grounds.ground_alpha(ground, Vector2(x, y)))
+		plain_usec += Time.get_ticks_usec() - began
+		var worst: float = 0.0
+		var least: int = 0
+		for index: int in wanted.size():
+			worst = maxf(worst, absf(made.colours[index].a - wanted[index]))
+			least += 1 if wanted[index] > 0.002 and not made.indices.has(index) else 0
+		check(made.colours.size() == wanted.size() and worst < 0.001 and least == 0,
+			"%s: the %s ground is drawn as its shade says at all %d points: off by %.4f, %d left out" % [said, ground["name"], wanted.size(), worst, least])
+	print("corner grounds %s: %d us shaded, %d us point by point" % [said, made_usec, plain_usec])
+	grounds._made.clear()
+	for ground: Dictionary in grounds.shown:
+		grounds._made[ground["name"]] = grounds.geometry_of(ground)
+	var before: int = grounds.shaded
+	for ground: Dictionary in grounds.shown:
+		grounds.geometry_of(ground)
+	check(grounds.shaded == before, "%s: grounds that did not change are not shaded again: %d" % [said, grounds.shaded - before])
+	var moved: Dictionary = grounds.shown[0].duplicate()
+	moved["rect"] = (moved["rect"] as Rect2).grow_side(SIDE_BOTTOM, 10.0)
+	grounds.geometry_of(moved)
+	check(grounds.shaded == before + 1, "%s: a ground whose height changed is shaded again" % said)
+
 func word_width(hud: Hud) -> void:
 	hud.info.show_room("Inn", "")
 	await settle(3)
@@ -145,6 +180,7 @@ func run() -> void:
 		var names: Array = grounds.shown.map(func(ground: Dictionary) -> StringName: return ground["name"])
 		for wanted: StringName in [&"top_left", &"log", &"command", &"figures", &"clock"]:
 			check(wanted in names, "%s: a %s ground shows: %s" % [said, wanted, names])
+		geometry_checks(grounds, said)
 		var per_corner: Dictionary = {}
 		for ground: Dictionary in grounds.shown:
 			var key: String = str(ground["corner"])
