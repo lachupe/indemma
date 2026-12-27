@@ -5,15 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "15615ef2c8f13a56de7bacc267fae317"
 requested_at: "2026-11-26T22:01:38Z"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "391b3f11f5", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "bake; pictures 17235, 3144 west", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
-visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "594280dde439e8783b152ba919a6a29383c707d2f716a7995cdd6ddb5e1721ca", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1244/2026-12-27-17235-side-south.png", "<keep>/finds/after-pictures/MAPEDIT.1244/2026-12-27-3144-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1244/2026-12-27-17235-oblique.png"], "condition": null, "head": "7f21d64c93bdeb126656a3dafc4cdc667cb046ec", "reason": "yes: the south house door sits inside its round doorway with nothing standing in front (17235-oblique, 17235-side-south); 3144 west the same (3144-side-west)"}
-stage: "live"
-stage_note: "Missing to close: finished work (status open); the rest of the work: bake; pictures 17235, 3144 west; a review of this landing (the last one, of 2026-12-25, judged another round)"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "98eadd96-ad25-5797-8023-ee0843e66119", "Ten map edits 1227", "Tickets Verification"]
+stage: "in-progress"
+branch: "mapedit/ten-1227"
+worktree: "mume3d"
+stage_note: "picture on the nb3 bake first, then the fix if it still fails"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:21Z"}
 ---
 
 # MAPEDIT.1244 — the door of the southern model stands like 1m in front of the house
