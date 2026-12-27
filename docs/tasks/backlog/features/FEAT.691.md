@@ -103,3 +103,7 @@ The user: "About rivendell - it could be way greener around, right?" Words of 57
 ## The user's choice for Havens and valley, 2026-12-27
 
 The user: "Do both / Bigger Havens joined to gate and sea, and a greener valley; the others land first". feat/towns-dense-1226 @ f2047fa9e4: Vale, Rivendell, Lorien; the Havens merge is reverted, Python tests green on arch, waits for House kit's final SHA. In work: feat/havens-bigger-1227 (from 01feb326df) and feat/rivendell-green-1227 (from main). Both need a review, a bake and a look by the user.
+
+## More words of the user on the valley, relayed 2026-12-27
+
+Board message ed794c58f321 from 01a2b484 (House kit) quotes the user: "Also not satisfied with south valley, lack of terrain north, lack of actually some better terrain around in general. This is a very green place, isn't it?" It asks the outside to match the inside: wooded south descent, green river bowl, north pine slope, bare rock at the falls. House kit holds the full-size instance; the outside is feat/rivendell-green-1227.
