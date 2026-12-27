@@ -10,12 +10,12 @@ verification: {"scenario": "no bank stands before a kit wall and no bridge end g
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "picture of 116587 west"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "8811b4be56a3", "verdict": "hold", "check": ["walled_floor_smoke"], "remaining": "the bake step reaches into the runtime (architecture_smoke) and reads two more step files (test_bake_rules_page)", "source": "storage/topics/bugfixing-1224b/review-independent-42.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1937-wall-cover-1227"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1937-wall-cover-1227", "started": "2026-12-27T08:24:01Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "39051143a5c5", "verdict": "hold", "check": ["test_wall_cover.py"], "remaining": "96001: the secret ramp is lost once found; feet of holes, ladders and stairs in levelled rooms; bake, picture, gate", "source": "storage/topics/bugfixing-1224b/review-independent-64.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1937 — Moria 116587 west: the lava room's own bank stands as a dark panel before the wall, and the end of the bridge sticks through it
@@ -96,3 +96,16 @@ f24b597f25: the floor's bank before a wall that holds the drop is gone in the da
 ## Decision 2026-12-27 (coordinator of the bug fixing session)
 
 The version that decided the levels in step 8t is not landed: it reached into the runtime and read two more step files. New design: 7s hands on, as a store piece, how high an unbroken wall covers each room side; step 8 levels the relief; the client reads the same baked fact. A side with a house front counts as not holding. This also gives the far levels the level floors. Branch fix/1910-earth-wedge-1226 @ 8811b4be56 is kept for reference and must not be merged (its release note would come along).
+
+## Independent review 2026-12-27 · 39051143a5c5 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 39051143a5c5
+- verdict: hold
+- check: test_wall_cover.py
+- remaining: 96001: the secret ramp is lost once found; feet of holes, ladders and stairs in levelled rooms; bake, picture, gate
+- source: storage/topics/bugfixing-1224b/review-independent-64.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
