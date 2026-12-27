@@ -77,3 +77,7 @@ Moved to the laptop. Three variants of the depth effect are being photographed (
 ## Note 2026-12-27
 
 2026-12-27: pictures of 8610 with the depth effect off, fading early and as is show the same streaks, so the depth effect is not the cause of what is left. Rooms 9225, 9317, 9362, 9397 much cleaner. Study started.
+
+## Note 2026-12-27
+
+2026-12-27: cause of the streaks that are left, by study (no game run): the stone picture is too coarse near the camera (1024 texels over 13 units, a texel 2.7 to 6.4 pixels long in 8610, 8606, 118598, 109840) and slanted rock draws each texel into a dash. A model of the baked mesh without depth effect, bump, light or screen effects shows the same streaks. Proposed, not built: cave_shell_top.gdshader stone_read() and stone_tilt() read the same stone again about 4.3 times finer, only where it is enlarged; in the model streaks fall from 1.85 to 1.43-1.50, not to none. 6 to 12 more texture reads a pixel near the camera, so frame time must be measured. Proof: 8610, 118598, 109840, 9397. Study: storage/topics/goblin-shape/STREAKS-1227.md (laptop).
