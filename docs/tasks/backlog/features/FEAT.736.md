@@ -52,3 +52,7 @@ Implemented: nothing yet
 Validation: none
 Next action: search other free sources, then show the user candidates beside the Tevy ones
 Blockers / unverified: none
+
+## Note 2026-12-27
+
+2026-12-27 missing shrubs. User: “That is a serious rule. Vines, roots etc are mobs”. Retain the November exclusion of ambiguous growing plants. No static or live props from shrub contents alone. Separate independently described landscape planting from creatures. Evidence storage/trees794/all/missing.
