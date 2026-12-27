@@ -142,3 +142,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Related evidence · 27 December 2026
 
 FEAT.763 matched the lane heights. Recheck the separate north and vertical exits. FIX.1990 covers stretched-room arrivals.
+
+## Note 2026-12-27
+
+8020 north and 101335 south home doors align with the open steep path. The current door placement discards lateral offsets. Keep uphill and downhill clear and preserve both homes. See storage/topics/feat-633/rivendell-finish-1227/vineyard.md.
