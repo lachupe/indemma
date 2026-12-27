@@ -146,3 +146,7 @@ FEAT.763 matched the lane heights. Recheck the separate north and vertical exits
 ## Note 2026-12-27
 
 8020 north and 101335 south home doors align with the open steep path. The current door placement discards lateral offsets. Keep uphill and downhill clear and preserve both homes. See storage/topics/feat-633/rivendell-finish-1227/vineyard.md.
+
+## Note 2026-12-27
+
+Pushed integration/rivendell-routes-1227 @ 601dc5a9ff. The two exterior gates stand 5 m either side of the open climb, indoor returns centred. Only two qualifying doors in the solved map. 308 focused tests passed. Two reviews passed. Await package schedule and actual game checks.
