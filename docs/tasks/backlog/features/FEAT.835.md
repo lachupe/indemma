@@ -12,39 +12,30 @@ verification: {}
 # FEAT.835 — Releases and future deltas live fully on GitHub, not on Cloudflare R2
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-27 (quoted under "Decision").
+Outcome: the base and every later delta are read from GitHub; installed launchers move over with the next base. Not: finds and map-edit uploads, taking the releases Worker or R2 down, publishing anything.
+Constraints: ADR 0572 (revises 0475 and 0537 in part), ADR 0207, ADR 0221.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `publish.py` writes the delta to the `delta` pre-release on GitHub; a broken upload leaves the published signature and manifest.
+- A new launcher's delta address is GitHub; an old `launcher.cfg` naming a workers.dev delta is read as GitHub's.
+- A new base installs while the old delta still answers.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `test_release_publish.py`, `test_release_delta.py`, `test_release_launcher_app.py`. Deeper: `launcher_install_smoke` (`moves_from_the_old_delta_to_a_new_base`, `moves_the_delta_address`), `launcher_run_smoke`. Not run: a real `gh` upload, a shipped 0.4.3 launcher against a new base.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ADR 0572. The first release after landing must be a full base for every platform.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Implemented: GitHub publisher, delta without the R2 budget, old-address mapping in `launcher_config.gd`, docs.
+Next action: land, then release the base (steps: docs/manual/releasing.md, "The switch from R2 to GitHub").
+Blockers / unverified: real GitHub replace-and-rename behaviour until the first `publish.py --apply`.
 
 ## Decision, 2026-12-27
 
