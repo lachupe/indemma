@@ -1278,6 +1278,7 @@ func lift_card(by: Vector2, over: int) -> void:
 	lifted_by = by
 
 func stand() -> void:
+	var was_in_top_row: bool = button_in_top_row()
 	group_button.position.y = 0.0
 	if dragging and card_under_pointer() == 0:
 		position = inside(held_corner + pointer_at - held_at)
@@ -1289,6 +1290,8 @@ func stand() -> void:
 		position = home
 		if size.y <= 0.0:
 			group_button.position.y = button_row - home.y
+	if button_in_top_row() != was_in_top_row:
+		block_moved.emit()
 
 func button_in_top_row() -> bool:
 	return group_button.position.y < 0.0
