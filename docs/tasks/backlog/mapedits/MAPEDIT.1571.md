@@ -166,3 +166,7 @@ The 7y snapshot confirmed the new room sizes. Rebuilt 8 elven roofs and 7 home r
 ## Note 2026-12-27
 
 User accepted temple passage on northern plan 27 Dec: “Ok, agreed. move on, i this this looks correct.”
+
+## Audit against git 2026-12-27
+
+Checked against git: af5d8bb0da (integration/rivendell-finish-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with 01a2b484-7cd8-7d62-942e-dcd483625d8a, who can pick it up again for what is left. Its last stage note was: Included in nb3. Pending combined package checks and visual inspection. Staggered descents joined, 31 town and hill tests passed. See storage/topics/feat-633/rivendell-finish-1227/verification.md.
