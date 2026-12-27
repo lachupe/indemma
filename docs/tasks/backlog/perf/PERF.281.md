@@ -5,46 +5,37 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
 verification: {"measurement": "Preserve palette noise values and reduce intermediate code"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "GPU float comparisons across signed lattice coordinates and optimized SPIR-V size"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "in-progress"
+branch: "perf/palette-noise-1227"
+worktree: "mume3d-palette-noise-1227"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-palette-noise-1227", "branch": "perf/palette-noise-1227", "started": "2026-12-27T18:52:42Z"}
 ---
 
 # PERF.281 — Share integer coordinates across palette noise corners
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User request 2026-12-27
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Keep going. Simplify the palette shaders without changing how they look too much. Can we verify those remaining 31 combinations too? And look for the next most expensive shaders. Build, test, land.
+
+Also explain to me - how are you simplifying the pipelines?
+
+Outcome: Reduce the palette detail noise code used in many materials by processing four corners together.
+Depends on: None. Independent of PERF.279 palette exposure and replay work.
+Constraints: Preserve integer overflow behaviour for negative coordinates, noise seed, interpolation order, visual detail and all renderer paths.
+Fact and owner: render.palette_pbr (Palette.shade).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Four corners on each of two planes evaluate to the same noise as eight separate hashes on signed coordinates, boundaries and typical scales.
+- Optimized fragment code shrinks and the shaders compile.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Compare old and new GPU outputs directly. Count optimized intermediate instructions. Run shader_compile_smoke and landing gate.
