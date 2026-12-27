@@ -12,36 +12,31 @@ verification: {}
 # FIX.2114 — The Toolbox column switch in Settings does nothing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the independent review of FEAT.828 on 2026-12-27 (feat/comms-see-through-1227b @ a293b43d11), not reported by the user.
+FEAT.832 asks: "The column can be hidden, and that is kept between starts."
+Outcome: Settings > Interface & HUD > Toolbox column hides the column and brings it back.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Cause: `src/runtime/app/main_menu.gd:331` calls `set_toolbox_shown(not toolbox_hidden)`. The argument means "shown", so the switch sets
+the state the column already has. The same line is on feat/side-buttons-1227c @ 5a67d108c1 and fix/zone-toolbox-2108 @ 790e1de09f.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The menu entry hides a shown column and shows a hidden one; its tick follows.
+- The state is kept between starts.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+menu_smoke runs the registry entry `view.toolbox` twice. Today it calls the setter directly and misses the bug.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read in the code on all three branches; not tried in the running game.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: pass `toolbox_hidden` instead, with the smoke, on the toolbox branch or right after it lands
+Blockers / unverified: none

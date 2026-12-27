@@ -12,36 +12,30 @@ verification: {}
 # FIX.2115 — A dragged window can cover the toolbox column's buttons
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the independent review of FEAT.828 on 2026-12-27 (feat/comms-see-through-1227b @ a293b43d11), not reported by the user.
+Outcome: a dragged or remembered window leaves the toolbox column's buttons free.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Cause: `WindowFrame.bounds_in` (src/runtime/hud/window_frame.gd:159) lets a moved window reach the screen's right edge. The default place
+uses `window_area()`, which leaves the toolbox strip out. A pinned Communications window left there stays over the buttons past Escape.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No movable window can be dragged over the shown toolbox column, and a kept place from before the column is moved clear of it.
+- With the column hidden, windows may use the whole width.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+window_move_resize_smoke: drag to the right edge with the column shown and hidden, and restore a kept place under the column.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read in the code; not tried in the running game. The player can drag the window away or double-click its head today.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: one owner for the area windows may stand in, for the default and the moved place
+Blockers / unverified: whether the user wants windows kept off the column
