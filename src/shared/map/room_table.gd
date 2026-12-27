@@ -129,6 +129,10 @@ func has_cell(cell: Vector3i) -> bool:
 	return _in_cell.has(cell)
 
 
+func cell_count() -> int:
+	return _in_cell.size()
+
+
 func cells() -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
 	out.assign(_in_cell.keys())
