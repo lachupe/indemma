@@ -5,18 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
+owner: "Performance"
 verification: {"measurement": "Report first visible frame wall, draw, fill, sampled waits and request deltas without double counting. Zero misjoined frames in fixtures."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Synthetic first-frame attribution and disabled-path tests"
 deep_check: "Serial isolated warm Mobile first-view trace with valid frame boundaries"
-stage: "handed-over"
-branch: "perf/first-view-1226@8d18ed3e0d"
-worktree: "mume3d-first-view-1226"
-stage_note: "Reviewed b03281b719 plus clean main merge, no change to diagnostic or tests. Gate 4/4 passed incl 73 trace checks, 11 Python modules, handover check passed after store pull. 11 joined frames. The root cause of the 9.6 s wait remains open."
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-first-view-1226", "branch": "perf/first-view-1226@8d18ed3e0d", "started": "2026-12-27T04:48:32Z"}
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "661c8757-02fd-5bae-ba6c-b85cffa4a597", "Shader Performance Implementation", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "cb7f6a2c0bcb", "verdict": "land", "check": ["fan_out_smoke", "fill_facts_wait_smoke", "workers_smoke"], "remaining": "Gate + fan_out_smoke/fill_facts_wait_smoke/workers_smoke not yet run (arch frozen); follow-ups unchanged from d8fe168568: CaveWebSeats 1-item task off low-prio, CompileWait._marker_low overlap risk, strengthen fan_out_smoke, measure total tile arrival time and second freeze", "source": "<storage>/reviews-1227/review-perf-228-cb7f.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "661c8757-02fd-5bae-ba6c-b85cffa4a597", "Performance", "Shader Performance Implementation", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
+stage: "handed-over"
+branch: "perf/background-groups-228@3dd7ccbb8e71d960b449d61ed8045f8880794df0"
+worktree: "mume3d-perf-228"
+stage_note: "Landing gate passed on the rented machine (7/7 tests, 12 Python modules). Two LAND reviews on cb7f6a2c0b; since then merges of main only. The gate asks for a bake (project.godot, fan_out.gd are bake inputs): coordinator decides, --defer-bake or later. Second freeze and total tile arrival not measured."
+assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-perf-228", "branch": "perf/background-groups-228@3dd7ccbb8e71d960b449d61ed8045f8880794df0", "started": "2026-12-27T18:08:51Z"}
 ---
 
 # PERF.228 — Attribute the first visible frame freeze before changing shader or tile scheduling
