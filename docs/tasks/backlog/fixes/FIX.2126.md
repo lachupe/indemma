@@ -12,17 +12,20 @@ verification: {}
 # FIX.2126 — Rooms described as sunlit are dimmer by day than rooms that only have a window
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: coordinator, 2026-12-28: "Rooms whose words say sunlit are now dimmer (0.38) than silent rooms with a window
+(0.524). That is backwards. [...] a stated daylight gives at least what a window gives."
+Outcome: by day a roofed room whose own words state daylight is lit inside at least as brightly as a room with a window
+and no word about light. Words stating dim, dappled or dark, DARK rooms and the night are unchanged.
+Depends on: FIX.1949 (the window light).
+Constraints: ADR 0563 (its ruling that the window share is not bounded by a sunlit room is what this changes), ADR 0504.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `room.daylight`, `src/runtime/render/map_lighting.gd:own_daylight`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- By day a roofed room with stated daylight has at least the ambient light of the same room with only a window.
+- A room with stated dim, dappled or dark light, a DARK room and every room by night look as before.
+- Before and after pictures of four rooms.
 
 ## Validation
 
