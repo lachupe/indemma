@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The named sides read right in a picture and the same case is counted over the map"}
+topic_plan: "self"
+fast_check: "a unit test on the rule"
+deep_check: "views before and after"
 ---
 
 # FIX.1985 — Rivendell 111187 north: a stone wall stands behind the open double door
