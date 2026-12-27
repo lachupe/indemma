@@ -418,7 +418,7 @@ static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: St
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "space": space, "storey": storey,
 		"origin": origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes, "wells": wells,
 		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space),
-		"inside": inside, "left": left}
+		"inside": inside, "left": left, "ways": ways_by_room(FrameLandFile.of(catalogue).way_out_cells(space))}
 
 static func gather_some(state: Dictionary, until: int) -> bool:
 	var catalogue: MapCatalogue = state["catalogue"]
@@ -489,6 +489,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				var doorways: Array[Dictionary] = LandDoorways.of(catalogue, id, rect, floor_y)
 				if not doorways.is_empty():
 					hole["doorways"] = doorways
+				var mouths: Array[Rect2] = mouths_of(catalogue, id, rect, (state["ways"] as Dictionary).get(id, []))
+				if not mouths.is_empty():
+					hole["mouths"] = mouths
+					hole["storey"] = layout.storey_of(id)
 			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
 				hole["sea"] = true
 				state["has_sea"] = true
@@ -685,6 +689,26 @@ static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: Str
 	return ways.filter(func(way: Array) -> bool:
 		return layout.room_table.has(str(way[0])) and mouth_in_sight(here, SurroundMesh.window_rect(layout.rect_of(str(way[0])), window.origin), str(way[1])))
 
+static func ways_by_room(ways: Array) -> Dictionary:
+	var sides: Dictionary = {}
+	for way: Array in ways:
+		sides.get_or_add(str(way[0]), []).append(str(way[1]))
+	return sides
+
+static func mouths_of(catalogue: MapCatalogue, id: String, rect: Rect2, sides: Array) -> Array[Rect2]:
+	var mouths: Array[Rect2] = []
+	for side: String in sides:
+		if SIDE_FACING.has(side) and not WayRecords.side_concealed(catalogue, id, side):
+			mouths.append(outside_of(rect, side, Grid.SIZE))
+	return mouths
+
+static func outside_of(rect: Rect2, side: String, depth: float) -> Rect2:
+	match side:
+		"west": return Rect2(Vector2(rect.position.x - depth, rect.position.y), Vector2(depth, rect.size.y))
+		"east": return Rect2(Vector2(rect.end.x, rect.position.y), Vector2(depth, rect.size.y))
+		"north": return Rect2(Vector2(rect.position.x, rect.position.y - depth), Vector2(rect.size.x, depth))
+	return Rect2(Vector2(rect.position.x, rect.end.y), Vector2(rect.size.x, depth))
+
 static func mouth_in_sight(here: Vector2, room: Rect2, side: String) -> bool:
 	if not SIDE_FACING.has(side):
 		return false
@@ -704,12 +728,7 @@ static func way_tiles(catalogue: MapCatalogue, window: MapWindow, space: StringN
 		if RectIndex.authored_cell(layout, room).z != storey:
 			continue
 		var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(room), window.origin)
-		var there: Rect2
-		match side:
-			"west": there = Rect2(Vector2(rect.position.x - TILE, rect.position.y), Vector2(TILE, rect.size.y))
-			"east": there = Rect2(Vector2(rect.end.x, rect.position.y), Vector2(TILE, rect.size.y))
-			"north": there = Rect2(Vector2(rect.position.x, rect.position.y - TILE), Vector2(rect.size.x, TILE))
-			_: there = Rect2(Vector2(rect.position.x, rect.end.y), Vector2(rect.size.x, TILE))
+		var there: Rect2 = outside_of(rect, side, TILE)
 		var covered: bool = false
 		for hole: Dictionary in holes:
 			covered = covered or (hole["rect"] as Rect2).grow(-0.01).intersects(there)

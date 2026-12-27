@@ -192,6 +192,28 @@ func check_plot_datum() -> void:
 	check(dry and wet, "Only the dry surface takes the soil texture")
 	check(joined, "A centimetre step meets the actual drawn floor")
 
+func check_way_mouth() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(land_of(2, 1, 2, 0.0,
+			func(column: int, _row: int) -> float: return 0.0 if column < 2 else 3.4,
+			func(_column: int, _row: int) -> int: return FrameLand.ROOM, false)), "A room and the floor of a room above beside it")
+	for k: int in range(8):
+		land.body[land.body.size() - 8 + k] = 1 if k % 4 >= 2 else 0
+	var room := Rect2(-8, -8, 16, 16)
+	var mouths: Array[Rect2] = InstanceSurround.mouths_of(null, "a", room, ["east"])
+	check_eq(mouths, [Rect2(8, -8, 16, 16)] as Array[Rect2], "A way's mouth is the cell past its side")
+	var floors := FrameLand.floors_of([{"rect": room, "floor": 0.0, "mouths": mouths, "storey": 0}] as Array[Dictionary])
+	var low := SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	var drawn := FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, 0, floors)
+	check(is_equal_approx(drawn[2], low) and is_equal_approx(drawn[7], low), "No higher floor's ground stands across an open way")
+	var shut := FrameLand.floors_of([{"rect": room, "floor": 0.0}] as Array[Dictionary])
+	check(FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, 0, shut)[2] > 3.0, "Without a way the side keeps its ground")
+	var level := FrameLandFile.new()
+	check(level.from_raw(land_of(2, 1, 2, 0.0,
+			func(column: int, _row: int) -> float: return 0.0 if column < 2 else 3.4,
+			func(column: int, _row: int) -> int: return FrameLand.OPEN, false)), "A hill beside a room")
+	check(FrameLand.drawn_heights(level, &"f", Vector3i.ZERO, 0, floors)[2] > 3.0, "Natural ground past a way stays")
+
 func check_dry_shore() -> void:
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up("river")), "the river file decodes (%s)" % land.reason)
@@ -507,6 +529,7 @@ func run() -> void:
 	check_wall_foot_at_joined_soil()
 	check_ground_beside_socket()
 	check_plot_datum()
+	check_way_mouth()
 	check_dry_shore()
 	check_step_seam()
 	check_dry_dike()
