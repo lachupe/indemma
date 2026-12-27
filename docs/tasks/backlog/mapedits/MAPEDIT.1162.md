@@ -155,3 +155,7 @@ Pictures:
 ## Note 2026-12-27
 
 Blocked on user decision on FIX.1999 (ADR 0503 walking-disc cap 0.3 / 35% vs impenetrable undergrowth).
+
+## Decision 2026-12-27
+
+User chose option 1 in chat (2026-12-27): keep ADR 0503 as-is (walking disc stays clear; FIX.1999 closed). Supersedes the 2026-12-24/2026-12-27 rework notes asking to fill the middle of the walking disc; any remaining work on MAPEDIT.1162 is perimeter-only outside the walking disc.
