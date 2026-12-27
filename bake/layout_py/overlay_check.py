@@ -134,6 +134,7 @@ EXACT_HAND_COMMON = ("prop", "pieces", "anchor", "facing", "height", "tint", "ev
 EXACT_HAND_ANCHORS = {"wall": ("side", "along", "off", "up"), "floor": ("at",), "ceiling": ("at", "drop")}
 EXACT_HAND_SIDES = ("north", "east", "south", "west")
 EXACT_HAND_TALLEST = 40.0
+EXACT_HAND_STATES = ("whole", "worn", "ruined", "broken", "out", "empty")
 IN_PLACE_ICONS = ("house", "hut", "tower", "chapel")
 BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make", "size", "state", "also", "amount",
               "on", "faded", "few")
@@ -513,8 +514,10 @@ def exact_hand_error(line):
         if key not in line:
             return "missing `%s`" % key
     for key in line:
-        if key not in wanted:
+        if key not in wanted and key != "state":
             return "`%s` is not a field of a %s line" % (key, anchor)
+    if "state" in line and not among(line["state"], EXACT_HAND_STATES):
+        return "`state` is one of %s" % listed(EXACT_HAND_STATES)
     if not known_prop(line["prop"]):
         return "`prop` names no known kind"
     pieces = line["pieces"]
