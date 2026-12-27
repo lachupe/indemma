@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The tree atlas draws on Compatibility and preserves high-end shader code."}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "Shader compilation and differential renderer preprocessing"
+deep_check: "Draw actual shaders on Compatibility via shader_compile_smoke@gl_compatibility"
 ---
 
 # FIX.2032 — Make the distant tree shader compile on Compatibility while retaining alpha compensation
