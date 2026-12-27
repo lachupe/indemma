@@ -41,6 +41,11 @@ var _current: String = ""
 var _discovered: int = -1
 var _views: int = -1
 var _desired: Array[String] = []
+var rooms_read: int = 0
+var _jumps: Dictionary[String, Array] = {}
+var _jumps_of: Array = []
+var _kept: Dictionary[String, Dictionary] = {}
+var _remake: bool = false
 
 func _init() -> void:
 	name = "FarWays"
@@ -157,6 +162,7 @@ func follow(window: MapWindow) -> void:
 	if not is_same(window, _window):
 		_window = window
 		_version = -1
+		_remake = true
 	window.exit_lines.set_inside_places(lines_inside)
 	if stale(window):
 		rebuild(window)
@@ -178,15 +184,50 @@ func rebuild(window: MapWindow) -> void:
 	_discovered = DiscoveryPolicy.of(catalogue).map_revision
 	_views = window.views.size()
 	_desired = window.desired
-	for way: Dictionary in ways:
-		(way["node"] as Node3D).queue_free()
+	var wanted: Array = wanted_ways(window)
+	var old: Dictionary[String, Dictionary] = {}
+	if not _remake:
+		old = _kept
+	else:
+		for way: Dictionary in ways:
+			(way["node"] as Node3D).queue_free()
+	_remake = false
+	_kept = {}
 	ways.clear()
+	FrameBudget.begin(&"far_ways.nodes")
+	for entry: Array in wanted:
+		var id: String = entry[0]
+		var way: Dictionary = entry[1]
+		var direction: String = way["direction"]
+		var to: String = way["to"]
+		var text: String = entry[2]
+		var key: String = "%s|%s|%s" % [id, direction, to]
+		if _kept.has(key):
+			continue
+		var node: Node3D = null
+		if old.has(key) and old[key]["reads"] == entry:
+			node = old[key]["node"]
+			old.erase(key)
+		else:
+			node = target(window, id, direction, to, text)
+		if node == null:
+			continue
+		_kept[key] = {"reads": entry, "node": node}
+		ways.append({"room": id, "direction": direction, "to": to, "text": text, "node": node, "level": bool(way["level"])})
+	for stale_way: Dictionary in old.values():
+		(stale_way["node"] as Node3D).queue_free()
+	place_ways(window)
+	FrameBudget.end(&"far_ways.nodes")
+
+func wanted_ways(window: MapWindow) -> Array:
+	var wanted: Array = []
 	if window.active_frame == MapLayout.WORLD:
-		return
+		return wanted
+	var catalogue: MapCatalogue = window.catalogue
 	for id: String in window.views:
 		if not catalogue.room_table.has(id) or not catalogue.mapped(id):
 			continue
-		for way: Dictionary in ways_of(catalogue, id):
+		for way: Dictionary in jumps_of(catalogue, id):
 			var direction: String = way["direction"]
 			var to: String = way["to"]
 			if BakedRooms.maze(catalogue, id) or BakedRooms.maze(catalogue, to):
@@ -194,10 +235,31 @@ func rebuild(window: MapWindow) -> void:
 			var text: String = words(catalogue, id, direction, to)
 			if text.is_empty():
 				continue
-			var node: Node3D = target(window, id, direction, to, text)
-			if node == null:
-				continue
-			ways.append({"room": id, "direction": direction, "to": to, "text": text, "node": node, "level": bool(way["level"])})
+			var view: MapRoomView = window.views[id]
+			var side: int = Grid.SIDES.find(direction)
+			var door: Vector3 = SidePieces.opened_door(catalogue, id, side) if side >= 0 else Vector3.ZERO
+			var flight: bool = side >= 0 and catalogue.layout.storey_of(to) != catalogue.layout.storey_of(id)
+			wanted.append([id, way, text, view, view.wall_kit if view != null else "", built(view), id == window.current,
+				catalogue.layout.version, door, BedStair.stands(view, side) if flight else false,
+				flight_reads(view, side, door) if flight and built(view) else []])
+	return wanted
+
+func jumps_of(catalogue: MapCatalogue, id: String) -> Array:
+	var from: Array = [catalogue.layout, catalogue.layout.version]
+	if _jumps_of.size() != from.size() or not is_same(_jumps_of[0], from[0]) or _jumps_of[1] != from[1]:
+		_jumps_of = from
+		_jumps.clear()
+	if not _jumps.has(id):
+		rooms_read += 1
+		_jumps[id] = ways_of(catalogue, id)
+	return _jumps[id]
+
+func place_ways(window: MapWindow) -> void:
+	for way: Dictionary in ways:
+		var id: String = way["room"]
+		var direction: String = way["direction"]
+		var node: Node3D = way["node"]
+		node.global_transform = window.global_transform * (window.placement(id) if direction in Grid.SIDES else window.ground_placement(id))
 
 func target(window: MapWindow, id: String, direction: String, to: String, text: String) -> Node3D:
 	var node := Node3D.new()
@@ -207,7 +269,7 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 	var side: int = Grid.SIDES.find(direction)
 	if side >= 0:
 		var normal: Vector3 = RectIndex.side_normal(side)
-		var door: Vector3 = RectIndex.door_local(window.catalogue.layout, id, side)
+		var door: Vector3 = SidePieces.opened_door(window.catalogue, id, side)
 		var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
 		extent = AABB(door - along * DOORWAY.x * 0.5, Vector3.ZERO).expand(door - normal * DOORWAY.z + along * DOORWAY.x * 0.5 + Vector3.UP * DOORWAY.y)
 		label_at = door - normal * 1.5 + Vector3.UP * OVER_DOOR
@@ -290,15 +352,30 @@ static func opening(view: MapRoomView, side: int, door: Vector3) -> Vector2:
 			found = run
 	return found
 
-func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, rising: bool) -> void:
+static func flight_frame(side: int, door: Vector3, hole: Vector2) -> Transform3D:
 	var normal: Vector3 = RectIndex.side_normal(side)
 	var across: Vector3 = Vector3.UP.cross(normal)
+	return Transform3D(Basis(across, Vector3.UP, normal), normal * door.dot(normal) - across * (hole.x + hole.y) * 0.5)
+
+static func flight_reads(view: MapRoomView, side: int, door: Vector3) -> Array:
+	var hole: Vector2 = opening(view, side, door)
+	var at: Transform3D = flight_frame(side, door, hole)
+	var wide: float = hole.y - hole.x + PASSAGE_TUCK * 2.0
+	var tread: float = PASSAGE_FROM / PASSAGE_STEPS
+	var reads: Array = [hole]
+	for index: int in range(PASSAGE_STEPS):
+		reads.append(floor_span(at, view, wide, -PASSAGE_FROM + tread * index, -PASSAGE_FROM + tread * (index + 1)))
+	reads.append(floor_span(at, view, wide, -PASSAGE_FROM, -PASSAGE_FROM))
+	reads.append(floor_span(at, view, wide, -PASSAGE_FROM, 0.0))
+	return reads
+
+func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, rising: bool) -> void:
 	var hole: Vector2 = opening(view, side, door)
 	var wide: float = hole.y - hole.x + PASSAGE_TUCK * 2.0
 	var flight := Node3D.new()
 	flight.name = "Passage"
 	flight.set_meta("rising", rising)
-	flight.transform = Transform3D(Basis(across, Vector3.UP, normal), normal * door.dot(normal) - across * (hole.x + hole.y) * 0.5)
+	flight.transform = flight_frame(side, door, hole)
 	node.add_child(flight)
 	if rising:
 		lay_rising(flight, view, wide)
@@ -306,15 +383,16 @@ func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, ris
 		lay_falling(flight, view, wide)
 	var waits: PackedStringArray = KitLoad.paths_of(KitStair.step_of(view.wall_kit))
 	if not waits.is_empty():
-		KitLoad.when_in(waits, _draw_again)
+		KitLoad.when_in(waits, draw_again)
 
-func _draw_again() -> void:
+func draw_again() -> void:
 	_version = -1
+	_remake = true
 
 func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	var size := Vector2(wide, PASSAGE_FROM - PASSAGE_TO)
-	var foot: float = floor_span(flight, view, wide, -PASSAGE_FROM, -PASSAGE_FROM).y
-	var sunk: float = foot - floor_span(flight, view, wide, -PASSAGE_FROM, 0.0).x + PASSAGE_SUNK
+	var foot: float = floor_span(flight.transform, view, wide, -PASSAGE_FROM, -PASSAGE_FROM).y
+	var sunk: float = foot - floor_span(flight.transform, view, wide, -PASSAGE_FROM, 0.0).x + PASSAGE_SUNK
 	var of_kit: bool = KitStair.draws(view.wall_kit, "stairs", "stone", WayShape.FINISHED, PASSAGE_RISE, size, true)
 	var step: Mesh = KitStair.step_of(view.wall_kit)
 	var count: int = KitStair.steps(PASSAGE_RISE, size.y)
@@ -335,7 +413,7 @@ func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	var tread: float = PASSAGE_FROM / PASSAGE_STEPS
 	for index: int in range(PASSAGE_STEPS):
 		var from: float = -PASSAGE_FROM + tread * index
-		var level: Vector2 = floor_span(flight, view, wide, from, from + tread)
+		var level: Vector2 = floor_span(flight.transform, view, wide, from, from + tread)
 		var colour: Color = stone.lerp(STEP_DARK, TREAD_SHADE * index / (PASSAGE_STEPS - 1.0))
 		var bed := AABB(Vector3(-wide * 0.5, level.x - PASSAGE_SUNK, from - TREAD_JOINT), Vector3(wide, level.y - level.x + PASSAGE_SUNK + TREAD_TOP * 0.5, tread + TREAD_JOINT))
 		var slab := AABB(Vector3(-wide * 0.5, level.y - TREAD_TOP, from), Vector3(wide, TREAD_TOP * 2.0, tread - TREAD_JOINT))
@@ -360,11 +438,11 @@ func add_part(flight: Node3D, part_name: String, mesh: Mesh, at: Vector3, materi
 	flight.add_child(part)
 	return part
 
-static func floor_span(flight: Node3D, view: MapRoomView, wide: float, from: float, to: float) -> Vector2:
+static func floor_span(at: Transform3D, view: MapRoomView, wide: float, from: float, to: float) -> Vector2:
 	var found := Vector2(INF, -INF)
 	for along: float in [from, (from + to) * 0.5, to]:
 		for aside: float in [-wide * 0.5, 0.0, wide * 0.5]:
-			var height: float = DrawnGround.in_room(view, flight.transform * Vector3(aside, 0.0, along))
+			var height: float = DrawnGround.in_room(view, at * Vector3(aside, 0.0, along))
 			if is_finite(height):
 				found = Vector2(minf(found.x, height), maxf(found.y, height))
 	return found if is_finite(found.x) else Vector2.ZERO

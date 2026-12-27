@@ -9,7 +9,7 @@ from PIL import Image
 from bake.inputs.hand_readers import read_hand_rivers, read_hand_summits
 from bake.inputs.rect_points import rect_of
 from bake.land import arda_rivers, course_joins, horns, land_lay, land_pieces, settle_rows, valleys
-from bake.land.area_solve import area_land, changed_by_area, collar_texels, drop_land, raise_land, texel_runs
+from bake.land.area_solve import area_land, changed_by_area, collar_texels, drop_land, raise_land
 from bake.land.hand import carve_rivers, course_texels, level_hand_rivers, stamp_hand_summits
 from bake.land.land_blend import carve_coast, clear_footprint_classes, stand_back
 from bake.land.relief_land import raise_summits, relief_land_kept
@@ -27,8 +27,8 @@ CHANGED_TEXEL = 1e-6
 def land_stage(ctx):
     """The coarse land, computed in every pass and written into the context: the areas' land, the ground and the classes, the rivers
     carved, the hand's summits, the coast, the seats and the rivers let down. It reads the stage's record (ctx.land_inputs,
-    land_lay.LandInputs), the solve, Arda and the hand's layers and changes none of them but the solve's area rows, which take the
-    land's numbers; the relief areas' land is kept as pieces of this pass's step (land_pieces.of())."""
+    land_lay.LandInputs), the solve, Arda and the hand's layers and changes none of them; the relief areas' land is kept as pieces
+    of this pass's step (land_pieces.of())."""
     inputs, solve, started = ctx.land_inputs, ctx.solve, ctx.started
     rooms, body, left_out, spaces, box, texels, width, rows, prior, shaping = (
         inputs.rooms, inputs.body, inputs.left_out, inputs.spaces, inputs.box, inputs.texels, inputs.width, inputs.rows, inputs.prior,
@@ -37,7 +37,7 @@ def land_stage(ctx):
     hand_courses, hand_summits, hand_horns = copy.deepcopy(read_hand_rivers()), read_hand_summits(), horns.read_hand_horns()
     falls, pieces = settle_rows.solve_part(getattr(ctx, "settle", None)).get("fall_cells") or [], land_pieces.of(ctx.pass_name)
     heights, land_inputs = recipe["heights"], inputs
-    height_report, added, coast_carved = {}, {}, None
+    height_report, coast_carved = {}, None
     if not areas:
         rooms_height, corridor_water = land_lay.laid(land_inputs, height, height_report)
         surface = land_lay.blended(land_inputs, rooms_height)
@@ -65,7 +65,6 @@ def land_stage(ctx):
                 room = rooms[room_id]
                 if room_id in height and room_id in body and room["terrain"] in shaping and room_id not in left_out:
                     seeds.update(j * width + i for i, j in rect_texels(rect_of(room), box, texels))
-            summits = None
             relief = area.get("relief") if area["settings"]["prior"] == "relief" else None
             if relief and area["settings"]["relief_land"]:
                 frame = [(rooms[i]["x"], rooms[i]["y"], pair[0], pair[1]) for i, pair in sorted(relief["frame"].items(), key=lambda kv: int(kv[0]))
@@ -74,17 +73,15 @@ def land_stage(ctx):
                 cue_rows = [{"at": cue["at"], "height": cue["height"], "kind": cue["kind"],
                              "room": (rooms[cue["room_id"]]["x"], rooms[cue["room_id"]]["y"], height[cue["room_id"]])}
                             for cue in relief["cues"] if cue.get("room_id") in height]
-                surface, region, change, summits = relief_land_kept(pieces, area["name"], surface, prior, rooms_height, seeds, width, rows, texels, area["settings"],
-                                                               frame, cue_rows, box, water_cells)
+                surface, region, _, _ = relief_land_kept(pieces, area["name"], surface, prior, rooms_height, seeds, width, rows, texels, area["settings"],
+                                                        frame, cue_rows, box, water_cells)
             else:
-                surface, region, change = area_land(surface, prior, fixed, seeds, width, rows, texels, area["settings"])
+                surface, region, _ = area_land(surface, prior, fixed, seeds, width, rows, texels, area["settings"])
             if area["settings"].get("drops"):
-                surface, dropped = drop_land(surface, area["settings"]["drops"], rooms, height, rooms_height, box, texels, width, rows)
-                added.setdefault(area["name"], {})["drops"] = dropped
+                surface, _ = drop_land(surface, area["settings"]["drops"], rooms, height, rooms_height, box, texels, width, rows)
             if area["settings"].get("raises"):
-                surface, lifted = raise_land(surface, area["settings"]["raises"], rooms, height, rooms_height, box, texels, width, rows,
-                                             falls=falls)
-                added.setdefault(area["name"], {})["raises"] = lifted
+                surface, _ = raise_land(surface, area["settings"]["raises"], rooms, height, rooms_height, box, texels, width, rows,
+                                        falls=falls)
             if relief and not area["settings"]["relief_land"]:
                 beside = {}
                 for index in rooms_height:
@@ -92,23 +89,9 @@ def land_stage(ctx):
                     for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):
                         if 0 <= ni < width and 0 <= nj < rows and nj * width + ni not in rooms_height:
                             beside[nj * width + ni] = 0.5
-                summits = raise_summits(surface, prior, rooms_height, beside, set(region), area["relief"]["cues"], box, width, rows,
-                                        texels, area["settings"])
-            cells = set()
-            for index in region:
-                x, y = box["west"] + (index % width) // texels, box["north"] - (index // width) // texels
-                cells.update((x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
-            if area["name"] not in added and area["name"] not in solve["areas"]:
-                raise KeyError(area["name"])
-            land = added.setdefault(area["name"], {})["land"] = {
-                "texels": len(region), "last_change": round(change, 4), "cells": len(cells),
-                "box": [min(c[0] for c in cells), max(c[0] for c in cells), min(c[1] for c in cells), max(c[1] for c in cells)] if cells else [],
-                "rows": texel_runs(cells)}
-            if summits is not None:
-                if "scarps" in summits:
-                    land["scarps"] = summits.pop("scarps")
-                land["summits"] = summits
-            log("  the land of %s: %d texels in %d cells (%.0fs)" % (area["name"], len(region), len(cells), time.time() - started))
+                raise_summits(surface, prior, rooms_height, beside, set(region), area["relief"]["cues"], box, width, rows,
+                              texels, area["settings"])
+            log("  the land of %s: %d texels (%.0fs)" % (area["name"], len(region), time.time() - started))
     per_room = box["ground_texels_per_room"]
     ground_mume, masks = arda["ground_mume"].copy(), [mask.copy() for mask in arda["masks"]]
     far_blue = arda_rivers.far_blue(masks[2])
@@ -200,9 +183,6 @@ def land_stage(ctx):
         "cells_let_down": {"cells": len(cuts), "over_0.3": sum(1 for v in cuts if v > 0.3), "over_1": sum(1 for v in cuts if v > 1.0),
                            "median": round(cuts[len(cuts) // 2], 3) if cuts else 0, "max": round(cuts[-1], 3) if cuts else 0},
         "rising": rising}
-    area_reports = dict(solve["areas"])
-    for name, rows_added in added.items():
-        area_reports.setdefault(name, {}).update(rows_added)
     rivers = ctx.height_report["rivers"]
     ctx.height_report.update(height_report)
     rivers["on_the_land"] = on_the_land
@@ -210,6 +190,6 @@ def land_stage(ctx):
         ctx.fit_report.setdefault("coast", {})["carved"] = coast_carved
     if pieces is not None:
         pieces.done(log)
-    (ctx.area_reports, ctx.surface, ctx.rooms_height, ctx.ground_mume, ctx.masks, ctx.classes, ctx.far_blue, ctx.hand_courses, ctx.hand_summits,
-     ctx.per_room) = (area_reports, surface, rooms_height, ground_mume, masks, classes, far_blue, hand_courses, hand_summits, per_room)
+    (ctx.surface, ctx.rooms_height, ctx.ground_mume, ctx.masks, ctx.classes, ctx.far_blue, ctx.hand_courses, ctx.hand_summits,
+     ctx.per_room) = (surface, rooms_height, ground_mume, masks, classes, far_blue, hand_courses, hand_summits, per_room)
     ctx.mark("land")

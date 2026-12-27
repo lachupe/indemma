@@ -409,6 +409,9 @@ static func warm_drawn() -> Array[Dictionary]:
 		drawn.append({"piece": webs, "bare": true})
 	return drawn
 
+static func tone_key(tone: RoomTone, mesh: Mesh) -> String:
+	return "%d|%s|%.3f|%s" % [mesh.get_instance_id(), tone.tint.to_html(), tone.saturation, RegionTint.of(tone.region, tone.id).to_html()]
+
 static var _canopies: Dictionary[String, Mesh] = {}
 static func canopy_mesh(tone: RoomTone, mesh: Mesh, from_above: bool = true) -> Mesh:
 	var make: Callable = func() -> Mesh:
@@ -419,7 +422,7 @@ static func canopy_mesh(tone: RoomTone, mesh: Mesh, from_above: bool = true) -> 
 		return copy
 	if ModelMeshes.is_stand_in(mesh):
 		return ModelMeshes.derived(mesh, make)
-	var key: String = "%d|%s|%.3f|%s" % [mesh.get_instance_id(), tone.tint.to_html(), tone.saturation, from_above]
+	var key: String = tone_key(tone, mesh) + "|" + str(from_above)
 	if not _canopies.has(key):
 		_canopies[key] = make.call()
 	return _canopies[key]
@@ -433,7 +436,7 @@ static func toned_mesh(tone: RoomTone, mesh: Mesh) -> Mesh:
 		return copy
 	if ModelMeshes.is_stand_in(mesh):
 		return ModelMeshes.derived(mesh, make)
-	var key: String = "%d|%s|%.3f" % [mesh.get_instance_id(), tone.tint.to_html(), tone.saturation]
+	var key: String = tone_key(tone, mesh)
 	if not _toned.has(key):
 		_toned[key] = make.call()
 	return _toned[key]

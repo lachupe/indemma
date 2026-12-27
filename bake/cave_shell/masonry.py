@@ -15,49 +15,15 @@ where the dwarves cut it, rough where others did (the user, 2026-11-25: "orc wal
 """
 import os
 
-from bake.shared import found_layer, keys
-from bake.inputs.spaces import found_part
-from bake.shared.common import PROJECT
-from bake.shared import code_ran
 from bake.cave_shell import hall_owner
+from bake.inputs.masonry import FOUND, SHELL, answer_of, recorded, recorded_chambers
+from bake.shared import code_ran, keys
+from bake.shared.common import PROJECT
 
 ROOT = PROJECT
-FOUND = found_layer.PATH
 
-SHELL = "shell"
-BUILDER = "builder"
-DRAWERS = (SHELL, BUILDER)
 BUILT = "built"
 FORMS = ("natural", "rough", "finished")
-NO_ANSWER = {"drawer": BUILDER, "masonry": "", "hewn": False, "cut_kit": ""}
-
-
-class NoRecord(SystemExit):
-    """found.json holds no `facts.masonry`: a found run (tools/found_refresh.sh) must write it before the bake; without it the shell would
-    draw no room at all, silently."""
-
-
-def recorded(found_path=FOUND):
-    """The found layer's masonry answers, by room key: those of the rooms the shell draws. Stops (NoRecord) where the found layer has none."""
-    facts = found_part(found_path)["facts"]
-    if not isinstance(facts.get("masonry"), dict):
-        raise NoRecord("bake/cave_shell/masonry.py: %s holds no facts.masonry (FIX.816): run the found refresh before the bake" % found_path)
-    return dict(facts["masonry"])
-
-
-def recorded_chambers(found_path=FOUND):
-    """The rooms the found layer records the shell hollows as chambers (found.json `facts.chamber`, MasonryRule.chamber()), by room key.
-    Stops (NoRecord) where the found layer has none."""
-    facts = found_part(found_path)["facts"]
-    if not isinstance(facts.get("chamber"), list):
-        raise NoRecord("bake/cave_shell/masonry.py: %s holds no facts.chamber (FIX.816 step 3): run the found refresh before the bake" % found_path)
-    return frozenset(str(k) for k in facts["chamber"])
-
-
-def answer_of(key, answers):
-    """The owner's answer for the room of overlay key `key`: its record, else drawn by its builder."""
-    found = answers.get(key)
-    return dict(NO_ANSWER, **found) if isinstance(found, dict) else dict(NO_ANSWER)
 
 
 def shell_form(answer):

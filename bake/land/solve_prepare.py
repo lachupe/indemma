@@ -48,14 +48,13 @@ class Begun:
 @dataclasses.dataclass
 class Beside:
     """What a window's payload tells of the map beside its problem: `prior` {room: its height} of every room of storey 0 the window does not
-    solve, `forms` side_forms() of the whole map, how many hills, canyons and rooms absent from the land there are, `areas` the areas that do not
-    touch the window, `facts` the readings' own report and `dropped` the count of their facts off the window, by why."""
+    solve, `forms` side_forms() of the whole map, how many hills, canyons and rooms absent from the land there are, `facts` the readings'
+    own report and `dropped` the count of their facts off the window, by why."""
     prior: dict
     forms: dict
     hills: int
     canyons: int
     absent: int
-    areas: list
     facts: dict
     dropped: collections.Counter
 
@@ -134,7 +133,7 @@ def cut(rooms, begun, heights, prior_of, shifts=None, face_lines=(), cliffs=()):
     ids = [i for i, room in rooms.items() if i in stood and room["z"] == 0]
     members = set(ids)
     targets = {t for i in stood for _direction, ways, _flags in rooms[i]["exits"] for t in ways}
-    layer, areas, named = _areas(begun.layer, rooms, members)
+    layer, named = _areas(begun.layer, rooms, members)
     readings, dropped, facts = _facts(begun.readings, layer, members)
     named |= {room for fact in (readings or {}).get("facts") or () for room in (fact["a"], fact["b"])}
     occupied, prior = _places(rooms, ids, absent, layer, prior_of)
@@ -149,15 +148,15 @@ def cut(rooms, begun, heights, prior_of, shifts=None, face_lines=(), cliffs=()):
         sea_cliffs=frozenset(c for c in cliffs if c[0] in stood), sea_level=float(heights["height_curve"][0][1]))
     beside = Beside(
         prior={i: prior_of(*drawn_cell(room)) for i, room in rooms.items() if room["z"] == 0 and i not in members and i not in absent},
-        forms=landform_field.side_forms(begun.land), hills=len(begun.land.hills), canyons=len(begun.land.canyons), absent=len(absent), areas=areas,
+        forms=landform_field.side_forms(begun.land), hills=len(begun.land.hills), canyons=len(begun.land.canyons), absent=len(absent),
         facts=facts, dropped=dropped)
     return problem, beside
 
 
 def _areas(layer, rooms, members):
-    """(the layer the window takes, the areas that do not touch it, the rooms the layer names): a surface area with a room among `members` whole; of
+    """(the layer the window takes, the rooms the layer names): a surface area with a room among `members` whole; of
     another its name and the hand drops onto one of them; a solve that asks more of that one stops."""
-    surface, away, named = [], [], set()
+    surface, named = [], set()
     for area in layer["surface"]:
         settings = area["settings"]
         if not members.isdisjoint(area["mask"]) or not members.isdisjoint(_ring(area)):
@@ -170,8 +169,7 @@ def _areas(layer, rooms, members):
         surface.append(_whole("an area off the window", {
             "name": area["name"], "kind": "surface", "draft": False, "mask": frozenset(), "facts": [], "pins": {}, "veto": frozenset(),
             "settings": _whole("the settings of an area off the window", {"prior": None, "drops": drops})}))
-        away.append(area)
-    return _whole("the knowledge layer", {"surface": surface, "key_of": Asked("room keys", layer["key_of"], members)}), away, named
+    return _whole("the knowledge layer", {"surface": surface, "key_of": Asked("room keys", layer["key_of"], members)}), named
 
 
 def _whole(what, parts):
@@ -278,9 +276,4 @@ def completed(payload, beside):
     solved["landform"] = {i: own.get(i) or {"landform": form, "hill_lift": 0.0} for i, form in beside.forms.items() if i in payload["height"]}
     solved["hills"].update(bodies=beside.hills, rooms=len(solved["landform"]))
     solved["canyons"]["bodies"] = beside.canyons
-    for area in beside.areas:
-        row = solved["areas"][area["name"]]
-        row["draft"] = area["draft"]
-        row["rooms"].update(mask=len(area["mask"]), off_the_land=len(area["mask"]))
-        row["facts"]["vetoed"] = sorted(area["veto"])
     return payload

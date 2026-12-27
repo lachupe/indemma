@@ -9,7 +9,7 @@ unset $board_env
 (( $# >= 1 )) || { echo "usage: tools/py_tests.sh OUT MODULE..." >&2; exit 5; }
 out="$1"; shift
 mkdir -p "$out" || exit 5
-rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out/reused.txt" "$out/noslot.txt" "$out/skipped.txt" "$out/parts.txt" "$out"/test_*.py.log "$out/python.log"
+rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out/reused.txt" "$out/noslot.txt" "$out/nosandbox.txt" "$out/skipped.txt" "$out/parts.txt" "$out"/test_*.py.log "$out/python.log"
 modules=()
 for argument in "$@"; do
   module="${argument#tests/}"; module="${module#tests.}"; [[ "$module" == *.py ]] || module="$module.py"
@@ -68,7 +68,7 @@ if (( ${#modules[@]} )); then
         [ "$c" = 124 ] && echo "py_tests.sh: $1 timed out after $LIMIT s" >> "$2/$1.log"
         echo "$(( $(date +%s) - a )) $1" >> "$2/times.txt"
         case "$c" in 124|129|130|137|143) echo "$1 $c" >> "$2/killed.txt" ;; esac
-        case "$c" in 0) ;; 77) echo "$1" >> "$2/skipped.txt" ;; 75) echo "$1" >> "$2/noslot.txt" ;; *) echo "$1" >> "$2/failed.txt" ;; esac' _ {} "$out"
+        case "$c" in 0) ;; 76) echo "$1" >> "$2/nosandbox.txt" ;; 77) echo "$1" >> "$2/skipped.txt" ;; 75) echo "$1" >> "$2/noslot.txt" ;; *) echo "$1" >> "$2/failed.txt" ;; esac' _ {} "$out"
 fi
 code=0
 [[ -s "$out/noslot.txt" ]] && code=75
@@ -93,6 +93,7 @@ if [[ -s "$out/times.txt" ]]; then
 fi
 again=""
 [[ ! -s "$out/skipped.txt" ]] || again="; skipped: $(paste -sd ' ' "$out/skipped.txt")"
+[[ ! -s "$out/nosandbox.txt" ]] || again+="; NO SANDBOX, not run: $(paste -sd ' ' "$out/nosandbox.txt")"
 [[ ! -s "$out/noslot.txt" ]] || again+="; NO SLOT, not proved: $(paste -sd ' ' "$out/noslot.txt")"
 [[ ! -s "$said" ]] || sort "$said" | sed 's/^/part: /'
 [[ -z "${MACHINE_LEASE:-}" ]] || python3 -B tools/machine_lease.py check > /dev/null
