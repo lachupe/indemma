@@ -13,11 +13,12 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
-implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 stage: "in-progress"
 branch: "claude/mapedit-homestead-1227-52a89e"
 worktree: "mapedit-homestead-1227-52a89e"
 assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:26Z"}
+implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "d14466ddfd", "verdict": "land", "check": ["test_vale_small_landmarks.py"], "remaining": "View Ingrove and the rooms around it in game after the bake; the yard between houses and wall is empty", "source": "subagent review report of 79b03fa24b..d14466ddfd, 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
 ---
 
 # MAPEDIT.1572 — ingrove is actually 1s of me
@@ -157,3 +158,15 @@ Change (d14466ddfd): the bed and palisade take the whole frame. Houses, lanes an
 Evidence: the request camera on the rented machine, before at af5d8bb0da and after at 3ea040bed0 (same files as d14466ddfd). The wall's distance beyond 9545's south edge went from 3.35 to 0.62 (model geometry; the pictures agree within about half a unit). The west gate is open and the village is centred on the player's column. The sister miniatures of Bree, Fornost, Lórien, Harlond and Forlond have the same fit fault; they were not changed (House kit, message a16004c1088f: other owners).
 
 Left: the houses stay in the middle, so there is now an empty yard between them and the wall. Nothing baked, nothing seen in the game.
+
+## Independent review 2026-12-27 · d14466ddfd · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-sonnet-5-6
+- day: 2026-12-27
+- sha: d14466ddfd
+- verdict: land
+- check: test_vale_small_landmarks.py
+- remaining: View Ingrove and the rooms around it in game after the bake; the yard between houses and wall is empty
+- source: subagent review report of 79b03fa24b..d14466ddfd, 2026-12-27
+- recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
