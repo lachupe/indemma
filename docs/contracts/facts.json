@@ -494,6 +494,22 @@
    "state": "open"
   },
   {
+   "id": "lava.level",
+   "sees": "at what height the sheet of molten rock lies in a room that is lava: level over the room's floor at its middle, under whatever ground rises out of it (a stair's ramp, a bank), and under a bridge's deck where the bridge spans lava",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/lava_pool.gd:build",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lava_smoke.gd"
+   ],
+   "drawn_check": "tests/lava_smoke.gd: every pool's sheet is level, lies just over the floor at the middle and reaches every side",
+   "ticket": "FIX.1958",
+   "state": "settled"
+  },
+  {
    "id": "room.under_rock",
    "sees": "whether a room or space is under rock (a cap, not a lid)",
    "stage": "2 found layer",
@@ -2850,6 +2866,24 @@
    ],
    "drawn_check": "tests/relief_height_smoke.gd (the game's ReliefHeight.drawn_height, which draws the room's ground, on the shared rows of tests/fixtures/parity/relief_height.json taken from stage-1 ground records)",
    "ticket": "FEAT.586",
+   "state": "settled"
+  },
+  {
+   "id": "ground.ring0_tiles",
+   "sees": "which Adaptive near terrain tiles share the lattice and which refine the cut quads and their neighbours",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/ring0_tiles.gd:topology",
+   "record": "cuts.bin",
+   "readers": [
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ring0_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/ring0_tiles_smoke.gd compares worker geometry with the full grid and checks shared edges",
+   "ticket": "PERF.142",
    "state": "settled"
   },
   {
@@ -11224,6 +11258,7 @@
     "bake/room_rules/side_records/kit_house.py:named_ruin",
     "bake/room_rules/side_records/kit_house.py:roof_fact",
     "src/runtime/rooms/map_room_view.gd:takes_shade",
+    "src/runtime/rooms/room_ceiling.gd:roofless",
     "bake/room_rules/side_records/plot_house.py:part",
     "bake/edges/plots.py:roof_mark",
     "bake/props/word_rules.py:derive",
