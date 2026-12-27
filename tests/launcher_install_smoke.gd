@@ -249,11 +249,11 @@ func serials(all_there: Callable) -> void:
 
 
 func reads_urls() -> void:
-	check_eq(LauncherHttpSource.split_url("https://github.com/o/r/releases/download/v1/props.pck"),
+	check_eq(HttpsDialer.split_url("https://github.com/o/r/releases/download/v1/props.pck"),
 		PackedStringArray(["https", "github.com", "443", "/o/r/releases/download/v1/props.pck"]), "an https URL splits")
-	check_eq(LauncherHttpSource.split_url("http://localhost:8080"), PackedStringArray(["http", "localhost", "8080", "/"]),
+	check_eq(HttpsDialer.split_url("http://localhost:8080"), PackedStringArray(["http", "localhost", "8080", "/"]),
 		"a port and no path")
-	check(LauncherHttpSource.split_url("ftp://x/y").is_empty(), "another scheme is none")
+	check(HttpsDialer.split_url("ftp://x/y").is_empty(), "another scheme is none")
 	check_eq(LauncherHttpSource.redirect_target("/b/c", "https://h.example/a"), "https://h.example:443/b/c",
 		"a redirect to a path stays on the host")
 	check(not LauncherHttpSource.redirect_allowed("https://a.example/x", "http://b.example/x"),
@@ -531,6 +531,14 @@ func refuses_what_is_not_signed() -> void:
 	check(ReleaseManifest.read(install) == null, "nothing installed")
 
 
+func sleeper() -> int:
+	var pid: int = OS.create_process("sleep", ["120"])
+	var deadline: int = Time.get_ticks_msec() + 10000
+	while not LauncherInstaller.process_named(pid, "sleep") and Time.get_ticks_msec() < deadline:
+		await process_frame
+	return pid
+
+
 func adopts_and_locks() -> void:
 	var base: String = releases.path_join("r1")
 	var install: String = test_path("launcher-adopt")
@@ -544,7 +552,7 @@ func adopts_and_locks() -> void:
 	check_eq(Array(result.fetched), ["packs/playdata.pck", "packs/props.pck"], "only the rest is fetched")
 	check(not result.plan.restart, "an engine in place restarts nothing")
 
-	var other: int = OS.create_process("sleep", ["120"])
+	var other: int = await sleeper()
 	write(install.path_join(".update/lock"), str(other))
 	var second: LauncherInstaller = installer_of(install)
 	second.launcher_name = "sleep"
@@ -669,7 +677,7 @@ func guards_and_holds() -> void:
 	check_eq(ReleaseManifest.read(install).release, "r1", "and nothing is switched")
 	installer.hold_back = false
 
-	var game: int = OS.create_process("sleep", ["120"])
+	var game: int = await sleeper()
 	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nsleep\n" % game)
 	var under_game: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(two), null, PLATFORM,
 		false)

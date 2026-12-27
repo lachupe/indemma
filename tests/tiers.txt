@@ -959,3 +959,4 @@ posture_controls_smoke fast
 comms_window_move_smoke fast
 map_clock_smoke fast
 wood_crowns_smoke fast
+https_dialer_smoke fast
