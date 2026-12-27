@@ -260,7 +260,7 @@ func check_cliff_along_slope() -> void:
 	var open := func(_column: int, _row: int) -> int: return FrameLand.OPEN
 	for turned: bool in [false, true]:
 		var land := FrameLandFile.new()
-		check(land.from_raw(land_of(2, 4, 8, -100.0,
+		check(land.from_raw(land_of(4, 8, 8, -100.0,
 				func(column: int, row: int) -> float: return (8.0 if column < 16 else 0.0) - 1.5 * row, open, turned)), "the cliff decodes (%s)" % land.reason)
 		var ground: Array = drawn(land, [], turned)
 		var line: float = 16.0 * spacing - Grid.SIZE * 0.5
@@ -271,7 +271,7 @@ func check_cliff_along_slope() -> void:
 		var face := Rect2(line - 0.5, 12.0 * spacing - Grid.SIZE * 0.5, 1.0, 40.0 * spacing)
 		check_eq(hanging(ground, face), [] as Array[Vector3], "Its face meets the ground above and below")
 		var ending := FrameLandFile.new()
-		check(ending.from_raw(land_of(2, 2, 8, -100.0,
+		check(ending.from_raw(land_of(4, 4, 8, -100.0,
 				func(column: int, row: int) -> float: return 0.0 if row < 16 else (1.5 if column < 16 else 3.0), open, turned)), "the end decodes (%s)" % ending.reason)
 		var middle: float = 16.0 * spacing - Grid.SIZE * 0.5
 		check_eq(soil_levels(drawn(ending, [], turned), Vector2(middle, middle)), 1, "Where a drop can be walked round, the ground is one surface")
