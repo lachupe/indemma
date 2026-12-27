@@ -84,3 +84,7 @@ perf/169-world-accounting-1226 @ 89c75cbe81; this replaces the table under 'Load
 - remaining: acceptance 2 and 3: packing
 - source: <storage>/topics/performance-check-1226/review-115-169.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Note 2026-12-27
+
+Landed on main in 27155dae67 (2026-12-27 05:14), no bake. The commits carry no Fixes trailer because the ticket stays open for the rest of its work, so the stage still reads handed-over.
