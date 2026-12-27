@@ -1,22 +1,22 @@
 ---
 id: "FIX.1887"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Open mapedit tickets"
+owner: "unassigned"
 verification: {"visual": "No house roof stands over the cave hollow of the six rooms, seen from the room and from a neighbour"}
 topic_plan: "self"
 fast_check: "tests/test_edges_houses.py: a room the shell draws is no building; a stated building is"
 deep_check: "tools/quick_gate.sh --landing, then the shipped layout after the bake holds no building for a shell room"
-review: {"reviewer": "indemma-reviewer agent, combined branch", "model": "opus", "day": "2026-12-26", "sha": "2e152847ce15", "verdict": "land", "check": ["test_edges_houses.py"], "source": "storage/topics/six-lids-1226/combined/review.md", "topic": {}, "recorded_by": "32dd8989-1197-4493-b6b7-8813e331d114"}
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "32dd8989-1197-4493-b6b7-8813e331d114", "Check six cave rooms for a second roof", "Open mapedit tickets"]
-stage: "handed-over"
-branch: "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334"
-worktree: "mume3d-trunk-inside-1226"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trunk-inside-1226", "branch": "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334", "started": "2026-12-26T21:18:17Z"}
+landed: "2e152847ce15 2026-12-27"
+landed_work: "7dcb7b265421"
+review: {"reviewer": "indemma-reviewer agent, combined branch", "model": "opus", "day": "2026-12-26", "sha": "2e152847ce15", "verdict": "land", "check": ["test_edges_houses.py"], "source": "storage/topics/six-lids-1226/combined/review.md", "topic": {}, "recorded_by": "32dd8989-1197-4493-b6b7-8813e331d114", "landed": "2e152847ce15 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 2e152847ce15)"
 ---
 
 # FIX.1887 — Six rooms the cave shell draws are also buildings with a house roof (120746, 7593, 112597, 98628, 17282, 110128)

@@ -1,21 +1,21 @@
 ---
 id: "FIX.1891"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Open mapedit tickets"
+owner: "unassigned"
 verification: {"test": "red before the cure, green after"}
 topic_plan: "self"
 fast_check: "rule test of the drawer decision"
 deep_check: "whole-map drawer count and landing gate"
-review: {"reviewer": "indemma-reviewer agent, combined branch", "model": "opus", "day": "2026-12-26", "sha": "2e152847ce15", "verdict": "land", "check": ["masonry_rule_smoke", "test_room_facts.py"], "source": "storage/topics/six-lids-1226/combined/review.md", "topic": {}, "recorded_by": "32dd8989-1197-4493-b6b7-8813e331d114"}
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "32dd8989-1197-4493-b6b7-8813e331d114", "5a37ae5c-e9ce-455b-ba0c-782d3949316e", "Bugfixing laptop", "Built rooms drawn as rock caves (FIX.1891)", "Check six cave rooms for a second roof", "Open mapedit tickets", "a7167d8f-3256-4d8f-98ce-735de6ba0083"]
-stage: "handed-over"
-branch: "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334"
-worktree: "mume3d-trunk-inside-1226"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trunk-inside-1226", "branch": "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334", "started": "2026-12-26T21:18:25Z"}
+landed: "2e152847ce15 2026-12-27"
+landed_work: "7dcb7b265421"
+review: {"reviewer": "indemma-reviewer agent, combined branch", "model": "opus", "day": "2026-12-26", "sha": "2e152847ce15", "verdict": "land", "check": ["masonry_rule_smoke", "test_room_facts.py"], "source": "storage/topics/six-lids-1226/combined/review.md", "topic": {}, "recorded_by": "32dd8989-1197-4493-b6b7-8813e331d114", "landed": "2e152847ce15 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 2e152847ce15)"
 ---
 
 # FIX.1891 — Built rooms are hollowed as rock caves: the Ranger's Home 112597, and indoor rooms whose name says Passage (120746, 11674, 11675, 37787)

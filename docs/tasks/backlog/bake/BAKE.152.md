@@ -1,21 +1,20 @@
 ---
 id: "BAKE.152"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "a full run of 3r is shorter with equal bytes"}
 topic_plan: "self"
 fast_check: "tests/test_room_facts.py"
 deep_check: "old and new rows and rooms.var, equal at 1 and 4 workers"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/bake-152-1227@c80797128d"
-worktree: "mume3d-bake-152"
-stage_note: "Independently reviewed (review-152.md), fixes done and read by Bake. Holds BAKE.205. Goes with the bake after nb2-1226, together with BAKE.220. 3r: about 6 s less at 4 workers, 300 MB less in the parent; same bytes."
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-152", "branch": "perf/bake-152-1227@c80797128d", "started": "2026-12-27T01:13:57Z"}
+landed: "c80797128db1 2026-12-27"
+landed_work: "c80797128db1"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 a full run of 3r is shorter with equal bytes"
 ---
 
 # BAKE.152 — The room step (3r) packs every row a second time on one core

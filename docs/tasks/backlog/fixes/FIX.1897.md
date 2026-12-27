@@ -1,22 +1,21 @@
 ---
 id: "FIX.1897"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the test refuses an untagged burning model"}
 topic_plan: "self"
 fast_check: "props_unlit_drawn_smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
-worktree: "mume3d-bf-1784"
-stage_note: "joint branch, needs bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:51Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "43abf0edb0c9", "verdict": "land", "check": ["props_unlit_drawn_smoke"], "remaining": "needs a props bake; nothing visible changes today", "source": "storage/topics/bugfixing-1224b/review-independent-55.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "77edc3277942 2026-12-27"
+landed_work: "81368e9a0b32"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "43abf0edb0c9", "verdict": "land", "check": ["props_unlit_drawn_smoke"], "remaining": "needs a props bake; nothing visible changes today", "source": "storage/topics/bugfixing-1224b/review-independent-55.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "77edc3277942 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: needs a props bake; nothing visible changes today; a review of what landed (it judged 43abf0edb0c9, the work is 81368e9a0b32) \u00b7 planned: scenario \u00b7 the test refuses an untagged burning model"
 ---
 
 # FIX.1897 — A new burning model can still stand for an unlit lamp: the lit kinds accept untagged models, and the dwarven stone bowl lamp is untagged

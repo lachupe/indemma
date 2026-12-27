@@ -1,21 +1,20 @@
 ---
 id: "BAKE.231"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "af654083-97a6-5dbc-ba28-41be259894a9"
+owner: "unassigned"
 verification: {"measurement": "every packed tile equal before and after; seconds, processor seconds and memory of step 8tp"}
 topic_plan: "self"
 fast_check: "tests/test_room_tiles.py, tests/test_room_tiles_stamps.py, tests/test_bake_recipe.py"
 deep_check: "a full and a partial pack on a kept store, old against new"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/bake-231-1227@5587ebae2c"
-worktree: "mume3d-bake-231"
-stage_note: "Ready for the coordinator, for the bake after the second one of 27 Dec; needs a bake. Sits on perf/bake-184-1227. Tiles are packed on the shared pool, the parent alone writes. A full pack of 3098 tiles on a copy of the real store: 81 s with one worker, 11 s with twelve, same bytes. The many unchanged tiles came from the step's own code change, by design. Reviewed by the Bake session; landing gate PASSED on this SHA."
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "af654083-97a6-5dbc-ba28-41be259894a9", "machine": "archalpha", "worktree": "mume3d-bake-231", "branch": "perf/bake-231-1227@5587ebae2c", "started": "2026-12-27T07:35:11Z"}
+landed: "5587ebae2c12 2026-12-27"
+landed_work: "5587ebae2c12"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 every packed tile equal before and after; seconds, processor seconds and memory of step 8tp"
 ---
 
 # BAKE.231 — Room tiles packed one after another on one core: 113 seconds of the bake of 27 December, and nearly half come out the same

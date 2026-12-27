@@ -10,11 +10,10 @@ verification: {"scenario": "no lava point above its room's lava level, counted o
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 116587, 96690, 116597"
-landed: "28ab10abb2ee 2026-12-27"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "be169b71ccfb", "verdict": "land", "check": ["lava_smoke"], "remaining": "Rerun lava_smoke without 1937.", "source": "storage/topics/bugfixing-1224b/review-independent-38.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "28ab10abb2ee 2026-12-27"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Rerun lava_smoke without 1937.; a review of what landed (it judged be169b71ccfb, the work is 28ab10abb2ee) \u00b7 planned: scenario \u00b7 no lava point above its room's lava level, counted over all lava rooms, and 116587 and 96690 by picture"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+landed: "465049e5c594 2026-12-27"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 no lava point above its room's lava level, counted over all lava rooms, and 116587 and 96690 by picture"
 ---
 
 # FIX.1958 — Moria: the lava climbs the stairs of a lava room and shows between the steps (116587, 96690, 116597)

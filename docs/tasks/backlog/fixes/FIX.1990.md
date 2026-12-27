@@ -1,22 +1,21 @@
 ---
 id: "FIX.1990"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit Rivendell arrivals"
+owner: "unassigned"
 requests: ["ffba2092f042eb607751c985b801a8b6"]
 verification: {"scenario": "Walk both directions along the long axis to the same clear stop. Cross 114373 on the direct line between 8039 and 114372."}
 topic_plan: "self"
 fast_check: "tests/walk_ground_smoke.gd"
 deep_check: "tests/house_door_point_smoke.gd and a two-way crossing of 114373, 101335 and 34361"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell arrivals"]
-stage: "handed-over"
-branch: "integration/rivendell-finish-1227@af5d8bb0da"
-worktree: "mume3d-rivendell-finish-walk-1227"
-stage_note: "Included in nb3. Pending combined package checks and visual inspection. Staggered descents joined, 31 town and hill tests passed. See storage/topics/feat-633/rivendell-finish-1227/verification.md."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell arrivals", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-walk-1227", "branch": "integration/rivendell-finish-1227@af5d8bb0da", "started": "2026-12-27T08:19:23Z"}
+landed: "a7d46c6b47b5 2026-12-27"
+landed_work: "af5d8bb0daf0"
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Walk both directions along the long axis to the same clear stop. Cross 114373 on the direct line between 8039 and 114372."
 ---
 
 # FIX.1990 — Shared arrivals in long rooms and a direct crossing in Rivendell courtyard 114373

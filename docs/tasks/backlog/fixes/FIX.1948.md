@@ -1,22 +1,21 @@
 ---
 id: "FIX.1948"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no tent has stone walls or a plank ceiling inside, counted over all tents, and 18795 by picture"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "picture of 18795"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "4a96729d65a8", "verdict": "land", "check": ["test_readings_materials.py"], "remaining": "Look inside 18795 13765 1585 113430 after the bake.", "source": "storage/topics/bugfixing-1224b/review-independent-36.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
-worktree: "mume3d-bf-1782"
-stage_note: "joint branch, needs bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:36Z"}
+landed: "f236545866e1 2026-12-27"
+landed_work: "81368e9a0b32"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "4a96729d65a8", "verdict": "land", "check": ["test_readings_materials.py"], "remaining": "Look inside 18795 13765 1585 113430 after the bake.", "source": "storage/topics/bugfixing-1224b/review-independent-36.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f236545866e1 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Look inside 18795 13765 1585 113430 after the bake.; a review of what landed (24 commit(s) with changes after the judged 4a96729d65a8) \u00b7 planned: scenario \u00b7 no tent has stone walls or a plank ceiling inside, counted over all tents, and 18795 by picture"
 ---
 
 # FIX.1948 — A large tent (18795) is drawn inside with stone walls and a plank ceiling

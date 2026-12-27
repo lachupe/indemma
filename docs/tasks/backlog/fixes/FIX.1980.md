@@ -1,22 +1,22 @@
 ---
 id: "FIX.1980"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Open mapedit tickets"
+owner: "unassigned"
 requests: ["MAPEDIT.1354"]
 verification: {"visual": "The land under 109989 draws whole, no dark square, from 109989 and from 109990"}
 topic_plan: "self"
 fast_check: "tests/test_ground_owners.py"
 deep_check: "drawn_ground_smoke, plate_cut_smoke"
-review: {"reviewer": "land-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "e21724bdff", "verdict": "land", "check": ["test_ground_owners.py"], "remaining": "picture of 109989 and 109990", "source": "<storage>/topics/mapedits-1226/review-1980.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
-stage: "handed-over"
-branch: "fix/land-under-tree-rooms-1227"
-worktree: "mume3d-tree-hole-1227"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-hole-1227", "branch": "fix/land-under-tree-rooms-1227", "started": "2026-12-26T23:38:49Z"}
+landed: "1e79a2d1dd86 2026-12-27"
+landed_work: "e21724bdff68"
+review: {"reviewer": "land-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "e21724bdff", "verdict": "land", "check": ["test_ground_owners.py"], "remaining": "picture of 109989 and 109990", "source": "<storage>/topics/mapedits-1226/review-1980.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "1e79a2d1dd86 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: picture of 109989 and 109990; the picture check (the request stores a camera)"
 ---
 
 # FIX.1980 — 27 rooms up a tree cut a hole one room large in the land under them (109989 On a Branch)

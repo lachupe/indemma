@@ -1,21 +1,21 @@
 ---
 id: "MAPEDIT.1538"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Open mapedit tickets"
+owner: "unassigned"
 verification: {"visual": "Each of the three Moria ways shows an open doorway from both sides, with no wall or floor edge standing in it"}
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of 37927, 37926, 37905, 37906, 37201, 37255 after a bake"
-review: {"reviewer": "independent review agent, second pass", "model": "opus", "day": "2026-12-27", "sha": "95b023287f", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "picture: 37927 north, 37926 south, 37920-37922, 37905 north arch", "source": "<storage>/topics/mapedits-1226/review-1538-1557-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
-stage: "handed-over"
-branch: "mapedit/1538-1557-1226"
-worktree: "mume3d-moria-felak-1226"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-moria-felak-1226", "branch": "mapedit/1538-1557-1226", "started": "2026-12-26T22:59:13Z"}
+landed: "dee9649239c9 2026-12-27"
+landed_work: "35d577867b4f"
+review: {"reviewer": "independent review agent, second pass", "model": "opus", "day": "2026-12-27", "sha": "95b023287f", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "picture: 37927 north, 37926 south, 37920-37922, 37905 north arch", "source": "<storage>/topics/mapedits-1226/review-1538-1557-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "dee9649239c9 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: picture: 37927 north, 37926 south, 37920-37922, 37905 north arch; a review of what landed (1 commit(s) with changes after the judged 95b023287f)"
 ---
 
 # MAPEDIT.1538 — Three Moria ways whose passage is blocked by the corridor lying between their doorways: 37926/37927, 37905/37906, 37201/37255

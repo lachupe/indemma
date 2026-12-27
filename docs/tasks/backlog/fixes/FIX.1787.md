@@ -1,22 +1,20 @@
 ---
 id: "FIX.1787"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "webs keep off the walked line and the gem stalactite stays"}
 topic_plan: "self"
 fast_check: "cobweb_holds_smoke"
 deep_check: "rock_held_cut_smoke"
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0"
-worktree: "mume3d-bf-1787"
-stage_note: "Joint branch 1225k with main (nr1614) merged in, needs a bake; smokes on the merge still to run (rented machine lacks the new props pack)."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1225k@8d8984495c88824c3dce11692600fe1c71cd16f0", "started": "2026-12-26T16:53:53Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "30b5700616ae", "verdict": "land", "check": ["cobweb_holds_smoke"], "remaining": "a dropped facing is not noted (small)", "source": "storage/topics/bugfixing-1224b/review-independent-26.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "f236545866e1 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "30b5700616ae", "verdict": "land", "check": ["cobweb_holds_smoke"], "remaining": "a dropped facing is not noted (small)", "source": "storage/topics/bugfixing-1224b/review-independent-26.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f236545866e1 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: a dropped facing is not noted (small); a review of what landed (26 commit(s) with changes after the judged 30b5700616ae) \u00b7 planned: scenario \u00b7 webs keep off the walked line and the gem stalactite stays"
 ---
 
 # FIX.1787 — A gem stalactite can vanish while the cave ceiling it hangs from stays; and the cost of holding props to the rock is unmeasured

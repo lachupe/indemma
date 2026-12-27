@@ -12,12 +12,11 @@ verification: {"visual": "Every requested change seen in the reported room, whol
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of the room after a bake"
-landed: "f76642c91171 2026-12-26"
-landed_work: "f76642c91171"
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226", "Open mapedit tickets"]
 review: {"reviewer": "leaves-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "04e9d0018d", "verdict": "hold", "check": ["tree_deck_set_smoke"], "remaining": "the leaves saved as wood in the oak model itself; the runtime rule goes", "source": "<storage>/topics/mapedits-1226/review-1536-leaves.md", "landed": "f76642c91171 2026-12-26", "holders": ["landed-reviewer-1227", "leaves-reviewer-1227"], "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
+landed: "a72ea947f455 2026-12-27"
 stage: "shots"
-stage_note: "Missing to close: the rest of the work: the leaves saved as wood in the oak model itself; the runtime rule goes; a closing verdict (the review of 2026-12-27 by landed-reviewer-1227, leaves-reviewer-1227 says hold); the picture check (the request stores a camera)"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: the leaves saved as wood in the oak model itself; the runtime rule goes; a closing verdict (the review of 2026-12-27 by landed-reviewer-1227, leaves-reviewer-1227 says hold); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice

@@ -1,21 +1,20 @@
 ---
 id: "BAKE.228"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "af654083-97a6-5dbc-ba28-41be259894a9"
+owner: "unassigned"
 verification: {"measurement": "Goblin-town tiles CPU side by side with equal results"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell_blocks.py"
 deep_check: "Every task of Moria and Goblin-town replayed old against new"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/bake-228-1227@519b23528e"
-worktree: "mume3d"
-stage_note: "Review findings fixed; the tests catch the wrong bounds tried again by hand. 216 task results equal. Goblin-town tiles 21-23 % less CPU side by side; hidden ways on small storeys no longer clearly slower. Holds BAKE.226 and 227. Open: step 7k's time in a bake."
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "af654083-97a6-5dbc-ba28-41be259894a9", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/bake-228-1227@519b23528e", "started": "2026-12-27T04:27:28Z"}
+landed: "519b23528e1b 2026-12-27"
+landed_work: "519b23528e1b"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 Goblin-town tiles CPU side by side with equal results"
 ---
 
 # BAKE.228 — Step 7k reads every line and room of a storey for points that only a third of them can be nearest to

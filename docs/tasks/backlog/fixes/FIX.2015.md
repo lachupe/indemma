@@ -1,12 +1,15 @@
 ---
 id: "FIX.2015"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "166a953d9f6b 2026-12-27"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2015 --session=ID"
 ---
 
 # FIX.2015 — Main red in four Python tests after the 2026-12-27 morning landing (shared script used by the game only, closing card in a centring box, get_meta null default, fixed user:// path in a smoke)

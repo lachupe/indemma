@@ -1,22 +1,20 @@
 ---
 id: "FIX.2004"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "walk through a house with a hidden street door from its other side, leave, look at the street: unchanged"}
 topic_plan: "self"
 fast_check: "tests/hidden_house_side_smoke.gd"
 deep_check: "tests/hidden_way_other_room_smoke.gd"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "92a735787703", "verdict": "land", "check": ["hidden_house_side_smoke"], "remaining": "no picture; that an unfound door cannot be clicked is read, not tested", "source": "storage/topics/bugfixing-1224b/review-independent-61.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@e98516c1f13c040a221b9ddfeb6e5ed9612a143a"
-worktree: "mume3d-bf-1782"
-stage_note: "Third batch, needs a bake."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-joint-1227t@e98516c1f13c040a221b9ddfeb6e5ed9612a143a", "started": "2026-12-27T08:23:08Z"}
+landed: "92a735787703 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "92a735787703", "verdict": "land", "check": ["hidden_house_side_smoke"], "remaining": "no picture; that an unfound door cannot be clicked is read, not tested", "source": "storage/topics/bugfixing-1224b/review-independent-61.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "92a735787703 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: no picture; that an unfound door cannot be clicked is read, not tested \u00b7 planned: scenario \u00b7 walk through a house with a hidden street door from its other side, leave, look at the street: unchanged"
 ---
 
 # FIX.2004 — A street rises to a hidden house door its side still covers, once the house was visited

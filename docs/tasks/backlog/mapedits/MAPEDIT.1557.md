@@ -1,23 +1,23 @@
 ---
 id: "MAPEDIT.1557"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Open mapedit tickets"
+owner: "unassigned"
 requests: ["4c30a988fe13ae1960a55d436d82e6b4"]
 verification: {"visual": "Felak Mahal 22 and 25 read as one giant natural cavern: rough rock walls and a rock floor, no laid stone; stalactites and statues still there"}
 topic_plan: "self"
 fast_check: "tests/test_masonry_record.py"
 deep_check: "capture of 22 and 25 after a bake"
-review: {"reviewer": "independent review agent, second pass", "model": "opus", "day": "2026-12-27", "sha": "95b023287f", "verdict": "land", "check": ["test_readings_ceilings.py"], "remaining": "picture: seamless roof, six stalactites touching it, one altar, rock floor; the exact stalactite lines were taken back as the review advised", "source": "<storage>/topics/mapedits-1226/review-1538-1557-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
-stage: "handed-over"
-branch: "mapedit/1538-1557-1226"
-worktree: "mume3d-moria-felak-1226"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-moria-felak-1226", "branch": "mapedit/1538-1557-1226", "started": "2026-12-26T22:59:24Z"}
+landed: "35d577867b4f 2026-12-27"
+landed_work: "35d577867b4f"
+review: {"reviewer": "independent review agent, second pass", "model": "opus", "day": "2026-12-27", "sha": "95b023287f", "verdict": "land", "check": ["test_readings_ceilings.py"], "remaining": "picture: seamless roof, six stalactites touching it, one altar, rock floor; the exact stalactite lines were taken back as the review advised", "source": "<storage>/topics/mapedits-1226/review-1538-1557-second.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "35d577867b4f 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: picture: seamless roof, six stalactites touching it, one altar, rock floor; the exact stalactite lines were taken back as the review advised; a review of what landed (1 commit(s) with changes after the judged 95b023287f); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1557 — Felak Mahal 22, 25: draw the giant natural cavern as natural rock, not dwarven walls and paving

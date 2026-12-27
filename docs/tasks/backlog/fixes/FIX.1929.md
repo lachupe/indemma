@@ -1,22 +1,21 @@
 ---
 id: "FIX.1929"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "the light of the 173 roofed rooms is the same before and after their ways are found"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "pictures of 1763 581 9169 9714 by day"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "af8832b89150", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Look at 1763 and 581 after the bake.", "source": "storage/topics/bugfixing-1224b/review-independent-32.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
-worktree: "mume3d-bf-1782"
-stage_note: "joint branch, needs bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:13Z"}
+landed: "f236545866e1 2026-12-27"
+landed_work: "81368e9a0b32"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "af8832b89150", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Look at 1763 and 581 after the bake.", "source": "storage/topics/bugfixing-1224b/review-independent-32.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f236545866e1 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Look at 1763 and 581 after the bake.; a review of what landed (30 commit(s) with changes after the judged af8832b89150) \u00b7 planned: scenario \u00b7 the light of the 173 roofed rooms is the same before and after their ways are found"
 ---
 
 # FIX.1929 — A roofed room's own daylight is never read: rooms with sunlight in their words, or with a roof that is gone or holed, are lit like closed ones

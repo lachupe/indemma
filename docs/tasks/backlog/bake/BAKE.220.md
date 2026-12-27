@@ -1,21 +1,20 @@
 ---
 id: "BAKE.220"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"measurement": "the side plan of step 5 in the bake's clock falls with equal output"}
 topic_plan: "self"
 fast_check: "tests/test_side_pieces.py SidePlanCacheAndWords, test_room_reading"
 deep_check: "old and new side plan, equal hashes"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/bake-220-1226@51976b27bf"
-worktree: "mume3d-bake-220"
-stage_note: "Merged with origin/main and fix/bugfixing-laptop-1227b (ice words); same result as its words_of on the real map; landing gate PASSED. For the second bake of 27 Dec."
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-220", "branch": "perf/bake-220-1226@51976b27bf", "started": "2026-12-27T06:35:17Z"}
+landed: "eaa78c2e2daf 2026-12-27"
+landed_work: "51976b27bf74"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 the side plan of step 5 in the bake's clock falls with equal output"
 ---
 
 # BAKE.220 — Step 5 reads the same map, rooms and world several times in one run and writes its large JSON with the slow encoder

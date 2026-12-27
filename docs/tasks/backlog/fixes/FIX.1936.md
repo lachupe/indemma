@@ -1,22 +1,21 @@
 ---
 id: "FIX.1936"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no doorway of an unfound covered way is drawn for the room that covers it, counted over all such ways by a smoke"}
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "pictures of 1590 and 1691, unfound and found"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b8ca68a568af", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "none blocking; a test that the exit mark returns once found", "source": "storage/topics/bugfixing-1224b/review-independent-47.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1227s@601f7ec112cc4ffaf7503e6b45be9a2960353ec1"
-worktree: "mume3d-bf-1787"
-stage_note: "Second bake batch, in Bake maintenance's combined bake."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1227s@601f7ec112cc4ffaf7503e6b45be9a2960353ec1", "started": "2026-12-27T08:22:36Z"}
+landed: "a2bc41d15cf7 2026-12-27"
+landed_work: "601f7ec112cc"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b8ca68a568af", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "none blocking; a test that the exit mark returns once found", "source": "storage/topics/bugfixing-1224b/review-independent-47.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "a2bc41d15cf7 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: none blocking; a test that the exit mark returns once found; a review of what landed (6 commit(s) with changes after the judged b8ca68a568af) \u00b7 planned: scenario \u00b7 no doorway of an unfound covered way is drawn for the room that covers it, counted over all such ways by a smoke"
 ---
 
 # FIX.1936 — A hidden way gives itself away: its doorway arch shows through the faded near wall before it is found (1590 south, 1691 north)

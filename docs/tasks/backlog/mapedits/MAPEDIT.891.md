@@ -1,20 +1,19 @@
 ---
 id: "MAPEDIT.891"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Open mapedit tickets"
+owner: "unassigned"
 request_id: "27496b4ca2a9318206e32b9f102715a6"
 requested_at: "2026-11-16T21:18:07Z"
-landed: "0b5f16233bb8 2026-12-19"
-review: {"reviewer": "trunk-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "0485f18fc282", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "found refresh, bake, pictures 121459 121460 109118 17173 106928", "source": "<storage>/topics/mapedits-1226/review-891.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "7a023b8d-2233-4480-8d71-f80cd1c8ef79", "Open mapedit tickets", "mapedit-891"]
-stage: "handed-over"
-branch: "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334"
-worktree: "mume3d-trunk-inside-1226"
-assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trunk-inside-1226", "branch": "fix/shell-roofs-and-built-rooms-nb2-1226@aaecaebba4c4e3ac4538194dd112bdd672167334", "started": "2026-12-26T21:18:08Z"}
+landed: "938ef69716b0 2026-12-27"
+landed_work: "7dcb7b265421"
+review: {"reviewer": "trunk-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "0485f18fc282", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "found refresh, bake, pictures 121459 121460 109118 17173 106928", "source": "<storage>/topics/mapedits-1226/review-891.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "landed": "938ef69716b0 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: found refresh, bake, pictures 121459 121460 109118 17173 106928; a review of what landed (2 commit(s) with changes after the judged 0485f18fc282)"
 ---
 
 # MAPEDIT.891 — actually a hollow trunk icon

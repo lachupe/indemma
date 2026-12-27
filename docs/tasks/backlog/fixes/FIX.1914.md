@@ -1,20 +1,20 @@
 ---
 id: "FIX.1914"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"test": "red before the cure, green after"}
 topic_plan: "self"
 fast_check: "rule test of the changed decision"
 deep_check: "whole-map count before and after, and landing gate"
 implementers: ["5e341e68-4e1d-42c8-b985-b59ab043149b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227b@62762bb37fb6233ddd30fa27c07fe84e2970c21b"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227b@62762bb37fb6233ddd30fa27c07fe84e2970c21b", "started": "2026-12-27T03:32:08Z"}
+landed: "a5d8d52e3764 2026-12-27"
+landed_work: "62762bb37fb6"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1914 — White ice spikes close a side because the text calls the water icy (15558 to 15607; 103 sides carry ice)

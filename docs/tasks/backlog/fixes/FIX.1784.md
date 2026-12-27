@@ -5,18 +5,15 @@ status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "14190 and 118520, flames on the torches"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "prop_prefabs_smoke"
-landed: "a75abde57073 2026-12-27"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/1784-cold-furnace-1227@6a7ddcd104d9e1f777457ffd8a2a4f0acb0cdb4d"
-worktree: "mume3d-bf-1776"
-stage_note: "Gate 17 of 19 smokes, 56 of 56 Python; reds: face_rows 15333 (main's, FIX.2007), room_lamps 103155 (expected until the bake). Sent to Bake maintenance for the coming bake."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/1784-cold-furnace-1227@6a7ddcd104d9e1f777457ffd8a2a4f0acb0cdb4d", "started": "2026-12-27T07:37:56Z"}
+landed: "b7046d233edb 2026-12-27"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1784 — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520

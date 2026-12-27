@@ -1,22 +1,21 @@
 ---
 id: "PERF.222"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance"
+owner: "unassigned"
 worker_size: "small"
 verification: {"measurement": "laptop tiles elapsed_ms lower than 252 s at the same settings, with fill_facts_wait_smoke green"}
 topic_plan: "self"
 fast_check: "fill_facts_wait_smoke"
 deep_check: "laptop cold and warm start, startup.jsonl tiles row"
 implementers: ["713a2c1a-fa7f-4d03-a90e-99cd2f4cff27", "Performance", "Performance worker A", "Tile preparation after Loading (PERF.131)", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
-stage: "handed-over"
-branch: "perf/bake2-222-232-1227@67915b5f88"
-worktree: "mume3d"
-stage_note: "Joint branch for the second bake of 2026-12-27; reviews LAND; landing gate 6 of 6 passed 07:00, handover_check ok"
-assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "perf/bake2-222-232-1227@67915b5f88", "started": "2026-12-27T04:58:25Z"}
+landed: "a61ecb9f8dbd 2026-12-27"
+landed_work: "67915b5f884f"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 laptop tiles elapsed_ms lower than 252 s at the same settings, with fill_facts_wait_smoke green"
 ---
 
 # PERF.222 — Loading: the walls' facts are made beside the fill's other stages, not after them

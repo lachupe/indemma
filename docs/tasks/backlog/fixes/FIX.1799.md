@@ -1,23 +1,21 @@
 ---
 id: "FIX.1799"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "AGY Stage C"
+owner: "unassigned"
 verification: {"test": "test_godot_slot.py"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "test_godot_slot.py"
 deep_check: "isolated dummy slot checks"
-review: {"reviewer": "Codex second_slots_c", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "6549aaec62ae", "verdict": "land", "check": ["test_godot_slot.py"], "source": "storage/agy-stage-c/second-slots.md after review-slots.md. Reviewed in the combined Stage C branch.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
 implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage C"]
-stage: "baking"
-branch: "fix/agy-stage-c@6040b17f5a3bc5dd997d63ef1eead5b36b5898a6"
-worktree: "mume3d-agy-stage-c"
-stage_note: "package nr1614"
-assignment: {"session": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "name": "AGY Stage C", "machine": "archalpha", "worktree": "mume3d-agy-stage-c", "branch": "fix/agy-stage-c@6040b17f5a3bc5dd997d63ef1eead5b36b5898a6", "started": "2026-12-26T09:20:27Z"}
+landed: "bf5522b1f2cd 2026-12-27"
+landed_work: "6040b17f5a3b"
+review: {"reviewer": "Codex second_slots_c", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "6549aaec62ae", "verdict": "land", "check": ["test_godot_slot.py"], "source": "storage/agy-stage-c/second-slots.md after review-slots.md. Reviewed in the combined Stage C branch.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "landed": "bf5522b1f2cd 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.1799 — Keep nested Godot slot requests within verified ownership
