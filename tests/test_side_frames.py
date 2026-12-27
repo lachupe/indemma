@@ -361,13 +361,13 @@ HOUSE = "space:test-house"
 
 
 class WaterAndDrops(unittest.TestCase):
-    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS: the water drawn at the floor) and its deathtraps
-    (never drawn: a hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop. An UNDERWATER
+    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS: the water drawn at the floor) and its undrawn deathtraps
+    (a hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop. An UNDERWATER
     room keeps its bottom (room_floors): its walls stand on it, under the water as the room is (FIX.793 r8b: a sunken wreck's secret door)."""
 
     def frame(self):
         table, facts = frame_table(n=6, storeys=(0,))        # dry, two deathtraps side by side (the falls' strip), dry, water, dry
-        facts.update(s0r1=dict(fact("INDOORS"), deathtrap=True), s0r2=dict(fact("INDOORS"), deathtrap=True), s0r4=fact("WATER"))
+        facts.update(s0r1=dict(fact("INDOORS"), undrawn=True), s0r2=dict(fact("INDOORS"), undrawn=True), s0r4=fact("WATER"))
         table["edges"] += [closed("s0r%d" % i, "east", "s0r%d" % (i + 1), "west") for i in range(5)]
         for e in table["edges"]:
             e["outdoors_a"] = e["outdoors_b"] = True          # the deathtrap under the open sky (the edge bake's outdoors(), S4 B4)
@@ -432,7 +432,7 @@ class WaterAndDrops(unittest.TestCase):
                 framed = laid(table, facts)
             drops = {k for f in framed for k, v in f["result"]["held"].items() if v == sf.DROP}
             pieces = {k for f in framed for k, v in f["result"]["pieces"].items() if v}
-            here = {r: dict(deathtrap=bool(facts[r].get("deathtrap"))) for r in facts}
+            here = {r: dict(undrawn=bool(facts[r].get("undrawn"))) for r in facts}
             over = {e["key"] for e in table["edges"] if sf.over_drop(here, e)}
             self.assertEqual(drops, over)
             self.assertFalse(drops & pieces)

@@ -1,8 +1,11 @@
 import math
 import unittest
 
+from bake.coarse_plan import plan_world as pw
 from bake.side_pieces import foot_course, way_mouths
+from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_pieces as sp
+from tests.test_side_kits import face as kit_face
 
 
 def row(x, y, storey, floor):
@@ -19,8 +22,6 @@ class UnderAWay(unittest.TestCase):
         self.world = {"rooms": {"low": {}, "over": {}}, "way_sides": {}}
 
     def wall(self, key, room, side):
-        from bake.coarse_plan import plan_world as pw
-        from bake.side_pieces import side_frames as sf
         rooms = sf.storey_rooms(self.base, self.rows, [room])
         g = foot_course._frame(key, pw.stretch_of(rooms, {"key": key, "a": room, "dir_a": side}), side)
         piece = sp.Piece(g, "kit:wall", "kit_wall", g.L / 2.0, 0.0, 0.01, g.L / 2.0, 6.0, g.face_yaw, 0, 0.0, 1000.0, "kit", wr=g.L / 2.0)
@@ -85,6 +86,20 @@ class UnderAWay(unittest.TestCase):
 
     def test_the_way_s_own_side_is_not_cut(self):
         self.untouched("low:north|", "low", "north")
+
+    def laid_under_the_cut(self, edge):
+        _, piece = self.wall("over:south|", "over", "south")
+        pieces = {"over:south|": self.cut("over:south|", piece)}
+        rooms = sf.storey_rooms(self.base, self.rows, sorted(self.rows))
+        for room in rooms.values():
+            room["sky"] = "underground"
+        return foot_course.lay(pieces, {"rooms": rooms}, [edge])
+
+    def test_no_course_is_laid_back_into_the_mouth_the_cut_opened(self):
+        stone = kit_face()
+        wall = {"key": "low:north|", "a": "low", "dir_a": "north", "kind": "closed", "kit_a": stone}
+        self.assertEqual(list(self.laid_under_the_cut(wall)), ["over:south|"], "with no way on the line the same gap takes a course")
+        self.assertEqual(self.laid_under_the_cut(dict(self.way, kit_b=stone)), {})
 
 
 if __name__ == "__main__":
