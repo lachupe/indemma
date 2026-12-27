@@ -70,3 +70,7 @@ found.json refresh 132cb7c1f0 gives mume:12574319 (room 117690, A Small House, B
 - remaining: After the found refresh and bake: mume:12574319 gone from facts.masonry, small_town_smoke green, a picture of 117690.
 - source: storage/topics/bugfixing-1224b/review-independent-85.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+27 Dec: in fix/bugfixing-joint-1227v @ dd3de27944 for tonight's bake, by way of the laptop's joint branch. Landing gate there: one red, small_town_smoke (117690), expected until the found refresh and the bake.
