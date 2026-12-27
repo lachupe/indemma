@@ -15,7 +15,7 @@ branch: "feat/817-inventory"
 worktree: "mume3d-817"
 assignment: {"session": "01a2b689-195a-7190-9177-35abab5b144c", "name": "FEAT.817 inventory", "machine": "archalpha", "worktree": "mume3d-817", "branch": "feat/817-inventory", "started": "2026-12-27T08:06:33Z"}
 implementers: ["01a2b689-195a-7190-9177-35abab5b144c", "FEAT.817 inventory"]
-review: {"reviewer": "second817", "model": "Codex high", "day": "2026-12-27", "sha": "8e6059a52ae4", "verdict": "land", "check": ["inventory_smoke", "char_items_smoke"], "remaining": "Headless gate in progress. No live traffic measurement.", "source": "<storage>/feat817-second/review.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+review: {"reviewer": "second817", "model": "Codex high", "day": "2026-12-27", "sha": "787d32c46b03", "verdict": "land", "check": ["inventory_smoke", "char_items_smoke"], "source": "<storage>/feat817-second/review.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.817 — Coordinate inventory and related dialog reads across idle periods and competing requests
@@ -61,5 +61,16 @@ User 2026-12-27 “Carried inventory periodic poll” “Make it 5” and “Giv
 - verdict: land
 - check: inventory_smoke, char_items_smoke
 - remaining: Headless gate in progress. No live traffic measurement.
+- source: <storage>/feat817-second/review.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Independent review 2026-12-27 · 787d32c46b03 · second817
+
+- reviewer: second817
+- model: Codex high
+- day: 2026-12-27
+- sha: 787d32c46b03
+- verdict: land
+- check: inventory_smoke, char_items_smoke
 - source: <storage>/feat817-second/review.md
 - recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
