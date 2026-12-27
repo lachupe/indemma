@@ -86,3 +86,7 @@ Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from 
 - remaining: After the bake: test_no_unfound_way_is_unnamed_without_a_row runs; look at the eight new fronts. Second half (door seats) follows.
 - source: storage/topics/bugfixing-1224b/review-independent-87.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+27 Dec: in fix/bugfixing-joint-1227v @ dd3de27944 for tonight's bake, by way of the laptop's joint branch. Landing gate there: one red, small_town_smoke (117690), expected until the found refresh and the bake.
