@@ -669,7 +669,7 @@ func endangered(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	if chars == null or not anyone_in_danger():
 		return none
-	return fought(chars, buffer).filter(func(one: Dictionary) -> bool: return int(one["rank"]) > 0)
+	return fought(chars, buffer).filter(func(one: Dictionary) -> bool: return bool(one["attacked"]) and int(one["rank"]) > 0)
 
 func fought(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
@@ -686,14 +686,15 @@ func fought(chars: RoomChars, buffer: String = "") -> Array[Dictionary]:
 		var member: Dictionary = member_of(id)
 		var rank: int = danger_rank(member)
 		var occupant: int = int(figure["occupant"])
-		if not being_fought(chars, occupant, buffer):
+		var attacked: bool = being_fought(chars, occupant, buffer)
+		if not attacked and not RoomChars.in_combat(chars.occupants[occupant]):
 			continue
 		var word: String = chars.target_for(occupant)
 		if word.is_empty():
 			continue
 		var on_it: bool = not held.is_empty() and RoomChars.bare_name(chars.occupants[occupant]).to_lower() == held
 		found.append({"id": id, "occupant": occupant, "rank": rank, "title": RoomChars.title(member), "word": word,
-			"key": [-rank, 1 if bool(figure["follower"]) else 0, 0 if on_it else 1, place]})
+			"attacked": attacked, "key": [0 if attacked else 1, -rank, 1 if bool(figure["follower"]) else 0, 0 if on_it else 1, place]})
 	found.sort_custom(func(one: Dictionary, other: Dictionary) -> bool: return one["key"] < other["key"])
 	return found
 

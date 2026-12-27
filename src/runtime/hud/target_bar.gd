@@ -334,7 +334,7 @@ func save_candidate() -> Dictionary:
 		return saving
 	var all: Array[Dictionary] = []
 	if group.anyone_in_danger():
-		all.assign(fought_now().filter(func(one: Dictionary) -> bool: return int(one["rank"]) > 0))
+		all.assign(fought_now().filter(func(one: Dictionary) -> bool: return bool(one["attacked"]) and int(one["rank"]) > 0))
 	if all.is_empty():
 		saving = {}
 		return saving
@@ -353,8 +353,11 @@ func spared_candidates() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if pk_active() or group == null or targets == null or targets.chars == null or group.members.size() < 2:
 		return found
+	var facts: ActionFacts = model.current_facts() if model != null else null
+	if facts != null and int(facts.requires([{"skill": "rescue"}])["answer"]) == ActionFacts.NO:
+		return found
 	for one: Dictionary in fought_now():
-		if int(one["rank"]) == 0 and group.members.has(int(one["id"])):
+		if not (bool(one["attacked"]) and int(one["rank"]) > 0) and group.members.has(int(one["id"])):
 			found.append(one)
 	return found
 

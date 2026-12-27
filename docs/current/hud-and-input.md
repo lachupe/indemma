@@ -90,8 +90,9 @@ go when the link drops or the character leaves the game (`SessionController.forg
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
 
 The bar also offers what the moment calls for (FEAT.798); nothing is sent without the press. A group member in the room
-whom somebody fights and who is not in danger gets "Rescue Sam" (`#rescue WORD`), one at a time, and none where that
-member has an asked or hurt button. The order is asked (priority 9), hurt (8), this one (7), and the PK switch takes all
+who is fighting (his own `fighting`, or somebody's naming him) gets "Rescue Sam" (`#rescue WORD`) while the rescue
+skill is not known to be missing, one at a time, one somebody fights first, and none where that member has an asked or
+hurt button. The order is asked (priority 9), hurt (8), this one (7), and the PK switch takes all
 three away (`RescueOffers`, `tests/rescue_call_smoke.gd`). While `DoorRow`'s current door is shut, a closed one gets
 "Open gate" and a locked one "Unlock gate", and at a gate or where a guard stands "Call" or "Say open" joins it, by the
 door row's own rule. They press as the row's buttons do, take a free place only and stand below every other button

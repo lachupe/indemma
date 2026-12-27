@@ -113,13 +113,16 @@ func unasked(hud: Hud) -> Dictionary:
 		return {}
 	var asked_stands: bool = hud.quick.entry_of(asked_label) != null
 	var first: Dictionary = {}
+	var kept: Dictionary = {}
 	for one: Dictionary in hud.target.spared_now:
 		if asked_stands and int(one["occupant"]) == asked_occupant:
 			continue
 		if FOUGHT % str(one["title"]) == fought_label:
-			return one
+			kept = one
 		if first.is_empty():
 			first = one
+	if not kept.is_empty() and (bool(kept["attacked"]) or not bool(first["attacked"])):
+		return kept
 	return first
 
 func offer_fought(hud: Hud, one: Dictionary) -> void:

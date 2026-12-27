@@ -20,6 +20,8 @@ var occupants: RoomOccupants
 var bar: TargetBar
 var calls: GroupCalls
 var quick: QuickButtons
+var model: ActionModel
+var skills: KnownSkills
 
 const GANDALF: int = 21
 const SAM: int = 22
@@ -119,6 +121,8 @@ func run() -> void:
 	await asking()
 	await hurting()
 	await searching()
+	await fighting()
+	await skilled()
 	hud.queue_free()
 	await settle(2)
 	print("rescue call smoke " + ("FAILED" if failed else "OK"))
@@ -215,3 +219,44 @@ func searching() -> void:
 	say("Group.Update", {"id": M_SAM, "hp-string": "bad"})
 	check(bar.fought_searches == before + 1 and int(bar.saving.get("id", -1)) == M_SAM and bar.spared_now.is_empty(),
 		"a changed `hp-string` shows on the next refresh, in one search: %d, %s" % [bar.fought_searches - before, bar.saving])
+
+func fighting() -> void:
+	say("Group.Update", {"id": M_SAM, "hp-string": "fine"})
+	say("Room.Chars.Update", {"id": ORC, "fighting": null})
+	await settle(2)
+	check(labels().is_empty(), "nobody fights: no button: %s" % [labels()])
+	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
+	await settle(2)
+	check(labels() == ["Rescue Sam"], "Sam fights and nobody is on him: a button: %s" % [labels()])
+	say("Group.Update", {"id": M_SAM, "hp-string": "bad"})
+	await settle(2)
+	check(bar.saving.is_empty() and labels() == ["Rescue Sam"], "low with nobody on him: the plain one, no hurt one: %s" % [labels()])
+	say("Group.Update", {"id": M_SAM, "hp-string": "fine"})
+	say("Room.Chars.Update", {"id": ORC2, "fighting": GANDALF})
+	await settle(2)
+	check(labels() == ["Rescue Gandalf"], "one somebody fights comes before one who only fights: %s" % [labels()])
+	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})
+	await settle(2)
+	check(labels() == ["Rescue Sam"], "and Sam again: %s" % [labels()])
+
+func skilled() -> void:
+	skills = KnownSkills.new()
+	hud.add_child(skills)
+	model = ActionModel.new()
+	model.clock = func() -> float: return clock_now
+	model.report_path = test_path("rescue_call_reports.log")
+	model.load_rules()
+	hud.bind_actions(model, SessionGate.playing_when(func() -> bool: return playing))
+	await learnt([])
+	check(labels() == ["Rescue Sam"], "the skills not read: the button shows: %s" % [labels()])
+	await learnt([{"name": "bash", "knowledge": "Fair"}])
+	check(bar.spared_now.is_empty() and labels().is_empty(), "no rescue skill: no button: %s" % [labels()])
+	await learnt([{"name": "rescue", "knowledge": "Fair"}])
+	check(labels() == ["Rescue Sam"], "rescue learnt: the button again: %s" % [labels()])
+
+func learnt(rows: Array) -> void:
+	if not rows.is_empty():
+		skills.receive(Protocol.MMAPPER_CHAR_SKILLS, {"rows": rows, "complete": true})
+	model.update(ActionFacts.gather(vitals, modes, chars, group, sheet.affects, {"skills": skills}))
+	bar.refresh()
+	await settle(2)
