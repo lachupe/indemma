@@ -192,7 +192,7 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			saturation = 1.0
 		var stone: String = WallKits.stone_of_file(TypedRead.text(facts, "path"))
 		if not stone.is_empty():
-			return RockMass.shared_material(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
+			return RockSkin.shared(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		for surface: int in range(mesh.get_surface_count()):
 			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
@@ -1314,7 +1314,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 const WALLED_READING: String = "_walled"
 
 static func readings(catalogue: MapCatalogue, edges: Array) -> Array:
-	"""[edge, rooms blind to its way, whether this is their reading] for every holder to build."""
 	var out: Array = []
 	for edge: String in edges:
 		var rooms := blind_rooms(catalogue, edge)

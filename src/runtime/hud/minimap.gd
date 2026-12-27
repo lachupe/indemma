@@ -95,6 +95,8 @@ var tile_budget_usec: int = NEW_TILES_USEC
 var _placing: bool = false
 var _extent: Dictionary[int, Rect2i] = {}
 var _entrances: Array[Dictionary] = []
+## The same by level and square (MinimapSource.file_near()), made at the first ask: a step looks at the ways in near it, not at the world's.
+var _entrances_near: Dictionary[int, Dictionary] = {}
 var _written: Array[Dictionary] = []
 var _written_for: Array = []
 var _marked: Array[Dictionary] = []
@@ -425,7 +427,7 @@ func prepare_map() -> void:
 		return
 	_preparing = true
 	source.prepare_marks()
-	_entrances = source.entrances()
+	use_entrances(source.entrances())
 	_preparation = Preparation.new()
 	_preparation.grid = source.preparation_source()
 	_preparation.everything = show_all
@@ -501,12 +503,17 @@ func restyle() -> void:
 func ink(token: StringName) -> Color:
 	return palette.colour(token) if palette != null else HudStyle.ink(self, token)
 
+func use_entrances(ways: Array[Dictionary]) -> void:
+	_entrances = ways
+	_entrances_near.clear()
+
 func invalidate() -> void:
 	stop_preparation()
 	_lines_into.clear()
 	_cells.clear()
 	_extent.clear()
 	_entrances.clear()
+	_entrances_near.clear()
 	_written_for.clear()
 	_marked_for.clear()
 	forget_tiles()
@@ -1521,11 +1528,18 @@ func entrances_in_sight() -> Array[Dictionary]:
 	if not in_sight() or step < PlaceLabels.ENTRANCE_LEAST_CELL:
 		return drawn
 	if _entrances.is_empty() and not _preload_enabled:
-		_entrances = source.entrances()
+		use_entrances(source.entrances())
 	var level: int = source.cell(centre).z
 	var half: float = step * 0.5
-	for entrance: Dictionary in _entrances:
-		if int(entrance["level"]) != level or not PlaceLabels.entrance_shown(entrance, shows, space_shown):
+	if _entrances_near.is_empty():
+		for index: int in _entrances.size():
+			var on: int = int(_entrances[index]["level"])
+			if not _entrances_near.has(on):
+				_entrances_near[on] = {}
+			var at: Vector3i = source.cell(_entrances[index]["room"])
+			MinimapSource.file_near(_entrances_near[on], index, Rect2(at.x, at.y, 0.0, 0.0))
+	for entrance: Dictionary in MinimapSource.listed_near(_entrances, _entrances_near.get(level, {}), cells_in_sight()):
+		if not PlaceLabels.entrance_shown(entrance, shows, space_shown):
 			continue
 		var box: Rect2 = square(entrance["room"])
 		if not box.has_area():
@@ -1553,6 +1567,12 @@ func places() -> Array[Dictionary]:
 func space_shown(id: StringName) -> bool:
 	return source != null and source.space_shown(id, show_all)
 
+## The part of the map the minimap shows, in cells, and two more all round: a line is drawn until it is a cell outside.
+func cells_in_sight() -> Rect2:
+	var middle: Vector2 = focus()
+	var half: Vector2 = size * 0.5 / cell_size()
+	return Rect2(middle - half, half * 2.0).grow(2.0)
+
 func names_in_sight() -> Array[Dictionary]:
 	var written: Array[Dictionary] = []
 	if not in_sight():
@@ -1571,7 +1591,7 @@ func names_in_sight() -> Array[Dictionary]:
 	var measure: Callable = func(text: String, style: StringName) -> Vector2:
 		var letter: int = name_type(style)
 		return Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, letter).x, letter * 1.2)
-	for entry: Dictionary in PlaceLabels.choose(places(), source.cell(centre).z, PlaceLabels.visible_tiers(&"minimap", step),
+	for entry: Dictionary in PlaceLabels.choose(source.places_near(key[3], cells_in_sight()), key[3], PlaceLabels.visible_tiers(&"minimap", step),
 			shows, space_shown, project, frame, measure, taken):
 		written.append({"text": entry["text"], "box": entry["box"], "style": entry["style"]})
 	_written = written
@@ -1613,7 +1633,7 @@ func marks_in_sight(taken: Array[Rect2] = []) -> Array[Dictionary]:
 	var boxes: Array[Rect2] = taken.duplicate()
 	for entry: Dictionary in names_in_sight():
 		boxes.append(entry["box"])
-	for mark: Dictionary in source.marks(level):
+	for mark: Dictionary in source.marks_near(level, cells_in_sight()):
 		var at: Vector2 = mark["at"]
 		var to: Vector2 = mark["to"]
 		var here: Vector2 = size * 0.5 + Vector2(at.x - middle.x, middle.y - at.y) * step

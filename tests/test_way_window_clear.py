@@ -7,7 +7,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.layout_py import godot_math as gm  # noqa: E402
-from bake.layout_py import map_layout, space_doors, space_schema  # noqa: E402
+from bake.layout_py import map_layout, space_doors, space_schema
 from bake.layout_py.godot_values import GodotObject, Vector2  # noqa: E402
 from bake.shared import game_file, grid, mapxml  # noqa: E402
 from tools import house_drawers  # noqa: E402

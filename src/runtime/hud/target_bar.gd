@@ -267,20 +267,11 @@ func _enter_tree() -> void:
 func key_of(action: StringName) -> String:
 	if bindings == null:
 		return ""
-	if action == &"flee.hold":
-		for entry: Dictionary in bindings.entries():
-			if entry["context"] == InputBindings.PLAY and InputBindings.first_word(str(entry["command"])) == "#aim":
-				var spec: InputBindings.Spec = InputBindings.parse(str(entry["input"]))
-				if spec != null and spec.chord != null and spec.event != "release":
-					return spec.chord.shown()
-		return ""
+	if action == &"flee":
+		var aim: String = bindings.aim_hint()
+		if not aim.is_empty():
+			return aim
 	return bindings.hint(COMMANDS.get(action, ""))
-
-func with_key(_action: StringName, words: String) -> String:
-	return words
-
-func flee_action() -> StringName:
-	return &"flee.hold" if not key_of(&"flee.hold").is_empty() else &"flee"
 
 func dispatch(command: String) -> bool:
 	if not send.is_valid():
@@ -518,16 +509,18 @@ func refresh() -> void:
 	var spared: String = FriendRules.words_of(verdict_of(id)) if playing else ""
 	if not spared.is_empty():
 		name_text = spared
-	var flee_text: String = with_key(flee_action(), FLEE_TEXT)
+	var flee_key: String = key_of(&"flee")
+	var save_key: String = key_of(&"save")
+	var look_key: String = key_of(LOOK)
 	var dying: Dictionary = save_candidate() if playing else {}
-	var save_text: String = with_key(&"save", "%s %s" % [SAVE_TEXT, dying["title"]]) if not dying.is_empty() else ""
+	var save_text: String = "%s %s" % [SAVE_TEXT, dying["title"]] if not dying.is_empty() else ""
 	var flee_answer: Dictionary = answer_of(&"flee") if playing else {}
 	var flee_alpha: float = 1.0 if bool(flee_answer.get("held", false)) else minf(1.0, maxf(ActionNotice.alpha_of(flee_answer), ActionNotice.USELESS_ALPHA))
 	var look_alpha: float = maxf(ActionNotice.alpha_of(answer_of(LOOK)), ActionNotice.USELESS_ALPHA) if playing else 1.0
 	var rescue_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about())) if rescuable else 1.0
 	var save_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about(int(dying.get("occupant", -1))))) if not dying.is_empty() else 1.0
 	var seen: String = "|".join(PackedStringArray([str(playing), name_text, spared, condition, str(engaged), held_text, str(rescuable),
-		str(helping), str(waiting("rescue")), flee_text, save_text, key_of(flee_action()), key_of(&"save"), rescue_key, key_of(LOOK), str(look_alpha),
+		str(helping), str(waiting("rescue")), save_text, flee_key, save_key, rescue_key, look_key, str(look_alpha),
 		str(flee_alpha), str(rescue_alpha), str(save_alpha), str(own_shown), own_figures, own_word, own_graded, str(own_share),
 		str(vitals.estimated("hp") if own_shown else false)]))
 	if timed():
@@ -535,11 +528,11 @@ func refresh() -> void:
 	if seen == _shown:
 		return
 	_shown = seen
-	KeyHints.set_hint(flee, key_of(flee_action()))
-	KeyHints.set_hint(save, key_of(&"save"))
-	KeyHints.set_hint(look, key_of(LOOK))
+	KeyHints.set_hint(flee, flee_key)
+	KeyHints.set_hint(save, save_key)
+	KeyHints.set_hint(look, look_key)
 	KeyHints.set_hint(buffer, KeyHints.worded(rescue_key, "rescue") if not rescue_key.is_empty() else "")
-	flee.text = flee_text
+	flee.text = FLEE_TEXT
 	flee.modulate.a = flee_alpha
 	look.modulate.a = look_alpha
 	save.text = save_text

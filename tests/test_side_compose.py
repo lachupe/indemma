@@ -555,8 +555,6 @@ class Stacked(unittest.TestCase):
 
 
 class RoofRooms(unittest.TestCase):
-    """A built room on a deck over another room (a terrace, a balcony, a tower's top) is not open country: a side of it with no way out and
-    nothing named gets no course of the land's."""
 
     def upper(self, built=True, text="", terrain="INDOORS", under=True):
         rooms = {"low": room(0, 0, "INDOORS", floor=10.0), "top": room(0, 0, terrain, floor=10.0 + pw.DECK_APART + 0.5, text=text)}

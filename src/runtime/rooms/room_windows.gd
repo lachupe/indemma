@@ -48,7 +48,6 @@ static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool
 	return false
 
 static func blind_to_way(catalogue: MapCatalogue, id: String, side: int) -> PackedStringArray:
-	"""The rooms that see whole wall, windows and all, where the others see the way on this side."""
 	var rooms := HouseDoor.walled_for(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]))
 	if id not in rooms and not rooms.is_empty() and WayObject.reads_as_wall(catalogue, id, Grid.SIDES[side]):
 		return PackedStringArray()
@@ -78,8 +77,6 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 	var found: Array[Dictionary] = []
 	if room == null or room.miniature or catalogue == null or catalogue.layout == null:
 		return found
-	# The accepted building plan already cuts and frames its own glazing.
-	# Its blank bays are deliberate too. Rejected plans keep the fallback.
 	if BuildingIndex.resolved(catalogue, "owners").has(room.id) or HouseKitCrown.owns_room(room.id):
 		return found
 	if not MapLayout.unit_room(catalogue.layout, room.id) or not inhabited(catalogue, room.id):
@@ -87,7 +84,7 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 	var use: WindowLight.Use = WindowLight.use_of(catalogue, [room.id])
 	var half: float = Grid.SIZE * 0.5
 	for side: int in range(4):
-		if not open_outside(catalogue, room.id, side):
+		if not open_outside(catalogue, room.id, side) or PropWallArt.kit_glazed(catalogue, room.id, side):
 			continue
 		var facts: Dictionary = RoomBuild.side(room, side)
 		var normal: Vector3 = room.normals[side]
@@ -115,7 +112,6 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 		_stand(room, runs[rooms], rooms)
 
 static func _stand(room: MapRoomView, placements: Array[Dictionary], blind_rooms: PackedStringArray) -> void:
-	"""One run of windows; `blind_rooms` see it only while standing inside."""
 	var trim_xforms: Array[Transform3D] = []
 	for p: Dictionary in placements:
 		_add_window_trim(trim_xforms, Basis(Vector3.UP, TypedRead.num(p, "yaw")), p["at"], p["normal"], p["tangent"], 1.0, 1.0, true)

@@ -184,6 +184,7 @@ var _bound: Dictionary[String, Dictionary] = {}
 var _chords: Dictionary[String, Array] = {}
 var _own_chords: Dictionary[String, Array] = {}
 var _chords_laid: int = -1
+var _aim_hint: String = ""
 ## slot_of(key) -> the key that holds the slot now.
 var _slots: Dictionary[String, String] = {}
 var _refused: PackedStringArray = []
@@ -423,8 +424,12 @@ func index_chords() -> void:
 	_chords.clear()
 	_own_chords.clear()
 	_chords_laid = laid
+	_aim_hint = ""
 	for key: String in _bound:
 		var spec: Spec = _bound[key]["spec"]
+		if _aim_hint.is_empty() and key.begins_with(PLAY + "|") and spec.chord != null and spec.event != "release":
+			if first_word(str(_bound[key]["command"])) == "#aim":
+				_aim_hint = spec.chord.shown()
 		if (key.begins_with(PLAY + "|") or key.begins_with(GLOBAL + "|")) and not spec.mouse and spec.combo.is_empty() \
 				and spec.event != "release":
 			var bound: String = normal(str(_bound[key]["command"]))
@@ -436,6 +441,11 @@ func index_chords() -> void:
 					if not _own_chords.has(bound):
 						_own_chords[bound] = []
 					_own_chords[bound].append(spec.chord)
+
+func aim_hint() -> String:
+	if _chords_laid != laid:
+		index_chords()
+	return _aim_hint
 
 func own_hint(command: String) -> String:
 	var wanted: String = normal(command)

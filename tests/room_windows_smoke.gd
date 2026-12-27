@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const HUNTING_CABIN: String = "707"
+const HAVENS_GROCERY: String = "1627"
 
 var failed: bool = false
 var dressed: Array[String] = []
@@ -47,6 +48,7 @@ func run() -> void:
 		var slots: Array[Dictionary] = RoomWindows.slots(view, map)
 		windowed += 1 if not slots.is_empty() else 0
 		windows += slots.size()
+		check_own_glazing(map, id, slots)
 		var floor: float = SpaceRead.floor_in_frame(map.layout, id, map.layout.frame_of(id))
 		for slot: Dictionary in slots:
 			var side: int = TypedRead.int_of(slot, "side")
@@ -67,6 +69,7 @@ func run() -> void:
 			check_model_windows(map, overlay, buildings, id)
 		view.free()
 	check_hidden_ways(map, overlay)
+	check_house_windows(map, overlay)
 	print("room_windows_smoke: %d of %d inhabited rooms with a side onto the open keep windows, %d windows; %d under a building model" % [windowed, rooms.size(), windows, modelled])
 	print("room_windows_smoke: building models with their own windows: %s" % ", ".join(dressed))
 	end_test(1 if failed else 0)
@@ -147,6 +150,20 @@ func check_far_covered_ways(map: MapCatalogue, overlay: MapOverlay) -> void:
 		check_eq(windows_on(map, overlay, id, side), 0, where + ": no window is left once the way is found")
 	check(held > 0, "some of those walls hold a window")
 	print("room_windows_smoke: %d ways covered only on the side under the open sky, %d windows kept on that side" % [sides.size(), held])
+
+func check_own_glazing(map: MapCatalogue, id: String, slots: Array[Dictionary]) -> void:
+	for side: int in range(4):
+		if not slots.any(func(slot: Dictionary) -> bool: return TypedRead.int_of(slot, "side") == side):
+			continue
+		check(not PropWallArt.piece_parts(map, id, side).any(func(part: Dictionary) -> bool: return str(part["kind"]) == "window"),
+			"%s %s: a shuttered window over the kit wall's own window" % [id, Grid.SIDES[side]])
+
+func check_house_windows(map: MapCatalogue, overlay: MapOverlay) -> void:
+	check(map.room_table.has(HAVENS_GROCERY), "the map has the room %s with a kit wall's bay window" % HAVENS_GROCERY)
+	if not map.room_table.has(HAVENS_GROCERY):
+		return
+	var west: int = Grid.SIDES.find("west")
+	check_eq(windows_on(map, overlay, HAVENS_GROCERY, west), 0, "%s: its arched bay windows stand alone, no shutters over them" % HAVENS_GROCERY)
 
 func windows_on(map: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> int:
 	var view := MapRoomView.new()

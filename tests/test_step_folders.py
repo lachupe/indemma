@@ -21,6 +21,7 @@ sys.path.insert(0, ROOT)
 from bake import bake_inputs, place, recipe, step_folders  # noqa: E402
 from bake.shared import manifest, paths as store_paths, pool_size, store as piece_store  # noqa: E402
 from bake.tools import step_contract  # noqa: E402
+from tests import python_test_timeout  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
 GODOT_EMPTIES_ITS_LAND = ("4",)
@@ -458,6 +459,7 @@ class Runner(StepProject, unittest.TestCase):
         self.assertEqual(codes["a"], 1)
         self.assertIn("one.txt", self.log("a"))
 
+    @python_test_timeout.skip_without_sandbox(reason="running as root bypasses read-only mode bits" if os.geteuid() == 0 else "")
     def test_a_step_cannot_write_into_its_in(self):
         codes = self.run_all(b="echo x > %s/b/in/new.txt && cat %s/b/in/one.txt > %s/b/out/two.txt" % (self.work, self.work, self.work))
         self.assertNotEqual(codes["b"], 0)
@@ -1559,7 +1561,7 @@ class GodotDetection(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(project, ".godot")))
             self.assertFalse(os.path.exists(cache))
 
-    @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+    @python_test_timeout.skip_without_sandbox()
     def test_isolated_binds_gpu_devices_and_slot_folder_when_present(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = os.path.join(tmp, "work")
@@ -1574,7 +1576,7 @@ class GodotDetection(unittest.TestCase):
             if os.path.exists("/dev/dri"):
                 self.assertIn(("--dev-bind", "/dev/dri", "/dev/dri"), pairs)
 
-    @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+    @python_test_timeout.skip_without_sandbox()
     def test_isolated_does_not_create_missing_host_folders(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = os.path.join(tmp, "work")
@@ -1594,7 +1596,7 @@ class GodotDetection(unittest.TestCase):
                 self.assertFalse(os.path.exists(path), path)
 
 
-@unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+@python_test_timeout.skip_without_sandbox()
 class GodotReads(unittest.TestCase):
     """A Godot step (a run.sh command or Code.files naming run.sh) runs under bwrap: its own in/ and declared sources stay reachable,
     sibling checkouts, another step's out/ and data/world release outputs fail loudly, /tmp writes stay off the host, and stray files beside
@@ -1797,7 +1799,7 @@ class GodotReads(unittest.TestCase):
                 "    with open(sys.argv[2], 'w') as out:\n"
                 "        out.write(open(sys.argv[3]).read())\n"
                 "    return 42\n"
-                "assert call_cache.kept('b6_demo', ['k'], [sys.argv[3]], [sys.argv[2]], compute) == 42\n"
+                "assert call_cache.kept('b6_demo', ['k'], [sys.argv[2]], compute) == 42\n"
                 "tasks = call_cache.TaskStore.open('b6_tasks', [sys.argv[3]])\n"
                 "assert tasks is not None\n"
                 "tasks.save(tasks.key('t', [b'a']), {'v': 1}, [])\n"
@@ -1879,7 +1881,7 @@ class GodotReads(unittest.TestCase):
                 "    with open(sys.argv[1], 'w') as out:\n"
                 "        out.write(open(sys.argv[2]).read())\n"
                 "    return 1\n"
-                "assert call_cache.kept('sym_demo', ['k'], [sys.argv[2]], [sys.argv[1]], compute) == 1\n"
+                "assert call_cache.kept('sym_demo', ['k'], [sys.argv[1]], compute) == 1\n"
             )
         self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",),
                                       files=(recipe.GODOT_RUN,), entry="foldtest.link_cache")

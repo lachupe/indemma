@@ -602,9 +602,11 @@ func shown(numbers: Dictionary = {}) -> Dictionary:
 			numbers[tab] = places
 	return fresh
 
-func open_windows(wanted: String) -> Dictionary:
+func open_windows(wanted: String, skip_console: bool = false) -> Dictionary:
 	var found: Dictionary = {}
 	for node: Node in root.find_children("*", "Window", true, false) + ports.ui.hud.find_children("*", "PanelContainer", true, false):
+		if skip_console and ports.ui.console != null and (node == ports.ui.console or ports.ui.console.is_ancestor_of(node)):
+			continue
 		var visible_now: bool = (node as Window).visible if node is Window else (node as Control).is_visible_in_tree()
 		var title: String = (node as Window).title if node is Window else ""
 		if not visible_now or not (wanted.is_empty() or ("%s %s %s" % [node.name, title, kind_of(node)]).containsn(wanted)):

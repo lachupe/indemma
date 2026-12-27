@@ -28,6 +28,7 @@ func shell_rooms(map: MapCatalogue) -> void:
 		var shells := TileStore.new()
 		for id: String in shelled:
 			shells.owned[id] = true
+			shells.rock_of[id] = "6a6058"
 		var kit_room: String = "2" if shelled[0] == "3" else "3"
 		var side: int = 2 if kit_room == "2" else 0
 		shells.set("seams", {kit_room: {str(side): [4.5, 9.0]}})
@@ -53,11 +54,36 @@ func shell_rooms(map: MapCatalogue) -> void:
 		no_open_strip(built, side, Vector2(4.5, 9.0))
 		no_open_strip(other, side, Vector2(5.0, 11.0))
 		var closing := built.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
-		check(closing != null and closing.material_override == built.material_override and closing.cast_shadow == built.cast_shadow,
-			"the face towards the shell is its room's own, drawn as the ceiling is")
+		check(closing != null and closing.cast_shadow == built.cast_shadow, "the face towards the shell casts its shadow as the ceiling does")
+		seen_seam_looks(built, map, "3" if kit_room == "2" else "2", side)
 		built.free()
 		other.free()
 	map.remove_meta(&"cave_shells")
+
+func seen_seam_looks(built: MeshInstance3D, map: MapCatalogue, cave: String, side: int) -> void:
+	var closing := built.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
+	if closing == null:
+		return
+	var plan: Dictionary = built.get_meta("ceiling_plan")
+	var toward_cave: Vector3 = (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * RoomCeiling.NORMALS[side]).round()
+	var rock: Material = RockMass.shell_face(map, cave)
+	var from_cave: int = 0
+	var from_hall: int = 0
+	var cave_rock: bool = true
+	var hall_own: bool = true
+	for surface: int in range(closing.mesh.get_surface_count()):
+		var look: Material = closing.get_active_material(surface)
+		var points: PackedVector3Array = closing.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for i: int in range(0, points.size(), 3):
+			var facing: Vector3 = (points[i + 1] - points[i]).cross(points[i + 2] - points[i])
+			if facing.dot(toward_cave) < 0.0:
+				from_cave += 1
+				cave_rock = cave_rock and look == rock
+			elif facing.dot(toward_cave) > 0.0:
+				from_hall += 1
+				hall_own = hall_own and look == built.material_override
+	check(rock != null and from_cave > 0 and cave_rock, "from the shell a seen hall's seam is the shell's own rock (%d faces)" % from_cave)
+	check(from_hall > 0 and hall_own, "from the hall the seam keeps the room's own wall stone (%d faces)" % from_hall)
 
 func no_open_strip(built: MeshInstance3D, side: int, seam: Vector2) -> void:
 	var plan: Dictionary = built.get_meta("ceiling_plan")
