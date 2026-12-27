@@ -76,6 +76,7 @@ PATCH_VALUES = {
     "room_scale": (1.0, 0.0),
     "relief_scale": (0.7, 0.6),
     "waterfront": ({"kind": "pier", "water_sides": ["north"]}, {"kind": "pier", "water_sides": "north"}),
+    "stands_on": ({"on": "tree"}, {"on": "cloud"}),
     "reading_kind": ({"kind": "dust", "amount": "few"}, {"kind": "dust", "amount": 1.0}),
     "mist": ({"density": 0.5, "sides": ["east"]}, {"density": 0.6}),
     "materials": ({"walls": "brick", "how": {"walls": "stated"}}, {"how": {"walls": "stated"}}),

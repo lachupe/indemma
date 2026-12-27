@@ -45,6 +45,7 @@ EDGE_WORDS = (
 )
 TOWARDS = (r"\b(?:to|on|along|at)\s+the\s+%s(?:ern)?\b(?!\s+(?:wilderness|lands?|road|horizon))|"
            r"\b%s(?:ern)?\s+(?:side|wall|edge|part|half|palisade|battlements?|parapets?|railings?|fence)\b")
+TIMBER_ON = ("tree", "ship")
 CRESTS_OF = {"palisade": "palisade", "iron": "rivendell_rail", "stone_rail": "havens_rail", "wood_rail": "wood_rail"}
 WOODEN = re.compile(r"\b(?:planks|boards|wooden\s+(?:platform|floor|roof|part\s+of))\b", re.I)
 
@@ -139,7 +140,7 @@ def roof_room(world, rid):
     row = (world.get("frame_rows") or {}).get(rid)
     if (row[SKY] if row and len(row) > SKY else room.get("sky")) == "underground":
         return False
-    return int(room.get("deck") or 0) > 0 or bool(row and len(row) > STOREY and int(row[STOREY]) > 0)
+    return bool(room.get("stands_on")) or int(room.get("deck") or 0) > 0 or bool(row and len(row) > STOREY and int(row[STOREY]) > 0)
 
 
 def edge_named(text, side):
@@ -172,7 +173,7 @@ def edge_facts(facts, what, sentence, room):
         facts["kit"] = facts["face_kit"] = kit
     if what == "high":
         return dict(facts, cause="building")
-    if what is None and WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or "")):
+    if what is None and (room.get("stands_on") in TIMBER_ON or WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or ""))):
         what = "wood_rail"
     if what == "run":
         return dict(facts, battlement=RUN, low=piece_of(kit, False)[1])

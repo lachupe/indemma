@@ -123,6 +123,7 @@ const FIELDS: Dictionary = {
 	"mist": "mist",
 	"lamp": "lamp",
 	"waterfront": "waterfront",
+	"stands_on": "stands_on",
 	"particles": "reading_kind",
 	"ground_cover": "reading_kind",
 	"materials": "materials",
@@ -705,6 +706,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			for part: Variant in value:
 				if not part in ["kind", "deck", "water_sides", "ruined", "evidence", "hull"]:
+					return false
+			return value.get("evidence", "") is String
+		"stands_on":
+			if not value is Dictionary or not value.get("on") in ["building", "tree", "ship"]:
+				return false
+			for part: Variant in value:
+				if not part in ["on", "evidence"]:
 					return false
 			return value.get("evidence", "") is String
 		"reading_kind":

@@ -62,9 +62,10 @@ def unstated(world, e, named=()):
 
 
 def mark_built(rooms, built):
-    for rid in built:
+    for rid, stands_on in dict(built).items():
         if rid in rooms:
             rooms[rid]["built"] = True
+            rooms[rid]["stands_on"] = stands_on
 
 
 def stated_open(e):

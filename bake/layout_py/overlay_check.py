@@ -42,7 +42,7 @@ FIELDS = {
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
     "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
-    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
+    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront", "stands_on": "stands_on",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "daylight": "flag",
@@ -903,6 +903,11 @@ def valid_waterfront(value):
     return isinstance(value.get("evidence", ""), str)
 
 
+def valid_stands_on(value):
+    return isinstance(value, dict) and among(value.get("on"), ("building", "tree", "ship")) and not any(part not in ("on", "evidence") for part in value) \
+        and isinstance(value.get("evidence", ""), str)
+
+
 def valid_reading_kind(value):
     if not isinstance(value, dict) or blank_text(value.get("kind")):
         return False
@@ -1065,6 +1070,7 @@ CHECKS = {
     "room_scale": lambda value: finite_number(value) and 0.0 < float(value) <= 1.0,
     "relief_scale": lambda value: finite_number(value) and 0.7 <= float(value) <= 1.0,
     "waterfront": valid_waterfront,
+    "stands_on": valid_stands_on,
     "reading_kind": valid_reading_kind,
     "mist": valid_mist,
     "materials": valid_materials,

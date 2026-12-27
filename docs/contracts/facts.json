@@ -2987,6 +2987,25 @@
    "state": "settled"
   },
   {
+   "id": "floor.stands_on",
+   "sees": "what a room stands on where nothing is drawn under it: a built upper floor, roof or wall walk (building), a tree's platform (tree) or a ship's deck (ship), read from the reading's quoted stance; the side step closes its open sides with an edge of that, never with a bank of the land",
+   "stage": "3 layout",
+   "owner": "tools/readings_place.py:stands_on",
+   "record": "data/overlays/readings_place.json rooms.stands_on {on, evidence}, in each room_fact's `look`",
+   "readers": [
+    "bake/side_pieces/battlements.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_built_frames.py",
+    "tests/test_readings_place.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.2048",
+   "state": "settled"
+  },
+  {
    "id": "floor.built",
    "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; a side whose way is secret from either room is laid as a closed one, and its ramp is kept apart until the way is found (BuildingIndex.approaches() adds it by MapCatalogue.side_unknown()); natural ground keeps its soft shape",
    "stage": "3 layout",

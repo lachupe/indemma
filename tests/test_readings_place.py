@@ -98,12 +98,17 @@ class Shipped(unittest.TestCase):
         rooms = json.load(open(LAYER, encoding='utf-8'))['rooms']
         self.assertTrue(rooms)
         for key, entry in rooms.items():
+            if 'stands_on' in entry:
+                self.assertIn(entry['stands_on']['on'], ('building', 'tree', 'ship'), key)
+                self.assertTrue(entry['stands_on']['evidence'].startswith('reading (tools/readings_place.py, FIX.2048)'), key)
+            if 'waterfront' not in entry:
+                continue
             w = entry['waterfront']
             self.assertIn(w['kind'], ('pier', 'jetty', 'dock', 'landing', 'quay'), key)
             self.assertIn(w['deck'], ('planks', 'logs', 'stone'), key)
             self.assertIn(w.get('ruined', False), (True, False), key)
             self.assertTrue(w['evidence'].startswith('reading (tools/readings_place.py, FIX.73)'), key)
-        fronts = [entry['waterfront'] for entry in rooms.values()]
+        fronts = [entry['waterfront'] for entry in rooms.values() if 'waterfront' in entry]
         self.assertEqual(sum(1 for w in fronts if w['kind'] == 'quay' and w['deck'] == 'planks'), 12)
         self.assertEqual(sum(1 for w in fronts if w.get('ruined')), 3)
 
