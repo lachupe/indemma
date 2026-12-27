@@ -111,8 +111,11 @@ def own_height(place, r):
 
 
 def brow_cuts(f):
-    """The storey's mouths with a brow (brows.cuts()), looked for once a field."""
     return f.kept("brows", lambda: brows.cuts(f, [room_height(f.place, r) for r in f.members]))
+
+
+def give_brow_cuts(f, cuts):
+    f.kept("brows", lambda: cuts)
 
 
 def unparted(f, px, py):
@@ -1298,6 +1301,8 @@ def jambs(f, seed=SEED, wall=None):
 
     shafts = [box for _k, box in shaft_boxes(f.place, f.storey)]
     for step, side, built, ways in fields.closing_rows(f.place, f.storey):
+        if f.window is not None and not (side[0] <= f.window[2] and side[2] >= f.window[0] and side[1] <= f.window[3] and side[3] >= f.window[1]):
+            continue
         line = joins.Side(side, step)
         runs, gaps = jamb_runs(f, side, step, wall, ways)
         gaps = [(a, b) for a, b in gaps if b - a >= 1e-3]
