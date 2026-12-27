@@ -12,10 +12,10 @@ fast_check: "tests/test_side_pieces.py SidePlanCacheAndWords, test_room_reading"
 deep_check: "old and new side plan, equal hashes"
 implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
 stage: "handed-over"
-branch: "perf/bake-220-1226@eaa78c2e2d"
+branch: "perf/bake-220-1226@a757e2844a"
 worktree: "mume3d-bake-220"
-stage_note: "Independent review: LAND AFTER FIXES at 13b1552f7e; its four fixes are in eaa78c2e2d, read by the Bake session. Rented landing gate PASSED, 35 modules (the worker's run). Needs a bake."
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-220", "branch": "perf/bake-220-1226@eaa78c2e2d", "started": "2026-12-26T19:33:13Z"}
+stage_note: "tests/test_keyed_table.py follows the new reading of the skies. All Python tests that reach the changes of 220, 152, 164, 225 to 229 ran on the merged tree: no red that nb2 lacks; test_space_dump_overlay and test_step_folders_godot still waited for a Godot slot."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-220", "branch": "perf/bake-220-1226@a757e2844a", "started": "2026-12-27T04:27:31Z"}
 ---
 
 # BAKE.220 — Step 5 reads the same map, rooms and world several times in one run and writes its large JSON with the slow encoder
