@@ -46,9 +46,65 @@ func check_parts_left_out(window: MapWindow) -> void:
 		shares.append(open_share(window.views["13"], half))
 	check(shares.max() > 0.7 and shares.min() < 0.05, "A timber roof half gone is open over one half and roofed over the other: %s" % [shares])
 	for id: String in ["14", "15"]:
-		var stone: float = open_share(window.views[id], middle)
-		check(window.views[id].ceiling.get_meta("ceiling_kind") == RoomCeiling.VAULT and stone == 0.0,
-			"Room %s, a stone ceiling under a broken roof, stays whole: %.3f" % [id, stone])
+		check(window.views[id].ceiling.get_meta("ceiling_kind") == RoomCeiling.VAULT, "Room %s has a stone ceiling" % id)
+	var stone_holed: float = open_share(window.views["15"], middle)
+	check(stone_holed > 0.02 and stone_holed < 0.35, "A holed stone ceiling is open where stones fell and still a ceiling: %.3f" % stone_holed)
+	var stone_shares: Array[float] = []
+	for half: Rect2 in halves:
+		stone_shares.append(open_share(window.views["14"], half))
+	check(stone_shares.max() > 0.7 and stone_shares.min() < 0.05, "A stone ceiling half gone is open over one half and whole over the other: %s" % [stone_shares])
+	for id: String in ["14", "15"]:
+		var plan: Dictionary = window.views[id].ceiling.get_meta("ceiling_plan")
+		for domed: bool in [false, true]:
+			var form: Dictionary = plan.duplicate()
+			form["domed"] = domed
+			var faces: PackedVector3Array = RoomCeiling.mesh_for(form).get_faces()
+			var breaks: int = ragged_faces(faces)
+			check(breaks >= 20, "Room %s, domed %s: the break shows the thickness of the stone along a ragged line: %d" % [id, domed, breaks])
+			var hung: int = hung_points(faces, form)
+			check(hung == 0, "Room %s, domed %s: nothing hangs under the open sky: %d" % [id, domed, hung])
+	var heap: MeshInstance3D = window.views["14"].ceiling.get_node_or_null(RoomCeiling.FALLEN_STONES)
+	check(heap != null, "Fallen stones lie under a stone ceiling half gone")
+	if heap != null:
+		var near: int = 0
+		for point: Vector3 in heap.mesh.get_faces():
+			near += int(absf(point.x) < 4.0 or absf(point.z) < 4.0)
+		check(near == 0, "The fallen stones lie in the corners, away from where people stand: %d" % near)
+	for id: String in ["11", "12", "13"]:
+		check(window.views[id].ceiling.get_node_or_null(RoomCeiling.FALLEN_STONES) == null, "Room %s, timber, has no fallen stones" % id)
+
+func ragged_faces(faces: PackedVector3Array) -> int:
+	var count: int = 0
+	for t: int in range(0, faces.size(), 3):
+		var normal: Vector3 = (faces[t + 1] - faces[t]).cross(faces[t + 2] - faces[t]).normalized()
+		var centre: Vector3 = (faces[t] + faces[t + 1] + faces[t + 2]) / 3.0
+		var tall: float = maxf(faces[t].y, maxf(faces[t + 1].y, faces[t + 2].y)) - minf(faces[t].y, minf(faces[t + 1].y, faces[t + 2].y))
+		count += int(absf(normal.y) < 0.1 and absf(normal.x) > 0.25 and absf(normal.z) > 0.25 and tall > 0.4
+			and absf(centre.x) < 7.5 and absf(centre.z) < 7.5)
+	return count
+
+func hung_points(faces: PackedVector3Array, plan: Dictionary) -> int:
+	var count: int = 0
+	for i: int in range(56):
+		for j: int in range(56):
+			var at := Vector2(-5.5 + 0.2 * i + 0.013, -5.5 + 0.2 * j + 0.017)
+			var roof: float = RoomCeiling.vault_at(plan, at)
+			var covered: bool = false
+			var under: bool = false
+			for t: int in range(0, faces.size(), 3):
+				var a := Vector2(faces[t].x, faces[t].z)
+				var b := Vector2(faces[t + 1].x, faces[t + 1].z)
+				var c := Vector2(faces[t + 2].x, faces[t + 2].z)
+				var area: float = (b - a).cross(c - a)
+				if absf(area) < 0.000001 or not Geometry2D.point_is_inside_triangle(at, a, b, c):
+					continue
+				var v: float = (at - a).cross(c - a) / area
+				var w: float = (b - a).cross(at - a) / area
+				var y: float = faces[t].y * (1.0 - v - w) + faces[t + 1].y * v + faces[t + 2].y * w
+				covered = covered or absf(y - roof) < 0.12
+				under = under or y < roof - 0.15
+			count += int(under and not covered)
+	return count
 
 func run() -> void:
 	var map := MapCatalogue.new()
@@ -98,5 +154,5 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: a roof that is gone is no ceiling, a holed or half timber roof leaves its parts out and a stone one stays whole")
+	print("PASS: a roof that is gone is no ceiling, a holed or half timber roof leaves its parts out and a stone one breaks stone by stone")
 	end_test(0)
