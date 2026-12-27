@@ -16,7 +16,7 @@ branch: "feat/tell-names-1227"
 worktree: "mume3d-tell-names"
 assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-tell-names", "branch": "feat/tell-names-1227", "started": "2026-12-27T12:06:47Z"}
 implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "3f93916b5fb1", "verdict": "land", "check": ["last_teller_smoke", "client_bindings_smoke"], "source": "<storage>/reviews-1227/review-tell-names-822.md", "held_by": ["reviewer-1227"], "answers": "who/where names wired via note_people (b58683bd5f); one-word speaking mobs refused via command_runner.gd:known_as_mob() (73c4e748f0), keeping tell partners and players in room/group; last_teller_smoke 2/2 passed", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "reviewer-1227", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "73c4e748f0ce", "verdict": "land", "check": ["last_teller_smoke", "client_bindings_smoke"], "source": "<storage>/log-blank-lines-1227/review-tell-names.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35"}
 ---
 
 # FEAT.822 — Tell prompt: names from who, where and everywhere heard; Tab picks too
@@ -77,3 +77,14 @@ Next action: Sonnet worker in worktree mume3d-tell-names, branch feat/tell-names
 - held_by: reviewer-1227
 - answers: who/where names wired via note_people (b58683bd5f); one-word speaking mobs refused via command_runner.gd:known_as_mob() (73c4e748f0), keeping tell partners and players in room/group; last_teller_smoke 2/2 passed
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-27 · 73c4e748f0ce · reviewer-1227
+
+- reviewer: reviewer-1227
+- model: claude-sonnet-5-5
+- day: 2026-12-27
+- sha: 73c4e748f0ce
+- verdict: land
+- check: last_teller_smoke, client_bindings_smoke
+- source: <storage>/log-blank-lines-1227/review-tell-names.md
+- recorded_by: 1cb99d09-4418-5005-b37b-87790bdf2f35
