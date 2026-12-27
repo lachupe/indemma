@@ -72,3 +72,7 @@ Blockers / unverified: <explicit, or none>
 - check: set_numbers_smoke
 - source: <storage>/bugfix-1226/2054-review.md
 - recorded_by: 5e341e68-4e1d-42c8-b985-b59ab043149b
+
+## Note 2026-12-27
+
+Built on fix/set-numbers-1227 @ 74de00c6d9. Short of their words, the most that fits: 101339 11 of 12 (the twelfth place is on the stair), 111187 6 of 12 (two walls, one with the way), 2085 4 of 5, 12916 7 of 8, 1807 and 102655 3 of 4, 2300 5 of 6, 37518 12 of 24 (capped at 12), 13328 6 of 20.
