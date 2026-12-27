@@ -39,7 +39,7 @@ from bake.inputs import hand_receipts, ring_course
 from bake.land import landform_field
 from bake.ways import wall_pieces, way_records
 from bake.room_rules import aloft_tree, model_doors
-from bake.planes import building_fronts as bf
+from bake.planes import front_rules as bf
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
@@ -2180,7 +2180,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
     take = take or shell_take(frozenset(), {})
-    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}
+    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, apart_rings, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
     shown = sm.shown_in(passes)
     city_laid, screened = aloft_tree.laid_rooms(), aloft_tree.screened_flets()
     tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
@@ -2201,6 +2201,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         for k, v in (r.get("gate_cuts") or {}).items():
             gate_cuts.setdefault(k, v)
         by_city.update(gate_cuts, **((r.get("ring") or {}).get("apart") or {}))
+        apart_rings.update((r.get("ring") or {}).get("apart") or {})
         land.update(r.get("land") or ())
         city.update(r.get("interface") or ())
         ring = r.get("ring") or {}
@@ -2256,6 +2257,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             if held.get(k) in LAND_HELD or k in land:
                 return "land", "natural", k
             if k in city and (not leaf_row(row) or any(j in by_city for j in keys) or ((edges_by_key.get(row["key"]) or {}).get("doorway") or {}).get("opening")):
+                return "course:city", "worked", k
+        for k in keys:
+            if pieces.get(apart_rings.get(k)):
                 return "course:city", "worked", k
         mine = next((k for k in keys if k in recs), None)
         return "none", "", mine

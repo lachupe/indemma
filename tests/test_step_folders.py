@@ -19,8 +19,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import bake_inputs, place, recipe, step_folders  # noqa: E402
-from bake.shared import manifest, paths as store_paths, pool_size, store as piece_store  # noqa: E402
+from bake.shared import manifest, pool_size  # noqa: E402
+from bake.shared import paths as store_paths
+from bake.shared import store as piece_store
 from bake.tools import step_contract  # noqa: E402
+from tests import python_test_timeout  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
 GODOT_EMPTIES_ITS_LAND = ("4",)
@@ -44,6 +47,18 @@ def dry_run():
         elif line.startswith("    nice -n") and tag is not None:
             out.setdefault(tag, []).append(shlex.split(line)[3:])
     return out
+
+
+class StoppedChild(unittest.TestCase):
+    def test_reaped_group_does_not_replace_the_original_stop(self):
+        for second in (False, True):
+            child = mock.Mock(pid=123)
+            stop = KeyboardInterrupt("first")
+            child.wait.side_effect = [stop, KeyboardInterrupt(), 0] if second else [stop, 0]
+            with mock.patch("bake.shared.dirty.stop_on"), mock.patch.object(os, "killpg", side_effect=ProcessLookupError), self.assertRaises(KeyboardInterrupt) as caught:
+                step_folders.wait_stopping(child)
+            self.assertIs(caught.exception, stop)
+            self.assertEqual(child.wait.call_count, 3 if second else 2)
 
 
 class Declared(unittest.TestCase):
@@ -458,6 +473,7 @@ class Runner(StepProject, unittest.TestCase):
         self.assertEqual(codes["a"], 1)
         self.assertIn("one.txt", self.log("a"))
 
+    @python_test_timeout.skip_without_sandbox(reason="running as root bypasses read-only mode bits" if os.geteuid() == 0 else "")
     def test_a_step_cannot_write_into_its_in(self):
         codes = self.run_all(b="echo x > %s/b/in/new.txt && cat %s/b/in/one.txt > %s/b/out/two.txt" % (self.work, self.work, self.work))
         self.assertNotEqual(codes["b"], 0)
@@ -703,6 +719,44 @@ class Runner(StepProject, unittest.TestCase):
         self.assertIn("stray.txt", self.log("a"))
         self.assertIn("outside its folder", self.log("a"))
 
+    def test_flat_cache_writes_keep_only_the_two_entry_formats(self):
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one")
+        bad = []
+        for kind in ("bake-arda", "bake-story"):
+            folder = store_paths.cache(kind)
+            nested = os.path.join(folder, "nested")
+            link = os.path.join(folder, "f" * 64 + ".pkl")
+            os.mkdir(nested)
+            os.symlink(self.project, link)
+            bad.extend((nested, link))
+            wrong = ".reads.json" if kind == "bake-arda" else ".code.json"
+            for name in ("extra.pkl", "e" * 64 + ".pkl.9.part", "a" * 64 + wrong):
+                path = os.path.join(folder, name)
+                open(path, "wb").close()
+                bad.append(path)
+        with self.assertRaises(step_folders.Broke) as caught:
+            step_folders.check(self.work, "a")
+        for path in bad:
+            self.assertIn(path, str(caught.exception))
+
+    def test_flat_cache_entries_can_be_published_and_pruned(self):
+        from bake.shared import surface_resume
+        folder = store_paths.cache("bake-story")
+        partial = os.path.join(folder, "d" * 64 + ".parts.json.123456.part")
+        open(partial, "wb").close()
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one")
+        with mock.patch.object(surface_resume, "_alive", return_value=False):
+            surface_resume.save(folder, "a" * 64, {"shifts": b"{}"}, {}, [])
+        self.assertFalse(os.path.exists(partial))
+        for prefix in ("", "pictures-"):
+            for suffix in (".pkl", ".code.json"):
+                open(os.path.join(store_paths.cache("bake-arda"), prefix + "b" * 64 + suffix), "wb").close()
+        step_folders.check(self.work, "a")
+
     def test_a_kind_the_record_says_was_written_counts_though_the_journal_saw_no_change(self):
         step_folders.prepare(self.work, "a", self.command("a"))
         with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
@@ -854,9 +908,8 @@ class Runner(StepProject, unittest.TestCase):
     def test_a_recording_collects_the_steps_whose_rows_a_run_wrote(self):
         held = piece_store.Store(store_paths.bake_store())
         try:
-            with piece_store.recording() as collector:
-                with held.tx() as tx:
-                    tx.set_step("one_step", "c")
+            with piece_store.recording() as collector, held.tx() as tx:
+                tx.set_step("one_step", "c")
         finally:
             held.close()
         self.assertEqual(sorted(collector.steps), ["one_step"])
@@ -1559,7 +1612,7 @@ class GodotDetection(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(project, ".godot")))
             self.assertFalse(os.path.exists(cache))
 
-    @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+    @python_test_timeout.skip_without_sandbox()
     def test_isolated_binds_gpu_devices_and_slot_folder_when_present(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = os.path.join(tmp, "work")
@@ -1574,7 +1627,7 @@ class GodotDetection(unittest.TestCase):
             if os.path.exists("/dev/dri"):
                 self.assertIn(("--dev-bind", "/dev/dri", "/dev/dri"), pairs)
 
-    @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+    @python_test_timeout.skip_without_sandbox()
     def test_isolated_does_not_create_missing_host_folders(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = os.path.join(tmp, "work")
@@ -1594,7 +1647,7 @@ class GodotDetection(unittest.TestCase):
                 self.assertFalse(os.path.exists(path), path)
 
 
-@unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+@python_test_timeout.skip_without_sandbox()
 class GodotReads(unittest.TestCase):
     """A Godot step (a run.sh command or Code.files naming run.sh) runs under bwrap: its own in/ and declared sources stay reachable,
     sibling checkouts, another step's out/ and data/world release outputs fail loudly, /tmp writes stay off the host, and stray files beside
@@ -1797,7 +1850,7 @@ class GodotReads(unittest.TestCase):
                 "    with open(sys.argv[2], 'w') as out:\n"
                 "        out.write(open(sys.argv[3]).read())\n"
                 "    return 42\n"
-                "assert call_cache.kept('b6_demo', ['k'], [sys.argv[3]], [sys.argv[2]], compute) == 42\n"
+                "assert call_cache.kept('b6_demo', ['k'], [sys.argv[2]], compute) == 42\n"
                 "tasks = call_cache.TaskStore.open('b6_tasks', [sys.argv[3]])\n"
                 "assert tasks is not None\n"
                 "tasks.save(tasks.key('t', [b'a']), {'v': 1}, [])\n"
@@ -1879,7 +1932,7 @@ class GodotReads(unittest.TestCase):
                 "    with open(sys.argv[1], 'w') as out:\n"
                 "        out.write(open(sys.argv[2]).read())\n"
                 "    return 1\n"
-                "assert call_cache.kept('sym_demo', ['k'], [sys.argv[2]], [sys.argv[1]], compute) == 1\n"
+                "assert call_cache.kept('sym_demo', ['k'], [sys.argv[1]], compute) == 1\n"
             )
         self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",),
                                       files=(recipe.GODOT_RUN,), entry="foldtest.link_cache")

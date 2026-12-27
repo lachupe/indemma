@@ -1,20 +1,7 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# FIX.79 (the user, 2026-10-04): walking out of Small Hut (7730) south into Base of a Cliff (7623), a hill room whose
-# drawn ground rises towards the hut, the body stopped on 7623's floor plane, 1.63 under the ground drawn there, and the
-# eye saw through the land. Walker.player_spot() now stands on the drawn ground (on_drawn_ground(), GroundField). After
-# the walk the body's feet are on the drawn ground of the room it stands in, within a hair; the same in a few other
-# steps onto hill rooms.
-#
-#   ./run.sh --headless --script tests/walk_ground_smoke.gd -- --map=$(tools/store_paths.py map) [--survey=N]
-#
-# --survey=N: over N rooms of the world spread across the map (and the rooms built round each), every room's arrival
-# spot from each side and from nowhere: how far the floor plane's spot (Walker.spot_in_room(), what a walk ended on
-# before FIX.79) stands from the drawn ground, by terrain, and that player_spot() stands on it.
-
 const MapSource = preload("res://tests/map_source.gd")
-## The steps: from, to.
 const STEPS: Array = [["7730", "7623"], ["7623", "7730"]]
 const NEAR: float = 0.1
 
@@ -53,10 +40,30 @@ func run() -> void:
 		print("  %s -> %s: feet %.3f, drawn ground %.3f" % [step[0], step[1], p.y, ground])
 		check(absf(p.y - ground) <= NEAR, "Walked from %s to %s, the feet are on the drawn ground (%.3f against %.3f)" % [
 			step[0], step[1], p.y, ground])
+	await check_stopping_place("34361")
+	await check_stopping_place("114373", "8039", "114372")
+	await check_stopping_place("8036", "8002", "8037")
 	var survey: int = int(arg_value("survey", "0"))
 	if survey > 0:
 		await run_survey(survey)
 	end_test(1 if failed else 0)
+
+func check_stopping_place(id: String, west: String = "", east: String = "") -> void:
+	if not app.catalogue.room_table.has(id):
+		return
+	app.navigator.confirm_room(id, true)
+	if not await await_until(func() -> bool: return app.window.view_of(id) != null, 30.0, "load room " + id):
+		return
+	var north: Vector3 = app.walker.player_spot(id, "north")
+	var south: Vector3 = app.walker.player_spot(id, "south")
+	check(north.distance_to(south) <= NEAR, "Opposite entries share a safe stop in " + id)
+	if west.is_empty():
+		return
+	var left: Vector3 = app.window.center(west)
+	var right: Vector3 = app.window.center(east)
+	for side: String in ["east", "west"]:
+		var stop: Vector3 = app.walker.player_spot(id, side)
+		check(absf(stop.z - left.z) <= NEAR and absf(stop.z - right.z) <= NEAR, "Stop at the east-west crossing in " + id)
 
 func arg_value(name: String, fallback: String) -> String:
 	for arg: String in OS.get_cmdline_user_args():

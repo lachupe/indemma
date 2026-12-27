@@ -93,6 +93,11 @@ class Native(unittest.TestCase):
         both(self, lambda threads: mountain.bank_floor(BOX, 0, 0, rows, cols, rivers, 4.0, threads=threads), self.assertBytes)
         # a window that cuts the rivers' rects
         both(self, lambda threads: mountain.bank_floor(BOX, 17, 9, 50, 40, rivers, 4.0, threads=threads), self.assertBytes)
+        rooms = [((12, 10, 1, 1), 40.0), ((11, 9, 1, 1), 70.0), ((3, 2, 1, 1), 10.0), ((9, 12, 2, 2), 140.0)] + [(r, f) for r, f, _ in rivers]
+        both(self, lambda threads: mountain.bank_floor(BOX, 0, 0, rows, cols, rivers, 4.0, threads=threads, rooms=rooms), self.assertBytes)
+        both(self, lambda threads: mountain.bank_floor(BOX, 17, 9, 50, 40, rivers, 4.0, threads=threads, rooms=rooms), self.assertBytes)
+        self.assertFalse(np.array_equal(mountain.bank_floor(BOX, 0, 0, rows, cols, rivers, 4.0, rooms=rooms)[0],
+                                        mountain.bank_floor(BOX, 0, 0, rows, cols, rivers, 4.0)[0]), "the rooms cap something")
 
     def test_noise(self):
         rng = np.random.default_rng(6)

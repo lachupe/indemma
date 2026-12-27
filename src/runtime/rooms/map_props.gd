@@ -317,6 +317,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			if not fixed:
 				lift_over_way(room, spec, slot, side if side >= 0 else Grid.SIDES.find(PropNames.side_of(name)))
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
+		if kind in PropLooks.BRIDGE_KINDS:
+			LandRock.clothe(holder, LandRock.skin_of(LandRock.at(catalogue, room)))
 		if slot.has("fresco"):
 			PropWallArt.lay_fresco(holder, float(slot["fresco"]))
 		if place_kind == "wall" and not fixed and floor_piece_in_air(room, holder, slot, float(spec.get("footprint", 0.5))):
@@ -407,6 +409,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"],
 			"place": place_kind, "index": index, "item": item["id"], "origin": item["origin"],
 			"pinned": bool(item.get("by_hand", false))})
+		HungSeat.keep(holder, records[-1], float(spec.get("footprint", 0.5)), PropSlots.footprints(spec, slot), taken)
 		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
@@ -730,6 +733,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		firm.append_array(PropSlots.footprints(spec, slot))
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"], "place": "arranged",
 			"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
+		HungSeat.keep(holder, records[-1], radius, PropSlots.footprints(spec, slot), taken)
 		stood += 1
 	if stood > 0:
 		group.set_meta("arranged_" + kind, plan)
@@ -1159,6 +1163,10 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			and (NatureKit.is_plant(str(piece.get("piece", ""))) or NatureKit.is_plant(str((entry as Dictionary).get("piece", ""))))
 		parent.add_child(node)
 		var drawn: MeshInstance3D = board if board != null else node as MeshInstance3D
+		if room != null and drawn != null and bool(slot.get("exact", false)) and pieces.size() == 1:
+			var side := int(slot.get("side", -1))
+			if side >= 0 and TypedRead.flag(NatureKit.entry_of(laid[0]), "wall_fade"):
+				room.fade_with_side(side, drawn)
 		if watch and room != null and room.queue_prop.is_valid() and drawn != null:
 			var missing: PackedStringArray = KitLoad.paths_of(drawn.mesh)
 			if not missing.is_empty():
@@ -1260,7 +1268,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 	if drawn > 0.0:
 		scale = NatureKit.scale_for(name, drawn)
 	elif piece.has("height"):
-		scale = NatureKit.scale_for(name, float(piece["height"]))
+		scale = NatureKit.scale_for(name, float((piece.get("height_of", {}) as Dictionary).get(name, piece["height"])))
 	elif piece.has("width"):
 		var reach: float = NatureMeshes.drawn_radius_of(name)
 		scale = (float(piece["width"]) * 0.5) / reach if reach > 0.0 else 1.0
@@ -1296,7 +1304,11 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 			saturation *= clampf(float(accent["saturation"]) - vary, 0.0, 1.0)
 		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and WallKits.packs().has(room.masonry) \
 			and CaveKit.mesh("wall", room.masonry, room.wall_kit) != null
+		var keep_emission: bool = TypedRead.flag(NatureKit.entry_of(name), "keep_emission")
 		for surface: int in range(mesh.get_surface_count()):
+			var source := mesh.surface_get_material(surface) as StandardMaterial3D
+			if keep_emission and source != null and source.emission_enabled:
+				continue
 			if of_walls:
 				node.set_surface_override_material(surface, room.wall_rock_material(mesh, surface, room.masonry))
 				continue
@@ -1304,8 +1316,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 				node.set_surface_override_material(surface, TreeStand.crown_material(room.kit_surface_material(mesh, surface), str(piece["crown"]), mesh, surface))
 				continue
 			node.set_surface_override_material(surface, room.kit_surface_material(mesh, surface) if tint == room.kit_tint and saturation == room.kit_saturation
-				else Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D,
-					PlantColours.lean(mesh.surface_get_material(surface) as StandardMaterial3D, tint, RegionTint.of(room.region)), saturation))
+				else Palette.shade(source, PlantColours.lean(source, tint, RegionTint.of(room.region)), saturation))
 	var burns: Variant = FIRE_PIECES.get(name, NatureKit.entry_of(name).get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()

@@ -1330,7 +1330,7 @@ static func deck_of(occ: RoomOccupants) -> Deck:
 		half = maxf(inner.size.x, inner.size.y) * 0.5
 	else:
 		var area: ActiveArea = RoomOccupantsFloor.area_of(occ)
-		if area == null or area.zone.is_empty():
+		if area == null or (area.zone.is_empty() and PeopleFloor.measured(occ.ground_view) == null):
 			return null
 		half = measure_deck(occ, deck, s)
 		if half <= 0.0:

@@ -44,7 +44,7 @@ from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import edge_way, grid, meet, side_key, wood_city
-from bake.room_rules import aloft_tree
+from bake.room_rules import aloft_tree, wall_kits
 from bake.room_rules.side_records import split_way
 from bake.side_pieces import side_city
 from bake.side_pieces import side_open
@@ -448,7 +448,8 @@ def rest_edge(key, line, low, high, faces_left):
     keep_own_inside(rest)
     kit = rest.get("kit_a") or rest.get("kit_b")
     if kit:
-        rest["side_kit"] = kit.get("face_kit")
+        name = kit.get("face_kit")
+        rest["side_kit"] = wall_kits.outside_kit(name) if name and not (rest.get("kit_a") and rest.get("kit_b")) else name
     return rest
 
 
@@ -1253,7 +1254,7 @@ def write(path, result, framed=(), memo=None):
     with open(path, "wb") as handle:
         handle.write(data)
     with gzip_writer(os.path.join(os.path.dirname(os.path.abspath(path)), WAYS_FILE), "wt") as handle:
-        json.dump(ways_doc(result, framed), handle, separators=(",", ":"))
+        handle.write(json.dumps(ways_doc(result, framed), separators=(",", ":")))
     return data
 
 

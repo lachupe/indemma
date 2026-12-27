@@ -45,10 +45,11 @@ def hand_sides(overlays_dir):
     """{(map room id, side): (kind laid, line name)} of the hand's lines (sides_hand.json in `overlays_dir`), {} without the file. Raises
     HandLineError on a line whose kind or side it cannot lay (it was dropped silently before 2026-12-03)."""
     path = os.path.join(overlays_dir, "sides_hand.json")
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            lines = json.load(handle).get("lines") or {}
+    except FileNotFoundError:
         return {}
-    with open(path, encoding="utf-8") as handle:
-        lines = json.load(handle).get("lines") or {}
     out = {}
     for name, line in sorted(lines.items()):
         kind = HAND_KINDS.get(line.get("kind"))
@@ -66,10 +67,11 @@ def hand_models(overlays_dir):
     """{(map room id, side): (model, line name)} of the hand's lines that name the `model` their sides' pieces draw (sides_hand.json in
     `overlays_dir`; bake/side_pieces/side_variants.py checks the model is one of its family's), {} without the file."""
     path = os.path.join(overlays_dir, "sides_hand.json")
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            lines = json.load(handle).get("lines") or {}
+    except FileNotFoundError:
         return {}
-    with open(path, encoding="utf-8") as handle:
-        lines = json.load(handle).get("lines") or {}
     out = {}
     for name, line in sorted(lines.items()):
         if not line.get("model"):
@@ -90,10 +92,11 @@ def held_sides(overlays_dir):
     another's drawing (HOUSED: the house of the room fills the side), so the bake lays no piece on them. The side still closes as the line's kind
     (hand_sides()), for the player and the checks. Raises HandLineError on a `held_by` other than HOUSED or a side that is no side; {} without the file."""
     path = os.path.join(overlays_dir, "sides_hand.json")
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            lines = json.load(handle).get("lines") or {}
+    except FileNotFoundError:
         return {}
-    with open(path, encoding="utf-8") as handle:
-        lines = json.load(handle).get("lines") or {}
     out = {}
     for name, line in sorted(lines.items()):
         if "held_by" not in line:
@@ -128,10 +131,11 @@ def face_lines(overlays_dir):
     HAND_KINDS lays as one of FACE_KINDS): the one reader of a face line's height statement (the story's bound across, faces_across(); the
     side facts, bake/side_plan/side_facts.py). A face line with no `way` of FACE_WAYS, or a `by_at_least` that is no positive number, is refused."""
     path = os.path.join(overlays_dir, "sides_hand.json")
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            lines = json.load(handle).get("lines") or {}
+    except FileNotFoundError:
         return [], []
-    with open(path, encoding="utf-8") as handle:
-        lines = json.load(handle).get("lines") or {}
     out, refused = [], []
     for name, line in sorted(lines.items()):
         if HAND_KINDS.get(line.get("kind")) not in FACE_KINDS:

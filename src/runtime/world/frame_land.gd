@@ -607,7 +607,7 @@ static func far_levels(heights: PackedFloat32Array, kinds: PackedByteArray, wate
 	for side: int in range(4):
 		var dry := PackedFloat32Array()
 		for t: int in range(wide if side < 2 else deep):
-			var k: int = border_point(wide, deep, side, t)
+			var k: int = rim_index(wide, deep, side, t)
 			if kinds[k] != ROCK and kinds[k] != ROOM and waters[k] == 0:
 				dry.append(heights[k])
 		if dry.is_empty():
@@ -627,7 +627,7 @@ static func far_levels(heights: PackedFloat32Array, kinds: PackedByteArray, wate
 			out[side] = lowest
 	return out
 
-static func border_point(wide: int, deep: int, side: int, t: int) -> int:
+static func rim_index(wide: int, deep: int, side: int, t: int) -> int:
 	return [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
 
 static func side_level(far: PackedFloat32Array, side: int, t: int, along: int, reach: int) -> float:
@@ -734,7 +734,7 @@ static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, 
 		var along: int = wide if side < 2 else deep
 		var line: Array = []
 		for t: int in range(along):
-			var k: int = border_point(wide, deep, side, t)
+			var k: int = rim_index(wide, deep, side, t)
 			var levels: Array[float] = [side_level(far, side, t, along, reach), side_level(far, side, t + 1, along, reach)]
 			var i: int = k % wide
 			var j: int = k / wide
@@ -1041,6 +1041,15 @@ static func mark_masonry(masonry: Dictionary[int, Vector2], verts: PackedVector3
 	for index: int in range(start, verts.size()):
 		masonry[index] = Vector2(2.0 if body == DRY_RETAINING else 1.0, verts[index].y - level)
 		cols[index] = Color(0.48, 0.47, 0.43)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var points := PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK])
+	var ups := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP])
+	var tones := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = mesh_of([points, ups, tones])
+	sheet.material_override = MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN)
+	return [{"piece": sheet, "needs": {"feature": FeatureGroups.WATER_PLAIN}}]
 
 static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
 	if (arrays[0] as PackedVector3Array).is_empty():

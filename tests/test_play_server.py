@@ -5,6 +5,7 @@ import base64
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -402,6 +403,24 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         await one.open()
         self.addAsyncCleanup(one.stop)
         return one
+
+    async def test_disappearing_process_group_finishes_one_stop(self):
+        for count in (1, 2):
+            one = await self.run_server(f"gone{count}", "stand-in", small_world())
+            one.process = mock.Mock(pid=1234, returncode=None)
+            one.process.wait = mock.AsyncMock(side_effect=[TimeoutError()] * count + [0])
+            with mock.patch.object(os, "killpg", side_effect=ProcessLookupError) as send:
+                await asyncio.gather(one.stop(), one.stop())
+            self.assertEqual(send.call_count, count)
+            self.assertTrue(one.stopped.is_set())
+            self.assertFalse(os.path.exists(server.socket_path(one.name)))
+
+    async def test_failed_cleanup_still_wakes_serve(self):
+        one = await self.run_server("cleanup", "stand-in", small_world())
+        with mock.patch.object(one.upstream, "close", side_effect=OSError("close failed")), self.assertRaisesRegex(OSError, "close failed"):
+            await one.stop()
+        self.assertTrue(one.stopped.is_set())
+        self.assertFalse(os.path.exists(server.socket_path(one.name)))
 
     async def test_the_stand_in_plays_a_whole_session(self):
         one = await self.run_server("a", "stand-in", small_world())
@@ -982,6 +1001,133 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(replay.is_mov(path))
         self.assertEqual(replay.parse_mov(path), [("line", "First line"), ("sleep", 100), ("prompt", "> ")])
 
+    async def test_stand_in_equipment_bare_info_and_second_character_fresh_state(self):
+        opener_re = re.compile(r"^You are an? (?:male|female|neuter) .+\.$")
+        rank_re = re.compile(r"^This ranks you as (\S+)(?: (.+?))? ?\(level (\d+)\)\.$")
+        coins_re = re.compile(r"^You have [\d,]+ (?:gold|silver|copper)\b")
+        coin_re = re.compile(r"([\d,]+) (gold|silver|copper)\b")
+
+        one = await self.run_server("char-two", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("list")
+        listed = await client.until("Account> ")
+        self.assertIn(stand_in.CHARACTER, listed)
+        self.assertIn(stand_in.CHARACTER2, listed)
+
+        client.send("play tester")
+        await client.until("The Inn")
+        self.assertEqual(client.last["Char.Name"]["name"], stand_in.CHARACTER)
+        for cmd in ("equipment", "eq"):
+            client.send(cmd)
+            eq_text = await client.until("</prompt>")
+            self.assertIn("You are using:\r\n&lt;worn on body&gt;       a shining chain mail shirt (flawless)", eq_text)
+            self.assertIn("You are using:\r\n<worn on body>       a shining chain mail shirt (flawless)", wire.plain(eq_text))
+        for cmd in ("examine", "exa"):
+            client.send(cmd)
+            ex_text = await client.until("</prompt>")
+            self.assertIn("<room><name>The Inn", ex_text)
+            self.assertIn("Exits:", ex_text)
+        client.send("examine torch")
+        self.assertIn("You see nothing special.", await client.until("</prompt>"))
+
+        client.send("info")
+        info_text = await client.until("</prompt>")
+        lines = [line for line in info_text.split("\r\n") if line and not line.startswith("<prompt>")]
+        self.assertRegex(lines[0], opener_re)
+        self.assertRegex(lines[1], rank_re)
+        self.assertEqual(rank_re.match(lines[1]).group(1), stand_in.CHARACTER)
+        self.assertRegex(lines[2], coins_re)
+        self.assertEqual(coin_re.findall(lines[2]), [("10", "gold")])
+
+        self.assertTrue((await one.answer({"command": "world room 4"}))["ok"])
+        await client.until("The Armoury")
+        client.send("buy 101")
+        await client.until("You now have a fine leather helmet.")
+        client.send("buy 103")
+        await client.until("You now have a pot helm.")
+        client.send("sell pot helm")
+        await client.until("You sell a pot helm.")
+        client.send("info")
+        info_after = await client.until("</prompt>")
+        after_lines = [line for line in info_after.split("\r\n") if line and not line.startswith("<prompt>")]
+        self.assertRegex(after_lines[0], opener_re)
+        self.assertRegex(after_lines[1], rank_re)
+        self.assertRegex(after_lines[2], coins_re)
+        self.assertEqual(coin_re.findall(after_lines[2]), [("9", "gold"), ("3", "silver"), ("9", "copper")])
+        self.assertEqual(after_lines[2], "You have 9 gold coins, 3 silver pennies, and 9 copper pennies.")
+
+        self.assertTrue((await one.answer({"command": "world room %d" % stand_in.START_ROOM}))["ok"])
+        await client.until("The Inn")
+        self.assertTrue((await one.answer({"command": "world person a grey wolf"}))["ok"])
+        await client.until("A grey wolf has arrived")
+        client.send("rent")
+        await client.until("Account> ")
+        client.send("quit")
+        await asyncio.wait_for(client.reader.read(), 5)
+        client.writer.close()
+
+        second = await (await Client(one.game_port).open()).log_in()
+        second.send("play rover")
+        await second.until("The Inn")
+        self.assertEqual(second.last["Char.Name"]["name"], stand_in.CHARACTER2)
+        self.assertEqual(second.last["Room.Chars.Set"], [])
+        second.send("inventory")
+        inv_text = await second.until("</prompt>")
+        self.assertIn("You are carrying:\r\na water skin", inv_text)
+        self.assertNotIn("a torch", inv_text)
+        self.assertNotIn("fine leather helmet", inv_text)
+        second.send("eq")
+        eq_rover = await second.until("</prompt>")
+        self.assertIn("You are using:\r\n&lt;worn about body&gt;    a forest green cloak (flawless)", eq_rover)
+        self.assertIn("You are using:\r\n<worn about body>    a forest green cloak (flawless)", wire.plain(eq_rover))
+        self.assertNotIn("chain mail shirt", eq_rover)
+        second.send("info")
+        info_rover = await second.until("</prompt>")
+        rover_lines = [line for line in info_rover.split("\r\n") if line and not line.startswith("<prompt>")]
+        self.assertRegex(rover_lines[0], opener_re)
+        self.assertEqual(rank_re.match(rover_lines[1]).group(1), stand_in.CHARACTER2)
+        self.assertRegex(rover_lines[2], coins_re)
+        self.assertEqual(coin_re.findall(rover_lines[2]), [("6", "gold"), ("3", "silver"), ("45", "copper")])
+        self.assertEqual(rover_lines[2], "You have 6 gold coins, 3 silver pennies, and 45 copper pennies.")
+        second.send("trop")
+        trop_rover = await second.until("</prompt>")
+        self.assertIn("a brown bear", trop_rover)
+        self.assertNotIn("a grey wolf", trop_rover)
+        self.assertIn("Total kills: 1 (1 distinct).", trop_rover)
+        second.send("prac")
+        prac_rover = await second.until("</prompt>")
+        self.assertIn("Swim", prac_rover)
+        self.assertNotIn("Parry", prac_rover)
+        second.writer.close()
+
+    async def test_stand_in_switching_character_from_menu_resets_state(self):
+        one = await self.run_server("char-switch", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        self.assertTrue((await one.answer({"command": "world room 4"}))["ok"])
+        await client.until("The Armoury")
+        client.send("buy 101")
+        await client.until("You now have a fine leather helmet.")
+        self.assertTrue((await one.answer({"command": "world room %d" % stand_in.START_ROOM}))["ok"])
+        await client.until("The Inn")
+        self.assertTrue((await one.answer({"command": "world person a grey wolf"}))["ok"])
+        await client.until("A grey wolf has arrived")
+        client.send("rent")
+        await client.until("Account> ")
+        client.send("play Rover")
+        await client.until("The Inn")
+        self.assertEqual(client.last["Char.Name"]["name"], stand_in.CHARACTER2)
+        self.assertEqual(client.last["Room.Chars.Set"], [])
+        self.assertEqual(one.upstream.session.carried, ["a water skin"])
+        self.assertEqual(one.upstream.session.worn, [("<worn about body>", "a forest green cloak (flawless)")])
+        self.assertEqual(one.upstream.session.copper, 12345)
+        self.assertEqual(one.upstream.session.trophy_rows, stand_in.TROPHY_ROWS_ROVER)
+        self.assertEqual(one.upstream.session.practice_text, stand_in.PRACTICE_ROVER)
+        self.assertEqual(one.upstream.session.room, stand_in.START_ROOM)
+        self.assertEqual(one.upstream.session.people, [])
+        client.writer.close()
+
 
 class Game:
     def __init__(self, about=True):
@@ -1230,6 +1376,26 @@ class Plans(unittest.TestCase):
 
     def test_the_log_prints_no_terminal_codes_of_others(self):
         self.assertNotIn("\x1b", front.line_of({"n": 1, "t": 0, "from": "mume", "text": "\x1b]0;owned\x07hi"}, colour=False))
+
+    def test_lacks_is_reading_and_documented_in_help(self):
+        self.assertIn("lacks", server.READING)
+        self.assertIn("lacks [5s] WINDOW WORDS[|WORDS...]", front.HELP)
+
+    def test_play_through_plan_fails_when_a_window_keeps_the_old_list(self):
+        plan = plans.read("play-through")
+        clean = plans.run(plan, lambda _command: {"ok": True})
+        self.assertEqual(len(clean), len(plan["steps"]))
+        self.assertTrue(all(ok for _, ok, _ in clean))
+
+        def stale_window(command):
+            if command.startswith("lacks 5s * Tester|"):
+                return {"ok": False, "error": "open window 'InventoryWindow (InventoryWindow)' still says 'fine leather helmet'"}
+            return {"ok": True}
+
+        results = plans.run(plan, stale_window)
+        self.assertFalse(results[-1][1])
+        self.assertEqual(results[-1][0], "a second login as Rover shows only Rover's fresh state")
+        self.assertIn("still says 'fine leather helmet'", results[-1][2])
 
 
 class Story(unittest.TestCase):

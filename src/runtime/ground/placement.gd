@@ -189,7 +189,7 @@ static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable,
 				most = maxf(most, absf(rise))
 				vertices[i] = back * (in_node + up * rise)
 			arrays[Mesh.ARRAY_VERTEX] = vertices
-			GpuReadback.add_held(bent, GpuReadback._primitive(built, surface) as Mesh.PrimitiveType, arrays)
+			GpuReadback.add_held(bent, GpuReadback.surface_primitive(built, surface) as Mesh.PrimitiveType, arrays)
 			bent.surface_set_material(surface, built.surface_get_material(surface))
 		piece.mesh = bent
 	node.set_meta(DRAPED, most)
@@ -442,3 +442,6 @@ static func building_base(layout: MapLayout, rooms: Array, placed: Transform3D, 
 		if not GroundHeight.built_floor(layout, str(room)):
 			return Transform3D(placed.basis, Vector3(placed.origin.x, highest, placed.origin.z))
 	return placed
+
+static func hang_at(node: Node3D, level: float) -> void:
+	node.position.y = level

@@ -48,7 +48,6 @@ static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool
 	return false
 
 static func blind_to_way(catalogue: MapCatalogue, id: String, side: int) -> PackedStringArray:
-	"""The rooms that see whole wall, windows and all, where the others see the way on this side."""
 	var rooms := HouseDoor.walled_for(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]))
 	if id not in rooms and not rooms.is_empty() and WayObject.reads_as_wall(catalogue, id, Grid.SIDES[side]):
 		return PackedStringArray()
@@ -113,7 +112,6 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 		_stand(room, runs[rooms], rooms)
 
 static func _stand(room: MapRoomView, placements: Array[Dictionary], blind_rooms: PackedStringArray) -> void:
-	"""One run of windows; `blind_rooms` see it only while standing inside."""
 	var trim_xforms: Array[Transform3D] = []
 	for p: Dictionary in placements:
 		_add_window_trim(trim_xforms, Basis(Vector3.UP, TypedRead.num(p, "yaw")), p["at"], p["normal"], p["tangent"], 1.0, 1.0, true)

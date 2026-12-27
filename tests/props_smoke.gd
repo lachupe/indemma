@@ -6,6 +6,7 @@ const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")
 const PropsFlames: GDScript = preload("res://tests/props_flames.gd")
 const PropsOnChecks = preload("res://tests/props_on_checks.gd")
 const PropsRubble: GDScript = preload("res://tests/props_rubble.gd")
+const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -296,6 +297,7 @@ func run() -> void:
 	check_overlay_keys(map)
 
 	check_package_one()
+	check_off_wall_of_a_scaled_room()
 	check_bridge_looks()
 	check_arrangements()
 	check_stone_tables()
@@ -1358,8 +1360,10 @@ func check_tree_trial(kinds: Dictionary) -> void:
 		for model: Variant in trial.get("prop", []):
 			models[str(model)] = true
 		for model: String in models:
-			check(NatureKit.is_kit_tree(model) and NatureMeshes.mesh(model) != null and NatureMeshes.mesh(model).get_surface_count() == 1,
-				"The trial's %s is a tree of the kit, one textured surface" % model)
+			var tree: Mesh = NatureMeshes.mesh(model)
+			var surfaces: int = TreeFoliage.SURFACES if tree != null and tree.has_meta(Palette.CANOPY_CUTOUT) else 1
+			check(NatureKit.is_kit_tree(model) and tree != null and tree.get_surface_count() == surfaces,
+				"The trial's %s is a tree of the kit: one textured surface, or wood and leaf cards" % model)
 		check(models.size() >= 8, "The trial tries the kit's trees: %d" % models.size())
 		var mixed: Array = NatureKit.trial_trees(room, 0, own)
 		check(mixed != own and NatureKit.is_kit_tree(str(mixed[0])), "A broadleaf room of the wood mixes the kit's trees: " + str(mixed))
@@ -1561,6 +1565,30 @@ func trees_in(view: MapRoomView, kit: bool) -> int:
 			count += (child as MultiMeshInstance3D).multimesh.instance_count
 	return count
 
+func check_off_wall_of_a_scaled_room() -> void:
+	for stretch: Vector2 in [Vector2.ONE, Vector2(2.0, 2.0), Vector2(1.0, 2.0), Vector2(0.625, 0.625)]:
+		var field := CaveRoomField.new()
+		field.columns = 17
+		field.rows = 17
+		field.west = -8.0
+		field.north = -8.0
+		field.depths.resize(17 * 17)
+		for row: int in range(17):
+			for column: int in range(17):
+				field.depths.encode_s8(row * 17 + column, roundi((row - 2.0) * CaveRoomField.DEPTH_STEPS))
+		var room := Node3D.new()
+		CaveRoomField.attach(room, field, stretch)
+		var slot: Dictionary = CaveRoomField.on_wall(room, Vector3.ZERO, Vector3(0.0, 0.0, -1.0), {})
+		var seat: Vector3 = slot["position"]
+		var back: Vector3 = seat - Basis(Vector3.UP, float(slot["yaw"])).z * float(slot["off_wall"])
+		check(absf(field.depth_at(back.x, back.z)) < 0.02, "A piece hung in a room drawn at %s is pushed back just to the rock: %.2f deep" % [str(stretch), field.depth_at(back.x, back.z)])
+		check(CaveRoomField.on_wall(room, Vector3.ZERO, Vector3(0.0, 0.0, 1.0), {}).is_empty(), "A side with no rock before it gives no seat on a wall, in a room drawn at %s" % str(stretch))
+		for turn: float in [-1.0, 1.0]:
+			var beside: Vector3 = field.along_wall(seat, turn, 0.4, CaveRoomField.WALL_KEEP)
+			check(absf(beside.distance_to(seat) - 0.4) < 0.1 and absf(field.depth_at(beside.x, beside.z) - CaveRoomField.WALL_KEEP) < 0.02,
+				"The next seat along the wall is as far off the rock, in a room drawn at %s: %s after %s" % [str(stretch), beside, seat])
+		room.free()
+
 func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -1.0, overhead: bool = false) -> int:
 	var found: int = 0
 	var half: float = Grid.SIZE / 2
@@ -1586,7 +1614,7 @@ func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
 		var field: CaveRoomField = CaveRoomField.of(view)
 		var was: Vector3 = middle - (drawn.get_meta(HungOnRock.SHIFT, Vector3.ZERO) as Vector3)
-		var out: float = (field.depth_at(was.x, was.z) - absf(Vector3(box.size.x, 0.0, box.size.z).dot(field.into(was.x, was.z))) * 0.5) if field != null else Vector3(middle.x, 0.0, middle.z).dot(normal)
+		var out: float = (field.depth_at(was.x, was.z) - absf(Vector3(box.size.x * field.stretch.x, 0.0, box.size.z * field.stretch.y).dot(field.into(was.x, was.z))) * 0.5) if field != null else Vector3(middle.x, 0.0, middle.z).dot(normal)
 		var at_wall: bool = (out > -0.3 and out < 0.35) if field != null else (out >= half - PropSlots.ROUGH_INSET - 0.7 and out <= half)
 		check(at_wall, "%s hangs at its wall (a shell room: its back off the rock): %.2f, half %.1f" % [label, out, half])
 		if view.open_sides[side]:
@@ -1740,6 +1768,7 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				if (record["position"] as Vector3).dot(view.normals[side]) < Grid.SIZE * 0.5 - 2.5:
 					continue
 				mounted += 1
+				side = side_near(-Vector3.BACK.rotated(Vector3.UP, float(record["yaw"])))
 				if not RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side])):
 					faults.append("%s (%s): %s on its %s side, a side built as '%s', its foot %.2f off the floor" % [id, catalogue.room_table.name_of(id),
 						child.get_meta("kind", ""), Grid.SIDES[side], view.boundary_styles[side], (holder.get_meta("extent") as AABB).position.y])

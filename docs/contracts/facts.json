@@ -1850,6 +1850,24 @@
    "state": "settled"
   },
   {
+   "id": "settlement.palisade_run",
+   "sees": "which log run a settlement's palisade ring is laid of: the run of the people most of its rooms belong to (place.people) where data/props/side_families.json rule `palisade` names one (the orc camps' darker copy), else the common run; one run for the whole ring, all of one size",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/city_ring.py:palisade_runs",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/city_ring.py:module_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_city_ring.py"
+   ],
+   "drawn_check": "bake/tools/place_walls_census.py (ring_keys(): a palisaded place's outline holds a drawn piece of a palisade run, by the model's name)",
+   "ticket": "FEAT.776",
+   "state": "settled"
+  },
+  {
    "id": "kit.stands_on",
    "sees": "which floors a kit wall of a side stands on: each face's built floor, and a room's wall with nobody across its own room's floor, however high the land outside it (FIX.1920)",
    "stage": "3 bake Python",
@@ -2020,7 +2038,7 @@
   },
   {
    "id": "wall.wears",
-   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793), decided once for its building or space (the rooms of one building or space wear one kit, look and tint); last, the kit a place names for a roofed people's kit (`places` of data/props/wall_kits.json, the nearest space with a row) or, in a town's own space (never a space inside it), for the closed stone side of an open room with something built behind it (a roofed room across it, the town's own wall) and for the walls of the roofed buildings themselves (the wall one owns in a paired edge, its lone wall), the kit its `streets` row names (`kits` people's kit to {house, wall}, the house kit where a room of the row's `houses` stands behind or beside the wall, the plain wall kit elsewhere, rooms of `keeps` left as they are; wear.of(street=), kit_face.street_of(), kit_face.streets_kit()), which a hand's kit, hewn rock, a room whose own words name another material and a house more than half of whose rooms say in their own words that they are built of wood (stands_in_wood()) do not take (asked too, by placed() and stands_in_wood(), as `kit` and `look`, for a legend's home's house seen from the street (bake/layout_py/layout_facts.py legend_house()); the found tool's twin (tools/found_gd/edges/kit_face.gd) knows neither the place, the street row nor the inside partner (its room_kit() reads the room's own words and a hand's kit only); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
+   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793), decided once for its building or space (the rooms of one building or space wear one kit, look and tint); an explicit room wall_kits_by_side entry overrides the kit for that face alone, outside the group vote; last, the kit a place names for a roofed people's kit (`places` of data/props/wall_kits.json, the nearest space with a row) or, in a town's own space (never a space inside it), for the closed stone side of an open room with something built behind it (a roofed room across it, the town's own wall) and for the walls of the roofed buildings themselves (the wall one owns in a paired edge, its lone wall), the kit its `streets` row names (`kits` people's kit to {house, wall}, the house kit where a room of the row's `houses` stands behind or beside the wall, the plain wall kit elsewhere, rooms of `keeps` left as they are; wear.of(street=), kit_face.street_of(), kit_face.streets_kit()), which a hand's kit, hewn rock, a room whose own words name another material and a house more than half of whose rooms say in their own words that they are built of wood (stands_in_wood()) do not take (asked too, by placed() and stands_in_wood(), as `kit` and `look`, for a legend's home's house seen from the street (bake/layout_py/layout_facts.py legend_house()); the found tool's twin (tools/found_gd/edges/kit_face.gd) knows neither the place, the street row nor the inside partner (its room_kit() reads the room's own words and a hand's kit only); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
    "stage": "4 bake Godot steps",
    "owner": "bake/room_rules/room_facts/wear.py:of",
    "record": "data/world/edges.json.gz",
@@ -2349,6 +2367,98 @@
    ],
    "drawn_check": "tests/test_cave_shell.py test_a_floor_model_stands_on_its_rooms_floor_nowhere_under_the_drawn_ground (the shell's drawn ground, mesh.floor_field(), over every floor model's footprint at most FLOOR_OVER over its room's floor)",
    "ticket": "MAPEDIT.1434",
+   "state": "settled"
+  },
+  {
+   "id": "cave.doorway_loft",
+   "sees": "a doorway from a built room into a cave is open at the built room's own floor: the cave's roof rises to the door's height there, however far below the cave lies, stopping under a built room of the storey above",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/field.py:lofts",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
+   "readers": [
+    "bake/cave_shell/mesh.py:lofted"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (no shell face stands in a built room's doorway, over drops of 0 to 9 units)",
+   "ticket": "FIX.1769",
+   "state": "settled"
+  },
+  {
+   "id": "cave.under_built",
+   "sees": "a cave's roof stands under the floor of the built room above it, measured from the storeys' base and that room's lift, not from the cave's own floor: a sunk cave under a hall rises to the hall's floor, a raised one stops below it",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:under",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
+   "readers": [
+    "bake/cave_shell/mesh.py:under_built",
+    "bake/cave_shell/mesh.py:roof_limit",
+    "bake/cave_shell/mesh.py:own_height"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (the roof of a sunk and a raised cave under a lifted built room stands at that room's floor)",
+   "ticket": "FIX.1769",
+   "state": "settled"
+  },
+  {
+   "id": "cave.built_footprint",
+   "sees": "beside a cave, a built room keeps the cave's rock and faces out of its footprint where it stands at the cave's height or a way leads into it; where a cave room beside it passes wholly over or under it, that part of the footprint is the cave's, and the rock there stays under that room's floor or over its ceiling",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/field.py:built_beside",
+   "record": "data/world/cave_shell.bin",
+   "readers": [
+    "bake/cave_shell/mesh.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bbuilt_on\\(",
+     "paths": [
+      "bake/cave_shell/*.py"
+     ],
+     "allow": [
+      "bake/cave_shell/field.py",
+      "bake/cave_shell/rooms.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.1892 (the field took every built room of a storey, whatever its height)",
+     "sample": [
+      "self.built = place.built_on(storey)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (a house far above or below a blind way leaves it hollow and dark; one at its height shuts it)",
+   "ticket": "FIX.1892",
+   "state": "settled"
+  },
+  {
+   "id": "cave.blind_end_dark",
+   "sees": "a cave way that ends blind, with nothing drawn across its side, ends in the shell's unlit dark, seen from inside the way only; an unfound hidden way shows nothing, since only its own patch holds its end",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:walls",
+   "record": "data/world/cave_shell.bin (batches cave|end and cave|end_high)",
+   "readers": [
+    "src/runtime/world/cave_shell_draw.gd:end_dark_of",
+    "bake/tools/cave_shell_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py",
+    "tests/test_cave_shell_shipped.py"
+   ],
+   "drawn_check": "tests/test_cave_shell.py (every ray down a blind way hits the dark end first; a way that leads on and an unfound hidden way have none)",
+   "ticket": "FIX.1796",
    "state": "settled"
   },
   {
@@ -2834,6 +2944,24 @@
    "state": "settled"
   },
   {
+   "id": "ground.ring0_tiles",
+   "sees": "which Adaptive near terrain tiles share the lattice and which refine the cut quads and their neighbours",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/ring0_tiles.gd:topology",
+   "record": "cuts.bin",
+   "readers": [
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ring0_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/ring0_tiles_smoke.gd compares worker geometry with the full grid and checks shared edges",
+   "ticket": "PERF.142",
+   "state": "settled"
+  },
+  {
    "id": "ground.ring0_vertex",
    "sees": "where a near-land ring 0 vertex is drawn and at what height: the vertex snapped onto a cut line of its quad and the ground read there (land_vertex.gdshaderinc ring0_snap and ring0_height_known), which the walker's ground height follows so the figure stands on the drawn ground",
    "stage": "game runtime",
@@ -3085,7 +3213,7 @@
   },
   {
    "id": "land.under_aloft",
-   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck nor a neighbour's wall in words laid into its cells (a stated non-walked rise beside a deck cell stands in the neighbour's own cell, capped at blade_census.BLADE_DROP, leaving the deck's cell untouched; a side only partly along a platform gets the capped form as a whole); the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) that stands UNDER_CLEAR (2.0, the clearance a bridge keeps over the land under it) over the highest land under its whole rect and CLIMB_RISE_LEAST (1.2) over the room its ladder comes up from, raised once on the finished surface by bake/land/aloft_deck.py (decks joined by a compass exit rise together by the greatest need, so no step comes between them; from the bottom up, a ladder's foot that is a deck counted where it was raised to; raises only), the land of its cells and the floors at its ladder's foot held through the planes stage as the raise measured them, and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
+   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck nor a neighbour's wall in words laid into its cells (a stated non-walked rise beside a deck cell stands in the neighbour's own cell, capped at blade_census.BLADE_DROP, leaving the deck's cell untouched; a side only partly along a platform gets the capped form as a whole); the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) that stands UNDER_CLEAR (2.0, the clearance a bridge keeps over the land under it) over the highest land under its whole rect and CLIMB_RISE_LEAST (1.2) over the room its ladder comes up from, raised once on the finished surface by bake/land/aloft_deck.py (decks joined by a compass exit rise together by the greatest need, so no step comes between them; from the bottom up, a ladder's foot that is a deck counted where it was raised to; raises only), the land of its cells and the floors at its ladder's foot held through the planes stage as the raise measured them, and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise; the land draws under the deck whether or not it owns the cell, since such a room lays no floor plate (GroundHeight.land_under_aloft(), ground_choice.land_under_aloft(), ground_owners.land_draws(); FIX.1980)",
    "stage": "5 land",
    "owner": "bake/land/aloft_deck.py:raise_decks",
    "record": "data/world/heights.json (`fixed`, kind `aloft`; no `rooms` row; stamped by bake/land/fine_stage.py:fine_stamp at the solver's floor, raised by the owner)",
@@ -4941,7 +5069,7 @@
   },
   {
    "id": "room.hollow",
-   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed or it is the cellar of the house its way up leads into (worked masonry and that house's walls; where it has no builders of its own its walls and record take the house's culture and read_culture; unless its own words or a hand say cave or uncut walls), and always a hollow up a tree",
+   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed or it is the cellar of the house its way up leads into (worked masonry and that house's walls; where it has no builders of its own its walls and record take the house's culture and read_culture; unless its own words or a hand say cave or uncut walls), always a hollow up a tree, and never one where the overlay says it is a building",
    "stage": "2 found layer",
    "owner": "",
    "record": "",
@@ -4997,21 +5125,29 @@
   },
   {
    "id": "room.trunk",
-   "sees": "whether a room is inside a tree trunk (not built in it, not on or up in a tree), whether that trunk lies or stands, a lying trunk's axis and root end, and a standing trunk's shaft",
+   "sees": "whether a room is inside a tree trunk (not built in it, not on or up in a tree), whether that trunk lies or stands, a lying trunk's axis and root end, the line of each of its rooms (in a trunk that bends, the room's own ways), and a standing trunk's shaft; whether a space is a trunk and nothing else, whose inside the cave shell hollows round with the wood over it",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/trunks.py:trunks_of",
    "record": "",
    "readers": [
     "bake/room_rules/room_facts/presentation.py",
-    "bake/room_rules/trunk_outside.py"
+    "bake/room_rules/trunk_outside.py",
+    "bake/edges/frames.py",
+    "bake/edges/doors.py",
+    "bake/cave_shell/frame_rule.py",
+    "bake/cave_shell/masonry.py",
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/trunk_hollow.py",
+    "tools/readings_skies.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_cave_shell_trunk.py"
+    "tests/test_cave_shell_trunk.py",
+    "tests/test_trunk_hollow.py"
    ],
    "drawn_check": "tests/test_cave_shell_trunk.py test_every_trunk_of_the_shipped_map_holds_the_rules (over the shipped map's rooms, before anything is drawn of them: every trunk read from its own words, whole, a lying one's axis a unit line with its root on it, a standing one's none)",
-   "ticket": "FEAT.657 slice 1 (the reading; the shell's tube, the shaft and the outside read it in later slices)",
+   "ticket": "FEAT.657 slice 1 (the reading; the shaft and the outside read it in later slices); MAPEDIT.891 (the shell's round hollow, from the edge table's frame `trunks` and `hollow`)",
    "state": "open"
   },
   {
@@ -5740,6 +5876,27 @@
    "state": "settled"
   },
   {
+   "id": "cover.water_banks",
+   "sees": "which fallen trunks, charred beams and debris lie on the banks of a water room: what its words name (desolation.pieces_of()), written as accents into the room's cell, which holds no ground cover; the cover lays each on dry land, off every way",
+   "stage": "7c",
+   "owner": "bake/surface/cover_stage.py:lay_banks",
+   "record": "cover.bin accent texel",
+   "readers": [
+    "bake/surface/cover_field.py:natural",
+    "src/runtime/world/cover_plan.gd:plan_cell",
+    "src/runtime/world/cover_settle.gd:off_ways"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_desolation.py",
+    "tests/cover_trunk_way_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_trunk_way_smoke.gd",
+   "ticket": "FIX.1794",
+   "state": "settled"
+  },
+  {
    "id": "cover.kind_budget",
    "sees": "how many of one cover kind's models stand in view: the tier's model_kind times the kind row's kind_budgets, whatever models the row lists, a bunch counting once; a row with `reduced` draws its models from their first lighter level",
    "stage": "game runtime",
@@ -6089,7 +6246,7 @@
   },
   {
    "id": "figure.spot",
-   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck), and a keeper at its counter (S6)",
+   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck; in an outdoor room with a measured floor, that floor, fact people.floor), and a keeper at its counter (S6)",
    "stage": "game runtime",
    "owner": "src/runtime/world/figure_floor.gd:allows",
    "record": "",
@@ -6130,6 +6287,45 @@
    "drawn_check": "tests/fight_wells_smoke.gd (each fighter's place, found by RoomOccupantsFight asking RoomOccupantsFloor.clear_floor, lies in no well and inside the play zone); tests/crowd_smoke.gd (standing, in pairs, on the player and mounted, nobody off a deck, a ledge or an L, in a thing or in a doorway); tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
    "ticket": "FIX.806",
    "state": "settled"
+  },
+  {
+   "id": "people.floor",
+   "sees": "the ground the room's people and the player stand on where the room has no play zone and no deck: in an outdoor land room the floor the bake measured (ground a person can walk to from the room's middle or the hand's spot, not under water deeper than people wade, a margin in from its edge), else today's active area; scenery keeps the active area",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/people_floor.gd:takes",
+   "record": "data/world/people_floors.json rooms[].zone (bake/people_floor.py, step 8p, from the fine land heights; in the drawn room's own units, 16 across)",
+   "readers": [
+    "src/runtime/world/figure_floor.gd",
+    "src/runtime/rooms/room_area.gd",
+    "src/runtime/world/room_occupants_floor.gd",
+    "src/runtime/world/room_occupants_fight.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "BakeFolder\\.PEOPLE_FLOORS",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/people_floor.gd",
+      "src/shared/map/bake_folder.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.768 (one reader of the record)",
+     "sample": [
+      "var path: String = BakeFolder.PEOPLE_FLOORS"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/crowd_smoke.gd",
+    "tests/bridge_deck_crowd_smoke.gd",
+    "tests/test_people_floor.py"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd measured_floors() (standing and fighting, nobody off a measured ledge; few on a flat measured floor stand as without it; many use it before anyone is drawn smaller; a record that misses the stand point is not used; a half-size indoor room keeps people inside)",
+   "ticket": "FEAT.768",
+   "state": "open"
   },
   {
    "id": "sight.in_the_way",
@@ -6555,7 +6751,7 @@
   },
   {
    "id": "room.masonry",
-   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit (including an underground kitless indoor room of natural rock whose words say cave or natural rock, and an underground city tunnel cut in rock); a cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage; the rooms of one hall of the readings have one drawer where one drawer can take them all (bake/cave_shell/hall_owner.py:settled)",
+   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit (including an underground kitless indoor room of natural rock whose words say cave or natural rock, and an underground city tunnel cut in rock); a room the overlay says is a building (a hand row or an accepted place reading), or whose own words say its walls were built of laid stone, is always its builder's (a cavern or tunnel named cave stays rock, ADR 0136); any other cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage; the rooms of one hall of the readings have one drawer where one drawer can take them all (bake/cave_shell/hall_owner.py:settled); a built room of a space that is a tree's trunk and nothing else (room.trunk) is the shell's (bake/cave_shell/masonry.py:Masonries.trunk_rooms)",
    "stage": "overlay resolve",
    "owner": "tools/found_gd/rooms/masonry_rule.gd:of",
    "record": "data/overlays/found.json facts.masonry (tools/found_gd/steps/found_tool.gd masonries(): MasonryRule.of() as the room resolves, MasonryRule.drawer()); data/overlays/found.json facts.chamber (tools/found_gd/steps/found_tool.gd chambers(): MasonryRule.chamber())",
@@ -7079,6 +7275,26 @@
    "state": "settled"
   },
   {
+   "id": "words.denied",
+   "sees": "whether the words round a named thing say it is not there (\"No torches light it\"): a denied mention asks for no prop",
+   "stage": "room words",
+   "owner": "bake/room_rules/room_facts/words.py:denied",
+   "record": "",
+   "readers": [
+    "bake/props/word_rules.py:derive",
+    "bake/props/decide.py:quote_denies",
+    "bake/side_pieces/side_compose.py:ice_said"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_denied_props.py"
+   ],
+   "drawn_check": "tests/test_denied_props.py",
+   "ticket": "FIX.1902",
+   "state": "settled"
+  },
+  {
    "id": "prop.frozen_contents",
    "sees": "which lines of a room's frozen contents can seed static props. Dropped and portable objects supply no candidates, while fixture and structure evidence can feed the prop rules",
    "stage": "props bake",
@@ -7445,7 +7661,7 @@
    "readers": [
     "tools/found_gd/edges/door_look.gd:building_model",
     "src/shared/map/map_overlay.gd:house_models",
-    "bake/planes/building_fronts.py:fronts_of"
+    "bake/planes/front_rules.py:fronts_of"
    ],
    "mirrors": [],
    "forbid": [
@@ -10729,7 +10945,7 @@
    "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/room_rules/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/ways/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's file and turn are the house record's (fact house.front, edges.json.gz#houses)",
    "readers": [
     "bake/room_rules/model_doors.py",
-        "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/portal_icon.gd",
     "bake/side_pieces/side_pieces.py",
     "bake/ways/way_records.py",
     "tools/door_fit.py",
@@ -11120,7 +11336,7 @@
     "bake/room_rules/side_records/kit_house.py:named_ruin",
     "bake/room_rules/side_records/kit_house.py:roof_fact",
     "src/runtime/rooms/map_room_view.gd:takes_shade",
-    "src/shared/map/baked_rooms.gd:roofless",
+    "src/runtime/rooms/room_ceiling.gd:roofless",
     "bake/room_rules/side_records/plot_house.py:part",
     "bake/edges/plots.py:roof_mark",
     "bake/props/word_rules.py:derive",
@@ -11619,7 +11835,7 @@
    "id": "way.marks_before_house",
    "sees": "no exit marker, floor mark, warning or road sign, way label or far way stands inside or behind the house its way leads into: it stands just before the house's front; an unfound hidden way stands where it would without a house",
    "stage": "game runtime",
-   "owner": "src/shared/map/space_claims_read.gd:way_reach",
+   "owner": "src/runtime/rooms/room_exits.gd:way_reach",
    "record": "how far from the room's middle a thing on a side may stand: the house before the window (space_claims_read.gd:front_reach, over house_front) less HOUSE_CLEAR, never farther than asked; as asked without a house, for an unfound hidden way, and where no floor is left before the house",
    "readers": [
     "src/runtime/rooms/map_room_view.gd:build_side_piece",
@@ -11645,6 +11861,7 @@
     "src/runtime/render/map_lighting.gd",
     "src/runtime/render/opening_dark.gd",
     "src/runtime/world/cave_shell_draw.gd:dark_material",
+    "src/runtime/world/cave_shell_draw.gd:end_dark_of",
     "src/runtime/rooms/room_ceiling.gd:material_for",
     "src/runtime/world/place_envelope.gd:canopy_material",
     "src/runtime/world/surround_field.gd"
@@ -11781,19 +11998,20 @@
   },
   {
    "id": "shell.way_width",
-   "sees": "how wide a plain cave's narrow way is (the radius its hollow is cut by and within which the shell lifts the ground onto a side passage's ramp; the shell multiplies it by the folk's way size of data/folk_sizes.json, StoreyField.way_radius()) and how wide a way's arrow is: the shell cuts and lifts by them, and the ways' rules keep every other way that far off a side passage (ground_passage.lift_reach())",
+   "sees": "how wide a cave's narrow way is: a plain one's, or the narrower one's of a way whose room's own words call it narrow, cramped, tight or a crawl (bake/cave_shell/tight_ways.py; between a narrow and a wide room the narrow one's, and a tight passage's own hollow is as wide) (the radius its hollow is cut by and within which the shell lifts the ground onto a side passage's ramp; the shell multiplies it by the folk's way size of data/folk_sizes.json, Room.way; step 6c's `shell_room` pieces hand it to the ways' rules) and how wide a way's arrow is: the shell cuts and lifts by them, and the ways' rules keep every other way that far off a side passage (ground_passage.lift_reach())",
    "stage": "3 bake Python",
    "owner": "bake/shared/cave_way_size.py",
    "record": "",
    "readers": [
-    "bake/cave_shell/field.py",
+    "bake/cave_shell/rooms.py",
+    "bake/cave_shell/shell_members.py",
     "bake/cave_shell/ways.py",
     "bake/ways/ground_passage.py"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "^\\s*(WAY_NARROW|ARROW_HALF)\\s*=\\s*[\\d.]",
+     "pattern": "^\\s*(WAY_NARROW|WAY_TIGHT|ARROW_HALF)\\s*=\\s*[\\d.]",
      "paths": [
       "bake/*.py",
       "bake/*/*.py",
@@ -11807,7 +12025,8 @@
     }
    ],
    "guards": [
-    "tests/test_ground_ways.py"
+    "tests/test_ground_ways.py",
+    "tests/test_cave_way_widths.py"
    ],
    "ticket": "FIX.1355",
    "state": "settled"
@@ -12056,7 +12275,7 @@
   },
   {
    "id": "land.plate_cut",
-   "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included. The world's land reads it through the bake (bake/land_inputs/land_inputs.py:plate_cut over ground_owners' plates: whole cells leave the owned cells, the rest are land_inputs.bin `plate_cuts`) and cuts only through WorldTerrain.set_cuts()",
+   "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included. The world's land reads it through the bake (bake/land_inputs/land_inputs.py:plate_cut over ground_owners' plates: whole cells leave the owned cells, the rest are land_inputs.bin `plate_cuts`) and cuts only through WorldTerrain.set_cuts(). A world storey-0 room whose fixed floor is of kind `aloft` lays no plate, so the land gives way nowhere under it, whether or not it owns the cell (GroundHeight.land_under_aloft(), FIX.1980)",
    "stage": "shared rule",
    "owner": "src/shared/map/height/ground_height.gd:plate_rect",
    "record": "",
@@ -12070,7 +12289,7 @@
     "tests/plate_cut_smoke.gd",
     "tests/drawn_ground_smoke.gd"
    ],
-   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: every land cell under a plate and every claimed footprint cell of a frame with a land, in both shell states (every shell standing; the body under each): no point cut by land_inputs.bin's owned cells and plate cuts / InstanceSurround.claimed_cut() with nothing drawn there, a plate counted only while its room is shown; frames 104 points before hunt/ground, 0 after)",
+   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: every cell under a world plate, owned by the land or not, and every claimed footprint cell of a frame with a land, in both shell states (every shell standing; the body under each): no point cut by land_inputs.bin's owned cells and plate cuts / InstanceSurround.claimed_cut() with nothing drawn there, a plate counted only while its room is shown and never for a room up a tree, which lays none; frames 104 points before hunt/ground, 0 after)",
    "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s owned layer of world_land and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
   },
@@ -13560,7 +13779,7 @@
   },
   {
    "id": "side.wall_top_crest",
-   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of()), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441); a hand's low parapet on the side (`side_kinds` parapet with `height` low) is that course at the low wall's height under a room's kit too (kit_face.room_face(), FEAT.633). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of(); `end_gaps` reserves the named distances from the room side's ends on every actual stretch of its railing), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441); a hand's low parapet on the side (`side_kinds` parapet with `height` low) is that course at the low wall's height under a room's kit too (kit_face.room_face(), FEAT.633). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:parapet",
    "record": "data/world/side_pieces.bin (the side's kit pieces)",
@@ -14457,7 +14676,7 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, which kit stands in for it in a place and the spaces inside it (`places`; an empty row keeps the people's kit), the balustrade a kit has (`rail`), how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken in place of its gate and of its open arch where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the leaf made for one of its gates (`gate_leaves`, before any other leaf of the kit), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size, and the inside partner a kit names (`inside`), of the kit's own base, whose row wakes the wall when it changes and lists the same pieces, windows, halves, shares and variants as its outer kit, shown on the room face of a wall while the kit shows outside",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockSkin.STONE_MAPS), which kit stands under a roof, which kit stands in for it in a place and the spaces inside it (`places`; an empty row keeps the people's kit), the balustrade a kit has (`rail`), how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken in place of its gate and of its open arch where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the leaf made for one of its gates (`gate_leaves`, before any other leaf of the kit), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size, and the inside partner a kit names (`inside`), of the kit's own base, whose row wakes the wall when it changes and lists the same pieces, windows, halves, shares and variants as its outer kit, shown on the room face of a wall while the kit shows outside",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",
@@ -14917,15 +15136,16 @@
   },
   {
    "id": "house.side_concealed",
-   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, a room of a house model, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); so does the kit wall between a built room and a cave shell's room (side.rock_wall); so does a wall that is laid round a way WayObject draws where a face has its own kit cover in the kit's doorway (frame `kit_doorway`, HouseDoor.own_cover_in_doorway()). All of these are one piece: seen from the other face, the way is drawn on both sides although its name, exits, labels and paths stay silent until found. A wall none of these names, or one with no wall laid (HouseDoor.wall_laid()), keeps its cover. While the figure stands in a room whose secret face is in such a whole wall, nothing built from the other face stands in it (HouseDoor.unseen_from()); once a visit to the other face has shown the way, that room keeps seeing whole wall while every other place sees the way (HouseDoor.walled_for()), and the windows of a house on the other face stay on that wall for that room (FIX.1936, FIX.1930). Props keep clear of the door in every state (FIX.1284)",
+   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, a room of a house model, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); so does the kit wall between a built room and a cave shell's room (side.rock_wall); so does a wall that is laid round a way WayObject draws where a face has its own kit cover in the kit's doorway (frame `kit_doorway`, HouseDoor.own_cover_in_doorway()). All of these are one piece: seen from the other face, the way is drawn on both sides although its name, exits, labels and paths stay silent until found. A wall none of these names, or one with no wall laid (HouseDoor.wall_laid()), keeps its cover. While the figure stands in a room whose secret face is in such a whole wall, nothing built from the other face stands in it (HouseDoor.unseen_from()). Outside such a wall, a room whose secret face has a cover of its own (a course, a shell's side, a kit, ring or leaf cover, hung or not) has nothing of a showing face's work stand in it either (HouseDoor.hidden_from()), and the other room's exit mark and death post for that way do not show while the figure stands in it (HouseDoor.mark_unseen_from()); while the way is open and not yet learnt, a face that draws its own window and hangs no leaf has dropped that cover, so the other face's work stands in its doorway. A visit to the other face shows the way to every other place, and changes nothing for a room of either kind until the way is found (HouseDoor.walled_for()): the same wall, cover and kerb, and the windows of a house on the other face stay on that wall (FIX.1936, FIX.1930). The kerb stays unbroken before such a side. Props keep clear of the door in every state (FIX.1284)",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:side_concealed",
-   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.side_concealed() asks it for the street, HouseDoor.walled_up() for a wall that is really laid and that a house, a cave shell's kit wall or our own cover in the kit's doorway makes whole (HouseDoor.in_whole_wall()); HouseDoor.walled_for() names the rooms that still see whole wall after the other face showed it, HouseDoor.unseen_from() those from which the other face's work is hidden",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; HouseDoor.kept_from() asks it for the street (the room it looks from: not sighted, or walled for that room; BuildingIndex.approaches() gets it as a hook), HouseDoor.drawn_face() for the face a house's own frame and windows are built from, HouseDoor.walled_up() for a wall that is really laid and that a house, a cave shell's kit wall or our own cover in the kit's doorway makes whole (HouseDoor.in_whole_wall()); HouseDoor.hidden_from() names the rooms from which the way does not show, HouseDoor.walled_for() those of them a visit next door leaves as they were, HouseDoor.unseen_from() those in a whole wall, HouseDoor.work_unseen_from() the rooms the work of one face stays out of, HouseDoor.mark_unseen_from() the rooms the mark of one face stays out of",
    "readers": [
     "src/shared/map/map_catalogue.gd",
     "src/shared/map/way_records.gd",
     "src/runtime/rooms/house_door.gd",
     "src/runtime/rooms/way_object.gd",
+    "src/runtime/rooms/room_exits.gd",
     "src/runtime/rooms/room_windows.gd",
     "src/runtime/rooms/discovery_neighbours.gd",
     "src/runtime/rooms/room_attach.gd",
@@ -15498,7 +15718,7 @@
   },
   {
    "id": "land.owned_cells",
-   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible): through the detail mask where rooms cover a mask texel whole, and by the room's own rectangle through the land's cut list (WorldTerrain.floor_cuts(), set whenever the set of drawn held floors or the layout changes), since the land under a plate lies at its floor's height and a partly covered texel would keep it coplanar with the floor (FIX.1685); a room under a place's own model (`inside:<place>`) is held the same way where the place lays no ground of its own over it (ground_owners.land_waits(): a tree or tower that stands on the land), since its floor is hidden while the model stands; in a frame with land the same holds per frame: land_inputs.bin `held_rooms` names that frame's modelled rooms (`floor:<room>` with no shell standing over them) and InstanceSurround keeps the frame's land under such a room until its floor draws (InstanceSurround.left_to_land(), claimed_cut(), FrameLand.floors_of()), rebuilding when a floor's state changes, never by layout membership; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
+   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws; a room on a fixed floor of kind `aloft` is always the land's, FIX.1980) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible): through the detail mask where rooms cover a mask texel whole, and by the room's own rectangle through the land's cut list (WorldTerrain.floor_cuts(), set whenever the set of drawn held floors or the layout changes), since the land under a plate lies at its floor's height and a partly covered texel would keep it coplanar with the floor (FIX.1685); a room under a place's own model (`inside:<place>`) is held the same way where the place lays no ground of its own over it (ground_owners.land_waits(): a tree or tower that stands on the land), since its floor is hidden while the model stands; in a frame with land the same holds per frame: land_inputs.bin `held_rooms` names that frame's modelled rooms (`floor:<room>` with no shell standing over them) and InstanceSurround keeps the frame's land under such a room until its floor draws (InstanceSurround.left_to_land(), claimed_cut(), FrameLand.floors_of()), rebuilding when a floor's state changes, never by layout membership; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
    "stage": "3 bake step land_inputs",
    "owner": "bake/land_inputs/land_inputs.py:owned_image",
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin (version 3) with `plate_cuts` and `held_rooms` per frame (\"\" the world)",
@@ -16257,7 +16477,7 @@
   },
   {
    "id": "building.one_roof",
-   "sees": "which roofed rooms are one building under one lid: the rooms joined by their ways in one frame; inside an instance the rooms that touch instead, standing beside each other or over each other (no party wall inside an instance: The Entrance Hall of the Temple 5704 under Dark Hallway's choked end; a way to a room drawn apart joins no building), each storey of such a building one footprint (a second footprint on a storey is a building of its own, with its own lid); a building parted where its rooms are drawn at different heights (the world's smaller houses)",
+   "sees": "which roofed rooms are one building under one lid: the rooms joined by their ways in one frame; inside an instance the rooms that touch instead, standing beside each other or over each other (no party wall inside an instance: The Entrance Hall of the Temple 5704 under Dark Hallway's choked end; a way to a room drawn apart joins no building), each storey of such a building one footprint (a second footprint on a storey is a building of its own, with its own lid); a building parted where its rooms are drawn at different heights (the world's smaller houses); a room the cave shell draws (its record shell_room: the rock or the trunk's wood is over it) is none, unless a person calls it a building",
    "stage": "bake (layout: the buildings)",
    "owner": "tools/found_gd/rooms/map_buildings.gd:key_of",
    "record": "data/world/layout.var buildings.keys, buildings.clusters",
@@ -16270,7 +16490,8 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/lid_height_map_smoke.gd"
+    "tests/lid_height_map_smoke.gd",
+    "tests/test_edges_houses.py"
    ],
    "drawn_check": "tests/one_building_map_smoke.gd (on the laid map: roofed rooms beside each other inside an instance share one building key, and every room of such a building stands under its lid, BuildingIndex.on_level() cutting none off)",
    "ticket": "MAPEDIT.1427",
@@ -16408,6 +16629,77 @@
    "drawn_check": "tests/room_materials_smoke.gd beds_drawn (a made-up WATER room with gravel keeps its water and draws floor kind 10, a SHALLOW room with sand kind 8)",
    "ticket": "MAPEDIT.1197",
    "state": "settled"
+  },
+  {
+   "id": "water.bank",
+   "sees": "which dry rooms are a water's bank (the eight cells beside it, without the river's channel and the silent rooms), so that no floor takes one under that water",
+   "stage": "planes",
+   "owner": "bake/land/water_rules.py:bank_rooms",
+   "record": "",
+   "readers": [
+    "bake/land/fine_stage.py",
+    "bake/planes/room_planes.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_bank_kept.py",
+    "tests/test_water_rules.py"
+   ],
+   "drawn_check": "tests/test_bank_kept.py (solved floors on a made-up map)",
+   "ticket": "FIX.1842",
+   "state": "open"
+  },
+  {
+   "id": "water.mountain_banks",
+   "sees": "which rooms of water the mountain's field raises banks beside: every room of water that is no marsh's and is not named a lake or a pool",
+   "stage": "land",
+   "owner": "bake/land/fine_stage.py:banked_rivers",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_mountain_banks.py"
+   ],
+   "drawn_check": "tests/test_mountain_banks.py (bank_floor on a made-up map)",
+   "ticket": "FIX.1890",
+   "state": "open"
+  },
+  {
+   "id": "water.direction",
+   "sees": "which way the water runs between two rooms of water side by side: MMapper's FLOW and FALL exits, else the rooms' words, else the gap or the single line between them; none where two inferences meet or a loop would close, so nothing is moved there",
+   "stage": "planes",
+   "owner": "bake/land/water_course.py:water_course",
+   "record": "",
+   "readers": [
+    "bake/planes/room_planes.py:solve",
+    "bake/water/water_bake.py:plan"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_water_direction.py"
+   ],
+   "drawn_check": "tests/test_water_direction.py (solved floors on a made-up map)",
+   "ticket": "FIX.1895",
+   "state": "open"
+  },
+  {
+   "id": "water.over_low_spot",
+   "sees": "which water rooms stand over a stretch of water that does not run from them, so that no bank is raised to them (the water is wrong there, not the bank)",
+   "stage": "planes",
+   "owner": "bake/planes/room_planes.py:water_over_low_spots",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_bank_kept.py"
+   ],
+   "drawn_check": "tests/test_bank_kept.py (solved floors on a made-up map)",
+   "ticket": "FIX.1842",
+   "state": "open"
   },
   {
    "id": "water.channel",
@@ -18070,6 +18362,40 @@
    ],
    "drawn_check": "tests/tree_kit_switch_smoke.gd (on the shipped map, room 6321 started light: its kit trees are drawn with the light models' triangles; Trees set to full in the room, the full models'; set to light while away and back, the light models' again)",
    "ticket": "FIX.1201",
+   "state": "settled"
+  },
+  {
+   "id": "render.pipeline_cache_saved",
+   "sees": "when the engine writes the whole pipeline cache file: every 64 MB of growth while the world is held, never once it is shown, once after a held pass before the world shows, once at the quit when pipelines were asked for since the last confirmed save; a queued save is read from the worker pool's task numbers (PERF.225)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/pipeline_cache_seal.gd:PipelineCacheSeal",
+   "record": "user://vulkan/pipelines.*.cache",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "guards": [
+    "tests/warmup_default_smoke.gd",
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_warmup_smoke.gd (a quit after pipelines were made asks for one save, with none made for none)",
+   "ticket": "PERF.225",
+   "state": "settled"
+  },
+  {
+   "id": "render.shaders_proven",
+   "sees": "which kinds a start may leave to after the view as compiled here before: all of them where the stamp matches, else those whose shader text with includes and code settings the stamp names unchanged, on the same engine, device and view with the pipeline cache kept (PERF.226), and a cut-short start's sealed ones; a switched lighting group or another recipe number holds everything, and a shader compiled after the view on such a start leaves no stamp",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/shader_warmup.gd:_proven_by_stamp",
+   "record": "user://warm_up_stamp.json",
+   "readers": [
+    "src/runtime/render/shader_catalogue.gd"
+   ],
+   "guards": [
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_warmup_smoke.gd (an update that edited one shader holds for its kinds alone)",
+   "ticket": "PERF.226",
    "state": "settled"
   },
   {
@@ -20046,27 +20372,27 @@
    "drawn_check": "tests/ground_entry_smoke.gd",
    "ticket": "FIX.1727",
    "state": "settled"
-   },
-   {
-    "id": "props.web_seat",
-    "sees": "where a cobweb or cocoon hangs in a cave shell room: only where both upper ends of the drawn sheet reach the shell's own drawn wall or top triangles, seen from the room's walked floor; a room with no such face draws none",
-    "stage": "game runtime",
-    "owner": "src/runtime/rooms/cave_web_seats.gd:CaveWebSeats",
-    "record": "",
-    "readers": [
-      "src/runtime/rooms/map_props.gd",
-      "src/runtime/rooms/room_build.gd",
-      "src/runtime/world/room_ladder.gd",
-      "tools/lib/capture_looks.gd"
-    ],
-    "mirrors": [],
-    "forbid": [],
-    "guards": [
-      "tests/cobweb_holds_smoke.gd"
-    ],
-    "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
-    "ticket": "FIX.1708",
-    "state": "settled"
+  },
+  {
+   "id": "props.web_seat",
+   "sees": "where a cobweb or cocoon hangs in a cave shell room: only where both upper ends of the drawn sheet reach the shell's own drawn wall or top triangles, seen from the room's walked floor; a room with no such face draws none",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/cave_web_seats.gd:CaveWebSeats",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/world/room_ladder.gd",
+    "tools/lib/capture_looks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cobweb_holds_smoke.gd"
+   ],
+   "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
+   "ticket": "FIX.1708",
+   "state": "settled"
   },
   {
    "id": "props.held_cut",
@@ -20090,6 +20416,116 @@
    "state": "settled"
   },
   {
+   "id": "track.trail",
+   "sees": "active hunting trail, room track listings, followed rooms history, and end reason shown on the minimap, large map, 3D floor footprints, track pill, and track window",
+   "stage": "client",
+   "owner": "src/runtime/session/track_state.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/minimap.gd:draw_track_marks",
+    "src/runtime/world/track_marks.gd:refresh",
+    "src/runtime/hud/text_dialogs.gd:_sync_track_pill",
+    "src/runtime/hud/skill_intel_window.gd:_rebuild_tracks"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/track_state_smoke.gd"
+   ],
+   "drawn_check": "tests/track_state_smoke.gd (decodes all 5 MMapper.Char.Track kinds through ProtocolDecoder into TrackState, checks Minimap.track_marks_for active/followed/room/vertical marks, checks 3D TrackMarks solid/hollow/bloody/vertical spawns, checks TrackPill text and manual-only sends with PK suppression)",
+   "ticket": "FEAT.486",
+   "state": "settled"
+  },
+  {
+   "id": "cave.rock_door_face",
+   "sees": "on which room's side a door in cave rock stands and shows its face, by the leaf and the two rooms it parts",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:rock_face",
+   "record": "data/world/edges.json.gz#edges",
+   "readers": [
+    "src/runtime/rooms/way_object.gd:seated_leaf"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_sides.py",
+    "tests/rock_door_size_smoke.gd"
+   ],
+   "drawn_check": "tests/rock_door_size_smoke.gd (the leaf the game seats turns to the land's face whichever room hangs it, and its built face stays within the doorway's own measure)",
+   "ticket": "FIX.1924",
+   "state": "settled"
+  },
+  {
+   "id": "cave.brow",
+   "sees": "the rock over a bare mouth between two cave rooms: where it hangs and how low it comes",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/brows.py:cuts",
+   "record": "the cave shell's meshes",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_brows.py"
+   ],
+   "drawn_check": "tests/test_cave_brows.py (the built parts: the high room's wall goes on over every bare mouth, joined to the rock round it, and a person passes under it)",
+   "ticket": "FEAT.754",
+   "state": "settled"
+  },
+  {
+   "id": "cave.outer_hill",
+   "sees": "the hill over a cave that has open rooms beside it, and the rock face round its mouth (mouth_face())",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/mesh.py:hill",
+   "record": "the cave shell's meshes",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_hill.py"
+   ],
+   "drawn_check": "tests/test_cave_hill.py (the built parts: seen from an open room the rock closes over the hollow's roof and the mouth stays open)",
+   "ticket": "FIX.1924",
+   "state": "settled"
+  },
+  {
+   "id": "cave.hidden_way_rock",
+   "sees": "whether the rock of a passage opens round a hidden way up or down: only where the way could not stand in the passage's own hollow or its spot is fixed (ADR 0504)",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/ways.py:stands_open",
+   "record": "the seated way's `fits`, inside the cave shell step",
+   "readers": [
+    "bake/cave_shell/field.py:kept_seats",
+    "bake/cave_shell/field.py:approaches"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_way_widths.py"
+   ],
+   "drawn_check": "tests/test_cave_way_widths.py test_a_hidden_way_that_stands_in_the_passage_opens_no_rock_and_one_that_does_not_fit_does (the built roof, rim and rock are the same as with no way there, the floor only levelled under the way by at most a quarter of a unit)",
+   "ticket": "FEAT.776",
+   "state": "settled"
+  },
+  {
+   "id": "space.resized_room_keeps_sizes",
+   "sees": "what stands in a room whose place is stretched (a way, a house front, a prop) keeps its own size",
+   "stage": "6 game",
+   "owner": "src/runtime/world/local_space_root.gd:unstretch_by",
+   "record": "",
+   "readers": [
+    "src/runtime/world/house_fronts.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/way_room_size_smoke.gd",
+    "tests/exact_hand_smoke.gd"
+   ],
+   "drawn_check": "tests/way_room_size_smoke.gd (a way in a stretched room view, as drawn, fills its opening and keeps its spot)",
+   "ticket": "FIX.1925",
+   "state": "settled"
+  },
+  {
    "id": "props.hung_on_rock",
    "sees": "how far a torch, lamp, vine or shackles hung on a wall of a cave shell room stands from its planned seat: along its own facing, else the wall's normal, onto the drawn rock when the rock covers it or it floats off it, never into a way",
    "stage": "game runtime",
@@ -20107,6 +20543,26 @@
    ],
    "drawn_check": "tests/hung_rock_smoke.gd check_room() (every hung piece of the shell rooms against the drawn rock triangles: none covered, none floating, unless a way holds it)",
    "ticket": "FIX.1790",
+   "state": "settled"
+  },
+  {
+   "id": "way.leads_outdoors",
+   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/outdoor_ways.gd:leads_outdoors",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd:ways_outdoors",
+    "src/runtime/rooms/map_room_view.gd:dark_behind"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/outdoor_ways_smoke.gd",
+    "tests/outdoor_ways_rule_smoke.gd"
+   ],
+   "drawn_check": "tests/outdoor_ways_smoke.gd (a made-up map: the sky the room is lit with at an open way, a shut and an opened door, a deathtrap)",
+   "ticket": "FIX.1909",
    "state": "settled"
   },
   {

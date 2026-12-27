@@ -324,7 +324,7 @@ def install_window(C, state, whole):
     C.install(dict(state, **{k: whole[k] for k in WHOLE_MAP}))
 
 
-def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None):
+def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None, *, planes_only=False):
     """Everything vector: plates, corridors, cuts, areas, summits, rivers; indexed by tile. Fills the context. `caller` (surface, land_features,
     room_planes, paint_stage): names the call in its one clock line (FEAT.223 J0: the stage runs this four times); None (a tile's window): no line.
     `whole`: the WHOLE_MAP parts made of the whole map (whole_map_of()) for a window of it; None: made of `inputs`' own rooms."""
@@ -355,7 +355,8 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     C.bearings, C.open_side_letters, sides_of = open_sides_sets(C, rooms)
     C.open_water = C.bearings
     C.open_sides_of = sides_of
-    C.Tcell = t_cells(C, rooms)
+    if not planes_only:
+        C.Tcell = t_cells(C, rooms)
     timing["context"] = round(time.time() - t, 1)
     laps.lap("context")
     say("  surface: %d rooms, %d deathtraps, %d bridges; %d texels filled under the old blocks (%.1fs)" % (len(rooms), len(traps), len(bridges), n_unknown, timing["context"]))
@@ -424,32 +425,31 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
         keep.append(c)
     face_areas = [c["face"] for c in keep if c.get("face") is not None]
     face_areas += [door_area(C, C.rooms[c["room"]], c["side"], c["f_lo"]) for c in keep if c.get("face") is not None]
-    cuts = keep
-    t_part = time.time()
-    covered = cut_cover(cuts, plate_by_id)
-    timing["cuts: cut_cover"] = round(time.time() - t_part, 1)
-    laps.lap("cuts: cut_cover")
-    t_part = time.time()
-    joins = cut_joins(cuts, plate_by_id, C.index)
-    cuts = cuts + joins
-    timing["cuts: cut_joins"] = round(time.time() - t_part, 1)
-    laps.lap("cuts: cut_joins")
-    t_part = time.time()
-    lip_why = {}
-    lip_cuts_, C.lips = lip_cuts(C, inputs.get("ridges") or [], plate_by_id, lip_why, workers,
-                                  memo=lip_memo(pieces, reach))
-    cuts = cuts + lip_cuts_
-    say("  lips: %s" % lip_why_text(lip_why))
-    say("  cuts (M1): %d top points left past their high plate, %d joins where two cuts' ends meet" % (covered, len(joins)))
-    timing["cuts: lip_cuts"] = round(time.time() - t_part, 1)
-    laps.lap("cuts: lip_cuts")
-    timing["cuts"] = round(time.time() - t, 1)
-    laps.cpu["cuts"] = sum(laps.cpu[k] for k in ("cuts: side cuts", "cuts: cut_cover", "cuts: cut_joins", "cuts: lip_cuts"))
+    if not planes_only:
+        t_part = time.time()
+        covered = cut_cover(keep, plate_by_id)
+        timing["cuts: cut_cover"] = round(time.time() - t_part, 1)
+        laps.lap("cuts: cut_cover")
+        t_part = time.time()
+        joins = cut_joins(keep, plate_by_id, C.index)
+        timing["cuts: cut_joins"] = round(time.time() - t_part, 1)
+        laps.lap("cuts: cut_joins")
+        t_part = time.time()
+        lip_why = {}
+        lip_cuts_, C.lips = lip_cuts(C, inputs.get("ridges") or [], plate_by_id, lip_why, workers,
+                                      memo=lip_memo(pieces, reach))
+        say("  lips: %s" % lip_why_text(lip_why))
+        say("  cuts (M1): %d top points left past their high plate, %d joins where two cuts' ends meet" % (covered, len(joins)))
+        timing["cuts: lip_cuts"] = round(time.time() - t_part, 1)
+        laps.lap("cuts: lip_cuts")
+        timing["cuts"] = round(time.time() - t, 1)
+        laps.cpu["cuts"] = sum(laps.cpu[k] for k in ("cuts: side cuts", "cuts: cut_cover", "cuts: cut_joins", "cuts: lip_cuts"))
     C.plates = [plate_by_id[i] for i in ids] + [plate_by_id[i] for i in sorted(bridges, key=int)] + [plate_by_id[i] for i in sorted(C.beds, key=int)]
     C.plate_index = {p["id"]: k for k, p in enumerate(C.plates)}
     C.corridors = [r for r in recs if not r.get("touching")]
     C.corridor_records = recs
-    C.cuts = cuts
+    if not planes_only:
+        C.cuts = keep + joins + lip_cuts_
     C.areas = g_areas + w_areas + ridge_areas(inputs.get("ridges") or [], plate_by_id) + water_areas(rooms, plate_by_id) + face_areas
     C.summits = summit_features(inputs.get("summits") or [])
     C.reports = {"gorges": g_report, "open_water": w_report,
@@ -461,21 +461,20 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
                                                          " face" if c.get("face") is not None else "") for c in keep if c.get("why") == "portal")}}
     t = time.time()
     reg = collections.defaultdict(tile_lists)
-    active = set()
 
     def put(kind, k, bbox):
         a, b, c, d = tiles_of(bbox, ctx.OVERLAP)
         for ty in range(c, d + 1):
             for tx in range(a, b + 1):
                 reg[(ty, tx)][kind].append(k)
-                active.add((ty, tx))
     for k, p in enumerate(C.plates):
         r = p["reach"] / UNIT + 2
         put("plates", k, (p["ci"] - r, p["cj"] - r, p["ci"] + r, p["cj"] + r))
     for k, rec in enumerate(C.corridors):
         put("corridors", k, rec["bbox"])
-    for k, c in enumerate(C.cuts):
-        put("cuts", k, c["bbox"])
+    if not planes_only:
+        for k, c in enumerate(C.cuts):
+            put("cuts", k, c["bbox"])
     for k, a in enumerate(C.areas):
         put("areas", k, a["bbox"])
     for k, s in enumerate(C.summits):
@@ -483,17 +482,18 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     for k, (i0, i1, j0, j1) in enumerate(C.covers):
         put("covers", k, (i0, j0, i1, j1))
     C.reg = reg
-    C.active = sorted(t for t in active if 0 <= t[0] * ctx.CORE < C.rows and 0 <= t[1] * ctx.CORE < C.columns)
-    timing["tile_index"] = round(time.time() - t, 1)
-    laps.lap("tile_index")
-    C.timing = timing
-    C.cpu = laps.cpu
-    if caller:
-        shown = {k: v for k, v in timing.items() if k != "cuts"}
-        log(durations_line("build_constraints (%s)" % caller, shown, round(time.time() - began, 1), laps.cpu, sum(v for k, v in laps.cpu.items() if k != "cuts")))
-    say("  surface: %d plates, %d corridors (%d bent, %d steep walks), %d cuts, %d areas, %d summits; %d tiles to solve" % (
-        len(C.plates), len(recs), sum(1 for r in recs if r.get("bend")), sum(1 for r in recs if r.get("steep")), len(C.cuts), len(C.areas),
-        len(C.summits), len(C.active)))
+    if not planes_only:
+        C.active = sorted(t for t in reg if 0 <= t[0] * ctx.CORE < C.rows and 0 <= t[1] * ctx.CORE < C.columns)
+        timing["tile_index"] = round(time.time() - t, 1)
+        laps.lap("tile_index")
+        C.timing = timing
+        C.cpu = laps.cpu
+        if caller:
+            shown = {k: v for k, v in timing.items() if k != "cuts"}
+            log(durations_line("build_constraints (%s)" % caller, shown, round(time.time() - began, 1), laps.cpu, sum(v for k, v in laps.cpu.items() if k != "cuts")))
+        say("  surface: %d plates, %d corridors (%d bent, %d steep walks), %d cuts, %d areas, %d summits; %d tiles to solve" % (
+            len(C.plates), len(recs), sum(1 for r in recs if r.get("bend")), sum(1 for r in recs if r.get("steep")), len(C.cuts), len(C.areas),
+            len(C.summits), len(C.active)))
     C.pairs = pairs
     return C
 

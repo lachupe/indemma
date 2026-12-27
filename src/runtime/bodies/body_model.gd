@@ -44,19 +44,18 @@ static func build_model(view: EntityView, path: String, height: float) -> bool:
 		var scene: PackedScene = load_scene(path)
 		if scene == null:
 			return false
-		body = scene.instantiate() as Node3D
+		body = RetargetedBody.instantiate_body(scene)
 		if body == null:
 			return false
 		if RetargetedBody.wants_library(body) and ResourceLoader.exists(path):
-			body.free()
 			var rig := RetargetedBody.new()
 			view.add_child(rig)
 			if rig.build(path):
+				body.free()
 				body = rig
 				view.skeleton = rig.target_skeleton
 			else:
 				rig.queue_free()
-				body = scene.instantiate() as Node3D
 				view.add_child(body)
 		else:
 			view.add_child(body)
@@ -93,7 +92,7 @@ static func build_model(view: EntityView, path: String, height: float) -> bool:
 				"look", "bind", "push"]:
 			var clip: String = str(view.clips.get(pose, ""))
 			if not clip.is_empty() and not "laytoidle" in clip.to_lower():
-				view.animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+				RetargetedBody.set_clip_loop(view.animator, clip, true)
 		view.actions.play("idle")
 	add_life(view)
 	view.stylised = true
@@ -109,11 +108,9 @@ static func texture_variant(path: String, preview: bool = false) -> String:
 ## (RetargetedBody.release_rests()) -- and the figure is left without a body, as before its first. What the
 ## figure's own tweens were doing to the body stops. A body the pool does not keep is freed.
 static func surrender(view: EntityView) -> void:
+	view.moves.forget_body()
 	if view.rigs == null or view.model == null or not is_instance_valid(view.model) or view.model.get_parent() != view:
 		return
-	# The two that write to the body itself (a glance's turn, the saddle's hold letting go); the others move the
-	# figure's own numbers, which place whatever body it has.
-	view.moves.forget_body()
 	view.saddle.forget_body()
 	# What lies on the body's meshes is the figure's: the spirit's material and the overlay come off.
 	view.marks.set_spirit(false)
@@ -312,7 +309,7 @@ static func override_clips(view: EntityView, overrides: Dictionary) -> void:
 		else:
 			view.clips[name] = clip
 			if name != "die" and not name in ["sleep", "bashed", "down"]:
-				view.animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+				RetargetedBody.set_clip_loop(view.animator, clip, true)
 			if name == "die":
 				view.action_clips["die"] = clip
 	view.actions.resume()

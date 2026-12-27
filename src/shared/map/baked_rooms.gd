@@ -9,7 +9,6 @@ const OPEN: String = "open"
 const ROOFED: String = "roofed"
 const UNDERGROUND: String = "underground"
 const WHOLE: String = "whole"
-const GONE: String = "gone"
 const VESSEL: String = "vessel"
 const TIMBER: String = "timber"
 const ROUGH: String = "rough"
@@ -103,9 +102,6 @@ static func roof_state(catalogue: MapCatalogue, id: String) -> String:
 	if held == null or not held.baked(catalogue) or not held.rows.knows(TABLE, "roof_state"):
 		return ""
 	return word(catalogue, id, "roof_state")
-
-static func roofless(catalogue: MapCatalogue, id: String) -> bool:
-	return roof_state(catalogue, id) == GONE
 
 static func deathtrap(catalogue: MapCatalogue, id: String) -> bool:
 	return flag(catalogue, id, "deathtrap")

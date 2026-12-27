@@ -135,9 +135,16 @@ static func standard(albedo: Color, roughness: float = 1.0, flags: int = 0, meta
 	keep(made)
 	return made
 
+static func _texture_key(texture: Texture2D) -> String:
+	if texture == null:
+		return "-"
+	if texture.resource_path.is_empty():
+		return str(texture.get_instance_id())
+	return texture.resource_path
+
 static func textured(name: String, albedo: Texture2D, normal: Texture2D = null) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
-	var key: String = "textured|%s|%s" % [albedo.resource_path, normal.resource_path if normal != null else "-"]
+	var key: String = "textured|%s|%s" % [_texture_key(albedo), _texture_key(normal)]
 	var found: StandardMaterial3D = _cache.get(key) as StandardMaterial3D
 	if found != null:
 		return found
@@ -174,6 +181,19 @@ static func texture_layers(path: String) -> TextureLayered:
 		return null
 	found = read as TextureLayered
 	_cache[key] = found
+	return found
+
+static func texture(path: String) -> Texture2D:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var key: String = TEXTURE + path
+	var found: Texture2D = _cache.get(key) as Texture2D
+	if found != null:
+		return found
+	if not ResourceLoader.exists(path):
+		return null
+	found = _read(path) as Texture2D
+	if found != null:
+		_cache[key] = found
 	return found
 
 static func _read(path: String) -> Resource:
@@ -315,7 +335,7 @@ static func scale_kept(plain: StandardMaterial3D) -> StandardMaterial3D:
 
 static func reskinned(plain: StandardMaterial3D, skin: Texture2D, lit: float) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
-	var id: String = "%d|%d" % [plain.get_instance_id(), skin.get_instance_id()]
+	var id: String = "%d|%d|%s" % [plain.get_instance_id(), skin.get_instance_id(), var_to_bytes(lit).hex_encode()]
 	if _cache.get(RESKINNED_OF + id) == plain:
 		return _cache[RESKINNED + id] as StandardMaterial3D
 	var made := plain.duplicate() as StandardMaterial3D

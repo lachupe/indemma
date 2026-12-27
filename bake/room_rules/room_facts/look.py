@@ -64,15 +64,35 @@ def cave(terrain):
     return terrain in ("TUNNEL", "CAVERN")
 
 
-def hollow(terrain, sky, up_a_tree):
-    return cave(terrain) and (up_a_tree or sky != "roofed")
+def said_a_building(patch):
+    return bool(patch.get("building", False))
+
+
+def hollow(terrain, sky, up_a_tree, building):
+    return cave(terrain) and not building and (up_a_tree or sky != "roofed")
+
+
+def said_built_water(catalogue, overlay, rid):
+    entry = overlay.data["rooms"].get(rid)
+    if isinstance(entry, dict) and str(entry.get("masonry", "")) == "worked":
+        return True
+    return bool(words.rx("cave_rule.BUILT_WATER").search(catalogue.name(rid) + ". " + catalogue.field(rid, "description", "").replace("\n", " ")))
+
+
+def water_hollow(catalogue, overlay, sky, rid):
+    terrain = catalogue.field(rid, "terrain", "FIELD")
+    if terrain not in WATER_AND_UNDER:
+        return False
+    return sky.look_sky(rid) == sky_mod.UNDERGROUND and not said_built_water(catalogue, overlay, rid)
 
 
 def hollow_room(w, rid):
     terrain = w.catalogue.field(rid, "terrain", "FIELD")
+    if terrain in WATER_AND_UNDER:
+        return water_hollow(w.catalogue, w.overlay, w.sky, rid)
     if not cave(terrain) or cellar_house(w.catalogue, w.overlay, w.sky, rid):
         return False
-    return hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid))
+    return hollow(terrain, w.sky.look_sky(rid), w.up_a_tree(rid), said_a_building(w.resolve(rid)))
 
 
 def said_a_cave(catalogue, overlay, rid):
@@ -113,13 +133,13 @@ def cellar_house(catalogue, overlay, sky, rid):
     return above
 
 
-def default_family(terrain, sky, up_a_tree):
-    return "natural" if hollow(terrain, sky, up_a_tree) else "worked"
+def default_family(terrain, sky, up_a_tree, building):
+    return "natural" if hollow(terrain, sky, up_a_tree, building) else "worked"
 
 
 def family_of(patch, terrain, up_a_tree):
     sky = str(patch.get("look_sky", patch.get("sky", "")))
-    return str(patch.get("masonry", default_family(terrain, sky, up_a_tree)))
+    return str(patch.get("masonry", default_family(terrain, sky, up_a_tree, said_a_building(patch))))
 
 
 def kit_base(kit):
@@ -134,9 +154,17 @@ INDOOR_LOOKS = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
 INDOOR_KIT = "mannish"
 
 
-def built_of(culture, roofed, stated=""):
+ORC_LOOK = "timber"
+ORC_ROCK_KIT = "orcish_hewn"
+
+
+def built_of(culture, roofed, stated="", under=False, stone=False):
     if stated == "dungeon":
         return ["", ""]
+    if culture == "orcish" and not stone:
+        if under:
+            return [under_roof(ORC_ROCK_KIT) if roofed else ORC_ROCK_KIT, ""]
+        return ["", ORC_LOOK]
     if culture in INDOOR_LOOKS:
         return ["", INDOOR_LOOKS[culture]]
     return [under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]
@@ -487,6 +515,8 @@ def resolve(catalogue, overlay, people, floors, sky, rid):
                              in_rock(terrain, bool(complex_) or region_states, name))
     if house and found.get("wears") != COMPLEX:
         masonry = {"masonry": "worked", "hewn": False, "cut_kit": "", "stated": "worked"}
+    if not stated and water_hollow(catalogue, overlay, sky, rid):
+        masonry = {"masonry": "natural", "hewn": False, "cut_kit": "", "stated": "natural"}
     if not masonry["masonry"]:
         result.pop("masonry", None)
     else:

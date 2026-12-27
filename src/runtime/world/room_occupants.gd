@@ -424,6 +424,11 @@ func mark_all() -> void:
 	for id: int in views:
 		mark_one(id)
 
+var _awaits_floor: bool = false
+
+func await_floor() -> void:
+	_awaits_floor = true
+
 ## The middle of the ring the room's characters stand in. By default the room centre, which is
 ## also where the player's own figure stands; a room's layout may move either.
 func set_anchor(centre: Vector3) -> void:
@@ -456,6 +461,7 @@ var crowd_shown: float = 1.0
 var crowd_level: int = 0
 var crowd_most: int = 0
 var spots_level: int = -1
+var crowd_wide: bool = false
 var crowd_strict: bool = true
 
 class Places extends RefCounted:
@@ -469,6 +475,7 @@ class Places extends RefCounted:
 	var level: int
 	var size: float
 	var eased: bool = false
+	var wide: bool = false
 
 func kept_places() -> Places:
 	var kept := Places.new()
@@ -480,6 +487,7 @@ func kept_places() -> Places:
 	kept.party = _party_at.duplicate()
 	kept.party_roles = _party_as.duplicate()
 	kept.level = crowd_level
+	kept.wide = crowd_wide
 	kept.size = crowd_scale
 	return kept
 
@@ -573,7 +581,7 @@ func set_spots(roles: Dictionary, group: Vector3, by_hand: bool = group_anchored
 	# Where everyone is to stand by the spots given before, read before they are replaced: read after, a keeper's
 	# old place was its new spot already, it was not walked there, and it stayed where the other view had it --
 	# where the eyes do not look (TODO FIX.37: the ranger of Fornost's Ranger's Guild, left at the west wall).
-	var walking: bool = Time.get_ticks_msec() < _walk_until
+	var walking: bool = Time.get_ticks_msec() < _walk_until and not _awaits_floor
 	var before: Dictionary = {}
 	if walking:
 		for id: int in views:
@@ -600,6 +608,7 @@ func set_spots(roles: Dictionary, group: Vector3, by_hand: bool = group_anchored
 ## Everyone is laid out afresh and put in their place at once.
 func set_viewer(point: Vector3, facing: Vector3, in_front: bool, floor_rect: Rect2,
 		taken: Array[Vector3] = [], camera_look: Vector3 = Vector3.ZERO, from_eyes: bool = false, turn: float = 0.0) -> void:
+	_awaits_floor = false
 	viewer = point
 	viewer_facing = flat_or(facing, Vector3(0.0, 0.0, -1.0))
 	look = flat_or(camera_look, viewer_facing)
@@ -657,7 +666,7 @@ func fight_points() -> Dictionary[int, Vector3]:
 	return _fight_point
 
 func forget_places() -> void:
-	RoomOccupantsCrowd.take_level(self, 0)
+	RoomOccupantsCrowd.take_level(self, 0, false)
 	crowd_most = 0
 	_spot_of.clear()
 	clear_fight()
@@ -852,7 +861,7 @@ func settle_player(own: EntityView) -> void:
 		standing.rest_on(height)
 
 func relayout(animate: bool, except: int = -1) -> void:
-	if chars == null:
+	if chars == null or _awaits_floor:
 		return
 	RoomOccupantsParty.take_party(self)
 	var by_kind: Dictionary = {}
@@ -1592,7 +1601,7 @@ func is_self(mob: Dictionary) -> bool:
 
 func place(id: int) -> void:
 	var view: EntityView = views.get(id)
-	if view == null or _dead.has(id):
+	if view == null or _dead.has(id) or _awaits_floor:
 		return
 	# A rider is put wherever its mount is; the player's own mount wherever the player is.
 	if view.saddle.mount != null or view == own_mount_view():

@@ -181,17 +181,15 @@ def palisaded(w, settlement):
         return False
     c = w.catalogue
     palisade = words.rx("map_presentation.PALISADE_WORDS")
-    open_rooms = orcish = named = 0
+    open_rooms = named = 0
     for room in members:
         if room not in c.rooms:
             continue
         if c.field(room, "terrain") not in ("INDOORS", "TUNNEL", "CAVERN"):
             open_rooms += 1
-        if w.people.read_culture(room) == "orcish":
-            orcish += 1
         if palisade.search(p.text(w, room)):
             named += 1
-    if open_rooms < 2 or orcish * 2 > len(members):
+    if open_rooms < 2:
         return False
     if named >= 2:
         return True

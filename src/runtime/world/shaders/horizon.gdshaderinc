@@ -16,9 +16,6 @@ void vertex() {
 	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	VERTEX.y += world_lift(world_point);
 }
-#ifdef WEDGE_CLIP
-#include "res://src/runtime/world/shaders/wedge_clip.gdshaderinc"
-#endif
 void fragment() {
 #ifdef WEDGE_CLIP
 	if (outside_wedge(WEDGE_POINT)) {

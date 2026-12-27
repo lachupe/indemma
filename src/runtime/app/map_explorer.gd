@@ -58,6 +58,7 @@ var worker: Thread
 var loading: bool = false
 var startup := StartupMonitor.new(RendererChoice.summary)
 var loading_panel := LoadingPanel.new()
+var closing_panel := ClosingPanel.new()
 var readers := SessionReaders.build(ReactionRules.shipped())
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
 var render_scale := RenderScale.new()
@@ -283,8 +284,8 @@ func _ready() -> void:
 	ui.context_providers = context_providers
 	ui.flag_sources = flag_sources
 	ui.console = console
-	ui.status.told.connect(console.write_status)
-	ui.status.told.connect(hud.show_status)
+	ui.status.told.connect(func(words: String, colour: String) -> void: console.write_status(words, colour, ui.status.text_bold))
+	ui.status.told.connect(func(words: String, colour: String) -> void: hud.show_status(words, colour, ui.status.text_bold))
 	ui.host_discovery_enabled = discovery.discovery_enabled
 	ui.host_trade_windows = func() -> Object: return trade_windows
 	ui._add_feature = add_feature
@@ -369,7 +370,7 @@ func _ready() -> void:
 	occupants.database = mob_db
 	mob_db.changed.connect(func(_key: String) -> void:
 		occupants.mark_all()
-		refresh_present())
+		contexts.ui.refresh_present())
 	occupants.rigs.spread = true
 	occupants.zones.open(occupants, persist_settings, func() -> String: return body_view.body_room, func() -> MapCatalogue: return catalogue, func() -> MapWindow: return window)
 	add_child(objects_view)
@@ -679,7 +680,7 @@ func update_room_details(away_first: bool = false) -> void:
 	hud.info.show_place_art(_art_for_room(body_view.current))
 	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
 	main_menu.exit_entries = entries
-	refresh_present()
+	contexts.ui.refresh_present()
 
 func mume_room() -> Dictionary:
 	if body_view.body_placed() or body_view.peeking or not game_away.is_empty():
@@ -715,7 +716,7 @@ func show_mume_room(told: Dictionary) -> void:
 	hud.info.show_flags(kinds)
 	hud.info.show_exits(exits)
 	main_menu.exit_entries = []
-	refresh_present()
+	contexts.ui.refresh_present()
 
 func show_card(title: String, line: String) -> void:
 	hud.info.show_room(title, "", "", "")
@@ -774,10 +775,11 @@ func refresh_present() -> void:
 		return
 	var people: Array[Dictionary] = []
 	var opponent: int = combat.targets.opponent_id()
+	var targets := room_chars.exact_targets()
 	for id: int in room_chars.order:
 		var mob: Dictionary = room_chars.occupants.get(id, {})
 		if not mob.is_empty() and not occupants.is_self(mob):
-			var entry: Dictionary = InfoBar.person_entry(room_chars, id, combat.friends, group, opponent, keeper_role(id, mob))
+			var entry: Dictionary = InfoBar.person_entry(room_chars, id, targets[id], combat.friends, group, opponent, keeper_role(id, mob))
 			entry["unexamined"] = occupants.unexamined(mob)
 			people.append(entry)
 	var objects: Array[Dictionary] = []
@@ -897,6 +899,8 @@ func process_frame_work(delta: float) -> void:
 		horizon_view.set_enabled(first_person)
 		horizon_view.update_light(lighting)
 		weather_view.follow(actor.global_position if actor.visible else focus)
+		var open_sides: PackedInt32Array = lighting.open_sides()
+		weather_view.fall_beyond(Transform3D.IDENTITY if open_sides.is_empty() else window.placement(lighting.room), open_sides, lighting.covered)
 		FrameBudget.end(&"explorer.sight")
 
 var _quitting: bool = false
@@ -948,6 +952,8 @@ func setup_ui() -> void:
 	hud.attach(console, [])
 	hud.bind_console(func() -> bool: return link.is_open())
 	hud.add_overlay(loading_panel)
+	closing_panel.region = hud.dialog_region
+	hud.add_overlay(closing_panel)
 	loading_panel.bind(startup)
 	hud.windows_resized.connect(remember_settings)
 	hud.view_kept.connect(remember_settings)
@@ -983,13 +989,13 @@ func setup_ui() -> void:
 	add_child(client_port)
 	add_child(game_hands)
 	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
-	session_controller.friends.changed.connect(refresh_present)
+	session_controller.friends.changed.connect(contexts.ui.refresh_present)
 	session_controller.friends.changed.connect(func() -> void:
 		hud.palette.set_side(session_controller.friends.side))
 	hud.palette.set_side(session_controller.friends.side)
-	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
-	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
-	group.group_reset.connect(refresh_present)
+	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
+	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
+	group.group_reset.connect(contexts.ui.refresh_present)
 	camera_controller.look.looking_changed.connect(hud.crosshair.set_active)
 	main_menu.build_menu()
 	props_report.title = "Props in this room"
@@ -1006,6 +1012,17 @@ func setup_ui() -> void:
 	map_picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	map_picker.dir_selected.connect(func(path: String) -> void: startup_watch.begin_load(path, overlay_path))
 
+func _end_without_the_free() -> void:
+	if watchdog != null:
+		watchdog.hold(&"quit", "the quit", Watchdog.QUIT_MOST_S)
+	await closing_panel.drawn(ClosingPanel.SHADERS)
+	QuitClock.mark("the closing line is on screen")
+	while startup_watch.warmup.keeps_compiled():
+		await get_tree().process_frame
+	QuitClock.mark("the shader warm-up's pipelines are kept")
+	await closing_panel.drawn(ClosingPanel.ENDING)
+	QuitExit.leave(get_tree(), watchdog.finish if watchdog != null else Callable())
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not _quitting:
 		QuitClock.start()
@@ -1014,19 +1031,19 @@ func _notification(what: int) -> void:
 		QuitClock.mark_freed(get_tree().root, "the tree is freed")
 		QuitClock.mark("quit asked (the close handlers have run)")
 		_quitting = true
+		if DisplayServer.get_name() != "headless":
+			get_viewport().disable_3d = true
 		if QuitExit.plan():
 			QuitClock.mark("the quit ends without the free (--verbose or INDEMMA_FREE_AT_EXIT=1 frees everything)")
-		if DisplayServer.get_name() != "headless":
-			get_window().mode = Window.MODE_MINIMIZED
-			DisplayServer.force_process_and_drop_events()
-			QuitClock.mark("the window is minimized (the rest goes on out of sight)")
+			_end_without_the_free()
+			return
+		await closing_panel.drawn(ClosingPanel.MODELS)
+		QuitClock.mark("the closing line is on screen")
 		KitLoad.close()
 		while KitLoad.reading():
 			await get_tree().process_frame
 		QuitClock.mark("the model reader stopped")
-		while QuitExit.planned() and startup_watch.warmup.keeps_compiled():
-			await get_tree().process_frame
-		QuitClock.mark("the shader warm-up's pipelines are kept")
+		await closing_panel.drawn(ClosingPanel.ENDING)
 		get_tree().quit()
 	elif what == NOTIFICATION_PREDELETE:
 		QuitClock.mark("the playground is freed (its nodes go next)")

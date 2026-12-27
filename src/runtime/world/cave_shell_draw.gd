@@ -176,6 +176,14 @@ func bed_of(colour: String) -> Material:
 		_materials[key] = RockMass.shell_rock(colour_of(colour) * BED_SHARE, stone_layers())
 	return _materials[key]
 
+func end_dark_of(colour: String) -> Material:
+	var key: String = colour + " end"
+	if not _materials.has(key):
+		var end: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
+		CaveLight.lose_face(end)
+		_materials[key] = end
+	return _materials[key]
+
 func material_for(batch: int, colour: String) -> Material:
 	match batch:
 		CaveShellMeshes.FLOOR:
@@ -186,6 +194,8 @@ func material_for(batch: int, colour: String) -> Material:
 			return dark_material()
 		CaveShellMeshes.BED:
 			return bed_of(colour)
+		CaveShellMeshes.END, CaveShellMeshes.END_HIGH:
+			return end_dark_of(colour)
 	return material_of(colour)
 
 func forget(frame: String) -> void:
@@ -207,8 +217,10 @@ func show_inside(node: Node3D) -> void:
 	if layer != null:
 		layer.visible = _inside
 
-func cut_holes(views: Dictionary, here: Vector3) -> void:
-	var seen: Array = [views.size(), _shown, _materials.size()]
+func cut_holes(views: Dictionary, here: Vector3, map: MapCatalogue, views_serial: int) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	var asked: Array = [map.get_instance_id(), policy.enabled, policy.map_revision] if policy != null else []
+	var seen: Array = [views_serial, views.size(), _shown, _materials.size(), asked]
 	if seen == _holes_for:
 		return
 	_holes_for = seen.duplicate(true)
@@ -217,7 +229,7 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 		var view: MapRoomView = views[key] as MapRoomView
 		if view == null or not view.is_inside_tree() or file == null or not file.owns(view.id) or not view.anchors.has("exit:down"):
 			continue
-		if view.room_build != null and DiscoveryPolicy.of(view.room_build.catalogue).way_unknown(view.room_build.catalogue, view.id, "down"):
+		if policy == null or not map.room_table.has(view.id) or policy.way_unknown(map, view.id, "down"):
 			continue
 		var anchor: Dictionary = view.anchors["exit:down"]
 		if not WayShape.has_down_opening(anchor):

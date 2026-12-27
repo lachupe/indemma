@@ -17,7 +17,7 @@ signal config_imported(files: PackedStringArray)
 #
 # The built-ins, by group (spec, "Built-in commands"): Things #target #assist #rescue #select #card #take #examine; Moving #walk #ghost #goto; Camera #view #turn
 # Windows #window #dismiss #leave #back #menu; Text
-# #print #show #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
+# #print #notice #banner #status #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
 # Slots #slot #unslot; Project #createticket; Developer #dev #collect #scouting #socials.
 
 ## The explorer's ports (Contexts, ARCH.17): the HUD, the console, the figures, the body's eyes and the viewport.
@@ -60,6 +60,7 @@ var _target_synced: bool = false
 ## The label of the alias button being edited in the Prompted field, "" when one is added.
 var _editing_button: String = ""
 var _stamps: Dictionary[String, String] = {}
+var _released: bool = false
 var _reload_waits: bool = false
 var _reload_says: bool = false
 var _mirrored: bool = false
@@ -222,8 +223,13 @@ func _init(explorer_ports: Contexts) -> void:
 	add("unquick", QuickButtons.UNQUICK_HELP, unquick, "Slots", "Remove a quick button")
 	add("calls", "#calls: the group's six calls (flee, rescue, disengage, wait, ride, go) in a list over the fight bar; again closes it",
 		func(_a: String, _c: Dictionary) -> void: toggle_calls(), "Group", "Calls")
-	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
-		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
+	engine.handlers["print"] = print_line
+	add("notice", "#notice [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT beside the player frame (default 4s; -for 0 stays until #notice -clear)", notice_line, "Text", "Notice")
+	add("banner", "#banner [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT over the fight band (default 4s; -for 0 stays until #banner -clear)", banner_line, "Text", "Banner")
+	add("status", "#status [-clear] [COLOUR] [bold] [TEXT]: show TEXT on the status line (-clear empties it)", status_line, "Text", "Status")
+	add("tells", "#tells [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT in the floating tells area (default 12s; -for 0 stays until #tells -clear or pushed out by 5 newer lines)", tells_line, "Text", "Tells")
+	add("fight", "#fight [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT on the smaller line over the fight band (default 4s; -for 0 stays until #fight -clear)", fight_line, "Text", "Fight")
+	add("gauge", "#gauge [-for SECONDS] [-clear] [COLOUR] [bold] [NAME=VALUE]: set a lasting gauge in the lower right (NAME= removes it; -clear empties all; bare #gauge lists them)", gauge_line, "Text", "Gauge")
 	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
 		var reply: AudioCommand.Reply = audio.run(args)
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
@@ -317,20 +323,74 @@ func quick_reply(reply: QuickButtons.Reply) -> void:
 	if not reply.text.is_empty():
 		engine.said.emit(reply.text, reply.bad)
 
-## Where #show puts its line (FEAT.368), made with the HUD's places once they are there.
 var zones := OutputZones.new()
 
-## #show ZONE [TEXT]: TEXT in a zone of the HUD; in an action with no TEXT the line it matched ($0). Shows only.
-func show(args: String, context: Dictionary) -> void:
+func bind_zones() -> void:
 	zones.console = ports.ui.console
 	if ports.ui.hud != null:
-		zones.notice = func(text: String) -> void: ports.ui.hud.highlight_notice.add(text)
-		zones.banner = func(text: String) -> void: ports.ui.hud.group_calls().show_banner(text)
-	zones.status = func(text: String) -> void:
-		ports.ui.status.say(text)
-	var why: String = zones.run(args, context)
+		zones.notice = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			ports.ui.hud.highlight_notice.add(text, colour, duration, bold)
+		zones.notice_clear = func() -> void: ports.ui.hud.highlight_notice.clear()
+		zones.banner = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			ports.ui.hud.group_calls().show_banner(text, colour, duration, bold)
+		zones.banner_clear = func() -> void: ports.ui.hud.group_calls().clear_banner()
+		zones.tells = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			var tint: Color = HudStyle.told(colour, HudStyle.CLEAR) if not colour.is_empty() else HudStyle.CLEAR
+			ports.ui.hud.messages.add(text, tint, duration, bold)
+		zones.tells_clear = func() -> void: ports.ui.hud.messages.clear()
+		zones.fight = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			ports.ui.hud.group_calls().show_line(text, colour, duration, bold)
+		zones.fight_clear = func() -> void: ports.ui.hud.group_calls().clear_line()
+		zones.gauge_set = func(label: String, value: String, colour: String, duration: float, bold: bool) -> String:
+			return ports.ui.hud.gauges.set_gauge(label, value, colour, duration, bold)
+		zones.gauge_remove = func(label: String) -> void: ports.ui.hud.gauges.remove(label)
+		zones.gauge_clear = func() -> void: ports.ui.hud.gauges.clear()
+		zones.gauge_list = func() -> String: return ports.ui.hud.gauges.listing()
+	zones.status = func(text: String, colour: String, bold: bool) -> void:
+		ports.ui.status.say(text, colour, bold)
+	zones.status_clear = func() -> void: ports.ui.status.clear()
+
+func print_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_print(args, context)
 	if not why.is_empty():
-		engine.said.emit("#show: " + why + ".", true)
+		engine.said.emit("#print: " + why + ".", true)
+
+func notice_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_notice(args, context)
+	if not why.is_empty():
+		engine.said.emit("#notice: " + why + ".", true)
+
+func banner_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_banner(args, context)
+	if not why.is_empty():
+		engine.said.emit("#banner: " + why + ".", true)
+
+func status_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_status(args, context)
+	if not why.is_empty():
+		engine.said.emit("#status: " + why + ".", true)
+
+func tells_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_tells(args, context)
+	if not why.is_empty():
+		engine.said.emit("#tells: " + why + ".", true)
+
+func fight_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_fight(args, context)
+	if not why.is_empty():
+		engine.said.emit("#fight: " + why + ".", true)
+
+func gauge_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_gauge(args, context, func(text: String) -> void: engine.said.emit(text, false))
+	if not why.is_empty():
+		engine.said.emit("#gauge: " + why + ".", true)
 
 ## A Prompted field's Enter: its Command with the text as $0, $1 ... A definition (a Client command that keeps its
 ## arguments as written, `#prompt alias: #alias $0`, the alias row's `#button $0`) takes the text as it was typed:
@@ -508,6 +568,9 @@ func setup() -> void:
 ## holds the runner it was made in, so runner -> engine -> lambda -> runner is a cycle that reference counting never
 ## frees: the runner, its engine and profiles were alive at exit (console_lines_smoke's leak count).
 func release() -> void:
+	_released = true
+	if engine.tree.settled.is_connected(reload_settled):
+		engine.tree.settled.disconnect(reload_settled)
 	engine.handlers.clear()
 	places.release()
 	engine.help.clear()
@@ -600,8 +663,8 @@ func join_known() -> void:
 	var account: Contexts.AccountScreenScript = ports.ui.account_screen()
 	if account != null:
 		DialogStack.join(account, func() -> void:
-			if account.create_row.visible:
-				account.hide_create()
+			if account.creating:
+				account.create_wizard.request_cancel()
 			else:
 				account.dismiss())
 	var screen := ports.ui.profile_screen()
@@ -906,7 +969,7 @@ func bindings() -> InputBindings:
 func mouse(button: InputEventMouseButton) -> bool:
 	if not button.pressed or ports.ui.pickers_open() or ports.ui.profile_open():
 		return false
-	if over_gui(ports.ui.viewport()):
+	if over_gui(ports.ui.viewport()) or input_controller.before_play():
 		return false
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
 		return false
@@ -1392,7 +1455,7 @@ func rules_stamps() -> Dictionary[String, String]:
 	return stamps
 
 func poll_rules() -> bool:
-	if engine.tree.saving():
+	if _released or engine.tree.saving():
 		return false
 	FrameBudget.begin(&"session.rules")
 	var now: Dictionary[String, String] = rules_stamps()
@@ -1413,8 +1476,8 @@ func poll_rules() -> bool:
 			changed.append(path.get_file())
 	for layer: InputProfile in owned_layers():
 		var path: String = engine.tree.own_path(layer)
-		if path.get_file() in changed:
-			IoQueue.ask(CharConfigCopy.keep_lost.bind(path, layer.seen), "", tell_lost)
+		if now.has(path) and now[path] != _stamps.get(path, ""):
+			IoQueue.ask(CharConfigCopy.keep_lost.bind(path, layer.seen), path, tell_lost)
 	main_menu.load_key_layers()
 	_stamps = rules_stamps()
 	ports.ui.console.write_to("info", "Rules: %s read again%s." % [", ".join(changed),
@@ -1423,7 +1486,7 @@ func poll_rules() -> bool:
 	return true
 
 func tell_lost(words: String) -> void:
-	if not words.is_empty():
+	if not _released and not words.is_empty():
 		engine.said.emit("Rules: " + words, true)
 
 func reload(say: bool = false) -> void:
@@ -1446,11 +1509,17 @@ func reload_settled() -> void:
 	if dialog != null:
 		dialog.refresh()
 
-func file_in_folder(args: String, fallback: String) -> String:
+func file_in_folder(args: String, fallback: String, writing: bool) -> String:
 	var name: String = args.strip_edges()
 	if name.is_empty():
 		name = fallback
-	return name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
+	var path: String = name if name.is_absolute_path() or name.begins_with("user://") else ConfigTree.folder(root).path_join(name)
+	if engine.by_hand:
+		return path
+	var safe: String = ConfigTree.automated_path(root, path, writing)
+	if safe.is_empty():
+		engine.said.emit("Rules can only import and export files inside the config folder. Type the command yourself to choose another file.", true)
+	return safe
 
 func import_file(args: String) -> void:
 	var into: InputProfile = engine.core
@@ -1461,7 +1530,9 @@ func import_file(args: String) -> void:
 			return
 		into = engine.character
 		text = text.trim_prefix("-char").strip_edges()
-	var path: String = file_in_folder(text, "import.txt")
+	var path: String = file_in_folder(text, "import.txt", false)
+	if path.is_empty():
+		return
 	if not FileAccess.file_exists(path):
 		engine.said.emit("#import: no file %s." % ProjectSettings.globalize_path(path), true)
 		return
@@ -1496,7 +1567,9 @@ func import_file(args: String) -> void:
 
 ## #export [FILE]: every rule of both profiles to one file of Client commands.
 func export_file(args: String) -> void:
-	var path: String = file_in_folder(args, "export.txt")
+	var path: String = file_in_folder(args, "export.txt", true)
+	if path.is_empty():
+		return
 	if path.get_extension().to_lower() != "txt":
 		engine.said.emit("#export writes a .txt file, not %s." % path.get_file(), true)
 		return
@@ -1533,6 +1606,8 @@ static func stands(path: String) -> bool:
 	return FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path)
 
 func open_standing(there: bool, path: String) -> void:
+	if _released:
+		return
 	if not there:
 		engine.said.emit("Rules: there is no file %s." % ProjectSettings.globalize_path(path), true)
 		return
@@ -1674,6 +1749,8 @@ func owned_layers() -> Array[InputProfile]:
 	return owned
 
 func clear_bindings(made: CharConfigCopy.Outcome, stood: Dictionary[String, Dictionary], then: Callable) -> void:
+	if _released:
+		return
 	var names: PackedStringArray = []
 	for path: String in made.files:
 		names.append(path.get_file())

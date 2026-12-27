@@ -105,6 +105,7 @@ var _history_dirty: bool = false
 var _history_save_queued: bool = false
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	HeldNodes.own(self)
 	for tab: String in CHANNELS:
 		_views[tab] = TabView.new(transcript) if tab == channel else TabView.new()
@@ -536,6 +537,9 @@ func save_history() -> void:
 		kept[tab] = Array(_history[tab])
 	IoQueue.replace(history_path, JsonFile.text({"schema": 1, "tabs": kept}, JsonFile.Style.TAB))
 
+func leave_at_quit() -> void:
+	_exit_tree()
+
 func _exit_tree() -> void:
 	if _history_dirty:
 		save_history()
@@ -603,16 +607,16 @@ func write_viewed(title: String, text: String) -> void:
 	var note: String = "· viewed: %s (whole in the Transcript)" % title
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 
-func write_reply(text: String, color: String = "") -> void:
+func write_reply(text: String, color: String = "", bold: bool = false) -> void:
 	write_notice(text, color)
 	write_log_note(text, color, {"plain": text, "text": text, "local": true, "route": "log", "source": "client command",
-		"tags": ["client"]})
+		"tags": ["client"]}, bold)
 
-func write_status(words: String, color: String = "") -> void:
+func write_status(words: String, color: String = "", bold: bool = false) -> void:
 	if words.is_empty():
 		return
 	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
-		"tags": ["client"]})
+		"tags": ["client"]}, bold)
 
 func echo(text: String, color: String = "") -> void:
 	line_shown.emit(text)
@@ -667,8 +671,8 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 	else:
 		write_highlighted(tab, text, style)
 
-func write_log_note(text: String, color: String = "", entry: Dictionary = {}) -> void:
-	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim")), entry)
+func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bold: bool = false) -> void:
+	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), bold), entry)
 
 
 signal auto_filter_changed
@@ -726,7 +730,7 @@ func restore_auto_filter(settings: Variant) -> void:
 func write_log(line: String, entry: Dictionary) -> void:
 	if line.is_empty() or not _store.has("log"):
 		return
-	var linked: String = linkify_bbcode(line)
+	var linked: String = ConsoleHints.linkify(linkify_bbcode(line), entry)
 	var time: float = float(entry.get("received", now()))
 	var plain: String = str(entry.get("plain", "")).strip_edges()
 	if plain.is_empty():
@@ -971,21 +975,23 @@ func write_highlighted(tab: String, text: String, style: Dictionary) -> void:
 	elif not line.is_empty():
 		append_to(tab, line)
 
-func write_to(tab: String, text: String, color: String = "") -> void:
+func write_to(tab: String, text: String, color: String = "", bold: bool = false) -> void:
 	if not _store.has(tab):
 		return
-	var line: String = sorted_line(text, color)
+	var line: String = sorted_line(text, color, bold)
 	if tab == "log":
 		write_log(line, {})
 	elif not line.is_empty():
 		append_to(tab, line)
 
-func sorted_line(text: String, color: String = "") -> String:
+func sorted_line(text: String, color: String = "", bold: bool = false) -> String:
 	var trimmed: String = AnsiText.trim(text.replace("\r", ""))
 	if trimmed.is_empty():
 		return ""
 	_sorted_ansi.reset()
 	var line: String = _sorted_ansi.to_bbcode(trimmed)
+	if bold:
+		line = "[b]%s[/b]" % line
 	return "[color=%s]%s[/color]" % [color, line] if not color.is_empty() else line
 
 func highlighted_line(text: String, style: Dictionary) -> String:

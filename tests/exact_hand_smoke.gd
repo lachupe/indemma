@@ -1,4 +1,4 @@
-# tier: fast
+# tier: map
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -48,6 +48,7 @@ func run() -> void:
 	check_schema(pieces)
 	check_resolver()
 	check_lit_exact()
+	check_lining_fade()
 	check_on_the_rock()
 	var lines: Array[Dictionary] = lines_of(pieces)
 	for terrain: String in ["CAVERN", "INDOORS"]:
@@ -78,13 +79,19 @@ func check_baked_walls() -> void:
 		MapProps.build(view, opened.catalogue, opened.overlay)
 		slowest = maxi(slowest, Time.get_ticks_usec() - from)
 		var field: CaveRoomField = CaveRoomField.of(view)
-		for line: Dictionary in hung:
-			var slot: Dictionary = PropAnchor.on_the_rock(PropAnchor.resolve(line), line, view)
-			var seat: Vector3 = (slot["position"] as Vector3) + Vector3.UP * (float(line["height"]) * 0.5)
-			var out: Vector3 = Basis(Vector3.UP, float(slot["yaw"]) + deg_to_rad(float(line.get("facing", 0.0)))).z
+		for child: Node in view.get_node("Props").get_children():
+			var line: Dictionary = {}
+			for item: Dictionary in opened.overlay.room_items(opened.catalogue, id):
+				if str(item["id"]) == str(child.get_meta("item", "")):
+					line = item
+			if not line.has("anchor") or not PropAnchor.hung_up(line) or float(line["off"]) > CaveRoomField.LOOK_MOST:
+				continue
+			var holder := child as Node3D
+			var seat: Vector3 = holder.position + Vector3.UP * (float(line["height"]) * 0.5)
+			var out: Vector3 = Basis(Vector3.UP, holder.rotation.y + deg_to_rad(float(line.get("facing", 0.0)))).z
 			var met: Variant = field.rock.call(field.to_rock * (seat + out * field.clearest(seat, out)), field.to_rock * (seat - out * CaveRoomField.LOOK_MOST))
 			pieces += 1
-			moved += 1 if field.stand_off(seat, out, 1.0, 1.0) > 0.0 else 0
+			moved += 1 if field.stand_off(PropAnchor.resolve(line)["position"], out, 1.0, 1.0) > 0.0 else 0
 			check(met != null, "%s: the drawn wall is met behind the piece hung %s" % [id, line.get("side", "")])
 		view.free()
 	print("  hung on baked cave walls: %d pieces, %d before a wall that stands proud, slowest room's props %d us" % [pieces, moved, slowest])
@@ -101,6 +108,9 @@ func check_schema(pieces: Array[String]) -> void:
 				continue   # without an anchor it is a legacy line, refused for its own extra fields below
 			check(not OverlaySchema.exact_hand_error(short).is_empty(), "a %s line without `%s` is refused" % [line["anchor"], key])
 	check(OverlaySchema.patch_error({"hand": [lines[0]]}).is_empty(), "a hand list of an exact line passes the schema")
+	var cold: Dictionary = lines[0].duplicate(true)
+	cold["state"] = "out"
+	check(OverlaySchema.patch_error({"hand": [cold]}).is_empty(), "an exact line may say its state as a read row does: " + OverlaySchema.exact_hand_error(cold))
 	check(OverlaySchema.patch_error({"hand": [{"prop": "chest", "at": [1.0, 2.0]}, "barrel"]}).is_empty(), "legacy hand lines stay readable")
 	var bad: Array = [
 		["n with an anchor", {"n": 2}], ["scale", {"scale": 1.2}], ["origin", {"origin": "hand"}], ["a tint name", {"tint": "red"}],
@@ -108,6 +118,7 @@ func check_schema(pieces: Array[String]) -> void:
 		["empty pieces", {"pieces": []}], ["a piece as text", {"pieces": pieces[0]}], ["no height", {"height": 0}],
 		["an unknown kind", {"prop": "no_such_kind"}], ["empty evidence", {"evidence": " "}], ["an anchor word", {"anchor": "roof"}],
 		["`at` with a height", {"at": [1.0, 4.5, 0.5]}], ["`at` outside the room", {"at": [9.0, 0.0]}], ["a wall field on the floor", {"side": "west"}],
+		["a state no read row has", {"state": "cold"}],
 	]
 	for case: Array in bad:
 		var line: Dictionary = lines[0].duplicate(true)
@@ -141,6 +152,28 @@ func check_resolver() -> void:
 	check(near.call(floor["position"], PropSlots.pinned_slot([1.5, 4.5])["position"]) and is_equal_approx(float(floor["yaw"]), Compass.yaw_of(270.0))
 		and not bool(floor["hung"]), "a floor item's `at` is a pinned `at`, its facing a compass bearing")
 
+func check_lining_fade() -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	var holder := Node3D.new()
+	view.add_child(holder)
+	var spec := {"place": "wall", "pieces": [{"piece": "rivendell_blue_oak_arc"}]}
+	var slot := {"position": Vector3.ZERO, "side": 1, "exact": true, "hung": true}
+	MapProps.dress(holder, spec, "", slot, view, false)
+	var children: Array[int] = []
+	for child: Node in holder.get_children():
+		children.append(child.get_instance_id())
+	var first: Array = view.side_followers.get(1, [])
+	check(first.size() == 1, "the lining fades with its own wall")
+	var height := MapProps.extent_of(holder).size.y
+	check(MapProps.redress(view, holder.get_instance_id(), children, spec, "", slot, height),
+		"the lining can be replaced when the asset arrives")
+	var next: Array = view.side_followers.get(1, [])
+	check(next.size() == 1 and holder.is_ancestor_of(next[0]) and not first.has(next[0]),
+		"only the replacement lining follows the wall")
+	view.free()
+
+
 func check_lit_exact() -> void:
 	var view := MapRoomView.new()
 	root.add_child(view)
@@ -169,6 +202,14 @@ func check_lit_exact() -> void:
 			var anchor: Vector3 = NatureMeshes.relative_transform(fire, holder).origin
 			check(fire.has_meta(PropLights.SOURCE_POINT) and absf((lamp.position - anchor).length() - 0.12) < 0.001 and float(lamp.get_meta("energy", 0.0)) > 0.0,
 				"%s lamp follows the model's flame and carries energy" % kind)
+	var out: Dictionary = {"prop": "hearth", "pieces": ["bmc_bloomery_furnace"], "anchor": "floor", "at": [-2.4, 4.48], "facing": 0.0,
+		"height": 1.2, "tint": "none", "evidence": "test", "state": "out", "id": "cold", "origin": "hand", "authored": true}
+	var cold: Node3D = MapProps.lay_exact(group, null, null, null, out)
+	check(cold != null and cold.find_children("*", "FireView", true, false).is_empty()
+		and cold.find_children("*", "OmniLight3D", true, false).is_empty(), "a hand hearth that is out has no flame and no lamp")
+	if cold != null:
+		group.remove_child(cold)
+		cold.free()
 	view.scale = Vector3(1.0, 1.0, 0.625)
 	LocalSpaceRoot.unstretch_by(view, Vector2(1.0, 0.625))
 	for node: Node in group.get_children():
@@ -216,7 +257,34 @@ func check_on_the_rock() -> void:
 	check_eq(PropAnchor.resolve(line, view), PropAnchor.resolve(line), "a wall item that hangs in the open hollow stays where its line says")
 	check_floor_pieces(view)
 	check_hung_pieces(view)
+	check_hung_in_a_mouth(view)
+	check_hung_under_a_low_lid(view)
 	view.free()
+
+func check_hung_in_a_mouth(view: MapRoomView) -> void:
+	var tunnel: CaveRoomField = round_cave(5.0)
+	for row: int in range(25):
+		for column: int in range(25):
+			tunnel.depths.encode_s8(row * 25 + column, int((3.0 - absf(column - 12.0)) * CaveRoomField.DEPTH_STEPS))
+	CaveRoomField.attach(view, tunnel)
+	var line: Dictionary = {"anchor": "wall", "side": "north", "along": 0.6, "off": 0.3, "up": 2.8, "facing": 0}
+	var seated: Dictionary = PropAnchor.resolve(line, view)
+	var at: Vector3 = seated["position"]
+	check(at.x > 2.3 and at.x <= 2.71 and is_equal_approx(at.z, -7.7) and is_equal_approx(at.y, 2.8), "a piece hung in an open mouth goes to the rock beside it: %s" % [at])
+	check(absf(angle_difference(float(seated["yaw"]), -PI / 2.0)) < 0.01, "it faces off that rock: %s" % [seated["yaw"]])
+	line["up"] = 0.0
+	check_eq(PropAnchor.resolve(line, view), PropAnchor.resolve(line), "a piece standing on the floor of the mouth stays where its line says")
+
+func check_hung_under_a_low_lid(view: MapRoomView) -> void:
+	var group := Node3D.new()
+	view.add_child(group)
+	CaveRoomField.attach(view, round_cave(5.0))
+	var field: CaveRoomField = CaveRoomField.of(view)
+	for lid: float in [2.0, 6.0]:
+		field.rock = func(from: Vector3, to: Vector3) -> Variant: return Vector3(from.x, lid, from.z) if from.y < lid and to.y > lid else null
+		var holder: Node3D = hung_box(group, 1.8)
+		PropAnchor.meet_the_rock(holder, "wall", view, group)
+		check(is_equal_approx(holder.position.y, minf(1.8, lid - 1.0)), "a hung piece comes down under a low ceiling and no other: lid %s, %s" % [lid, holder.position])
 
 func leaning_wall(low: float, high: float) -> TriangleMesh:
 	var arrays: Array

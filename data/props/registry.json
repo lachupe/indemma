@@ -2745,6 +2745,12 @@
    "decision": "alias",
    "to": "standing_stone"
   },
+  "merchant_vessel": {
+   "decision": "draw",
+   "kind": "merchant_vessel",
+   "builder": "props",
+   "words_fill": false
+  },
   "millipede": {
    "decision": "crowd",
    "why": "creature or person: the live mobs draw it"
@@ -5401,6 +5407,18 @@
   "war_gong": {
    "decision": "draw",
    "kind": "war_gong",
+   "builder": "props",
+   "words_fill": false
+  },
+  "alarm_bell": {
+   "decision": "draw",
+   "kind": "alarm_bell",
+   "builder": "props",
+   "words_fill": false
+  },
+  "torture_rack": {
+   "decision": "draw",
+   "kind": "torture_rack",
    "builder": "props",
    "words_fill": false
   },

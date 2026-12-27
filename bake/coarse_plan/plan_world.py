@@ -234,9 +234,8 @@ def load_world(map_path, floors, overlays_dir, drawn, hill, dry):
     massifs) and the landmarks. `hill`: the rooms of hill land, `dry`: the rooms of water stated dry (bake/land/landform_field.py hill_and_dry()). `drawn`: the edge bake's `world`
     (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper cell); such a room stands where it is drawn (drawn_at())."""
     from bake.shared import keyed_table, mapxml
-    from bake.inputs import room_reading as rr
     from bake.inputs import sky as room_sky
-    skies = room_sky.stamp(rr.load(map_path))
+    skies = room_sky.skies_for_map(map_path)
     floors = {str(rid): float(f) for rid, f in floors.items()}
     regions = keyed_table.load(os.path.join(overlays_dir, "regions.json"))
     area_region = keyed_table.column(regions["areas"], "region")
@@ -246,7 +245,7 @@ def load_world(map_path, floors, overlays_dir, drawn, hill, dry):
     for m in mapxml.rooms_of(map_path):
         if m.id in floors:
             rooms[m.id] = {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "area": m.area, "region": area_region.get(m.area, ""),
-                           "floor": floors[m.id], "text": m.desc, "sky": room_sky.of_room(skies.get(int(m.id), {})),
+                           "floor": floors[m.id], "text": m.desc, "sky": skies.of(int(m.id)),
                            "deathtrap": "DEATHTRAP" in m.loadflags}
     for rid, row in (drawn or {}).items():
         if rid in rooms:
@@ -287,10 +286,11 @@ def drawn_at(room, row):
 def massif_rooms(overlays_dir):
     """The rooms of data/overlays/massifs.json (the massifs tool's overlay, not a hand layer of hand_layers)."""
     path = os.path.join(overlays_dir, "massifs.json")
-    if not os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return [str(r) for m in json.load(handle).get("massifs") or [] for r in m.get("rooms", ())]
+    except FileNotFoundError:
         return []
-    with open(path, encoding="utf-8") as handle:
-        return [str(r) for m in json.load(handle).get("massifs") or [] for r in m.get("rooms", ())]
 def read_edges(path):
     with gzip.open(path, "rt", encoding="utf-8") as handle:
         return json.load(handle)

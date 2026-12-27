@@ -34,11 +34,27 @@ static func in_rock(terrain: String, place_states: bool, name: String) -> bool:
 static func way_through(name: String) -> bool:
 	return passage_named(name) or MapBuildings.corridor_name(name) or WordLists.rx("masonry_rule.DUG_WORDS").search(name) != null
 
+const ROOM_PLACES: Array[String] = ["masonry_rule.ROOM_PLACE", "found_family.BUILDING_WORDS", "found_family.CAVE_WORDS",
+	"ground_edges.POND_WORDS"]
+
 static func passage_named(name: String) -> bool:
 	return WordLists.rx("masonry_rule.PASSAGE_NAME").search(name) != null and WordLists.rx("masonry_rule.CHAMBER_NAME").search(name) == null
 
 static func chamber(name: String, terrain: String) -> bool:
-	return not passage_named(name) and (terrain == "CAVERN" or WordLists.rx("masonry_rule.CHAMBER_NAME").search(name) != null)
+	return not passage_named(name) and (terrain == "CAVERN" or WordLists.rx("masonry_rule.CHAMBER_NAME").search(name) != null \
+			or room_place(name))
+
+## Whether the name calls the room itself a place one is in: quarters, an infirmary, a kennel, a tomb, a lake. A way so named ("Corridor to the
+## Kennels") is a way, and a place the room is only by ("Above the Vault") is another room.
+static func room_place(name: String) -> bool:
+	if way_through(name):
+		return false
+	var said: String = name.to_lower()
+	for key: String in ROOM_PLACES:
+		for found: RegExMatch in WordLists.rx(key).search_all(said):
+			if WordLists.rx("masonry_rule.PLACE_ELSEWHERE").search(said.left(found.get_start())) == null:
+				return true
+	return false
 
 static func cut_in_rock(family: String, materials: Variant, description: String) -> String:
 	if family != "worked" or not materials is Dictionary:
@@ -66,9 +82,25 @@ const BUILT_LOOKS: Array[String] = [MaterialRule.TIMBER, MaterialRule.CANVAS, Ma
 static func _has(key: String, text: String) -> bool:
 	return WordLists.rx(key).search(text) != null
 
+const LAID_WALLS: Array[String] = ["dressed_stone", "rough_stone", "marble", "brick"]
+
+static func said_built(patch: Dictionary, terrain: String, name: String, description: String) -> bool:
+	if CaveRule.said_a_building(patch):
+		return true
+	if bool(patch.get("hewn", false)) or terrain in ["CAVERN", "TUNNEL"] and _has("masonry_rule.CAVE_NAME", name):
+		return false
+	var materials: Variant = patch.get("materials")
+	if not materials is Dictionary:
+		return false
+	var how: Variant = (materials as Dictionary).get("how")
+	return how is Dictionary and str((how as Dictionary).get("walls", "")) in MaterialRule.OWN_WORDS \
+			and str((materials as Dictionary).get("walls", "")) in LAID_WALLS and _has("masonry_rule.LAID_WORDS", description)
+
 static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, up_a_tree: bool, kit: String,
-		family: String, look: String = "") -> Dictionary:
+		family: String, look: String = "", said_a_building: bool = false) -> Dictionary:
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
+	if said_a_building:
+		return built
 	var woven: bool = up_a_tree and CaveRule.applies_to(terrain)
 	var has_walls: bool = not kit.is_empty() or look in BUILT_LOOKS
 	var city_cave: bool = terrain == "CITY" and under_rock and _has("masonry_rule.INDOOR_CAVE", name) \

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.cave_shell.distinct import distinct
+
 
 def outline(xs, ys, f):
     """The zero lines of `f` (rows ys, columns xs) as closed loops of plan points."""
@@ -152,6 +154,23 @@ def cells(xs, ys, f):
     return pts, np.concatenate(tris), np.concatenate(where), loops
 
 
+def drawn(field, corner, size, px, py):
+    """What cells() makes of a `field`(x, y) at plan points, of any shape, below 0 in its hollow: read at the points of its grid alone, `size`
+    apart from `corner`, and straight between them, a saddle's middle deciding. Rock too thin for the grid is not there."""
+    across, up = (np.asarray(px, float) - corner[0]) / size, (np.asarray(py, float) - corner[1]) / size
+    i, j = np.floor(across).astype(int), np.floor(up).astype(int)
+    first, low = i.min(), j.min()
+    X, Y = np.meshgrid(np.arange(first, i.max() + 2), np.arange(low, j.max() + 2))
+    held = np.asarray(field(corner[0] + size * X.ravel(), corner[1] + size * Y.ravel())).reshape(X.shape)
+    a, b = held[j - low, i - first], held[j - low, i - first + 1]
+    c, d = held[j - low + 1, i - first + 1], held[j - low + 1, i - first]
+    p, q, middle = across - i - 0.5, up - j - 0.5, (a + b + c + d) / 4.0
+    east, north = np.where(p < 0.0, a + d, b + c) / 2.0, np.where(q < 0.0, a + b, c + d) / 2.0
+    sideways = middle + 2.0 * np.abs(p) * (east - middle) + q * np.where(p < 0.0, d - a, c - b)
+    upright = middle + 2.0 * np.abs(q) * (north - middle) + p * np.where(q < 0.0, b - a, c - d)
+    return np.where(np.abs(p) >= np.abs(q), sideways, upright)
+
+
 def split(pts, tri, cell, loops, wanted):
     """cells()' mesh with every edge `wanted`(middle x, middle y, length) asks for cut in two: (points, triangles, cells, loops, parents
     [(a, b)] of each point added). An edge is cut for both its triangles at once, so the mesh stays whole; a cut edge of a loop puts its
@@ -160,7 +179,7 @@ def split(pts, tri, cell, loops, wanted):
     if not len(tri):
         return pts, tri, cell, loops, np.zeros((0, 2), np.int64)
     edges = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
-    edges, back = np.unique(edges, axis=0, return_inverse=True)
+    edges, _first, back, _count = distinct(edges)
     middle = (pts[edges[:, 0]] + pts[edges[:, 1]]) / 2.0
     cut = wanted(middle[:, 0], middle[:, 1], np.hypot(*(pts[edges[:, 0]] - pts[edges[:, 1]]).T))
     if not cut.any():
@@ -199,3 +218,64 @@ def split_one(corners, middles):
     if count == 1:
         return [(a, ab, c), (ab, b, c)]
     return [(ab, b, bc), (a, ab, bc), (a, bc, c)]
+
+
+def onto_line(tri, along, off, close):
+    """Those of the points `close` that can all move square onto a line and leave every triangle the way round it was: `along` and `off` are
+    the points' places along the line and beside it."""
+    def turn(beside):
+        x, y = along[tri], beside[tri]
+        return (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (y[:, 1] - y[:, 0]) * (x[:, 2] - x[:, 0])
+
+    was = turn(off)
+    while len(close):
+        beside = off.copy()
+        beside[close] = 0.0
+        spoilt = turn(beside) * was <= 0.0
+        held = np.isin(close, tri[spoilt & np.isin(tri, close).any(axis=1)])
+        if not held.any():
+            break
+        close = close[~held]
+    return close
+
+
+def slit(pts, tri, start, end, fixed):
+    """cells()' mesh cut along the straight line between its points `start` and `end`: (points, triangles, the triangle each was cut from,
+    the line's points in order). A point the line passes within CLAMP of an edge's length moves onto it, unless `fixed`; any other edge it
+    crosses gets a point there."""
+    a = pts[start]
+    size = float(np.hypot(*(pts[end] - a)))
+    way = (pts[end] - a) / size
+    along = (pts - a) @ way
+    off = (pts[:, 1] - a[1]) * way[0] - (pts[:, 0] - a[0]) * way[1]
+    off[np.abs(off) < 1e-9 * size] = 0.0
+    off[[start, end]] = 0.0
+    edges = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
+    edges, _first, back, _count = distinct(edges)
+
+    def crossing():
+        u, v = off[edges[:, 0]], off[edges[:, 1]]
+        over = u * v < 0.0
+        t = u / np.where(over, u - v, 1.0)
+        at = along[edges[:, 0]] + t * (along[edges[:, 1]] - along[edges[:, 0]])
+        return over & (at > 0.0) & (at < size), t, at
+
+    cut, t, _at = crossing()
+    close = np.concatenate([edges[cut & (t < CLAMP), 0], edges[cut & (t > 1.0 - CLAMP), 1]])
+    off[onto_line(tri, along, off, np.unique(close[~fixed[close] & (along[close] > 0.0) & (along[close] < size)]))] = 0.0
+    pts = pts.copy()
+    onto = np.flatnonzero((off == 0.0) & (along > 0.0) & (along < size) & ~fixed)
+    pts[onto] = a + along[onto][:, None] * way
+    cut, _t, at = crossing()
+    number = np.full(len(edges), -1, np.int64)
+    number[cut] = len(pts) + np.arange(int(cut.sum()))
+    sides = number[back.reshape(-1)].reshape(3, -1).T
+    whole = (sides < 0).all(axis=1)
+    out, parents = [tri[whole]], [np.flatnonzero(whole)]
+    for k in np.flatnonzero(~whole):
+        made = split_one(tri[k].tolist(), sides[k].tolist())
+        out.append(np.array(made, np.int64))
+        parents.append(np.full(len(made), k))
+    ids = np.concatenate([[start, end], onto, number[cut]])
+    places = np.concatenate([[0.0, size], along[onto], at[cut]])
+    return np.concatenate([pts, a + at[cut][:, None] * way]), np.concatenate(out), np.concatenate(parents), ids[np.argsort(places)]

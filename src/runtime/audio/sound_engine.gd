@@ -205,7 +205,15 @@ func report_failure(path: String, id: String, own: PlayerSounds = null) -> void:
 		failed_ids[id] = true
 		push_warning("Audio: %s (%s)" % [id, path])
 
+func kept_audio(path: String) -> AudioStream:
+	if not path.begins_with("res://") or failed_paths.has(path):
+		return null
+	return KitLoad.kept_ready(path) as AudioStream
+
 func available(path: String) -> bool:
+	return kept_audio(path) != null or probe(path)
+
+func probe(path: String) -> bool:
 	if path.is_empty() or failed_paths.has(path):
 		return false
 	return ResourceLoader.exists(path) if path.begins_with("res://") else catalogue().own.readable(path) == path
@@ -217,7 +225,11 @@ func recording(sounds: SoundCatalogue, id: String, rng: RandomNumberGenerator = 
 	return found
 
 func read_audio(ticket: Request) -> void:
-	if not available(ticket.path):
+	var kept: AudioStream = kept_audio(ticket.path)
+	if kept != null:
+		ticket.finish(kept)
+		return
+	if not probe(ticket.path):
 		if not fell_back(ticket):
 			ticket.finish(null)
 		return
@@ -266,6 +278,24 @@ func fell_back(ticket: Request) -> bool:
 	ticket.path = next
 	read_audio(ticket)
 	return true
+
+static func for_playback(stream: AudioStream, looped: bool) -> AudioStream:
+	if stream is AudioStreamOggVorbis:
+		if (stream as AudioStreamOggVorbis).loop == looped:
+			return stream
+	elif stream is AudioStreamMP3:
+		if (stream as AudioStreamMP3).loop == looped:
+			return stream
+	elif stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		var mode := AudioStreamWAV.LOOP_FORWARD if looped else AudioStreamWAV.LOOP_DISABLED
+		if wav.loop_mode == mode and (not looped or wav.loop_end > wav.loop_begin):
+			return stream
+	else:
+		return stream
+	var own := stream.duplicate() as AudioStream
+	looping(own, looped)
+	return own
 
 static func looping(stream: AudioStream, on: bool) -> void:
 	if stream is AudioStreamOggVorbis:

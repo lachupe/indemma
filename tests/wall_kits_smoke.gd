@@ -37,6 +37,46 @@ const CURTAIN_MODULES: Dictionary[String, Vector3] = {
 const GATE_MODULES: Dictionary[String, Vector3] = {
 	"tharbad_town": Vector3(4.0, 4.15, 0.6),
 	"tharbad_house": Vector3(4.0, 4.15, 0.6),
+	"bree_house": Vector3(4.2, 4.15, 1.28),
+	"bree_blind": Vector3(4.2, 4.15, 1.28),
+	"fornost_house": Vector3(4.4, 4.15, 1.42),
+	"fornost_blind": Vector3(4.4, 4.15, 1.42),
+	"fornost_mended": Vector3(4.4, 4.15, 1.42),
+	"fornost_ruined": Vector3(4.4, 4.15, 1.42),
+	"bree_board": Vector3(4.2, 4.15, 1.28),
+	"tall_board_opening": Vector3(4.2, 6.6, 1.28),
+	"bree_board_blind": Vector3(4.2, 4.15, 1.28),
+	"bree_stone": Vector3(4.2, 4.15, 1.28),
+	"bree_stone_blind": Vector3(4.2, 4.15, 1.28),
+	"bree_footed": Vector3(4.2, 4.15, 1.28),
+	"bree_brick": Vector3(4.2, 4.15, 1.28),
+	"finish_blue_plaster": Vector3(4.2, 4.15, 1.28),
+	"finish_blue_plaster_inside": Vector3(4.2, 4.15, 1.28),
+	"finish_yellow_plaster": Vector3(4.2, 4.15, 1.28),
+	"finish_green_plaster": Vector3(4.2, 4.15, 1.28),
+	"finish_green_plaster_inside": Vector3(4.2, 4.15, 1.28),
+	"finish_red_plaster": Vector3(4.2, 4.15, 1.28),
+	"finish_blue_board": Vector3(4.2, 4.15, 1.28),
+	"finish_yellow_board": Vector3(4.2, 4.15, 1.28),
+	"finish_green_board": Vector3(4.2, 4.15, 1.28),
+	"finish_hedge_board": Vector3(4.2, 4.15, 1.28),
+	"finish_ochre_board": Vector3(4.2, 4.15, 1.28),
+	"finish_grimy_board": Vector3(4.2, 4.15, 1.28),
+	"finish_gapped_board": Vector3(4.2, 4.15, 1.28),
+	"finish_stall": Vector3(4.2, 4.15, 1.28),
+	"finish_log_post": Vector3(4.2, 4.15, 1.28),
+	"finish_wool": Vector3(4.2, 4.15, 1.28),
+	"finish_drape": Vector3(4.2, 4.15, 1.28),
+	"finish_drape_inside": Vector3(4.2, 4.15, 1.28),
+	"finish_mahogany": Vector3(4.2, 4.15, 1.28),
+	"finish_mahogany_inside": Vector3(4.2, 4.15, 1.28),
+	"finish_sooty_brick": Vector3(4.2, 4.15, 1.28),
+	"finish_silver_stone": Vector3(4.2, 4.15, 1.28),
+	"finish_oak_panel": Vector3(4.2, 4.15, 1.28),
+	"finish_rust_tube": Vector3(4.2, 4.15, 1.34),
+	"finish_mould": Vector3(4.2, 4.15, 1.214),
+	"finish_old_brick": Vector3(4.2, 4.145, 1.296),
+	"finish_mossy_brick": Vector3(4.2, 4.145, 1.33),
 }
 
 var failed: bool = false
@@ -143,6 +183,9 @@ func check_rule() -> void:
 	check(WallKitRule.built_of("silvan", false) == (["", "timber"] as Array[String]) and WallKitRule.built_of("", false) == ([WallKitRule.INDOOR_KIT, ""]
 		as Array[String]), "An unsaid open-air wall is its builders' too (timber for silvan elves), else the mannish kit unroofed")
 	check(WallKitRule.built_of("numenorean", true, "dungeon") == (["", ""] as Array[String]), "A place stated a dungeon keeps the dungeon kit")
+	check(WallKitRule.built_of("orcish", false) == (["", "timber"] as Array[String]) and WallKitRule.built_of("orcish", true, "", true)
+		== ([WallKits.under_roof("orcish_hewn"), ""] as Array[String]) and not WallKitRule.built_of("orcish", true, "", false, true)[0].is_empty(),
+		"An orc room that names no stuff is timber above the ground and cut rock under it; stone the words state stays stone")
 	check(OverlaySchema.space_error({"walls": "dungeon"}).is_empty() and not OverlaySchema.space_error({"walls": "cellarish"}).is_empty(),
 		"A space's walls are a field of a closed vocabulary")
 
@@ -436,7 +479,7 @@ func check_cut_rock() -> void:
 		var drawer := SideKitDraw.new()
 		for piece: String in ["wall", "wall_half"]:
 			var baked: Dictionary = {"path": WallKits.path_of(kit, piece)}
-			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader == RockMass.SHADER,
+			check(drawer.material_of(CaveKit.mesh(piece, "natural", kit), kit + piece, [], 0, baked).shader == Palette.ROCK_SHADER,
 				"%s's baked side %s is drawn in its stone, not its flat picture" % [kit, piece])
 	var map := MapCatalogue.new()
 	for at: int in range(4):

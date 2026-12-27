@@ -15,18 +15,28 @@ from bake.land.fine import fine_field, stamped_rooms
 from bake.shared.grid import CLIFF_WORDS, cell_texels, rect_texels
 from bake.land.hand import flows_let_down, hand_floors, keep_statements, read_at_statements, water_floors
 from bake.land.settle import HORIZONTAL, deck_held, settle_surface, settling_of
+from bake.land.water_rules import bank_rooms
 from bake.shared import hand_layer_files, keyed_table
 from bake.shared import vocab
+from bake.water import marsh
 
 # terrain_kinds.json: the water a room holds a fixed height of (with UNDERWATER), and the water that keeps its level
 WATER_AND_UNDER = vocab.terrain("water_and_under")
-OPEN_WATER = vocab.terrain("open_water")
+RIVER_NOT = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
 
 
 # What fine_stamp() reads of `solved` (BAKE.4): the stamp's key holds these and no other key of it (a whitelist; the rest is the surface's
 # own settings and what fine_stage() writes), and tests/test_bake_speedups.py checks that fine_stamp() reads no other.
 STAMP_READS = ("house_rooms", "land_rooms", "hand", "statement_edges", "unions", "statements", "land_extras", "steps", "sea_rooms", "sea_level", "falls",
                "entrances", "levels", "floors_only", "tile_keep", "aloft")
+
+
+def banked_rivers(rooms, specs):
+    """[(rect, floor, room)] of the rooms of water whose banks the mountain's field raises (MountainField.build(rivers=))."""
+    water, marshy = set(vocab.terrain("water")), marsh.marshiness(rooms)
+    return [(spec["rect"], spec["f"], spec["id"]) for spec in specs
+            if rooms[spec["id"]]["terrain"] in water and marshy.get(str(spec["id"]), 0.0) < marsh.MARSH_FROM
+            and not RIVER_NOT.search(rooms[spec["id"]].get("name", ""))]
 
 
 def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle=None, flows=None, solved=None):
@@ -223,8 +233,6 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     from bake.land.fine import natural_places
     from bake.edges import door_sites as doors_
     from bake.mountain.field import MountainField
-    # a lake's, a pool's room is no river's (its shore keeps its wander, FEAT.87); the rest of the open water runs (FIX.263)
-    RIVER_NOT = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
     natural = natural_places(rooms)
     # what is walked: the rooms' rects and the lines of their compass exits between their centres (the corridors the surface lays)
     centre_of = {spec["id"]: (spec["rect"][0] + spec["rect"][2] / 2.0, spec["rect"][1] + spec["rect"][3] / 2.0) for spec in specs}
@@ -241,9 +249,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     mountain, mountain_report = MountainField.build(box, coarse, water, [(spec["rect"], natural.get(spec["id"], rooms[spec["id"]]["terrain"]), spec["f"])
                                                                          for spec in specs], texels, say=log,
                                                     walks=[(centre_of[a], centre_of[b]) for a, b in walks] + fronts, kept=kept,
-                                                    rivers=[(spec["rect"], spec["f"], spec["id"]) for spec in specs
-                                                            if rooms[spec["id"]]["terrain"] in OPEN_WATER
-                                                            and not RIVER_NOT.search(rooms[spec["id"]].get("name", ""))],
+                                                    rivers=banked_rivers(rooms, specs),
                                                     forms=forms, pieces=(solved or {}).get("tile_keep"))
     clock.lap("mountain.build")
     made["mountain"] = mountain.state()
@@ -292,6 +298,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     # one path for a state made and one read back: what fine_stamp() hands the surface goes into `solved` here alone
     if solved is not None:
         solved.update(state["solved"])
+        solved["banks"] = bank_rooms([spec["id"] for spec in state["specs"]], rooms, {i for pair in flows or () for i in pair}, set(solved.get("silent") or ()))
     coarse, specs, extra, settled, left_out_floor, fine, info, overlaps, mountain_report = (state[k] for k in (
         "coarse", "specs", "extra", "settled", "left_out_floor", "fine", "info", "overlaps", "mountain_report"))
     deathtraps, waded = set(state["deathtraps"]), state["waded"]

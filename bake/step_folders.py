@@ -40,8 +40,8 @@ import hashlib
 import json
 import os
 import shlex
-import signal
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -339,7 +339,7 @@ def prepare(work, tag, argv=()):
         if code.entry:
             cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=True))] for kind in steps_beside.CACHE_KINDS]
     elif tag not in OUTSIDE:
-        cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=False))] for kind in steps_beside.CACHE_KINDS]
+        cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=False))] for kind in (*steps_beside.CACHE_KINDS, *steps_beside.FLAT_CACHES)]
     store_file = os.path.abspath(paths.bake_store())
     before = {"argv": _normalized(argv, work), "seq": _store_seq(), "store": store_file, "godot": godot_dir, "godot_strict": not godot,
               "caches": cache_dirs}
@@ -931,6 +931,32 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
     return seen
 
 
+SANDBOX_BASE = ("--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev")
+STEP_SANDBOX_EXTRA = ("--tmpfs", "/dev/shm")
+SANDBOX_PROBE_TIMEOUT = 15
+
+
+def sandbox_reason(extra=STEP_SANDBOX_EXTRA):
+    bwrap = shutil.which("bwrap")
+    if not bwrap:
+        return "bwrap is not on PATH"
+    try:
+        tried = subprocess.run(
+            [bwrap, *SANDBOX_BASE, *extra, "--", sys.executable, "-c", ""],
+            capture_output=True, text=True, timeout=SANDBOX_PROBE_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        return "bwrap timed out after %d s" % SANDBOX_PROBE_TIMEOUT
+    if tried.returncode:
+        why = " ".join(tried.stderr.split()) or ("exit %d" % tried.returncode)
+        return "bwrap cannot start namespaces: %s" % why
+    return ""
+
+
+def sandbox_available(extra=STEP_SANDBOX_EXTRA):
+    return not sandbox_reason(extra)
+
+
 def isolated(tag, work, command, code=None, env=None):
     """`command` wrapped in `bwrap`: filesystem read-only, fresh tmpfs for the system temp dir and XDG_RUNTIME_DIR, the checkout's parent
     hidden except the checkout and declared sources (map, Arda, store), `<work>` hidden except `<work>/<tag>/` (`in/` read-only from its
@@ -948,7 +974,7 @@ def isolated(tag, work, command, code=None, env=None):
     tmp = os.path.join(base, "tmp")
     world_real = os.path.realpath(WORLD)
     sys_tmp = os.path.realpath(os.path.join(os.sep, "tmp"))
-    args = [bwrap, "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/dev/shm", "--tmpfs", sys_tmp]
+    args = [bwrap, *SANDBOX_BASE, *STEP_SANDBOX_EXTRA, "--tmpfs", sys_tmp]
     runtime = env.get("XDG_RUNTIME_DIR")
     if runtime:
         args += ["--perms", "0700", "--tmpfs", os.path.realpath(runtime)]
@@ -1045,17 +1071,21 @@ def wait_stopping(child, ready=None):
     the step's process group and waits, so the step commits what it finished (bake/shared/dirty.py close()); a second stop kills it."""
     from bake.shared.dirty import stop_on
     stop_on((signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
+
+    def stop_group(number):
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(child.pid, number)
+        child.wait()
+
     try:
         if ready is not None:
             ready()
         return child.wait()
     except KeyboardInterrupt:
         try:
-            os.killpg(child.pid, signal.SIGTERM)
-            child.wait()
+            stop_group(signal.SIGTERM)
         except KeyboardInterrupt:
-            os.killpg(child.pid, signal.SIGKILL)
-            child.wait()
+            stop_group(signal.SIGKILL)
         raise
 
 

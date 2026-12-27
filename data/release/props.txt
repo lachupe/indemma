@@ -957,7 +957,7 @@ meshy-fornost-1123/Fornost_Town_Leaves_Image_0.jpg
 meshy-fornost-gate/Gate_Frame.glb
 meshy-fornost-gate/Gate_Frame_Image_0.jpg
 meshy-fornost-gate/Gate_Frame_Image_1.png
-meshy-fornost-gate/Gate_Guard_Cabin.glb  # reserved: FEAT.633 palisade gate of room 3902, installed unplaced; the placing wires it
+meshy-fornost-gate/Gate_Guard_Cabin.glb
 meshy-fornost-gate/Gate_Guard_Cabin_Image_0.jpg
 meshy-fornost-gate/Gate_Guard_Cabin_Image_1.png
 meshy-fornost-gate/Gate_Leaf.glb
@@ -1739,8 +1739,12 @@ meshy-openings/Rockface_Doorway_Hewn.glb
 meshy-openings/Rockface_Doorway_Hewn_Image_0.jpg
 meshy-openings/Root_Arch.glb
 meshy-openings/Root_Arch_Image_0.jpg
+meshy-orcish/Alarm_Bell.glb
+meshy-orcish/Alarm_Bell_Image_0.jpg
 meshy-orcish/Altar_Black.glb
 meshy-orcish/Altar_Black_Image_0.jpg
+meshy-orcish/Anvil_Stump.glb
+meshy-orcish/Anvil_Stump_Image_0.jpg
 meshy-orcish/Banner_Red_Eye.glb
 meshy-orcish/Banner_Red_Eye_Image_0.jpg
 meshy-orcish/Barricade_Stakes.glb
@@ -1759,12 +1763,16 @@ meshy-orcish/Cave_Support_Post.glb
 meshy-orcish/Cave_Support_Post_Image_0.jpg
 meshy-orcish/Firepit_Skulls.glb
 meshy-orcish/Firepit_Skulls_Image_0.jpg
+meshy-orcish/Forge_Bellows.glb
+meshy-orcish/Forge_Bellows_Image_0.jpg
 meshy-orcish/Fur_Heap.glb
 meshy-orcish/Fur_Heap_Image_0.jpg
 meshy-orcish/Hide_Partition.glb
 meshy-orcish/Hide_Partition_Image_0.jpg
 meshy-orcish/Junk_Heap_Loot.glb
 meshy-orcish/Junk_Heap_Loot_Image_0.jpg
+meshy-orcish/Palisade_Run_Orc.glb
+meshy-orcish/Palisade_Run_Orc_Image_0.jpg
 meshy-orcish/Pallet_Furs.glb
 meshy-orcish/Pallet_Furs_Image_0.jpg
 meshy-orcish/Shop_Counter.glb
@@ -1777,6 +1785,8 @@ meshy-orcish/Stool_Crude.glb
 meshy-orcish/Stool_Crude_Image_0.jpg
 meshy-orcish/Table_Rickety.glb
 meshy-orcish/Table_Rickety_Image_0.jpg
+meshy-orcish/Torment_Rack.glb
+meshy-orcish/Torment_Rack_Image_0.jpg
 meshy-orcish/Trophy_Rack.glb
 meshy-orcish/Trophy_Rack_Image_0.jpg
 meshy-orcish/War_Drum.glb

@@ -154,6 +154,7 @@ var map_filler: WindowHook = preload("res://src/runtime/world/map_filler.gd").ne
 var ladder_tail := RoomLadder.Tail.new()
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	FrameMarks.place(self, FrameMarks.STREAMS)
 	ladder_tail.ladder = ladder
 	add_child(ladder_tail)
@@ -221,7 +222,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	overlay = visual_data
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
-	buildings.configure(map_data, HouseKitCrown.wall_plans(map_data), SideKitDraw.site_facts)
+	buildings.configure(map_data, HouseKitCrown.wall_plans(map_data), SideKitDraw.site_facts, HouseDoor.kept_from)
 	origin = catalogue.room_table.coordinate(first)
 	cache.drop_all()
 	resting_pool.flush_resting()
@@ -499,6 +500,7 @@ func follow_fill(until: int) -> void:
 		return
 	FrameBudget.begin(FILL_ROOMS)
 	tiles.start(catalogue, overlay, current, buildings)
+	tiles.rooms_waiting = not drawn_whole()
 	tiles.step(until)
 	FrameBudget.end(FILL_ROOMS)
 
@@ -748,6 +750,10 @@ func _enter_tree() -> void:
 	budget.watch(get_tree())
 	budget.share()
 
+func leave_at_quit() -> void:
+	KitLoad.history().save()
+	budget.flush()
+
 func _exit_tree() -> void:
 	QuitClock.mark("the window leaves the tree (its children, the cached frames' among them, have)")
 	barrier_preload.drain()
@@ -878,6 +884,13 @@ func erase_view(id: String) -> void:
 	_stale.erase(id)
 	_side_stale.erase(id)
 
+func discard_view(id: String) -> void:
+	var old: MapRoomView = views[id]
+	plans.forget(old)
+	remove_child(old)
+	old.queue_free()
+	erase_view(id)
+
 func replace_view(id: String) -> void:
 	if _side_stale.has(id):
 		rebuilt_for_sides += 1
@@ -904,11 +917,10 @@ func flush_stale() -> void:
 
 func drop_stale_rooms() -> void:
 	var dropped: Array[String] = []
-	for id: String in _stale:
+	for id: String in _stale.keys():
 		if views.has(id):
 			retire(views[id])
-			views.erase(id)
-			views_changed()
+			erase_view(id)
 			dropped.append(id)
 			if _welcomed == id:
 				_welcomed = ""
@@ -1741,10 +1753,7 @@ func rebuild_rooms(ids: Array[String]) -> void:
 		if not views.has(id):
 			hidden.append(id)
 			continue
-		var old: MapRoomView = views[id]
-		remove_child(old)
-		old.queue_free()
-		erase_view(id)
+		discard_view(id)
 		if _welcomed == id:
 			_welcomed = ""
 		create_room(id)
@@ -1786,12 +1795,8 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 			_welcomed = ""
 	else:
 		flush_stale()
-		for id: String in views:
-			guides.forget(id)
-			remove_child(views[id])
-			views[id].queue_free()
-		views.clear()
-		views_changed()
+		for id: String in views.keys():
+			discard_view(id)
 		for roof: MapRoof in roofing.roofs.values():
 			remove_child(roof)
 			roof.queue_free()
@@ -1809,7 +1814,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		mass.queue_free()
 	masses.clear()
 	RoomFill.halt_on(catalogue)
-	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts)
+	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from)
 	surround.key = ""
 	aim_far()
 	_spaces_at_once = true

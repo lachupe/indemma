@@ -256,6 +256,20 @@ else
   echo "quick_gate: uid: none untracked"
 fi
 
+if [[ -f tests/test_store_paths.py ]]; then
+  scans=(); for scan in no_committed_file_spells_a_machine no_data_file_names_a_home_folder every_exemption_is_still_used; do scans+=("tests.test_store_paths.Guard.test_$scan"); done
+  if python3 -B -m unittest "${scans[@]}" > "$out/home-paths.log" 2>&1; then
+    echo "quick_gate: home paths: none in a tracked file"
+  else
+    status=1 checks_bad=1; bad_checks+=(home-path)
+    echo "quick_gate: FAILED: a tracked file spells a home folder, or an exemption is no longer needed; $out/home-paths.log"
+    tail -n 25 "$out/home-paths.log" | sed 's/^/quick_gate:   /'
+  fi
+else
+  status=1 checks_bad=1; bad_checks+=(home-path)
+  echo "quick_gate: FAILED: home paths: NOT scanned, tests/test_store_paths.py is missing"
+fi
+
 python_pid="" modules=()
 if (( ${#named[@]} == 0 )) && [[ -s "$out/changed.txt" ]]; then
   if python3 tools/gate_lists.py "--mode=$gate_mode" --kind=python "--files-from=$out/changed.txt" > "$out/python-modules.txt" 2> "$out/python-pick.log"; then
@@ -331,7 +345,7 @@ if (( ${#modules[@]} )); then
     if (( ${#after[@]} )); then
       while [[ ! -e "$out/godot.done" ]] && kill -0 "$$" 2>/dev/null; do sleep 2; done
       py_batch "$out/python-godot" "${after[@]}" || worse "$?"
-      for f in failed.txt killed.txt times.txt noslot.txt skipped.txt; do cat "$out/python-godot/$f" >> "$out/python/$f" 2>/dev/null; done
+      for f in failed.txt killed.txt times.txt noslot.txt nosandbox.txt skipped.txt; do cat "$out/python-godot/$f" >> "$out/python/$f" 2>/dev/null; done
       cp "$out"/python-godot/test_*.py.log "$out/python/" 2>/dev/null
     fi
     exit "$code"
@@ -351,7 +365,7 @@ if (( ${#tests[@]} )); then
     [[ -f "$out/tests/$name.log" ]] && log="$out/tests/$name.log"
     [[ -n "$name" && -f "$log" && "$code" != 75 ]] || continue
     if [[ "$code" != 0 || "$rest" == *LEAK* || "$rest" == *TIMEOUT* || "$rest" == *UNPAIR* ]]; then
-      grep -E '^(ERROR|SCRIPT ERROR|test_support: FAIL|FAILED CHECK|  at:)' "$log" > "$out/shown.txt"
+      grep -E '^(ERROR|SCRIPT ERROR|test_support: FAIL|FAILED CHECK|FAILED:|  at:)' "$log" > "$out/shown.txt"
       head -n 40 "$out/shown.txt" | sed "s/^/quick_gate:   $name: /"
       shown=$(wc -l < "$out/shown.txt")
       (( shown <= 40 )) || echo "quick_gate:   $name: ... and $(( shown - 40 )) more lines ($log)"
@@ -396,7 +410,9 @@ if [[ -n "$python_pid" ]]; then
   elif (( python_code == 0 )); then
     skipped=0
     [[ ! -s "$out/python/skipped.txt" ]] || skipped=$(wc -l < "$out/python/skipped.txt")
-    echo "quick_gate: python: $(( ${#modules[@]} - skipped )) modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
+    nosandbox=0
+    [[ ! -s "$out/python/nosandbox.txt" ]] || nosandbox=$(wc -l < "$out/python/nosandbox.txt")
+    echo "quick_gate: python: $(( ${#modules[@]} - skipped - nosandbox )) modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
   elif python_bake=() python_real=0; while read -r module; do
          killed="$(awk -v m="$module" '$1 == m { print $2 }' "$out/python/killed.txt" 2>/dev/null | tail -n 1)"
          if [[ -n "$killed" ]] && stopped_red "${module%.py}" "$killed" ""; then
@@ -445,9 +461,15 @@ if ! python3 tools/gate_results.py record "--kind=$plan_kind" "--main=$main_base
   echo "quick_gate: FAILED: could not write the gate record; logs in $out" >&2
   exit 1
 fi
-mapfile -t verdict < <(python3 tools/gate_json.py get "$record" status summary shared_reds red_faults)
+mapfile -t verdict < <(python3 tools/gate_json.py get "$record" status summary shared_reds red_faults verdict)
 status="${verdict[0]}"
-gate_result=failed; (( status == 0 )) && gate_result=passed; (( status == 75 )) && gate_result=no-slot; (( status == 5 )) && gate_result=not-ready
+case "${verdict[4]:-}" in
+  PASSED) gate_result=passed ;;
+  PARTIAL) gate_result=partial ;;
+  NOSLOT) gate_result=no-slot ;;
+  NOTREADY) gate_result=not-ready ;;
+  *) gate_result=failed ;;
+esac
 gate_bake=""; [[ -n "$needs_bake" ]] || (( ${#bake_reds[@]} )) && gate_bake=yes
 python3 -B tools/status.py event gate "result=$gate_result" "seconds=$wall" "needs_bake=$gate_bake" > /dev/null || true
 (( ${#named[@]} == 0 )) || echo "quick_gate: named tests only (partial gate): ${named[*]}"

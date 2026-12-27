@@ -99,7 +99,16 @@ var outside_seen: bool = true
 enum Daylight { NONE, WINDOW, FULL }
 var window_seen: Callable
 var window_lit: bool = false
+var door_open: Callable = Callable()
+var way_out: bool = false
+const AROUND_CELLS: float = 3.0
+const BEYOND_GROUND: float = 0.7
+var covered: Array[AABB] = []
+var level_out: bool = false
+var _ways_out: Array[Dictionary] = []
+var room: String = ""
 var _outside_share: float = 1.0
+var _outside_seen_shut: bool = true
 const LOOKOUT_FOG_BEGIN: float = 30.0
 const LOOKOUT_FOG_DEPTH: float = 170.0
 const INSTANCE_FOG_BEGIN: float = 2.5
@@ -150,8 +159,8 @@ var _outside_open: float = 1.0
 
 func _init() -> void:
 	HeldNodes.own(self)
-	_skies_probe.resize(10)
-	_state_probe.resize(16)
+	_skies_probe.resize(12)
+	_state_probe.resize(18)
 
 func _enter_tree() -> void:
 	RenderingServer.frame_pre_draw.connect(_fit_glow)
@@ -399,11 +408,20 @@ func _stand(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
 	var daylight: Daylight = own_daylight(wanted, catalogue, overlay, id, window_seen)
-	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id) or daylight == Daylight.FULL
 	window_lit = daylight == Daylight.WINDOW
-	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
-		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
+	room = id
+	over_void = in_instance and ChimneyLevels.drop_shown(catalogue, id)
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
+	_ways_out.clear()
+	if wanted == BakedRooms.UNDERGROUND and not over_void:
+		_ways_out.append_array(ways_outdoors(catalogue, id))
+	covered.clear()
+	if not _ways_out.is_empty():
+		covered.append_array(rooms_around(catalogue, id))
+	way_out = way_out_open()
+	level_out = not open_sides_of(_ways_out).is_empty()
+	_outside_seen_shut = sees_outside(wanted, mouth, looking_out, catalogue, id) or daylight == Daylight.FULL
+	outside_seen = level_out or _outside_seen_shut
 	gloom = gloom_of(catalogue, overlay, id) if wanted == BakedRooms.OPEN else 0.0
 	outside_gloom = gloom if wanted == BakedRooms.OPEN else gloom_beyond(wanted, catalogue, overlay, id)
 	if jump:
@@ -437,6 +455,62 @@ static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
 		if open_mouths(catalogue, other) > 0:
 			return NEAR_MOUTH_SHARE
 	return 0.0
+
+static func rooms_around(catalogue: MapCatalogue, id: String) -> Array[AABB]:
+	var found: Array[AABB] = []
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(id)
+	var index: Dictionary = layout.index_of(frame)
+	var here: Vector3 = RectIndex.room_transform(layout, id, frame).origin
+	var seen: Dictionary[String, bool] = {id: true}
+	for storey: int in range(layout.storey_of(id) - 1, layout.storey_of(id) + 2):
+		for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id).grow(AROUND_CELLS), storey):
+			for other: String in index.get(cell, []):
+				if seen.has(other) or not catalogue.drawn(other):
+					continue
+				seen[other] = true
+				var place: Transform3D = RectIndex.room_transform(layout, other, frame)
+				place.origin -= here
+				found.append(place * AABB(Vector3(-0.5, 0.0, -0.5) * Grid.SIZE, Vector3(1.0, 0.0, 1.0) * Grid.SIZE))
+	return found
+
+static func ways_outdoors(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if catalogue == null or not catalogue.room_table.has(id) or OutdoorWays.sky_would_show_behind(catalogue, id):
+		return found
+	for direction: String in _WAYS:
+		if not OutdoorWays.leads_outdoors(catalogue, id, direction):
+			continue
+		var back: String = BakedRooms.opposite(direction)
+		var door: bool = ExitRule.map_door(TypedRead.dict(catalogue.exits_of(id), direction))
+		for far: String in catalogue.known_targets(id, direction):
+			door = door or (id in catalogue.known_targets(far, back) and ExitRule.map_door(TypedRead.dict(catalogue.exits_of(far), back)))
+		found.append({"direction": direction, "door": door})
+	return found
+
+func way_out_open() -> bool:
+	return _ways_out.any(way_shows)
+
+func open_sides() -> PackedInt32Array:
+	return open_sides_of(_ways_out) if sky == BakedRooms.UNDERGROUND else PackedInt32Array()
+
+func open_sides_of(ways: Array[Dictionary]) -> PackedInt32Array:
+	var sides := PackedInt32Array()
+	for way: Dictionary in ways:
+		var side: int = Grid.SIDES.find(str(way["direction"]))
+		if side >= 0 and way_shows(way):
+			sides.append(side)
+	return sides
+
+func way_shows(way: Dictionary) -> bool:
+	return not bool(way["door"]) or (door_open.is_valid() and bool(door_open.call(room, str(way["direction"]))))
+
+func follow_ways_out() -> void:
+	if _ways_out.is_empty():
+		return
+	way_out = way_out_open()
+	level_out = not open_sides_of(_ways_out).is_empty()
+	outside_seen = level_out or _outside_seen_shut
 
 static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, id: String) -> bool:
 	if wanted == BakedRooms.OPEN or share > 0.0 or looks_out:
@@ -476,6 +550,7 @@ func stepped() -> void:
 
 func snap(wanted: String) -> void:
 	sky = wanted
+	follow_ways_out()
 	_under = 0.0 if sky == BakedRooms.OPEN else 1.0
 	var open_now: Dictionary = outdoor()
 	_mume_daylight = day_share(outdoor(0.0))
@@ -535,6 +610,16 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 				lit = lit.duplicate()
 				for key: String in ["background", "zenith", "horizon", "fog_color"]:
 					lit[key] = CaveLight.VOID
+			if way_out and not looking_out:
+				lit = lit.duplicate()
+				for key: String in ["background", "zenith", "horizon"]:
+					lit[key] = open_now[key]
+				lit["exposure"] = open_now["exposure"]
+				if level_out:
+					lit["background"] = (open_now["background"] as Color).lerp(open_now["horizon"], BEYOND_GROUND)
+					lit["fog_color"] = open_now["horizon"]
+					lit["tint"] = open_now["tint"]
+					lit["mist"] = open_now["mist"]
 			return lit
 		BakedRooms.ROOFED:
 			var roof: Dictionary = (SKIES[BakedRooms.ROOFED] as Dictionary).duplicate()
@@ -618,6 +703,7 @@ func advance(delta: float) -> void:
 	follow_hours(delta)
 	follow_weather(delta)
 	follow_flash(delta)
+	follow_ways_out()
 	var skies: Array = _skies()
 	var open_now: Dictionary = skies[0]
 	var wanted: Dictionary = skies[1]
@@ -662,6 +748,8 @@ var _applied_instance: bool = false
 var _applied_looking_out: bool = false
 var _applied_over_country: bool = false
 var _applied_over_void: bool = false
+var _applied_way_out: bool = false
+var _applied_level_out: bool = false
 var _applied_burst: float = 0.0
 var _lamps_bearer := Vector3(INF, INF, INF)
 var _lamps_under: float = -1.0
@@ -702,7 +790,9 @@ func _skies() -> Array:
 	_skies_probe[6] = 1.0 if outside_seen else 0.0
 	_skies_probe[7] = mouth
 	_skies_probe[8] = 1.0 if over_void else 0.0
-	_skies_probe[9] = 1.0 if window_lit else 0.0
+	_skies_probe[9] = 1.0 if way_out else 0.0
+	_skies_probe[10] = 1.0 if level_out else 0.0
+	_skies_probe[11] = 1.0 if window_lit else 0.0
 	if _skies_made.is_empty() or sky != _skies_sky or _skies_probe != _skies_seen or hours != _skies_hours or mix != _skies_mix:
 		_skies_sky = sky
 		_skies_seen = _skies_probe.duplicate()
@@ -738,6 +828,8 @@ func probe_state() -> void:
 	_state_probe[13] = 1.0 if in_instance else 0.0
 	_state_probe[14] = 1.0 if looking_out else 0.0
 	_state_probe[15] = 1.0 if over_void else 0.0
+	_state_probe[16] = 1.0 if way_out else 0.0
+	_state_probe[17] = 1.0 if level_out else 0.0
 
 func unlike_applied() -> bool:
 	probe_state()
@@ -760,7 +852,8 @@ func _state() -> PackedFloat64Array:
 	return out
 
 func _moved() -> bool:
-	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_country != _applied_over_country or over_void != _applied_over_void:
+	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_country != _applied_over_country or over_void != _applied_over_void \
+			or way_out != _applied_way_out or level_out != _applied_level_out:
 		return true
 	var now: PackedFloat64Array = _state()
 	if now.size() != _applied_state.size():
@@ -780,6 +873,8 @@ func _remember_applied() -> void:
 	_applied_looking_out = looking_out
 	_applied_over_country = over_country
 	_applied_over_void = over_void
+	_applied_way_out = way_out
+	_applied_level_out = level_out
 	probe_state()
 	_applied_inputs = _state_probe.duplicate()
 	_applied_hours = hours.duplicate()
@@ -1220,7 +1315,9 @@ func flat_light() -> Dictionary:
 	}
 
 func weather_presence() -> float:
-	if weather == null or not weather.known or not weather.exposed:
+	if weather == null or not weather.known:
+		return 0.0
+	if open_sides().is_empty() and (not weather.exposed or (way_out and not looking_out)):
 		return 0.0
 	return closeness() * float(current.get("exposure", 0.0))
 
@@ -1371,7 +1468,8 @@ func _lay_fog() -> void:
 		return
 	if in_instance:
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
-		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out
+		var sky_shown: bool = looking_out or way_out
+		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out and not level_out
 		if atmosphere_enhanced and sky == BakedRooms.OPEN and not deep:
 			environment.fog_light_color = shown["horizon"]
 			environment.fog_aerial_perspective = ENHANCED_HAZE_AERIAL
@@ -1387,7 +1485,7 @@ func _lay_fog() -> void:
 		environment.fog_density = clampf(density / INSTANCE_HAZE, 0.0, 1.0) if density > 0.0005 else 0.0
 		environment.fog_height = void_floor - VOID_FOG_UNDER if deep else -1024.0
 		environment.fog_height_density = VOID_FOG_HEIGHT if deep else 0.0
-		environment.fog_sky_affect = 1.0 if sky == BakedRooms.UNDERGROUND and not looking_out else 0.0
+		environment.fog_sky_affect = 1.0 if sky == BakedRooms.UNDERGROUND and not sky_shown else 0.0
 		return
 	var murk: Vector3 = Vector3.ZERO if sky != BakedRooms.OPEN else DarkWood.murk(float(shown.get("murk", 0.0)), first_person, eye_distance)
 	if murk.z > 0.002:

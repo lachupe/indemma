@@ -10,10 +10,10 @@ from collections.abc import Mapping
 from bake.layout_py import (elevation_read, ground_choice, land_read, layout_land, map_layout as ml, rect_index as rx, space_doors,
                             space_schema, water_flow)
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_edges, map_buildings, map_presentation, rule_views, town_hill
+from bake.layout_py import ground_edges, map_buildings, map_elevation, map_presentation, rule_views, town_hill
 from bake.layout_py.godot_values import GodotObject, Vector3i
 from bake.room_rules.room_facts import layout as room_layout
-from bake.shared import exit_rule, piece_runner, plate_rim
+from bake.shared import exit_rule, piece_runner, store as store_mod, plate_rim
 from bake.ways import kinds, plate_fit
 from bake.shared import vec32 as v32
 from bake.shared import grid
@@ -373,6 +373,7 @@ class Emit:
     def rooms(self, only=None):
         layout = self.layout
         ml.build_incoming(layout)
+        self.readers.buildings.prepare_links()
         flows = water_flow.field(self.catalogue, layout)
         ids = [str(key) for key in (self.catalogue.rooms if only is None else only)]
 
@@ -381,14 +382,9 @@ class Emit:
             frame = ml.frame_of(layout, rid)
             if frame != ml.WORLD:
                 view["grounds_differ"] = self.field(rid, "grounds_differ")
-            return rid, godot_json(view), frame
+            return rid, store_mod.Encoded(store_mod.canon(godot_json(view))), frame
 
-        if len(ids) >= piece_runner.MIN_KEYS:
-            for rid in ids:
-                self.readers.key_of(rid)
-            batches = [made for _, made in piece_runner.parts("layout_rooms", ids, lambda part: [emit_one(rid) for rid in part])]
-        else:
-            batches = [[emit_one(rid) for rid in ids]]
+        batches = [made for _, made in piece_runner.parts("layout_rooms", ids, lambda part: [emit_one(rid) for rid in part])]
         rooms, spaces = {}, {}
         for batch in batches:
             for rid, view, frame in batch:
@@ -473,7 +469,7 @@ class Readers:
 
     def attach(self, world):
         self.world = world
-        self.buildings = map_buildings.MapBuildings(world, self.layout)
+        self.buildings = map_buildings.MapBuildings(world, self.layout, map_elevation.shelled(self.view))
 
     def stands(self, rid):
         return self.buildings.stands(rid)
