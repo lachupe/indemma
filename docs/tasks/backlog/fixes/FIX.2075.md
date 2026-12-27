@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["2b5651b9ca065a59b5e5ede1add715b7"]
+verification: {"scenario": "As the acceptance says, by smoke"}
+topic_plan: "self"
+fast_check: "ticket smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2075 — The scroll icon beside the own status says nothing about what it is
