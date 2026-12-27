@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+fix/login-keys-1227 @ f5aec16267: the new check in input_layer_smoke passes. key_presses_smoke fails 8 checks about a held Y (window, text field, dialog, link down) and fails the same 8 on unchanged main 7f21d64c93, so they are not from this fix. Likely cause, not proven: the shipped keys now bind Y to #prompt (data/config/system/keys.txt).
