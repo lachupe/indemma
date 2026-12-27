@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
 verification: {"judgement": "The user accepts each of the three close up, middle and far"}
 topic_plan: "self"
 fast_check: "tests/test_plant_levels.py"
 deep_check: "far_levels_smoke"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+stage: "in-progress"
+branch: "feat/thorn-rose-736"
+worktree: "mume3d-thorns736"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-thorns736", "branch": "feat/thorn-rose-736", "started": "2026-12-27T07:56:35Z"}
 ---
 
 # FEAT.736 — Find or make good blackthorn, hawthorn and wild rose models, with middle and far versions
