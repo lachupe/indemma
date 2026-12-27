@@ -643,6 +643,10 @@ static func soft_panel(ground: Variant = &"surface_soft", radius: int = ROUND, s
 	box.content_margin_bottom = upright
 	return box
 
+static func block(button: BaseButton, reason: String, named: String = "") -> void:
+	button.disabled = not reason.is_empty()
+	button.tooltip_text = named if reason.is_empty() else reason
+
 static func soft_button(button: Button, text: String, size: int = SMALL_SIZE, radius: int = ROUND) -> void:
 	button.text = text
 	button.add_theme_font_size_override("font_size", size)
