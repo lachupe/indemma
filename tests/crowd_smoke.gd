@@ -782,6 +782,16 @@ func check_floor_passes(occ: RoomOccupants, lattice: Array[Vector3]) -> void:
 	var floor_pass := RoomOccupantsFloor.FloorPass.new(occ, lattice)
 	var visible: PackedVector3Array = RoomOccupantsFloor.seen_spots(occ, floor_pass)
 	var spare: PackedVector3Array = RoomOccupantsFloor.spare_spots(occ, floor_pass)
+	var reference := RoomOccupantsFloor.FloorPass.new(occ)
+	reference.points = lattice
+	check(visible == RoomOccupantsFloor.seen_spots(occ, reference), "visible floor order matches the script pass")
+	check(spare == RoomOccupantsFloor.spare_spots(occ, reference), "spare floor order matches the script pass")
+	occ.take_spots()
+	var expected_grid: Array[Vector3] = []
+	for candidate: Vector3 in RoomOccupantsFloor.floor_grid(occ):
+		if RoomOccupantsFloor.clear_floor(occ, candidate):
+			expected_grid.append(candidate)
+	check(occ.legal_places() == expected_grid, "combat grid matches ordered individual checks on each floor")
 	check(not visible.is_empty() and not spare.is_empty(), "both floor passes have candidates")
 	for point: Vector3 in lattice:
 		var allowed: bool = point.distance_to(occ.viewer) >= RoomSpots.KEEPER_NEAREST * occ.unit() and RoomOccupantsFloor.clear_floor(occ, point)

@@ -150,11 +150,12 @@ starts the game on it (docs/current/session-and-protocol.md, "Two transports").
 with `INDEMMA_TRACY=1`; `tools/build_native.sh`, `tools/native_libs.py` and the export know nothing of it. How to capture
 and view: docs/manual/profiling.md.
 
-## Crowd clearance trial (PERF.264)
+## Crowd clearance (PERF.264)
 
-Build with `tools/build_native.sh --only=band_body`. Set `INDEMMA_NATIVE_CROWD=1`
-to try the filter with native bands enabled. Without the flag, a compatible method or
-a loaded library the game checks each point in GDScript. The combat grid reuses
+Build with `tools/build_native.sh --only=band_body`. Crowd filtering runs by default
+when native bands are enabled and provide the method. Set `INDEMMA_NATIVE_CROWD=0`
+to disable the filter while retaining tile acceleration. With the filter disabled or
+unavailable the game checks each point in GDScript. The combat grid reuses
 the same prepared door list and room transform in either case.
 
 The C++ routine receives world points, prop circles (x, z, radius), door positions

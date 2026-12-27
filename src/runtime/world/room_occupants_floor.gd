@@ -1,6 +1,8 @@
 class_name RoomOccupantsFloor
 extends RefCounted
 
+const NATIVE_ENV: String = "INDEMMA_NATIVE_CROWD"
+
 # The floor the room's people stand on: which points of it are free and seen, the centres of the groups, and the
 # lattice the spots are taken from. Moved out of room_occupants.gd as a group; the state stays on the RoomOccupants it is
 # handed.
@@ -258,8 +260,6 @@ static func in_map_frame(occ: RoomOccupants, towards: Vector3) -> bool:
 	return absf(towards.dot(Vector3(-occ.look.z, 0.0, occ.look.x))) <= RoomOccupants.MAP_FRAME_SIDE * s and along <= RoomOccupants.MAP_FRAME_FAR * s \
 		and along >= -RoomOccupants.MAP_FRAME_NEAR * s
 
-const NATIVE_ENV: String = "INDEMMA_NATIVE_CROWD"
-
 class FloorPass:
 	var points: Array[Vector3]
 	var obstacles: Array[Vector3]
@@ -277,7 +277,7 @@ class FloorPass:
 
 		if points.is_empty() or (obstacles.is_empty() and doors.is_empty()):
 			return
-		if OS.get_environment(RoomOccupantsFloor.NATIVE_ENV) != "1":
+		if OS.get_environment(RoomOccupantsFloor.NATIVE_ENV).to_lower() in ["0", "off", "false", "no"]:
 			return
 		var body: Object = BandBodies.native_if_wanted()
 		if body == null or not body.has_method(&"crowd_clearance"):
