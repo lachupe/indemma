@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "unit test of a way window across a gap"
 deep_check: "bake of the side records, then the count over all rows"
 track: "Bugfixing"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "f6876fb22aa8 2026-12-26"
 landed_work: "cae9b2db9549"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f6876fb22a", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "test_way_window_gates.py run without a skip on the new bake; pictures of 101335 east and 37392 north", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "f6876fb22aa8 2026-12-26", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Row 37391:south and 37392:north has both faces' window middle on the drawn gate"
+stage_note: "Missing to close: the rest of the work: test_way_window_gates.py run without a skip on the new bake; pictures of 101335 east and 37392 north; a review of what landed (27 commit(s) with changes after the judged f6876fb22a) \u00b7 planned: scenario \u00b7 Row 37391:south and 37392:north has both faces' window middle on the drawn gate"
 ---
 
 # FIX.1719 — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch
@@ -88,4 +89,16 @@ Session 945cc9a8 gave this ticket to Bugfixing (its answers 9de172808ca6 and da2
 - check: test_way_window_gates.py
 - remaining: steps 6e and 8w in one package, recount, pictures after the bake
 - source: storage/topics/bugfixing-1224b/review-independent-1719.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · f6876fb22a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: f6876fb22a
+- verdict: land
+- check: test_edges_sides.py
+- remaining: test_way_window_gates.py run without a skip on the new bake; pictures of 101335 east and 37392 north
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
