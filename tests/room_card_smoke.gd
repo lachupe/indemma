@@ -41,6 +41,15 @@ var clicks: Array = []
 static func present(info: InfoBar) -> String:
 	return info.present_text().replace(" " + Nameplate.MARK_GLYPH, "")
 
+class CountedDatabase:
+	extends MobDatabase
+	var asked: int = 0
+
+	func described(_key: String) -> bool:
+		asked += 1
+		return false
+
+
 ## Every field row of the Details window (FEAT.27; the user's 2026-10-14 screenshot: labels wrapped one letter a line):
 ## no label narrower than its text or on more than one line, and each value starting on its label's line, or on the
 ## line under it where the column is too narrow for both side by side.
@@ -713,6 +722,28 @@ func in_the_game() -> void:
 	check(people.rows[0]["state"] == "innkeeper" and people.rows[0]["colour"] == HudStyle.ink(null, &"title"),
 		"and the innkeeper has his once MUME has answered him: %s" % present(info))
 	app.profile = {}
+	app.refresh_present()
+
+	# -- Several creatures filed at once: the marks and the list are done once --
+	var counted := CountedDatabase.new()
+	counted.persist = false
+	app.occupants.database = counted
+	await settle(3)
+	counted.asked = 0
+	app.occupants.mark_all()
+	app.refresh_present()
+	var once: int = counted.asked
+	counted.asked = 0
+	for key: String in ["a", "b", "c", "d", "e"]:
+		app.mob_db.changed.emit(key)
+	check(once > 0 and counted.asked == 0, "a change of the mob database waits for the end of the frame's work: %d" % counted.asked)
+	await settle(3)
+	check(counted.asked == once, "five changes refresh the marks and the list once: %d of %d" % [counted.asked, once])
+	app.mob_db.changed.emit("f")
+	await settle(3)
+	check(counted.asked == 2 * once, "and a later change refreshes them again: %d" % counted.asked)
+	app.occupants.database = app.mob_db
+	app.occupants.mark_all()
 	app.refresh_present()
 
 	# -- The description: the name's tooltip, and in the flow under the name when asked for --

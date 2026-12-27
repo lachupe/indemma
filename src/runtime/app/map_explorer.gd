@@ -367,8 +367,9 @@ func _ready() -> void:
 	occupants.visible = false
 	occupants.database = mob_db
 	mob_db.changed.connect(func(_key: String) -> void:
-		occupants.mark_all()
-		refresh_present())
+		if not _sightings_due:
+			_sightings_due = true
+			refresh_sightings.call_deferred())
 	occupants.rigs.spread = true
 	occupants.zones.open(occupants, persist_settings, func() -> String: return body_view.body_room, func() -> MapCatalogue: return catalogue, func() -> MapWindow: return window)
 	add_child(objects_view)
@@ -763,6 +764,13 @@ func room_flags(id: String) -> PackedStringArray:
 		var extra: PackedStringArray = source.call(id)
 		words.append_array(extra)
 	return words
+
+var _sightings_due: bool = false
+
+func refresh_sightings() -> void:
+	_sightings_due = false
+	occupants.mark_all()
+	refresh_present()
 
 func refresh_present() -> void:
 	if body_view.current.is_empty() and mume_room().is_empty():
