@@ -383,7 +383,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - `bind` names a requested kind as material ID or resource path, mesh format, primitive and
   skinning or blend-shape flag separated by `#`. `show` identifies the next visible piece. Its one-based index
   can differ from the bind index because batches overlap and missing pieces are skipped.
-  A `wait_end` records a wait returning. Pipeline counters cover the whole renderer. Neither
+  A `wait_end` records a wait returning. Its `proof` says what ended the wait: `one_round`, `two_rounds` (every worker
+  thread broke off once since a marker, `rounds` times) or `still` (no long run for 1.5 s). `worker_cpu_ms` is what all
+  worker threads ran since the wait was asked for, `-1` where their clocks cannot be read (Windows, macOS). There
+  `still` does not prove that the threads were still: a wait between batches ends on its two markers alone, the others
+  on the markers and a timed settle. Pipeline counters cover the whole renderer. Neither
   a counter change nor a final submitted kind proves which driver task failed.
 - Memory is sampled at each logged step with shader activity. Values are in MiB, with `-1` for
   missing readings. Compare resident memory (`rss_mb`), its peak, swap and available system RAM.
@@ -646,6 +650,7 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | `INDEMMA_PROP_DETAIL=off` | every prop piece casts a shadow |
 | `--render-scale=S`, `--dynamic-scale=on\|off` | the render scale and Dynamic resolution, for one run |
 | `--warm-up=on\|off`, `--warm-hold=`, `--warm-pass=`, `--pipeline-cache-chunk=` | the shader warm-up |
+| `INDEMMA_COLD_ROUNDS=1` | trial, off by default (PERF.229): a cold start waits two rounds between batches instead of the fixed quiet time |
 
 ## History
 
