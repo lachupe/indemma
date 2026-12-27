@@ -20317,7 +20317,8 @@
    "owner": "src/shared/map/outdoor_ways.gd:leads_outdoors",
    "record": "",
    "readers": [
-    "src/runtime/render/map_lighting.gd:ways_outdoors"
+    "src/runtime/render/map_lighting.gd:ways_outdoors",
+    "src/runtime/rooms/map_room_view.gd:dark_behind"
    ],
    "mirrors": [],
    "forbid": [],

@@ -397,8 +397,7 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
 	room = id
-	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
-		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
+	over_void = in_instance and ChimneyLevels.drop_shown(catalogue, id)
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
 	_ways_out.clear()
 	if wanted == BakedRooms.UNDERGROUND and not over_void:

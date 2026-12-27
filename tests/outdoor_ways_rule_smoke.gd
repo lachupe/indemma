@@ -74,9 +74,9 @@ func run() -> void:
 		"nor a way into a room under water")
 	check(not MapRoomView.dark_behind(catalogue, "2", Grid.SIDES.find("east"), "1", Grid.LEVEL_HEIGHT),
 		"a doorway that shows the outside has no dark behind it")
-	for blind: Array in [["35", "36"], ["17", "18"], ["3", "4"], ["22", "23"]]:
+	for blind: Array in [["35", "36"], ["17", "18"], ["3", "4"], ["22", "23"], ["33", "34"]]:
 		check(MapRoomView.dark_behind(catalogue, blind[0], Grid.SIDES.find("east"), blind[1], Grid.LEVEL_HEIGHT),
-			"room %s stays dark: water, roof, rock or a room that keeps its own sky" % blind[0])
+			"room %s stays dark: water, roof, rock, a drop or a room that keeps its own sky" % blind[0])
 	check(not OutdoorWays.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn beside this one asks for no sky")
 
 	check(BakedRooms.look_sky(catalogue, "18") == BakedRooms.ROOFED and not OutdoorWays.leads_outdoors(catalogue, "17", "east"),

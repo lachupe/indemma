@@ -47,6 +47,11 @@ const AXIS_FROM := Vector2(0.0, -3.0)
 const REACH: float = 2.4
 
 ## The Chimney's levels on `storey` of `frame` (levels()); none for any other storey, nor in the world.
+static func drop_shown(catalogue: MapCatalogue, id: String) -> bool:
+	var frame: StringName = catalogue.layout.frame_of(id)
+	return frame != MapLayout.WORLD and (StoreyRead.below_shown(catalogue.layout, frame)
+		or not on_storey(catalogue, frame, catalogue.layout.storey_of(id)).is_empty())
+
 static func on_storey(catalogue: MapCatalogue, frame: StringName, storey: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if frame == MapLayout.WORLD:
