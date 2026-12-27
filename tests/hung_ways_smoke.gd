@@ -110,7 +110,6 @@ func check_web_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 	var props: Node = view.get_node_or_null("Props")
 	var unplaced: int = 0
 	var drawn_here: int = 0
-	var field: CaveRoomField = CaveRoomField.of(view)
 	if props != null:
 		for name: Variant in props.get_meta("unplaced", []):
 			unplaced += int(PropNames.kind_of(str(name)) in WEB_KINDS)
