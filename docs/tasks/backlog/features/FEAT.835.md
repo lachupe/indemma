@@ -15,7 +15,7 @@ implementers: ["GitHub releases", "GitHub releases session", "Releases on GitHub
 stage: "handed-over"
 branch: "feat/835-github-releases@3f4ac74da4"
 worktree: "mume3d-feat835"
-stage_note: "merged with main; landing gate running"
+stage_note: "gate passed 19:40"
 assignment: {"session": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "name": "Releases on GitHub and IPv4 fallback", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat835", "branch": "feat/835-github-releases@3f4ac74da4", "started": "2026-12-27T18:03:06Z"}
 ---
 
