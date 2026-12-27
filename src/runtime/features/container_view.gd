@@ -228,8 +228,8 @@ func refresh() -> void:
 	_dirty = false
 	shown_room = ctx.body.room()
 	_shown_view = _listing_view()
-	if ctx.session.combat != null:
-		ctx.session.combat.acts.corpse_way = listed_corpse
+	if ctx.ui.combat != null:
+		ctx.ui.combat.acts.corpse_way = listed_corpse
 	var here: String = shown_room + "|"
 	var stale: Array = []
 	for key: String in _corpse_at.keys():

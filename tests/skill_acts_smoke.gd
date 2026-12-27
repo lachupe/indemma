@@ -226,7 +226,8 @@ func saddle_checks() -> void:
 	var chars: RoomChars = room["chars"]
 	var occupants: RoomOccupants = room["occupants"]
 	var feed: CombatFeed = room["feed"]
-	chars.apply_update({"id": 10, "desc": "Kwarin is here riding a mountain mule.", "position": "riding"})
+	chars.apply_update({"id": 10, "driving": 11, "desc": "Kwarin is here riding a mountain mule."})
+	chars.apply_update({"id": 11, "desc": "A mountain mule is standing here, ridden by Kwarin."})
 	occupants.sync_pairs()
 	var rider: EntityView = occupants.views[10]
 	var mule: EntityView = occupants.views[11]
