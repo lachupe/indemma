@@ -43,6 +43,8 @@ func check_orc_smithy() -> void:
 	for row: Array in [["whole", "orc_forge_bellows", 1.7], ["worn", "orc_forge_bellows", 1.7],
 			["broken", "orc_anvil_stump", 0.95], ["ruined", "orc_anvil_stump", 0.95], ["out", "orc_anvil_stump", 0.95]]:
 		var holder: Node3D = stand(PropNames.kind_row("smithy"), str(row[0]), "orcish")
+		if not PropLooks.unlit(str(row[0])):
+			check(not holder.find_children("*", "FireView", true, false).is_empty(), "A %s orc forge burns its flame" % row[0])
 		var drawn: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)
 		var mesh: Mesh = NatureMeshes.mesh(str(row[1]))
 		var models: Array[Node] = drawn.filter(func(node: Node) -> bool: return (node as MeshInstance3D).mesh == mesh)
