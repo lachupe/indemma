@@ -45,6 +45,7 @@ var skill_intel: SkillIntelState = null
 var track: TrackState = null
 var races: PlayerRaces = null
 var stat_request: CharStatRequest = null
+var teleport_look: TeleportLook = null
 var actions: ActionModel = null
 ## What is known of MUME's creatures (data/mobs/mobs.json), and the fight as MMapper's combat events tell it.
 var mob_db: MobDatabase = null
@@ -115,6 +116,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.skill_intel = SkillIntelState.new()
 	readers.track = TrackState.new()
 	readers.stat_request = CharStatRequest.new()
+	readers.teleport_look = TeleportLook.new()
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
@@ -129,7 +131,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
 func members() -> Array[Object]:
-	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, text_reader, comms_feed, skill_intel, track, stat_request, actions, char_items, room_contents]
+	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, text_reader, comms_feed, skill_intel, track, stat_request, teleport_look, actions, char_items, room_contents]
 
 ## Whether `reader` is one of these.
 func owns(reader: Object) -> bool:

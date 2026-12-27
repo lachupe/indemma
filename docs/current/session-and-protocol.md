@@ -187,7 +187,9 @@ for takes over the same automatic one waiting for the gate or its turn: "Refresh
 prose, condition and gear. A refused, failed or cut-short read writes one warning line
 in Info (`TranscriptFilter.on_read_ended()`) and is not resent but for that one retry. `prac` goes once a session after the first room and
 on "Refresh skills"; the level read on entering the game, on a level-up, and at most every 45 s after experience
-changes, never in a fight.
+changes, never in a fight. `TeleportLook` sends one quiet `look` a second after an
+`Event.Moved` with no `dir` that no `Room.Info` followed (MUME moved the character without showing the room); a
+`Room.Info` or another move withdraws one still waiting (`QuietRead.withdraw()`).
 
 **No automatic command in a fight (FIX.714).** The user, 2026-11-29: "In fight, even with mobs, every command in the
 queue matters. You should not interfere." One gate, `SessionGate.auto_wait()`, decides every command the client sends
