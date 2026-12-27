@@ -77,21 +77,20 @@ func id_of(name_of: String, prefer: String = "") -> String:
 			return kind + "." + slug
 	return ""
 
-## The picture for a name or an id, or null when there is none.
 func texture(name_of: String, prefer: String = "") -> Texture2D:
 	var id: String = id_of(name_of, prefer)
-	if id.is_empty():
-		return null
-	if not _textures.has(id):
-		var path: String = _paths[id]
-		_textures[id] = load(path) as Texture2D if ResourceLoader.exists(path) else null
-	return _textures[id]
+	return texture_at(_paths[id]) if not id.is_empty() else null
 
 func effect_picture(effect: String, prefer: String = "effect") -> Texture2D:
 	var found: Texture2D = texture(effect, prefer)
 	if found != null or not ITEM_PICTURES.has(effect):
 		return found
-	return load(ITEM_FOLDER + ITEM_PICTURES[effect] + ".png") as Texture2D
+	return texture_at(ITEM_FOLDER + ITEM_PICTURES[effect] + ".png")
+
+func texture_at(path: String) -> Texture2D:
+	if not _textures.has(path):
+		_textures[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _textures[path]
 
 ## Whether a picture is known for the name.
 func has(name_of: String, prefer: String = "") -> bool:
