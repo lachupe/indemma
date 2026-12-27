@@ -13,10 +13,10 @@ deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "eae08d428df1", "verdict": "land", "check": ["test_cave_shell_ways.py"], "remaining": "after the bake: stairs_smoke green on 107215 and 108615; one large move seen (115137 or 122718)", "source": "storage/topics/bugfixing-1224b/review-independent-71.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@cfb14b079ed4f93b63f1e16ad485bf10e14fc06a"
+branch: "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da"
 worktree: "mume3d-bf-2029"
-stage_note: "Reviewed (71: land; judged as db4383280e, same tree without the changelog line). Third batch, bake step 7k."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/bugfixing-joint-1227t@cfb14b079ed4f93b63f1e16ad485bf10e14fc06a", "started": "2026-12-27T11:50:03Z"}
+stage_note: "Third bake batch, handed to Bake maintenance."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da", "started": "2026-12-27T19:05:10Z"}
 ---
 
 # FIX.2024 — stairs_smoke is red on main: people stand on the stairs up in two tunnels (107215 Rough Tunnel, 108615 Underground Ravine)
