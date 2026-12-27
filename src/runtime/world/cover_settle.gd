@@ -804,7 +804,7 @@ static func _flower_head(buf: Array, centre: Vector3, radius: float, colour: Col
 		var tangent: Vector3 = side * -sin(angle) + petal_up * cos(angle)
 		var left: Vector3 = centre + radial * radius * 0.78 - tangent * radius * 0.52
 		var right: Vector3 = centre + radial * radius * 0.78 + tangent * radius * 0.52
-		_blade(buf, centre, left, right, normal, colour, colour)
+		_blade(buf, centre, right, left, normal, colour, colour)
 
 static func wheat_counts(spec: Dictionary, variant: int) -> Dictionary:
 	var raw_share: float = CoverPlan.VARIANTS[clampi(variant, 0, CoverPlan.VARIANTS.size() - 1)]
