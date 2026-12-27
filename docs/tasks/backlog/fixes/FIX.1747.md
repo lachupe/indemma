@@ -89,3 +89,7 @@ Found by the worker of FIX.1709 and confirmed by the Opus reviewer by reading (s
 - remaining: The landing gate with room_mobs_smoke.
 - source: storage/topics/bugfixing-1224b/review-independent-1747.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Evidence
+
+2026-12-27: the landed cure does nothing in the running game. side_obstacles() asks view.catalogue_of(), which MapRoomView.end_build() has set to null: 0 obstacles in a built room; with the map in hand 5 (116752), 7 (14678), 34 (5925), 7 (17903). Found by the FEAT.768 session. crowd_smoke hides it by setting _catalogue. Being cured on fix/1747-side-obstacles-1227.
