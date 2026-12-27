@@ -164,3 +164,7 @@ Filed from the 27 December reports. No runtime verification yet.
 ## Picture on main
 
 Main 049c22b380, room 104477 from the player's own camera (pose -29.02:5.9:671.68, heading 39.7, pitch 14.3), hour 9: the elven walls and windows are whole, no dark shards; whole from nearer, from farther and at 320x200 too. Seen by the session Bugfixing: storage/topics/bugfixing-1224b/seen-1987-main.png. The gap in the tree trunk is FIX.2006. The landing named the ticket only as Root, so the next branch names it with Fixes.
+
+## Audit against git 2026-12-27
+
+Checked against git: 5f5ed88d93 (fix/far-models-1227b) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: Queued at Orga Small, gate passed.
