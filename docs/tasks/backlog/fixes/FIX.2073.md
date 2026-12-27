@@ -12,11 +12,12 @@ verification: {"scenario": "A card with a health bar has no health word"}
 topic_plan: "self"
 fast_check: "group card smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Group card", "Group cards", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "fix/group-card-1227"
 worktree: "mume3d"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group card", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/group-card-1227", "started": "2026-12-27T12:46:23Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Group card", "Group cards", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "7c6642a6b54f", "verdict": "land", "check": ["group_frames_smoke"], "source": "<storage>/reviews-1227/review-group-card.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2073 — The word healthy goes from a group member's card
@@ -46,3 +47,14 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · 7c6642a6b54f · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 7c6642a6b54f
+- verdict: land
+- check: group_frames_smoke
+- source: <storage>/reviews-1227/review-group-card.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
