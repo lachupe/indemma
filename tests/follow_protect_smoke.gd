@@ -45,7 +45,7 @@ const FACING := Vector3(0.0, 0.0, -1.0)
 const FLOOR := Rect2(-8.0, -8.0, 16.0, 16.0)
 
 ## Room.Chars' ids.
-const LONG_NAME := "Gandalfthegreyofthewhitecouncil"
+const LONG_NAME := "Gandalfthegreywizard"
 const GANDALF: int = 21
 const SAM: int = 22
 const BOROMIR: int = 23
