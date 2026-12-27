@@ -61,3 +61,7 @@ Instrumentation in fix/vitals-joint-1227 @ e00f9851a7991ba353559db9fd1289f25e414
 ## Request link 2026-12-27
 
 The earlier moves ticket is evidence only. This chat asks for a separate experiment on propagation between players. (requests none. dropped FIX.2066, which held camera in room 532 at 115:45.92:270.65:0:45.8)
+
+## Note 2026-12-27
+
+LiveCapture passed 69 checks on e00f9851a7, quiet_read_smoke passed. Included on integration/release-050-joint by 09e4f29068. Full branch gate has three failures outside the delta, sent to coordinator 2bbeb3b5cba5. Keep open until the comparison is recorded. Do not send additional requests automatically.
