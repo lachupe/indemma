@@ -7,6 +7,7 @@ const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 
 var catalogue: MapCatalogue
 var kept_from := Callable()
+var house_approaches := HouseApproaches.new()
 
 var planned_keys: Dictionary[String, String] = {}
 var planned_clusters: Dictionary[String, Dictionary] = {}
@@ -85,7 +86,8 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 		map_data.derived_set(PLANS, &"current", plans_in_use)
 		if map_data.layout != null:
 			map_data.layout.ground.building_sockets = plans_in_use["sockets"]
-			map_data.layout.ground.building_approaches = approaches(TypedRead.dict(plans_in_use, "sockets"))
+			house_approaches = HouseApproaches.new()
+			renew_approaches()
 
 static func crown_groups() -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(CROWNS_PATH)
@@ -192,72 +194,7 @@ static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clus
 
 func renew_approaches() -> void:
 	if catalogue != null and catalogue.layout != null:
-		catalogue.layout.ground.building_approaches = approaches(resolved(catalogue, "sockets"))
-
-func keeps(row: Dictionary, room: String) -> bool:
-	return kept_from.call(catalogue, row, room) == true if kept_from.is_valid() else catalogue.side_concealed(row)
-
-func approaches(sockets: Dictionary) -> Dictionary:
-	var layout := catalogue.layout
-	var result := {}
-	for id: String in sockets:
-		for pair: Array in WayRecords.sides_of(catalogue, id):
-			var row := TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))
-			var face := TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
-			var far := TypedRead.text(face, "far")
-			var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
-			if side < 0 or sockets.has(far) or keeps(row, far) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
-				continue
-			if layout.storey_of(far) != layout.storey_of(id) or not is_equal_approx(layout.scale_of(far), 1.0) or layout.ground.surfaced(far):
-				continue
-			if not result.has(far):
-				var raw := layout.ground.baked_relief(far).duplicate()
-				if raw.size() < ReliefMaths.LIFT_AT + 9:
-					raw.resize(ReliefMaths.LIFT_AT + 9)
-					raw[2] = -1.0
-				result[far] = raw
-			var relief: PackedFloat32Array = result[far]
-			var socket: Vector2 = sockets[id]
-			relief[ReliefMaths.LIFT_AT + 1 + (side + 2) % 4] = socket.x - SpaceRead.floor_in_frame(layout, far, layout.frame_of(far))
-	add_found_ramps(sockets, result)
-	return result
-
-func add_found_ramps(sockets: Dictionary, result: Dictionary) -> void:
-	var layout := catalogue.layout
-	if not BakedEdges.stands(catalogue):
-		return
-	var secrets := BakedEdges.of(catalogue).secret_sides()
-	var near: Dictionary[String, bool] = {}
-	for key: String in secrets:
-		var id := key.get_slice(":", 0)
-		if not layout.room_table.has(id):
-			continue
-		near[id] = true
-		for other: String in layout.beside(id, secrets[key]):
-			near[other] = true
-	for id: String in near:
-		if sockets.has(id):
-			continue
-		var ramps := found_ramps(id)
-		if ramps.is_empty():
-			continue
-		var relief: PackedFloat32Array = result[id] if result.has(id) else layout.ground.baked_relief(id).duplicate()
-		if relief.size() < ReliefMaths.LIFT_AT + 10:
-			var head := layout.ground.found_relief(id).slice(0, ReliefMaths.LIFT_AT + 10)
-			for at: int in range(ReliefMaths.LIFT_AT, relief.size()):
-				head[at] = relief[at]
-			relief = head
-		relief.append_array(ramps)
-		result[id] = relief
-
-func found_ramps(id: String) -> PackedFloat32Array:
-	var known := PackedFloat32Array()
-	var ground := catalogue.layout.ground
-	var found := ground.found_relief(id)
-	for row: int in range(maxi(ground.baked_relief(id).size(), ReliefMaths.LIFT_AT + 10), found.size() - 5, 6):
-		if not catalogue.side_unknown(id, int(found[row]) % ReliefMaths.ABUTMENT_CODE):
-			known.append_array(found.slice(row, row + 6))
-	return known
+		catalogue.layout.ground.building_approaches = house_approaches.standing(catalogue, resolved(catalogue, "sockets"), kept_from)
 
 func compatible_plans(plans: Dictionary) -> Dictionary:
 	var candidates := {}

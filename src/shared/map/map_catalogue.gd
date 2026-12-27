@@ -100,6 +100,15 @@ func side_concealed(row: Dictionary) -> bool:
 func side_unknown(id: String, side: int) -> bool:
 	return discovery != null and discovery.side_unknown(self, id, side, layout.beside(id, side))
 
+func discovery_revision() -> int:
+	return discovery.map_revision if discovery != null else 0
+
+func discovery_restarted_since(revision: int) -> bool:
+	return discovery != null and discovery.configured_at > revision
+
+func rooms_changed_since(revision: int) -> Array[String]:
+	return discovery.rooms_changed_since(revision) if discovery != null else [] as Array[String]
+
 func houses_standing() -> Dictionary:
 	return discovery.houses_standing(self) if discovery != null else {}
 

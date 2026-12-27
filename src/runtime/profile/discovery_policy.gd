@@ -178,6 +178,12 @@ func changes_since(revision: int) -> Array[Array]:
 		first -= 1
 	return changes.slice(first)
 
+func rooms_changed_since(revision: int) -> Array[String]:
+	var rooms: Array[String] = []
+	for change: Array in changes_since(revision):
+		rooms.append(str(change[2]))
+	return rooms
+
 func mapped(id: String) -> bool:
 	return not enabled or visited.has(id)
 
@@ -279,9 +285,7 @@ func _follow_houses(map: MapCatalogue, plans: Dictionary) -> void:
 	_standing = next
 
 func _changed_rooms() -> Array[String]:
-	var rooms: Array[String] = []
-	for change: Array in changes_since(_standing_map):
-		rooms.append(str(change[2]))
+	var rooms := rooms_changed_since(_standing_map)
 	if sight_revision != _standing_sight:
 		for room: String in _standing_seen:
 			if not seen.has(room):

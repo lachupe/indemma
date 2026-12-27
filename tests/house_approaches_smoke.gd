@@ -1,0 +1,177 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const HOME_WAY: String = "home:east|lane:west"
+const SHOP_WAY: String = "lane:east|shop:west"
+const BARN_WAY: String = "barn:east|loft:west"
+const PLACES: Dictionary[String, Vector2i] = {"home": Vector2i(0, 0), "lane": Vector2i(1, 0), "shop": Vector2i(2, 0), "attic": Vector2i(1, 1),
+	"cellar": Vector2i(5, 0), "vault": Vector2i(6, 0), "barn": Vector2i(9, 0), "loft": Vector2i(10, 0)}
+const SECRETS: Array[Array] = [["home", "east", "lane"], ["lane", "west", "home"], ["lane", "east", "shop"], ["shop", "west", "lane"],
+	["lane", "north", "attic"], ["attic", "south", "lane"], ["cellar", "east", "vault"], ["vault", "west", "cellar"], ["barn", "east", "loft"], ["loft", "west", "barn"]]
+const HOME_FLOOR: float = 1.5
+const SHOP_FLOOR: float = 0.5
+const RAMP_GAP: float = 2.0
+
+var failed: bool = false
+var shut: Dictionary[String, bool] = {}
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func way_row(from: String, dir: String, to: String, back: String) -> Dictionary:
+	return {"key": "%s:%s|%s:%s" % [from, dir, to, back], "kind": "door", "faces": {
+		"a": {"room": from, "far": to, "frame": "", "dir": dir, "exit": true, "secret": true, "covered": true},
+		"b": {"room": to, "far": from, "frame": "", "dir": back, "exit": true, "secret": true, "covered": true}}}
+
+func ramped(side: String) -> PackedFloat32Array:
+	var relief := PackedFloat32Array()
+	relief.resize(ReliefMaths.LIFT_AT + 10)
+	relief.append_array(ramp_row(side))
+	return relief
+
+func ramp_row(side: String) -> PackedFloat32Array:
+	return PackedFloat32Array([float(Grid.SIDES.find(side)) + ReliefMaths.STRAIGHT_CODE + ReliefMaths.RAMP_CODE, -8.0, 8.0, RAMP_GAP, 0.0, 0.0])
+
+func town() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	var ways: Dictionary[String, Dictionary] = {}
+	var doors: Dictionary = {}
+	for way: Array in SECRETS:
+		if not ways.has(way[0]):
+			ways[way[0]] = {}
+		ways[way[0]][way[1]] = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [way[2]]}
+		doors["%s:%s" % [way[0], way[1]]] = {"secret": true, "seamless": false, "delayed": false, "label": ""}
+	var skies: Dictionary = {}
+	for id: String in PLACES:
+		map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [PLACES[id].x, PLACES[id].y, 0],
+			"fields": {"terrain": ["CITY"]}, "exits": ways[id]})
+		skies[id] = {"sky": BakedRooms.OPEN}
+	BakedFixture.room_rows(map, skies)
+	map.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": 0.0, "hr": ramped("north")}, "shop": {"f": 0.0}, "attic": {"f": 0.0},
+		"cellar": {"f": 0.0, "hr": ramped("east")}, "vault": {"f": 0.0}, "barn": {"f": 0.0, "hr": ramped("east")}, "loft": {"f": 0.0}})
+	BakedFixture.edge_rows(map, {"exit_doors": doors})
+	var file := WayRecords.new()
+	file.found = true
+	file.side_rows = {HOME_WAY: way_row("home", "east", "lane", "west"), SHOP_WAY: way_row("lane", "east", "shop", "west"), BARN_WAY: way_row("barn", "east", "loft", "west")}
+	map.set_meta(&"way_records", file)
+	stand_houses(map, {"home": Vector2(HOME_FLOOR, 4.6), "shop": Vector2(SHOP_FLOOR, 4.6)})
+	return map
+
+func stand_houses(map: MapCatalogue, sockets: Dictionary) -> void:
+	map.derived_set(BuildingIndex.PLANS, &"current", {"sockets": sockets})
+	map.layout.ground.building_sockets = sockets
+
+func kept_from(map: MapCatalogue, row: Dictionary, _room: String) -> bool:
+	return map.side_concealed(row) or shut.has(str(row["key"]))
+
+func index_of(map: MapCatalogue) -> BuildingIndex:
+	var index := BuildingIndex.new()
+	index.catalogue = map
+	index.kept_from = kept_from
+	return index
+
+func same_as_whole(what: String, index: BuildingIndex, rooms: Array[String]) -> Dictionary:
+	var map := index.catalogue
+	index_of(map).renew_approaches()
+	var whole := map.layout.ground.building_approaches
+	index.renew_approaches()
+	var kept := map.layout.ground.building_approaches
+	check(kept == whole, "%s: the kept approaches are those of a full rebuild, not %s against %s" % [what, kept, whole])
+	var raised: Array = kept.keys()
+	raised.sort()
+	check(raised == rooms, "%s: the raised rooms are %s, not %s" % [what, rooms, raised])
+	return kept
+
+func lifted(what: String, relief: PackedFloat32Array, home: float, shop: float, ramps: int) -> void:
+	var west := ReliefMaths.LIFT_AT + 1 + Grid.SIDES.find("west")
+	var east := ReliefMaths.LIFT_AT + 1 + Grid.SIDES.find("east")
+	check(is_equal_approx(relief[west], home) and is_equal_approx(relief[east], shop), "%s: the lane rises to %.1f and %.1f, not %.1f and %.1f" % [what, home, shop, relief[west], relief[east]])
+	var bare := ReliefMaths.LIFT_AT + (10 if ramps > 0 else 9)
+	check(relief.size() == bare + 6 * ramps, "%s: the lane has %d found ramps" % [what, ramps])
+
+func run() -> void:
+	one_after_another()
+	at_once()
+	taken_away()
+	other_profile()
+	other_houses()
+	end_test(1 if failed else 0)
+
+func one_after_another() -> void:
+	var map := town()
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	same_as_whole("nothing found", index, [])
+	policy.learn("home", "east")
+	lifted("one house", same_as_whole("one house", index, ["lane"]).get("lane", ramped("east")), HOME_FLOOR, 0.0, 0)
+	var before := map.layout.ground.building_approaches
+	check(not policy.learn("home", "east"), "a way is learnt once")
+	index.renew_approaches()
+	check(is_same(before, map.layout.ground.building_approaches), "without a change the approaches stay the same table")
+	policy.learn("shop", "west")
+	lifted("both houses", same_as_whole("both houses", index, ["lane"]).get("lane", ramped("east")), HOME_FLOOR, SHOP_FLOOR, 0)
+	check(before["lane"] != map.layout.ground.building_approaches["lane"], "a table handed out before keeps its floors")
+	policy.learn("lane", "north")
+	same_as_whole("the lane's side of its ramp", index, ["lane"])
+	policy.learn("attic", "south")
+	lifted("both sides of the lane's ramp", same_as_whole("both sides of the lane's ramp", index, ["lane"]).get("lane", ramped("east")), HOME_FLOOR, SHOP_FLOOR, 1)
+	policy.learn("cellar", "east")
+	same_as_whole("one side of a secret", index, ["lane"])
+	policy.learn("vault", "west")
+	same_as_whole("the other side of a secret", index, ["cellar", "lane"])
+	policy.learn("loft", "west")
+	same_as_whole("a way of one record", index, ["barn", "cellar", "lane"])
+
+func at_once() -> void:
+	var map := town()
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	same_as_whole("before several finds", index, [])
+	for way: Array in SECRETS:
+		policy.learn(str(way[0]), str(way[1]))
+	policy.visit("lane")
+	lifted("several finds", same_as_whole("several finds", index, ["barn", "cellar", "lane"]).get("lane", ramped("east")), HOME_FLOOR, SHOP_FLOOR, 1)
+
+func taken_away() -> void:
+	var map := town()
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	policy.learn("home", "east")
+	policy.learn("shop", "west")
+	same_as_whole("two houses", index, ["lane"])
+	shut[HOME_WAY] = true
+	policy.visit("home")
+	lifted("one way shut", same_as_whole("one way shut", index, ["lane"]).get("lane", ramped("east")), 0.0, SHOP_FLOOR, 0)
+	shut[SHOP_WAY] = true
+	policy.visit("shop")
+	same_as_whole("both ways shut", index, [])
+	shut.clear()
+
+func other_profile() -> void:
+	var map := town()
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	policy.learn("home", "east")
+	policy.learn("loft", "west")
+	same_as_whole("the first profile", index, ["barn", "lane"])
+	policy.configure(map, {}, true)
+	same_as_whole("a profile that found nothing", index, [])
+	policy.learn("shop", "west")
+	same_as_whole("a find of the second profile", index, ["lane"])
+	policy.configure(map, {}, false)
+	same_as_whole("Discovery off", index, ["barn", "cellar", "lane"])
+
+func other_houses() -> void:
+	var map := town()
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	policy.learn("home", "east")
+	policy.learn("shop", "west")
+	same_as_whole("both houses stand", index, ["lane"])
+	stand_houses(map, {"shop": Vector2(SHOP_FLOOR, 4.6)})
+	lifted("one house gone", same_as_whole("one house gone", index, ["lane"]).get("lane", ramped("east")), 0.0, SHOP_FLOOR, 0)
