@@ -89,3 +89,7 @@ Seconds of the checks in the bake of 2026-12-23 (bake2, step logs 20261223-05162
 ## Note 2026-12-23
 
 2026-12-23 11:36: on main with bake2 (be9342e04f holds bfa1af6bb8). The new world's height_invariants_smoke is green. The checks 3y, 7y, 7sy, 7ky and 8y ran in this bake; the look-ahead found one more red (8y) in the failed 05:00 run and did not start when a bake was stopped from outside (09:57). Open: 10g (the game opens each release once) waits for the user's word; recommendation: not now.
+
+## Audit against git 2026-12-27
+
+Checked against git: bfa1af6bb8 (feat/709-after-cuts-1222) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Tests role: wrap up and land, who can pick it up again for what is left. Its last stage note was: Gate 36 of 37, the one red is FIX.1527 (needs this bake). Rehearsal passed on 683a23f736. After the bake: seconds of 3y, 7y, 7sy, 7ky, 8y. Small gap: no test covers asked_present returning None when no check ran (bake/verification/checks.py).
