@@ -88,3 +88,7 @@ About 20 insides are drawn in another material than their outside words say (12 
 - source: storage/topics/bugfixing-1224b/review-independent-80.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+Walls merged into fix/bugfixing-joint-1227t @ 4107db20d0a7e13cbda424d542186c5959bfd104 (review 80). Left over: 119747 (its quote names timber and tight stonework, stays timber) and 9715 (timber read from the waterwheel, the room is stone). Roofs wait for the user's look at FIX.1956.
