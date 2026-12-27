@@ -115,3 +115,7 @@ feat/rivendell-green-1227 @ 4ce27e7b60: 31 rows in growth_hand.json, 117 cells t
 ## Gate run on the three towns, 2026-12-27
 
 Landing gate on 7fe1d3abf7 (arch job miniatures-gate-1227): red. Our four findings (3 ruff, one copied LEVEL_HEIGHT) are fixed at 4b086eb9c3cb3e2261d9d3cee1842457915f3c75, models regenerated with identical geometry. Left red, not our files: small_town_smoke, props_smoke, warm_kinds_smoke, test_house_drawers_ratchet; told House kit (c5fe8cb2ebec). Waits for House kit's base after nb2. The user is asleep (coordinator, d0466dee3896): the eight Rivendell heights reverse a decision of the user and stay unasked-for until the user answers.
+
+## Merged with House kit's finished Rivendell base, 2026-12-27
+
+feat/towns-dense-1226 @ 87256ed7a0 = integration/rivendell-finish-1227 @ f088a0c377 plus Vale, Rivendell, Lorien; no conflicts. Town, gem, data and provenance tests green on arch. Red and known to House kit: test_house_drawers_ratchet (5432, 5438, 5440, 110116). Landing gate: arch job towns-gate-1227. Next: read it, handover_check, hand over to Bake maintenance after House kit's base (address asked in a6d27abacf8d). Needs a bake. Havens and the green valley are not in it.
