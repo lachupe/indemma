@@ -12,36 +12,31 @@ verification: {}
 # PERF.273 — Simplify road strips in frame soil and choose cave rock layers in one pass
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: User 2026-12-27 “Keep going. Do we really need all 514 combinations? And work on simplifying frame soil and cave rock without changing how they look too much. Build, test, land.”
+Outcome: Reduce fragment work without changing rock selection or soil blending. Audit actual replay tuple uniqueness.
+Depends on: none. Independent of PERF.272.
+Constraints: ADR 0465, 0478, 0536, 0539, 0561. Preserve coverage and texture budget.
+Fact and owner: shell.surface (bake/cave_shell/tone.py:surface_of), render.palette_pbr (src/runtime/ground/palette.gd:shade). Readers only.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Cave picks identical layer IDs, weights and ties, including forced surfaces.
+- Keep road order, boundaries, and sampling. Avoid work outside contributing pixels.
+- Report distinct and potential redundant cases separately from proven renderer equivalence.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+shader_compile_smoke, test_shader_branch_sampling.py, test_shader_inputs.py, controlled equivalence measurements and landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Source ranking from storage/perf/replay-draw-1227/results.md. No visual redesign.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: base 049c22b380
+Implemented: pending
+Validation: pending
+Next action: compare selections and samples
+Blockers / unverified: Arch held for nb3, rented only

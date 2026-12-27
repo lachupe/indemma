@@ -3,6 +3,8 @@ status: current
 checked: 2026-12-27
 ---
 # Shaders: looks, cost, compiling and old hardware
+PERF.273 (2026-12-27) follows replay lifetime. Check which of the 514 observed combinations duplicate work, simplify frame soil and cave rock, preserve appearance, test and submit.
+
 PERF.272 (2026-12-27) keeps every selected case and hides trusted offscreen samples after the restored draw. Rented gate 7/7 uncached plus 23 Python modules. The coordinator acknowledged 94ef1b29649d for perf/replay-draw-1227 @ 03856c0dde including sky-reuse. Await nb3, integration store verification and landing. Performance owns the freeze and laptop pair 73460477fd to 03856c0dde when authorized (split agreed in 50532e473a84). Review frame_soil next. Source ranking and limits in storage/perf/replay-draw-1227/results.md.
 
 
