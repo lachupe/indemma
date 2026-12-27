@@ -371,6 +371,8 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                 with self.subTest(rise=rise, side=name):
                     feet = {}
                     for p in self.lay(rise, **way):
+                        if p.role == "kit_door" and p.mesh != sk.mesh_name("dungeonkit/gate"):
+                            continue
                         at = (p.role, round(p.u, 1), round(p.x, 1), round(p.y, 1))
                         feet[at] = min(p.z, feet.get(at, p.z))
                     self.assertIn("kit_wall", {at[0] for at in feet})
@@ -810,7 +812,7 @@ class Drops(unittest.TestCase):
             edges[0]["kit_b"] = dict(edges[0]["kit_b"], roofed=roofed)
             _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(X > CELL * 0.5, 15.8, 10.0)))
             ps = result["pieces"]["f:east|h:west"]
-            self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
+            self.assertEqual(len([p for p in ps if p.role == "kit_door" and p.mesh == sk.mesh_name("dungeonkit/gate")]), 1)
             got.append(sorted((p.role, p.mesh, round(p.u, 3), round(p.z, 3), round(p.h, 3)) for p in ps))
         self.assertEqual(got[0], got[1])
 

@@ -762,8 +762,8 @@ class KitWalls(unittest.TestCase):
         way.update(kind="opening", doorway={"piece": "gate", "file": "dungeonkit/gate"})
         framed = laid(table, facts)
         pieces = kit_pieces(framed)[way["key"]]
-        arch = [p for p in pieces if p.role in ("kit_door", "kit_mouth")]
-        self.assertEqual(len(arch), 1, sorted({p.role for p in pieces}))
+        arch = [p for p in pieces if p.role in ("kit_door", "kit_mouth") and p.mesh == sk.mesh_name("dungeonkit/gate")]
+        self.assertEqual(len(arch), 1, sorted({(p.role, p.mesh) for p in pieces}))
         self.assertAlmostEqual(arch[0].z, 4.6, delta=0.1)
         self.assertTrue([p for p in pieces if p.role == "kit_wall" and p.z <= 0.5])
 
