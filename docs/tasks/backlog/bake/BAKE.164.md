@@ -5,17 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.77"]
-owner: "Bake"
+owner: "af654083-97a6-5dbc-ba28-41be259894a9"
 verification: {"measurement": "the clocks of the land step's log (room planes, side_land, join, windows) in the next cold bake against 24, 42 and 118 seconds before, with the same bytes of every land file in a replay of the join"}
 topic_plan: "self"
 fast_check: "the Python tests of the touched modules"
 deep_check: "a replay of the join on a real case, then the next normal bake"
-stage: "in-progress"
-branch: "perf/77-land-step-cuts-1222"
-worktree: "mume3d-bakeslow"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/77-land-step-cuts-1222", "started": "2026-12-22T04:29:23Z"}
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 review: {"reviewer": "Fresh reviewer of the land cuts", "day": "2026-12-22", "sha": "b147d29763", "verdict": "land", "check": ["test_side_land.py", "test_height_grid.py", "test_planes_tiles.py", "test_bake_speedups.py", "test_stage_folder.py"], "measured": "old to new at load 7 to 9: A 11.9 to 0.75 s (real land, no store), B 21.3 to 6.6 s (real rooms), C 0.08 to 0.007 s and 119 to 3 MB a tile, D 15.0 to 7.6 s and 19.6 to 11.9 s (C, D made-up land of the real size)", "remaining": "wall time in a real bake; the join replay on the 13:00 bake's real case before the next bake; part 2 (joins on a window)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-77.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/bake-164-1227@1e405a85b0"
+worktree: "mume3d"
+stage_note: "Reviewed (review-164.md), its test findings done; rented gate PASSED. Bake after nb2-1226. Do not close the ticket with it: the stage's cold-bake time is still to be measured."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "af654083-97a6-5dbc-ba28-41be259894a9", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/bake-164-1227@1e405a85b0", "started": "2026-12-27T01:24:16Z"}
 ---
 
 # BAKE.164 — Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
