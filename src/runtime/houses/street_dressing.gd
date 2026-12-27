@@ -301,6 +301,12 @@ static func paving_of(view: MapRoomView) -> String:
 	var floor := TypedRead.text(look, RoomMaterials.FLOOR)
 	return TypedRead.text(look, RoomMaterials.STREET) if floor.is_empty() else floor
 
+static func side_ground(view: MapRoomView, side: int) -> Material:
+	var catalogue := view.catalogue_of()
+	if is_street(catalogue, view.id) and not (pavement_runs(view.id, catalogue)[side] as Array).is_empty():
+		return edge_material(paving_of(view), false)
+	return RoomAttach.floor_look(view)
+
 static func edge_material(surface: String, curb: bool, shader: Shader = HouseScans.RELIEF_SHADER) -> Material:
 	match surface:
 		"gravel":

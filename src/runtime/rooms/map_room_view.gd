@@ -94,6 +94,8 @@ var floor_inputs: Dictionary = {}
 var floor_laid: bool = false
 var floor_undrawn: bool = false
 var floor_transform: Transform3D = Transform3D.IDENTITY
+var floor_look: ShaderMaterial = null
+var floor_picture: FloorPicture = null
 var side_facts := SideFacts.new()
 var phases: RoomPhases
 var plans: RoomPlans

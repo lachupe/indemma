@@ -204,13 +204,31 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 	RoomGroundFrame.ground_side(view, surface, side).add_child(holder)
 	if rows.drawn():
 		var lining := retaining_material(view, side, rows)
-		var arrays := rows.arrays
+		var ground: Material = StreetDressing.side_ground(view, side) if lining == null and not rows.crest.is_empty() else null
+		var arrays := rows.arrays if ground != null or rows.crest.is_empty() else joined(rows.arrays, rows.crest)
 		if lining != null:
 			var face := retaining_line(RoomBuild.side(view, side), StreetDressing.fenced(view.catalogue_of(), view.id, side))
 			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]), face)
 		holder.add_child(face_piece(arrays, lining if lining != null else view.face_material(rows.leaves, rows.toned)))
+		if ground != null:
+			var crest := face_piece(rows.crest, ground)
+			crest.name = "Crest"
+			holder.add_child(crest)
 	if not rows.rocks.is_empty():
 		build_face_rocks(view, holder, side, plane, rows.rocks[0], rows.rocks[1], rows.rocks[2], rows.key)
+
+static func joined(arrays: Array, more: Array) -> Array:
+	var copy := arrays.duplicate()
+	var vertices: PackedVector3Array = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var normals: PackedVector3Array = (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
+	var colours: PackedColorArray = (arrays[Mesh.ARRAY_COLOR] as PackedColorArray).duplicate()
+	vertices.append_array(more[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	normals.append_array(more[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	colours.append_array(more[Mesh.ARRAY_COLOR] as PackedColorArray)
+	copy[Mesh.ARRAY_VERTEX] = vertices
+	copy[Mesh.ARRAY_NORMAL] = normals
+	copy[Mesh.ARRAY_COLOR] = colours
+	return copy
 
 static func face_piece(arrays: Array, material: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -234,6 +252,8 @@ static func warm_drawn() -> Array[Dictionary]:
 		if not rows.drawn():
 			continue
 		drawn.append({"piece": face_piece(rows.arrays, shell), "bare": true})
+		for worn: Material in [StreetDressing.edge_material("cobbles", false), RoomAttach.ground_material(null, {})]:
+			drawn.append({"piece": face_piece(rows.arrays, worn), "bare": true})
 		for lining: Material in linings:
 			drawn.append({"piece": face_piece(wall_face(rows.arrays, normal, rise, Grid.SIZE * 0.5), lining), "bare": true})
 	return drawn
