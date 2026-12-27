@@ -15,7 +15,7 @@ implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "cedd6936-32dd-4912-8e86-
 stage: "handed-over"
 branch: "fix/terrain-loop-1227@f0662dc94a"
 worktree: "mume3d-terrain-loop-1227"
-stage_note: "Combines approved terrain correction and approved coverage slice with no manual merge changes. Coverage gate 237 checks. Combined gate pending."
+stage_note: "Terrain correction and approved coverage slice. Gate 5/5 passed in 129 s on joint tip. Coordinator request 1de37a994b73. Clean Git merge with afe17b05de including two new cave rows. Package to check combined result."
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-terrain-loop-1227", "branch": "fix/terrain-loop-1227@f0662dc94a", "started": "2026-12-27T01:44:06Z"}
 ---
 
