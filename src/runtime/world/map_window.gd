@@ -500,6 +500,7 @@ func follow_fill(until: int) -> void:
 		return
 	FrameBudget.begin(FILL_ROOMS)
 	tiles.start(catalogue, overlay, current, buildings)
+	tiles.rooms_waiting = not drawn_whole()
 	tiles.step(until)
 	FrameBudget.end(FILL_ROOMS)
 
@@ -577,7 +578,7 @@ func look_far(cells: int) -> void:
 	var near := Rect2(middle - reach, reach * 2.0)
 	for level: int in levels_drawn(current):
 		for candidate: String in RectIndex.near_point(layout, middle, float(cells), frame, level):
-			if layout.deathtrap(candidate):
+			if layout.undrawn(candidate):
 				continue
 			var known := catalogue.drawn(candidate)
 			if not (known or houses.has(candidate)) or not StoreyRead.drawn_with(layout, candidate, current):
@@ -883,6 +884,13 @@ func erase_view(id: String) -> void:
 	_stale.erase(id)
 	_side_stale.erase(id)
 
+func discard_view(id: String) -> void:
+	var old: MapRoomView = views[id]
+	plans.forget(old)
+	remove_child(old)
+	old.queue_free()
+	erase_view(id)
+
 func replace_view(id: String) -> void:
 	if _side_stale.has(id):
 		rebuilt_for_sides += 1
@@ -909,11 +917,10 @@ func flush_stale() -> void:
 
 func drop_stale_rooms() -> void:
 	var dropped: Array[String] = []
-	for id: String in _stale:
+	for id: String in _stale.keys():
 		if views.has(id):
 			retire(views[id])
-			views.erase(id)
-			views_changed()
+			erase_view(id)
 			dropped.append(id)
 			if _welcomed == id:
 				_welcomed = ""
@@ -1446,7 +1453,7 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
 				break
-			if candidate != around and not layout.deathtrap(candidate):
+			if candidate != around and not layout.undrawn(candidate):
 				result.append(candidate)
 	return result
 
@@ -1746,10 +1753,7 @@ func rebuild_rooms(ids: Array[String]) -> void:
 		if not views.has(id):
 			hidden.append(id)
 			continue
-		var old: MapRoomView = views[id]
-		remove_child(old)
-		old.queue_free()
-		erase_view(id)
+		discard_view(id)
 		if _welcomed == id:
 			_welcomed = ""
 		create_room(id)
@@ -1791,12 +1795,8 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 			_welcomed = ""
 	else:
 		flush_stale()
-		for id: String in views:
-			guides.forget(id)
-			remove_child(views[id])
-			views[id].queue_free()
-		views.clear()
-		views_changed()
+		for id: String in views.keys():
+			discard_view(id)
 		for roof: MapRoof in roofing.roofs.values():
 			remove_child(roof)
 			roof.queue_free()

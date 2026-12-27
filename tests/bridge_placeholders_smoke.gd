@@ -135,7 +135,7 @@ const MADE_UP_DECKS: Array[Array] = [
 	["a shallow to the west", {"west_terrain": "SHALLOW"}, [2]],
 	["rapids to the west", {"west_terrain": "RAPIDS"}, [2]],
 	["deep water to the west", {"west_terrain": "UNDERWATER"}, [2]],
-	["a deathtrap to the west", {"west_facts": {"deathtrap": true}}, [2]],
+	["a fall to the west", {"west_fall": true}, [2]],
 	["a way west back into the room itself", {"west_room": "1"}, [2]],
 	["no known way west", {"west_room": ""}, [2]],
 	["a road that arches", {"arch": 2.0}, []],
@@ -156,6 +156,9 @@ func armed_sides(given: Dictionary) -> Array:
 		"3": {"cell": Vector3i(0, 1, 0)}, "4": {"cell": Vector3i(1, 0, 0)}, "5": {"cell": Vector3i(0, -1, 0)}})
 	map.layout = MapLayout.new(map)
 	map.layout.take_grounds({"1": {"s": 1.0}})
+	if given.has("west_fall"):
+		map.room_table.set_field("2", "loadflag", ["DEATHTRAP"])
+		map.layout.falls["2"] = true
 	if given.has("catalogued"):
 		var key: String = catalogued_key(given["catalogued"])
 		check(not key.is_empty(), "the bridge catalogue has a room with %s" % [given["catalogued"]])
@@ -454,15 +457,14 @@ func check_picks() -> void:
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		var model: String = PropLooks.bridge_model(key)
-		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
+		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in BridgeModel.BUILT or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
 			"%s's model %s has a look for its arms" % [rooms[key]["name"], model])
 	var by_kind: Dictionary = {}
 	for key: String in rooms:
-		# A room the catalogue draws by a model of its own (`model`, BridgeModel) takes the model's look, whatever its kind's stand-in:
-		# the Great Causeway's straight rooms, the Ruined Bridge among them, are the dwarven span (FEAT.120).
-		if not str(rooms[key].get("model", "")).is_empty():
-			check(PropLooks.catalogue_look(key, "stone") == BridgeModel.LOOK + str(rooms[key]["model"]),
-				"%s is drawn by its model %s" % [rooms[key]["name"], rooms[key]["model"]])
+		var row := TypedRead.dict(rooms, key)
+		var model := TypedRead.text(row, "model", TypedRead.text(row, "built_model"))
+		if not model.is_empty():
+			check(PropLooks.catalogue_look(key, "stone") == BridgeModel.LOOK + model, "%s is drawn by its model %s" % [rooms[key]["name"], model])
 			continue
 		by_kind[str(rooms[key]["kind"]) + ":" + str(rooms[key]["condition"])] = key
 	var expect: Dictionary = {"fallen_trunk": "trunk", "web": "web", "stone_multi_arch": "stone_piers", "viaduct": "viaduct",

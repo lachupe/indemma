@@ -151,7 +151,85 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 		printerr("FAILED: " + message)
 
+class WeaponReader extends KitLoad.Reader:
+	var ready: bool = false
+	var plain: StandardMaterial3D = MaterialLibrary.standard(Color.BLUE, 0.6)
+
+	func ask(_resolved: String) -> bool:
+		return true
+
+	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		return ResourceLoader.THREAD_LOAD_LOADED if ready else ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+	func take(_resolved: String) -> Resource:
+		var model := MeshInstance3D.new()
+		model.name = "Sword"
+		model.mesh = ShapeLibrary.make_box(Vector3.ONE)
+		model.material_override = plain
+		var packed := PackedScene.new()
+		packed.pack(model)
+		model.free()
+		return packed
+
+func sword_bearer() -> EntityView:
+	var view := EntityView.new()
+	view.model = Node3D.new()
+	view.add_child(view.model)
+	view.add_child(view.plate)
+	view.skeleton = Skeleton3D.new()
+	view.skeleton.add_bone("RightHand")
+	view.model.add_child(view.skeleton)
+	root.add_child(view)
+	return view
+
+func late_weapons() -> void:
+	var ghost: EntityView = sword_bearer()
+	var veiled: EntityView = sword_bearer()
+	var discarded: EntityView = sword_bearer()
+	var reader := WeaponReader.new()
+	var previous: KitLoad.Reader = KitLoad.reader
+	var previous_mode: KitLoad.Mode = KitLoad.mode
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var hover: Material = MaterialLibrary.standard(Color.RED, 0.5)
+	for view: EntityView in [ghost, veiled, discarded]:
+		view.weapons.set_weapon("a backsword")
+		var before: Array[MeshInstance3D] = meshes_of(mount_of(view, "weapon"))
+		check(before.size() == 1 and KitLoad.is_stand_in(before[0].mesh), "the first weapon is a stand-in")
+		view.marks.set_hover(hover)
+	ghost.fader.by_materials = false
+	ghost.fader.apply(0.5)
+	ghost.marks.set_spirit(true)
+	veiled.fader.by_materials = true
+	veiled.fader.veil(true)
+	discarded.weapons.set_weapon("", false, true)
+	reader.ready = true
+	KitLoad.settle()
+	KitLoad.reader = previous
+	KitLoad.mode = previous_mode
+	KitLoad.release(WeaponProps.model_path("a backsword", "sword"))
+	check(mount_of(discarded, "weapon") == null, "late delivery keeps the empty hand empty")
+	for view: EntityView in [ghost, veiled]:
+		var pieces: Array[MeshInstance3D] = meshes_of(mount_of(view, "weapon"))
+		check(pieces.size() == 1, "the replacement supplies exactly one mesh")
+		for mesh: MeshInstance3D in pieces:
+			check(not KitLoad.is_stand_in(mesh.mesh) and mesh.material_overlay == hover, "current hover covers the arriving model")
+			if view == ghost:
+				check(mesh.material_override == MaterialLibrary.shaded(EntityView.SPIRIT_SHADER) and is_equal_approx(mesh.transparency, 0.5), "the replacement takes current spirit and fade")
+			else:
+				var look := mesh.material_override as BaseMaterial3D
+				check(look != null and look.albedo_color.a < 1.0, "the replacement takes the current veil")
+			view.marks.set_spirit(false)
+			view.marks.set_hover(null)
+			view.fader.veil(false)
+			view.fader.apply(0.0)
+			check(mesh.material_overlay == null and mesh.material_override == reader.plain, "the replacement restores its original material")
+			check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "the solid weapon still casts no shadow")
+	for view: EntityView in [ghost, veiled, discarded]:
+		view.free()
+
 func run() -> void:
+	late_weapons()
 	name_checks()
 	await SideBySide.play(self, [body_checks.bind(HUNTER, "Meshy scout"), body_checks.bind(WOMAN, "Modular Medieval Woman")] as Array[Callable])
 	await odd_body_checks()
@@ -470,7 +548,14 @@ func equipment_checks() -> void:
 		check(mount_of(view, "offhand") == null, "the torch is left to the light")
 	for mesh: MeshInstance3D in meshes_of(mount_of(ghost, "weapon")):
 		check(mesh.material_override == MaterialLibrary.shaded(EntityView.SPIRIT_SHADER), "the ghost's sword is a spirit's too")
-	# Nothing wielded, a bow held: the bow is the weapon.
+	ghost.set_carried_light(EntityView.CarriedLight.TRIAL)
+	var lantern: Array[MeshInstance3D] = meshes_of(ghost.skeleton.get_node_or_null(BodyProps.CARRIED_MOUNT))
+	check(not lantern.is_empty(), "the ghost has a lantern")
+	for mesh: MeshInstance3D in lantern:
+		check(mesh.material_override == MaterialLibrary.shaded(EntityView.SPIRIT_SHADER), "the new light is a spirit too")
+	ghost.marks.set_spirit(false)
+	for mesh: MeshInstance3D in lantern:
+		check(mesh.material_override is StandardMaterial3D, "the light regains its solid material")
 	RoomOccupantsBodies.set_player_equipment(occupants, [{"slot": "held", "label": "held", "name": "a black horn shortbow"}])
 	check(actor.weapons.weapon_kind == "bow" and actor.weapons.stance() == "ranged" and mount_of(actor, "weapon") != null,
 		"a bow held with nothing wielded is the weapon (%s)" % actor.weapons.weapon_kind)

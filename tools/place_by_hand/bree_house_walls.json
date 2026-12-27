@@ -1,0 +1,374 @@
+{
+	"name": "bree-house-walls",
+	"who": "House kit, 2026-12-26, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:123216",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Timber-framed Cottage, \"Straight beams of cut timber make up the structure of this simple cottage\"; it stood in the mannish kit's stone. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117650",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Armour Shop, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117654",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Fletcher's Workshop, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117658",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Brightly Lit Bakery, \"underneath a window\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117660",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Dainty Home, \"four wide windows\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117662",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Ranger's Retreat, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117687",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_green_plaster"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Seer's Lodging, \"All walls have been coloured green to about a man's height and white to the top\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117691",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_yellow_plaster"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Harry's Manor, \"the insides are painted in a pale yellow colour\"; \"Tall black planks cover the outside\": dark planks outside, pale yellow plaster inside. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117704",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Tanner's Workshop, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117705",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): White Timber House, \"The white timber creates a double cross on each wall\": framed walls. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117716",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Curlybraid's Beauty Salon, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117720",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Riding Maiden's Inn, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:119367",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Telolet's War Room and Mantra's Tiny Chamber over it (one house), \"At the very end of the room is a large window\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:119401",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Gilgamel's Sanctuary, \"Bright walls\", \"there is a nice window\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:119720",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Simple Bedroom, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:119721",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Ashep's Study Room, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:119755",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Theilthol's House, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:120171",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): A Cluttered House, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:123193",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_house"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Lhu's Humble Home, no wall material in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117079",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_blue_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Prancing Pony Inn, \"clad with wide planks painted in a pale blue shade on the walls\", \"a few small windows\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117610",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Prancing Pony Lounge, a room of the inn, \"the only light coming from the blazing fireplace, and a few lamps\": no window. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117611",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): The Common Room, a room of the Prancing Pony. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117612",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Game Room of the Prancing Pony, \"a window set high in the northern wall\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117649",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_grimy_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Bill Ferny's House, \"The dark wood walls, covered in grime and dust\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117682",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_yellow_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Bree Official Planning Office, \"all other walls are made from finely cut wooden planks painted brightly yellow\"; its northern wall in grey stone is not drawn, it is yellow like the others. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117684",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Clint's Small House, \"walled with thick slabs of pine\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117685",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Poor House, \"made out of different wood, timber and a few stones\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117690",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_green_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): A Small House, \"clad in large slabs of wood painted brightly green on both the inside and outside\"; the clay walls at its back are not drawn. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117701",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_hedge_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Mayor's Front Office, \"The floor and walls are painted in a bright ochre colour, with dark green patterns forming trees and a hedge around the room\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:119385",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Cebol's Shelter, \"The wooden walls\", \"All of the windows on the western side\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:119479",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Scylhiun's Shelter, \"The wooden walls\", \"The windows on the southern side\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:119754",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Wrong-looking House, \"The floors, ceiling, and walls of this room are made from solid wood\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117681",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_stone"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Shaded Stone Building, \"the four small windows near the top of the eastern and western stone wall\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117694",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_footed"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Sorcerer's Stone Tower and its balcony (one house), \"Built from a foundation of solid stone five feet high and continuing into a timber frame\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117699",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_stone_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): City Barracks and the Chief's office (one house), \"Built from stacked stones\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:123191",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Inside the Battle Coach, counted to the barracks' house, a coach and no stone room: \"Large windows are set into the top of the doors\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:123195",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_stone"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Harpstone Haven, \"Hanging on the stone walls\", \"the open window\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117653",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_sooty_brick"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Metalworker's Forge, \"The walls of this brick room are covered in a thick layer of black soot\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117655",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_blue_plaster"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Rope Carver's Store, \"The walls are all painted in a bright blue colour\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117702",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_ochre_board"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Mayor's Office, \"Three of the walls here are plain dark ochre-coloured\"; the red pattern of the northern wall is not drawn. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117652",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_brick"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Weapon Shop, the shop before the forge (one house); no soot in its words. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117613",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_stall"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Towering Stable, \"Both west and east, eight foot tall stalls for animals cover the entire side. Above each stall a roof holding food, equipment and tools for the trade is stored\"; the stalls stand on all four sides, the twenty foot opening to the south is a common doorway. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117693",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_wool"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Heavy Wool Marquee, \"this octagonal tent\", a marquee of heavy wool by its name; the cell stays square. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117703",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "bree_board_blind"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Woodsman's Roofed Yard, \"a wooden roof covered in stone shingles covers the entire training yard\"; its words name no material for the walls, planks are chosen to go with the roof. The spiked climbing wall is gear in the yard and is not drawn. Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:117706",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_log_post"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Long Dusty Sawmill, \"the roof over the saw is supported by logs every two yards\". Undo: drop this line (spec bree-house-walls)."
+		},
+		{
+			"room": "map:119463",
+			"frame": "space:bree",
+			"fields": {
+				"wall_kit": "finish_mahogany"
+			},
+			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Grand Hall of Eriador, and the bedchamber behind it (one house), \"huge pillars made of mahogany, in between which stand tall burgundy-coloured walls\". Undo: drop this line (spec bree-house-walls)."
+		}
+	]
+}

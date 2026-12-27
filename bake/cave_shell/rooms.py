@@ -12,10 +12,11 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 
+from bake.room_rules.room_facts import death_kind
 from bake.shared import vocab
 from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import space, tight_ways, tone, ways
+from bake.cave_shell import space, tight_ways, tone, trunk_hollow, ways
 from bake.side_pieces import shell_rock
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
@@ -190,6 +191,7 @@ class Room:
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     rock: str = ""
     wear: str = ""
+    trunk: tuple = ()
     tree: tuple = ("", "")         # (walls, floor) of a tree's hollow: wood inside a trunk, web walls on bark boughs (tone.trees_of_frame(), step 7)
     overlays: dict = field(default_factory=dict)   # {overlay: 0..1} its words lay over its rock (tone.overlays_of_text(), FEAT.453)
     tint: tuple = (1.0, 1.0, 1.0)  # its surface's colour over the frame's rock, in linear light (tone.tint_of(); set by step.py)
@@ -764,7 +766,9 @@ def place_voids(frame, rooms, names, shown=None):
     a fall stays closed rock (752's pit, FIX.639's check)."""
     if not (frame in open_shafts() if shown is None else shown):
         return []
-    return [r for k, r in rooms.items() if not r.shell and "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))]
+    said = {k: names.get(k) or {} for k in rooms}
+    return [r for k, r in rooms.items() if not r.shell
+            and death_kind.undrawn("DEATHTRAP" in str(said[k].get("loadflags", "")), said[k].get("name", ""), said[k].get("desc", ""))]
 
 
 def floor_rows(names):
@@ -829,6 +833,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "doors": Strict("doors", table.get("doors") or {}, ["%s:%s" % (k, d) for k in keys for d in STEP]),
            "names": Strict("names", names, keys), "art": Strict("wall art", run["art"], keys),
            "forms": Strict("forms", {k: run["forms"](k) for k in keys}, keys), "chambers": Strict("chambers", {k: run["chambers"](k) for k in keys}, keys),
+           "trunks": table["frames"][frame].get("trunks") or {},
            "tight": {k: run["tight"][k] for k in keys if k in run["tight"]},
            "shown": frame in run["shafts"], "ceilings": Strict("ceilings", run["ceilings"], servers),
            "envelopes": Strict("envelopes", run["envelopes"], servers),
@@ -868,6 +873,11 @@ def load_from(inputs) -> Place:
     trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
     for k, tree in trees.items():
         rooms[k].tree = tree
+    for k, said in inputs["trunks"].items():
+        if rooms[k].shell:
+            rooms[k].trunk = (said["lying"], tuple(said["axis"]))
+            if not rooms[k].ground[0]:
+                rooms[k].tree = ("wood", "wood")
     for k, rock in tone.rocks_of_frame(rooms, mine).items():
         rooms[k].rock = rock
     place = Place(frame, rooms, top=float(pilot.get("top", 2.6)))
@@ -911,6 +921,7 @@ def load_from(inputs) -> Place:
             if k in rooms and rooms[k].shell and d in STEP:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
+    trunk_hollow.dig(place)
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     spot_ways(place, records, hidden, index)
     joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)

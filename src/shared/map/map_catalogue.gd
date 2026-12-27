@@ -86,10 +86,10 @@ func mapped(id: String) -> bool:
 	return room_table.has(id) and (discovery == null or discovery.mapped(id))
 
 func placed(id: String) -> bool:
-	return room_table.has(id) and not deathtrap(id)
+	return room_table.has(id) and not layout.undrawn(id)
 
 func drawn(id: String) -> bool:
-	return room_table.has(id) and (discovery == null or discovery.drawn(id)) and not deathtrap(id)
+	return room_table.has(id) and (discovery == null or discovery.drawn(id)) and not layout.undrawn(id)
 
 func discovering() -> bool:
 	return discovery != null and discovery.discovering()

@@ -71,7 +71,10 @@ static func plain_for(kind: String, painted: String) -> Material:
 	if BOARDS.has(kind):
 		return MaterialLibrary.textured(kind, BOARDS[kind])
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
-	return MaterialLibrary.standard(Color(col_str), TypedRead.num_of(entry.get("rough", 1.0), 1.0), 0, TypedRead.num_of(entry.get("metal", 0.0)))
+	var colour := Color(col_str)
+	colour.a = TypedRead.num(entry, "alpha", 1.0)
+	var flags: int = MaterialLibrary.ALPHA if colour.a < 1.0 else 0
+	return MaterialLibrary.standard(colour, TypedRead.num_of(entry.get("rough", 1.0), 1.0), flags, TypedRead.num_of(entry.get("metal", 0.0)))
 
 
 static func material_for(kind: String, painted: String = "", shader: Shader = RELIEF_SHADER) -> Material:

@@ -273,6 +273,17 @@ static func chosen(catalogue_data: MapCatalogue, overlay_data: MapOverlay, room:
 
 const HEIGHT_TOLERANCE: float = 0.02
 
+func same_house_group(a: String, b: String) -> bool:
+	var layout: MapLayout = catalogue.layout
+	if layout.space_of(a) != layout.space_of(b) or layout.storey_of(a) != layout.storey_of(b):
+		return false
+	var ra: Dictionary = overlay.resolve(catalogue, a)
+	var rb: Dictionary = overlay.resolve(catalogue, b)
+	var group: String = TypedRead.text(ra, "house_group")
+	var model: String = TypedRead.text(ra, "house_model")
+	return not group.is_empty() and not model.is_empty() \
+		and group == TypedRead.text(rb, "house_group") and model == TypedRead.text(rb, "house_model")
+
 func by_height(group: Array[String]) -> Array[Array]:
 	var layout: MapLayout = catalogue.layout
 	var parts: Array[Array] = []
@@ -295,7 +306,8 @@ func by_height(group: Array[String]) -> Array[Array]:
 		while not queue.is_empty():
 			var room: String = queue.pop_front()
 			for target: String in neighbours[room]:
-				if not placed.has(target) and absf(minf(layout.scale_of(target), 1.0) - height) <= HEIGHT_TOLERANCE:
+				if not placed.has(target) and (absf(minf(layout.scale_of(target), 1.0) - height) <= HEIGHT_TOLERANCE
+						or same_house_group(room, target)):
 					placed[target] = true
 					part.append(target)
 					queue.append(target)

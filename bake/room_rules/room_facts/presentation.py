@@ -324,7 +324,7 @@ def watch_platform(w, rid):
     said = text(w, rid).lower()
     if not words.names_word(said, WATCH_WORDS) or not words.names_word(said, WATCH_TIMBER) or words.names_word(said, WATCH_CLOSED):
         return False
-    return w.sky.look_sky(rid) == sky_mod.OPEN and not w.catalogue.deathtrap(rid)
+    return w.sky.look_sky(rid) == sky_mod.OPEN and not w.catalogue.undrawn(rid)
 
 
 def stands_aloft(w, rid):
@@ -338,7 +338,7 @@ def stands_aloft(w, rid):
 def roofless_building(w, rid):
     if terrain(w, rid) != "INDOORS":
         return False
-    if w.catalogue.deathtrap(rid) or is_indoor(w, rid) or stands_aloft(w, rid):
+    if w.catalogue.undrawn(rid) or is_indoor(w, rid) or stands_aloft(w, rid):
         return False
     name = words.room_words(w.catalogue, rid)["name"].lower()
     return (words.names_word(name, ROOFLESS_BUILDING_NAMES) or enclosure_name(name)) and not words.names_word(name, OPEN_PLACE_NAMES) \
@@ -744,6 +744,15 @@ def trunk_of(w, rid):
         w.layout.cell_of(member)
         reads.touch_all(t for d in w.catalogue.rooms[member]["exits"] for t in w.catalogue.targets(member, d))
     return trunk
+
+
+def trunk_space(w, frame):
+    rooms = [rid for rid in w.layout.frame_rooms(frame) if rid in w.catalogue.rooms] if frame != w.layout.WORLD else []
+    return bool(rooms) and all(trunk_of(w, rid) is not None and w.sky.sky(rid) != "open" for rid in rooms)
+
+
+def in_trunk_space(w, rid):
+    return trunk_of(w, rid) is not None and trunk_space(w, w.layout.frame_of(rid))
 
 
 def trunk_outside(w, rid):

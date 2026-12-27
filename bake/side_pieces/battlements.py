@@ -143,7 +143,7 @@ def with_facts(world, e):
 
 def roof_room(world, rid):
     room = (world.get("rooms") or {}).get(rid)
-    if not room or not (room.get("built") or room.get("stands_on")) or room.get("deathtrap") or HOLLOW.search(room.get("text") or ""):
+    if not room or not (room.get("built") or room.get("stands_on")) or room.get("undrawn") or HOLLOW.search(room.get("text") or ""):
         return False
     row = (world.get("frame_rows") or {}).get(rid)
     if (row[SKY] if row and len(row) > SKY else room.get("sky")) == "underground":

@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_edges, ground_model, ground_records, map_buildings, rect_index, space_nesting, space_schema, water_flow
+from bake.layout_py import ground_edges, ground_model, ground_records, map_buildings, map_elevation, rect_index, space_nesting, space_schema, water_flow
 from bake.layout_py import storeys as storeys_mod
 from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Vector2i
@@ -170,14 +170,14 @@ def over_town(f, frame, storey, depth=0):
     layout = f.layout
     over_below = -1
     for rid in storey_rooms(layout, frame, storey):
-        if ml.realised(layout, rid) or ml.deathtrap(layout, rid) or f.sky(rid) == sky_mod.UNDERGROUND:
+        if ml.realised(layout, rid) or ml.undrawn(layout, rid) or f.sky(rid) == sky_mod.UNDERGROUND:
             continue
         if town_under(f, rid):
             return True
         for foot in ml.of_room(layout, rid, "down"):
             if ml.frame_of(layout, foot) != frame or ml.storey_of(layout, foot) != storey - 1:
                 continue
-            if ml.realised(layout, foot) or ml.deathtrap(layout, foot) or f.sky(foot) == sky_mod.UNDERGROUND:
+            if ml.realised(layout, foot) or ml.undrawn(layout, foot) or f.sky(foot) == sky_mod.UNDERGROUND:
                 continue
             if rid in ml.of_room(layout, foot, "up") and town_under(f, foot, offset=0):
                 return True
@@ -211,7 +211,7 @@ def banks_of(f, rid):
     reach = max(own[2], own[3]) * 0.5
     found = []
     for other in rect_index.near_point(layout, gm.rect_center(own), reach, ml.frame_of(layout, rid), ml.storey_of(layout, rid) + 1):
-        if ml.realised(layout, other) or ml.deathtrap(layout, other) or not gm.rect_intersects(own, ml.rect_of(layout, other)):
+        if ml.realised(layout, other) or ml.undrawn(layout, other) or not gm.rect_intersects(own, ml.rect_of(layout, other)):
             continue
         if f.sky(other) == sky_mod.OPEN:
             found.append(other)
@@ -225,7 +225,7 @@ def bank_rooms(f, frame, storey):
         return found
     water = vocab.terrain("water")
     for rid in storey_rooms(layout, frame, storey):
-        if ml.realised(layout, rid) or ml.deathtrap(layout, rid) or ml.terrain_of(layout, rid) not in water or f.sky(rid) != sky_mod.OPEN:
+        if ml.realised(layout, rid) or ml.undrawn(layout, rid) or ml.terrain_of(layout, rid) not in water or f.sky(rid) != sky_mod.OPEN:
             continue
         if banks_of(f, rid):
             found[rid] = True
@@ -311,12 +311,16 @@ def space_grounds(f):
 
 
 def buildings(f):
-    return map_buildings.records(f.w, f.layout, f.catalogue.rooms)
+    return map_buildings.records(f.w, f.layout, f.catalogue.rooms, map_elevation.shelled(f.reads.catalogue))
 
 
 FILLS = {"space_grounds": space_grounds, "storeys": storeys, "buildings": buildings, "space_facts": space_facts, "forest": forest, "sea_levels": sea_levels,
          "room_rows": ground_model.room_rows}
 BEFORE_WATER = ("space_grounds", "storeys", "buildings", "space_facts", "forest")
+
+
+def neighbours(f):
+    return {rid: f.w.layout.rooms[rid]["beside"] for rid in f.catalogue.rooms}
 
 
 def fill(f, asks, grounds=None):
@@ -330,3 +334,4 @@ def fill(f, asks, grounds=None):
     water_flow.field(f.catalogue, layout)
     ml.put(layout, "sea_levels", sea_levels(f))
     ml.put(layout, "room_rows", FILLS["room_rows"](f))
+    ml.put(layout, "neighbours", neighbours(f))

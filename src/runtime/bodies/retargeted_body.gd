@@ -508,16 +508,32 @@ func build(model_path: String, later_skin: bool = false) -> bool:
 		return false
 	return attach(model_path, later_skin)
 
+static func instantiate_body(scene: PackedScene) -> Node3D:
+	if scene == null or not scene.can_instantiate():
+		return null
+	var instance: Node = scene.instantiate()
+	if instance is Node3D:
+		return instance as Node3D
+	if instance != null:
+		instance.free()
+	return null
+
 func build_source() -> bool:
-	if _library_scene == null:
+	if _library_scene == null and ResourceLoader.exists(LIBRARY):
 		_library_scene = load(LIBRARY) as PackedScene
-	var scene: Node3D = _library_scene.instantiate() as Node3D
-	add_child(scene)
+	var scene: Node3D = instantiate_body(_library_scene)
+	if scene == null:
+		failure = "invalid animation library scene"
+		return false
 	source_skeleton = first_skeleton(scene)
 	player = first_player(scene)
 	if source_skeleton == null or player == null:
+		source_skeleton = null
+		player = null
+		scene.free()
 		failure = "the animation library has no skeleton or no player"
 		return false
+	add_child(scene)
 	# The mannequin is scaffolding; only the body attached below should be seen.
 	for node: Node in scene.find_children("*", "VisualInstance3D", true, false):
 		(node as VisualInstance3D).visible = false
@@ -552,7 +568,9 @@ func rebuild_library(scene: Node3D) -> void:
 func merge_extra(into: AnimationLibrary) -> void:
 	if not ResourceLoader.exists(EXTRA_LIBRARY):
 		return
-	var scene: Node3D = (load(EXTRA_LIBRARY) as PackedScene).instantiate() as Node3D
+	var scene: Node3D = instantiate_body(load(EXTRA_LIBRARY) as PackedScene)
+	if scene == null:
+		return
 	var extra: AnimationPlayer = first_player(scene)
 	if extra != null:
 		for clip: String in extra.get_animation_list():
@@ -920,7 +938,11 @@ func retarget_tracks(animation: Animation) -> void:
 			NodePath("%s:%s" % [path.get_concatenated_names(), SOURCE_BONES[bone]]))
 
 func attach(model_path: String, later_skin: bool = false) -> bool:
-	var body: Node3D = (load(model_path) as PackedScene).instantiate() as Node3D
+	var scene: PackedScene = load(model_path) as PackedScene if ResourceLoader.exists(model_path) else null
+	var body: Node3D = instantiate_body(scene)
+	if body == null:
+		failure = "invalid model scene"
+		return false
 	bind_skins(body)
 	target_skeleton = first_skeleton(body)
 	if target_skeleton == null:
@@ -941,11 +963,18 @@ func attach(model_path: String, later_skin: bool = false) -> bool:
 			straighten = rig.size() > 5 and TypedRead.flag_of(rig[5])
 			break
 	if mapping.is_empty():
+		target_skeleton = null
 		body.free()
 		failure = "unknown rig: no mapping matches its bone names"
 		return false
 
-	var carried: Transform3D = relative_transform(target_skeleton, body)
+	var carried: Transform3D = (body.transform if target_skeleton == body
+		else relative_transform(target_skeleton, body))
+	if not collect_skins(body, target_skeleton, carried):
+		target_skeleton = null
+		body.free()
+		failure = "cannot move skin beneath its skeleton"
+		return false
 	rename_rig(target_skeleton, mapping)
 	if not later_skin:
 		HeadTies.tie(target_skeleton)
@@ -960,11 +989,13 @@ func attach(model_path: String, later_skin: bool = false) -> bool:
 	modifier.enable = RetargetModifier3D.TRANSFORM_FLAG_ROTATION
 	source_skeleton.add_child(modifier)
 
-	target_skeleton.get_parent().remove_child(target_skeleton)
+	if target_skeleton != body:
+		target_skeleton.get_parent().remove_child(target_skeleton)
 	clear_owner(target_skeleton)
 	modifier.add_child(target_skeleton)
 	target_skeleton.tree_exiting.connect(release_rests.bind(target_skeleton))
-	body.free()
+	if target_skeleton != body:
+		body.free()
 	target_skeleton.transform = relative_transform(source_skeleton, self).affine_inverse() * carried
 	add_hip_motion(model_path, later_skin)
 	return true
@@ -1344,10 +1375,29 @@ func clips() -> PackedStringArray:
 func has_clip(clip: String) -> bool:
 	return player != null and player.has_animation(clip)
 
+static func set_clip_loop(animator: AnimationPlayer, clip: String, loop: bool) -> void:
+	var mode := Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	var animation := animator.get_animation(clip)
+	if animation.loop_mode == mode:
+		return
+	var key: StringName = clip.get_slice("/", 0) if "/" in clip else ""
+	var local_name: StringName = clip.get_file()
+	var library := animator.get_animation_library(key)
+	var own := AnimationLibrary.new()
+	for item: StringName in library.get_animation_list():
+		if item == local_name:
+			var changed := animation.duplicate() as Animation
+			changed.loop_mode = mode
+			own.add_animation(item, changed)
+		else:
+			own.add_animation(item, library.get_animation(item))
+	animator.remove_animation_library(key)
+	animator.add_animation_library(key, own)
+
 func play(clip: String, loop: bool = true) -> void:
 	if not has_clip(clip):
 		return
-	player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	set_clip_loop(player, clip, loop)
 	player.play(clip)
 
 ## Holds a clip at one moment instead of running it, which is how a pose that only exists as
@@ -1362,6 +1412,8 @@ func pose(clip: String, at: float = 0.0) -> void:
 # -- Helpers ---------------------------------------------------------------------------
 
 static func first_skeleton(scene: Node) -> Skeleton3D:
+	if scene is Skeleton3D:
+		return scene as Skeleton3D
 	var found: Array[Node] = scene.find_children("*", "Skeleton3D", true, false)
 	return found[0] as Skeleton3D if not found.is_empty() else null
 
@@ -1392,6 +1444,22 @@ static func bind_skins(body: Node) -> int:
 		mesh.skeleton = NodePath("..") if skeleton == mesh.get_parent() else mesh.get_path_to(skeleton)
 		fixed += 1
 	return fixed
+
+static func collect_skins(body: Node3D, skeleton: Skeleton3D, carried: Transform3D) -> bool:
+	var meshes: Array[Node] = body.find_children("*", "MeshInstance3D", true, false)
+	meshes.reverse()
+	for node: Node in meshes:
+		var mesh := node as MeshInstance3D
+		if mesh.skin == null or skeleton.is_ancestor_of(mesh) or mesh.get_node_or_null(mesh.skeleton) != skeleton:
+			continue
+		if mesh.is_ancestor_of(skeleton) or carried.basis.determinant() == 0.0:
+			return false
+		var placement: Transform3D = carried.affine_inverse() * relative_transform(mesh, body)
+		clear_owner(mesh)
+		mesh.reparent(skeleton, false)
+		mesh.transform = placement
+		mesh.skeleton = NodePath("..")
+	return true
 
 ## Renames a skeleton's bones and follows the rename through to the meshes hanging off it.
 ## A Skin names the bones it binds to, so renaming the skeleton alone silently unbinds every

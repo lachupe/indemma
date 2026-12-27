@@ -5,6 +5,7 @@ import inspect
 import json
 import os
 import pathlib
+import pickle
 import random
 import shutil
 import sys
@@ -175,6 +176,54 @@ class ArdaCache(unittest.TestCase):
                 fourth, source = arda_cache.prepared({}, {}, "", "", 24)          # another warp over the same pictures
                 self.assertEqual(source, "made")
             self.assertEqual(calls, ["pictures", "warp", "warp"])
+
+    def test_damaged_arda_entries_are_rebuilt_before_they_reach_memory(self):
+        self.addCleanup(arda_cache._MEMORY.clear)
+        for bad in (b"\x80", pickle.dumps({}), pickle.dumps({"grid": "broken"}), "swapped"):
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.dict(os.environ, {"MUME_CACHE": folder}), \
+                    mock.patch.object(arda_cache, "make_pictures", return_value={"dem": 1}) as pictures, \
+                    mock.patch.object(arda_cache, "make", return_value={"grid": [1.0]}) as warp_entry, \
+                    mock.patch.object(arda_cache, "key_pictures", return_value="p" * 64), \
+                    mock.patch.object(arda_cache, "key_of", return_value="a" * 64):
+                arda_cache._MEMORY.clear()
+                args = ({}, {}, "", "", 24)
+                entry, _ = arda_cache.prepared(*args)
+                first, second = pathlib.Path(folder).rglob("*.pkl")
+                one, two = (second.read_bytes(), first.read_bytes()) if bad == "swapped" else (bad, bad)
+                first.write_bytes(one)
+                second.write_bytes(two)
+                arda_cache._MEMORY.clear()
+                self.assertEqual(arda_cache.prepared(*args), (entry, "made"))
+                self.assertEqual(arda_cache.prepared(*args), (entry, "memory"))
+                arda_cache._MEMORY.clear()
+                self.assertEqual(arda_cache.prepared(*args), (entry, "disk"))
+                self.assertEqual((pictures.call_count, warp_entry.call_count), (2, 2))
+
+    def test_arda_pickle_and_code_record_must_come_from_one_generation(self):
+        self.addCleanup(arda_cache._MEMORY.clear)
+        key = "a" * 64
+        owner = "bake/land/arda_cache.py"
+        records = [arda_cache.code_ran.sums([os.path.join(ROOT, owner), os.path.join(ROOT, other)])
+                   for other in ("bake/land/arda.py", "bake/land/warp.py")]
+        for level in ("pictures", "warp"):
+            with self.subTest(level=level), tempfile.TemporaryDirectory() as folder:
+                def fetch(record, value, level=level):
+                    arda_cache._MEMORY.clear()
+                    with mock.patch.object(arda_cache.code_ran.Run, "code", return_value=record):
+                        return arda_cache._fetch(level, key, folder, lambda: {"value": value})
+
+                self.assertEqual(fetch(records[0], 1), ({"value": 1}, "made"))
+                listed, = pathlib.Path(folder).glob("*.code.json")
+                first = listed.read_bytes()
+                listed.unlink()
+                self.assertEqual(fetch(records[1], 2), ({"value": 2}, "made"))
+                self.assertEqual(fetch(records[1], 3), ({"value": 2}, "disk"))
+                listed.write_bytes(first)
+                self.assertEqual(fetch(records[0], 1), ({"value": 1}, "made"))
+                listed.write_text(json.dumps({owner: records[0][owner]}), encoding="utf-8")
+                self.assertEqual(fetch(records[0], 1), ({"value": 1}, "made"))
+                self.assertEqual(fetch(records[0], 3), ({"value": 1}, "disk"))
 
     def test_an_entry_names_the_code_of_its_making_and_not_the_program_that_asked(self):
         """Step 5h fills the cache and step 5 takes from it: an edit of the one program must not run the other."""

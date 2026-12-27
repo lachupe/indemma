@@ -144,7 +144,7 @@ class RoofRoom(unittest.TestCase):
         self.assertFalse(bl.roof_room(self.world(deck=0), "top"))
         self.assertFalse(bl.roof_room(self.world(sky="underground"), "top"))
         self.assertFalse(bl.roof_room(self.world(built=False), "top"))
-        self.assertFalse(bl.roof_room(self.world(deathtrap=True), "top"))
+        self.assertFalse(bl.roof_room(self.world(undrawn=True), "top"))
 
     def test_a_room_recorded_as_standing_on_something_built_is_a_roof_with_nothing_under_it(self):
         self.assertTrue(bl.roof_room(self.world(deck=0, stands_on="tree"), "top"))

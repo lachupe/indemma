@@ -361,13 +361,13 @@ HOUSE = "space:test-house"
 
 
 class WaterAndDrops(unittest.TestCase):
-    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS: the water drawn at the floor) and its deathtraps
-    (never drawn: a hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop. An UNDERWATER
+    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS: the water drawn at the floor) and its undrawn deathtraps
+    (a hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop. An UNDERWATER
     room keeps its bottom (room_floors): its walls stand on it, under the water as the room is (FIX.793 r8b: a sunken wreck's secret door)."""
 
     def frame(self):
         table, facts = frame_table(n=6, storeys=(0,))        # dry, two deathtraps side by side (the falls' strip), dry, water, dry
-        facts.update(s0r1=dict(fact("INDOORS"), deathtrap=True), s0r2=dict(fact("INDOORS"), deathtrap=True), s0r4=fact("WATER"))
+        facts.update(s0r1=dict(fact("INDOORS"), undrawn=True), s0r2=dict(fact("INDOORS"), undrawn=True), s0r4=fact("WATER"))
         table["edges"] += [closed("s0r%d" % i, "east", "s0r%d" % (i + 1), "west") for i in range(5)]
         for e in table["edges"]:
             e["outdoors_a"] = e["outdoors_b"] = True          # the deathtrap under the open sky (the edge bake's outdoors(), S4 B4)
@@ -432,7 +432,7 @@ class WaterAndDrops(unittest.TestCase):
                 framed = laid(table, facts)
             drops = {k for f in framed for k, v in f["result"]["held"].items() if v == sf.DROP}
             pieces = {k for f in framed for k, v in f["result"]["pieces"].items() if v}
-            here = {r: dict(deathtrap=bool(facts[r].get("deathtrap"))) for r in facts}
+            here = {r: dict(undrawn=bool(facts[r].get("undrawn"))) for r in facts}
             over = {e["key"] for e in table["edges"] if sf.over_drop(here, e)}
             self.assertEqual(drops, over)
             self.assertFalse(drops & pieces)
@@ -961,6 +961,28 @@ class KitWalls(unittest.TestCase):
         self.assertEqual((found, [row[5] for row in known]), ([], [foot_course.SUNK]))
         found, known = read(0.0, 2.0)
         self.assertEqual(([row[:2] for row in found], known), ([("low", "west")], []))
+
+    def test_an_offset_upper_wall_leaves_the_lower_wall_beside_a_narrow_entry(self):
+        table, facts = house_frame(n=2)
+        rooms = table["frames"][HOUSE]["rooms"]
+        hall, path = rooms["h0r0"], rooms["h0r1"]
+        rooms["tower"] = list(hall)
+        rooms["tower"][5] = 4.6
+        hall[3] = 2.0
+        path[1] += 1.0
+        facts["tower"] = fact("INDOORS")
+        table["edges"].append(dict(closed("tower", "east"), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven"))
+
+        framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        pieces = kit_pieces(framed)
+        for key, floor in ((side_key.rest_key("h0r0", "east", 0), hall[5]), ("tower:east|", rooms["tower"][5])):
+            walls = [p for p in pieces.get(key, ()) if p.role == "kit_wall"]
+            self.assertTrue(walls, key)
+            self.assertTrue(all(p.z <= floor + 0.05 and p.z + p.h >= floor + 3.5 for p in walls), key)
+        doors = [p for p in pieces["h0r0:east|h0r1:west"] if p.role == "kit_door"]
+        self.assertEqual(len(doors), 1)
+        self.assertAlmostEqual(doors[0].y, (path[1] + path[3] / 2) * CELL, delta=0.01)
 
     def test_a_corner_post_over_the_floor_closes_nothing_under_the_higher_wall(self):
         from types import SimpleNamespace

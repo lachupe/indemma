@@ -3,6 +3,10 @@ extends "res://tests/test_support.gd"
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
+const SHEET: float = 0.3
+const STEP: float = 0.0002
+const SHEETS_LEFT: float = 0.01
+const FOOT: float = 0.1
 
 func run() -> void:
 	var map := MapCatalogue.new()
@@ -54,7 +58,8 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	check(wood.position.y <= -Grid.LEVEL_HEIGHT and wood.end.y >= solid_bark.position.y, "its wood stands on the ground under the deck and meets the trunk's foot (%s)" % area)
 	check(wood.end.y <= solid_bark.position.y + trunk, "and ends inside the foot, so none shows through the bark higher up (%s)" % area)
 	check(solid_bark.end.y >= RoomTrees.HEAD_ROOM * 0.75, "its bark goes up past the figure's head (%s)" % area)
-	check(corners_of(bark.mesh) < corners_of(whole.mesh), "and is the wood alone, without the leaves (%s)" % area)
+	check(corners_of(bark.mesh) < corners_of(whole.mesh), "and is less than the whole tree (%s)" % area)
+	check_wood(whole.mesh, bark.mesh, row, area)
 	var bough: float = whole.transform.origin.y + (whole.transform.basis * Vector3(0.0, whole.mesh.get_aabb().position.y + float(row["crown"]), 0.0)).y
 	check(solid_bark.end.y >= bough + size, "the wood runs on into the crown with no gap over the trunk (%s)" % area)
 	check((core.material_override as ShaderMaterial).shader == Palette.SHADER and (bark.get_surface_override_material(0) as ShaderMaterial).shader == Palette.SHADER, "the trunk never opens to show the figure (%s)" % area)
@@ -69,6 +74,57 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	var solid := TreeStand.solid_of(whole, whole.global_transform * box)
 	check(not StandClear.is_free([solid], tree.global_position), "nobody stands inside the trunk (%s)" % area)
 	check_eq(RoomTrees.trunk_taken(view).size(), 1, "props keep clear of the trunk (%s)" % area)
+
+func check_wood(whole: Mesh, piece: Mesh, row: Dictionary, area: String) -> void:
+	check(range(whole.get_surface_count()).any(func(surface: int) -> bool: return RoomTrees.is_leaf(whole.surface_get_material(surface))), "the tree has an alpha-cut crown (%s)" % area)
+	check(not range(piece.get_surface_count()).any(func(surface: int) -> bool: return RoomTrees.is_leaf(piece.surface_get_material(surface))), "no leaf surface is in the trunk piece (%s)" % area)
+	var held: PackedVector3Array = GpuReadback.faces(piece)
+	var thick: PackedFloat32Array = thickness(held)
+	var sheets: float = 0.0
+	var all: float = 0.0
+	for face: int in range(0, held.size(), 3):
+		all += area_of(held, face)
+		sheets += area_of(held, face) if thick[face / 3] < SHEET else 0.0
+	var foot: float = whole.get_aabb().position.y
+	var torn: int = torn_edges(held, foot + FOOT, foot + float(row["crown"]))
+	print("TRUNK PIECE %s: %d faces, %.3f of %.2f in thin sheets, %d torn edges under the crown" % [row["model"], held.size() / 3, sheets, all, torn])
+	check(sheets <= all * SHEETS_LEFT, "no leaf hangs on the bare boughs: %.3f of %.2f is thin sheets (%s)" % [sheets, all, area])
+	check_eq(torn, 0, "the wood under the crown is whole, with no hole in its bark (%s)" % area)
+
+func torn_edges(faces: PackedVector3Array, low: float, high: float) -> int:
+	var uses: Dictionary[Array, int] = {}
+	for corner: int in range(faces.size()):
+		var one := Vector3i((faces[corner] / RoomTrees.WELD).round())
+		var two := Vector3i((faces[corner - 2 if corner % 3 == 2 else corner + 1] / RoomTrees.WELD).round())
+		var top: float = maxf(one.y, two.y) * RoomTrees.WELD
+		if one != two and top > low and top <= high:
+			var edge: Array[Vector3i] = [one if one < two else two, two if one < two else one]
+			uses[edge] = uses.get(edge, 0) + 1
+	return uses.values().count(1)
+
+func area_of(faces: PackedVector3Array, face: int) -> float:
+	return (faces[face + 1] - faces[face]).cross(faces[face + 2] - faces[face]).length() * 0.5
+
+func thickness(faces: PackedVector3Array) -> PackedFloat32Array:
+	var walls := TriangleMesh.new()
+	walls.create_from_faces(faces)
+	var found := PackedFloat32Array()
+	for face: int in range(0, faces.size(), 3):
+		var out: Vector3 = (faces[face + 1] - faces[face]).cross(faces[face + 2] - faces[face]).normalized()
+		var rim: float = faces[face].distance_to(faces[face + 1]) + faces[face + 1].distance_to(faces[face + 2]) + faces[face + 2].distance_to(faces[face])
+		var middle: Vector3 = (faces[face] + faces[face + 1] + faces[face + 2]) / 3.0
+		var thin: float = INF
+		for way: Vector3 in [out, -out]:
+			var hit: Dictionary = walls.intersect_ray(middle + way * STEP, way)
+			if hit.is_empty():
+				continue
+			var wall: int = hit["face_index"]
+			var met: Vector3 = hit["position"]
+			var other: Vector3 = (faces[wall * 3 + 1] - faces[wall * 3]).cross(faces[wall * 3 + 2] - faces[wall * 3]).normalized()
+			if wall != face / 3 and out.dot(other) < -0.5:
+				thin = minf(thin, middle.distance_to(met))
+		found.append(thin * rim / maxf(2.0 * area_of(faces, face), 0.000001))
+	return found
 
 func corners_of(mesh: Mesh) -> int:
 	return GpuReadback.faces(mesh).size()
