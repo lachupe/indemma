@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+test_no_committed_file_spells_a_machine names tests/test_quick_gate_cache.py:396-397 (/home/someone in strace sample lines). Red on main 27155dae67. The landing gate does not choose test_store_paths for such a change, so it slipped in: cure both, the lines and the choice.
