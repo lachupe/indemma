@@ -40,3 +40,7 @@ Arch storage/topics/crowd-native-1227/prod/sideload.md. At least 24.871 s of dis
 ## Handoff / resume
 
 Performance neighbours owns the first fill breakdown. Performance owns group priority and laptop scheduling.
+
+## 216 s timing audit, 27 Dec
+
+In the Dec 26 12:18 Mobile run, 1,084 making slices span 200.732 s, with 55.451 s inside measured callbacks. The surviving frame history in the sole-stage tail shows 782 frames in 143.137 s. Instrument first/last and ready/collected times of face and facts batches and separate props scanning from creation on the new implementation. The Dec 27 disk stall is a different run. See storage/topics/crowd-native-1227/prod/floor-breakdown.md and disk-review.md.
