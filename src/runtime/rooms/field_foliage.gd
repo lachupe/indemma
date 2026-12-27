@@ -141,8 +141,8 @@ static func material_of(entry: Dictionary) -> StandardMaterial3D:
 	var made := MaterialLibrary.standard(colour, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE).duplicate() as StandardMaterial3D
 	made.resource_name = model
 	var file: String = path.get_file()
-	if (file in BUSH_FILES or file == THICKET_FILE or file == THICKET_OPEN_FILE) and ResourceLoader.exists(LEAF_ATLAS):
-		var atlas := ResourceLoader.load(LEAF_ATLAS) as Texture2D
+	if file in BUSH_FILES or file == THICKET_FILE or file == THICKET_OPEN_FILE:
+		var atlas: Texture2D = MaterialLibrary.texture(LEAF_ATLAS)
 		if atlas != null:
 			made = Palette.bush_material(made, atlas, _dry(entry))
 	MaterialLibrary.hold(key, made)
