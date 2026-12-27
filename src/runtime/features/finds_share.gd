@@ -45,6 +45,9 @@ const PICTURE_MENU: String = "Picture with map requests"
 const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the screen", PICTURE_ALWAYS],
 	["Never add a picture", PICTURE_NEVER]]
 
+static var _world_key: PackedStringArray = []
+static var _world_key_lock := Mutex.new()
+
 var ctx: Contexts
 var root: String = ROOT
 var base_url: String = ServiceAddresses.url("uploads")
@@ -424,8 +427,15 @@ static func content_id(store: String, key: String, entry: Dictionary) -> String:
 	var known: Variant = JsonFile.whole_numbers(JsonStore.without_volatile(entry))
 	return ("%s|%s|%s" % [store, key, JSON.stringify(known, "", true)]).sha1_text().left(32)
 
-## The world pack's bake key, or "" where the pack has no manifest (or a key the Worker would refuse).
 static func world_key() -> String:
+	_world_key_lock.lock()
+	if _world_key.is_empty():
+		_world_key.append(read_world_key())
+	var key: String = _world_key[0]
+	_world_key_lock.unlock()
+	return key
+
+static func read_world_key() -> String:
 	var manifest: Variant = JsonFile.read_if_exists(WORLD_MANIFEST)
 	var key: String = str((manifest as Dictionary).get("key", "")) if manifest is Dictionary else ""
 	return key if key.length() <= 128 and only_of(key, LETTERS + "0123456789_.+:-") else ""

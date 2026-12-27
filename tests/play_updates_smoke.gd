@@ -30,6 +30,7 @@ func run() -> void:
 	exits()
 	mobs()
 	share()
+	await a_save_is_not_felt()
 	remove(folder)
 	print("play_updates_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
@@ -43,6 +44,47 @@ func remove(path: String) -> void:
 	for name: String in dir.get_directories():
 		remove(path.path_join(name))
 	DirAccess.remove_absolute(path)
+
+func a_save_is_not_felt() -> void:
+	var queue: IoQueue = IoQueue.install(root)
+	await process_frame
+	var outbox: FindsShare = FindsShare.new()
+	outbox.root = file("share-felt")
+	outbox.enabled = true
+	var from: int = Time.get_ticks_usec()
+	var manifest: Variant = JsonFile.read_if_exists(FindsShare.WORLD_MANIFEST)
+	var one_read: int = Time.get_ticks_usec() - from
+	FindsShare.world_key()
+	from = Time.get_ticks_usec()
+	for number: int in 20:
+		outbox.queue_update("exits", "mume:%d" % number, {"south": {"description": "Road %d." % number}}, "dev")
+	var twenty: int = Time.get_ticks_usec() - from
+	check(not manifest is Dictionary or twenty < one_read * 3, "twenty updates do not read the world's manifest twenty times: %d us, one read %d us" % [twenty, one_read])
+	var db := MobDatabase.new()
+	db.persist = false
+	db.local_path = file("play/mobs-felt.json")
+	check(db.load_file(), "the shipped creatures are read")
+	for number: int in 62:
+		db.record_seen(number, {"id": number, "name": "a stand-in beast %d" % number, "type": "npc"})
+	db.save_file()
+	outbox.listen_store("mobs", db.learned, func() -> String: return db.base_version)
+	for number: int in 8:
+		db.record_seen(100 + number, {"id": 100 + number, "name": "a stand-in bird %d" % number, "type": "npc"})
+	db.save_in_background()
+	queue.flush_and_wait()
+	from = Time.get_ticks_usec()
+	db.finish_writing()
+	var took: float = (Time.get_ticks_usec() - from) / 1000.0
+	from = Time.get_ticks_usec()
+	db.reindex()
+	print("MEASURED save: finishing one with 70 own creatures, 8 of them new, held the main thread %.2f ms; one full pass over the names %.2f ms; one read of the manifest %.2f ms%s" % [
+		took, (Time.get_ticks_usec() - from) / 1000.0, one_read / 1000.0, " (WARNING: over 8 ms)" if took > 8.0 else ""])
+	db.free()
+	outbox.free()
+	queue.flush_and_wait()
+	queue.close()
+	queue.queue_free()
+	await process_frame
 
 func exit_store() -> ExitDatabase:
 	var store := ExitDatabase.new()
