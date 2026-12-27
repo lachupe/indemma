@@ -12,6 +12,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 import zlib
+from itertools import pairwise
 
 import numpy as np
 
@@ -663,6 +664,16 @@ class Drops(unittest.TestCase):
                     reach = foot + tall
                 self.assertAlmostEqual(reach, rise, msg=(rise, told, parts))
 
+    def test_a_ways_lower_course_reaches_the_higher_floor_however_tall_the_drop(self):
+        for rise in (3.2, 4.6, 9.2, 11.5, 18.4):
+            parts = sk.tiers([0.0, rise, 0.0], 4.4, [True, True], False)
+            reach = 0.0
+            for foot, tall, _ in sorted(part for part in parts if not part[2]):
+                self.assertLessEqual(foot, reach + 1e-9, (rise, parts))
+                self.assertLessEqual(tall / 4.4, sk.STRETCH_MOST + 1e-9, (rise, parts))
+                reach = foot + tall
+            self.assertAlmostEqual(reach, rise, msg=(rise, parts))
+
     def test_a_stacked_course_ends_under_the_banks_course_as_the_lowest_one_does(self):
         def course(z, h, lift=0.0, held_up=False):
             return SimpleNamespace(role=sk.KIT, u=1.0, z=z, h=h, lift=lift, held_up=held_up)
@@ -671,6 +682,25 @@ class Drops(unittest.TestCase):
         self.assertEqual(sk.under_lifted([low, stacked, bank]), set())
         self.assertAlmostEqual(low.z + low.h, 4.0)
         self.assertAlmostEqual(stacked.z + stacked.h, 4.75 + sk.TIER_SINK)
+
+    def test_the_courses_of_a_corner_post_over_a_drop_overlap_by_the_sink_alone(self):
+        sk.use({"edges": [], "kit_table": KIT_TABLE})
+        for rise in (5.8, 9.2, 11.5):
+            rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1, "INDOORS", floor=10.0 + rise)}
+            face = stone("building", "dwarven", built=True, roofed=True)
+            edges = [closed("h", "north", "n", "south", kit_a=face, kit_b=face, side_kit="dwarven")]
+            _, result = laid(rooms, edges, ground_of(lambda X, Y, high=10.0 + rise: np.where(Y > CELL * 0.5, high, 10.0)))
+            corners = {}
+            for p in result["pieces"]["h:north|n:south"]:
+                if p.role == "kit_post":
+                    corners.setdefault(p.u, []).append((p.z, p.z + p.h))
+            self.assertEqual(len(corners), 2, rise)
+            for courses in corners.values():
+                courses.sort()
+                self.assertGreater(len(courses), 1, (rise, courses))
+                for (_, under), (foot, top) in pairwise(courses):
+                    self.assertAlmostEqual(under - foot, sk.TIER_SINK, places=2, msg=(rise, courses))
+                    self.assertLessEqual(top - foot, sk.POST_TOP * sk.STRETCH_MOST + 1e-6, (rise, courses))
 
     def test_two_roofed_rooms_a_drop_apart_get_no_housed_course(self):
         rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1, "INDOORS", floor=15.8)}

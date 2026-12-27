@@ -13,13 +13,14 @@ rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one
   which edges   decide(): every face of the edge stands on the world's land and has kit facts, and one of them is a cave's or a building's
                 (`lay`); a stone side between rooms of the open land is the bake's low field wall, never the room-high kit wall (the user,
                 2026-11-08, Q2: `field`, side_compose lays a drystone wall), also where a room MMapper calls INDOORS is under the open sky (a
-                deathtrap's fall: KitFace's `built` honours outdoors(), S4 B5) unless it stands over another room (a tower's top: grounded()); a face with none while the other has some (a small room, a room up
+                deathtrap's fall: KitFace's `built` honours outdoors(), S4 B5) unless it stands over another room (a tower's top: grounded()); a face
+                with none while the other has some (a small room, a room up
                 a tree) leaves the edge to the room's builders (`client`: no piece, no record, `kit_client`). On the world's land and its storeys
                 (`open_world`) only a building model's inside keeps its kit walls (model_inside(), FEAT.271 step 5): every other side is the land's
   heights       each segment stands on the lowest ground under it on either side of the line (RoomGroundFrame.lowest_ground()'s rule); over a
                 drop it is stretched from the lower floor to the module's height over the higher one, as RoomSides.build_side() stretches a
                 wall standing in a face, at most STRETCH_MOST; past that it stands at its own height on the floor of each built room
-                (MapPresentation.built_room(): a cave is one), the lower drawn down to the drop, on the higher floor where neither is built
+                (MapPresentation.built_room(): a cave is one), the lower one stacked up to the drop, on the higher floor where neither is built
                 (RoomSides.stand_in_tiers(), FIX.103); the room's face between the floors stays the room's (RoomFaces), but a built
                 room under the rock, or beside a higher room with no wall of its own, has a course on its own floor too (tiers()'
                 `fronted`), an open room's under a higher house one the whole drop up (`housed`), and a room's wall with nobody
@@ -571,8 +572,8 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False), 
     """[(foot, height, lifted)] of a segment whose ground is `lows` (a's side, b's, the line's), by B5's one rule (bake/side_plan/side_stand.py): a drop of
     FACE_STEP or more between the floors is the higher room's wall on its floor (the lower room's side is the face between); a smaller step is one
     wall stretched from the lowest ground, at most STRETCH_MOST (it reaches both floors), else a course of each room's own on its floor. Floors that
-    agree (FLOOR_AGREE): one wall stretched over the drop from the lowest ground, or past STRETCH_MOST one on each built floor (the lower drawn down
-    to the drop where both stand), on the higher floor where neither is built; `built` is stands_on()'s. `shared`: a wall of two rooms across the line (not a way's, nor a
+    agree (FLOOR_AGREE): one wall stretched over the drop from the lowest ground, or past STRETCH_MOST one on each built floor (the lower one
+    stacked() up to the drop where both stand), on the higher floor where neither is built; `built` is stands_on()'s. `shared`: a wall of two rooms across the line (not a way's, nor a
     room's alone beside land), where that rule reads both floors. A lower course under a lifted one ends at the higher floor (FIX.793 C2: it
     rose a full height beside the lifted course, two slabs in one slot). `slab`: the higher floor is a slab (on_slab()), so past STRETCH_MOST a
     course under it always carries the wall down to the land. `fronted`: the bank beside (a's, b's) room is no face to show it -- it lies under the
@@ -592,7 +593,7 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False), 
     high = 0 if lows[0] >= lows[1] else 1
     out = []
     if built[1 - high]:
-        out.append((lo, min(height, hi - lo) if built[high] else height, False))
+        out += stacked(lo, hi, height) if built[high] else [(lo, height, False)]
     if built[high] or not any(built):
         out.append((hi - TIER_SINK, height + TIER_SINK, True))
     return out
@@ -1268,7 +1269,9 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         parts = tiers(lows, min(POST_TOP * s, height), built, False, slab)
         for foot, tall, lifted in parts:
             p = piece(P, g, mesh_name(file), "kit_post", u, 0.0, width, tall, 0.0, look_of(rec["faces"]["a"]["look"]), 2, foot, lifted, s)
-            p.x, p.y, p.held_up = x, y, slab and lifted and len(parts) > 1
+            p.x, p.y, p.held_up = x, y, lifted and len(parts) > 1
+            if not lifted and foot > parts[0][0]:
+                p.held_up, p.lift = STACKED, 0.01
             posts.append(p)
         if in_ways(P, g, posts, stands, index):
             counts["kit_posts_left_for_ways"] += 1
