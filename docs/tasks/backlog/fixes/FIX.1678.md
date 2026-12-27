@@ -13,9 +13,10 @@ fast_check: "named_house_lid_smoke"
 deep_check: "landing gate and the picture"
 landed: "b1a71bf21135 2026-12-25"
 landed_work: "3147217ec4eb"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b1a71bf211", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "pictures of 38004 and 105510", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "b1a71bf21135 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures of 38004 and 105510"
 ---
 
 # FIX.1678 — Ruined Farmhouse 113746: the near half of the ruin's floor is black, with grass growing out of it
@@ -91,3 +92,15 @@ Found by Bugfixing on 2026-12-25 while judging FIX.1675's pictures, main 220527f
 ## Capture
 
 Capture rooms: 113746
+
+## Independent review 2026-12-27 · b1a71bf211 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: b1a71bf211
+- verdict: land
+- check: named_house_lid_smoke
+- remaining: pictures of 38004 and 105510
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
