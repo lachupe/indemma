@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit span"
 requests: ["FEAT.633"]
 verification: {"scenario": "From 7998 and 8036 see one curved off-white span with bare edges. Walk it both ways and check both landings and clearance above water."}
 topic_plan: "self"
 fast_check: "tests/bridge_arch_smoke.gd and tests/bridge_placeholders_smoke.gd"
 deep_check: "tests/bridge_deck_crowd_smoke.gd, tests/cave_mouths_smoke.gd and bank and river walks at 7998, 8035, 8036 and 7988"
+implementers: ["01a2b505-3435-7992-a78a-561636ce974b", "House Kit span"]
+stage: "in-progress"
+branch: "feat/rivendell-finish-span-1227"
+worktree: "mume3d-rivendell-finish-span-1227"
+assignment: {"session": "01a2b505-3435-7992-a78a-561636ce974b", "name": "House Kit span", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-span-1227", "branch": "feat/rivendell-finish-span-1227", "started": "2026-12-27T01:05:31Z"}
 ---
 
 # FIX.1995 — Rivendell’s Bruinen crossing 8035 loses its pale stone and single arch
