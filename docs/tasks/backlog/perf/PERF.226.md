@@ -5,18 +5,18 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "shader cache worker"
+owner: "Performance"
 verification: {"measurement": "the first start after the next update holds only for changed and new kinds; its log line gives the count and the seconds"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "the next update's first start on the laptop"
-stage: "in-progress"
-branch: "fix/shader-release-1226-c"
-worktree: "perf-shader-cache-writes-1226-d45e63"
-stage_note: "not handed over: the laptop proof is still missing (performance-check-1226/prove-225); no PLEASE LAND before it"
-assignment: {"session": "fe32b205-4b57-4341-aefa-1056c65ffa0d", "name": "shader cache worker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-shader-cache-writes-1226-d45e63", "branch": "fix/shader-release-1226-c", "started": "2026-12-26T18:22:30Z"}
-implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
 review: {"reviewer": "independent review agent (third review)", "model": "Claude Opus", "day": "2026-12-26", "sha": "59157ce44f", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "view after an update 262.6 s with a full hold to 58.2 s; 7 kinds held, 507 trusted (laptop, 2026-12-27)", "source": "<storage>/topics/performance-check-1226/review-225c.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Performance", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
+stage: "handed-over"
+branch: "fix/shader-release-1227@51c1ee8a8b"
+worktree: "mume3d"
+stage_note: "PLEASE LAND sent 2026-12-27 05:10; landing gate 9 of 9, laptop proof passed; lands together with PERF.225, 226, 254, FIX.1830"
+assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/shader-release-1227@51c1ee8a8b", "started": "2026-12-27T04:10:15Z"}
 ---
 
 # PERF.226 — An update recompiles only the shaders it changed: the start holds for those kinds alone
