@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance lines hold in pictures of the named rooms"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2055 — Ordinary ways into a separately drawn place without any door or doorway in sight (105522 north, 108548 east and four more), and a single arch at 4598 north
