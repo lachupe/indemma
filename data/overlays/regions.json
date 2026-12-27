@@ -1583,6 +1583,36 @@
 		"mm:123228": {
 			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): A Hidden Dell (123228): \"Stunted trees grow atop the rocky cliffs rising all around this secluded hollow\"",
 			"region": "anduin"
+		},
+		"mume:5503141": {
+			"note": "The summit of Emyn-nu-Fuin and its east side (the user, MAPEDIT.1159, 2026-12-28: \"room name say this is a peak, forested. I see none of this\"; main of that night: sharp roomless crags 1-4 cells east stood above the summit; the mountain relief and its spires keep 1 to 4 cells off the ground walked, so the rooms beside the peak flatten it) Forested Mountain Peak (112047): \"Forested Mountain Peak\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "Forested Mountain Peak (112047), the room name"
+			}
+		},
+		"mume:8236728": {
+			"note": "The summit of Emyn-nu-Fuin and its east side (the user, MAPEDIT.1159, 2026-12-28: \"room name say this is a peak, forested. I see none of this\"; main of that night: sharp roomless crags 1-4 cells east stood above the summit; the mountain relief and its spires keep 1 to 4 cells off the ground walked, so the rooms beside the peak flatten it) Mountainous Forest (112044): \"Mountainous Forest\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "Mountainous Forest (112044), the room name"
+			}
+		},
+		"mume:9622975": {
+			"note": "The summit of Emyn-nu-Fuin and its east side (the user, MAPEDIT.1159, 2026-12-28: \"room name say this is a peak, forested. I see none of this\"; main of that night: sharp roomless crags 1-4 cells east stood above the summit; the mountain relief and its spires keep 1 to 4 cells off the ground walked, so the rooms beside the peak flatten it) Blackened Forested Hills (112089): \"Blackened Forested Hills\". Undo: drop this entry",
+			"land": {
+				"form": {
+					"relief": 0.0,
+					"spires": 0.0
+				},
+				"evidence": "Blackened Forested Hills (112089), the room name"
+			}
 		}
 	}
 }
