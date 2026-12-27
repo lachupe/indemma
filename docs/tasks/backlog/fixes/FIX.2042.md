@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## What is seen (2026-12-27)
+
+Room 119239 (Hall of Ice), looking north (view 119239:eyes:0): above the door a rough ochre patch of other stone, with hard straight edges against the ice. It was there before FIX.1926 and stands out more now that the ice is blue-grey. Cause not examined. Pictures: storage/bugfix-1226/1926-pics/sheet_values.png, third row. Acceptance: the wall around the door reads as the room's ice in every ice room.
