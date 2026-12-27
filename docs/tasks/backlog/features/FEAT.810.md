@@ -16,36 +16,32 @@ deep_check: "One independent review; no picture stored in the request"
 # FEAT.810 — Emote and smiley picker on the command line; received emotes shown as icons
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (user, 2026-12-27): "may be add the most popular smilies in a compact form? Like on chat apps, click there is
+a huge selector with icons, sorted in some nice way. Provide this selector from the outside, from the client, possible
+to be used in prompt anywhere". Then: "I was talking about emotes. Picking emotes. But well, smiley may also be there.
+Result is sent as text. Receiving such text may show emoji for the player. So that it will work on both sides of
+indemma." / "Emotes send \"*smile*\" Or in a room, you use emote". Then: "You should be able to type-search in it" /
+"And space selects".
+Outcome: a button beside the command line opens a picker of socials (grouped as socials.json) and smileys, recently
+used first, with type-to-search. A pick goes in at the caret. An emote on an empty line is the social command,
+otherwise `*name*`. The transcript and comms drawer draw them as icons; the sent text is unchanged.
+Excluded: real emoji characters; a keyboard shortcut; the comms drawer's reply field.
+Constraints: ADR 0220 (no addons); docs/current/ui-style.md (no emoji glyphs; the OpenMoji discs are pictures).
+Reading "in a room, you use emote" as the social command rather than MUME's `emote` is the session's reading, told to
+the user before the build.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: how a transcript line is drawn, `src/runtime/features/console_panel.gd`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A pick is inserted at the caret, replacing a selection; typing filters and Space picks the highlighted entry.
+- `*smile*` and `:)` in shown text are drawn as icons, and copying the line still gives the text.
+- `*Bob*` and `*an Elf*` are untouched and keep their tell link.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+emote_picker_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Branch `claude/feat-emote-picker`.
