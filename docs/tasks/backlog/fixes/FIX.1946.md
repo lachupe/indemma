@@ -1,14 +1,17 @@
 ---
 id: "FIX.1946"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:dc37f2b2dab4", "verdict": "land", "check": ["indemma-libs:TestMumeSync", "indemma-libs:TestMumeCore", "indemma-libs:TestFrontend"], "remaining": "update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core/MMapper pin bump; builder attribution on FIX.1946; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->8 wrong tracked (down from 75, vs 4866->515 wrong guesses)", "source": "<storage>/reviews-1227/review-sync-1946-dc37f2b.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+landed: "indemma-libs:dc37f2b2dab4 2026-12-27"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:dc37f2b2dab4", "verdict": "land", "check": ["indemma-libs:TestMumeSync", "indemma-libs:TestMumeCore", "indemma-libs:TestFrontend"], "remaining": "update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core/MMapper pin bump; builder attribution on FIX.1946; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->8 wrong tracked (down from 75, vs 4866->515 wrong guesses)", "source": "<storage>/reviews-1227/review-sync-1946-dc37f2b.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780", "landed": "indemma-libs:dc37f2b2dab4 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: update ADR 0473 items 6-7 and protocol spec 12.5 in mume3d; live walk and core/MMapper pin bump; builder attribution on FIX.1946; known trade-offs: dark unreported steps 21->23, 3-name maze 2% missing exits 0->8 wrong tracked (down from 75, vs 4866->515 wrong guesses); the builder's name, to know the review is independent (ticket_review.py attribute FIX.1946 --session=NAME)"
 ---
 
 # FIX.1946 — Position sync: wrong terrain or an id the map lacks loses the player
