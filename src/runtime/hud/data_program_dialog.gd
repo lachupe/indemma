@@ -39,6 +39,7 @@ var answered: Callable = Callable()
 var contact_given: Callable = Callable()
 var words := Label.new()
 var contact := LineEdit.new()
+var _wrapped: Array[Label] = []
 var _joined: bool = false
 var _not_now: Button = null
 
@@ -58,7 +59,8 @@ func _init() -> void:
 	var promise := Label.new()
 	promise.text = CONTACT_PROMISE
 	column.add_child(promise)
-	for label: Label in [words, ask, promise]:
+	_wrapped = [words, ask, promise]
+	for label: Label in _wrapped:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = 580.0
 	add_child(column)
@@ -82,6 +84,8 @@ func open(joined: bool, known_contact: String = "") -> void:
 		words.text += "\n\n" + OPT_OUT_LINE
 	ok_button_text = OPT_OUT_WORD if joined else "Join"
 	_not_now.text = "Save and stay in" if joined else "Not now"
+	for label: Label in _wrapped:
+		label.reset_size()
 	if is_inside_tree():
 		WindowPlace.popup(self, Vector2i(620, 0))
 
