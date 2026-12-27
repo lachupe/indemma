@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "af654083-97a6-5dbc-ba28-41be259894a9"
 verification: {"measurement": "equal state; 6w and 8s seconds in the next bake"}
 topic_plan: "self"
 fast_check: "test_layout_ground_records.py, test_layout_layers.py"
 deep_check: "replay of 6w's layout on a real store, 1, 4 and 8 workers"
+implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/bake-225-1227@683ffb861a"
+worktree: "mume3d"
+stage_note: "Reviewed (review-225.md), fixes done; equal state on the real map at 1 and 4 workers; rented gate PASSED. Holds BAKE.202. Bake after nb2-1226."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "af654083-97a6-5dbc-ba28-41be259894a9", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/bake-225-1227@683ffb861a", "started": "2026-12-27T01:27:30Z"}
 ---
 
 # BAKE.225 — Ways steps 6w and 8s make every room's ground record on one core
