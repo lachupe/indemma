@@ -607,7 +607,7 @@ static func far_levels(heights: PackedFloat32Array, kinds: PackedByteArray, wate
 	for side: int in range(4):
 		var dry := PackedFloat32Array()
 		for t: int in range(wide if side < 2 else deep):
-			var k: int = border_point(wide, deep, side, t)
+			var k: int = rim_index(wide, deep, side, t)
 			if kinds[k] != ROCK and kinds[k] != ROOM and waters[k] == 0:
 				dry.append(heights[k])
 		if dry.is_empty():
@@ -627,7 +627,7 @@ static func far_levels(heights: PackedFloat32Array, kinds: PackedByteArray, wate
 			out[side] = lowest
 	return out
 
-static func border_point(wide: int, deep: int, side: int, t: int) -> int:
+static func rim_index(wide: int, deep: int, side: int, t: int) -> int:
 	return [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
 
 static func side_level(far: PackedFloat32Array, side: int, t: int, along: int, reach: int) -> float:
@@ -734,7 +734,7 @@ static func border_profile(heights: PackedFloat32Array, kinds: PackedByteArray, 
 		var along: int = wide if side < 2 else deep
 		var line: Array = []
 		for t: int in range(along):
-			var k: int = border_point(wide, deep, side, t)
+			var k: int = rim_index(wide, deep, side, t)
 			var levels: Array[float] = [side_level(far, side, t, along, reach), side_level(far, side, t + 1, along, reach)]
 			var i: int = k % wide
 			var j: int = k / wide

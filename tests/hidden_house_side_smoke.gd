@@ -129,9 +129,9 @@ func hung(map: MapCatalogue, f: String) -> WayObject:
 func bare(way: WayObject) -> bool:
 	return way.find_children("*", "Node3D", true, false).all(func(node: Node) -> bool: return not (node as Node3D).is_visible_in_tree())
 
-func looks(map: MapCatalogue, walled: bool, plain: Array, cut: Array, said: String) -> void:
+func looks(map: MapCatalogue, walled: bool, plain: Array, cut: Array, said: String, street_covers: bool = false) -> void:
 	check_eq(side_of(map), plain if walled else cut, "%s: the house's side is %s" % [said, "a side without a way" if walled else "drawn as with Discovery off"])
-	check_eq(pavement(map).size(), 1 if walled else 2, "%s: the pavement before it" % said)
+	check_eq(pavement(map).size(), 1 if walled or street_covers else 2, "%s: the pavement before it" % said)
 	check_eq(pavement(map, true).size(), 2, "%s: a lamp keeps off the door in every state" % said)
 	check_eq(ground_raised(map), not walled, "%s: the street rises to the threshold" % said)
 	check_eq(HouseDoor.known_face(map, "lane", "south").is_empty(), walled, "%s: the street's floor has a way to the door" % said)
@@ -163,7 +163,7 @@ func run() -> void:
 		policy.visit("lane")
 		looks(map, secret and not kind in ["from inside", "from both sides, named in the street"], plain, cut, "hidden %s, the street visited" % kind)
 		policy.visit("home")
-		looks(map, kind == "from both sides", plain, cut, "hidden %s, the house visited" % kind)
+		looks(map, kind == "from both sides", plain, cut, "hidden %s, the house visited" % kind, str(hidden[kind][1]) == "covered")
 		policy.learn("home", "north")
 		looks(map, false, plain, cut, "hidden %s, found" % kind)
 		policy.configure(map, {}, true)

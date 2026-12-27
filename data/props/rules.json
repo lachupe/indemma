@@ -3204,11 +3204,16 @@
 					]
 				},
 				"orcish": {
-					"_comment": "By hand (FEAT.776, data/props/meshy_kits/orcish-generated.json): in a room orcs built or hold, one forge of boulders with its bellows in place of the anvil and barrel.",
+					"_comment": "By hand (FEAT.776, data/props/meshy_kits/orcish-generated.json): in a room orcs built or hold, one forge of boulders with its bellows in place of the anvil and barrel; a cold or ruined one is the anvil on its stump, the forge's embers being painted on.",
 					"pieces": [
 						{
 							"piece": "orc_forge_bellows",
-							"height": 1.7
+							"any": [
+								{"piece": "orc_forge_bellows", "state": ["whole", "worn"]},
+								{"piece": "orc_anvil_stump", "state": ["broken", "ruined", "out", "empty"]}
+							],
+							"height": 1.7,
+							"height_of": {"orc_anvil_stump": 0.95}
 						}
 					]
 				}
