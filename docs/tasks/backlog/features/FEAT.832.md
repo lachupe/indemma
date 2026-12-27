@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Toolbox"
+owner: "UX toolbox"
 verification: {"scenario": "Each button opens its window or tab with the answer; the user sees a picture first"}
 topic_plan: "self"
 fast_check: "menu_smoke, info_window_smoke"
 deep_check: "landing gate"
-implementers: ["01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "feat/side-buttons-1227b"
 worktree: "mume3d-side-buttons"
-assignment: {"session": "01a2b84a-c9a0-7783-93b5-f394b0197c22", "name": "Toolbox", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227b", "started": "2026-12-27T16:20:13Z"}
+stage_note: "Take over and finish. Uses revised joint history at a9914bfecd. Show the toolbox before landing."
+assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227b", "started": "2026-12-27T16:20:51Z"}
 ---
 
 # FEAT.832 — A column of icon buttons on the right edge: Who, Where, Whois, Comms, Group, Quests, Achievements, Track, Locate, Scout and the world's news
