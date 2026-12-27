@@ -245,7 +245,11 @@ func run() -> void:
 	var after_send_log: String = "\n".join(console.lines_of("log"))
 	check(after_send_log.contains("You tell the group 'on my way'"),
 		"own group tell shows up in the Log even when MUME only replies Ok.: %s" % after_send_log)
-	link.feed([["MMapper.Log.Line", line(4, "You tell the group 'on my way'", 10, "screen", ["comm", "comm.gtell"])]])
+	var echoed: Dictionary = line(4, "You tell the group 'on my way'", 10, "screen", ["comm", "comm.gtell"])
+	echoed["text"] = "\u001b[32mYou tell the group 'on my way'\u001b[0m\r\n"
+	link.feed([["MMapper.Log.Line", echoed]])
+	link.feed([[Protocol.MMAPPER_XML_ELEMENT, {"tag": "tell", "category": "communication",
+		"text": "\u001b[32mYou tell the group 'on my way'\u001b[0m", "children": []}]])
 	link.feed([[Protocol.MMAPPER_XML_ELEMENT, {"tag": "tell", "category": "communication",
 		"text": "Thorin tells the group 'works'", "children": [{"tag": "player", "text": "Thorin"}]}]])
 	link.feed([ProtocolFrames.comm_group("\u001b[32;1mThorin\u001b[0;32m", "works")])
@@ -261,6 +265,13 @@ func run() -> void:
 		if log_line.contains("You tell the group 'on my way'"):
 			log_matches += 1
 	check(log_matches == 1, "server echo of own group tell does not duplicate in the Log: %d" % log_matches)
+	var green: String = console.sorted_line("\u001b[32mYou tell the group 'on my way'\u001b[0m")
+	check(green.contains("[color=") and "\n".join(console.lines_of("log")).contains(green),
+		"own group tell takes in the Log the colour MUME's echo came with (FIX.2061): %s" % "\n".join(console.lines_of("log")))
+	var own: Array[Dictionary] = app.readers.comms_feed.messages_for("group").filter(
+		func(entry: Dictionary) -> bool: return bool(entry.get("self", false)))
+	check(own.size() == 1 and own[0]["bbcode"] == AnsiText.coloured("\u001b[32mYou tell the group 'on my way'\u001b[0m"),
+		"and Communications keeps that colour, in one copy: %s" % [own])
 	var group_msgs: Array[Dictionary] = app.readers.comms_feed.messages_for("group")
 	var tell_msgs: Array[Dictionary] = app.readers.comms_feed.messages_for("tell")
 	check(group_msgs.size() == 2 and tell_msgs.is_empty(),
@@ -275,6 +286,12 @@ func run() -> void:
 	check(drawer.log_view.text.contains("You tell the group 'on my way'") and drawer.log_view.text.contains("Thorin")
 		and drawer.log_view.text.contains("tells the group 'works'"),
 		"CommsDrawer Group tab renders both own and incoming group tells: %s" % drawer.log_view.text)
+	var shown_green: String = AnsiText.coloured("\u001b[32mYou tell the group 'on my way'\u001b[0m")
+	check(drawer.log_view.text.contains(shown_green), "the Communications window shows it in colour: %s" % drawer.log_view.text)
+	drawer.close()
+	app.commands.run("#comms")
+	await settle(1)
+	check(drawer.log_view.text.contains(shown_green), "and still does closed and opened again")
 	(drawer.chip_buttons["tell"] as Button).pressed.emit()
 	await settle(1)
 	check(app.readers.comms_feed.shown == PackedStringArray(["tell", "group"]) and drawer.log_view.text.contains("tells the group 'works'"),

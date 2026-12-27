@@ -174,6 +174,9 @@ func bind(source: CommsFeed) -> void:
 			_sync_controls()
 		else:
 			rebuild())
+	feed.message_recoloured.connect(func(_entry: Dictionary) -> void:
+		if visible and not scroll_locked:
+			rebuild())
 	feed.unread_changed.connect(func(_total: int, _by_channel: Dictionary) -> void:
 		_sync_controls())
 	feed.shown_changed.connect(func(_channels: PackedStringArray) -> void:
