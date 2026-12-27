@@ -114,7 +114,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Trace the northern connection from 115621 and back through the wing towards 105225. Identify what the room descriptions require.
+- Keep the legal route and check its continuity, rise and sightlines from each end.
 
 ## Processing and acceptance
 

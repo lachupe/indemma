@@ -115,7 +115,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From the vineyards in 8020 the upper route must visibly gain height, with the return matching it.
+- Distinguish north from the vertical exits without a misleading door or lost exit.
 
 ## Processing and acceptance
 

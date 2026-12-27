@@ -115,7 +115,8 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From 7491 preserve the High Moors paths north and west then north. Distinguish the conditional seek route from ordinary walking.
+- Check the entry to the valley from all stated moor rooms without implying access is unconditional.
 
 ## Processing and acceptance
 
