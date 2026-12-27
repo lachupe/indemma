@@ -70,3 +70,7 @@ Hill face 542 to 539 presses the trail: 542 is held at 18.59, so 539 is pressed 
 - check: test_shores.py
 - source: <storage>/bake-review-1221/checks/morning/REVIEW-NEXT-FINAL.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Audit against git 2026-12-27
+
+Checked against git: 94a54c8496 (fix/bank-under-walked-way-1223) is part of origin/main da3e28cd31, so the stage baking was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bake, who can pick it up again for what is left. Its last stage note was: package bake1223
