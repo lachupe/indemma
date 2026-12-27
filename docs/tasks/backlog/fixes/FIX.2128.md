@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The strip's dividers have the icons' colour and stand clear of the buttons on both sides"}
+topic_plan: "self"
+fast_check: "hud_lower_right_smoke"
+deep_check: "landing gate and a picture"
 ---
 
 # FIX.2128 — The lines between the lower-right icon groups do not read as separators
