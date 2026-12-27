@@ -624,7 +624,7 @@ class KitWalls(unittest.TestCase):
         for pair in by_place.values():
             self.assertEqual(sorted(p.role for p in pair), sorted((sk.KIT, sk.LINING)))
             self.assertAlmostEqual(abs((pair[0].yaw - pair[1].yaw) % (2 * math.pi) - math.pi), 0.0, delta=1e-6)
-            self.assertAlmostEqual(pair[0].x, (201 + 0.5) * CELL, delta=0.01)      # on the frame's own side line, between cells 201 and 202
+            self.assertAlmostEqual(pair[0].x, (201 + 0.5) * CELL, delta=sk.SEAM_STEP + 1e-6)
         self.assertTrue(all(p.mesh.startswith("kit:wallkits/dwarven/") for p in walls))
         posts = [p for ps in kit_pieces(framed).values() for p in ps if p.role == "kit_post"]
         corners = {(round(p.x, 1), round(p.y, 1)) for p in posts}

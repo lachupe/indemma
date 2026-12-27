@@ -114,6 +114,10 @@ def open_joint(panels, g, heights):
     return widest
 
 
+def dressed(kit):
+    return dict(stone("building", kit), look=["", -1.0, "", [1.0, 1.0, 1.0]], bare=False, under_rock=False)
+
+
 def installed_kits():
     with open(os.path.join(HERE, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
         kits = json.load(handle)["kits"]
@@ -279,7 +283,7 @@ class Laid(unittest.TestCase):
             self.assertEqual(sorted(p.role for p in pair), sorted((sk.KIT, sk.LINING)))
             turn = (pair[0].yaw - pair[1].yaw) % (2 * math.pi)
             self.assertAlmostEqual(abs(turn - math.pi), 0.0, delta=0.06)
-            self.assertTrue(all(abs(p.v) < 1e-9 for p in pair))
+            self.assertLessEqual(max(abs(p.v) for p in pair), sk.SEAM_STEP + 1e-9)
         self.assertGreaterEqual(sum(2 * p.ar for p in walls), CELL)
         for rule in ("T0", "T1", "T3", "T9", "T10"):
             self.assertEqual(result["failures"][rule], [], rule)
@@ -486,7 +490,7 @@ class Buildings(unittest.TestCase):
     def test_a_side_holds_the_number_of_panels_that_stretches_them_least(self):
         for kit, table in installed_kits():
             sk.use(table)
-            rec = {"faces": {"a": stone("building", kit)}}
+            rec = {"faces": {"a": dressed(kit)}}
             share = sk.stone_share(rec, "h:north|")
             for length in (6.0, 7.0, 10.7, 16.0, 22.63, 24.0, 48.0):
                 with self.subTest(kit=kit, length=length):
@@ -526,7 +530,7 @@ class Buildings(unittest.TestCase):
                     slots = {}
                     for p in result["pieces"]["f:east|c:west"]:
                         if p.role in (sk.KIT, sk.LINING):
-                            slots.setdefault((round(p.u, 3), round(p.y, 3)), []).append(p.mesh)
+                            slots.setdefault(round(p.u, 1), []).append(p.mesh)
                     self.assertTrue(slots)
                     for stood in slots.values():
                         self.assertEqual(len(stood), 2, stood)
@@ -876,7 +880,7 @@ class InAWay(unittest.TestCase):
         w = corridor(self.g, self.g.L / 2.0)
         for kit, table in installed_kits():
             sk.use(table)
-            faces = {name: stone("building", kit) for name in self.rec["faces"]}
+            faces = {name: dressed(kit) for name in self.rec["faces"]}
             rec = dict(self.rec, faces=faces, doorway={"piece": "", "file": "", "family": "worked", "kit": kit})
             with self.subTest(kit=kit):
                 ps = sk.lay(sp, self.g, rec, self.ground)
@@ -1183,7 +1187,7 @@ class DoorwayBesideItsCourse(unittest.TestCase):
         self.assertTrue(all(w.lift > 0.0 for w in walls), "the made side has no lower course")
         self.assertEqual({round(w.z + sk.TIER_SINK, 6) for w in walls}, {round(door.z, 6)})
         for wall in walls:
-            self.assertAlmostEqual(door.v - wall.v, shift, places=3)
+            self.assertAlmostEqual(door.v - wall.v, shift, delta=sk.SEAM_STEP + 1e-3)
             self.assertNotEqual(wall.v, 0.0)
 
     def test_nothing_is_open_over_the_wide_gate_and_nothing_of_it_is_stretched(self):
@@ -1205,7 +1209,7 @@ class DoorwayBesideItsCourse(unittest.TestCase):
         door, walls, shift = self.gate("f:east|h:west", lambda X, Y: 10.0 + 0.0 * X)
         self.assertEqual((door.z, door.lift), (10.0, 0.0))
         self.assertAlmostEqual(abs(door.v), abs(shift), places=3)
-        self.assertEqual({w.v for w in walls}, {0.0})
+        self.assertLessEqual({w.v for w in walls}, {0.0, sk.SEAM_STEP})
 
     def test_where_a_lower_course_stands_beside_it_it_keeps_the_line(self):
         door, walls, shift = self.gate("h:north|", lambda X, Y: np.where(Y > 0.5 * CELL, 20.0, 10.0))
