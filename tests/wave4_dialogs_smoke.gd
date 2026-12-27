@@ -728,11 +728,13 @@ func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: Offli
 		await settle(4)
 		var column: Rect2 = app.hud.toolbox.get_global_rect()
 		check(app.hud.toolbox.is_visible_in_tree() and column.position.y >= 0.0, "the toolbox is on screen at %s: %s" % [screen, column])
-		for other: Control in [app.hud.map_corner, app.hud.map_clock, app.hud.stats, app.hud.info]:
-			var area: Rect2 = other.get_global_rect()
-			check(not other.is_visible_in_tree() or not column.intersects(area),
-				"the toolbox stays clear of %s at %s: %s and %s" % [other.name, screen, column, area])
-		print("toolbox at %s: %s, minimap %s, clock %s" % [screen, column, app.hud.map_corner.get_global_rect(), app.hud.map_clock.get_global_rect()])
+		var areas: Dictionary[String, Rect2] = {"minimap": app.hud.shown_map()}
+		for other: Control in [app.hud.map_clock, app.hud.stats, app.hud.info]:
+			if other.is_visible_in_tree():
+				areas[str(other.name)] = other.get_global_rect()
+		for area: String in areas:
+			check(not column.intersects(areas[area]), "the toolbox stays clear of %s at %s: %s and %s" % [area, screen, column, areas[area]])
+		print("toolbox at %s: %s, clear of %s" % [screen, column, areas])
 		for command: String in replies:
 			var tool: Button = app.hud.toolbox.button_of(StringName("toolbox." + command))
 			tool.pressed.emit()
