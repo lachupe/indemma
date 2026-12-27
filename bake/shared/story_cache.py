@@ -139,6 +139,7 @@ def _read(folder, key):
             return None
     except (OSError, ValueError, TypeError, EOFError, pickle.UnpicklingError, AttributeError, ImportError, IndexError, OverflowError):
         return None
+    reads.hand_on(made)
     return made, entry["shifts"]
 
 
@@ -146,16 +147,15 @@ def lookup(folder, base, root=ROOTS):
     """(key, shifts bytes) of the entry whose key the tree has now (each entry's code files hashed as they are now; on a hit they and the files the
     passes read join the records running, code_ran.saw() and reads.hand_on()), or (None, parts)
     with the parts as the newest entry's code list makes them (for the miss's log)."""
-    from bake.shared import reads, surface_resume
+    from bake.shared import surface_resume
     newest = None
     for key, kept in _entries(folder):
         files = [code_ran.path_of(name[len("code "):], root) for name in kept if name.startswith("code ")]
         parts = dict(base, **code_parts(files, root))
         newest = newest or parts
         if kept == parts and surface_resume.key_of_parts(parts) == key and (cached := _read(folder, key)):
-            made, shifts = cached
+            _made, shifts = cached
             code_ran.saw([os.path.realpath(path) for path in files])
-            reads.hand_on(made)
             return key, shifts
     return None, newest if newest is not None else dict(base)
 

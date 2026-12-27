@@ -110,6 +110,9 @@ def _laid_scratch():
         (repo / "tests/tiers.txt").write_text(TIERS)
         (repo / "bake/recipe.py").write_text("RELEASE_STEPS = {}\n")
         (repo / "tests/leaks.txt").write_text("")
+        (repo / "tests/test_store_paths.py").write_text("import unittest\nclass Guard(unittest.TestCase):\n" + "".join(
+            f"    def test_{name}(self):\n        pass\n"
+            for name in ("no_committed_file_spells_a_machine", "no_data_file_names_a_home_folder", "every_exemption_is_still_used")))
         (repo / "src/thing.gd").write_text("# a script\n")
         (repo / "data/thing.json").write_text('{"a": 1}\n')
         (repo / "project.godot").write_text("; scratch\n")

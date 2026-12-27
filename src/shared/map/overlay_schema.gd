@@ -131,7 +131,7 @@ const FIELDS: Dictionary = {
 	"up_a_tree": "flag",
 	"way_models": "way_models",
 	"built_floor": "built_floor",
-	"house_model": "house_model", "house_group": "text", "house_inside": "flag",
+	"house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag",
 	"house_in_place": "house_in_place",
 	"ceiling_rise": "rise",
 	"ceiling_hall": "text",
@@ -182,7 +182,7 @@ static func empty() -> Dictionary:
 const SPACE_FIELDS: Dictionary = {
 	"name": "name", "family": "family", "rooms": "keys", "add": "keys", "remove": "keys", "house_join": "keys", "rule": "rule", "seed": "key",
 	"front": "way", "into": "key", "portals": "portals", "display": "display", "icon": "icon", "scale": "space_scale",
-	"origin": "space_origin", "evidence": "text", "state": "state", "note": "text", "ground": "terrain",
+	"origin": "space_origin", "evidence": "text", "state": "state", "note": "text", "by": "text", "ground": "terrain",
 	"floor": "floor", "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids",
 	"model": "model", "below": "below",
 	"model_height": "model_height",
