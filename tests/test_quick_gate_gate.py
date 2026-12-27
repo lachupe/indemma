@@ -45,6 +45,24 @@ class Gate(Scratch):
                 self.assertIn("kept.gd: line 7", said)
                 (self.repo / name).unlink()
 
+    def test_the_gate_after_a_bake_scans_too_because_a_bake_writes_tracked_files(self):
+        (self.repo / "tests/test_store_paths.py").write_text(
+            "import pathlib\nimport unittest\nclass Guard(unittest.TestCase):\n" + "".join(
+                f"    def test_{name}(self):\n        self.assertFalse(pathlib.Path('baked').exists())\n"
+                for name in ("no_committed_file_spells_a_machine", "no_data_file_names_a_home_folder", "every_exemption_is_still_used")))
+        head = self.commit("the scan")
+        (self.repo / "baked").write_text("")
+        done = self.run_in("tools/quick_gate.sh", "--no-fetch", "--no-cache", f"--base={head}", GATE_MAIN_REF=head, GATE_PHASE="after")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("FAILED: a tracked file spells a home folder", done.stdout)
+
+    def test_a_gate_without_the_scan_says_so_and_fails(self):
+        (self.repo / "tests/test_store_paths.py").unlink()
+        self.commit("no scan")
+        code, said = self.gate()
+        self.assertEqual(code, 1, said)
+        self.assertIn("home paths: NOT scanned", said)
+
     def test_the_gate_leaves_gate_json_and_run_all_summary_json(self):
         logs = self.tmp / "gate-out"
         self.git("checkout", "-q", "-b", "work")
