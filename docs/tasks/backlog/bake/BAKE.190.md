@@ -10,12 +10,12 @@ verification: {"measurement": "the next bake that runs 8t takes about a third of
 topic_plan: "self"
 fast_check: "tests/room_tiles_smoke.gd, tests/land_hang_measure_smoke.gd"
 deep_check: "every room, foot and dial equal to before over the whole map (done 2026-12-25); next bake"
-implementers: ["Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "handed-over"
-branch: "perf/190-room-tiles-1225@8aa3603c73"
-worktree: "mume3d-bake190"
-stage_note: "waits for the coordinator, needs a bake; part 2 follows after BAKE.184"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake190", "branch": "perf/190-room-tiles-1225@8aa3603c73", "started": "2026-12-26T00:17:46Z"}
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "in-progress"
+branch: "perf/190-narrow-key-1227"
+worktree: "mume3d-bake190b"
+stage_note: "part 2: narrow the global key of 8t"
+assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake190b", "branch": "perf/190-narrow-key-1227", "started": "2026-12-27T18:53:53Z"}
 ---
 
 # BAKE.190 — Room tiles: one global change makes all 70,810 room families again, 327 of the 1,807 seconds of the bake of 12-25
