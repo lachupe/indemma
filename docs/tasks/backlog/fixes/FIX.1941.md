@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "104256 west shows no black gap"}
 topic_plan: "self"
 fast_check: "a red test at the cause"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1941-stair-gap-1227"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1941-stair-gap-1227", "started": "2026-12-27T18:03:08Z"}
 ---
 
 # FIX.1941 — 104256 west: a black upright gap stands open between the wall right of the stair and the wall piece in front of it
