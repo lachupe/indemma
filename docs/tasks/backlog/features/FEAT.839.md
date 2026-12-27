@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A hand-over whose commit a planned package, another hand-over or a joining branch holds stands under that row, by ancestry or because merging it changes nothing.
+- The package row shows its bake label, its state and its members, on the terminal board and on the page.
+- A hand-over whose merge into main changes nothing is not in Waiting and not in the plan.
+- An unchanged board asks git nothing again about commits it has compared.
 
 ## Validation
 
