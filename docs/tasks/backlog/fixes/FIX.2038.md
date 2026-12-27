@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance lines hold in far_levels_smoke"}
+topic_plan: "self"
+fast_check: "check_long_parts red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2038 — Far models lose their long thin parts: door braces, edge strips, door width
