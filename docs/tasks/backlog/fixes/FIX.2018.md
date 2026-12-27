@@ -60,3 +60,7 @@ Picture of main c7a5ea6b09: storage/topics/bugfixing-1224b/seen-main-c7a5/t1814-
 ## Decisions and evidence
 
 Pictures of 27 Dec (storage/topics/bugfixing-1224b/seen-2018-sheet.png): the earlier counts (779 sides, 333 rooms) came from step data; at three of the four places no grey is drawn. Neither trial taken: without the piece a slot opens, with land rock it looks foreign. Next: count the built faces, then a trial where the hump wears the street's own ground like the banks beside it.
+
+## Decisions and evidence
+
+Variant C approved from pictures on 27 Dec (storage/topics/bugfixing-1224b/2018-C-e.png, 2018-C-o.png): on a crested drop side of a CITY or ROAD room the crest rows wear that side's ground, the face below stays rock. Census: 236 such sides in 137 rooms.
