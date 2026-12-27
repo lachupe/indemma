@@ -72,3 +72,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: 101673 north and 5521 west still read wrong by the word rule (no sides sense); drop_said() looks only at compass words before the phrase; terrain_facts.py and landform_facts.py keep their own word lists
 - source: fresh subagent review a8b61107a2459c979, HOLD at 9c2b25732d then LAND at 1e0231423e, 2026-12-27
 - recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
+
+## Note 2026-12-27
+
+fix/side-heights-1227 @ 1e0231423e: tests and landing gate passed on the rented machine, review LAND. Not landed. Still wrong: 101673 north, 5521 west. A rebuild of the stale features.json.gz also loses 18827 w, 116953 n s, 109365 e, 120807 e. Findings: storage/bugfix-1226/2039-findings.md
