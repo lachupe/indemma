@@ -357,8 +357,25 @@ func check_quay_boats(map: MapCatalogue) -> void:
 			if str(prop.get_meta("kind", "")) in ["boat", "boat_afloat"]:
 				var at: Vector3 = (prop as Node3D).position
 				afloat += 1
-				check(maxf(absf(at.x), absf(at.z)) > Grid.SIZE / 2, "%s's boat lies off its quay, on the water (%s)" % [id, at])
+				var under: Array[String] = dry_floors_under(map, id, at)
+				check(under.is_empty(), "%s's boat lies on the water, over no dry floor (%s, over %s)" % [id, at, under])
 	check(afloat > 0, "Some quay's ship lies on the water (%d)" % afloat)
+
+func dry_floors_under(map: MapCatalogue, id: String, at: Vector3) -> Array[String]:
+	var near: Array[String] = [id]
+	for step: int in range(2):
+		for from: String in near.duplicate():
+			for side: int in range(4):
+				for other: String in map.layout.beside(from, side):
+					if not other in near:
+						near.append(other)
+	var found: Array[String] = []
+	var half: float = Grid.SIZE / 2
+	for other: String in near:
+		var from_own: Vector3 = at - RectIndex.units(map.layout.cell_of(other)) + RectIndex.units(map.layout.cell_of(id))
+		if maxf(absf(from_own.x), absf(from_own.z)) < half and not Vocab.has_terrain("water", BakedRooms.water_terrain(map, other)):
+			found.append(other)
+	return found
 
 func check_vessels(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var looks: Dictionary[String, Array] = vessel_looks(map)

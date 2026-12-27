@@ -624,7 +624,7 @@ def local_boundary(w, rid, side, ignore_exit=False, land=NO_LAND):
         kind = "hedge" if made in ("growth", "log") and not indoor else "rock" if made == "rock" and not roofed \
             else "fence" if made == "fence" else "stone"
     elif not opening and p.walled_building(w, rid) and not open_span(w, rid):
-        kind = "rock" if t in DUG else "stone"
+        kind = "rock" if t in DUG else p.stated_kind(w, rid)
     elif not opening:
         kind = "rock" if t == "CITY" and p.natural_city(w, rid) else shore_kind(w, rid, side, t, land)
         unstated = kind == "none"

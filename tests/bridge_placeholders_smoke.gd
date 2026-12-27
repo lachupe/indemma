@@ -28,7 +28,7 @@ func run() -> void:
 	check_picks()
 	check_corner_model()
 	check_model_walks()
-	for look: String in ["", "stone", "rope", "marble", "viaduct", "plank_ruined", "web"]:
+	for look: String in ["", "stone", "rope", "marble", "viaduct", "plank_ruined", "web", "log"]:
 		for turn: int in [1, -1]:
 			check_turn(look, turn)
 	for look: String in ARM_LOOKS + ObjectBridges.PLACEHOLDERS:

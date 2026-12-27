@@ -83,7 +83,11 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 				for x: float in edge_posts(view, z, [-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0]):
 					view.cylinder(Vector3(x, 0.5, z), 0.02, 1.0, hemp)
 		"log":
-			build_log_bridge(view, DECK_LENGTH, WayShape.deck_width())
+			build_log_bridge(view, DECK_LENGTH, WayShape.deck_width(), LOG_TRESTLES)
+		LOG_ARM, LOG_ARM_BACK:
+			var outer: float = 1.0 if variant == LOG_ARM else -1.0
+			build_log_bridge(view, DECK_LENGTH, WayShape.deck_width(),
+				LOG_TRESTLES.filter(func(x: float) -> bool: return x * outer > 0.0))
 		"fallen", "trunk":
 			var shades: Array[StandardMaterial3D] = [view.material(Color(0.36, 0.27, 0.17)), view.material(Color(0.31, 0.24, 0.16))]
 			var logs: int = maxi(2, roundi(WayShape.deck_width() / 0.8))
@@ -136,7 +140,8 @@ static func deck_rect(view: Node3D) -> Rect2:
 ## The look an arm of an L is built in: a stand-in whose piers, columns, arches or legs would stand at the turn, in the middle
 ## of the room ("its 'feet' on the outside parts of the room", the user, 2026-10-27), takes its plain deck there.
 const TURN_LOOKS: Dictionary = {"viaduct": "stone", "viaduct_ruined": "stone", "stone_arch": "stone", "stone_piers": "stone",
-	"stone_ruined": "stone", "elven": "marble", "trunk": "fallen"}
+	"stone_ruined": "stone", "elven": "marble", "trunk": "fallen",
+	"log": LOG_ARM}
 
 ## A deck that turns a corner (RoomObjectView.turn; FEAT.124, MAPEDIT.146 "we need L formed bridges", Bridge over a Pool of
 ## Darkness 118677): one walk in two arms of the same build, each a straight deck of its look stretched along its length.
@@ -152,13 +157,13 @@ static func build_turn(view: RoomObjectView, variant: String) -> void:
 	var turn: float = float(view.turn)
 	var middle: float = rects[0].get_center().x
 	var stretch: float = rects[0].size.x / DECK_LENGTH
-	build_arm(view, look, Vector3(middle, 0, 0), 0.0, stretch,
+	build_arm(view, LOG_ARM_BACK if look == LOG_ARM else look, Vector3(middle, 0, 0), 0.0, stretch,
 		[Vector3((-half - middle) / stretch, (half - middle) / stretch, turn)])
 	build_arm(view, look, Vector3(0, 0, rects[1].get_center().y), -turn * PI / 2.0, rects[1].size.y / DECK_LENGTH, [])
 	if look in ["stone", "marble", "stone_bare", "iron", "silver", "gilded"] or look.begins_with(COVERED):
 		if look != "stone_bare":
 			view.box(Vector3(half - 0.15, 0.25, 0), Vector3(0.3, 0.5, width), deck_stone(look == "marble"))
-	elif not look in ["natural", "natural_turf", "log", "fallen", "trunk", "web", "plank_ruined"]:
+	elif not look in ["natural", "natural_turf", LOG_ARM, "fallen", "trunk", "web", "plank_ruined"]:
 		var rope: bool = look == "rope"
 		var rail: StandardMaterial3D = view.material(Color(0.6, 0.52, 0.36)) if rope else view.wood
 		for z: float in [-half + 0.1, 0.0, half - 0.1]:
@@ -808,13 +813,15 @@ static func build_log_deck(view: RoomObjectView, length: float, width: float, ru
 		if pick == 2:
 			piece.rotation.z = 0.1 if i % 2 == 0 else -0.1
 
+const LOG_ARM: String = "log_arm"
+const LOG_ARM_BACK: String = "log_arm_back"
 const LOG_DECK_SINK: float = 0.1
 const LOG_STRINGER_RADIUS: float = 0.35
 const LOG_PILE_RADIUS: float = 0.3
 const LOG_TRESTLES: Array[float] = [-7.4, -6.0, 6.0, 7.4]
 const LOG_RAIL_POSTS: Array[float] = [-7.7, -4.0, 0.0, 4.0, 7.7]
 
-static func build_log_bridge(view: RoomObjectView, length: float, width: float) -> void:
+static func build_log_bridge(view: RoomObjectView, length: float, width: float, trestles: Array[float]) -> void:
 	var bark: StandardMaterial3D = view.material(Color(0.27, 0.20, 0.13))
 	var peeled: StandardMaterial3D = view.material(Color(0.42, 0.32, 0.20))
 	var rounds: int = int(length / 0.8)
@@ -829,7 +836,7 @@ static func build_log_bridge(view: RoomObjectView, length: float, width: float) 
 		var stringer: MeshInstance3D = view.cylinder(Vector3(0, beam_y, z), LOG_STRINGER_RADIUS, length, bark)
 		stringer.rotation.z = PI / 2
 	var head: float = beam_y - LOG_STRINGER_RADIUS
-	for x: float in LOG_TRESTLES:
+	for x: float in trestles:
 		var cap: MeshInstance3D = view.cylinder(Vector3(x, head - LOG_PILE_RADIUS, 0), LOG_PILE_RADIUS, width, peeled)
 		cap.rotation.x = PI / 2
 		for z: float in [-line, 0.0, line]:
