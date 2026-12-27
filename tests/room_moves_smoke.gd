@@ -97,22 +97,25 @@ func hobbiton_group() -> void:
 	var street_rooms: Array[String] = SpaceRead.members_of(layout, street)
 	var moved: Array[String] = []
 	var wrong: Array[String] = []
+	var street_low := Vector2(INF, INF)
+	for room: String in street_rooms:
+		street_low = street_low.min((before[room][0] as Rect2).position)
 	for room: String in before:
 		var rect: Rect2 = fresh.rect_of(room)
 		var was: Rect2 = before[room][0]
 		var scale: float = float(before[room][1])
-		var held: Vector2 = was.size.min(Vector2.ONE * scale * max_stretch)
-		var clamped: bool = room in street_rooms and (was.size - held).length() > MapLayout.RECT_EPSILON \
-				and trial.space_name(street) in trial.warning
-		var stood: bool = clamped or (rect.position - was.position).length() <= MapLayout.RECT_EPSILON
-		if not stood or (rect.size - (held if clamped else was.size)).length() > MapLayout.RECT_EPSILON \
+		var expected: Rect2 = was
+		if room in street_rooms:
+			var held: Vector2 = was.size.min(Vector2.ONE * scale * max_stretch)
+			expected = Rect2(street_low + (was.position - street_low) * held / was.size, held)
+		if (rect.position - expected.position).length() > MapLayout.RECT_EPSILON or (rect.size - expected.size).length() > MapLayout.RECT_EPSILON \
 				or absf(fresh.scale_of(room) - scale) > MapLayout.RECT_EPSILON:
 			moved.append("%s %s at %s -> %s at %s" % [room, was, before[room][1], rect, fresh.scale_of(room)])
 		var in_village: bool = room in SpaceRead.members_of(layout, village)
 		if fresh.frame_of(room) != MapLayout.WORLD or fresh.realised(room) != not in_village \
 				or (in_village and (fresh.group_of(room) != village or fresh.space_of(room) != MapLayout.WORLD)):
 			wrong.append("%s: frame %s, space %s, group %s, realised %s" % [room, fresh.frame_of(room), fresh.space_of(room), fresh.group_of(room), fresh.realised(room)])
-	check(moved.is_empty(), "Laid out again, the square's %d rooms and its Small Street's stand where they stood, save a stretch over the limit that the group says it loses: %s; %s" % [before.size(), moved, trial.warning])
+	check(moved.is_empty(), "Laid out again, the square's %d rooms and its Small Street's stand where they stood, the street's stretched no further than the limit from its low corner: %s" % [before.size(), moved])
 	check(wrong.is_empty() and fresh.is_group(village) and SpaceRead.space_ids(fresh).find(village) < 0 and fresh.space(street).get("parent", &"x") == MapLayout.WORLD,
 		"The square's rooms are rooms of the world in the group, and the Small Street a miniature of the world: %s" % [wrong])
 	var bounds: Rect2 = fresh.rect_of(SpaceRead.members_of(fresh, village)[0])
