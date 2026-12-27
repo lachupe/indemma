@@ -1,0 +1,357 @@
+from __future__ import annotations
+
+import json
+import os
+import signal
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+sys.path.insert(0, os.path.join(ROOT, 'tests'))
+sys.path.insert(0, ROOT)
+import store_check  # noqa: E402
+import store_upload  # noqa: E402
+import test_store_check  # noqa: E402
+
+
+def _write_hook(bare_repo, script):
+    hook = Path(bare_repo) / 'hooks' / 'pre-receive'
+    hook.write_text('#!/usr/bin/env bash\n' + script + '\n', encoding='utf-8')
+    hook.chmod(hook.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
+def _clear_hook(bare_repo):
+    hook = Path(bare_repo) / 'hooks' / 'pre-receive'
+    if hook.exists():
+        hook.unlink()
+
+
+class StoreStageAndUpload(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='bake232-store-')
+        self.remote = os.path.join(self.tmp, 'remote.git')
+        test_store_check.run('git', 'init', '--bare', '-q', self.remote)
+        self.a = test_store_check.Machine(self.tmp, 'a', self.remote)
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.tmp, ignore_errors=True)
+    def _write_world(self, machine, tag):
+        wdir = Path(machine.root) / 'data' / 'world'
+        wdir.mkdir(parents=True, exist_ok=True)
+        grid = f'grid-{tag}'.encode()
+        (wdir / 'height_fine.bin').write_bytes(grid)
+        (wdir / 'manifest.json').write_text(json.dumps({'tag': tag}), encoding='utf-8')
+        (wdir / 'world.json').write_text(
+            json.dumps({'height_fine': {'sha256': test_store_check.sha(grid)}}), encoding='utf-8')
+
+    def test_stage_and_upload_matches_sync_push_and_protects_from_prune(self):
+        self._write_world(self.a, 'v1')
+        code, stop, _ = self.a.call(store_check.push, only=['world'])
+        self.assertEqual(code, 0, stop)
+        v1_commit = store_check.load_record(self.a.root)['packs']['world']['commit']
+
+        self._write_world(self.a, 'v2')
+        extra = Path(self.a.repo) / 'maps' / 'extra.txt'
+        extra.parent.mkdir(parents=True, exist_ok=True)
+        extra.write_text('m', encoding='utf-8')
+        store_check.git(self.a.repo, 'add', 'maps/extra.txt')
+        store_check.git(self.a.repo, 'commit', '-q', '-m', 'main change')
+        staged_main = store_check.git(self.a.repo, 'rev-parse', 'HEAD').stdout.strip()
+
+        code, stop, _ = self.a.call(store_check.push, only=['world'], stage_only=True)
+        self.assertEqual(code, 0, stop)
+        rec = store_check.load_record(self.a.root)
+        staged_world = rec['packs']['world']['commit']
+        self.assertEqual(rec['commit'], staged_main)
+        self.assertEqual(store_check.git(self.a.repo, 'rev-parse', store_upload.STAGED_REF).stdout.strip(), staged_world)
+        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, strict_world=True, quiet=True), 1)
+
+        store_check.git(self.a.repo, 'prune', '--expire=now')
+        self.assertTrue(store_check.has_commit(self.a.repo, staged_world))
+
+        code, stop, out = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
+        self.assertEqual(code, 0, stop)
+        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, strict_world=True), 0)
+        self.assertEqual(store_check.origin_head(self.a.repo, store_check.WORLD_BRANCH), staged_world)
+        self.assertEqual(store_check.origin_head(self.a.repo, store_check.WORLD_PREV_BRANCH), v1_commit)
+        self.assertEqual(store_check.origin_head(self.a.repo, store_check.BRANCH), staged_main)
+        self.assertNotEqual(store_check.git(self.a.repo, 'rev-parse', '-q', '--verify', store_upload.STAGED_REF, check=False).returncode, 0)
+
+        code2, stop2, out2 = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
+        self.assertEqual(code2, 0, stop2)
+        self.assertIn('already on origin', out2)
+
+    def test_fallback_rebuild_when_staged_commit_pruned(self):
+        self._write_world(self.a, 'rebuild')
+        code, stop, _ = self.a.call(store_check.push, only=['world'], stage_only=True)
+        self.assertEqual(code, 0, stop)
+        old_commit = store_check.load_record(self.a.root)['packs']['world']['commit']
+        store_check.git(self.a.repo, 'update-ref', '-d', store_upload.STAGED_REF)
+        store_check.git(self.a.repo, 'prune', '--expire=now')
+        self.assertFalse(store_check.has_commit(self.a.repo, old_commit))
+
+        code, stop, _ = self.a.call(lambda r: store_upload.upload_world(store_check, root=r))
+        self.assertEqual(code, 0, stop)
+        self.assertEqual(store_upload.verify_record(store_check, root=self.a.root, repo=self.a.repo, strict_world=True), 0)
+
+    def test_concurrent_upload_waits_for_lock_then_finds_commits_on_origin(self):
+        self._write_world(self.a, 'locktest')
+        code, stop, _ = self.a.call(store_check.push, only=['world'], stage_only=True)
+        self.assertEqual(code, 0, stop)
+        _write_hook(self.remote, 'sleep 1.2')
+        try:
+            env = {**os.environ, 'MUME_STORE_REPO': self.a.repo, 'MUME_STORAGE': self.a.beside}
+            cmd = [sys.executable, '-c',
+                   f'import sys; sys.path.insert(0, {os.path.join(ROOT, "tools")!r}); '
+                   f'sys.path.insert(0, {ROOT!r}); import store_check; '
+                   f'store_check.ROOT = {self.a.root!r}; '
+                   f'sys.exit(store_check.main(["upload-world"]))']
+            p1 = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            time.sleep(0.3)
+            p2 = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            out1, err1 = p1.communicate(timeout=30)
+            out2, err2 = p2.communicate(timeout=30)
+            self.assertEqual(p1.returncode, 0, out1 + err1)
+            self.assertEqual(p2.returncode, 0, out2 + err2)
+            self.assertIn('busy:', out2 + err2)
+            self.assertIn('already on origin', out2)
+        finally:
+            _clear_hook(self.remote)
+
+
+class LandParallelUpload(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='bake232-land-')
+        self.bare_code = os.path.join(self.tmp, 'code.git')
+        self.bare_store = os.path.join(self.tmp, 'store.git')
+        self.main_wt = os.path.join(self.tmp, 'main')
+        self.branch_wt = os.path.join(self.tmp, 'wt')
+        self.store_wt = os.path.join(self.tmp, 'store')
+        self.storage = os.path.join(self.tmp, 'storage')
+        os.makedirs(self.storage)
+
+        self._git(self.tmp, 'init', '--bare', '-q', self.bare_code)
+        self._git(self.tmp, 'init', '--bare', '-q', self.bare_store)
+        self._git(self.tmp, 'clone', '-q', self.bare_store, self.store_wt)
+        self._git(self.store_wt, 'config', 'user.email', 'lachupe@gmail.com')
+        self._git(self.store_wt, 'config', 'user.name', 'Test')
+        (Path(self.store_wt) / 'README.md').write_text('store\n', encoding='utf-8')
+        self._git(self.store_wt, 'add', 'README.md')
+        self._git(self.store_wt, 'commit', '-q', '-m', 'init store')
+        self._git(self.store_wt, 'branch', '-M', 'main')
+        self._git(self.store_wt, 'push', '-q', '-u', 'origin', 'main')
+
+        self._git(self.tmp, 'clone', '-q', self.bare_code, self.main_wt)
+        self._git(self.main_wt, 'config', 'user.email', 'lachupe@gmail.com')
+        self._git(self.main_wt, 'config', 'user.name', 'Test')
+        for rel in ('tools/land.sh', 'tools/store.sh', 'tools/store_check.py', 'tools/store_upload.py',
+                    'tools/store_paths.py', 'tools/release_set.py', 'tools/house_pack.py', 'tools/texture_imports.py',
+                    'tools/lib/land_turns.sh', 'tools/lib/conflict_resolvers.sh', 'tools/lib/path_lists.sh',
+                    'tools/lib/disk_floor.sh', 'tools/lib/stale_tools.sh', 'tools/machine.sh', 'tools/lib/machine.sh'):
+            src = Path(ROOT) / rel
+            if src.exists():
+                dst = Path(self.main_wt) / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes(src.read_bytes())
+                dst.chmod(src.stat().st_mode)
+        for src in [Path(ROOT) / 'bake' / '__init__.py', Path(ROOT) / 'bake' / 'folders.json',
+                    *sorted((Path(ROOT) / 'bake' / 'shared').glob('*.py')),
+                    *sorted((Path(ROOT) / 'bake' / 'shared').glob('*.json')),
+                    *sorted((Path(ROOT) / 'data' / 'vocab').glob('*.json'))]:
+            if src.exists():
+                rel = src.relative_to(ROOT)
+                dst = Path(self.main_wt) / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                dst.write_bytes(src.read_bytes())
+        self._write_stub('bake/shared/manifest.py',
+                         'def pack_files(_name):\n    return ("height_fine.bin", "manifest.json", "world.json")\n')
+
+        self._write_stub('tools/worktree_setup.sh', '#!/usr/bin/env bash\nexit 0\n')
+        self._write_stub('tools/sync_checkout.sh', '#!/usr/bin/env bash\nexit 0\n')
+        self._write_stub('tools/godot_slot.sh', '#!/usr/bin/env bash\nexit 1\n')
+        self._write_stub('tools/records.py', 'import sys\nprint("0 record paths")\n')
+        self._write_stub('tools/land_stages.py', 'import sys\nsys.exit(0)\n')
+        self._write_stub('tools/facts.py', 'import sys\nsys.exit(0)\n')
+        self._write_stub('tools/preflight.py', 'import sys\nsys.exit(0)\n')
+        self._write_stub('tools/gate_results.py', 'import sys\nsys.exit(0)\n')
+        self._write_stub('tools/changelog_add.py', 'import sys\nsys.exit(0)\n')
+        self._write_stub('tools/claim.sh', '#!/usr/bin/env bash\nexit 0\n')
+        self._write_stub('tools/quick_gate.sh',
+                         '#!/usr/bin/env bash\n'
+                         'if [[ "${GATE_PHASE:-}" != before ]]; then\n'
+                         '  [[ -n "${GATE_MARKER:-}" ]] && echo "gate_start" >> "$GATE_MARKER"\n'
+                         '  sleep "${GATE_SLEEP:-0}"\n'
+                         'fi\n'
+                         'exit "${GATE_EXIT:-0}"\n')
+        self._write_stub('bake/needs.py',
+                         'import os, sys\n'
+                         'if os.path.exists("data/world/.baked"):\n'
+                         '    sys.exit(0)\n'
+                         'print("stale")\n'
+                         'sys.exit(1)\n')
+        self._write_stub('bake/bake_inputs.py', 'print("data/world/world.json")\n')
+        self._write_stub('bake/release.sh',
+                         '#!/usr/bin/env bash\nset -e\n'
+                         'mkdir -p data/world\n'
+                         'echo "world-v2" > data/world/height_fine.bin\n'
+                         'python3 -c \'import hashlib, json; h=hashlib.sha256(open("data/world/height_fine.bin","rb").read()).hexdigest(); '
+                         'open("data/world/world.json","w").write(json.dumps({"height_fine":{"sha256":h}})); '
+                         'open("data/world/manifest.json","w").write(json.dumps({"tag":"v2"}))\'\n'
+                         'touch data/world/.baked\n'
+                         'tools/store.sh push ${RELEASE_PUSH_ARGS:-}\n')
+
+        wdir = Path(self.main_wt) / 'data' / 'world'
+        wdir.mkdir(parents=True, exist_ok=True)
+        (wdir / 'height_fine.bin').write_bytes(b'world-v1')
+        h1 = test_store_check.sha(b'world-v1')
+        (wdir / 'world.json').write_text(json.dumps({'height_fine': {'sha256': h1}}), encoding='utf-8')
+        (wdir / 'manifest.json').write_text(json.dumps({'tag': 'v1'}), encoding='utf-8')
+        (Path(self.main_wt) / 'data' / 'release').mkdir(parents=True, exist_ok=True)
+        (Path(self.main_wt) / 'data' / 'release' / 'release_set.json').write_text(json.dumps({'files': []}), encoding='utf-8')
+        (Path(self.main_wt) / '.gitignore').write_text('data/world/height_fine.bin\ndata/world/manifest.json\ndata/world/.baked\n__pycache__/\n*.pyc\n', encoding='utf-8')
+
+        env = self._env()
+        r = subprocess.run(['tools/store.sh', 'push', '--only=world'], cwd=self.main_wt, env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+        (Path(self.main_wt) / '.git' / 'machine.conf').write_text('ROLE=integrator\nDISK_FLOOR_GB=0\n', encoding='utf-8')
+        self._git(self.main_wt, 'add', '-A')
+        self._git(self.main_wt, 'commit', '-q', '-m', 'init main')
+        self._git(self.main_wt, 'branch', '-M', 'main')
+        self._git(self.main_wt, 'push', '-q', '-u', 'origin', 'main')
+        self._git(self.main_wt, 'worktree', 'add', '-q', '-b', 'feat/test', self.branch_wt, 'main')
+        (Path(self.branch_wt) / 'change.txt').write_text('hello\n', encoding='utf-8')
+        self._git(self.branch_wt, 'add', 'change.txt')
+        self._git(self.branch_wt, 'commit', '-q', '-m', 'test change\n\nChangelog: none')
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _git(self, cwd, *args):
+        subprocess.run(['git', '-C', cwd, *args], check=True, capture_output=True, text=True)
+
+    def _write_stub(self, rel, body):
+        p = Path(self.main_wt) / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body, encoding='utf-8')
+        p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+    def _env(self, **extra):
+        env = {**os.environ, 'MUME_STORE_REPO': self.store_wt, 'MUME_STORAGE': self.storage, 'LAND_REMOTE': 'origin'}
+        env.update(extra)
+        return env
+
+    def _main_head(self):
+        return subprocess.run(['git', '-C', self.bare_code, 'rev-parse', 'refs/heads/main'],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_upload_ends_before_gate_and_after_gate(self):
+        before_main = self._main_head()
+        r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                           cwd=self.branch_wt, env=self._env(GATE_SLEEP='0.5'), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('store upload started in background', r.stdout)
+        self.assertIn('store upload finished in', r.stdout)
+        self.assertNotEqual(self._main_head(), before_main)
+        rec = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())
+        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), rec['packs']['world']['commit'])
+
+    def test_upload_ends_after_gate(self):
+        _write_hook(self.bare_store, 'sleep 1.2')
+        try:
+            r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                               cwd=self.branch_wt, env=self._env(GATE_SLEEP='0'), capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn('store upload finished in', r.stdout)
+            rec = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())
+            self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), rec['packs']['world']['commit'])
+        finally:
+            _clear_hook(self.bare_store)
+
+    def test_upload_failure_stops_landing_without_pushing_main(self):
+        before_main = self._main_head()
+        _write_hook(self.bare_store, 'echo "reject hook" >&2; exit 1')
+        try:
+            r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                               cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('store upload FAILED', r.stdout + r.stderr)
+            self.assertEqual(self._main_head(), before_main)
+        finally:
+            _clear_hook(self.bare_store)
+
+    def test_sigterm_stops_upload_and_resume_uploads_missing_world(self):
+        before_main = self._main_head()
+        marker = os.path.join(self.tmp, 'gate.mark')
+        _write_hook(self.bare_store, 'sleep 10')
+        p = subprocess.Popen(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                             cwd=self.branch_wt, env=self._env(GATE_SLEEP='10', GATE_MARKER=marker),
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        deadline = time.time() + 15
+        while time.time() < deadline and not os.path.exists(marker):
+            time.sleep(0.1)
+        self.assertTrue(os.path.exists(marker), 'gate never started')
+        time.sleep(0.3)
+        p.send_signal(signal.SIGTERM)
+        p.communicate(timeout=15)
+        self.assertEqual(self._main_head(), before_main)
+        _clear_hook(self.bare_store)
+        r2 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                            cwd=self.branch_wt, env=self._env(GATE_SLEEP='0'), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        self.assertNotEqual(self._main_head(), before_main)
+        rec = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())
+        self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), rec['packs']['world']['commit'])
+
+    def test_sigkill_leaves_upload_to_finish_and_second_landing_waits_and_reuses(self):
+        before_main = self._main_head()
+        marker = os.path.join(self.tmp, 'gate_kill.mark')
+        _write_hook(self.bare_store, 'sleep 1.5')
+        try:
+            p = subprocess.Popen(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                                 cwd=self.branch_wt, env=self._env(GATE_SLEEP='5', GATE_MARKER=marker),
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            deadline = time.time() + 15
+            while time.time() < deadline and not os.path.exists(marker):
+                time.sleep(0.1)
+            self.assertTrue(os.path.exists(marker), 'gate never started')
+            time.sleep(0.2)
+            p.send_signal(signal.SIGKILL)
+            p.communicate(timeout=15)
+            self.assertEqual(self._main_head(), before_main)
+            r2 = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'],
+                                cwd=self.branch_wt, env=self._env(GATE_SLEEP='0'), capture_output=True, text=True, timeout=60)
+            self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+            self.assertNotEqual(self._main_head(), before_main)
+        finally:
+            _clear_hook(self.bare_store)
+
+    def test_no_tests_refuses_when_store_json_names_unpushed_world(self):
+        before_main = self._main_head()
+        rec_path = Path(self.branch_wt) / 'data' / 'store.json'
+        rec = json.loads(rec_path.read_text())
+        rec['packs']['world']['commit'] = '0' * 40
+        rec_path.write_text(json.dumps(rec, indent=1) + '\n', encoding='utf-8')
+        self._git(self.branch_wt, 'add', 'data/store.json')
+        self._git(self.branch_wt, 'commit', '-q', '-m', 'bogus world commit')
+        (Path(self.branch_wt) / 'data' / 'world' / '.baked').write_text('', encoding='utf-8')
+        _write_hook(self.bare_store, 'exit 1')
+        try:
+            r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--no-tests'],
+                               cwd=self.branch_wt, env=self._env(), capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertEqual(self._main_head(), before_main)
+        finally:
+            _clear_hook(self.bare_store)
+
+
+if __name__ == '__main__':
+    unittest.main()

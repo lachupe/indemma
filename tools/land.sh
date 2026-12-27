@@ -454,7 +454,46 @@ drop_landed_branches() {
   if git push -q "${leases[@]}" "$remote" "${refs[@]}"; then note "landed, so removed from $remote: ${said[*]}"
   else note "some landed branches stay on $remote (git, above), of: ${said[*]}" >&2; fi
 }
-cleanup_exit() { (( pushed )) || undo_changelog; release; land_turn_release; }
+store_upload_pid="" store_upload_log="" store_upload_started=0 store_upload_ran=0
+stop_store_upload() {
+  [[ -n "$store_upload_pid" ]] || return 0
+  if kill -0 "$store_upload_pid" 2>/dev/null; then
+    kill -TERM -- "-$store_upload_pid" 2>/dev/null || kill -TERM "$store_upload_pid" 2>/dev/null || true
+    wait "$store_upload_pid" 2>/dev/null || true
+  fi
+  store_upload_pid=""
+}
+start_store_upload() {
+  (( ! dry )) || return 0
+  store_upload_log="$common/store-upload-${branch//\//-}-$$.log"
+  setsid bash -c 'tools/store.sh upload-world' > "$store_upload_log" 2>&1 < /dev/null 8>&- 9>&- &
+  store_upload_pid=$!
+  store_upload_started=$EPOCHSECONDS
+  store_upload_ran=1
+  note "store upload started in background (pid $store_upload_pid, log $store_upload_log)"
+}
+wait_store_upload() {
+  [[ -n "$store_upload_pid" ]] || return 0
+  local rc=0 elapsed=0
+  wait "$store_upload_pid" || rc=$?
+  elapsed=$(( EPOCHSECONDS - store_upload_started ))
+  store_upload_pid=""
+  if (( rc != 0 )); then
+    note "store upload FAILED after ${elapsed}s (exit $rc, log $store_upload_log): $(tail -n 3 "$store_upload_log" 2>/dev/null | tr '\n' ' ')" >&2
+    return 1
+  fi
+  note "store upload finished in ${elapsed}s"
+  return 0
+}
+verify_store_record() {
+  [[ -f tools/store_check.py && -f data/store.json ]] || return 0
+  local extra=()
+  if (( store_upload_ran )) || git diff --name-only "$base"...HEAD -- data/store.json 2>/dev/null | grep -qx 'data/store.json'; then
+    extra=(--strict-world)
+  fi
+  python3 tools/store_check.py verify-record "${extra[@]}" 8>&- 9>&-
+}
+cleanup_exit() { stop_store_upload; (( pushed )) || undo_changelog; release; land_turn_release; }
 # The CHANGELOG entry (tools/changelog_add.py): the file and/or the text when given, else the branch's Changelog: trailers (the
 # commits that are not on main: $1..HEAD, merges excluded), as one commit; rolls the old entries (tools/changelog_roll.py).
 pre_changelog="" pushed=0
@@ -713,7 +752,7 @@ for round in 1 2 3; do
       GATE_PHASE=before run_tests "$base"
       stop_on "$?" "$result before the bake" "tests failed ($result) before the bake; nothing baked, nothing pushed"
       gated_before_bake=1
-      push_args="--take-mine --only=world"
+      push_args="--take-mine --only=world --stage-only"
       release_args=(--run ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_manual:+"$bake_manual"} ${bake_record:+"--kept-record=$bake_record"})
       note "a bake is needed (${stale%%$'\n'*}): bake/release.sh ${release_args[*]}"
       disk_floor_held "$PWD" "the release bake for $branch" || exit 6
@@ -730,7 +769,14 @@ for round in 1 2 3; do
       git rm -q --ignore-unmatch -- data/world/bake_pending.json
       git -c user.email=lachupe@gmail.com commit -q -m "$made_by" || note "the bake changed nothing to commit"
       python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1 || { note "data/world still needs a bake after the bake (bake/needs.py); nothing pushed" >&2; exit 1; }
+      start_store_upload
     fi
+  fi
+
+  if [[ -z "$store_upload_pid" ]] && (( ! dry )) && [[ -f tools/store_check.py && -f data/store.json ]] \
+      && git diff --name-only "$base"...HEAD -- data/store.json 2>/dev/null | grep -qx 'data/store.json' \
+      && ! python3 tools/store_check.py verify-record --strict-world --quiet 8>&- 9>&-; then
+    start_store_upload
   fi
 
   # 2. The tests, outside the lock (tests/run_all.sh: at NICE, GATE_JOBS at a time, each under a timeout). The first round
@@ -759,6 +805,7 @@ for round in 1 2 3; do
     fi
   fi
   if (( dry )); then note "dry run: merged $remote/main and passed $result; stopping before the lock"; exit 0; fi
+  wait_store_upload || exit 1
 
   # 3. Under the lock: main must still be what was merged and tested.
   take_lock || exit 2
@@ -822,6 +869,11 @@ for round in 1 2 3; do
   fi
 
   # 5. The push (MMapper's half first, AGT.12).
+  wait_store_upload || { undo_changelog; exit 1; }
+  if ! verify_store_record; then
+    undo_changelog
+    note "REFUSED: origin store lacks the commit(s) data/store.json names (above); nothing pushed" >&2; exit 1
+  fi
   if ! mm_push; then undo_changelog; exit 4; fi
   heads_before="$(git ls-remote --heads "$remote")" || note "the branches of $remote could not be listed; the landed ones stay there" >&2
   if ! git push -q "$remote" HEAD:main; then
