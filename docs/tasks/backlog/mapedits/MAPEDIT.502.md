@@ -8,11 +8,12 @@ renamed_from: []
 owner: "AGY mapedits+fixes"
 request_id: "e58848d262e6dcb314b998df7999ddb6"
 requested_at: "2026-11-07T17:38:26Z"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
 stage: "in-progress"
 branch: "fix/1374-north-border-hills-1227"
 worktree: "mume3d-fix-1374"
 assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1374", "branch": "fix/1374-north-border-hills-1227", "started": "2026-12-27T08:39:48Z"}
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+review: {"reviewer": "2e95ccff-51ec-40a7-bf52-032782e903d8", "model": "inherit", "day": "2026-12-27", "sha": "a3a60e509e", "verdict": "land", "check": ["test_coarse_bodies.py"], "remaining": "post-bake visual check on 5370 (incl. stone pieces) and 5323", "source": "storage/reviews/FIX.1374-MAPEDIT.502-a3a60e509e.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # MAPEDIT.502 — the hill here, to the north. They look real strange with this stone pieces, which look like they wer
@@ -95,3 +96,15 @@ The cause is not a placement on the map. It is filed as FIX.1374 (The hills beyo
 ## 2026-12-27
 
 Released: waits on FIX.1374 (a land-stage change that needs a bake to judge). No work on it survives on any branch; the diagnosis of 2026-12-23 in FIX.1374 stands.
+
+## Independent review 2026-12-27 · a3a60e509e · 2e95ccff-51ec-40a7-bf52-032782e903d8
+
+- reviewer: 2e95ccff-51ec-40a7-bf52-032782e903d8
+- model: inherit
+- day: 2026-12-27
+- sha: a3a60e509e
+- verdict: land
+- check: test_coarse_bodies.py
+- remaining: post-bake visual check on 5370 (incl. stone pieces) and 5323
+- source: storage/reviews/FIX.1374-MAPEDIT.502-a3a60e509e.md
+- recorded_by: unregistered
