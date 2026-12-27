@@ -10,12 +10,13 @@ verification: {"measurement": "Measure work before and after the change with ide
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Focused regression tests comparing results and work counts."
 deep_check: "Compare the same online route and exclusive frame timings on the laptop."
-stage: "in-progress"
-branch: "perf/258-capture-1227"
-worktree: "mume3d-perf258-1227"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf258-1227", "branch": "perf/258-capture-1227", "started": "2026-12-27T02:17:40Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 review: {"reviewer": "review258", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "4271b01551fd", "verdict": "land", "check": ["live_capture_smoke"], "measured": "Shipped wishlist rows visited per automatic packet match fell from 105 to 0. Custom list ordered matches, redaction, windows, limits and logging passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review258.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "handed-over"
+branch: "perf/258-capture-1227@4271b01551"
+worktree: "mume3d-perf258-1227"
+stage_note: "Independent capture dispatch. Merge in any order. Pre-nb2 per f66680a0ca8c. Landing checks green. Laptop frame-time effect unmeasured."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf258-1227", "branch": "perf/258-capture-1227@4271b01551", "started": "2026-12-27T03:13:49Z"}
 ---
 
 # PERF.258 — Index capture triggers once instead of scanning the wishlist per packet
