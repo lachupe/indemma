@@ -42,3 +42,7 @@ MinimapSource prepares every permitted seed room during Loading. Compare compact
 ## Handoff / resume
 
 Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.
+
+## Worker comparison 27 Dec
+
+Candidate b9b6ea46b2 plus 20dd585c30 reuses live target and exit decisions in each room look. No static profile data or new pack. Full comparison probe storage/topics/crowd-native-1227/minimap/compare.gd. Independent review permits testing. Await release freeze clearance.
