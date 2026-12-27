@@ -944,3 +944,5 @@ cave_floor_holes_smoke fast
 log_blank_lines_smoke fast own
 tell_echo_smoke fast
 posture_controls_smoke fast
+comms_window_move_smoke fast
+map_clock_smoke fast
