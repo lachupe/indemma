@@ -302,7 +302,7 @@ const DENSEST: int = 10
 const WALL_END: float = 5.2
 const RING_OFF_WALL: float = 1.0
 const ROWS_END: float = 5.6
-const ROW_LINES: Array = [[4.0], [2.6, 5.6]]
+const ROW_LINES: Array = [[4.0], [2.2, 4.4]]
 const PHASES: Array[float] = [0.5, 0.0, 0.25, 0.75]
 
 static func fuller(plan: Dictionary, normals: Array[Vector3], walled: Array[bool], open: Array[bool], wide: Array[bool],

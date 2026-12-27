@@ -585,10 +585,12 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 			if other.has("where"):
 				told += " " + RoomWords.normalize(str(other["where"]))
 			told_count = maxi(told_count, int(other.get("n", 0)))
+	var counted: int = told_count
 	var set_of: Dictionary = spec["arranged"] if spec["arranged"] is Dictionary else {}
 	told_count = maxi(told_count, PropAmounts.arranged_count(items, kind, spec, set_of, room, catalogue, item))
 	var plan: Dictionary = PropArrangement.read(text) if set_of.is_empty() \
 		else PropArrangement.read(text, str(set_of["words"]), str(set_of["plural"]))
+	plan["stated"] = maxi(counted, int(plan["count"]))
 	if not told.strip_edges().is_empty():
 		var placed_by: Dictionary = PropArrangement.place_of(told, true)
 		if not str(placed_by["kind"]).is_empty():
@@ -633,7 +635,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var radius: float = float(spec.get("footprint", 0.5))
 	var stretch: Vector2 = catalogue.layout.dims_of(room.id)
 	var standing: Array[Dictionary] = standing_at(room, spots, spec, radius, taken, stretch, false)
-	var wanted: int = 0 if piled else int(plan["count"])
+	var wanted: int = 0 if piled else int(plan["stated"])
 	if wanted > 1 and standing.size() < wanted:
 		plan["round"] = WordLists.rx("prop_arrangement.ROUND_ROOM").search(text) != null
 		var more: Array[Dictionary] = PropArrangement.fullest(PropArrangement.fuller(plan, room.normals, walled, open, wide, stretch), wanted,
@@ -725,7 +727,8 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		records.resize(had[3])
 		return _along_walls(group, room, catalogue, kind, spec, most, per, name, item, index, taken, firm, records)
 	var stood: int = lay.call(each)
-	if int(plan["count"]) > 1 and stood < most:
+	var wanted: int = mini(int(plan["stated"]), most)
+	if int(plan["stated"]) > 1 and stood < wanted:
 		var best: int = stood
 		var best_each: int = each
 		for per: int in range(each + 1, each + PropArrangement.DENSEST):
@@ -733,7 +736,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 			if now > best:
 				best = now
 				best_each = per
-			if now >= most:
+			if now >= wanted:
 				break
 		stood = lay.call(best_each)
 	if stood > 0:
