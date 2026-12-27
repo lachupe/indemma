@@ -849,7 +849,7 @@ func check_current_rows(world: MapExplorer, info: InfoBar) -> void:
 	var rows: String = present(info)
 	var people: bool = info.people_list.visible
 	var things: bool = info.things_list.visible
-	world.rebuild_present()
+	world.refresh_present()
 	check(rows == present(info) and people == info.people_list.visible and things == info.things_list.visible,
 		"immediate room text and visibility match a fresh rebuild in " + world.body_view.current)
 

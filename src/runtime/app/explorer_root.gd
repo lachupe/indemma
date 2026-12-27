@@ -174,7 +174,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	body.host_set_underfoot_rock = func(on: bool) -> void:
 		explorer.underfoot_rock = on
 		explorer.rock_sweep = 0.0
-	explorer.contexts.ui.host_refresh_present = explorer.rebuild_present
+	explorer.contexts.ui.host_refresh_present = explorer.refresh_present
 	explorer.contexts.ui.objects_view = explorer.objects_view
 	explorer.contexts.map.horizon_view = explorer.horizon_view
 	var travel: Navigator = explorer.navigator
