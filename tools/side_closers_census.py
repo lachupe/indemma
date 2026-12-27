@@ -25,11 +25,12 @@ holder_stands(): side_pieces.run(), side_frames.lay_storey(), T0), so the census
   shell         the room is a cave shell's: its rock closes every side;
   city          the city's own rooms draw the side (the header's `city`); `interface` (the city's icon beside it) likewise;
   land          the header's `land`: the raised land closes the side;
-  face          a room of the same frame and storey across the line stands FACE_STEP or more higher and the rock face up to it is drawn
-                (rock_face(): the step the bake recorded for the client, layout.var's grounds, rises on this side, or the room draws its
-                ground from the land, whose bank is the face); a floor standing higher alone closes nothing;
+  face          a room of the same frame and storey across the line stands FACE_STEP or more higher and a rock face reaches its floor
+                (face_reaches(): the step the bake recorded for the client, layout.var's grounds, is a face whose `ground` is that height, or
+                the room draws its ground from the land, whose bank is the face); never under a house or where the wall stage knows no
+                bank (side_kits.bankless()); a floor standing higher alone closes nothing;
   flush         a room of the same frame and storey across the line with its floor within FACE_STEP: the floor goes on (no void), unless
-                the recorded step is a face there and it is not drawn up to that floor;
+                the recorded step is a face there, between floors that do not agree;
   open_floor    the edge table's kind is `open` (a passage the bake keeps open, drawer "open"): nothing should stand there;
   stated_open   a side the bake holds `unstated` WITH a reason the edge table states (a face's closure `open_by`: a waterfront's quay, a ferry's
                 or a ship's deck, a bridge, a hand's none): open on purpose, answered once (bake/side_pieces/side_open.py stated_open(), the stage's own rule);
@@ -77,6 +78,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.side_pieces import closer_band
+from bake.side_pieces import side_kits
 from bake.shared import found_layer, side_key  # noqa: E402
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import gap_rule
@@ -370,13 +372,26 @@ def recorded_step(ctx, room, side):
     return steps[SIDES.index(side)] if steps else {}
 
 
-def rock_face(ctx, room, side):
-    """Whether a rock face is drawn up from `room`'s floor on side `side`: a room that draws its ground from the land has the land's
-    bank; any other draws the face of its recorded step, which stands up only where that step rises."""
+def no_bank(ctx, edge, k):
+    """Whether the wall stage knows no bank to show a step on face `k` of `edge` (side_kits.bankless(): a house over an open room)."""
+    faces = {}
+    for f in ("a", "b"):
+        kit = edge.get("kit_" + f)
+        if kit and edge.get(f):
+            across = ctx["rooms"].get(edge[f])
+            faces[f] = {"roofed": bool(kit.get("roofed")), "under_rock": bool(across) and across.sky == "underground"}
+    return any(both[("a", "b").index(k)] for both in side_kits.bankless(faces))
+
+
+def face_reaches(ctx, room, side, up):
+    """Whether a rock face is drawn from `room`'s floor on side `side` up to `up` above it: a room that draws its ground from the land
+    has the land's bank; any other draws the face of its recorded step, as high as the step's `ground` (RoomFaces.face_rows())."""
+    if no_bank(ctx, *ctx["faces"]["%s:%s" % (room.id, side)]):
+        return False
     if ctx["grounds"].get(room.id, {}).get("S"):
         return True
     step = recorded_step(ctx, room, side)
-    return bool(step.get("face")) and not step.get("plinth") and step.get("rise", 0.0) > 0.0
+    return bool(step.get("face")) and not step.get("plinth") and step.get("ground", 0.0) >= up - FLOOR_AGREE
 
 
 def closers(ctx, room, side):
@@ -392,7 +407,6 @@ def closers(ctx, room, side):
     p = ctx["pieces"]
     own_key = face + "|" if face + "|" in p.index else e.get("key", "")
     notes, found = {}, {}
-    drawn = rock_face(ctx, room, side)
     kit = e.get("kit_" + k) or {}
     notes["kit"] = "%s %s" % (kit.get("cause", ""), kit.get("look") or kit.get("kit") or kit.get("family", "")) if kit else "none"
     held = (p.head.get("held") or {}).get(own_key)
@@ -437,8 +451,8 @@ def closers(ctx, room, side):
             off = own[p.cols["closes"][own]]
             above = []
             faced = [ctx["rooms"][r] for r in (e.get("b" if k == "a" else "a"),) if r and r in ctx["rooms"]]
-            for o in faced + [o for o, _ in across_rooms(ctx["grid"], room, side)] if drawn else []:
-                if o.floor - room.floor >= FACE_STEP:
+            for o in faced + [o for o, _ in across_rooms(ctx["grid"], room, side)]:
+                if o.floor - room.floor >= FACE_STEP and face_reaches(ctx, room, side, o.floor - room.floor):
                     higher = copy.copy(room)
                     higher.floor = o.floor
                     on_above, above_spans = on_line(p, higher, side, here)
@@ -487,12 +501,14 @@ def closers(ctx, room, side):
     flush_share = 0.0
     for o, share in across_rooms(ctx["grid"], room, side):
         up = o.floor - room.floor
-        undrawn = not drawn and (up >= FACE_STEP or up > FLOOR_AGREE and bool(recorded_step(ctx, room, side).get("face")))
-        if undrawn:
-            notes["face_undrawn"] = "%s stands %.1f higher, no rock face drawn up to it" % (o.id, up)
-        elif up >= FACE_STEP:
-            found["face"] = "%s stands %.1f higher" % (o.id, up)
-            spans.append((span_lo, span_hi))
+        if up >= FACE_STEP:
+            if face_reaches(ctx, room, side, up):
+                found["face"] = "%s stands %.1f higher" % (o.id, up)
+                spans.append((span_lo, span_hi))
+            else:
+                notes["face_undrawn"] = "%s stands %.1f higher, no rock face drawn up to it" % (o.id, up)
+        elif up > FLOOR_AGREE and recorded_step(ctx, room, side).get("face"):
+            notes["face_undrawn"] = "%s stands %.1f higher across a face, no wall covers it" % (o.id, up)
         elif abs(up) < FACE_STEP:
             found.setdefault("flush", "%s's floor (%.1f) goes on" % (o.id, o.floor - room.floor))
             flush_share += share

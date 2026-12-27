@@ -905,6 +905,14 @@ def pack_height(family):
     return MODULES["%s/%s" % (wall_kits.packs()[family], WALL)][1]
 
 
+def bankless(faces):
+    """(fronted, housed) of faces {"a", "b"}, tiers()' two: whether the bank beside (a's, b's) room is no face to show the step."""
+    fronted = [bool(faces.get(k, {}).get("under_rock") or faces.get(o, {}).get("outer")) for k, o in (("a", "b"), ("b", "a"))]
+    housed = [bool(faces.get(o, {}).get("roofed") and not faces[o].get("under_rock") and not faces.get(k, {}).get("roofed"))
+              for k, o in (("a", "b"), ("b", "a"))]
+    return fronted, housed
+
+
 def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     """The modules of kit edge `rec` (lay()); `gaps` [(centre, half width)]: other rooms' ways the wall leaves clear (gapped_slots()); `split` the
     middles of the whole walls laid as two half walls instead (split_near()); `ceded` [(centre, half width)]: the spans of the side other keys own
@@ -921,9 +929,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     rock = {k: f.get("family") == "natural" for k, f in faces.items()}
     built = stands_on(g.key, faces)
     two_rooms = bool(g.key.split("|")[-1]) and not rec.get("doorway")
-    fronted = [bool(faces.get(k, {}).get("under_rock") or faces.get(o, {}).get("outer")) for k, o in (("a", "b"), ("b", "a"))]
-    housed = [bool(faces.get(o, {}).get("roofed") and not faces[o].get("under_rock") and not faces.get(k, {}).get("roofed"))
-              for k, o in (("a", "b"), ("b", "a"))]
+    fronted, housed = bankless(faces)
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
     face_yaw = math.atan2(g.nx, -g.ny)
     out, above, tiered = [], [], False

@@ -70,8 +70,9 @@ def way(a, da, b, db):
     return {"a": a, "dir_a": da, "b": b, "dir_b": db, "key": "%s:%s|%s:%s" % (a, da, b, db), "kind": "opening", "exit_a": True, "exit_b": True}
 
 
-def step(side, rise, face=True, surfaced=False):
-    record = {"ac": [{"face": face, "rise": rise, "plinth": False} if d == side else {} for d in C.SIDES]}
+def step(side, rise, face=True, surfaced=False, ground=None):
+    record = {"ac": [{"face": face, "rise": rise, "ground": rise if ground is None else ground, "plinth": False} if d == side else {}
+                     for d in C.SIDES]}
     return dict(record, S=True) if surfaced else record
 
 
@@ -171,6 +172,19 @@ class Rules(unittest.TestCase):
                                 (step("east", -2.4), "open"), (step("east", 4.0, face=False), "open"), ({}, "open")):
             ctx = context(rooms, [closed("1", "east")], [], grounds={"1": record})
             self.assertEqual(C.closers(ctx, ctx["rooms"]["1"], "east")[0], verdict, record)
+
+    def test_a_face_closes_only_up_to_its_own_height(self):
+        rooms = [room("1", (10.0, 10.0, 1.0, 1.0)), room("2", (11.0, 10.0, 1.0, 1.0), floor=4.9)]
+        for ground, verdict in ((2.9, "open"), (4.9, "closed")):
+            ctx = context(rooms, [closed("1", "east")], [], grounds={"1": step("east", ground)})
+            self.assertEqual(C.closers(ctx, ctx["rooms"]["1"], "east")[0], verdict, ground)
+
+    def test_no_face_shows_under_a_house(self):
+        rooms = [room("1", (10.0, 10.0, 1.0, 1.0), sky="open"), room("2", (11.0, 10.0, 1.0, 1.0), floor=3.4)]
+        for roofed, verdict in ((False, "closed"), (True, "open")):
+            edge = dict(closed("1", "east"), b="2", dir_b="west", key="1:east|2:west", kit_a={"roofed": False}, kit_b={"roofed": roofed})
+            ctx = context(rooms, [edge], [], grounds={"1": step("east", 3.4)})
+            self.assertEqual(C.closers(ctx, ctx["rooms"]["1"], "east")[0], verdict, roofed)
 
     def test_an_undrawn_step_under_the_face_height_is_no_floor_going_on(self):
         rooms = [room("1", (10.0, 10.0, 1.0, 1.0)), room("2", (11.0, 10.0, 1.0, 1.0), floor=C.FACE_STEP - 0.1)]
