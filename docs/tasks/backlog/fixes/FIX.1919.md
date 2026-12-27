@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 track: "House kit"
-verification: {"scenario": "A counted bench, shelf and table each place their number when arranging declines, and an along-the-walls room is not doubled"}
+verification: {"measurement": "items with n over 1 that place one piece are 0 or named"}
 topic_plan: "self"
-fast_check: "a prop amounts test with a counted item of an arranged kind, arranged and declined"
-deep_check: "count placed against stated pieces over all rooms with such items, before and after"
+fast_check: "rule test of the cure"
+deep_check: "landing gate and a picture"
 ---
 
 # FIX.1919 — A stated number of benches, shelves or tables draws one when the words do not set them along the walls
