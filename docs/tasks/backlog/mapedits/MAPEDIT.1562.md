@@ -6,19 +6,19 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Havens mapedits"
+owner: "Grey Havens and Harlond map edits"
 request_id: "baad40b30e416662289809516f10deb3"
 requested_at: "2026-12-27T00:04:46Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review, and the stored camera view after the bake"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer (Havens)", "day": "2026-12-27", "sha": "ed95a4c6c333", "verdict": "land", "check": ["waterfront_smoke"], "source": "fresh indemma-reviewer subagent, 2026-12-27, judged ed95a4c6c3", "topic": {}, "recorded_by": "dde89bf7-a5a8-4a42-b994-209da2021bfc"}
+implementers: ["Grey Havens and Harlond map edits", "Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
+stage: "handed-over"
 branch: "claude/mapedit-havens-1227-118c91"
 worktree: "mapedit-havens-1227-118c91"
-assignment: {"session": "dde89bf7-a5a8-4a42-b994-209da2021bfc", "name": "Havens mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-havens-1227-118c91", "branch": "claude/mapedit-havens-1227-118c91", "started": "2026-12-27T08:24:22Z"}
-implementers: ["Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
-review: {"reviewer": "indemma-reviewer (Havens)", "day": "2026-12-27", "sha": "ed95a4c6c333", "verdict": "land", "check": ["waterfront_smoke"], "source": "fresh indemma-reviewer subagent, 2026-12-27, judged ed95a4c6c3", "topic": {}, "recorded_by": "dde89bf7-a5a8-4a42-b994-209da2021bfc"}
+assignment: {"session": "dde89bf7-a5a8-4a42-b994-209da2021bfc", "name": "Grey Havens and Harlond map edits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-havens-1227-118c91", "branch": "claude/mapedit-havens-1227-118c91", "started": "2026-12-27T08:24:22Z"}
 ---
 
 # MAPEDIT.1562 — i am sure, all this boats do not make sense here. some should be in the water
