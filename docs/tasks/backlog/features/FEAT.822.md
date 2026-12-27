@@ -88,3 +88,7 @@ Next action: Sonnet worker in worktree mume3d-tell-names, branch feat/tell-names
 - check: last_teller_smoke, client_bindings_smoke
 - source: <storage>/log-blank-lines-1227/review-tell-names.md
 - recorded_by: 1cb99d09-4418-5005-b37b-87790bdf2f35
+
+## Known limit 2026-12-27
+
+A player from who/where whose name equals a shipped mob's (elrond, clint, bulag) is refused unless in the room, in the group or a tell partner. who and where list players only, so their names could pass unasked. Low; second review at 73c4e748f0.
