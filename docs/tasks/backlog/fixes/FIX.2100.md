@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A thing set on a host that is moved off the cave rock moves with it by the same offset (hung_rock_smoke)"}
+topic_plan: "self"
+fast_check: "hung_rock_smoke"
+deep_check: "quick_gate.sh --landing"
 ---
 
 # FIX.2100 — A lamp or candle on a moved host stays at the host's old place in cave rooms
