@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 Picture of main c7a5ea6b09: storage/topics/bugfixing-1224b/seen-main-c7a5/t1814-117664-90.png, close-up in zoom.png: large plain grey triangles between the gravel road and the wall, beside textured rock on both sides. Find what draws them and how many places have it.
+
+## Decisions and evidence
+
+Pictures of 27 Dec (storage/topics/bugfixing-1224b/seen-2018-sheet.png): the earlier counts (779 sides, 333 rooms) came from step data; at three of the four places no grey is drawn. Neither trial taken: without the piece a slot opens, with land rock it looks foreign. Next: count the built faces, then a trial where the hump wears the street's own ground like the banks beside it.
