@@ -1,11 +1,11 @@
 ---
 id: "FIX.1794"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"test": "words that lay trees on a water room's banks draw them on dry ground"}
 topic_plan: "self"
 fast_check: "test_desolation.py"
