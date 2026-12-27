@@ -139,3 +139,7 @@ The cause is not a placement on the map. FIX.375 covers it; this place is in its
 ## Session 2026-12-23
 
 Not fully met; nothing for a map edit to change. Baked data of 2026-12-23 12:31: 117141 west is a dry-stone wall, 1.7 over its own foot on 94% of the side (2026-12-21: 0%). Left: (1) a slot about 0.65 wide with nothing from ground to sky where the ditch is deepest, near the south end (world y -711.6 to -710.95), allowed because close_side fills only gaps of 0.9 or more; this fits the gap the verifier saw on 2026-11-22. (2) The land at the line falls 4 units under the room's floor (5.94), so the southern part stands under eye height as seen from the floor (59% of the side closed at floor+1.7). Both are in bake/side_pieces (House kit), not edited here. Branch claude/mapedit-745-f289b5 @ 240a21927b, no commit.
+
+## Picture check 2026-12-27
+
+Pictures of a4164a3b9c on the released bake (rented run 1227-011143). West of 117141 has a dry-stone wall. At one end it follows the ground down into a ditch, where it reads low. Not judged by the user.
