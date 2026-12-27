@@ -72,3 +72,7 @@ Rest of FIX.1947 (1947-findings.md has the ids: 14 holed, 9 half). The cuts of t
 ## Question for the user
 
 - Do the holed and half-gone roofs look right in seen-1956-sheet.png?
+
+## Decisions and evidence
+
+The user, 2026-12-27, on seen-1956-sheet.png: "The plans look right. The stone covered plans do not". Read as planks: the broken timber roofs (119035, 108324, 825, 121511, 3858) are accepted; the stone vault (116457) is not, it breaks in straight rows like boards. The timber part lands; until the stone breaks like masonry a vault keeps its whole ceiling, and new pictures of it go to the user.
