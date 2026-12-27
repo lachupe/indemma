@@ -16,7 +16,7 @@ sys.path.insert(0, ROOT)
 from bake import people_floor
 from bake.layout import baked_layout
 from bake.play_zones import FIGURE_ROOM, area2, edge_distance, inside, simple
-from bake.shared import fineio, godot_variant, land_codecs, land_surface_pieces
+from bake.shared import fineio, godot_variant, land_codecs, land_surface_pieces, piece_runner
 from bake.shared.store import Store
 
 SIZE = (16.0, 16.0)
@@ -178,6 +178,21 @@ class WriterTest(unittest.TestCase):
                     reach = 8 - min(MARGIN, across / 8) * 16 / across
                     self.assertAlmostEqual(max(point[axis] for point in zone), reach, delta=0.1)
                     self.assertAlmostEqual(min(point[axis] for point in zone), -reach, delta=0.1)
+
+    def test_any_number_of_workers_gives_the_same_floors(self):
+        def room(k):
+            stand = (0.0, 7.9) if k % 9 == 0 else (0.0, 0.0)
+            return people_floor.LandRoom(str(k), {}, (0.0, 0.0), lambda xs, zs: np.where(np.hypot(xs - k % 7, zs - 6.0) < 2.0, 9.0, 0.05 * xs), (16.0, 16.0 + k % 3),
+                                         9.0 if k % 5 == 0 else 0.0, stand, [(8.0, 0.0)], None, False)
+
+        got = []
+        for workers in (1, 4):
+            with mock.patch.object(people_floor, "land_rooms", lambda _reader: map(room, range(60))), \
+                    mock.patch.object(piece_runner, "workers_for", lambda _step, _items=None, n=workers: n):
+                rooms, none = people_floor.records(None)
+            got.append((list(rooms.items()), sorted(none.items())))
+        self.assertEqual(got[0], got[1])
+        self.assertTrue(got[0][0] and got[0][1])
 
     def tiny_world(self, store_file, size=(1.0, 1.0), scale=1.0):
         land = np.zeros((32, 48), np.float32)
