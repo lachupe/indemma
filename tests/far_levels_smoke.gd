@@ -9,6 +9,7 @@ var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_
 
 func run() -> void:
 	check_levels_rule()
+	check_seam_rule()
 	check_bias()
 	check_full_points()
 	check_level_size()
@@ -290,6 +291,42 @@ func check_levels_rule() -> void:
 	check(FarLevels.with_levels(made) == made, "a mesh with levels is kept as it is")
 	var small := BoxMesh.new()
 	check(FarLevels.with_levels(small) == small, "a light mesh (a box) is kept as it is")
+
+func check_seam_rule() -> void:
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var index := PackedInt32Array()
+	var side: int = 22
+	for patch: int in range(2):
+		var from: int = points.size()
+		for row: int in range(side):
+			for column: int in range(side):
+				points.append(Vector3((column + patch * (side - 1)) * 0.1, row * 0.1, 0.0))
+				normals.append(Vector3.BACK)
+				uvs.append(Vector2(patch * 0.6 + 0.4 * column / float(side - 1), row / float(side - 1)))
+		for row: int in range(side - 1):
+			for column: int in range(side - 1):
+				var a: int = from + row * side + column
+				index.append_array([a, a + side, a + 1, a + 1, a + side, a + side + 1])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = index
+	for by_facing: bool in [true, false]:
+		var levels: Dictionary = FarLevels.clustered(arrays, 4.2, by_facing)
+		check(not levels.is_empty(), "a sheet of two atlas patches gets far levels (by facing %s)" % by_facing)
+		for key: float in levels:
+			var level: PackedInt32Array = levels[key]
+			var across: int = 0
+			for t: int in range(0, level.size(), 3):
+				var left: bool = uvs[level[t]].x < 0.5
+				if (uvs[level[t + 1]].x < 0.5) != left or (uvs[level[t + 2]].x < 0.5) != left:
+					across += 1
+			check(across == 0, "a far level's triangle keeps to its own patch of the texture: %d of %d cross (key %.3f, by facing %s)"
+				% [across, level.size() / 3, key, by_facing])
 
 func box_scene(size: Vector3) -> PackedScene:
 	var box := BoxMesh.new()
