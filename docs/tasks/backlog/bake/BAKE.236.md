@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "Step 7k wall time and the tiles task's seconds before and after, equal results"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell_blocks.py"
 deep_check: "replay of the largest spaces old against new, then the next bake"
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake"]
+stage: "in-progress"
+branch: "perf/7k-tiles-1227"
+worktree: "mume3d-7ktiles"
+assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-7ktiles", "branch": "perf/7k-tiles-1227", "started": "2026-12-27T22:39:15Z"}
 ---
 
 # BAKE.236 — Step 7k: the Goblin-town tiles task takes 112 s and sets the step's length; split or speed it
