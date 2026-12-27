@@ -93,3 +93,7 @@ Independent review of fb5de40236: go for a trial bake; before landing (1) Forlon
 ## Review fixes made, 2026-12-27
 
 feat/havens-bigger-1227 @ 077471d01f: Forlond's gate iron outside and oak inside, all foundations down to the sea floor, no grass through the two Havens (new piece flag gem.bare, cover_settle.gd; other gems unchanged). Python tests green on arch except test_fact_owners, whose one entry (rivendell_halls.py) is fixed on feat/towns-dense-1226. cover_plan_smoke queued (arch job havens-cover-1227). Not baked. Tharbad could take the same flag (paved, 496 square units open): not decided.
+
+## Grass test green, 2026-12-27
+
+cover_plan_smoke on feat/havens-bigger-1227 @ 077471d01f: ok, 12,249 checks (arch job havens-cover-1227), with the new check_bare_beds. All three review fixes are now tested. Left: trial bake and pictures, only on the user's yes; then the user's look, the merge with the other towns (revert f2047fa9e4 first), gate, hand-over.
