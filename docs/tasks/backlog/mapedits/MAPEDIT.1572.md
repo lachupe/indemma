@@ -190,3 +190,7 @@ Left: the houses stay small in the middle of a bare yard (the user looks at the 
 - remaining: View Ingrove and the rooms around it in game after the bake, also from the ground; the user's look at the small houses in a bare yard; House kit's hedge model has no gate, the acceptance says gate in place
 - source: subagent review report of MAPEDIT.1572 at cd01d76e09, 2026-12-27
 - recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
+
+## The user's yard decision 2026-12-27
+
+Relayed by the session "Mapedit tickets from Cloudflare"; the user's choice: "Spread the houses / Houses move out to fill the yard; House kit agrees first, since the model is theirs". Houses move, not scaled; each keeps its side of the crossing; paths extend; hedge and place unchanged; a hedge opening only if House kit agrees.
