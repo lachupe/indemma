@@ -4,7 +4,7 @@ import re
 
 from bake.edges.kit_face import PARAPET_LOW
 from bake.room_rules import wall_kits
-from bake.shared import grid, vocab
+from bake.shared import grid, vocab, words
 from bake.side_pieces.ruined_kits import RUINED_KITS
 
 RUN, KERB = "run", "kerb"
@@ -145,7 +145,7 @@ def roof_room(world, rid):
 def edge_named(text, side):
     said = []
     for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").split())):
-        found = next((what for what, rx in EDGE_WORDS if rx.search(sentence)), None)
+        found = next((what for what, rx in EDGE_WORDS if rx.search(sentence) and not words.ELSEWHERE.search(sentence)), None)
         if found:
             towards = {d for d in SIDES if re.search(TOWARDS % (d, d), sentence, re.I)}
             said.append((found, towards, sentence))
@@ -172,7 +172,7 @@ def edge_facts(facts, what, sentence, room):
         facts["kit"] = facts["face_kit"] = kit
     if what == "high":
         return dict(facts, cause="building")
-    if what is None and WOODEN.search(room.get("text") or ""):
+    if what is None and WOODEN.search("%s. %s" % (room.get("name") or "", room.get("text") or "")):
         what = "wood_rail"
     if what == "run":
         return dict(facts, battlement=RUN, low=piece_of(kit, False)[1])

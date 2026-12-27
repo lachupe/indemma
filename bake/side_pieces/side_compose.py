@@ -293,7 +293,7 @@ def is_place(room):
 
 def place_courses(rooms):
     """{room id: (kind, by)} for every room of a built place: neighbouring place rooms (a cell apart, one storey) are one place with one course,
-    the built kind their words name (by "words"), else one seeded pick for the place (by "place")."""
+    the built kind their words name of this place (by "words"; never words.ELSEWHERE), else one seeded pick for the place (by "place")."""
     at = {(r["x"], r["y"], r.get("z", 0)): rid for rid, r in rooms.items() if is_place(r) and not fc.fall_room(r)}
     out = {}
     for start in sorted(at.values()):
@@ -307,18 +307,18 @@ def place_courses(rooms):
             group.append(rid)
             r = rooms[rid]
             todo.extend(at[c] for c in ((r["x"] + dx, r["y"] + dy, r.get("z", 0)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) if c in at)
-        text = " ".join((rooms[r].get("text") or "").lower() for r in sorted(group))
+        text = " ".join(side_words.without_clauses(rooms[r].get("text"), words.ELSEWHERE) for r in sorted(group))
         named = next((k for k, rx in WORD_RES if k in BUILT and rx.search(text)), "")
         course = (named, "words") if named else (pick(PLACE_KINDS, min(group), "place"), "place")
         out.update({rid: course for rid in group})
     return out
 
 
-def sentences_for(room, side):
+def sentences_for(room, side, without=None):
     """The room's words about `side`, lower case (cb.side_sentences(): of a sentence naming it, only the clauses that do), and the sentences that
     say what encloses the whole place ("A six feet high stone wall completes the enclosure", 110450's court): they name every side (a farm court
-    is one walled place, not a side of each kind)."""
-    return side_words.side_sentences(room.get("text"), side, ENCLOSING)
+    is one walled place, not a side of each kind). `without` leaves out the clauses it matches."""
+    return side_words.side_sentences(room.get("text"), side, ENCLOSING, without)
 
 
 def opposite(side):
@@ -341,16 +341,18 @@ def faces_of(world, e):
 
 def words_of(world, e):
     """({kind: weight} of the words, the sentences). Side sentences of either face count strong, the descriptions weak; built kinds only from
-    the side sentences (D4)."""
-    side_text, whole = [], []
+    the side sentences (D4), and never from a clause about something seen elsewhere (words.ELSEWHERE)."""
+    side_text, near, whole = [], [], []
     for _, room, side in faces_of(world, e):
         side_text.append(sentences_for(room, side))
+        near.append(sentences_for(room, side, words.ELSEWHERE))
         whole.append((room.get("text") or "").lower())
     side_text.append((e.get("portal") or {}).get("told") or "")
-    side_text, whole = " ".join(side_text).strip(), " ".join(whole)
+    near.append((e.get("portal") or {}).get("told") or "")
+    side_text, near, whole = " ".join(side_text).strip(), " ".join(near), " ".join(whole)
     found = {}
     for i, (kind, rx) in enumerate(WORD_RES):
-        if rx.search(side_text):
+        if rx.search(near if kind in BUILT else side_text):
             found[kind] = 8.0 - 0.1 * i
         elif kind not in BUILT and rx.search(whole):
             found[kind] = 2.0 - 0.01 * i
@@ -1043,7 +1045,7 @@ def compose(world, edges):
             stated = named | {k for k, v in why.items() if v == "closure" and weights.get(k, 0) >= 5}
             if not aloft and e["key"] not in town and not any(CATALOGUE[k][0] == "rock" for k in stated):
                 roof, said = bl.roof_edge(world, e)
-                if roof and (said or kind not in BUILT):
+                if roof and (said or kind not in BUILT or (by != "words" and grassed(kind))):
                     sides[e["key"]] = sk.record(world, roof)
                     kits[sk.KIT] += 1
                     continue
@@ -1090,6 +1092,12 @@ def compose(world, edges):
 def _course_open_ground(world, e):
     from bake.side_pieces import city_ring
     return city_ring.course_open_ground(world, e)
+
+
+def grassed(kind):
+    """Whether the course of `kind` is dressed with grass tufts: it stands in the ground, which an upper floor has not."""
+    from bake.side_pieces import side_pieces
+    return side_pieces.SPEC[kind][7] == "tuft"
 
 
 def enclosure_family(world, e, neighbours):

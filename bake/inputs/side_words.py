@@ -8,7 +8,7 @@ DIRECTION_WORDS = {"north": ("north", "northern"), "south": ("south", "southern"
 ALL_SIDES = re.compile(r"\b(?:on (?:either|both|all|every) sides?|(?:either|both|all|every) sides? of|all (?:a)?round|on all hands)\b")
 
 
-def side_sentences(text, side, whole=None):
+def side_sentences(text, side, whole=None, without=None):
     names = DIRECTION_WORDS.get(side, ())
     named = [re.compile(r"\b%s\b" % n) for n in names]
     out = []
@@ -17,4 +17,9 @@ def side_sentences(text, side, whole=None):
             out.append(sent)
         elif any(rx.search(sent) for rx in named):
             out.extend(c for c in words.clauses_of(sent) if any(rx.search(c) for rx in named))
-    return " ".join(out)
+    return " ".join(piece for piece in out if without is None or not without.search(piece))
+
+
+def without_clauses(text, without):
+    """`text` without the clauses `without` matches."""
+    return " ".join(c for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()) for c in words.clauses_of(sent) if not without.search(c))
