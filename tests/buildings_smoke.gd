@@ -587,6 +587,8 @@ func survey_clearance(map_path: String) -> void:
 				if not inside_x or not inside_z or box.position.y > lid.end.y:
 					continue
 				var into: float = box.end.y - lid.position.y
+				if into > 0.0 and not triangle_inside(piece, lid):
+					continue
 				if into > worst:
 					worst = into
 					worst_where = "%s in building %s" % [holder.get_path_to(piece), cluster["anchor"]]
@@ -597,6 +599,22 @@ func survey_clearance(map_path: String) -> void:
 	print("Lids over %d sampled buildings: %d lifted by what was built under them; the nearest thing comes to %.2f of a lid (%s)"
 		% [sampled, lifted, -worst, worst_where])
 	check(sampled > 0, "The sample exercised a building")
+
+func triangle_inside(piece: MeshInstance3D, lid: AABB) -> bool:
+	var within: AABB = AABB(lid.position + Vector3(0.01, 0.0, 0.01), lid.size - Vector3(0.02, 0.0, 0.02))
+	var planes: Array[Plane] = [Plane(Vector3.LEFT, -within.position.x), Plane(Vector3.RIGHT, within.end.x),
+		Plane(Vector3.DOWN, -within.position.y), Plane(Vector3.UP, within.end.y),
+		Plane(Vector3.FORWARD, -within.position.z), Plane(Vector3.BACK, within.end.z)]
+	var faces: PackedVector3Array = piece.global_transform * piece.mesh.get_faces()
+	for i: int in range(0, faces.size(), 3):
+		var part: PackedVector3Array = faces.slice(i, i + 3)
+		for plane: Plane in planes:
+			part = Geometry3D.clip_polygon(part, plane)
+			if part.is_empty():
+				break
+		if not part.is_empty():
+			return true
+	return false
 
 class MapHolder extends Node3D:
 	var catalogue: MapCatalogue
