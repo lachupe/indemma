@@ -10,12 +10,13 @@ verification: {"scenario": "No tooltip repeats its control's word and greyed win
 topic_plan: "self"
 fast_check: "tooltips_smoke"
 deep_check: "landing gate"
-implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
 stage: "handed-over"
 branch: "fix/hud-reds-1227@6b38fdad32"
 worktree: "dreamy-mclean-8271e7"
 stage_note: "hud_palette, effects_strip, tooltips, architecture, bottom_bars and group_frames smokes pass on the rented machine"
 assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/hud-reds-1227@6b38fdad32", "started": "2026-12-27T15:23:34Z"}
+implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "6b38fdad3260", "verdict": "land", "check": ["tooltips_smoke", "action_buttons_smoke", "char_create_wizard_smoke", "discovery_options_smoke", "login_dialog_smoke"], "source": "<storage>/reviews-1227/review-hud-reds.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2096 — tooltips_smoke is red on main: five button tooltips repeat their word, 11 disabled controls give no reason (ceiling 9)
@@ -57,3 +58,13 @@ Blockers / unverified: <explicit, or none>
 - Wanted: each of those tooltips says something its button does not, or goes; each disabled control says why. The ceiling is not raised.
 - Run: `<storage>/rented/results/probe-joint-smokes-1227-1227-152036-3048799` on arch.
 
+## Independent review 2026-12-27 · 6b38fdad3260 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 6b38fdad3260
+- verdict: land
+- check: tooltips_smoke, action_buttons_smoke, char_create_wizard_smoke, discovery_options_smoke, login_dialog_smoke
+- source: <storage>/reviews-1227/review-hud-reds.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
