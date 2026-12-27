@@ -12,9 +12,10 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "position_sync_smoke"
 deep_check: "recorded walk through both readers; cold and warm load time, peak and retained memory"
 implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/282-sync-map"
 worktree: "mume3d-perf282"
+stage_note: "Two repositories: indemma-libs 6a55bb7 first, then the game"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf282", "branch": "perf/282-sync-map", "started": "2026-12-27T19:34:34Z"}
 ---
 
