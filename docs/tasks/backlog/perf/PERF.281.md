@@ -10,11 +10,12 @@ verification: {"measurement": "Preserve palette noise values and reduce intermed
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "GPU float comparisons across signed lattice coordinates and optimized SPIR-V size"
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
 stage: "in-progress"
 branch: "perf/palette-noise-1227"
 worktree: "mume3d-palette-noise-1227"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-palette-noise-1227", "branch": "perf/palette-noise-1227", "started": "2026-12-27T18:52:42Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+review: {"reviewer": "Codex GPT-6 /root/review281", "model": "Codex GPT-6 high", "day": "2026-12-27", "sha": "166db691656c", "verdict": "land", "check": ["shader_compile_smoke"], "measured": "Palette noise alone reduces 5663 optimized operations to 3152. Combined 216/216 exact GPU comparisons and three Godot renderer smokes. Gate 7/7 plus 12 Python modules.", "source": "storage/perf/palette-noise-1227/review.md and storage/perf/palette-noise-1227/results.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.281 — Share integer coordinates across palette noise corners
@@ -39,3 +40,15 @@ Fact and owner: render.palette_pbr (Palette.shade).
 ## Validation
 
 Compare old and new GPU outputs directly. Count optimized intermediate instructions. Run shader_compile_smoke and landing gate.
+
+## Independent review 2026-12-27 · 166db691656c · Codex GPT-6 /root/review281
+
+- reviewer: Codex GPT-6 /root/review281
+- model: Codex GPT-6 high
+- day: 2026-12-27
+- sha: 166db691656c
+- verdict: land
+- check: shader_compile_smoke
+- measured: Palette noise alone reduces 5663 optimized operations to 3152. Combined 216/216 exact GPU comparisons and three Godot renderer smokes. Gate 7/7 plus 12 Python modules.
+- source: storage/perf/palette-noise-1227/review.md and storage/perf/palette-noise-1227/results.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
