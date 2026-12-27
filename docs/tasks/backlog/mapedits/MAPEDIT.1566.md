@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 request_id: "52ab8ce022500eaee8ca29870426d295"
 requested_at: "2026-12-27T00:12:17Z"
 follows: "MAPEDIT.1367"
@@ -13,6 +13,12 @@ verification: {"visual": "High Moors paths and conditional seek entry at 7491"}
 topic_plan: "self"
 fast_check: "Compare room text, exits and hand placements for High Moors paths and conditional seek entry at 7491"
 deep_check: "Inspect both directions of High Moors paths and conditional seek entry at 7491 against the combined layout"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "integration/rivendell-finish-1227"
+worktree: "mume3d-rivendell-finish-1227"
+stage_note: "Investigate remaining routes against room descriptions and nb3. Separate from the pending descent and guild landing."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227", "started": "2026-12-27T08:21:14Z"}
 ---
 
 # MAPEDIT.1566 — This is not correct, not quite. North leads to another High moors room, W N as well. In any of this 

@@ -5,13 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 request_id: "1a4aca670fedc3cbb0499488df010bf3"
 requested_at: "2026-12-27T00:19:18Z"
 verification: {"visual": "8020 vineyard north versus up and down"}
 topic_plan: "self"
 fast_check: "Compare room text, exits and hand placements for 8020 vineyard north versus up and down"
 deep_check: "Inspect both directions of 8020 vineyard north versus up and down against the combined layout"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "integration/rivendell-finish-1227"
+worktree: "mume3d-rivendell-finish-1227"
+stage_note: "Investigate remaining routes against room descriptions and nb3. Separate from the pending descent and guild landing."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227", "started": "2026-12-27T08:21:14Z"}
 ---
 
 # MAPEDIT.1568 — This north and up/down exits need a better solution, up sould lead higher, not behind the door. nort

@@ -5,13 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 request_id: "85cd922a73356552b60d149eb3564f26"
 requested_at: "2026-12-27T00:22:56Z"
 verification: {"visual": "115621 northern connection and return toward 105225"}
 topic_plan: "self"
 fast_check: "Compare room text, exits and hand placements for 115621 northern connection and return toward 105225"
 deep_check: "Inspect both directions of 115621 northern connection and return toward 105225 against the combined layout"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "integration/rivendell-finish-1227"
+worktree: "mume3d-rivendell-finish-1227"
+stage_note: "Investigate remaining routes against room descriptions and nb3. Separate from the pending descent and guild landing."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227", "started": "2026-12-27T08:21:14Z"}
 ---
 
 # MAPEDIT.1569 — This connection to the north is ... broken, special, is it even really needed like this?
