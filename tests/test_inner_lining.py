@@ -10,6 +10,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import side_small as sm
 from tests import test_side_kits as tk
 
 GATE = "dungeonkit/gate"
@@ -30,9 +31,19 @@ def gate_map(leads_in=False, terrain="INDOORS", roofed=True, below=0.0):
     return rooms, [way, lined]
 
 
-def laid(rooms, edges):
+def twin_map():
+    """gate_map() with the door a third room's, drawn on h's own rectangle: a way of the place the wall stands in."""
+    rooms, (way, lined) = gate_map()
+    rooms["t"] = tk.room(1, 0, "INDOORS")
+    twin = dict(tk.closed("t", "west", side_kit="dwarven"), **{k: way[k] for k in ("kind", "way_kind", "doorway", "discovery", "door", "exit_a", "exit_b")})
+    return rooms, [twin, lined]
+
+
+def laid(rooms, edges, over=None):
     world = pw.make_world(rooms)
     world["plates"] = {}
+    if over:
+        world["over"] = over
     composed = sc.compose(world, edges)
     world["way_sides"] = {edges[0]["key"]: {"drawer": "way_object", "leaf": {"kind": "door"}}}
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -72,6 +83,12 @@ class InnerLining(unittest.TestCase):
     def test_a_one_way_into_the_room_keeps_the_doorway(self):
         result = laid(*gate_map(leads_in=True))
         self.assertFalse(result["counts"]["inner_linings"])
+
+    def test_a_twin_drawn_on_the_same_spot_keeps_the_doorway(self):
+        self.assertFalse(laid(*twin_map())["counts"]["inner_linings"])
+
+    def test_a_room_the_frame_draws_as_a_shell_keeps_its_side(self):
+        self.assertFalse(laid(*gate_map(), over={"h": sm.SHELL})["counts"]["inner_linings"])
 
     def test_an_open_air_room_gets_no_lining(self):
         result = laid(*gate_map(terrain="FIELD", roofed=False))
