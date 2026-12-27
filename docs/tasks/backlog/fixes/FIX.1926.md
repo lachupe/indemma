@@ -10,12 +10,12 @@ verification: {"measurement": "27 of 27 ice rooms take the ice tint, no other ca
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
-stage: "in-progress"
-branch: "fix/ice-and-sky-1227"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/ice-and-sky-1227", "started": "2026-12-27T08:28:49Z"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "ec95ec1356", "verdict": "land", "check": ["test_cave_ice_colour.py"], "source": "Claude subagent review; pictures 8608 60219 119239 and the 8607 seam seen by the builder and the lead", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "handed-over"
+branch: "fix/bugfixing-laptop-1227e@ade6c6407dc181a330658933c74a37191e6a159f"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227e@ade6c6407dc181a330658933c74a37191e6a159f", "started": "2026-12-27T10:35:12Z"}
 ---
 
 # FIX.1926 — Ice caves are drawn as brown rock (8608 Icy Cave)
