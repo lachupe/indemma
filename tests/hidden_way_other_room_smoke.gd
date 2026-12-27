@@ -9,6 +9,7 @@ var map: MapCatalogue
 var overlay: MapOverlay
 var pieces: SidePieces
 var draw: SideDraw
+var way_holders: Dictionary[String, bool] = {}
 
 func _initialize() -> void: call_deferred("run")
 
@@ -20,6 +21,8 @@ func run() -> void:
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	var cases: Array = faces_walled_until_the_way_is_seen()
+	for one: Array in cases:
+		way_holders[holder_of(one[2])] = true
 	check(cases.size() > 0, "the map has ways told openly on one side only")
 	var changed: Array[String] = []
 	var still_closed := 0
@@ -288,7 +291,7 @@ func picture(room: String, direction: String, edge: String, standing: String, wh
 	view.build_map_room(map, overlay, room)
 	draw.follow_inside(standing)
 	if not edge.is_empty():
-		var named := SideKitDraw.EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
+		var named := holder_of(edge)
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			draw.upload(tile)
 			var node: Node3D = draw.built.get(tile)
@@ -310,7 +313,7 @@ func picture(room: String, direction: String, edge: String, standing: String, wh
 			draw.remask([tile])
 			for node: Node in (draw.built[tile] as Node).find_children("*", "MultiMeshInstance3D", true, false):
 				var batch := node as MultiMeshInstance3D
-				if shown_under(batch, draw.built[tile]):
+				if shown_under(batch, draw.built[tile]) and not of_another_way(batch.get_parent(), edge):
 					seen.append(["tile", str(batch.name) if not str(batch.name).begins_with("@") else "", batch.multimesh.instance_count, hash(batch.multimesh.buffer)])
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == direction and way.visible:
@@ -327,6 +330,13 @@ func picture(room: String, direction: String, edge: String, standing: String, wh
 	view.free()
 	seen.sort()
 	return seen
+
+func holder_of(edge: String) -> String:
+	return SideKitDraw.EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
+
+func of_another_way(holder: Node, edge: String) -> bool:
+	var named := str(holder.name).trim_suffix(SideKitDraw.WALLED_READING)
+	return way_holders.has(named) and named != holder_of(edge)
 
 func shown_under(node: Node, top: Node) -> bool:
 	while node != top:
