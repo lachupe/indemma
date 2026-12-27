@@ -42,6 +42,8 @@ func run() -> void:
 		undrawn_way(result.catalogue.layout)
 		land_ways(result.catalogue, result.overlay)
 		learnt_ways(result.catalogue)
+		unfound_stay_shut(result.catalogue)
+		shared_walls(result.catalogue)
 		backed_ways(result.catalogue, result.overlay)
 	end_test(0)
 
@@ -309,6 +311,108 @@ func way_under_face(catalogue: MapCatalogue) -> Array:
 						and not WayRecords.side_row(catalogue, str(across), facing).is_empty():
 					return [id, str(across), facing]
 	return []
+
+func faces_built(catalogue: MapCatalogue) -> Array[Array]:
+	var layout: MapLayout = catalogue.layout
+	var built: Array[Array] = []
+	for id: String in layout.room_table.ids():
+		if not catalogue.drawn(id) or layout.ground.surfaced(id):
+			continue
+		var steps: Array[Dictionary] = MapRoomView.steps_across(catalogue, id, layout.realised(id))
+		for side: int in range(steps.size()):
+			if bool(steps[side].get("face", false)):
+				built.append([id, side, steps[side]])
+	return built
+
+func cutting(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array[Vector3]:
+	var half: float = catalogue.layout.rect_of(id).size[0 if side % 2 == 1 else 1] * Grid.SIZE / 2.0
+	var bottom: float = minf(0.0, float(step["rise"]))
+	return MapRoomView.step_openings(catalogue, id, side, step).filter(func(opening: Vector3) -> bool:
+		return absf(opening.x) - opening.y < half - 0.05 and opening.z > bottom + 0.05)
+
+func without_unshown(catalogue: MapCatalogue, rows: Dictionary) -> Dictionary:
+	var stripped: Dictionary = rows.duplicate(true)
+	for key: String in stripped:
+		for face: Dictionary in TypedRead.dict(stripped[key], "faces").values():
+			if TypedRead.flag(face, "secret") or HouseDoor.kept_from(catalogue, rows[key], TypedRead.text(face, "room")):
+				face.erase("window")
+	return stripped
+
+func unfound_stay_shut(catalogue: MapCatalogue) -> void:
+	var records: WayRecords = WayRecords.of(catalogue)
+	var rows: Dictionary = records.side_rows
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var built: Array[Array] = faces_built(catalogue)
+	for seen: bool in [false, true]:
+		policy.configure(catalogue, {}, true)
+		if seen:
+			for id: String in catalogue.layout.room_table.ids():
+				policy.visit(id)
+		var stripped: Dictionary = without_unshown(catalogue, rows)
+		var leaking: Array[String] = []
+		for face: Array in built:
+			var drawn: Array[Vector3] = cutting(catalogue, face[0], face[1], face[2])
+			if drawn.is_empty():
+				continue
+			records.side_rows = stripped
+			var shown: Array[Vector3] = cutting(catalogue, face[0], face[1], face[2])
+			records.side_rows = rows
+			if drawn != shown:
+				leaking.append("%s %s" % [face[0], Grid.SIDES[face[1]]])
+		var state: String = "every room visited" if seen else "nothing visited"
+		print("faces opened by an unfound way, %s: %d of %d: %s" % [state, leaking.size(), built.size(), ", ".join(leaking)])
+		check(leaking.is_empty(), "no unfound way opens a face, %s (%d of %d): %s" % [state, leaking.size(), built.size(), ", ".join(leaking)])
+	policy.configure(catalogue, {}, false)
+
+func lintel_at(openings: Array[Vector3], along: float, low: float, high: float) -> float:
+	var lintel: float = low
+	for opening: Vector3 in openings:
+		if absf(along - opening.x) < opening.y:
+			lintel = maxf(lintel, minf(opening.z, high))
+	return lintel
+
+func shared_walls(catalogue: MapCatalogue) -> void:
+	var layout: MapLayout = catalogue.layout
+	var faces: Dictionary = {}
+	for face: Array in faces_built(catalogue):
+		faces["%s %d" % [face[0], face[1]]] = face
+	var walls: int = 0
+	var differing: Array[String] = []
+	for face: Array in faces.values():
+		var id: String = face[0]
+		var side: int = face[1]
+		if side > 1:
+			continue
+		var axis: int = 0 if side % 2 == 1 else 1
+		var turn: float = 1.0 if axis == 0 else -1.0
+		for across: Variant in MapRoomView.step_neighbours(catalogue, id, side, face[2]):
+			var other: String = "%s %d" % [across, (side + 2) % 4]
+			if not faces.has(other) or not MapRoomView.abuts(layout, id, side, str(across)):
+				continue
+			walls += 1
+			var mine: Rect2 = layout.rect_of(id)
+			var theirs: Rect2 = layout.rect_of(str(across))
+			var gap: float = layout.ground.floor_gap(str(across), id)
+			var first: Array[Vector3] = []
+			for opening: Vector3 in cutting(catalogue, id, side, face[2]):
+				first.append(Vector3(opening.x + turn * mine.get_center()[axis] * Grid.SIZE, opening.y, opening.z))
+			var second: Array[Vector3] = []
+			for opening: Vector3 in cutting(catalogue, str(across), (side + 2) % 4, faces[other][2]):
+				second.append(Vector3(opening.x + turn * theirs.get_center()[axis] * Grid.SIZE, opening.y, opening.z + gap))
+			var from: float = maxf(mine.position[axis], theirs.position[axis]) * Grid.SIZE
+			var to: float = minf(mine.end[axis], theirs.end[axis]) * Grid.SIZE
+			var along: float = from + 0.05
+			while along < to:
+				var at: float = turn * along
+				var one: float = lintel_at(first, at, minf(0.0, gap), maxf(0.0, gap))
+				var two: float = lintel_at(second, at, minf(0.0, gap), maxf(0.0, gap))
+				if absf(one - two) > 0.05:
+					differing.append("%s/%s side %d gap %.1f at %.1f: %.1f against %.1f" % [id, across, side, gap, at, one, two])
+					break
+				along += 0.1
+	print("shared walls built by both rooms: %d, drawn differently: %d: %s" % [walls, differing.size(), "; ".join(differing)])
+	check(walls > 0, "no wall that both rooms build was looked at")
+	check(differing.is_empty(), "both rooms draw their shared wall with the same openings (%d of %d): %s" % [differing.size(), walls, "; ".join(differing)])
 
 func step_at(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Dictionary:
 	return MapRoomView.steps_of(catalogue, overlay, id, catalogue.layout.realised(id), false)[0][side]
