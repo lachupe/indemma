@@ -212,7 +212,8 @@ func approaches(sockets: Dictionary) -> Dictionary:
 				result[far] = raw
 			var socket: Vector2 = sockets[id]
 			var lift: float = socket.x - SpaceRead.floor_in_frame(layout, far, layout.frame_of(far))
-			result[far] = ReliefMaths.with_side(result[far], (side + 2) % 4, lift)
+			var held: PackedFloat32Array = result[far]
+		result[far] = ReliefMaths.with_side(held, (side + 2) % 4, lift)
 	add_found_ramps(sockets, result)
 	return result
 
