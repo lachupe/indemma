@@ -59,3 +59,7 @@ Taken next, on Performance's advice of 2026-12-27: the surest gain on a full run
 ## Note 2026-12-27
 
 perf/bake-152-1227 @ b2e15e5342: workers of 3r encode room_encoded rows directly via store.Encoded, update_rows() removed, produced/old freed before export. Whole-map 30057-room parity 1w/4w full+inc byte-for-byte identical, code_ran 59 recorded / 11 dynamic identical, 4w full 3r median 50.90s -> 38.67s (-12.23s, -24.0%), parent peak RSS 2616.7MB -> 2321.7MB (-295.0MB). Rented landing gate PASSED in 43s (34/34).
+
+## Note 2026-12-27
+
+perf/bake-152-1227 @ b3c05c220c: merged origin/perf/bake-205-1225 (3f25f8e5ec) and dropped duplicate store.Encoded (grep count=1, trial merge with origin/bake/nb2-check-1226 clean with count=1), kept produced/old release before export. Whole-map 30057-room 1w/4w full+inc parity vs 7f21d64c93+3f25f8e5ec byte-for-byte identical; 4w calm pair 43.71s -> 37.95s (-5.76s, -13.2%), parent RSS 2505.9MB -> 2206.9MB (-299.0MB). Rented landing gate PASSED in 42s (41/41).
