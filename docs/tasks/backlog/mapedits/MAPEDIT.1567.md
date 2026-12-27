@@ -161,3 +161,7 @@ Pushed ab74965ed7, under test, no release. Trial 4eac3ef5ad saved 13/13 on Arch 
 ## Note 2026-12-27
 
 Follow-up 7961b4d8fd on fix/rivendell-falls-1227 incorporates ab74965ed7 plus the interior readings and real discovery test. Two reviews clear. 67 Python tests on the readings and 4/4 uncached Godot reruns on 7961b4d8fd passed including architecture, room sky, layout order and town hillside. Wider buildings_smoke remains red on earlier world data (including 33 checks elsewhere). No release request. Capture blocked on r050e. Paired rocky ledges 8026 / 8028 in progress.
+
+## Note 2026-12-27
+
+505e12c000 pushed. Gate passed in 268s (15 parts), needs bake. Two static reviews clear. 9/9 captures in knowledge readings/seven-towns-2026-12-27/rivendell/valley-505e12c000. Local terrain and two trial waterfall rows, old remaining layout. Both falls visible and stairs clear, ledges support rocks but leave tunnel-like paths. Keep open for west floating field, black pavilion rectangles, eastern cliff seams and too broad footprint over lower paths, stronger valley and entrance hierarchy. Wider buildings test still needs baked verification. Do not land or release yet.
