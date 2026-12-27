@@ -15,7 +15,7 @@ import numpy as np
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_census as census
 from bake.coarse_plan import plan_world as pw
-from bake.shared import side_key
+from bake.shared import relief_height, side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
@@ -475,6 +475,71 @@ def house_frame(n=3, storeys=(0,), floors=None, scale=None, door=True, faceless=
 
 def kit_pieces(framed):
     return {k: ps for f in framed for k, ps in f["result"]["pieces"].items() if ps and all(p.role in sk.ROLES for p in ps)}
+
+
+def level_relief(west=0.0, north=0.0, east=0.0, south=0.0):
+    corners = [(west + north) / 2.0, (north + east) / 2.0, (east + south) / 2.0, (south + west) / 2.0]
+    return [0.0] * relief_height.LIFT_AT + [0.0, west, north, east, south, *corners, 0.0]
+
+
+class WayAcrossALine(unittest.TestCase):
+    KEY = "h0r0:east|h0r1:west"
+    LOW = 4.6
+
+    def pieces(self, floors, reliefs, door=True, scale=None):
+        table, facts = house_frame(n=2, floors=floors, door=door, scale=scale)
+        framed = sf.lay_frames(pw.make_world(facts), table, reliefs=reliefs)
+        return next(f["result"]["pieces"].get(self.KEY) or [] for f in framed)
+
+    def door_and_cover(self, ps):
+        way = [p for p in ps if p.role == "kit_door"]
+        return way[0], way[1:]
+
+    def open_beside(self, ps):
+        door, cover = self.door_and_cover(ps)
+        walls = [p for p in ps if p.role == sk.KIT]
+        spans = sorted((p.z, p.z + p.h) for p in [door, *cover])
+        reach = min(p.z for p in walls)
+        gaps = []
+        for foot, top in spans:
+            if foot > reach + sk.SEAM_STEP:
+                gaps.append((round(reach, 2), round(foot, 2)))
+            reach = max(reach, top)
+        crown = min(max(p.z + p.h for p in walls if p.u < CELL / 2), max(p.z + p.h for p in walls if p.u > CELL / 2))
+        return gaps + ([(round(reach, 2), round(crown, 2))] if crown > reach + sk.SEAM_STEP else [])
+
+    def cases(self):
+        low = self.LOW
+        yield "level", {}, {"h0r0": level_relief(), "h0r1": level_relief()}, 0.0
+        yield "the lower room climbs", {"h0r1": -low}, {"h0r0": level_relief(), "h0r1": level_relief(west=low)}, 0.0
+        yield "the higher room falls", {"h0r1": -low}, {"h0r0": level_relief(east=-low), "h0r1": level_relief()}, -low
+        yield "they meet halfway", {"h0r1": -low}, {"h0r0": level_relief(east=-low / 2), "h0r1": level_relief(west=low / 2)}, -low / 2
+
+    def test_a_doorway_stands_where_the_walk_crosses_its_line_and_the_wall_is_whole_round_it(self):
+        for name, floors, reliefs, walk in self.cases():
+            for scale in (None, {"h0r0": 0.6, "h0r1": 0.6}):
+                with self.subTest(name, scale=scale):
+                    ps = self.pieces(floors, reliefs, scale=scale)
+                    self.assertAlmostEqual(self.door_and_cover(ps)[0].z, walk, delta=0.02)
+                    self.assertEqual(self.open_beside(ps), [])
+
+    def test_the_cover_never_stands_in_the_doorway(self):
+        for name, floors, reliefs, _walk in self.cases():
+            with self.subTest(name):
+                door, cover = self.door_and_cover(self.pieces(floors, reliefs))
+                for p in cover:
+                    self.assertTrue(p.z + p.h <= door.z + 1e-3 or p.z >= door.z + door.h - sk.TIER_SINK - 1e-3, (p.z, p.h))
+
+    def test_an_open_way_stays_open(self):
+        ps = self.pieces({"h0r1": -self.LOW}, {"h0r0": level_relief(), "h0r1": level_relief(west=self.LOW)}, door=False)
+        self.assertTrue(ps)
+        self.assertEqual([p for p in ps if abs(p.u - CELL / 2) < sk.WAY_GAP / 4], [])
+
+    def test_a_changed_relief_changes_what_the_frame_is_laid_by(self):
+        shared = {"rooms": {HOUSE: {"h0r0": []}}, "models": {HOUSE: ()}, "edges_of": {}, "city": set()}
+        job = (HOUSE, 0, 0, ["h0r0"])
+        views = [sf.storey_view(dict(shared, reliefs={HOUSE: {"h0r0": level_relief(east=lift)}}), job) for lift in (0.0, 1.0)]
+        self.assertNotEqual(*views)
 
 
 class SideIndex(unittest.TestCase):

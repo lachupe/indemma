@@ -1846,6 +1846,25 @@
    "state": "settled"
   },
   {
+   "id": "kit.doorway_foot",
+   "sees": "how high the doorway of a kit wall stands: where the walk crosses the side's line, the higher of the two rooms' floors with their relief at the middle of the side (fact floor.joined_side, read from step 6w's ground record); the wall is laid whole under it and over it up to the wall beside it. A side with only one of the way's rooms in the frame's storey keeps the foot of the wall beside it where that is higher; a way with no doorway piece stays open",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/walk_line.py:crossing",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_kits.py:way_through",
+    "bake/side_pieces/side_small.py:room_units_side"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_frames.py"
+   ],
+   "drawn_check": "tests/test_side_frames.py",
+   "ticket": "FIX.2034",
+   "state": "settled"
+  },
+  {
    "id": "room.stacked",
    "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (on one rectangle, the higher floor at the top of the lower room's walls at its drawn scale or over it, a top within FLOOR_AGREE being at the floor: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it); two sides on one line are one side (twins) only for rooms not apart (plan_world.apart())",
    "stage": "3 bake Python",

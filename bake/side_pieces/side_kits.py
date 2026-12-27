@@ -41,6 +41,7 @@ rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one
 """
 from __future__ import annotations
 
+import copy
 import math
 import os
 import random
@@ -56,6 +57,7 @@ from bake.side_pieces import model_floor
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_one_wall as one_wall
+from bake.side_pieces import walk_line
 from bake.side_pieces.ruined_kits import RUINED_KITS
 from bake.side_plan import side_stand as sstand
 from bake.inputs import open_air
@@ -514,7 +516,8 @@ def way_through(world, e, opening):
     rec.update({"doorway": doorless(e), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=WAY_GAP), "secret": bool(opening.get("secret")),
                 "model": sb.model_of(e["key"], world.get("models") or frozenset()),
                 "frame": opening.get("frame", "land"), "kind": e["kind"]})
-    return rec
+    walk = walk_line.crossing(world, e)
+    return dict(rec, walk=walk) if walk else rec
 
 
 def doorless(e):
@@ -955,7 +958,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     face_yaw = math.atan2(g.nx, -g.ny)
     ahead = along_of(g, face_yaw)
     runs = (ahead, -ahead)
-    out, tiered, courses = [], False, []
+    out, tiered, courses, closing = [], False, [], []
     way = rec.get("doorway")
     low = float(rec.get("low") or 0.0)
     if low and not way:
@@ -966,16 +969,19 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         slots = sorted(slots + [(g.L / 2.0, WALL, WAY_GAP)])
     if split and not way and not gaps:
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
-    for i, (u, slot, along) in enumerate(slots):
-        lows = ground_sides(g, ground, u, SEGMENT / 2.0, faces)
-        slab = on_slab(lows, faces)
-        chosen, no_air = [], walled_up(rec, u, g.L) or None
+    through = closing_slot(rec, g, list(gaps) + list(ceded))
+    for i, (u, slot, along) in enumerate(slots + through):
+        across_way = i == len(slots)
+        floors = ground_sides(g, ground, u, SEGMENT / 2.0, faces)
+        lows = with_crossing(rec, floors)
+        slab = on_slab(lows, faces) or lows[0] > floors[0]
+        chosen, no_air = [], across_way or walled_up(rec, u, g.L) or None
         for k, face in enumerate(("a", "b")):
             if faces[face].get("rock_behind"):
                 continue
             rng = random.Random(sc.seed_of(g.key, face, i))
-            module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE and draws_details(faces[face]) else slot
-            module = front_module(rec, faces[face], u, g.L) or module if slot == WALL else module
+            module = DETAIL if slot == WALL and not across_way and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE and draws_details(faces[face]) else slot
+            module = front_module(rec, faces[face], u, g.L) or module if slot == WALL and not across_way else module
             chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i, no_air)))
         if not chosen:
             continue
@@ -1013,11 +1019,17 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
                                  lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted, 1.0))
             for p in out[laid_from:]:
                 p.held_up = footed
-        courses.append(out[slot_from:])
+        if across_way:
+            closing = out[slot_from:]
+            del out[slot_from:]
+        else:
+            courses.append(out[slot_from:])
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
-        out.append(way_piece(P, g, rec, ground, looks, face_yaw, way, course_beside(g, out)))
+        door = way_piece(P, g, rec, ground, looks, face_yaw, way, out)
+        out.append(door)
+        out += closed_round(g, door, out, closing)
     if blind and fr.walled_both_sides(out, g.L / 2.0):
-        out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, course_beside(g, out), True))
+        out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, out, True))
     step_apart(g, courses)
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
@@ -1082,6 +1094,50 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed, faces=None):
             out.append(piece(P, g, mesh_name(file), KIT, u, 0.0, step, high, yaw + (math.pi if mirror else 0.0), look, 1,
                              max(lows[:2]) - PARAPET_SINK, True, PROPS[file]))
     return out
+
+
+def with_crossing(rec, lows):
+    walk = rec.get("walk")
+    return lows if not walk or walk["joined"] else [max(lows[0], walk["height"]), *lows[1:]]
+
+
+def closing_slot(rec, g, gaps):
+    lo, hi = g.L / 2.0 - WAY_GAP / 2.0, g.L / 2.0 + WAY_GAP / 2.0
+    if not rec.get("walk") or not door_mesh(rec, g.key) or any(c - h < hi and c + h > lo for c, h in gaps):
+        return []
+    return [(g.L / 2.0, WALL, WAY_GAP)]
+
+
+def flanks(g, ps):
+    middle = g.L / 2.0
+    course = [p for p in ps if p.role == KIT]
+    nearest = (max((p.u for p in course if p.u <= middle), default=None), min((p.u for p in course if p.u >= middle), default=None))
+    return [[p for p in course if p.u == u] for u in nearest if u is not None]
+
+
+def closed_round(g, door, ps, closing):
+    if not closing:
+        return []
+    top = max(p.z + p.h for p in closing)
+    crown = min(max(p.z + p.h for p in flank) for flank in flanks(g, ps))
+    out = []
+    for p in closing:
+        reach = crown if p.z + p.h > top - SEAM_STEP else p.z + p.h
+        for lo, hi, over in ((p.z, min(reach, door.z), False), (max(p.z, door.z + door.h - TIER_SINK), reach, True)):
+            if hi - lo <= (TIER_SINK if over else 0.0) + SEAM_STEP:
+                continue
+            part = copy.copy(p)
+            part.role, part.z, part.h, part.v = door.role, round(lo, 3), hi - lo, p.v - SEAM_STEP
+            part.x, part.y = g.xy(part.u, part.v)
+            if over:
+                part.lift, part.held_up = 0.01, True
+            out.append(part)
+    return out
+
+
+def course_at(g, ps, foot):
+    stood = [(p.z, p.v) for flank in flanks(g, ps) for p in flank if p.z <= foot + sstand.FLOOR_AGREE]
+    return max(stood)[1] if stood else 0.0
 
 
 def course_beside(g, ps):
@@ -1194,7 +1250,7 @@ def kit_look(e, rec, opening=None):
     return dict({"frame": "kit_doorway", "leaf": leaf, "material": material, **({"opening": opening} if opening else {})}, **found)
 
 
-def way_piece(P, g, rec, ground, looks, face_yaw, way, course, blind=False):
+def way_piece(P, g, rec, ground, looks, face_yaw, way, laid, blind=False):
     name = piece_mesh(way, rec, g.key)
     width, height = bounds(name[4:])[:2]
     k = 0 if chosen_face(rec) == "a" else 1
@@ -1203,10 +1259,14 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, course, blind=False):
     deep, shift = fit_of(rec, g.key, name[4:], blind)
     foot = lows[k] - TIER_SINK if raised else model_floor.seated(name[4:], lows[2], lows[2])
     across, lifted, stands = 0.0, raised, False
+    course, level = course_beside(g, laid), bool(g.key.split("|")[-1]) and abs(lows[0] - lows[1]) <= sstand.FLOOR_AGREE
     if course and (foot < course[0] - sstand.FLOOR_AGREE or (raised and course[0] > course[1])):
-        level = bool(g.key.split("|")[-1]) and abs(lows[0] - lows[1]) <= sstand.FLOOR_AGREE
         across = 0.0 if level else course[2]
         foot, lifted, stands = model_floor.seated(name[4:], course[0], course[0]), True, True
+    walk = None if blind else rec.get("walk")
+    if walk and (walk["joined"] or walk["height"] > foot):
+        across = 0.0 if level else course_at(g, laid, walk["height"])
+        foot, lifted, stands = model_floor.seated(name[4:], walk["height"], walk["height"]), walk["height"] > lows[2], True
     door = piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, (shift if k == 0 else -shift) + across, width, height, face_yaw + k * math.pi,
                  looks[k], 1, foot, lifted, deep)
     door.moved, door.held_up = across, stands
