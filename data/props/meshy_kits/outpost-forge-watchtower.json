@@ -51,6 +51,7 @@
 		"4": {
 			"name": "Outpost_Fire_Pit_Embers",
 			"piece": "fire_pit_embers",
+			"painted_light": true,
 			"what": "ring of stones around a bed of glowing embers (flat, 6 cm)",
 			"culture": "general"
 		},
@@ -63,6 +64,7 @@
 		"6": {
 			"name": "Outpost_Campfire_Logs",
 			"piece": "campfire_logs",
+			"painted_light": true,
 			"what": "stone ring campfire with burning logs and flame",
 			"culture": "general"
 		},
@@ -75,6 +77,7 @@
 		"8": {
 			"name": "Outpost_Fire_Pit_Embers_B",
 			"piece": "fire_pit_embers_b",
+			"painted_light": true,
 			"what": "small stone ring fire with embers, base of the tripod 7",
 			"culture": "general"
 		},
@@ -87,12 +90,14 @@
 		"10": {
 			"name": "Outpost_Spit_Roast_Fire",
 			"piece": "spit_roast_fire",
+			"painted_light": true,
 			"what": "fire ring with two posts holding a spit with a roasting carcass",
 			"culture": "general"
 		},
 		"11": {
 			"name": "Outpost_Spit_Hide_Rack_Fire",
 			"piece": "spit_hide_rack_fire",
+			"painted_light": true,
 			"what": "fire ring with a post frame, a spit and a drying hide or meat on the rack",
 			"culture": "orcish"
 		},

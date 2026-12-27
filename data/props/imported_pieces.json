@@ -1,6 +1,13 @@
 {
 	"_comment": "Pieces brought in by tools/meshy_kit/install.py; NatureKit.entry_of() reads them beside its PIECES. docs/meshy-kits.md.",
 	"pieces": {
+		"tharbad_river_wide_front": {"path": "res://assets/house_parts/tharbad_river/wide-front.glb", "width": 7.96, "depth": 3.0, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 1, "what": "Wide waterfront house façade, dressed-stone foot, shuttered timber upper storey, lean-to roof, two rusted metal sewage outfalls", "gem": {"size": [7.96, 3.0], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
+		"tharbad_river_narrow_front": {"path": "res://assets/house_parts/tharbad_river/narrow-front.glb", "width": 4.6, "depth": 3.0, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 2, "what": "Narrow waterfront house façade with shutters, stone foundation and one rusted metal sewage outfall", "gem": {"size": [4.6, 3.0], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
+		"tharbad_river_bridge_abutment": {"path": "res://assets/house_parts/tharbad_river/bridge-abutment.glb", "width": 5.0, "depth": 1.6, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 3, "what": "Dressed masonry retaining flank beside the timber bridge piles", "gem": {"size": [5.0, 1.6], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
+		"havens_furled_sail": {"path": "res://assets/house_parts/havens_harbour/furled-sail.glb", "width": 7.3, "depth": 5.91, "height": 8.4, "centre": false, "kit": "havens-ferry", "item": 1, "what": "Pale mast with bronze foot, stays, a wooden yard and lashed linen sail on the Lhun ferry"},
+		"havens_pier_barrier": {"path": "res://assets/house_parts/havens_harbour/pier-barrier.glb", "width": 2.44, "depth": 0.24, "height": 1.08, "centre": false, "kit": "havens-quays", "item": 1, "what": "Low pale-timber post-and-rail barrier flanking the western end of the Pier of the Grey Havens"},
+		"havens_mooring_loop": {"path": "res://assets/house_parts/havens_harbour/mooring-loop.glb", "width": 0.52, "depth": 0.52, "height": 0.448, "centre": false, "kit": "havens-quays", "item": 2, "what": "Pale stone block with sturdy iron mooring loop along the End of the Pier"},
+		"havens_light_court_tree": {"path": "res://assets/house_parts/havens_harbour/light-court-tree.glb", "width": 3.04, "depth": 2.574, "height": 4.95, "centre": false, "kit": "havens-quays", "item": 3, "what": "Slender white-flowering luminous elven tree planted in the centre of Light Court"},
 		"alchemy_bench_laboratory": {
 			"path": "res://assets/props/meshy-alchemists-works/Alchemy_Bench_Laboratory.glb",
 			"width": 0.5674,
@@ -39,7 +46,8 @@
 			"centre": true,
 			"kit": "alchemists-works",
 			"item": 17,
-			"what": "tall brass candelabra with many candles"
+			"what": "tall brass candelabra with many candles",
+			"painted_light": true
 		},
 		"alchemy_potion_tray": {
 			"path": "res://assets/props/meshy-alchemists-works/Alchemy_Potion_Tray.glb",
@@ -159,6 +167,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 23,
+			"painted_light": false,
 			"what": "iron-banded wooden barrel"
 		},
 		"arcane_barrel_banded_b": {
@@ -169,6 +178,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 24,
+			"painted_light": false,
 			"what": "iron-banded wooden barrel"
 		},
 		"arcane_barrel_banded_c": {
@@ -179,6 +189,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 27,
+			"painted_light": false,
 			"what": "iron-banded wooden barrel"
 		},
 		"arcane_barrel_banded_d": {
@@ -189,6 +200,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 31,
+			"painted_light": false,
 			"what": "iron-banded wooden barrel"
 		},
 		"arcane_barrel_small_a": {
@@ -199,6 +211,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 62,
+			"painted_light": false,
 			"what": "small iron-banded cask"
 		},
 		"arcane_barrel_small_b": {
@@ -209,6 +222,7 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 65,
+			"painted_light": false,
 			"what": "small iron-banded cask"
 		},
 		"arcane_block_pile_38": {
@@ -299,7 +313,8 @@
 			"centre": true,
 			"kit": "arcane-workshop",
 			"item": 46,
-			"what": "five-branch bare iron candelabra on a round foot"
+			"what": "five-branch bare iron candelabra on a round foot",
+			"painted_light": false
 		},
 		"arcane_cauldron_trivet": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Cauldron_Trivet.glb",
@@ -613,7 +628,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_b": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_B.glb",
@@ -630,7 +646,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_c": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_C.glb",
@@ -647,7 +664,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_d": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_D.glb",
@@ -664,7 +682,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_e": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_E.glb",
@@ -681,7 +700,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_f": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_F.glb",
@@ -698,7 +718,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_hanging_g": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Hanging_G.glb",
@@ -715,7 +736,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": true
 		},
 		"arcane_lantern_jar_hanging": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Lantern_Jar_Hanging.glb",
@@ -732,7 +754,8 @@
 				"width": 0.3,
 				"height": 0.4,
 				"at": 0.2
-			}
+			},
+			"painted_light": false
 		},
 		"arcane_pole_pommel": {
 			"path": "res://assets/props/meshy-arcane-workshop/Arcane_Pole_Pommel.glb",
@@ -852,7 +875,8 @@
 			"centre": true,
 			"kit": "medieval-rustic-decor",
 			"item": 3,
-			"what": "dark iron three-branch candelabra with white candles"
+			"what": "dark iron three-branch candelabra with white candles",
+			"painted_light": false
 		},
 		"decor_candle_holder_handled": {
 			"path": "res://assets/props/meshy-medieval-rustic-decor/Decor_Candle_Holder_Handled.glb",
@@ -872,7 +896,8 @@
 			"centre": true,
 			"kit": "medieval-rustic-decor",
 			"item": 4,
-			"what": "tall brass candlestick, one candle"
+			"what": "tall brass candlestick, one candle",
+			"painted_light": false
 		},
 		"decor_candlesticks_pair": {
 			"path": "res://assets/props/meshy-medieval-rustic-decor/Decor_Candlesticks_Pair.glb",
@@ -1012,7 +1037,8 @@
 			"centre": true,
 			"kit": "medieval-rustic-decor",
 			"item": 1,
-			"what": "corner of a mossy white-stone ruin with a nook full of melted candles, an overgrown shrine"
+			"what": "corner of a mossy white-stone ruin with a nook full of melted candles, an overgrown shrine",
+			"painted_light": false
 		},
 		"decor_skull": {
 			"path": "res://assets/props/meshy-medieval-rustic-decor/Decor_Skull.glb",
@@ -1082,7 +1108,8 @@
 			"centre": true,
 			"kit": "demon-dungeon-wall",
 			"item": 35,
-			"what": "three-armed iron candelabrum on curved feet with flames"
+			"what": "three-armed iron candelabrum on curved feet with flames",
+			"painted_light": true
 		},
 		"dungeon_candlestick_tall_a": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_A.glb",
@@ -1092,7 +1119,8 @@
 			"centre": true,
 			"kit": "demon-dungeon-wall",
 			"item": 34,
-			"what": "tall iron candlestick on three curved feet, white candle flame"
+			"what": "tall iron candlestick on three curved feet, white candle flame",
+			"painted_light": true
 		},
 		"dungeon_candlestick_tall_b": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_B.glb",
@@ -1102,7 +1130,8 @@
 			"centre": true,
 			"kit": "demon-dungeon-wall",
 			"item": 38,
-			"what": "tall iron candlestick on three curved feet, white candle flame (twin of 34)"
+			"what": "tall iron candlestick on three curved feet, white candle flame (twin of 34)",
+			"painted_light": true
 		},
 		"dungeon_chain_hook_bracket": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Chain_Hook_Bracket.glb",
@@ -1231,7 +1260,8 @@
 				"width": 0.4,
 				"height": 0.5,
 				"at": 0.12
-			}
+			},
+			"painted_light": true
 		},
 		"dungeon_hanging_lantern_chain_b": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Hanging_Lantern_Chain_B.glb",
@@ -1248,7 +1278,8 @@
 				"width": 0.4,
 				"height": 0.5,
 				"at": 0.12
-			}
+			},
+			"painted_light": true
 		},
 		"dungeon_hook_chain_a": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Hook_Chain_A.glb",
@@ -1259,7 +1290,8 @@
 			"kit": "demon-dungeon-wall",
 			"item": 6,
 			"what": "long hanging chain with a hook at the top and a claw or forked grip at the bottom",
-			"hangs": true
+			"hangs": true,
+			"painted_light": false
 		},
 		"dungeon_hook_chain_b": {
 			"path": "res://assets/props/meshy-demon-dungeon-wall/Dungeon_Hook_Chain_B.glb",
@@ -2151,7 +2183,8 @@
 				"height": 1.3,
 				"at": 0.98,
 				"z": 0.84
-			}
+			},
+			"painted_light": false
 		},
 		"mapedit_hanged_corpse": {
 			"path": "res://assets/props/meshy-mapedits/Hanged_Corpse.glb",
@@ -2498,7 +2531,8 @@
 				"width": 0.5,
 				"height": 0.8,
 				"at": 0.8
-			}
+			},
+			"painted_light": false
 		},
 		"night_crag_foot": {
 			"path": "res://assets/props/meshy-night/Crag_Foot_Flat_Top.glb",
@@ -2554,7 +2588,8 @@
 				"width": 0.75,
 				"height": 1.3,
 				"at": 0.98
-			}
+			},
+			"painted_light": false
 		},
 		"night_troll_bed": {
 			"path": "res://assets/props/meshy-night/Troll_Bed_Slab.glb",
@@ -2600,7 +2635,8 @@
 				"width": 0.35,
 				"height": 0.5,
 				"at": 0.2
-			}
+			},
+			"painted_light": false
 		},
 		"night_troll_seat": {
 			"path": "res://assets/props/meshy-night/Troll_Stone_Seat.glb",
@@ -2630,7 +2666,8 @@
 			"centre": true,
 			"kit": "orcish-generated",
 			"item": 12,
-			"what": "an orc altar: a rough slab on blocks bound with timber and iron, a jagged iron bowl and two skulls on it, a red eye daubed on its front (F22)"
+			"what": "an orc altar: a rough slab on blocks bound with timber and iron, a jagged iron bowl and two skulls on it, a red eye daubed on its front (F22)",
+			"painted_light": false
 		},
 		"orc_banner": {
 			"path": "res://assets/props/meshy-orcish/Banner_Red_Eye.glb",
@@ -2680,7 +2717,8 @@
 			"centre": true,
 			"kit": "orcish-generated",
 			"item": 10,
-			"what": "a big black iron cauldron on three stones over dead ash, a ladle in it, the Red Eye daubed on it (F14)"
+			"what": "a big black iron cauldron on three stones over dead ash, a ladle in it, the Red Eye daubed on it (F14)",
+			"painted_light": false
 		},
 		"orc_firepit": {
 			"path": "res://assets/props/meshy-orcish/Firepit_Skulls.glb",
@@ -2696,7 +2734,8 @@
 				"width": 0.42,
 				"height": 0.7,
 				"at": 0.35
-			}
+			},
+			"painted_light": false
 		},
 		"orc_fur_heap": {
 			"path": "res://assets/props/meshy-orcish/Fur_Heap.glb",
@@ -2883,6 +2922,7 @@
 			"centre": true,
 			"kit": "orcish-generated",
 			"item": 25,
+			"painted_light": false,
 			"what": "an orcish anvil on a hooped tree stump, tongs and a hammer by it"
 		},
 		"orc_forge_bellows": {
@@ -2893,6 +2933,7 @@
 			"centre": true,
 			"kit": "orcish-generated",
 			"item": 24,
+			"painted_light": true,
 			"what": "an orcish forge: a hearth of rough boulders with a bed of ash and live embers right of the middle, a leather bellows on an iron-bound box at the back left, a stone hood, logs at its foot; unlit, the game burns it",
 			"fire": {
 				"kind": "campfire",
@@ -2945,7 +2986,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 6,
-			"what": "stone ring campfire with burning logs and flame"
+			"what": "stone ring campfire with burning logs and flame",
+			"painted_light": true
 		},
 		"outpost_cauldron_tripod_fire": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Cauldron_Tripod_Fire.glb",
@@ -2965,7 +3007,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 4,
-			"what": "ring of stones around a bed of glowing embers (flat, 6 cm)"
+			"what": "ring of stones around a bed of glowing embers (flat, 6 cm)",
+			"painted_light": true
 		},
 		"outpost_fire_pit_embers_b": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Fire_Pit_Embers_B.glb",
@@ -2975,7 +3018,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 8,
-			"what": "small stone ring fire with embers, base of the tripod 7"
+			"what": "small stone ring fire with embers, base of the tripod 7",
+			"painted_light": true
 		},
 		"outpost_gate_wooden_small": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Gate_Wooden_Small.glb",
@@ -3046,7 +3090,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 11,
-			"what": "fire ring with a post frame, a spit and a drying hide or meat on the rack"
+			"what": "fire ring with a post frame, a spit and a drying hide or meat on the rack",
+			"painted_light": true
 		},
 		"outpost_spit_roast_fire": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Spit_Roast_Fire.glb",
@@ -3056,7 +3101,8 @@
 			"centre": true,
 			"kit": "outpost-forge-watchtower",
 			"item": 10,
-			"what": "fire ring with two posts holding a spit with a roasting carcass"
+			"what": "fire ring with two posts holding a spit with a roasting carcass",
+			"painted_light": true
 		},
 		"outpost_sword_rack": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Sword_Rack.glb",
@@ -3169,6 +3215,7 @@
 			"centre": true,
 			"kit": "rustic-timber-stone",
 			"item": 21,
+			"painted_light": false,
 			"what": "wooden barrel with iron bands"
 		},
 		"rustic_boulders_cluster": {
@@ -3299,7 +3346,8 @@
 			"centre": true,
 			"kit": "rustic-timber-stone",
 			"item": 39,
-			"what": "campfire: logs on a ring of stones"
+			"what": "campfire: logs on a ring of stones",
+			"painted_light": false
 		},
 		"rustic_cart": {
 			"path": "res://assets/props/meshy-rustic/Rustic_Cart.glb",
@@ -3549,7 +3597,8 @@
 			"centre": true,
 			"kit": "rustic-timber-stone",
 			"item": 74,
-			"what": "post with a chain and a hanging lantern"
+			"what": "post with a chain and a hanging lantern",
+			"painted_light": false
 		},
 		"rustic_log_a_frame": {
 			"path": "res://assets/props/meshy-rustic/Rustic_Log_A_Frame.glb",
@@ -3930,7 +3979,8 @@
 			"kit": "singles-2026-10-11",
 			"item": 7,
 			"what": "rustic wheel chandelier of dark wood and iron, candles round its rim, hung by chains from its top ring (Meshy: \"Candlelit Rustic Chan...\"), Meshy's remesh",
-			"hangs": true
+			"hangs": true,
+			"painted_light": false
 		},
 		"single_chest_dark_iron_bound": {
 			"path": "res://assets/props/meshy-singles/Single_Chest_Dark_Iron_Bound.glb",
@@ -4016,7 +4066,8 @@
 			"centre": true,
 			"kit": "singles-2026-10-07b",
 			"item": 2,
-			"what": "dark stone fireplace: an arched firebox, a low arched niche at each side, knotwork on the chimney breast; the firebox faces +Z"
+			"what": "dark stone fireplace: an arched firebox, a low arched niche at each side, knotwork on the chimney breast; the firebox faces +Z",
+			"painted_light": false
 		},
 		"single_ladder_leaning": {
 			"path": "res://assets/props/meshy-singles-d/Single_Ladder_Leaning.glb",
@@ -4036,7 +4087,8 @@
 			"centre": true,
 			"kit": "singles-2026-10-07b",
 			"item": 3,
-			"what": "timber post on a stone foot with a carved collar, an arm and a hanging lantern with yellow panes"
+			"what": "timber post on a stone foot with a carved collar, an arm and a hanging lantern with yellow panes",
+			"painted_light": true
 		},
 		"single_mushroom_porcini": {
 			"path": "res://assets/props/meshy-singles/Single_Mushroom_Porcini.glb",
@@ -4661,7 +4713,8 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 10,
-			"what": "small stone-footed holder with two lit candles"
+			"what": "small stone-footed holder with two lit candles",
+			"painted_light": true
 		},
 		"temple_candelabra_roots": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Candelabra_Roots.glb",
@@ -4681,7 +4734,8 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 16,
-			"what": "stone three-branch candelabrum with three lit candles"
+			"what": "stone three-branch candelabrum with three lit candles",
+			"painted_light": true
 		},
 		"temple_candle_single": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Candle_Single.glb",
@@ -4955,7 +5009,8 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 42,
-			"what": "carved stone altar or sarcophagus with a thick patterned slab on a block base"
+			"what": "carved stone altar or sarcophagus with a thick patterned slab on a block base",
+			"painted_light": false
 		},
 		"temple_stone_box_sack": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Stone_Box_Sack.glb",
@@ -5075,7 +5130,8 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 30,
-			"what": "stone wall block with an arched niche holding melted candles and offerings"
+			"what": "stone wall block with an arched niche holding melted candles and offerings",
+			"painted_light": false
 		},
 		"temple_wall_niche_skull": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Wall_Niche_Skull.glb",
@@ -6563,7 +6619,8 @@
 			"centre": true,
 			"kit": "next-batch",
 			"item": 16,
-			"what": "a hearth for a hill-folk round hut: stone ring with ash, burnt logs and a tripod with an iron pot, no fire"
+			"what": "a hearth for a hill-folk round hut: stone ring with ash, burnt logs and a tripod with an iron pot, no fire",
+			"painted_light": false
 		},
 		"next_hut_sleeping_bed_furs": {
 			"path": "res://assets/props/meshy-next/Hut_Sleeping_Bed_Furs.glb",
@@ -7079,7 +7136,8 @@
 			"height": 3.794,
 			"centre": false,
 			"kit": "house-parts-dwarven",
-			"what": "a great pale rock that juts out of a wall like a sword, long and thick at the root, notches picked out of it, cracked wall stone round its root; the wall's face at z -1.2, its broken point to z 2.65, its foot under the floor"
+			"what": "a great pale rock that juts out of a wall like a sword, long and thick at the root, notches picked out of it, cracked wall stone round its root; the wall's face at z -1.2, its broken point to z 2.65, its foot under the floor",
+			"painted_light": false
 		},
 		"ks2_dwarven_causeway_corner": {
 			"path": "res://assets/props/meshy-ks2/Dwarven_Causeway_Corner.glb",
@@ -8309,6 +8367,7 @@
 			"centre": true,
 			"kit": "models-3-1119",
 			"item": 6,
+			"painted_light": false,
 			"what": "a dwarven forge: stone hearth, bellows, chimney pipe; about 2.45 x 1.9 x 2.05 m"
 		},
 		"m3_dwarven_sarcophagus": {
@@ -11286,7 +11345,8 @@
 			"centre": true,
 			"kit": "bm-crafts",
 			"item": 6,
-			"what": "a round stone bloomery furnace with two bellows, coal and ore (53 Ironworks)"
+			"what": "a round stone bloomery furnace with two bellows, coal and ore (53 Ironworks)",
+			"painted_light": false
 		},
 		"bmc_hide_frame": {
 			"path": "res://assets/props/meshy-bm-crafts/Dwarven_Hide_Frame.glb",
@@ -11336,7 +11396,8 @@
 			"centre": true,
 			"kit": "bm-crafts",
 			"item": 7,
-			"what": "a great iron smelting pot over a coal hearth of granite (0 Vig's Shop)"
+			"what": "a great iron smelting pot over a coal hearth of granite (0 Vig's Shop)",
+			"painted_light": true
 		},
 		"bmc_spinning_wheel": {
 			"path": "res://assets/props/meshy-bm-crafts/Dwarven_Spinning_Wheel.glb",
@@ -11396,6 +11457,7 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 16,
+			"painted_light": false,
 			"what": "a heavy anvil with a hammer on a carved stone block (the smithies: \"the ringing of hammer and anvil\")"
 		},
 		"bmh_armour_stand": {
@@ -11476,7 +11538,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 32,
-			"what": "a carved stone altar with candles and a hammer-and-anvil sign (Felak Mahal: \"An ornate altar stands here, dominating the centre of the hall\")"
+			"what": "a carved stone altar with candles and a hammer-and-anvil sign (Felak Mahal: \"An ornate altar stands here, dominating the centre of the hall\")",
+			"painted_light": false
 		},
 		"bmh_ebony_high_seat": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Ebony_High_Seat.glb",
@@ -11516,7 +11579,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 22,
-			"what": "a wall-mounted ring chandelier set with gems and candles (A Hall Fit for Feasts: \"chandeliers of glimmering metals embedded with shining gemstones have been mounted on the walls\")"
+			"what": "a wall-mounted ring chandelier set with gems and candles (A Hall Fit for Feasts: \"chandeliers of glimmering metals embedded with shining gemstones have been mounted on the walls\")",
+			"painted_light": false
 		},
 		"bmh_gem_stalactite": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Gem_Stalactite.glb",
@@ -11606,7 +11670,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 27,
-			"what": "a lantern on a carved stone pedestal (the halls' lamps)"
+			"what": "a lantern on a carved stone pedestal (the halls' lamps)",
+			"painted_light": false
 		},
 		"bmh_quench_trough": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Quench_Trough.glb",
@@ -11646,7 +11711,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 30,
-			"what": "a white stone bowl carved into a wall block, glowing (Felak Baruk: \"white stones, carved bowl-like into the wall, emitting a faint glow\")"
+			"what": "a white stone bowl carved into a wall block, glowing (Felak Baruk: \"white stones, carved bowl-like into the wall, emitting a faint glow\")",
+			"painted_light": true
 		},
 		"bmh_stone_bread_shelf": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Stone_Bread_Shelf.glb",
@@ -11686,7 +11752,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 3,
-			"what": "an iron wall lantern on a bracket (4 Weavers: \"brightly lit by several wall-lanterns\")"
+			"what": "an iron wall lantern on a bracket (4 Weavers: \"brightly lit by several wall-lanterns\")",
+			"painted_light": false
 		},
 		"bmh_workbench": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Workbench.glb",
@@ -11716,7 +11783,8 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 33,
-			"what": "a great dwarven fireplace of grey granite with iron firedogs and logs, no fire (the game burns it) (\"A large stone fireplace with a roaring fire warms the room\")"
+			"what": "a great dwarven fireplace of grey granite with iron firedogs and logs, no fire (the game burns it) (\"A large stone fireplace with a roaring fire warms the room\")",
+			"painted_light": false
 		},
 		"bmh_dwarven_great_clock": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Great_Clock.glb",
@@ -11755,7 +11823,8 @@
 				"at": 0.98,
 				"x": 0.59,
 				"z": 0.79
-			}
+			},
+			"painted_light": false
 		},
 		"bmh_gem_display_shelf": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Gem_Shelf.glb",
@@ -12067,7 +12136,8 @@
 			"centre": true,
 			"kit": "troll-warrens",
 			"item": 7,
-			"what": "a huge black iron cauldron on stones over logs, goo spilled round it (6860 \"A large cauldron bubbles ... The floor is covered in a thick layer of some goo\")"
+			"what": "a huge black iron cauldron on stones over logs, goo spilled round it (6860 \"A large cauldron bubbles ... The floor is covered in a thick layer of some goo\")",
+			"painted_light": false
 		},
 		"trw_troll_hoard": {
 			"path": "res://assets/props/meshy-troll-warrens/Troll_Hoard.glb",
@@ -14678,6 +14748,22 @@
 			"item": 15,
 			"what": "the left leaf of Bree's west gate: oak boards, ledges and braces behind, three strap hinges, its hinge on its -X edge; the right leaf is this model mirrored"
 		},
+		"rivendell_crystal_inlay": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/crystal-inlay.glb", "width": 3.6678, "depth": 0.115, "height": 2.3906, "centre": false, "kit": "rivendell-interiors-1226", "item": 1, "what": "paired glowing ruby emerald opal sapphire inlays flanking each wall bay window of the Hall of Crystal (8032)", "keep_emission": true},
+		"rivendell_crystal_inlay_plain": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/crystal-inlay.glb", "width": 3.6678, "depth": 0.115, "height": 2.3906, "centre": false, "kit": "rivendell-interiors-1226", "item": 1, "what": "paired self-lit gem inlays on a wall bay without an extra room light", "keep_emission": true},
+		"rivendell_crystal_inlay_single": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/crystal-inlay-single.glb", "width": 0.7278, "depth": 0.115, "height": 2.3906, "centre": false, "kit": "rivendell-interiors-1226", "item": 7, "what": "single self-lit gemstone column on the inward shoulder of the Hall of Crystal corner bays (8032)", "keep_emission": true},
+		"rivendell_sword_display": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/sword-display.glb", "width": 8.94, "depth": 0.188, "height": 1.842, "centre": false, "kit": "rivendell-interiors-1226", "item": 2, "what": "six distinct mounted swords in three matched smith pairs between the windows of the Hall of Swords (8031)"},
+		"rivendell_silver_tree": {"stand_in": "broadleaf", "path": "res://assets/house_parts/rivendell_interiors/silver-tree.glb", "width": 2.1926, "depth": 1.9304, "height": 2.92, "centre": false, "kit": "rivendell-interiors-1226", "item": 3, "what": "Small rooted silver-green tree recalling Telperion in the Domed Chamber (17950)"},
+		"rivendell_gold_tree": {"stand_in": "broadleaf", "path": "res://assets/house_parts/rivendell_interiors/gold-tree.glb", "width": 2.0858, "depth": 1.9221, "height": 2.92, "centre": false, "kit": "rivendell-interiors-1226", "item": 4, "what": "Small rooted golden-leaved tree recalling Laurelin in the Domed Chamber (17950)"},
+		"rivendell_carved_alcoves_west": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/carved-alcoves-west.glb", "width": 1.02, "depth": 0.2555, "height": 3.09, "centre": false, "kit": "rivendell-interiors-1226", "item": 5, "what": "Six solemn stone figures, three paired tiers of individual carved lancet alcoves in the west half of the north wall of 111187 A Ledge above the Bruinen"},
+		"rivendell_carved_alcoves_east": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/carved-alcoves-east.glb", "width": 1.02, "depth": 0.2555, "height": 3.09, "centre": false, "kit": "rivendell-interiors-1226", "item": 6, "what": "Six solemn stone figures, three paired tiers of individual carved lancet alcoves in the east half of the north wall of 111187 A Ledge above the Bruinen"},
+		"rivendell_last_pavilion_ivy": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/pavilion-ivy.glb", "width": 0.9372, "depth": 0.1743, "height": 3.0081, "centre": false, "kit": "rivendell-interiors-1226", "item": 8, "what": "Dense green climbing leaves trained over the existing white stone flanks of the Last Pavilion (104156)"},
+		"rivendell_last_pavilion_rail_ivy": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/pavilion-rail-ivy.glb", "width": 4.2686, "depth": 0.1953, "height": 0.7536, "centre": false, "kit": "rivendell-interiors-1226", "item": 9, "what": "Trailing dark green ivy garland hugging the existing carved marble railing of the Last Pavilion (104156)"},
+		"rivendell_white_balcony_bench": {"stand_in": "block", "path": "res://assets/house_parts/rivendell_interiors/white-balcony-bench.glb", "width": 1.75, "depth": 0.495, "height": 0.455, "centre": false, "kit": "rivendell-interiors-1226", "item": 10, "what": "White-painted board seat and carved wooden legs on the Bruinen balcony (111190)"},
+		"vale_bronze_sword_bear": {"stand_in": "post", "path": "res://assets/house_parts/vale_village/bronze-sword-bear.glb", "width": 2.3066, "depth": 1.3314, "height": 3.05, "centre": false, "kit": "vale-interiors-1226", "item": 1, "what": "a ten-foot rearing bronze bear sculpture assembled from swords, shields and armour for Blacksmith’s Home (9552)"},
+		"vale_smith_wall_hooks": {"stand_in": "block", "path": "res://assets/house_parts/vale_village/smith-wall-hooks.glb", "width": 4.4, "depth": 0.355, "height": 1.0, "centre": false, "kit": "vale-interiors-1226", "item": 2, "what": "two neat wall rows with hooks supporting swords, shields and light armour for Blacksmith’s Home (9552)"},
+		"vale_stable_saddle_row": {"stand_in": "block", "path": "res://assets/house_parts/vale_village/stable-saddle-row.glb", "width": 4.2, "depth": 0.749, "height": 1.1113, "centre": false, "kit": "vale-stable-interiors-1226", "item": 1, "what": "three cleaned leather saddles with hanging stirrups and coiled riding whips on a timber wall rack for Fine Stables (9560)"},
+		"vale_stable_bucket_row": {"stand_in": "block", "path": "res://assets/house_parts/vale_village/stable-bucket-row.glb", "width": 3.29, "depth": 0.6434, "height": 1.275, "centre": false, "kit": "vale-stable-interiors-1226", "item": 2, "what": "three clean open wooden buckets with metal handles and hooks, each with brushes projecting above the rims, for Fine Stables rafters (9560)"},
+		"vale_stable_door_sign": {"stand_in": "block", "path": "res://assets/house_parts/vale_village/stable-door-sign.glb", "width": 1.44, "depth": 0.169, "height": 0.39, "centre": false, "kit": "vale-stable-interiors-1226", "item": 3, "what": "small wooden horseshoe sign above the Fine Stables door (9560)"},
 		"vale_wall_a": {"path": "res://assets/house_parts/vale_village/wall-a.glb", "lod": ["res://assets/house_parts/vale_village/wall-a_LOD1.glb", "res://assets/house_parts/vale_village/wall-a_LOD2.glb"], "width": 5.3333, "depth": 4.35, "height": 5.8, "centre": false, "kit": "vale-village-1224", "item": 1, "what": "5.33 m of Ingrove's living wall: a tangle of thorns and briars outside, ivy, moss and small flowers inside, about 3 m deep, its crest uneven round 4.6 m; its leaves reach over the joint"},
 		"vale_wall_b": {"path": "res://assets/house_parts/vale_village/wall-b.glb", "lod": ["res://assets/house_parts/vale_village/wall-b_LOD1.glb", "res://assets/house_parts/vale_village/wall-b_LOD2.glb"], "width": 5.3333, "depth": 4.35, "height": 5.8, "centre": false, "kit": "vale-village-1224", "item": 2, "what": "a second stretch of Ingrove's living wall"},
 		"vale_wall_c": {"path": "res://assets/house_parts/vale_village/wall-c.glb", "lod": ["res://assets/house_parts/vale_village/wall-c_LOD1.glb", "res://assets/house_parts/vale_village/wall-c_LOD2.glb"], "width": 5.3333, "depth": 4.35, "height": 5.8, "centre": false, "kit": "vale-village-1224", "item": 3, "what": "a third stretch of Ingrove's living wall"},
@@ -14695,8 +14781,68 @@
 		"vale_lane_b": {"path": "res://assets/house_parts/vale_village/lane-b.glb", "width": 16.0, "depth": 5.0, "height": 0.05, "centre": false, "kit": "vale-village-1224", "item": 19, "what": "a second stretch of the same road"},
 		"vale_lane_bear": {"path": "res://assets/house_parts/vale_village/lane-bear.glb", "width": 16.0, "depth": 6.0, "height": 0.05, "centre": false, "kit": "vale-village-1224", "item": 20, "what": "the stones of 9572 in Ingrove with the massive black bear in them, looking west with its head turned slightly upwards, 16 m by 6 m"},
 		"vale_square": {"path": "res://assets/house_parts/vale_village/square.glb", "width": 16.0, "depth": 16.0, "height": 0.05, "centre": false, "kit": "vale-village-1224", "item": 21, "what": "the round stones of the Watering Hole (9570) of Ingrove, 16 m by 16 m"},
-		"beorn_hearth": {"stand_in": "block", "path": "res://assets/house_parts/beorn_farm/beorn-hearth.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-hearth_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-hearth_LOD2.glb"], "width": 3.0, "depth": 2.0, "height": 0.5364, "centre": false, "kit": "beorn-farm-1226", "item": 7, "what": "A three by two metre low stone hearth with ash and crossed burning logs, smoke rises to the louvre", "fire": {"kind": "hearth", "point": [0.0, 0.53, 0.0], "size": [1.4, 0.95]}},
-		"beorn_pillar": {"stand_in": "post", "path": "res://assets/house_parts/beorn_farm/beorn-pillar.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-pillar_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-pillar_LOD2.glb"], "width": 0.7609, "depth": 0.9855, "height": 4.6, "centre": false, "kit": "beorn-farm-1226", "item": 8, "what": "A thick wooden hall pillar, with bracket and torch toward its inner face", "fire": {"kind": "torch", "point": [0.0, 2.22, 0.6], "size": [0.2, 0.42]}},
+		"vale_hall_mirror": {"path": "res://assets/house_parts/vale_village/hall-mirror.glb", "width": 1.3, "depth": 0.28, "height": 2.45, "centre": false, "kit": "vale-village-1224", "item": 22, "what": "a tall oak-framed pier mirror for the Mirrored Hallway (9562) of Ingrove"},
+		"vale_guest_door_red": {"path": "res://assets/house_parts/vale_village/guest-door-red.glb", "width": 1.44, "depth": 0.21, "height": 2.46, "centre": false, "kit": "vale-village-1224", "item": 23, "what": "a decorative ox-red painted guest room door for the Mirrored Hallway (9562) of Ingrove"},
+		"vale_guest_door_blue": {"path": "res://assets/house_parts/vale_village/guest-door-blue.glb", "width": 1.44, "depth": 0.21, "height": 2.46, "centre": false, "kit": "vale-village-1224", "item": 24, "what": "a decorative slate-blue painted guest room door for the Mirrored Hallway (9562) of Ingrove"},
+		"vale_guest_door_green": {"path": "res://assets/house_parts/vale_village/guest-door-green.glb", "width": 1.44, "depth": 0.21, "height": 2.46, "centre": false, "kit": "vale-village-1224", "item": 25, "what": "a decorative moss-green painted guest room door for the Mirrored Hallway (9562) of Ingrove"},
+		"vale_guest_door_ochre": {"path": "res://assets/house_parts/vale_village/guest-door-ochre.glb", "width": 1.44, "depth": 0.21, "height": 2.46, "centre": false, "kit": "vale-village-1224", "item": 26, "what": "a decorative ochre-gold painted guest room door for the Mirrored Hallway (9562) of Ingrove"},
+		"vale_guest_door_cream": {"path": "res://assets/house_parts/vale_village/guest-door-cream.glb", "width": 1.44, "depth": 0.21, "height": 2.46, "centre": false, "kit": "vale-village-1224", "item": 27, "what": "a decorative warm-cream painted guest room door for the Mirrored Hallway (9562) of Ingrove"},
+		"vale_guest_door_plum": {"path": "res://assets/house_parts/vale_village/guest-door-plum.glb", "width": 1.44, "depth": 0.21, "height": 2.46, "centre": false, "kit": "vale-village-1224", "item": 28, "what": "a decorative russet-plum painted guest room door for the Mirrored Hallway (9562) of Ingrove"},
+		"havens_harlond_beacon": {"path": "res://assets/house_parts/havens_harbour/harlond-beacon.glb", "lod": ["res://assets/house_parts/havens_harbour/harlond-beacon_LOD1.glb", "res://assets/house_parts/havens_harbour/harlond-beacon_LOD2.glb"], "width": 1.7889, "depth": 1.7889, "height": 2.7, "centre": false, "stand_in": "block", "keep_emission": true, "kit": "havens-beacons-1226", "item": 1, "what": "Harlond's crystal orb cradled by four slender bronze arms"},
+		"havens_forlond_beacon": {"path": "res://assets/house_parts/havens_harbour/forlond-beacon.glb", "lod": ["res://assets/house_parts/havens_harbour/forlond-beacon_LOD1.glb", "res://assets/house_parts/havens_harbour/forlond-beacon_LOD2.glb"], "width": 1.56, "depth": 1.56, "height": 2.58, "centre": false, "stand_in": "block", "keep_emission": true, "kit": "havens-beacons-1226", "item": 2, "what": "Forlond's glowing crystal orb on its solid carved marble pedestal"},
+		"town_marble_curve": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/memoir-marble-curve.glb", "width": 1.8385, "depth": 0.9581, "height": 4.15, "centre": false, "kit": "town-rooms-1226", "item": 1, "what": "a concave quarter turn of white marble blocks with black and silver specks and silver trims, for an inner corner of a stone room; the corner is at -Z, the hollow looks to +Z"},
+		"town_canvas_corner": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/marquee-canvas-corner.glb", "width": 7.0711, "depth": 3.5955, "height": 4.138, "centre": false, "kit": "town-rooms-1226", "item": 2, "what": "a wool canvas screen across an inner corner of a tent, 5 m along each wall, on three oak poles; the corner is at -Z, the cloth looks to +Z"},
+		"town_red_pattern": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/mayor-red-pattern.glb", "width": 14.0, "depth": 0.006, "height": 1.5, "centre": false, "kit": "town-rooms-1226", "item": 3, "what": "a red stencilled band, 14 m by 1.5 m: four-petalled flowers and diamonds between double lines; painted face +Z"},
+		"town_hammock_stand": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/marquee-hammock-stand.glb", "width": 2.09, "depth": 3.29, "height": 1.75, "centre": false, "kit": "town-rooms-1226", "item": 4, "what": "a timber stand with two wool hammocks side by side, 3.3 m long along Z"},
+		"town_coach_shed": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-coach-shed.glb", "width": 6.4, "depth": 4.45, "height": 4.245, "centre": false, "kit": "town-rooms-1226", "item": 5, "what": "a lean-to coach shed of weathered planks for the foot of a wall, double doors 2.8 m wide on +Z and a painted timetable above them"},
+		"town_pigeon_holes": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-pigeon-holes.glb", "width": 2.0, "depth": 0.35, "height": 3.85, "centre": false, "kit": "town-rooms-1226", "item": 6, "what": "2 m of oak pigeon holes from floor to ceiling, stuffed with letters and tied packages; the back is at -Z, the holes open to +Z"},
+		"town_knife_wall": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-knife-wall.glb", "width": 3.2, "depth": 0.112, "height": 1.5, "centre": false, "kit": "town-rooms-1226", "item": 7, "what": "eighteen knives on two iron rails over weathered boards, to hang on a wall; the back is at -Z"},
+		"town_drain_pipe": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-drain-pipe.glb", "width": 0.375, "depth": 0.6877, "height": 1.435, "centre": false, "kit": "town-rooms-1226", "item": 8, "what": "a narrow lead pipe out of a wall, brown water falling from it to the foot; the wall is at -Z"},
+		"town_window": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-window.glb", "width": 1.76, "depth": 0.2, "height": 1.5, "centre": false, "kit": "town-rooms-1226", "item": 9, "what": "a leaded casement of two lights in an oak frame with a sill, pale daylight in its panes; the wall is at -Z"},
+		"town_dock": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-dock.glb", "width": 4.1835, "depth": 1.515, "height": 1.15, "centre": false, "kit": "town-rooms-1226", "item": 10, "what": "a small dock of weathered planks on short posts, three mooring posts with rope at its front; the wall is at -Z"},
+		"town_canoe": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-canoe.glb", "width": 0.6147, "depth": 1.8344, "height": 0.3661, "centre": false, "kit": "town-rooms-1226", "item": 11, "what": "a small open teak canoe six feet long with one crossbar, along Z"},
+		"town_gobelin_murder": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-gobelin-murder.glb", "width": 2.6, "depth": 0.095, "height": 2.795, "centre": false, "kit": "town-rooms-1226", "item": 12, "what": "an old woven gobelin on a rod: a man in red with a blade over a dead man, a skull, the moon; the wall is at -Z"},
+		"town_gobelin_death": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-gobelin-death.glb", "width": 2.6, "depth": 0.096, "height": 2.795, "centre": false, "kit": "town-rooms-1226", "item": 13, "what": "an old woven gobelin on a rod: a hanged man and a hooded figure with a scythe over skulls; the wall is at -Z"},
+		"town_withered_tapestry": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-tapestry-withered.glb", "width": 2.6, "depth": 0.095, "height": 2.795, "centre": false, "kit": "town-rooms-1226", "item": 14, "what": "a faded tapestry on a rod, its foot torn to rags; the wall is at -Z"},
+		"town_back_door": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-back-door.glb", "width": 1.62, "depth": 0.237, "height": 2.35, "centre": false, "kit": "town-rooms-1226", "item": 15, "what": "a stout plank back door in its frame, an iron bar across it and a heavy padlock; it never opens; the wall is at -Z"},
+		"town_sewage_flood": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-flood.glb", "width": 16.0, "depth": 16.0, "height": 0.07, "centre": false, "kit": "town-rooms-1226", "item": 16, "what": "foul brown water over a whole room, 7 cm deep to look at"},
+		"town_sewage_bank": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-bank.glb", "width": 16.0, "depth": 16.0, "height": 0.07, "centre": false, "kit": "town-rooms-1226", "item": 26, "what": "foul brown water 7 cm deep to look at, with a dry bank in the corner at -X and +Z"},
+		"town_sewage_flood_deep": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-flood-deep.glb", "width": 16.0, "depth": 16.0, "height": 0.15, "centre": false, "kit": "town-rooms-1226", "item": 17, "what": "foul brown water over a whole room, 15 cm deep to look at"},
+		"town_sewage_slope": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-slope.glb", "width": 16.0, "depth": 16.0, "height": 0.15, "centre": false, "kit": "town-rooms-1226", "item": 18, "what": "foul brown water over a whole room, deeper at -X"},
+		"town_sewage_shore": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-shore.glb", "width": 16.0, "depth": 14.9266, "height": 0.07, "centre": false, "kit": "town-rooms-1226", "item": 19, "what": "foul brown water with a dry shore at -Z"},
+		"town_sewage_shore_deep": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-shore-deep.glb", "width": 16.0, "depth": 14.9266, "height": 0.15, "centre": false, "kit": "town-rooms-1226", "item": 20, "what": "deeper foul brown water with a dry shore at -Z"},
+		"town_sewage_ledge": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-ledge.glb", "width": 16.0, "depth": 12.5266, "height": 0.07, "centre": false, "kit": "town-rooms-1226", "item": 21, "what": "foul brown water that leaves a four metre ledge dry at -Z"},
+		"town_sewage_tongue": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-tongue.glb", "width": 16.0, "depth": 16.0, "height": 0.07, "centre": false, "kit": "town-rooms-1226", "item": 22, "what": "foul brown water round a dry tongue of floor at -Z"},
+		"town_sewage_stream": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-stream.glb", "width": 16.0, "depth": 3.4509, "height": 0.07, "centre": false, "kit": "town-rooms-1226", "item": 23, "what": "a small winding stream of sewage along X, thinning out at both ends"},
+		"town_sewage_pool": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewage-pool.glb", "width": 8.4, "depth": 11.2375, "height": 0.07, "centre": false, "kit": "town-rooms-1226", "item": 24, "what": "a small pool of sewage fed from -Z"},
+		"town_sewer_landing": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-sewer-landing.glb", "width": 3.4977, "depth": 6.38, "height": 0.11, "centre": false, "kit": "town-rooms-1226", "item": 25, "what": "a low landing of worn planks, longer towards +Z"},
+		"lorien_marble_harp": {"stand_in": "post", "path": "res://assets/house_parts/lorien_rooms/marble-harp.glb", "width": 0.8096, "depth": 0.34, "height": 2.6, "centre": false, "kit": "lorien-rooms-1226", "item": 1, "what": "large white marble harp with silver strings and gilt finials (Golden Forest 22011)"},
+		"lorien_harp_statue": {"stand_in": "post", "path": "res://assets/house_parts/lorien_rooms/harp-statue.glb", "width": 1.9, "depth": 1.9, "height": 2.92, "centre": false, "kit": "lorien-rooms-1226", "item": 2, "what": "polished marble harp on a round stepped plinth (A Vibrant Clearing 21975)"},
+		"lorien_bronze_bells": {"stand_in": "broadleaf", "path": "res://assets/house_parts/lorien_rooms/bronze-bells.glb", "width": 4.7039, "depth": 2.5728, "height": 5.6341, "centre": false, "kit": "lorien-rooms-1226", "item": 3, "what": "slender grey tree with three bronze bells hung from its lowest bough, toward +X (Below the Bronze Bells 21970)"},
+		"lorien_bonfire_stones": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/bonfire-stones.glb", "width": 6.532, "depth": 6.5858, "height": 0.06, "centre": false, "kit": "lorien-rooms-1226", "item": 4, "what": "low round pavement of fitted stones, blackened in the middle, for the feast bonfires (Clearing 21999)"},
+		"lorien_twin_thrones": {"stand_in": "post", "path": "res://assets/house_parts/lorien_rooms/twin-thrones.glb", "width": 4.0244, "depth": 3.5796, "height": 7.75, "centre": false, "kit": "lorien-rooms-1226", "item": 5, "what": "tapering mallorn trunk with two silver and white thrones on a low dais before it, toward +Z, under a living bough (Hall of Celeborn 22021)"},
+		"lorien_instrument_screen": {"stand_in": "fence", "path": "res://assets/house_parts/lorien_rooms/instrument-screen.glb", "width": 3.52, "depth": 0.6, "height": 2.45, "centre": false, "kit": "lorien-rooms-1226", "item": 6, "what": "open lattice screen hung with lutes, small harps, flutes, a drum and a horn, toward +Z (Flet of the Bards 22528)"},
+		"lorien_armour_shelf": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/armour-shelf.glb", "width": 2.3, "depth": 0.5, "height": 1.96, "centre": false, "kit": "lorien-rooms-1226", "item": 7, "what": "shelves with helms, swords, shields, a cuirass, greaves and gauntlets, back at z = 0, toward +Z (Flet of the Armourers 21983)"},
+		"lorien_dye_buckets": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/dye-buckets.glb", "width": 2.7207, "depth": 1.0, "height": 0.5305, "centre": false, "kit": "lorien-rooms-1226", "item": 8, "what": "seven staved buckets of green, blue, yellow, white, grey, plum and red dye (The Tailors' Flet 22028)"},
+		"town_blue_tapestry": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-tapestry-blue.glb", "width": 2.6, "depth": 0.095, "height": 2.795, "centre": false, "kit": "town-rooms-1226", "item": 27, "what": "deep blue tapestry with a pale border, 2.4 x 2.8 m, to hang on a wall; the back is at -Z (the Waiting Room 11568)"},
+		"town_blood_streaks": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-blood-streaks.glb", "width": 2.547, "depth": 0.0075, "height": 2.2, "centre": false, "kit": "town-rooms-1226", "item": 28, "what": "streaks and drops of blackened blood on a wall, 2.6 x 2.2 m, no backing; the back is at -Z (the Black Blood Alley 11515, 11500)"},
+		"town_weapon_heap": {"stand_in": "block", "path": "res://assets/house_parts/town_finish/tharbad-weapon-heap.glb", "width": 1.4936, "depth": 1.5996, "height": 0.6454, "centre": false, "kit": "town-rooms-1226", "item": 29, "what": "small pile of rusty and broken weapons, 1.5 m (a Small Yard 11555)"},
+		"town_armour_wall": {"stand_in": "panel", "path": "res://assets/house_parts/town_finish/tharbad-armour-wall.glb", "width": 4.4, "depth": 0.362, "height": 2.2, "centre": false, "kit": "town-rooms-1226", "item": 30, "what": "two mail shirts, six helmets and three shields on boards, 4.4 x 2.2 m, to hang on a wall; the back is at -Z (the Armoury 11497)"},
+		"lorien_garden_knot": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-knot.glb", "width": 14.5619, "depth": 14.203, "height": 0.28, "centre": false, "kit": "lorien-rooms-1226", "item": 9, "what": "narrow paths laid as a six-leaved knot in three rings, with beds of gold, white and pale green flowers between them; openings north and east (Galadriel's Garden 21958)"},
+		"lorien_garden_fields": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/garden-fields.glb", "width": 15.1241, "depth": 15.1241, "height": 0.2798, "centre": false, "kit": "lorien-rooms-1226", "item": 10, "what": "eight winding paths and a ring that part the flowers into fields of gold, white and pale green (Galadriel's Garden 21965)"},
+		"lorien_hill_stair": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-stair.glb", "width": 5.5063, "depth": 5.7633, "height": 1.35, "centre": false, "kit": "lorien-rooms-1226", "item": 11, "what": "seven steps of white marble up a turf knoll to a flat stone, toward +Z (The Winding Path 21969)"},
+		"lorien_hill_steps": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/hill-steps.glb", "width": 3.4035, "depth": 3.5933, "height": 0.54, "centre": false, "kit": "lorien-rooms-1226", "item": 12, "what": "three steps of white marble in a low rise of turf, toward +Z (Winding Path up the Hill 21963)"},
+		"lorien_round_table": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/round-table.glb", "width": 2.5, "depth": 2.5, "height": 0.8288, "centre": false, "kit": "lorien-rooms-1226", "item": 13, "what": "round table 2.5 m wide with a thin silver line, on a turned foot with six arms (Talan of the Council 22019)"},
+		"lorien_flet_table": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/flet-table.glb", "width": 1.24, "depth": 1.24, "height": 0.7397, "centre": false, "kit": "lorien-rooms-1226", "item": 14, "what": "small round table on three bowed legs, 1.24 m wide, for the homes on the platforms"},
+		"lorien_flet_bench": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/flet-bench.glb", "width": 1.5, "depth": 0.3913, "height": 0.4644, "centre": false, "kit": "lorien-rooms-1226", "item": 15, "what": "pale wooden bench without a back, 1.5 m, for the homes on the platforms"},
+		"lorien_council_chair": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/council-chair.glb", "width": 0.6459, "depth": 0.638, "height": 1.4374, "centre": false, "kit": "lorien-rooms-1226", "item": 16, "what": "large wooden chair with arms, a high arched back and a green seat, toward +Z (Talan of the Council 22019)"},
+		"lorien_book_case": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/book-case.glb", "width": 1.6, "depth": 0.72, "height": 2.26, "centre": false, "kit": "lorien-rooms-1226", "item": 17, "what": "book-case 1.5 m wide with books on both faces, two make a rank (The Great Library 22020)"},
+		"lorien_reading_table": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/reading-table.glb", "width": 1.9, "depth": 0.9, "height": 0.9491, "centre": false, "kit": "lorien-rooms-1226", "item": 18, "what": "table 1.9 m long with two open books and a pile (The Great Library 22020)"},
+		"lorien_silver_inlay": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/silver-inlay.glb", "width": 12.6699, "depth": 12.67, "height": 0.023, "centre": false, "kit": "lorien-rooms-1226", "item": 20, "what": "silver strands and leaves let into the boards, 12.7 m, 1.3 cm high (On a Great Talan 22023)"},
+		"lorien_rope_planks": {"stand_in": "block", "path": "res://assets/house_parts/lorien_rooms/rope-planks.glb", "width": 2.7795, "depth": 3.0, "height": 0.06, "centre": false, "kit": "lorien-rooms-1226", "item": 21, "what": "planks of a short rope bridge at the edge of a platform, 3 m along Z (A Flet 22031)"},
+		"lorien_rope_rail": {"stand_in": "fence", "path": "res://assets/house_parts/lorien_rooms/rope-rail.glb", "width": 0.156, "depth": 2.996, "height": 1.3, "centre": false, "kit": "lorien-rooms-1226", "item": 22, "what": "one rail of a short rope bridge: two posts and two ropes, 3 m along Z (A Flet 22031)"},
+		"beorn_hearth": {"stand_in": "block", "path": "res://assets/house_parts/beorn_farm/beorn-hearth.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-hearth_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-hearth_LOD2.glb"], "width": 3.0, "depth": 2.0, "height": 0.5364, "centre": false, "kit": "beorn-farm-1226", "item": 7, "what": "A three by two metre low stone hearth with ash and crossed burning logs, smoke rises to the louvre", "fire": {"kind": "hearth", "point": [0.0, 0.53, 0.0], "size": [1.4, 0.95]}, "painted_light": false},
+		"beorn_pillar": {"stand_in": "post", "path": "res://assets/house_parts/beorn_farm/beorn-pillar.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-pillar_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-pillar_LOD2.glb"], "width": 0.7609, "depth": 0.9855, "height": 4.6, "centre": false, "kit": "beorn-farm-1226", "item": 8, "what": "A thick wooden hall pillar, with bracket and torch toward its inner face", "fire": {"kind": "torch", "point": [0.0, 2.22, 0.6], "size": [0.2, 0.42]}, "painted_light": false},
 		"beorn_sleeping_platform": {"stand_in": "block", "path": "res://assets/house_parts/beorn_farm/beorn-sleeping-platform.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-sleeping-platform_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-sleeping-platform_LOD2.glb"], "width": 2.7317, "depth": 9.3, "height": 0.66, "centre": false, "kit": "beorn-farm-1226", "item": 9, "what": "Raised wooden sleeping platform with four straw and wool beds and a round log edge"},
 		"beorn_skep": {"stand_in": "block", "path": "res://assets/house_parts/beorn_farm/beorn-skep.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-skep_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-skep_LOD2.glb"], "width": 1.3, "depth": 1.3, "height": 1.64, "centre": false, "kit": "beorn-farm-1226", "item": 6, "what": "a tall bell-shaped beehive of coiled golden straw on a low dark wooden base, small entrance near the foot"},
 		"vale_beorn_shed": {"stand_in": "house", "path": "res://assets/house_parts/beorn_farm/beorn-shed.glb", "lod": ["res://assets/house_parts/beorn_farm/beorn-shed_LOD1.glb", "res://assets/house_parts/beorn_farm/beorn-shed_LOD2.glb"], "width": 5.1286, "depth": 4.8, "height": 4.7851, "centre": false, "kit": "beorn-farm-1226", "item": 4, "what": "a small shed of Beorn's farm: thick round logs, a split-board roof, one plain door"},
@@ -15313,6 +15459,59 @@
 			"item": 7,
 			"what": "the gate tower of a city wall in cut stone, 30.8 x 17.5 x 23.9 m, a round-arched passage through it, a timber hut on its deck"
 		},
+		"bree_small": {
+			"path": "res://assets/house_parts/small_towns/bree.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/bree_LOD1.glb",
+				"res://assets/house_parts/small_towns/bree_LOD2.glb"
+			],
+			"width": 10.7,
+			"depth": 16.1308,
+			"height": 3.8753,
+			"centre": false,
+			"kit": "small-towns-bree-1225",
+			"item": 1,
+			"what": "Bree hillside miniature from the real town with houses climbing Bree-hill, shaded grass and interior masonry and timber wall. West gatehouse and the outer hedge/dike remain their own game pieces.",
+			"gem": {
+				"size": [
+					15.0,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
+		},
+		"fornost_small": {
+			"path": "res://assets/house_parts/small_towns/fornost.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/fornost_LOD1.glb",
+				"res://assets/house_parts/small_towns/fornost_LOD2.glb"
+			],
+			"width": 10.31,
+			"depth": 11.381,
+			"height": 2.4,
+			"centre": false,
+			"kit": "small-towns-fornost-1226",
+			"item": 1,
+			"what": "Fornost Erain miniature from its real house plans, plot houses and the hand ring course, with stone walls, the west palisade, three towers, streets, the well and the town glade tower",
+			"gem": {
+				"size": [
+					15.0,
+					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"doors": [
+					{
+						"bearing": 270.0,
+						"at": 0.0,
+						"width": 1.07267,
+						"leaf": "double"
+					}
+				]
+			}
+		},
+
 		"rivendell_small": {
 			"path": "res://assets/house_parts/small_towns/rivendell.glb",
 			"lod": [
@@ -15321,11 +15520,11 @@
 			],
 			"width": 15.09,
 			"depth": 15.09,
-			"height": 3.85,
+			"height": 5.3322,
 			"centre": false,
 			"kit": "small-towns-rivendell-1225",
 			"item": 1,
-			"what": "Rivendell miniature (Last Homely House with south veranda, east council porch, west wing, upper hillside pavilion, terraced gardens and railless arched stone bridge across the Bruinen)",
+			"what": "Rivendell miniature (Last Homely House with glass observatory, curved shingle roofs from its kit roofs, two-storey south veranda, east colonnade, west wing with balcony and painted entry arch, upper north hall, terraced gardens with pines and oaks, and the railless single-span stone bridge across the Bruinen)",
 			"gem": {
 				"size": [
 					13.0,
@@ -15343,11 +15542,11 @@
 			],
 			"width": 10.7,
 			"depth": 10.7,
-			"height": 1.183,
+			"height": 2.182,
 			"centre": false,
 			"kit": "small-towns-vale-1225",
 			"item": 1,
-			"what": "Ingrove (Vale of Anduin) miniature rendered once from space:homestead-road: 13 Vale timber houses with steep thatched roofs inside a timber palisade with west gate, rim blended to surrounding land",
+			"what": "Ingrove (Vale of Anduin) miniature rendered once from space:homestead-road: 11 buildings spanning 13 roofed cells with an elm watchtower and bear yard inside a closed living thorn wall, rim blended to surrounding land",
 			"gem": {
 				"size": [
 					15.0,
@@ -15365,15 +15564,39 @@
 			],
 			"width": 10.7,
 			"depth": 10.7,
-			"height": 5.126,
+			"height": 6.568,
 			"centre": false,
+			"levels_by_side": true,
 			"kit": "small-towns-lorien-1225",
 			"item": 1,
-			"what": "Caras Galadhon (Lorien) miniature rendered once from space:lorien: green hill in a fosse, green wall ring, south white bridge and gate pillars, silver-barked golden mallorn trees with flets and lamps",
+			"what": "Caras Galadhon (Lorien) miniature rendered once from space:lorien: green hill with a white path inside the city's rounded turf wall and fosse, south white bridge and gate, the city's own silver-barked golden mallorns with their flets, the tallest with the great talan, Celeborn's hall and the winding stair, and lamps",
 			"gem": {
 				"size": [
 					15.0,
 					15.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
+		},
+		"tharbad_small": {
+			"path": "res://assets/house_parts/small_towns/tharbad.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/tharbad_LOD1.glb",
+				"res://assets/house_parts/small_towns/tharbad_LOD2.glb"
+			],
+			"width": 31.8,
+			"depth": 31.46,
+			"height": 9.5,
+			"base": 0.0,
+			"centre": false,
+			"kit": "small-towns-tharbad-1226",
+			"item": 1,
+			"what": "Tharbad miniature from its real room footprints, with the old grey-stone buildings, two land gatehouses, two bridges, weathered stone ring and a free channel below the bridge; terrain and both water arches stand separately on their live levels",
+			"gem": {
+				"size": [
+					30.0,
+					31.0
 				],
 				"floor": 0.0,
 				"sink": 0.0
@@ -15387,7 +15610,7 @@
 			],
 			"width": 10.7,
 			"depth": 10.7,
-			"height": 2.081,
+			"height": 2.894,
 			"centre": false,
 			"kit": "small-towns-havens-1225",
 			"item": 1,
@@ -15409,7 +15632,7 @@
 			],
 			"width": 10.7,
 			"depth": 10.7,
-			"height": 1.738,
+			"height": 1.890,
 			"centre": false,
 			"kit": "small-towns-havens-1225",
 			"item": 2,
@@ -15502,6 +15725,2456 @@
 			"kit": "woodsman-deck-1225",
 			"item": 8,
 			"what": "rough branch post with two rope lashings"
+		},
+		"rivendell_wayside_shelter_plinth": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-plinth.glb",
+			"width": 3.24,
+			"depth": 1.16,
+			"height": 0.16,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 1,
+			"what": "two-step pale stone plinth for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_back": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-back.glb",
+			"width": 3.21,
+			"depth": 0.645,
+			"height": 2.56,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 2,
+			"what": "rear blind-arcade wind wall, engaged columns, and wooden rest bench for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_col_outer_w": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-col-outer-w.glb",
+			"width": 0.25,
+			"depth": 0.25,
+			"height": 2.06,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 3,
+			"what": "outer west octagonal front column for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_col_inner_w": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-col-inner-w.glb",
+			"width": 0.25,
+			"depth": 0.25,
+			"height": 2.06,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 4,
+			"what": "inner west octagonal front column for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_col_inner_e": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-col-inner-e.glb",
+			"width": 0.25,
+			"depth": 0.25,
+			"height": 2.06,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 5,
+			"what": "inner east octagonal front column for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_col_outer_e": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-col-outer-e.glb",
+			"width": 0.25,
+			"depth": 0.25,
+			"height": 2.06,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 6,
+			"what": "outer east octagonal front column for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_wayside_shelter_roof": {
+			"stand_in": "house",
+			"path": "res://assets/house_parts/rivendell_landmarks/wayside-shelter-roof.glb",
+			"width": 3.6,
+			"depth": 1.36,
+			"height": 1.3358,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 7,
+			"what": "overhead lancet arcade spandrels and vaulted grey-green shingle roof for Path Bordered by Pine Trees (101333) wayside shelter"
+		},
+		"rivendell_carved_archway_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/carved-archway-pier-west.glb",
+			"width": 1.3,
+			"depth": 1.0826,
+			"height": 3.62,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 8,
+			"what": "west carved white stone pier with climbing vines for Graceful Archway (105212)"
+		},
+		"rivendell_carved_archway_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/carved-archway-pier-east.glb",
+			"width": 1.3,
+			"depth": 1.0584,
+			"height": 3.62,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 9,
+			"what": "east carved white stone pier with climbing vines for Graceful Archway (105212)"
+		},
+		"rivendell_carved_archway_span": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/carved-archway-span.glb",
+			"width": 9.6,
+			"depth": 0.9642,
+			"height": 2.5926,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 10,
+			"what": "overhead carved white stone arch span with haunch vines and finial for Graceful Archway (105212)"
+		},
+		"rivendell_overgrown_arch_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-arch-pier-west.glb",
+			"width": 1.26,
+			"depth": 1.1048,
+			"height": 2.86,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 11,
+			"what": "west vine-draped white stone arch pier for An Overgrown Archway (105220)"
+		},
+		"rivendell_overgrown_arch_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-arch-pier-east.glb",
+			"width": 1.26,
+			"depth": 1.1694,
+			"height": 2.86,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 12,
+			"what": "east vine-draped white stone arch pier for An Overgrown Archway (105220)"
+		},
+		"rivendell_overgrown_arch_span": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-arch-span.glb",
+			"width": 8.4,
+			"depth": 0.927,
+			"height": 1.0815,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 13,
+			"what": "overhead overgrown arch span with hanging light-clay flowerpots for An Overgrown Archway (105220)"
+		},
+		"rivendell_white_pavilion_platform": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-platform.glb",
+			"width": 7.6,
+			"depth": 7.6,
+			"height": 0.14,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 14,
+			"what": "low octagonal white wooden platform for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_corner_ne": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-corner-ne.glb",
+			"width": 0.7093,
+			"depth": 0.72,
+			"height": 2.7592,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 15,
+			"what": "northeast filigree wood corner post cluster with diagonal flowerbox for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_corner_nw": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-corner-nw.glb",
+			"width": 0.7093,
+			"depth": 0.72,
+			"height": 2.7592,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 16,
+			"what": "northwest filigree wood corner post cluster with diagonal flowerbox for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_corner_se": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-corner-se.glb",
+			"width": 0.7093,
+			"depth": 0.72,
+			"height": 2.7592,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 17,
+			"what": "southeast filigree wood corner post cluster with diagonal flowerbox for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_corner_sw": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-corner-sw.glb",
+			"width": 0.7093,
+			"depth": 0.72,
+			"height": 2.7592,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 18,
+			"what": "southwest filigree wood corner post cluster with diagonal flowerbox for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_white_pavilion_roof": {
+			"stand_in": "house",
+			"path": "res://assets/house_parts/rivendell_landmarks/white-pavilion-roof.glb",
+			"width": 7.6,
+			"depth": 7.6,
+			"height": 2.14,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 19,
+			"what": "overhead dark-wood elven pavilion roof with hanging pots and silver wind chime for White Platform with a Pavilion (105219)"
+		},
+		"rivendell_entrance_archway_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/entrance-archway-pier-west.glb",
+			"width": 1.06,
+			"depth": 0.92,
+			"height": 2.65,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 20,
+			"what": "west polychrome painted white-stone entrance arch pier for Entrance to the Last Homely Home (8037)"
+		},
+		"rivendell_entrance_archway_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/entrance-archway-pier-east.glb",
+			"width": 1.06,
+			"depth": 0.92,
+			"height": 2.65,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 21,
+			"what": "east polychrome painted white-stone entrance arch pier for Entrance to the Last Homely Home (8037)"
+		},
+		"rivendell_entrance_archway_span": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/entrance-archway-span.glb",
+			"width": 6.8,
+			"depth": 1.055,
+			"height": 1.5104,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 22,
+			"what": "overhead polychrome painted entrance arch span with gleaming silver star plaque for Entrance to the Last Homely Home (8037)"
+		},
+		"rivendell_overgrown_banister": {
+			"stand_in": "fence",
+			"path": "res://assets/house_parts/rivendell_landmarks/overgrown-banister.glb",
+			"width": 5.44,
+			"depth": 0.75,
+			"height": 1.38,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 23,
+			"what": "carved white stone banister veiled with blooming vines and fronted by two light-clay flowerboxes for An Overgrown Archway (105220) and The High Garden (105221)"
+		},
+		"rivendell_marble_harp": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/marble-harp.glb",
+			"width": 1.0,
+			"depth": 0.34,
+			"height": 2.6,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 24,
+			"what": "tall white marble ceremonial harp with silver strings and two flanking clay herb boxes for A High, White Bridge (105228)"
+		},
+		"rivendell_bridge_hedge": {
+			"stand_in": "bush",
+			"path": "res://assets/house_parts/rivendell_landmarks/bridge-hedge.glb",
+			"width": 3.8,
+			"depth": 0.836,
+			"height": 1.24,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 25,
+			"what": "dense flowering green hedge run on a low white stone curb for The Curving Bridge (105229)"
+		},
+		"rivendell_vineyard_railing": {
+			"stand_in": "fence",
+			"path": "res://assets/house_parts/rivendell_landmarks/vineyard-railing.glb",
+			"width": 0.3,
+			"depth": 6.4,
+			"height": 2.0349,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 26,
+			"what": "sloped carved-timber and pale-stone safety railing matching the 14.89% vineyard hillside grade for Steep Path through the Vineyards (101335)"
+		},
+		"rivendell_colonnade_pillar": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/colonnade-pillar.glb",
+			"width": 0.68,
+			"depth": 0.68,
+			"height": 4.6,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 27,
+			"what": "slender pale carved Rivendell stone colonnade pillar supporting the overhanging courtyard gallery for The Courtyard (114373)"
+		},
+		"tharbad_gloomy_window_lower": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/gloomy-window-lower.glb",
+			"width": 1.6258,
+			"depth": 1.4731,
+			"height": 2.15,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 1,
+			"what": "weathered stone lower gloomy window with recessed dark glass and canted dark-oak shutters for The Old Tower Street (11542)"
+		},
+		"tharbad_gloomy_window_upper": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/gloomy-window-upper.glb",
+			"width": 1.5658,
+			"depth": 0.6731,
+			"height": 2.25,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 2,
+			"what": "weathered stone upper gloomy window seated on the FEAT.692 walked-roof body wall above The Old Tower Street (11542)"
+		},
+		"tharbad_alley_west_gate": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/alley-west-gate.glb",
+			"width": 4.7,
+			"depth": 1.83,
+			"height": 3.75,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 3,
+			"what": "shut square-headed stone-framed double oak and forged-iron gate tied into Block A house wall for The Sharp Knife Alley (11502)"
+		},
+		"tharbad_merchant_vessel": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/tharbad/merchant-vessel.glb",
+			"width": 2.4695,
+			"depth": 6.4163,
+			"height": 4.6871,
+			"centre": false,
+			"kit": "tharbad-merchant-vessel-1226",
+			"item": 1,
+			"what": "A shallow-draft clinker-built cargo vessel with furled square sail, cargo, cleats and ropes for the Greyflood quays"
+		},
+		"tharbad_chief_arch_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/tharbad_details/chief-arch-pier-west.glb",
+			"width": 1.22,
+			"depth": 1.14,
+			"height": 3.65,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 4,
+			"what": "carved pale marble west arch pier with fluted column and embedded metal sword for Master Road (11509)"
+		},
+		"tharbad_chief_arch_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/tharbad_details/chief-arch-pier-east.glb",
+			"width": 1.22,
+			"depth": 1.14,
+			"height": 3.65,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 5,
+			"what": "carved pale marble east arch pier with fluted column and embedded metal sword for Master Road (11509)"
+		},
+		"tharbad_chief_arch_crown": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/tharbad_details/chief-arch-crown.glb",
+			"width": 5.5,
+			"depth": 1.18,
+			"height": 2.03,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 6,
+			"what": "dominating white marble arch crown with carved voussoirs and crossed embedded swords for Master Road (11509)"
+		},
+		"tharbad_chief_bronze_sign": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/chief-bronze-sign.glb",
+			"width": 1.28,
+			"depth": 0.29,
+			"height": 0.52,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 7,
+			"what": "patinated riveted bronze warning plaque mounted beneath the arch crown for Master Road (11509)"
+		},
+		"tharbad_wall_iron_ring": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/wall-iron-ring.glb",
+			"width": 0.4813,
+			"depth": 0.7965,
+			"height": 0.78,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 8,
+			"what": "forged rusted-iron wall ring on bolted plate for Under the Tower (11492)"
+		},
+		"tharbad_worm_eaten_planks": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tharbad_details/worm-eaten-planks.glb",
+			"width": 2.6769,
+			"depth": 1.02,
+			"height": 0.42,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 9,
+			"what": "worm-eaten damp planks resting in mud against the south wall of Under the Tower (11492)"
+		},
+		"tharbad_mud_tracks": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/tharbad_details/mud-tracks.glb",
+			"width": 1.17,
+			"depth": 3.0208,
+			"height": 0.09,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 10,
+			"what": "low staggered wet-mud track impressions leading north on the floor of Under the Tower (11492)"
+		},
+		"tharbad_wall_marks": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/wall-marks.glb",
+			"width": 2.8,
+			"depth": 0.235,
+			"height": 1.55,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 11,
+			"what": "chalked and incised tally marks on the western city wall of West Alley (11547)"
+		},
+		"tharbad_red_wall_marks": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/red-wall-marks.glb",
+			"width": 2.6,
+			"depth": 0.245,
+			"height": 1.5,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 12,
+			"what": "dark dried-crimson red marks and drip streaks on the east wall of Shadows' Street (11518)"
+		},
+		"tharbad_wall_letters": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/tharbad_details/wall-letters.glb",
+			"width": 2.4,
+			"depth": 1.31,
+			"height": 1.15,
+			"centre": false,
+			"kit": "tharbad-details-1226",
+			"item": 13,
+			"what": "scrawled chalk and charcoal corner letters on the north street wall of Main Street (11521)"
+		},
+		"bree_westhill_arch_pier_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/westhill-arch-pier-west.glb",
+			"width": 0.9474,
+			"depth": 1.1,
+			"height": 3.6,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 1,
+			"what": "weathered oak and fieldstone west pier of the Westhill wooden archway (117667)"
+		},
+		"bree_westhill_arch_pier_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/westhill-arch-pier-east.glb",
+			"width": 0.9474,
+			"depth": 1.1,
+			"height": 3.6,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 2,
+			"what": "weathered oak and fieldstone east pier of the Westhill wooden archway (117667)"
+		},
+		"bree_westhill_arch_beam": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/bree_details/westhill-arch-beam.glb",
+			"width": 6.76,
+			"depth": 1.44,
+			"height": 1.8,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 3,
+			"what": "curved oak arch truss and shingled gable cap beam spanning the Westhill entrance archway (117667)"
+		},
+		"bree_stone_passage_east": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_details/stone-passage-east.glb",
+			"width": 4.5,
+			"depth": 1.12,
+			"height": 3.45,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 4,
+			"what": "massive coursed stone east wall and quoined cheek pier at Stone Passage (117618)"
+		},
+		"bree_stone_passage_west": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_details/stone-passage-west.glb",
+			"width": 4.5,
+			"depth": 1.12,
+			"height": 2.25,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 5,
+			"what": "stepped stone west wall tapering down to a low three-foot fence toward Bree-hill at Stone Passage (117618)"
+		},
+		"bree_pond_pier": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_details/pond-pier.glb",
+			"width": 5.3185,
+			"depth": 1.5716,
+			"height": 1.08,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 6,
+			"what": "shoddy weathered wooden pier jutting west from the east bank into Small Pond (117730)"
+		},
+		"bree_wild_horse_statue": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/wild-horse-statue.glb",
+			"width": 0.72,
+			"depth": 1.1525,
+			"height": 2.65,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 7,
+			"what": "carved wooden wild horse statue on a dark oak plinth for Hummock Lane (117707)"
+		},
+		"bree_lane_plank_border": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_details/lane-plank-border.glb",
+			"width": 0.494,
+			"depth": 5.0,
+			"height": 0.135,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 8,
+			"what": "walkable lengthwise wooden plank border strip lining Hummock Lane (117707)"
+		},
+		"bree_road_oak_tree": {
+			"stand_in": "broadleaf",
+			"path": "res://assets/house_parts/bree_details/road-oak-tree.glb",
+			"width": 2.3661,
+			"depth": 2.2124,
+			"height": 6.2,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 9,
+			"what": "compact gnarled broad-canopy oak tree flanking the crossroads statue on Oak Hill Road (117711)"
+		},
+		"bree_walking_stick_statue": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/walking-stick-statue.glb",
+			"width": 0.78,
+			"depth": 0.78,
+			"height": 1.6923,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 10,
+			"what": "short weathered grey stone statue of a bearded man resting on a walking stick for Oak Hill Road (117711)"
+		},
+		"bree_hitching_post": {
+			"stand_in": "fence",
+			"path": "res://assets/house_parts/bree_details/hitching-post.glb",
+			"width": 4.02,
+			"depth": 1.6928,
+			"height": 1.22,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 11,
+			"what": "wide three-post oak hitching rail with dug post-holes, rope tethers, and hoofprints for Western Square (117728)"
+		},
+		"bree_training_wooden_horse": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_details/training-wooden-horse.glb",
+			"width": 0.7832,
+			"depth": 1.6409,
+			"height": 1.1854,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 12,
+			"what": "child-sized wooden riding horse with leather saddle, rope mane, reins, and mounting block for Woodsman's Roofed Yard (117703)"
+		},
+		"bree_climbing_wall": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_details/climbing-wall.glb",
+			"width": 3.8,
+			"depth": 1.22,
+			"height": 3.45,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 13,
+			"what": "buttressed timber climbing wall studded with eighteen forged-iron spikes for Woodsman's Roofed Yard (117703)"
+		},
+		"bree_animal_track_plaques": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_details/animal-track-plaques.glb",
+			"width": 4.4,
+			"depth": 0.64,
+			"height": 1.75,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 14,
+			"what": "three large framed wooden plaques displaying bear, wolf, and deer tracks on rails for Woodsman's Roofed Yard (117703)"
+		},
+		"bree_water_saw_frame": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_details/water-saw-frame.glb",
+			"width": 5.42,
+			"depth": 2.84,
+			"height": 3.55,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 15,
+			"what": "waterwheel-driven reciprocating timber saw frame, stone millrace, toothed blade, log bed, and sawdust heap for Long Dusty Sawmill (117706)"
+		},
+		"bree_sawmill_log_bay": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_details/sawmill-log-bay.glb",
+			"width": 10.8,
+			"depth": 0.84,
+			"height": 4.02,
+			"centre": false,
+			"kit": "bree-details-1226",
+			"item": 16,
+			"what": "five-post row of solid barked log roof columns on stone padstones with knee braces and roof plate for Long Dusty Sawmill (117706)"
+		},
+		"fornost_library_portico_steps": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/library-portico-steps.glb",
+			"width": 4.2,
+			"depth": 1.4,
+			"height": 0.2,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 1,
+			"what": "wide two-riser dressed-stone entry steps outside the Great Library on Guild Street (3895)"
+		},
+		"fornost_library_portico_column": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/fornost_landmarks/library-portico-column.glb",
+			"width": 0.84,
+			"depth": 0.84,
+			"height": 4.15,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 2,
+			"what": "massive Dunedain stone portico column flanking the Great Library entrance on Guild Street (3895)"
+		},
+		"fornost_arnor_square_pedestal": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-square-pedestal.glb",
+			"width": 2.4,
+			"depth": 1.5,
+			"height": 1.65,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 4,
+			"what": "massive rectangular pale stone pedestal bearing a bronze plaque in Arnor Square (3894)"
+		},
+		"fornost_ulmo_floor_mosaic": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/ulmo-floor-mosaic.glb",
+			"width": 3.8,
+			"depth": 3.8,
+			"height": 0.05,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 5,
+			"what": "flat inlaid stone floor mosaic of Ulmo with waves and golden trident in Entrance to the Thermal Baths (3914)"
+		},
+		"fornost_oil_winch": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/oil-winch.glb",
+			"width": 2.3,
+			"depth": 1.2,
+			"height": 2.05,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 6,
+			"what": "timber trunnion winch rig holding a tilting iron oil cauldron in Above the Gate of Fornost (17857)"
+		},
+		"fornost_murder_grate": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/murder-grate.glb",
+			"width": 2.4,
+			"depth": 1.0,
+			"height": 0.036,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 7,
+			"what": "flat recessed iron murder-hole grate strip in the floor of Above the Gate of Fornost (17857)"
+		},
+		"fornost_sanctuary_chandelier": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/fornost_landmarks/sanctuary-chandelier.glb",
+			"width": 1.53,
+			"depth": 1.53,
+			"height": 1.6,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 8,
+			"what": "sparkling tiered crystal and gilded-ring chandelier with scented candles for A Dimly-lit Sanctuary (17859)"
+		},
+		"fornost_arnor_crest_eketta": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-eketta.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.048,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 9,
+			"what": "inlaid coloured-stone coat-of-arms of House Eketta in the white pavement of Arnor Lane (104201)"
+		},
+		"fornost_arnor_crest_noirins": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-noirins.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.048,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 10,
+			"what": "inlaid coloured-stone coat-of-arms of House Noirins in the pavement of Arnor Lane (104206)"
+		},
+		"fornost_arnor_crest_tarma": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-tarma.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.048,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 11,
+			"what": "inlaid coloured-stone coat-of-arms of House Tarma in the pavement of The End of Arnor Lane (104207)"
+		},
+		"fornost_arnor_crest_orros": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-orros.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.048,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 12,
+			"what": "inlaid coloured-stone coat-of-arms of House Orros in the white pavement of Arnor Lane (104228)"
+		},
+		"fornost_arnor_crest_hyarrs": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-hyarrs.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.048,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 13,
+			"what": "inlaid coloured-stone coat-of-arms of House Hyarrs in the white pavement of A Bend in Arnor Lane (108501)"
+		},
+		"fornost_arnor_crest_emeries": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-emeries.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.048,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 14,
+			"what": "inlaid coloured-stone coat-of-arms of House Emeries in the roadway of Arnor Lane (108502)"
+		},
+		"fornost_arnor_crest_foros": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/arnor-crest-foros.glb",
+			"width": 2.6,
+			"depth": 2.6,
+			"height": 0.048,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 15,
+			"what": "shattered inlaid coloured-stone coat-of-arms of House Foros in front of the broken theatre on Arnor Lane (108503)"
+		},
+		"fornost_arcade_materials_stack": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/arcade-materials-stack.glb",
+			"width": 1.6,
+			"depth": 1.07,
+			"height": 1.15,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 16,
+			"what": "stacked pale dressed stone blocks, timber beams, and mortar cask for Arcade of Shops (102579)"
+		},
+		"fornost_palace_marble_scaffold": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_landmarks/palace-marble-scaffold.glb",
+			"width": 1.5,
+			"depth": 1.04,
+			"height": 2.45,
+			"centre": false,
+			"kit": "fornost-landmarks-1226",
+			"item": 17,
+			"what": "unfinished white marble ashlar blocks and timber builders scaffold for Marble Palace (102588)"
+		},
+		"havens_observatory_planter_tree": {
+			"stand_in": "broadleaf",
+			"path": "res://assets/house_parts/havens_landmarks/observatory-planter-tree.glb",
+			"width": 2.2,
+			"depth": 2.2,
+			"height": 3.22,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 1,
+			"what": "low octagonal marble curb surrounding an earthen bed and sturdy young leafy tree in A Cluttered Observatory (1704)"
+		},
+		"havens_observatory_telescope": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/havens_landmarks/observatory-telescope.glb",
+			"width": 1.1246,
+			"depth": 2.0324,
+			"height": 2.6379,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 2,
+			"what": "large brass tubular sky-watching telescope on a wooden tripod pointed skyward in A Cluttered Observatory (1704)"
+		},
+		"havens_observatory_lab_drape": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/havens_landmarks/observatory-lab-drape.glb",
+			"width": 3.32,
+			"depth": 0.83,
+			"height": 2.36,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 3,
+			"what": "draped alchemical laboratory bench with glass flasks and stacked timber wine rack for A Cluttered Observatory (1704)"
+		},
+		"forlond_white_ship_mainmast": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/white-ship-mainmast.glb",
+			"width": 2.68,
+			"depth": 8.36,
+			"height": 9.8,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 1,
+			"what": "white-timber mainmast, silvery shrouds, braced main yard, furled white mainsail, and masthead crystal lamp on the White Ship midships (1708)"
+		},
+		"forlond_white_ship_mizzen": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/white-ship-mizzen.glb",
+			"width": 2.2,
+			"depth": 4.6728,
+			"height": 7.6,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 2,
+			"what": "white-timber mizzenmast with raked lateen yard, furled loose-footed sail, and silvery stays on the White Ship aftdeck (1840)"
+		},
+		"forlond_white_ship_helm": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/forlond_details/white-ship-helm.glb",
+			"width": 4.13,
+			"depth": 1.345,
+			"height": 1.65,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 3,
+			"what": "carved elven helm wheel, rudder housing, stern taffrail, and aft lantern posts on the White Ship aftdeck (1840)"
+		},
+		"forlond_white_ship_foremast": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/white-ship-foremast.glb",
+			"width": 2.52,
+			"depth": 6.24,
+			"height": 8.4,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 4,
+			"what": "white-timber foremast with twin furled foresails, silvery stays, anchor bitt, and coiled adamantine chain on the White Ship foredeck (1841)"
+		},
+		"forlond_white_ship_prow": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/white-ship-prow.glb",
+			"width": 4.6092,
+			"depth": 4.4152,
+			"height": 4.6036,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 5,
+			"what": "snow-white curving swan-neck prow with burnished gold beak, golden-sapphire eyes, and breast-rope bollards on the White Ship foredeck (1841)"
+		},
+		"forlond_crystal_tree_column": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/crystal-tree-column.glb",
+			"width": 1.3821,
+			"depth": 1.3821,
+			"height": 4.08,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 6,
+			"what": "polished white marble column carved as a rooted tree with spreading bough capital for The Crystal Chamber (17836)"
+		},
+		"forlond_crystal_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_details/crystal-bench.glb",
+			"width": 2.1,
+			"depth": 0.68,
+			"height": 0.58,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 7,
+			"what": "sculpted white marble viewing bench with pale silver-blue padded cushions for The Crystal Chamber (17836)"
+		},
+		"havens_osse_well": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/havens_landmarks/osse-well.glb",
+			"width": 2.96,
+			"depth": 2.96,
+			"height": 3.38,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 4,
+			"what": "large marble Elven wellhead with clear fresh water and slate canopy for Osse's Well (1669)"
+		},
+		"havens_old_statue_plaque": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/havens_landmarks/old-statue-plaque.glb",
+			"width": 2.76,
+			"depth": 2.76,
+			"height": 4.68,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 5,
+			"what": "central Elven marble statue with raised golden plaque mounted on the base for An Old Statue (108329)"
+		},
+		"havens_swordfish_sign": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/havens_landmarks/swordfish-sign.glb",
+			"width": 1.46,
+			"depth": 0.44,
+			"height": 3.54,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 6,
+			"what": "wrought-iron hanging shop sign with a gleaming sword entangled in seaweed for Old Ropemaker's Street (1658)"
+		},
+		"havens_drying_nets": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/havens_landmarks/drying-nets.glb",
+			"width": 4.6,
+			"depth": 1.04,
+			"height": 2.44,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 7,
+			"what": "pale-timber drying frames draped with web-like fishing nets and cork floats for Spider Yard (1665)"
+		},
+		"havens_ship_ribcage": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/havens_landmarks/ship-ribcage.glb",
+			"width": 9.3629,
+			"depth": 3.1303,
+			"height": 2.5932,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 8,
+			"what": "half-built Elven ship ribcage hull resting on timber cradles for Shipyard (1667) and Forlond shipyards"
+		},
+		"havens_fishing_boat_masts": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/havens_landmarks/fishing-boat-masts.glb",
+			"width": 10.32,
+			"depth": 2.16,
+			"height": 7.1,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 9,
+			"what": "four-masted rigging with billowing cream sails, shrouds, and drying fishing nets for Aboard a Large Fishing Boat (1725)"
+		},
+		"havens_sailmaker_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/havens_landmarks/sailmaker-bench.glb",
+			"width": 5.15,
+			"depth": 1.68,
+			"height": 2.12,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 10,
+			"what": "sail-cutting worktable spread with snow-white sailcloth and stacked canvas bolts for Sailmaker's Workshop (1656)"
+		},
+		"havens_swordfish_trophies": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/havens_landmarks/swordfish-trophies.glb",
+			"width": 3.84,
+			"depth": 0.47,
+			"height": 2.68,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 11,
+			"what": "wall trophy board with mounted swordfish, wrought-iron anchor, draped nets, and duck-calling instruments for The Spicy Swordfish House (1701)"
+		},
+		"havens_hunters_guild_post": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/havens_landmarks/hunters-guild-post.glb",
+			"width": 0.5,
+			"depth": 0.5,
+			"height": 4.12,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 12,
+			"what": "wooden roof-support column for Hunter's Guild (1689)"
+		},
+		"havens_hunters_guild_ceiling": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/havens_landmarks/hunters-guild-ceiling.glb",
+			"width": 9.6,
+			"depth": 9.52,
+			"height": 1.8,
+			"centre": false,
+			"kit": "havens-landmarks-1226",
+			"item": 13,
+			"what": "overhead criss-crossing angled ceiling beams and round skylights for Hunter's Guild (1689)"
+		},
+		"forlond_osse_uinen_sculpture": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/osse-uinen-sculpture.glb",
+			"width": 1.44,
+			"depth": 1.24,
+			"height": 2.65,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 8,
+			"what": "marble and sea-tinted twin sculpture of Osse with bronze trident and Uinen with calm ripple veil for Osse's Temple (1773)"
+		},
+		"forlond_sea_wave_fresco": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/forlond_details/sea-wave-fresco.glb",
+			"width": 3.6,
+			"depth": 0.504,
+			"height": 2.2,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 9,
+			"what": "framed marble sea-wave fresco panel with deep blue storm swells behind calm aqua ripples for Osse's Temple (1773)"
+		},
+		"forlond_glass_map_case": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_details/glass-map-case.glb",
+			"width": 2.1,
+			"depth": 1.18,
+			"height": 1.08,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 10,
+			"what": "pale-timber and bronze-framed glass display table protecting Beleriand and Grey Havens maps for Map Room (1749)"
+		},
+		"forlond_fishnet_ceiling_swag": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/forlond_details/fishnet-ceiling-swag.glb",
+			"width": 3.2,
+			"depth": 1.72,
+			"height": 1.35,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 11,
+			"what": "overhead catenary hemp fishing net with cork floats, stuffed fish, and iron torch slings for The Fishnet Inn (119497)"
+		},
+		"forlond_meeting_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_details/meeting-bench.glb",
+			"width": 2.24,
+			"depth": 0.66,
+			"height": 0.54,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 12,
+			"what": "symmetric stone-pedestal and pale-timber outdoor council bench for Outdoor Meeting Grounds (1757)"
+		},
+		"forlond_ship_repair_hull": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/forlond_details/ship-repair-hull.glb",
+			"width": 2.67,
+			"depth": 4.6177,
+			"height": 3.6049,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 13,
+			"what": "cradled white-timber ship hull with patched flank breach, snapped mast stub, and repair scaffold for Shipyard (1728)"
+		},
+		"forlond_ship_ribcage_hull": {
+			"stand_in": "ship",
+			"path": "res://assets/house_parts/forlond_details/ship-ribcage-hull.glb",
+			"width": 5.2193,
+			"depth": 2.5381,
+			"height": 3.1131,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 14,
+			"what": "half-built elven ship keel, swan stem, seven pairs of ribs, partial planking, and painter's bench for Shipyard (1729)"
+		},
+		"forlond_hanging_sails_rack": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/forlond_details/hanging-sails-rack.glb",
+			"width": 3.4,
+			"depth": 1.44,
+			"height": 3.15,
+			"centre": false,
+			"kit": "forlond-details-1226",
+			"item": 15,
+			"what": "braced A-frame display rack with three hanging canvas sails, coiled hemp rope, and leaning fishing poles for Fishermen's Supply Shop (1730)"
+		},
+		"fornost_jesters_stage": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/jesters-stage.glb",
+			"width": 3.4,
+			"depth": 2.9,
+			"height": 3.16,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 1,
+			"what": "low timber street-performer stage with canopy posts and drum for Jester's Corner (3874)"
+		},
+		"fornost_jesters_canopy": {
+			"stand_in": "tent",
+			"path": "res://assets/house_parts/fornost_round2/jesters-canopy.glb",
+			"width": 5.0,
+			"depth": 4.4,
+			"height": 1.02,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 2,
+			"what": "high overhead red-and-gold striped street canopy sheltering Jester's Corner (3874)"
+		},
+		"fornost_old_gateway_pier": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/fornost_round2/old-gateway-pier.glb",
+			"width": 1.28,
+			"depth": 1.28,
+			"height": 3.6,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 3,
+			"what": "crumbling moss-grown Arnorian dressed-stone gateway pier for At an Old Gateway (3877)"
+		},
+		"fornost_old_gateway_lintel": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/fornost_round2/old-gateway-lintel.glb",
+			"width": 1.28,
+			"depth": 8.44,
+			"height": 1.22,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 4,
+			"what": "high overhead crumbling stone gateway arch lintel spanning At an Old Gateway (3877)"
+		},
+		"fornost_crown_inn_sign": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/fornost_round2/crown-inn-sign.glb",
+			"width": 1.94,
+			"depth": 0.52,
+			"height": 3.62,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 5,
+			"what": "tall wrought-iron signpost with big red board and golden crown emblem on both faces for Market Square (119803)"
+		},
+		"fornost_fighting_pit": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/fighting-pit.glb",
+			"width": 4.4986,
+			"depth": 4.52,
+			"height": 0.84,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 6,
+			"what": "low octagonal timber-rail and packed-sand fighting pit for Cockfighting Grounds (3930)"
+		},
+		"rivendell_mirror_arcade": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/rivendell_residual_c/mirror-arcade.glb",
+			"width": 1.36,
+			"depth": 0.28,
+			"height": 3.5,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 1,
+			"what": "marble and gilded-bronze arched mirror arcade panel sized to alternate 17/17 with arched windows in Hall of Mirrors (105082)"
+		},
+		"rivendell_victory_painting": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/rivendell_residual_c/victory-painting.glb",
+			"width": 1.76,
+			"depth": 0.232,
+			"height": 2.25,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 2,
+			"what": "gilded-bronze framed elven victory painting with layered peaks, sun rays, and silver standards for Hall of Mirrors (105082)"
+		},
+		"rivendell_grand_chandelier": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/rivendell_residual_c/grand-chandelier.glb",
+			"width": 2.244,
+			"depth": 2.244,
+			"height": 1.4,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 3,
+			"what": "two-tier gilded-bronze and crystal candle chandelier hanging overhead in Hall of Mirrors (105082)"
+		},
+		"rivendell_blue_oak_arc": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/blue-oak-arc.glb", "width": 1.4604, "depth": 0.2683, "height": 4.15, "centre": false, "wall_fade": true, "kit": "blue-oak-1226", "item": 1, "what": "Windowless circular polished oak lining of the Blue Room (104157), either radial board bay or west door return"},
+		"rivendell_blue_oak_return_north": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/blue-oak-return-north.glb", "width": 0.4134, "depth": 0.7894, "height": 4.15, "centre": false, "wall_fade": true, "kit": "blue-oak-1226", "item": 2, "what": "Windowless circular polished oak lining of the Blue Room (104157), either radial board bay or west door return"},
+		"rivendell_blue_oak_return_south": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/blue-oak-return-south.glb", "width": 0.4134, "depth": 0.7894, "height": 4.15, "centre": false, "wall_fade": true, "kit": "blue-oak-1226", "item": 3, "what": "Windowless circular polished oak lining of the Blue Room (104157), either radial board bay or west door return"},
+		"rivendell_blue_room_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/blue-room-table.glb",
+			"width": 2.04,
+			"depth": 2.04,
+			"height": 1.16,
+			"centre": false,
+			"keep_emission": true,
+			"kit": "rivendell-residual-c-1226",
+			"item": 4,
+			"what": "round polished-oak pedestal table topped with a glowing blue stone bowl for A Blue Room (104157)"
+		},
+		"rivendell_blue_room_chair": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/blue-room-chair.glb",
+			"width": 0.72,
+			"depth": 0.72,
+			"height": 1.06,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 5,
+			"what": "curved slatted polished-oak chair with sky-blue linen cushion for A Blue Room (104157)"
+		},
+		"rivendell_parchment_flatfile": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/parchment-flatfile.glb",
+			"width": 3.2,
+			"depth": 0.78,
+			"height": 1.06,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 6,
+			"what": "white-wood flat-file shelving unit packed with tied rolled parchments and bronze label plates for Deeds, Writs and Maps (114396)"
+		},
+		"rivendell_deeds_map_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/deeds-map-table.glb",
+			"width": 3.2,
+			"depth": 1.56,
+			"height": 0.9296,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 7,
+			"what": "large pale-timber office table spread with layered maps, rolled deeds, brass weights, and inkwell for Deeds, Writs and Maps (114396)"
+		},
+		"rivendell_green_highback_chair": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/green-highback-chair.glb",
+			"width": 0.68,
+			"depth": 0.7,
+			"height": 1.24,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 8,
+			"what": "pale-wood high-back office chair with deep green cloth seat and back cushions for Deeds, Writs and Maps (114396)"
+		},
+		"bree_archery_targets_row": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/archery-targets-row.glb",
+			"width": 0.64,
+			"depth": 10.5,
+			"height": 1.7645,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 1,
+			"what": "six packed-straw archery targets with concentric red painted bullseyes along the east wall of Archery Range (117616)"
+		},
+		"bree_archery_distance_logs": {
+			"stand_in": "log",
+			"path": "res://assets/house_parts/bree_landmarks/archery-distance-logs.glb",
+			"width": 5.08,
+			"depth": 8.2,
+			"height": 0.11,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 2,
+			"what": "three immersed white-painted timber distance marker logs for Archery Range (117616)"
+		},
+		"bree_highbluff_dais": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/highbluff-dais.glb",
+			"width": 4.84,
+			"depth": 4.84,
+			"height": 2.08,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 3,
+			"what": "wide central rudimentary stone dais of slightly varying stone blocks for Highbluff Plaza (117639)"
+		},
+		"bree_scrap_metal_mound": {
+			"stand_in": "mound",
+			"path": "res://assets/house_parts/bree_landmarks/scrap-metal-mound.glb",
+			"width": 2.5108,
+			"depth": 2.64,
+			"height": 0.9714,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 4,
+			"what": "packed-earth sorting mound stacked with fresh iron ingots, blades, and armour remnants for Metalworker's Square (117651)"
+		},
+		"bree_dual_height_tables": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/dual-height-tables.glb",
+			"width": 3.38,
+			"depth": 1.72,
+			"height": 0.865,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 5,
+			"what": "paired big-folk and little-folk dual-height oaken dining tables with stools for The Riding Maiden's Inn (117720)"
+		},
+		"bree_taphouse_bar": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/taphouse-bar.glb",
+			"width": 2.1312,
+			"depth": 6.76,
+			"height": 1.08,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 6,
+			"what": "long varnished north-south bar with four barstools and stacked tapped steel-hooped oak barrels for The Taphouse (117718)"
+		},
+		"bree_taphouse_round_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/taphouse-round-table.glb",
+			"width": 1.5217,
+			"depth": 1.691,
+			"height": 0.8,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 7,
+			"what": "small round dark-oak tavern table with three stools for The Taphouse (117718)"
+		},
+		"bree_long_anvil": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/long-anvil.glb",
+			"width": 2.1007,
+			"depth": 0.64,
+			"height": 1.02,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 8,
+			"what": "oversized oiled-iron weapon-smithing anvil on twin timber blocks for Weapon Shop (117652)"
+		},
+		"bree_twin_furnaces": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/twin-furnaces.glb",
+			"width": 4.4,
+			"depth": 1.66,
+			"height": 2.48,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 9,
+			"what": "twin blazing stone coal-furnaces with tapered chimney hoods for Weapon Shop (117652)"
+		},
+		"bree_fletcher_shaft_rack": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/fletcher-shaft-rack.glb",
+			"width": 4.7,
+			"depth": 1.3,
+			"height": 3.0813,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 10,
+			"what": "tall upright arrow-shaft rack with open steel-arrowhead boxes for Fletcher's Workshop (117654)"
+		},
+		"bree_guard_maps_board": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/guard-maps-board.glb",
+			"width": 3.44,
+			"depth": 1.12,
+			"height": 2.44,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 11,
+			"what": "framed south-wall Bree and Breeland map board with guard clerk desk for Tower Administrative Office (117645)"
+		},
+		"bree_ferny_grimy_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/ferny-grimy-table.glb",
+			"width": 2.28,
+			"depth": 1.08,
+			"height": 0.96,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 12,
+			"what": "grimy weathered timber table with overturned stool for Bill Ferny's House (117649)"
+		},
+		"bree_white_timber_wall_cross": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/white-timber-wall-cross.glb",
+			"width": 6.8,
+			"depth": 0.2,
+			"height": 3.9,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 13,
+			"what": "white-painted timber double-cross wall frame bay for White Timber House (117705)"
+		},
+		"bree_white_timber_ceiling": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/bree_landmarks/white-timber-ceiling.glb",
+			"width": 18.56,
+			"depth": 6.64,
+			"height": 0.355,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 14,
+			"what": "overhead white-painted timber triangular ceiling truss for White Timber House (117705)"
+		},
+		"bree_balcony_hanging_pot": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/bree_landmarks/balcony-hanging-pot.glb",
+			"width": 0.57,
+			"depth": 0.55,
+			"height": 1.18,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 15,
+			"what": "ceiling-hung terracotta potted plant with iron chains for Shielded Balcony (117695)"
+		},
+		"bree_market_fence_sign": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/bree_landmarks/market-fence-sign.glb",
+			"width": 2.08,
+			"depth": 0.26,
+			"height": 2.35,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 16,
+			"what": "double-sided timber market signboard and pet advisory plaque for Animal Market eastern fence (117614)"
+		},
+		"bree_pickpocket_mannequins": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/bree_landmarks/pickpocket-mannequins.glb",
+			"width": 2.96,
+			"depth": 0.68,
+			"height": 1.62,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 17,
+			"what": "pair of wooden citizen training mannequins with hanging purses for Freebooters' Training Loft (117688)"
+		},
+		"bree_guard_fortification": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/bree_landmarks/guard-fortification.glb",
+			"width": 4.56,
+			"depth": 0.96,
+			"height": 1.956,
+			"centre": false,
+			"kit": "bree-landmarks-1226",
+			"item": 18,
+			"what": "riveted iron wall plates and stacked dirt sacks for Base of the Guard Tower (117644)"
+		},
+		"rivendell_ranger_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/ranger-bed.glb",
+			"width": 1.18,
+			"depth": 2.16,
+			"height": 0.88,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 9,
+			"what": "tidy oak ranger bed with wool mattress, forest-green blanket, and headboard at +Z to compensate for rules.json yaw 3.1416 in Ranger's Quarters (8040)"
+		},
+		"rivendell_ranger_foot_chest": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_residual_c/ranger-foot-chest.glb",
+			"width": 0.94,
+			"depth": 0.54,
+			"height": 0.54,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 10,
+			"what": "simple iron-banded dark-oak foot chest with bare lid for Ranger's Quarters (8040)"
+		},
+		"fornost_valar_temple_statue": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/fornost_round2/valar-temple-statue.glb",
+			"width": 1.12,
+			"depth": 1.12,
+			"height": 2.85,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 7,
+			"what": "carved white-marble Valar and Maiar alcove statue on stepped circular pedestal for The Circular Temple (3892)"
+		},
+		"fornost_council_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/council-table.glb",
+			"width": 4.2,
+			"depth": 2.76,
+			"height": 1.12,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 8,
+			"what": "carved oak Arnorian magistrate council table with six high-backed chairs and scrolls for City Council's Meeting Room (3884)"
+		},
+		"fornost_post_counter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/post-counter.glb",
+			"width": 3.92,
+			"depth": 2.08,
+			"height": 2.18,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 9,
+			"what": "oak postal counter with pigeonhole letter-sorting rack and public writing desk for Post Office (3883)"
+		},
+		"fornost_thermal_pool_rim": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/thermal-pool-rim.glb",
+			"width": 6.56,
+			"depth": 6.56,
+			"height": 0.22,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 10,
+			"what": "shallow octagonal dressed-stone thermal bath basin with warm pale-yellowish sulphur spring water for In the Pool (3915)"
+		},
+		"fornost_briefing_lectern": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/briefing-lectern.glb",
+			"width": 2.52,
+			"depth": 0.68,
+			"height": 1.27,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 13,
+			"what": "spartan oak military briefing lectern and bench for Soldier Quarters Entrance Hall (116181)"
+		},
+		"fornost_writing_desk": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/writing-desk.glb",
+			"width": 1.68,
+			"depth": 1.02,
+			"height": 1.0457,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 14,
+			"what": "sloped scholar writing-table with parchment, inkwell and bench for The Writing Room (3916)"
+		},
+		"fornost_alchemist_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/alchemist-bench.glb",
+			"width": 2.36,
+			"depth": 1.16,
+			"height": 1.414,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 15,
+			"what": "central oak alchemist workbench crowded with colourful flasks, vials and bronze alembic for The Alchemist's Workroom (95679)"
+		},
+		"fornost_library_bookcase": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/library-bookcase.glb",
+			"width": 2.64,
+			"depth": 0.56,
+			"height": 2.62,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 16,
+			"what": "tall five-tier oak library bookcase packed with tomes and scrolls for Among the Bookshelves (17890)"
+		},
+		"fornost_wall_bronze_plaque": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/fornost_round2/wall-bronze-plaque.glb",
+			"width": 0.38,
+			"depth": 1.28,
+			"height": 1.82,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 11,
+			"what": "stone-backed bronze wall plaque mounted along the gate passage for Under the Wall, between the Gates (3855)"
+		},
+		"fornost_overhead_machicolations": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/fornost_round2/overhead-machicolations.glb",
+			"width": 4.58,
+			"depth": 4.54,
+			"height": 0.36,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 12,
+			"what": "high overhead stone machicolation corbel frame and iron murder-hole grate for Under the Wall, between the Gates (3855)"
+		},
+		"rivendell_arcade_window": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/rivendell_residual_c/arcade-window.glb",
+			"width": 1.36,
+			"depth": 0.28,
+			"height": 3.5,
+			"centre": false,
+			"kit": "rivendell-residual-c-1226",
+			"item": 11,
+			"what": "tall arched leaded-glass daylight window panel with gilded mullions alternating 17/17 with mirror arcades in Hall of Mirrors (105082)"
+		},
+		"rivendell_silk_pavilion_drape": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/silk-pavilion-drape.glb",
+			"width": 5.6,
+			"depth": 0.28,
+			"height": 3.0,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 1,
+			"what": "ash-poled pavilion frame with pleated pale ivory-silver silk drapery and clay-daubed withe fascia for A Temporary Shelter (18155)"
+		},
+		"rivendell_refugee_pallet": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/refugee-pallet.glb",
+			"width": 1.1,
+			"depth": 2.1,
+			"height": 0.42,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 2,
+			"what": "low lashed withe pallet with rush mattress, linen bolster and strapped wool blanket for A Temporary Shelter (18155)"
+		},
+		"rivendell_refugee_bundles": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/refugee-bundles.glb",
+			"width": 1.9,
+			"depth": 1.34,
+			"height": 1.18,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 3,
+			"what": "stacked slatted travel crates with corded linen refugee bundles and rolled woven mat for A Temporary Shelter (18155)"
+		},
+		"rivendell_yavanna_tapestry": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-tapestry.glb",
+			"width": 3.9,
+			"depth": 0.68,
+			"height": 3.25,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 4,
+			"what": "gnarled beech-knot arch frame with colourful woven tapestry of Yavanna, golden Sun crown, great tree and falling golden dew for At the Shrine for Yavanna (113486)"
+		},
+		"rivendell_yavanna_offering_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-offering-table.glb",
+			"width": 1.04,
+			"depth": 0.76,
+			"height": 0.828,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 5,
+			"what": "small carved oaken votive table holding woven bowl with golden offering tokens and green sprigs for At the Shrine for Yavanna (113486)"
+		},
+		"rivendell_yavanna_crystal_lamp": {
+			"stand_in": "item",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/yavanna-crystal-lamp.glb",
+			"width": 0.6,
+			"depth": 0.6,
+			"height": 1.95,
+			"centre": false,
+			"keep_emission": true,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 6,
+			"what": "carved beechwood and bronze pedestal lamp cradling a glowing golden-white crystal spire for At the Shrine for Yavanna (113486)"
+		},
+		"rivendell_pet_stand_booth": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-booth.glb",
+			"width": 2.5,
+			"depth": 0.9,
+			"height": 2.5,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 7,
+			"what": "open-fronted elven timber pet stand counter with shelf, side bridle hooks and sage-and-cream scalloped awning for Pet Stand (8043)"
+		},
+		"rivendell_pet_hitching_trough": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-hitching-trough.glb",
+			"width": 2.097,
+			"depth": 0.775,
+			"height": 1.15,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 8,
+			"what": "timber hitching rail with brass rings beside stone water trough and slatted oak hay manger for Pet Stand (8043)"
+		},
+		"rivendell_pet_stand_sign": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/rivendell_shelter_shrine_pet/pet-stand-sign.glb",
+			"width": 1.16,
+			"depth": 0.13,
+			"height": 0.6,
+			"centre": false,
+			"kit": "rivendell-shelter-shrine-pet-1226",
+			"item": 9,
+			"what": "wall-mounted carved oak and cream painted notice board for the west low wall of Pet Stand (8043)"
+		},
+		"forlond_lore_bookcase": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/lore-bookcase.glb",
+			"width": 3.2,
+			"depth": 0.62,
+			"height": 3.1,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 1,
+			"what": "tall pale-wood elven lore bookcase packed with chronicles and scrolls for Grand Library (1748) and Book Lined Study (1765)"
+		},
+		"forlond_reading_desk": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/reading-desk.glb",
+			"width": 2.1,
+			"depth": 1.2,
+			"height": 0.93,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 2,
+			"what": "elven reading table with open chronicle, scrolls and two benches for Grand Library (1748)"
+		},
+		"forlond_lorien_standard": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/forlond_civic/lorien-standard.glb",
+			"width": 2.36,
+			"depth": 0.32,
+			"height": 3.58,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 3,
+			"what": "towering green-and-red standard of Lorien with golden mallorn emblem for A Grand Foyer (1763)"
+		},
+		"forlond_foyer_tree": {
+			"stand_in": "broadleaf",
+			"path": "res://assets/house_parts/forlond_civic/foyer-tree.glb",
+			"width": 1.48,
+			"depth": 1.48,
+			"height": 2.94,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 4,
+			"what": "young indoor silver-barked tree planted in a carved marble planter bed for A Grand Foyer (1763)"
+		},
+		"forlond_study_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/study-table.glb",
+			"width": 3.2,
+			"depth": 2.04,
+			"height": 1.18,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 5,
+			"what": "carved oak study table with two plush chairs, prophetic scrolls at one end and bound fiction at the other for A Book Lined Study (1765)"
+		},
+		"forlond_court_fountain": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/court-fountain.glb",
+			"width": 4.5602,
+			"depth": 4.5602,
+			"height": 2.36,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 6,
+			"what": "large octagonal white-marble tiered fountain with cerulean water basin for Fountain Court (1756)"
+		},
+		"forlond_gem_case": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/gem-case.glb",
+			"width": 2.6,
+			"depth": 0.92,
+			"height": 1.19,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 7,
+			"what": "glass-covered pale-wood and silver gem display counter for Forlond's Fine Jewelry (1722)"
+		},
+		"forlond_potion_shelf": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/potion-shelf.glb",
+			"width": 2.6,
+			"depth": 0.56,
+			"height": 2.45,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 8,
+			"what": "arcane wall shelf stocked with colourful potions and dried herbs for Guild of the Arcane (1736)"
+		},
+		"forlond_arcane_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/arcane-table.glb",
+			"width": 2.4,
+			"depth": 1.1,
+			"height": 1.25,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 9,
+			"what": "mage alchemy table with flasks, spell sheets and small iron heating brazier for Guild of the Arcane (1736)"
+		},
+		"forlond_mail_sorting_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/mail-sorting-table.glb",
+			"width": 2.8,
+			"depth": 1.1,
+			"height": 1.48,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 10,
+			"what": "mail sorting table with pigeonholes, piled letters and counter sign for Forlond Post Office (1751)"
+		},
+		"forlond_garrison_bunk_partition": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/garrison-bunk-partition.glb",
+			"width": 2.8,
+			"depth": 1.36,
+			"height": 1.94,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 11,
+			"what": "partitioned guard cubicle with bunk cot and footlocker for Forlond Garrison (1734)"
+		},
+		"forlond_garrison_dining_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/garrison-dining-table.glb",
+			"width": 4.6,
+			"depth": 1.94,
+			"height": 1.066,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 12,
+			"what": "enormous oak common dining table with benches and tankards for Forlond Garrison (1734)"
+		},
+		"forlond_commander_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/forlond_civic/commander-bed.glb",
+			"width": 2.1,
+			"depth": 2.72,
+			"height": 1.42,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 13,
+			"what": "extra-long carved pale-oak bed for tall garrison commander in Commander's Office (1735)"
+		},
+		"forlond_commander_armory_rack": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/forlond_civic/commander-armory-rack.glb",
+			"width": 2.8,
+			"depth": 0.46,
+			"height": 2.24,
+			"centre": false,
+			"kit": "forlond-civic-1226",
+			"item": 14,
+			"what": "wall-mounted display rack of bows, longswords and ornate shields for Commander's Office (1735)"
+		},
+		"harlond_marble_bar": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/marble-bar.glb",
+			"width": 4.6,
+			"depth": 1.055,
+			"height": 1.35,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 1,
+			"what": "veined white-marble bar counter with brass footrail and bottles for Lighthouse Pub (1706)"
+		},
+		"harlond_pub_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/pub-table.glb",
+			"width": 1.56,
+			"depth": 1.88,
+			"height": 0.956,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 2,
+			"what": "comfortable wooden pub table with four stools and tankards for Lighthouse Pub (1706)"
+		},
+		"harlond_watch_stand": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/watch-stand.glb",
+			"width": 1.69,
+			"depth": 0.64,
+			"height": 1.33,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 3,
+			"what": "low elven guard watch stand with quiver, watch stool and lantern crate for Observation Post (1709)"
+		},
+		"harlond_rope_loom": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/rope-loom.glb",
+			"width": 3.76,
+			"depth": 1.12,
+			"height": 1.78,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 4,
+			"what": "heavy timber ship-rigging rope-making frame and winding drum for Ropeworks (1673)"
+		},
+		"harlond_rope_coils": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/rope-coils.glb",
+			"width": 2.4,
+			"depth": 1.12,
+			"height": 1.22,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 5,
+			"what": "stacked coils of tarred hemp, coarse rigging and pale elven rope for Ropeworks (1673)"
+		},
+		"harlond_deeds_map_board": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_civic/deeds-map-board.glb",
+			"width": 2.72,
+			"depth": 0.282,
+			"height": 2.2,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 6,
+			"what": "framed city division map board with dotted property grid for Deeds and Apportions (18862)"
+		},
+		"harlond_deeds_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_civic/deeds-table.glb",
+			"width": 2.34,
+			"depth": 3.68,
+			"height": 1.14,
+			"centre": false,
+			"kit": "harlond-civic-1226",
+			"item": 7,
+			"what": "ornate carved oak table covered in deed papers surrounded by six carved chairs for Deeds and Apportions (18862)"
+		},
+		"ingrove_watchtower_leaf_blind": {
+			"stand_in": "bush",
+			"path": "res://assets/house_parts/ingrove_i3_i4/watchtower-bough-blind.glb",
+			"width": 4.5918,
+			"depth": 0.6086,
+			"height": 2.05,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 1,
+			"what": "lashed elm-pole camouflage screen woven with elm boughs and leaves leaving a horizontal lookout slit for Watchtower (9550)"
+		},
+		"ingrove_watch_post_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/watch-post-bench.glb",
+			"width": 1.6,
+			"depth": 0.56,
+			"height": 0.52,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 2,
+			"what": "split-elm guard bench on notched timber trestle legs for Watchtower (9550)"
+		},
+		"ingrove_warrior_mantle": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/warrior-mantle.glb",
+			"width": 2.8,
+			"depth": 0.88,
+			"height": 1.62,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 3,
+			"what": "fieldstone Beorning hearth with soot firebox, iron grate, charred logs and broad timber mantle shelf for Home of a Hardened Warrior (9564)"
+		},
+		"ingrove_crossed_swords_shields": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/crossed-swords-shields.glb",
+			"width": 2.6,
+			"depth": 0.2,
+			"height": 1.0636,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 4,
+			"what": "timber mount bar holding two dull crossed iron swords flanked by two battered bronze shields for Home of a Hardened Warrior (9564)"
+		},
+		"ingrove_warrior_cot": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/warrior-cot.glb",
+			"width": 0.96,
+			"depth": 2.0,
+			"height": 0.68,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 5,
+			"what": "small austere Beorning wooden cot with sackcloth mattress, bolster and folded dark wool blanket for Home of a Hardened Warrior (9564)"
+		},
+		"ingrove_simple_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/simple-table.glb",
+			"width": 1.6,
+			"depth": 0.96,
+			"height": 0.78,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 6,
+			"what": "sturdy plain Beorning timber dining table for Home of a Hardened Warrior (9564) and Simple Abode (9557)"
+		},
+		"ingrove_simple_chair": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/simple-chair.glb",
+			"width": 0.52,
+			"depth": 0.52,
+			"height": 0.96,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 7,
+			"what": "sturdy plain Beorning wooden chair for Home of a Hardened Warrior (9564) and Simple Abode (9557)"
+		},
+		"ingrove_curio_shelves_fornost": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/curio-shelves-fornost.glb",
+			"width": 2.9,
+			"depth": 0.44,
+			"height": 1.86,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 8,
+			"what": "haphazardly nailed wall shelves holding Old Fornost wall fragments, Prancing Pony sign scrap and Blue Mountains raw ore for Traveller's Hut (9555)"
+		},
+		"ingrove_curio_shelves_relics": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/curio-shelves-relics.glb",
+			"width": 2.4,
+			"depth": 0.42,
+			"height": 1.68,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 9,
+			"what": "haphazardly nailed wall shelves holding pottery shards, rusted iron relics, river stone and bundled reeds for Traveller's Hut (9555)"
+		},
+		"ingrove_flask_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/flask-table.glb",
+			"width": 1.24,
+			"depth": 0.72,
+			"height": 0.975,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 10,
+			"what": "flour-dusted timber table crowded with tiny tinted glass and clay flasks for In the Home of a Rotund Couple (9553)"
+		},
+		"ingrove_door_lantern_cluster": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/door-lantern-cluster.glb",
+			"width": 2.9,
+			"depth": 0.295,
+			"height": 0.56,
+			"centre": false,
+			"keep_emission": true,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 11,
+			"what": "timber lintel rail with seven varied hanging amber-glowing travel lanterns above the front door for In the Home of a Rotund Couple (9553)"
+		},
+		"ingrove_flour_shop_counter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/flour-shop-counter.glb",
+			"width": 2.8,
+			"depth": 0.86,
+			"height": 1.24,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 12,
+			"what": "flour-dusted wooden counter stocked with travel goods, rope coil, flour sack and jars for In the Home of a Rotund Couple (9553)"
+		},
+		"ingrove_wall_blanket_meat_rack": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/wall-blanket-meat-rack.glb",
+			"width": 2.6,
+			"depth": 0.68,
+			"height": 2.25,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 13,
+			"what": "timber display frame hanging woven blankets like tapestries beside smoked dried meat strips for In the Home of a Rotund Couple (9553)"
+		},
+		"ingrove_bread_stove": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/bread-stove.glb",
+			"width": 3.2,
+			"depth": 1.24,
+			"height": 2.65,
+			"centre": false,
+			"keep_emission": true,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 14,
+			"what": "large flour-dusted stone and brick baking stove with glowing embers, chimney flue and cooling bread loaves for Rotund Couple's Kitchen (9554)"
+		},
+		"ingrove_flour_kitchen_counter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/flour-kitchen-counter.glb",
+			"width": 3.1,
+			"depth": 1.04,
+			"height": 1.12,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 15,
+			"what": "wide flour-whitened kitchen counter with clay jars, dough board, rolling pin and sacks underneath for Rotund Couple's Kitchen (9554)"
+		},
+		"ingrove_family_clothesline": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/ingrove_i3_i4/family-clothesline.glb",
+			"width": 4.4,
+			"depth": 0.164,
+			"height": 2.52,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 16,
+			"what": "rafter-hung hemp clothesline bearing adult and children's garments for Simple Abode (9557)"
+		},
+		"ingrove_huge_brown_stove": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/huge-brown-stove.glb",
+			"width": 3.6,
+			"depth": 2.4,
+			"height": 2.95,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 17,
+			"what": "massive russet-brown cast-iron and clay stove with cooking rings, brass handles and side firewood logs for Simple Abode (9557)"
+		},
+		"ingrove_cosy_oak_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/cosy-oak-bed.glb",
+			"width": 1.92,
+			"depth": 2.216,
+			"height": 1.18,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 18,
+			"what": "sturdy solid-oak bed with warm patchwork quilt and pastel baby blankets draped over the footboard for Cosy Home (9567)"
+		},
+		"ingrove_nursery_clutter_chest": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/nursery-clutter-chest.glb",
+			"width": 1.44,
+			"depth": 0.92,
+			"height": 0.76,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 19,
+			"what": "low wooden chest and stool overflowing with flung baby clothes and swaddling blankets for Cosy Home (9567)"
+		},
+		"ingrove_baby_blanket_pile": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/baby-blanket-pile.glb",
+			"width": 1.16,
+			"depth": 0.96,
+			"height": 0.22,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 20,
+			"what": "low floor pile of folded pastel baby blankets and white cloth garments for Cosy Home (9567)"
+		},
+		"ingrove_diaper_clothesline": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/ingrove_i3_i4/diaper-clothesline.glb",
+			"width": 2.9,
+			"depth": 0.56,
+			"height": 1.72,
+			"centre": false,
+			"kit": "ingrove-i3-i4-1226",
+			"item": 21,
+			"what": "freestanding double hemp drying frame hung with clean white cloth diapers for Cosy Home (9567)"
+		},
+		"harlond_armour_display": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h3/armour-display.glb",
+			"width": 3.2,
+			"depth": 0.52,
+			"height": 2.36,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 1,
+			"what": "wall display rack of shiny elven chain-mail hauberks and fine leather cuirasses for Kevlar's Fine Armour (1634)"
+		},
+		"harlond_sea_artefact_shelf": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h3/sea-artefact-shelf.glb",
+			"width": 2.6,
+			"depth": 0.46,
+			"height": 2.24,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 2,
+			"what": "framed marine painting and sea-artefact display cabinet with astrolabe, spyglass, coral and shell for Inner Room (1702)"
+		},
+		"harlond_inn_dining_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h3/inn-dining-table.glb",
+			"width": 2.2,
+			"depth": 1.8,
+			"height": 1.08,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 3,
+			"what": "inn dining table with four chairs, wine bottle and silver goblets for Inner Room (1702)"
+		},
+		"harlond_cobweb_trellis": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h3/cobweb-trellis.glb",
+			"width": 3.2,
+			"depth": 0.4,
+			"height": 2.4,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 4,
+			"what": "garden timber trellis strung with dew-glistening cobwebs for Spider Garden (1666)"
+		},
+		"harlond_berth_partition": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h3/berth-partition.glb",
+			"width": 2.82,
+			"depth": 0.44,
+			"height": 2.2,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 5,
+			"what": "pale-oak ship frame hung with embroidered blue-and-gold privacy drapery for Below Decks (95615)"
+		},
+		"harlond_spice_dunnage": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h3/spice-dunnage.glb",
+			"width": 2.4,
+			"depth": 1.16,
+			"height": 1.18,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 6,
+			"what": "timber dunnage cargo crib stacked with spice chests and fragrant crates for Below Decks (95615)"
+		},
+		"harlond_mast_shaft": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/harlond_h3/mast-shaft.glb",
+			"width": 0.875,
+			"depth": 0.92,
+			"height": 3.6,
+			"centre": false,
+			"kit": "harlond-h3-1226",
+			"item": 7,
+			"what": "iron-banded vertical pale-timber ship mast shaft spanning deck for Below Decks (95615)"
+		},
+		"harlond_sanctuary_radiance_font": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/harlond_h2/sanctuary-radiance-font.glb",
+			"width": 1.04,
+			"depth": 1.04,
+			"height": 1.32,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 1,
+			"what": "octagonal marble sanctuary font holding a glowing pale-blue sea-crystal orb for Acolytes' Sanctuary (17877)",
+			"keep_emission": true
+		},
+		"harlond_sanctuary_calm_sea_panel": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h2/sanctuary-calm-sea-panel.glb",
+			"width": 2.2,
+			"depth": 0.34,
+			"height": 1.48,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 2,
+			"what": "framed ocean relief panel depicting gentle calm sea ripples for Acolytes' Sanctuary (17877)"
+		},
+		"harlond_sanctuary_maelstrom_panel": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h2/sanctuary-maelstrom-panel.glb",
+			"width": 2.2,
+			"depth": 0.37,
+			"height": 1.48,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 3,
+			"what": "framed ocean relief panel depicting a raging maelstrom for Acolytes' Sanctuary (17877)"
+		},
+		"harlond_sanctuary_kneeling_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/sanctuary-kneeling-bench.glb",
+			"width": 1.9,
+			"depth": 0.48,
+			"height": 0.48,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 4,
+			"what": "simple pale-oak meditation bench for Acolytes' Sanctuary (17877)"
+		},
+		"harlond_cirdan_spring_bath": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-spring-bath.glb",
+			"width": 3.1,
+			"depth": 3.1,
+			"height": 0.88,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 5,
+			"what": "octagonal marble and stone natural-spring private bath with rock spout for Cirdan's Private Spring (1690)"
+		},
+		"harlond_cirdan_flower_bush": {
+			"stand_in": "bush",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-flower-bush.glb",
+			"width": 1.7,
+			"depth": 0.9,
+			"height": 0.7,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 6,
+			"what": "low stone garden bed with leafy bush and white and yellow flowers for Cirdan's Private Spring (1690)"
+		},
+		"harlond_cirdan_banquet_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-banquet-table.glb",
+			"width": 4.2,
+			"depth": 1.36,
+			"height": 0.828,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 7,
+			"what": "grand solid-oak banquet table with woven blue runner for Cirdan's Home (1691)"
+		},
+		"harlond_cirdan_oak_bed": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-oak-bed.glb",
+			"width": 1.775,
+			"depth": 2.2875,
+			"height": 1.395,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 8,
+			"what": "sturdy solid-oak bed with warm layered blankets and carved headboard for Cirdan's Home (1691)"
+		},
+		"harlond_cirdan_tapestry": {
+			"stand_in": "panel",
+			"path": "res://assets/house_parts/harlond_h2/cirdan-tapestry.glb",
+			"width": 2.472,
+			"depth": 0.346,
+			"height": 2.15,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 9,
+			"what": "colourful woven Havens swan-ship tapestry on bronze rod for Cirdan's Home (1691)"
+		},
+		"harlond_seagull_bar_counter": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-bar-counter.glb",
+			"width": 3.4,
+			"depth": 1.05,
+			"height": 1.12,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 10,
+			"what": "white-painted maritime tavern bar counter with brass footrail and rear casks for Seagull Inn (1672)"
+		},
+		"harlond_seagull_tall_clock": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/harlond_h2/seagull-tall-clock.glb",
+			"width": 1.04,
+			"depth": 0.626,
+			"height": 2.85,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 11,
+			"what": "huge standing maritime tallcase clock with cream dial and pendulum for Seagull Inn (1672)"
+		},
+		"harlond_seagull_white_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-white-bench.glb",
+			"width": 2.2,
+			"depth": 0.68,
+			"height": 0.94,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 12,
+			"what": "white-painted coastal slatted settle bench for Seagull Inn (1672)"
+		},
+		"harlond_seagull_sailor_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-sailor-table.glb",
+			"width": 1.52,
+			"depth": 1.52,
+			"height": 0.782,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 13,
+			"what": "octagonal maritime oak table with brass compass inlay for Seagull Inn (1672)"
+		},
+		"harlond_seagull_reception_desk": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-reception-desk.glb",
+			"width": 2.8,
+			"depth": 0.92,
+			"height": 1.88,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 14,
+			"what": "white-painted reception desk with guest register lectern and brass key rack for Seagull Reception (1675)"
+		},
+		"harlond_seagull_chess_table": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-chess-table.glb",
+			"width": 1.18,
+			"depth": 1.18,
+			"height": 0.88,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 15,
+			"what": "marble pedestal chessboard table with ivory and ebony pieces for Seagull Reception (1675)"
+		},
+		"harlond_seagull_luggage_rack": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/seagull-luggage-rack.glb",
+			"width": 2.4,
+			"depth": 0.78,
+			"height": 1.78,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 16,
+			"what": "travellers' luggage stowage rack filled with trunks and packs for Seagull Reception (1675)"
+		},
+		"harlond_starlight_bard_dais": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/starlight-bard-dais.glb",
+			"width": 2.8,
+			"depth": 2.1,
+			"height": 0.42,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 17,
+			"what": "ornate stepped marble bard dais with eight-pointed star inlay for Starlight Square (1679)"
+		},
+		"harlond_starlight_plaza_bench": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/harlond_h2/starlight-plaza-bench.glb",
+			"width": 2.1,
+			"depth": 0.66,
+			"height": 0.56,
+			"centre": false,
+			"kit": "harlond-h2-1226",
+			"item": 18,
+			"what": "ornate carved marble and pale-timber listening bench for Starlight Square (1679)"
 		}
 	}
 }

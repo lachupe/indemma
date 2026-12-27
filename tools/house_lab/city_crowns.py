@@ -1001,6 +1001,9 @@ def build_tharbad_crowns() -> dict:
     return {"schema": "house-kit-crowns-1", "crowns": crowns, "room_groups": room_groups}
 
 
+PLASTERED = {"white_house": "f0ece3", "shuttered_house": "eae5d9"}
+
+
 def ring_houses() -> dict:
     designs = {}
     for key, name, floors, axis, pitch, old, stone, roof, shutter in (
@@ -1008,6 +1011,8 @@ def ring_houses() -> dict:
         ("market_house", "Main Street near the southern gate", 2, "x", 39, True, "958772", "504239", "644435"),
         ("alley_house", "Sharp Knife Alley", 1, "z", 38, True, "716b62", "423e39", "484335"),
         ("painted_house", "Main Street at the bend", 2, "z", 44, False, "c1b399", "60463c", "3d5652"),
+        ("white_house", "Main Street, the large white building", 2, "z", 42, False, "aaa498", "4a4644", "3f4a52"),
+        ("shuttered_house", "Main Street, white walls and fresh shutters", 2, "x", 39, False, "a0988a", "504239", "3f6e5c"),
     ):
         fixture, origin = _build_fixture(key, name, [(0, 0)], floors, axis, "gable", "shingle", pitch,
                                          door_side="", old=old)
@@ -1015,6 +1020,8 @@ def ring_houses() -> dict:
         house["placements"] = [p for p in house["placements"] if p["part"] != "plinth"]
         for p in house["placements"]:
             p["origin"][1] = round(p["origin"][1] + float(P.LEVEL), 4)
+            if key in PLASTERED and p["part"] in ("base_course", "gable") and p["material"] == "stone":
+                p["material"], p["colour"] = "plaster", PLASTERED[key]
         designs[key] = house
     return designs
 

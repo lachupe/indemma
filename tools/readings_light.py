@@ -52,6 +52,11 @@ Saturation is written as the absolute value Palette.for_room() reads: the region
 factor (0.95 dim, 0.92 gloomy), never below SATURATION_FLOOR. The first step wrote the factor itself (0.92, 0.95: nearly
 five times the default 0.2, the asset packs' own loud colours), which this step corrects.
 
+  daylight  a covered room's words say how much day reaches it (the reading's light verdict, `stated` or `implied`):
+            `daylight` true for daylight, false for dim, dappled or dark. MapLighting reads it for a roofed room, which
+            otherwise had the sky only through a way the character knows. A DARK room has none (the flag stands), and a
+            fire's, lamp's or glow's verdict says nothing of the sun.
+
 Each room's `note` is its provenance (the place's look, its basis and quote). The layer loads in MapOverlay.DEFAULTS
 under readings.json and every hand layer, so a hand's gloom, saturation, palette or lamp wins.
 
@@ -77,6 +82,7 @@ REGIONS = os.path.join(rr.ROOT, 'data', 'overlays', 'regions.json')
 # What a filter quality writes: (gloom, saturation or None).
 FILTERS = {'dim': (0.20, 0.95), 'gloomy': (0.30, 0.92), 'dappled': (0.15, None)}
 QUOTED = ('stated', 'implied')
+DAYLIGHT = {'daylight': True, 'dim': False, 'dappled': False, 'dark': False}
 # A room under a roof or rock (its sky, bake/inputs/sky.py, stamped on the map in main()): gloom does nothing there (MapLighting reads it under the open sky).
 # The reading's skies under which the daylight still falls.
 OPEN_SKIES = {'open', 'canopy', 'mixed', 'shaded'}
@@ -290,6 +296,18 @@ def neighbours(room):
     return out
 
 
+def daylight_of(room, reading):
+    """(by day, why) of a roofed room whose words say how much daylight it has, or None. A room under rock or under
+    the sky is not asked (MapLighting reads it for a roofed one only), a DARK room has no daylight whatever its words,
+    and a fire's or a lamp's light says nothing of the sun."""
+    if room_sky.of_room(room) != room_sky.ROOFED or room['flags'].get('light') == 'DARK':
+        return None
+    verdict = (reading.get('verdicts') or {}).get('light') or []
+    if len(verdict) < 2 or verdict[1] not in QUOTED or verdict[0] not in DAYLIGHT:
+        return None
+    return DAYLIGHT[verdict[0]], '%s "%s"' % (verdict[1], verdict[2] if len(verdict) > 2 else verdict[0])
+
+
 def plan(mm, index, readings, gloomy_regions, area_region, region_looks=None):
     """(rooms, report): the layer's rooms by overlay key and what was left out. `region_looks` is each region's
     (palette, saturation) as regions.json sets them."""
@@ -414,11 +432,24 @@ def plan(mm, index, readings, gloomy_regions, area_region, region_looks=None):
             notes.append('reading (tools/readings_light.py, Y.5): %s, %s' % (
                 ('a %s tint' % tint) if tint else 'a bright look', quoted))
         entry['note'] = '; '.join(notes)
+    daylight = collections.Counter()
+    for key, r in sorted(readings.items()):
+        i = index.get(key)
+        told = daylight_of(mm[i], r) if i is not None else None
+        if told is None or r.get('text_hash') != rr.text_hash(mm, i):
+            continue
+        by_day, why = told
+        entry = rooms.setdefault(key, {})
+        entry['daylight'] = by_day
+        entry['note'] = '; '.join([entry['note']] if 'note' in entry else [
+            'reading (tools/readings_light.py, Y.5)']) + ', its own daylight: %s' % why
+        daylight['told' if by_day else 'told there is none to speak of'] += 1
     report = collections.OrderedDict()
     report['counts'] = dict(sorted(count.items()))
     report['places by quality'] = dict(sorted(sizes.items()))
     report['lamps by kind'] = dict(sorted(lamps.items()))
     report['palettes by tint'] = dict(sorted(tints.items()))
+    report['daylight under a roof'] = dict(sorted(daylight.items()))
     report['rooms written'] = len(rooms)
     return rooms, report
 
@@ -436,7 +467,11 @@ def layer(rooms, report):
             'bright look as a `palette` nudge within the region\'s saturation, never darker.',
             'Third step: a DARK room\'s lamp is drawn as any (the room keeps no daylight: the flag stands); silver, white, '
             'blue, grey and pale tints as muted palette nudges.',
-            'Lamps: %s. Palettes: %s.' % (json.dumps(report['lamps by kind']), json.dumps(report['palettes by tint'])),
+            'A covered room\'s `daylight`: true where its words quote daylight, false where they call it dim, dappled or '
+            'dark (MapLighting: a roofed room\'s own light, whatever ways are known; never in a DARK room).',
+            'Lamps: %s. Palettes: %s. Daylight: %s.' % (json.dumps(report['lamps by kind']),
+                                                     json.dumps(report['palettes by tint']),
+                                                     json.dumps(report['daylight under a roof'])),
             'Rooms written: %d.' % report['rooms written'],
         ],
         rooms=rooms,

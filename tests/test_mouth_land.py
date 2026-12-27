@@ -477,8 +477,6 @@ class Rule(unittest.TestCase):
         self.assertGreater(edges, 0)
 
     def test_no_point_the_pockets_body_raises_stands_over_all_but_one_neighbour(self):
-        """pocket() on flat land under the floor: a point of its body stands at most a unit over its second highest neighbour (FIX.1770:
-        at the front corner of a mouth one stood over three of its four, a pyramid beside the opening)."""
         jj, ii = np.mgrid[0:64, 0:64]
         ex, ny = ii / 8.0 + 0.0625, -jj / 8.0 - 0.0625
         u, v = -(ny + 4.0) * ml.CELL, (ex - 4.0) * ml.CELL

@@ -451,7 +451,8 @@ def model_of(step, e, portal):
 def drawer_of(step, e, portal, faces, shuts):
     one_frame = len(faces) == 2 and faces["a"]["frame"] == faces["b"]["frame"]
     model, by_model = model_of(step, e, portal)
-    if model and not (shuts and one_frame):
+    at_marker = str(portal.get("piece", "")) in portal_look.MARKER_PIECES
+    if model and not (shuts and (one_frame or at_marker)):
         return model, by_model
     doorway = part(e, "doorway")
     kit = str(doorway.get("kit", ""))

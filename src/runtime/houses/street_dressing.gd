@@ -241,7 +241,9 @@ static func front_runs(face: Dictionary, tangent: Vector3, long: float = 1.0) ->
 static func _runs(catalogue: MapCatalogue, id: String, side: int, placing := false) -> Array[Vector2]:
 	var direction := Grid.SIDES[side]
 	var face := {}
-	if (placing or not WayRecords.side_concealed(catalogue, id, direction)) and not catalogue.room_table.leads(id, direction).is_empty():
+	var kept: bool = WayRecords.side_concealed(catalogue, id, direction) \
+			or id in HouseDoor.walled_for(catalogue, WayRecords.side_row(catalogue, id, direction))
+	if (placing or not kept) and not catalogue.room_table.leads(id, direction).is_empty():
 		face = HouseDoor.entry_face(catalogue, id, direction)
 		var far := TypedRead.text(face, "far")
 		if far.is_empty() or BakedRooms.sky(catalogue, far) != BakedRooms.ROOFED:
@@ -335,14 +337,17 @@ static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> i
 		return -1
 	return found
 
-static func fenced(catalogue: MapCatalogue, room: String, side: int) -> bool:
-	for edge: String in JsonFile.fixed(FENCES):
-		if fence_side(catalogue, edge, room) == side:
+static func fenced(catalogue: MapCatalogue, room: String, side: int, fences: Dictionary = JsonFile.fixed(FENCES)) -> bool:
+	for edge: String in fences:
+		if TypedRead.num(TypedRead.dict(fences, edge), "height") > 0.0 and fence_side(catalogue, edge, room) == side:
 			return true
 	return false
 
 static func replaces_fence(catalogue: MapCatalogue, room: String, at: Vector3) -> bool:
-	for edge: String in JsonFile.fixed(FENCES):
+	var fences: Dictionary = JsonFile.fixed(FENCES)
+	for edge: String in fences:
+		if TypedRead.num(TypedRead.dict(fences, edge), "height") <= 0.0:
+			continue
 		var side := fence_side(catalogue, edge, room)
 		if side < 0:
 			continue

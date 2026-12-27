@@ -48,6 +48,7 @@ func run() -> void:
 	check_schema(pieces)
 	check_resolver()
 	check_lit_exact()
+	check_lining_fade()
 	check_on_the_rock()
 	var lines: Array[Dictionary] = lines_of(pieces)
 	for terrain: String in ["CAVERN", "INDOORS"]:
@@ -146,6 +147,28 @@ func check_resolver() -> void:
 	var floor: Dictionary = PropAnchor.resolve({"anchor": "floor", "at": [1.5, 4.5], "facing": 270})
 	check(near.call(floor["position"], PropSlots.pinned_slot([1.5, 4.5])["position"]) and is_equal_approx(float(floor["yaw"]), Compass.yaw_of(270.0))
 		and not bool(floor["hung"]), "a floor item's `at` is a pinned `at`, its facing a compass bearing")
+
+func check_lining_fade() -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	var holder := Node3D.new()
+	view.add_child(holder)
+	var spec := {"place": "wall", "pieces": [{"piece": "rivendell_blue_oak_arc"}]}
+	var slot := {"position": Vector3.ZERO, "side": 1, "exact": true, "hung": true}
+	MapProps.dress(holder, spec, "", slot, view, false)
+	var children: Array[int] = []
+	for child: Node in holder.get_children():
+		children.append(child.get_instance_id())
+	var first: Array = view.side_followers.get(1, [])
+	check(first.size() == 1, "the lining fades with its own wall")
+	var height := MapProps.extent_of(holder).size.y
+	check(MapProps.redress(view, holder.get_instance_id(), children, spec, "", slot, height),
+		"the lining can be replaced when the asset arrives")
+	var next: Array = view.side_followers.get(1, [])
+	check(next.size() == 1 and holder.is_ancestor_of(next[0]) and not first.has(next[0]),
+		"only the replacement lining follows the wall")
+	view.free()
+
 
 func check_lit_exact() -> void:
 	var view := MapRoomView.new()

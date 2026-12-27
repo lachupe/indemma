@@ -25,7 +25,8 @@ neighbouring CITY rooms of the land; a palisaded settlement (the edge table's `r
   (lay_course()), a low wall the elven low wall's own modules (MODULE), behind a building too; where side_compose.town_courses() already
   laid it on an open room's side that course is the ring.
 The outline: a side of a town's room on the town's main storey with no room of the town across it (a street's and a building's alike; a
-palisaded settlement's the sides the edge table letters `r`). Not every side of it carries the wall (exceptions(), all from the room's
+palisaded settlement's the sides the edge table letters `r`). An open room below the main storey carries a stone ring only on a closed side
+where its own words name the city's wall (town_ring.named_below(): Tharbad's 11574, "The massive city wall just a few steps to the east"). Not every side of it carries the wall (exceptions(), all from the room's
 words or the edge table's stated facts): a pier's, quay's, dock's, harbour's, ferry's or ship's room (WATERFRONT in its name), a side the
 edge table leaves open by a stated reason (`open_by`: waterfront, sea, bridge, bank, hand), a side whose own sentence states an opening
 or a way out (OPENING_SAID), in a hedge, fence or low-wall town a closed side whose kit face is a balustrade or the low wall itself
@@ -55,7 +56,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.edges import doorway_openings
 from bake.inputs import hand_gatehouse, side_words, town_hedge
 from bake.inputs.curtain_spec import WALL_KITS
-from bake.inputs.town_ring import COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
+from bake.inputs.town_ring import COMPOUND_SIDE, COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records.city_way import fenced_inside
 from bake.shared import meet
@@ -91,7 +92,7 @@ CourseView = namedtuple("CourseView", "space course segments rooms home")
 TowerPlace = namedtuple("TowerPlace", "segment assembly file size x y")
 JOINT_CLEAR = 3.0
 RUN_TOL = 0.002
-RUIN_SAID = re.compile(r"\b(?:ruin\w*|crumbl\w*|broken|collapsed|tumbled|breach\w*)\b[^.]{0,40}\bwalls?\b|\bwalls?\b[^.]{0,40}\b(?:ruin\w*|crumbl\w*|broken|collapsed|tumbled|breach\w*)\b", re.I)
+RUIN_SAID = re.compile(r"\b(?:ruin\w*|crumbl\w*|broken|collapsed|tumbled|breach\w*)\b[^.]{0,40}\bwalls?\b|\bwalls?\b[^.]{0,40}\b(?:ruin\w*|crumbl\w*|broken|collapsed|tumbled|breach\w*|falling (?:to pieces|apart))\b", re.I)
 RUIN_DENIED = re.compile(r"\b(?:in (?:good|fine|sound) (?:condition|repair|shape)|well[- ]kept|intact|well maintained)\b", re.I)
 
 
@@ -1490,7 +1491,6 @@ def clear(pieces, ways, ground):
 
 SHORE_BEYOND = 3.0
 WALL_NAMED = re.compile(r"\bwalls?\b|\bramparts?\b|\bbattlements?\b", re.I)
-COMPOUND_SIDE = re.compile(r"\b(?:north|south)-?(?:east|west)(?:ern)?\b", re.I)
 
 
 def harbour(world, place):

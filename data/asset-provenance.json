@@ -6,6 +6,10 @@
 		"records which pack currently answers. Replacing a pack is a change in one place."
 	],
 	"packs": [
+		{"id": "vale-stable-interiors-1226", "name": "Ingrove saddle, bucket and stable door sign models", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."]},
+		{"id": "vale-smith-interiors-1226", "name": "Ingrove bronze sword-bear and smithy wall hooks", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."]},
+		{"id": "bree-smial-clay-ceiling-1226", "name": "Red clay coating of the Secluded Hobbit Smial dome", "author": "project procedural material, tools/house_lab/bree_dome.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/bree/red-clay-ceiling.png", "imported_formats": ["png"], "added": "2026-12-26", "notes": ["Original red clay colour and fine mottling from the room description. Regenerate with python3 -m tools.house_lab.bree_dome."]},
+		{"id": "bree-tall-stable-gate-1226", "name": "Bree stable tall board doorway", "author": "project geometry adapted from assets/house_parts/bree/board-gate.glb with tools/house_lab/tall_board_gate.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/bree/gate-tall.glb", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["The original Bree board gate is reshaped with its own timber and texture retained for the stable’s measured 6.05m high by 2.95m wide opening. No new sourced art."]},
 		{
 			"id": "openmoji",
 			"name": "OpenMoji",
@@ -33474,7 +33478,128 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. Doorway, leaf, corner post and pillar (tools/blender/rivendell_doors.py, 2026-12-24) carry the same stone, vine and leaves. The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell, and the same with rivendell_doors.py. The archway gate-carved (the carved arch of the stair) (FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --out assets/house_parts/rivendell"
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. Doorway, leaf, corner post and pillar (tools/blender/rivendell_doors.py, 2026-12-24) carry the same stone, vine and leaves. The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell, and the same with rivendell_doors.py. The archway gate-carved (the carved arch of the stair) (FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --out assets/house_parts/rivendell",
+				"The wooden-balustrade-run.glb is the same carved floral geometry and relief as the stone balustrade, with a procedurally grained warm hardwood colour atlas. Remake: python3 -m tools.house_lab.wooden_balustrade. Used at the Summer Terrace only (FEAT.633)."
+			]
+		},
+		{"id": "havens-lookouts-1226", "name": "Pale dressed stone lookout bays and pierced archer barricade", "author": "modelled by the project with tools/house_lab/havens_lookouts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/havens_harbour", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original open apertures inspired by the words of the two Havens watch rooms and Forlond lighthouse. Remake: python3 -m tools.house_lab.havens_lookouts"]},
+		{
+			"id": "havens-beacons-1226",
+			"name": "Grey Havens Harlond and Forlond lighthouse crystal beacon assemblies",
+			"author": "modelled by the project with tools/house_lab/havens_beacons.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original faceted vertex-coloured geometry, material and three authored detail levels; no sourced textures. Harlond's words name bronze arms, Forlond's a solid marble pedestal. The crystal has imported emission; the room's existing lamp mechanism gives light. Remake: python3 -m tools.house_lab.havens_beacons"
+			]
+		},
+		{
+			"id": "havens-ferry-1226",
+			"name": "Furled canvas, mast and rigging for the Lhun ferry",
+			"author": "modelled by the project with tools/house_lab/havens_ferry.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour/furled-sail.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry. Regenerate with python3 -m tools.house_lab.havens_ferry."
+			]
+		},
+		{
+			"id": "tharbad-merchant-vessel-1226",
+			"name": "Greyflood wooden merchant river vessel",
+			"author": "modelled by the project with tools/house_lab/tharbad_vessel.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad/merchant-vessel.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry, created without paid assets. Regenerate with python3 -m tools.house_lab.tharbad_vessel."
+			]
+		},
+		{
+			"id": "tharbad-greyflood-bank-frontages-1226",
+			"name": "Greyflood bank house fronts, metal sewage pipes and small bridge abutment",
+			"author": "modelled by the project with tools/house_lab/tharbad_river_bank.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad_river",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry from the Greyflood room texts. Regenerate with python3 -m tools.house_lab.tharbad_river_bank."
+			]
+		},
+		{
+			"id": "havens-pier-barrier-1226",
+			"name": "Timber pier barrier for the Pier of the Grey Havens (1653)",
+			"author": "modelled by the project with tools/house_lab/havens_quays.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour/pier-barrier.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry. Regenerate with python3 -m tools.house_lab.havens_quays."
+			]
+		},
+		{
+			"id": "havens-mooring-loop-1226",
+			"name": "Stone-mounted iron mooring loop for At the End of the Pier (1707)",
+			"author": "modelled by the project with tools/house_lab/havens_quays.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour/mooring-loop.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry. Regenerate with python3 -m tools.house_lab.havens_quays."
+			]
+		},
+		{
+			"id": "havens-light-court-tree-1226",
+			"name": "Slender white-flowering luminous tree for Light Court (1645)",
+			"author": "modelled by the project with tools/house_lab/havens_quays.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_harbour/light-court-tree.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original vertex-coloured geometry. Regenerate with python3 -m tools.house_lab.havens_quays."
 			]
 		},
 		{
@@ -33493,6 +33618,77 @@
 			"added": "2026-12-23",
 			"notes": [
 				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. Doorway, leaf, corner post and pillar come from tools/blender/rivendell_doors.py (2026-12-24). The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens, and the same with rivendell_doors.py. The archway gate-small (the low small arch of the lane) (FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --finish havens --out assets/house_parts/grey_havens"
+			]
+		},
+		{
+			"id": "house-parts-bree-walls",
+			"name": "Inside walls of Bree: lime plaster or planks in an oak frame, stone, stone-footed timber and brick, half wall, wall with a shuttered window, corner pier, square doorway, plank door leaf",
+			"author": "modelled by the project with tools/blender/bree_wall_parts.py (Blender) and tools/house_lab/bree_stone_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, old_planks_02 and medieval_red_brick (Poly Haven, CC0 1.0)",
+			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
+			"license": "CC0 1.0",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Post, brace and plate widths are those of the outsides (tools/house_lab/framing.py). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_wall_parts.py -- --out assets/house_parts/bree (never over an existing file). Triangles: wall 200, half wall 120, window wall 612, corner 348, gate 616 (an opening 2.0 wide and 2.7 high), door leaf 420; planked: wall 480, half wall 280, window wall 1,052, corner 828, gate 1,432. The stone-*, footed-* and brick-* pieces are modelled in Python by tools/house_lab/bree_stone_parts.py (python3 -m tools.house_lab.bree_stone_parts --out assets/house_parts/bree) and take medieval_red_brick (Poly Haven, CC0 1.0) besides: stone wall 906, half 510, window wall 1,226, corner 1,350, gate 1,448; stone-footed wall 552, half 364, corner 764, gate 828; brick wall 102, half 78, window wall 434, corner 102, gate 308. The *_stone.jpg files are the pictures of the models, as Godot takes them out of them."
+			]
+		},
+		{
+			"id": "house-parts-rivendell-look",
+			"name": "The parts of Rivendell's own house look: two crests, two finials, a strut for eaves and verges, the posts, arches, three traceries, branch rail and lantern of an open gable, a leaf column and a front arch",
+			"author": "modelled by the project with tools/blender/rivendell_look.py (Blender)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_look",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"The ornament (buds, waves, leaves, braided branches) is the project's own drawing, no piece of a film or of another pack. No pictures: the house kit's materials colour them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_look.py -- --out assets/house_parts/rivendell_look"
+			]
+		},
+		{
+			"id": "house-parts-town-finish",
+			"name": "Finishes of single houses in Bree, Fornost and Tharbad: painted plaster and boards, stalls, log posts, wool, hangings, mahogany, oak panels, soot, old brick, rusted plates, mould, silver and marble",
+			"author": "modelled by the project with tools/house_lab/town_finish_parts.py and town_room_parts.py (Python), in the scans of the house kit: worn_mossy_plasterwall, rough_wood, weathered_brown_planks and medieval_red_brick (Poly Haven, CC0 1.0)",
+			"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
+			"license": "CC0 1.0",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/town_finish",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"96 pieces, 72,908 triangles, 54 to 2,976 each. Remake: python3 -m tools.house_lab.town_finish_parts --out assets/house_parts/town_finish.",
+				"Thirty-five single pieces of rooms (marble curve, canvas corner, red pattern, hammock stand; for Tharbad a coach shed, pigeon holes, a wall of knives, a pipe, a window, a dock, a canoe, two gobelins, a withered and a blue tapestry, blood streaks, a heap of weapons, a wall of armour, a padlocked back door, four door leaves, ten sheets of sewage and a plank landing), 16,566 triangles, colours baked into an embedded palette picture; no picture of another pack. Remake: python3 -m tools.house_lab.town_room_parts."
+			]
+		},
+		{
+			"id": "house-parts-fornost-walls",
+			"name": "Inside walls of Fornost: pale coursed ashlar, half wall, mended wall, barred window, worn and broken walls, corner, square doorway",
+			"author": "modelled by the project with tools/house_lab/fornost_wall_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fornost",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/materials.json pieces fornost_ashlar). Remake: python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost"
 			]
 		},
 		{
@@ -33631,6 +33827,40 @@
 			"added": "2026-12-25",
 			"notes": [
 				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_trollshaws_fortress). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only trollshaws-fortress"
+			]
+		},
+		{
+			"id": "house-parts-fort-isen-eyot-forts",
+			"name": "The two Rohan earth forts on the eyot in the Isen, seen small from the east bank (18806-18820, 18829)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/isen-eyot-forts.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_isen_eyot_forts). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only isen-eyot-forts"
+			]
+		},
+		{
+			"id": "house-parts-fort-rohan-watchtower",
+			"name": "Rohan brick watchtower with its timber tower and annex (96168-96171)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/rohan-watchtower.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json pieces fort_rohan_watchtower and fort_rohan_watchtower_door, whose two leaves are written beside it). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only rohan-watchtower"
 			]
 		},
 		{
@@ -33790,6 +34020,40 @@
 			]
 		},
 		{
+			"id": "small-towns-bree-1225",
+			"name": "Pre-built Bree hillside miniature icon",
+			"author": "modelled by the project with tools/house_lab/bree_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, height_fine.bin, ground.bin, edges.json.gz, bree_crowns.json and the layout’s Bree ring courses. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
+			]
+		},
+		{
+			"id": "small-towns-fornost-1226",
+			"name": "Pre-built Fornost Erain miniature icon",
+			"author": "modelled by the project with tools/house_lab/fornost_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Single-draw vertex-coloured GLBs with three authored LOD levels. Built from the town frame and plots in edges.json.gz, rooms.json.gz, the house kit crowns and plot designs, and the hand ring course. Remake: python3 -m tools.house_lab.fornost_small --world data/world"
+			]
+		},
+		{
 			"id": "small-towns-rivendell-1225",
 			"name": "Pre-built Rivendell (Last Homely House) miniature icon",
 			"author": "modelled by the project with tools/house_lab/rivendell_small.py",
@@ -33803,7 +34067,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris). Remake: python3 -m tools.house_lab.rivendell_small --out assets/house_parts/small_towns"
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris). Roof curves, crests, gable windows and tracery come from the house's own kit roofs in elven_roofs.json, doors from the ways the town shows (tools/house_lab/rivendell_halls.py). Remake: python3 -m tools.house_lab.rivendell_small --out assets/house_parts/small_towns"
 			]
 		},
 		{
@@ -33837,7 +34101,24 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin and edges.json.gz. Remake: python3 -m tools.house_lab.lorien_small --out assets/house_parts/small_towns"
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from the city's own design (wall, trees, grove, stair and lamps of data/house_kit/lorien_city.json, flets of data/house_kit/mallorn_frames.json), frame_land.bin, ground.bin and edges.json.gz. Remake: python3 -m tools.house_lab.lorien_small --out assets/house_parts/small_towns"
+			]
+		},
+		{
+			"id": "small-towns-tharbad-1226",
+			"name": "Pre-built Tharbad miniature",
+			"author": "modelled by the project with tools/house_lab/tharbad_small.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/small_towns",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Single-draw vertex-coloured GLBs built from the Tharbad frame of edges.json.gz and existing hand gem's MAPEDIT.1505 footprint and river. Three authored LODs. Both water arches and live waterway remain the game's. Remake: python3 -m tools.house_lab.tharbad_small"
 			]
 		},
 		{
@@ -36695,6 +36976,224 @@
 			]
 		},
 		{
+			"id": "rivendell-landmarks-1226",
+			"name": "Rivendell landmark structures (shelter, archways, banister, pavilion, marble harp, bridge hedge, vineyard railing)",
+			"author": "modelled by the project with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, and rivendell_entrance_vineyard.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_landmarks",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter.py, rivendell_archway.py, rivendell_overgrown_arch.py, rivendell_northern_open.py, and rivendell_entrance_vineyard.py."
+			]
+		},
+		{
+			"id": "lorien-rooms-1226",
+			"name": "Single pieces for rooms of Caras Galadhon (two marble harps, the tree with the bronze bells, the stones of the feast fire, the thrones by the bole, a screen of instruments, a shelf of armour, buckets of dye)",
+			"author": "modelled by the project with tools/house_lab/lorien_rooms.py; the harps reuse the harp of tools/house_lab/rivendell_northern_open.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/lorien_rooms",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Vertex-coloured GLBs without pictures. Remake: python3 -m tools.house_lab.lorien_rooms"
+			]
+		},
+		{
+			"id": "rivendell-colonnade-pillar-1226",
+			"name": "Rivendell courtyard colonnade pillar",
+			"author": "modelled by the project with tools/house_lab/rivendell_r9.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_landmarks/colonnade-pillar.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLB built deterministically with tools/house_lab/rivendell_r9.py for The Courtyard (114373) covered gallery colonnade."
+			]
+		},
+		{
+			"id": "tharbad-details-1226",
+			"name": "Tharbad street and tower architectural details",
+			"author": "modelled by the project with tools/house_lab/tharbad_details.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad_details",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/tharbad_details.py."
+			]
+		},
+		{
+			"id": "bree-details-1226",
+			"name": "Bree street gateways, pier, and town landmark details",
+			"author": "modelled by the project with tools/house_lab/bree_details.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree_details",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/bree_details.py."
+			]
+		},
+		{
+			"id": "bree-landmarks-1226",
+			"source": "in-house (tools/house_lab/bree_landmarks.py)",
+			"license": "project",
+			"imported": "assets/house_parts/bree_landmarks",
+			"note": "Bree round-2 civic landmark props (FEAT.633)"
+		},
+		{
+			"id": "fornost-landmarks-1226",
+			"name": "Fornost landmark structures and pavement crests (F1-F5)",
+			"author": "modelled by the project with tools/house_lab/fornost_landmarks.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fornost_landmarks",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/fornost_landmarks.py for Fornost F1-F5 landmarks (3895, 3894, 3914, 17857, 17859, 104201-108503, 102579, 102588)."
+			]
+		},
+		{
+			"id": "fornost-round2-1226",
+			"source": "in-house (tools/house_lab/fornost_round2.py)",
+			"license": "project",
+			"imported": "assets/house_parts/fornost_round2",
+			"note": "Fornost round-2 street and civic landmark props (FEAT.633)"
+		},
+		{
+			"id": "havens-landmarks-1226",
+			"name": "Grey Havens (Harlond) landmark structures and interiors (H1-H3)",
+			"author": "modelled by the project with tools/house_lab/havens_landmarks.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/havens_landmarks",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs with TEXCOORD_0 UVs built deterministically with tools/house_lab/havens_landmarks.py for Harlond landmarks."
+			]
+		},
+		{
+			"id": "forlond-details-1226",
+			"name": "Forlond White Ship rigging, Crystal Chamber fixtures, and town landmarks",
+			"author": "modelled by the project with tools/house_lab/forlond_details.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/forlond_details",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/forlond_details.py for Forlond batches N1-N3."
+			]
+		},
+		{
+			"id": "rivendell-interiors-1226",
+			"name": "Rivendell Hall of Crystal, Hall of Swords, Domed Chamber, Bruinen ledge and pavilion fittings",
+			"author": "modelled by the project with tools/house_lab/rivendell_interiors.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_interiors",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight vertex-coloured GLBs built deterministically from the six rooms’ own descriptions."
+			]
+		},
+		{
+			"id": "rivendell-residual-c-1226",
+			"name": "Rivendell Hall of Mirrors, Blue Room, Deeds office and Ranger's Quarters",
+			"author": "modelled by the project with tools/house_lab/rivendell_residual_c.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_residual_c",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight single-material vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_residual_c.py for Rivendell residual C (batches C1-C3)."
+			]
+		},
+		{
+			"id": "ingrove-i3-i4-1226",
+			"name": "Ingrove Watchtower, Warrior Home, Traveller Hut and village cottages",
+			"author": "modelled by the project with tools/house_lab/ingrove_i3_i4.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/ingrove_i3_i4",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight joined vertex-coloured GLBs built deterministically with tools/house_lab/ingrove_i3_i4.py for Ingrove batches I3 (9550, 9564, 9555) and I4 (9553, 9554, 9557, 9567)."
+			]
+		},
+		{
+			"id": "rivendell-shelter-shrine-pet-1226",
+			"name": "Rivendell Temporary Shelter, Shrine for Yavanna and Pet Stand",
+			"author": "modelled by the project with tools/house_lab/rivendell_shelter_shrine_pet.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_shelter_shrine_pet",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight vertex-coloured GLBs built deterministically with tools/house_lab/rivendell_shelter_shrine_pet.py for Rivendell 18155 (silk pavilion), 113486 (hollow branch shrine) and 8043 (open pet stand)."
+			]
+		},
+		{
 			"id": "leaf-crowns",
 			"name": "Indemma leaf crowns",
 			"author": "Indemma, derived from the user's Meshy tree kits",
@@ -36837,6 +37336,40 @@
 					"bytes": 1040089,
 					"sha256": "aefc2ddf9bf5f2e1649be246e9cea1764832bbb1c204efa6c4907412ed6abe50"
 				}
+			]
+		},
+		{
+			"id": "blue-oak-1226",
+			"name": "Blue Room circular polished oak lining",
+			"author": "modelled by the project with tools/house_lab/blue_oak.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/rivendell_interiors",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Original deterministic curved oak boards with procedural grain texture, based on the room’s own description."
+			]
+		},
+		{
+			"id": "harlond-h2-1226",
+			"name": "Harlond H2 Sanctuary, Cirdan's Home and Spring, Seagull Inn and Reception, Starlight Square",
+			"author": "modelled by the project with tools/house_lab/harlond_h2.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/harlond_h2",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-26",
+			"notes": [
+				"Watertight vertex-coloured GLBs built deterministically with tools/house_lab/harlond_h2.py for Harlond 17877, 1690, 1691, 1672, 1675 and 1679. Fountain Square (17219) keeps its existing ks2_fountain_grey_stone_town owner."
 			]
 		}
 	],

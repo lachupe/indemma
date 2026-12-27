@@ -12,6 +12,7 @@ func run() -> void:
 	check_bias()
 	check_full_points()
 	check_level_size()
+	check_levels_by_side()
 	check_batches()
 	check_surround()
 	var checked: int = 0
@@ -193,7 +194,7 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var coarse: int = 0
 	var placed: float = NatureKit.height_of(piece, true)
 	var modelled: float = placed + NatureKit.base_of(piece, true)
-	var size: float = NatureMeshes.level_size(Vector3(NatureMeshes.drawn_width_of(piece), modelled, NatureMeshes.drawn_depth_of(piece)))
+	var size: float = NatureMeshes.level_measure(Vector3(NatureMeshes.drawn_width_of(piece), modelled, NatureMeshes.drawn_depth_of(piece)), NatureMeshes.making_entry(piece))
 	for surface: int in range(made.get_surface_count()):
 		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(made, surface)):
 			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
@@ -216,9 +217,13 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,
 		"%s: its first level stands as the light kit places the model (%.3f of %.3f tall, foot at %.3f of %.3f)"
 		% [piece, box.size.y, stands, box.position.y, foot])
-	var wide: float = maxf(box.size.x, box.size.z) * 0.5
+	var width: float = NatureMeshes.drawn_width_of(piece)
+	var depth: float = NatureMeshes.drawn_depth_of(piece)
+	var wide: float = (box.size.x if depth > width else maxf(box.size.x, box.size.z)) * 0.5
 	check(absf(wide - NatureMeshes.drawn_radius_of(piece)) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
 		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
+	if depth > width:
+		check(absf(box.size.z - depth) < box.size.z * 0.1, "%s: its drawn depth matches its length (%.2f, %.2f)" % [piece, depth, box.size.z])
 	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])
 
 ## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added to `missing` where such a surface
@@ -324,6 +329,15 @@ func check_level_size() -> void:
 		var distance: float = keys[0] if not keys.is_empty() else 0.0
 		var wanted: float = measures[size] * DrawReach.lod_pixels() / NatureMeshes.LEVEL_PIXELS[0]
 		check(is_equal_approx(distance, wanted), "a model of %s changes level by %.2f of its size: %.5f, wanted %.5f" % [size, measures[size], distance, wanted])
+
+func check_levels_by_side() -> void:
+	var size := Vector3(10.7, 6.568, 10.7)
+	for by_side: bool in [false, true]:
+		var made: Mesh = NatureMeshes.from_scene(box_scene(size), {"lod": ["level"], NatureMeshes.BY_SIDE: by_side}, {"level": box_scene(size)})
+		var keys: Array = ((made.get_meta(GpuReadback.WHOLE) as Array)[0] as Dictionary).keys()
+		var wanted: float = (size.x if by_side else size.y) * DrawReach.lod_pixels() / NatureMeshes.LEVEL_PIXELS[0]
+		check(keys.size() == 1 and is_equal_approx(float(keys[0]), wanted), "a town with one tall tree changes level by its side only where its row says so (%s): %s, wanted %.5f" % [by_side, keys, wanted])
+	check(TypedRead.flag(NatureMeshes.entry_of("lorien_small"), NatureMeshes.BY_SIDE), "Caras Galadhon changes level by its side")
 
 func check_full_points() -> void:
 	var near: Array = []

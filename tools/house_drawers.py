@@ -7,6 +7,7 @@ import functools
 import glob
 import gzip
 import json
+import math
 import os
 import sys
 
@@ -14,7 +15,7 @@ sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.
 
 import house_census  # noqa: E402
 
-from bake.inputs import hand_layers  # noqa: E402
+from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records.kit_house import RUIN_NAMES  # noqa: E402
 from bake.shared import game_file  # noqa: E402
 from bake.shared import paths as store_paths
@@ -24,6 +25,7 @@ ROOT = store_paths.ROOT
 
 KIT, OLD, MODEL, STAYS = "kit", "old", "model", "stays"
 DRAWERS = {
+    "kit_fitted": (KIT, "a registered plain or hobbit house plan drawn by MapRoof.build_turf_model"),
     "kit_crown": (KIT, "HouseKitCrown.build over a plot"),
     "kit_portal": (KIT, "HouseKitCrown.build_portal, one building in the land or a city's miniature"),
     "kit_street": (KIT, "HouseKitCrown.stand_house, sealed houses of the ring, plots and lanes"),
@@ -70,6 +72,9 @@ class Baked:
     def __init__(self, root=ROOT):
         world = os.path.join(root, "data", "world")
         self.kit = kit = os.path.join(root, "data", "house_kit")
+        registered = self.read(os.path.join(root, "data", "model_doors.json"))["models"]
+        self.fitted = {model for model in registered if model.startswith(model_doors.PLANS) and model.endswith(".json")
+                       and os.path.isfile(os.path.join(root, model.removeprefix("res://")))}
         self.rooms = self.read(os.path.join(world, "rooms.json.gz"))["rooms"]
         edges = self.read(os.path.join(world, "edges.json.gz"))
         self.edges = edges["edges"]
@@ -90,13 +95,19 @@ class Baked:
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
         self.room_crowns = self.read(os.path.join(kit, "beorn_crowns.json"))["crowns"]
-        for key, plan in self.read(os.path.join(kit, "stone_crowns.json"))["crowns"].items():
-            row = edges["frames"].get(plan["frame"], {}).get("rooms", {}).get(key)
-            if row and row[2:4] == plan["size"] and row[6] == plan["tall"] and plan["placements"] and any(
-                    cluster["rooms"] == [key] and drawn(cluster) for cluster in self.clusters.values()):
+        self.room_crowns.update(self.read(os.path.join(kit, "shack_crowns.json"))["crowns"])
+        for key, plan in self.read(os.path.join(kit, "shack_roofs.json"))["roofs"].items():
+            row = edges["world"].get(key)
+            if row and row[2:4] == plan["size"] and abs(row[5] - plan["tall"]) < 1e-6 and plan["placements"] and any(
+                    cluster["rooms"] == [key] and cluster["anchor"] == key and not cluster["roof"].get("model_over")
+                    and lidded(cluster, {key: plan}) for cluster in self.clusters.values()):
+                self.room_crowns[key] = dict(plan, rooms=[key])
+        for key, plan in self.read(os.path.join(kit, "roof_crowns.json"))["crowns"].items():
+            if room_roof_fits(key, plan, self.clusters.get(key, {}), edges["frames"]):
                 self.room_crowns[key] = plan
         self.outer = outer_rows(kit)
-        self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
+        sockets = self.read(os.path.join(world, "surface.json"))["sockets"]["list"]
+        self.town_fronts = town_fronts(sockets, self.read(os.path.join(root, "data", "props", "imported_pieces.json"))["pieces"], root)
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
         self.lanes = self.read(os.path.join(kit, "street_widths.json"))
         self.standing = self.read(os.path.join(kit, "standing.json"))
@@ -141,7 +152,7 @@ def ruined(world, rooms):
 
 
 FAMILIES = {
-    "roofs": ("kit_crown", "roof_older", "hobbit_hill", "roof_model", "roof_stays"),
+    "roofs": ("kit_crown", "kit_fitted", "roof_older", "hobbit_hill", "roof_model", "roof_stays"),
     "ways in": ("kit_portal", "icon_code", "icon_hobbit", "legend_home", "rooms_small", "icon_model", "icon_stays"),
     "streets": ("kit_street", "standing", "row_model"),
 }
@@ -150,6 +161,28 @@ FAMILIES = {
 def drawn(cluster):
     capped = cluster.get("capped") or []
     return bool((cluster["roof"].get("house") or {}).get("model")) or len(capped) < len(cluster["cells"]) or not all(capped)
+
+
+def room_roof_fits(key, plan, cluster, frames):
+    roof = cluster.get("roof", {})
+    if (cluster.get("anchor") != key or cluster.get("rooms") != [key] or len(cluster.get("cells", [])) != 1
+            or any((cluster.get("capped") or [])[:1]) or roof.get("smial") or roof.get("model_over")
+            or (roof.get("house") or {}).get("model") or plan["rooms"] != [key] or not plan["placements"]):
+        return False
+    rows = frames.get(plan["frame"], {}).get("rooms", {})
+    own = rows.get(key)
+    if not own or math.dist(own[2:4], plan["size"]) >= .002 or not math.isclose(own[6], plan["tall"], rel_tol=1e-5, abs_tol=1e-5):
+        return False
+    for side, neighbour in plan.get("beside", {}).items():
+        other = rows.get(neighbour)
+        if not other:
+            return False
+        step = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}[side]
+        delta = [other[i] + other[i + 2] / 2 - own[i] - own[i + 2] / 2 for i in range(2)]
+        shared = [step[i] * (own[i + 2] + other[i + 2]) / 2 for i in range(2)]
+        if math.dist(delta, shared) >= .002:
+            return False
+    return True
 
 
 def lidded(cluster, lids):
@@ -180,6 +213,11 @@ def roofs(world):
     return found
 
 
+def fitted_plan(world, roof):
+    model = (roof.get("house") or {}).get("model")
+    return bool(model and roof.get("model_over") and model in world.fitted)
+
+
 def split(world, members, roof, people, kit, planned):
     owned = [room for room in members if room in kit]
     rest = [room for room in members if room not in kit]
@@ -188,7 +226,7 @@ def split(world, members, roof, people, kit, planned):
     if not rest:
         return
     if (roof.get("house") or {}).get("model"):
-        yield "roof_model", rest
+        yield ("kit_fitted" if fitted_plan(world, roof) else "roof_model"), rest
     elif roof["smial"]:
         yield "hobbit_hill", rest
     elif not planned.issuperset(rest) and stay_reason(world, "", rest, people):
@@ -214,6 +252,21 @@ def icons(world):
     return found
 
 
+def town_fronts(sockets, pieces, root):
+    found = {}
+    for row in sockets:
+        if row.get("gem") != "instance_front" or not row.get("drawn") or not row.get("space"):
+            continue
+        if row.get("settlement"):
+            found[row["space"]] = "kit_portal"
+            continue
+        piece = pieces.get(row.get("piece")) or {}
+        path = piece.get("path", "")
+        if path.startswith("res://assets/house_parts/small_towns/") and os.path.isfile(os.path.join(root, path.removeprefix("res://"))):
+            found[row["space"]] = "icon_model"
+    return found
+
+
 def icon_drawer(world, space, record, way, front, facts, people):
     display, icon = str(record.get("display")), str(record.get("icon"))
     if display == "hidden" or not front or str(record.get("outside", "")) == "none":
@@ -224,7 +277,9 @@ def icon_drawer(world, space, record, way, front, facts, people):
         return "kit_portal" if str((record.get("front") or {}).get("to", "")) in world.homes else "legend_home"
     if way.get("dir") in ("up", "down"):
         return ""
-    if space in world.outer or space in world.settlements:
+    if space in world.town_fronts:
+        return world.town_fronts[space]
+    if space in world.outer:
         return "kit_portal"
     if icon not in BUILDING_ICONS | FORT_ICONS:
         return ""
@@ -251,8 +306,15 @@ def roofed_by_kit(world, record):
     frame = (record.get("drawn") or {}).get("frame")
     rooms = {str(room) for room in record.get("claimed") or []}
     held = [cluster for cluster in world.clusters.values() if drawn(cluster) and rooms & set(cluster["rooms"])]
-    return bool(held) and all(lidded(cluster, world.lids) and rooms.issuperset(cluster["rooms"]) for cluster in held) \
-        and all(world.lids[room]["frame"] == frame for room in rooms & world.lids.keys())
+    for cluster in held:
+        if not rooms.issuperset(cluster["rooms"]):
+            return False
+        if fitted_plan(world, cluster["roof"]):
+            if frame is None or any(world.drawn_in.get(room) != frame for room in cluster["rooms"]):
+                return False
+        elif not lidded(cluster, world.lids):
+            return False
+    return bool(held) and all(world.lids[room]["frame"] == frame for room in rooms & world.lids.keys())
 
 
 def stay_reason(world, icon, rooms, people):
