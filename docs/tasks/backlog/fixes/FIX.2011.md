@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the open side of each of the four rooms follows its words, in pictures"}
+topic_plan: "self"
+fast_check: "a red test at the rule"
+deep_check: "landing gate"
 ---
 
 # FIX.2011 — Holed and half-gone roofs: the four rooms whose house model is the building keep a whole roof, and the open side does not follow the words
