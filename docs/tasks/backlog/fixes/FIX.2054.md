@@ -6,14 +6,17 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "whole-map list before and after, gains and losses named"}
+topic_plan: "self"
+fast_check: "rule test of the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2054 — Thirty sets of columns, torches and statues stand fewer than the number the words state
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found while fixing FIX.1919, 2026-12-27; filed by Bugfixing laptop.
+Outcome: a set of columns, torches or statues is laid out for the number the room's words state, in its own arrangement.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 37818 (20 columns), 105082 (17), 101339 (12) and 111187 (12) stand with their stated number, or the most that fits clear of the ways, named with the reason.
+- The set keeps one style and one pattern, clear of ways, doors and other furniture; nothing else in the room is lost.
+- Every set that changes is counted over the whole map, gains and losses named separately.
+- A rule test is red before and green after, and before/after pictures of 37818 and 101339.
+- Rooms the cause does not touch stay as they are.
 
 ## Validation
 
