@@ -782,7 +782,10 @@ static func _in_memory(resolved: String) -> Resource:
 		return _s.held[resolved]
 	if _s.flight.has(resolved):
 		return null
-	return ResourceLoader.get_cached_ref(resolved)
+	var cached: Resource = ResourceLoader.get_cached_ref(resolved)
+	if cached != null:
+		_s.shadow_meshes.prepare(cached)
+	return cached
 
 static func _hold(resolved: String, resource: Resource) -> void:
 	_s.shadow_meshes.prepare(resource)

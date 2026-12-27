@@ -977,6 +977,10 @@ func mobile_shadow_meshes() -> void:
 		check(KitLoad.keep(path) and KitLoad.kept_ready(path) == packed, "the cached scene enters the preload")
 		check((mesh.shadow_mesh == null) == (method == "mobile"), "%s only drops dedicated meshes on Mobile with shadows off" % method)
 		check_eq(mesh.get_surface_count(), 1, "the ordinary surface remains")
+		var stray: ArrayMesh = shadow_box()
+		stray.take_over_path("user://stray-%s.res" % method)
+		check(KitLoad.loaded(stray.resource_path) == stray, "a mesh another holder keeps in memory is handed out")
+		check((stray.shadow_mesh == null) == (method == "mobile"), "%s treats a mesh it never held like a held one" % method)
 		KitLoad.close()
 	ProjectSettings.set_setting(setting, true)
 	KitLoad.open()
@@ -994,6 +998,8 @@ func mobile_shadow_meshes() -> void:
 	lighting.set_sun_shadows(false)
 	var during := GpuReadback.copy(source) as ArrayMesh
 	check(during.shadow_mesh == null, "copies made while detaching never retain the shadow")
+	var again := GpuReadback.copy(copy) as ArrayMesh
+	check(copy.shadow_mesh != null and again.shadow_mesh == null, "a copy of a copy follows the same rule while detaching")
 	KitLoad.poll()
 	KitLoad.poll()
 	check(source.shadow_mesh == null and copy.shadow_mesh == null and reference.get_ref() == null, "switching off releases both the original and copied shadow references")

@@ -56,7 +56,7 @@ static func with_levels(mesh: Mesh) -> Mesh:
 		result.surface_set_name(surface, source.surface_get_name(surface))
 	result.resource_name = source.resource_name
 	result.custom_aabb = source.custom_aabb
-	KitLoad.shadow_meshes().copy_to(source, result)
+	ShadowMeshes.carry(source, result)
 	for key: StringName in source.get_meta_list():
 		if key in [GpuReadback.KEPT, GpuReadback.WHOLE, GpuReadback.SURFACES]:
 			continue

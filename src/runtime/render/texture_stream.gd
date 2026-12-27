@@ -7,6 +7,10 @@ const FOLDERS: PackedStringArray = ["creatures", "texture_variants", "props", "h
 const TARGET: int = 2944 << 20
 const RESERVE: int = 64 << 20
 const HOLD_MS: int = 4000
+const INSPECT_MS: int = 250
+const UPLOAD_BASE_USEC: int = 100
+const UPLOAD_MOST_USEC: int = 4000
+const RATE_MOST: float = 2000.0
 
 class Detail:
 	var small: Image
@@ -25,9 +29,13 @@ var figure_cursor: int = 0
 var actors: Dictionary[int, Detail] = {}
 var rotation: Array[int] = []
 var expiry: int = 0
-var upload_usec: int = 200
+var usec_per_mib: float = 300.0
+var saved_usec: int = 0
 var worst_usec: int = 0
 var tracked: Dictionary[int, bool] = {}
+var inspected: Dictionary[int, bool] = {}
+var inspected_at: int = -INSPECT_MS
+var shader_pictures: Dictionary[int, Array] = {}
 var wanted: Dictionary[int, Detail] = {}
 var resident: Dictionary[int, Detail] = {}
 var attached: bool = false
@@ -38,6 +46,9 @@ func start(tree: SceneTree) -> void:
 	if attached or GraphicsSettings.live_full_textures() or RenderPath.method() == "gl_compatibility" or RenderingServer.get_rendering_device() == null:
 		return
 	quality = GraphicsSettings.live_model_textures()
+	attach(tree)
+
+func attach(tree: SceneTree) -> void:
 	ResourceLoader.add_resource_format_loader(self, true)
 	tree.node_added.connect(observe)
 	attached = true
@@ -54,6 +65,10 @@ func stop(tree: SceneTree) -> void:
 	expiry = 0
 	figure_cursor = 0
 	tracked.clear()
+	inspected.clear()
+	inspected_at = -INSPECT_MS
+	shader_pictures.clear()
+	saved_usec = 0
 	wanted.clear()
 	resident.clear()
 	cursor = 0
@@ -107,7 +122,7 @@ func create_picture(image: Image, character: bool) -> ImageTexture:
 	return picture
 
 func observe(node: Node) -> void:
-	if not (node is MeshInstance3D or node is MultiMeshInstance3D):
+	if not (node is Decal or (node is GeometryInstance3D and not node is Label3D)):
 		return
 	var id: int = node.get_instance_id()
 	if tracked.has(id):
@@ -129,18 +144,39 @@ func request(texture: Texture2D, now: int) -> void:
 		else:
 			wanted[texture.get_instance_id()] = detail
 
-func inspect_material(material: Material, now: int) -> void:
-	if material is BaseMaterial3D:
-		var standard := material as BaseMaterial3D
-		request(standard.albedo_texture, now)
-		request(standard.normal_texture, now)
-		request(standard.roughness_texture, now)
-		request(standard.metallic_texture, now)
-		request(standard.emission_texture, now)
-	elif material is ShaderMaterial:
-		request((material as ShaderMaterial).get_shader_parameter("source_texture") as Texture2D, now)
+func pictures_of(shader: Shader) -> Array[StringName]:
+	var id: int = shader.get_instance_id()
+	if not shader_pictures.has(id):
+		var found: Array[StringName] = []
+		for uniform: Dictionary in shader.get_shader_uniform_list():
+			if uniform["type"] == TYPE_OBJECT and uniform["hint_string"] == "Texture2D":
+				found.append(StringName(str(uniform["name"])))
+		shader_pictures[id] = found
+	return shader_pictures[id]
 
-func inspect_node(node: GeometryInstance3D, planes: Array[Plane], now: int) -> void:
+func inspect_material(material: Material, now: int) -> void:
+	if now - inspected_at >= INSPECT_MS:
+		inspected.clear()
+		inspected_at = now
+	while material != null and not inspected.has(material.get_instance_id()):
+		inspected[material.get_instance_id()] = true
+		if material is BaseMaterial3D:
+			var standard := material as BaseMaterial3D
+			for slot: int in BaseMaterial3D.TEXTURE_MAX:
+				request(standard.get_texture(slot as BaseMaterial3D.TextureParam), now)
+		elif material is ShaderMaterial:
+			var shaded := material as ShaderMaterial
+			if shaded.shader != null:
+				for name: StringName in pictures_of(shaded.shader):
+					request(shaded.get_shader_parameter(name) as Texture2D, now)
+		material = material.next_pass
+
+func inspect_mesh(mesh: Mesh, now: int) -> void:
+	if mesh != null:
+		for surface: int in mesh.get_surface_count():
+			inspect_material(mesh.surface_get_material(surface), now)
+
+func inspect_node(node: VisualInstance3D, planes: Array[Plane], now: int) -> void:
 	if not node.is_visible_in_tree():
 		return
 	var origin: Vector3 = viewpoint
@@ -153,26 +189,45 @@ func inspect_node(node: GeometryInstance3D, planes: Array[Plane], now: int) -> v
 	var box: AABB = node.global_transform * node.get_aabb()
 	var middle: Vector3 = box.get_center()
 	var distance: float = origin.distance_to(middle)
-	if node.visibility_range_end > 0.0 and distance > node.visibility_range_end + node.visibility_range_end_margin:
-		return
-	if distance < node.visibility_range_begin - node.visibility_range_begin_margin:
-		return
+	var shown := node as GeometryInstance3D
+	if shown != null:
+		if shown.visibility_range_end > 0.0 and distance > shown.visibility_range_end + shown.visibility_range_end_margin:
+			return
+		if distance < shown.visibility_range_begin - shown.visibility_range_begin_margin:
+			return
 	var extent: Vector3 = box.size * 0.5
 	for plane: Plane in planes:
 		if plane.distance_to(middle) > plane.normal.abs().dot(extent):
 			return
-	if node.material_override != null:
-		inspect_material(node.material_override, now)
-	elif node is MeshInstance3D:
+	if node is Decal:
+		var decal := node as Decal
+		for slot: int in Decal.TEXTURE_MAX:
+			request(decal.get_texture(slot as Decal.DecalTexture), now)
+	elif shown != null:
+		inspect_material(shown.material_overlay, now)
+		if shown.material_override != null:
+			inspect_material(shown.material_override, now)
+		else:
+			inspect_drawn(shown, now)
+
+func inspect_drawn(node: GeometryInstance3D, now: int) -> void:
+	if node is MeshInstance3D:
 		var single := node as MeshInstance3D
 		if single.mesh != null:
 			for surface: int in single.mesh.get_surface_count():
 				inspect_material(single.get_active_material(surface), now)
 	elif node is MultiMeshInstance3D:
 		var batch: MultiMesh = (node as MultiMeshInstance3D).multimesh
-		if batch != null and batch.mesh != null:
-			for surface: int in batch.mesh.get_surface_count():
-				inspect_material(batch.mesh.surface_get_material(surface), now)
+		if batch != null:
+			inspect_mesh(batch.mesh, now)
+	elif node is CPUParticles3D:
+		inspect_mesh((node as CPUParticles3D).mesh, now)
+	elif node is GPUParticles3D:
+		var particles := node as GPUParticles3D
+		for index: int in particles.draw_passes:
+			inspect_mesh(particles.get_draw_pass_mesh(index), now)
+	elif node is Sprite3D:
+		request((node as Sprite3D).texture, now)
 
 func scan(ids: Array[int], at: int, planes: Array[Plane], now: int, until: int) -> int:
 	for index: int in mini(ids.size(), 128):
@@ -180,7 +235,7 @@ func scan(ids: Array[int], at: int, planes: Array[Plane], now: int, until: int) 
 			break
 		if at >= ids.size():
 			at = 0
-		var node := instance_from_id(ids[at]) as GeometryInstance3D
+		var node := instance_from_id(ids[at]) as VisualInstance3D
 		if node == null or not node.is_inside_tree():
 			tracked.erase(ids[at])
 			ids[at] = ids.back()
@@ -203,31 +258,45 @@ func tick(eye: Camera3D) -> void:
 	main_view = eye.get_viewport()
 	viewpoint = eye.global_position
 	var planes: Array[Plane] = eye.get_frustum()
-	figure_cursor = scan(figures, figure_cursor, planes, now, started + mini(allowance, 120))
-	if Time.get_ticks_usec() - started + upload_usec < allowance and (not actors.is_empty() or not wanted.is_empty() or not resident.is_empty()):
-		advance(now, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))
-	cursor = scan(watching, cursor, planes, now, started + mini(allowance, 350))
-	FrameBudget.charge(&"textures", Time.get_ticks_usec() - started)
+	figure_cursor = scan(figures, figure_cursor, planes, now, started + mini(allowance >> 2, 120))
+	var waiting: bool = false
+	if not actors.is_empty() or not wanted.is_empty() or not resident.is_empty():
+		var used: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
+		waiting = advance(now, used, saved_usec + allowance - (Time.get_ticks_usec() - started))
+	cursor = scan(watching, cursor, planes, now, started + mini(allowance >> 1, 350))
+	var spent: int = Time.get_ticks_usec() - started
+	saved_usec = clampi(saved_usec + allowance - spent, -UPLOAD_MOST_USEC, UPLOAD_MOST_USEC if waiting else 0)
+	FrameBudget.charge(&"textures", spent)
 
-func advance(now: int, used: int) -> void:
+func upload_cost(image: Image) -> int:
+	return mini(UPLOAD_BASE_USEC + roundi(usec_per_mib * image.get_data_size() / 1048576.0), UPLOAD_MOST_USEC)
+
+func first_seen(queue: Dictionary[int, Detail], now: int) -> int:
+	for step: int in mini(16, queue.size()):
+		var first: int = 0
+		for id: int in queue:
+			first = id
+			break
+		if now - queue[first].seen <= HOLD_MS and is_instance_id_valid(first):
+			return first
+		queue.erase(first)
+	return 0
+
+func advance(now: int, used: int, room: int) -> bool:
 	var queue: Dictionary[int, Detail] = actors if not actors.is_empty() else wanted
-	var promote: int = 0
-	for id: int in queue:
-		promote = id
-		break
+	var promote: int = first_seen(queue, now)
 	if promote != 0:
 		var next: Detail = queue[promote]
-		if now - next.seen > HOLD_MS or not is_instance_id_valid(promote):
-			queue.erase(promote)
-			return
 		var reserve: int = 0 if next.character else RESERVE
 		if used + next.near.get_data_size() + reserve < TARGET:
+			if upload_cost(next.near) > room:
+				return true
 			replace(instance_from_id(promote) as ImageTexture, next, true)
 			resident[promote] = next
 			rotation.append(promote)
 			queue.erase(promote)
 			upgrades += 1
-			return
+			return false
 	for index: int in mini(16, rotation.size()):
 		if expiry >= rotation.size():
 			expiry = 0
@@ -238,13 +307,16 @@ func advance(now: int, used: int) -> void:
 		if valid and now - current.seen <= HOLD_MS and (not pressure or current.character):
 			expiry += 1
 			continue
+		if valid and upload_cost(current.small) > room:
+			return true
 		resident.erase(id)
 		rotation[expiry] = rotation.back()
 		rotation.pop_back()
 		if valid:
 			replace(instance_from_id(id) as ImageTexture, current, false)
 			downgrades += 1
-			return
+			return false
+	return false
 
 func replace(texture: ImageTexture, detail: Detail, sharp: bool) -> void:
 	var started: int = Time.get_ticks_usec()
@@ -254,4 +326,6 @@ func replace(texture: ImageTexture, detail: Detail, sharp: bool) -> void:
 	detail.promoted = sharp
 	var spent: int = Time.get_ticks_usec() - started
 	worst_usec = maxi(worst_usec, spent)
-	upload_usec = clampi(maxi(spent, roundi(upload_usec * 0.9)), 100, 1000)
+	var mib: float = (detail.near if sharp else detail.small).get_data_size() / 1048576.0
+	var measured: float = maxf(0.0, spent - UPLOAD_BASE_USEC) / mib
+	usec_per_mib = clampf(lerpf(usec_per_mib, measured, 0.5 * minf(1.0, mib)), 0.0, RATE_MOST)
