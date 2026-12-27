@@ -156,6 +156,19 @@ and 220 observations respectively. No code shipped. No laptop or whole-step gain
 Prefer precomputed static wall facts and direct neighbours to repeating that work in native code.
 Avoid moving live UI, scene ownership, packet routing or hearing policy into a second engine.
 
+### Next native work and threading, 2026-12-27
+
+The user asked to continue the native transition and investigate spreading the work. While
+the combined candidate waits on the release bake, compare opt-in C++ Adaptive topology
+(PERF.142) with the script worker and reuse minimap link decisions (PERF.235). The player
+should get the same terrain and discoveries with less waiting during loading and movement.
+Keep both changes separate from the first candidate until measured.
+
+Performance owns background group priority and the pool ratio in PERF.228. Performance
+neighbours owns individual task timing in PERF.269. Compare admission, pool delay, ground
+lock wait and work duration separately. Ground lock wait is part of work duration.
+The shared cap on queued jobs does not cover FanOut groups or every direct task.
+
 ### Production candidate for crowds and tiles, 2026-12-27
 
 The user asked to prepare crowd clearance for production and implement tile preparation as

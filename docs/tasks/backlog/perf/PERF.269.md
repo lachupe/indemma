@@ -15,36 +15,26 @@ deep_check: "Compare laptop startup and walking under pool pressure with PERF.22
 # PERF.269 — Separate worker admission delay, pool queue time and execution before redistributing work
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked on 27 Dec 2026 “What about threading and spreading the work better?”
+Measure where individual worker tasks wait during loading and movement. Keep the existing
+first-run guard, admission cap, ordering and task lifetime. PERF.228 owns group priorities.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Distinguish JobQueue time before admission, time to callback after submission and work duration.
+- Keep diagnostics opt-in. Show the task name, priority and submission time for correlation.
+- Keep held cancellations out of completed work and report an admitted task once across joins.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run workers_smoke and job_queue_smoke. Compare matched starts with the laptop session.
+Engine draw jobs are outside the script wrapper and need a separate probe.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The laptop session measured 1951 ms behind a 2001 ms urgent background group in a pool probe.
+See storage/topics/perf-228-1226/cause.md. This is separate from task execution cost.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Performance neighbours owns individual task timings. Preserve the ongoing native candidate.
