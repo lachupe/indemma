@@ -13,10 +13,10 @@ deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "6c146792429f", "verdict": "land", "check": ["elevation_frames_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-70.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@dbd6dbb5aa04b6f55b8b526265d3bf1c86717572"
+branch: "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da"
 worktree: "mume3d-bf-2035"
-stage_note: "Reviewed (70: land); third batch."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/bugfixing-joint-1227t@dbd6dbb5aa04b6f55b8b526265d3bf1c86717572", "started": "2026-12-27T11:17:07Z"}
+stage_note: "Third bake batch, handed to Bake maintenance."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da", "started": "2026-12-27T19:05:16Z"}
 ---
 
 # FIX.2027 — Other places subtract the raises of two rooms that stand on different grounds (a lifted house beside a street), as FIX.1978 did
