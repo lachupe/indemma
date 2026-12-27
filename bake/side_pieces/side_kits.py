@@ -1269,9 +1269,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         parts = tiers(lows, min(POST_TOP * s, height), built, False, slab)
         for foot, tall, lifted in parts:
             p = piece(P, g, mesh_name(file), "kit_post", u, 0.0, width, tall, 0.0, look_of(rec["faces"]["a"]["look"]), 2, foot, lifted, s)
-            p.x, p.y, p.held_up = x, y, lifted and len(parts) > 1
-            if not lifted and foot > parts[0][0]:
-                p.held_up, p.lift = STACKED, 0.01
+            p.x, p.y, p.held_up = x, y, slab and lifted and len(parts) > 1
             posts.append(p)
         if in_ways(P, g, posts, stands, index):
             counts["kit_posts_left_for_ways"] += 1
