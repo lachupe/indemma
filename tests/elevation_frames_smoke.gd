@@ -94,6 +94,7 @@ func check_lifted_step() -> void:
 	layout.lifted.lifts["2"] = 0.3
 	layout.rects.realised["1"] = &"space:t"
 	layout.rects.realised["2"] = &"space:t"
+	layout.grounds["2"] = {"f": 5.6, "g": 5.3}
 	var east: Dictionary = MapElevation.across(map, "1", Grid.SIDES.find("east"))
 	var west: Dictionary = MapElevation.across(map, "2", Grid.SIDES.find("west"))
 	var gap: float = layout.ground.floor_gap("2", "1")
