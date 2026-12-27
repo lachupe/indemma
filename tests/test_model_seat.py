@@ -21,6 +21,7 @@ FRONT = quad(-2.0, -0.5, 0.0, 4.0, 1.0) + quad(0.5, 2.0, 0.0, 4.0, 1.0) + quad(-
 BACK = quad(-2.0, 2.0, 0.0, 4.0, -1.0)
 RIGHT = side(-1.0, 1.0, 0.0, 4.0, 2.0)
 LEFT = side(-1.0, 1.0, 0.0, 4.0, -2.0)
+EAVE = side(-1.0, 1.0, 3.9, 4.0, 2.5)
 
 
 class Stands(unittest.TestCase):
@@ -30,9 +31,10 @@ class Stands(unittest.TestCase):
             self.assertAlmostEqual(got[face], at, places=1, msg=face)
 
     def test_an_open_side_does_not_stand_where_the_opposite_wall_is_seen_through_it(self):
-        got = model_doors.stands(np.array(FRONT + BACK + RIGHT, dtype=float))
+        got = model_doors.stands(np.array(FRONT + BACK + RIGHT + EAVE, dtype=float))
         self.assertNotIn("left", got)
         self.assertAlmostEqual(got["right"], 2.0, places=1)
+        self.assertAlmostEqual(got["front"], 0.7, places=1)
 
 
 if __name__ == "__main__":
