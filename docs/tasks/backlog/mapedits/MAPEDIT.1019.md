@@ -122,3 +122,7 @@ HS.1107 (claude/mapedit-1019-a535ba @ b38613dde8) is held back, not collected: i
 ## Status 2026-12-23
 
 Looked into today; it waits on a model: a special bed of several cells, and the gem_fit fix.
+
+## Session 2026-12-27
+
+Checked with a stand-in piece, nothing changed: the gem_fit KeyError 22617 does not come back on today's main (rows without a plate are refused by R7 first). The made model is 27 x 28 m at 24 m high, its cell is 16 m. A bed of two cells takes in river room 8930 (four cells: also 8931 and the bank 9605); the bed rules forbid water and unnamed rooms under a bed. 9601's text puts the rock west of it, right in the path of the Great Anduin. Notes: <storage>/mapedits-1227/ten/work-1019.md.
