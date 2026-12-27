@@ -611,6 +611,11 @@ class RoofRooms(unittest.TestCase):
             said = sc.sentences_for({"text": text}, side, sc.words.ELSEWHERE)
             self.assertEqual([kind for kind, rx in sc.WORD_RES if kind in sc.BUILT and rx.search(said)], [], text)
 
+    def test_words_about_elsewhere_are_known_across_a_line_break(self):
+        here = {"text": "To the north a ruined wall can be seen in the\ndistance."}
+        said = sc.sentences_for(here, "north", sc.words.ELSEWHERE)
+        self.assertNotIn("ruined", said)
+
     def test_a_wall_seen_here_is_still_this_rooms(self):
         for side, kind, text in (("north", "ruined_wall", "To the north you see a crumbling stone wall."),
                                  ("north", "ruined_wall", "A crumbling stone wall can be seen to the north, on top of the bank."),
