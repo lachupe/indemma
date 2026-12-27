@@ -79,9 +79,7 @@ func shown(id: String, everything: bool = false) -> bool:
 
 ## Whether the exit of room `id` across `side` is a secret the player has not found (drawn as a wall).
 func way_unknown(id: String, side: String) -> bool:
-	if not has(id):
-		return false
-	return DiscoveryPolicy.of(_seed).way_unknown(_seed, id, side)
+	return _seed == null or DiscoveryPolicy.of(_seed).way_unknown(_seed, id, side)
 
 ## Whether a local space's name may be written: its way in drawn (every space with `everything`).
 func space_shown(space: StringName, everything: bool = false) -> bool:

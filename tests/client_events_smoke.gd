@@ -428,15 +428,15 @@ func the_session() -> void:
 	clear()
 	link.sent.clear()
 	link.set_state("connected")
-	check(notes.count("is up") == 1 and not link.sent.has("say up"), "the link up runs its rule, with nothing sent: %s %s" % [notes, link.sent])
+	check(printed(app, "is up") == 1 and not link.sent.has("say up"), "the link up runs its rule, with nothing sent: %s %s" % [notes, link.sent])
 	var session: Dictionary = {"role": "driving", "upstream": "connected", "echo": true, "log": 1, "game": "playing"}
 	link.feed([["MMapper.Session.State", session], ["Char.Vitals", {"hp": 50, "maxhp": 60}], ["Char.Vitals", {"hp": 51}]])
-	check(notes.count("is in") == 1 and link.sent.count("say here") == 1, "in the game its rule runs once and sends: %s %s" % [notes, link.sent])
+	check(printed(app, "is in") == 1 and link.sent.count("say here") == 1, "in the game its rule runs once and sends: %s %s" % [notes, link.sent])
 	lost_in_a_fight(app, link)
 	clear()
 	session["game"] = "rented"
 	link.feed([["MMapper.Session.State", session]])
-	check(notes.count("is out") == 1 and not link.sent.has("say gone"), "the rent runs its rule, with nothing sent: %s %s" % [notes, link.sent])
+	check(printed(app, "is out") == 1 and not link.sent.has("say gone"), "the rent runs its rule, with nothing sent: %s %s" % [notes, link.sent])
 	clear()
 	link.close()
 	var at: int = notes.find("started")
@@ -444,6 +444,17 @@ func the_session() -> void:
 	check(notes.slice(at + 1).any(func(said: String) -> bool: return said.contains("waits") and said.contains("the link dropped")), "and says so: %s" % [notes])
 	scripts.tick(10.0)
 	check("never" not in notes, "nothing of it runs later")
+	app.queue_free()
+	await settle(2)
+
+func printed(app: Node3D, text: String) -> int:
+	var found: int = 0
+	for line: String in app.console.lines_of("log"):
+		if app.console.strip_bbcode(line).strip_edges().ends_with(text):
+			found += 1
+	if found != 1:
+		print("%s: %d in the Log: %s" % [text, found, app.console.lines_of("log")])
+	return found
 
 func kills(link: OfflineLink) -> Array[String]:
 	var found: Array[String] = []

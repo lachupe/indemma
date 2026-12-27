@@ -1,13 +1,4 @@
-"""FEAT.424 slice 4: tools/release/publish.py puts a delta into the bucket's delta/ (here a stand-in for wrangler over a
-local folder, never the real bucket): dry run changes nothing; --apply uploads the chunks, the signature and the
-manifest last, deletes the old delta's objects and those a broken publish left (its journal) and reads back; a bad
-signature, an object over wrangler's 300 MiB and a second publish at once are refused. tools/release/publish_base.py
-stages a base release as a GitHub draft. FEAT.740 (ADR 0537): every platform's manifest, manifest.json last; a partial
-release needs a manifest.json made by this tooling or the launcher refresh; a serial never goes back per name; the
-chunks a held platform's manifest names stay.
-
-    python3 -m unittest tests.test_release_publish        (or tests/run_all.sh python_unittests)
-"""
+"""publish.py puts a delta on the `delta` release (a stand-in for gh over a local folder, never GitHub); publish_base.py stages a base."""
 # guards: tools/release/publish.py, tools/release/publish_base.py, tools/release/delta.py
 import json
 import os
@@ -28,51 +19,67 @@ import sign  # noqa: E402
 import test_release_delta as fake  # noqa: E402
 
 
-# A stand-in for `wrangler r2 object put|get|delete <bucket>/<key> [--file=PATH] --remote` over a local folder (its
-# first argument), answering as wrangler does for a key that is not there.
-FAKE_WRANGLER = """
-import os, shutil, sys
-root, _r2, _object, op, path = sys.argv[1:6]
-rest = sys.argv[6:]
-assert "--remote" in rest
-target = os.path.join(root, path)
-file = next((a.split("=", 1)[1] for a in rest if a.startswith("--file=")), None)
-if op == "put":
-    os.makedirs(os.path.dirname(target), exist_ok=True)
-    shutil.copyfile(file, target)
-elif not os.path.isfile(target):
-    print("ERROR The specified key does not exist.", file=sys.stderr)
-    sys.exit(1)
-elif op == "get":
-    shutil.copyfile(target, file)
-elif op == "delete":
-    os.unlink(target)
+FAKE_GH = """
+import json, os, shutil, sys
+root, args = sys.argv[1], sys.argv[2:]
+def assets():
+    return sorted(os.listdir(root)) if os.path.isdir(root) else []
+if args[:1] == ["api"] and args[1].endswith("/releases/tags/delta"):
+    if not os.path.isdir(root):
+        sys.exit("gh: Not Found (HTTP 404)")
+    print(json.dumps({"id": 7}))
+elif args[:2] == ["api", "--paginate"]:
+    assert args[2].endswith("/releases/7/assets?per_page=100"), args
+    for name in assets():
+        print(json.dumps({"id": name, "name": name, "size": os.path.getsize(os.path.join(root, name)), "state": "uploaded"}))
+elif args[:3] == ["release", "create", "delta"]:
+    assert "--prerelease" in args and "--latest=false" in args, args
+    os.makedirs(root)
+elif args[:3] == ["release", "upload", "delta"]:
+    assert "--clobber" in args and os.path.isdir(root), args
+    shutil.copyfile(args[3], os.path.join(root, os.path.basename(args[3])))
+elif args[:3] == ["api", "--method", "PATCH"]:
+    old, name = args[3].rsplit("/", 1)[1], args[5].split("=", 1)[1]
+    assert args[4] == "-f" and not os.path.exists(os.path.join(root, name)), args
+    os.rename(os.path.join(root, old), os.path.join(root, name))
+elif args[:3] == ["api", "--method", "DELETE"]:
+    os.unlink(os.path.join(root, args[3].rsplit("/", 1)[1]))
+else:
+    sys.exit("unexpected gh " + " ".join(args))
 """
 
 
-class BucketStandIn:
-    """The bucket as a stand-in for wrangler over a local folder."""
-
+class ReleaseStandIn:
     def setUp(self):
         super().setUp()
-        self.root = os.path.join(self.tmp, "r2")
-        script = os.path.join(self.tmp, "fake_wrangler.py")
+        self.held = os.path.join(self.tmp, "github")
+        script = os.path.join(self.tmp, "fake_gh.py")
         with open(script, "w") as handle:
-            handle.write(FAKE_WRANGLER)
-        self.bucket = publish.Bucket("indemma-releases", [sys.executable, script, self.root])
-        self.held = os.path.join(self.root, "indemma-releases", "delta")
+            handle.write(FAKE_GH)
+        self.release = publish.Release("o/r", [sys.executable, script, self.held], self.served)
         self.state = os.path.join(self.tmp, "state")
 
+    def served(self, url):
+        self.assertTrue(url.startswith("https://github.com/o/r/releases/download/delta/"), url)
+        path = os.path.join(self.held, url.rsplit("/", 1)[1])
+        if not os.path.isfile(path):
+            return None
+        with open(path, "rb") as handle:
+            return handle.read()
+
     def publish(self, folder, apply=True):
-        return publish.publish(folder, self.bucket, apply=apply, pem=self.pem, state=self.state,
-                               say=lambda _line: None)
+        return publish.publish(folder, self.release, apply=apply, pem=self.pem, state=self.state, say=lambda _line: None)
 
     def objects(self):
         return set(os.listdir(self.held)) if os.path.isdir(self.held) else set()
 
 
+def names_of(platforms):
+    return {n for p in platforms for n in (delta.platform_manifest(p), delta.platform_manifest(p) + sign.SUFFIX)}
+
+
 @unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
-class PublishTest(BucketStandIn, fake.FakeReleases, unittest.TestCase):
+class PublishTest(ReleaseStandIn, fake.FakeReleases, unittest.TestCase):
     def delta_of(self, name, changes, serial):
         folder, manifest = self.new(changes, serial=serial, name=name)
         out = os.path.join(self.tmp, "delta-" + name)
@@ -84,88 +91,130 @@ class PublishTest(BucketStandIn, fake.FakeReleases, unittest.TestCase):
         out, made = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         uploads, _ = self.publish(out, apply=False)
         self.assertEqual(len(uploads), 3)
-        self.assertEqual(self.objects(), set())
+        self.assertFalse(os.path.exists(self.held))
         self.publish(out)
-        names = {publish.MANIFEST, publish.SIGNATURE, "manifest-linux.x86_64.json", "manifest-linux.x86_64.json.sig"}
+        names = names_of(["linux.x86_64"])
         self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made["packs"])})
-        # the next delta (cumulative over the same base): world changed again, props too; r2's chunks go
         out3, made3 = self.delta_of("r3", {"world": ("world-3", b"V" * 3000), "props": ("props-3", b"q" * 500)}, 300)
-        uploads, deletes = self.publish(out3)
+        _, deletes = self.publish(out3)
         self.assertEqual(sorted(deletes), sorted(c["file"] for c in delta.chunks_of(made["packs"])))
         self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made3["packs"])})
-        self.assertEqual((self.publish(out3)), ([], []))  # again: nothing to do
+        self.assertEqual(self.publish(out3), ([], []))
 
-    def test_interrupted_switch_and_cleanup_keep_retry_candidates(self):
+    def test_interrupted_switch_and_cleanup_leave_what_the_next_run_deletes(self):
         old, before = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         new, after = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)
         self.publish(old)
         obsolete = {chunk["file"] for chunk in delta.chunks_of(before["packs"])}
         current = {chunk["file"] for chunk in delta.chunks_of(after["packs"])}
-        journal = os.path.join(self.state, "publish-journal.json")
-        put = self.bucket.put
+        switch = self.release.switch
 
-        def interrupted(local, name):
-            put(local, name)
-            if name.endswith(".json"):
-                raise publish.Refused("interrupted")
+        def interrupted(folder, names):
+            switch(folder, names)
+            raise publish.Refused("interrupted")
 
-        self.bucket.put = interrupted
+        self.release.switch = interrupted
         with self.assertRaisesRegex(publish.Refused, "interrupted"):
             self.publish(new)
-        self.assertTrue(obsolete <= set(publish.read_journal(journal)))
         self.assertTrue(obsolete <= self.objects())
-        self.bucket.put = put
-        delete = self.bucket.delete
+        self.release.switch = switch
+        delete = self.release.delete
 
-        def unavailable(name):
+        def unavailable(asset):
             raise publish.Refused("unavailable")
 
-        self.bucket.delete = unavailable
+        self.release.delete = unavailable
         with self.assertRaisesRegex(publish.Refused, "unavailable"):
             self.publish(new)
-        self.assertTrue(obsolete <= set(publish.read_journal(journal)))
-        self.bucket.delete = delete
+        self.assertTrue(obsolete <= self.objects())
+        self.release.delete = delete
         self.publish(new)
-        self.assertFalse(obsolete & self.objects())
-        self.assertTrue(current <= self.objects())
-        self.assertEqual(publish.read_journal(journal), [])
+        self.assertEqual(self.objects(), names_of(["linux.x86_64"]) | current)
 
-    def test_uploads_of_a_publish_that_broke_before_its_switch_are_deleted_next_time(self):
+    def test_a_broken_upload_resumes_and_what_it_left_unnamed_goes(self):
         out, made = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
-        journal = os.path.join(self.state, "publish-journal.json")
-        put = self.bucket.put
+        put = self.release.put
         calls = []
 
-        def breaks_on_the_second(local, name):
-            calls.append(name)
+        def breaks_on_the_second(local):
+            calls.append(os.path.basename(local))
             if len(calls) == 2:
                 raise publish.Refused("the connection broke")
-            put(local, name)
+            put(local)
 
-        self.bucket.put = breaks_on_the_second
+        self.release.put = breaks_on_the_second
         with self.assertRaises(publish.Refused):
             self.publish(out)
-        self.assertEqual(sorted(publish.read_journal(journal)), sorted(calls))
-        self.assertNotIn(publish.MANIFEST, self.objects())  # never switched
-        self.bucket.put = put
-        put(os.path.join(out, made["packs"][0]["chunks"][0]["file"]), "orphan.zst.0")
-        publish.write_journal(journal, publish.read_journal(journal) + ["orphan.zst.0"])
-        self.publish(out)
+        self.assertEqual(self.objects(), {calls[0]})
+        self.release.put = put
+        with open(os.path.join(self.held, "orphan.zst.0"), "wb") as handle:
+            handle.write(b"left over")
+        uploads, deletes = self.publish(out)
+        self.assertNotIn(calls[0], uploads, "what arrived whole is not sent again")
+        self.assertEqual(deletes, ["orphan.zst.0"])
         self.assertNotIn("orphan.zst.0", self.objects())
-        self.assertEqual(publish.read_journal(journal), [])
 
-    def test_a_bad_signature_or_an_object_over_the_upload_limit_is_refused_before_anything_is_sent(self):
-        out, made = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
-        with open(os.path.join(out, publish.MANIFEST), "a") as handle:
+    def test_a_failed_manifest_upload_leaves_the_published_pair_and_the_next_run_finishes(self):
+        out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        self.publish(out)
+        names = names_of(["linux.x86_64"])
+        live = {n: self.served(self.release.url(n)) for n in names}
+        out3, made3 = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)
+        put = self.release.put
+
+        def breaks_on_the_manifest(local):
+            if local.endswith(".json" + publish.NEXT):
+                raise publish.Refused("the connection broke")
+            put(local)
+
+        self.release.put = breaks_on_the_manifest
+        with self.assertRaises(publish.Refused):
+            self.publish(out3)
+        self.assertEqual({n: self.served(self.release.url(n)) for n in names}, live)
+        self.release.put = put
+        self.publish(out3)
+        self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made3["packs"])})
+
+    def test_a_failed_rename_is_finished_by_the_next_run(self):
+        out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        self.publish(out)
+        out3, made3 = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)
+        rename = self.release.rename
+
+        def breaks_on_the_manifest(asset, name):
+            if name.endswith(".json"):
+                raise publish.Refused("the connection broke")
+            rename(asset, name)
+
+        self.release.rename = breaks_on_the_manifest
+        with self.assertRaises(publish.Refused):
+            self.publish(out3)
+        self.release.rename = rename
+        self.publish(out3)
+        self.assertEqual(self.objects(), names_of(["linux.x86_64"]) | {c["file"] for c in delta.chunks_of(made3["packs"])})
+
+    def test_nothing_live_is_deleted_while_the_new_pair_is_not_listed(self):
+        out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        self.publish(out)
+        out3, _ = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)
+        listed = self.release.assets
+        self.release.assets = lambda: {n: a for n, a in listed().items() if not n.endswith(".json" + publish.NEXT)}
+        with self.assertRaisesRegex(publish.Refused, "does not list"):
+            self.publish(out3)
+        self.assertTrue(names_of(["linux.x86_64"]) <= self.objects())
+
+    def test_a_bad_signature_is_refused_before_anything_is_sent(self):
+        out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        with open(os.path.join(out, "manifest-linux.x86_64.json"), "a") as handle:
             handle.write(" ")
         with self.assertRaisesRegex(publish.Refused, "signature"):
             self.publish(out)
-        self.assertEqual(self.objects(), set())
-        big = os.path.join(self.tmp, "big")
-        with open(big, "wb") as handle:
-            handle.truncate(publish.UPLOAD_LIMIT + 1)
-        with self.assertRaisesRegex(publish.Refused, "300 MiB"):
-            self.bucket.put(big, "big.zst.0")
+        self.assertFalse(os.path.exists(self.held))
+
+    def test_a_github_failure_is_never_taken_for_nothing_published(self):
+        self.release.command = [sys.executable, "-c", "raise SystemExit('gh: HTTP 502')"]
+        with self.assertRaisesRegex(publish.Refused, "502"):
+            self.release.assets()
 
     def test_a_second_publish_at_once_is_refused(self):
         out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
@@ -176,99 +225,52 @@ class PublishTest(BucketStandIn, fake.FakeReleases, unittest.TestCase):
         finally:
             held.close()
 
-    def test_the_real_command_is_wrangler_on_the_remote_bucket(self):
-        bucket = publish.Bucket()
-        self.assertEqual(bucket.command[-1], "wrangler")
-        self.assertEqual(bucket.path("manifest.json"), "indemma-releases/delta/manifest.json")
-
 
 @unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
-class PlatformPublishTest(BucketStandIn, fake.ThreePlatforms, unittest.TestCase):
+class PlatformPublishTest(ReleaseStandIn, fake.ThreePlatforms, unittest.TestCase):
     def released(self, name, serial, changes, built=fake.PLATFORMS, **kw):
         folder, manifest = self.build(name, serial, changes, built)
         out = "d-" + name
         made = self.make_in(out, folder, manifest, **kw)
         return os.path.join(self.tmp, out), made
 
-    def live(self, name):
-        with open(os.path.join(self.held, name)) as handle:
+    def live(self, platform):
+        with open(os.path.join(self.held, delta.platform_manifest(platform))) as handle:
             return json.load(handle)
 
-    def test_a_full_publish_writes_every_name_with_the_legacy_manifest_last(self):
+    def test_every_chunk_goes_before_the_first_switch(self):
         out, _ = self.released("r2", 200, {"world": ("world-2", b"W" * 3000)})
         order = []
-        put = self.bucket.put
-        self.bucket.put = lambda local, name: (order.append(name), put(local, name))
+        put = self.release.put
+        self.release.put = lambda local: (order.append(os.path.basename(local)), put(local))
         self.publish(out)
-        manifests = [n for n in order if n.startswith("manifest")]
-        self.assertEqual(manifests[-2:], [publish.SIGNATURE, publish.MANIFEST])
-        self.assertEqual(len(manifests), 8)
-        first = order.index(manifests[0])
-        self.assertTrue(all(i < first for i, n in enumerate(order) if not n.startswith("manifest")))
+        first = next(i for i, n in enumerate(order) if n.startswith("manifest-"))
+        self.assertTrue(all(n.startswith("manifest-") for n in order[first:]))
+        self.assertEqual(self.objects(), {n.removesuffix(publish.NEXT) for n in order})
+        self.assertTrue(names_of(fake.PLATFORMS) <= self.objects())
 
-    def test_a_partial_publish_needs_the_refresh_until_the_legacy_manifest_is_new(self):
-        linux = {"world": ("world-2", b"W" * 3000), "engine-linux.x86_64": fake.engine("linux.x86_64", "lin2"),
-                 "launcher": ("launcher-2", b"L" * 700)}
-        out, _ = self.released("r2", 200, linux, ("linux.x86_64",), platforms=["linux"])
-        with self.assertRaisesRegex(publish.Refused, "missing"):
-            self.publish(out)
-        self.assertEqual(self.objects(), set())
-        old = {"schema": 1, "release": "r1b", "kind": "delta", "base": "r1", "serial": 150, "packs": []}
-        os.makedirs(self.held)
-        with open(os.path.join(self.held, publish.MANIFEST), "w") as handle:
-            json.dump(old, handle)
-        with self.assertRaisesRegex(publish.Refused, "before ADR 0537"):
-            self.publish(out)
-        refreshed, _ = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"],
-                                     refresh_held=os.path.join(self.held, publish.MANIFEST))
-        self.publish(refreshed)
-        self.assertEqual([e["name"] for e in self.live(publish.MANIFEST)["packs"]], ["launcher"])
-        self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r1b")
-        self.assertEqual(self.live("manifest-linux.x86_64.json")["release"], "r3")
-        mac = {"props": ("props-4", b"q" * 500), "engine-macos.universal": fake.engine("macos.universal", "mac4")}
-        out4, _ = self.released("r4", 400, dict(linux, **mac), ("linux.x86_64", "macos.universal"),
-                                platforms=["macos"])
-        self.publish(out4)
-        self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r4")
-        self.assertEqual(self.live("manifest-linux.x86_64.json")["release"], "r3", "a platform not named stays")
-        self.assertEqual(self.live(publish.MANIFEST)["serial"], 300)
-
-    def test_a_refresh_never_changes_the_release_its_readers_stand_on(self):
-        out2, _ = self.released("r2", 200, {"props": ("props-2", b"P" * 500)})
+    def test_a_partial_publish_leaves_the_other_platforms_and_their_chunks(self):
+        out2, made2 = self.released("r2", 200, {"props": ("props-2", b"P" * 500), "world": ("world-2", b"W" * 3000)})
         self.publish(out2)
-        linux = {"world": ("world-3", b"V" * 3000), "launcher": ("launcher-3", b"M" * 700)}
-        from_base, _ = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"], refresh_held="base")
-        with self.assertRaisesRegex(publish.Refused, "stand on r2"):
-            self.publish(from_base)
-        self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r2")
-        held = os.path.join(out2, publish.MANIFEST)
-        over, _ = self.released("r3b", 310, linux, ("linux.x86_64",), platforms=["linux"], refresh_held=held,
-                                held_chunks=os.path.join(self.tmp, "r2", compress.FOLDER))
-        self.publish(over)
-        mac = self.live("manifest-macos.universal.json")
-        self.assertEqual((mac["release"], sorted(e["name"] for e in mac["packs"])), ("r2", ["launcher", "props"]))
-        self.assertEqual(self.live("manifest-linux.x86_64.json")["release"], "r3b")
+        linux = {"world": ("world-3", b"V" * 3000), "engine-linux.x86_64": fake.engine("linux.x86_64", "lin3")}
+        out3, made3 = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"])
+        _, deletes = self.publish(out3)
+        self.assertEqual(deletes, [], "r2's chunks are still named by the held platforms' manifests")
+        self.assertEqual((self.live("linux.x86_64")["release"], self.live("macos.universal")["release"]), ("r3", "r2"))
+        out4, made4 = self.released("r4", 400, dict(linux, props=("props-4", b"Q" * 500)))
+        _, deletes = self.publish(out4)
+        now = {c["file"] for c in delta.chunks_of(made4["packs"])}
+        before = {c["file"] for c in delta.chunks_of(made2["packs"] + made3["packs"])}
+        self.assertEqual(set(deletes), before - now)
+        self.assertEqual({n for n in self.objects() if not n.startswith("manifest")}, now)
 
-    def test_the_worker_must_serve_manifests_short_lived(self):
-        self.assertTrue(publish.short_lived("public, max-age=60"))
-        for cache in ("public, max-age=31536000, immutable", "", "max-age=61", "max-age=60, immutable"):
-            self.assertFalse(publish.short_lived(cache), cache)
-        out, _ = self.released("r2", 200, {"world": ("world-2", b"W" * 3000)})
-        served = {}
-        real = publish.fetch_url
-        publish.fetch_url = lambda url: (served[url.rsplit("/", 1)[1]], "public, max-age=31536000, immutable")
-        self.addCleanup(setattr, publish, "fetch_url", real)
-        put = self.bucket.put
-
-        def keep(local, name):
-            with open(local, "rb") as handle:
-                served[name] = handle.read()
-            put(local, name)
-
-        self.bucket.put = keep
-        with self.assertRaisesRegex(publish.Refused, "Cache-Control"):
-            publish.publish(out, self.bucket, apply=True, pem=self.pem, url="https://worker.test/delta", state=self.state,
-                            say=lambda _line: None)
+    def test_a_held_platforms_lost_chunk_is_refused(self):
+        out2, made2 = self.released("r2", 200, {"props": ("props-2", b"P" * 500)})
+        self.publish(out2)
+        os.unlink(os.path.join(self.held, delta.chunks_of(made2["packs"])[0]["file"]))
+        out3, _ = self.released("r3", 300, {"world": ("world-3", b"V" * 3000)}, ("linux.x86_64",), platforms=["linux"])
+        with self.assertRaisesRegex(publish.Refused, "no longer holds"):
+            self.publish(out3)
 
     def test_a_serial_never_goes_back_per_name(self):
         out3, _ = self.released("r3", 300, {"world": ("world-3", b"V" * 3000)})
@@ -279,22 +281,7 @@ class PlatformPublishTest(BucketStandIn, fake.ThreePlatforms, unittest.TestCase)
         again, _ = self.released("r3b", 300, {"world": ("world-4", b"U" * 3000)})
         with self.assertRaisesRegex(publish.Refused, "other bytes"):
             self.publish(again)
-        self.assertEqual(self.live(publish.MANIFEST)["release"], "r3")
-
-    def test_chunks_a_held_platform_names_stay_and_the_unnamed_go(self):
-        out2, made2 = self.released("r2", 200, {"props": ("props-2", b"P" * 500), "world": ("world-2", b"W" * 3000)})
-        self.publish(out2)
-        linux = {"world": ("world-3", b"V" * 3000), "engine-linux.x86_64": fake.engine("linux.x86_64", "lin3")}
-        out3, made3 = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"])
-        _, deletes = self.publish(out3)
-        self.assertEqual(deletes, [], "r2's chunks are still named by the held platforms' manifests")
-        before = {c["file"] for c in delta.chunks_of(made2["packs"] + made3["packs"])}
-        self.assertTrue(before <= self.objects())
-        out4, made4 = self.released("r4", 400, dict(linux, props=("props-4", b"Q" * 500)))
-        _, deletes = self.publish(out4)
-        now = {c["file"] for c in delta.chunks_of(made4["packs"])}
-        self.assertEqual(set(deletes), before - now)
-        self.assertEqual({n for n in self.objects() if not n.startswith("manifest")}, now)
+        self.assertEqual(self.live("linux.x86_64")["release"], "r3")
 
 
 @unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")

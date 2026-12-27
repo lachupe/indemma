@@ -4,7 +4,8 @@ extends RefCounted
 # Durin's Chimney's levels round its one open shaft (MAPEDIT.22; docs/current/map-layout.md, "Named places"): which storeys of
 # Moria's frame are the Chimney's, where on each the shaft's middle and its tower stand, and which cells of the storey
 # are its open pocket. Data and questions of the layout only: ChimneyShaft (src/runtime/world/chimney_shaft.gd) draws it, the
-# instance's surround cuts the pocket out of its rock (InstanceSurround.gather_end()), and the light is the void's over
+# instance's surround cuts the pocket out of its rock (InstanceSurround.gather_end(); holes_for() cuts an open shaft's cells with
+# it, StoreyRead.shaft_cells()), and the light is the void's over
 # it (MapLighting.enter()). Each storey has its own middle (the rooms stand where Pandora's map stands them, and no one
 # column of the frame is free on every level; the window draws one storey at a time), a function of the storey alone.
 
@@ -126,19 +127,16 @@ static func outline_cells(catalogue: MapCatalogue, found: Dictionary) -> Array[V
 				cells.append(Vector2i(cell.x, cell.y))
 	return cells
 
-## The holes the instance's surround cuts for the shaft on `storey` of `space` (InstanceSurround.gather_end()), one a
-## cell of its levels' pockets, in the window's units from `origin` (SurroundMesh.window_rect()): rock round it as
-## round a room underground, dark as round a room whose ceiling is out of sight, and nothing of the surround drawn over
-## it (`void`: InstanceSurround's Field.in_void()). Nothing for any other storey or frame.
 static func holes_for(catalogue: MapCatalogue, space: StringName, storey: int, origin: Vector3i) -> Array[Dictionary]:
-	var holes: Array[Dictionary] = []
-	var seen: Dictionary[Vector2i, bool] = {}
+	var cells: Dictionary[Vector2i, bool] = {}
 	for found: Dictionary in on_storey(catalogue, space, storey):
 		for cell: Vector2i in pocket(catalogue, found):
-			if seen.has(cell):
-				continue
-			seen[cell] = true
-			var at := Vector3i(cell.x, cell.y, storey)
-			holes.append({"rect": Rect2((cell.x - 0.5 - origin.x) * Grid.SIZE, -(cell.y + 0.5 - origin.y) * Grid.SIZE, Grid.SIZE, Grid.SIZE),
-				"floor": RectIndex.units(at - origin).y, "sky": BakedRooms.UNDERGROUND, "dark": true, "void": true})
+			cells[cell] = true
+	for cell: Vector2i in StoreyRead.shaft_cells(catalogue.layout, space, storey):
+		cells[cell] = true
+	var holes: Array[Dictionary] = []
+	for cell: Vector2i in cells:
+		var at := Vector3i(cell.x, cell.y, storey)
+		holes.append({"rect": Rect2((cell.x - 0.5 - origin.x) * Grid.SIZE, -(cell.y + 0.5 - origin.y) * Grid.SIZE, Grid.SIZE, Grid.SIZE),
+			"floor": RectIndex.units(at - origin).y, "sky": BakedRooms.UNDERGROUND, "dark": true, "void": true})
 	return holes

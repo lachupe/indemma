@@ -23,7 +23,7 @@ new `indemma*` names. To see the parent folder run `python3 tools/store_paths.py
 | `keep/` outside Git | Paid or irreplaceable originals, picture inboxes, vendor kits, raw reading runs and archives. Preserve these files. | `python3 tools/store_paths.py keep`. Backups are manual. |
 | `storage/` outside Git | Regenerable trial bakes, captures, logs, reports and scratch. Temp and scratch files live under `storage/tmp/<agent>/<session>/<ticket>` (resolved via `tools/machine.sh` `$SCRATCH`/`$TMPDIR` and `tools/store_paths.py scratch`) so finished sessions and tickets sweep cleanly (`tools/sweep_scratch.py`). The job and package tools own their live records. | `python3 tools/store_paths.py storage`, `python3 tools/store_paths.py scratch`. Preserve the finding in the ticket or study before clearing your scratch. |
 
-[Player releases](releasing.md) use GitHub Releases for the base and Cloudflare R2 for a single cumulative
+[Player releases](releasing.md) use GitHub Releases for the base and for a single cumulative
 delta. Private source repositories are development inputs. See ADRs 0096, 0141, 0188, 0196, 0265 and 0306.
 
 For a cross-repository task record the branch and commit of each input in the ticket. Verify each

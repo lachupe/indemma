@@ -2,6 +2,7 @@ class_name PropAmounts
 extends RefCounted
 
 const DIAL_END: String = "dial_end"
+const KEEPS_WAYS: String = "keeps_ways"
 const HASH_STEPS: float = 16777215.0
 const HASH_INDEX_BITS: int = 24
 const HASH_INDEX_MASK: int = (1 << HASH_INDEX_BITS) - 1
@@ -20,6 +21,12 @@ static func strews(spec: Dictionary) -> bool:
 static func spare(item: Dictionary) -> bool:
 	return item.has("amount_copy") and not bool(item.get("counted", false))
 
+static func arranged(spec: Dictionary) -> bool:
+	return spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"]))
+
+static func further(item: Dictionary) -> bool:
+	return item.has("amount_copy") and bool(item.get("counted", false)) and arranged(PropNames.kind_row(PropNames.kind_of(str(item["prop"]))))
+
 static func expand(items: Array[Dictionary], key: String, cells: float) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for item: Dictionary in items:
@@ -27,15 +34,17 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 		if item["origin"] == "seeded" or item.has("at"):
 			continue
 		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(str(item["prop"])))
-		if spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])):
-			continue
 		var how: Dictionary = of(item)
+		if how["class"] != PiecePlacer.COUNTED and arranged(spec):
+			continue
 		var strewn: bool = how["class"] == PiecePlacer.LITTERED and strews(spec)
 		if how["class"] == PiecePlacer.LITTERED and not strewn:
 			how = PiecePlacer.amount(PiecePlacer.MANY)
 		if item.has("stand"):
 			how = PiecePlacer.amount(PiecePlacer.FEW)
 		var pieces: int = int(item["stand"]) if item.has("stand") else PiecePlacer.pieces(how, int(spec.get("scatter_max", 1)), cells, seed_of(key, item))
+		if how["class"] == PiecePlacer.COUNTED and arranged(spec):
+			pieces = mini(pieces, PropArrangement.MOST)
 		var ends: PackedFloat32Array = PiecePlacer.thinning(how, pieces)
 		var voiced: bool = pieces > 1 and TreeWords.is_one(item)
 		for copy: int in range(1, pieces):

@@ -73,6 +73,7 @@ func process_frame_work(_delta: float) -> void:
 ## [package, payload] pair, written as the text frame (the payload through JSON, as MMapper writes it) and received by
 ## MumeLink.receive(): the same parse, the same dispatch, the same readers.
 func feed(incoming: Array) -> void:
+	delivery_began.emit()
 	for frame: Variant in incoming:
 		if frame is String:
 			receive(frame)
@@ -81,3 +82,4 @@ func feed(incoming: Array) -> void:
 			var package: String = str(pair[0])
 			var payload: Variant = pair[1] if pair.size() > 1 else null
 			receive(package if payload == null else "%s %s" % [package, JSON.stringify(payload)])
+	delivery_ended.emit()

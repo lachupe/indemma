@@ -36,6 +36,13 @@ var app: Node3D
 var link: OfflineLink
 var clicks: Array = []
 
+class CountedDatabase extends MobDatabase:
+	var asked: int = 0
+
+	func described(_key: String) -> bool:
+		asked += 1
+		return false
+
 ## The room card's text without FEAT.125's mark of an unexamined creature, which follows the shipped mob database
 ## (checked by itself where the rows are first read).
 static func present(info: InfoBar) -> String:
@@ -802,7 +809,54 @@ func in_the_game() -> void:
 	check(info.people_list.tooltip_text.is_empty() and info.things_list.tooltip_text.is_empty()
 		and people.mouse_filter == Control.MOUSE_FILTER_STOP, "the rows carry words only: no tooltip of their own, nor the card's")
 	await undrawn_checks(info)
+	await sighting_checks(app as MapExplorer, info)
 	position_checks(app as MapExplorer, info)
+
+func sighting_checks(world: MapExplorer, info: InfoBar) -> void:
+	contents([])
+	var herd: Array[Dictionary] = []
+	for id: int in range(301, 306):
+		herd.append({"id": id, "name": "a counted beast %s" % String.chr(id - 301 + 97), "type": "npc", "position": "standing"})
+	link.feed([[Protocol.ROOM_CHARS_SET, herd]])
+	await settle(3)
+	var ui: Contexts.UiContext = world.contexts.ui
+	var lists: Array[int] = [0]
+	var rebuild: Callable = ui.host_refresh_present
+	ui.host_refresh_present = func() -> void:
+		lists[0] += 1
+		rebuild.call()
+	var counted := CountedDatabase.new()
+	counted.persist = false
+	world.occupants.database = counted
+	world.occupants.mark_all()
+	var marks: int = counted.asked
+	check(marks == herd.size(), "a figure's mark asks the database once: %d" % marks)
+	counted.asked = 0
+	var recorded: Array[String] = []
+	var note: Callable = func(key: String) -> void: recorded.append(key)
+	world.mob_db.changed.connect(note)
+	var seen: Array = []
+	for beast: Dictionary in herd:
+		seen.append([Protocol.ROOM_CHARS_UPDATE, {"id": beast["id"], "desc": "%s is grazing here." % beast["name"]}])
+	link.feed(seen)
+	print("Five sightings in one delivery: %d lists, %d database questions" % [lists[0], counted.asked])
+	check(recorded.size() == herd.size(), "each of the five is a sighting: %s" % [recorded])
+	check(lists[0] == 1, "five sightings in one delivery make one list: %d" % lists[0])
+	check(counted.asked == 3 * herd.size(), "each changed figure's own mark, then every mark and every row once: %d" % counted.asked)
+	check_current_rows(world, info)
+	check(info.people_list.rows.map(func(row: Dictionary) -> int: return row["key"]) == world.room_chars.order, "the list keeps the room's order")
+	lists[0] = 0
+	world.mob_db.changed.emit("a counted beast a")
+	check(lists[0] == 1, "a change outside a delivery shows at once: %d" % lists[0])
+	link.feed([[Protocol.ROOM_CHARS_UPDATE, {"id": 303, "fighting": "you"}],
+		[Protocol.MMAPPER_COMBAT_EVENT, {"kind": "blow", "actor": "a counted beast c", "target": "you", "outcome": "hit"}]])
+	check(info.people_list.pulses.has(303), "a blow finds the row of the attacker named just before it: %s" % [info.people_list.pulses])
+	world.mob_db.changed.disconnect(note)
+	world.occupants.database = world.mob_db
+	ui.host_refresh_present = rebuild
+	counted.free()
+	link.feed([[Protocol.ROOM_CHARS_SET, []]])
+	await settle(3)
 
 func position_checks(world: MapExplorer, info: InfoBar) -> void:
 	contents([])

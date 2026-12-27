@@ -79,29 +79,6 @@ func now() -> float:
 func fight_slot() -> Array:
 	return hud.fight_keys().slot_entry(1) if hud != null else []
 
-func opponent_of(chars: RoomChars, id: int) -> Array:
-	if chars == null or not chars.occupants.has(id):
-		return ["", false]
-	var aim: Variant = chars.occupants[id].get("fighting")
-	if (aim is float or aim is int) and chars.occupants.has(int(aim)):
-		return [RoomChars.title(chars.occupants[int(aim)]), RoomChars.is_player(chars.occupants[int(aim)])]
-	for other: int in chars.occupants:
-		var theirs: Variant = chars.occupants[other].get("fighting")
-		if other != id and (theirs is float or theirs is int) and int(theirs) == id:
-			return [RoomChars.title(chars.occupants[other]), RoomChars.is_player(chars.occupants[other])]
-	return [RoomChars.title({"name": aim}) if aim is String and not CombatFeed.is_you(aim as String) else "", false]
-
-func assist_whom() -> Dictionary:
-	var named: Dictionary = target.assist_ally()
-	if not named.is_empty() and target.ally_fighting(named):
-		return named
-	var chars: RoomChars = targets.chars
-	if chars != null:
-		for id: int in chars.order:
-			if chars.occupants.has(id) and target.is_ally(chars.occupants[id]) and RoomChars.in_combat(chars.occupants[id]):
-				return {"word": chars.target_for(id), "title": RoomChars.title(chars.occupants[id]), "id": id}
-	return named
-
 func context() -> Dictionary:
 	var found: Dictionary = {"about": {}, "ids": [], "names": []}
 	if targets == null or target == null:
@@ -134,10 +111,10 @@ func context() -> Dictionary:
 		about["rescue"] = {"kind": "ally", "id": int(ally["id"])}
 	found["rescue_here"] = found.has("rescue_title")
 	found["rescue_name"] = str(found.get("rescue_title", ""))
-	var helped: Dictionary = assist_whom()
+	var helped: Dictionary = target.assist_whom()
 	if not helped.is_empty():
 		var id: int = int(helped.get("id", -1))
-		var against: Array = opponent_of(chars, id)
+		var against: Array = target.opponent_of(id)
 		found["assist_title"] = str(helped["title"])
 		found["assist_word"] = str(helped["word"])
 		found["assist_name"] = str(helped["title"])
@@ -174,11 +151,34 @@ func context() -> Dictionary:
 		found["place_verb"] = str(place["label"]).get_slice(" ", 0)
 		found["place_why"] = str(place["command"])
 		found["place_name"] = str(place["id"])
+	var beckoner: int = beckoner_of(chars)
+	if beckoner >= 0:
+		found["beckoned"] = true
+		found["beckon_title"] = RoomChars.title(chars.occupants[beckoner])
+		found["beckon_id"] = beckoner
+		about["beckon"] = target.about(beckoner)
 	var noride: PackedStringArray = model.noride_ways() if model != null else PackedStringArray()
 	if not noride.is_empty():
 		found["noride_ahead"] = true
 		found["noride_dirs"] = ", ".join(noride)
 	return found
+
+func beckoner_of(chars: RoomChars) -> int:
+	if chars == null or group == null or group.following.beckoned_by.is_empty():
+		return -1
+	for id: int in chars.order:
+		if chars.occupants.has(id) and FollowersState.plain(str(chars.occupants[id].get("name", ""))) == FollowersState.plain(group.following.beckoned_by) \
+				and not follow_offer(id).is_empty():
+			return id
+	return -1
+
+func follow_offer(id: int) -> Dictionary:
+	if hud == null or hud.group == null:
+		return {}
+	for offer: Dictionary in hud.group.figure_offers(id):
+		if offer["kind"] == FollowersState.FOLLOW:
+			return offer
+	return {}
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"hud.smart_panel")
@@ -255,6 +255,8 @@ func press(offer: Dictionary) -> bool:
 			went = use_slot()
 		"order.assist":
 			went = orders.press("assist")
+		"follow":
+			went = follow_beckoner()
 		"place":
 			went = doors != null and doors.press_place(0)
 		_:
@@ -269,6 +271,12 @@ func press(offer: Dictionary) -> bool:
 		_ranked = ""
 		refresh()
 	return went
+
+func follow_beckoner() -> bool:
+	var offer: Dictionary = follow_offer(int(context().get("beckon_id", -1)))
+	if offer.is_empty() or not model.press(&"follow", context()["about"].get("beckon", {})):
+		return false
+	return hud.group.do_offer(offer)
 
 func use_slot() -> bool:
 	var slot: Array = fight_slot()

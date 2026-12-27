@@ -269,7 +269,9 @@ func run() -> void:
 	check(hud.effects.trouble_words().is_empty(), "no trouble on the status line while nothing troubles the character")
 	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": -5, "pb": 55, "condition": ["thirsty"], "affects": [],
-		"wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]})])
+		"wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]}),
+		ProtocolFrames.char_affects([{"name": "wound", "source": "stat", "severity": "light", "location": "head", "state": "clean"},
+			{"name": "wound", "source": "stat", "severity": "deep", "location": "leg", "state": "clean"}])])
 	hud.effects.refresh()
 	await settle(2)
 	var troubles: PackedStringArray = hud.effects.trouble_words()
@@ -277,8 +279,8 @@ func run() -> void:
 	check(hud.effects.visible and "Hungry" in troubles and str(sources.get("hungry", "")).contains("group"), "hungry from the player's own group member")
 	check("Thirsty" in troubles and str(sources.get("thirsty", "")).contains("stat"), "thirsty from the last stat")
 	check(not "Blind" in troubles and not sources.has("blind"), "a false affect has no word")
-	check("Wounds 2" in troubles and str(sources.get("wounds", "")).contains("deep wound at the leg"), "the wounds counted, each listed by the source")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
+	check("Wounds 2" in troubles and wounds_cell.tooltip_text.contains("Deep wound, leg"), "the wounds counted, each named on hover: %s" % wounds_cell.tooltip_text)
 	check(hud.effects.get_parent() == hud.status_corner.rows
 		and absf(hud.effects.get_global_rect().end.y - (hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)) < 0.5
 		and absf(hud.effects.get_global_rect().end.x - right_edge) < 0.5
@@ -397,8 +399,8 @@ func run() -> void:
 	check(hud.skill_buttons.cell_names() == ["Kill", "bash", "kick", "rescue", "Open", "Close"]
 		and hud.spell_buttons.cell_names() == ["Unlock", "Lock", "chill touch", "magic missile", "cure light", "armour"],
 		"the slots are the default commands and the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.cell_names(), hud.spell_buttons.cell_names()])
-	check(bash.tooltip_text.is_empty() and KeyHints.hint_of(bash).contains("bash 2.orc") and KeyHints.hint_of(bash).contains("Fair"),
-		"a skill has no tooltip; its hint says what a click sends and MUME's word for how well it is known: %s" % KeyHints.hint_of(bash))
+	check(bash.tooltip_text.is_empty() and KeyHints.hint_of(bash).begins_with("bash 2.orc") and KeyHints.hint_of(bash).contains("Fair"),
+		"a skill has no tooltip; its hint begins with what a click sends, its key standing in the cell's corner, and MUME's word for how well it is known: %s" % KeyHints.hint_of(bash))
 	check(KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]).contains("10 mana"),
 		"a spell's: its mana: %s" % KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]))
 	mark = link.sent.size()
@@ -439,6 +441,27 @@ func run() -> void:
 	hud.messages.ages[line] = FloatingMessages.HOLD_SECONDS + FloatingMessages.FADE_SECONDS + 1.0
 	await settle(2)
 	check(hud.messages.lines().is_empty(), "and goes")
+
+	var prompt: PromptField = app.commands.prompt
+	for window: Vector2i in [Vector2i(1920, 1163), Vector2i(1280, 720)]:
+		root.size = window
+		await settle(4)
+		for index: int in FloatingMessages.MAX_LINES:
+			hud.messages.add("Gandalf tells you 'Fly %d!'" % index)
+		prompt.ask("say:", "say %s")
+		await settle(3)
+		var lifted: float = hud.bars.position.y - Hud.STRIP_GAP - QuickStrip.HEIGHT - Hud.MARGIN - hud.screen.y * 0.075
+		var lowest: Rect2 = (hud.messages.get_child(FloatingMessages.MAX_LINES - 1) as Control).get_global_rect()
+		var highest: Rect2 = (hud.messages.get_child(0) as Control).get_global_rect()
+		check(absf(lowest.end.y - lifted) < 1.0,
+			"%s: the lowest floating line ends 7.5%% of the height above the strip's margin: %.1f for %.1f" % [window, lowest.end.y, lifted])
+		check(prompt.visible and highest.position.y >= prompt.get_global_rect().end.y,
+			"%s: five one-line messages stay clear of the prompt field: %s under %s" % [window, highest, prompt.get_global_rect()])
+		prompt.cancel()
+		hud.messages.clear()
+		await settle(2)
+	root.size = Vector2i(2200, 800)
+	await settle(4)
 
 	var calls: GroupCalls = hud.group_calls()
 	var long_call := "Gandalf: DISENGAGE west now — trolls and wargs incoming from the bridge, fall back to the crossroads and hold"

@@ -167,8 +167,10 @@ func apply_item_event(event: Dictionary) -> bool:
 	var action: String = str(event.get("action", ""))
 	var name: String = "" if event.get("item") == null else str(event.get("item"))
 	var from: String = "" if event.get("container") == null else str(event.get("container"))
-	if name.is_empty() or not from.is_empty() or action not in ["get", "drop"]:
+	if name.is_empty() or action not in ["get", "drop"]:
 		return false
+	if not from.is_empty():
+		return action == "get" and take_from_holds(name, from)
 	if action == "get":
 		var at: int = _find(name)
 		if at < 0:
@@ -184,6 +186,25 @@ func apply_item_event(event: Dictionary) -> bool:
 	for place: int in range(objects.size()):
 		objects[place]["index"] = place
 		objects[place]["target"] = null
+	from_event = true
+	contents_changed.emit(server_id, objects)
+	from_event = false
+	return true
+
+func take_from_holds(name: String, from: String) -> bool:
+	var index: int = index_for("", _bare(from))
+	if index < 0:
+		return false
+	var items: Array[Dictionary] = _listed(objects[index].get("holds"))
+	var at: int = _held(items, name)
+	if at < 0:
+		return false
+	var count: int = int(items[at].get("count", 1))
+	if count > 1:
+		items[at]["count"] = count - 1
+	else:
+		items.remove_at(at)
+	objects[index]["holds"] = items
 	from_event = true
 	contents_changed.emit(server_id, objects)
 	from_event = false

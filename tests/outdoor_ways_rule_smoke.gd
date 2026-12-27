@@ -47,6 +47,10 @@ func run() -> void:
 	catalogue.index_room(room("34", "FIELD", [-139, 0, 0], {"west": "33"}))
 	catalogue.index_room(room("35", "TUNNEL", [-150, 0, 0], {"east": "36"}))
 	catalogue.index_room(room("36", "UNDERWATER", [-149, 0, 0], {"west": "35"}))
+	catalogue.index_room(room("37", "TUNNEL", [-160, 0, 0], {"east": "38"}))
+	catalogue.index_room(room("38", "FIELD", [-156, 0, 0], {"west": "37"}))
+	catalogue.index_room(room("39", "TUNNEL", [-170, 0, 0], {"east": "40"}, "east"))
+	catalogue.index_room(room("40", "FIELD", [-169, 0, 0], {"west": "39"}, "west"))
 	catalogue.index_room(room("19", "TUNNEL", [-90, 0, 0], {}))
 	catalogue.index_room(room("20", "FIELD", [-89, 0, 0], {}))
 	catalogue.room_table.set_exit("19", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["20"]})
@@ -77,7 +81,13 @@ func run() -> void:
 	for blind: String in ["35", "17", "3", "22", "33"]:
 		check(MapRoomView.dark_behind(catalogue, blind, Grid.SIDES.find("east"), "", Grid.LEVEL_HEIGHT),
 			"room %s stays dark: water, roof, rock, a drop or a room that keeps its own sky" % blind)
-	check(not OutdoorWays.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn beside this one asks for no sky")
+	check(OutdoorWays.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn open beside this one leads outdoors")
+	lighting.enter(catalogue, overlay, "11", true)
+	check(shows_sky(lighting), "and the sky stands there unmixed with rock")
+	check(lighting.sun.light_energy > 0.0, "and the sun lights that land")
+	lighting.enter(catalogue, overlay, "3", true)
+	check(is_zero_approx(lighting.sun.light_energy), "no sun shines under rock away from the land")
+	check(not OutdoorWays.leads_outdoors(catalogue, "37", "east"), "a way into a room drawn elsewhere in the same space does not")
 
 	check(BakedRooms.look_sky(catalogue, "18") == BakedRooms.ROOFED and not OutdoorWays.leads_outdoors(catalogue, "17", "east"),
 		"a way into a roofed room does not lead outdoors")
@@ -123,6 +133,15 @@ func run() -> void:
 	settle_light(lighting)
 	check((lighting.current["background"] as Color).is_equal_approx(deep_sky), "and shut again, none")
 
+	lighting.enter(catalogue, overlay, "39", true)
+	check((lighting.current["background"] as Color).is_equal_approx(deep_sky) and is_zero_approx(lighting.sun.light_energy),
+		"a shut door to the land beside shows no sky and lets in no sun")
+	doors["open"] = true
+	settle_light(lighting)
+	check(shows_sky(lighting) and is_zero_approx(lighting.mouth) and lighting.sun.light_energy > 0.0,
+		"and open, the sky and the sun outside, though the room has no mouth")
+	doors["open"] = false
+
 	var weather := WeatherState.new()
 	weather.known = true
 	weather.sky = "rain"
@@ -156,8 +175,13 @@ func run() -> void:
 	lighting.enter(catalogue, overlay, "13", true)
 	check(is_zero_approx(lighting.weather_presence()), "under an opening upwards no rain falls around the character")
 	lighting.enter(catalogue, overlay, "31", true)
-	check(lighting.mouth > 0.0 and not lighting.way_out and lighting.weather_presence() > 0.0,
-		"at a mouth beside the land the weather MUME reports there is still seen")
+	check(lighting.mouth > 0.0 and lighting.open_sides() == PackedInt32Array([east]) and lighting.weather_presence() > 0.0,
+		"at a mouth beside the land the rain falls on the land's side")
+	var on_the_land: int = 0
+	for point: Vector3 in WeatherView.beyond_points(Basis.IDENTITY, lighting.open_sides(), lighting.covered):
+		if absf(point.x - Grid.SIZE) < Grid.SIZE * 0.5 and absf(point.z) < Grid.SIZE * 0.5:
+			on_the_land += 1
+	check(on_the_land > 0, "and on the open room drawn beside it")
 	var view := WeatherView.new()
 	root.add_child(view)
 	await process_frame
