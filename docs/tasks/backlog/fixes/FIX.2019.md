@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2019-log-ruin-1227"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/2019-log-ruin-1227", "started": "2026-12-27T08:13:44Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "471d171df6a6", "verdict": "hold", "check": ["test_readings_materials.py"], "remaining": "walls: cure 2247, 17798-17799, 110143/2217 and 3768; roofs: the mill's row belongs to 117346, and FIX.1956 first; after the bake compare the outer faces of 2175, 4646, 11229, 12077", "source": "storage/topics/bugfixing-1224b/review-independent-78.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2019 — A ruined log house is built of stone inside with a whole plank ceiling, because its walls and roof are described only in the rooms outside (17292)
@@ -61,3 +62,16 @@ Seen by Bugfixing on 2026-12-27 in main c7a5ea6b09 (storage/topics/bugfixing-122
 ## Count and rule
 
 About 20 insides are drawn in another material than their outside words say (12 outside wood, inside stone), 4 with a roof broken only outside. Rule: own words win and are cured first; else a read row with the outside room's exact quote. Roof states wait for FIX.1956. List: storage/topics/bugfixing-1224b/2019-findings.md.
+
+## Independent review 2026-12-27 · 471d171df6a6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 471d171df6a6
+- verdict: hold
+- check: test_readings_materials.py
+- remaining: walls: cure 2247, 17798-17799, 110143/2217 and 3768; roofs: the mill's row belongs to 117346, and FIX.1956 first; after the bake compare the outer faces of 2175, 4646, 11229, 12077
+- source: storage/topics/bugfixing-1224b/review-independent-78.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
