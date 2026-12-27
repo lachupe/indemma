@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Status icons"
 request_id: "fe4fdddb5c65043a5f6ff9ecaa7a91bb"
 requested_at: "2026-12-27T12:32:31Z"
 verification: {"visual": "A wound the game no longer has leaves the trouble column at once; smoke tests/effects_strip_smoke.gd"}
 topic_plan: "self"
 fast_check: "tests/effects_strip_smoke.gd"
 deep_check: "landing gate"
+implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons"]
+stage: "in-progress"
+branch: "fix/status-icons-1227"
+worktree: "dreamy-mclean-8271e7"
+assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/status-icons-1227", "started": "2026-12-27T12:52:37Z"}
 ---
 
 # MAPEDIT.1577 — wound is gone already but icon remains
