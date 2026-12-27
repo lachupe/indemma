@@ -28,6 +28,8 @@ const LINE_HEIGHT: float = 16.0
 const THIN_HP: float = 6.0
 const THIN_BAR: float = 4.0
 const COMPACT_NAME: float = 14.0
+const WORDS_HEIGHT: float = 15.0
+const CARD_ROWS: float = COMPACT_NAME + 3.0 + THIN_HP + THIN_BAR * 2.0 + 4.0 + 1.0 + WORDS_HEIGHT
 const AWAY_ALPHA: float = 0.45
 const MENU_SHOWN: int = 0
 const MENU_WINDOW: int = 90
@@ -87,7 +89,7 @@ class CoreCard extends Control:
 		hp.segments = UnitFrame.SEGMENTS
 
 	static func extent(by: float) -> Vector2:
-		return Vector2(roundf(CARD_WIDTH * by), roundf(CARD_HEIGHT * by))
+		return Vector2(roundf(CARD_WIDTH * by), maxf(roundf(CARD_HEIGHT * by), CARD_ROWS + 2.0))
 
 	func layout_for(by: float) -> void:
 		scale_by = by
@@ -108,10 +110,13 @@ class CoreCard extends Control:
 		queue_redraw()
 
 	func name_top() -> float:
-		return roundf((extent(scale_by).y - COMPACT_NAME - 3.0 - THIN_HP - THIN_BAR * 2.0 - 4.0) * 0.5)
+		return floorf((extent(scale_by).y - CARD_ROWS) * 0.5)
 
 	func name_row() -> Rect2:
 		return Rect2(hp.position.x, name_top(), size.x - hp.position.x - UnitFrame.PAD, COMPACT_NAME)
+
+	func words_row() -> Rect2:
+		return Rect2(hp.position.x, moves.position.y + THIN_BAR + 1.0, hp.size.x, WORDS_HEIGHT)
 
 	func show_member(member: Dictionary, first: bool) -> void:
 		GroupFrames.show_pools([hp, mana, moves], member, first)
@@ -151,7 +156,7 @@ class SmallLine extends Control:
 			add_child(bar)
 
 	static func extent(by: float) -> Vector2:
-		return Vector2(roundf(SMALL_WIDTH * by), 2.0 + SMALL_NAME + 1.0 + SMALL_LINE * 3.0 + 2.0 + 3.0)
+		return Vector2(roundf(SMALL_WIDTH * by), 2.0 + SMALL_NAME + 1.0 + (SMALL_LINE + 1.0) * 3.0 + WORDS_HEIGHT + 1.0)
 
 	func layout_for(by: float) -> void:
 		var whole: Vector2 = extent(by)
@@ -167,6 +172,9 @@ class SmallLine extends Control:
 
 	func name_row() -> Rect2:
 		return Rect2(UnitFrame.PAD, 2.0, size.x - UnitFrame.PAD * 2.0, SMALL_NAME)
+
+	func words_row() -> Rect2:
+		return Rect2(UnitFrame.PAD, moves.position.y + SMALL_LINE + 1.0, hp.size.x, WORDS_HEIGHT)
 
 	func show_member(member: Dictionary, first: bool) -> void:
 		GroupFrames.show_pools([hp, mana, moves], member, first)
@@ -1005,14 +1013,22 @@ func on_waiting_input(event: InputEvent, chip: Chip) -> void:
 	accept_event()
 
 func name_row_of(id: int) -> Rect2:
+	return row_of(id, "name_row")
+
+func words_row_of(id: int) -> Rect2:
+	return row_of(id, "words_row")
+
+func row_of(id: int, row_name: StringName) -> Rect2:
 	var item: Control = items[id]
-	var row: Rect2 = item.call("name_row")
+	var row: Rect2 = item.call(row_name)
 	return Rect2(item.position + row.position, row.size)
 
-func word_width_of(id: int) -> float:
-	var hp: VitalBar = items[id].get("hp")
-	var said: String = hp.word.to_lower() if hp != null and hp.known else ""
-	return get_theme_default_font().get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x + 6.0 if not said.is_empty() else 0.0
+func place_words(label: Label, id: int, words: String) -> void:
+	label.text = words
+	var row: Rect2 = words_row_of(id)
+	var wide: float = ceilf(label.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x) + 7.0
+	label.size = Vector2(minf(wide, row.size.x), row.size.y)
+	label.position = row.position
 
 func place_notes() -> void:
 	var keep: Dictionary[int, bool] = {}
@@ -1026,14 +1042,12 @@ func place_notes() -> void:
 			note = HudStyle.text("", HudStyle.TINY_SIZE, &"warning")
 			note.name = "Went%d" % id
 			note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			note.clip_text = true
+			note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			note.add_theme_stylebox_override("normal", HudStyle.soft_panel(&"surface_dense", 4, 3.0, 0.0))
 			add_child(note)
 			notes[id] = note
-		note.text = words
-		note.reset_size()
-		var wanted: Vector2 = note.get_combined_minimum_size()
-		var row: Rect2 = name_row_of(id)
-		note.position = Vector2(row.end.x - word_width_of(id) - wanted.x, row.position.y + (row.size.y - wanted.y) * 0.5)
+		place_words(note, id, words)
 	for id: int in notes.keys():
 		if not keep.has(id):
 			notes[id].queue_free()
@@ -1069,17 +1083,12 @@ func place_tags() -> void:
 			tag = HudStyle.text("", HudStyle.TINY_SIZE, &"title")
 			tag.name = "Bond%d" % id
 			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tag.clip_text = true
+			tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			tag.add_theme_stylebox_override("normal", HudStyle.soft_panel(&"surface_dense", 4, 3.0, 0.0))
-			tag.z_index = 1
 			add_child(tag)
 			tags[id] = tag
-		tag.text = " · ".join(words)
-		tag.reset_size()
-		var wanted: Vector2 = tag.get_combined_minimum_size()
-		tag.size = wanted
-		var row: Rect2 = name_row_of(id)
-		tag.position = Vector2(row.end.x - word_width_of(id) - wanted.x, row.position.y + (row.size.y - wanted.y) * 0.5)
+		place_words(tag, id, " · ".join(words))
 	for id: int in tags.keys():
 		if not keep.has(id):
 			tags[id].queue_free()
