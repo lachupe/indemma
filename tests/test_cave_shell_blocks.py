@@ -131,6 +131,43 @@ class Blocks(unittest.TestCase):
         self.assertEqual(square.tobytes(), np.minimum(field.rounded_rect(x, y, 168.0, 160.0, 11.0, 3.0, 3.0 * 0.3), second - 3.0).tobytes())
         self.assertTrue((none == field.FAR).all())
 
+    def test_a_built_room_limits_only_the_points_its_floor_covers(self):
+        def above(k, x, y, storey, floor, owner="built"):
+            return R.Room(str(k), "Hall", "INDOORS", x, y, 1.0, 1.0, storey, floor, "", owner, False)
+
+        cell = R.CELL
+        rooms = [above(21, 10, 10, 1, 0.3), above(22, 10.5, 10, 2, 0.0), above(23, 11, 11, 1, -0.4), above(24, 12, 12, 1, 0.0, "natural"), above(25, 13, 12, 1, 0.0),
+                 above(26, 12, 10, 0, 0.0)]
+        self.p.rooms.update({r.id: r for r in rooms})
+        self.p.voids.append(self.p.rooms["25"])
+        f = StoreyField(self.p, 0)
+        f.passed = []
+        edge = 10.0 * cell - 0.5
+        spans = [np.meshgrid(np.linspace(a * cell, b * cell, 40), np.linspace(c * cell, d * cell, 40)) for a, b, c, d in
+                 ((9.5, 13.5, 9.5, 13.5), (9.7, 10.2, 10.4, 10.6), (12.1, 12.9, 12.1, 12.9), (30, 31, 30, 31))]
+        spans += [(np.array([edge, np.nextafter(edge, 1e9)]), np.full(2, 10.5 * cell)), (np.float64(10.7 * cell), np.float64(10.5 * cell)), (np.empty(0), np.empty(0))]
+        for px, py in spans:
+            expected = np.full(np.shape(px), np.inf)
+            for o in rooms[:3]:
+                (cx, cy), (hx, hy) = o.centre, o.half
+                covered = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
+                expected = np.where(covered, np.minimum(expected, mesh.under(o, 0)), expected)
+            self.assertEqual(np.asarray(mesh.roof_limit(f, px, py)).tobytes(), np.asarray(expected).tobytes())
+
+    def test_a_built_room_keeps_the_cave_out_as_its_own_rectangle_does(self):
+        f = StoreyField(self.p, 0)
+        alone = next(row for row in f.beside_built if not row[2])
+        far = R.Room("31", "Hall", "INDOORS", 9.2, 12.1, 1.0, 0.5, 0, 0.0, "", "built", False)
+        rows = [*f.beside_built, (far, [], []), (alone[0], [self.p.rooms["1"]], [self.p.rooms["2"]]), (far, [], [self.p.rooms["3"]])]
+        X, Y = points()
+        for kept in (rows, rows[-2:], []):
+            f._kept.clear()
+            f.beside_built, f.passed = kept, [row for row in kept if row[2]]
+            expected = np.full(X.shape, field.FAR)
+            for row in kept:
+                expected = np.minimum(expected, field.shut_by(X, Y, *row))
+            self.assertEqual(field.in_blocks(f.shut, X, Y).tobytes(), expected.tobytes())
+
     def test_a_sum_over_the_rooms_runs_in_their_order(self):
         X, Y = points()
 

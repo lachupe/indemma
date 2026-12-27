@@ -1238,8 +1238,9 @@ class StoreyField:
 
     def shut(self, x, y):
         """Negative where a built room keeps the cave out at plan points (shut_by())."""
-        out = np.full(np.shape(x), FAR)
-        for row in self.beside_built:
+        alone = self.kept("shut_alone", lambda: rects([(*b.centre, *b.half, 0.01) for b, _level, passing in self.beside_built if not passing]))
+        out = nearest(rect_rows, alone, x, y)
+        for row in self.passed:
             out = np.minimum(out, shut_by(x, y, *row))
         return out
 
