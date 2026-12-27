@@ -10,9 +10,6 @@ request_id: "ba0991f0501921086f750b9b29cada74"
 requested_at: "2026-11-13T20:12:58Z"
 landed: "0b5f16233bb8 2026-12-19"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "55a2607ebc", "verdict": "land", "check": ["test_named_walls.py"], "remaining": "bake; pictures 118148, way in from 118143", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
-stage: "shots"
-stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.640 — the descritpion suggest walls of logs, i.e. quite village like house
@@ -148,3 +145,13 @@ Re-fix on mapedit/refix-f-1224 @ 55a2607ebc. Cause: every timber wall drew uprig
 - remaining: bake; pictures 118148, way in from 118143
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Verification 2026-12-27: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: from outside (118143 looking east) there is only a tiny dark tepee of poles, half hidden by trees, not a village-like house with log walls
+
+Pictures:
+- <storage>/verify-queue/refix-1227/MAPEDIT.640/118148-close.png
+- <storage>/verify-queue/refix-1227/MAPEDIT.640/118143-eyes-east.png

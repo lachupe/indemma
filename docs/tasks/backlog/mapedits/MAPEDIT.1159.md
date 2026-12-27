@@ -11,9 +11,6 @@ requested_at: "2026-11-23T00:13:31Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "a0540e5e9d", "verdict": "land", "remaining": "bake; peak floor pictures; 112044-112046 walk", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
-stage: "shots"
-stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this
@@ -142,3 +139,12 @@ Branch mapedit/refix-g-1224 @ a0540e5e9d. Cause: the peak (31.19) sat under the 
 - remaining: bake; peak floor pictures; 112044-112046 walk
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Verification 2026-12-27: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: trees stand on the slopes around 112047, but the summit itself is bare and it does not read as a forested peak, with higher rock close to the east (112047-overview)
+
+Pictures:
+- <storage>/verify-queue/refix-1227/MAPEDIT.1159/112047-overview.png

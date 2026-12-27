@@ -10,9 +10,6 @@ request_id: "66fa3451de0657d8f4df44359c18b48f"
 requested_at: "2026-11-13T20:51:40Z"
 landed: "369596246582 2026-12-21"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "89ae94ff20", "verdict": "land", "check": ["test_trail_paint.py"], "remaining": "bake; pictures; merge main", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
-stage: "shots"
-stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.662 — Why is the trail not drawn? We have trail rooms here apparently. Overgrown! The room is bald as fuck
@@ -131,3 +128,13 @@ Re-fix, mapedit/refix-j-1224 @ 89ae94ff20 (pushed, not landed). Cause: surface_p
 - remaining: bake; pictures; merge main
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Verification 2026-12-27: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the trail is drawn, but 115023 is still open short grass and not overgrown (115023-close)
+
+Pictures:
+- <storage>/verify-queue/refix-1227/MAPEDIT.662/115023-overview.png
+- <storage>/verify-queue/refix-1227/MAPEDIT.662/115023-close.png

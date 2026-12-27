@@ -10,9 +10,6 @@ request_id: "79fcc15fe831818972d9b2548692f6ed"
 requested_at: "2026-12-01T21:59:00Z"
 landed: "65489570f3c4 2026-12-22"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "89ae94ff20", "verdict": "land", "remaining": "bake; height solve; picture from 111518", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
-stage: "shots"
-stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.1342 — a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?
@@ -169,3 +166,12 @@ Re-fix, mapedit/refix-j-1224 @ 89ae94ff20 (pushed, not landed). Answer to 'Is it
 - remaining: bake; height solve; picture from 111518
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Verification 2026-12-27: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: no rugged slab juts or hangs over a charred valley; 111518 is flat ground edged with boulders above a tree-covered hollow (111518-side-south)
+
+Pictures:
+- <storage>/verify-queue/refix-1227/MAPEDIT.1342/111518-side-south.png

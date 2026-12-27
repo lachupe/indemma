@@ -11,9 +11,6 @@ requested_at: "2026-11-23T00:16:07Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ee8f748283", "verdict": "land", "check": ["active_area_smoke"], "remaining": "picture 112121; frame cost unmeasured", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
-stage: "shots"
-stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.1162 — dense and nearly impassable undergrown. I see none
@@ -141,3 +138,12 @@ mapedit/refix-h-1224: under=whole now also lays low shrubs (height <= ActiveArea
 - remaining: picture 112121; frame cost unmeasured
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Verification 2026-12-27: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the middle of 112121 is open stony ground with small flat leaves; dense growth is only round the sides (112121-close)
+
+Pictures:
+- <storage>/verify-queue/refix-1227/MAPEDIT.1162/112121-close.png

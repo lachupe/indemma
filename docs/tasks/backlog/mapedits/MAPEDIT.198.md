@@ -10,9 +10,6 @@ request_id: "929c3dc503faa04cfcc28707ad1d40f5"
 requested_at: "2026-10-31T12:23:32Z"
 landed: "0b5f16233bb8 2026-12-19"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "55a2607ebc", "verdict": "land", "check": ["test_props_bake.py"], "remaining": "props bake; picture 108350", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
-stage: "shots"
-stage_note: "re-fix on main and in bake nb1226 (2026-12-26); waiting for its picture check"
 ---
 
 # MAPEDIT.198 — The room description literally says- LITTERED with decaying corpses of animals and bones etc. We hav
@@ -136,3 +133,12 @@ Re-fix on mapedit/refix-f-1224 @ 3484a9e105. Cause: the first reading's invented
 - remaining: props bake; picture 108350
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Verification 2026-12-27: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 108350 is now strewn with remains, but many are crude shapes (smooth brown ovals, black parallel strokes, star and cross blobs) that do not read as properly drawn bones or decaying corpses (108350-overview)
+
+Pictures:
+- <storage>/verify-queue/refix-1227/MAPEDIT.198/108350-overview.png
