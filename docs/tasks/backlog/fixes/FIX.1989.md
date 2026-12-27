@@ -11,12 +11,13 @@ verification: {"scenario": "The north way of 1384 is seen and labelled, nothing 
 topic_plan: "self"
 fast_check: "bake-side mouth tests"
 deep_check: "views before and after"
-stage: "in-progress"
-branch: "fix/1989-mouth-under-bridge-1227"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1989-mouth-under-bridge-1227", "started": "2026-12-27T03:02:46Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "37b2f799f8c5", "verdict": "land", "check": ["test_edges_portals.py"], "remaining": "after the bake: 1384:north in mouth_seats.json and a picture", "source": "storage/topics/bugfixing-1224b/review-independent-48.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227s@601f7ec112cc4ffaf7503e6b45be9a2960353ec1"
+worktree: "mume3d-bf-935"
+stage_note: "Second bake batch, in Bake maintenance's combined bake."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/bugfixing-joint-1227s@601f7ec112cc4ffaf7503e6b45be9a2960353ec1", "started": "2026-12-27T08:22:41Z"}
 ---
 
 # FIX.1989 — North exit missing beneath the large bridge at 1384
