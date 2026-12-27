@@ -12,9 +12,10 @@ fast_check: "the reading's unit test"
 deep_check: "landing gate and the look or count named in the verification"
 landed: "ab7770304a28 2026-12-25"
 landed_work: "4df96ab8612d"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A bare rack in a door's name is not read as a shelf"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "ab7770304a", "verdict": "land", "check": ["test_edges_door_look.py"], "remaining": "picture of 15290 north", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "ab7770304a28 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: picture of 15290 north; a review of what landed (2 commit(s) with changes after the judged ab7770304a) \u00b7 planned: scenario \u00b7 A bare rack in a door's name is not read as a shelf"
 ---
 
 # FIX.1690 — Old Orc Caves torture chamber 15290: the cover of the hidden door named rack is a bright bookcase; it should be a torture rack or rock and not draw the eye
@@ -62,4 +63,16 @@ Built 2026-12-25: fix/1690-rack-cover-1225b (gate PASSED on the same content as 
 - verdict: land
 - check: test_edges_door_look.py
 - source: storage/topics/bugfixing-1224b/review-independent-1690.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · ab7770304a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: ab7770304a
+- verdict: land
+- check: test_edges_door_look.py
+- remaining: picture of 15290 north
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
