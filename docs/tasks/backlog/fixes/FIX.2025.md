@@ -10,12 +10,13 @@ verification: {"scenario": "the acceptance lines hold in the named smoke"}
 topic_plan: "self"
 fast_check: "the named smoke, red today"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2025-shaft-at-entry-1227"
-worktree: "mume3d-bf-1997"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/2025-shaft-at-entry-1227", "started": "2026-12-27T09:23:06Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "17d5734e884a", "verdict": "land", "check": ["vertical_entrance_smoke"], "remaining": "after the bake: map_smoke; look at 7642-7880, 111823-111830, 112145-112146", "source": "storage/topics/bugfixing-1224b/review-independent-79.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227t@37a2816c25134a246c0ec6acb5b3fdc0684a9fd6"
+worktree: "mume3d-bf-1997"
+stage_note: "Reviewed (79, LAND), in the third batch; needs its bake."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/bugfixing-joint-1227t@37a2816c25134a246c0ec6acb5b3fdc0684a9fd6", "started": "2026-12-27T14:26:01Z"}
 ---
 
 # FIX.2025 — map_smoke is red on main: three places entered by a way up or down have no stair head or shaft (Durbuk-hai refuge, escape-passage-2, nether-route)
