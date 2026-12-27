@@ -29,7 +29,8 @@ static func prepare(resource: Resource) -> void:
 			for index: int in state.get_node_property_count(node):
 				var value: Variant = state.get_node_property_value(node, index)
 				if value is ArrayMesh:
-					_prepare_mesh(value as ArrayMesh)
+					var property_mesh: ArrayMesh = value
+					_prepare_mesh(property_mesh)
 
 static func _prepare_mesh(mesh: ArrayMesh) -> void:
 	_lock.lock()
@@ -67,7 +68,7 @@ static func poll() -> void:
 	_lock.lock()
 	while not _tracked.is_empty():
 		var entry: WeakRef = _tracked.pop_back()
-		var mesh := entry.get_ref() as ArrayMesh
+		var mesh: ArrayMesh = entry.get_ref()
 		if mesh != null and mesh.shadow_mesh != null:
 			mesh.shadow_mesh = null
 		if Time.get_ticks_usec() >= until:
