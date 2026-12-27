@@ -3,6 +3,8 @@ status: current
 checked: 2026-12-27
 ---
 # Shaders: looks, cost, compiling and old hardware
+PERF.281 (2026-12-27) follows up the finding that detail_noise repeats eight corner hashes. Preserve the seed and interpolation while reducing optimized code.
+
 PERF.279 (2026-12-27) shares the palette cover lookup, challenges 31 remaining draws and ranks the next shader candidates.
 
 PERF.276 (2026-12-27) at de06721789. Retained-first on Arch Vulkan Mobile and Forward+ gave 393 positive controls and zero new requests for 121 previous candidates and 3 new overlays. Share 90 old draws and 3 new ones on a stamp match. Keep 31 without matching inputs. Compatibility retained all 517. Gate 6/6 and 12 Python modules. Next investigate repeated cover reads in the palette family. Evidence in storage/perf/replay-keys-1227/results.md.
