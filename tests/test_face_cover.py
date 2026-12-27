@@ -9,6 +9,7 @@ import os
 import random
 import sys
 import unittest
+from types import MappingProxyType
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -282,7 +283,8 @@ class TheGapInTheTownRing(unittest.TestCase):
     ring's frame, and of no other."""
 
     KEY = "1:north|2:south"
-    RUN = {"path": "wall.glb", "scale": 1.0, "stretch": 1.36, "width": 5.45, "height": 2.4, "foot": -0.15, "shade": 2, "span": [2.0, 2.44]}
+    RUN = MappingProxyType({"path": "wall.glb", "scale": 1.0, "stretch": 1.36, "width": 5.45, "height": 2.4, "foot": -0.15, "shade": 2,
+                            "span": (2.0, 2.44)})
 
     def covers(self, secret=True, off_middle=0.0):
         g = side_pieces.Geo(self.KEY, (0.0, 0.0), (16.0, 0.0), side_pieces.pw.SIDES["south"], -1.6, 1.6, side_pieces.sc.run_course(self.KEY, 1, 3.2))
@@ -300,10 +302,16 @@ class TheGapInTheTownRing(unittest.TestCase):
     def test_the_face_in_the_rings_frame_is_closed_by_the_run(self):
         got = self.covers()
         self.assertIsNone(got["a"])
-        self.assertEqual(got["b"], dict(self.RUN, of="ring", turned=False))
+        self.assertEqual(got["b"], dict(self.RUN, of="ring", turned=False, span=[2.0, 2.44]))
 
     def test_an_open_way_leaves_the_gap_open(self):
         self.assertEqual(self.covers(secret=False), {"a": None, "b": None})
+
+    def test_a_face_with_a_wall_of_its_own_keeps_that_walls_cover(self):
+        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True}}
+        answers = {"b": {"wall": "course:fence", "cover": {"of": "course", "kind": "fence"}}}
+        side_pieces.gap_covers(faces, answers, {"2:south|": {"row": {"cover_wall": dict(self.RUN)}, "off_middle": 0.0, "geo": None}})
+        self.assertEqual(answers["b"]["cover"], {"of": "course", "kind": "fence"})
 
     def test_a_gap_off_the_ways_window_stops_the_bake(self):
         with self.assertRaises(ValueError):

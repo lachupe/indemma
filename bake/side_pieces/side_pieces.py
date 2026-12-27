@@ -2035,7 +2035,7 @@ def ring_covers(faces, answers, gates, bays):
 def gap_covers(faces, answers, gaps):
     for f, face in faces.items():
         info = gaps.get("%s:%s|" % (face.get("room", ""), face.get("dir", "")))
-        if not info:
+        if not info or answers[f]["wall"] != "none":
             continue
         if concealing(faces) and abs(info["off_middle"]) > 0.05:
             raise ValueError("%s:%s: the ring's gap is %.2f off the way's window: no one run can close it" % (face.get("room"), face.get("dir"), info["off_middle"]))
