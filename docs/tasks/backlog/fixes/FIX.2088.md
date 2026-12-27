@@ -15,7 +15,7 @@ branch: "fix/window-audit-1227"
 worktree: "mume3d-window-audit"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Window audit", "machine": "archalpha", "worktree": "mume3d-window-audit", "branch": "fix/window-audit-1227", "started": "2026-12-27T14:07:25Z"}
 implementers: ["Window audit", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "84e8f34430fa", "verdict": "hold", "check": ["window_escape_smoke", "window_move_resize_smoke", "comms_window_move_smoke"], "remaining": "1) Neither comms_window_move_smoke nor window_escape_smoke tests Escape on CommsDrawer (LEFT_OUT and window-audit.md claim both do); also mob panel resize-grip test wording in window-audit.md. 2) WindowFrame.bounds_of() only checks room_panel_rect().end.x, so a kept MobPanel can cover Avatar/Log/bottom bars (ADR 0491 rule 1); decide or clamp. 3) Completeness scan misses lazily-created unregistered windows and native AcceptDialog/FileDialog.", "source": "<storage>/reviews-1227/review-window-audit-2088.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "4e47b80c5dcb", "verdict": "land", "check": ["window_escape_smoke", "window_move_resize_smoke", "comms_window_move_smoke", "mob_panel_smoke"], "remaining": "Pre-existing test_hud_window_rules.py test_no_window_centres_on_the_screen fails on closing_panel.gd:30 (FIX.1959); optional 1-line ADR 0491 note that dragged windows other than MobPanel may cover bottom bars", "source": "<storage>/reviews-1227/review-window-audit-2088-4e47.md", "held_by": ["Reviews (Antigravity)"], "answers": "4e47b80c5d tests Escape on CommsDrawer (comms_window_move_smoke), tests MobPanel corner grip and bounds (window_escape_smoke), uses Hud.window_left() for every framed window/native dialog and ABOVE_BARS for MobPanel (freeing old slot when kept), adds WINDOW_CALLS ratchet in test_hud_window_rules.py, and persists native dialog places; rented 10/10 pass", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2088 — Every window and dialog: Escape closes it, the mouse moves it, its place is kept between starts
@@ -58,4 +58,18 @@ Blockers / unverified: none
 - remaining: 1) Neither comms_window_move_smoke nor window_escape_smoke tests Escape on CommsDrawer (LEFT_OUT and window-audit.md claim both do); also mob panel resize-grip test wording in window-audit.md. 2) WindowFrame.bounds_of() only checks room_panel_rect().end.x, so a kept MobPanel can cover Avatar/Log/bottom bars (ADR 0491 rule 1); decide or clamp. 3) Completeness scan misses lazily-created unregistered windows and native AcceptDialog/FileDialog.
 - source: <storage>/reviews-1227/review-window-audit-2088.md
 - holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-27 · 4e47b80c5dcb · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 4e47b80c5dcb
+- verdict: land
+- check: window_escape_smoke, window_move_resize_smoke, comms_window_move_smoke, mob_panel_smoke
+- remaining: Pre-existing test_hud_window_rules.py test_no_window_centres_on_the_screen fails on closing_panel.gd:30 (FIX.1959); optional 1-line ADR 0491 note that dragged windows other than MobPanel may cover bottom bars
+- source: <storage>/reviews-1227/review-window-audit-2088-4e47.md
+- held_by: Reviews (Antigravity)
+- answers: 4e47b80c5d tests Escape on CommsDrawer (comms_window_move_smoke), tests MobPanel corner grip and bounds (window_escape_smoke), uses Hud.window_left() for every framed window/native dialog and ABOVE_BARS for MobPanel (freeing old slot when kept), adds WINDOW_CALLS ratchet in test_hud_window_rules.py, and persists native dialog places; rented 10/10 pass
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
