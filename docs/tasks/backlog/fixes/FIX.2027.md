@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2027-raises-apart-1227"
 worktree: "mume3d-bf-2035"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2027-raises-apart-1227", "started": "2026-12-27T10:05:07Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "6c146792429f", "verdict": "land", "check": ["elevation_frames_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-70.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2027 — Other places subtract the raises of two rooms that stand on different grounds (a lifted house beside a street), as FIX.1978 did
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 Review 58 of FIX.1978 names places alike in kind, their effect not counted: map_buildings.over() (line 514), path_rules.py:223, rect_index.gd:210, room_floor.gd:700, instance_surround.gd:464; map_elevation.continuous() (line 137) has no effect on today's map; the old copy in tools/found_gd still reports the old step to face_report and terrain_faults_probe. Count each over the map first (where either room is lifted), then one function that gives the step between two rooms for all of them.
+
+## Independent review 2026-12-27 · 6c146792429f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 6c146792429f
+- verdict: land
+- check: elevation_frames_smoke
+- remaining: none
+- source: storage/topics/bugfixing-1224b/review-independent-70.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
