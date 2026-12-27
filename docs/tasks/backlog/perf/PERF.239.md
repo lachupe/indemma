@@ -11,11 +11,11 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "room_tiles_smoke with sparse slots, multiple families, ties and empty batches."
 deep_check: "full-map queue and geometry batch parity across starts, kits and edited tiles. Check both room and side bounds after transforming frame and storey coordinates."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "in-progress"
-branch: "perf/native-room-1227@4284761f1e"
+stage: "handed-over"
+branch: "perf/native-room-1227@77ef088246"
 worktree: "mume3d-native-prod-1227"
-stage_note: "Combined native room branch. Linked parity passed. Combined gate follows second bake per coordinator 4637637075f6."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native-prod-1227", "branch": "perf/native-room-1227@4284761f1e", "started": "2026-12-27T11:23:45Z"}
+stage_note: "Reviewed production branch. Median paired preparation 61.831 to 0.347 ms native or 24.431 ms script. 29866 room rows with exact parity. 626 MiB probe peak. No added map bytes. No paired end-to-end startup claim. Loading probe reported a worker group at exit."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native-prod-1227", "branch": "perf/native-room-1227@77ef088246", "started": "2026-12-27T19:28:19Z"}
 ---
 
 # PERF.239 — Reduce room tile regrouping, repeated sort decoding and ground batch scans
