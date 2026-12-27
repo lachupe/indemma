@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-27
+
+hud_palette_smoke is red on main 049c22b380 and on the joined client fixes: stats_bar.gd, StatsBar/ARMOUR font_color shows westmarch's text_dim after the switch to imladris. Read in the code, not tried: StatsBar.use_compact() writes the names' colours once and nothing writes them again after a switch; the armour name with text_dim came with 9f0c9c5729. Found beside FIX.2075, whose change does not cause it.
