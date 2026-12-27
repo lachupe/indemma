@@ -53,3 +53,7 @@ AGY remaining audit checked against 1806083aea. See storage/agy-stage-e/world.md
 - check: test_piece_store.py
 - source: Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.
 - recorded_by: 01a2af9d-7834-72a1-b37a-bdfb61c122b3
+
+## Note 2026-12-27
+
+2026-12-27: the merge of fix/agy-e-batch (513ec0d150) keeps only the nested set and tuple half. 'Reject nonfinite values' was dropped from the branch, because the landed store holds Infinity and the next bake would stop; that half of the acceptance moved to FIX.2021. The review at 29505615b4 judged the state before that.
