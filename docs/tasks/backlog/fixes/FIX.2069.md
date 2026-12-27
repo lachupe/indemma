@@ -12,7 +12,7 @@ verification: {}
 # FIX.2069 — Hidden ways into a hillside: the land shows a level notch and a slot before the unfound mouth (111814 east, 2718 west; 140 of 303 mouths are hidden)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: split from FIX.1983 (point 5). Cause: bake/planes/mouth_land.py seats every raising portal mouth, hidden or not: a mound, a level notch before the face and a slot behind it. See storage/topics/bugfixing-1224b/1983-findings.md.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With discovery on and the way unfound, nothing in the land before a hidden mouth tells it from the hillside beside it (ADR 0504): no notch, slot, step or level apron.
+- Once found, the mouth is embedded in the hillside and one can walk to it; it is never a free-standing arch on flat ground.
+- 111814 east and 2718 west in pictures unfound and found, and a count of all hidden mouths before and after.
 
 ## Validation
 
