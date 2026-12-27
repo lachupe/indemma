@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Every detail level of a piece reads the same stand-in shape as the piece's own row"}
+topic_plan: "self"
+fast_check: "test_model_stand_ins.py"
+deep_check: "quick_gate.sh --landing"
 ---
 
 # FIX.2122 — Detail-level model files lose their piece's loading stand-in (the Beorn byre's far levels read block)
