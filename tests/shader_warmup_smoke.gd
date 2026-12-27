@@ -1251,7 +1251,7 @@ func cold_start(make: Callable, stamp: String, list: String, clock: RoundClock) 
 	cold.begin(true)
 	return cold
 
-func proofs_in(waits: PackedStringArray) -> String:
+func proofs_in(waits: PackedStringArray, heavy: String) -> String:
 	var opening: String = ShaderWarmup.STAGE_NAMES[ShaderWarmup.Stage.OPEN]
 	var binding: String = ShaderWarmup.STAGE_NAMES[ShaderWarmup.Stage.ATTACH]
 	var seen: Dictionary[String, bool] = {}
@@ -1266,7 +1266,7 @@ func proofs_in(waits: PackedStringArray) -> String:
 			before = "open"
 		elif line.contains(" next=%s " % binding):
 			before = "bind"
-		elif line.get_slice(" kinds=", 1).contains(HEAVY):
+		elif not heavy.is_empty() and line.get_slice(" kinds=", 1).contains(heavy):
 			before = "heavy"
 		elif index == last:
 			before = "last"
@@ -1293,7 +1293,7 @@ func proofs_of(make: Callable, stamp: String, list: String) -> String:
 	root.disable_3d = false
 	await process_frame
 	OS.remove_logger(journal)
-	return proofs_in(journal.of("wait_end"))
+	return proofs_in(journal.of("wait_end"), "" if list.is_empty() else HEAVY)
 
 func heavy_list(folder: String) -> String:
 	return folder + "/heavy.json"
