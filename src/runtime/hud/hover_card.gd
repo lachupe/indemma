@@ -220,7 +220,7 @@ func blocked(viewport: Viewport, at: Vector2) -> bool:
 		return true
 	if not viewport.get_visible_rect().has_point(at):
 		return true
-	if viewport.gui_get_hovered_control() != null:
+	if WorldPointer.covered(viewport):
 		return true
 	return window_open(viewport)
 

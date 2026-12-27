@@ -48,6 +48,7 @@ func run() -> void:
 	await broken_download(install, base, releases)
 	await failure_then_retry(install, base, releases)
 	await updates_on_a_click(install, base, releases)
+	waits_for_pipeline_cache(install)
 	refuses_plain_http(releases)
 	takes_app_config(releases)
 	print("launcher_run_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
@@ -322,6 +323,44 @@ func updates_on_a_click(install: String, base: String, releases: String) -> void
 		"off: an unsigned update is refused, never offered")
 	off.run.set_automatic(true)
 	off.queue_free()
+
+
+func waits_for_pipeline_cache(install: String) -> void:
+	var caches: String = test_path("launcher-run-vulkan")
+	DirAccess.make_dir_recursive_absolute(caches)
+	var cache: String = caches.path_join("pipelines.test.cache")
+	var file: FileAccess = FileAccess.open(cache, FileAccess.WRITE)
+	file.store_32(QuitExit.CACHE_MAGIC)
+	file.store_32(64)
+	file.store_64(0x53e1df28)
+	var initial := PackedByteArray()
+	initial.resize(QuitExit.CACHE_HEADER_BYTES - 16 + 10)
+	file.store_buffer(initial)
+	file.close()
+	check_eq(QuitExit.cache_state(cache), QuitExit.CacheState.SHORT, "cache starts short before Play")
+	var shown: LauncherWindow = window(install)
+	shown.run.pipeline_cache_dir = caches
+	check(not shown.run.game_command().is_empty(), "an installed game is ready for the cache wait check")
+	var seen_states: Array[QuitExit.CacheState] = []
+	shown.run.start_process = func(_path: String, _arguments: PackedStringArray, _folder: String) -> int:
+		seen_states.append(QuitExit.cache_state(cache))
+		return 4242
+	var writer: Thread = Workers.thread(func() -> void:
+		for part: int in [20, 34]:
+			OS.delay_msec(100)
+			var chunk: FileAccess = FileAccess.open(cache, FileAccess.READ_WRITE)
+			chunk.seek_end()
+			var bytes := PackedByteArray()
+			bytes.resize(part)
+			chunk.store_buffer(bytes)
+			chunk.close()
+	)
+	var started_ok: bool = shown.run.play()
+	writer.wait_to_finish()
+	check(started_ok and shown.run.step == LauncherRun.Step.STARTING, "Play starts the game after waiting")
+	check(seen_states.size() == 1 and seen_states[0] == QuitExit.CacheState.WHOLE,
+		"Play waits until the pipeline cache is whole before starting the game: %s" % [seen_states])
+	shown.queue_free()
 
 
 func refuses_plain_http(releases: String) -> void:

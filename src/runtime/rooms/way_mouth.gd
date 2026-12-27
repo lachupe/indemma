@@ -97,8 +97,8 @@ static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) ->
 	if out[FINISH] == NATURAL and direction == "down" and planked(view, anchor):
 		out[FINISH] = FINISHED
 	out[SEED] = seed_of(view.id, direction)
-	out[OPEN_AIR] = open_air(view.catalogue_of(), view.id, direction, anchor)
-	out.merge(tree_of(view.catalogue_of(), view.id, direction), true)
+	out[OPEN_AIR] = (view.sky == BakedRooms.OPEN and free_standing(anchor)) or view.built_facts.open_air.get(direction, false)
+	out.merge(view.built_facts.way_trees.get(direction, {INTO_TREE: false, TREE_MODEL: "", TREE_PLATFORM: 0.0}), true)
 	out[DECK] = view.aloft
 	return out
 

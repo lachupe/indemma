@@ -17,6 +17,12 @@ class CountedDatabase extends MobDatabase:
 		reads += 1
 		return super.read(file)
 
+	var reindexed: int = 0
+
+	func reindex() -> void:
+		reindexed += 1
+		super.reindex()
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -112,8 +118,39 @@ func shipped_models(path: String) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(db.own_file()))
 	db.free()
 
+func save_takes_in_only_what_is_new() -> void:
+	var path: String = "user://mobs_smoke_news_%d.json" % OS.get_process_id()
+	write(path, imported_file())
+	var ours := CountedDatabase.new()
+	var theirs := CountedDatabase.new()
+	for db: CountedDatabase in [ours, theirs]:
+		db.persist = false
+		db.local_path = path.replace("_news_", "_news_own_")
+		check(db.load_file(path), "both clients read the database")
+	theirs.record_seen(1, {"id": 1, "name": "a small fox", "type": "npc"})
+	theirs.record_update(1, {"id": 1, "name": "an angry fox", "type": "npc"}, PackedStringArray(["name"]))
+	check(theirs.save_file() == OK, "the second client saves what it met")
+	ours.record_seen(2, {"id": 2, "name": "a magpie", "type": "npc"})
+	var before: int = ours.reindexed
+	check(ours.save_file() == OK, "and this one what it met")
+	check(ours.reindexed == before, "a finished save does not work out every name again: %d times" % (ours.reindexed - before))
+	check(ours.primary("angry fox") == "small fox" and ours.primary("magpie") == "magpie", "the second client's creature is found by both its names, and our own")
+	var names: Array[String] = ["small fox", "angry fox", "magpie"]
+	for key: String in ours.imported:
+		names.append(key)
+		for shown: String in ours.imported[key]["names"]:
+			names.append(MobDatabase.key_of(shown))
+	var filed: Array = names.map(ours.primary)
+	ours.reindex()
+	check(filed == names.map(ours.primary), "and the names are those a full pass gives")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ours.own_file()))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	ours.free()
+	theirs.free()
+
 func run() -> void:
 	repeated_sightings()
+	save_takes_in_only_what_is_new()
 	var path: String = "user://mobs_smoke_%d.json" % OS.get_process_id()
 	shipped_models(path)
 	write(path, imported_file())

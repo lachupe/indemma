@@ -27,8 +27,8 @@ uniform float sun_cos = 0.9996;
 // A sunrise's or a sunset's glow, along the horizon towards the sun.
 uniform vec3 glow_color : source_color = vec3(1.0, 0.62, 0.40);
 uniform float glow : hint_range(0.0, 1.0) = 0.0;
-// How much the scattering model shapes the dome around the sun (below): none at night, under
-// overcast or in the Darkness, where there is no sunlit air to see.
+uniform vec3 air_horizon = vec3(1.0);
+uniform vec3 air_zenith = vec3(1.0);
 uniform float atmosphere : hint_range(0.0, 1.0) = 0.0;
 
 uniform vec3 moon_direction = vec3(0.0, -1.0, 0.0);
@@ -139,9 +139,7 @@ vec3 scatter(vec3 d, vec3 sun) {
 // twilights, its cyan aureole) are not the muted sky this world keeps. x is the brightness, y the whitening.
 vec2 air(vec3 d, float t) {
 	vec3 sun = normalize(sun_direction);
-	vec2 across = normalize(vec2(-sun.z, sun.x) + vec2(0.00001, 0.0));
-	vec3 side = normalize(vec3(across.x, 0.0, across.y));
-	vec3 model_gradient = mix(scatter(side, sun), scatter(vec3(0.0, 1.0, 0.0), sun), t);
+	vec3 model_gradient = mix(air_horizon, air_zenith, t);
 	vec3 ratio = scatter(d, sun) / model_gradient;
 	// Eased towards a ceiling, never cut at one, so the aureole fades out with no rim.
 	float x = log(max(dot(ratio, vec3(0.3333)), 0.001)) * 0.4;
@@ -238,7 +236,9 @@ void sky() {
 	float towards_sun = max(dot(flat_eye, flat_sun), 0.0);
 	col += srgb_in(glow_color) * glow * pow(towards_sun, 3.0) * exp(-height * 6.0);
 
-	col += vec3(stars * star_field(d) * smoothstep(0.0, 0.2, up));
+	if (stars > 0.0) {
+		col += vec3(stars * star_field(d) * smoothstep(0.0, 0.2, up));
+	}
 	col = draw_moon(d, col);
 
 	float sc = dot(d, normalize(sun_direction));

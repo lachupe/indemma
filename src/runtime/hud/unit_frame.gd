@@ -75,6 +75,11 @@ const STATE_TOKENS: Dictionary[String, StringName] = {
 	AvatarState.STANDING: &"text_dim", AvatarState.RIDING: &"text_dim", AvatarState.RESTING: &"text_dim", AvatarState.SLEEPING: &"text_dim"}
 const STATE_GAP: float = 6.0
 
+const POSTURES: Dictionary[String, String] = {"Stand": "stand", "Rest": "rest", "Sleep": "sleep"}
+const WAKE: Dictionary[String, String] = {"Wake": "wake"}
+const DISMOUNT: String = "dismount"
+const CHEVRON_ROOM: float = 8.0
+
 const PaperDoll = preload("res://src/runtime/hud/paperdoll.gd")
 
 ## The portrait: the profile's chosen picture whole inside a circle (src/runtime/hud/avatar_portrait.gd, the catalogue in
@@ -97,6 +102,9 @@ var run: Callable:
 	set(value):
 		run = value
 		flee_now.visible = hero and run.is_valid()
+		place_posture()
+var posture := Button.new()
+var posture_menu := PopupMenu.new()
 var flee_now := Button.new()
 var portrait := Portrait.new()
 var hp := VitalBar.new()
@@ -153,7 +161,57 @@ func _init() -> void:
 	flee_now.visible = false
 	flee_now.pressed.connect(flee_at_once)
 	add_child(flee_now)
+	posture.name = "Posture"
+	HudStyle.bare_button(posture, "")
+	posture.focus_mode = Control.FOCUS_NONE
+	posture.button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
+	posture.visible = false
+	posture.pressed.connect(press_posture)
+	posture.mouse_entered.connect(queue_redraw)
+	posture.mouse_exited.connect(queue_redraw)
+	add_child(posture)
+	posture_menu.name = "PostureMenu"
+	posture_menu.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	posture_menu.id_pressed.connect(choose_posture)
+	add_child(posture_menu)
 	layout_for(PORTRAIT_MIN)
+
+func posture_choices() -> Dictionary[String, String]:
+	return WAKE if state == AvatarState.SLEEPING else POSTURES
+
+func press_posture() -> void:
+	if not run.is_valid():
+		return
+	if state == AvatarState.RIDING:
+		run.call(DISMOUNT)
+		return
+	posture_menu.clear()
+	for label: String in posture_choices():
+		posture_menu.add_item(label)
+		posture_menu.set_item_metadata(posture_menu.item_count - 1, posture_choices()[label])
+	if is_inside_tree():
+		WindowPlace.menu_at(posture_menu, posture.get_global_rect().position + Vector2(0.0, posture.size.y))
+
+func choose_posture(id: int) -> void:
+	var command: Variant = posture_menu.get_item_metadata(posture_menu.get_item_index(id))
+	if run.is_valid() and command is String:
+		run.call(command)
+
+func has_posture_control() -> bool:
+	return hero and run.is_valid() and not state.is_empty() and state != AvatarState.DEAD
+
+func state_room() -> float:
+	var chevron: float = CHEVRON_ROOM if has_posture_control() else 0.0
+	return state_lead(self, state) + chevron
+
+func place_posture() -> void:
+	posture.visible = has_posture_control()
+	if not posture.visible:
+		posture_menu.hide()
+		return
+	posture.tooltip_text = "Click to dismount" if state == AvatarState.RIDING else "Stand, rest or sleep"
+	posture.position = _effects_rect.position
+	posture.size = Vector2(state_room() - STATE_GAP, CharacterEffects.ICON_SIZE)
 
 ## The "flee at once" button: FLEE_AT_ONCE through the client's commands; false where nothing runs them.
 func flee_at_once() -> bool:
@@ -241,9 +299,10 @@ func layout_hero(side: float, bars: float = -1.0) -> void:
 
 ## Places the effects' row after the state word, the row's first item; returns the row's foot (0 for no row).
 func place_effects() -> float:
+	place_posture()
 	if effects == null:
 		return 0.0
-	var lead: float = state_lead(self, state)
+	var lead: float = state_room()
 	effects.position = _effects_rect.position + Vector2(lead, 0.0)
 	effects.size = Vector2(_effects_rect.size.x - lead, effects.icon_height(_effects_rect.size.x - lead))
 	effects.refresh()
@@ -442,11 +501,23 @@ func draw_hero() -> void:
 		var row_baseline: float = _effects_rect.position.y + (CharacterEffects.ICON_SIZE + font.get_ascent(HudStyle.SMALL_SIZE)
 			- font.get_descent(HudStyle.SMALL_SIZE)) * 0.5
 		draw_state(self, Vector2(_effects_rect.position.x, row_baseline), state, true)
+		if has_posture_control():
+			draw_posture_mark(row_baseline)
 	var marks: Array = [[hp, &"hp", "heart"], [mana, &"mana", "diamond"], [moves, &"moves", "chevron"]]
 	for entry: Array in marks:
 		var bar: VitalBar = entry[0]
 		var centre := Vector2(bar.position.x - HERO_MARK * 0.5 - 1.0, bar.position.y + bar.size.y * 0.5)
 		draw_pool_mark(centre, minf(bar.size.y, 10.0) * 0.5 + 1.0, entry[2], HudStyle.ink(self, entry[1]).lightened(0.25))
+
+func draw_posture_mark(baseline: float) -> void:
+	var colour: Color = HudStyle.ink(self, state_token(state))
+	var word_width: float = state_lead(self, state) - STATE_GAP
+	var start: float = _effects_rect.position.x
+	var centre := Vector2(start + word_width + CHEVRON_ROOM * 0.6, baseline - 4.0)
+	draw_colored_polygon(PackedVector2Array([centre + Vector2(-3.0, -1.5), centre + Vector2(3.0, -1.5),
+		centre + Vector2(0.0, 2.0)]), colour)
+	if posture.is_hovered():
+		draw_line(Vector2(start, baseline + 2.0), Vector2(start + word_width, baseline + 2.0), colour, 1.0)
 
 ## A small shape for a pool's mark, `radius` about its centre.
 func draw_pool_mark(centre: Vector2, radius: float, shape: String, colour: Color) -> void:

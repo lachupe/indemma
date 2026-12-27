@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNTIME = os.path.join(ROOT, "src", "runtime")
 MAKES = re.compile(
     r"StandardMaterial3D\.new\(\)|ORMMaterial3D\.new\(\)|ShaderMaterial\.new\(\)"
-    r"|MaterialLibrary\.(?:standard|shaded|shaded_with|unshaded|textured|of_shader|see_through)\("
+    r"|MaterialLibrary\.(?:standard|shaded|shaded_with|unshaded|textured|of_shader|see_through|faded_model)\("
     r"|RockMass\.(?:shared_material|rock_material|shell_rock|shell_face)\(|BarrierRocks\.material\(|HouseScans\.piece_material\("
     r"|CaveLight\.lost_\w+\(|Label3D\.new\(\)")
 DECLARES = re.compile(r"^static func warm_drawn\(", re.M)
@@ -43,6 +43,7 @@ HELD_ELSEWHERE = {
     "rooms/chamber.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows; a ShaderMaterial wall is faded to palette_fade on the formats of Palette.fade_sources(), declared by Palette.warm_drawn() and, for house_relief, HouseScans.warm_drawn()",
     "rooms/field_foliage.gd": "specular 2 with vertex colours, held at formats 15, 23 and 31",
     "rooms/growth_stems.gd": "SurfaceTool mesh; plain format 7 rows hold it (format to be read on a run)",
+    "rooms/hill_door.gd": "a palette mound: its fade is declared by Palette.warm_drawn(), the depth pass of its faded twin by PortalIcon.warm_drawn(), both on the formats of Palette.fade_sources()",
     "rooms/low_wall_run.gd": "SurfaceTool mesh drawn in WallPieces.material; format to be read on a run",
     "rooms/map_room_view.gd": "the shade sheet: a plain two-sided StandardMaterial3D on a ShapeLibrary plane (format 23), held by the plain rows",
     "rooms/model_windows.gd": "the window shader, declared by RoomWindows.warm_drawn",

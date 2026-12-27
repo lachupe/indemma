@@ -88,7 +88,7 @@ func open(joined: bool, known_contact: String = "") -> void:
 		label.reset_size()
 		label.update_minimum_size()
 	if is_inside_tree():
-		WindowPlace.popup(self, Vector2i(620, 0))
+		WindowPlace.popup(self, Vector2i(620, 0), "DataProgramDialog")
 
 func close() -> void:
 	hide()

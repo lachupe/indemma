@@ -154,7 +154,7 @@ static var player_tree: PackedStringArray = [
 	"HUD › News & global boards",
 	"HUD › Room board & reader",
 	"HUD › Communications",
-	"HUD › Track, locate & scout",
+	"HUD › Who, where, track & scout",
 	"HUD › Report a map problem…",
 	"World › Time of day › Dawn",
 	"World › Time of day › Morning",

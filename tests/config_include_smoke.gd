@@ -373,6 +373,18 @@ func move() -> void:
 	check(not FileAccess.file_exists(fresh.path_join("config/core.txt")) and not DirAccess.dir_exists_absolute(fresh.path_join("config/include")),
 		"a new player's folder gets no file from the move")
 
+func spell_words() -> void:
+	var root: String = ROOT.path_join("spell-words")
+	var kept: String = "#action >spell90 ^&1 utters the &2 'xyzzy'=#print   (spell: mine)\n#action >mine ^&1 utters the &2 'fido'=say ouch\n#action >key1 copper key=#print   key: a door\n"
+	var before: String = "#action >spell02 ^&1 utters the &2 'fido'=#print   (spell: bless)\n" + kept
+	put(root, "config/include/mine.txt", before)
+	var said: PackedStringArray = RulesMigration.migrate_spell_words(root)
+	check(said.size() == 1 and read(root, "config/include/mine.txt") == kept,
+		"the Log's own spell words leave the player's rules, the rest stays: %s %s" % [said, read(root, "config/include/mine.txt")])
+	check(read(root, "config/include/mine.txt.bak") == before, "the file before is kept")
+	put(root, "config/include/mine.txt", before)
+	check(RulesMigration.migrate_spell_words(root).is_empty() and read(root, "config/include/mine.txt") == before, "it runs once")
+
 func new_character() -> void:
 	var root: String = ROOT.path_join("new")
 	DirAccess.make_dir_recursive_absolute(root)
@@ -389,7 +401,7 @@ func new_character() -> void:
 			"the %s's files read clean: %s" % [class_id, engine.tree.notices])
 		for layer: InputProfile in engine.own_layers():
 			var class_keys: bool = layer == engine.character and layer.bindings.keys().all(
-				func(key: String) -> bool: return key in ["play|F2", "play|F3", "play|F4"])
+				func(key: String) -> bool: return key == "play|Alt+F11")
 			check(layer.actions.is_empty() and layer.vars.is_empty()
 				and (layer.bindings.is_empty() or class_keys),
 				"new characters inherit the system controls without automation or personal variables")
@@ -509,6 +521,7 @@ func run() -> void:
 	writing_back()
 	mirror()
 	move()
+	spell_words()
 	new_character()
 	template_shape()
 	shipped_files()

@@ -236,6 +236,7 @@ static func on_backstab(dir: CombatDirector, event: Dictionary) -> void:
 	var attacker: EntityView = dir.figure(attacker_name, target_name)
 	var victim: EntityView = dir.acts.stabbed_by(attacker, target_name, dir.figure(target_name, attacker_name))
 	var attacker_id: int = dir.figure_id_of(attacker_name, target_name)
+	dir.acts.hold_victim(attacker, victim)
 	dir.engage_hint(attacker, victim, attacker_id)
 	dir.acts.on_stab(attacker, victim, attacker_id)
 
