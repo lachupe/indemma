@@ -188,3 +188,7 @@ Pictures:
 ## Question for the user
 
 - 14630 still reads sparse with 14-16 trees, and your deep-wood figure is 11-17: may it go above 17 trees, or get saplings?
+
+## User answer 2026-12-27
+
+The user, 2026-12-27, asked whether 14630 may go above 17 trees or get saplings: "Add saplings. Keep 11-17 full trees and fill the gaps with saplings and undergrowth." Saplings and undergrowth do not count toward the 11-17. Relayed by the session that started this work. Bake needed: yes (room dressing is baked), picture after the bake.
