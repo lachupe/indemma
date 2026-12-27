@@ -14,12 +14,13 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "self"
 fast_check: "affected geometry tests"
 deep_check: "bake and view of the miniature"
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Ten map edits 1227"]
 stage: "in-progress"
 branch: "mapedit/1533-bree-north-1227"
 worktree: "mume3d-mapedit-1533-bree-north-1227"
 stage_note: "north edge of Bree's model: Sonnet worker"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1533-bree-north-1227", "branch": "mapedit/1533-bree-north-1227", "started": "2026-12-27T19:41:17Z"}
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Ten map edits 1227"]
+review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "cc969d5625", "verdict": "land", "check": ["test_bree_small.py"], "source": "<storage>/mapedits-1227/ten/review-1533-1565.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # MAPEDIT.1533 — We can keep it this way, but the dike is HUGE on this miniature and the north side, i.e. the hill is
@@ -163,3 +164,14 @@ integration/seven-towns-1226 @ a2f00178f5 holds both asks in gem.bree: ditch 0.1
 ## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
 
 o117097: the huge dike is gone. NOT met on the north: the model's ground ends there in a straight cut slab not joined to the hill, and three houses stand off it on the grass. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
+
+## Independent review 2026-12-27 · cc969d5625 · independent Sonnet review
+
+- reviewer: independent Sonnet review
+- model: claude-sonnet-5-5
+- day: 2026-12-27
+- sha: cc969d5625
+- verdict: land
+- check: test_bree_small.py
+- source: <storage>/mapedits-1227/ten/review-1533-1565.md
+- recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
