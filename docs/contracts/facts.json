@@ -20713,6 +20713,26 @@
    "state": "settled"
   },
   {
+   "id": "players.whois_card",
+   "sees": "what a whois says of a player as a card: name and title, level and race, last seen, age, build, fellowship, resets, and every other line as written; the plain reply where MMapper sends no fields (FEAT.801)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/whois_card.gd:read",
+   "record": "",
+   "readers": [
+    "src/runtime/session/skill_intel_state.gd",
+    "src/runtime/hud/people_page.gd",
+    "src/runtime/hud/skill_intel_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/info_window_smoke.gd"
+   ],
+   "drawn_check": "tests/info_window_smoke.gd (the card's drawn text under the list and on the Whois tab, before and after the plain lines)",
+   "ticket": "FEAT.801",
+   "state": "settled"
+  },
+  {
    "id": "players.listed",
    "sees": "the players the Who and Where tabs list, one a row: name, title or room, mark and state, read from MUME's reply to who and where (FEAT.801)",
    "stage": "game runtime",

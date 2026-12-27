@@ -861,9 +861,10 @@ MMapper.Session.State {
 - `packages` (ARCH.8 part 2) is the list of the packages, and package fields, this MMapper sends that a client can stop
   parsing MUME's text for, named without the `MMapper.` prefix; a field is `Package.field`. One name is added per
   package or field, when MMapper starts sending it, from one constant list (`g_sentPackages`,
-  `FrontendMessagesSession.cpp`); nothing is ever removed. Today: `Account.Reply.prompt` (the `Account> ` prompt, section 35), `Char.Affects` (the timed states), `Char.Consider` (the verdict on `consider`), `Char.Needs`, `Char.Track` (hunting tracks and trail), `Comm.Group` (the group's channel), `Char.Refused` (every refusal of a command, section
+  `FrontendMessagesSession.cpp`); nothing is ever removed. Today: `Account.Reply.prompt` (the `Account> ` prompt, section 35), `Char.Affects` (the timed states), `Char.Consider` (the verdict on `consider`), `Char.Needs`, `Char.Track` (hunting tracks and trail), `Char.Whois` (the reply to `whois`), `Comm.Group` (the group's channel), `Char.Refused` (every refusal of a command, section
   on `Char.Refused`), `Room.Social` (the socials of others) and `Xml.Element.verb` (the `verb` of `move_in` and `move_out`). This client
-  keeps no text reading for any of them and no fallback for an older MMapper (ARCH.8 is closed); the list is what a client may check. ARCH.8 part 2 ended with the account prompt: the login state (`game`, `login`) was MMapper's before it.
+  keeps no text reading for any of them and no fallback for an older MMapper (ARCH.8 is closed), but for `Char.Whois`: where that package does
+  not come (an older MMapper, a reply it does not understand) the plain lines of the reply are shown; the list is what a client may check. ARCH.8 part 2 ended with the account prompt: the login state (`game`, `login`) was MMapper's before it.
 
 ### The login prompt (2026-10-02)
 
@@ -3116,6 +3117,43 @@ Track entry fields (in `tracks[]` for `room` and top-level for `trail`):
 | `dir` | string | Lowercase direction: `north`, `east`, `south`, `west`, `up`, or `down` |
 | `from` | boolean | True for incoming tracks (`coming from ...`), false for outgoing (`leading ...`) |
 | `age` | string | MUME's age clause (for example `less than 1 hour`) |
+
+### MMapper.Char.Whois: what MUME says of a player
+
+MUME's reply to `whois NAME`, read into fields. An event package of module `MMapper.Char`, never replayed, sent once at
+the prompt that ends the reply, whether or not the reply went through MUME's pager. It is sent only for a `whois` the
+player asked (the reply must begin with the asked name; case and accents do not count) and only when the first sentence
+is understood; the terminal text comes as always. The reply's lines are
+not sent as `MMapper.Log.Line`; a line that turns out to be no whois, or stands between the pages and is not the reply's
+(`You are hungry.`, a tell, a blow), is.
+
+```json
+MMapper.Char.Whois {"asked":"bramur","name":"Bramúr","fullname":"Bramúr, Polisher of Unlit Lanterns","title":"Polisher of Unlit Lanterns","level":67,"about":"Beorning Beekeeper","seen":"Is playing from *.example.","text":["He knits socks for crows."],"complete":true}
+MMapper.Char.Whois {"asked":"tolmir","name":"Tolmir","fullname":"Tolmir IX","title":"IX","sex":"male","about":"Beorning","level":43,"age":{"years":112,"months":17,"days":40},"height":"nineteen feet one","weight":"twenty-two stone","fellowship":"Tolmir walks the road alone; no fellowship eases their burden.","resets":[{"what":"full reroll","when":"now"}],"text":["He whistles at crows."],"complete":true}
+```
+
+Listed in `Session.State` `packages` as `Char.Whois`. `name`, `fullname`, `about`, `text` and `complete` are always
+there; every other field is left out when MUME did not say it.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `asked` | string | the name as the player typed it |
+| `name`, `fullname`, `title` | string | the name alone, name and title as MUME wrote them, and the title alone |
+| `about` | string | race, or race and class, as MUME wrote it (`Ent`, `Beorning Beekeeper`, `Ent (Gardener)`) |
+| `sex` | string | `male`, `female` or `neuter`, in the long form only |
+| `level` | integer | read from words or digits |
+| `retired` | boolean | true when the first sentence ends in `[Retired]` |
+| `seen` | string | the sentence on playing or the last login |
+| `age` | object | `years`, `months`, `days`, integers, each only when said; `eleventy-two` is 112 |
+| `height`, `weight` | string | in MUME's words |
+| `fellowship` | string | the sentence about a fellowship |
+| `resets` | array | `{what, when}`: `full reroll`, `limited reroll`, `practice reset`, `age reset`, and when |
+| `text` | array of strings | every line not read into a field, in order, as written, indentation kept |
+| `complete` | boolean | false when the pager was left before its end |
+
+The sentences on age, build, fellowship and resets are read only in the long form (`X is a male Beorning.`), so far seen
+only in answer to `info NAME` at the account menu, which this package does not read; in the
+short form everything under the first lines is the player's own description and stays in `text`.
 
 ### MMapper.Char.Refused: a command MUME refused
 
