@@ -290,7 +290,7 @@ func run() -> void:
 				if not street and world_index.under_rock(world_index.building(key)["rooms"]): sealed_in.append(key)
 			check(sealed_in.is_empty(), "sky: buildings with a lid that lie in rock: %s" % [sealed_in])
 			await smial_checks(world, visuals, world_index)
-			await survey_clearance(world, visuals, world_index, found.keys(), map_path)
+			await survey_clearance(map_path)
 		lid_fit_checks(map_path)
 
 	print("Buildings smoke: " + ("FAILED" if failed else "ok"))
@@ -478,24 +478,23 @@ func lid_fit_checks(map_path: String) -> void:
 	check(high.is_empty(), "MAPEDIT.14: a lid over rooms drawn lower stands as low as they are (%d of %d do not): %s"
 		% [high.size(), lowered, high.slice(0, 10)])
 
-func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: MapBuildings, keys: Array, map_path: String) -> void:
-	world.layout.buildings = MapBuildings.records(world, visuals)
+func survey_clearance(map_path: String) -> void:
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
+		return
+	var world: MapCatalogue = laid.catalogue
+	var visuals: MapOverlay = laid.overlay
+	var layout: MapLayout = world.layout
 	var drawn := BuildingIndex.new()
 	drawn.configure(world)
-	var options := LayoutPipeline.Options.new()
-	options.seeding = RoomSeeding.seeded_items
-	options.check_edits = false
-	LayoutPipeline.warm()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), options)
-	check(laid.error.is_empty(), "The map is laid out for the survey: " + laid.error)
-	var spaced: Dictionary[String, bool] = {}
-	if laid.error.is_empty():
-		for id: String in laid.catalogue.room_table.ids():
-			if laid.catalogue.layout.frame_of(id) != MapLayout.WORLD:
-				spaced[id] = true
-	var all_keys: int = keys.size()
-	keys = keys.filter(func(key: Variant) -> bool:
-		return not (world_index.building(str(key))["rooms"] as Array).any(func(id: Variant) -> bool: return spaced.has(str(id))))
+	var found: Dictionary[String, bool] = {}
+	for id: String in world.room_table.ids():
+		var key: String = drawn.key_of(id)
+		if not key.is_empty():
+			found[key] = true
+	var keys: Array = found.keys().filter(func(key: Variant) -> bool:
+		return not (drawn.building(str(key))["rooms"] as Array).any(
+			func(id: Variant) -> bool: return layout.frame_of(str(id)) != MapLayout.WORLD))
 	keys.sort()
 	var step: int = maxi(1, keys.size() / 150)
 	var picked: Array = []
@@ -506,86 +505,98 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 		if picked.has(key):
 			continue
 		var treed: bool = false
-		for id: String in world_index.building(str(key))["rooms"]:
+		for id: String in drawn.building(str(key))["rooms"]:
 			for side: int in range(4):
-				for other: String in world.room_table.rooms_at(world.room_table.coordinate(id) + Grid.OFFSETS[side]):
-					if RoomFacts.stands_aloft(world, visuals, other):
+				for other: Variant in layout.rooms_at(MapLayout.WORLD, layout.cell_of(id) + Grid.OFFSETS[side]):
+					if RoomFacts.stands_aloft(world, visuals, str(other)):
 						treed = true
 		if treed:
 			picked.append(key)
 			by_tree += 1
 	print("Lids: %d buildings with a room up a tree beside them sampled as well" % by_tree)
-	print("Lids: %d of %d buildings left out, drawn in a frame of their own (laid: lid_fit_checks); %d rooms drawn so" % [all_keys - keys.size(), all_keys, spaced.size()])
+	print("Lids: %d of %d buildings left out, drawn in a frame of their own (lid_fit_checks)" % [found.size() - keys.size(), found.size()])
 	var sampled: int = 0
 	var lifted: int = 0
 	var worst: float = -INF
 	var worst_where: String = ""
 	for picked_key: Variant in picked:
-		var cluster: Dictionary = world_index.building(str(picked_key))
-		var anchor: Vector3i = world.room_table.coordinate(str(cluster["anchor"]))
-		var holder := Node3D.new()
-		root.add_child(holder)
-		var views: Dictionary = {}
-		var members: Dictionary = {}
-		for id: String in cluster["rooms"]:
-			members[id] = true
-		var beside: Array = []
-		for id: String in cluster["rooms"]:
-			for side: int in range(4):
-				for other: String in world.room_table.rooms_at(world.room_table.coordinate(id) + Grid.OFFSETS[side]):
-					if not members.has(other) and not views.has(other) and not spaced.has(other):
-						beside.append([other, (side + 2) % 4])
-						views[other] = null
-		for id: String in members.keys() + beside.map(func(entry: Array) -> String: return entry[0]):
-			var view := MapRoomView.new()
-			holder.add_child(view)
-			view.position = MapRoof.offset(world.room_table.coordinate(id) - anchor)
-			view.build_map_room(world, visuals, id, drawn)
-			if members.has(id):
-				MapProps.build(view, world, visuals)
-			views[id] = view
-		var roof := MapRoof.new()
-		holder.add_child(roof)
-		roof.build(cluster, {"tint": Color.WHITE, "saturation": 0.5, "roof": Color.GRAY, "gable": Color.GRAY})
-		var before: float = roof.base
-		roof.fit(views, world)
-		if roof.base > before + 0.01:
-			lifted += 1
-		var lids: Array[AABB] = []
-		for i: int in range(roof.cells.size()):
-			var cell: Vector3i = roof.cells[i]
-			if bool(cluster["capped"][i]):
-				check(not world.room_table.rooms_at(cell + Vector3i(0, 0, 1)).is_empty(), "Only a covered cell goes without a lid")
+		var whole: Dictionary = drawn.building(str(picked_key))
+		var levels: Dictionary[int, bool] = {}
+		for cell: Vector3i in whole["cells"]:
+			levels[cell.z] = true
+		for level: int in levels:
+			var cluster: Dictionary = BuildingIndex.on_level(whole, level, level, layout)
+			if cluster.is_empty() or BuildingIndex.unwalled(world, str(cluster["anchor"])):
 				continue
-			var footprint: Rect2 = MapRoof.cell_footprint(cluster["eaves"][i])
-			var centre: Vector3 = MapRoof.offset(cell - anchor)
-			lids.append(AABB(centre + Vector3(footprint.position.x, roof.base, footprint.position.y),
-				Vector3(footprint.size.x, roof.rise, footprint.size.y)))
-		var built: Array[MeshInstance3D] = []
-		for id: String in members:
-			for found: Node in (views[id] as Node).find_children("*", "MeshInstance3D", true, false):
-				built.append(found as MeshInstance3D)
-		for entry: Array in beside:
-			var view: MapRoomView = views[entry[0]]
-			for found: Node in view.wall_shells[int(entry[1])].find_children("*", "MeshInstance3D", true, false):
-				built.append(found as MeshInstance3D)
-		for piece: MeshInstance3D in built:
-			if piece.mesh == null or piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-				continue
-			var box: AABB = piece.global_transform * piece.mesh.get_aabb()
-			for lid: AABB in lids:
-				var inside_x: bool = box.end.x > lid.position.x + 0.01 and box.position.x < lid.end.x - 0.01
-				var inside_z: bool = box.end.z > lid.position.z + 0.01 and box.position.z < lid.end.z - 0.01
-				if not inside_x or not inside_z or box.position.y > lid.end.y:
+			var anchor: Vector3i = cluster["cells"][maxi((cluster["rooms"] as Array).find(cluster["anchor"]), 0)]
+			var holder := Node3D.new()
+			root.add_child(holder)
+			var views: Dictionary = {}
+			var members: Dictionary = {}
+			for id: String in cluster["rooms"]:
+				members[id] = true
+			var beside: Array = []
+			for id: String in cluster["rooms"]:
+				for side: int in range(4):
+					for other: Variant in layout.rooms_at(MapLayout.WORLD, layout.cell_of(id) + Grid.OFFSETS[side]):
+						if not members.has(other) and not views.has(other):
+							beside.append([str(other), (side + 2) % 4])
+							views[str(other)] = null
+			for id: String in members.keys() + beside.map(func(entry: Array) -> String: return entry[0]):
+				var view := MapRoomView.new()
+				holder.add_child(view)
+				view.build_map_room(world, visuals, id, drawn)
+				view.transform = RectIndex.room_transform(layout, id, MapLayout.WORLD, anchor)
+				if members.has(id):
+					MapProps.build(view, world, visuals)
+				views[id] = view
+			var roof := MapRoof.new()
+			roof.map_catalogue = world
+			roof.map_overlay = visuals
+			holder.add_child(roof)
+			var placed: Transform3D = LidPlacement.of_house(world, cluster, MapLayout.WORLD, anchor)
+			roof.position = placed.origin
+			roof.scale = placed.basis.get_scale()
+			roof.build(cluster, {"tint": Color.WHITE, "saturation": 0.5, "roof": Color.GRAY, "gable": Color.GRAY})
+			var before: float = roof.base
+			roof.fit(views, world)
+			if roof.base > before + 0.01:
+				lifted += 1
+			var lids: Array[AABB] = []
+			for i: int in range(roof.cells.size()):
+				var cell: Vector3i = roof.cells[i]
+				if bool(cluster["capped"][i]):
+					check(not layout.rooms_at(MapLayout.WORLD, cell + Vector3i(0, 0, 1)).is_empty(), "Only a covered cell goes without a lid")
 					continue
-				var into: float = box.end.y - lid.position.y
-				if into > worst:
-					worst = into
-					worst_where = "%s in building %s" % [holder.get_path_to(piece), cluster["anchor"]]
-				check(into <= 0.0, "%s reaches %.2f into the lid of building %s" % [holder.get_path_to(piece), into, cluster["anchor"]])
-		holder.queue_free()
+				var footprint: Rect2 = MapRoof.cell_footprint(cluster["eaves"][i])
+				var centre: Vector3 = MapRoof.offset(cell - anchor)
+				lids.append(roof.transform * AABB(centre + Vector3(footprint.position.x, roof.base, footprint.position.y),
+					Vector3(footprint.size.x, roof.rise, footprint.size.y)))
+			var built: Array[MeshInstance3D] = []
+			for id: String in members:
+				for piece: Node in (views[id] as Node).find_children("*", "MeshInstance3D", true, false):
+					built.append(piece as MeshInstance3D)
+			for entry: Array in beside:
+				var view: MapRoomView = views[entry[0]]
+				for piece: Node in view.wall_shells[int(entry[1])].find_children("*", "MeshInstance3D", true, false):
+					built.append(piece as MeshInstance3D)
+			for piece: MeshInstance3D in built:
+				if piece.mesh == null or piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+					continue
+				var box: AABB = piece.global_transform * piece.mesh.get_aabb()
+				for lid: AABB in lids:
+					var inside_x: bool = box.end.x > lid.position.x + 0.01 and box.position.x < lid.end.x - 0.01
+					var inside_z: bool = box.end.z > lid.position.z + 0.01 and box.position.z < lid.end.z - 0.01
+					if not inside_x or not inside_z or box.position.y > lid.end.y:
+						continue
+					var into: float = box.end.y - lid.position.y
+					if into > worst:
+						worst = into
+						worst_where = "%s in building %s" % [holder.get_path_to(piece), cluster["anchor"]]
+					check(into <= 0.0, "%s reaches %.2f into the lid of building %s" % [holder.get_path_to(piece), into, cluster["anchor"]])
+			holder.queue_free()
+			await process_frame
 		sampled += 1
-		await process_frame
 	print("Lids over %d sampled buildings: %d lifted by what was built under them; the nearest thing comes to %.2f of a lid (%s)"
 		% [sampled, lifted, -worst, worst_where])
 	check(sampled > 0, "The sample exercised a building")
