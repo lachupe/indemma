@@ -53,3 +53,7 @@ memory-review.md and disk-review.md on Arch.
 
 Performance neighbours owns memory and disk investigation. Performance owns laptop scheduling.
 The machine was busy before launch. Await controlled measurements before proposing a quality change.
+
+## Character quality 27 Dec
+
+User: “This is fine, I’d say. You see chars all the time. WOuld be nice to have them in a better quality”. Preserve Medium characters with Low model textures. Measure ownership separately.
