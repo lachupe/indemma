@@ -5,17 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Dark tree at 1950"
+owner: "Fix the dark see-through tree at room 1950"
 verification: {"visual": "At 1950 from above and in third person the figure reads through the oak and the oak is no dark mass"}
 topic_plan: "self"
 fast_check: "space_model_smoke"
 deep_check: "portal_icons_smoke, warm_kinds_smoke"
-stage: "in-progress"
-branch: "fix/tree-between-camera-and-figure-1227"
-worktree: "mume3d-tree-fade-1227"
-assignment: {"session": "529e8701-64c8-4a77-bb58-26253e29991f", "name": "Dark tree at 1950", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-fade-1227", "branch": "fix/tree-between-camera-and-figure-1227", "started": "2026-12-27T08:14:20Z"}
-implementers: ["529e8701-64c8-4a77-bb58-26253e29991f", "Dark tree at 1950"]
 review: {"reviewer": "independent Opus reviewer (fresh context)", "model": "opus", "day": "2026-12-27", "sha": "7119661f6332", "verdict": "land", "check": ["space_model_smoke"], "source": "storage/topics/fix-2033/review-final.md", "topic": {}, "recorded_by": "529e8701-64c8-4a77-bb58-26253e29991f"}
+implementers: ["529e8701-64c8-4a77-bb58-26253e29991f", "Dark tree at 1950", "Fix the dark see-through tree at room 1950"]
+stage: "handed-over"
+branch: "fix/tree-between-camera-and-figure-1227@1a8f0b6579221e71c344a8bca0bedd81515c5f8e"
+worktree: "mume3d-tree-fade-1227"
+assignment: {"session": "529e8701-64c8-4a77-bb58-26253e29991f", "name": "Fix the dark see-through tree at room 1950", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-tree-fade-1227", "branch": "fix/tree-between-camera-and-figure-1227@1a8f0b6579221e71c344a8bca0bedd81515c5f8e", "started": "2026-12-27T10:26:30Z"}
 ---
 
 # FIX.2033 — A big tree between the camera and the character turns into a dark see-through blob (seen at Old East Road 1950)
@@ -52,10 +52,13 @@ Tests: space_model, material_kinds, material_library, architecture, body_fade_st
 Warm-up list: regenerated on arch; one row only past walks had seen (two-sided see-through without the pre-pass, the old house fade) was removed by hand. If a later walk brings it back, a wall, roof, chamber or wall-art fade draws it and must declare it: do not remove it by hand again.
 Final re-check of the code at 7119661f63: LAND (storage/topics/fix-2033/review-final.md). Also accepted: way letters and exit lines that do not draw over are halved behind a faded model; no test guards the order of the cast ring or the place names.
 
+Palette models: a cairn's mound over the figure (room mume:3167628, storage/ticket-shots/fix2033-1227/barrow/cairn) fades as one even layer without speckle; figure, ring and way letter are clear. A sneaking figure and its name behind a faded model were not pictured: that rests on the drawing order and its tests.
+Gate: quick_gate --landing PASSED at 1a8f0b6579 on the rented machine, 6 smokes and 29 Python modules. After the final re-check only a test's word list, the changelog and mirror lines and a clean merge of main were added.
+
 ## Handoff / resume
 
 Implemented: branch fix/tree-between-camera-and-figure-1227
-Next action: reviews, then tests and pictures
+Next action: land; no bake needed
 
 ## Independent review 2026-12-27 · 7119661f6332 · independent Opus reviewer (fresh context)
 
