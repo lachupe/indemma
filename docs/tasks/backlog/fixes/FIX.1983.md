@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The named sides read right in a picture and the same case is counted over the map"}
+topic_plan: "self"
+fast_check: "a unit test on the rule"
+deep_check: "views after the bake"
 ---
 
 # FIX.1983 — Hidden ways into rooms of no building are covered by planks or gates that may give them away
