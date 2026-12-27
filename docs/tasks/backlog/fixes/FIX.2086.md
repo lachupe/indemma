@@ -54,3 +54,7 @@ Implemented: nothing
 Validation: none; found by reading logs and code, no test was run
 Next action: measure or replay the case, then fix
 Blockers / unverified: what is marked as read from the code or as a guess above
+
+## Fix 2026-12-27
+
+Fixed on fix/window-and-exit-1227 (89a8ca1a24), for the joint branch integration/client-fixes-1227; library part indemma-libs fix/look-own-state-1227 (92884297e1). Correction to the evidence above: the tick at 13:10:09 had no prompt of its own; it stood inside the look's own block, whose answer was the bare prompt. Text nobody asked for starts with an empty line. Both cases are covered: an unasked block closes no look, and lines the library names as events are left out of an answer. The false entry is dropped whenever an exits file is read. collector_smoke fails on the old code and passes now (rented machine).
