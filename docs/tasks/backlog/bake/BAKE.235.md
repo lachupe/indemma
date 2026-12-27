@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+Accepted by the bake lead (Orga) on 2026-12-27 as an exception to bake rule 2.5: produce.py stores the sum of rooms.var and export.py writes it into room_tiles.bin; the client compares it before it uses the baked prop list and appearances (PERF.238, PERF.280). Effect: a change of rooms.var that alters no tile rewrites the 35 MB file. Wanted: the client takes the sum from manifest.json of step 9, and the row in part 10 of docs/contracts/bake-rules.md goes.
