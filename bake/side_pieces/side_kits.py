@@ -99,6 +99,7 @@ SHADES = 5
 STRETCH_MOST = 1.5
 SHORT_BAND = 0.05
 BODY_SPAN = 0.85
+SEAM_STEP = 0.01
 PARAPET_SINK = 0.05
 TIER_SINK = 0.35
 SEAM_SINK = 0.1
@@ -208,6 +209,28 @@ def laid_width(file, along, mirror=False):
     scale = along / (width - left - right)
     shift = (right - left) / 2.0 * scale
     return width * scale, -shift if mirror else shift
+
+
+def step_apart(g, courses):
+    for at, laid in enumerate(courses):
+        for p in laid if at % 2 else ():
+            p.v += SEAM_STEP
+            p.x, p.y = g.xy(p.u, p.v)
+
+
+def along_of(g, yaw):
+    (x0, y0), (x1, y1) = g.xy(0.0, 0.0), g.xy(1.0, 0.0)
+    return math.copysign(1.0, math.cos(yaw) * (x1 - x0) + math.sin(yaw) * (y1 - y0))
+
+
+def stone_share(rec, key):
+    faces = rec["faces"]
+    chosen = [(k, face, None, WALL, file_of(WALL, faces[face], key, face, 0)) for k, face in enumerate(("a", "b"))
+              if face in faces and not faces[face].get("rock_behind")]
+    if not chosen:
+        return 1.0
+    file = owner_of(chosen, rec)[4]
+    return 1.0 - sum(stone_short(file)) / bounds(file)[0]
 
 
 def mesh_name(file, mirror=False):
@@ -692,7 +715,7 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=()):
                    and not (shared is not None and shared(w))}
         hit = [w for w in hit if w["key"] not in ignored]
     if hit and not rec.get("doorway") and all(not w.get("bridge") and crossing(g, w) is None for w in hit):
-        split = split_near(g, hit, ceded)
+        split = split_near(g, hit, ceded, stone_share(rec, g.key))
         halved = modules(P, g, rec, ground, split=split, ceded=ceded) if split else []
         if halved and not hits_of(halved):
             return halved, {}, ignored
@@ -715,15 +738,12 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=()):
     return out, gaps, ignored
 
 
-def split_near(g, ways, ceded=()):
-    """The wall slots (their middles along side `g`, modules()' whole walls, tiled round the spans `ceded` other keys own) within reach of ways
-    `ways` that run beside the side without crossing it (lay()): each corridor's middle projected on the side, its half length and half a wall's
-    length either way."""
+def split_near(g, ways, ceded=(), share=1.0):
     x1, y1 = g.xy(g.L, 0.0)
     tx, ty = (x1 - g.px) / g.L, (y1 - g.py) / g.L
     reach = [((w["cx"] - g.px) * tx + (w["cy"] - g.py) * ty, abs(w["ax"] * tx + w["ay"] * ty) * w["hl"] + abs(w["ax"] * g.nx + w["ay"] * g.ny) * w["hw"])
              for w in ways]
-    return frozenset(round(m, 3) for m, mod, w in gapped_slots(g.L, ceded) if mod == WALL and any(abs(m - u) <= r + w / 2.0 for u, r in reach))
+    return frozenset(round(m, 3) for m, mod, w in gapped_slots(g.L, ceded, share) if mod == WALL and any(abs(m - u) <= r + w / 2.0 for u, r in reach))
 
 
 def crossing(g, w):
@@ -738,12 +758,7 @@ def crossing(g, w):
     return min(max(round(u / GAP_STEP) * GAP_STEP, 0.0), g.L)
 
 
-def gapped_slots(length, gaps=()):
-    """[(u, module, along)] of a side `length` long with the ways `gaps` [(centre, half width)] left clear: each stretch between them whole walls, and
-    a half wall against a gap where the stretch is not a whole number of walls (as CaveKit.segments() lays a doorway's). The slots tile every stretch
-    end to end: each module's `along` is its width stretched or squeezed by the stretch's length over the whole modules it holds, so a wall runs
-    from corner to corner whatever the side's length (a room bigger than its cell, a room drawn smaller than its cell laid on its room-unit side,
-    side_small.virtual(): the user's 1638 bakery, whose doorway's walls stopped 2.3 short of each corner, 2026-11-12)."""
+def gapped_slots(length, gaps=(), share=1.0):
     cuts = sorted((max(0.0, c - h), min(length, c + h)) for c, h in gaps)
     merged = []
     for lo, hi in cuts:
@@ -756,7 +771,7 @@ def gapped_slots(length, gaps=()):
     for s, e in zip(edges[::2], edges[1::2]):
         if e - s <= TILE_LEAST:
             continue
-        n = max(1, int(math.floor((e - s) / GAP_STEP + 0.5)))
+        n = max(1, int(math.floor((e - s) / (GAP_STEP * share) + 0.5)))
         k = (e - s) / (n * GAP_STEP)
         walls, half = divmod(n, 2)
         start = s + GAP_STEP * k if half and s > 0.0 else s
@@ -938,16 +953,15 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     under_rock = [bool(faces.get(k, {}).get("under_rock")) for k in ("a", "b")]
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
     face_yaw = math.atan2(g.nx, -g.ny)
-    (x0, y0), (x1, y1) = g.xy(0.0, 0.0), g.xy(1.0, 0.0)
-    ahead = math.copysign(1.0, math.cos(face_yaw) * (x1 - x0) + math.sin(face_yaw) * (y1 - y0))
+    ahead = along_of(g, face_yaw)
     runs = (ahead, -ahead)
-    out, tiered = [], False
+    out, tiered, courses = [], False, []
     way = rec.get("doorway")
     low = float(rec.get("low") or 0.0)
     if low and not way:
         return parapet(P, g, faces, looks[0], face_yaw, low, ground, list(gaps) + list(ceded))
     blind = blind_of(rec, g, list(gaps) + list(ceded)) if not way and not low else {}
-    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way or blind else []) + list(gaps) + list(ceded))
+    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way or blind else []) + list(gaps) + list(ceded), stone_share(rec, g.key))
     if blind:
         slots = sorted(slots + [(g.L / 2.0, WALL, WAY_GAP)])
     if split and not way and not gaps:
@@ -984,6 +998,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         lean = rng.uniform(-0.025, 0.025) if natural else 0.0
         shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
         parts = tiers(lows, height * rise, built, two_rooms, slab, under_rock)
+        slot_from = len(out)
         for foot, tall, lifted in parts:
             tall = max(tall, plain * rise + TIER_SINK) if lifted else tall
             footed = slab and lifted and len(parts) > 1
@@ -998,10 +1013,12 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
                                  lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted, 1.0))
             for p in out[laid_from:]:
                 p.held_up = footed
+        courses.append(out[slot_from:])
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, way, course_beside(g, out)))
     if blind and fr.walled_both_sides(out, g.L / 2.0):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, course_beside(g, out), True))
+    step_apart(g, courses)
     if not hewn and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
     return out

@@ -214,17 +214,20 @@ def lay(pieces, world, edges):
         tall = (total + (courses - 1) * sk.TIER_SINK) / courses
         count = max(1, math.ceil((u1 - u0) / sk.SEGMENT - 1e-6))
         along = (u1 - u0) / count
-        added = []
+        added, slots = [], []
         for i in range(count):
+            slot_from = len(added)
             for n in range(courses):
                 rng = random.Random(sc.seed_of(facts_key, "foot", round(u0, 2), i, n))
                 module = sk.HALF if along <= sk.GAP_STEP else sk.WALL
                 file = sk.file_of(module, face, facts_key, "a", i)
                 mirror = rng.random() < 0.5 and not sk.whole_file(file)
-                width = sk.bounds(file)[0] * along / (sk.SEGMENT if module == sk.WALL else sk.GAP_STEP)
+                width, shift = sk.laid_width(file, along, mirror)
                 shade = rng.randrange(sk.SHADES) if rock else 1 + rng.randrange(3)
-                added.append(sk.piece(sp, g, sk.mesh_name(file, mirror), sk.KIT, u0 + along * (i + 0.5), 0.0, width, tall, g.face_yaw, look, shade,
+                added.append(sk.piece(sp, g, sk.mesh_name(file, mirror), sk.KIT, u0 + along * (i + 0.5) + shift * sk.along_of(g, g.face_yaw), 0.0, width, tall, g.face_yaw, look, shade,
                                       floor + n * (tall - sk.TIER_SINK), n > 0, sk.module_depth(file)))
+            slots.append(added[slot_from:])
+        sk.step_apart(g, slots)
         pieces[key] = [*pieces[key], *added]
         laid[key].append((face, added))
     return dict(laid)

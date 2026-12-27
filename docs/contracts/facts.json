@@ -1831,7 +1831,7 @@
   },
   {
    "id": "kit.panel_fit",
-   "sees": "that the panels of a kit wall stand stone to stone: a panel is made as wide as its slot by where its stone reaches at every height under its broken top, not by the model's bounding box, and set so that the stone fills the slot from edge to edge; one rule for every kit, the wall and its lining each by its own model",
+   "sees": "that the panels of a kit wall stand stone to stone: a panel is made as wide as its slot by where its stone reaches at every height under its broken top, not by the model's bounding box, and set so that the stone fills the slot from edge to edge; one rule for every kit, the wall and its lining each by its own model; a side holds the number of panels that stretches the stone least (stone_share), and every second panel stands SEAM_STEP off its neighbour, so no two that lap lie in one plane",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_kits.py:laid_width",
    "record": "data/world/side_pieces.bin",

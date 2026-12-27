@@ -607,7 +607,7 @@ class PairPieceRows(unittest.TestCase):
         return rooms, edges, key
 
     def bay_files(self, result, key, role):
-        return {round(p.u, 3): p.mesh[4:].partition(":")[0] for p in result["pieces"].get(key, []) if p.role == role}
+        return {round(p.u, 1): p.mesh[4:].partition(":")[0] for p in result["pieces"].get(key, []) if p.role == role}
 
     def matching_file(self, outer):
         variants = VARIANT_EDGE_TABLE["stone_house"]["variants"]["wall_detail"]
@@ -643,7 +643,7 @@ class PairPieceRows(unittest.TestCase):
         self.assertIn("wood_panel", str(caught.exception))
 
     def test_a_cave_and_a_stated_dungeon_beside_a_pair_lay_their_own_module(self):
-        for far, pack in (({"family": "natural"}, "cave"), ({"family": "worked", "pack": "stated"}, "stated")):
+        for far, pack in (({"family": "natural"}, "cave"), ({"family": "worked", "pack": wall_kits.packs()["worked"]}, "stated")):
             with self.subTest(pack=pack):
                 rooms, edges, key = self.map_of(0)
                 edges[0] = dict(edges[0], kit_b=dict(self.pair_face("", True), kit="", face_kit="", cause="stone", **far))

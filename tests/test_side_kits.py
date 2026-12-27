@@ -114,6 +114,18 @@ def open_joint(panels, g, heights):
     return widest
 
 
+def installed_kits():
+    with open(os.path.join(HERE, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
+        kits = json.load(handle)["kits"]
+    for kit in sorted(kits):
+        files = kits[kit].get("files") or {}
+        if not str(files.get("wall", "")).startswith(kits[kit].get("dir", "?") + "/"):
+            continue
+        pieces = {"wall": files["wall"], "wall_detail": files.get("wall_detail", files["wall"]), **{k: files[k] for k in ("corner", "wall_half") if k in files}}
+        variants = {k: v for k, v in (kits[kit].get("variants") or {}).items() if k in pieces}
+        yield kit, {"edges": [], "kit_table": {kit: {"base": "worked", "files": pieces, "variants": variants, "share": 1.0, "own": [1.0, 1.0, 1.0]}}}
+
+
 def house_map(kit="dwarven", look=""):
     """A house (h, INDOORS) of one cell in a field (f) west of it, with its other three sides walled to nobody: four kit sides meeting at four
     corners. The field's other sides are closed with no facts."""
@@ -446,17 +458,10 @@ class Buildings(unittest.TestCase):
             self.assertEqual(result["failures"][rule], [], rule)
 
     def test_the_stone_of_a_kits_neighbouring_panels_meets(self):
-        with open(os.path.join(HERE, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
-            kits = json.load(handle)["kits"]
         heights = np.arange(0.105, 3.4, 0.0125)
         looked = set()
-        for kit in sorted(kits):
-            files = kits[kit].get("files") or {}
-            if not str(files.get("wall", "")).startswith(kits[kit].get("dir", "?") + "/"):
-                continue
-            pieces = {"wall": files["wall"], "wall_detail": files.get("wall_detail", files["wall"]), **{k: files[k] for k in ("corner", "wall_half") if k in files}}
-            variants = {k: v for k, v in (kits[kit].get("variants") or {}).items() if k in pieces}
-            sk.use({"edges": [], "kit_table": {kit: {"base": "worked", "files": pieces, "variants": variants, "share": 1.0, "own": [1.0, 1.0, 1.0]}}})
+        for kit, table in installed_kits():
+            sk.use(table)
             _, result = self.flat(house_map(kit))
             for key, ps in result["pieces"].items():
                 for role in (sk.KIT, sk.LINING):
@@ -466,6 +471,28 @@ class Buildings(unittest.TestCase):
                         with self.subTest(kit=kit, side=key, role=role):
                             self.assertLess(open_joint(panels, result["geos"][key], heights), 0.005)
         self.assertLessEqual({"dwarven", "orcish", "numenorean", "mannish", "elven_house_ruined"}, looked)
+
+    def test_no_panel_stands_in_one_plane_with_the_next_of_its_course(self):
+        for kit, table in installed_kits():
+            sk.use(table)
+            _, result = self.flat(house_map(kit))
+            for key, ps in result["pieces"].items():
+                for role in (sk.KIT, sk.LINING):
+                    panels = sorted((p for p in ps if p.role == role and p.mesh.startswith("kit:wallkits/")), key=lambda p: p.u)
+                    for one, other in itertools.pairwise(panels):
+                        with self.subTest(kit=kit, side=key, role=role):
+                            self.assertGreaterEqual(abs(one.v - other.v), sk.SEAM_STEP - 1e-6)
+
+    def test_a_side_holds_the_number_of_panels_that_stretches_them_least(self):
+        for kit, table in installed_kits():
+            sk.use(table)
+            rec = {"faces": {"a": stone("building", kit)}}
+            share = sk.stone_share(rec, "h:north|")
+            for length in (6.0, 7.0, 10.7, 16.0, 22.63, 24.0, 48.0):
+                with self.subTest(kit=kit, length=length):
+                    held = sum(1 if module == sk.HALF else 2 for _, module, _ in sk.gapped_slots(length, (), share))
+                    natural = sk.GAP_STEP * share
+                    self.assertLessEqual(abs(length / natural - held), 0.5 + 1e-6)
 
     def test_a_whole_wall_stands_once_a_slot(self):
         # FIX.793 S1 (T1): a kit whose wall is a WHOLE model (WallKitRule.whole_file(): the desolation runs) lays it once a slot, at its full depth,
@@ -843,6 +870,19 @@ class InAWay(unittest.TestCase):
             self.assertTrue(ps, u)
             self.assertEqual(len(self.hits(ps, w)), 0, u)                     # T3: nothing stands in the way
             self.assertEqual(over, {}, u)
+
+    def test_no_kits_panel_reaches_into_the_way_beside_it(self):
+        self.addCleanup(sk.use, {"edges": [], "kit_table": KIT_TABLE})
+        w = corridor(self.g, self.g.L / 2.0)
+        for kit, table in installed_kits():
+            sk.use(table)
+            faces = {name: stone("building", kit) for name in self.rec["faces"]}
+            rec = dict(self.rec, faces=faces, doorway={"piece": "", "file": "", "family": "worked", "kit": kit})
+            with self.subTest(kit=kit):
+                ps = sk.lay(sp, self.g, rec, self.ground)
+                self.assertTrue(ps)
+                self.assertEqual(len(self.hits(ps, w)), 0)
+                self.assertGreaterEqual(min(abs(p.u - self.g.L / 2.0) - p.wr for p in ps if p.role in (sk.KIT, sk.LINING)), w["hw"])
 
     def test_the_wall_tiles_the_side_outside_its_gaps(self):
         for length, gaps in ((16.0, [(8.0, 2.0)]), (16.0, [(4.0, 2.0)]), (16.0, [(0.0, 4.0)]), (24.0, [(6.0, 2.0), (18.0, 2.0)]), (16.0, []),
