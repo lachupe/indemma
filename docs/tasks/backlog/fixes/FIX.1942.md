@@ -1,7 +1,7 @@
 ---
 id: "FIX.1942"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "fix"
