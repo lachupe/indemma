@@ -473,8 +473,7 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
 func draw_state(open: bool, found: bool) -> void:
-	var unseen := HouseDoor.unseen_from(_catalogue, row)
-	InsideOnly.blind(self, HouseDoor.walled_for(_catalogue, row) if own_room() in unseen else unseen, false)
+	InsideOnly.blind(self, HouseDoor.work_unseen_from(_catalogue, row, face, open), false)
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
 	support_kept = keeps_to_own_room(row, face, open, found)
 	show_support(now)

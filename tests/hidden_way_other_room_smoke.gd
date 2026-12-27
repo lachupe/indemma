@@ -3,11 +3,13 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const Fill = preload("res://tests/side_fill_fixture.gd")
+const THIRD := "0"
 
 var map: MapCatalogue
 var overlay: MapOverlay
 var pieces: SidePieces
 var draw: SideDraw
+var way_holders: Dictionary[String, bool] = {}
 
 func _initialize() -> void: call_deferred("run")
 
@@ -19,12 +21,18 @@ func run() -> void:
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	var cases: Array = faces_walled_until_the_way_is_seen()
+	for one: Array in cases:
+		way_holders[holder_of(one[2])] = true
 	check(cases.size() > 0, "the map has ways told openly on one side only")
 	var changed: Array[String] = []
 	var still_closed := 0
 	var bare: Array[String] = []
 	var opened := 0
 	var through: Array[String] = []
+	var opened_kerbs: Array[String] = []
+	var third_blind := 0
+	var marked: Array[String] = []
+	var third_marked := 0
 	for batch: Array in apart(cases):
 		policy.configure(map, {}, true)
 		for one: Array in batch:
@@ -33,13 +41,24 @@ func run() -> void:
 		for i: int in batch.size():
 			if not across[i].is_empty():
 				through.append("%s %s" % [batch[i][0], batch[i][1]])
+		var kerb := kerbs(batch)
 		var before := pictures(batch, false)
 		for one: Array in batch:
 			policy.visit(one[3])
 		var after := pictures(batch, false)
 		var elsewhere := pictures(batch, true)
 		var still := behind(batch)
+		var third := behind(batch, THIRD)
+		var kerb_after := kerbs(batch)
+		var marks := markers(batch)
+		third_marked += markers(batch, THIRD).filter(func(shown: Array) -> bool: return not shown.is_empty()).size()
 		for i: int in batch.size():
+			if not marks[i].is_empty():
+				marked.append("%s %s" % [batch[i][0], batch[i][1]])
+			if kerb_after[i] != kerb[i]:
+				opened_kerbs.append("%s %s" % [batch[i][0], batch[i][1]])
+			if third[i].is_empty():
+				third_blind += 1
 			if not still[i].is_empty() and not "%s %s" % [batch[i][0], batch[i][1]] in through:
 				through.append("%s %s" % [batch[i][0], batch[i][1]])
 		for one: Array in batch:
@@ -59,10 +78,156 @@ func run() -> void:
 	check(still_closed < cases.size(), "seen from the other room the way is drawn as before")
 	check(opened > 0, "the found way is drawn from its own room")
 	check_eq(through.size(), 0, "nothing built from the other room stands in a walled side, first: %s" % str(through.slice(0, 8)))
+	check(third_blind < cases.size(), "once shown, a third room sees the way that stepping into the walled room closes")
+	check_eq(opened_kerbs.size(), 0, "the kerb stays whole before a whole wall after a visit next door, %d, first: %s" % [opened_kerbs.size(), str(opened_kerbs.slice(0, 8))])
 	print("hidden_way_other_room_smoke: %d walled sides, %d with nothing drawn from their room, %d changed by a visit next door, %d unchanged from the other room, %d opened once found, %d with the other room's work in the wall" % [cases.size(), bare.size(), changed.size(), still_closed, opened, through.size()])
+	check(third_marked > 0, "a third room sees the neighbour's exit mark")
+	check_eq(marked.size(), 0, "no exit mark of the other room shows in a walled room, %d, first: %s" % [marked.size(), str(marked.slice(0, 8))])
+	print("hidden_way_other_room_smoke: %d walled sides with the other room's exit mark showing, %d seen from a third room" % [marked.size(), third_marked])
+	covered_sides(policy)
 	draw.free()
 	policy.configure(map, {}, false)
 	end_test(0)
+
+func covered_sides(policy: DiscoveryPolicy) -> void:
+	var cases: Array = faces_told_openly_on_one_side()
+	var closing: Array = cases.filter(func(one: Array) -> bool: return one[5])
+	check(closing.size() > 0, "secret faces outside a whole wall draw a cover of their own")
+	var changed: Array[String] = []
+	var opened_kerbs: Array[String] = []
+	var through: Array[String] = []
+	var self_hidden: Array[String] = []
+	var marked: Array[String] = []
+	var third_marked := 0
+	var bare_when_open: Array[String] = []
+	var drawn := 0
+	var other_frame := 0
+	var own_work := 0
+	for batch: Array in tiles_apart(closing):
+		policy.configure(map, {}, true)
+		for one: Array in batch:
+			policy.visit(one[0])
+		var kerb := kerbs(batch)
+		var before := pictures(batch, false, true)
+		for one: Array in batch:
+			policy.visit(one[3])
+		var after := pictures(batch, false, true)
+		var kerb_after := kerbs(batch)
+		var across := behind(batch)
+		var third := behind(batch, THIRD)
+		var marks := markers(batch)
+		third_marked += markers(batch, THIRD).filter(func(shown: Array) -> bool: return not shown.is_empty()).size()
+		for i: int in batch.size():
+			var one: Array = batch[i]
+			var named := "%s %s" % [one[0], one[1]]
+			if not marks[i].is_empty():
+				marked.append(named)
+			if hidden_from_itself(one):
+				self_hidden.append(named)
+			if after[i] != before[i]:
+				changed.append(named)
+			if kerb_after[i] != kerb[i]:
+				opened_kerbs.append(named)
+			if not third[i].is_empty():
+				drawn += 1
+			if map.layout.frame_of(one[0]) != map.layout.frame_of(one[3]):
+				other_frame += 1
+				continue
+			if not across[i].is_empty():
+				through.append(named)
+			if not WayObject.draws_face(one[6], one[7]):
+				continue
+			own_work += 1
+			if work(one, true, true).is_empty():
+				bare_when_open.append(named)
+	check(drawn > 0, "a third room sees the way another room has shown")
+	check_eq(changed.size(), 0, "a visit next door changes nothing the covering room sees, %d, first: %s" % [changed.size(), str(changed)])
+	check_eq(opened_kerbs.size(), 0, "the kerb stays before a covered side after a visit next door, %d, first: %s" % [opened_kerbs.size(), str(opened_kerbs)])
+	check_eq(through.size(), 0, "nothing of an unfound way's other side shows from a room with its own cover, %d, first: %s" % [through.size(), str(through.slice(0, 8))])
+	check(own_work > 0, "covering rooms draw work of their own")
+	check_eq(self_hidden.size(), 0, "the covering room's own way is never hidden from its own figure, %d, first: %s" % [self_hidden.size(), str(self_hidden.slice(0, 8))])
+	check(third_marked > 0, "a third room sees the neighbour's exit mark")
+	check_eq(marked.size(), 0, "no exit mark of the other room shows in a covering room, %d, first: %s" % [marked.size(), str(marked.slice(0, 8))])
+	check_eq(bare_when_open.size(), 0, "an open way not yet learnt never leaves the covering room a bare doorway, %d, first: %s" % [bare_when_open.size(), str(bare_when_open)])
+	print("hidden_way_other_room_smoke: %d covered sides outside a whole wall, %d changed by a visit next door, %d in another frame, %d with work of their own, %d with the other room's work showing, %d bare when open, %d seen from a third room, %d with the other room's exit mark showing (%d from a third room)" % [closing.size(), changed.size(), other_frame, own_work, through.size(), bare_when_open.size(), drawn, marked.size(), third_marked])
+
+func work(one: Array, open: bool, both: bool) -> Array:
+	var views: Array[MapRoomView] = []
+	for end: Array in ([[one[0], one[1]], [one[3], one[4]]] if both else [[one[0], one[1]]]):
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, end[0])
+		views.append(view)
+	for view: MapRoomView in views:
+		WayObject.hold_open(view, open)
+	draw.follow_inside(one[0])
+	var seen: Array = []
+	for i: int in views.size():
+		var direction: String = one[1] if i == 0 else one[4]
+		for way: WayObject in WayObject.of_view(views[i]):
+			if way.direction() != direction or not way.visible:
+				continue
+			for part: String in [WayObject.COVER_NODE, WayObject.LEAF_NODE]:
+				var node: Node = way.get_node_or_null(part)
+				if node == null:
+					continue
+				for mesh: Node in node.find_children("*", "GeometryInstance3D", true, false):
+					if (mesh as Node3D).is_visible_in_tree():
+						seen.append(str(mesh.name))
+	for view: MapRoomView in views:
+		view.free()
+	return seen
+
+func hidden_from_itself(one: Array) -> bool:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, one[0])
+	var hidden := false
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == one[1] and way.has_meta(InsideOnly.BLIND):
+			var held: Array = way.get_meta(InsideOnly.BLIND)
+			hidden = hidden or (one[0] in (held[0] as PackedStringArray)) != bool(held[1])
+	view.free()
+	return hidden
+
+func markers(cases: Array, standing: String = "") -> Array:
+	var out: Array = []
+	for one: Array in cases:
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, one[3])
+		draw.follow_inside(one[0] if standing.is_empty() else standing)
+		var shown: Array = []
+		for kind: String in ["ExitWarning_", "ExitManner_", "ExitSign_"]:
+			var marker := view.get_node_or_null(kind + str(one[4])) as Node3D
+			if marker != null and marker.visible:
+				shown.append(str(marker.name))
+		view.free()
+		out.append(shown)
+	return out
+
+func faces_told_openly_on_one_side() -> Array:
+	var cases: Array = []
+	var sides := WayRecords.sides(map)
+	var edges := BakedEdges.of(map)
+	for key: String in sides:
+		var row := TypedRead.dict(sides, key)
+		var faces := TypedRead.dict(row, "faces")
+		var openly: Array = faces.values().filter(func(face: Dictionary) -> bool: return DiscoveryPolicy.face_shows(face))
+		if openly.is_empty():
+			continue
+		for f: String in faces:
+			var face := TypedRead.dict(faces, f)
+			var room := TypedRead.text(face, "room")
+			var direction := TypedRead.text(face, "dir")
+			if DiscoveryPolicy.face_conceals(face) and map.room_table.has(room) and not HouseDoor.in_whole_wall(map, row, room):
+				cases.append([room, direction, pieces.key_of(edges, room, Grid.SIDES.find(direction)), TypedRead.text(openly[0], "room"), TypedRead.text(openly[0], "dir"), WayObject.covered(row, f), row, f])
+	return cases
+
+func kerbs(cases: Array) -> Array:
+	return cases.map(func(one: Array) -> Array:
+		var side: int = Grid.SIDES.find(one[1])
+		return StreetDressing.pavement_runs(one[0], map)[side] if side >= 0 and StreetDressing.is_street(map, one[0]) else [])
 
 func faces_walled_until_the_way_is_seen() -> Array:
 	var cases: Array = []
@@ -91,7 +256,23 @@ func apart(cases: Array) -> Array:
 			fitting[0].append(one)
 	return batches
 
-func pictures(cases: Array, from_other: bool) -> Array:
+func tiles_apart(cases: Array) -> Array:
+	var batches: Array = []
+	var taken: Array[Dictionary] = []
+	for one: Array in cases:
+		var tiles: Array = pieces.tiles_of_room(one[0]).keys() + pieces.tiles_of_room(one[3]).keys()
+		var i := 0
+		while i < batches.size() and tiles.any(func(tile: Vector4i) -> bool: return taken[i].has(tile)):
+			i += 1
+		if i == batches.size():
+			batches.append([])
+			taken.append({})
+		batches[i].append(one)
+		for tile: Vector4i in tiles:
+			taken[i][tile] = true
+	return batches
+
+func pictures(cases: Array, from_other: bool, whole_tiles: bool = false) -> Array:
 	if draw != null:
 		draw.free()
 	draw = Fill.filled(map, pieces)
@@ -100,17 +281,17 @@ func pictures(cases: Array, from_other: bool) -> Array:
 	draw.follow_origin(Vector3i.ZERO)
 	var out: Array = []
 	for one: Array in cases:
-		out.append(picture(one[0], one[1], one[2], one[3] if from_other else one[0]))
+		out.append(picture(one[0], one[1], one[2], one[3] if from_other else one[0], whole_tiles))
 	return out
 
-func picture(room: String, direction: String, edge: String, standing: String) -> Array:
+func picture(room: String, direction: String, edge: String, standing: String, whole_tiles: bool) -> Array:
 	var seen: Array = []
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, room)
 	draw.follow_inside(standing)
 	if not edge.is_empty():
-		var named := SideKitDraw.EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
+		var named := holder_of(edge)
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			draw.upload(tile)
 			var node: Node3D = draw.built.get(tile)
@@ -124,6 +305,16 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 					var batch := child as MultiMeshInstance3D
 					if batch != null and batch.visible:
 						seen.append([str(batch.name) if not str(batch.name).begins_with("@") else "", batch.multimesh.instance_count, hash(batch.multimesh.buffer)])
+	if whole_tiles:
+		for tile: Vector4i in pieces.tiles_of_room(room):
+			draw.upload(tile)
+			if draw.built.get(tile) == null:
+				continue
+			draw.remask([tile])
+			for node: Node in (draw.built[tile] as Node).find_children("*", "MultiMeshInstance3D", true, false):
+				var batch := node as MultiMeshInstance3D
+				if shown_under(batch, draw.built[tile]) and not of_another_way(batch.get_parent(), edge):
+					seen.append(["tile", str(batch.name) if not str(batch.name).begins_with("@") else "", batch.multimesh.instance_count, hash(batch.multimesh.buffer)])
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == direction and way.visible:
 			for mesh: Node in way.find_children("*", "GeometryInstance3D", true, false):
@@ -140,7 +331,21 @@ func picture(room: String, direction: String, edge: String, standing: String) ->
 	seen.sort()
 	return seen
 
-func behind(cases: Array) -> Array:
+func holder_of(edge: String) -> String:
+	return SideKitDraw.EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
+
+func of_another_way(holder: Node, edge: String) -> bool:
+	var named := str(holder.name).trim_suffix(SideKitDraw.WALLED_READING)
+	return way_holders.has(named) and named != holder_of(edge)
+
+func shown_under(node: Node, top: Node) -> bool:
+	while node != top:
+		if not (node as Node3D).visible:
+			return false
+		node = node.get_parent()
+	return true
+
+func behind(cases: Array, standing: String = "") -> Array:
 	if draw == null:
 		draw = Fill.filled(map, pieces)
 		root.add_child(draw)
@@ -150,7 +355,7 @@ func behind(cases: Array) -> Array:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(map, overlay, one[3])
-		draw.follow_inside(one[0])
+		draw.follow_inside(one[0] if standing.is_empty() else standing)
 		var seen: Array = []
 		for way: WayObject in WayObject.of_view(view):
 			if way.direction() == one[4] and way.visible:

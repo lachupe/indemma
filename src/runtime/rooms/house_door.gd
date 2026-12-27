@@ -80,13 +80,11 @@ static func walled_up(catalogue: MapCatalogue, row: Dictionary, room: String) ->
 	return catalogue != null and catalogue.side_concealed(row) and in_whole_wall(catalogue, row, room)
 
 static func walled_for(catalogue: MapCatalogue, row: Dictionary) -> PackedStringArray:
-	"""The rooms from which a way seen only from its other side is still whole wall."""
 	if catalogue == null or not catalogue.discovering() or not DiscoveryPolicy.of(catalogue).row_sighted(row):
 		return PackedStringArray()
-	return unseen_from(catalogue, row)
+	return hidden_from(catalogue, row)
 
 static func unseen_from(catalogue: MapCatalogue, row: Dictionary) -> PackedStringArray:
-	"""The rooms from which nothing of an unfound way shows, its other side's work included."""
 	var rooms := PackedStringArray()
 	if catalogue == null or not catalogue.discovering() or DiscoveryPolicy.of(catalogue).row_found(row):
 		return rooms
@@ -95,6 +93,35 @@ static func unseen_from(catalogue: MapCatalogue, row: Dictionary) -> PackedStrin
 		if DiscoveryPolicy.face_conceals(face) and in_whole_wall(catalogue, row, room):
 			rooms.append(room)
 	return rooms
+
+static func hidden_from(catalogue: MapCatalogue, row: Dictionary, open: bool = false) -> PackedStringArray:
+	var rooms := unseen_from(catalogue, row)
+	if catalogue == null or not catalogue.discovering() or DiscoveryPolicy.of(catalogue).row_found(row):
+		return rooms
+	var faces := TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face := TypedRead.dict(faces, f)
+		var room := TypedRead.text(face, "room")
+		var bare: bool = open and WayObject.draws_face(row, f) and not WayObject.hangs_leaf(row, f)
+		if DiscoveryPolicy.face_conceals(face) and WayObject.covered(row, f) and not bare and not room in rooms:
+			rooms.append(room)
+	return rooms
+
+static func work_unseen_from(catalogue: MapCatalogue, row: Dictionary, f: String, open: bool = false) -> PackedStringArray:
+	var walled := unseen_from(catalogue, row)
+	var own := TypedRead.dict(TypedRead.dict(row, "faces"), f)
+	if TypedRead.text(own, "room") in walled:
+		return walled_for(catalogue, row)
+	return walled if DiscoveryPolicy.face_conceals(own) else hidden_from(catalogue, row, open)
+
+static func mark_unseen_from(catalogue: MapCatalogue, room: String, direction: String) -> PackedStringArray:
+	var row := WayRecords.side_row(catalogue, room, direction)
+	var faces := TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face := TypedRead.dict(faces, f)
+		if TypedRead.text(face, "room") == room and TypedRead.text(face, "dir") == direction:
+			return work_unseen_from(catalogue, row, f)
+	return PackedStringArray()
 
 static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3, side: String) -> Transform3D:
 	var opening := outside * WayObject.window_transform(face)
