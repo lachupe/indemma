@@ -63,6 +63,10 @@ func check_parts_left_out(window: MapWindow) -> void:
 			check(breaks > RoomCeiling.COURSES, "Room %s, domed %s: the break shows the thickness of the stone at more places than rows of the vault have ends: %d" % [id, domed, breaks])
 			var hung: int = hung_points(faces, form)
 			check(hung == 0, "Room %s, domed %s: nothing hangs under the open sky: %d" % [id, domed, hung])
+	for id: String in ["14", "15"]:
+		var plan: Dictionary = window.views[id].ceiling.get_meta("ceiling_plan")
+		var torn: int = torn_points(RoomCeiling.mesh_for(plan).get_faces(), plan)
+		check(torn == 0, "Room %s: what did not break is one closed skin at the vault's height, with no row missing and no slit: %d" % [id, torn])
 	var heap: MeshInstance3D = window.views["14"].ceiling.get_node_or_null("FallenStones")
 	check(heap != null, "Fallen stones lie under a stone ceiling half gone")
 	if heap != null:
@@ -105,6 +109,33 @@ func hung_points(faces: PackedVector3Array, plan: Dictionary) -> int:
 				covered = covered or absf(y - roof) < 0.12
 				under = under or y < roof - 0.15
 			count += int(under and not covered)
+	return count
+
+func torn_points(faces: PackedVector3Array, plan: Dictionary) -> int:
+	var gone: Array[Rect2] = RoomCeiling.broken_gaps(plan)
+	var shaft: Rect2 = plan["hole"]
+	var count: int = 0
+	for i: int in range(52):
+		for j: int in range(52):
+			var at := Vector2(-7.8 + 0.3 * i + 0.013, -7.8 + 0.3 * j + 0.017)
+			if shaft.grow(0.05).has_point(at) or gone.any(func(gap: Rect2) -> bool: return gap.grow(0.05).has_point(at)):
+				continue
+			var roof: float = RoomCeiling.course_height(plan, at.y)
+			var flush: bool = false
+			var raised: bool = false
+			for t: int in range(0, faces.size(), 3):
+				var a := Vector2(faces[t].x, faces[t].z)
+				var b := Vector2(faces[t + 1].x, faces[t + 1].z)
+				var c := Vector2(faces[t + 2].x, faces[t + 2].z)
+				var area: float = (b - a).cross(c - a)
+				if absf(area) < 0.000001 or not Geometry2D.point_is_inside_triangle(at, a, b, c):
+					continue
+				var v: float = (at - a).cross(c - a) / area
+				var w: float = (b - a).cross(at - a) / area
+				var y: float = faces[t].y * (1.0 - v - w) + faces[t + 1].y * v + faces[t + 2].y * w
+				flush = flush or absf(y - roof) < 0.005
+				raised = raised or (y > roof + 0.005 and y < roof + 0.2)
+			count += int(raised or not flush)
 	return count
 
 func run() -> void:
