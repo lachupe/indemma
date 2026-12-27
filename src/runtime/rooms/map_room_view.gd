@@ -642,10 +642,14 @@ static func passes_under(layout: MapLayout, room: String, far: String) -> bool:
 	return layout.room_table.has(far) and layout.frame_of(far) == layout.frame_of(room) and layout.storey_of(room) >= layout.storey_of(far) \
 		and layout.ground.floor_gap(room, far) > ElevationRead.SAME and RectIndex.rects_overlap(layout.rect_of(room), layout.rect_of(far))
 
+static func gap_at_line(layout: MapLayout, room: String, side: int, far: String) -> float:
+	var step: Dictionary = layout.ground.across(room, side)
+	return 0.0 if bool(step.get("joined", false)) and str(step.get("room", "")) == far else layout.ground.floor_gap(far, room)
+
 static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float) -> bool:
 	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and (ChimneyLevels.drop_shown(catalogue, room) or not OutdoorWays.shows_outside(catalogue, room, Grid.SIDES[side])) \
 		and (leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far) \
-		or absf(catalogue.layout.ground.floor_gap(far, room)) >= high)
+		or gap_at_line(catalogue.layout, room, side, far) > OPENING_SLACK or gap_at_line(catalogue.layout, room, side, far) <= -high)
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	for gate: Dictionary in layout.sized_portals():
@@ -725,7 +729,7 @@ static func level_step(catalogue: MapCatalogue, id: String, side: int) -> Dictio
 
 static func room_beside(catalogue: MapCatalogue, id: String, side: int, high: float) -> bool:
 	return catalogue.layout.beside(id, side).any(func(other: String) -> bool:
-		return catalogue.drawn(other) and absf(catalogue.layout.ground.floor_gap(other, id)) < high)
+		return catalogue.drawn(other) and absf(gap_at_line(catalogue.layout, id, side, other)) < high)
 
 static func opening_centre(layout: MapLayout, pieces: SidePieces, ways: BakedEdges, id: String, across: String, side: int, window: Dictionary) -> float:
 	var mine: Vector2 = layout.rect_of(id).get_center()
