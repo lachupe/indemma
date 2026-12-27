@@ -118,13 +118,14 @@ def own_floor(lows, built):
 def over_lower_room(post, foot, low, under, at):
     """The `foot` seat() gives a `post`, held out of the rooms of `under` (rooms_under()) below it: a foot under such a room's wall top and under
     the post's own floor (`post.floor`, else where it was laid) goes to the higher of that wall top and `low`, the ground under it, never over that
-    floor (FIX.1986). A room is below only where its floor is under the post's own. The foot is never raised over this storey's ground `at` in the
+    floor (FIX.1986). A room is below only where its floor is under the post's own, and counts only where its wall
+    tops out over the foot. The foot is never raised over this storey's ground `at` in the
     part of its footprint that no such room lies under (open_ground())."""
     x, y, reach = post.x / grid.CELL_UNITS + 0.5, post.y / grid.CELL_UNITS + 0.5, max(post.wr, post.r) / grid.CELL_UNITS
     floor = getattr(post, "floor", None)
     floor = post.z if floor is None else floor
     rooms = [(x0, y0, x1, y1, top) for x0, y0, x1, y1, bottom, top in under
-             if bottom < floor - ROUNDED and x0 < x + reach and x - reach < x1 and y0 < y + reach and y - reach < y1]
+             if bottom < floor - ROUNDED and top > foot and x0 < x + reach and x - reach < x1 and y0 < y + reach and y - reach < y1]
     if not rooms or foot >= min(max(r[4] for r in rooms), floor):
         return foot
     held = min(max(low, *(r[4] for r in rooms)), floor)
