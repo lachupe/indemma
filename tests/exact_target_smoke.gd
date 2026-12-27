@@ -137,6 +137,7 @@ func run() -> void:
 	say("Room.Chars.Set", ROOM)
 	await settle(2)
 	the_words()
+	listed_targets()
 	two_men()
 	tab_steps()
 	await the_room_changes()
@@ -380,3 +381,65 @@ func nothing_by_itself() -> void:
 	clock_now += 10.0
 	await settle(3)
 	check(sent.is_empty(), "nothing is sent without a press across a scripted fight: %s" % [sent])
+
+func listed_targets() -> void:
+	var room := RoomChars.new()
+	check_listing(room, "empty")
+	var first: Array[Dictionary] = [
+		{"id": 31, "name": "a man, guard man", "type": "npc", "labels": ["X", "wolf", "guard", "last"]},
+		{"id": 19, "name": "a man of the hills", "type": "npc", "labels": "x"},
+		{"id": 12, "name": "a wolf wolf", "type": "npc"},
+		{"id": 45, "name": "a wolf", "type": "npc"},
+		{"id": 15, "name": "*Vera!*", "type": "ally"},
+		{"id": 28, "labels": 4},
+		{"id": 8},
+	]
+	room.apply_set(first)
+	check_listing(room, "shared labels, repeated words, decorated player and missing names")
+	var targets := room.exact_targets()
+	check(targets[31] == "guard" and targets[12] == "1.wolf" and targets[45] == "2.wolf" and targets[15] == "vera!" and targets[28] == "4" and targets[8] == "", "exact words include unique own labels")
+	first.reverse()
+	room.apply_restated(first)
+	check_listing(room, "restated in reverse order")
+	room.apply_update({"id": 15, "type": "npc"})
+	room.apply_update({"id": 19, "name": "a wolf", "labels": ["wolf", "guard"]})
+	check_listing(room, "changed type, name and label")
+	room.apply_remove(19)
+	check_listing(room, "departed")
+	room.apply_add({"id": 88, "name": "a wolf hunter", "type": "npc", "labels": ["x", "last"]})
+	check_listing(room, "new arrival answers to another's keyword")
+	for size: int in [1, 8, 24]:
+		var people: Array[Dictionary] = []
+		for id: int in range(100, size + 100):
+			people.append({"id": id, "name": "a renegade uruk" if id % 2 == 0 else "an uruk scout", "type": "npc"})
+		room.apply_set(people)
+		check_listing(room, "%d occupants" % size)
+		time_listing(room)
+	room.free()
+
+func check_listing(room: RoomChars, reason: String) -> void:
+	var targets := room.exact_targets()
+	check(targets.keys() == room.order, "all targets in room order, " + reason)
+	for id: int in room.order:
+		check(targets[id] == room.exact_for(id), "exact target of %d, %s" % [id, reason])
+	check(list_entries(room, true) == list_entries(room, false), "listed entries match commands, " + reason)
+
+static func list_entries(room: RoomChars, batch: bool) -> Array[Dictionary]:
+	var people: Array[Dictionary] = []
+	var targets: Dictionary[int, String] = {}
+	if batch:
+		targets = room.exact_targets()
+	for id: int in room.order:
+		people.append(InfoBar.person_entry(room, id, targets[id] if batch else room.exact_for(id)))
+	return people
+
+static func time_listing(room: RoomChars) -> void:
+	var repeats: int = 16
+	var start: int = Time.get_ticks_usec()
+	for i: int in range(repeats):
+		list_entries(room, false)
+	var middle: int = Time.get_ticks_usec()
+	for i: int in range(repeats):
+		list_entries(room, true)
+	var end: int = Time.get_ticks_usec()
+	print("Room list preparation, %d people, %d runs, mean usec per list, single %.1f, batch %.1f" % [room.order.size(), repeats, float(middle - start) / repeats, float(end - middle) / repeats])
