@@ -52,3 +52,7 @@ Implemented: nothing
 Validation: none; found by reading logs and code, no test was run
 Next action: measure or replay the case, then fix
 Blockers / unverified: what is marked as read from the code or as a guess above
+
+## Fix 2026-12-27
+
+Fixed on perf/freezes-1227 @ 751323c1e8. Story, wire and trace run on a worker; story and wire stop at 8 MB and say how many seconds fit. Rented machine, story 3600 of a 21 MB record: longest frame 1132 ms and refused before, 12.3 ms and answered after (idle 12.9 ms). inspector_smoke passes. Left: the longest frame on the laptop.
