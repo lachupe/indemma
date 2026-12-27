@@ -76,3 +76,7 @@ Checked by the lead 2026-12-26: claude/fix-1793-1794-fallen-trees-bf3e13 @ 3738e
 ## Note 2026-12-26
 
 26 Dec: this ticket's finished part is merged in fix/bugfixing-laptop-1226d @ 14946d5e74810aee0706fcd5e777e9e8ba2e6358, handed to Bake maintenance for the next bake. The ticket stays open for the rest. Its first working branches were deleted after the merge.
+
+## Seen after nb2 (2026-12-27)
+
+Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. 18606 from above: a lying log and stumps on the dry bank, none in the water or on a way. Little wood for a text that names fallen trees, but the rule works. 22340 and 98128 not pictured.
