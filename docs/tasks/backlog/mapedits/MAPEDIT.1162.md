@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "f999f62de9310dfe4872a2748c7ce7f7"
 requested_at: "2026-11-23T00:16:07Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Ten map edits 1227", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "in-progress"
+branch: "mapedit/ten-1227"
+worktree: "mume3d"
+stage_note: "picture on the nb3 bake first, then the fix if it still fails"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:15Z"}
 ---
 
 # MAPEDIT.1162 — dense and nearly impassable undergrown. I see none
