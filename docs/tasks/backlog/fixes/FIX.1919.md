@@ -16,7 +16,7 @@ branch: "fix/prop-numbers-1227"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/prop-numbers-1227", "started": "2026-12-27T08:29:42Z"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "de7f2b8c51f0", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "30 placed sets stay short of their stated number, as on main; wrong readings (37518, rotated reread answers, double mentions) not corrected", "source": "subagent review, 2026-12-27, HOLD at 7b7655312a then LAND; storage/bugfix-1226/1919-findings.md", "topic": {}, "recorded_by": "5e341e68-4e1d-42c8-b985-b59ab043149b"}
+review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "31537ff5a1b5", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "placed sets stay short of their stated number, as on main (FIX.2054); wrong readings not corrected (FIX.2052, FIX.2053)", "source": "subagent re-review 2026-12-27 after the lead's HOLD at de7f2b8c51; storage/bugfix-1226/1919-findings.md", "topic": {}, "recorded_by": "5e341e68-4e1d-42c8-b985-b59ab043149b"}
 ---
 
 # FIX.1919 — A stated number of benches, shelves or tables draws one when the words do not set them along the walls
@@ -73,4 +73,16 @@ Judged tip de7f2b8c51f0579ac63eb19151e873b3582f1e99 (supersedes 7b7655312a): 171
 - check: prop_amounts_smoke
 - remaining: 30 placed sets stay short of their stated number, as on main; wrong readings (37518, rotated reread answers, double mentions) not corrected
 - source: subagent review, 2026-12-27, HOLD at 7b7655312a then LAND; storage/bugfix-1226/1919-findings.md
+- recorded_by: 5e341e68-4e1d-42c8-b985-b59ab043149b
+
+## Independent review 2026-12-27 · 31537ff5a1b5 · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: opus
+- day: 2026-12-27
+- sha: 31537ff5a1b5
+- verdict: land
+- check: prop_amounts_smoke
+- remaining: placed sets stay short of their stated number, as on main (FIX.2054); wrong readings not corrected (FIX.2052, FIX.2053)
+- source: subagent re-review 2026-12-27 after the lead's HOLD at de7f2b8c51; storage/bugfix-1226/1919-findings.md
 - recorded_by: 5e341e68-4e1d-42c8-b985-b59ab043149b
