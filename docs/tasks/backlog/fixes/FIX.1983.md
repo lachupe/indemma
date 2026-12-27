@@ -10,12 +10,12 @@ verification: {"scenario": "The named sides read right in a picture and the same
 topic_plan: "self"
 fast_check: "a unit test on the rule"
 deep_check: "views after the bake"
-stage: "in-progress"
-branch: "fix/1983-hidden-covers-1227"
-worktree: "mume3d-bf-1770"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1983-hidden-covers-1227", "started": "2026-12-27T00:12:33Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "660e989d9da2", "verdict": "hold", "check": ["test_face_cover.py"], "remaining": "full gate on the final commit; the 0.05 stop in gap_covers() counted over the map; the closed gap's foot on a slope; pictures after a bake; course-wall gates still open behind", "source": "storage/topics/bugfixing-1224b/review-independent-62.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1983-covers-bake-1227"
+worktree: "mume3d-bf-1770"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1983-covers-bake-1227", "started": "2026-12-27T08:24:13Z"}
 ---
 
 # FIX.1983 — Hidden ways into rooms of no building are covered by planks or gates that may give them away
