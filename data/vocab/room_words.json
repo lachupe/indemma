@@ -152,6 +152,7 @@
 	"prop_arrangement.KIND_CENTRE": "\\b(?:in|at) the (?:very )?(?:centre|center|middle|midst)\\b|\\bcentral (?:column|pillar)\\b|\\b(?:centre|center|middle) of the\\b",
 	"prop_arrangement.KIND_CORNERS": "\\b(?:in|at) (?:the |each |every |all )?(?:four )?corners?\\b|\\bcorners? of the (?:room|hall|chamber)\\b",
 	"prop_arrangement.KIND_FLANK": "\\bflank\\w*\\b|\\bon either side of the (?:door|gate|entrance|arch|stair|portal|throne|altar|opening|exit|chasm)\\w*\\b|\\b(?:frame|framing|frames|guard|guarding) the\\b",
+	"prop_arrangement.ROUND_ROOM": "\\b(?:perfectly|completely) (?:round|circular)\\b|\\b(?:round|circular) (?:hall|room|chamber)\\b",
 	"prop_arrangement.KIND_RING": "\\b(?:ring|circle) of\\b|\\bin a (?:ring|circle)\\b|\\bencircl\\w+\\b|\\b(?:surround|surrounds|surrounding|around) the (?:room|hall|chamber|cavern|dais|pool|fountain|altar|throne|centre|center)\\b",
 	"prop_arrangement.KIND_ROWS": "\\b(?:two|double|twin|parallel|long|both) (?:\\w+ )?rows?\\b|\\brows? of\\b|\\bavenue of\\b|\\bcolonnades?\\b|\\bat even intervals\\b|\\bevery \\w+ (?:feet|yards|paces)\\b|\\b(?:march|marching|recede|receding|stretch|stretching) (?:away|off|into|down|along)\\b",
 	"prop_arrangement.KIND_WALLS": "\\b(?:along|against|line|lines|lining|lined|beside|by) (?:the |both |each |either |all |every )?(?:\\w+ )?(?:walls?|sides?)\\b|\\bwalls? (?:are|is) lined\\b|\\bon (?:either|both|each) sides?\\b|\\bpilasters?\\b|\\bhalf-columns?\\b|\\b(?:set|built|carved|cut|hewn|recessed) into the (?:walls?|rock)\\b|\\balong the length\\b",
