@@ -3,7 +3,7 @@ extends RefCounted
 const HALF: String = "half"
 const HOLED: String = "holed"
 
-const SPACING: float = 1.55
+const SPACING: float = 2.0
 const JITTER: float = 0.55
 const MERGED: float = 0.2
 const REACH: float = 5.0
@@ -125,16 +125,29 @@ static func standing(cut: Array[Dictionary], point: Vector2) -> bool:
 static func gone_reach(cut: Array[Dictionary], from: Vector2, to: Vector2) -> Vector2:
 	var length: float = from.distance_to(to)
 	var along: Vector2 = (to - from) / length
-	var line: PackedVector2Array = [from, to]
 	var reach := Vector2(length, length)
 	for stone: Dictionary in cut:
 		if not bool(stone["gone"]) or absf(along.orthogonal().dot(stone["at"] - from)) > REACH:
 			continue
-		for part: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(line, stone["shape"]):
-			for point: Vector2 in part:
-				var at: float = along.dot(point - from)
-				reach = Vector2(minf(reach.x, at), minf(reach.y, length - at))
+		var inside: Vector2 = crossed(stone["shape"], from, to)
+		if inside.x < inside.y:
+			reach = Vector2(minf(reach.x, inside.x * length), minf(reach.y, (1.0 - inside.y) * length))
 	return reach
+
+static func crossed(shape: PackedVector2Array, from: Vector2, to: Vector2) -> Vector2:
+	var inside := Vector2(0.0, 1.0)
+	for k: int in range(shape.size()):
+		var outward: Vector2 = (shape[(k + 1) % shape.size()] - shape[k]).orthogonal()
+		var over: float = outward.dot(from - shape[k])
+		var gain: float = outward.dot(to - from)
+		if is_zero_approx(gain):
+			if over > 0.0:
+				return Vector2(1.0, 0.0)
+		elif gain > 0.0:
+			inside.y = minf(inside.y, -over / gain)
+		else:
+			inside.x = maxf(inside.x, -over / gain)
+	return inside
 
 static func held_runs(cut: Array[Dictionary], from: Vector2, to: Vector2, beside: Vector2) -> Array[Vector2]:
 	var length: float = from.distance_to(to)
