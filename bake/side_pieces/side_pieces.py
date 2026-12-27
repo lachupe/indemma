@@ -1963,7 +1963,7 @@ def lower_beside(g, tallest, direction):
     return tallest[i], 0 if len(stood) == 2 else along * (1 if i else -1)
 
 
-def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0.0, 0.0), beside=None, span=None):
+def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0.0, 0.0), beside=None, span=None, leaf=None):
     if not face.get("covered"):
         return None
     if str(face.get("room", "")) in shell_rooms:
@@ -1978,7 +1978,15 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
         width = float(hi) - float(lo)
         return {"of": "course", "kind": kind, "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6],
                 "stones": course_stones(kind, width, top, key or str(face.get("room", "")), f, beside, span)}
-    return {"of": "leaf"}
+    made = wall == "land" and (leaf or {}).get("kind") in way_records.MADE_LEAVES
+    return {"of": "leaf", "word": str((leaf or {}).get("cover") or ("rocks" if made else ""))}
+
+
+def face_leaf(row, f, hinge):
+    leaf = dict(row.get("leaf") or {})
+    per_face = leaf.pop("per_face", None) or {}
+    leaf.update(per_face.get(f if f in per_face else hinge or leaf.get("hinge")) or {})
+    return leaf
 
 
 def kit_cover(f, family, rec, reach):
@@ -2324,7 +2332,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         kit_stands = any(p.role in stretches.KIT_ROLES for p in pieces.get(key, ()))
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": stands[f]["depth"], **({"near": stands[f]["near"]} if "near" in stands[f] else {}),
                                       "cover": cover_of(faces[f], f, walls[f], fams[f], ring_recs.get(own[f] or "") or recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
-                                                        max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f))} for f in faces},
+                                                        max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f), face_leaf(row, f, hinge))} for f in faces},
                         "hinge": hinge, "shell": take(key, kit_stands, key in entrances) == TAKEN_SHELL}
         if ring_faces:
             view_frame = str(faces[ring_faces[0]].get("frame") or "")

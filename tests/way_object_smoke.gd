@@ -813,7 +813,7 @@ func entered_house(outside: Dictionary, inside: Dictionary, secret: bool = true)
 func check_model_keeps_cover() -> void:
 	var wood: Dictionary = wall_cover("forest_edge", "thicket", "3f6232")
 	var kit: Dictionary = {"of": "kit", "family": "worked", "kit": "", "reach": [0.35, 0.35]}
-	var houses: Array[Array] = [["a gap in a wood", wood, {}], ["an open line", {"of": "leaf"}, kit], ["a gap in a wood, secret from both", wood, kit]]
+	var houses: Array[Array] = [["a gap in a wood", wood, {}], ["an open line", {"of": "leaf", "word": ""}, kit], ["a gap in a wood, secret from both", wood, kit]]
 	for each: Array in houses:
 		check_hidden_house(str(each[0]), entered_house(each[1], each[2]))
 	var plain: Dictionary = entered_house(wood, {}, false)
@@ -822,7 +822,7 @@ func check_model_keeps_cover() -> void:
 	falls["faces"]["a"]["falls"] = true
 	check(not WayObject.draws_face(falls, "a"), "a covered face behind a waterfall gets no WayObject, a model's too")
 	var standing: Dictionary = house_way("model:space:hut", "kit", "a")
-	standing["faces"]["a"].merge({"secret": true, "covered": true, "cover": {"of": "leaf"}}, true)
+	standing["faces"]["a"].merge({"secret": true, "covered": true, "cover": {"of": "leaf", "word": ""}}, true)
 	check(WayObject.make(standing, "a") == null, "a house that stands in place before the find keeps its own front")
 
 func check_hidden_house(said: String, row: Dictionary) -> void:
@@ -1059,7 +1059,7 @@ func check_found_secret_plank() -> void:
 	view.id = "71"
 	view.door_entries.assign([{}, {}, {}, {}])
 	var row: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.95, 3.5, 0.6, true)
-	row["faces"]["a"]["cover"] = {"of": "leaf"}
+	row["faces"]["a"]["cover"] = {"of": "leaf", "word": ""}
 	var way: WayObject = WayObject.make(row, "a")
 	holder.add_child(way)
 	way.draw_state(false, false)
@@ -1092,7 +1092,7 @@ func check_found_secret_plank() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	policy.configure(catalogue, {}, true)
 	var tracked_row: Dictionary = WayFixture.row_between("71", 2, "72", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.95, 3.5, 0.6, true)
-	tracked_row["faces"]["a"]["cover"] = {"of": "leaf"}
+	tracked_row["faces"]["a"]["cover"] = {"of": "leaf", "word": ""}
 	var tracked: WayObject = WayObject.make(tracked_row, "a")
 	holder.add_child(tracked)
 	tracked.follow(catalogue, doors, policy)
