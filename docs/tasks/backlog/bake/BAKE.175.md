@@ -75,3 +75,7 @@ Cause: bake/ways/shell_ways.py:94-103 (_spot) looks only at the doorways of the 
 ## Seen in the new world
 
 2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-164928-549136/pics/h*.png. 112172: the way down stands on the closed west side now, away from its only doorway (north). 37847: the way down still stands about 2 units beside the middle of the hidden panel in the north wall, so it may overlap the edge of that doorway: to be measured on the new world's ways data, with 4020, 38112 and 112320. 13253 and 13254: no stair on the path. Not a proof of 'none on the whole map'; the review's 17 ground stairs and about 8 more are still open.
+
+## Audit against git 2026-12-27
+
+Checked against git: c3415e17a2 (fix/bugfixing-joint-1225j) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: in package nb1226 (13:00, 26 Dec)
