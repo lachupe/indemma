@@ -105,3 +105,7 @@ Looked into today; it waits on FIX.375: it does not cover this place yet. NOT fi
 ## Picture check 2026-12-27
 
 Pictures of a4164a3b9c on the released bake (rented run 1227-011143). West of 106078 shows hedges, trees and a log barrier; the side view is very dark.
+
+## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
+
+w106078, o106078: thicket, trees and a log barrier close the west beside the ancienttrees way. Measured 94.5% covered at the room's eye height (1.2 over the floor, room scale 0.7071); the only gap is the 0.88 doorway. The earlier 25% was measured at 1.7. Looks met; waits for the user's look. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
