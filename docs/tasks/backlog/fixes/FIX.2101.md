@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance lines hold in pictures of the named rooms"}
+topic_plan: "self"
+fast_check: "tests/test_way_stands.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2101 — Houses the words name are missing until their hidden way is found: 133 building fronts without a reading (1048 s, 2023 s, 3023 n, 4662 w, 9062 n, 9191 w, 9723 n, 10359 n)
