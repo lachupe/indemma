@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both rooms of a shared wall draw the same openings at the four named places and over the map.
+- An unfound way opens the wall from neither side.
 
 ## Validation
 
