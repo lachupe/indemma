@@ -88,6 +88,24 @@ static func open_above(layout: MapLayout, id: String) -> bool:
 			return false
 	return true
 
+static func shaft_cells(layout: MapLayout, frame: StringName, storey: int) -> Array[Vector2i]:
+	var open: Array[Vector2i] = []
+	if not below_shown(layout, frame):
+		return open
+	var top: int = highest_storey(layout, frame)
+	for cell: Vector3i in layout.index_of(frame):
+		var column := Vector2i(cell.x, cell.y)
+		if cell.z >= storey and not column in open and _falls_through(layout, frame, column, storey, top):
+			open.append(column)
+	return open
+
+static func _falls_through(layout: MapLayout, frame: StringName, column: Vector2i, storey: int, top: int) -> bool:
+	for level: int in range(storey, top + 1):
+		var rooms: Array = layout.rooms_at(frame, Vector3i(column.x, column.y, level))
+		if not rooms.is_empty():
+			return rooms.all(func(id: Variant) -> bool: return layout.deathtrap(str(id)))
+	return false
+
 static func highest_storey(layout: MapLayout, frame: StringName) -> int:
 	var highest: int = 0
 	var first: bool = true
