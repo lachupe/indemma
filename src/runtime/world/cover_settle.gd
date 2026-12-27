@@ -769,7 +769,13 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 		if b < roundi(heads * share + 0.49):
 			var colour: Color = PlantColours.calmed(head_colours[posmod(b + variant, head_colours.size())] as Color) * tint
 			var r: float = float(spec.get("head_r", 0.05))
-			_flower_head(buf, top + Vector3.UP * 0.02, r, colour, out, side)
+			if bool(spec.get("petals", false)):
+				_flower_head(buf, top + Vector3.UP * 0.02, r, colour, out, side)
+			else:
+				var up := Vector3.UP
+				_quad(buf, top - side * r - out * r * 0.5 + up * 0.01, top + side * r - out * r * 0.5 + up * 0.01,
+					top - side * r + out * r + up * 0.03, top + side * r + out * r + up * 0.03,
+					(out * 0.3 + up).normalized(), colour, colour)
 	for l: int in range(roundi(int(spec.get("leaves", 0)) * share + 0.49)):
 		var angle: float = ValueHash.cell(l, variant, 68) * TAU
 		var at_l: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * spread * 0.4 * ValueHash.cell(l, variant, 69) + Vector3.UP * lerpf(0.4, 0.9, ValueHash.cell(l, variant, 70))
@@ -990,8 +996,8 @@ static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 		var bunch_angle: float = float(bunch) * 2.39996323 + ValueHash.cell(bunch, bunches + salt, 71) * 0.8
 		var bunch_reach: float = radius * sqrt((float(bunch) + 0.7) / float(bunches))
 		var centre: Vector3 = Vector3(cos(bunch_angle), 0.0, sin(bunch_angle)) * bunch_reach
-		var fan: float = bunch_angle + (ValueHash.cell(bunch, bunches + salt, 72) - 0.5) * 0.7
-		var angle: float = fan + (ValueHash.cell(b, tall_count + salt, 73) - 0.5) * 2.0
+		var fan: float = bunch_angle + (ValueHash.cell(bunch, bunches + salt, 72) - 0.5) * 0.5
+		var angle: float = fan + (ValueHash.cell(b, tall_count + salt, 73) - 0.5) * 1.25
 		var out := Vector3(cos(angle), 0.0, sin(angle))
 		var side := Vector3(-out.z, 0.0, out.x)
 		var first_b: int = ceili(float(bunch) * float(tall_count) / float(bunches))
