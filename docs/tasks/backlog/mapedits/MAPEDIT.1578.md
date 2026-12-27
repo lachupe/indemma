@@ -58,3 +58,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Scope 2026-12-27
+
+From MAPEDIT.741 (branch claude/mapedit-741-stairs): a doored walked flight now runs from a leaf in the shared wall into the upper room, under its floor. Both stairs: 5424 up to 5400 (stairs) and 109560 up to 109557 (slope). Not built: once the secret is found, seen from the upper room the stair lies inside solid floor, only its top at floor height. Wanted: a ramped trench in the upper room's cave shell, cut along the flight's run, shown only once the secret is found (ADR 0506: uncut until found). Where: bake/cave_shell/rooms.py collects the hidden flight, secrets.py cuts from the run rather than a room side without flattening the ramp, the client shows it keyed by room:down (CaveSecretDraw, CaveSecretFaces). The first bake with 741 must show: the run's ends (expected from old data: x 4728 to about 4734 for 5424/5400, z 936 to about 928 for 109557/109560), the leaf in the wall from the lower room, the steps behind it when open, and the upper room not worse than before. Capture views: inside:5424:orbit:90:1.1:30, east:5424:side:east, upper:5400:side:west, over:5400:orbit:90:1.1:26, and the same pair for 109560 and 109557.
