@@ -23,7 +23,7 @@ def shaft(upper_doorway):
     w.catalogue = CaveCatalogue({"1": {"up": ["2"]}, "2": dict({"down": ["1"]}, **north), "3": {"south": ["2"]} if upper_doorway else {}})
     for rid, room in w.catalogue.rooms.items():
         room["fields"].update(terrain=["CAVERN"], description=["A ladder leads up." if rid == "1" else ""])
-    ways = placed_ways.Ways(w, laid.land, laid, ("1", "2", "3"), ground_placed.Ground())
+    ways = placed_ways.Ways(w, laid.land, laid, dict.fromkeys(("1", "2", "3"), 2.6), ground_placed.Ground())
     ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
     return ways
 
@@ -95,7 +95,7 @@ class OffTheDoorway(unittest.TestCase):
                         floors={"1": 0.0, "2": 0.0, "3": 0.0})
         w = cave_ways().w
         w.catalogue = CaveCatalogue({"1": {"up": ["2"]}, "2": {"down": ["1"], "up": ["3"]}, "3": {"down": ["2"]}})
-        ways = placed_ways.Ways(w, laid.land, laid, ("1", "2", "3"), ground_placed.Ground())
+        ways = placed_ways.Ways(w, laid.land, laid, dict.fromkeys(("1", "2", "3"), 2.6), ground_placed.Ground())
         ways.depths = lambda rid: [0.3] * 4
         allowed = []
         with mock.patch.object(shell_ways, "shell_placed", return_value={}), mock.patch.object(way_lean, "lean"), \

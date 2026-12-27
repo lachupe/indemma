@@ -7,8 +7,10 @@ const TOP: int = 2
 const HIGH: int = 3
 const DARK: int = 4
 const BED: int = 5
+const END: int = 6
+const END_HIGH: int = 7
 const CUSTOM_PARTS: int = TileStore.MOST_LAYERS >> 2
-const BATCH_OF: Dictionary[String, int] = {"cave|floor": FLOOR, "cave|walls": WALLS, "cave|top": TOP, "cave|high": HIGH, "cave|dark": DARK, "cave|bed": BED}
+const BATCH_OF: Dictionary[String, int] = {"cave|floor": FLOOR, "cave|walls": WALLS, "cave|top": TOP, "cave|high": HIGH, "cave|dark": DARK, "cave|bed": BED, "cave|end": END, "cave|end_high": END_HIGH}
 
 static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 	var format: int = 0
@@ -34,7 +36,7 @@ static func meshes_of(batches: Array) -> Array:
 	var within_batches := PackedInt32Array()
 	for one: Array in batches:
 		var batch: int = one[0]
-		var inside: bool = batch == HIGH or batch == DARK
+		var inside: bool = batch == HIGH or batch == DARK or batch == END_HIGH
 		add_batch(within if inside else seen, one[1])
 		(within_batches if inside else seen_batches).append(batch)
 	return [[seen, seen_batches], [within, within_batches]]

@@ -45,7 +45,7 @@ from bake.inputs import sky as room_sky
 from bake.props import flag_sets as pfs
 from bake.props.amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: F401
 from bake.props.amounts import REREAD_TALLIES, plant_of, reread_decision, with_reread
-from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: F401
+from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields, put_out  # noqa: F401
 from bake.props import registry as pr
 from bake.props.drawn import drawn_building
 from bake.props import contents as pc
@@ -115,6 +115,7 @@ DECIDED_WHY = ('crowd', 'loose', 'system', 'skip', 'reread', 'none',
                'placement',
                'merged',
                'doorway_elsewhere',
+               'no_arch',
                'no_wall',
                'over_limit',
                'unregistered')
@@ -132,6 +133,7 @@ def outcome(name):
 
 
 NEAR = 100
+ARCH_STATED = re.compile(r'\b(?:arch(?:es|ed|way|ways)?|arcades?|gateways?)\b', re.I)
 NAMES = {
     'ruins': r'ruin|crumbl|collapsed|foundations|remains',
     'graves': r'grave|tomb|barrow|burial|headstone|cemetery|graveyard',
@@ -585,6 +587,11 @@ def ceiling_roots(p):
     return bool(ROOT_ROOF.search(text) and not ROOT_FLOOR.search(text))
 
 
+def arch_stated(category, p, quote):
+    named_as = p.get('kind' if category == 'exit' else 'what', '')
+    return ARCH_STATED.search('%s %s' % (named_as, quote)) is not None
+
+
 def item_name(kind, look, suffix):
     return kind + (':' + look if look else '') + ('@' + suffix if suffix else '')
 
@@ -732,6 +739,7 @@ class Baker:
         ctx = {'key': key, 'i': i, 'room': room, 'reading': reading or {}, 'seen': seen, 'answer': answer,
                'doors': set(answer.get('doors', ())), 'open': set(answer.get('open', ())), 'r': r, 'roofed': roofed,
                'words': norm(' '.join([room.get('desc', ''), *contents_lines])), 'contents_lines': contents_lines,
+               'texts': (room.get('desc', ''), *contents_lines),
                'word_sides': {w['kind']: w['side'] for w in answer.get('words', ()) if w.get('side')}}
         if reading:
             said = self.rr7.get(key, {})
@@ -814,7 +822,7 @@ class Baker:
         if not kind:
             decide('skip')
             return
-        if category == 'row' and kind == 'tree' and NO_TREES.search(str(p.get('what', '')).strip()):
+        if (category == 'row' and kind == 'tree' and NO_TREES.search(str(p.get('what', '')).strip())):
             decide('none')
             return
         builder = end['builder']
@@ -861,10 +869,13 @@ class Baker:
         if seen.get('add') or seen.get('props') or kind in seen.get('suppress', ()):
             decide('hand')
             return
-        fields = item_fields(p)
+        fields = item_fields(p, kind, ctx['texts'])
         if not self.placement_allowed(ctx, kind, record=at):
             return
         doorway = builder == 'opening'
+        if doorway and kind == 'archway' and not arch_stated(category, p, quote):
+            decide('no_arch')
+            return
         if doorway:
             suffix = side if category == 'exit' else where_of(p.get('where', ''), True)[0]
             how = 'the exit' if category == 'exit' else 'a side'
@@ -891,6 +902,8 @@ class Baker:
             same = r.find(kind)
         if hut:
             look, suffix, how = hut['look'], hut['side'], hut['how']
+        if same is not None and (same.get('state') == 'empty') != (fields.get('state') == 'empty'):
+            same = None
         if same is not None and not (hut and hut.get('several') and not same.get('_second')):
             decide('merged')
             same.setdefault('also', []).append('%s %s "%s"' % (category, regkey, quote))
@@ -1021,7 +1034,8 @@ class Baker:
                 r.dropped.append((kind, 're-kinded by the reading'))
                 continue
             self.words['filled'][kind] += 1
-            r.items.append({'_read': read, 'prop': item_name(kind, w.get('appearance', ''), side), 'origin': 'words',
+            cold = kind == 'campfire' and put_out(kind, {'e': w.get('evidence', '')}, ctx['texts'])
+            r.items.append({**({'state': 'out'} if cold else {}), '_read': read, 'prop': item_name(kind, w.get('appearance', ''), side), 'origin': 'words',
                             'builder': row['builder'], 'source': 'words', 'rule': w.get('rule', ''),
                             'evidence': 'words %s (%s): %s' % (w.get('rule', ''), w.get('source', ''), w.get('evidence', ''))})
 

@@ -1,0 +1,20 @@
+{
+ "name": "smelly-chamber-scale",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:98623",
+   "frame": "space:smelly-chamber",
+   "at": [
+    464.75,
+    -168.0,
+    0
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 smelly-chamber layout (Storage Chamber, 98623): its words: \"This place seems to be more like a small alcove than any tunnel or actual cavern.\". today x 464.5 y -168.5 1x1 storey 0; after x 464.5 y -168.25 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ]
+}

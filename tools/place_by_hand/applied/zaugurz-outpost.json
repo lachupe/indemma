@@ -3,6 +3,10 @@
 "rooms map:103262 size",
 "rooms map:17927 local",
 "rooms map:17927 size",
+"rooms map:8602 local",
+"rooms map:8602 size",
+"rooms map:8603 local",
+"rooms map:8603 size",
 "rooms map:8605 local",
 "rooms map:8605 size",
 "rooms map:8607 elevation",
@@ -19,6 +23,8 @@
 "rooms map:8613 elevation",
 "rooms map:8613 local",
 "rooms map:8613 size",
+"rooms map:8616 local",
+"rooms map:8616 size",
 "rooms map:8617 local",
 "rooms map:8617 size",
 "rooms map:8618 elevation",
@@ -32,5 +38,7 @@
 "rooms map:8621 size",
 "rooms map:8622 elevation",
 "rooms map:8622 local",
-"rooms map:8622 size"
+"rooms map:8622 size",
+"rooms map:8623 local",
+"rooms map:8623 size"
 ]

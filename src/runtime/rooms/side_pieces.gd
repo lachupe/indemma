@@ -245,6 +245,13 @@ func covered_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
 			return PackedStringArray()
 	return shared_viewers(catalogue, rooms, PackedStringArray(listed))
 
+func inside_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
+	var covered := covered_rooms(catalogue, edge)
+	if not covered.is_empty():
+		return covered
+	var rooms := PackedStringArray(sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
+	return shared_viewers(catalogue, rooms, HouseKitCrown.owned_in(rooms))
+
 static func shared_viewers(catalogue: MapCatalogue, rooms: PackedStringArray, owners: PackedStringArray) -> PackedStringArray:
 	if owners.is_empty() or rooms.size() != 2 or catalogue == null or catalogue.layout == null:
 		return owners

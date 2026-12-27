@@ -127,12 +127,14 @@ static func attach(holder: Node3D, laid: Array[String], extent: AABB, room: MapR
 	var night_only: bool = bool(spec["night"]) and sky == BakedRooms.OPEN
 	var center: Vector3 = extent.get_center()
 	var at := Vector3(center.x, extent.position.y + extent.size.y * float(spec["at"]), center.z)
-	var fires: Array[Node] = holder.find_children("*", "FireView", true, false)
-	for child: Node in fires:
-		if child.has_meta(SOURCE_POINT):
-			at = NatureMeshes.relative_transform(child as Node3D, holder).origin
-			break
-	if spec.has("fire") and fires.is_empty():
+	var flames: Array[Node] = holder.find_children("*", "FireView", true, false)
+	var sources: Array[Node] = flames.filter(func(child: Node) -> bool: return child.has_meta(SOURCE_POINT))
+	if not sources.is_empty():
+		at = NatureMeshes.relative_transform(sources[0] as Node3D, holder).origin
+	elif not flames.is_empty():
+		var burns_at: Vector3 = NatureMeshes.relative_transform(flames[0] as Node3D, holder).origin
+		at = Vector3(burns_at.x, at.y, burns_at.z)
+	elif spec.has("fire"):
 		var span: float = clampf(maxf(extent.size.x, extent.size.z), 0.25, 1.4)
 		var fire_kind: String = str(spec["fire"])
 		var scale_w: float = 0.42 if fire_kind == "campfire" else (0.36 if fire_kind == "hearth" else 0.45)

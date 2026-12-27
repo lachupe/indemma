@@ -1,0 +1,62 @@
+{
+ "name": "gaping-mountain-chamber",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:14224",
+   "frame": "space:gaping-mountain-chamber",
+   "at": [
+    324.0,
+    -227.0,
+    1
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"making the air hazy and hard to breathe in this chamber\". today x 323.5 y -227.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:14219",
+   "frame": "space:gaping-mountain-chamber",
+   "at": [
+    324.25,
+    -224.75,
+    0
+   ],
+   "size": [
+    1.5,
+    1.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"tells of great force being used in the construction\". today x 323.5 y -225.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:14221",
+   "frame": "space:gaping-mountain-chamber",
+   "at": [
+    324.5,
+    -227.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A broad smoke-filled cavern\". today x 323.5 y -227.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:14222",
+   "frame": "space:gaping-mountain-chamber",
+   "at": [
+    324.0,
+    -227.8125,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"A small dugout lies nestled deep inside the mountain\". today x 323.5 y -228.5 1x1 storey 0. Undo: drop this line"
+  }
+ ]
+}
