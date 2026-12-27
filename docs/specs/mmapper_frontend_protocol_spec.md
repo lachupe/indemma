@@ -848,7 +848,7 @@ MMapper.Session.State {
 ```
 
 - `quiet` is the version of the quiet command MMapper runs for `MMapper.Input.Quiet`
-  (section 36). Version 2 adds the marked character read. It is absent from an MMapper without it, which also answers the
+  (section 36). Version 2 adds the marked character read. Version 3 permits limited automatic combat reads. The key is absent from an MMapper without it, which also answers the
   request with the `unsupported` error (section 23): a frontend that finds no `quiet` sends its
   command through `MMapper.Input.Command`, as before.
 - `hidden` is the version of `MMapper.Terminal.Filter` and `MMapper.Terminal.Hidden` (section
@@ -4646,7 +4646,14 @@ The optional text keys are `citizen` and `warFame`. Numeric keys are `playedHour
 Unavailable fields are absent. Keep citizenship separate from the list of welcoming towns.
 Only apply a vital together with its maximum when neither has been updated by GMCP since
 the request went out. Ordinary `info` remains the source of the full sheet and works on version 1.
-Automatic reads still wait for safe input, including the end of combat.
+With `quiet >= 3`, an automatic read (`auto: true`) may run during combat for an exact
+`info`, the marked sheet, `stat` or the existing level query `info MMXP %l %x %X %t %T`.
+The core allows at most three such reads in any five seconds during combat, one at a time.
+Player input, delayed actions, paging and trades still take priority. Older clients keep
+their existing gate. The character sheet gets HP, mana, movement and bonuses from one
+marked reply. No automatic `score` or alias dump is needed for these figures.
+[MUME news 2693](https://mume.org/news/game/2693.php) lists the instant commands and
+warns that a stat read immediately after a mood change can show the previous bonuses.
 
 A verified, complete, unpaged marked reply may include two positive integers.
 `checkpoint` is the marker's own departure number. `wireThrough` is the latest tracked
@@ -4724,7 +4731,7 @@ command is the command's:
   prompt, and half a second has passed since the last line was sent; or nothing was sent and nothing came for five
   seconds.
 
-Nothing waits inside MMapper: a request that cannot go is refused at once, and the frontend asks again when it likes.
+A queued read is checked again before dispatch. During combat the core refuses an automatic read that cannot go unless the caller explicitly requests a hold.
 
 ### 36.3 What is hidden
 

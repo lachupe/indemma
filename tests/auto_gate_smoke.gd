@@ -195,5 +195,31 @@ func the_reads() -> void:
 	t += 6.0
 	reads.tick()
 	check(packages.size() == 5 and (packages[4][1] as Dictionary).get("text") == "info MMXP", "and goes after the quiet")
+	t += 6.0
+	reads.quiet = 3
+	fight = true
+	var source: String = AutoCommands.SOURCE_CHARACTER_SHEET
+	var previous: int = packages.size()
+	check(reads.ask("prac", Callable(), AutoCommands.SOURCE_SKILLS) == QuietRead.Way.HELD, "practice stays held in combat")
+	check(not reads.gate_open("score") and not reads.gate_open("alias x flee") and not reads.gate_open("info custom"), "only approved reads")
+	check(reads.can_poll_info(), "deferred practice does not starve a combat update")
+	for command: String in ["stat", QuietRead.LEVEL_REQUEST, "info"]:
+		check(reads.ask(command, Callable(), source) == QuietRead.Way.QUIET, "allowed in combat: " + command)
+		if reads.out.is_empty():
+			break
+		check(packages.back()[1].get("auto") == true, "core applies its shared budget")
+		link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": reads.out["id"], "text": command, "status": "done", "lines": []}]])
+		t += 0.6
+	check(packages.size() == previous + 3 and not reads.gate_open("stat"), "three automatic reads per five seconds")
+	check(reads.ask("stat", Callable(), source) == QuietRead.Way.HELD, "fourth held")
+	t += 3.3
+	answered = false
+	reads.tick()
+	check(packages.size() == previous + 3, "pending player input still wins after budget resets")
+	answered = true
+	t += 5.1
+	reads.tick()
+	check(packages.size() == previous + 4 and reads.out.get("text") == "stat" and reads.holds("prac"), "eligible held read bypasses blocked practice only")
+	fight = false
 	stat.free()
 	reads.free()

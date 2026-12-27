@@ -28,6 +28,9 @@ const QUEUE_LIMIT: int = 4
 ## How long a reply is waited for before the request is given up here. MMapper answers every request, after at most
 ## eight seconds of waiting for MUME to be idle and four for each page; this is for an answer that never comes.
 const ANSWER_SECONDS: float = 60.0
+const LEVEL_REQUEST: String = "info MMXP %l %x %X %t %T"
+const BURST_SECONDS: float = 5.0
+const BURST_LIMIT: int = 3
 const ID_PREFIX: String = "indemma-"
 ## The sources whose reads wait for the gate rather than being dropped (FIX.714): each is owed once and not asked again.
 const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommands.SOURCE_LEVEL,
@@ -49,6 +52,7 @@ var note: Callable
 ## Seconds, from a clock that only goes forward; the tests give their own.
 var clock: Callable
 ## The session's gate (FIX.714): what an automatic read waits for; null lets every read go as before (a bare test).
+var _recent_reads: Array[float] = []
 var gate: SessionGate
 ## MMapper.Session.State's `quiet`: the version of the quiet command, 0 where MMapper has none.
 var quiet: int = 0
@@ -95,7 +99,7 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 	var taken: bool = not bool(request["auto"]) and take_over(request)
 	if waiting_for(text, not mark_sheet.is_valid() and not bool(request["auto"])):
 		return Way.NONE
-	if bool(request["auto"]) and not gate_open():
+	if bool(request["auto"]) and not gate_open(text):
 		if source in HELD_SOURCES and held.size() < HELD_LIMIT:
 			held.append(request)
 			return Way.HELD
@@ -165,8 +169,26 @@ func take_over(request: Dictionary) -> bool:
 					end_unsent(owed, "stopped", "asked by the player", false)
 	return taken
 
-func gate_open() -> bool:
-	return gate == null or gate.read_wait().is_empty()
+func instant_read(text: String) -> bool:
+	return quiet >= 3 and text in ["info", "stat", LEVEL_REQUEST]
+
+func gate_open(text: String = "") -> bool:
+	if gate == null:
+		return true
+	var instant: bool = instant_read(text)
+	if not gate.read_wait(instant).is_empty():
+		return false
+	if not instant or not gate.fight_in_room() or _recent_reads.size() < BURST_LIMIT:
+		return true
+	return now() - _recent_reads[0] >= BURST_SECONDS
+
+func can_poll_info() -> bool:
+	if not queue.is_empty() or not gate_open("info"):
+		return false
+	for request: Dictionary in held:
+		if gate_open(request["text"]):
+			return false
+	return true
 
 func reading() -> bool:
 	return not out.is_empty()
@@ -189,6 +211,9 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var marked: bool = mark_sheet.is_valid()
 	var id: String = ("sheet-" if marked else ID_PREFIX) + Crypto.new().generate_random_bytes(12).hex_encode()
 	var payload: Dictionary = {"id": id, "text": text}
+	var limited: bool = bool(request["auto"]) and instant_read(text)
+	if limited:
+		payload["auto"] = true
 	out = {"id": id, "text": text, "on_reply": request["on_reply"], "at": now(), "request": request, "sending": true}
 	if marked:
 		payload["sheet"] = true
@@ -205,6 +230,10 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 			_settled_at = now() + SETTLE_SECONDS
 			end_unsent(request, "refused", "not sent", true)
 		return false
+	if limited:
+		_recent_reads.append(now())
+		if _recent_reads.size() > BURST_LIMIT:
+			_recent_reads.pop_front()
 	sent_quiet += 1
 	if text in ["info", "stat", "score"]:
 		vital_request.emit(id, text, marked, bool(request["auto"]))
@@ -250,7 +279,7 @@ func finish(reply: Dictionary) -> void:
 func send_next() -> void:
 	while out.is_empty() and settled() and not queue.is_empty():
 		var next: Dictionary = queue.pop_front()
-		if bool(next.get("auto", false)) and not gate_open():
+		if bool(next.get("auto", false)) and not gate_open(next["text"]):
 			if str(next.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 				held.append(next)
 			else:
@@ -324,8 +353,11 @@ func tick() -> void:
 		gate.sample()
 	send_next()
 	if out.is_empty() and queue.is_empty() and settled() and not held.is_empty() and playing and quiet >= 1 and allowed() \
-			and send_package.is_valid() and gate_open():
-		dispatch(held.pop_front(), true)
+			and send_package.is_valid():
+		for index: int in held.size():
+			if gate_open(held[index]["text"]):
+				dispatch(held.pop_at(index), true)
+				break
 	if not out.is_empty() and now() - float(out["at"]) >= ANSWER_SECONDS:
 		var lost: Dictionary = out
 		out = {}

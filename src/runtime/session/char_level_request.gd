@@ -1,6 +1,6 @@
 extends Node
 
-const REQUEST: String = "info MMXP %l %x %X %t %T"
+const REQUEST: String = QuietRead.LEVEL_REQUEST
 ## The request as its Log line says it (FIX.213): "· info MMXP (auto: level check)".
 const SAID: String = "info MMXP"
 const THROTTLE_MS: int = 45000
