@@ -6,9 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+requests: ["7ce5530fcd23d95c6e6e378feaa2d511"]
 verification: {"scenario": "Inspect 105225 on approach and return. Close the unintended hole while preserving the south entrance and the stair. Check FIX.1729 separately."}
 topic_plan: "self"
-requests: ["7ce5530fcd23d95c6e6e378feaa2d511"]
+fast_check: "tests.test_side_frames for the wall around an opening on a long room"
+deep_check: "Match 105225 and 105227 captured views after bake, check stair and both directions across the entrance."
 ---
 
 # FIX.1992 — Rivendell northern entrance has an opening in the building shell
