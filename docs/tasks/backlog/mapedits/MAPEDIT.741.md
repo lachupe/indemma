@@ -128,3 +128,7 @@ The user's words ('eastern stair is a secret and needs a doorleaf') name no heig
 ## Review 2026-12-27: held
 
 Opus review of 34234bcdfa: hold. In 5424 the moved lid goes past the wall and by calculation is mostly sunk in 5400's floor, so the request is not shown met; the highest route point is not always the stair's top (12124, 16267, 113880); the way.lid row in facts.json and tools/ways_census.gd still say the old place; the test covers one flat-topped step only. Waits for the pictures and the user's choice. Not handed over.
+
+## Pictures 2026-12-27: change reverted
+
+With the lid at the stair's top, 5424 shows no door at all (seen from inside and from above) and 5400 shows none either; the stair's head is behind the wall. Reverted, so the flat stone at the foot stands as before. A door at the top needs the wall opened toward the stair first (MAPEDIT.740, 742, FEAT.272), then the review's points: the head is not always the highest route point (12124, 16267, 113880), facts.json row way.lid, tools/ways_census.gd.
