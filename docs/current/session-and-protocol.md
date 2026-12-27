@@ -493,12 +493,10 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
   Each waits five seconds or until the group's members or leader change (`GroupState.revision`, raised at every such
   change, so a change and back still ends the wait). Every `group ...` command is built by `GroupState`; a forbid on
   the `group.commands` row keeps any other file from writing one.
-- **Group asks** (FEAT.42, `GroupAsks`). The user, 2026-10-15, reviewing their Powwow setup: "We need a button for
+- **Group ask** (FEAT.42, `GroupAsks`). The user, 2026-10-15, reviewing their Powwow setup: "We need a button for
   group tell in Indemma", and instead of Powwow's auto-grouping "Add a button 'group' when someone raises his hand in
-  a room? Right next to him." So two small muted buttons, no tooltips, nothing grouping anybody by itself:
-  - "gtell", just under the group's column (`GroupFrames`) while the player has a group: it opens the Prompted field
-    labelled "gtell:", and Enter sends `tell group <text>` (MUME's group tell: "tell group ok" answered "You tell the
-    group 'ok'").
+  a room? Right next to him." The group tell button went (FIX.2060: "remove gtell from under group member avatar";
+  `#prompt gtell: tell group $0` stays a command). One small muted button, no tooltip, nothing grouping anybody by itself:
   - "group", beside a player in the room who raised a hand (`MMapper.Room.HandRaised`: MUME's `raise` social, "Tipp
     raises his hand.") or who started following the player (the followers package's `players`, FEAT.482). The
     command is `GroupState.add_command()`: `group <word>`, the first run of letters of the player's name, and no
