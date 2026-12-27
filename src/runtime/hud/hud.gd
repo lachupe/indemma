@@ -924,12 +924,13 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	art_corner.visible = map_row.visible and info.art_thumb.visible
 	var row_size: Vector2 = map_row.get_combined_minimum_size()
 	var row_gap: float = MARGIN if row_size.y > 0.0 else 0.0
-	var stats_top: float = status_corner.minimap_floor() - (row_size.y + row_gap if map_row.visible else 0.0)
+	var clock_row: float = map_clock.get_combined_minimum_size().y + HudStyle.GAP_ROW if map_row.visible and map_clock.visible else 0.0
+	var stats_top: float = status_corner.minimap_floor() - (row_size.y + row_gap + clock_row if map_row.visible else 0.0)
 	var awareness_right: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if frame.visible else 0.0)
 	map_corner = minimap.corner_rect(size, menu_bottom, stats_top - MARGIN, awareness_right + REGION_GAP)
 	var default_map_side: float = Minimap.default_side(size.y)
 	map_row.size = row_size
-	map_row.position = Vector2(map_corner.end.x - row_size.x, map_corner.end.y + row_gap)
+	map_row.position = Vector2(map_corner.end.x - row_size.x, map_corner.end.y + clock_row + row_gap)
 	status_corner.place_upper(under_map() + MARGIN)
 	var notice_left: float = frame.get_rect().end.x + margin
 	highlight_notice.position = Vector2(notice_left, below_line(maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0)))
@@ -1013,7 +1014,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 func place_clock() -> void:
 	map_clock.size = map_clock.get_combined_minimum_size()
 	if map_row.visible:
-		map_clock.position = map_corner.end - map_clock.size - Vector2.ONE * HudStyle.GAP_ROW
+		map_clock.position = Vector2(map_corner.end.x - EDGE_PAD - map_clock.size.x, map_corner.end.y + HudStyle.GAP_ROW)
 	else:
 		map_clock.position = Vector2(screen.x - EDGE_PAD - map_clock.size.x, top_strip.get_rect().end.y + HudStyle.GAP_ROW)
 
