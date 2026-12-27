@@ -99,3 +99,7 @@ The dark end of 6e239c48ec wrote FOG inside "if (lost_face)" in cave_shell_top.g
 ## Pictures of the cure, 2026-12-26
 
 990babc7c0: 784, 37221, 111942 west, 2092 east, 17294 west and 784 from above are lit rock again, no pixel pure black (laptop storage/bugfix-1226/1796-fog-pics/sheet.png). Handed to Bake maintenance as a no-bake follow-up. The dark ends show only after the bake: look at 111942 west and 2092 east then.
+
+## Seen after nb2 (2026-12-27)
+
+Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. 111942 W and 2092 E read as dark openings, no flat rock wall. Good.
