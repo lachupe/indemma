@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-27
 
 Evidence (2026-12-27, arch, logs in <storage>/topics/performance-check-1226/town-sides/): town_sides_smoke failed in 2 of 6 runs of fix/agy-e-batch (51d2e6911a and later tips) with "Nonexistent function 'discovering' in base 'Nil'" at map_catalogue.gd:95, on a worker thread from RoomFill.faces_of, both times just after "Building Bree" (show("117094") / show("120219")). On plain main 27155dae67 1 of 2 runs failed with another error: Nil assigned to PackedVector3Array at way_looks.gd:695 (GpuReadback.arrays gave no vertices) from growth_look.gd:168, on the main thread. Possible cause, not proven: DiscoveryPolicy.of writes catalogue.discovery under discovery_lock, but MapCatalogue reads it without the lock; the smoke configures the policy at its start, so who writes later is open. The two errors may have two causes. Acceptance: the cause is named and removed at its source, no retry and no guard that hides it.
+
+## Note 2026-12-27
+
+Fix on fix/2013-value-empty-1227 @ b92713c919 found both causes (SecretsHidden swapped the live discovery field; InstanceSurround made meshes on workers when headless). Independent review 2026-12-27: REWORK, in <storage>/topics/performance-check-1226/review-2013.md; rework runs. Still unexplained: town_sides_smoke once failed on main with '3902 Gate in the Palisade (door) west is built' (town_sides_smoke.gd:76), no script error.
