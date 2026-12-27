@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The data collection form has one optional contact line; the contact is kept, sent with each request, and removed by opting out.
+- `finds.py review` shows the character name, install tag and contact of each waiting request.
+- A filed ticket holds the install tag as `reporter`, and never the contact or the character name.
 
 ## Validation
 
