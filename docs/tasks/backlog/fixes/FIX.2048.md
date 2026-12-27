@@ -6,9 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "the acceptance lines hold in pictures of the six rooms"}
+verification: {"measurement": "list over the whole map before and after"}
 topic_plan: "self"
-fast_check: "a test red before the cure"
+fast_check: "rule test of the cure"
 deep_check: "landing gate"
 ---
 
