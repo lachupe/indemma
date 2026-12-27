@@ -10,12 +10,12 @@ verification: {"measurement": "whole-map list before and after, gains and losses
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/side-heights-1227"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/side-heights-1227", "started": "2026-12-27T16:04:22Z"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "claude-sonnet-5-6 session"]
 review: {"reviewer": "claude-opus subagent", "model": "claude-opus", "day": "2026-12-27", "sha": "0c31dec11ad2", "verdict": "land", "check": ["test_feature_way.py", "test_land_features.py"], "remaining": "101673 north, 5521 west, 14150 west and 117822 north; terrain_facts.py and landform_facts.py keep their own word lists", "source": "fresh subagent review a28d96fe1749b8276, 2026-12-27", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "claude-sonnet-5-6 session"]
+stage: "handed-over"
+branch: "fix/side-heights-1227@0c31dec11ad2b05f397ac7d8150a9c485fb40fd0"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/side-heights-1227@0c31dec11ad2b05f397ac7d8150a9c485fb40fd0", "started": "2026-12-27T16:46:14Z"}
 ---
 
 # FIX.2039 — The feature catalogue guesses up or down from its own word lists: at least 39 walls go against the sides reading
