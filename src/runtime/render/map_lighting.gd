@@ -32,6 +32,7 @@ const SKIES: Dictionary = {
 }
 
 const MOUTH_SHARE: float = 0.35
+const WINDOW_SHARE: float = 0.6
 const NEAR_MOUTH_SHARE: float = 0.12
 const MOUTH_SUN_FILL: float = 0.6
 

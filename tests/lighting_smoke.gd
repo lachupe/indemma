@@ -769,12 +769,17 @@ func window_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 		check(is_equal_approx(float(lit["ambient"]), float(without["ambient"])),
 			"window light: none in a room with %s: %s against %s" % [said[1], lit["ambient"], without["ambient"]])
 	for instanced: bool in [false, true]:
+		var closed: Dictionary = window_light(lighting, catalogue, overlay, "3", instanced, false)
 		var soft: Dictionary = window_light(lighting, catalogue, overlay, "3", instanced)
 		var sunlit: Dictionary = window_light(lighting, catalogue, overlay, "61", instanced, false)
-		var fill: float = maxf(open_ambient - float(sunlit["ambient"]), 0.0) * MapLighting.OUTSIDE_FILL if instanced else 0.0
-		check(float(soft["ambient"]) <= float(sunlit["ambient"]) + fill + 0.0001,
-			"window light: never stronger than a room whose words call it sunlit, instanced %s: %s against %s" % [instanced,
-				soft["ambient"], float(sunlit["ambient"]) + fill])
+		var sky: float = maxf(float(lighting.outdoor()["ambient"]), float(closed["ambient"]))
+		var expected: float = lerpf(float(closed["ambient"]), sky, MapLighting.WINDOW_SHARE) if instanced else float(closed["ambient"])
+		check(is_equal_approx(float(soft["ambient"]), expected),
+			"window light: its share of the way from the roofed fill to the open sky's, instanced frames alone (instanced %s): %s against %s" % [
+				instanced, soft["ambient"], expected])
+		check(float(soft["sun"]) <= float(sunlit["sun"]) and bool(sunlit["seen"]) and not bool(soft["seen"]),
+			"window light: no more sun than a sunlit room, and the sight of the outside stays the sunlit room's (instanced %s): %s against %s" % [
+				instanced, soft, sunlit])
 	lighting.hours["daylight"] = 0.0
 	var night: Dictionary = window_light(lighting, catalogue, overlay, "3")
 	var dusk: Dictionary = window_light(lighting, catalogue, overlay, "3", true, false)
