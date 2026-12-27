@@ -331,14 +331,20 @@ func stabbed_by(attacker: EntityView, target_name: String, found: EntityView) ->
 		return found
 	return act.victim if act.victim_name == RoomOccupants.match_name(target_name) else found
 
+func hold_victim(attacker: EntityView, victim: EntityView) -> Act:
+	if attacker == null or victim == null or attacker == victim:
+		return null
+	var act: Act = act_of(attacker)
+	if act == null or act.skill != BACKSTAB:
+		act = _begin(attacker, BACKSTAB)
+	act.victim = victim
+	_keep(act, victim)
+	return act
+
 func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, unhurt: String = "") -> void:
 	var wait: float = 0.0
-	var act: Act = null
-	if attacker != null and victim != null and attacker != victim:
-		act = act_of(attacker)
-		if act == null or act.skill != BACKSTAB:
-			act = _begin(attacker, BACKSTAB)
-		act.victim = victim
+	var act: Act = hold_victim(attacker, victim)
+	if act != null:
 		if can_travel(attacker):
 			var path: PackedVector3Array = behind(attacker, victim)
 			if RoomOccupants.flat_distance(attacker.global_position, path[-1]) > CLOSE * scale_of(attacker):
@@ -348,7 +354,6 @@ func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, unhurt:
 				wait = RUSH_SECONDS
 		act.thrusting = true
 		act.until = _now() + wait + LATE_SECONDS + STAY_SECONDS
-		_keep(act, victim)
 	elif attacker != null and skill_of(attacker) == BACKSTAB:
 		act = act_of(attacker)
 		act.until = _now() + LATE_SECONDS + STAY_SECONDS
