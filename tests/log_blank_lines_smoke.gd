@@ -38,7 +38,7 @@ func from_core(bytes: PackedByteArray) -> Array[Array]:
 func played() -> PackedByteArray:
 	var out := Bytes.prompt()
 	for block: String in ["<tell>\u001b[32mOrin tells you 'hi'\u001b[0m</tell>", "<narrate>Orin narrates 'anyone near the ford?'</narrate>", "You are hungry.",
-			"A grey heron stands in the shallows.", "The notice reads:\r\nFirst paragraph.\r\n\r\nSecond paragraph."]:
+			"The notice reads:\r\nFirst paragraph.\r\n\r\nSecond paragraph."]:
 		out.append_array(("\r\n" + block + "\r\n").to_utf8_buffer())
 		out.append_array(Bytes.prompt())
 	return out
@@ -66,17 +66,19 @@ func run() -> void:
 	app.session_controller.auto_commands.write = Callable()
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "log": 1}]])
 	await settle(2)
-	app.commands.engine.run_client("mark", "^You are hungry.=yellow")
-	app.commands.engine.run_client("mark", "^A grey $1=green bold {heron}")
+	app.commands.engine.run_client("mark", "^$1 tells you=green bold notice {$1}")
+	app.commands.engine.run_client("mark", "^$1 narrates=yellow")
+	app.commands.engine.run_client("mark", "^You are hungry.=red")
 	for package: Array in await from_core(played()):
 		link.feed([package])
 	await settle(2)
-	for words: String in ["tells you 'hi'", "narrates 'anyone", "You are hungry.", "grey heron"]:
+	for marked: Array in [["tells you 'hi'", "green"], ["narrates 'anyone", "yellow"], ["You are hungry.", "red"]]:
+		var words: String = marked[0]
 		var shown: String = logged(words)
 		check(not shown.is_empty() and not shown.contains("\n"), "\"%s\" stands in the Log with no empty line: %s" % [words, JSON.stringify(shown)])
-	for words: String in ["You are hungry.", "grey heron"]:
-		check(app.console.lines_of("log").any(func(line: String) -> bool: return line.contains("[color=") and ConsolePanel.strip_bbcode(line).contains(words.right(5))),
-			"\"%s\" is marked, so the check is of a highlighted line" % words)
+		var colour: String = LineFates.PALETTE[marked[1]]
+		check(Array(app.console.lines_of("log")).any(func(line: String) -> bool: return line.contains(colour) and ConsolePanel.strip_bbcode(line).contains(words)),
+			"\"%s\" is highlighted, so the check is of a marked line" % words)
 	var main: PackedStringArray = []
 	for line: String in app.console.lines_of("main"):
 		main.append(ConsolePanel.strip_bbcode(line).strip_edges())
