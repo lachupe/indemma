@@ -433,7 +433,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     behind; its fill capped at FILL_MOST over the land as it was outside the footprint (so its outline never stands a cliff of its own).
     A door off a bridge (the plate's kind "bridge"): the water the planes stage later lets in under the deck (bake/water/dock_wet.py) reaches the
     whole classes.bin texel (CLASS_K fine points square) of the deck's edge, and the game sees it (ModelFooting.wet_at(); it moves no
-    stood front off water): the footprint keeps off every texel the bridge's own cell touches, the front standing GAPS past the line.
+    stood front off water): the footprint and the game's samples of the box (box_wet()) keep off
+    every texel the bridge's own cell touches, the front standing GAPS past the line.
     Where the doorway's spot holds no seat the front slides along the side (slides_of(), ADR 0163); where none holds anywhere along it, the
     last resort stands it inside against the wall, clear of the room's walkable core `core` (bool on the window, rim_seat()). `wet`: the
     window's water (bool, or None): no seat takes a point of it under the model's box (it is `held`); a seat whose box the game would
@@ -484,6 +485,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     if m.get("set_into") in CLIFF_SET:
         row["set_into"] = m["set_into"]
     seen = deck_texels(out, jj, ii) if plate.get("kind") == "bridge" else None
+    if seen is not None and class_water is not None:
+        class_water = class_water | seen
     why = None
     rock_door = m["piece"] == ROCK_DOOR
     if rock_door and not rock_at(hd, out, along, floor, at0, width):

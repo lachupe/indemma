@@ -18,7 +18,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.cave_shell import mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from bake.ways import way_columns, way_lean  # noqa: E402
+from bake.shared import way_shape  # noqa: E402
+from bake.ways import room_slots, way_columns, way_lean, way_records  # noqa: E402
 
 
 SIZE = {"hole": [2.0, 2.0], "stairs": [1.8, 5.0], "climb": [2.2, 1.3], "tree": [2.2, 2.2], "ladder": [1.4, 1.3]}
@@ -104,6 +105,152 @@ def ground_over(parts, x, z):
                 h = u * v[t][0][1] + w * v[t][1][1] + (1 - u - w) * v[t][2][1]
                 best = h if best is None else max(best, h)
     return best
+
+
+class Tunnel:
+    """A field whose hollow is a straight passage north and south, `half` units either side of `middle`."""
+
+    def __init__(self, middle, half):
+        self.middle, self.half = middle, half
+
+    def __call__(self, x, y):
+        return np.abs(x - self.middle) - self.half
+
+
+class Pocket:
+    """A field whose hollow is a round chamber of `radius` units about `middle`."""
+    def __init__(self, middle, radius):
+        self.middle, self.radius = middle, radius
+
+    def __call__(self, x, y):
+        return np.hypot(x - self.middle[0], y - self.middle[1]) - self.radius
+
+
+class Chambers:
+    """A field whose hollow is every one of `chambers` (Pocket)."""
+    def __init__(self, *chambers):
+        self.chambers = chambers
+
+    def __call__(self, x, y):
+        return np.minimum.reduce([chamber(x, y) for chamber in self.chambers])
+
+
+class PeopleKeepTheirPlace(unittest.TestCase):
+    def seated(self, shape, hidden=False):
+        p = cave("up", "ladder", at=(2.4, 3.0), hidden=hidden)
+        frame = p.rooms["1"].way_frame
+        hollow = shape(frame.centre)
+        ways.seat({0: hollow}, p)
+        a = p.way_spots[("1", "up")]
+        x, y = frame.in_plan(a["at"])
+        free = room_slots.clear_of_people(way_shape.stairwell_rect("up", a, frame=frame), frame)
+        return free, float(-hollow(np.array([x]), np.array([y]))[0])
+
+    def test_a_way_moved_out_of_the_rock_is_not_set_where_people_stand(self):
+        free, deep = self.seated(lambda middle: Tunnel(middle[0], 2.0))
+        self.assertGreaterEqual(deep, ways.SEAT_CLEAR)
+        self.assertTrue(free, "the way stands off every place people stand")
+
+    def climb(self, hollow, spot=(0.0, 3.5)):
+        p = cave("up", "climb", at=spot)
+        anchor = p.way_spots[("1", "up")]
+        anchor["support"] = {"kind": "face", "side": "north", "at": [0.0, 5.0], "normal": [0.0, -1.0]}
+        anchor["arrow_off"] = [0.0, -0.65]
+        frame = p.rooms["1"].way_frame
+        ways.seat({0: hollow(frame.centre)}, p)
+        free = room_slots.clear_of_people(way_shape.stairwell_rect("up", anchor, frame=frame), frame)
+        return free, anchor
+
+    def test_a_climb_searches_along_its_wall_and_keeps_its_face(self):
+        free, anchor = self.climb(lambda middle: lambda x, y: np.asarray(y, float) - (middle[1] + 4.0))
+        self.assertTrue(free, "the climb stands off every place people stand")
+        self.assertTrue(anchor["support"]["kind"] == "face" and anchor["support"]["seated"], "it still leans on its wall")
+
+    def test_a_climb_with_no_free_seat_at_its_face_keeps_today_s_place(self):
+        def passage(middle):
+            return lambda x, y: np.maximum(np.asarray(y, float) - (middle[1] + 4.0), np.abs(np.asarray(x, float) - middle[0]) - 2.0)
+        free, anchor = self.climb(passage)
+        self.assertEqual((anchor["support"]["kind"], anchor["support"].get("seated")), ("face", True), "it still leans on its wall")
+        self.assertFalse(free, "today's place is kept")
+
+    def test_a_seat_that_ends_free_stays_though_its_point_out_of_the_rock_is_peopled(self):
+        free, anchor = self.climb(lambda middle: lambda x, y: np.asarray(y, float) - (middle[1] + 2.38), spot=(0.0, 1.6))
+        self.assertTrue(free)
+        self.assertGreater(anchor["at"][1], 1.1, "the climb is left leaning on its wall")
+        self.assertLess(abs(anchor["at"][0]), 0.2, "and is not moved along it")
+
+    def pockets(self, other):
+        return lambda middle: Chambers(Pocket(middle, 2.4), Pocket(np.add(middle, other), 2.6))
+
+    def test_the_free_seat_is_found_off_the_nearest_rock(self):
+        free, deep = self.seated(self.pockets((1.6, -1.6)))
+        self.assertGreaterEqual(deep, ways.SEAT_CLEAR)
+        self.assertTrue(free, "the way stands off every place people stand")
+
+    def test_the_free_search_goes_no_farther_than_three_metres(self):
+        free, deep = self.seated(self.pockets((-4.8, -6.0)))
+        self.assertGreaterEqual(deep, ways.SEAT_CLEAR)
+        self.assertFalse(free, "the only free seat is farther than that: today's place is kept")
+
+    def test_a_hidden_way_does_not_give_up_standing_open_to_stand_off_people(self):
+        middles = []
+
+        def chambers(middle):
+            middles.append(middle)
+            return self.pockets((1.6, -1.6))(middle)
+
+        def open_only_in_the_middle(_f, room, _direction, anchor):
+            return bool(np.hypot(*np.subtract(room.way_frame.in_plan(anchor["at"]), middles[0])) < 1.2)
+        with mock.patch.object(ways, "stands_open", open_only_in_the_middle):
+            free, deep = self.seated(chambers, hidden=True)
+        self.assertGreaterEqual(deep, ways.SEAT_CLEAR - 0.01)
+        self.assertFalse(free, "no free seat leaves it standing open")
+
+    def test_a_hidden_way_the_people_rule_leaves_in_place_leans_as_any_other(self):
+        p = cave("up", "climb", hidden=True, at=(2.4, 4.2))
+        anchor = p.way_spots[("1", "up")]
+        anchor["support"] = {"kind": "face", "side": "north", "at": [2.4, 5.1], "normal": [0.0, -1.0]}
+        anchor["arrow_off"] = [0.0, -0.65]
+        rock = p.rooms["1"].way_frame.centre[1] + 6.0
+        with mock.patch.object(ways, "stands_open", lambda _f, _room, _direction, a: a["at"][1] <= 4.3):
+            ways.seat({0: lambda x, y: np.asarray(y, float) - rock}, p)
+        self.assertGreater(anchor["at"][1], 4.5, "the climb leans to its face")
+        self.assertTrue(anchor["support"]["seated"])
+
+    def test_a_hidden_way_down_linked_over_a_way_up_keeps_standing_open(self):
+        lower = R.Room("2", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "natural", True)
+        upper = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        p = R.Place("test", {"1": upper, "2": lower})
+        p.vertical += [("1", "down", "2", "ladder"), ("2", "up", "1", "ladder")]
+        doc = {"schema": 1, "ends": {"1": {"down": record("down", "ladder", at=(2.4, 3.0), shell_linked=True)},
+                                     "2": {"up": record("up", "ladder", at=(2.4, 3.0))}}}
+        doc["ends"]["1"]["down"]["far"] = "2"
+        R.spot_ways(p, doc, {("1", "down")})
+        middle = lower.way_frame.centre
+        hollow = self.pockets((1.6, -1.6))(middle)
+
+        def open_only_in_the_middle(_f, room, _direction, anchor):
+            return bool(np.hypot(*np.subtract(room.way_frame.in_plan(anchor["at"]), middle)) < 1.2)
+        with mock.patch.object(ways, "stands_open", open_only_in_the_middle):
+            ways.seat({-1: hollow, 0: hollow}, p)
+        self.assertTrue(p.way_spots[("1", "down")]["fits"], "no free seat leaves it standing open")
+
+    def test_a_sliver_of_free_seat_is_not_stepped_over(self):
+        p = cave("up", "ladder", at=(2.4, 3.0))
+        frame = p.rooms["1"].way_frame
+
+        def chambers(middle):
+            far = np.add(middle, (1.6, -1.6))
+            arrow = way_records.arrow_spot(dict(p.way_spots[("1", "up")], at=frame.from_plan(far)), frame)
+            return Chambers(Pocket(middle, 2.4), Pocket(far, ways.SEAT_CLEAR + 0.17), Pocket(arrow, ways.mouth_clear() + 0.3))
+        free, deep = self.seated(chambers)
+        self.assertGreaterEqual(deep, ways.SEAT_CLEAR - 0.01)
+        self.assertTrue(free, "the way stands off every place people stand")
+
+    def test_a_way_with_no_free_seat_in_reach_still_leaves_the_rock(self):
+        free, deep = self.seated(lambda middle: Pocket(middle, 2.4))
+        self.assertFalse(free, "the chamber has room for the way only where people stand")
+        self.assertGreaterEqual(deep, ways.SEAT_CLEAR)
 
 
 class Cut(unittest.TestCase):

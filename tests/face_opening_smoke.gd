@@ -87,6 +87,8 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var steps: Array = MapRoomView.steps_of(catalogue, overlay, id, layout.realised(id), BakedRooms.flag(catalogue, id, "aloft"))[0]
 		for side: int in range(4):
 			var step: Dictionary = steps[side]
+			if OutdoorWays.shows_outside(catalogue, id, Grid.SIDES[side]) and not ChimneyLevels.drop_shown(catalogue, id):
+				continue
 			if not bool(step.get("face", false)):
 				if leads_away(catalogue, id, side):
 					level.append("%s %s" % [id, Grid.SIDES[side]])
@@ -123,12 +125,10 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(bare.is_empty(), "no underground doorway opens onto nothing (%d of %d): %s" % [bare.size(), ways, ", ".join(bare)])
 	check(narrow.is_empty(), "the dark behind a doorway fills its opening (%d of %d): %s" % [narrow.size(), ways, ", ".join(narrow)])
 	print("underground ways elsewhere on a side with no raised face: %d: %s" % [level.size(), ", ".join(level)])
-	var kept: RefCounted = catalogue.discovery
-	var policy := DiscoveryPolicy.new(catalogue)
-	policy.enabled = true
-	catalogue.discovery = policy
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	policy.configure(catalogue, {}, true)
 	var unfound: Dictionary = concealed_dark(catalogue)
-	catalogue.discovery = kept
+	policy.configure(catalogue, {}, false)
 	check(int(unfound["sides"]) > 0, "no unfound hidden way on a level side was looked at")
 	check_eq(unfound["dark"], [] as Array[String], "unfound hidden ways that cut a hole or stand a dark")
 	print("unfound hidden sides looked at: %d" % int(unfound["sides"]))

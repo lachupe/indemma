@@ -306,7 +306,7 @@ static func way_reach(catalogue: MapCatalogue, id: String, side: int, free: floa
 	if catalogue.layout == null:
 		return free
 	var near: float = front_reach(catalogue.layout, id, side) - HOUSE_CLEAR
-	if near >= free or near < -Grid.SIZE * 0.5 or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+	if near >= free or near < -Grid.SIZE * 0.5 or HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]), id):
 		return free
 	return near
 
@@ -450,7 +450,9 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
 static func hidden_hatch(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> bool:
-	if catalogue == null or not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
+	if catalogue == null:
+		return true
+	if not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
 		return false
 	var owner: BakedEdges = BakedEdges.of(catalogue)
 	return owner == null or not owner.described(view.id, direction)

@@ -62,7 +62,7 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	print("no rock behind: %s" % str(found["bare"]))
 	print("left off the rock because the way there is a way out: %d, %s" % [(found["held"] as Array).size(), str(found["held"])])
 	check(int(found["pieces"]) > 100, "The shell rooms hang their pieces: %d" % found["pieces"])
-	for key: String in ["covered", "floating", "mounts floating"]:
+	for key: String in ["covered", "floating", "mounts floating", "held", "bare"]:
 		var cases: Array = found[key]
 		var rooms: Dictionary = {}
 		for case: String in cases:
@@ -229,6 +229,10 @@ func check_room(view: MapRoomView, catalogue: MapCatalogue, id: String, found: D
 			found["rooms"] += 1
 		var out: Vector3 = holder.basis.z.normalized()
 		var label: String = "%s %s" % [id, holder.get_meta("kind", "")]
+		var seat: HungSeat = HungSeat.of(holder)
+		if seat != null:
+			var told: Vector3 = seat.record["position"]
+			check(Vector2(told.x - holder.position.x, told.z - holder.position.z).length() < 0.01, "%s is recorded where it hangs: %s, drawn at %s" % [label, told, holder.position])
 		check((holder.get_meta("extent", AABB()) as AABB).is_equal_approx(MapProps.extent_of(holder)), "%s keeps its extent round what it draws" % label)
 		for node: MeshInstance3D in hung:
 			found["pieces"] += 1

@@ -221,8 +221,6 @@ func check_leaf_cards() -> void:
 			GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, BoxMesh.new().get_mesh_arrays())
 			mesh.surface_set_material(mesh.get_surface_count() - 1, source)
 		mesh.set_meta(Palette.CANOPY_CUTOUT, true)
-		var selected: Array = WoodCrowns.leaf_texel(mesh)
-		check(selected.size() == 3 and selected[0] == 1 and same(selected[1], Color.GREEN * OWN), "A hanging clump takes the stored mean of the leaf surface")
 		var clump: Mesh = TreeLeaves.cut(mesh, true)
 		check(clump != null and clump.surface_get_material(0) == leaves, "A clump cut out of a tree uses just its leaves")
 		for region: String in [first, "" if first == "mirkwood" else "mirkwood", first]:

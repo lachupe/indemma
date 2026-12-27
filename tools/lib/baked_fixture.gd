@@ -258,7 +258,7 @@ static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> Strin
 	bake_input(catalogue)
 	if overlay == null:
 		overlay = MapOverlay.new()
-	return str(SecretsHidden.known(catalogue, _layout.bind(catalogue, overlay)))
+	return _layout(catalogue, overlay)
 
 
 static func _layout(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
@@ -430,7 +430,7 @@ static func loaded(result: Dictionary) -> Dictionary:
 
 static func rooms(catalogue: MapCatalogue, overlay: MapOverlay = null) -> BakedRooms:
 	bake_input(catalogue)
-	var table: String = str(SecretsHidden.known(catalogue, _table.bind(catalogue, overlay)))
+	var table: String = _table(catalogue, overlay)
 	return BakedRooms.install(catalogue, rows_of(BakedRooms.NAME, JSON.parse_string(FileAccess.get_file_as_string(table)) as Dictionary))
 
 
@@ -655,7 +655,7 @@ static func _map_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 
 static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
 	bake_input(catalogue)
-	return str(SecretsHidden.known(catalogue, _ways.bind(catalogue, overlay)))
+	return _ways(catalogue, overlay)
 
 
 static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:

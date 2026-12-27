@@ -71,8 +71,6 @@ def build(name: str, level: int) -> Yard:
     rows, at = selected_rows(name)
     origin = np.array(at)
     for row in rows:
-        if row["key"].endswith("/stub") and level > 0:
-            continue
         if row["shape"] == "anchor":
             middle = np.array(row["origin"]) - origin
             along = np.array(hall.turned((row["size"][0] / 2, 0.0, 0.0), row["pitch"], row["yaw"], row.get("roll", 0.0)))

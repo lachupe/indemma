@@ -7,6 +7,7 @@ const SIZE: float = Grid.SIZE
 
 var id: String = ""
 var play_zone: Dictionary = {}
+var people_floor: Dictionary = {}
 var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
 var queue_prop: Callable
@@ -82,6 +83,7 @@ var freed_sides: Dictionary[int, Dictionary] = {}
 var _catalogue: MapCatalogue
 var _overlay: MapOverlay
 var _side_records: Dictionary[int, Dictionary] = {}
+var side_standing: Dictionary[String, PackedVector3Array] = {}
 var room_build: RoomBuild
 var room_sink: RoomSink
 var prop_plan: Dictionary = {}
@@ -137,8 +139,10 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	name = "MapRoom_" + id
 	_catalogue = catalogue
 	play_zone = PlayZone.of(catalogue, id)
+	people_floor = PeopleFloor.of(catalogue, id)
 	roof_walk = RoofWalk.of(catalogue, id)
 	_side_records.clear()
+	side_standing = SidePieces.standing_in(catalogue, id)
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_above(catalogue.layout, id)
 	wall_scale = MapLayout.room_scale(catalogue.layout, id) if catalogue != null and catalogue.room_table.has(id) else 1.0
@@ -637,8 +641,9 @@ static func leads_elsewhere(layout: MapLayout, room: String, side: int, far: Str
 	return far.is_empty() or not (layout.room_table.has(far) and abuts(layout, room, side, far))
 
 static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float) -> bool:
-	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and (leads_elsewhere(catalogue.layout, room, side, far) \
-		or not catalogue.drawn(far) or absf(catalogue.layout.ground.floor_gap(far, room)) >= high)
+	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and (ChimneyLevels.drop_shown(catalogue, room) or not OutdoorWays.shows_outside(catalogue, room, Grid.SIDES[side])) \
+		and (leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far) \
+		or absf(catalogue.layout.ground.floor_gap(far, room)) >= high)
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	for gate: Dictionary in layout.sized_portals():

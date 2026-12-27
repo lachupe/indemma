@@ -44,6 +44,7 @@
  "src/runtime/world/combat_group.gd WAY_LIFT": "marker: a combat group's way arrow",
  "src/runtime/world/exit_lines.gd LIFT": "marker: the map's exit lines",
  "src/runtime/world/flee_marks.gd LIFT": "marker: flee marks over a room",
+ "src/runtime/world/track_marks.gd FLOOR_LIFT": "marker: track footprints over a room floor",
  "src/runtime/world/frame_land.gd FAR_UNDER": "the far level of a frame's band under its lowest point: no walked height",
  "src/runtime/world/place_envelope.gd CANOPY_UNDER": "a canopy's height over the floor: no walked height",
  "src/runtime/world/place_label_view.gd LIFT": "label: a place's name over its room",
