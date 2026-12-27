@@ -270,6 +270,8 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 			return false
 		if not clear_lane(area, point, circle.z, lane_ok):
 			return false
+		if spec.has(PropAmounts.KEEPS_WAYS) and area.on_way(point, circle.z):
+			return false
 		if in_stairwell(room, point, circle.z):
 			return false
 		if spec.has("length") and not RoadLines.fits_road(room, point, circle.z):

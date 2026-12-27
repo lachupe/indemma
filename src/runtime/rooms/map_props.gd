@@ -115,8 +115,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var guests: Array[int] = []
 	var flanks: Array[int] = []
 	var spares: Array[int] = []
+	var furthers: Array[int] = []
 	for index: int in order:
-		if PropAmounts.spare(items[index]):
+		if PropAmounts.further(items[index]):
+			furthers.append(index)
+		elif PropAmounts.spare(items[index]):
 			spares.append(index)
 		elif items[index].has("at"):
 			pinned.append(index)
@@ -132,6 +135,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	for next: Array[int] in [leaders, hosts_first, guests, flanks, spares]:
 		order.append_array(next)
 	each_hold_first(items, order)
+	var after_the_furniture: Array[int] = spares + furthers
+	order.append_array(furthers)
 	var hung: Dictionary = {}
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
@@ -139,7 +144,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var carried_names: Array[String] = []
 	var hay_piles := 0
 	for index: int in order:
-		if not spares.is_empty() and index == spares[0] and not furnishing.is_empty():
+		if not after_the_furniture.is_empty() and index == after_the_furniture[0] and not furnishing.is_empty():
 			var before := taken.size()
 			HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 			firm.append_array(taken.slice(before))
@@ -186,11 +191,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			on_host = top_slot(hosts.get(str(item["on"])), spec["on_top"])
 			if not on_host.is_empty():
 				spec = on_top_spec(spec)
+		if PropAmounts.further(item):
+			spec = spec.merged({PropAmounts.KEEPS_WAYS: true})
 		var place_kind: String = str(spec.get("place", "edge"))
 		var way: bool = place_kind == "span" or bool(spec.get("sided", false))
 		var side: int = BakedRooms.SIDES.find(PropNames.side_of(name)) if way else -1
 		var toward: String = "" if way or seeded else PropNames.side_of(name)
-		if not seeded and spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])) and not item.has("at") and on_host.is_empty():
+		if not seeded and PropAmounts.arranged(spec) and not item.has("at") and on_host.is_empty():
 			if not grouped.has(kind):
 				var before: int = group.get_child_count()
 				grouped[kind] = arrange(group, room, catalogue, overlay, items, kind, spec, name, item, index, taken, firm, records)
