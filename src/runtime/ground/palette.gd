@@ -528,14 +528,12 @@ static func warm_drawn() -> Array[Dictionary]:
 	cut_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	var leaves := cut_mat.duplicate() as StandardMaterial3D
 	leaves.set_meta(CANOPY_CUTOUT, true)
-	var bush: StandardMaterial3D = bush_material(cut_mat, cut_mat.albedo_texture, false)
 	var plain: ShaderMaterial = shade(null, Color.WHITE, 1.0)
 	var scanned: ShaderMaterial = plain.duplicate() as ShaderMaterial
 	_scan(scanned, SCAN_SHADER, {})
 	var on: Array[String] = [SHADER.resource_path]
 	return [{"material": scanned, "on": on}, {"material": cut(scanned, 4.5), "on": on},
 		{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": shade(leaves, Color.WHITE), "on": on},
-		{"material": shade(bush, Color.WHITE), "on": on},
 		{"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
 		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": fade_sources()},
 		{"material": shelled(plain), "on": fade_sources()}]
