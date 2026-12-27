@@ -174,8 +174,8 @@ static func leaf_of_row(model: Dictionary) -> WallKits.Leaf:
 const DOOR_BOULDERS: Array[String] = ["boulder", "boulder_round_a", "boulder_round_b", "grey_boulder"]
 const BOULDER_SINK: float = 0.14
 const MOSS_TONE := Color(0.66, 0.8, 0.5)
-const VINE := Color(0.24, 0.42, 0.2)
-const VINES_PER_FACE: int = 7
+const IVY_CLUMPS: Array[String] = ["temple_ivy_hanging_a", "temple_ivy_hanging_b"]
+const IVY_BROW: float = 0.05
 
 static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false, covering: Array = []) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -209,12 +209,12 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	if heap:
 		heap_stones(view, leaf, bounds, stretch, rng)
 	var foot: Vector3 = Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
-	if "vines" in covering:
-		hang_vines(view, leaf, side, bounds, stretch)
 	var whole: AABB = WayLid.leaf_bounds(leaf, Transform3D(Basis.from_scale(stretch), -foot * stretch))
 	var pivot: Vector3 = WayLid.aside_hinge(size.x * 0.5, whole.position.z, whole.end.z)
 	var offset: Transform3D = Transform3D(Basis(), Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z) - foot)
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
+	if "vines" in covering:
+		hang_vines(view, leaf, side, bounds, stretch)
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
 	if stones.is_empty():
 		return
@@ -242,31 +242,72 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 			Vector3(at.x, sunk, at.z)) * Transform3D(Basis(), -stone_foot)
 		holder.add_child(shoulder, true)
 
-## Vines over the two faces of a boulder leaf (the leaf's `covering` "vines"): strands hung from its upper half, one mesh, a child of `leaf`
-## placed in the room's units from the boulder's foot with the leaf's stretch taken back out, so they roll aside with it. Seeded by the edge.
 static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bounds: AABB, stretch: Vector3) -> void:
+	var clumps: Array[String] = NatureKit.present(IVY_CLUMPS)
+	if clumps.is_empty():
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":vines").hash()
-	var strand := ShapeLibrary.make_cylinder(0.03, 0.05, 1.0, 5, 1)
-	var foot := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
-	var wide: float = bounds.size.x * stretch.x
-	var deep: float = bounds.size.z * stretch.z
-	var high: float = bounds.size.y * stretch.y
-	var vines := ArrayMesh.new()
-	for face: float in [-1.0, 1.0]:
-		for n: int in range(VINES_PER_FACE):
-			var length: float = high * rng.randf_range(0.35, 0.7)
-			var at := Vector3(lerpf(-0.4, 0.4, (n + rng.randf_range(0.1, 0.9)) / VINES_PER_FACE) * wide,
-				high * rng.randf_range(0.75, 0.95) - length * 0.5, face * deep * rng.randf_range(0.36, 0.44))
-			var sway := Basis(Vector3.BACK, rng.randf_range(-0.15, 0.15))
-			append_mesh(vines, strand, Transform3D(sway * Basis.from_scale(Vector3(rng.randf_range(0.9, 1.6), length, rng.randf_range(0.9, 1.6))), at),
-				MaterialLibrary.standard(VINE))
+	var triangles: PackedVector3Array = surface_triangles(leaf.mesh)
 	var unstretch := Basis.from_scale(Vector3(1.0 / stretch.x, 1.0 / stretch.y, 1.0 / stretch.z))
-	var strands := MeshInstance3D.new()
-	strands.name = "DoorVines"
-	strands.mesh = vines
-	strands.transform = Transform3D(unstretch, foot)
-	leaf.add_child(strands, true)
+	var centre: Vector3 = bounds.get_center()
+	for face: float in [-1.0, 1.0]:
+		var count: int = rng.randi_range(2, 3)
+		for n: int in range(count):
+			var mesh: Mesh = NatureMeshes.mesh(clumps[rng.randi() % clumps.size()])
+			if mesh == null:
+				continue
+			var x: float = centre.x + lerpf(-0.32, 0.32, (n + rng.randf_range(0.2, 0.8)) / count) * bounds.size.x
+			var crest: Dictionary = ray_hit(triangles, Vector3(x, bounds.end.y + 1.0, centre.z), Vector3.DOWN)
+			if crest.is_empty():
+				continue
+			var level: float = (crest["point"] as Vector3).y - bounds.size.y * IVY_BROW
+			var wall: Dictionary = ray_hit(triangles, Vector3(x, level, centre.z + face * (bounds.size.z + 1.0)), Vector3(0.0, 0.0, -face))
+			if wall.is_empty():
+				continue
+			var own: AABB = mesh.get_aabb()
+			var scale: float = bounds.size.y * stretch.y * rng.randf_range(0.5, 0.75) / maxf(own.size.y, 0.01)
+			var normal: Vector3 = (wall["normal"] as Vector3) * unstretch
+			var yaw: float = atan2(normal.x, normal.z) + rng.randf_range(-0.2, 0.2)
+			var turn := Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3.ONE * scale)
+			var top := Vector3(own.get_center().x, own.end.y, own.get_center().z)
+			var out: Vector3 = Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, own.size.z * scale * 0.3)
+			var clump := MeshInstance3D.new()
+			clump.name = "DoorVines"
+			clump.mesh = mesh
+			clump.transform = Transform3D(unstretch * turn, (wall["point"] as Vector3) + unstretch * out - unstretch * (turn * top))
+			leaf.add_child(clump, true)
+
+static func surface_triangles(mesh: Mesh) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	for surface: int in range(mesh.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(mesh, surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+				found.append(points[index])
+		else:
+			found.append_array(points)
+	return found
+
+static func ray_hit(triangles: PackedVector3Array, origin: Vector3, direction: Vector3) -> Dictionary:
+	var best: float = INF
+	var normal := Vector3.UP
+	for i: int in range(0, triangles.size() - 2, 3):
+		var a: Vector3 = triangles[i]
+		var b: Vector3 = triangles[i + 1]
+		var c: Vector3 = triangles[i + 2]
+		var hit: Variant = Geometry3D.ray_intersects_triangle(origin, direction, a, b, c)
+		if hit is Vector3:
+			var reach: float = origin.distance_to(hit as Vector3)
+			if reach < best:
+				best = reach
+				normal = (b - a).cross(c - a).normalized()
+	if best == INF:
+		return {}
+	if normal.dot(direction) > 0.0:
+		normal = -normal
+	return {"point": origin + direction * best, "normal": normal}
 
 ## How many smaller stones lie against a heap's boulder, and how big they are across.
 const HEAP_STONES: int = 6
