@@ -121,7 +121,9 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				var normal: Vector3 = FaceInput.NORMALS[side]
 				var rise: float = RoomFaces.blind_rise(step)
 				if not (step.get("blind", [] as Array[Vector3]) as Array).has(opening):
-					bare.append("%s %s" % [id, Grid.SIDES[side]])
+					if not leads_next_door(catalogue, id, side, opening):
+						bare.append("%s %s" % [id, Grid.SIDES[side]])
+					(doorways[id] as Array).pop_back()
 					continue
 				var box: AABB = RoomFaces.blind_box(normal, normal * Grid.SIZE / 2, opening, rise)
 				var along: int = 0 if absf(normal.z) > 0.5 else 2
@@ -161,6 +163,20 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var opening: Vector3 = gaps[i][1]
 			check(float(cut[i]["high"]) >= opening.z + RoomFaces.FACE_TOE - 0.001 and float(cut[i]["to"]) - float(cut[i]["from"]) > opening.y * 2.0,
 				"the land is cut to all the face leaves open: %s against %s" % [cut[i], opening])
+
+func leads_next_door(catalogue: MapCatalogue, id: String, side: int, opening: Vector3) -> bool:
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Variant in WayRecords.sides_of(catalogue, id):
+		var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+		var far: String = str(face.get("far", ""))
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") or far.is_empty() or not layout.room_table.has(far):
+			continue
+		if is_equal_approx(float(TypedRead.dict(face, "window").get("width", 0.0)) * 0.5, opening.y) and MapRoomView.abuts(layout, id, side, far) \
+				and catalogue.drawn(far) and absf(layout.ground.floor_gap(far, id)) <= MapRoomView.OPENING_SLACK:
+			return true
+	return false
 
 func concealed_dark(catalogue: MapCatalogue) -> Dictionary:
 	var sides: int = 0

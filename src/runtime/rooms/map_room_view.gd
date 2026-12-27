@@ -649,7 +649,7 @@ static func gap_at_line(layout: MapLayout, room: String, side: int, far: String)
 static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float) -> bool:
 	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and (ChimneyLevels.drop_shown(catalogue, room) or not OutdoorWays.shows_outside(catalogue, room, Grid.SIDES[side])) \
 		and (leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far) \
-		or gap_at_line(catalogue.layout, room, side, far) > OPENING_SLACK or gap_at_line(catalogue.layout, room, side, far) <= -high)
+		or absf(gap_at_line(catalogue.layout, room, side, far)) >= high)
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	for gate: Dictionary in layout.sized_portals():
