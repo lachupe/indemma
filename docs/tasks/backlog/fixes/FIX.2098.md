@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-27
+
+Four checks are red on integration/client-fixes-1227 @ 29be96f909 and the same four on fix/hud-reds-1227 @ 6b38fdad32: each hint now begins with the slot's key ('F1 · bash orc · Fair') where the check expects none. Likely, not tried: the F1-F12 slot bindings of FEAT.786 (cfed7408d8), which this smoke was not changed for. Not run on plain main.
