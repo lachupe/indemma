@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Group cards moved and arranged with the mouse"
 requests: ["5015c014c1521aeaed9b78d79735e494"]
 verification: {"test": "group_cards_drag_smoke"}
 topic_plan: "self"
 fast_check: "group_cards_drag_smoke"
 deep_check: "group_view, group_frames, group_window, window_move_resize, hud_track2, badges and follower_frames smokes: the callers of the cards, the order and the kept places"
+implementers: ["Group cards moved and arranged with the mouse", "da6c685c-74be-4dab-a251-9e3d99c6e29e"]
+stage: "in-progress"
+branch: "feat/group-cards-drag-1227"
+worktree: "intelligent-stonebraker-6319f5"
+assignment: {"session": "da6c685c-74be-4dab-a251-9e3d99c6e29e", "name": "Group cards moved and arranged with the mouse", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "intelligent-stonebraker-6319f5", "branch": "feat/group-cards-drag-1227", "started": "2026-12-27T12:52:02Z"}
 ---
 
 # FEAT.827 — Group member cards are moved and arranged with the mouse
