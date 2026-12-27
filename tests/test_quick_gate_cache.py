@@ -214,7 +214,7 @@ print(current.coarse("alpha_smoke"), current.fine_key("alpha_smoke", []))
         direct = self.settings_keys()
         for value in ("", "2"):
             self.assertEqual(self.settings_keys(TEST_ROOM_BUDGET_GB=value), direct)
-        for left, right in zip(direct, self.settings_keys(TEST_ROOM_BUDGET_GB="3")):
+        for left, right in zip(direct, self.settings_keys(TEST_ROOM_BUDGET_GB="3"), strict=True):
             self.assertNotEqual(left, right)
 
     def test_room_and_water_settings_change_both_keys(self):
@@ -233,7 +233,7 @@ print(current.coarse("alpha_smoke"), current.fine_key("alpha_smoke", []))
         with ThreadPoolExecutor(max_workers=2) as pool:
             probes = [pool.submit(self.settings_keys, TEST_ROOM_BUDGET_GB=value) for value in ("3", "4")]
             self.assertEqual(parent_key(), first)
-            for left, right in zip(*(probe.result() for probe in probes)):
+            for left, right in zip(*(probe.result() for probe in probes), strict=True):
                 self.assertNotEqual(left, right)
         self.assertEqual(parent_key(), first)
 
