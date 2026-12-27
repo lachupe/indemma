@@ -19,7 +19,7 @@ if not __package__:
 
 from bake.shared import grid, map_seed
 from tools.house_lab import lorien_guard_parts as guards
-from tools.house_lab import small_ground
+from tools.house_lab import small_ground, small_ways
 from tools.house_lab import small_mallorns as mallorns
 from tools.house_lab import small_rampart as rampart
 
@@ -28,6 +28,11 @@ CELL = grid.CELL_UNITS
 RISE = 3.6
 LIFT = 0.04
 BED_HALF = 5.35
+GROWN = 1.36
+BRIDGE_FROM, BRIDGE_TO, BRIDGE_HALF, BRIDGE_RISE = 6.62, 18.3, 0.74, 1.15
+GATE_LANE = (5.25, 6.62)
+ROAD_IN = ((0.0, 17.9), (-0.1, 19.4), (-0.9, 20.8), (-2.6, 21.6))
+SILVER = np.array([0.80, 0.82, 0.83], dtype=np.float64)
 SLOPE_FADE_IN = 4.2
 SLOPE_FADE_OUT = 5.3
 LAND_GAIN = 1.05
@@ -35,7 +40,6 @@ DRY_EARTH = np.array([0.46, 0.45, 0.34], dtype=np.float64)
 GROUND_SHADE = np.array([0.76, 0.76, 0.68], dtype=np.float64)
 TURF = np.array([0.40, 0.47, 0.27], dtype=np.float64)
 WALK = np.array([0.55, 0.55, 0.40], dtype=np.float64)
-FOSSE_TURF = np.array([0.31, 0.37, 0.23], dtype=np.float64)
 PATH_WHITE = np.array([0.76, 0.75, 0.68], dtype=np.float64)
 BRIDGE_WHITE = np.array([0.84, 0.85, 0.82], dtype=np.float64)
 HALL_GOLD = np.array([0.80, 0.66, 0.34], dtype=np.float64)
@@ -48,7 +52,6 @@ LEAF_GOLDS = (
 GATE_Z = 3.78
 GATE_HALF = .52
 GUARD_WOOD = np.array([.88, .86, .82], dtype=np.float64)
-WATER_TONE = np.array([0.28, 0.40, 0.42], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
@@ -61,7 +64,7 @@ GATE_ROOM = "21955"
 BRIDGE_ROOM = "21954"
 CITY = "data/house_kit/lorien_city.json"
 FRAMES = "data/house_kit/mallorn_frames.json"
-HELPERS = ("small_greenery.py", "small_ground.py", "small_mallorns.py", "small_rampart.py")
+HELPERS = ("small_greenery.py", "small_ground.py", "small_mallorns.py", "small_rampart.py", "small_ways.py")
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -314,6 +317,7 @@ def load_lorien_data(world_dir: Path) -> dict:
         "ground_colours": ground_colours,
         "fl": fl,
         "patch": small_ground.painted_patch(world_dir, small_ground.socket_centre(world_dir, "gem.lorien")),
+        "land": small_ground.land_around(world_dir, "gem.lorien"),
         "scale": scale,
         "cx": cx,
         "cz": cz,
@@ -343,15 +347,16 @@ def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
 
 def land_tone(data: dict, kind: str, bx: float, bz: float, u: float) -> np.ndarray:
     ground = ground_colour(data, bx, bz)
+    painted = small_ground.painted(data["patch"], bx * GROWN, bz * GROWN)
     if kind == "rim":
-        return small_ground.painted(data["patch"], bx, bz)
+        return painted
     if kind in ("hill", "lane"):
         return ground * GROUND_SHADE
     patch = 0.90 + 0.20 * hash2(round(u * 5.0), len(kind))
     tone = {"foot": 0.5 * (ground + TURF), "turf": TURF, "brow": TURF * 1.06, "crest": TURF * 1.12, "walk": WALK, "cheek": GUARD_WOOD * 0.86,
-            "fosse": FOSSE_TURF, "moat": 0.5 * (0.5 * (ground + TURF) + WATER_TONE), "water": WATER_TONE, "lip": TURF}[kind]
-    tone = np.clip(tone * (1.0 if kind in ("water", "cheek") else patch) * GROUND_SHADE, 0.0, 1.0)
-    return 0.7 * small_ground.painted(data["patch"], bx, bz) + 0.3 * tone if kind == "lip" else tone
+            "lip": TURF}[kind]
+    tone = np.clip(tone * (1.0 if kind == "cheek" else patch) * GROUND_SHADE, 0.0, 1.0)
+    return 0.7 * painted + 0.3 * tone if kind == "lip" else tone
 
 
 def land_of(data: dict, lod: int) -> rampart.Terrain:
@@ -378,27 +383,56 @@ def gate_geometry(data: dict) -> dict:
             "horizontal": data["scale"], "vertical": vertical, "crown": gate["crown"]}
 
 
-def add_bridge(builder: MeshBuilder, lod: int) -> None:
+def bridge_feet(data: dict) -> tuple[float, float]:
+    return rampart.LANE_LEVEL * GROWN + 0.05, data["land"](0.0, BRIDGE_TO) + 0.03
+
+
+def add_shrunk(builder: MeshBuilder, whole: MeshBuilder) -> None:
+    start = len(builder.verts)
+    builder.verts += [(x / GROWN, y / GROWN, z / GROWN) for x, y, z in whole.verts]
+    builder.norms += whole.norms
+    builder.cols += whole.cols
+    builder.indices += [start + at for at in whole.indices]
+
+
+def add_bridge(builder: MeshBuilder, data: dict, lod: int) -> None:
+    whole = MeshBuilder()
+    feet = bridge_feet(data)
     if lod == 2:
-        builder.add_box(-.56, 0.0, 3.85, .56, .16, 4.85, BRIDGE_WHITE * .95, BRIDGE_WHITE)
-        return
-    steps = 10 if lod == 0 else 6
-    curve = [(3.85 + i / steps, .10 + .14 * math.sin(math.pi * i / steps)) for i in range(steps + 1)]
-    for i, ((z0, y0), (z1, y1)) in enumerate(pairwise(curve)):
-        builder.add_fan([np.array([-.56, y0, z0]), np.array([-.56, y1, z1]),
-                         np.array([.56, y1, z1]), np.array([.56, y0, z0])], BRIDGE_WHITE)
-        for x in (-.56, .56):
-            bottom0 = 0.0 if i == 0 else y0 - .08
-            bottom1 = 0.0 if i == steps - 1 else y1 - .08
-            side = [np.array([x, bottom0, z0]), np.array([x, y0, z0]),
-                    np.array([x, y1, z1]), np.array([x, bottom1, z1])]
-            builder.add_fan(side if x > 0 else side[::-1], BRIDGE_WHITE * .91)
-        builder.add_fan([np.array([-.56, bottom0, z0]), np.array([.56, bottom0, z0]),
-                         np.array([.56, bottom1, z1]), np.array([-.56, bottom1, z1])], BRIDGE_WHITE * .8)
-    for z, h in (curve[0], curve[-1]):
-        face = [np.array([-.56, 0.0, z]), np.array([.56, 0.0, z]),
-                np.array([.56, h, z]), np.array([-.56, h, z])]
-        builder.add_fan(face if z > 4.3 else face[::-1], BRIDGE_WHITE * .91)
+        marks = [(BRIDGE_FROM + (BRIDGE_TO - BRIDGE_FROM) * s, feet[0] + (feet[1] - feet[0]) * s + (BRIDGE_RISE + 0.2) * small_ways.arch(s)) for s in (0.0, 0.5, 1.0)]
+        for (z0, y0), (z1, y1) in pairwise(marks):
+            whole.add_fan([np.array([-BRIDGE_HALF, y0, z0]), np.array([-BRIDGE_HALF, y1, z1]), np.array([BRIDGE_HALF, y1, z1]), np.array([BRIDGE_HALF, y0, z0])], BRIDGE_WHITE)
+        for x in (-BRIDGE_HALF, BRIDGE_HALF):
+            face = [np.array([x, y, z]) for z, y in marks]
+            whole.add_fan(face if x > 0 else face[::-1], BRIDGE_WHITE * 0.85)
+        (z0, y0), (z1, y1) = marks[0], marks[-1]
+        whole.add_fan([np.array([-BRIDGE_HALF, y0, z0]), np.array([BRIDGE_HALF, y0, z0]), np.array([BRIDGE_HALF, y1, z1]), np.array([-BRIDGE_HALF, y1, z1])], BRIDGE_WHITE * 0.7)
+    else:
+        small_ways.arched_bridge(whole, (0.0, BRIDGE_FROM), (0.0, BRIDGE_TO), BRIDGE_HALF, feet, BRIDGE_RISE, 0.17, 0.26, BRIDGE_WHITE, BRIDGE_WHITE * 0.92,
+                                 SILVER, (22, 8)[lod], (13, 0)[lod], True, 0.09)
+    add_shrunk(builder, whole)
+
+
+def add_approach(builder: MeshBuilder, data: dict, lod: int) -> None:
+    whole = MeshBuilder()
+    if lod < 2:
+        floor, half = bridge_feet(data)[0], GATE_HALF * GROWN * 0.86
+        near, far = GATE_LANE
+        whole.add_fan([np.array([-half, floor, near]), np.array([-half, floor, far]), np.array([half, floor, far]), np.array([half, floor, near])], PATH_WHITE)
+        spots = small_ways.curved(ROAD_IN, 0.4 if lod == 0 else 1.0)
+    else:
+        spots = np.array((ROAD_IN[0], ROAD_IN[-1]))
+    lanes = (-1, 0, 1) if lod < 2 else (-1, 1)
+    rows = []
+    for i, spot in enumerate(spots):
+        way = spots[min(i + 1, len(spots) - 1)] - spots[max(i - 1, 0)]
+        side = np.array([-way[1], way[0]]) / np.linalg.norm(way) * BRIDGE_HALF
+        rows.append([np.array([p[0], data["land"](*p) + 0.05, p[1]]) for p in (spot + side * lane for lane in lanes)])
+    for i, (a, b) in enumerate(pairwise(rows)):
+        for k in range(len(lanes) - 1):
+            face = [a[k], b[k], b[k + 1], a[k + 1]]
+            whole.add_fan(face if np.cross(face[1] - face[0], face[2] - face[0])[1] > 0 else face[::-1], PATH_WHITE * (0.90 + 0.12 * hash2(i, k)))
+    add_shrunk(builder, whole)
 
 
 def add_guard_side(builder: MeshBuilder, rect, side: str, kind: str, floor: float, vertical: float, lod: int, sides: dict) -> None:
@@ -683,7 +717,8 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
     land = land_of(data, lod)
     land.draw(part("land"))
     parts[0][1].close_ground()
-    add_bridge(part("bridge"), lod)
+    add_bridge(part("bridge"), data, lod)
+    add_approach(part("path-out"), data, lod)
     gate = part("gate")
     add_gate(gate, data, lod)
     if lod < 2:
@@ -723,7 +758,9 @@ def joined(parts: list[tuple[str, MeshBuilder]]) -> MeshBuilder:
 
 
 def build_lod(data: dict, lod: int) -> MeshBuilder:
-    return joined(build_parts(data, lod))
+    whole = joined(build_parts(data, lod))
+    whole.verts = [(x * GROWN, y * GROWN, z * GROWN) for x, y, z in whole.verts]
+    return whole
 
 
 def check_existing(out_dir: Path) -> int:

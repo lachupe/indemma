@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import math
 import struct
+import subprocess
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -12,15 +14,54 @@ from bake.shared import grid
 
 CELL = grid.CELL_UNITS
 MATERIAL = "TownGround"
-REACH = 14
+REACH = 22
 WAVES = ((1.7, 0.6, 0.0, 0.45), (-0.9, 2.1, 1.3, 0.33), (3.4, -2.7, 4.1, 0.22))
 
 
-def socket_centre(world_dir: Path, gem: str) -> tuple[float, float]:
+def socket_row(world_dir: Path, gem: str) -> dict:
     for row in json.loads((world_dir / "surface.json").read_text(encoding="utf-8"))["sockets"]["list"]:
         if row["id"] == gem:
-            return float(row["centre"][0]), float(row["centre"][1])
+            return row
     raise ValueError(f"{gem} has no socket in {world_dir}")
+
+
+def socket_centre(world_dir: Path, gem: str) -> tuple[float, float]:
+    centre = socket_row(world_dir, gem)["centre"]
+    return float(centre[0]), float(centre[1])
+
+
+def load_world_height_fine(world_dir: Path) -> dict:
+    wj = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
+    box = wj["box"]
+    hf = wj["height_fine"]
+    raw = (world_dir / hf["file"]).read_bytes()
+    raw = (subprocess.run(["zstd", "-d", "-c"], input=raw, capture_output=True, check=True).stdout
+           if hf.get("codec") == "zstd" or raw[:1] == b"Z" else zlib.decompress(raw))
+    arr = np.frombuffer(raw, dtype="<f2").reshape(int(hf["height"]), int(hf["width"])).astype(np.float64)
+    return {
+        "west": float(box["west"]),
+        "north": float(box["north"]),
+        "ppc": float(hf["points_per_cell"]),
+        "h": arr,
+    }
+
+
+def sample_world_height(wh: dict, cell_x: float, cell_y: float) -> float:
+    h, w = wh["h"].shape
+    u = (cell_x - (wh["west"] - 0.5)) * wh["ppc"] - 0.5
+    v = ((wh["north"] + 0.5) - cell_y) * wh["ppc"] - 0.5
+    i0 = max(0, min(w - 2, int(math.floor(u))))
+    j0 = max(0, min(h - 2, int(math.floor(v))))
+    fx = max(0.0, min(1.0, u - i0))
+    fy = max(0.0, min(1.0, v - j0))
+    a = wh["h"][j0, i0] * (1.0 - fx) + wh["h"][j0, i0 + 1] * fx
+    b = wh["h"][j0 + 1, i0] * (1.0 - fx) + wh["h"][j0 + 1, i0 + 1] * fx
+    return float(a * (1.0 - fy) + b * fy)
+
+
+def land_around(world_dir: Path, gem: str):
+    row, heights = socket_row(world_dir, gem), load_world_height_fine(world_dir)
+    return lambda x, z: sample_world_height(heights, row["centre"][0] + x / CELL, row["centre"][1] - z / CELL) - row["level"]
 
 
 def painted_patch(world_dir: Path, centre: tuple[float, float]) -> np.ndarray:

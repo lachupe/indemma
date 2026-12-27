@@ -11,21 +11,19 @@ from tools.house_lab.small_greenery import smooth_mesh
 PIECE_LONG = 16.0
 CREST = 5.6
 SHELF = -3.1
-BED = -6.4
 BEND_FROM = 6.35
 EDGE = 23.1
 LANE_HALF = 0.535
 BANK_FROM = 0.585
 LIP = 0.095
-FOSSE_FLOOR = 0.02
 LANE_LEVEL = 0.06
 GROWTH = ((5, 0.4, 0.34), (11, 2.2, 0.30), (23, 1.1, 0.22), (41, 4.0, 0.14))
 BULGE = ((7, 1.9, 0.40), (17, 0.3, 0.35), (31, 3.3, 0.25))
 SECTIONS = (
     ((-9.1, 0.0, "foot"), (-8.25, 2.0, "turf"), (-7.5, 4.3, "brow"), (5.8, 4.5, "walk"), (7.2, 5.6, "crest"), (8.1, 5.0, "brow"),
-     (9.6, 1.8, "turf"), (12.2, -2.9, "foot"), (15.6, -4.8, "fosse"), (17.2, -6.4, "water"), (19.6, -6.4, "water"), (23.1, -3.1, "lip")),
-    ((-9.1, 0.0, "foot"), (-7.5, 4.3, "brow"), (5.8, 4.5, "walk"), (7.2, 5.6, "crest"), (12.2, -2.9, "foot"), (17.2, -6.4, "water"), (19.6, -6.4, "water"), (23.1, -3.1, "lip")),
-    ((-8.4, 0.0, "foot"), (6.6, 5.4, "crest"), (12.2, -2.9, "moat")),
+     (9.6, 1.8, "turf"), (12.2, -2.7, "foot"), (13.6, -3.1, "lip")),
+    ((-9.1, 0.0, "foot"), (-7.5, 4.3, "brow"), (5.8, 4.5, "walk"), (7.2, 5.6, "crest"), (12.2, -2.7, "foot"), (13.6, -3.1, "lip")),
+    ((-8.4, 0.0, "foot"), (6.6, 5.4, "crest"), (12.6, -3.1, "lip")),
 )
 SPACING = (0.205, 0.52)
 FAR_STATIONS, STRAIGHT_SHARE = 9, 0.12
@@ -141,9 +139,7 @@ def bank_height(off: float, tall: float, foot: float, upright: float) -> float:
     crest = LANE_LEVEL + CREST * upright
     if off < 7.0:
         return foot + tall * (crest - foot) / CREST
-    if tall >= SHELF:
-        return LIP + (tall - SHELF) * (crest - LIP) / (CREST - SHELF)
-    return LIP + (tall - SHELF) * (LIP - FOSSE_FLOOR) / (SHELF - BED)
+    return LIP + (tall - SHELF) * (crest - LIP) / (CREST - SHELF)
 
 
 def terrain(plan: Plan, level: int, upright: float, half: float, hill, tone_of) -> Terrain:
@@ -164,7 +160,7 @@ def terrain(plan: Plan, level: int, upright: float, half: float, hill, tone_of) 
             y += 0.085 * rise * bank * {"crest": 1.0, "brow": 0.6, "walk": 0.35, "turf": 0.25}.get(kind, 0.0)
             if not bank and tall > SHELF + 0.3:
                 y = min(y, LANE_LEVEL if off > 0 else foot)
-            shade = "cheek" if far < BANK_FROM + 1e-6 and kind in ("turf", "brow", "crest", "walk") and bank else kind if bank or kind in ("fosse", "water", "lip") else "lane"
+            shade = "cheek" if far < BANK_FROM + 1e-6 and kind in ("turf", "brow", "crest", "walk") and bank else kind if bank or kind == "lip" else "lane"
             rows.append(((at[0], y, at[1]), tone_of(shade, at[0], at[1], u)))
         held.append((math.atan2(spot[1], spot[0]), rows))
     held.sort(key=lambda each: each[0])
@@ -220,7 +216,7 @@ def terrain(plan: Plan, level: int, upright: float, half: float, hill, tone_of) 
         turn = -math.pi + math.tau * k / OUTER_RING[level]
         way = np.array([math.cos(turn), math.sin(turn)])
         near = float(np.interp(turn, lip[:, 0], lip[:, 1], period=math.tau))
-        far = near + plan.reach(EDGE) - plan.reach(section[-1][0]) + VERGE * (1.0 + 0.6 * small_ground.wander(*(way * near)))
+        far = near + VERGE * (1.0 + 0.6 * small_ground.wander(*(way * near)))
         way *= min(far, half / np.abs(way).max())
         border.append(((way[0], 0.0, way[1]), tone_of("rim", way[0], way[1], 0.0)))
     now = ring(border)

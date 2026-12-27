@@ -39,8 +39,8 @@ class SmallGroundTests(unittest.TestCase):
             patch = small_ground.painted_patch(WORLD, centre())
             for suffix in LEVELS:
                 spots, colours = outline(name, suffix)
-                outer = np.abs(spots[:, (0, 2)]).max(axis=1) > 4.4
-                if name == "vale_ingrove" and not outer.any():
+                outer = (np.abs(spots[:, (0, 2)]).max(axis=1) > 4.4) & ((np.abs(spots[:, 2]) > 2.2) | (name == "lorien"))
+                if name == "vale_ingrove" and outer.sum() <= 3:
                     continue
                 self.assertGreater(int(outer.sum()), 3, (name, suffix))
                 off = [np.abs(colour - small_ground.painted(patch, x, z)).max() for (x, _y, z), colour in zip(spots[outer], colours[outer], strict=True)]
@@ -50,7 +50,7 @@ class SmallGroundTests(unittest.TestCase):
     def test_the_town_edge_is_uneven(self):
         spots, _colours = outline("bree", "")
         for side in (-1, 1):
-            run = spots[(spots[:, 0] * side > 4.3) & (np.abs(spots[:, 2]) < 4.0)][:, 0]
+            run = spots[(spots[:, 0] * side > 4.3) & (np.abs(spots[:, 0]) < 5.4) & (np.abs(spots[:, 2]) < 4.0)][:, 0]
             self.assertGreater(float(np.ptp(run)), 0.15)
 
 

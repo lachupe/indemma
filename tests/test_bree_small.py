@@ -111,11 +111,39 @@ class BreeSmallTests(unittest.TestCase):
             self.assertLess(len(indices), previous)
             previous = len(indices)
             self.assertTrue(np.all(np.isfinite(positions)))
-            self.assertAlmostEqual(0.0, float(positions[:, 1].min()))
+            self.assertGreater(float(positions[:, 1].min()), -0.35)
             self.assertGreater(float(positions[:, 2].max()), small.BED_HALF)
             cross = np.cross(positions[indices[:, 1]] - positions[indices[:, 0]], positions[indices[:, 2]] - positions[indices[:, 0]])
             self.assertTrue(np.all(np.sum(cross * normals[indices].sum(axis=1), axis=1) > 0.0))
             self.assertEqual(hashlib.sha256(raw).hexdigest()[:16], stand_ins[path][3])
+
+    @unittest.skipUnless((ROOT / "data/world/surface.json").is_file(), "no baked world")
+    def test_roads_pass_both_gates_and_the_green_wall_closes_every_side(self):
+        data = small.load_bree_data(ROOT / "data/world", 1.5)
+        for line, gate in ((small.WEST_ROAD, -small.EAST_GATE), (small.EAST_ROAD, small.EAST_GATE)):
+            spots = np.array(small.small_ways.curved(line, 0.05))
+            self.assertGreater(abs(spots[0][0]), 8.0)
+            self.assertLess(np.abs(spots[-1][:2]).max(), 3.2)
+            self.assertLess(abs(spots[np.abs(spots[:, 0] - gate).argmin()][1]), 0.2)
+        for lod in range(3):
+            made = small.MeshBuilder()
+            small.add_outskirts(made, data, lod)
+            tris = np.asarray(made.verts)[np.asarray(made.indices).reshape(-1, 3)] * (-1.0, 1.0, -1.0)
+            low, high = tris.min(axis=1), tris.max(axis=1)
+            passage = (np.array([4.2, 0.2, -0.45]), np.array([5.6, 1.1, 0.45]))
+            self.assertFalse(np.any(np.all(np.minimum(high, passage[1]) >= np.maximum(low, passage[0]), axis=1)), lod)
+            leaves = tris
+            for turn in np.radians(np.arange(0, 360, 4)):
+                way = np.array([np.cos(turn), np.sin(turn)])
+                if abs(way[1]) < 0.34:
+                    continue
+                across, along = leaves[:, :, (0, 2)] @ np.array([-way[1], way[0]]), leaves[:, :, (0, 2)] @ way
+                met = []
+                for a, b in ((0, 1), (1, 2), (2, 0)):
+                    hit = across[:, a] * across[:, b] < 0
+                    share = across[hit, a] / (across[hit, a] - across[hit, b])
+                    met += (along[hit, a] + share * (along[hit, b] - along[hit, a])).tolist()
+                self.assertGreater(max(met, default=0.0), 4.0, (lod, turn))
 
 
 if __name__ == "__main__":

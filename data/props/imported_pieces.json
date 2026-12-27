@@ -15467,11 +15467,11 @@
 			],
 			"width": 10.7,
 			"depth": 16.1308,
-			"height": 3.8753,
+			"height": 4.6182,
 			"centre": false,
 			"kit": "small-towns-bree-1225",
 			"item": 1,
-			"what": "Bree hillside miniature from the real town with houses climbing Bree-hill, shaded grass and interior masonry and timber wall. West gatehouse and the outer hedge/dike remain their own game pieces.",
+			"what": "Bree hillside miniature from the real town with houses climbing Bree-hill, shaded grass and interior masonry and timber wall, cart roads through both gates, the stone East Gate with its tower, the humpback bridge over the dike and a green wall round every side. The West gatehouse and the map's own hedge and dike remain their own game pieces.",
 			"gem": {
 				"size": [
 					15.0,
@@ -15546,7 +15546,7 @@
 			"centre": false,
 			"kit": "small-towns-vale-1225",
 			"item": 1,
-			"what": "Ingrove (Vale of Anduin) miniature rendered once from space:homestead-road: 11 buildings spanning 13 roofed cells with an elm watchtower and bear yard inside a closed living thorn wall, standing on the surrounding land",
+			"what": "Ingrove (Vale of Anduin) miniature rendered once from space:homestead-road: 11 buildings spanning 13 roofed cells with an elm watchtower and bear yard inside a living thorn wall with an open brush gate in the west and a cart lane to the Old Forest Road, standing on the surrounding land",
 			"gem": {
 				"size": [
 					15.0,
@@ -15564,12 +15564,12 @@
 			],
 			"width": 10.7,
 			"depth": 10.7,
-			"height": 6.568,
+			"height": 8.932,
 			"centre": false,
 			"levels_by_side": true,
 			"kit": "small-towns-lorien-1225",
 			"item": 1,
-			"what": "Caras Galadhon (Lorien) miniature rendered once from space:lorien: green hill with a white path inside the city's rounded turf wall and fosse, south white bridge and gate, the city's own silver-barked golden mallorns with their flets, the tallest with the great talan, Celeborn's hall and the winding stair, and lamps",
+			"what": "Caras Galadhon (Lorien) miniature rendered once from space:lorien: green hill with a white path inside the city's rounded turf wall, filling the island in the land's own fosse, a long white bridge from the south gate over that fosse to the road, the city's own silver-barked golden mallorns with their flets, the tallest with the great talan, Celeborn's hall and the winding stair, and lamps",
 			"gem": {
 				"size": [
 					15.0,

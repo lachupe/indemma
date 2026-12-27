@@ -19,7 +19,8 @@ if not __package__:
 
 from bake.inputs import hand_layers, ring_course
 from bake.shared import grid
-from tools.house_lab import small_ground
+from tools.house_lab import small_ground, small_ways
+from tools.house_lab.small_ground import load_world_height_fine, sample_world_height
 from tools.house_lab.bree_dome import dome_grid
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,8 +36,19 @@ NORTH_EDGE = 9.45
 TAPER = 2.2
 YARD = 0.34
 YARD_FADE = 0.4
-HIGH_ROAD = (-5.0, -0.42, 5.0, 0.42)
 LEAST_LIFT = 0.012
+WEST_ROAD = ((-8.6, -0.35, 1.45), (-7.4, -0.55, 1.4), (-6.2, -0.35, 1.05), (-5.0, 0.0, 0.62), (-3.7, 0.12, 0.5), (-2.9, 0.37, 0.3), (-1.0, 0.37, 0.26))
+EAST_ROAD = ((9.0, -0.1, 1.45), (8.0, -0.3, 1.3), (6.9, -0.1, 0.8), (5.0, 0.0, 0.6), (4.1, 0.25, 0.5), (3.65, 1.3, 0.42), (3.3, 2.07, 0.3), (2.0, 2.07, 0.24))
+BRIDGE = (5.75, 8.05)
+BRIDGE_HALF, BRIDGE_RISE, PARAPET = 0.98, 0.42, 0.17
+DIKE = (6.9, 0.62, 3.7)
+EAST_GATE, GATE_OPEN, GATE_WALL = 5.0, 0.62, 1.85
+GREEN_WALL = (
+    ((-5.05, -1.45), (-5.05, -4.7), (-5.2, -8.6), (-4.5, -10.9), (-1.6, -11.6), (1.6, -11.6), (4.5, -10.9), (5.2, -8.6), (5.05, -4.7), (5.05, -2.2)),
+    ((5.05, 1.95), (5.05, 4.6), (4.6, 5.1), (-4.6, 5.1), (-5.05, 4.6), (-5.05, 1.45)),
+)
+HEDGE_LEAF = np.array([0.335, 0.385, 0.17], dtype=np.float64)
+DIKE_BED = np.array([0.36, 0.35, 0.25], dtype=np.float64)
 SLOPE_FADE_IN = 3.8
 SLOPE_FADE_OUT = 5.3
 NORTH_JOIN = 10.0
@@ -46,7 +58,7 @@ STONY_TONE = np.array([0.48, 0.47, 0.44], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
-GROUND_GRID_STEPS = (32, 20, 6)
+GROUND_GRID_STEPS = (32, 20, 4)
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -115,7 +127,9 @@ def input_fingerprint(grow: float) -> str:
     h.update(Path(__file__).read_bytes())
     for rel in (
         "tools/house_lab/bree_dome.py",
+        "tools/house_lab/small_greenery.py",
         "tools/house_lab/small_ground.py",
+        "tools/house_lab/small_ways.py",
         "data/house_kit/bree_crowns.json",
         "data/house_kit/materials.json",
     ):
@@ -172,35 +186,6 @@ def load_frame_land(world_dir: Path) -> dict:
         "kinds": kinds,
         "cover": cover,
     }
-
-
-def load_world_height_fine(world_dir: Path) -> dict:
-    wj = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
-    box = wj["box"]
-    hf = wj["height_fine"]
-    raw = (world_dir / hf["file"]).read_bytes()
-    raw = (subprocess.run(["zstd", "-d", "-c"], input=raw, capture_output=True, check=True).stdout
-           if hf.get("codec") == "zstd" or raw[:1] == b"Z" else zlib.decompress(raw))
-    arr = np.frombuffer(raw, dtype="<f2").reshape(int(hf["height"]), int(hf["width"])).astype(np.float64)
-    return {
-        "west": float(box["west"]),
-        "north": float(box["north"]),
-        "ppc": float(hf["points_per_cell"]),
-        "h": arr,
-    }
-
-
-def sample_world_height(wh: dict, cell_x: float, cell_y: float) -> float:
-    h, w = wh["h"].shape
-    u = (cell_x - (wh["west"] - 0.5)) * wh["ppc"] - 0.5
-    v = ((wh["north"] + 0.5) - cell_y) * wh["ppc"] - 0.5
-    i0 = max(0, min(w - 2, int(math.floor(u))))
-    j0 = max(0, min(h - 2, int(math.floor(v))))
-    fx = max(0.0, min(1.0, u - i0))
-    fy = max(0.0, min(1.0, v - j0))
-    a = wh["h"][j0, i0] * (1.0 - fx) + wh["h"][j0, i0 + 1] * fx
-    b = wh["h"][j0 + 1, i0] * (1.0 - fx) + wh["h"][j0 + 1, i0 + 1] * fx
-    return float(a * (1.0 - fy) + b * fy)
 
 
 def sample_frame_land(fl: dict, wx: float, wz: float) -> tuple[float, int]:
@@ -520,7 +505,7 @@ def town_height(data: dict, bx: float, bz: float) -> float:
 
 
 def yards(data: dict) -> list[tuple[float, float, float, float]]:
-    found = [HIGH_ROAD]
+    found = []
     for crown in data["crowns"].values():
         bx, _, bz = crown_pose(data, crown)
         spots = [(bx + x * data["scale"], bz + z * data["scale"]) for x, _, z in crown_floor_points(crown)]
@@ -537,16 +522,100 @@ def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
     worn_by = max(YARD - small_ground.rect_reach(rect, bx, bz) for rect in data["yards"]) + 0.12 * small_ground.wander(1.7 * bx, 1.7 * bz)
     share = smoothstep(0.0, YARD_FADE, worn_by)
     col = grass * (1.0 - share) + inside * share
-    if abs(bz) < 1.05 and abs(bx) > data["inner_half"] - 0.4:
-        road = 0.65 * (1.0 - smoothstep(0.55, 1.05, abs(bz)))
-        col = col * (1.0 - road) + GRAVEL_TONE * road
     return np.clip(col, 0.0, 1.0)
 
 
 def add_ground(builder: MeshBuilder, data: dict, steps: int) -> None:
     small_ground.lay(builder, np.linspace(-BED_HALF, BED_HALF, steps + 1), np.linspace(-NORTH_JOIN, BED_HALF, steps + 1),
                      lambda x, z: ground_height(data, x, z), town_keep, lambda x, z: hill_height(data, x, z), lambda x, z: ground_colour(data, x, z))
-    builder.close_ground()
+
+
+def bridge_deck(bx: float, bz: float) -> float:
+    share = (bx - BRIDGE[0]) / (BRIDGE[1] - BRIDGE[0])
+    return BRIDGE_RISE * small_ways.arch(share) if 0.0 < share < 1.0 and abs(bz) < BRIDGE_HALF else 0.0
+
+
+def road_floor(data: dict, bx: float, bz: float, steps: int) -> float:
+    land = hill_height(data, bx, bz)
+    if abs(bx) <= BED_HALF and -NORTH_JOIN <= bz <= BED_HALF:
+        land = max(land, lod_ground_height(data, bx, bz, steps))
+    return land + bridge_deck(bx, bz)
+
+
+def add_roads(builder: MeshBuilder, data: dict, lod: int) -> None:
+    steps = GROUND_GRID_STEPS[lod]
+    builder.laid = len(builder.verts)
+    for line in (WEST_ROAD, EAST_ROAD):
+        small_ways.cart_road(builder, line, lambda x, z: road_floor(data, x, z, steps), lambda x, z: small_ground.painted(data["patch"], x, z),
+                             (0.26, 0.55, 4.0)[lod], lod == 2)
+
+
+def add_dike(builder: MeshBuilder, data: dict) -> None:
+    middle, half, long = DIKE
+    rows = []
+    for z in np.linspace(-long, long, 13):
+        ends = smoothstep(0.0, 0.9, long - abs(float(z)))
+        row = []
+        for u, up, bed in ((-1.0, -0.03, 0.0), (-0.72, 0.09, 0.15), (-0.3, 0.02, 1.0), (0.3, 0.02, 1.0), (0.72, 0.09, 0.15), (1.0, -0.03, 0.0)):
+            x = middle + u * half * (0.35 + 0.65 * ends)
+            grass = small_ground.painted(data["patch"], x, float(z))
+            row.append((np.array([x, hill_height(data, x, float(z)) + (up if ends > 0 else -0.03), float(z)]), grass * (1.0 - bed * ends) + DIKE_BED * bed * ends))
+        rows.append(row)
+    for a, b in pairwise(rows):
+        for k in range(len(a) - 1):
+            builder.add_tri(a[k][0], b[k][0], b[k + 1][0], a[k][1], b[k][1], b[k + 1][1])
+            builder.add_tri(a[k][0], b[k + 1][0], a[k + 1][0], a[k][1], b[k + 1][1], a[k + 1][1])
+
+
+def add_east_gate(builder: MeshBuilder, data: dict, lod: int) -> None:
+    stone, coping, slate = srgb_hex("88837a"), srgb_hex("9d978d"), srgb_hex("4e463e")
+    iron, band = srgb_hex("5a5a58"), srgb_hex("3b3a38")
+    x, low = EAST_GATE, -0.05
+    if lod == 2:
+        builder.add_box(x - 0.4, low, -1.75, x + 0.4, 2.7, -0.85, stone, slate)
+        builder.add_box(x - 0.15, low, GATE_OPEN, x + 0.15, 1.15, GATE_WALL, stone, coping)
+        return
+    for z0, z1 in ((-GATE_WALL - 0.3, -1.6), (-1.0, -GATE_OPEN), (GATE_OPEN, GATE_WALL)):
+        builder.add_box(x - 0.15, low, z0, x + 0.15, 1.05, z1, stone, coping)
+        if lod == 0:
+            for k in range(max(1, round((z1 - z0) / 0.3))):
+                at = z0 + 0.07 + 0.3 * k
+                if at + 0.14 < z1:
+                    builder.add_box(x + 0.03, 1.05, at, x + 0.15, 1.2, at + 0.14, stone, coping)
+    builder.add_box(x - 0.17, 1.22, -GATE_OPEN - 0.12, x + 0.17, 1.42, GATE_OPEN + 0.12, stone, coping)
+    for z in (-GATE_OPEN - 0.06, GATE_OPEN + 0.06):
+        builder.add_box(x - 0.2, low, z - 0.13, x + 0.2, 1.42, z + 0.13, coping, coping)
+    tz = -1.3
+    builder.add_box(x - 0.42, low, tz - 0.42, x + 0.42, 2.25, tz + 0.42, stone, coping)
+    builder.add_box(x - 0.5, 2.25, tz - 0.5, x + 0.5, 2.42, tz + 0.5, coping, coping)
+    tip = np.array([x, 3.15, tz])
+    ring = [np.array([x + dx, 2.42, tz + dz]) for dx, dz in ((-0.5, -0.5), (-0.5, 0.5), (0.5, 0.5), (0.5, -0.5))]
+    for a, b in pairwise([*ring, ring[0]]):
+        builder.add_fan([a, b, tip], slate)
+    if lod == 0:
+        for y in (0.95, 1.65):
+            builder.add_box(x + 0.41, y, tz - 0.06, x + 0.435, y + 0.26, tz + 0.06, band)
+            builder.add_box(x - 0.06, y, tz + 0.41, x + 0.06, y + 0.26, tz + 0.435, band)
+    for turn in (-1, 1):
+        small_ways.open_leaf(builder, (x - 0.1, turn * GATE_OPEN), (x - 0.62, turn * (GATE_OPEN - 0.1)), 0.06, 1.12, 0.05, iron, band, 2 if lod == 0 else 0)
+
+
+def add_outskirts(builder: MeshBuilder, data: dict, lod: int) -> None:
+    steps = GROUND_GRID_STEPS[lod]
+
+    def floor(x: float, z: float) -> float:
+        inside = abs(x) <= BED_HALF and -NORTH_JOIN <= z <= BED_HALF
+        return max(hill_height(data, x, z), lod_ground_height(data, x, z, steps) if inside else 0.0)
+
+    for i, line in enumerate(GREEN_WALL):
+        if lod == 2:
+            line = line if i == 0 else (line[0], (5.05, 5.1), (-5.05, 5.1), line[-1])
+        small_ways.leafy_hedge(builder, line, floor, 0.98, 0.5, HEDGE_LEAF, f"bree-green-wall-{i}", lod)
+    add_east_gate(builder, data, lod)
+    if lod < 2:
+        stone = srgb_hex("88837a")
+        small_ways.arched_bridge(builder, (BRIDGE[0], 0.0), (BRIDGE[1], 0.0), BRIDGE_HALF, (0.0, hill_height(data, BRIDGE[1], 0.0)), BRIDGE_RISE, 0.16, PARAPET,
+                                 srgb_hex("7d766a"), stone, srgb_hex("9d978d"), 14 if lod == 0 else 6, 0, False, 0.13)
 
 
 def hill_place(bx: float, bz: float) -> tuple[float, float]:
@@ -578,6 +647,7 @@ def add_ring_wall(builder: MeshBuilder, data: dict, coarse: bool) -> None:
         return
     scale = data["scale"]
     mat_doc = data["materials"]
+    lanes = [spot for line in (WEST_ROAD, EAST_ROAD) for spot in small_ways.curved(line, 0.1)]
     for run in ring.get("runs", []):
         pts = run.get("points", [])
         if len(pts) < 2:
@@ -596,11 +666,13 @@ def add_ring_wall(builder: MeshBuilder, data: dict, coarse: bool) -> None:
             if seg < 1e-4:
                 continue
             nx, nz = -dz / seg * thick, dx / seg * thick
-            sub = max(1, int(math.ceil(seg / (1.6 if coarse else 0.8))))
+            sub = max(1, int(math.ceil(seg / (0.4 if coarse else 0.2))))
             for k in range(sub):
                 t0, t1 = k / sub, (k + 1) / sub
                 sax, saz = ax + dx * t0, az + dz * t0
                 sbx, sbz = ax + dx * t1, az + dz * t1
+                if any(math.hypot(x - (sax + sbx) / 2, z - (saz + sbz) / 2) < half + math.hypot(sbx - sax, sbz - saz) / 2 for x, z, half in lanes):
+                    continue
                 ya = ground_height(data, sax, saz)
                 yb = ground_height(data, sbx, sbz)
                 y0a = max(0.0, ya - 0.22)
@@ -867,9 +939,13 @@ def add_landmarks(builder: MeshBuilder, data: dict, lod: int) -> None:
 
 
 def build_lod0(data: dict) -> MeshBuilder:
-    for min_area in (0.0005, 0.001, 0.002, 0.004, 0.008, 0.015):
+    for min_area in (0.0005, 0.001, 0.0015, 0.002, 0.0025, 0.003, 0.0035, 0.004, 0.005, 0.006, 0.008, 0.015):
         b = MeshBuilder()
         add_ground(b, data, GROUND_GRID_STEPS[0])
+        add_roads(b, data, 0)
+        add_dike(b, data)
+        b.close_ground()
+        add_outskirts(b, data, 0)
         add_ring_wall(b, data, coarse=False)
         add_houses_lod0(b, data, min_area)
         add_landmarks(b, data, 0)
@@ -881,6 +957,10 @@ def build_lod0(data: dict) -> MeshBuilder:
 def build_lod1(data: dict) -> MeshBuilder:
     b = MeshBuilder()
     add_ground(b, data, GROUND_GRID_STEPS[1])
+    add_roads(b, data, 1)
+    add_dike(b, data)
+    b.close_ground()
+    add_outskirts(b, data, 1)
     add_ring_wall(b, data, coarse=True)
     add_houses_lod1(b, data)
     add_landmarks(b, data, 1)
@@ -890,6 +970,9 @@ def build_lod1(data: dict) -> MeshBuilder:
 def build_lod2(data: dict) -> MeshBuilder:
     b = MeshBuilder()
     add_ground(b, data, GROUND_GRID_STEPS[2])
+    add_roads(b, data, 2)
+    b.close_ground()
+    add_outskirts(b, data, 2)
     add_houses_lod2(b, data)
     return b
 
@@ -900,9 +983,9 @@ def model_extras(data: dict, grow: float, world_hash: str) -> dict:
 
 def world_geometry_proof(data: dict, meshes: list[MeshBuilder]) -> str:
     seam_error = 0.0
-    for mesh in meshes:
-        spots = np.asarray(mesh.verts[:mesh.ground[0]])
-        seam = [(x, y, z) for x, y, z in spots if abs(town_keep(-x, -z)) < 0.02]
+    for mesh, near in zip(meshes, (0.02, 0.02, 0.03), strict=True):
+        spots = np.asarray(mesh.verts[:mesh.laid])
+        seam = [(x, y, z) for x, y, z in spots if abs(town_keep(-x, -z)) < near]
         if not any(z > BED_HALF for _, _, z in seam):
             raise ValueError("a terrain LOD is missing Bree's northern join")
         seam_error = max(seam_error, max(abs(y - hill_height(data, -x, -z)) for x, y, z in seam))

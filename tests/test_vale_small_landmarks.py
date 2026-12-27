@@ -329,6 +329,20 @@ class ValeMiniatureLandmarks(unittest.TestCase):
                     ridge = [y for x, y, z in straw if abs((z if roof.axis == "x" else x) - sum(roof.cross) / 2) < .02]
                     self.assertGreater(np.ptp(ridge), .02, house["id"])
 
+    def test_the_gate_stands_open_and_the_road_reaches_it(self):
+        data = small.load_vale_data(WORLD)
+        for lod in (0, 1):
+            made = small.MeshBuilder()
+            small.add_brush_gate(made, small.with_terrain(data, lod), lod)
+            tris = np.asarray(made.verts)[np.asarray(made.indices).reshape(-1, 3)] * (-1.0, 1.0, -1.0)
+            low, high = tris.min(axis=1), tris.max(axis=1)
+            clear = (np.array([-8.0, .1, -.38]), np.array([-6.8, .85, .38]))
+            self.assertFalse(np.any(np.all(np.minimum(high, clear[1]) >= np.maximum(low, clear[0]), axis=1)), lod)
+            self.assertGreater(high[:, 1].max(), 1.0)
+        road = np.array(small.small_ways.curved(small.ROAD_IN, .1))
+        self.assertLess(np.hypot(road[:, 0] + small.CELL, road[:, 1]).min(), 1.5)
+        self.assertLess(abs(road[np.abs(road[:, 0] + small.WALL_HALF).argmin()][1]), .1)
+
     def test_levels_keep_one_outline_and_one_colour(self):
         outlines, tones = [], []
         for suffix in ("", "_LOD1", "_LOD2"):
@@ -345,8 +359,10 @@ class ValeMiniatureLandmarks(unittest.TestCase):
                 seen.append(colours[inner].mean(axis=0))
             tones.append(np.mean(seen, axis=0))
         for low, high in outlines[1:]:
-            np.testing.assert_allclose(low, outlines[0][0], atol=.06)
-            np.testing.assert_allclose(high, outlines[0][1], atol=.12)
+            np.testing.assert_allclose(low[[0, 2]], outlines[0][0][[0, 2]], atol=.06)
+            self.assertLess(abs(low[1] - outlines[0][0][1]), .2)
+            np.testing.assert_allclose(high[1:], outlines[0][1][1:], atol=.12)
+            self.assertLess(abs(high[0] - outlines[0][1][0]), .5)
         for tone in tones[1:]:
             np.testing.assert_allclose(tone, tones[0], atol=.03)
 

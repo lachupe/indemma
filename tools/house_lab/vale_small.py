@@ -21,7 +21,7 @@ if not __package__:
 
 from bake.shared import grid, map_seed
 from bake.side_pieces import frame_land
-from tools.house_lab import log_houses, log_parts, small_greenery, small_ground
+from tools.house_lab import log_houses, log_parts, small_greenery, small_ground, small_ways
 from tools.house_lab.bree_small import mean_tone
 from tools.house_lab.small_log_house import SmallLogHouse
 from tools.house_lab.small_log_house import mean_tone as mean_of_faces
@@ -39,6 +39,8 @@ SLOPE_FADE_OUT = BED_HALF - 0.05
 SPREAD = (1.35, 1.6)
 OPENING = 0.45
 VALE_CELL = (499, -75)
+ROAD_IN = ((-16.9, 1.1, 1.2), (-15.2, 0.5, 1.25), (-12.0, -0.25, 1.15), (-9.4, 0.12, 0.85), (-7.2, 0.0, 0.4), (-6.2, 0.0, 0.3))
+GATE_POST, GATE_HIGH = 0.085, 1.02
 PLOTS = ROOT / "data/house_kit/plots"
 LANDMARK_PIECES = {"vale_bear_cage", "vale_fountain_basin", "made_statue_bear", "vale_training_ring",
                    "vale_archery_butts", "vale_washing_line", "vale_flower_bed"}
@@ -65,12 +67,12 @@ WATCH_PLATFORM = np.array([0.52, 0.43, 0.32], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
-GROUND_STEPS = (28, 15, 4)
+GROUND_STEPS = (23, 11, 4)
 WALL_HALF = BED_HALF - 0.32
 HEDGE_BEND = .24
 HEDGE_CREST = 4.75
-HEDGE_BUSHES, HEDGE_SIDES, HEDGE_BLOSSOMS = 72, 5, 24
-HEDGE_BUSH_LONG = (0.54, 0.86)
+HEDGE_BUSHES, HEDGE_SIDES, HEDGE_BLOSSOMS = 60, 5, 24
+HEDGE_BUSH_LONG = (0.65, 1.03)
 HEDGE_CORE_ROWS = ((small_greenery.THORN * .6, 0.0, 1.2), (small_greenery.THORN * .8, 3.6, .7), (small_greenery.VINE * .8, 3.6, -.6), (small_greenery.VINE * .6, 0.0, -1.1))
 HEDGE_BUSH = ((0.0, .92, .66), (.45, 1.0, .94), (.84, .76, 1.10))
 PARK_ELMS = ((-4.4, -3.6, 0.27), (4.6, -4.2, 0.24), (1.6, 4.4, 0.29))
@@ -94,7 +96,7 @@ def hash2(x: float, z: float) -> float:
 def input_fingerprint() -> str:
     h = hashlib.sha256()
     h.update(b"vale-small-v4\n")
-    for rel in ("tools/house_lab/small_ground.py", "tools/house_lab/small_log_house.py", "tools/house_lab/small_greenery.py", "tools/house_lab/log_houses.py"):
+    for rel in ("tools/house_lab/small_ground.py", "tools/house_lab/small_ways.py", "tools/house_lab/small_log_house.py", "tools/house_lab/small_greenery.py", "tools/house_lab/log_houses.py"):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes().replace(b"\r\n", b"\n"))
     h.update(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
@@ -359,6 +361,7 @@ def load_vale_data(world_dir: Path) -> dict:
         "open_fence": open_fence,
         "fl": fl,
         "patch": small_ground.painted_patch(world_dir, VALE_CELL),
+        "land": small_ground.land_around(world_dir, "gem.vale-ingrove"),
         "scale": scale,
         "cx": cx,
         "cz": cz,
@@ -501,7 +504,27 @@ def add_ground(builder: MeshBuilder, data: dict) -> None:
     coords = data["terrain_coords"]
     small_ground.lay(builder, coords, coords, lambda x, z: ground_height(data, x, z), lambda x, z: town_keep(data, x, z), lambda x, z: 0.0,
                      lambda x, z: ground_colour(data, x, z))
+    small_ways.cart_road(builder, ROAD_IN, lambda x, z: max(data["land"](x, z), ground_height(data, x, z) if abs(x) < BED_HALF else -1.0),
+                         lambda x, z: small_ground.painted(data["patch"], x, z), (0.9, 3.4, 10.0)[data["terrain_lod"]], data["terrain_lod"] == 2)
     builder.close_ground()
+
+
+def add_brush_gate(builder: MeshBuilder, data: dict, lod: int) -> None:
+    x, half = -WALL_HALF, OPENING
+    floor = ground_height(data, x, 0.0) - 0.03
+    post, brush, frame = ELM * 0.9, small_greenery.VINE, ELM * 1.12
+    for turn in (-1, 1):
+        z = turn * (half + GATE_POST / 2)
+        builder.add_box(x - GATE_POST, floor, z - GATE_POST, x + GATE_POST, floor + GATE_HIGH, z + GATE_POST, post, post)
+        hinge, tip = np.array([x - GATE_POST, turn * half]), np.array([x - GATE_POST - 0.36, turn * (half + 0.18)])
+        small_ways.open_leaf(builder, hinge, tip, floor + 0.05, floor + 0.80, 0.055, brush, frame, 3 if lod == 0 else 0)
+        if lod == 0:
+            small_ways.open_leaf(builder, tip - (tip - hinge) * 0.12, tip, floor + 0.04, floor + 0.84, 0.08, frame, frame, 0)
+    builder.add_box(x - GATE_POST, floor + GATE_HIGH - 0.02, -half - 0.24, x + GATE_POST, floor + GATE_HIGH + 0.10, half + 0.24, post, frame)
+    rng = random.Random("ingrove-gate")
+    for k in range(4 if lod == 0 else 1):
+        z = -half + (k + 0.5) * 2 * half / (4 if lod == 0 else 1)
+        small_greenery.blob(builder, (x, floor + GATE_HIGH + 0.15, z), (0.17, 0.12, 0.2 if lod == 0 else 0.6), brush, rng, 6 if lod == 0 else 4, 3, 0.15)
 
 
 def flat_cross(a: np.ndarray, b: np.ndarray) -> float:
@@ -1003,6 +1026,8 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
     add_ground(part("ground"), data)
     add_streets(part("street"), data, lod)
     add_living_wall(part("wall"), data, lod)
+    if lod < 2:
+        add_brush_gate(part("gate"), data, lod)
     for house in data["houses"]:
         add_house(part("house:" + house["id"]), data, house, lod)
     add_watchtower(part("tree:watch"), data, lod)
