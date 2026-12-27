@@ -80,6 +80,45 @@ func board(group: GroupState, profile: Dictionary) -> Hud:
 	await settle()
 	return hud
 
+func drag_towards_room_info(hud: Hud) -> void:
+	var cards: GroupFrames = hud.group
+	var edge: float = hud.room_panel_rect().end.x
+	var grab: Vector2 = middle(cards, 10)
+	var target := Vector2(20.0, grab.y + 300.0)
+	await lift(grab, target)
+	check(edge > 0.0 and absf(cards.global_position.x - edge) <= 1.0,
+		"dragged towards Room Info, the block stops at its edge: %s, edge %s" % [cards.global_position, edge])
+	await button(target, false)
+	check(absf(cards.global_position.x - edge) <= 1.0, "and stands there when let go: %s" % cards.global_position)
+	var place: Vector2 = cards.global_position
+	hud.resize_room(Vector2(edge + 80.0, 0.0), Vector2(1.0, 0.0))
+	await settle()
+	var wider: float = hud.room_panel_rect().end.x
+	check(wider > edge + 40.0 and absf(cards.global_position.x - wider) <= 1.0 and absf(cards.global_position.y - place.y) <= 1.0,
+		"a wider Room Info moves the block to its new edge, at the same height: %s, edge %s" % [cards.global_position, wider])
+	hud.resize_room(Vector2(edge, 0.0), Vector2(1.0, 0.0))
+	await settle()
+	check(stands(cards, place), "and a narrow one again gives it its place back: %s, was %s" % [cards.global_position, place])
+
+func kept_under_hidden_room_info(hud: Hud, file: Dictionary) -> void:
+	var cards: GroupFrames = hud.group
+	var under := Vector2(100.0, 500.0)
+	var kept: Dictionary = file.duplicate(true)
+	kept["windows"] = {WindowFrame.key_of(cards): [under.x, under.y, cards.size.x, cards.size.y]}
+	kept["transcript_full"] = true
+	hud.restore_settings(kept)
+	for time: int in range(2):
+		hud.set_view_mode("transcript")
+		hud.layout(SCREEN)
+		await settle()
+		check(not hud.room_panel_rect().has_area() and stands(cards, under), "with Room Info hidden the block stands where it was left: %s" % cards.global_position)
+		hud.set_view_mode("log")
+		hud.layout(SCREEN)
+		await settle()
+		var edge: float = hud.room_panel_rect().end.x
+		check(edge > under.x and stands(cards, Vector2(edge, under.y)) and inside(cards, SCREEN),
+			"Room Info shown again only moves it aside, whole and at the same height: %s, edge %s" % [cards.global_position, edge])
+
 func run() -> void:
 	root.size = Vector2i(SCREEN)
 	var group := GroupState.new()
@@ -116,7 +155,7 @@ func run() -> void:
 	await drag(grab, grab + Vector2(2.0, 1.0))
 	check(targets.selected == 22 and stands(cards, home), "a hand that shakes a little still clicks")
 
-	var by := Vector2(-90.0, 420.0)
+	var by := Vector2(60.0, 420.0)
 	grab = middle(cards, 10)
 	await lift(grab, grab + by)
 	check(stands(cards, home + by), "the block follows the pointer while it is dragged: %s" % cards.global_position)
@@ -207,6 +246,9 @@ func run() -> void:
 	cards.open_menu(11, Vector2(20, 20))
 	check(reset_entry(cards) < 0, "with nothing moved the menu has no such entry")
 	cards.menu.hide()
+
+	await drag_towards_room_info(hud)
+	await kept_under_hidden_room_info(hud, file)
 
 	hud.queue_free()
 	await settle()
