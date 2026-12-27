@@ -185,6 +185,20 @@ func check_clean(body: Node3D, what: String) -> void:
 	check(foreign_connections(body) == 0, "%s: no connection of the wearer's is left (%d)" % [what, foreign_connections(body)])
 
 func run() -> void:
+	var figure := EntityView.new()
+	root.add_child(figure)
+	figure.stylised = true
+	figure.marks.mark(Color.WHITE)
+	var previous := figure.get_child(-1) as MeshInstance3D
+	figure.rebody({}, "Fallback")
+	figure.marks.set_ring_shown(false)
+	check(previous != null and previous.get_parent() == null and previous.visible, "fallback leaves the old ring untouched")
+	figure.stylised = true
+	figure.marks.mark(Color.WHITE)
+	var current_ring := figure.get_child(-1) as MeshInstance3D
+	figure.marks.set_ring_shown(false)
+	check(current_ring != null and not current_ring.visible and previous.visible, "only the replacement ring responds")
+	figure.free()
 	for path: String in [ORC, HUNTER, WOMAN, WOLF]:
 		if not ResourceLoader.exists(path):
 			skip("the character packs are not installed (%s)" % path)

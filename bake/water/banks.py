@@ -22,6 +22,7 @@ from bake.shared.common import f16_up
 from bake.shared.grid import FINE
 
 MARGIN = 12
+SPREAD = 24
 
 
 def _disc(radius):
@@ -29,6 +30,18 @@ def _disc(radius):
     out = [(dy, dx, math.hypot(dy, dx) * V.POINT_UNITS) for dy in range(-radius, radius + 1) for dx in range(-radius, radius + 1)
            if 0 < dy * dy + dx * dx <= radius * radius]
     return sorted(out, key=lambda t: t[2])
+
+
+def column_runs(wet, radius):
+    """[(a, b)] the runs of columns within `radius` columns of a true column of `wet` (bool per column)."""
+    cols = len(wet)
+    reach = np.zeros(cols + 1, np.int32)
+    for c in np.flatnonzero(wet):
+        reach[max(c - radius, 0)] += 1
+        reach[min(c + radius + 1, cols)] -= 1
+    inside = np.cumsum(reach[:cols]) > 0
+    edges = np.flatnonzero(np.diff(np.concatenate(([0], inside.astype(np.int8), [0]))))
+    return [(int(a), int(b)) for a, b in zip(edges[0::2], edges[1::2])]
 
 
 def lowest_beside(sheet, radius):
@@ -40,17 +53,7 @@ def lowest_beside(sheet, radius):
     water = np.where(np.isnan(sheet), np.inf, sheet).astype(np.float32)
     low = np.full(water.shape, np.inf, np.float32)
     near = np.full(water.shape, np.inf, np.float32)
-    cols = water.shape[1]
-    wet = np.isfinite(water).any(axis=0)
-    if not wet.any():
-        return low, near
-    reach = np.zeros(cols + 1, np.int32)
-    for c in np.flatnonzero(wet):
-        reach[max(c - radius, 0)] += 1
-        reach[min(c + radius + 1, cols)] -= 1
-    inside = np.cumsum(reach[:cols]) > 0
-    edges = np.flatnonzero(np.diff(np.concatenate(([0], inside.astype(np.int8), [0]))))
-    for a, b in zip(edges[0::2], edges[1::2]):
+    for a, b in column_runs(np.isfinite(water).any(axis=0), radius):
         low[:, a:b], near[:, a:b] = _lowest_run(water[:, a:b], radius)
     return low, near
 
@@ -147,19 +150,28 @@ def open_side_mask(shape, box, plates, sides):
 
 
 def near_water(wet, reach=None):
-    """Bool: the points within `reach` units (default BANK_REACH) of water, a square window of the reach's points about each wet point."""
-    near = np.asarray(wet, bool).copy()
-    for _ in range(int(np.floor((V.BANK_REACH if reach is None else reach) / V.POINT_UNITS + 1e-6))):
-        grown = near.copy()
-        grown[1:] |= near[:-1]
-        grown[:-1] |= near[1:]
-        grown[:, 1:] |= near[:, :-1]
-        grown[:, :-1] |= near[:, 1:]
-        near = grown
-    return near
+    """Bool: the points within `reach` units (default BANK_REACH) of water, a square window of the reach's points about each wet point.
+    Worked per run of rows and columns within the reach of water (column_runs())."""
+    wet = np.asarray(wet, bool)
+    radius = int(math.floor((V.BANK_REACH if reach is None else reach) / V.POINT_UNITS + 1e-6))
+    if radius <= 0 or not wet.any():
+        return wet.copy()
+    out = np.zeros(wet.shape, bool)
+    for r0, r1 in column_runs(wet.any(axis=1), radius):
+        for c0, c1 in column_runs(wet[r0:r1].any(axis=0), radius):
+            near = wet[r0:r1, c0:c1].copy()
+            for _ in range(radius):
+                grown = near.copy()
+                grown[1:] |= near[:-1]
+                grown[:-1] |= near[1:]
+                grown[:, 1:] |= near[:, :-1]
+                grown[:, :-1] |= near[:, 1:]
+                near = grown
+            out[r0:r1, c0:c1] = near
+    return out
 
 
-def core_hold(shape, cores, wet):
+def core_hold(shape, cores, wet, near=None):
     """Bool: the points of the rooms' flat `cores` ([i0, i1, j0, j1]) the bank pass leaves: a core off the water's reach is held whole; within it
     only the core's inner points (the core without its outer ring of points: where the room's floor is read) stay, so the core's rim beside water
     yields to the bank rule as a plate's stand does (q2 of 2026-11-03: 707's cabin core stood 1.6 under its pond, 112 R1 points)."""
@@ -168,7 +180,7 @@ def core_hold(shape, cores, wet):
     for i0, i1, j0, j1 in cores:
         whole[max(j0, 0):j1, max(i0, 0):i1] = True
         inner[max(j0 + 1, 0):max(j1 - 1, 0), max(i0 + 1, 0):max(i1 - 1, 0)] = True
-    return (whole & ~near_water(wet)) | inner
+    return (whole & ~(near_water(wet) if near is None else near)) | inner
 
 
 def stand_hold(shape, box, plates, cores, wet, per_cell):
@@ -178,8 +190,9 @@ def stand_hold(shape, box, plates, cores, wet, per_cell):
     middles (they read their floors, R9) stay held wherever they are; the flat `cores` likewise, but for their outer ring of points within the
     reach (core_hold())."""
     from bake.land import pits
+    near = near_water(wet)
     middles = {k: {"c": p["c"], "rim": [2.0]} for k, p in plates.items()}
-    return (pits.held_mask(shape, box, plates, (), None, per_cell) & ~near_water(wet)) | pits.held_mask(shape, box, middles, (), None, per_cell) | core_hold(shape, cores, wet)
+    return (pits.held_mask(shape, box, plates, (), None, per_cell) & ~near) | pits.held_mask(shape, box, middles, (), None, per_cell) | core_hold(shape, cores, wet, near)
 
 
 def settle(land, final, sheet, held, passes=3, gentle=(), away=None, pieces=None):
@@ -251,42 +264,59 @@ def _pass(land, final, sheet, held, base, soft, away=None, pieces=None, k=0):
 
 def _band(land, final, sheet, held, base, soft, away, r0, r1, w0, w1):
     """One band of _pass() on its window: (points held, points on a ledge, the raised points as flat indices into land[r0:r1], their new
-    values in land's dtype, [((cell row, cell column), points, most)] in the order the points come). Reads land only, never writes."""
-    lab = final[w0:w1]
-    wet = lab > 0
-    want, low, _near = wanted(sheet[w0:w1])
-    ring = V._window_min(np.where(np.isnan(sheet[w0:w1]), np.inf, sheet[w0:w1]).astype(np.float32), 1)
-    level = np.where(np.isfinite(ring), np.fmax(low, ring), low)
-    h = land[w0:w1].astype(np.float32)
-    h0 = base[w0:w1].astype(np.float32)
-    short = np.isfinite(want) & ~wet & (h < want - V.short_of(np.where(np.isfinite(want), want, 0.0), h))
-    own = np.zeros(short.shape, bool)
-    own[r0 - w0:r1 - w0] = True
-    bad = short & own
-    kept = int((bad & held[w0:w1]).sum())
-    ledge = int((bad & ~held[w0:w1] & V.over_drop(level, h0)).sum())
-    nothing = (kept, ledge, np.zeros(0, np.int64), np.zeros(0, land.dtype), [])
-    source = short & ~held[w0:w1] & ~V.over_drop(level, h0)
-    if not source.any():
-        return nothing
-    slope = np.where(outside_bend(wet), V.BEND_SLOPE, V.BANK_SLOPE).astype(np.float32)
-    if soft[lab].any():
-        low_soft = lowest_beside(np.where(soft[lab], sheet[w0:w1], np.nan), int(math.floor(V.BANK_REACH / V.POINT_UNITS + 1e-6)))[0]
-        gentle_here = np.isfinite(low_soft) & (low_soft <= low + 1e-3) & (True if away is None else away[w0:w1])
-        slope = np.where(gentle_here, np.float32(valleys.SLOPE), slope).astype(np.float32)
-    target = np.where(source, want, -np.inf).astype(np.float32)
-    surface, _done = cone(target, np.where(source, slope, 0.0).astype(np.float32), h, ~wet & ~held[w0:w1], h0)
-    new = np.where(surface > h, f16_up(np.where(np.isfinite(surface), surface, 0.0)), h)
-    change = (new > h) & own
-    if not change.any():
-        return nothing
-    mine = change[r0 - w0:r1 - w0]
-    flat = np.flatnonzero(mine)
-    values = new[change].astype(land.dtype)
+    values in land's dtype, [((cell row, cell column), points, most)] in the order the points come). Reads land only, never writes.
+    Worked per run of columns within SPREAD of water; a raise that reaches a run's edge has the band worked again with twice the spread."""
+    cols = land.shape[1]
+    wet = (final[w0:w1] > 0).any(axis=0)
+    spread = SPREAD
+    while True:
+        runs = [_run(land, final, sheet, held, base, soft, away, (r0, r1, w0, w1), a, b) for a, b in column_runs(wet, spread)]
+        if spread >= cols or not any(run[-1] for run in runs):
+            break
+        spread *= 2
+    kept, ledge = sum(run[0] for run in runs), sum(run[1] for run in runs)
+    flat, values, lift = (np.concatenate([run[k] for run in runs]) for k in (2, 3, 4))
+    order = np.argsort(flat)
+    flat, values, lift = flat[order], values[order], lift[order]
     cells = {}
-    js, is_ = np.nonzero(change)
-    for j, i, d in zip(js + w0, is_, (new - h)[js, is_]):
+    for j, i, d in zip(flat // cols + r0, flat % cols, lift):
         c = cells.setdefault((int(j) // FINE, int(i) // FINE), [0, 0.0])
         c[0] += 1
         c[1] = max(c[1], float(d))
     return kept, ledge, flat, values, [(key, n, d) for key, (n, d) in cells.items()]
+
+
+def _run(land, final, sheet, held, base, soft, away, rows, a, b):
+    """The columns `a` to `b` of _band(): (points held, points on a ledge, the raised points as flat indices into land[r0:r1], their new values,
+    how far each was raised, whether the raise reached an edge column with land beyond it)."""
+    r0, r1, w0, w1 = rows
+    cols = land.shape[1]
+    here = np.s_[w0:w1, a:b]
+    lab, level_of, fixed = final[here], sheet[here], held[here]
+    wet = lab > 0
+    want, low, _near = wanted(level_of)
+    ring = V._window_min(np.where(np.isnan(level_of), np.inf, level_of).astype(np.float32), 1)
+    level = np.where(np.isfinite(ring), np.fmax(low, ring), low)
+    h = land[here].astype(np.float32)
+    h0 = base[here].astype(np.float32)
+    short = np.isfinite(want) & ~wet & (h < want - V.short_of(np.where(np.isfinite(want), want, 0.0), h))
+    own = np.zeros(short.shape, bool)
+    own[r0 - w0:r1 - w0] = True
+    bad = short & own
+    kept = int((bad & fixed).sum())
+    ledge = int((bad & ~fixed & V.over_drop(level, h0)).sum())
+    source = short & ~fixed & ~V.over_drop(level, h0)
+    if not source.any():
+        return kept, ledge, np.zeros(0, np.int64), np.zeros(0, land.dtype), np.zeros(0, np.float32), False
+    slope = np.where(outside_bend(wet), V.BEND_SLOPE, V.BANK_SLOPE).astype(np.float32)
+    if soft[lab].any():
+        low_soft = lowest_beside(np.where(soft[lab], level_of, np.nan), int(math.floor(V.BANK_REACH / V.POINT_UNITS + 1e-6)))[0]
+        gentle_here = np.isfinite(low_soft) & (low_soft <= low + 1e-3) & (True if away is None else away[here])
+        slope = np.where(gentle_here, np.float32(valleys.SLOPE), slope).astype(np.float32)
+    target = np.where(source, want, -np.inf).astype(np.float32)
+    surface, _done = cone(target, np.where(source, slope, 0.0).astype(np.float32), h, ~wet & ~fixed, h0)
+    new = np.where(surface > h, f16_up(np.where(np.isfinite(surface), surface, 0.0)), h)
+    change = (new > h) & own
+    js, is_ = np.nonzero(change)
+    reached = (a > 0 and np.isfinite(surface[:, 0]).any()) or (b < cols and np.isfinite(surface[:, -1]).any())
+    return kept, ledge, (js + w0 - r0) * cols + is_ + a, new[change].astype(land.dtype), (new - h)[change], bool(reached)

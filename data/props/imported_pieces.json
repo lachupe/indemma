@@ -2958,6 +2958,16 @@
 			"item": 27,
 			"what": "an orcish torture rack: a low plank bed with rollers and straps, a crank wheel at one end (the file front); the long side runs in depth"
 		},
+		"orc_palisade_run": {
+			"path": "res://assets/props/meshy-orcish/Palisade_Run_Orc.glb",
+			"width": 4.0061,
+			"depth": 0.4399,
+			"height": 2.4,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 28,
+			"what": "a 4 m run of an orc camp's palisade: the village palisade's logs (urgent_palisade_run_village) with darker, dirtier wood, scorched tips and mud at the foot"
+		},
 		"outpost_banner_skull": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb",
 			"width": 0.1665,
@@ -13151,7 +13161,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "dunlending: a crude map: hills drawn as humps, rivers as wavy lines, woods as dots, a hut and a horse here and there,",
-			"picture": "men/murals/dunland-centre-crude-map"
+			"picture": "men/murals/dunland-centre-crude-map",
+			"on_rock": "res://assets/murals/dunland-centre-crude-map_rock.png"
 		},
 		"mural_dunland-centre-hill-fort": {
 			"path": "res://assets/murals/dunland-centre-hill-fort.tscn",
@@ -13996,7 +14007,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "orcish: fingers and rags in red ochre, soot black, dried-blood brown and chalk white, savage and primitive, of a",
-			"picture": "orcish/murals/orc-centre-burning-village"
+			"picture": "orcish/murals/orc-centre-burning-village",
+			"on_rock": "res://assets/murals/orc-centre-burning-village_rock.png"
 		},
 		"mural_orc-centre-great-warg": {
 			"path": "res://assets/murals/orc-centre-great-warg.tscn",

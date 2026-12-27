@@ -5,7 +5,6 @@ const OWN_COLOURS: String = ":own-colours"
 const FEATURE_COLOURS: String = ":features-v1"
 const CLOSERS: String = ":closers-v1"
 const STAMP_LENGTH: int = 24
-const LAND_SAMPLES: int = 5
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 const THICKET_FLOOR_STEP: float = 0.75
 const WOOD_FLOOR_STEP: float = 1.1
@@ -59,6 +58,9 @@ var relief := PackedFloat32Array()
 var edge := PackedFloat32Array()
 var relief_scale: float = 1.0
 var land: bool = false
+var land_frozen: GroundHeight = null
+var land_placed: Transform3D = Transform3D.IDENTITY
+var read_box: Array[float] = [-1.0]
 var ground: Callable = Callable()
 var heights: Callable = Callable()
 var light: bool = false
@@ -123,14 +125,25 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	site.one_tree = BakedRooms.flag(catalogue, room, "one_tree")
 	site.dial = DistanceDial.numbers(catalogue)
 	site.on_dial = dialled(catalogue, room, site.dial, site.miniature, site.terrain)
-	var samples := PackedFloat32Array()
 	site.land = layout.ground.surfaced(room) and layout.ground.has_land()
 	var sample_faces: bool = not site.miniature and layout.ground.has_land() and (site.land or layout.frame_of(room) == MapLayout.WORLD)
 	var placed: Transform3D = RectIndex.room_transform(layout, room) if site.land or sample_faces else Transform3D.IDENTITY
 	if site.land:
 		var frozen: GroundHeight = layout.ground.frozen()
-		site.ground = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
-		site.heights = LandPoints.land_heights(frozen, Vector3i.ZERO, placed)
+		var read_ground: Callable = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
+		var read_heights: Callable = LandPoints.land_heights(frozen, Vector3i.ZERO, placed)
+		var box: Array[float] = site.read_box
+		site.ground = func(local: Vector3) -> float:
+			box[0] = maxf(box[0], maxf(absf(local.x), absf(local.z)))
+			return float(read_ground.call(local))
+		site.heights = func(points: PackedVector3Array) -> PackedFloat64Array:
+			var most: float = box[0]
+			for point: Vector3 in points:
+				most = maxf(most, maxf(absf(point.x), absf(point.z)))
+			box[0] = most
+			return read_heights.call(points)
+		site.land_frozen = frozen
+		site.land_placed = placed
 	else:
 		var relief_now: PackedFloat32Array = site.relief
 		var edge_now: PackedFloat32Array = site.edge
@@ -140,10 +153,6 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	if sample_faces:
 		var face_ground: Callable = site.ground if site.land else LandPoints.land_through(layout.ground.frozen(), Vector3i.ZERO, placed)
 		site.face_rises = FeatureDressing.face_rises(face_ground)
-		if not site.land:
-			samples.append_array(sampled(face_ground))
-	if site.land:
-		samples.append_array(sampled(site.ground))
 	site.features = FeatureDressing.entries_for(catalogue, overlay, room, site.terrain, site.relief.is_empty())
 	site.input = {"id": room, "name": site.name, "terrain": site.terrain, "patch": site.patch, "region": site.region,
 		"stand": site.stand, "under": site.under, "bare_growth": site.bare, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
@@ -152,7 +161,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
 		"bare": site.bare_rock, "top": site.rock_top, "gnarled": site.gnarled, "one": site.one_tree, "miniature": site.miniature,
 		"features": site.features, "faces": site.face_rises, "dial": site.dial, "on_dial": site.on_dial, "relief": site.relief,
-		"edge": site.edge, "scale": site.relief_scale, "land": site.land, "samples": samples,
+		"edge": site.edge, "scale": site.relief_scale, "land": site.land,
 		"falloff": side_facts(site.side_edge), "light": kit_light}
 	if site.land or sample_faces:
 		site.input["placed"] = placed
@@ -213,24 +222,113 @@ static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, 
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
 		and floor_terrain != "INDOORS"
 
-static func sampled(at: Callable) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	for x: int in range(LAND_SAMPLES):
-		for z: int in range(LAND_SAMPLES):
-			var step: float = Grid.SIZE / float(LAND_SAMPLES - 1)
-			out.append(snappedf(float(at.call(Vector3(-Grid.SIZE * 0.5 + x * step, 0.0, -Grid.SIZE * 0.5 + z * step))), 0.001))
-	return out
+static func cell_bounds(placed: Transform3D, half_extent: float) -> PackedFloat32Array:
+	var world := PackedVector3Array([
+		placed * Vector3(-half_extent, 0.0, -half_extent),
+		placed * Vector3(half_extent, 0.0, -half_extent),
+		placed * Vector3(-half_extent, 0.0, half_extent),
+		placed * Vector3(half_extent, 0.0, half_extent),
+	])
+	var min_e: float = INF
+	var max_e: float = -INF
+	var min_n: float = INF
+	var max_n: float = -INF
+	for at: Vector3 in world:
+		var e: float = at.x / Grid.SIZE
+		var n: float = -at.z / Grid.SIZE
+		min_e = minf(min_e, e)
+		max_e = maxf(max_e, e)
+		min_n = minf(min_n, n)
+		max_n = maxf(max_n, n)
+	return PackedFloat32Array([min_e, max_e, min_n, max_n])
+
+static func land_window(frozen: GroundHeight, placed: Transform3D, half_extent: float) -> Rect2i:
+	var gl: GroundLand = frozen.land
+	if gl.source != GroundHeight.Source.FINE or half_extent < 0.0:
+		return Rect2i()
+	var bounds: PackedFloat32Array = cell_bounds(placed, half_extent)
+	var half: float = 0.5
+	var west_line: float = gl.west - half
+	var east_line: float = gl.west + gl.wide - half
+	var north_line: float = gl.north + half
+	var south_line: float = gl.north - gl.deep + 1 - half
+	var lo_e: float = maxf(bounds[0], west_line)
+	var hi_e: float = minf(bounds[1], east_line)
+	var lo_n: float = maxf(bounds[2], south_line)
+	var hi_n: float = minf(bounds[3], north_line)
+	if lo_e > hi_e or lo_n > hi_n:
+		return Rect2i()
+	var per: float = float(gl.per)
+	var p0 := Vector2((lo_e - west_line) * per - 0.5, (north_line - hi_n) * per - 0.5)
+	var p1 := Vector2((hi_e - west_line) * per - 0.5, (north_line - lo_n) * per - 0.5)
+	var last := Vector2i(gl.wide * gl.per - 1, gl.deep * gl.per - 1)
+	var from: Vector2i = Vector2i(p0.floor()).clamp(Vector2i.ZERO, last)
+	var to: Vector2i = (Vector2i(p1.floor()) + Vector2i.ONE).clamp(Vector2i.ZERO, last)
+	return Rect2i(from, to - from + Vector2i.ONE)
+
+static func land_digest(frozen: GroundHeight, placed: Transform3D, half_extent: float) -> PackedByteArray:
+	var gl: GroundLand = frozen.land
+	if gl.source == GroundHeight.Source.NONE or half_extent < 0.0:
+		return PackedByteArray()
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	if gl.source == GroundHeight.Source.FINE:
+		var window: Rect2i = land_window(frozen, placed, half_extent)
+		context.update(var_to_bytes([GroundHeight.Source.FINE, window.position, window.size, gl.west, gl.north, gl.wide, gl.deep, gl.per]))
+		if window.has_area():
+			var piece: Image = gl.image.get_region(window)
+			piece.convert(Image.FORMAT_RF)
+			context.update(piece.get_data())
+			if gl.cuts != null:
+				var cut_rect: Rect2i = window.intersection(Rect2i(Vector2i.ZERO, gl.cuts.get_size()))
+				context.update(var_to_bytes([gl.cuts.get_size(), cut_rect.position, cut_rect.size]))
+				if cut_rect.has_area():
+					var cut_piece: Image = gl.cuts.get_region(cut_rect)
+					cut_piece.convert(Image.FORMAT_R8)
+					context.update(cut_piece.get_data())
+		return context.finish()
+	var bounds: PackedFloat32Array = cell_bounds(placed, half_extent)
+	var i0: int = floori(bounds[0])
+	var i1: int = floori(bounds[1]) + 1
+	var j0: int = floori(bounds[2])
+	var j1: int = floori(bounds[3]) + 1
+	var vals := PackedFloat32Array()
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			vals.append(float(gl.sampler.call(i, j)))
+	context.update(var_to_bytes([GroundHeight.Source.SAMPLER, i0, j0, i1, j1]))
+	context.update(vals.to_byte_array())
+	return context.finish()
+
+static func stored_reach(stored_stamp: String) -> Variant:
+	var sep: int = stored_stamp.find(":")
+	if sep <= 0:
+		return null
+	var prefix: String = stored_stamp.substr(0, sep)
+	if prefix == "none":
+		return -1
+	if not prefix.is_valid_int():
+		return null
+	var val: int = int(prefix)
+	return val if val >= 0 else null
 
 static func side_facts(room_edge: SideFalloff.Room) -> Array:
 	if room_edge == null:
 		return []
 	return [room_edge.middle, room_edge.west, room_edge.north, room_edge.band, room_edge.facing]
 
-func stamp() -> String:
+func stamp_at(reach_mm: int) -> String:
+	var reach_text: String = "none" if reach_mm < 0 else str(reach_mm)
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(var_to_bytes(input))
-	return context.finish().hex_encode().substr(0, STAMP_LENGTH)
+	if land and land_frozen != null and reach_mm >= 0:
+		context.update(land_digest(land_frozen, land_placed, float(reach_mm) / 1000.0))
+	var digest: String = context.finish().hex_encode().substr(0, STAMP_LENGTH)
+	return reach_text + ":" + digest if land and land_frozen != null else digest
+
+func stamp() -> String:
+	return stamp_at(-1 if read_box[0] < 0.0 else ceili(read_box[0] * 1000.0))
 
 func relight(kit_light: bool) -> void:
 	light = kit_light
@@ -240,6 +338,7 @@ func kit_word() -> String:
 	return "light" if light else "full"
 
 func place() -> Dictionary:
+	read_box[0] = -1.0
 	side = SideDressing.Wood.new()
 	side.edge = side_edge
 	side.light = light

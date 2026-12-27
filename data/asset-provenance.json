@@ -33950,21 +33950,21 @@
 			]
 		},
 		{
-		 "id": "house-parts-hobbit",
-		 "name": "House kit parts of the hobbit family: walls, thatch and turf roofs, round windows and doors, chimneys, steps, the front of a hole",
-		 "author": "modelled by the project with tools/house_lab/hobbit_parts.py",
-		 "url": "",
-		 "license": "Indemma: the user's own work",
-		 "attribution_required": false,
-		 "redistribution_allowed": true,
-		 "imported": "assets/house_parts/hobbit",
-		 "imported_formats": [
-		  "glb"
-		 ],
-		 "added": "2026-12-24",
-		 "notes": [
-		  "Geometry, coordinates and vertex shade only, no picture. Remake: python3 tools/house_lab/hobbit_parts.py"
-		 ]
+			"id": "house-parts-hobbit",
+			"name": "House kit parts of the hobbit family: walls, thatch and turf roofs, round windows and doors, chimneys, steps, the front of a hole",
+			"author": "modelled by the project with tools/house_lab/hobbit_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/hobbit",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: python3 tools/house_lab/hobbit_parts.py"
+			]
 		},
 		{
 			"id": "house-parts-vale-village",
@@ -36688,6 +36688,7 @@
 				"Stage 2 (the commonest orc props, docs/meshy_moria.md F1, F8, F10, F11, F14, F15, F17, F20, F22, F28): ten pictures at 3 and ten image-to-3D on meshy-t2 at 15, 180 credits; every picture and every model kept. Pictures orc/props/<name> in the library.",
 				"2026-10-09: the orc table (F5), a picture at 3 and image-to-3D at 15.",
 				"2026-10-09: bunks (F9) and a stool (F7), two pictures at 3 and two image-to-3D at 15.",
+				"2026-12-27: item 28 is no new generation: the village palisade run (meshy-urgent-batch-2026-11-06) with its own picture recoloured (recolour.py beside the source; no credits).",
 				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/orcish-generated.json."
 			],
 			"imported": "assets/props/meshy-orcish",
@@ -36851,6 +36852,16 @@
 					"path": "assets/props/meshy-orcish/Junk_Heap_Loot_Image_0.jpg",
 					"bytes": 136230,
 					"sha256": "e2c04c9239d6b5a9656cf8f3a57a947c3c119bfb0a6755698cd44f30846a8978"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Palisade_Run_Orc.glb",
+					"bytes": 366824,
+					"sha256": "133557c0b2510ad342caf928a3005b89859f5d8996f0668a2ebcd3a6d38fe865"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Palisade_Run_Orc_Image_0.jpg",
+					"bytes": 211800,
+					"sha256": "479d2b66f9542df50c990b3dc920ee1f629287644b21e33e5f13c09652114102"
 				},
 				{
 					"path": "assets/props/meshy-orcish/Pallet_Furs.glb",
@@ -37237,8 +37248,8 @@
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Broad_Oak.res",
-					"bytes": 1625815,
-					"sha256": "76010bfe706f3d07b13a8f09ffb7b7d86a80c67b66fd8702b63170c949e3251e"
+					"bytes": 1662051,
+					"sha256": "018783572aefc55f3a011250f93012802e7eb181288f364ae0f65e86c0bf1c3c"
 				},
 				{
 					"path": "assets/props/leaf-crowns/Tree_Elm.res",

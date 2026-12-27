@@ -1771,6 +1771,8 @@ meshy-orcish/Hide_Partition.glb
 meshy-orcish/Hide_Partition_Image_0.jpg
 meshy-orcish/Junk_Heap_Loot.glb
 meshy-orcish/Junk_Heap_Loot_Image_0.jpg
+meshy-orcish/Palisade_Run_Orc.glb
+meshy-orcish/Palisade_Run_Orc_Image_0.jpg
 meshy-orcish/Pallet_Furs.glb
 meshy-orcish/Pallet_Furs_Image_0.jpg
 meshy-orcish/Shop_Counter.glb

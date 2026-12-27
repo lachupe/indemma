@@ -10,6 +10,7 @@ const FLOOR_STEPS: float = 64.0
 const PIECE: int = 10
 const WALL_REACH: float = 14.0
 const WALL_STEP: float = 0.2
+const WALL_TRIES: int = 4
 const LOOK_LEAST: float = 1.0
 const LOOK_MOST: float = 4.0
 const FACE_WIDE: Array[float] = [-0.35, 0.0, 0.35]
@@ -67,6 +68,18 @@ func against_wall(start: Vector3, way: Vector3, keep: float, reach: float = WALL
 			break
 		run += WALL_STEP
 	return best
+
+func along_wall(from: Vector3, turn: float, run: float, keep: float) -> Vector3:
+	var here: Vector3 = into(from.x, from.z)
+	if here == Vector3.ZERO:
+		return Vector3.INF
+	var at: Vector3 = from + Vector3(here.z, 0.0, -here.x) * (turn * run)
+	for step: int in range(WALL_TRIES):
+		var out: Vector3 = into(at.x, at.z)
+		if out == Vector3.ZERO:
+			return Vector3.INF
+		at += out * ((keep - depth_at(at.x, at.z)) / stretch_along(out))
+	return at if absf(depth_at(at.x, at.z) - keep) < WALL_STEP else Vector3.INF
 
 func nearest_wall(start: Vector3, keep: float) -> Vector3:
 	var at: Vector3 = start
@@ -155,7 +168,7 @@ static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary, 
 	if field == null:
 		return slot
 	var seat: Vector3 = field.against_wall(start, way, keep)
-	if seat == Vector3.INF:
+	if seat == Vector3.INF or field.against_wall(start, way, keep, WALL_REACH + WALL_STEP * 2.0) != seat:
 		return {}
 	slot["position"] = seat
 	var out: Vector3 = field.into(seat.x, seat.z)
