@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in far_levels_smoke"}
 topic_plan: "self"
 fast_check: "check_long_parts red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1964-far-parts-1227c"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1964-far-parts-1227c", "started": "2026-12-27T08:51:04Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "54e45293eac3", "verdict": "hold", "check": ["far_levels_smoke"], "remaining": "the test must name and cap the models left without a far level; own trailer", "source": "storage/topics/bugfixing-1224b/review-independent-65.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2038 — Far models lose their long thin parts: door braces, edge strips, door width
@@ -51,3 +52,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-27 · 54e45293eac3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 54e45293eac3
+- verdict: hold
+- check: far_levels_smoke
+- remaining: the test must name and cap the models left without a far level; own trailer
+- source: storage/topics/bugfixing-1224b/review-independent-65.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
