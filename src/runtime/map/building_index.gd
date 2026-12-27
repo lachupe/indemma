@@ -200,7 +200,7 @@ func approaches(sockets: Dictionary) -> Dictionary:
 			var face := TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
 			var far := TypedRead.text(face, "far")
 			var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
-			if side < 0 or sockets.has(far) or catalogue.side_concealed(row) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
+			if side < 0 or sockets.has(far) or HouseDoor.kept_from(catalogue, row, far) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
 				continue
 			if layout.storey_of(far) != layout.storey_of(id) or not is_equal_approx(layout.scale_of(far), 1.0) or layout.ground.surfaced(far):
 				continue

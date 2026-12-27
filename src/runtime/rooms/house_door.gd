@@ -22,7 +22,11 @@ static func entry_face(catalogue: MapCatalogue, room: String, direction: String)
 	return {}
 
 static func known_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
-	return {} if WayRecords.side_concealed(catalogue, room, direction) else entry_face(catalogue, room, direction)
+	var kept := catalogue != null and kept_from(catalogue, WayRecords.side_row(catalogue, room, direction), room)
+	return {} if kept else entry_face(catalogue, room, direction)
+
+static func kept_from(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
+	return catalogue != null and (catalogue.side_concealed(row) or room in walled_for(catalogue, row))
 
 static func house_on(layout: MapLayout, id: String) -> bool:
 	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id) or SpaceRead.house_model(layout, layout.space_of(id))
