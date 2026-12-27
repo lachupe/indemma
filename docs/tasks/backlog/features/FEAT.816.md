@@ -13,10 +13,10 @@ deep_check: "Replay combat, paging, reconnect and shared inventory and trade tra
 review: {"reviewer": "second816", "model": "Codex high", "day": "2026-12-27", "sha": "cdbb56c7fe61", "verdict": "land", "check": ["character_sheet_smoke", "char_sheet_info_smoke", "test_auto_gate_contract.py"], "source": "<storage>/review816/second.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "FEAT.816 character"]
 stage: "handed-over"
-branch: "fix/avatar-vitals-2091@2763b6a8bd5d955c2fe9c9ba71e671d962c7d013"
+branch: "fix/vitals-joint-1227@e00f9851a7991ba353559db9fd1289f25e414e2f"
 worktree: "mume3d-816"
-stage_note: "Combined player/group reconciliation, status and marked hidden reads, inventory. Includes joint 6bd7f906d4. Pushed, two reviews LAND. Rented quick_gate --landing PASSED 82/82 and 32 Python modules in 367 s. No bake. Requires shared core fix/2093-stat @ 526ff3af for marked quiet v2. No live character test."
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-816", "branch": "fix/avatar-vitals-2091@2763b6a8bd5d955c2fe9c9ba71e671d962c7d013", "started": "2026-12-27T14:46:32Z"}
+stage_note: "Supersedes earlier branch, reviewed on 92969b2190 and included in release candidate 09e4f29068. Request 2bbeb3b5cba5. Focused checks green. Final gate 98/100 and Python 32/33, protocol_smoke, warm_kinds_smoke and test_project_audit are outside the delta, reported to coordinator for joint resolution."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-816", "branch": "fix/vitals-joint-1227@e00f9851a7991ba353559db9fd1289f25e414e2f", "started": "2026-12-27T18:08:11Z"}
 ---
 
 # FEAT.816 — Refresh stale character figures after changes without repeating fresh reads

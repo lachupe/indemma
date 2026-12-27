@@ -13,10 +13,10 @@ fast_check: "group_frames_smoke, group_sync_smoke, unit_frame_smoke"
 deep_check: "combined client landing gate"
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "group"]
 stage: "handed-over"
-branch: "fix/avatar-vitals-2091@2763b6a8bd5d955c2fe9c9ba71e671d962c7d013"
+branch: "fix/vitals-joint-1227@e00f9851a7991ba353559db9fd1289f25e414e2f"
 worktree: "mume3d-2091"
-stage_note: "Pushed. Board 0a85299acd84, rented gate 82/82 passed in 367 s. No bake. Pair with 526ff3af marked info."
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-2091", "branch": "fix/avatar-vitals-2091@2763b6a8bd5d955c2fe9c9ba71e671d962c7d013", "started": "2026-12-27T14:47:37Z"}
+stage_note: "Supersedes earlier branch, reviewed on 92969b2190 and included in release candidate 09e4f29068. Request 2bbeb3b5cba5. Focused checks green. Final gate 98/100 and Python 32/33, protocol_smoke, warm_kinds_smoke and test_project_audit are outside the delta, reported to coordinator for joint resolution."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-2091", "branch": "fix/vitals-joint-1227@e00f9851a7991ba353559db9fd1289f25e414e2f", "started": "2026-12-27T18:08:11Z"}
 ---
 
 # FIX.2092 — Reconcile group member vitals after partial reports
