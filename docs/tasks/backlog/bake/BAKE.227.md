@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake improvements"
 verification: {"measurement": "Step 7k's wall and CPU time before and after with an equal cave_shell.bin"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell_blocks.py"
 deep_check: "Every task of Moria and Goblin-town replayed old against new"
+implementers: ["Bake improvements", "af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "in-progress"
+branch: "perf/bake-227-1227"
+worktree: "mume3d-bake-227"
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake improvements", "machine": "archalpha", "worktree": "mume3d-bake-227", "branch": "perf/bake-227-1227", "started": "2026-12-27T02:24:57Z"}
 ---
 
 # BAKE.227 — Step 7k builds every partial sum over a storey's rooms and sorts its edges as raw bytes
