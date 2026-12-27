@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The two lines between the icon groups at the lower right have the icons' colour and clear room on both sides, so three groups are seen at a glance.
+- The row keeps its place in the corner and every icon keeps its size.
 
 ## Validation
 
