@@ -10,12 +10,13 @@ verification: {"scenario": "both smokes green on main"}
 topic_plan: "self"
 fast_check: "tests/room_moves_smoke.gd"
 deep_check: "landing gate"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/2111-room-moves-red-1227"
 worktree: "fix-2111-1227"
 stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-2111-1227", "branch": "fix/2111-room-moves-red-1227", "started": "2026-12-27T22:54:43Z"}
+implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-2111", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "4dc091e529c6", "verdict": "land", "check": ["room_moves_smoke"], "remaining": "found_equivalence_smoke still over its time limit; the smoke has not run yet", "source": "storage/bugfixing-ten-1227/review.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2111 — room_moves_smoke red and found_equivalence_smoke over its time on main after the second bake
@@ -54,3 +55,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-28 · 4dc091e529c6 · Opus reviewer ae327460290f42766 (independent, read only)
+
+- reviewer: Opus reviewer ae327460290f42766 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 4dc091e529c6
+- verdict: land
+- check: room_moves_smoke
+- remaining: found_equivalence_smoke still over its time limit; the smoke has not run yet
+- source: storage/bugfixing-ten-1227/review.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
