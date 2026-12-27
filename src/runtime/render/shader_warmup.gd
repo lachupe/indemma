@@ -557,6 +557,7 @@ static func pipelines_all() -> int:
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	name = "ShaderWarmup"
 	record_all = "--warm-record" in OS.get_cmdline_user_args()
 	if record_all:
@@ -577,6 +578,9 @@ func _ready() -> void:
 	get_tree().node_added.connect(_node_added)
 	if known.is_empty():
 		read_kinds()
+
+func leave_at_quit() -> void:
+	_exit_tree()
 
 func _exit_tree() -> void:
 	save_walk()
