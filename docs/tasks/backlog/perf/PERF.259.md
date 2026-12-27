@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Count leaf lookups and verify same rendered doors after transitions."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "door_state_smoke with changed rooms and shared openings."
 deep_check: "Compare exclusive door reader time on the same laptop route."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/259-doors-1227"
+worktree: "mume3d-perf259-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf259-1227", "branch": "perf/259-doors-1227", "started": "2026-12-27T02:19:49Z"}
 ---
 
 # PERF.259 — Resolve open door views once per Room.Info transition
