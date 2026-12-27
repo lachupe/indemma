@@ -84,7 +84,7 @@ const OPEN: String = BakedRooms.OPEN
 const ROOFED: String = BakedRooms.ROOFED
 const UNDERGROUND: String = BakedRooms.UNDERGROUND
 
-static var threaded: bool = true
+static var threaded: bool = DisplayServer.get_name() != "headless"
 static var _made: Dictionary[String, Dictionary] = {}
 static var _made_order: Array[String] = []
 
