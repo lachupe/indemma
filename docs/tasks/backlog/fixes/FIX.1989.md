@@ -105,7 +105,8 @@ North exit missing beneath the large bridge at 1384.
 
 ## Acceptance
 
-Compare seed, discovery state and displayed passage from below. Keep hidden exits private.
+- From 1384 the north way to 100528 shows as a dark opening with its label; nothing stands on or over the deck of bridge 257 (MAPEDIT.128).
+- The 13 other known-open portals with look none are read one by one; hidden ones stay hidden (ADR 0504).
 
 ## Validation
 

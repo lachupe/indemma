@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A room whose words say its roof is holed or half gone shows the sky through it, from inside; a room with a whole roof keeps its ceiling.
+- The 23 rooms are read one by one: holed, half gone, or whole after all; the rule asks the roof's state, no room list.
+- Light and shade agree with what is drawn.
 
 ## Validation
 
