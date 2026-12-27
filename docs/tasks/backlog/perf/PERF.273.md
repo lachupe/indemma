@@ -45,20 +45,8 @@ Source ranking from storage/perf/replay-draw-1227/results.md. No visual redesign
 ## Handoff / resume
 
 Updated: 2026-12-27 CET
-Commit: base 049c22b380
-Implemented: pending
-Validation: pending
-Next action: compare selections and samples
-Blockers / unverified: Arch held for nb3, rented only
-
-## Independent review 2026-12-27 · 66a4f41df422 · Codex GPT-6 /root/review273
-
-- reviewer: Codex GPT-6 /root/review273
-- model: Codex GPT-6 high
-- day: 2026-12-27
-- sha: 66a4f41df422
-- verdict: land
-- check: instance_surround_smoke
-- measured: 34/34 exact comparisons including ties, wet and oblique. RTX 5070 Ti selector 0.0716 to 0.0188 ns/pixel. Sixteen road strips mixed slope -28.6%, oblique +2.0% vs +37.6% rejected. All 3 renderer tests and 6/6 gate, 6 Python modules and 24 targeted assertions green.
-- source: storage/perf/soil-rock-1227/correction.md, final-times.txt, final-gate.log, python-final.log and results.md
-- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
+Commit: 66a4f41df422fa981c7ad341903adb4bb5a3e4a8
+Implemented: one-pass stable cave ranking. Frame soil shares road noise and slope, skips zero contributions and fetches the layer only on overlap. Original UV lookup restored after the oblique test.
+Validation: 34/34 exact comparisons at 256 squared, cave selector −73.8%, 16 strips mixed slope −28.6%, oblique +2%. 6/6 landing checks with all renderers, 6 Python modules and 24 targeted tests. Evidence in storage/perf/soil-rock-1227/results.md.
+Next action: coordinator request b42a28c88cd4 for landing after nb3. Verify integration store.
+Blockers / unverified: 121/514 quiet on Mobile in observed order only. Kept all coverage. No laptop or whole-game timing claim.
