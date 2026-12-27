@@ -40,6 +40,8 @@ const NO_INSTANCE_UNIFORM_SHADERS: PackedStringArray = [
 	"res://src/runtime/world/shaders/palette.gdshader",
 	"res://src/runtime/world/shaders/palette_both.gdshader",
 	"res://src/runtime/world/shaders/palette_cutout.gdshader",
+	"res://src/runtime/world/shaders/palette_bush_cards.gdshader",
+	"res://src/runtime/world/shaders/palette_bush_albedo.gdshaderinc",
 	"res://src/runtime/world/shaders/palette_canopy.gdshader",
 	"res://src/runtime/world/shaders/palette_canopy_body.gdshaderinc",
 	"res://src/runtime/world/shaders/palette_leaf_cards.gdshader",

@@ -150,9 +150,6 @@ static func own_look(source: StandardMaterial3D, tint: Color = Color.WHITE, satu
 	return [COUNTRY, SATURATION] if PlantColours.natural(source) else [tint, saturation]
 
 static func bush_material(source: StandardMaterial3D, atlas: Texture2D, dry: bool) -> StandardMaterial3D:
-	var key := StringName(("bush_%d_%d" % [atlas.get_instance_id(), int(dry)]).replace("-", "m"))
-	if source.has_meta(key):
-		return source.get_meta(key) as StandardMaterial3D
 	var bush := source.duplicate() as StandardMaterial3D
 	bush.albedo_texture = atlas
 	bush.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -161,7 +158,6 @@ static func bush_material(source: StandardMaterial3D, atlas: Texture2D, dry: boo
 	bush.set_meta(PlantColours.MODEL, source.resource_name)
 	bush.set_meta(CANOPY_CUTOUT, true)
 	bush.set_meta(BUSH_CARDS, dry)
-	source.set_meta(key, bush)
 	return bush
 
 static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, lift: float, detail: int) -> ShaderMaterial:
