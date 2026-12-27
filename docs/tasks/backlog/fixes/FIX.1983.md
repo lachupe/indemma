@@ -68,3 +68,7 @@ Of 186 concealed leaf-cover faces 93 lead into rooms of no building, and 41 of t
 - source: storage/topics/bugfixing-1224b/review-independent-62.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Landing
+
+The branch lands together with its bake, never the code alone.
