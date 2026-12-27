@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The icon row in three groups, Abandon on a led mount, target and door written out, the own card with postures"}
+topic_plan: "self"
+fast_check: "tests/hud_lower_right_smoke.gd"
+deep_check: "tests/status_line_smoke.gd"
 ---
 
 # FIX.2123 — Lower right for the release: grouped icons, Abandon on a follower's card, and the variables under their own names
