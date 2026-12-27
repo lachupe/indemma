@@ -105,3 +105,7 @@ The cause is not a placement on the map. It is filed as FIX.1350 (A side closed 
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1350: it does not cover this place yet. NOT fixed as claimed: 107778 W rim course covers only half the line (50% at 1.0, gap 8; 13 pieces, all on one half). FIX.1350 offline said 100%. North door leaf 1.2x2.2 boulder in a cliff course
+
+## Picture check 2026-12-27
+
+Pictures of a4164a3b9c on the released bake (rented run 1227-011143). North of 107778 still has no door leaf to 107779. The covered west side waits for the bake.
