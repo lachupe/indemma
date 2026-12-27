@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: The laptop: the user's next close, its quit: lines within about 5 s and the closing line seen
 - source: subagent report to Live session bugs, 2026-12-27 04:00; first verdict HOLD at a3e35ae923, met by 3b4ac19701
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Note 2026-12-27
+
+Review 2026-12-27: HOLD at a3e35ae923 (two frames were drawn after the shader warm-up was taken down; a dimmed window could pass every step undrawn; a check read source text), all met at 3b4ac19701, verdict land. Merging with fix/shader-release-1226-c conflicts only in map_explorer.gd's close handler: keep this branch's side, drop the minimize block and that branch's early keeps_compiled() call. The order in map_explorer.gd has no test of its own. Open: the user's next close on the laptop.
