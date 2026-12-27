@@ -10,11 +10,12 @@ verification: {"scenario": "every found way is drawn in its room, counted over a
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1957-found-ways-1227c"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1957-found-ways-1227c", "started": "2026-12-27T08:24:04Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "536359ad8b25", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "the third batch's gate and landing", "source": "storage/topics/bugfixing-1224b/review-independent-64.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1957 — Three found ways are drawn by neither room: 11312 east, 11319 north, 2237 south
@@ -65,3 +66,15 @@ The three named ways (11312 east, 11319 north, 2237 south) are drawn by the hous
 ## Decisions and evidence
 
 2026-12-27, Bugfixing: 7e4541d6b7 not accepted. The found door stands free before the building at 17932 east and 648 south, a heap of poles round the tower at 14103 south (storage/topics/bugfixing-1224b/seen-1957-sheet.png). Split: this ticket keeps the faces whose own edge has a wall to hold the door; the faces before a model get their own ticket, the door goes on the model's wall.
+
+## Independent review 2026-12-27 · 536359ad8b25 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 536359ad8b25
+- verdict: land
+- check: hidden_way_other_room_smoke
+- remaining: the third batch's gate and landing
+- source: storage/topics/bugfixing-1224b/review-independent-64.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
