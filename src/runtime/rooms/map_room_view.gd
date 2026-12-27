@@ -1069,7 +1069,7 @@ func set_ceiling(on: bool) -> void:
 		if not on: return
 		var holder: Node = get_parent()
 		var map: MapCatalogue = holder.get("catalogue") as MapCatalogue if holder != null else null
-		if open_over or map != null and BakedRooms.roofless(map, id): return
+		if open_over or map != null and CeilingScript.roofless(map, id): return
 		const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 		var visuals: MapOverlay = holder.get("overlay") as MapOverlay if holder != null else null
 		ceiling = RoomCeiling.build(self, map, visuals)
