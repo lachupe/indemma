@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the answer is the same during and after a room's build"}
+topic_plan: "self"
+fast_check: "a smoke red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2022 — A cave wall's opening may be cut for a way the player has not found, when the room is drawn again after its build (cave_shell_draw.cut_holes skips the unknown-way check)
