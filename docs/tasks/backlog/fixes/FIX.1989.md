@@ -6,9 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Compare seed, discovery state and displayed passage from below. Keep hidden exits private."}
-topic_plan: "self"
 requests: ["707fe81b88335bff73a6ae8073b5e286"]
+verification: {"scenario": "The north way of 1384 is seen and labelled, nothing over the deck"}
+topic_plan: "self"
+fast_check: "bake-side mouth tests"
+deep_check: "views before and after"
 ---
 
 # FIX.1989 — North exit missing beneath the large bridge at 1384
