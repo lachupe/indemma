@@ -12,9 +12,10 @@ fast_check: "the side piece tests"
 deep_check: "landing gate and the picture or count named in the verification"
 landed: "3c7cd19f0b66 2026-12-25"
 landed_work: "4df96ab8612d"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "3c7cd19f0b", "verdict": "land", "check": ["test_open_span_sides.py"], "remaining": "pictures of 105228 west and from below, and 105229", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "3c7cd19f0b66 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures of 105228 west and from below, and 105229"
 ---
 
 # FIX.1700 — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge
@@ -84,3 +85,15 @@ Picture t-105228-west.png (run fix-roof-spire-1496-1225-1225-032711-3263114, 105
 ## Capture
 
 Capture rooms: 105228, 105229
+
+## Independent review 2026-12-27 · 3c7cd19f0b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 3c7cd19f0b
+- verdict: land
+- check: test_open_span_sides.py
+- remaining: pictures of 105228 west and from below, and 105229
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
