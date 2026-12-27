@@ -17,7 +17,13 @@ Where things stand and what comes next: [handover of 2026-12-22](shader-handover
 
 User · “Keep going. Let Performance handle the freeze. I am still curious why we need to compile shaders every time. Can we cache more of it? And look for other expensive shaders we can simplify. Build, test, land.”
 
-Keep the accepted replay and invalidation rules. Measure repeated reads during proof of cache reuse (PERF.262) and simplify daytime stars and atmospheric scattering (PERF.187). Performance owns the freeze.
+The coordinator has official landing request 6bebfc013c36 for perf/sky-reuse-1227 @ 73460477fd. The gate passed 7 of 7 and 23 Python modules. No world bake is needed. Verify inclusion on main after the world package clears. Evidence is in storage/perf/sky-reuse-1227/results.md.
+
+- PERF.263 defers binding the inactive terrain material. The old pair requested it even with the other lighting selected, proven with separate empty Mobile caches.
+- PERF.262 reads each source once within a check, from 564 reads to 137. All 76 keys and the aggregate match. The existing replay and invalidation rules stand.
+- PERF.187 computes two scattering samples when the sun moves and skips invisible stars. Clear daytime sky GPU time dropped 18% on integrated graphics and 17% on the discrete GPU. Of 5,242,880 paired pixels, 44 moved by a single 8-bit step.
+- FIX.2050 joins simulated saves before test teardown. The older code aborted after its final assertion. The isolated and shared reruns both exited cleanly.
+- Performance owns the freeze. Its laptop priority trial cut the draw wait to 6 ms from 9,612 ms in one comparison. This result is independent of the shader changes.
 
 ## Near terrain on 2026-12-27
 
