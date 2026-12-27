@@ -80,3 +80,7 @@ Taken by Bugfixing laptop: the wall pieces that stop short of the edge they shou
 - remaining: 4641 and 101109 south wait for FIX.1922; picture of 113256 north after the bake
 - source: <storage>/bugfix-1226/review-1916-2034.md
 - recorded_by: de52c945-873b-42b2-9429-6602102e5a67
+
+## Checked by the lead
+
+2026-12-27, Bugfixing laptop: diff read whole, gate PASSED on 2986aaab73, review LAND, merged into fix/bugfixing-laptop-1227d. Not baked, not seen in a picture. After the bake: 113256 N, 116613 N, 101335 S, 105227 W, 111188 E. Leftovers: FIX.2040, FIX.2041.
