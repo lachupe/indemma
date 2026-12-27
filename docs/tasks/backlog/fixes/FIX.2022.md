@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An unfound way is never cut into a cave wall, at the build or at any later redraw.
+- Once found, the opening is there.
 
 ## Validation
 
