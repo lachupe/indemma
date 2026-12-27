@@ -12,17 +12,13 @@ verification: {}
 # FIX.1986 — Rivendell 111188 north: a corner pilaster of the room above hangs down in front of the door
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the bug fixing session on 2026-12-27 in the pictures of FIX.1921; no words of the user.
+Outcome: no wall piece of an upper room reaches down into the room below or in front of a door.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 111188 north shows its door free, from inside and from outside.
+- Corner pieces reaching below their own floor into another room are counted over the map; only wrong ones change.
 
 ## Validation
 

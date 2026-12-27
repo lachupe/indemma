@@ -12,17 +12,14 @@ verification: {}
 # FIX.1985 — Rivendell 111187 north: a stone wall stands behind the open double door
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the bug fixing session on 2026-12-27 in the pictures of FIX.1921; no words of the user.
+Outcome: an opened door shows the room or the way behind it, never a wall across the opening.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 111187 north and 111188 north open onto the next room, in a picture with the doors open.
+- The same case is counted over the map and cured by one rule, not by rooms.
+- A hidden way keeps its closed side until it is found (ADR 0504).
 
 ## Validation
 
