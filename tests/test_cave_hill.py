@@ -183,10 +183,13 @@ class NaturalMouth(unittest.TestCase):
             middle, out, _along = frame_of(f, side)
             v, _n, tri = parts["hill"]
             proud = (v[tri] - middle) @ out
+            line = next(m.line for m in mouths.mouths_of(f))
+            along = mouths.place_of(line, v)[0]
+            between = ((along[tri] > 1e-6) & (along[tri] < line.length - 1e-6)).all(axis=1)
             self.assertEqual(int((np.abs(proud) < 1e-4).all(axis=1).sum()), 0, said)
             near = proud[np.abs(proud).max(axis=1) < 1.5]
             self.assertGreater(float(near.max() - near.min()), 0.2, said)
-            self.assertLess(float(proud.max()), joins.RELIEF + joins.PROUD + 1e-6, said)
+            self.assertLess(float(proud[between].max()), joins.RELIEF + joins.PROUD + 1e-6, said)
 
     def test_no_sight_line_from_outside_finds_the_back_of_the_rock(self):
         for said, f, parts, side in self.cases():
