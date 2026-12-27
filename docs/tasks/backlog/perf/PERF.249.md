@@ -10,12 +10,13 @@ verification: {"measurement": "on the laptop, a walk with step timers: link.read
 topic_plan: "self"
 fast_check: "fixture_verbs_smoke, minimap_lines_smoke, minimap_smoke, inventory_smoke"
 deep_check: "tools/minimap_probe.gd before and after, then the laptop walk"
-stage: "in-progress"
-branch: "perf/step-work-1227"
-worktree: "step-work-1227"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "step-work-1227", "branch": "perf/step-work-1227", "started": "2026-12-26T23:46:20Z"}
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 review: {"reviewer": "Independent reviewer (step work)", "model": "opus", "day": "2026-12-27", "sha": "663001a28d", "verdict": "land", "check": ["hud_corners_smoke", "minimap_lines_smoke", "fixture_verbs_smoke"], "remaining": "The user's walk on the laptop with step timers: link.read.room_contents under 5 ms, draw.minimap_parts median under 3 ms", "source": "subagent report to Live session bugs, 2026-12-27 04:00", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+stage: "handed-over"
+branch: "perf/step-work-1227@663001a28d"
+worktree: "step-work-1227"
+stage_note: "ready for coordinator, no bake"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "step-work-1227", "branch": "perf/step-work-1227@663001a28d", "started": "2026-12-27T03:05:16Z"}
 ---
 
 # PERF.249 — A step does no work twice: room contents, minimap labels and marks, HUD corners
