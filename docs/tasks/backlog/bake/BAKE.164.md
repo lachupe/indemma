@@ -118,3 +118,7 @@ Review of the recording at 1fcabf728c (c7fec673d1, ab32992a81): reviewer judged 
 ## Note 2026-12-27
 
 New profile, step 5 of 20261226-235657-world, a real run: the join takes 60.3 s at 1.2 cores, the largest one-core lap left; decks 10.5, banks and valley 8.6, side_land.apply 7.1; the room plane solve 16.8 of which 10.1 is set-up. The join comes first.
+
+## Note 2026-12-27
+
+perf/bake-164-1227 @ 7c73523226, first slice, not gated: a deck asks only the doors that can reach it (each of 67 decks had worked out all 539 door thresholds). Replay of decks_stage on the kept land of 20261226-234039: 8.7 to 4.6 s, land and water hashes equal, two alternating pairs. Checked and small: JSON reloads (surface.json 0.25 s, heights.json 0.09 s a time; the profiler shows five times that). Next to look at, plain seconds of a replay: banks 8.2 (13 bands, one core: bend and cone), side land 9.2 of which about 2.5 is map and edge table that a real run already holds. Scripts: storage/bake-review-1221/bake-164.
