@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 From FIX.2009 (storage/topics/bugfixing-1224b/2009-findings.md): of 217 faces built by both rooms 4 differ in their openings. Openings compared, not meshes; no picture seen. Three of the four stand beside a lifted house: look again after FIX.1978 is baked.
+
+## Possible leak
+
+Review 61: openings_of() (map_room_view.gd:665) does not skip secret and shut ways as own_openings() does, and asks side_concealed instead of HouseDoor.kept_from() for a third room. By reading only, no real place shown. First prove whether an unfound way opens the neighbour's wall; if so cure that first.
