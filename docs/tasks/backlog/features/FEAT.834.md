@@ -44,3 +44,7 @@ Capture rooms: 117668, 117091, 117695
 ## Note 2026-12-27
 
 Tower, shared two-floor lid, west rail preservation at 483991135e. Two independent reviews cleared. Regeneration, targeted tests and captures pending end of nb3 freeze. Instructions in storage/topics/feat-633/rivendell-finish-1227/sorcerer.md. Design elevations in private knowledge fd66bbf.
+
+## Note 2026-12-27
+
+Landing check PASSED in 464 s at d4baa6c25d, all four Python tower tests passed. Named small_town_smoke ran 48 checks, only failure 117690 (FIX.2104, separately parked on main). See storage/rented/results/feat-bree-sorcerer-1227-1227-190358-1375190/tests/small_town_smoke.log.
