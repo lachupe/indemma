@@ -109,3 +109,7 @@ Pit: fixed on main by 179930a9db (a door holds its threshold alone). Square wate
 ## Picture check 2026-12-27
 
 Pictures of a4164a3b9c on the released bake (rented run 1227-011143). No slope pit seen at 900; small dark notches remain at the water's corners and the water edge is still square. Recheck after the FIX.295 bake from step 5.
+
+## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
+
+o900, o901: NOT met: banks still run in straight lines with square steps, dark triangular notches at the bank corners of 901. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
