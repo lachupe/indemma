@@ -11,11 +11,12 @@ verification: {"scenario": "the acceptance lines hold in a test and in pictures 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2036-found-door-on-model-1227"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/2036-found-door-on-model-1227", "started": "2026-12-27T09:59:49Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "d14924302067", "verdict": "land", "check": ["test_way_stands.py"], "remaining": "part 2 (door seats); after the bake test_no_unfound_way_is_unnamed_without_a_row must run; pictures", "source": "storage/topics/bugfixing-1224b/review-independent-84.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
@@ -61,3 +62,15 @@ Pictures of the closed openings judged on 27 Dec (storage/topics/bugfixing-1224b
 ## Decisions and evidence
 
 Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from pictures on 27 Dec (storage/topics/bugfixing-1224b/seen-2036-bark/). Part 1 @ d149243020 in review 84 for tonight's bake. Remainder: slightly ragged patch edge at 554 seen at three times enlargement.
+
+## Independent review 2026-12-27 · d14924302067 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: d14924302067
+- verdict: land
+- check: test_way_stands.py
+- remaining: part 2 (door seats); after the bake test_no_unfound_way_is_unnamed_without_a_row must run; pictures
+- source: storage/topics/bugfixing-1224b/review-independent-84.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
