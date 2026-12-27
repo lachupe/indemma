@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "a branch that spells a home folder in a test is refused by the landing gate; main passes"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_paths"
 deep_check: "python3 -m unittest tests.test_store_paths tests.test_quick_gate_cache"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2010-home-path-1227"
+worktree: "mume3d-bf-1782"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/2010-home-path-1227", "started": "2026-12-27T04:52:51Z"}
 ---
 
 # FIX.2010 — test_store_paths red on main: a test spells a home folder
