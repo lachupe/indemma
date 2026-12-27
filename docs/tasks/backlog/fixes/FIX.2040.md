@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"measurement": "whole-map list before and after, gains and losses named"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "in-progress"
-branch: "fix/side-heights-1227"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/side-heights-1227", "started": "2026-12-27T16:04:36Z"}
 ---
 
 # FIX.2040 — At nine doorways the two rooms' records disagree about the ground's height, so the door keeps its old foot (96000|96001, 37597|37598 and seven more)
