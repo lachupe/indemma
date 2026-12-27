@@ -55,3 +55,7 @@ Found in game preview. data/overlays/layout_hand.json splits the cell between Ro
 ## Note 2026-12-27
 
 User: “Yes, please fix the Rose Garden too. Can we see it with proper grass between the rows? And check what the laptop says about the new bushes. Keep working! Though, this sharing of growth was also the concept - cells share, to make it less square”. Preserve shared growth and soft transitions. Keep deliberate rows and sheaves on the grain side.
+
+## Note 2026-12-27
+
+Capture rooms: 116170, 14337
