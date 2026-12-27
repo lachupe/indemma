@@ -153,3 +153,7 @@ User: “Ok, my bad! Then of course follow the descriptions. Possibly look for w
 ## 27 December · measured upper floor
 
 feda507c18. The central 16 m bay is split into two 16 by 8 m rooms. Real full-map layout on the project rental at this SHA shows zero overlapping rooms above 8006 on storeys -1, 0 and 1. North to 8051, south to 97487 and up to 17943 still resolve. See storage/topics/feat-633/rivendell-finish-1227/guild-solved.log, guild-review1.md and guild-review2.md. 45 focused Python tests and 7 Godot smokes passed assertions with old data warnings. Keep visual acceptance open pending the new bake, roof edge, doors and approach.views.
+
+## Note 2026-12-27
+
+The 7y snapshot confirmed the new room sizes. Rebuilt 8 elven roofs and 7 home rows incl retirement of five unsupported home plans. 51/51 tests pass. Lead picked b30bbc7dff as 62499d5349 for nb3. The centre of 8006 is open. Eaves reach 1.33 m south from 8047 and 1.88 m west from 8048. Verify with a ground-level view and final-world ratchet.
