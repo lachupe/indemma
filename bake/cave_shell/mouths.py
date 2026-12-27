@@ -254,8 +254,8 @@ def face(mouth, cuts, marks, roof_cuts, runs, ground_at, arch_at, hill_cut, hill
     ground: the cave's (`ground_at`(x, y)) or the open room's floor, the lower. Over the opening (the stretches outside `runs`,
     mesh.jamb_runs()) only down to the arch (`arch_at`(along, x, y), where the lip stands) or the cave's cut roof, the lower of the two.
     Where the hill stops short of the side the face's head turns back TOP_BACK into the rock under it. From every edge where the hill was
-    cut at the box's other sides it hangs to the ground."""
-    line, backs = mouth.line, []
+    cut at the box's other sides it hangs to the ground. Also gives the face's foot where it stands on the cut roof, for reveal()."""
+    line, backs, edge = mouth.line, [], []
 
     def footing(x, y):
         return np.minimum(ground_at(x, y), mouth.over.floor) - FACE_SINK
@@ -270,9 +270,15 @@ def face(mouth, cuts, marks, roof_cuts, runs, ground_at, arch_at, hill_cut, hill
         cut, stands = highest(hill_cut, inner), hill_at(x, y)
         top = np.stack([x, np.fmax(cut, stands), -y], axis=1)
         foot = footing(x, y)
-        if not any(lo <= middle <= hi for lo, hi in runs):
+        over = not any(lo <= middle <= hi for lo, hi in runs)
+        if over:
             roof = highest(roof_cuts, inner)
-            foot = np.minimum(arch_at(at, x, y), np.where(np.isfinite(roof), roof, np.inf))
+            arch = arch_at(at, x, y)
+            foot = np.minimum(arch, np.where(np.isfinite(roof), roof, np.inf))
+            if (roof <= arch).all() and np.isfinite(roof).all() and (roof < top[:, 1]).all():
+                if edge and abs(edge[-1][2] - s0) < 1e-9 and abs(edge[-1][3] - roof[0]) > 1e-3:
+                    edge.append((s0, edge[-1][3], s0, float(roof[0])))
+                edge.append((s0, float(roof[0]), s1, float(roof[1])))
         ends.append(top)
         feet.append(np.minimum(foot, top[:, 1]))
         if (cut < stands - TOP_SHORT).any():
@@ -287,34 +293,28 @@ def face(mouth, cuts, marks, roof_cuts, runs, ground_at, arch_at, hill_cut, hill
         top = np.stack([a, b])
         foot = np.minimum(footing(top[:, 0], -top[:, 2]), top[:, 1])
         made.append(hung([top], [foot], [(0, 1)], np.array([outs[plane][0], 0.0, outs[plane][1]])))
-    return joined(made)
+    return joined(made), edge
 
 
-def reveal(f, mouth, roof_cuts, marks, seed, sunk):
-    """(points, triangles) closing the step along the arch: from the cave's cut roof as the face stands (stood()) back to the same edge
-    as the shell stands `sunk` behind it, looking down into the opening."""
-    line, at, down = mouth.line, [], []
-    for a, low, b, high in roof_cuts:
-        if b < a:
-            a, low, b, high = b, high, a, low
-        stops = np.concatenate([[a], marks[(marks > a + 1e-4) & (marks < b - 1e-4)], [b]])
-        heights = np.interp(stops, [a, b], [low, high]) if b > a else np.array([low, high])
-        for i, j in pairwise(range(len(stops))):
-            at.extend([(stops[i], heights[i]), (stops[j], heights[j])])
-            down.append((heights[j] - heights[i], stops[i] - stops[j]))
-    at, down = np.array(at).reshape(-1, 2), np.array(down).reshape(-1, 2)
+def reveal(f, mouth, edge, seed, sunk):
+    """(points, triangles) closing the step along the arch: from the face's foot on the cave's cut roof (face()), as the face stands
+    (stood()), back to the same edge as the shell stands `sunk` behind it, looking down into the opening. `edge`: segments
+    [(along, height, along, height)] from left to right."""
+    line = mouth.line
+    at = np.array(edge).reshape(-1, 2)
+    if not len(at):
+        return at.reshape(0, 3), np.zeros((0, 3), int)
     x, y = line.at(at[:, 0], 0.0)
-    edge = np.stack([x, at[:, 1], -y], axis=1)
+    points = np.stack([x, at[:, 1], -y], axis=1)
     n = len(at)
-    v = np.concatenate([stood(f, mouth, (edge, None), seed, by)[0] for by in (0.0, sunk)])
+    v = np.concatenate([stood(f, mouth, (points, None), seed, by)[0] for by in (0.0, sunk)])
     k = np.arange(0, n, 2)
     tri = np.concatenate([np.stack([k, k + 1, k + n], axis=1), np.stack([k + 1, k + n + 1, k + n], axis=1)])
-    looks = np.stack([down[:, 0] * line.ux, down[:, 1], -down[:, 0] * line.uy], axis=1)
-    looks = np.concatenate([looks, looks])
+    ds, dh = at[k + 1, 0] - at[k, 0], at[k + 1, 1] - at[k, 1]
+    looks = np.tile(np.stack([dh * line.ux, -ds, -dh * line.uy], axis=1), (2, 1))
     front = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
-    tri = np.where(((front * looks).sum(axis=1) < 0.0)[:, None], tri[:, ::-1], tri)
-    front = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
-    return v, tri[np.abs(front).sum(axis=1) > 1e-9]
+    turned = (front * looks).sum(axis=1) < 0.0
+    return v, np.where(turned[:, None], tri[:, ::-1], tri)[np.abs(front).sum(axis=1) > 1e-9]
 
 
 def stood(f, mouth, part, seed, sunk=0.0):
@@ -405,8 +405,8 @@ def opened(f, parts, seed, jamb_runs, ground_at, roof_at, hill_at, shafts):
             parts[name] = refined(parts[name], line, cut[name], marks)
         for name in parts:
             parts[name] = stood(f, mouth, parts[name], seed, 0.0 if name == "hill" else 2.0 * joins.COLLAR_SUNK)
-        front = face(mouth, cuts, marks, roof_cuts, runs, ground_at, arch_at, hill_cut, hill_at)
-        parts["hill"] = joined([parts["hill"], stood(f, mouth, front, seed), reveal(f, mouth, roof_cuts, marks, seed, 2.0 * joins.COLLAR_SUNK)])
+        front, foot_edge = face(mouth, cuts, marks, roof_cuts, runs, ground_at, arch_at, hill_cut, hill_at)
+        parts["hill"] = joined([parts["hill"], stood(f, mouth, front, seed), reveal(f, mouth, foot_edge, seed, 2.0 * joins.COLLAR_SUNK)])
         for k, (a, b) in enumerate(gaps):
             sill = joins.sill(line, (a, b), ground_at, mouth.over.floor, joins.sill_reach(line, (a, b), shafts))
             parts["floor"] = joined([parts["floor"], sill])
