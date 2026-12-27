@@ -141,3 +141,7 @@ Boulders: FEAT.169, closed by the user 2026-12-25. Pits: as MAPEDIT.215. Waits f
 ## Picture check 2026-12-27
 
 Pictures of a4164a3b9c on the released bake (rented run 1227-011143). No boulder on the Iron Bridge deck or its approaches. Water corners as in 215; recheck after the FIX.295 bake.
+
+## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
+
+o238, n238: no boulder on the deck; NOT met: dark triangular notches and square steps in the bank west of the bridge. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
