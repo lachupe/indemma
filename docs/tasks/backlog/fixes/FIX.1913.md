@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Parallel ticket bugfix orchestration"
+owner: "Bugfixing laptop"
 verification: {"scenario": "At 784 the crystal in the rock reads as crystal, not as a checkerboard over walls and floor"}
 topic_plan: "self"
 fast_check: "a rule on the facet cells"
@@ -13,9 +13,9 @@ deep_check: "pictures at 784 and one crystal tunnel"
 review: {"reviewer": "Opus reviewer a9131a75e868ff79a (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6f09bbd756e1", "verdict": "land", "check": ["crystal_facet_smoke"], "source": "storage/bugfix-1226/1909-1913-review.md", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Parallel ticket bugfix orchestration", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
 stage: "handed-over"
-branch: "fix/bugfixing-laptop-1226e@6f09bbd756e1d53b82b27bdc3b361d380a47bef9"
+branch: "fix/bugfixing-laptop-1227a@5d45081fdd51072bc5a0d0070a8cd8bc4681dae3"
 worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Parallel ticket bugfix orchestration", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1226e@6f09bbd756e1d53b82b27bdc3b361d380a47bef9", "started": "2026-12-26T20:46:00Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227a@5d45081fdd51072bc5a0d0070a8cd8bc4681dae3", "started": "2026-12-27T00:47:18Z"}
 ---
 
 # FIX.1913 — A crystal cave's rock is covered in grey and black squares
