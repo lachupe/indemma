@@ -40,3 +40,7 @@ Laptop Performance board 95b681834b07, four warm runs. One 15,439 ms frame inclu
 ## Note 2026-12-26
 
 Reviewed at f5376ce0bb (main merged): the laptop diagnostic run is released for one run, landing HOLD. Smoke green at that SHA, 53 checks. Missing for landing: a VALID warm Mobile trace with its number, coverage of the live signal handlers, removal of the dead label default and watching().
+
+## Note 2026-12-27
+
+Two repeat starts point to the same early phase. Intel Mobile @ 50ca7aceb0 in storage/topics/performance-check-1226/prove-225/run-1227-022625/A/godot.log frame 417 took 20321.5 ms before the 514-kind replay. Intel Forward+ @ 7f443584cd, 01:28 frame 250 took 11780.9 ms. Both recorded 4 SURFACE requests and arrivals terrain_floor#7, frame_soil#31, horizon_relief#63, all known. No causal inference from shared arrivals. In A all 18 logged SURFACE requests preceded replay despite no in-play writes. Match frame IDs in the one diagnostic before attributing time.
