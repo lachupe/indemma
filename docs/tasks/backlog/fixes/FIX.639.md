@@ -93,3 +93,7 @@ The user at Chasm Trail 60842: "this is broken now :(( This is a chasm trail, tr
 - remaining: from the rim 60190 the lower turns and the lit floor are not seen; the drop there is the separate pit 60840, off to one side
 - source: <storage>/topics/chasm-639/review.md
 - recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
+
+## Rim view checked 2026-12-27
+
+Correction: the drop at the rim (60190) is NOT a separate pit. The layout joins 60840 (cells 352-353, -189) to 60836 (352, -190/-191) and 60835, and the picture from straight above (branch commit 199b8adfb0, rim-down) shows it open and running on south at its west half. Why the lower turns are still not seen: (1) the play camera looks north and the first turn lies 3 to 5 rooms south of the rim, out of the picture; (2) the open shaft is drawn black there, nothing in it is lit; (3) from the eyes the figure stands back from the edge, so the floor's lip hides the drop and only the rock across is seen. Not checked: whether a light down the shaft is enough at the play camera.
