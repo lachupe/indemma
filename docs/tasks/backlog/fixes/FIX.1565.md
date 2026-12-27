@@ -68,3 +68,7 @@ Commit f178602a71 on fix/quick-room-keys-1223, pushed; not handed over (session 
 - check: test_room_key_stable.py
 - source: board messages of 2026-12-23
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Audit against git 2026-12-27
+
+Checked against git: 95ce048b46 (fix/quick-room-keys-1223) is part of origin/main da3e28cd31, so the stage baking was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Claude fixer FIX.1565, who can pick it up again for what is left. Its last stage note was: package bake1223
