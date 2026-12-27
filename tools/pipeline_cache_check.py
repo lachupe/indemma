@@ -22,12 +22,18 @@ from __future__ import annotations
 import argparse
 import array
 import os
+import stat
 import struct
 import sys
+import time
 
 MAGIC = 869
 HEADER = 48
 SEED = 0x7F07C65
+RECENT_S = 60
+WAIT_MOST_MS = 30000
+STILL_MS = 500
+POLL_S = 0.02
 
 
 def _rotl(x: int, r: int) -> int:
@@ -80,11 +86,88 @@ def state(path: str, mend: bool = False) -> tuple[str, int, int]:
         return verdict, length, size
 
 
+def _parse_header(blob: bytes) -> tuple[bool, int, int]:
+    magic, size, named = struct.unpack_from("<IIQ", blob)
+    return magic == MAGIC and bool(size) and named <= 0xFFFFFFFF, size, named
+
+
+def header_state(path: str) -> tuple[str, int, int]:
+    try:
+        with open(path, "rb") as file:
+            length = os.fstat(file.fileno()).st_size
+            if length < HEADER:
+                return "SHORT", length, -1
+            head = file.read(HEADER)
+    except OSError:
+        return "MISSING", -1, 0
+    if len(head) < HEADER:
+        return "SHORT", len(head), -1
+    valid, size, _ = _parse_header(head)
+    if not valid:
+        return "INVALID", length, size
+    full = HEADER + size
+    if length == full:
+        return "whole", length, size
+    return ("SHORT" if length < full else "LONG"), length, size
+
+
+def being_written(folder: str, recent_s: float = RECENT_S) -> list[str]:
+    try:
+        names = sorted(os.listdir(folder))
+    except OSError:
+        return []
+    now = time.time()
+    found: list[str] = []
+    for name in names:
+        if not name.startswith("pipelines.") or not name.endswith(".cache"):
+            continue
+        path = os.path.join(folder, name)
+        try:
+            st = os.lstat(path)
+        except OSError:
+            continue
+        if not stat.S_ISREG(st.st_mode):
+            continue
+        if now - st.st_mtime <= recent_s and header_state(path)[0] == "SHORT":
+            found.append(path)
+    return found
+
+
+def wait_for_caches(
+    paths: list[str],
+    most_ms: int = WAIT_MOST_MS,
+    still_ms: int = STILL_MS,
+    poll_s: float = POLL_S,
+) -> list[str]:
+    began = time.monotonic()
+    lengths: dict[str, int] = {}
+    changed: dict[str, float] = {}
+    left = list(paths)
+    given_up: list[str] = []
+    while left and (time.monotonic() - began) * 1000.0 < most_ms:
+        now = time.monotonic()
+        for path in list(left):
+            verdict, length, _ = header_state(path)
+            if verdict in ("whole", "LONG"):
+                left.remove(path)
+                continue
+            if path not in lengths or lengths[path] != length:
+                lengths[path] = length
+                changed[path] = now
+            elif (now - changed[path]) * 1000.0 >= still_ms:
+                given_up.append(path)
+                left.remove(path)
+        if left:
+            time.sleep(poll_s)
+    given_up.extend(left)
+    return given_up
+
+
 def classify(blob: bytes) -> tuple[str, int, int]:
     if len(blob) < HEADER:
         return "SHORT", len(blob), -1
-    magic, size, named = struct.unpack_from("<IIQ", blob)
-    if magic != MAGIC or not size or named > 0xFFFFFFFF:
+    valid, size, named = _parse_header(blob)
+    if not valid:
         return "INVALID", len(blob), size
     body = len(blob) - HEADER
     if body < size:
@@ -110,7 +193,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("paths", nargs="+")
     parser.add_argument("--mend", action="store_true", help="cut a LONG file to its header's size")
+    parser.add_argument("--wait", action="store_true")
     args = parser.parse_args(argv)
+    if args.wait:
+        writing = [path for target in args.paths for path in being_written(target)]
+        if not writing:
+            return 0
+        print(f"pipeline_cache_check: waiting for {', '.join(writing)}", file=sys.stderr, flush=True)
+        left = wait_for_caches(writing)
+        if left:
+            print(f"pipeline_cache_check: still not whole: {', '.join(left)}", file=sys.stderr, flush=True)
+            return 1
+        return 0
     files = cache_files(args.paths)
     if not files:
         print("pipeline_cache_check: no pipeline cache file found", file=sys.stderr)

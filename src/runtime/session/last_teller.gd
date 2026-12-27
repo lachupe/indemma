@@ -2,16 +2,18 @@ class_name LastTeller
 extends RefCounted
 
 enum Source { MARKUP, CHANNEL, GROUP, LOG, SENT }
-enum Tier { SEEN = 1, NARRATE = 2, TELL = 3 }
+enum Tier { SEEN = 1, TELL = 2 }
 
 const DIRECT: String = "comm.tell"
 const GROUP: String = "comm.gtell"
 const COPY_WINDOW: float = 2.0
 const MAX_RECENT: int = 64
-const MAX_CANDIDATES: int = 64
+const MAX_CANDIDATES: int = 512
 const CHANNELS: PackedStringArray = ["tells", "tell"]
 const GROUP_CHANNELS: PackedStringArray = ["group", "gtell"]
-const NARRATE_CHANNELS: PackedStringArray = ["narrate", "narrates", "tales"]
+const SPEECH_CHANNELS: PackedStringArray = ["room", "narrate", "song", "yell", "pray", "group"]
+const SPEECH_VERBS: PackedStringArray = [" says", " narrates", " sings", " yells", " shouts", " prays"]
+const UNSEEN: PackedStringArray = ["someone", "something"]
 const TELLS_GROUP: String = " tells the group"
 const OWN_GROUP_TELL: String = "You tell the group"
 const ARTICLES: PackedStringArray = ["a", "an", "the", "some"]
@@ -192,8 +194,11 @@ static func sent_from_channel(payload: Dictionary) -> String:
 		return teller(dest)
 	return teller(CommsFeed.addressee_of(line))
 
-static func narrate_from_speech(element: Dictionary) -> String:
-	if XmlStream.tag(element).to_lower() not in NARRATE_CHANNELS:
+static func is_speech(channel: String) -> bool:
+	return channel not in CommsFeed.EMOTE_TAGS and str(CommsFeed.TAG_TO_CHANNEL.get(channel, "")) in SPEECH_CHANNELS
+
+static func speaker_from_speech(element: Dictionary) -> String:
+	if not is_speech(XmlStream.tag(element).to_lower()):
 		return ""
 	if not XmlStream.find_tag(element, Protocol.XML_TAG_ENEMY).is_empty():
 		return ""
@@ -206,33 +211,32 @@ static func narrate_from_speech(element: Dictionary) -> String:
 			if child is Dictionary and XmlStream.tag(child) in [Protocol.XML_TAG_CHARACTER, Protocol.XML_TAG_PLAYER]:
 				var named: String = AnsiText.plain(XmlStream.text(child)).strip_edges()
 				if not named.is_empty() and line.begins_with(named):
-					return teller(named)
-	return narrate_from_line(line)
+					return speaker(named)
+	return speaker_from_line(line)
 
-static func narrate_from_channel(payload: Dictionary) -> String:
-	var channel: String = str(payload.get("channel", "")).to_lower()
-	if channel not in NARRATE_CHANNELS:
+static func speaker_from_channel(payload: Dictionary) -> String:
+	if not is_speech(str(payload.get("channel", "")).to_lower()):
 		return ""
 	var line: String = AnsiText.plain(str(payload.get("text", ""))).strip_edges()
 	if line.begins_with("You "):
 		return ""
 	var talker: String = AnsiText.plain(str(payload.get("talker", ""))).strip_edges()
-	if talker.begins_with("*"):
-		return ""
-	var named: String = teller(talker)
-	return named if not named.is_empty() else narrate_from_line(line)
+	return speaker_from_line(line) if talker.is_empty() else speaker(talker)
 
-static func narrate_from_line(line: String) -> String:
+static func speaker_from_line(line: String) -> String:
 	var plain: String = AnsiText.plain(line).strip_edges()
-	if plain.begins_with("You "):
+	var at: int = -1
+	for verb: String in SPEECH_VERBS:
+		var found: int = plain.find(verb)
+		if found > 0 and (at < 0 or found < at):
+			at = found
+	return speaker(plain.left(at)) if at > 0 else ""
+
+static func speaker(named: String) -> String:
+	var bare: String = named.strip_edges()
+	if bare.begins_with("*") or bare.contains(" ") or bare.to_lower() in UNSEEN:
 		return ""
-	var at: int = plain.to_lower().find(" narrates")
-	if at <= 0:
-		return ""
-	var head: String = plain.left(at).strip_edges()
-	if head.begins_with("*") or head.contains(" "):
-		return ""
-	return teller(head)
+	return teller(bare)
 
 static func same_side_room_player(mob: Dictionary) -> String:
 	if not RoomChars.is_player(mob):

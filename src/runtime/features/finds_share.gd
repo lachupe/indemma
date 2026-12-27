@@ -34,6 +34,7 @@ const SENT_FILE: String = "sent.txt"
 const BACKOFF: Array[float] = [60.0, 300.0, 1800.0]
 ## The most a Worker's answer may hold (its answers are a few hundred bytes; a bigger one is a proxy's page or worse).
 const ANSWER_LIMIT: int = 256 * 1024
+const DIAL_MS: int = 10000
 const REASON_LIMIT: int = 200
 const LETTERS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 const PICTURE_ASK: String = "ask"
@@ -74,7 +75,10 @@ var picture_dialog := RequestPictureDialog.new()
 var asking: Array[Dictionary] = []
 ## Seconds until the next send; _process() counts it down while the switch is on.
 var wait: float = SOON
+var _world_key: String = ""
+var _world_key_read: bool = false
 var _http := HTTPRequest.new()
+var dialer := HttpsDialer.new()
 ## "register", "records" or "picture" while a request is out (the smokes set it to hand took_answer() an answer).
 var busy: String = ""
 ## The outbox files of the batch out (took_records() settles them).
@@ -105,6 +109,7 @@ func _ready() -> void:
 	if not given.is_empty():
 		base_url = given
 	load_config()
+	IoQueue.ask(FindsShare.world_key, "", keep_world_key)
 	_http.timeout = 30.0
 	_http.body_size_limit = ANSWER_LIMIT
 	add_child(_http)
@@ -355,10 +360,19 @@ func queue_update(store: String, key: String, entry: Dictionary, base_version: S
 	if was_sent("update", id):
 		return false
 	var record: Dictionary = {"id": id, "kind": "update", "created_at": Time.get_datetime_string_from_system(true) + "Z",
-		"character": "", "client_version": client_version(), "map_sha256": "", "world_key": world_key(), "payload": payload}
+		"character": "", "client_version": client_version(), "map_sha256": "", "world_key": own_world_key(), "payload": payload}
 	put(root.path_join("outbox").path_join(id + ".json"), JsonFile.text(record))
 	send_soon()
 	return true
+
+func own_world_key() -> String:
+	if not _world_key_read:
+		keep_world_key(world_key())
+	return _world_key
+
+func keep_world_key(key: String) -> void:
+	_world_key = key
+	_world_key_read = true
 
 func put(path: String, text: String) -> void:
 	_leaving.erase(path)
@@ -424,7 +438,6 @@ static func content_id(store: String, key: String, entry: Dictionary) -> String:
 	var known: Variant = JsonFile.whole_numbers(JsonStore.without_volatile(entry))
 	return ("%s|%s|%s" % [store, key, JSON.stringify(known, "", true)]).sha1_text().left(32)
 
-## The world pack's bake key, or "" where the pack has no manifest (or a key the Worker would refuse).
 static func world_key() -> String:
 	var manifest: Variant = JsonFile.read_if_exists(WORLD_MANIFEST)
 	var key: String = str((manifest as Dictionary).get("key", "")) if manifest is Dictionary else ""
@@ -551,17 +564,29 @@ func send_picture(path: String) -> void:
 	var headers := PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token], "content-type: image/webp"])
 	var url: String = base_url.path_join("/v1/pictures/%s" % path.get_file().get_basename())
 	var bytes: PackedByteArray = Marshalls.base64_to_raw(FileAccess.get_file_as_string(path))
-	if _http.request_raw(url, headers, HTTPClient.METHOD_PUT, bytes) != OK:
-		busy = ""
-		batch.clear()
-		back_off("the picture could not be sent from this computer")
+	_request(url, headers, HTTPClient.METHOD_PUT, bytes, "the picture could not be sent from this computer")
 
 func _post(kind: String, path: String, body: Dictionary, headers: PackedStringArray) -> void:
 	headers.append("content-type: application/json")
 	busy = kind
-	if _http.request(base_url.path_join(path), headers, HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
+	_request(base_url.path_join(path), headers, HTTPClient.METHOD_POST, JSON.stringify(body).to_utf8_buffer(),
+		"the request could not be started on this computer")
+
+func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method, bytes: PackedByteArray, failure: String) -> void:
+	var parts: PackedStringArray = HttpsDialer.split_url(url)
+	var error: Error = ERR_INVALID_PARAMETER
+	if not parts.is_empty():
+		var route: HttpsDialer.Route = await dialer.dial(parts[0], parts[1], parts[2].to_int(), Time.get_ticks_msec() + DIAL_MS)
+		if not is_inside_tree():
+			return
+		headers.append(route.host_header())
+		if route.tls != null:
+			_http.set_tls_options(route.tls)
+		error = _http.request_raw(route.url(parts[3]), headers, method, bytes)
+	if error != OK:
 		busy = ""
-		back_off("the request could not be started on this computer")
+		batch.clear()
+		back_off(failure)
 
 ## HTTPRequest finished (public: the smokes drive it). FIX.822, ADR 0223: the one reader of the Worker's answers.
 ## read_answer() checks the result, the status and the content type, and parses quietly; anything unexpected is a

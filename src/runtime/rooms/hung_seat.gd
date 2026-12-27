@@ -6,18 +6,24 @@ const META: StringName = &"hung_seat"
 var record: Dictionary = {}
 var side: int = -1
 var radius: float = 0.0
+var spec: Dictionary = {}
+var slot: Dictionary = {}
+var sides: Array[Dictionary] = []
 var circles: Array[Vector3] = []
 var taken: Array[Vector3] = []
 
-static func keep(holder: Node3D, own: Dictionary, reach: float, held: Array[Vector3], around: Array[Vector3]) -> void:
+static func keep(holder: Node3D, own: Dictionary, laid: Dictionary, at: Dictionary, around: Array[Dictionary], held: Array[Vector3]) -> void:
 	if bool(own["pinned"]):
 		return
 	var seat := HungSeat.new()
 	seat.record = own
 	seat.side = Grid.SIDES.find(PropNames.side_of(str(own["name"])))
-	seat.radius = reach
-	seat.circles = held
-	seat.taken = around
+	seat.radius = float(laid.get("footprint", 0.5))
+	seat.spec = laid
+	seat.slot = at
+	seat.sides = around
+	seat.circles = PropSlots.footprints(laid, at)
+	seat.taken = held
 	holder.set_meta(META, seat)
 
 static func of(holder: Node3D) -> HungSeat:
@@ -29,12 +35,27 @@ static func of(holder: Node3D) -> HungSeat:
 func free_at(room: MapRoomView, at: Vector3) -> bool:
 	if side >= 0 and PropSlots.nearest_side(room, at) != side or PropSlots.in_stairwell(room, at, radius):
 		return false
-	return PropSlots.unoccupied(at, radius, taken.filter(func(circle: Vector3) -> bool: return not circle in circles))
+	return PropSlots.unoccupied(at, radius, _others())
+
+func stands(room: MapRoomView, holder: Node3D) -> bool:
+	return PropSlots.usable(room, _slot_of(holder), spec, _others())
+
+func stands_beside(room: MapRoomView, holder: Node3D) -> bool:
+	var next: Dictionary = _slot_of(holder)
+	next.merge({"side": PropSlots.nearest_side(room, holder.position), "lane_ok": false}, true)
+	return not PropSlots.way_through(room, next["side"]) and PropSlots.clear_of_opening(room, sides, next, radius) \
+		and PropSlots.usable(room, next, spec, _others())
 
 func moved(holder: Node3D) -> void:
 	for circle: Vector3 in circles:
 		taken.erase(circle)
-	circles = [Vector3(holder.position.x, holder.position.z, radius)]
+	circles = PropSlots.footprints(spec, _slot_of(holder))
 	taken.append_array(circles)
 	record["position"] = holder.position
 	record["yaw"] = holder.rotation.y
+
+func _slot_of(holder: Node3D) -> Dictionary:
+	return slot.merged({"position": holder.position, "yaw": holder.rotation.y}, true)
+
+func _others() -> Array[Vector3]:
+	return taken.filter(func(circle: Vector3) -> bool: return not circle in circles)

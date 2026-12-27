@@ -131,6 +131,7 @@ func the_flow() -> void:
 	await typed("#inspect about")
 	check(heard("renderer: ") and not JSON.stringify(app.inspector.record.entries).contains("renderer: "), "an answer to #inspect is not recorded either")
 	await typed("#inspect story 60")
+	await await_until(func() -> bool: return said.any(func(text: String) -> bool: return text.contains("story: ")), 10.0, "the story is told")
 	check(said.any(func(text: String) -> bool: return text.contains("story: ") and text.contains("vitals.hp")), "the story tells it: %s" % [said])
 
 func who_records() -> void:

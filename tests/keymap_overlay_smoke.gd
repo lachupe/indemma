@@ -67,6 +67,17 @@ func run() -> void:
 		"hovering F5 says its binding, its command and its layer: %s" % said)
 	overlay.hover(null)
 	check(overlay.bar_label.text == KeymapOverlay.IDLE, "with nothing hovered the bar says what to do")
+	var meant: Dictionary[String, String] = {"T": "tell", "R": "reply", "G": "gtell", "N": "narr", "Y": "tgt", "X": "door",
+		"F": "look"}
+	for id: String in meant:
+		var cap: KeymapOverlay.Cap = cap_of(overlay, id)
+		check_eq(cap.short if cap != null else "", meant[id], "the %s key says what it is for" % id)
+	check(not overlay.rows_of_cap("Space").is_empty(), "Space is bound")
+	check_eq(KeymapOverlay.short_of("#prompt wimpy: wimpy $0"), "wimpy", "Ctrl+W's prompt says wimpy")
+	for cap: KeymapOverlay.Cap in overlay.caps:
+		check(cap.short != "ask", "no key says ask: %s" % cap.id)
+	check(overlay.rows_of_cap("L").all(func(row: Dictionary) -> bool: return not bool(row["plain"])), "L alone binds nothing")
+	check_eq(KeymapOverlay.short_of("#prompt -value=$x whisper: whisper $0"), "whisp", "a player's own prompt says its label")
 	var empty_id: String = ""
 	for cap: KeymapOverlay.Cap in overlay.caps:
 		if not cap.bound and not cap.held and cap.id.length() == 1 and cap.id != "Z":

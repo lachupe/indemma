@@ -47,8 +47,8 @@ coins and effects. A sentence MUME wraps over two lines is still one line of the
 _Avoid_: info command (the command, not its reply), score sheet
 
 **Log & Transcript settings**:
-The one dialog for every setting of the Log and the Transcript, opened by the gear on the prompt line;
-the menus' switches for them are shortcuts to the same values.
+The gear on the prompt line offers quick switches. More settings… and Settings › Log & Transcript open the full dialog.
+All three routes share the same values.
 _Avoid_: log options, console settings
 
 **Split scrollback**:

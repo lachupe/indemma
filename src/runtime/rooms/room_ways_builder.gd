@@ -184,9 +184,7 @@ static func climb_fits(way: Dictionary, kind: String, h: float, size: Vector2) -
 	return steep > 0.0 and steep <= wanted * 2.0 and wanted <= steep * 2.0
 
 static func hand_model(view: MapRoomView, direction: String) -> String:
-	if view._overlay == null or view._catalogue == null or not view._catalogue.room_table.has(view.id):
-		return ""
-	return str((view._overlay.resolve(view._catalogue, view.id).get("way_models", {}) as Dictionary).get(direction, ""))
+	return str(view.built_facts.way_models.get(direction, "")) if view != null else ""
 
 static func way_head(view: MapRoomView, direction: String) -> String:
 	var piece: String = hand_model(view, direction)
@@ -252,13 +250,16 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 	return node
 
 static func space_head(view: MapRoomView, direction: String) -> bool:
-	if view._catalogue == null or view._catalogue.layout == null:
+	return view != null and bool(view.built_facts.space_heads.get(direction, false))
+
+static func space_head_of(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	if catalogue == null or catalogue.layout == null:
 		return false
-	var layout: MapLayout = view._catalogue.layout
-	for target: Variant in view._catalogue.known_outgoing(view.id, direction):
+	var layout: MapLayout = catalogue.layout
+	for target: Variant in catalogue.known_outgoing(id, direction):
 		var space: StringName = layout.space_of(str(target))
 		var front: Dictionary = layout.front_way(space)
-		if not str(layout.space(space).get("stairwell_model", "")).is_empty() and str(front.get("room", "")) == view.id \
+		if not str(layout.space(space).get("stairwell_model", "")).is_empty() and str(front.get("room", "")) == id \
 				and str(front.get("dir", "")) == direction:
 			return true
 	return false

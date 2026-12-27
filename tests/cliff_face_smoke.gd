@@ -201,6 +201,7 @@ func check_built(xml_path: String, overlay_path: String) -> void:
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	BakedFixture.land(map.layout, land_sample)
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	var windows: Array[MapWindow] = []
 	var views: Dictionary[String, MapRoomView] = {}
 	for first: String in ["100", "110", "120", "130", "140", "160", "170"]:
