@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["MAPEDIT.1018"]
+verification: {"visual": "North of 8896 only the intact village's entrance shows; the rock door east of 15279 stands"}
+topic_plan: "self"
+fast_check: "tests/test_edges_portals.py"
+deep_check: "after the bake, pictures of 8896 and 15279"
 ---
 
 # FIX.1981 — The razed village's entrance north of 8896 is drawn as a gate again, though the user asked to hide it
