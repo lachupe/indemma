@@ -101,3 +101,7 @@ Looked into today; it waits on FIX.1601 (hand-given materials are lost). data ro
 ## 2026-12-27
 
 Landed as FIX.1569 (694ad32b46); FIX.1601 superseded by it. Waits for a picture of 5765.
+
+## Picture check 2026-12-27
+
+No picture taken: room dressing is baked, so a branch picture shows the last bake. Picture after the next bake.
