@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "IPv4 fallback"
 verification: {"test": "https_dialer_smoke passes: a silent first address is passed over and TLS holds by address"}
 topic_plan: "self"
 fast_check: "https_dialer_smoke, test_https_clients.py"
 deep_check: "launcher_install_smoke, launcher_http_smoke, finds_share_smoke"
+implementers: ["IPv4 fallback", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
+stage: "in-progress"
+branch: "fix/2106-ipv4-fallback"
+worktree: "mume3d-fix2106"
+assignment: {"session": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "name": "IPv4 fallback", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fix2106", "branch": "fix/2106-ipv4-fallback", "started": "2026-12-27T17:12:49Z"}
 ---
 
 # FIX.2106 — Launcher and reports cannot reach Cloudflare when a player's IPv6 is broken: connect over IPv4 too
