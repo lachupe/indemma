@@ -39,6 +39,10 @@ const CODE_SETTINGS: Array[String] = [
 ]
 
 
+var digest: String = ""
+var kinds: Dictionary = {}
+
+
 static func files(under: String = UNDER) -> Array[String]:
 	var found: Array[String] = []
 	_gather(under, found)
@@ -46,37 +50,42 @@ static func files(under: String = UNDER) -> Array[String]:
 	return found
 
 
-static func text_hash(under: String = UNDER) -> String:
+static func scan(under: String = UNDER, read: Callable = FileAccess.get_file_as_bytes) -> ShaderCatalogue:
+	var result := ShaderCatalogue.new()
+	var settings: String = "\n".join(code_settings())
+	result.kinds[""] = settings.sha256_text()
 	var paths: Array[String] = []
 	_gather(under, paths, TEXT_EXTENSIONS)
 	paths.sort()
-	if paths.is_empty():
-		return ""
+	var complete: bool = not paths.is_empty()
+	var sources: Dictionary[String, String] = {}
 	var sum := HashingContext.new()
 	sum.start(HashingContext.HASH_SHA256)
 	for path: String in paths:
-		var text: PackedByteArray = FileAccess.get_file_as_bytes(path)
-		if text.is_empty():
-			return ""
-		sum.update(("%s|%d\n" % [path.trim_prefix(under), text.size()]).to_utf8_buffer())
-		sum.update(text)
-	sum.update("\n".join(code_settings()).to_utf8_buffer())
-	return sum.finish().hex_encode()
-
-
-static func kind_hashes(under: String = UNDER) -> Dictionary:
-	var settings: String = "\n".join(code_settings())
-	var found: Dictionary = {"": settings.sha256_text()}
-	for path: String in files(under):
-		var text: String = expanded(path, PackedStringArray())
+		var bytes: PackedByteArray = read.call(path)
+		sources[path] = bytes.get_string_from_utf8()
+		if bytes.is_empty():
+			complete = false
+		sum.update(("%s|%d\n" % [path.trim_prefix(under), bytes.size()]).to_utf8_buffer())
+		sum.update(bytes)
+	if complete:
+		sum.update(settings.to_utf8_buffer())
+		result.digest = sum.finish().hex_encode()
+	for path: String in paths:
+		if path.get_extension() != EXTENSION:
+			continue
+		var text: String = _expanded(path, PackedStringArray(), sources, read)
 		if not text.is_empty():
-			found[path] = (settings + "\n" + text).sha256_text()
-	return found
+			result.kinds[path] = (settings + "\n" + text).sha256_text()
+	return result
 
 
-static func expanded(path: String, seen: PackedStringArray) -> String:
+static func _expanded(path: String, seen: PackedStringArray, sources: Dictionary[String, String], read: Callable) -> String:
 	seen.append(path)
-	var text: String = FileAccess.get_file_as_string(path)
+	if not sources.has(path):
+		var bytes: PackedByteArray = read.call(path)
+		sources[path] = bytes.get_string_from_utf8()
+	var text: String = sources[path]
 	var whole: String = text
 	for line: String in text.split("\n"):
 		var stripped: String = line.strip_edges()
@@ -87,7 +96,7 @@ static func expanded(path: String, seen: PackedStringArray) -> String:
 			target = path.get_base_dir().path_join(target).simplify_path()
 		if target in seen:
 			continue
-		var inner: String = expanded(target, seen)
+		var inner: String = _expanded(target, seen, sources, read)
 		if inner.is_empty():
 			return ""
 		whole += "\n" + inner

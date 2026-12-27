@@ -186,8 +186,7 @@ var _stamp_owed: bool = false
 var _stamped: bool = false
 var cache_evidence: Dictionary = {}
 var stamp_stale: bool = false
-var shader_text: Callable = ShaderCatalogue.text_hash
-var shader_hashes: Callable = ShaderCatalogue.kind_hashes
+var shader_scan: Callable = ShaderCatalogue.scan
 var _hashes: Dictionary = {}
 var _drawn_ids: Dictionary[String, bool] = {}
 var _stamp_barred: bool = false
@@ -1046,13 +1045,13 @@ func begin(force: bool = false) -> void:
 func _read_text() -> void:
 	var into: Array[String] = []
 	var hashes: Dictionary = {}
-	var read: Callable = shader_text
-	var read_each: Callable = shader_hashes
+	var read: Callable = shader_scan
 	_text = into
 	_hashes = hashes
 	_text_task = Workers.start(func() -> void:
-		into.append(str(read.call()))
-		hashes.merge(TypedRead.dict_of(read_each.call())), null, true, "the shaders' text")
+		var catalogue: ShaderCatalogue = read.call()
+		into.append(catalogue.digest)
+		hashes.merge(catalogue.kinds), null, true, "the shaders' text")
 
 func _text_known() -> bool:
 	if _text_task < 0:

@@ -98,44 +98,60 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func shader_text() -> void:
-	var shipped: String = ShaderCatalogue.text_hash()
-	check(shipped.length() == 64 and shipped == ShaderCatalogue.text_hash(), "the shipped shaders' text has one hash, the same twice")
+	var shipped: String = ShaderCatalogue.scan().digest
+	check(shipped.length() == 64 and shipped == ShaderCatalogue.scan().digest, "the shipped shaders' text has one hash, the same twice")
 	var folder: String = "user://shader_text_smoke-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder + "/inner")
-	check(ShaderCatalogue.text_hash(folder).is_empty(), "a folder without shaders has none")
+	check(ShaderCatalogue.scan(folder).digest.is_empty(), "a folder without shaders has none")
 	var write := func(name: String, text: String) -> void:
 		var file := FileAccess.open(folder.path_join(name), FileAccess.WRITE)
 		file.store_string(text)
 		file.close()
 	write.call("one.gdshader", "shader_type spatial;")
 	write.call("inner/shared.gdshaderinc", "float a;")
-	var before: String = ShaderCatalogue.text_hash(folder)
+	var before: String = ShaderCatalogue.scan(folder).digest
 	write.call("inner/shared.gdshaderinc", "float b;")
-	var changed: String = ShaderCatalogue.text_hash(folder)
+	var changed: String = ShaderCatalogue.scan(folder).digest
 	check(not before.is_empty() and before != changed, "a changed include changes it")
 	write.call("inner/notes.txt", "no shader")
-	check(ShaderCatalogue.text_hash(folder) == changed, "a file that is no shader does not")
+	check(ShaderCatalogue.scan(folder).digest == changed, "a file that is no shader does not")
 	write.call("inner/shared.gdshaderinc", "float a;")
-	check(ShaderCatalogue.text_hash(folder) == before, "and the old text has the old hash")
+	check(ShaderCatalogue.scan(folder).digest == before, "and the old text has the old hash")
 	write.call("inner/shared.gdshaderinc", "")
-	check(ShaderCatalogue.text_hash(folder).is_empty(), "a text that cannot be read gives none")
+	check(ShaderCatalogue.scan(folder).digest.is_empty(), "a text that cannot be read gives none")
 	write.call("inner/shared.gdshaderinc", "float a;")
 	write.call("one.gdshader", "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"")
 	write.call("two.gdshader", "shader_type spatial;")
 	var one: String = folder.path_join("one.gdshader")
 	var two: String = folder.path_join("two.gdshader")
-	var first_each: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	var first_each: Dictionary = ShaderCatalogue.scan(folder).kinds
 	write.call("inner/shared.gdshaderinc", "float b;")
-	var second_each: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	var second_each: Dictionary = ShaderCatalogue.scan(folder).kinds
 	check(first_each[one] != second_each[one] and first_each[two] == second_each[two] and first_each[""] == second_each[""],
 		"a changed include changes the kinds of the shaders that include it, and no other's")
 	write.call("inner/deep.gdshaderinc", "float c;")
 	write.call("inner/shared.gdshaderinc", "#include \"deep.gdshaderinc\"")
-	var third_each: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	var third_each: Dictionary = ShaderCatalogue.scan(folder).kinds
 	write.call("inner/deep.gdshaderinc", "float d;")
-	check(third_each[one] != ShaderCatalogue.kind_hashes(folder)[one], "an include of an include changes them too")
+	check(third_each[one] != ShaderCatalogue.scan(folder).kinds[one], "an include of an include changes them too")
+	write.call("two.gdshader", "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"")
+	var reads: Array[String] = []
+	var read_once := func(path: String) -> PackedByteArray:
+		reads.append(path)
+		return FileAccess.get_file_as_bytes(path)
+	var both: ShaderCatalogue = ShaderCatalogue.scan(folder, read_once)
+	var settings: String = "\n".join(ShaderCatalogue.code_settings())
+	var expanded: String = "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"\n#include \"deep.gdshaderinc\"\nfloat d;"
+	var key: String = (settings + "\n" + expanded).sha256_text()
+	var saved: String = "/inner/deep.gdshaderinc|8\nfloat d;/inner/shared.gdshaderinc|27\n#include \"deep.gdshaderinc\""
+	saved += "/one.gdshader|56\nshader_type spatial;\n#include \"inner/shared.gdshaderinc\""
+	saved += "/two.gdshader|56\nshader_type spatial;\n#include \"inner/shared.gdshaderinc\""
+	check(both.digest == (saved + settings).sha256_text(), "the whole catalogue still matches the saved stamp")
+	check(reads.size() == 4 and both.kinds[one] == key and both.kinds[two] == key,
+		"shared nested includes read once, still expanded for each shader using the saved key format")
+	write.call("two.gdshader", "shader_type spatial;")
 	DirAccess.remove_absolute(folder.path_join("inner/deep.gdshaderinc"))
-	var lacking: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	var lacking: Dictionary = ShaderCatalogue.scan(folder).kinds
 	check(not lacking.has(one) and lacking.has(two), "a shader with an include that cannot be read has no hash, so it is never counted as compiled")
 	DirAccess.remove_absolute(two)
 	for name: String in ["one.gdshader", "inner/shared.gdshaderinc", "inner/notes.txt", "inner"]:
@@ -392,8 +408,11 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.seal.settle_ms = 0
 		made.seal.drain_ms = 0
 		made.cache_files = func() -> int: return files[0]
-		made.shader_text = func() -> String: return text[0]
-		made.shader_hashes = func() -> Dictionary: return hashes_of(list, text[0], edited)
+		made.shader_scan = func() -> ShaderCatalogue:
+			var catalogue := ShaderCatalogue.new()
+			catalogue.digest = text[0]
+			catalogue.kinds = hashes_of(list, text[0], edited)
+			return catalogue
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
