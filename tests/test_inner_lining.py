@@ -33,8 +33,8 @@ def gate_map(leads_in=False, terrain="INDOORS", roofed=True, below=0.0):
 def laid(rooms, edges):
     world = pw.make_world(rooms)
     world["plates"] = {}
-    world["way_sides"] = {edges[0]["key"]: {"drawer": "way_object", "leaf": {"kind": "door"}}}
     composed = sc.compose(world, edges)
+    world["way_sides"] = {edges[0]["key"]: {"drawer": "way_object", "leaf": {"kind": "door"}}}
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     ground = tk.ground_of(lambda x, y: tk.np.full(x.shape, FLOOR))
     return sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
