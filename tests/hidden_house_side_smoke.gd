@@ -114,6 +114,7 @@ func pavement(map: MapCatalogue, placing: bool = false) -> Array:
 func ground_raised(map: MapCatalogue) -> bool:
 	var index := BuildingIndex.new()
 	index.catalogue = map
+	index.kept_from = HouseDoor.kept_from
 	index.renew_approaches()
 	return map.layout.ground.building_approaches.has("lane")
 
