@@ -6,6 +6,24 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-27 — People in outdoor rooms now really stand on the measured ground, off ledges and steep rock.
+
+## 2026-12-27 — Crowd placement reuses doorway positions and the room transform while checking floor spots.
+
+## 2026-12-27 — Houses whose walls have windows of their own no longer show square shuttered ones drawn over them outside.
+
+## 2026-12-27 — Empty rooms avoid repeated ground-container refreshes and unnecessary placement work.
+
+## 2026-12-27 — Reuse preloaded recordings when choosing and starting sounds during play.
+
+## 2026-12-27 — At a way out of a cave or mine into open land you see the sky and plain outside, at the hour and in the weather, and rain or snow falls only out there.
+
+## 2026-12-27 — The ground below the starting height keeps its full detail, roads, light and weather.
+
+## 2026-12-27 — After an update the game recompiles only the shaders that changed.
+
+## 2026-12-27 — No more freezes in play from the shader cache being written out; it is saved when you quit.
+
 ## 2026-12-27 — Keys and mouse buttons bound for play do nothing on the login screen: I no longer opens the inventory there.
 
 ## 2026-12-27 — Closing the game shows a line with a bar and what it is doing, and ends without first taking the drawn world apart.
@@ -279,21 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — Natural rock bridges are the land's own rock, and their ends go into the banks instead of standing torn above them.
 
 ## 2026-12-27 — Doorways from stone halls down into lower caverns are open again instead of filled with rock.
-
-## 2026-12-27 — Doorways from stone halls down into lower caverns are open again instead of filled with rock.
-
-## 2026-12-27 — The great stone slab bridging the river gorge looks like rock again, and its ends rest in the banks instead of hanging over them.
-
-## 2026-12-27 — Fallen trunks and other large fallen things now lie beside paths and walking lines, not across them.
-
-## 2026-12-27 — A river's bank no longer has a row of dark teeth along the water.
-
-## 2026-12-27 — Camp fires and lamps that a room describes as long cold or thrown away no longer burn.
-
-## 2026-12-27 — Needle-sharp points of rock no longer stick up beside cave mouths.
-
-## 2026-12-27 — Rocks no longer stand in the openings of cave mouths.
-
-## 2026-12-27 — An empty sconce or torch holder that a room describes is drawn as a bare iron holder.
-
-## 2026-12-27 — Some carved doorways that stood in a wall with nothing behind them to see are now plain wall.

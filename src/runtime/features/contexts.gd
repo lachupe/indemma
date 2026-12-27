@@ -430,6 +430,9 @@ class Commands extends RefCounted:
 	func run_through(runner: Callable) -> void:
 		_run = runner
 
+	func send_through(sender: Callable) -> void:
+		_send_to_mume = sender
+
 	func run(command: String) -> void:
 		if _run.is_valid():
 			_run.call(command)
