@@ -12,11 +12,12 @@ verification: {"scenario": "A campfire made, seen on entry and burnt out is draw
 topic_plan: "self"
 fast_check: "campfire smoke"
 deep_check: "quick gate landing"
-implementers: ["Campfire and butchering shown", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "feat/butcher-clock-1227"
 worktree: "mume3d-butcher-clock"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Campfire and butchering shown", "machine": "archalpha", "worktree": "mume3d-butcher-clock", "branch": "feat/butcher-clock-1227", "started": "2026-12-27T12:26:12Z"}
+implementers: ["Campfire and butchering shown", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "760e16cc9c", "verdict": "land", "check": ["campfire_smoke"], "remaining": "campfire made while player is present sends only text lines until next room display; needs indemma-libs/mumetext to add/remove it in Room.Contents; no visual capture", "source": "<storage>/reviews-1227/review-butcher-clock.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2068 — A campfire a player makes is not seen in the room
@@ -51,3 +52,15 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · 760e16cc9c · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 760e16cc9c
+- verdict: land
+- check: campfire_smoke
+- remaining: campfire made while player is present sends only text lines until next room display; needs indemma-libs/mumetext to add/remove it in Room.Contents; no visual capture
+- source: <storage>/reviews-1227/review-butcher-clock.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
