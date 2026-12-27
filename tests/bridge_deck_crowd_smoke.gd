@@ -28,6 +28,7 @@ const FOLLOWER: int = 63
 const BODY: float = 0.2
 ## What lies on the floor.
 const ITEMS: Array[String] = ["a long sword", "a loaf of bread", "a coil of rope"]
+const SIDE_ROCKS: Array[String] = ["116752", "14678", "5925", "17903"]
 ## Bridges drawn by a stand-in (ObjectBridges.PLACEHOLDERS) or, since FIX.491, their own model over a room of their own below, and the dwarves' causeway: the
 ## Last Bridge (piers) over Under the Last Bridge, Bridge over a Small Stream (arch) over Under the Bridge, the Crumbled
 ## Bridge over Under the Bridge, the Mighty Tree Bridge over the Washed-Out River Crossing, A Fallen Tree Bridges the River,
@@ -79,6 +80,8 @@ func run() -> void:
 	app.occupants.party = func() -> Dictionary: return {"players": PLAYERS, "followers": [FOLLOWER]}
 	var measured: int = 0
 	await check_kept_bare()
+	for id: String in SIDE_ROCKS:
+		await check_side_rocks(id)
 	for id: String in ROOMS:
 		if not app.catalogue.room_table.has(id):
 			check(false, "room %s is on the map" % id)
@@ -145,6 +148,27 @@ func reach_toward(rect: Rect2, out: Vector3) -> float:
 
 func openings_of(deck: Node3D) -> Array:
 	return (deck as RoomObjectView).openings if deck is RoomObjectView else TypedRead.arr_of(deck.get_meta(BridgeModel.OPENINGS, []))
+
+func check_side_rocks(id: String) -> void:
+	app.navigator.request_room(id, true)
+	await Probe.settle(self, app)
+	var crowd: Array = []
+	for k: int in range(Probe.CROWD.size()):
+		crowd.append({"id": 41 + k, "name": Probe.CROWD[k], "type": "npc", "position": "standing"})
+	app.link.feed([[Protocol.ROOM_CHARS_SET, crowd]])
+	await Probe.still(self, app)
+	var view: MapRoomView = app.window.view_of(id)
+	var rocks: Array[Vector3] = FigureFloor.side_obstacles(view)
+	check(view.catalogue_of() == null and not rocks.is_empty(), "%s: the built room holds no map and still knows its side rocks: %d" % [id, rocks.size()])
+	check(rocks.all(func(rock: Vector3) -> bool: return rock in app.occupants.obstacles), "%s: the crowd is told of every side rock" % id)
+	var inside: Array[String] = []
+	for who: int in app.occupants.views:
+		var at: Vector3 = app.occupants.views[who].global_position
+		for rock: Vector3 in rocks:
+			if Vector2(at.x - rock.x, at.z - rock.y).length() < rock.z:
+				inside.append("%d in the rock at %.1f, %.1f" % [who, rock.x, rock.y])
+	check(inside.is_empty(), "%s: nobody stands in a side rock: %s" % [id, inside])
+	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
 
 func check_kept_bare() -> void:
 	check(app.navigator.request_room(KEPT_BARE, true), "%s: the body is put there" % KEPT_BARE)
