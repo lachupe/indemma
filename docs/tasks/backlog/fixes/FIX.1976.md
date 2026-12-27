@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "input_layer_smoke passes: no play key acts on the login screen, the same keys act once a character is in"}
+topic_plan: "self"
+fast_check: "input_layer_smoke"
+deep_check: "the user presses I on the login screen"
 ---
 
 # FIX.1976 — Play keys act on the login screen: I opens the inventory while no text field has the caret
