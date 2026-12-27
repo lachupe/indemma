@@ -100,3 +100,7 @@ The final layout (66d3b085a6) applied with exit 0 and is on mapedit/1538-1557-12
 - remaining: picture: 37927 north, 37926 south, 37920-37922, 37905 north arch
 - source: <storage>/topics/mapedits-1226/review-1538-1557-second.md
 - recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
+
+## hand_edits_hold_smoke 2026-12-27
+
+Red @ 35d577867b before the bake: it reads the baked base_moved rows, which still hold the old 'was' of 37904, 37905, 37926, 37927. The branch's 'was' equals the present base for all four, so the next bake writes none. Must be run after the package's bake.
