@@ -70,3 +70,7 @@ Measured on main c7a5ea6b09 on 2026-12-27: storage/rented/results/probe-main-174
 - remaining: after the bake: stairs_smoke green on 107215 and 108615; one large move seen (115137 or 122718)
 - source: storage/topics/bugfixing-1224b/review-independent-71.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+The cave shell's import of bake.ways.room_slots is declared in bake/folders.json; review 74 approves that growth under bake-rules 5.2 (review-independent-74.md).
