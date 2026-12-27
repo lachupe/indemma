@@ -6,7 +6,8 @@
    "room": "map:37919",
    "frame": "space:moria",
    "fields": {
-    "elevation": 2.5
+    "elevation": 2.5,
+    "note": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
    },
    "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
   },
@@ -14,7 +15,8 @@
    "room": "map:37920",
    "frame": "space:moria",
    "fields": {
-    "elevation": 2.5
+    "elevation": 2.5,
+    "note": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
    },
    "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
   },
@@ -22,7 +24,8 @@
    "room": "map:37921",
    "frame": "space:moria",
    "fields": {
-    "elevation": 2.5
+    "elevation": 2.5,
+    "note": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
    },
    "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
   },
@@ -30,7 +33,8 @@
    "room": "map:37922",
    "frame": "space:moria",
    "fields": {
-    "elevation": 2.5
+    "elevation": 2.5,
+    "note": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
    },
    "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Long Corridor 37919-37922 lies across the tunnel 37927-37926, floor 0; raised to 2.5, so the tunnel (floors -2 and -1, doorways 3.4 high) passes under it. The words of the corridor name no slope Undo: drop this line"
   },
@@ -38,7 +42,8 @@
    "room": "map:37923",
    "frame": "space:moria",
    "fields": {
-    "elevation": 1.25
+    "elevation": 1.25,
+    "note": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): T Junction 37923 between the raised corridor (2.5) to the south and the damp passage (0) to the north; from 38219 west of it: \"To the east, after a short but steep ascent, you can see another intersection\" Undo: drop this line"
    },
    "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): T Junction 37923 between the raised corridor (2.5) to the south and the damp passage (0) to the north; from 38219 west of it: \"To the east, after a short but steep ascent, you can see another intersection\" Undo: drop this line"
   },
@@ -119,6 +124,34 @@
     9
    ],
    "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Chamber of Mazarbul 37201 stood a cell east and 2.5 north of the Avenue of Balin 37255, the end of the Avenue of Stars 37243 between them. The chamber, at its normal size (MAPEDIT.1468), and the Hidden Stairs 37200, 37199, 37198 moved together by 1 west and 2.5 south: \"a large door occupies the east wall\" of 37255 now opens into the chamber Undo: drop this line"
+  },
+  {
+   "room": "map:37927",
+   "frame": "space:moria",
+   "at": [
+    105.0,
+    -206.75,
+    -6
+   ],
+   "size": [
+    1,
+    1.5
+   ],
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Damp Side Passage 37927 drawn half a cell further north, up to the long corridor 37921 that crosses over it, so the corridor's side leaves the doorway open there: \"the southern end of a small corridor which climbs slowly to the north\". Undo: drop this line"
+  },
+  {
+   "room": "map:37926",
+   "frame": "space:moria",
+   "at": [
+    105.5,
+    -204.75,
+    -6
+   ],
+   "size": [
+    1,
+    1.5
+   ],
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): A Damp Side Passage 37926 drawn half a cell further south, up to the long corridor 37921 that crosses over it, so the corridor's side leaves the doorway open there: \"South of here the tunnel becomes slightly larger\". Undo: drop this line"
   }
  ],
  "spaces": {},
