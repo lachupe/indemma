@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+From MAPEDIT.1342 (111518): the words ask for a rugged slab of rock hanging over the charred valley to the south; no rock form overhangs, and the ground falls only gently there.
