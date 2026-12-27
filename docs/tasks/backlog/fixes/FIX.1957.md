@@ -61,3 +61,7 @@ Found while counting for FIX.1936 (1936-findings.md): of 1688 concealing faces 1
 ## Finding 2026-12-27
 
 The three named ways (11312 east, 11319 north, 2237 south) are drawn by the house's own door leaf: no fault. Of 67 flagged found ways, 62 are shown. Left: 11594 south, 14103 south, 17932 east and 648 south, where the leaf is drawn only in the room across, which does not stand beside this one, so the player sees nothing change; 4771 north to be settled. Source: storage/topics/bugfixing-1224b (1957 notes of the worker).
+
+## Decisions and evidence
+
+2026-12-27, Bugfixing: 7e4541d6b7 not accepted. The found door stands free before the building at 17932 east and 648 south, a heap of poles round the tower at 14103 south (storage/topics/bugfixing-1224b/seen-1957-sheet.png). Split: this ticket keeps the faces whose own edge has a wall to hold the door; the faces before a model get their own ticket, the door goes on the model's wall.
