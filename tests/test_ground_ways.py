@@ -559,7 +559,7 @@ class BehindTheLeaf(unittest.TestCase):
     CELLS = MappingProxyType({0: (-1, 0, 0), 1: (0, 1, 0), 2: (1, 0, 0), 3: (0, -1, 0)})
 
     def placed(self, side, flags=("DOOR",), rise=3.0, found=None):
-        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": self.CELLS[side]}}, held=("1", "2"), floors={"2": rise})
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": self.CELLS[side]}}, floors={"2": rise})
         ways = ways_of(laid, {"1": {"up": ["2"]}, "2": {"down": ["1"]}})
         for room in ways.w.catalogue.rooms.values():
             for entry in room["exits"].values():
@@ -682,7 +682,8 @@ def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None,
     w.room_props = lambda rid: ()
     w.up_a_tree = lambda rid: False
     w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: True), "look_sky": staticmethod(lambda rid: "roofed")})()
-    w.layout = type("Layout", (), {"beside": staticmethod(lambda rid, side: [])})()
+    w.layout = type("Layout", (), {"beside": staticmethod(lambda rid, side: []), "space_of": staticmethod(lambda rid: ""),
+                                   "family_of": staticmethod(lambda space: "")})()
     ways = placed_ways.Ways(w, laid.land, laid, dict.fromkeys((*shell, *(more or ())), WAY_NARROW), ground_placed.Ground())
     ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
     return ways
