@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## User's proposal, 2026-12-27
+
+Split run.sh into separate launchers: a small engine launcher the bake hashes, and the player's run.sh on top, which the bake does not list. Do it with a bake, since the change itself wakes the steps.
