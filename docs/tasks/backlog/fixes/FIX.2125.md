@@ -12,17 +12,16 @@ verification: {}
 # FIX.2125 — A one-step cave preview shows caves the bake never makes
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found on 27 Dec 2026 while checking FIX.2042; it nearly held up a bake that was sound.
+Outcome: a one-step cave shell run either makes the same caves as the full bake or refuses to run.
+Cause: rooms.py records_source() without --ways-store reads the finished data/world/ways.json.gz, so ways.seat() and the crossings run a second time on their own output. 3671 rooms differ from the shipped caves with unchanged code; holes at 119239 north, 119238 south, 60219, 8607 south, 60235 north.
+Proposal: refuse finished records when no walls-stage source is given; then a read-only --ways-from=STORE, or the bake keeps the walls-stage records in a file beside data/world.
+Constraints: the preview never writes the real bake store. FIX.1068 fixed only the bake's own shell step.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A one-step cave shell run on the finished ways records alone stops with a message that says what is missing.
+- With the walls-stage records it gives the shipped caves again, room for room, when the code is unchanged; a test holds it.
 
 ## Validation
 
