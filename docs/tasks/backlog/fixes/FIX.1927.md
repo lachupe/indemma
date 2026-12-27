@@ -57,3 +57,7 @@ Reworked after review: the sideways search asks the planner's own seat rules (Hu
 ## Note 2026-12-27
 
 Moved to the laptop. fix/wall-pieces-rock-1927-1227 @ 147a51aefb: gate, prop smokes and review passed; only the before/after pictures are to be looked at (job cave-pictures-1227), then hand over. No bake.
+
+## Note 2026-12-27
+
+2026-12-27: PLEASE LAND sent for fix/wall-pieces-rock-1927-1227 @ 147a51aefb, client only, landing gate passed, review LAND (wall_piece_rock_smoke). 13 before and after views looked at, good. Topic now run by the laptop House kit session (the user, 27 Dec).
