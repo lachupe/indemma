@@ -7,7 +7,10 @@ track: "Hardening"
 area: "ui"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A whois reply shows as a card with its parts named and stays out of the Log; the maps and the weather open from the reader"}
+topic_plan: "self"
+fast_check: "tests/scripts_compile_smoke.gd"
+deep_check: "tests/architecture_smoke.gd"
 ---
 
 # FEAT.801 — World / Intel dialog (HUD button: Who/Whois, Where, global & darkness maps, Weather, Quests & Achievements, Field Intel)
