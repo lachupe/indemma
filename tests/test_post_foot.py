@@ -30,7 +30,7 @@ def ground(low):
     return g
 
 
-def post(x=1.0):
+def post(x=1.5):
     return SimpleNamespace(role="kit_post", u=0.0, x=(x - 0.5) * CELL, y=0.0, yaw=0.0, wr=0.6, r=0.01, z=OWN, h=5.0, lift=0.01, held_up=False)
 
 
@@ -55,7 +55,7 @@ class PostOverLowerRoom(unittest.TestCase):
 
     def test_the_foot_is_never_over_the_posts_own_floor(self):
         g = ground(-2.0)
-        g.under = [(x0, y0, x1, y1, OWN + 1.0) for x0, y0, x1, y1, _ in g.under]
+        g.under = [(x0, y0, x1, y1, floor, OWN + 1.0) for x0, y0, x1, y1, floor, _ in g.under]
         self.assertAlmostEqual(self.seated(g), OWN, 3)
 
     def test_a_post_laid_under_its_floor_into_the_room_below_stops_on_its_wall(self):
@@ -85,11 +85,27 @@ class PostOverLowerRoom(unittest.TestCase):
         course.z, course.h, course.floor, course.lift = -3.0, 3.0, OWN, 0.0
         upper.z, upper.h, upper.floor = -0.35, 5.35, OWN
         g = ground(-3.0)
-        g.under = [(x0, y0, x1, y1, OWN + 1.0) for x0, y0, x1, y1, _ in g.under]
+        g.under = [(x0, y0, x1, y1, floor, OWN + 1.0) for x0, y0, x1, y1, floor, _ in g.under]
         pieces = {"k": [course, upper]}
         sk.seat(pieces, g)
         self.assertEqual(pieces["k"], [upper])
         self.assertAlmostEqual(upper.z, OWN, 3)
+
+    def test_a_room_of_a_lower_storey_that_lies_above_the_post_is_not_below_it(self):
+        g = ground(OWN - 2.0)
+        g.under = piece_footing.rooms_under({"over": [0.5, -0.5, 1.0, 1.0, -1, grid.LEVEL_HEIGHT + 1.0, 1.0]}, 0)
+        self.assertAlmostEqual(self.seated(g), OWN - 2.0, 3)
+
+    def test_a_half_covered_post_stays_on_the_ground_beside_the_room_below(self):
+        self.assertAlmostEqual(self.seated(ground(UNDER_FLOOR + 1.0), post(1.0)), UNDER_FLOOR + 1.0, 3)
+
+    def test_a_half_covered_post_laid_under_its_floor_rises_no_higher_than_the_open_ground(self):
+        g = ground(UNDER_FLOOR)
+        g.fine[:, :9] = OWN - 1.0
+        g.fine[:, 9:] = OWN - 3.0
+        p = post(1.0)
+        p.z, p.h, p.floor = UNDER_FLOOR, 5.0 - UNDER_FLOOR, OWN
+        self.assertAlmostEqual(self.seated(g, p), OWN - 1.0, 3)
 
     def test_the_posts_own_floor_is_the_lowest_built_one_beside_it(self):
         self.assertEqual(piece_footing.own_floor([2.0, -1.0, -1.5], [True, True]), -1.0)
@@ -117,7 +133,7 @@ class PostOverLowerRoom(unittest.TestCase):
             base = pw.make_world(facts)
             sf.lay_storey(base, rows, ["s1r0", "s1r1"], edges_of)
         self.assertEqual(len(seen), 1)
-        self.assertEqual(sorted(t[4] for t in seen[0] or ()), [WALL_TOP, WALL_TOP])
+        self.assertEqual(sorted(t[5] for t in seen[0] or ()), [WALL_TOP, WALL_TOP])
 
 
 if __name__ == "__main__":
