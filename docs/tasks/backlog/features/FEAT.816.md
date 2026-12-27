@@ -10,11 +10,12 @@ verification: {"scenario": "One eligible read updates stale visible values and f
 topic_plan: "self"
 fast_check: "Use a fake clock and command trace for open, reopen, gear, posture, affects and manual replies"
 deep_check: "Replay combat, paging, reconnect and shared inventory and trade traffic through the quiet queue"
-implementers: ["01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "FEAT.816 character"]
 stage: "in-progress"
 branch: "feat/816-character"
 worktree: "mume3d-816"
 assignment: {"session": "01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "name": "FEAT.816 character", "machine": "archalpha", "worktree": "mume3d-816", "branch": "feat/816-character", "started": "2026-12-27T08:13:47Z"}
+implementers: ["01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "FEAT.816 character"]
+review: {"reviewer": "second816", "model": "Codex high", "day": "2026-12-27", "sha": "4c98ac1e535c", "verdict": "land", "check": ["character_sheet_smoke", "test_auto_gate_contract.py"], "source": "<storage>/review816/second.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.816 — Refresh stale character figures after changes without repeating fresh reads
@@ -50,3 +51,14 @@ Open for implementation. Source review only.
 ## Refinement
 
 User 2026-12-27 “Use info trick witk markers for us!” “And how they refresh - apply for us as well!” “Add pieces missing to the char sheet!” “They record the state of the GMCP vitals when a hidden request is sent. copy” “scheduling refreshes on actions is good too.” Preserve intermediate protocol, protect each newer vital, add compact citizenship, war fame and numeric played hours. Keep ban pending explicit decision.
+
+## Independent review 2026-12-27 · 4c98ac1e535c · second816
+
+- reviewer: second816
+- model: Codex high
+- day: 2026-12-27
+- sha: 4c98ac1e535c
+- verdict: land
+- check: character_sheet_smoke, test_auto_gate_contract.py
+- source: <storage>/review816/second.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
