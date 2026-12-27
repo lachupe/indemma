@@ -71,3 +71,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Cause and proposal
 
 Split from FIX.1669 (37927 north, upper half of the doorway blocked). The two doorways stand apart and a corridor without an exit to either lies between; its floor is 0.3 to 3.4 above a doorway's floor, so its wall stands in the opening. 37927/37926: corridor 37921, placed half deep by FIX.834 in data/overlays/layout_hand.json. All six doorway sides in Moria. Proposal (Bugfixing, not the user): change heights or place by hand so 3.4 is clear, or put the rooms next door. A general passage drawer (299 ways with doorways apart) would not cure these three. Read from data, not from a new picture. Notes: storage/topics/bugfixing-1224b/1669-findings.md.
+
+## Second apply 2026-12-27
+
+The first spec (529bada8b8) applied clean. The one with the longer stairway 37905 (638b496344) was refused: separated 37904 37905 west. Cause: tools/hand_exits_meet.py knows only sizes of the hand layer and took 37904 for a full cell. The spec now states 37904's present place and size; offline check: nothing separated. Applying again.
