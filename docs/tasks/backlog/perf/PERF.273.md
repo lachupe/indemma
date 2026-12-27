@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
 verification: {"measurement": "Compare selected layers, road blends and rendering outputs against the original"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "Cave tie and road equivalence, landing gate"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "in-progress"
+branch: "perf/soil-rock-1227"
+worktree: "mume3d-soil-rock-1227"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-soil-rock-1227", "branch": "perf/soil-rock-1227", "started": "2026-12-27T16:39:48Z"}
 ---
 
 # PERF.273 — Simplify road strips in frame soil and choose cave rock layers in one pass
