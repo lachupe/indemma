@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hover behind windows"
 requests: ["888b47ca606bf08941eb44eba90f82b0"]
 verification: {"scenario": "A pointer over the Transcript picks nothing in the world"}
 topic_plan: "self"
 fast_check: "hover smoke"
 deep_check: "landing gate"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Hover behind windows"]
+stage: "in-progress"
+branch: "fix/hover-behind-windows-1227"
+worktree: "mume3d"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Hover behind windows", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/hover-behind-windows-1227", "started": "2026-12-27T12:45:09Z"}
 ---
 
 # FIX.2078 — The mouse over the Transcript shows tooltips of things behind it
