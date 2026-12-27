@@ -72,6 +72,10 @@ func _hear_moves(id: int, fields: Dictionary) -> void:
 		_moves_heard_at[id] = following.now()
 
 func _process(_delta: float) -> void:
+	expire_stale_moves()
+
+
+func expire_stale_moves() -> void:
 	for id: int in _moves_heard_at.keys():
 		if not CharVitals.count_is_stale(_moves_heard_at[id], following.now()):
 			continue

@@ -55,20 +55,20 @@ func old_count_check() -> void:
 	own.clock = func() -> float: return time[0]
 	own.receive("Char.Vitals", {"mp": 101.0, "mp-string": "tired"})
 	time[0] += CharVitals.MOVES_KEEP_SECONDS - 1.0
-	own._process(0.0)
+	own.expire_stale_moves()
 	frame.show_vitals(own)
 	check(frame.moves.figures == "101/129", "a count just heard stands where the player stands: %s" % frame.moves.figures)
 	var heard: Array = []
 	own.vitals_changed.connect(func() -> void: heard.append(true))
 	time[0] += 1.0
-	own._process(0.0)
-	own._process(0.0)
+	own.expire_stale_moves()
+	own.expire_stale_moves()
 	frame.show_vitals(own)
 	check(heard.size() == 1 and frame.moves.figures.is_empty() and frame.moves.estimated and frame.moves.word == "Tired",
 		"with no news it is old without a step, and said once: %s %d" % [frame.moves.figures, heard.size()])
 	own.receive("MMapper.Char.Score", {"mp": 129.0, "maxmp": 129.0})
 	time[0] += CharVitals.MOVES_KEEP_SECONDS * 10.0
-	own._process(0.0)
+	own.expire_stale_moves()
 	frame.show_vitals(own)
 	check(frame.moves.figures == "129/129", "a full count does not age: %s" % frame.moves.figures)
 	frame.free()
@@ -91,13 +91,13 @@ func old_count_check() -> void:
 	check(bar.figures == "132/134", "moves sent with the new room are shown: %s" % bar.figures)
 	told.clear()
 	time[0] += CharVitals.MOVES_KEEP_SECONDS
-	group._process(0.0)
-	group._process(0.0)
+	group.expire_stale_moves()
+	group.expire_stale_moves()
 	GroupFrames.show_pools(bars, group.members[2], false)
 	check(told.size() == 1 and bar.figures.is_empty() and bar.estimated, "a member's count with no news is old too, and the card hears it once: %s %s" % [told, bar.figures])
 	group.receive("Group.Set", [{"id": 2.0, "name": "Sam", "mp": 134.0, "maxmp": 134.0, "mp-string": "unwearied"}])
 	time[0] += CharVitals.MOVES_KEEP_SECONDS
-	group._process(0.0)
+	group.expire_stale_moves()
 	GroupFrames.show_pools(bars, group.members[2], false)
 	check(bar.figures == "134/134", "a member's full count does not age: %s" % bar.figures)
 	for each: VitalBar in bars:
