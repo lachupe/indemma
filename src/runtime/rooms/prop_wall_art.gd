@@ -116,21 +116,42 @@ static func baked_stretches(room: MapRoomView, side: int) -> Array[Dictionary]:
 static func wall_parts(room: MapRoomView, side: int) -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	var catalogue: MapCatalogue = room.catalogue_of()
-	var ways: BakedEdges = BakedEdges.of(catalogue) if catalogue != null else null
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	if pieces == null or not catalogue.room_table.has(room.id):
+	if catalogue == null or not catalogue.room_table.has(room.id):
 		return none
-	var sockets: Dictionary = BuildingIndex.resolved(catalogue, "sockets")
-	if not sockets.has(room.id) or bool(RoomBuild.side(room, side).get("outside_model", false)):
-		return pieces.wall_parts(ways, catalogue.layout, room.id, side)
-	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
-	var outer: bool = false
-	for key: String in pieces.keys_along(ways, catalogue.layout, room.id, side):
-		outer = outer or not Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != room.id and finishes.has(other))
+	if not plan_draws(catalogue, room.id, RoomBuild.side(room, side)):
+		return piece_parts(catalogue, room.id, side)
+	if pieces_of(catalogue) == null:
+		return none
 	var rect: Rect2 = catalogue.layout.rect_of(room.id)
 	var cells: Vector2 = Vector2(rect.size.y, rect.size.x) if side % 2 == 0 else rect.size
-	var finish := TypedRead.dict(finishes, room.id)
-	return house_parts(finish.merged({"windows": {side: HouseWays.windows_ever(finish, room.id, side)}}, true), side, outer, cells)
+	var finish := TypedRead.dict(BuildingIndex.resolved(catalogue, "finishes"), room.id)
+	return house_parts(finish.merged({"windows": {side: HouseWays.windows_ever(finish, room.id, side)}}, true), side,
+		outer_side(catalogue, room.id, side), cells)
+
+static func pieces_of(catalogue: MapCatalogue) -> SidePieces:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	return SidePieces.of(ways) if ways != null and ways.loaded() else null
+
+static func plan_draws(catalogue: MapCatalogue, id: String, wall: Dictionary) -> bool:
+	return BuildingIndex.resolved(catalogue, "sockets").has(id) and not bool(wall.get("outside_model", false))
+
+static func piece_parts(catalogue: MapCatalogue, id: String, side: int) -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	var pieces: SidePieces = pieces_of(catalogue)
+	return pieces.wall_parts(BakedEdges.of(catalogue), catalogue.layout, id, side) if pieces != null else none
+
+static func kit_glazed(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	return piece_parts(catalogue, id, side).any(func(part: Dictionary) -> bool: return str(part["kind"]) == "window")
+
+static func outer_side(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	var pieces: SidePieces = pieces_of(catalogue)
+	if pieces == null:
+		return false
+	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
+	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, side):
+		if not Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != id and finishes.has(other)):
+			return true
+	return false
 
 static func house_parts(finish: Dictionary, side: int, outer: bool, cells: Vector2) -> Array[Dictionary]:
 	var half: float = Grid.SIZE / 2.0
