@@ -73,3 +73,7 @@ Study only. Check the first package containing BAKE.150 before deciding on imple
 ## Implementation and post-150 real samples, 2026-12-26
 
 At c29fd26581, 189 branch tests and 54 with the pending BAKE.150 edge changes passed. Of 1,973 remakes on a 2,048-record profile, 171 repeats were candidates after retaining all no-land checks. Warm CPU 6.611 to 6.322 s on 1,280 records with 6970 pieces and 814 downstream picks equal. Second sample entry CPU 1.986 to 1.777 s, same outputs and reads. Door, vote and deletion cases matched cold, resumed and edited index membership. Arch storage/topics/performance-laptop-1226/build345/217.md indexes evidence. Package to compare step 3 and 6e time, separate peaks and complete outputs.
+
+## Note 2026-12-27
+
+Step 3 redone for code: 101.2 s against 234.0 s the night before; the edges' pool 63.1 s on 4 workers, a worker's peak 894 MB. Step 6e: 23.8 s against 29.9 s. Source: <storage>/packages/nb2-1226 (tonight's bake, landed afe17b05de) against <storage>/packages/nb2256 (the bake of 2026-12-26), same machine. Not a controlled comparison: other changes landed in between and the inputs differ. Still open: which part of the gain is this ticket's, and identical output, were not separated on this package.
