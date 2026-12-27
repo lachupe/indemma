@@ -12,36 +12,25 @@ verification: {}
 # FEAT.818 — Fine leaves and shared distance levels for all eight Rustic bushes and both side thickets
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request from the user on 2026-12-27 after the Shire trial. “Looks great, how many did you edit? Do ll of them!” “And a few missing too”
+Replace the large leaf plates across the eight generated Rustic bush shapes and both side thickets. Keep their placements, twigs, dry colours and lighter distance levels. FEAT.736 covers the three absent shrub species separately.
+Decision under ADR 0560. The approved trial was B, C, D and the dense thicket. The user declined a repeat ThinkPad run.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `model.replacement`, data/props/rules.json:model_set. The existing field geometry is built by FieldFoliage.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The bushes and thickets use fine leaf sprays on the existing branches, including reduced and hedge uses. The dense edge stays closed and the open one remains airy.
+- Each zoom level keeps its silhouette, colour, ground contact and triangle budget. Grass and unrelated plants keep their own materials.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Use foliage_level_smoke, cover_plan_smoke, shader_compile_smoke and a Shire view to check the actual draw.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The trial at aa8d88af0b measured the automatic levels at 910, 480 and 126 triangles for each of B, C and D. The close whole-scene comparison used four blocks with the same nearby plants. Its trial-only mesh swap must stay out of the game.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated 2026-12-27. Implementation in progress. Verify the integrated material and geometry before handover.
