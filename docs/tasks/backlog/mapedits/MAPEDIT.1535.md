@@ -168,3 +168,7 @@ Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>
 ## Review 2026-12-27
 
 Reviewed as landed (<storage>/topics/mapedits-1226/review-landed-1227.md): the door the user asked for stands in the cliff. Still to close: a landed commit naming this ticket and the formal picture check. The gate at 8896 north is FIX.1981.
+
+## Side question settled 2026-12-27
+
+The gate at 8896 north (FIX.1981) is right: it is the one map exit's own gate, not a second entrance.
