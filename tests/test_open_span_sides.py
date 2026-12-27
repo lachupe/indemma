@@ -15,6 +15,7 @@ def closures(said, span, under_land=False):
     if under_land:
         step.layout.rooms["1"]["raised_face"] = [True, True, True, True]
         step.layout.has_elevation = True
+        step.land = boundary.NO_LAND
     with mock.patch.object(boundary, "town_open", return_value=span):
         _, made = table(step)
     return {key: (edge["closure_a"]["kind"], edge["closure_a"].get("open_by", "")) for key, edge in made.items()}
