@@ -42,7 +42,7 @@ func old_count_check() -> void:
 	own.receive("Room.Info", {"id": 2.0})
 	frame.show_vitals(own)
 	check(frame.moves.figures.is_empty() and frame.moves.estimated and frame.moves.word == "Steadfast"
-		and "128 / 129 at the last count" in own.describe("mp"), "after a walk the old count is not shown as current: %s %s" % [frame.moves.figures, own.describe("mp")])
+		and RegEx.create_from_string("128 / 129 at the last count \\(\\d\\d:\\d\\d\\)").search(own.describe("mp")) != null, "after a walk the old count is not shown as current: %s %s" % [frame.moves.figures, own.describe("mp")])
 	own.receive("MMapper.Char.Score", {"mp": 101.0, "maxmp": 129.0})
 	frame.show_vitals(own)
 	check(frame.moves.figures == "101/129" and not frame.moves.estimated, "the score reply counts again: %s" % frame.moves.figures)

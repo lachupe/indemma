@@ -78,6 +78,7 @@ var sheet: CharSheet = null:
 ## outlives the session, and a floor is recalled or remembered only for the character now playing.
 var _named: bool = false
 var _room_id: float = -1.0
+var _moves_counted_at: String = ""
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.CHAR_VITALS, Protocol.CHAR_STATUS_VARS,
@@ -91,7 +92,7 @@ func receive(package: String, payload: Variant) -> void:
 		Protocol.CHAR_VITALS:
 			vitals.merge(fields, true)
 			if fields.has("mp"):
-				vitals.erase(MOVES_OLD)
+				count_moves()
 			note_floor()
 			vitals_changed.emit()
 		Protocol.CHAR_STATUS_VARS:
@@ -116,7 +117,7 @@ func receive(package: String, payload: Variant) -> void:
 				if fields.has(figure):
 					vitals[figure] = fields[figure]
 			if fields.has("mp"):
-				vitals.erase(MOVES_OLD)
+				count_moves()
 			vitals_changed.emit()
 		Protocol.ROOM_INFO:
 			var room: float = number(fields.get("id"), -1.0)
@@ -402,13 +403,17 @@ func describe(pool: String) -> String:
 	var parts: PackedStringArray = [title]
 	if current > -INF and maximum > 0.0:
 		var counted: String = "%d / %d" % [roundi(current), roundi(maximum)]
-		parts.append(counted + " at the last count" if pool == "mp" and vitals.has(MOVES_OLD) else counted)
+		parts.append("%s at the last count (%s)" % [counted, _moves_counted_at] if pool == "mp" and vitals.has(MOVES_OLD) else counted)
 	var said: String = word(pool)
 	if not said.is_empty():
 		parts.append(said)
 	if parts.size() == 1:
 		parts.append("not reported yet")
 	return " · ".join(parts)
+
+func count_moves() -> void:
+	vitals.erase(MOVES_OLD)
+	_moves_counted_at = Time.get_time_string_from_system().left(5)
 
 ## The experience still needed for the next level, or -1 when MUME has not said. MUME's
 ## `next-level-xp` is "experience needed for next level", read here as what is still to earn,
