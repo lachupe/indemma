@@ -73,3 +73,7 @@ Looked at 27 Dec on main 049c22b380 (9225, 9362, 8610, 9397, 9317, first person)
 ## Note 2026-12-27
 
 Moved to the laptop. Three variants of the depth effect are being photographed (job cave-pictures-1227, folders new, none, early); they decide the cause.
+
+## Note 2026-12-27
+
+2026-12-27: pictures of 8610 with the depth effect off, fading early and as is show the same streaks, so the depth effect is not the cause of what is left. Rooms 9225, 9317, 9362, 9397 much cleaner. Study started.
