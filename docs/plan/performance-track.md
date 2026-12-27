@@ -21,14 +21,27 @@ before shipping. The older 55 MB figure was a prototype with different packing.
 The production comparison is in `prod/baked_visible.md` on Arch under
 `storage/topics/crowd-native-1227/`. The release freeze still blocks testing.
 
-**Rock faces can be partly baked.** The static candidate is the mesh and
-supporting data in FaceRows, including ledge joints. A revealed opening can
-change the next room's edge. Match floor relief, neighbouring visibility,
-overlay edits and the full side inputs. Keep attachment, materials and
-uncertain geometry live. Never include hidden variants that reveal secrets.
-Measure sizes on the same detailed start after settlement, counting aliased
-rows once. This is separate from the held [BAKE.207 wall facts](../tasks/backlog/bake/BAKE.207.md).
-The analysis is in `prod/rockdeps.md`. The bake owner has the proposal.
+[PERF.275, rock faces](../tasks/backlog/perf/PERF.275.md) followed the user's
+approval on 27 December. Local branch `perf/rock-1227` at `5fe88a5b1d` extends the
+existing 8t ground record. New tiles with saved faces skip the all-room face task.
+The game checks actual side inputs, seams and terrain samples at attachment.
+Changes, split rooms and misses use the game generator. Old packs retain
+the original preparation. Keep openings, discoveries and materials live.
+The separate [BAKE.207 wall facts](../tasks/backlog/bake/BAKE.207.md) remains held.
+
+Bake was asked about 8t integration on the board. No release or store change.
+See `prod/reviewrock.md` for the static review of the earlier tip. Its findings
+were addressed in code. The freeze blocks compilation and proof. After clearance,
+compare kept and cold results, incremental bake time, archive and memory cost,
+nonempty hits, settlement and the first walk. The 17–19 second draw stall is
+still unattributed. Use the same world and settings on both sides.
+
+**Other startup candidates** are ranked in `prod/startup_rank.md`. Start with
+ordered prop requirements by room and dressing appearance descriptors. The
+26 December laptop run spent 17.872 and 14.158 seconds in the respective
+callbacks including runtime work. Split lookup from resource creation before
+estimating savings. Next consider way candidate indexes and indexed feature
+records. Keep the 97.1 MiB feature attribution separate from timing.
 
 ## Five comparisons, 27 Dec
 
