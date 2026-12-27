@@ -597,6 +597,28 @@ class RoofRooms(unittest.TestCase):
                      "To the far south small fences surrounding cultivated fields can be spotted."):
             self.assertEqual({rec.get("blocker") for rec in self.upper(text=text)}, {"kit_wall"}, text)
 
+    def test_a_view_below_leaves_the_rooms_own_railing_on_every_side(self):
+        here = {"text": "A small table stands here. A railing of brightly polished steel surrounds the patio, and below you can see the courtyard."}
+        for side in ("north", "east", "south", "west"):
+            self.assertIn("railing", sc.sentences_for(here, side, sc.words.ELSEWHERE), side)
+
+    def test_a_thing_seen_from_afar_is_no_course_of_this_room(self):
+        for side, text in (("south", "A ruined village of some kind can be seen just to the south of here, bordering the river."),
+                           ("south", "Looking south you see a ruined shack that seems to have been the home of a farmer once."),
+                           ("north", "North of here you see an old and partly ruined shack."),
+                           ("west", "However, beyond this slope, to the west, a high hedge can be seen, beyond which a garden has been laid out."),
+                           ("north", "The road bends to avoid an outcrop to the north atop which can be seen the crumbling walls of an ancient castle.")):
+            said = sc.sentences_for({"text": text}, side, sc.words.ELSEWHERE)
+            self.assertEqual([kind for kind, rx in sc.WORD_RES if kind in sc.BUILT and rx.search(said)], [], text)
+
+    def test_a_wall_seen_here_is_still_this_rooms(self):
+        for side, kind, text in (("north", "ruined_wall", "To the north you see a crumbling stone wall."),
+                                 ("north", "ruined_wall", "A crumbling stone wall can be seen to the north, on top of the bank."),
+                                 ("north", "ruined_wall", "A ruined cottage stands to the north."),
+                                 ("west", "hedgerow", "To the west a tall hedge can be seen.")):
+            said = sc.sentences_for({"text": text}, side, sc.words.ELSEWHERE)
+            self.assertIn(kind, [name for name, rx in sc.WORD_RES if rx and rx.search(said)], text)
+
     def test_what_runs_far_from_here_still_stands_here(self):
         recs = self.upper(text="A hedge stretches far to the north.")
         self.assertEqual(recs[0].get("blocker"), "hedgerow")

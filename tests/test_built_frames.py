@@ -105,6 +105,12 @@ class EdgeWords(unittest.TestCase):
     def test_an_edge_seen_in_the_distance_names_no_side(self):
         self.assertIsNone(bl.edge_named("Battlements can be seen in the distance.", "north")[0])
 
+    def test_only_the_clause_about_elsewhere_is_dropped(self):
+        text = "A railing of polished steel surrounds the patio, and below you can see the courtyard."
+        for side in ("north", "east", "south", "west"):
+            self.assertIsNotNone(bl.edge_named(text, side)[0], side)
+        self.assertIsNotNone(bl.edge_named("A stone railing runs round the roof, while far below the river flows.", "north")[0])
+
     def test_a_view_to_the_wilderness_names_no_side(self):
         text = "There is an iron fence, with a view of the eastern wilderness."
         self.assertEqual(bl.edge_named(text, "west")[0], "iron")
