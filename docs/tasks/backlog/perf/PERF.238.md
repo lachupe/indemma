@@ -46,3 +46,7 @@ Filed 2026-12-26 CET for later work. No implementation or verification yet. Star
 ## Integrated trial on Arch, 27 December
 
 perf/prep-1227 at f360099b33 integrates ordered demand in slot 4 with PERF.280 dressing. The game checks the rooms.var digest before skipping per-room overlay checks. Missing slots use live resolution. The compact ID walk remains. 101 Python tests passed. Godot parity and before/after timing still pending.
+
+## Paired file validation, Arch
+
+perf/prep-1227 at 4f51d3284b passed all five focused Godot checks. The fixture hashes the same compressed room file on both sides, compares ordered demand with live resolution and replaces the table under the same paths. Installed-world fallback passed 70,465 assertions with a worker group shutdown error. No speedup claimed.
