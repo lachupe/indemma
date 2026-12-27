@@ -10,12 +10,13 @@ verification: {"measurement": "Reduce quiet and total held time against the same
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke, no_early_open_smoke, worker clock fixtures with unrelated long jobs and late compiler jobs"
 deep_check: "Compare matched cold and changed-include starts, count each barrier and the first visible and playable waits. Include PERF.159 Mobile error checks."
-implementers: ["Performance", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
 stage: "in-progress"
 branch: "perf/cold-waits-229"
 worktree: "mume3d-perf-229"
 stage_note: "Plan in <storage>/topics/perf-229-1227/plan.md. Shader lead agreed to a trial, off by default until the paired laptop proof and the ADR (board 89cfc02585b8)."
 assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-perf-229", "branch": "perf/cold-waits-229", "started": "2026-12-27T16:47:32Z"}
+implementers: ["Performance", "Performance worker, ed1e9ec8", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
+review: {"reviewer": "Independent Claude reviewer, fresh context", "model": "Claude Opus", "day": "2026-12-27", "sha": "e4aae068eb3d", "verdict": "land", "check": ["shader_warmup_smoke", "no_early_open_smoke"], "remaining": "Paired cold and warm laptop measurement and the ADR before the default changes; low findings being closed", "source": "<storage>/topics/perf-229-1227/review.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.229 — Reduce repeated quiet waits on cold and changed shader batches without early release
@@ -45,3 +46,15 @@ Deep check · Compare matched cold and changed-include starts, count each barrie
 ## Decisions and evidence
 
 [Shader implementation order](../../../plan/shader-track.md#implementation-order--2026-12-26). Performance board 36b7e34ddc42 and 95b681834b07. These are implementation instructions and baselines, not a result.
+
+## Independent review 2026-12-27 · e4aae068eb3d · Independent Claude reviewer, fresh context
+
+- reviewer: Independent Claude reviewer, fresh context
+- model: Claude Opus
+- day: 2026-12-27
+- sha: e4aae068eb3d
+- verdict: land
+- check: shader_warmup_smoke, no_early_open_smoke
+- remaining: Paired cold and warm laptop measurement and the ADR before the default changes; low findings being closed
+- source: <storage>/topics/perf-229-1227/review.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
