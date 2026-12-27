@@ -5,7 +5,7 @@ status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1539"]
-owner: "Bugfixing"
+owner: "unassigned"
 request_id: "d3331b1733bb8c80f9ee55ac0e29e5c3"
 requested_at: "2026-12-26T11:34:59Z"
 verification: {"scenario": "The reported north door is drawn right in the room"}
@@ -15,10 +15,6 @@ deep_check: "quick_gate --landing"
 closed: "2026-12-27"
 superseded_by: "FIX.1925"
 implementers: ["740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session"]
-stage: "in-progress"
-branch: "fix/1963-door-in-its-doorway-1227"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1963-door-in-its-doorway-1227", "started": "2026-12-27T01:27:05Z"}
 ---
 
 # FIX.1963 — The door to the north, it is still sticking out of the doorway
