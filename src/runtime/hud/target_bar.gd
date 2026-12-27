@@ -106,7 +106,7 @@ func _init() -> void:
 	HudStyle.soft_button(assist, ASSIST_TEXT)
 	assist.name = "Assist"
 	assist.visible = false
-	assist.pressed.connect(press_assist)
+	assist.pressed.connect(press_offer)
 	HudStyle.soft_button(buffer, "")
 	buffer.name = "Buffer"
 	buffer.visible = false
@@ -286,8 +286,10 @@ func dispatch(command: String) -> bool:
 
 
 func press_assist() -> void:
-	var offer: Dictionary = assist_offer()
-	request_assist(str((offer if not offer.is_empty() else assist_ally()).get("word", "")))
+	request_assist(str(assist_ally().get("word", "")))
+
+func press_offer() -> void:
+	request_assist(str(assist_offer().get("word", "")))
 
 func request_assist(word: String) -> void:
 	var playing: bool = gate != null and gate.playing()
@@ -569,7 +571,7 @@ func refresh() -> void:
 		name_text = spared
 	var offer: Dictionary = assist_offer()
 	var assist_text: String = "%s %s" % [ASSIST_TEXT, offer["title"]] if not offer.is_empty() else ""
-	var assist_key: String = key_of(&"assist") if not offer.is_empty() else ""
+	var assist_key: String = key_of(&"assist") if not offer.is_empty() and offer["word"] == ally.get("word") else ""
 	var assist_alpha: float = ActionNotice.alpha_of(answer_of(&"assist", about(int(offer["id"])))) if not offer.is_empty() else 1.0
 	var flee_key: String = key_of(&"flee")
 	var save_key: String = key_of(&"save")
