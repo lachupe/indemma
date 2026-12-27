@@ -757,6 +757,8 @@ func _finish_capture_on_prompt() -> void:
 		var pair: PackedStringArray = _trimmed_capture_pair()
 		var body: String = pair[0]
 		var raw_ansi: String = pair[1]
+		if body.is_empty():
+			return
 		_clear_captures()
 		_capturing_mode = ""
 		var post_num: int = _pending_post_number
@@ -765,8 +767,6 @@ func _finish_capture_on_prompt() -> void:
 		_pending_post_number = -1
 		_pending_was_next = false
 		_pending_force_mono = false
-		if body.is_empty():
-			return
 		var doc: Dictionary = _make_doc(_pending_scope, _pending_section,
 			_pending_title if not _pending_title.is_empty() else "Captured Reading", body, "terminal", false, post_num, raw_ansi, force_mono)
 		_store_doc(_pending_scope, doc)

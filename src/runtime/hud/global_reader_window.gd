@@ -18,6 +18,7 @@ const VERTICAL_MARGIN: float = 24.0
 const VIEWED_QUICK_ACTIONS: Array = [
 	["Map", "map", "Show nearby room ASCII map"],
 	["World map", "map global", "Show global Arda ASCII map"],
+	["Darkness", "map global darkness", "Show the world map with the Darkness (map global darkness)"],
 	["Weather", "weather local", "Show local weather report"],
 	["World weather", "weather global", "Show global weather map"],
 	["War", "view war", "Show current War of the Ring page"],
