@@ -15,9 +15,9 @@ deep_check: "capture of the room after a bake"
 landed: "f76642c91171 2026-12-26"
 landed_work: "f76642c91171"
 implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226", "Open mapedit tickets"]
-review: {"reviewer": "landed-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "48eea8ff58", "verdict": "hold", "check": ["tree_deck_set_smoke"], "remaining": "leaf-coloured triangles stay on the trunk piece when the crown opens (118067 from above)", "source": "<storage>/topics/mapedits-1226/review-landed-1227.md", "landed": "f76642c91171 2026-12-26", "holders": ["landed-reviewer-1227"], "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
+review: {"reviewer": "leaves-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "04e9d0018d", "verdict": "hold", "check": ["tree_deck_set_smoke"], "remaining": "the leaves saved as wood in the oak model itself; the runtime rule goes", "source": "<storage>/topics/mapedits-1226/review-1536-leaves.md", "landed": "f76642c91171 2026-12-26", "holders": ["landed-reviewer-1227", "leaves-reviewer-1227"], "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 stage: "shots"
-stage_note: "Missing to close: the answer to its open question; the rest of the work: leaf-coloured triangles stay on the trunk piece when the crown opens (118067 from above); a closing verdict (the review of 2026-12-27 by landed-reviewer-1227 says hold); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: the leaves saved as wood in the oak model itself; the runtime rule goes; a closing verdict (the review of 2026-12-27 by landed-reviewer-1227, leaves-reviewer-1227 says hold); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice
@@ -200,3 +200,16 @@ Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>
 ## Leaves 2026-12-27
 
 mapedit/1536-leaves-1227 @ 04e9d0018d: the trunk piece keeps wood only (oak 4419 to 4105 triangles, mallorn 4083 to 4065); 7 smokes green, in review. Then a picture of 118067, 22494, 22498 (views ready: arch storage/tmp-mapedit-shots1536.sh). To look at: whether the bare twigs left read as the antennas the user disliked.
+
+## Independent review 2026-12-27 · 04e9d0018d · leaves-reviewer-1227
+
+- reviewer: leaves-reviewer-1227
+- model: opus
+- day: 2026-12-27
+- sha: 04e9d0018d
+- verdict: hold
+- check: tree_deck_set_smoke
+- remaining: the leaves saved as wood in the oak model itself; the runtime rule goes
+- source: <storage>/topics/mapedits-1226/review-1536-leaves.md
+- holders: landed-reviewer-1227, leaves-reviewer-1227
+- recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
