@@ -1582,27 +1582,27 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 	else:
 		var opened_runs: Array[Array] = BrokenVault.by_course(gone + stones)
 		var bedded: Array[Array] = BrokenVault.by_course(stones)
-		for course: int in range(COURSES):
-			var z0: float = -half + Grid.SIZE * course / COURSES
-			var z1: float = -half + Grid.SIZE * (course + 1) / COURSES
+		for course: int in range(BrokenVault.COURSES):
+			var z0: float = BrokenVault.course_from(course)
+			var z1: float = BrokenVault.course_from(course + 1)
 			for run: Vector2 in runs_less(Vector2(-half, half), opened_runs[course]):
 				if run.y - run.x < 0.01:
 					continue
 				for piece: Rect2 in pieces_of(run.x, run.y, z0, z1, shaft):
-					strip(soffit, piece, z0, vault_height(plan, z0), z1, vault_height(plan, z1), Color.WHITE, uv)
+					strip(soffit, piece, z0, course_height(plan, z0), z1, course_height(plan, z1), Color.WHITE, uv)
 			for run: Vector2 in merged_runs(bedded[course]):
 				for piece: Rect2 in pieces_of(run.x, run.y, z0, z1, shaft):
-					stone_skin(soffit, plan, piece, 0.04, BED, uv)
+					stone_skin(soffit, plan, piece, 0.0, BED, uv)
 	for i: int in range(stones.size()):
 		var stone: Rect2 = stones[i]
 		var shade: float = 0.84 + 0.16 * (lattice(seed, i, 3) * 0.5 + 0.5)
 		var sink: float = 0.04 * (lattice(seed, i, 4) * 0.5 + 0.5)
 		if domed:
 			for piece: Rect2 in pieces_of(stone.position.x, stone.end.x, stone.position.y, stone.end.y, shaft):
-				stone_skin(soffit, plan, piece, 0.04, BED, uv)
+				stone_skin(soffit, plan, piece, 0.0, BED, uv)
 		var face: Rect2 = stone.grow(-0.035)
 		for piece: Rect2 in pieces_of(face.position.x, face.end.x, face.position.y, face.end.y, shaft):
-			stone_skin(soffit, plan, piece, -sink, Color(shade, shade, shade), uv)
+			stone_skin(soffit, plan, piece, -0.01 - sink, Color(shade, shade, shade), uv)
 	break_faces(faces, plan, uv, gone)
 
 const BED := Color(0.55, 0.55, 0.55)
