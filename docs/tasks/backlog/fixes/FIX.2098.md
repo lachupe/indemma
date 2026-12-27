@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-27
 
 Four checks are red on integration/client-fixes-1227 @ 29be96f909 and the same four on fix/hud-reds-1227 @ 6b38fdad32: each hint now begins with the slot's key ('F1 · bash orc · Fair') where the check expects none. Likely, not tried: the F1-F12 slot bindings of FEAT.786 (cfed7408d8), which this smoke was not changed for. Not run on plain main.
+
+## Cause and fix
+
+The hints are as decided, the checks were stale. FEAT.786 (ADR 0483 item 13) ships F1 to F10 and F12 on the slots, and hud-and-input.md, Key hints, says a hint gives the key bound now, what a click does, or both; a cell shows its key in the corner, so its hint gives only the command. Only this smoke shows the rows outside cells. Its four checks now expect the shipped key once; the player's own key is tested with 9 and wins over the shipped F2; bottom_bars_smoke holds that a cell's hint begins with the command. No game code changed.
