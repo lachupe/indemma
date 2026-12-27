@@ -11,9 +11,10 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "Mesa Intel land variants and test_land_shader.py"
 deep_check: "Compare original and candidate colours and slopes, mixed terrain and road edges, and compile all renderers."
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/near-terrain-1227"
 worktree: "mume3d-near-terrain-1227"
+stage_note: "Isolated GPU and colour comparison passed. Independent review and joint gate next."
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-near-terrain-1227", "branch": "perf/near-terrain-1227", "started": "2026-12-27T07:50:08Z"}
 ---
 
