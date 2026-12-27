@@ -15,7 +15,7 @@ branch: "fix/1937-wall-cover-1227"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1937-wall-cover-1227", "started": "2026-12-27T08:24:01Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "39051143a5c5", "verdict": "hold", "check": ["test_wall_cover.py"], "remaining": "96001: the secret ramp is lost once found; feet of holes, ladders and stairs in levelled rooms; bake, picture, gate", "source": "storage/topics/bugfixing-1224b/review-independent-64.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "69c149908fb0", "verdict": "land", "check": ["test_built_floor.py"], "remaining": "bake with pictures of 116587 west, 96001, 116597 west, 37443; side_draw_smoke and face_rows_smoke green on the bake", "source": "storage/topics/bugfixing-1224b/review-independent-67.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1937 — Moria 116587 west: the lava room's own bank stands as a dark panel before the wall, and the end of the bridge sticks through it
@@ -108,4 +108,17 @@ The version that decided the levels in step 8t is not landed: it reached into th
 - remaining: 96001: the secret ramp is lost once found; feet of holes, ladders and stairs in levelled rooms; bake, picture, gate
 - source: storage/topics/bugfixing-1224b/review-independent-64.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 69c149908fb0 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 69c149908fb0
+- verdict: land
+- check: test_built_floor.py
+- remaining: bake with pictures of 116587 west, 96001, 116597 west, 37443; side_draw_smoke and face_rows_smoke green on the bake
+- source: storage/topics/bugfixing-1224b/review-independent-67.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
