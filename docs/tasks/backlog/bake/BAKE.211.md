@@ -104,3 +104,7 @@ At de424ffb12, Arch input af0d8d0028b4e3a7 and 20,956 planes (91fc995374e654e1).
 - remaining: Package check complete files, reads, local dirty sets, cold and resumed step 5 timing, actual transfer volume and peak worker memory.
 - source: <storage>/topics/performance-laptop-1226/build/review211.md
 - recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
+
+## Note 2026-12-27
+
+Step 5 with everything redone for code: 470.8 s against 557.2 s the night before. The planes' windows ran on 3 workers in 55.1 s, a worker's peak 569 MB. A later pass with one changed file took 360.0 s, one with all 193 tiles pasted 253.9 s. Source: <storage>/packages/nb2-1226 (tonight's bake, landed afe17b05de) against <storage>/packages/nb2256 (the bake of 2026-12-26), same machine. Not a controlled comparison: other changes landed in between and the inputs differ. Still open: identical bytes and the bytes sent per window were not compared on this package.
