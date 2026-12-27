@@ -51,3 +51,7 @@ Blockers / unverified: release has machine priority
 ## Integrated trial on Arch, 27 December
 
 perf/prep-1227 at f360099b33 uses tile record 65535 for interned appearances. Validate rooms.var, region, stand and raised tree status before reuse. Python guards passed. Measure the two kits, retained memory and time to Play on matching inputs. See storage/topics/crowd-native-1227/prod/checkpair.md.
+
+## Paired file validation, Arch
+
+perf/prep-1227 at 4f51d3284b passed architecture, scripts, room tiles (765 assertions), plant colour and prop prefab tests. Same-path replacement, stand and raised-tree regressions covered. The separate installed-world prop run used the old tile pack and reported a worker group at exit. A matched full-world run is still needed for timing and memory.
