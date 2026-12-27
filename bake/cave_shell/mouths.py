@@ -40,9 +40,10 @@ class Window(NamedTuple):
 
 
 class Mouth(NamedTuple):
-    """One side's mouth: `line` along it, deep positive into the cave; `side` (x0, y0, x1, y1); `over` the open room; `ways` where the
-    ways' walking lines cross, along the side; `windows` each way's own clear Window."""
+    """One side's mouth: `room` the cave's room; `line` along it, deep positive into the cave; `side` (x0, y0, x1, y1); `over` the open room;
+    `ways` where the ways' walking lines cross, along the side; `windows` each way's own clear Window."""
 
+    room: str
     line: joins.Side
     side: tuple
     over: object
@@ -77,11 +78,11 @@ def mouths_of(f):
         side = R.shared_side(r, over)
         line = joins.Side(side, (-int(d[0]), -int(d[1])))
         bx, by = R.side_point(r, d)
-        ways = sides.setdefault(side, (line, over, []))[2]
+        ways = sides.setdefault(side, (r.id, line, over, []))[3]
         window = fields.window_of(framed, r.id, (int(d[0]), int(d[1])), over)
         clear = Window(r.way, None) if window is None else Window(r.way_frame.shape(float(window["width"])) / 2.0, r.way_frame.shape(float(window["height"])))
         ways.append((float((bx - line.x0) * line.ux + (by - line.y0) * line.uy), clear))
-    return [Mouth(line, side, over, *zip(*ways, strict=True)) for side, (line, over, ways) in sides.items()]
+    return [Mouth(room, line, side, over, *zip(*ways, strict=True)) for side, (room, line, over, ways) in sides.items()]
 
 
 def lines(f):
@@ -403,7 +404,7 @@ def standing_top(line, parts):
     return top
 
 
-def front(f, line, over, cuts, spans, seed, ground_at, hill_at, own, bed):
+def front(f, line, cuts, spans, seed, ground_at, hill_at, own, bed):
     """(points, triangles) of the rock's front over the whole side: the hill's own top (`own`, standing_top()) as far as the side, from there falling to the ground within
     joins.RELIEF as a round broken face (joins.relief()), and near the side's ends the hill as it stands beside it. Its border is the edge the
     hill was cut along (`cuts`), point for point, so the hill runs on into it. Over the openings (`spans` along the side) stands a brow, BROW higher."""
@@ -514,12 +515,16 @@ def apron(line, gap, edge, ground_at, level):
 
 def opened(f, parts, seed, ground_at, hill_at, bed_of):
     """`parts` of a storey (mesh.build()) with its natural mouths made. `ground_at`(x, y): the cave's floor; `hill_at`(x, y, more): the hill's top, raised by
-    `more`; `bed_of`(room): the lowest the open room's ground lies."""
+    `more`; `bed_of`(room): the lowest the open room's ground lies. A mouth no edge of the storey's hollow crosses
+    is an error: flat() has already left out its flat face. A hidden way's patch is built round its own window alone (StoreyField), and a mouth past that has none."""
     for mouth in mouths_of(f) if "hill" in parts else []:
         line, over = mouth.line, mouth.over
         parts, chains = shortened(parts, line, mouth.ways)
         if not chains:
-            continue
+            if f.window is not None:
+                continue
+            word = next(word for word, step in R.STEP.items() if step == (-line.step[0], -line.step[1]))
+            raise ValueError("room %s, side %s, onto room %s: no edge of the cave's hollow crosses its mouth" % (mouth.room, word, over.id))
         own = standing_top(line, [parts[name][:2] for name in ("hill", "cap") if name in parts])
         edge = np.zeros((0, 3))
         for name in GROUND:
@@ -538,7 +543,7 @@ def opened(f, parts, seed, ground_at, hill_at, bed_of):
         for chain in chains:
             at = place_of(line, chain)[0]
             openings.append(opening_of(mouth, chain, float(ground_at(*line.at(np.array([at.min() + at.max()]) / 2.0, CUT))[0])))
-        points, cells = front(f, line, over, cuts, [(o.middle - o.half, o.middle + o.half) for o in openings], seed, ground_at, hill_at, own, bed_of(over))
+        points, cells = front(f, line, cuts, [(o.middle - o.half, o.middle + o.half) for o in openings], seed, ground_at, hill_at, own, bed_of(over))
         made = []
         for chain, opening in zip(chains, openings, strict=True):
             along, deep = place_of(line, points)

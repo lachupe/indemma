@@ -336,11 +336,11 @@ def end_of(place, k, other, step):
 
 def natural_mouth(place, k, other, step):
     """Whether the way out of shell room `k` across its side `step` to `other` ends in a natural mouth (mouths.opened()): it opens onto land
-    under the open sky (OPEN_END) from a room that is not a tree and does not stand under the open sky itself, and no edge drawn on the
-    world grid carries it."""
+    under the open sky (OPEN_END) from a room that is neither a tree nor a trunk, wood or earth underfoot, and does not stand under the open sky
+    itself, and no edge drawn on the world grid carries it."""
     from bake.inputs import sky
     r = place.rooms[k]
-    return (r.shell and end_of(place, k, other, step) == OPEN_END and r.form != "tree" and (r.sky or sky.terrain_sky(r.terrain)) != sky.OPEN
+    return (r.shell and end_of(place, k, other, step) == OPEN_END and r.form != "tree" and not r.trunk and (r.sky or sky.terrain_sky(r.terrain)) != sky.OPEN
             and (k, (int(step[0]), int(step[1]))) not in place.drawn)
 
 

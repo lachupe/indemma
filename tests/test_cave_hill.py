@@ -20,6 +20,8 @@ SIDES = ((0, -1), (0, 1), (1, 0), (-1, 0))
 MAP_PARTS = ("floor", "walls", "rim", "cap", "bed")
 HIGH = 7.0
 EYE = 1.55
+BROKEN = 0.25
+WIDER = 2.0
 REACH_STEP = 0.1
 SEAM = 0.15
 
@@ -38,7 +40,11 @@ def hits(part, start, end):
     return len(tri) > 0 and bool(np.any(segment_hits(start, end, v, tri)))
 
 
-def mouth(x, y, side=(0, -1), owner="natural", to="open", window=None, **more):
+def word_of(side):
+    return next(word for word, step in R.STEP.items() if step == side)
+
+
+def mouth(x, y, side=(0, -1), owner="natural", to="open", window=None, land=None, **more):
     f = beside_the_open(x, y, side, owner, to)
     place_, cave = f.place, f.place.rooms["1"]
     for name, value in more.items():
@@ -46,13 +52,15 @@ def mouth(x, y, side=(0, -1), owner="natural", to="open", window=None, **more):
             place_.drawn.add(("1", side))
         elif name == "hidden":
             place_.stubs.clear()
-            place_.secrets.append(("1", side, "north", "2"))
+            place_.secrets.append(("1", side, word_of(side), "2"))
         elif name == "way_to":
             place_.stubs[0] = ("1", side, "open", value)
         else:
             setattr(cave, name, value)
     if window is not None:
-        place_.windows = [("1", "north", window, "2")]
+        place_.windows = [("1", word_of(side), window, "2")]
+    if land is not None:
+        place_.rooms["2"].terrain = land
     return StoreyField(place_, 0)
 
 
@@ -84,6 +92,14 @@ def clear_width(parts, f, side, height):
             reach += REACH_STEP
         total += reach
     return total
+
+
+def hollow_width(parts, f, side, height, deep):
+    """How wide the cave's hollow is `deep` units inside the side, from the way to its first wall either hand."""
+    middle, out, along = frame_of(f, side)
+    walls = {name: part for name, part in parts.items() if name != "floor"}
+    at = middle - out * deep + [0.0, height, 0.0]
+    return sum(8.0 * next((row[0] for row in met(walls, at, at + along * hand * 8.0)), 1.0) for hand in (-1.0, 1.0))
 
 
 def reach_out(v, tri, middle, out):
@@ -187,7 +203,7 @@ class NaturalMouth(unittest.TestCase):
         f = mouth(10, 10)
         self.assertTrue(R.natural_mouth(f.place, "1", "2", (0, -1)))
         for said, more in (("drawn", {"drawn": True}), ("tree", {"tree": ("wood", "wood")}), ("under the open sky", {"sky": "open"}),
-                           ("covered neighbour", {"to": "roofed"}), ("way past no land", {"way_to": "9"})):
+                           ("trunk", {"trunk": (True, (1.0, 0.0)), "ground": ("earth", "earth")}), ("covered neighbour", {"to": "roofed"}), ("way past no land", {"way_to": "9"})):
             f = mouth(10, 10, **more)
             self.assertFalse(R.natural_mouth(f.place, "1", more.get("way_to", "2"), (0, -1)), said)
 
@@ -213,6 +229,31 @@ class NaturalMouth(unittest.TestCase):
             old, _n, used = plain(f)["hill"]
             self.assertLess(reach_out(v, tri[standing], middle, out), reach_out(old, used, middle, out) + joins.PROUD + 1e-6, said)
 
+    def test_the_face_stands_out_unevenly_along_the_side(self):
+        for said, f, parts, _side in self.cases():
+            line = mouths.mouths_of(f)[0].line
+            stands = []
+            for at in np.arange(mouths.END_FADE, line.length - mouths.END_FADE + 0.01, 0.2):
+                found = met({"hill": parts["hill"]}, *mouths.standing(line, np.array([at, at]), np.array([1.0, 1.0]), np.array([-3.0, mouths.CUT])))
+                stands += [row[0] * (3.0 + mouths.CUT) for row in found[:1]]
+            self.assertGreater(len(stands), 10, said)
+            self.assertGreater(max(stands) - min(stands), BROKEN, said)
+
+    def test_the_face_and_the_ground_through_the_mouth_reach_the_open_rooms_bed(self):
+        for land, wet in (("SHALLOW", True), ("FIELD", False)):
+            for said, f, parts, _side in self.cases(land=land):
+                m = mouths.mouths_of(f)[0]
+                self.assertEqual(m.over.wet, wet)
+                bed = m.over.floor - (mesh.WATER_DEPTH if wet else 0.0)
+                past = {}
+                for name in ("hill", "floor"):
+                    v = parts[name][0][np.unique(parts[name][-1])]
+                    along, deep = mouths.place_of(m.line, v)
+                    past[name] = v[(deep < -joins.RELIEF - joins.PROUD + 1e-6) & (deep > -mouths.DEEP) & (along > mouths.END_FADE) & (along < m.line.length - mouths.END_FADE), 1]
+                    self.assertGreater(len(past[name]), 3, (said, land, name))
+                self.assertLess(float(past["hill"].max()), bed, (said, land))
+                self.assertLess(float(np.abs(past["floor"] - bed).max()), 0.05, (said, land))
+
     def test_no_sight_line_from_outside_finds_the_back_of_the_rock(self):
         for said, f, parts, side in self.cases():
             middle, out, along = frame_of(f, side)
@@ -226,6 +267,8 @@ class NaturalMouth(unittest.TestCase):
         for x, y in SPOTS:
             for window in (None, KIT, WIDE):
                 f = mouth(x, y, window=window)
+                if window:
+                    self.assertEqual([(2.0 * w.half, w.height) for w in mouths.mouths_of(f)[0].windows], [(window["width"], window["height"])])
                 parts, today = mesh.build(f), plain(mouth(x, y, window=window))
                 for height in np.arange(0.4, 4.0, 0.4):
                     free = clear_width(today, f, (0, -1), height)
@@ -238,6 +281,22 @@ class NaturalMouth(unittest.TestCase):
             crown = next((h for h in np.arange(2.0, 9.0, 0.2) if clear_width(parts, f, (0, -1), h) < 0.05), None)
             self.assertIsNotNone(crown, (x, y))
             self.assertLess(clear_width(parts, f, (0, -1), crown - 0.2), clear_width(parts, f, (0, -1), 1.2) - 0.4, (x, y))
+
+    def test_a_mouth_is_as_wide_as_a_hollow_wider_than_its_way(self):
+        side = (0, 1)
+        f = mouth(610, -82, side, reach={"n": 8.0}, height=0.6, south=-82.1)
+        parts, wide = mesh.build(f), 2.0 * f.place.rooms["1"].way + WIDER
+        for height in np.arange(1.2, 3.7, 0.4):
+            hollow, free = hollow_width(parts, f, side, height, mouths.CUT + 0.05), clear_width(parts, f, side, height)
+            self.assertGreater(hollow, wide, height)
+            self.assertGreater(free, max(wide, 0.8 * hollow), height)
+
+    def test_a_mouth_no_edge_of_the_hollow_crosses_is_an_error(self):
+        with mock.patch.object(mouths, "shortened", lambda parts, *_given: (parts, [])):
+            with self.assertRaisesRegex(ValueError, "room 1, side south, onto room 2"):
+                mesh.build(mouth(10, 10))
+            f = StoreyField(mouth(10, 10).place, 0, window=(150.0, 150.0, 170.0, 170.0))
+            self.assertIn("hill", mesh.build(f))
 
     def test_the_cut_leaves_an_edge_on_the_side_past_the_sides_end(self):
         line = joins.Side((0.0, 0.0, 4.0, 0.0), (0, -1))
