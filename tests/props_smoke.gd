@@ -1719,7 +1719,7 @@ func check_shell_wall_slots(view: MapRoomView, id: String) -> void:
 				"A wall slot of shell room %s (side %d, %.0f along) stands in its hollow: %.2f in" % [id, side, offset, field.depth_at(at.x, at.z)])
 
 const MOUNTED_STRIDE: int = 8
-const MOUNTED_ALWAYS: Array[String] = ["86", "6021", "12847"]
+const MOUNTED_ALWAYS: Array[String] = ["86", "6021", "12847", "9317"]
 
 func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var kinds: Dictionary = PropNames.kind_rows()
