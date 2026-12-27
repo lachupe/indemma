@@ -173,6 +173,7 @@ var chars: RoomChars
 var catalogue: CreatureCatalogue = CreatureCatalogue.load_default()
 ## The built bodies of figures gone, kept for the next of their model, and the models made ready ahead (RigPool).
 var rigs := RigPool.new()
+var races := PlayerRaces.new()
 ## The models of the zones the body is in or near, made ready ahead, and each figure drawn filed under its zone
 ## (ZonePreload). It does nothing until the game opens it (MapExplorer: zones.open()).
 var zones := ZonePreload.new()
@@ -180,6 +181,9 @@ var zones := ZonePreload.new()
 func _init() -> void:
 	rigs.holder = self
 	zones.rigs = rigs
+	races.catalogue = catalogue
+	add_child(races)
+	races.changed.connect(func(key: String) -> void: RoomOccupantsBodies.refresh_player(self, key))
 
 ## The bodies the pool keeps are in no tree: they go with the room's figures.
 func _notification(what: int) -> void:
@@ -380,12 +384,14 @@ const STANDING_WORDS: PackedStringArray = ["standing", "fighting"]
 
 func bind(source: RoomChars) -> void:
 	chars = source
-	chars.occupant_added.connect(func(id: int, _mob: Dictionary) -> void:
+	chars.occupant_added.connect(func(id: int, mob: Dictionary) -> void:
 		FrameBudget.begin(&"crowd")
+		races.hear_mob(mob)
 		RoomOccupantsDrawn.settle(self, id)
 		FrameBudget.end(&"crowd"))
 	chars.occupant_updated.connect(func(id: int, mob: Dictionary, changed: PackedStringArray) -> void:
 		FrameBudget.begin(&"crowd")
+		races.hear_mob(mob)
 		RoomOccupantsBodies.update_occupant(self, id, mob, changed)
 		mark_one(id)
 		RoomOccupantsDrawn.settle(self)
@@ -401,6 +407,8 @@ func bind(source: RoomChars) -> void:
 		FrameBudget.end(&"crowd"))
 	chars.occupants_reset.connect(func() -> void:
 		FrameBudget.begin(&"crowd")
+		for mob: Dictionary in chars.occupants.values():
+			races.hear_mob(mob)
 		rebuild()
 		mark_all()
 		FrameBudget.end(&"crowd"))

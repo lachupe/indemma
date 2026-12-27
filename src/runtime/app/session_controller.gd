@@ -139,6 +139,9 @@ func setup_link() -> void:
 	ports.ui.add_node(room_chars)
 	room_chars.listen(ports.session.link_now())
 	occupants.bind(room_chars)
+	occupants.races.persist = ports.persist()
+	occupants.races.load_file()
+	readers.races = occupants.races
 	mob_db.listen(room_chars)
 	mob_db.noted.connect(hud.reaction_places.tell)
 	collector.bind_contexts(ports)
