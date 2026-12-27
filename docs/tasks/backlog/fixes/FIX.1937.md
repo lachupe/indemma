@@ -15,7 +15,7 @@ branch: "fix/1910-earth-wedge-1226"
 worktree: "mume3d-bf-935"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1910-earth-wedge-1226", "started": "2026-12-26T19:43:48Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "be169b71ccfb", "verdict": "hold", "check": ["face_rows_smoke"], "remaining": "The drawn ground is baked by room_emit.gd without the rule.", "source": "storage/topics/bugfixing-1224b/review-independent-38.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "8811b4be56a3", "verdict": "hold", "check": ["walled_floor_smoke"], "remaining": "the bake step reaches into the runtime (architecture_smoke) and reads two more step files (test_bake_rules_page)", "source": "storage/topics/bugfixing-1224b/review-independent-42.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1937 — Moria 116587 west: the lava room's own bank stands as a dark panel before the wall, and the end of the bridge sticks through it
@@ -77,5 +77,18 @@ f24b597f25: the floor's bank before a wall that holds the drop is gone in the da
 - check: face_rows_smoke
 - remaining: The drawn ground is baked by room_emit.gd without the rule.
 - source: storage/topics/bugfixing-1224b/review-independent-38.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 8811b4be56a3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 8811b4be56a3
+- verdict: hold
+- check: walled_floor_smoke
+- remaining: the bake step reaches into the runtime (architecture_smoke) and reads two more step files (test_bake_rules_page)
+- source: storage/topics/bugfixing-1224b/review-independent-42.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
