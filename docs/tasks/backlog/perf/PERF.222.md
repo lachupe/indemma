@@ -58,3 +58,7 @@ Implemented: facts wait for the rooms around the player, then run beside looks, 
 Validation: on the test machine at 935f6afe41, fill_facts_wait_smoke (422 checks) and room_tiles_smoke (585 checks) ok; with room_fill.gd of b142aea813 (plus the bare `rooms_waiting` variable) the new case fails (2 checks). Logs: <storage>/perf/perf222/. No gate, no bake, no laptop run of this version
 Next action: the Performance session repeats the four laptop runs
 Blockers / unverified: the gain; the rooms stage time; thread safety beyond reading
+
+## Note 2026-12-27
+
+Laptop, warm, two starts each (<storage>/topics/performance-check-1226/measure-0315): tiles 296.8 / 292.4 s to 225.2 / 235.5 s, all settled 349 / 333 s to 293 / 292 s, rooms stage 43.3 / 42.5 s to 44.7 / 38.1 s. Time to Play 42.6 / 33.6 against 55.2 / 46.7 s comes from the boot stage, before changed code runs (reviewer agrees). Second review review-222b.md: LAND; changelog line corrected, same code now on perf/222-tiles-1227 @ 5c9ec5ae7bf2dd5af1dff734b1b25f32ca730281. Open from the review: cold start and machines with 6 threads or fewer not measured (low priority work gets one worker there); no test covers the line in map_window.gd that sets rooms_waiting.
