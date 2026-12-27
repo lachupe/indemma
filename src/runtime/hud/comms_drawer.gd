@@ -349,6 +349,7 @@ func open() -> void:
 	if feed != null:
 		feed.set_drawer_open(true)
 	rebuild()
+	_follow_player()
 	opened_changed.emit(true)
 
 func set_pinned(on: bool) -> void:
@@ -366,6 +367,8 @@ func is_dialog() -> bool:
 	return visible and not pinned
 
 func _follow_player() -> void:
+	if not visible:
+		return
 	_stamp()
 	show_whole(_in_use())
 

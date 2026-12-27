@@ -79,6 +79,13 @@ func run() -> void:
 		and drawer.get_global_rect().is_equal_approx(moved),
 		"entering the game opens it by itself, pinned where it was left: %s" % (drawer.get_global_rect() if drawer != null else Rect2()))
 
+	drawer.close()
+	await leave(app)
+	drawer.open()
+	check(is_equal_approx(drawer.self_modulate.a, HudFade.PINNED_ALPHA) and not drawer.foot_flap.visible,
+		"opened again away from the pointer it is see-through from its first frame: %s" % drawer.self_modulate.a)
+	await settle(4)
+
 	await pointer(drawer.get_global_rect().get_center())
 	await settle(4)
 	await press(drawer.pin_button)
