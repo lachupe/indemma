@@ -89,9 +89,9 @@ func _missing_inputs() -> PackedStringArray:
 	var missing: PackedStringArray = []
 	var catalogue: MapCatalogue = _loaded.catalogue
 	var layout: MapLayout = _loaded.layout
-	var ways: BakedEdges = catalogue.get_meta(BakedEdges.HELD, null) as BakedEdges
-	var rooms: BakedRooms = catalogue.get_meta(BakedRooms.HELD, null) as BakedRooms
-	var features: FeatureLayer = catalogue.get_meta(FeatureLayer.HELD, null) as FeatureLayer
+	var ways: BakedEdges = TypedRead.meta(catalogue, BakedEdges.HELD) as BakedEdges
+	var rooms: BakedRooms = TypedRead.meta(catalogue, BakedRooms.HELD) as BakedRooms
+	var features: FeatureLayer = TypedRead.meta(catalogue, FeatureLayer.HELD) as FeatureLayer
 	var ground: GroundInput = _loaded.ground as GroundInput
 	if ways == null or not ways.loaded():
 		missing.append("edge rows")

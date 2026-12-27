@@ -20492,7 +20492,7 @@
    "id": "way.leads_outdoors",
    "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
    "stage": "game runtime",
-   "owner": "src/shared/map/outdoor_ways.gd:leads_outdoors",
+   "owner": "src/runtime/rooms/outdoor_ways.gd:leads_outdoors",
    "record": "",
    "readers": [
     "src/runtime/render/map_lighting.gd:ways_outdoors",
