@@ -248,6 +248,21 @@ class Fields(unittest.TestCase):
         plots = cs.split_crop_plots({cell: "crop"}, rooms, records, placed, {"west": -360, "north": 181})
         self.assertEqual(plots, [{"cell": [322, 239], "bounds": [8.0, 8.0, 16.0, 16.0]}])
 
+    def test_touching_core_endpoints_define_a_split_without_shrinking_the_other_axis(self):
+        cell = (519, 266)
+        records = {"crop": {"base": [("crop_grain", 1.0)]}, "grass": {"base": [("grass", 1.0)]}}
+        rooms = {"crop": {"core": [4150, 4156, 2126, 2136]}, "grass": {"core": [4156, 4160, 2128, 2136]}}
+        placed = [(rid, cell, 0) for rid in records]
+        plots = cs.split_crop_plots({cell: "crop"}, rooms, records, placed, {"west": 0, "north": 0})
+        self.assertEqual(plots, [{"cell": [519, 266], "bounds": [0.0, 0.0, 8.0, 16.0]}])
+
+    def test_overlapping_cores_do_not_write_a_full_cell_plot(self):
+        cell = (5, 6)
+        records = {"crop": {"base": [("crop_grain", 1.0)]}, "grass": {"base": [("grass", 1.0)]}}
+        rooms = {"crop": {"core": [40, 44, 48, 52]}, "grass": {"core": [42, 46, 50, 54]}}
+        placed = [(rid, cell, 0) for rid in records]
+        self.assertEqual(cs.split_crop_plots({cell: "crop"}, rooms, records, placed, {"west": 0, "north": 0}), [])
+
     def test_a_split_crop_cell_keeps_rows_only_inside_its_midpoint_bounds(self):
         crop = cc.B["crop_grain"]
         grass = cc.B["grass"]

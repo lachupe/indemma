@@ -843,19 +843,14 @@ def split_crop_plots(owner, rooms, records, placed, box):
         bounds = [0.0, 0.0, cover_field.CELL, cover_field.CELL]
         for axis in range(2):
             own_low, own_high = own[axis * 2], own[axis * 2 + 1]
-            below = [(other[axis * 2 + 1] + own_low) * 0.5 for other in others if other[axis * 2 + 1] < own_low]
-            above = [(own_high + other[axis * 2]) * 0.5 for other in others if other[axis * 2] > own_high]
-            if axis == 0:
-                if below:
-                    bounds[0] = (max(below) - cell[0] * FINE) * cover_field.CELL / FINE
-                if above:
-                    bounds[2] = (min(above) - cell[0] * FINE) * cover_field.CELL / FINE
-            else:
-                if below:
-                    bounds[1] = (max(below) - cell[1] * FINE) * cover_field.CELL / FINE
-                if above:
-                    bounds[3] = (min(above) - cell[1] * FINE) * cover_field.CELL / FINE
-        if bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+            below = [(other[axis * 2 + 1] + own_low) * 0.5 for other in others if other[axis * 2 + 1] <= own_low]
+            above = [(own_high + other[axis * 2]) * 0.5 for other in others if other[axis * 2] >= own_high]
+            origin = cell[axis] * FINE
+            if below:
+                bounds[axis] = (max(below) - origin) * cover_field.CELL / FINE
+            if above:
+                bounds[axis + 2] = (min(above) - origin) * cover_field.CELL / FINE
+        if bounds != [0.0, 0.0, cover_field.CELL, cover_field.CELL] and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
             plots.append({"cell": [cell[0] + box["west"], cell[1] - box["north"]],
                           "bounds": [round(v, 6) for v in bounds]})
     return plots
