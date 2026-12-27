@@ -172,6 +172,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if spec.is_empty():
 			fates[str(item["id"])] = "no kind spec for %s" % name
 			continue
+		if not seeded and spec.has("at_a_quay") and PropSlots.quay(catalogue, room.id):
+			spec = PropNames.kind_row(str(spec["at_a_quay"]))
 		if not seeded and PropLooks.bare(str(item.get("state", ""))):
 			spec = PropLooks.bare_spec()
 		if not seeded:

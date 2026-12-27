@@ -20927,19 +20927,6 @@
 			"origin": "hand",
 			"state": "rejected"
 		},
-		"space:musical-garden": {
-			"display": "miniature",
-			"evidence": "FIX.52: the Tree Balcony (MMapper: 41,-92) straight over the Musical Garden (101437, 41,-91) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn; the garden is drawn unchanged (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens) Drawn in its own cell at full size (footprint own), not shrunk into its anchor: the user saw the study shrunk onto the bridge north of it (2026-10-04).",
-			"family": "stack",
-			"frame": {"base": [41, -91, 0]},
-			"front": "mm:119419 east",
-			"name": "Musical Garden",
-			"number": 1374,
-			"origin": "hand",
-			"parent": "space:the-grey-havens",
-			"portals": {"mm:119419 east": {"own": true}},
-			"rooms": ["mm:101437", "mm:101439"]
-		},
 		"space:musty-tunnel": {
 			"display": "instance",
 			"evidence": "MAPEDIT.370 (the user, 2026-11-07: \"should be an instance\"): Musty Tunnel 121488 and its second room are one instance below the Rim of a Plateau. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)",
@@ -23382,6 +23369,17 @@
 			"origin": "hand",
 			"portals": {"mume:1621070 south": {"look": "door"}},
 			"rooms": ["mume:14542810", "mume:16513986", "mume:5116942"]
+		},
+		"space:the-vineyard-home": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1563 (the user, 2026-12-27, at Vineyard 1695: \"This room, rooms west, room south are all legendhome\"): the Vineyard, Sihir's Winery 101438 and Musical Garden 101437 west of it with the Tree Balcony 101439 up and Limp's Serene Garden 119419 further west, and Doyok's Sanctuary 101436 south of it, a legend home entered from A Dense Grove 1694 by its west way (\"there is a gate to the west\"), the only way in, drawn only as a door there, taking no cell; the rooms deeper are legendhome too (the user, 2026-10-18). Takes the Musical Garden's stack of FIX.52 with it. Undo: drop this spec and put space:musical-garden back into grey_havens.json (the user, 2026-12-27 (MAPEDIT.1563)) (tools/place_by_hand.py, havens-vineyard-home)",
+			"family": "legend",
+			"front": "mume:10514579 west",
+			"name": "Vineyard",
+			"number": 1873,
+			"origin": "hand",
+			"portals": {"mume:10514579 west": {"look": "door"}},
+			"rooms": ["mm:1695", "mm:101438", "mm:101437", "mm:101439", "mm:119419", "mm:101436"]
 		},
 		"space:the-waiting-room": {
 			"evidence": "FIX.52: the thieves' rooms off the Inner Yard are the yard's one miniature group:map:11567 on Master Road: the rules' house of them rejected (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)",
