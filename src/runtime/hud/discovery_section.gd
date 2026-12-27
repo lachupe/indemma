@@ -82,6 +82,6 @@ func values() -> Dictionary:
 func update_greying() -> void:
 	var off: bool = not mode.button_pressed
 	for control: BaseButton in [deathtraps, minimap, secrets_early, signs_early, door_names]:
-		control.disabled = off
+		HudStyle.block(control, "Only with Discovery mode on" if off else "")
 	for label: Label in [_minimap_label, _door_names_label]:
 		HudStyle.tint(label, &"text_dim" if off else &"text")

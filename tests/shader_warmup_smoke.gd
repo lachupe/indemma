@@ -612,6 +612,7 @@ func run_through(pass_of: ShaderWarmup) -> void:
 	await sealed(pass_of)
 
 func two_starts(make: Callable, stamp: String, text: Array[String], files: Array[int], wanted: int) -> void:
+	var waits := Workers.waited_count()
 	var before: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
 	var same: ShaderWarmup = make.call()
 	same.cold_rounds = true
@@ -621,12 +622,12 @@ func two_starts(make: Callable, stamp: String, text: Array[String], files: Array
 	await verdict(same)
 	check(same.warm_start and not same.holding_load(), "the start after a compiling tail is warm again")
 	await run_through(same)
-	check(not same.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == before,
-		"a warm start that compiles nothing leaves the stamp as it was")
+	check_eq(Workers.waited_count(), waits, "a warm pass releases the wait records of its text and cache reads")
+	check(not same.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == before, "a warm start that compiles nothing leaves the stamp as it was")
 	OS.remove_logger(journal)
-	var waits: PackedStringArray = journal.of("wait_end")
-	var single: Array = Array(waits).filter(func(line: String) -> bool: return line.contains(" proof=one_round rounds=1 "))
-	check(not waits.is_empty() and single.size() == waits.size(), "and waits one round each time, the cold trial on: %d of %d" % [single.size(), waits.size()])
+	var ended: PackedStringArray = journal.of("wait_end")
+	var single: Array = Array(ended).filter(func(line: String) -> bool: return line.contains(" proof=one_round rounds=1 "))
+	check(not ended.is_empty() and single.size() == ended.size(), "and waits one round each time, the cold trial on: %d of %d" % [single.size(), ended.size()])
 	same.queue_free()
 	text[0] = "t2"
 	var updated: ShaderWarmup = make.call()
@@ -643,8 +644,7 @@ func two_starts(make: Callable, stamp: String, text: Array[String], files: Array
 	var second: ShaderWarmup = make.call()
 	second.begin(true)
 	await verdict(second)
-	check(second.warm_start and not second.holding_load() and not second.holds_play() and second.set_done,
-		"the second start after the change is warm and opens at once")
+	check(second.warm_start and not second.holding_load() and not second.holds_play() and second.set_done, "the second start after the change is warm and opens at once")
 	await run_through(second)
 	check(not second.stamp_stale and ShaderWarmup.read_stamps(stamp).get("test|device", {}) == after, "and it asks for nothing new")
 	second.queue_free()

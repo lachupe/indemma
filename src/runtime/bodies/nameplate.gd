@@ -84,8 +84,8 @@ func _init() -> void:
 	# Occupants are in the player's own room, where a wall between them and the camera is
 	# the camera's fault rather than a reason to lose track of who is present.
 	label.no_depth_test = true
-	label.render_priority = 2
-	label.outline_render_priority = 1
+	label.render_priority = SeeThroughOrder.WORD
+	label.outline_render_priority = SeeThroughOrder.WORD_OUTLINE
 	label.modulate = _colour
 	add_child(label)
 	add_to_group(LabelKinds.WORDS)

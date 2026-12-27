@@ -49,7 +49,7 @@
 			"side": "bad"
 		},
 		"lock": {
-			"about": "why the player cannot quit, leave or hide now (noquit, novoid, nosneak, panic)",
+			"about": "why the player cannot quit, leave or hide now (noquit, novoid, unable to quit, nosneak, panic)",
 			"state": "status",
 			"side": "lock"
 		},
@@ -307,6 +307,9 @@
 			"class": "lock"
 		},
 		"novoid": {
+			"class": "lock"
+		},
+		"unable to quit": {
 			"class": "lock"
 		},
 		"nosneak": {

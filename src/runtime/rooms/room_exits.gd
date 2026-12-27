@@ -144,7 +144,6 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	(label as SteadyLabel).yields = true
 	(label as SteadyLabel).liftable = true
 	(label as SteadyLabel).draw_over()
-	label.outline_render_priority = 1
 	label.outline_size = WAY_OUT_OUTLINE
 	label.visible = false
 
@@ -186,6 +185,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	marker.set_meta("signs", signs)
 	marker.set_meta("point", point)
 	view.add_child(marker)
+	InsideOnly.blind(marker, HouseDoor.mark_unseen_from(catalogue, view.id, direction), false)
 	var color: Color = mark_color(warning if warning in ["DEATH", "NOT MAPPED"] else manner)
 	var words: PackedStringArray = []
 	if warning == "DEATH":
@@ -277,7 +277,7 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 		signs.append(SIGN_NO_FLEE)
 	if not onward:
 		return signs
-	if BakedRooms.exit_flag(catalogue, id, direction, "into_noride"):
+	if BakedRooms.exit_flag(catalogue, id, direction, "into_noride") and not HouseReach.in_house(catalogue, taken):
 		signs.append(SIGN_NO_RIDE)
 	if DiscoveryPolicy.of(catalogue).troll and str(catalogue.field(id, "sundeath", "")) != "SUNDEATH" \
 			and str(catalogue.field(taken, "sundeath", "")) == "SUNDEATH":
@@ -305,7 +305,7 @@ static func way_reach(catalogue: MapCatalogue, id: String, side: int, free: floa
 	if catalogue.layout == null:
 		return free
 	var near: float = front_reach(catalogue.layout, id, side) - HOUSE_CLEAR
-	if near >= free or near < -Grid.SIZE * 0.5 or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+	if near >= free or near < -Grid.SIZE * 0.5 or HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]), id):
 		return free
 	return near
 
@@ -449,7 +449,9 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
 static func hidden_hatch(view: MapRoomView, catalogue: MapCatalogue, direction: String) -> bool:
-	if catalogue == null or not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
+	if catalogue == null:
+		return true
+	if not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
 		return false
 	var owner: BakedEdges = BakedEdges.of(catalogue)
 	return owner == null or not owner.described(view.id, direction)

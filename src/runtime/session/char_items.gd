@@ -58,6 +58,7 @@ const ASK_RETRY_S: float = 1.0
 const REFUSED_WAIT_S: float = 3.0
 const LISTING_WAIT_S: float = 10.0
 const CUTS_ALLOWED: int = 2
+const MISSES_ALLOWED: int = 3
 const ANSWER_WAIT_S: float = 8.0
 const UNSEEN_THING: String = "something"
 const GAINS: PackedStringArray = ["get", "remove", "receive"]
@@ -110,6 +111,7 @@ var _wanted: bool = false
 var _asking: bool = false
 var _ask_in: float = 0.0
 var _cuts: int = 0
+var _misses: int = 0
 var _doubts: int = 0
 var _asked_at: int = -1
 var _commands: Dictionary[String, Dictionary] = {}
@@ -176,7 +178,7 @@ func on_inventory(payload: Dictionary) -> void:
 	var behind: bool = _asked_at >= 0 and _asked_at != _doubts
 	_asking = false
 	_asked_at = -1
-	_cuts = 0
+	resume_carried()
 	_ask_in = ASK_RETRY_S
 	if behind and inventory_known:
 		return
@@ -191,11 +193,11 @@ func on_inventory(payload: Dictionary) -> void:
 	inventory_changed.emit(inventory)
 
 func on_carried_cut() -> void:
-	_asking = false
-	_asked_at = -1
-	if _wanted or carried_doubted:
+	if _asking or _wanted or carried_doubted:
 		_cuts += 1
 		_ask_in = ASK_RETRY_S
+	_asking = false
+	_asked_at = -1
 	inventory_cut.emit()
 	if carried_given_up():
 		_wanted = false
@@ -322,7 +324,7 @@ func doubt_carried() -> void:
 	_doubts += 1
 	if not inventory_known:
 		return
-	_cuts = 0
+	resume_carried()
 	if not carried_doubted:
 		carried_doubted = true
 		if not _asking:
@@ -362,6 +364,8 @@ func under_way(actions: PackedStringArray) -> bool:
 	return _commands.values().any(func(asked: Dictionary) -> bool: return _text(asked.get("action")) in actions)
 
 func carried_note() -> String:
+	if _misses >= MISSES_ALLOWED:
+		return "Inventory unanswered. Reopen Inventory or type inventory to try again."
 	if carried_given_up():
 		return PARTLY
 	if not inventory_known:
@@ -373,7 +377,7 @@ func carried_wanted() -> bool:
 
 func want_carried(after: float = 0.0) -> void:
 	_wanted = true
-	_cuts = 0
+	resume_carried()
 	if _asking:
 		return
 	_ask_in = after
@@ -383,26 +387,40 @@ func want_carried(after: float = 0.0) -> void:
 func carried_asked() -> bool:
 	return _asking
 
-func carried_given_up() -> bool:
-	return _cuts >= CUTS_ALLOWED
+func resume_carried() -> void:
+	_cuts = 0
+	_misses = 0
 
-func ask_carried() -> bool:
-	if _asking:
+func carried_given_up() -> bool:
+	return _cuts >= CUTS_ALLOWED or _misses >= MISSES_ALLOWED
+
+func ask_carried(window: Node = null) -> bool:
+	if _asking or carried_given_up():
 		return false
 	if quiet != null and quiet.quiet >= 1:
-		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY) != QuietRead.Way.NONE
-		_asked_at = _doubts if _asking else -1
+		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY, "", false, window) != QuietRead.Way.NONE
 	elif sink != null and _commands.is_empty():
 		_asking = sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY)
 	if _asking:
+		_asked_at = _doubts
 		_ask_in = LISTING_WAIT_S
 	return _asking
 
 func on_carried_reply(reply: Dictionary) -> void:
-	if _asking and _text(reply.get("status")) != "done":
-		_asking = false
-		_asked_at = -1
-		_ask_in = REFUSED_WAIT_S
+	if not _asking or _text(reply.get("status")) == "done":
+		return
+	var sent: bool = not _text(reply.get("id")).is_empty()
+	end_missing_read(sent and _text(reply.get("status")) != "stopped")
+	_ask_in = REFUSED_WAIT_S
+
+func end_missing_read(count_failure: bool) -> void:
+	_asking = false
+	_asked_at = -1
+	if count_failure:
+		_misses += 1
+		if carried_given_up():
+			_wanted = false
+			carried_doubt_changed.emit()
 
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"session.char_items")
@@ -423,8 +441,8 @@ func process_frame_work(delta: float) -> void:
 	if (_asking and quiet != null and quiet.waiting_for("inventory")) or (asking_waits.is_valid() and bool(asking_waits.call())):
 		_ask_in = ASK_RETRY_S
 		return
-	_asking = false
-	_asked_at = -1
+	if _asking:
+		end_missing_read(true)
 	if carried_wanted() and not ask_carried():
 		_ask_in = ASK_RETRY_S
 
@@ -445,7 +463,7 @@ func forget() -> void:
 	_wanted = false
 	_asking = false
 	_asked_at = -1
-	_cuts = 0
+	resume_carried()
 	_commands.clear()
 	_told.clear()
 	_late.clear()

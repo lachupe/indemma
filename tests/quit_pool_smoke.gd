@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	check_markers_left()
+	check_abandoned_task()
 	check_owed_task_left()
 	print("Quit pool smoke: %s" % ("FAIL" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -25,9 +26,19 @@ func check_markers_left() -> void:
 	Workers.end_all()
 	check(Workers.let_go_out() == 0, "the quit leaves no let-go task with the pool")
 
+func check_abandoned_task() -> void:
+	var ran: Array[bool] = [false]
+	var task: int = Workers.start(func() -> void: ran[0] = true, null, false, "abandoned task")
+	Workers.let_go(task)
+	Workers.end_all()
+	check(ran[0] and not Workers.was_waited(task), "a task given up by its owner finishes without leaving a wait record at quit")
+
 func check_owed_task_left() -> void:
 	var task: int = Workers.start(func() -> void: OS.delay_msec(20), null, false, "owed task")
 	Workers.owe(task)
 	Workers.end_all()
 	check(Workers.was_waited(task), "the quit collects a task its owner had not")
-	Workers.forget(task)
+	Workers.wait(task)
+	check(Workers.was_waited(task), "another wait can still use the record before the owner gives it up")
+	Workers.wait_and_forget(task)
+	check(not Workers.was_waited(task), "the owner releases the owed task's record")

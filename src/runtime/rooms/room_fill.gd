@@ -71,6 +71,7 @@ var _lock := Mutex.new()
 var _task: int = -1
 var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
+var _work_overlay: MapOverlay = null
 var _to_look: Array[int] = []
 var _looks: Dictionary[String, Array] = {}
 var looks_made: int = 0
@@ -124,6 +125,7 @@ var kit_waits: int = 0
 var facts_from_ms: int = -1
 var facts_ms: int = -1
 var facts_batches: int = 0
+var rooms_waiting: bool = false
 var spent_usec: Dictionary[StringName, int] = {}
 var props_ahead: PropsAhead = null
 
@@ -147,6 +149,11 @@ static func halt_on(catalogue: Object) -> void:
 	var fill: RoomFill = kept_on(catalogue)
 	if fill != null:
 		fill.halt_batches()
+
+static func halt_knowledge_on(catalogue: Object) -> void:
+	var fill: RoomFill = kept_on(catalogue)
+	if fill != null:
+		fill.halt_knowledge()
 
 static func end_on(catalogue: Object) -> void:
 	var fill: RoomFill = kept_on(catalogue)
@@ -217,24 +224,29 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	if prepare:
 		start_shells(TileStore.of(catalogue))
 	if prepare_pieces:
-		_to_piece.append_array(WallPieces.prepare())
+		queue_pieces(WallPieces.prepare())
 		var caves: TileStore = TileStore.of(catalogue)
 		for kind: Variant in caves.formation_kinds if caves != null else []:
 			_to_piece.append(formation.bind(str(kind)))
-		_to_piece.append_array(WayObject.prepare(catalogue))
+		queue_pieces(WayObject.prepare(catalogue))
 		_to_piece.reverse()
 	if prepare_faces and not prepare_walls:
 		watch_knowledge(catalogue)
 	if prepare_walls:
 		settle_knowledge(catalogue)
-		for id: String in catalogue.room_table.ids():
-			_to_close.append(id)
-		_to_close.reverse()
+		_queue_facts(catalogue)
+
+func queue_pieces(pieces: Array[Callable]) -> void:
+	_to_piece.append_array(pieces)
+
+func _queue_facts(catalogue: MapCatalogue) -> void:
+	_to_close.assign(catalogue.room_table.ids())
+	_to_close.reverse()
 
 func start_shells(store_of_shells: TileStore) -> void:
-	shells = store_of_shells
-	if shells == null:
+	if shells != null or store_of_shells == null or stage not in [IDLE, READING]:
 		return
+	shells = store_of_shells
 	if stage == IDLE:
 		stage = READING
 		started_ms = Time.get_ticks_msec()
@@ -255,18 +267,18 @@ func _read_shell(index: int) -> void:
 func shell_meshes(key: String) -> Array:
 	return _shell_meshes.get(key, [])
 
+func _join_reads() -> void:
+	FanOut.wait(_task)
+	_task = -1
+	FanOut.wait(_shell_task)
+	_shell_task = -1
+
 func step(until: int, block: bool = false) -> void:
 	if stage == READING:
-		if not block and not FanOut.finished(_task):
+		if not block and not (FanOut.finished(_task) and FanOut.finished(_shell_task)):
 			return
-		if not block and _shell_task >= 0 and not FanOut.finished(_shell_task):
-			return
-		FanOut.wait(_task)
-		_task = -1
-		if _shell_task >= 0:
-			FanOut.wait(_shell_task)
-			_shell_task = -1
-			_to_shell.assign(range(_shell_keys.size() - 1, -1, -1))
+		_join_reads()
+		_to_shell.assign(range(_shell_keys.size() - 1, -1, -1))
 		for at: int in _order:
 			for row: int in _rooms_of[at]:
 				_to_make.append(row)
@@ -301,10 +313,13 @@ func step(until: int, block: bool = false) -> void:
 	at = _spend(&"shells", at)
 	_shell_batches.clear()
 	_shell_rows.clear()
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
+	if not block and not rooms_waiting:
+		close_some(catalogue, until, false)
+		at = _spend(&"facts", at)
 	if (not _to_look.is_empty() or not _to_piece.is_empty()) and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
-	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
 	if prepare_faces and not faces_begun and catalogue != null:
 		_start_faces(catalogue)
 		at = _spend(&"faces", at)
@@ -334,8 +349,6 @@ func step(until: int, block: bool = false) -> void:
 		_spend(&"facts", at)
 		return
 	at = _spend(&"facts", at)
-	if facts_ms < 0 and facts_from_ms >= 0:
-		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	if face_batch != null:
 		if not block and not FanOut.finished(face_batch.group):
 			return
@@ -352,18 +365,30 @@ func step(until: int, block: bool = false) -> void:
 		_face_floors.clear()
 		_spend(&"faces", at)
 	_overlay = null
+	_work_overlay = null
 	_sinks.clear()
 	_rooms_of.clear()
 	_dressed_of.clear()
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
 
+func _batch_overlay() -> MapOverlay:
+	if _work_overlay == null and _overlay != null:
+		if _overlay.look_rule.is_valid():
+			_work_overlay = _overlay.snapshot()
+		else:
+			_work_overlay = MapOverlay.new()
+			_work_overlay.looks = _overlay.looks
+			_work_overlay.seeding = _overlay.seeding
+			_work_overlay.disown()
+	return _work_overlay
+
 func _start_faces(catalogue: MapCatalogue) -> void:
 	faces_begun = true
 	var ids: Array[String] = catalogue.room_table.ids()
 	for id: String in ids:
 		_face_floors[id] = _floor_of(id)
-	var overlay: MapOverlay = _overlay
+	var overlay: MapOverlay = _batch_overlay()
 	var floors: Dictionary[String, ArrayMesh] = _face_floors
 	var batch := Batch.new(ids, func(id: String) -> Dictionary: return faces_of(catalogue, overlay, id, floors[id]))
 	batch.group = FanOut.start(func(k: int) -> void: batch.make(k), ids.size(), "RoomFill.faces")
@@ -444,17 +469,21 @@ func held_buildings() -> BuildingIndex:
 
 func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 	_reap(block)
+	if catalogue != null and prepare_walls:
+		settle_knowledge(catalogue)
 	while catalogue != null and not (_to_close.is_empty() and _facts == null and _closing == null):
 		settle_knowledge(catalogue)
 		if _closing == null:
 			if _facts == null:
-				_facts = _start_facts(catalogue, block)
+				_facts = _next_facts(catalogue, block)
+				if _facts == null and not _to_close.is_empty():
+					return false
 				continue
 			if not block and not FanOut.finished(_facts.group):
 				return false
 			FanOut.wait(_facts.group)
 			_closing = _facts
-			_facts = _start_facts(catalogue, block)
+			_facts = _next_facts(catalogue, block)
 		while _closing.kept < _closing.ids.size():
 			var id: String = _closing.ids[_closing.kept]
 			if not _walls.has(id):
@@ -464,7 +493,12 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 			if until >= 0 and Time.get_ticks_usec() >= until:
 				return false
 		_closing = null
+	if facts_ms < 0 and facts_from_ms >= 0:
+		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	return dropped_groups.is_empty()
+
+func _next_facts(catalogue: MapCatalogue, block: bool) -> Batch:
+	return null if rooms_waiting and not block else _start_facts(catalogue, block)
 
 func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 	var most: int = CLOSE_LEAST if not FanOut.may_fan_out() else CLOSE_MOST if block else CLOSE_FRAMED
@@ -475,7 +509,7 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 			ids.append(id)
 	if ids.is_empty():
 		return null
-	var overlay: MapOverlay = _overlay
+	var overlay: MapOverlay = _batch_overlay()
 	var buildings: BuildingIndex = held_buildings()
 	facts_batches += 1
 	if facts_from_ms < 0:
@@ -490,6 +524,11 @@ func _facts_left() -> int:
 	return left + (_closing.ids.size() - _closing.kept if _closing != null else 0)
 
 func halt_batches() -> void:
+	_join_reads()
+	halt_knowledge()
+
+func halt_knowledge() -> void:
+	_work_overlay = null
 	if _facts != null:
 		_drop(_facts)
 		if _facts.group >= 0:
@@ -539,12 +578,14 @@ func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, build
 func settle_knowledge(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if _closed_configured != policy.configured_at or _closed_version != catalogue.layout.version:
-		halt_batches()
+		halt_knowledge()
 		_walls.lay_out(catalogue.room_table.ids())
 		_closed_configured = policy.configured_at
 		_closed_version = catalogue.layout.version
 		_closed_at = policy.map_revision
 		watch_knowledge(catalogue)
+		if prepare_walls and stage == MAKING:
+			_queue_facts(catalogue)
 		return
 	if _closed_at == policy.map_revision:
 		return
@@ -561,8 +602,8 @@ func watch_knowledge(catalogue: MapCatalogue) -> void:
 	_catalogue = weakref(catalogue)
 	if not policy.secrets_changed.is_connected(_secret_found):
 		policy.secrets_changed.connect(_secret_found)
-	if not policy.changing.is_connected(halt_batches):
-		policy.changing.connect(halt_batches)
+	if not policy.changing.is_connected(halt_knowledge):
+		policy.changing.connect(halt_knowledge)
 
 func _secret_found(id: String, _direction: String) -> void:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null

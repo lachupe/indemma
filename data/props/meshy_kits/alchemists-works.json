@@ -129,6 +129,7 @@
 		"17": {
 			"name": "Alchemy_Candelabra_Brass",
 			"piece": "candelabra_brass",
+			"painted_light": true,
 			"what": "tall brass candelabra with many candles",
 			"culture": "general"
 		},

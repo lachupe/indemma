@@ -31,7 +31,7 @@ const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 
 ## A link that says it is attached, drives or only observes, and records what would have been sent.
 const MARKS: PackedStringArray = ["Mark as friend", "Do not anger", "(Clear mark)"]
-const CREATURE: PackedStringArray = ["Examine", "Ask", "Say", "Group", "Track"]
+const CREATURE: PackedStringArray = ["Examine", "Ask", "Say", "Nod", "Group", "Track"]
 ## The rooms' people.
 const ARMOURY: Array = [{"id": 11, "name": "a plump potter", "type": "npc"}, {"id": 12, "name": "a stray dog", "type": "npc"},
 	{"id": 13, "name": "an elven tailor", "type": "npc"}]
@@ -169,6 +169,11 @@ func finish(status: String = "done", extra: Dictionary = {}) -> void:
 	var op: Dictionary = {"id": id, "action": trade.operation(id)["action"], "status": status}
 	op.merge(extra, true)
 	link.feed([[Protocol.MMAPPER_TRADE_OPERATION, op]])
+
+func creature(id: int) -> PackedStringArray:
+	var words: PackedStringArray = CREATURE.duplicate()
+	words.insert(words.find("Group"), "Follow %s" % RoomChars.title(app.room_chars.occupants[id]))
+	return words
 
 func read(verbs: Array[Dictionary]) -> PackedStringArray:
 	return SubjectVerbs.read(verbs)
@@ -421,7 +426,7 @@ func who_keeps() -> void:
 	windows.close_all()
 	await hide_menu()
 	var on_smith: PackedStringArray = menu_on(11)
-	check(on_smith == read(card.figure_verbs(11)) and on_smith == PackedStringArray(["Trade"]) + CREATURE + marks_of(11) and marks_of(11).size() == 3,
+	check(on_smith == read(card.figure_verbs(11)) and on_smith == PackedStringArray(["Trade"]) + creature(11) + marks_of(11) and marks_of(11).size() == 3,
 		"a right click on the smith lists his own verbs under his name, Trade first: %s" % [on_smith])
 	check(not "Trade with Plump potter" in menu_all() and not "Trade with Elven tailor" in menu_all() and menu_all().count("Trade") == 1,
 		"and leaves the room's entries for its keepers out: no keeper's verb is listed twice: %s" % [menu_all()])
@@ -507,7 +512,7 @@ func shop_and_guild() -> void:
 	link.sent.clear()
 	await click_at(figure_point(11))
 	check(card.up() and card.kind == ThingCard.FIGURE and card.key == 11 and app.combat.targets.shown == 11, "a click on the smith picks him and opens his card")
-	check(read(card.verbs) == PackedStringArray(["Trade"]) + CREATURE + marks_of(11) and asked(before).is_empty() and link.sent.is_empty(),
+	check(read(card.verbs) == PackedStringArray(["Trade"]) + creature(11) + marks_of(11) and asked(before).is_empty() and link.sent.is_empty(),
 		"a shopkeeper's card: Trade first, then a creature's verbs; opening it asks nothing: %s, %s" % [read(card.verbs), asked(before)])
 	var trade_button: Button = card.button_of(&"trade")
 	check(trade_button != null and not trade_button.disabled and trade_button.tooltip_text.is_empty() and KeyHints.hint_of(trade_button) == "opens the shop"
@@ -566,7 +571,7 @@ func shop_and_guild() -> void:
 		{"id": 42, "name": "a young scout", "type": "npc", "desc": "A young scout is here, willing to teach what little he knows."}])
 	before = link.packages.size()
 	await click_at(figure_point(42))
-	check(card.up() and card.key == 42 and read(card.verbs) == PackedStringArray(["Practise"]) + CREATURE + marks_of(42) and asked(before).is_empty(),
+	check(card.up() and card.key == 42 and read(card.verbs) == PackedStringArray(["Practise"]) + creature(42) + marks_of(42) and asked(before).is_empty(),
 		"a guildmaster's card: Practise first; opening it asks nothing: %s" % [read(card.verbs)])
 	check(KeyHints.hint_of(card.button_of(&"practise")) == "opens the guild" and menu_on(42) == read(card.verbs), "its hint says so, and the menu on him has the same list")
 	await hide_menu()
@@ -606,7 +611,7 @@ func the_inn() -> void:
 	await settle(3)
 	check(app.combat.targets.selected == 51 and asked(before).is_empty() and not card.up(), "Tab, and his being the target, ask nothing")
 	var in_menu: PackedStringArray = menu_on(51)
-	check(in_menu == PackedStringArray(["Rent"]) + CREATURE + marks_of(51) and in_menu == read(card.figure_verbs(51)) and asked(before).is_empty(),
+	check(in_menu == PackedStringArray(["Rent"]) + creature(51) + marks_of(51) and in_menu == read(card.figure_verbs(51)) and asked(before).is_empty(),
 		"the right-click menu on him has Rent first and asks nothing by opening: %s" % [in_menu])
 	check(not "Inn: Innkeeper" in menu_all(), "and leaves the room's \"Inn: Innkeeper\" out: %s" % [menu_all()])
 	await hide_menu()
@@ -620,7 +625,7 @@ func the_inn() -> void:
 	await click_at(figure_point(51))
 	check(card.up() and card.key == 51 and asked(before) == PackedStringArray(["inn.offer"]), "a click on the innkeeper opens his card and asks the price: %s" % [asked(before)])
 	check(presses.count(&"offer") == 1, "once the action model was asked, as an offer: %s" % [presses])
-	check(ThingCard.ASKING in card.text() and card.text().split("\n")[-1] == ThingCard.ASKING and read(card.verbs) == PackedStringArray(["(Rent)"]) + CREATURE + marks_of(51),
+	check(ThingCard.ASKING in card.text() and card.text().split("\n")[-1] == ThingCard.ASKING and read(card.verbs) == PackedStringArray(["(Rent)"]) + creature(51) + marks_of(51),
 		"while the answer is awaited the card says so, dim, and Rent is off: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
 	var asking: Label = null
 	for child: Node in card.column.get_children():
@@ -642,7 +647,7 @@ func the_inn() -> void:
 	finish()
 	await settle(2)
 	check(trade.offer_here().get("room") == "705" and int(trade.offer_here().get("per_day_copper", -1)) == 26, "the offer is kept with its room: %s" % [trade.offer_here()])
-	check(PRICE_LINE in card.text() and not ThingCard.ASKING in card.text() and read(card.verbs) == PackedStringArray(["Rent"]) + CREATURE + marks_of(51),
+	check(PRICE_LINE in card.text() and not ThingCard.ASKING in card.text() and read(card.verbs) == PackedStringArray(["Rent"]) + creature(51) + marks_of(51),
 		"the card reads MUME's own words for the price, and has Rent: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
 	var price: Label = null
 	for child: Node in card.column.get_children():
@@ -667,12 +672,12 @@ func the_inn() -> void:
 	var rent_at: Rect2 = rent.get_global_rect()
 	before = link.packages.size()
 	await click_at(rent_at.get_center())
-	check(asked(before) == PackedStringArray(["inn.offer"]) and read(card.verbs) == PackedStringArray(["(Rent)"]) + CREATURE + marks_of(51),
+	check(asked(before) == PackedStringArray(["inn.offer"]) and read(card.verbs) == PackedStringArray(["(Rent)"]) + creature(51) + marks_of(51),
 		"a press on Rent asks the price, and waits for it: %s | %s" % [asked(before), read(card.verbs)])
 	link.feed([[Protocol.MMAPPER_INN_OFFER, OFFER]])
 	finish()
 	await settle(3)
-	check(card.up() and read(card.verbs) == PackedStringArray(["Rent now"]) + CREATURE + marks_of(51) and card.button_of(&"rent_now") == null,
+	check(card.up() and read(card.verbs) == PackedStringArray(["Rent now"]) + creature(51) + marks_of(51) and card.button_of(&"rent_now") == null,
 		"the price come, the same button reads \"Rent now\"; no second one beside it: %s" % [read(card.verbs)])
 	rent = card.button_of(&"rent")
 	check(rent.get_theme_color("font_color") == HudStyle.ink(null, &"text") and KeyHints.hint_of(rent) == SubjectVerbs.RENT_NOW_HINT and rent.tooltip_text.is_empty(),
@@ -863,7 +868,7 @@ func refusals() -> void:
 	link.driving = false
 	await click_at(row_point(51))
 	var why: String = "Observing: another client drives this session, so nothing is asked from here."
-	check(card.up() and asked(before).is_empty() and why in card.text() and read(card.verbs) == PackedStringArray(["(Rent)", "(Examine)", "(Ask)", "(Say)", "(Group)", "(Track)"]) + marks_of(51),
+	check(card.up() and asked(before).is_empty() and why in card.text() and read(card.verbs) == PackedStringArray(["(Rent)", "(Examine)", "(Ask)", "(Say)", "(Nod)", "(Follow Innkeeper)", "(Group)", "(Track)"]) + marks_of(51),
 		"observing, a click on the innkeeper asks nothing; the card says why, dim, and has Rent, off: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
 	var reason: Label = null
 	for child: Node in card.column.get_children():
@@ -922,7 +927,7 @@ func refusals() -> void:
 	check(card.ctx.session.gate.in_fight_self() and windows.gate() == "Not in a fight.", "a fight with the hobbit")
 	await click_at(row_point(51))
 	check(not card.up() and app.combat.targets.shown == 51 and asked(before).is_empty(), "in a fight a click on the innkeeper only picks him, and asks nothing")
-	check(menu_on(51) == PackedStringArray(["(Rent)"]) + CREATURE + marks_of(51) and menu_words("innkeeper") == read(card.figure_verbs(51)),
+	check(menu_on(51) == PackedStringArray(["(Rent)"]) + creature(51) + marks_of(51) and menu_words("innkeeper") == read(card.figure_verbs(51)),
 		"the menu on him has his role's verb off: %s" % [menu_words("innkeeper")])
 	await hide_menu()
 	# The innkeeper himself fights the player: no role's verbs at all.

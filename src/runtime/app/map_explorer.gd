@@ -367,9 +367,8 @@ func _ready() -> void:
 	add_child(occupants)
 	occupants.visible = false
 	occupants.database = mob_db
-	mob_db.changed.connect(func(_key: String) -> void:
-		occupants.mark_all()
-		contexts.ui.refresh_present())
+	contexts.ui.host_refresh_marks = occupants.mark_all
+	mob_db.changed.connect(func(_key: String) -> void: contexts.ui.refresh_sightings())
 	occupants.rigs.spread = true
 	occupants.zones.open(occupants, persist_settings, func() -> String: return body_view.body_room, func() -> MapCatalogue: return catalogue, func() -> MapWindow: return window)
 	add_child(objects_view)
@@ -677,7 +676,7 @@ func update_room_details(away_first: bool = false) -> void:
 	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space)
 	hud.info.show_flags(room_flags(body_view.current))
 	hud.info.show_place_art(_art_for_room(body_view.current))
-	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
+	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)))
 	main_menu.exit_entries = entries
 	contexts.ui.refresh_present()
 
@@ -951,6 +950,7 @@ func setup_ui() -> void:
 	hud.attach(console, [])
 	hud.bind_console(func() -> bool: return link.is_open())
 	hud.add_overlay(loading_panel)
+	closing_panel.region = hud.dialog_region
 	hud.add_overlay(closing_panel)
 	loading_panel.bind(startup)
 	hud.windows_resized.connect(remember_settings)
@@ -958,6 +958,7 @@ func setup_ui() -> void:
 	hud.dock_resized.connect(func(_share: float) -> void: remember_settings())
 	hud.info.description_toggled.connect(func(_shown: bool) -> void: remember_settings())
 	hud.info.autoresize_toggled.connect(func(_on: bool) -> void: remember_settings())
+	hud.info.room_props_toggled.connect(func(_on: bool) -> void: remember_settings())
 	hud.info.mode_toggled.connect(func(_on: bool) -> void: remember_settings())
 	hud.info.exit_clicked.connect(_on_info_exit_clicked)
 	hud.exits_peek_changed.connect(func(on: bool) -> void:

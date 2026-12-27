@@ -72,7 +72,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var hosts: Dictionary = {}
 	var webbed: Array[Vector3] = []
 	for item: Dictionary in exact:
-		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates, taken, webbed, unplaced)
+		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates, taken, webbed, unplaced, moved)
 		if laid == null:
 			continue
 		if not hosts.has(str(item["prop"])):
@@ -115,8 +115,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var guests: Array[int] = []
 	var flanks: Array[int] = []
 	var spares: Array[int] = []
+	var furthers: Array[int] = []
 	for index: int in order:
-		if PropAmounts.spare(items[index]):
+		if PropAmounts.further(items[index]):
+			furthers.append(index)
+		elif PropAmounts.spare(items[index]):
 			spares.append(index)
 		elif items[index].has("at"):
 			pinned.append(index)
@@ -132,6 +135,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	for next: Array[int] in [leaders, hosts_first, guests, flanks, spares]:
 		order.append_array(next)
 	each_hold_first(items, order)
+	var after_the_furniture: Array[int] = spares + furthers
+	order.append_array(furthers)
 	var hung: Dictionary = {}
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
@@ -139,7 +144,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var carried_names: Array[String] = []
 	var hay_piles := 0
 	for index: int in order:
-		if not spares.is_empty() and index == spares[0] and not furnishing.is_empty():
+		if not after_the_furniture.is_empty() and index == after_the_furniture[0] and not furnishing.is_empty():
 			var before := taken.size()
 			HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 			firm.append_array(taken.slice(before))
@@ -186,11 +191,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			on_host = top_slot(hosts.get(str(item["on"])), spec["on_top"])
 			if not on_host.is_empty():
 				spec = on_top_spec(spec)
+		if PropAmounts.further(item):
+			spec = spec.merged({PropAmounts.KEEPS_WAYS: true})
 		var place_kind: String = str(spec.get("place", "edge"))
 		var way: bool = place_kind == "span" or bool(spec.get("sided", false))
 		var side: int = BakedRooms.SIDES.find(PropNames.side_of(name)) if way else -1
 		var toward: String = "" if way or seeded else PropNames.side_of(name)
-		if not seeded and spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])) and not item.has("at") and on_host.is_empty():
+		if not seeded and PropAmounts.arranged(spec) and not item.has("at") and on_host.is_empty():
 			if not grouped.has(kind):
 				var before: int = group.get_child_count()
 				grouped[kind] = arrange(group, room, catalogue, overlay, items, kind, spec, name, item, index, taken, firm, records)
@@ -214,7 +221,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		elif measured:
 			slot = web_seat(room, spec, taken, webbed, not hung.has(name), side, toward)
 			if slot.is_empty():
-				PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room))
+				PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room, spec, side, toward))
 				continue
 		elif fixed and seeded and not bool(item.get("by_hand", false)):
 			slot = PropSlots.tucked_slot(room, sides, item["at"], float(spec.get("footprint", 0.5)), taken)
@@ -409,7 +416,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"],
 			"place": place_kind, "index": index, "item": item["id"], "origin": item["origin"],
 			"pinned": bool(item.get("by_hand", false))})
-		HungSeat.keep(holder, records[-1], float(spec.get("footprint", 0.5)), PropSlots.footprints(spec, slot), taken)
+		HungSeat.keep(holder, records[-1], spec, slot, sides, taken)
 		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
@@ -465,7 +472,7 @@ static func web_seat(room: MapRoomView, spec: Dictionary, taken: Array[Vector3],
 	return slot
 
 static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary, fates: Dictionary = {},
-		taken: Array[Vector3] = [], webbed: Array[Vector3] = [], unplaced: Array[String] = []) -> Node3D:
+		taken: Array[Vector3] = [], webbed: Array[Vector3] = [], unplaced: Array[String] = [], moved: Dictionary = {}) -> Node3D:
 	var name: String = str(item["prop"])
 	var kind: String = PropNames.kind_of(name)
 	var kind_spec: Dictionary = PropNames.kind_row(kind)
@@ -486,11 +493,11 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 		return null
 	var slot: Dictionary = {"position": resolved["position"], "yaw": resolved["yaw"], "side": resolved["side"], "exact": true, "hung": resolved["hung"]}
 	var spec: Dictionary = {"place": str(item["anchor"]), "pieces": pieces, "footprint": float(kind_spec.get("footprint", 0.5))}
-	var strung: bool = str(item["anchor"]) == "floor" and bool(kind_spec.get("holds", false)) and room != null and room.has_meta(CaveRoomField.SHELL)
+	var strung: bool = str(item["anchor"]) == "floor" and bool(kind_spec.get("holds", false)) and PropNames.appearance_of(name) != "ground" and room != null and room.has_meta(CaveRoomField.SHELL)
 	if strung:
 		var seat_slot: Dictionary = web_seat(room, kind_spec, taken, webbed, true, -1, PropNames.side_of(name), resolved["position"])
 		if seat_slot.is_empty():
-			PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room))
+			PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room, kind_spec, -1, PropNames.side_of(name), resolved["position"]))
 			return null
 		slot.merge(seat_slot, true)
 	var holder: Node3D = place(group, spec, "", PropLooks.tagged_slot(slot, item, room), room)
@@ -510,12 +517,14 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	if bool(resolved["hung"]):
 		holder.set_meta("hung", true)
 	if strung:
-		string_up(holder, slot, float(item["height"]))
+		var drawn: float = string_up(holder, slot, float(item["height"]))
+		if drawn < float(item["height"]):
+			moved[str(item["id"])] = "hung %.2f m high, authored %.2f m: its seat on the rock holds no more" % [drawn, float(item["height"])]
 	else:
 		PropAnchor.meet_the_rock(holder, str(item["anchor"]), room, group, float(item.get("facing", 0.0)))
 	return holder
 
-static func string_up(holder: Node3D, slot: Dictionary, wanted: float) -> void:
+static func string_up(holder: Node3D, slot: Dictionary, wanted: float) -> float:
 	var fitted: AABB = extent_of(holder)
 	var top: float = float(slot["hang_top"])
 	var tallest: float = top - float(slot.get("hang_clear", 0.0)) if top > 0.0 else RoomObjectView.COBWEB_HEIGHT
@@ -527,6 +536,7 @@ static func string_up(holder: Node3D, slot: Dictionary, wanted: float) -> void:
 			(child as Node3D).position += Vector3(-fitted.get_center().x, (top - drawn) / holder.scale.y, -fitted.position.z)
 	holder.set_meta("extent", extent_of(holder))
 	holder.set_meta(STRUNG, true)
+	return drawn
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:
 	for child: Node in holder.get_children():
@@ -686,10 +696,12 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 	var backs: Array[float] = PropSlots.room_backs(room, spec)
 	var appearance: String = PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 	var by_side: Array[Array] = []
+	var closures: Array[Dictionary] = []
 	for side: int in range(4):
 		var slots: Array[Dictionary] = []
 		var closure: Dictionary = BakedEdges.closure_on(catalogue, room.id, side)
 		var open: bool = (side < room.open_sides.size() and room.open_sides[side]) or bool(closure["opening"])
+		closures.append(closure.merged({"opening": open}, true))
 		if side < room.boundary_styles.size() and (room.boundary_styles[side] != "none" or room.bridge) \
 				and RoomSides.walled(room, side, open, room.doors.has(Grid.SIDES[side]) or bool(closure["door"])):
 			var normal: Vector3 = room.normals[side]
@@ -730,7 +742,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		firm.append_array(PropSlots.footprints(spec, slot))
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"], "place": "arranged",
 			"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
-		HungSeat.keep(holder, records[-1], radius, PropSlots.footprints(spec, slot), taken)
+		HungSeat.keep(holder, records[-1], spec, slot, closures, taken)
 		stood += 1
 	if stood > 0:
 		group.set_meta("arranged_" + kind, plan)
@@ -788,8 +800,8 @@ static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array
 		var of_kit: Array[Mesh] = CaveKit.pillar_parts(room.wall_kit, OverlayKeys.stable_key(catalogue, room.id) if catalogue != null else "")
 		if not of_kit.is_empty():
 			return of_kit
-	if room._overlay != null and catalogue != null and catalogue.room_table.has(room.id):
-		return CaveKit.look_pillar_parts(BakedRooms.word(catalogue, room.id, "wall_look"))
+	if room.built_facts.has_overlay and not room.built_facts.wall_look.is_empty():
+		return CaveKit.look_pillar_parts(room.built_facts.wall_look)
 	return []
 
 static func stand_parts(holder: Node3D, room: MapRoomView, parts: Array[Mesh], height: float) -> void:
@@ -1160,6 +1172,10 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			and (NatureKit.is_plant(str(piece.get("piece", ""))) or NatureKit.is_plant(str((entry as Dictionary).get("piece", ""))))
 		parent.add_child(node)
 		var drawn: MeshInstance3D = board if board != null else node as MeshInstance3D
+		if room != null and drawn != null and bool(slot.get("exact", false)) and pieces.size() == 1:
+			var side := int(slot.get("side", -1))
+			if side >= 0 and TypedRead.flag(NatureKit.entry_of(laid[0]), "wall_fade"):
+				room.fade_with_side(side, drawn)
 		if watch and room != null and room.queue_prop.is_valid() and drawn != null:
 			var missing: PackedStringArray = KitLoad.paths_of(drawn.mesh)
 			if not missing.is_empty():
@@ -1173,6 +1189,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	PropLights.attach(holder, laid, extent, room, item_state)
+	HungOnRock.note(holder, slot)
 	RockHeld.hold(holder, room)
 	if not paths.is_empty():
 		var children: Array[int] = []
@@ -1261,7 +1278,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 	if drawn > 0.0:
 		scale = NatureKit.scale_for(name, drawn)
 	elif piece.has("height"):
-		scale = NatureKit.scale_for(name, float(piece["height"]))
+		scale = NatureKit.scale_for(name, float((piece.get("height_of", {}) as Dictionary).get(name, piece["height"])))
 	elif piece.has("width"):
 		var reach: float = NatureMeshes.drawn_radius_of(name)
 		scale = (float(piece["width"]) * 0.5) / reach if reach > 0.0 else 1.0
@@ -1297,7 +1314,11 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 			saturation *= clampf(float(accent["saturation"]) - vary, 0.0, 1.0)
 		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and WallKits.packs().has(room.masonry) \
 			and CaveKit.mesh("wall", room.masonry, room.wall_kit) != null
+		var keep_emission: bool = TypedRead.flag(NatureKit.entry_of(name), "keep_emission")
 		for surface: int in range(mesh.get_surface_count()):
+			var source := mesh.surface_get_material(surface) as StandardMaterial3D
+			if keep_emission and source != null and source.emission_enabled:
+				continue
 			if of_walls:
 				node.set_surface_override_material(surface, room.wall_rock_material(mesh, surface, room.masonry))
 				continue
@@ -1305,8 +1326,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 				node.set_surface_override_material(surface, TreeStand.crown_material(room.kit_surface_material(mesh, surface), str(piece["crown"]), mesh, surface))
 				continue
 			node.set_surface_override_material(surface, room.kit_surface_material(mesh, surface) if tint == room.kit_tint and saturation == room.kit_saturation
-				else Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D,
-					PlantColours.lean(mesh.surface_get_material(surface) as StandardMaterial3D, tint, RegionTint.of(room.region)), saturation))
+				else Palette.shade(source, PlantColours.lean(source, tint, RegionTint.of(room.region)), saturation))
 	var burns: Variant = FIRE_PIECES.get(name, NatureKit.entry_of(name).get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()

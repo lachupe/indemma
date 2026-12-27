@@ -1409,6 +1409,8 @@ static func unit_of(occ: RoomOccupants, id: int) -> int:
 	if view == occ.own_mount_view():
 		return RoomChars.PLAYER
 	if view.saddle.mount != null:
+		if view.saddle.mount == occ.own_mount_view():
+			return RoomChars.PLAYER
 		var mount: int = occ.id_of(view.saddle.mount)
 		return mount if mount >= 0 else id
 	return id

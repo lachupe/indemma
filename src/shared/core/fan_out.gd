@@ -25,7 +25,7 @@ static func start(task: Callable, count: int, label: String) -> int:
 		for index: int in range(count):
 			task.call(index)
 		return -1
-	return WorkerThreadPool.add_group_task(task, count, -1, true, label)
+	return WorkerThreadPool.add_group_task(task, count, -1, false, label)
 
 static func finished(group: int) -> bool:
 	return group < 0 or WorkerThreadPool.is_group_task_completed(group)

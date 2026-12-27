@@ -6,7 +6,6 @@
  "missing": {},
  "citations": {
   "bake/inputs/room_reading.py": 1,
-  "src/runtime/hud/character_effects.gd": 1,
   "src/runtime/hud/game_clock_label.gd": 1,
   "src/runtime/hud/inventory_model.gd": 1,
   "src/runtime/hud/stats_bar.gd": 1,

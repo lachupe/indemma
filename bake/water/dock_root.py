@@ -29,28 +29,56 @@ def reach_points():
     return int(np.ceil(2.0 * SHARE * face_line.WANDER / UNIT)) + 1
 
 
+def _sheet_box(final, model, w0, w1, u0, u1):
+    from bake.water import water_verdict as V
+    sub = np.full((w1 - w0, u1 - u0), np.nan, np.float32)
+    for y0, x0, (a0, a1), (b0, b1), (ty, tx), (oy, ox) in V._tiles(final.shape):
+        y1, x1 = y0 + ty, x0 + tx
+        if y1 <= w0 or y0 >= w1 or x1 <= u0 or x0 >= u1:
+            continue
+        lab = final[a0:a1, b0:b1].astype(np.int64)
+        if not (lab > 0).any():
+            continue
+        wet = lab > 0
+        tile = V.tile_sheet(lab, model, None)
+        py0, py1 = max(y0, w0), min(y1, w1)
+        px0, px1 = max(x0, u0), min(x1, u1)
+        sy0, sy1 = oy + py0 - y0, oy + py1 - y0
+        sx0, sx1 = ox + px0 - x0, ox + px1 - x0
+        sub[py0 - w0:py1 - w0, px0 - u0:px1 - u0] = np.where(wet[sy0:sy1, sx0:sx1], tile[sy0:sy1, sx0:sx1], np.nan)
+    return sub
+
+
 def bank_heights(final, doc, plates, box):
     """float32 grid: the height the bank rule (banks.wanted()) holds each dry point beside water at, NaN where none: a dock's root never lets the
-    land down under it. Worked out only in the bands holding a row wander() reads (each dock's footprint and reach_points() past it; bake-speed
-    4c: the whole map's bands took 6-7 s for ~18 docks); a band's values are the same either way, the rest stays NaN."""
+    land down under it. Worked out only in the box holding each dock's footprint and reach_points() past it; the values wander() reads are the
+    same either way, the rest stays NaN."""
     from bake.water import water_verdict as V
     from bake.water import banks
+    out = np.full(final.shape, np.nan, np.float32)
     if not doc.get("reaches"):
-        return np.full(final.shape, np.nan, np.float32)
-    sheet = V.sheet_grid(final, doc)
-    rows = np.zeros(sheet.shape[0], bool)
+        return out
     reach = reach_points()
+    pad = int(np.floor(V.BANK_REACH / V.POINT_UNITS + 1e-6)) + 1
+    model = None
     for d in doc.get("docks") or []:
         plate = plates.get(d["room"])
-        if plate is not None:
-            j0, j1, i0, i1 = V._points_of(V._rect(plate), box, sheet.shape)
-            if j0 < j1 and i0 < i1:
-                rows[max(j0 - reach, 0):min(j1 + reach, sheet.shape[0])] = True
-    out = np.full(sheet.shape, np.nan, np.float32)
-    for r0, r1, w0, w1 in V._bands(sheet.shape[0], int(np.floor(V.BANK_REACH / V.POINT_UNITS + 1e-6)) + 1):
-        if rows[r0:r1].any():
-            out[r0:r1] = banks.wanted(sheet[w0:w1])[0][r0 - w0:r1 - w0]
-    out[final > 0] = np.nan
+        if plate is None:
+            continue
+        j0, j1, i0, i1 = V._points_of(V._rect(plate), box, final.shape)
+        if j0 >= j1 or i0 >= i1:
+            continue
+        r0, r1 = max(j0 - reach, 0), min(j1 + reach, final.shape[0])
+        c0, c1 = max(i0 - reach, 0), min(i1 + reach, final.shape[1])
+        w0, w1 = max(r0 - pad, 0), min(r1 + pad, final.shape[0])
+        u0, u1 = max(c0 - pad, 0), min(c1 + pad, final.shape[1])
+        if not (final[w0:w1, u0:u1] > 0).any():
+            continue
+        if model is None:
+            model = V.SheetModel(doc)
+        sub = _sheet_box(final, model, w0, w1, u0, u1)
+        want = banks.wanted(sub)[0][r0 - w0:r1 - w0, c0 - u0:c1 - u0]
+        out[r0:r1, c0:c1] = np.where(final[r0:r1, c0:c1] > 0, np.nan, want)
     return out
 
 

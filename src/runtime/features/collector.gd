@@ -222,6 +222,7 @@ func listen(room_chars: RoomChars, mob_db: MobDatabase, link: Object = null) -> 
 			_player_ms = now_ms())
 	if link != null:
 		var router: PackageRouter = PackageRouter.of(link)
+		router.on_each(ExamineCapture.NAMED_BY, capture.line_named)
 		router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS, Protocol.MMAPPER_ROOM_CONTENTS,
 			Protocol.MMAPPER_CHAR_EQUIPMENT, Protocol.MMAPPER_CHAR_INVENTORY], on_package)
 		router.on_session_state(on_session_state)

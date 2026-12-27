@@ -1,7 +1,7 @@
 {
 	"_comment": "tools/store.sh (tools/store_check.py): every file of the store repository indemma-store, by its path there, sha256 and bytes, as its commit `commit` holds them, but the packs' (packs/); and in `packs` the version of each pack this Indemma commit uses: the checkout folder, the store name, the sha256 of its manifest (packs/<store name>.json), its file count and bytes. pull and check compare this machine against it; push rewrites it. On a merge conflict here, take either side (in `packs`, the newer pack; for the world pack the one the world branch holds, which tools/store.sh check names), run tools/store.sh pull, then tools/store.sh record. A push writes only the entries of the packs it sent. FEAT.47, docs/setup.md",
 	"store": "https://github.com/lachupe/indemma-store",
-	"commit": "b495022e1c9e32554be71e86d1ce7b0e0fe3175e",
+	"commit": "5aa82c028c199119c801c12c1136728afffed178",
 	"files": {
 		"arda/arda-dem/2026-09-20-32k-dem.md": {"sha256": "de309bc820891dd65cfccd0c9da76af3a7de0f1ff37c3fc83c4dd7124c0b3bc0", "bytes": 5079},
 		"arda/arda-dem/README.md": {"sha256": "27f5adb08d36fc5ba01bb69aca93371ba6713e311e995ab90ed283b20a2f25cc", "bytes": 6472},
@@ -150,15 +150,15 @@
 		"house_materials": {"folder": "assets/house_materials", "store": "packs/house_materials", "sha256": "ab3ef2631d7c4e15a813daaf55af2d9b3c0cf36caa68649dddaf197ee14b8779", "files": 5, "bytes": 20376352, "made_of": {"columns": 3, "size": 1024, "layers": ["worn_mossy_plasterwall 563d6f14ca9a", "rough_wood 3b152b749ba1", "old_planks_02 b00162ec9f99", "weathered_brown_planks 33784a8bf635", "Planks037A f8a9df4ccb98", "roof_slates_02 f5f8b820ae1a", "roof_slates_03 0d98fd36f66c", "medieval_blocks_03 60f547b9fedb", "castle_wall_slates 37ce89749722", "medieval_red_brick 477901760397", "clay_roof_tiles_03 572e92410b15", "Rock022 a81c900c3eab", "Ground103 44136fa355b3", "ThatchedRoof002A d5cf8558226a"]}},
 		"items": {"folder": "assets/items", "store": "packs/items", "sha256": "26ac909c8b0fd1cca9fe11341227099eb12f8afc05165ada02ddc6358ccb426d", "files": 6320, "bytes": 170868796},
 		"mountain": {"folder": "assets/mountain", "store": "packs/mountain", "sha256": "875b3b2b080ea75c1307b7a2c75d6c4899fae0cd3d09d6e6ca5f3fa7ae1db375", "files": 20, "bytes": 84974308},
-		"murals": {"folder": "assets/murals", "store": "packs/murals", "sha256": "bf28e67d72fa7e291d17e4b209a1aacca5ad4c4a511d7884064ef9d590a0759b", "files": 1129, "bytes": 385103262},
+		"murals": {"folder": "assets/murals", "store": "packs/murals", "sha256": "eaabb1ef97897183aa925c2ed25547f352d426be8bf1f4e6510dec815ac2788e", "files": 1129, "bytes": 385103260},
 		"nature": {"folder": "assets/nature", "store": "packs/nature", "sha256": "9350b729089694ed4db4a9429d6940cd44f4e3fdc6a658ec0c59573adeea770c", "files": 376, "bytes": 6972980},
-		"props": {"folder": "assets/props", "store": "packs/props", "sha256": "6fe24ea7c1c7e86dc84d1a825d507fedc8e6e1d36d2e34bf1cbe81a86fe10a24", "files": 5388, "bytes": 1130879713},
+		"props": {"folder": "assets/props", "store": "packs/props", "sha256": "300535f80cdb8926c7037054994b19f60a025a7d2456572a4cdfad9978a9a01c", "files": 5392, "bytes": 1131514885},
 		"sounds": {"folder": "assets/sounds", "store": "packs/sounds", "sha256": "fae16d40e7f7d61ca4485b44d57d7f86c4acb65fc64761f40c423224aaabcdf4", "files": 843, "bytes": 22356656},
 		"texture_variants": {"folder": "assets/texture_variants", "store": "packs/texture_variants", "sha256": "e20657f43dda02ff5681eb28f60cab5b80ee09b8332dc72fea466b0a95cde1f4", "files": 5412, "bytes": 1976567298},
 		"town": {"folder": "assets/town", "store": "packs/town", "sha256": "e337b5920fca923d03519ef9a711c80817a8b46710b0296e8209c3fd06e1019e", "files": 142, "bytes": 60387934},
 		"wallkits": {"folder": "assets/wallkits", "store": "packs/wallkits", "sha256": "7569b982ae92bfd05074efde759f20ab8935fcfe5edf6d4b7ff1f5a4d45a85c9", "files": 468, "bytes": 183426316},
 		"weapons": {"folder": "assets/weapons", "store": "packs/weapons", "sha256": "ecde2832a379df64d7bef935629e93309f6cfcc463a070cad4f502f0d73c7a82", "files": 141, "bytes": 15269952},
-		"world": {"folder": "data/world", "store": "packs/world-04915071", "sha256": "26ea5a39d9d4e37587a7d3e082d190fd8b824ac558042c86ec31b70f7197c95d", "files": 67, "bytes": 538423932, "branch": "world", "commit": "24d5d25af8eab929528bafaf9c8330302b1e1d3c"},
+		"world": {"folder": "data/world", "store": "packs/world-87252203", "sha256": "aebd0e94788e80ee482fbc424d4692aa55a982aa7912544c6ae92e92e00a593c", "files": 67, "bytes": 540989597, "branch": "world", "commit": "381e1087f0e3ffae101c1fbca67bbc04960d27d5"},
 		"zones": {"folder": "assets/zones", "store": "packs/zones", "sha256": "fe52bc7a5aaf22d52aca926d7bf0d90100f8b78da1f0de09a6bddd2b735bc819", "files": 174, "bytes": 142035732}
 	}
 }

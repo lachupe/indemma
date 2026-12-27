@@ -53,6 +53,7 @@ CAVE_ICON = "cave"
 BUILT_MODEL = "built"
 CUT = "cut"
 DRAPED = "draped"
+ALOFT = "aloft"
 VERTICAL = ("up", "down")
 SNAP = 1000.0
 AREA_EPSILON = 1e-6
@@ -133,7 +134,7 @@ class Inputs:
     """What the writer reads, as plain values: rooms {id: (frame, storey, rect)}, room flags, spaces, claims, the land's cells."""
 
     def __init__(self, rooms, space_of, spaces, claims, holds=(), fixed=(), lifted=(), owned=lambda cell: False, frame_lands=(), space_grounds=None,
-                 rooms_cells=None, modelled=()):
+                 rooms_cells=None, modelled=(), aloft=()):
         self.rooms = rooms
         self.space_of = space_of
         self.spaces = spaces
@@ -146,6 +147,7 @@ class Inputs:
         self.space_grounds = space_grounds or {}
         self.rooms_cells = rooms_cells or {}
         self.modelled = set(modelled)
+        self.aloft = set(aloft)
 
 
 def owned_reader(input_dir):
@@ -217,13 +219,14 @@ def read(input_dir, store, stage="world"):
         raise ValueError("ground_owners: the store's layout holds no ground records (`grounds`): python3 -m bake.layout.transform_layout step puts them")
     holds = [rid for rid, record in grounds.items() if record.get("h")]
     lifted = [rid for rid, record in grounds.items() if record.get("x")]
-    fixed = list((paths.read_json(os.path.join(input_dir, "heights.json")).get("fixed") or {}).keys())
+    fixed = paths.read_json(os.path.join(input_dir, "heights.json")).get("fixed") or {}
+    aloft = [rid for rid, record in fixed.items() if record.get("kind") == ALOFT]
     with open(os.path.join(input_dir, "frame_land.bin"), "rb") as handle:
         lands = frame_land_file.frames_with_land(handle.read())
     local = plain(layout["places"]).get("local", {})
     return Inputs(rooms, space_of, frames.get("spaces", {}), {str(frame): held for frame, held in claimed.get("cells", {}).items()}, holds, fixed, lifted,
                   owned_reader(input_dir), lands, plain(layout.get("space_grounds", {})), {str(rid): tuple(cell) for rid, cell in local.items()},
-                  modelled_rooms(plain(layout.get("buildings", {}))))
+                  modelled_rooms(plain(layout.get("buildings", {}))), aloft)
 
 
 def shelled(record):
@@ -239,8 +242,7 @@ def room_cell(inputs, rid):
 
 
 def land_draws(inputs, rid):
-    """Whether the land is the floor of world room `rid` (the land holds it, or stands under its deck or its lifted floor)."""
-    if rid in inputs.holds:
+    if rid in inputs.holds or rid in inputs.aloft:
         return True
     return (rid in inputs.fixed or rid in inputs.lifted) and inputs.owned(room_cell(inputs, rid))
 

@@ -172,7 +172,9 @@ model's raw size means:
 `CreatureCatalogue` maps a MUME name to an archetype by its words (`names`, then `weak_names`; a hyphenated word
 whole, then by parts) and pools every model under `assets/creatures` whose file or folder words match the
 archetype's `models` words (`exclude` drops some); a name picks one of the pool by hash, so a creature always looks
-the same, and models named by a word of the creature's own name win ("a white horse" gets Horse_White). With no
+the same, and models named by a word of the creature's own name win ("a white horse" gets Horse_White). Where no race
+or beast word is in the name, the mob database's `race` decides, if it is one of `player_races` other than Men
+("Thurn" is a dwarf). With no
 model, a declared `stand_in` is drawn, else the neutral townsfolk, else (`fallback: false`) its silhouette. Every
 archetype and the townsfolk name a `silhouette` of the closed list `Silhouettes.SHAPES`
 (`src/runtime/bodies/silhouettes.gd`, made in code at first use, no files; model path `silhouette:<shape>`): a beast's

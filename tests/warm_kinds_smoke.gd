@@ -187,7 +187,7 @@ func missing_layout_rejected() -> void:
 	(declared[1]["piece"] as Node).free()
 	check(undeclared(census, icon).is_empty(), "the solid panel's declaration covers the solid panel")
 	icon.set_faded(true)
-	check(undeclared(census, icon).size() == 1, "the solid panel's declaration does not cover the faded panel")
+	check(undeclared(census, icon).size() == 2, "the solid panel's declaration covers neither the faded panel's colour nor its depth")
 	check(census.walk_only().is_empty(), "no walk took part in the rejection")
 	icon.free()
 	census.warm.free()
@@ -306,7 +306,7 @@ func aged_material_needs_its_owner() -> void:
 
 
 func unmapped_write_refused() -> void:
-	var path: String = "user://warm_kinds_smoke_write.json"
+	var path: String = test_path("warm_kinds_smoke_write.json")
 	var census := Census.new()
 	check(census.write(path, "kept") == OK, "a census with nothing unmapped is written")
 	var aged: Dictionary = {"m": ShaderCatalogue.spatial()[0], "f": Mesh.ARRAY_FORMAT_VERTEX, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "w": 1}

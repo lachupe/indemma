@@ -37,7 +37,7 @@ vec3 lit_sheen(vec3 colour, vec3 normal, vec3 sheen) {
 	return out_colour;
 }
 
-LandLook land_light(vec3 color, vec3 lit_bump, float flat_water, float road_pool, float marsh_here, LandWeather w, float cut_rim, vec3 camera) {
+LandLook land_light(vec3 color, vec3 lit_bump, float flat_water, float road_pool, float marsh_here, LandWeather w, float cut_rim, vec3 camera, float pixel) {
 	vec3 to_eye = normalize(camera - world_at);
 	color = road_pool_sheen(color, road_pool, to_eye);
 	color = road_pool_sheen(color, max(w.wet, w.ice) * LAND_WET_SKY, to_eye);
@@ -58,7 +58,7 @@ LandLook land_light(vec3 color, vec3 lit_bump, float flat_water, float road_pool
 	vec3 shaded_normal = normalize(mix(lit_bump, vec3(0.0, 1.0, 0.0), flat_water));
 	vec3 lit_normal = slope_sun_normal(shaded_normal);
 	float level_light = SLOPE_LIGHT_FILL + SLOPE_LIGHT_GAIN * normalize(SLOPE_LIGHT_FROM).y;
-	float sheen_near = 1.0 - smoothstep(0.25, 1.2, max(length(dFdx(world_xz)), length(dFdy(world_xz))));
+	float sheen_near = 1.0 - smoothstep(0.25, 1.2, pixel);
 	LandLook look;
 #ifdef LAND_LIT
 	color *= mix(1.0, slope_light(shaded_normal) / level_light, relief_share * (1.0 - flat_water));
