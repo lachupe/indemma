@@ -13,36 +13,26 @@ requests: ["50e9672bfddfb0895a4d62e2439c2210"]
 # FIX.2077 — Reports about saved mobs go to the system log only
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, in game, 2026-12-27): "in the full transcript reports about mapped mobs are a bit spammy, may be we can put then only in system log"
+Outcome: `Updated dwarven sergeant: 1 rooms` and `Mobs saved: 0 new, 1 updated` stand in the system log, not in the Transcript or the Log.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Neither line reaches the Transcript or the Log; both stand in the system log.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke on where the two lines go.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Picture: `<keep>/finds/request-pictures/50e9672bfddfb0895a4d62e2439c2210.webp`. Of a kind with FIX.1970 (auto examines), whose branch `claude/fix-log-lines-1544-1546-1550-588deb` waits to land.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: fix
+Blockers / unverified: none
