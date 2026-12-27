@@ -283,10 +283,13 @@ class FloorPass:
 		if body == null or not body.has_method(&"crowd_clearance"):
 			return
 		var filter_points := Callable(body, &"crowd_clearance")
-		var result: PackedVector3Array = filter_points.call(PackedVector3Array(points), PackedVector3Array(obstacles),
+		var result: Variant = filter_points.call(PackedVector3Array(points), PackedVector3Array(obstacles),
 			PackedVector3Array(doors), RoomOccupantsFloor.body_radius(occ), PropSlots.MARGIN, FigureFloor.DOOR_CLEARANCE * occ.unit())
+		if not result is PackedVector3Array:
+			return
+		var cleared: PackedVector3Array = result
 		points = []
-		points.assign(Array(result))
+		points.assign(Array(cleared))
 		obstacles = []
 		doors = []
 		filtered = true
