@@ -21,14 +21,14 @@ review: {"reviewer": "indemma-reviewer-a07b4d51", "model": "claude-opus-5-6", "d
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond
 ## Goal and scope
 
-Outcome: 116613 north: the way stays open, and above its door stands closed rock.
-Split from FIX.1791; seen by the lead on a picture, not reported by the user.
-Constraints: cured at the cause for every place it affects; no room list; no model changed without House Kit's word.
+Outcome: 116613 north: every doorway stands where the baked walk crosses its line, and the wall is closed over and under it.
+Ruled by the lead (Bugfixing laptop) 2026-12-27 on the trace of the session wall-gaps; its first trace (a climb in the cave at 116613) was withdrawn after a check against layout.var.
+Constraints: cured at the cause for every place it affects; no room list.
 
 ## Acceptance
 
-- 116613 north: the rock over the door frame is closed up to the ceiling; the door and the way stay as they are.
-- The class (a hole in a cave wall over a way's door) is counted over the whole map before and after; 0 left, or each named with its reason.
+- 116613 north: door and way stay, the wall over the door is closed (the baked walk crosses there at the cave's floor).
+- Every doorway's foot is compared with the walk's height at its line over the whole map (39 of 3442 stand too low on 2026-12-27); 0 left, or each named with its reason.
 - 60218 south and 37391 south stay open (FIX.1892).
 
 ## Validation
@@ -68,3 +68,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: picture of 116613 north after the bake; look at 101335 south, 105227 west, 111188 east
 - source: <storage>/bugfix-1226/review-1916-2034.md
 - recorded_by: de52c945-873b-42b2-9429-6602102e5a67
+
+## Checked by the lead
+
+2026-12-27, Bugfixing laptop: diff read whole, gate PASSED on 2986aaab73, review LAND, merged into fix/bugfixing-laptop-1227d. Not baked, not seen in a picture. After the bake: 113256 N, 116613 N, 101335 S, 105227 W, 111188 E. Leftovers: FIX.2040, FIX.2041.
