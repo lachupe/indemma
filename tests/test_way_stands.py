@@ -107,8 +107,8 @@ def shipped_skins():
         return json.load(handle)["models"]
 
 
-PAST = 2      # elevation cells past the hollow where the skin has met the trunk
-FURROW = 4    # skin grid cells: a furrow of the bark, a twentieth of the hollow's width
+PAST = 2
+FURROW = 4
 
 
 def skinned_keys():
@@ -155,7 +155,7 @@ class TheSkins(unittest.TestCase):
                 self.assertLessEqual(float(proud.max()), model_skins.PROUD * width)
 
     def test_the_hollow_lies_wholly_behind_the_skin(self):
-        for key, record, points, (pos, _normal, uv, faces, colour) in self.skinned():
+        for key, record, points, (pos, _normal, _uv, faces, colour) in self.skinned():
             found, mask, big = model_doors.hollow(pos[faces])
             lo, hi = pos.min(0), pos.max(0)
             made = np.array(record["faces"]).reshape(-1, 3)

@@ -1313,7 +1313,6 @@ func add_piece(mesh: Mesh, placement: Transform3D, material: Material, label: St
 	pieces.append(view)
 	return view
 
-## `mesh` in the claimed model's own material, for what is grown onto it; null when no model is claimed.
 func add_skin(mesh: Mesh, placement: Transform3D, label: String) -> MeshInstance3D:
 	if model_coats.is_empty():
 		return null

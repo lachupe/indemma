@@ -64,7 +64,7 @@ COVERS = {"props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber": "bark", "props/mesh
           "props/meshy-instances/Trunk_Bee_Hollow": "bark", "props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell": "rubble",
           "props/meshy-ks2/Tower_Small_Elven": "leaf", "props/meshy-ks2/Tower_Small_Numenorean": "leaf",
           "props/meshy-moria-gate/Durins_Tower": "leaf"}
-ROWS_UP = 120                   # measure_opening(): elevation cells up the model's height
+ROWS_UP = 120
 
 
 def nodes_tris(path):
@@ -253,7 +253,7 @@ def table(root=HERE):
 
 def skins(root=HERE):
     """{model key: tools/model_skins.py skin()} of the COVERS "bark" models whose front shows a hollow."""
-    from tools import model_skins  # (it measures with this module)
+    from tools import model_skins
     made = {key: model_skins.skin(os.path.join(root, "assets", key + ".glb")) for key, cover in COVERS.items() if cover == "bark"}
     return {key: record for key, record in made.items() if record}
 

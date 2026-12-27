@@ -14,13 +14,13 @@ from PIL import Image
 
 from tools import doorway_openings, model_doors
 
-ACROSS = 80             # grid cells across the hollow
-RIM = 0.1               # the patch reaches this much of the hollow's width past it
-PROUD = 0.07            # and stands at most this much of it before the rim's surface
-SINK = 0.07             # file units a point past the rim lies under the wood
+ACROSS = 80
+RIM = 0.1
+PROUD = 0.07
+SINK = 0.07
 YAWS = range(90, 271, 15)
-BEHIND = (0.12, 0.08)   # the second layer's shift aside and in depth, shares of the hollow's width
-DEEPEST = 0.25          # no point lies further behind the rim's surface than this share of the hollow's width
+BEHIND = (0.12, 0.08)
+DEEPEST = 0.25
 
 
 def mesh_of(path):
@@ -190,11 +190,9 @@ def skin(path):
                 x = float(np.clip(x + aside * wide, box[0], box[2]))
                 y = float(np.clip(y, box[1], lo[1] + (top[at(np.array(x), np.array(y))[1]] + 0.5) * cell))
                 iy, ix = at(np.array(x), np.array(y))
-                if patch[iy, ix]:
-                    depth_at = min(depth_at + bend[iy, ix], rim[iy, ix] + PROUD * wide) - deeper * wide
-                else:
-                    depth_at = (z[iy, ix] if solid[iy, ix] else rim[iy, ix]) - SINK - deeper * wide
-                depth_at = max(depth_at, floor)
+                under = (z[iy, ix] if solid[iy, ix] else rim[iy, ix]) - SINK
+                front = min(depth_at + bend[iy, ix], rim[iy, ix] + PROUD * wide) if patch[iy, ix] else under
+                depth_at = max(front - deeper * wide, floor)
                 numbers[v] = len(points)
                 points.append((x, y, float(depth_at)))
                 normals.append(turned[v])
