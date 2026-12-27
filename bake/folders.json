@@ -1333,6 +1333,7 @@
     "bake.side_pieces.town_houses",
     "bake.side_pieces.tree_heights",
     "bake.side_pieces.walk_step",
+    "bake.side_pieces.wall_cover",
     "bake.side_pieces.way_clear",
     "bake.side_pieces.yard_kinds"
    ],
@@ -1784,7 +1785,8 @@
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
     "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json",
     "bake.cave_shell.shell_members": "rooms_of: the rooms the cave shell draws, read from step 6c's pieces instead of cave_shell.bin",
-    "bake.edges.edge_pieces": "the edges step's interface: which sides a framed way leaves by, read from its side_row pieces"
+    "bake.edges.edge_pieces": "the edges step's interface: which sides a framed way leaves by, read from its side_row pieces",
+    "bake.side_pieces.side_pieces_file": "the wall cover table of side_pieces.bin's header: which built floors run level to a kit wall, through the side pieces' own file reader"
    },
    "code": {
     "layout": {

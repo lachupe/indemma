@@ -2949,6 +2949,30 @@
    "state": "settled"
   },
   {
+   "id": "floor.wall_level",
+   "sees": "whether a built room's floor runs level up to a side or banks up in front of it: it runs level where an unbroken wall of the side stands from the room's floor over the whole rise (a gate is allowed only where the side has a ramp, which stays); a side whose way stays open through a gate or a hole in the wall keeps its bank",
+   "stage": "7s side pieces",
+   "owner": "bake/side_pieces/wall_cover.py:table",
+   "record": "side_pieces.bin header `wall_cover`: \"room:side\" -> [how high the courses stand over the room's floor in cm, 0 none, 1 wall or gate over the whole side, 2 wall over the whole side]",
+   "readers": [
+    "bake/layout/transform_layout.py",
+    "bake/layout_py/ground_records.py",
+    "bake/shared/relief_height.py",
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/rooms/room_faces.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_wall_cover.py",
+    "tests/face_rows_smoke.gd"
+   ],
+   "drawn_check": "tests/test_wall_cover.py (the floor's lift is gone before a wall that holds the drop, and stays before a short wall, a gate without ramp or no wall); not looked at in a picture before the bake",
+   "ticket": "FIX.1937",
+   "state": "open"
+  },
+  {
    "id": "floor.built",
    "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; a side whose way is secret from either room is laid as a closed one, and its ramp is kept apart until the way is found (BuildingIndex.approaches() adds it by MapCatalogue.side_unknown()); natural ground keeps its soft shape",
    "stage": "3 layout",

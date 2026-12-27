@@ -270,7 +270,7 @@ func check_runs() -> void:
 	check(stacked <= highest + 0.01, "overlapping runs never stand higher than one run (%.2f vs %.2f)" % [stacked, highest])
 
 func check_draw() -> void:
-	var header := {"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": ["mound", "rock"], "roles": ["core"], "edges": ["5:north|6:south"],
+	var header := {"schema": SidePieces.SCHEMA, "inside_only": {}, "wall_cover": {}, "meshes": ["mound", "rock"], "roles": ["core"], "edges": ["5:north|6:south"],
 		"side_index": {"flags": [1], "shell": [0], "role_flags": [1], "tile_edges": [[0]], "walls": [-1]}, "count": 0, "tiles": [[0, 0, 0, 0]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()

@@ -117,7 +117,8 @@ class Grounds:
         return ground_choice.entrance_lift(self.layout, rid) or None
 
     def relief(self, rid):
-        return filled(PackedFloat32Array(self.shape(rid)[0]))
+        covers = [self.layout.props["wall_cover"].get("%s:%s" % (rid, side)) for side in ("west", "north", "east", "south")]
+        return filled(PackedFloat32Array(rm.level_on_walls(self.shape(rid)[0], covers)))
 
     def found_relief(self, rid):
         return filled(PackedFloat32Array(terrain_facts.found_relief(self.view, self.layout, rid)))

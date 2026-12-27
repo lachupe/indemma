@@ -54,6 +54,8 @@ CLIFF_LEAST = 2.56
 CLIFF_WANDER = 4.5
 CLIFF_TOE = (1.5, 5.0)
 NONE, MERGED, FACED = 0, 1, 2
+WALL_STANDS_FROM = 0.1
+WALL_OR_GATE, WALL = 1, 2
 EASE_REACH = 12.0
 EDGE_LATTICE = 5
 EDGE_STEP = 4.0
@@ -247,6 +249,48 @@ def lift_at(relief, base, local, level_middle=False):
 
 def built_floor(relief):
     return len(relief) > LAND_AT and (int(relief[LAND_AT]) >> BUILT_AT) & 1 == 1
+
+
+def side_rise(relief, side):
+    half = int(SIZE * 0.5)
+    return max([0.0] + [side_lift(relief, LIFT_AT, side, float(along)) for along in range(-half, half + 1)])
+
+
+def ramped(relief, side):
+    return any(int(relief[k]) >= RAMP_CODE and int(relief[k]) % ABUTMENT_CODE == side for k in range(LIFT_AT + 10, len(relief) - 5, 6))
+
+
+def level_sides(relief, sides):
+    half = SIZE * 0.5
+    rows_at = LIFT_AT + 10
+    ends = ((5, 8), (5, 6), (6, 7), (8, 7))
+    levelled = list(relief[:rows_at])
+    for side in sides:
+        levelled += [STRAIGHT_CODE + side, -half, half, 0.0, 0.0, 0.0]
+    levelled += relief[rows_at:]
+    for side in range(4):
+        if side not in sides:
+            levelled += [side, -half, half, relief[LIFT_AT + 1 + side], relief[LIFT_AT + ends[side][0]], relief[LIFT_AT + ends[side][1]]]
+    for side in sides:
+        levelled[LIFT_AT + 1 + side] = 0.0
+        for corner in ends[side]:
+            levelled[LIFT_AT + corner] = 0.0
+    return levelled
+
+
+def wall_holds(relief, side, cover):
+    if cover is None:
+        return False
+    rise = side_rise(relief, side)
+    reach, covered = cover[0] / 100.0, cover[1]
+    return rise > WALL_STANDS_FROM and reach >= rise - WALL_STANDS_FROM and covered >= (WALL_OR_GATE if ramped(relief, side) else WALL)
+
+
+def level_on_walls(relief, covers):
+    if len(relief) < LIFT_AT + 10 or not built_floor(relief):
+        return relief
+    held = [side for side, cover in enumerate(covers) if wall_holds(relief, side, cover)]
+    return level_sides(relief, held) if held else relief
 
 
 def ramp_height(relief, k, local):
