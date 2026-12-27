@@ -45,25 +45,6 @@
 			"leaf_kind": "plank",
 			"evidence": "110144 Pawn Shop, a small shop of its own at the street"
 		},
-		"small-farmhouse-2176": {
-			"plan": "stone-cottage",
-			"rooms": [
-				"2176"
-			],
-			"door": {
-				"room": "2176",
-				"side": "south",
-				"to": "2175"
-			},
-			"space": "space:house-2176",
-			"way": "2175:north|2176:south",
-			"way_opening": [
-				2.75,
-				3.4
-			],
-			"leaf_kind": "kit",
-			"evidence": "2176 A Small Farmhouse has a plank floor; hobbit house, not a burrow"
-		},
 		"colourful-study": {
 			"plan": "stone-hall",
 			"rooms": [

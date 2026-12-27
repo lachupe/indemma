@@ -161,9 +161,11 @@ class SmallPlacesBatch1(unittest.TestCase):
             self.assertNotIn("house_group", hand_row, key)
         self.assertNotIn("mm:2176", hc)
         self.assertNotIn("mm:2176", lh)
-        outer = json.loads((ROOT / "data/house_kit/outer/hobbit.json").read_text(encoding="utf-8"))["spaces"]
-        self.assertEqual(outer["space:house-2176"]["key"], "stone-cottage")
-        self.assertEqual(outer["space:house-2176"]["door_side"], "south")
+        outer_hobbit = json.loads((ROOT / "data/house_kit/outer/hobbit.json").read_text(encoding="utf-8"))["spaces"]
+        outer_homes = json.loads((ROOT / "data/house_kit/outer/homes.json").read_text(encoding="utf-8"))["spaces"]
+        self.assertNotIn("space:house-2176", outer_hobbit)
+        self.assertEqual(outer_homes["space:house-2176"]["key"], "home-farmhouse")
+        self.assertEqual(outer_homes["space:house-2176"]["door_side"], "south")
         for key in ("mume:887852", "mume:10545844"):
             self.assertEqual(hc[key]["house_model"], "res://data/house_kit/hobbit/stone-cottage.json", key)
             self.assertEqual(overlay_check.patch_error(lh[key]), "", key)

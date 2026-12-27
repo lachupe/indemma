@@ -104,7 +104,7 @@ class HobbitPlans(unittest.TestCase):
 
     def test_a_house_at_a_front_hangs_on_the_way_the_world_holds(self):
         outer = outer_rows()
-        self.assertTrue({"space:house-110144", "space:house-2176"} <= {space for space, row in outer.items() if "way" in row})
+        self.assertIn("space:house-110144", {space for space, row in outer.items() if "way" in row})
         specs = {spec["space"]: spec for spec in ROWS["houses"].values() if "space" in spec}
         with gzip.open(ROOT / "data" / "world" / "edges.json.gz", "rt", encoding="utf-8") as handle:
             rows = json.load(handle)["sides"]["rows"]
@@ -130,6 +130,14 @@ class HobbitPlans(unittest.TestCase):
                 faces = {face["room"]: face["dir"] for face in held["faces"].values()}
                 self.assertEqual(len(faces), 2, space)
                 self.assertEqual({faces[room] for room in row["rooms"] if room in faces}, {row["door_side"]}, space)
+
+    def test_outer_hobbit_spaces_do_not_overlap_other_outer_files(self):
+        hobbit_spaces = set(outer_rows())
+        kit = ROOT / "data" / "house_kit"
+        others = [kit / "outer_crowns.json", *(p for p in sorted((kit / "outer").glob("*.json")) if p != hobbit_plans.OUTER)]
+        for path in others:
+            other_spaces = set(json.loads(path.read_text(encoding="utf-8"))["spaces"])
+            self.assertEqual(hobbit_spaces & other_spaces, set(), path.name)
 
     def test_the_two_great_windows_look_west(self):
         rows = [row for row in plan_of("great-house")["placements"] if row["part"] == "window_pane" and row["size"][0] > 1.3]
