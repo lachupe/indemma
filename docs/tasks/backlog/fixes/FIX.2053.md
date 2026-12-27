@@ -6,14 +6,17 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "whole-map prop list before and after, gains and losses named"}
+topic_plan: "self"
+fast_check: "rule test of the matching or counting"
+deep_check: "landing gate"
 ---
 
 # FIX.2053 — Counts add up two mentions of one thing, and count things the words say are gone
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found while fixing FIX.1919, 2026-12-27; filed by Bugfixing laptop.
+Outcome: two mentions of one thing count once, and things the words say are gone are neither counted nor drawn.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +24,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 37518 draws no standing statues for 'niches with pulled-down statues'.
+- 34339, 116656 and 795 count their one thing once.
+- The 17 merged numbers that name two real things keep their sum.
+- Every room whose count changes is listed over the whole map, gains and losses named separately.
+- A rule test is red before and green after.
+- Rooms whose readings are unchanged and correct keep their props.
 
 ## Validation
 
