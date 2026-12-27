@@ -10,11 +10,12 @@ verification: {"scenario": "the dry run and the test hold the acceptance lines"}
 topic_plan: "self"
 fast_check: "tests/test_side_compose.py"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2057-side-words-1227"
 worktree: "mume3d-bf-2029"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/2057-side-words-1227", "started": "2026-12-27T18:03:15Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "6a966888c8f8", "verdict": "hold", "check": ["test_side_compose.py"], "remaining": "side_sentences() must drop by clause instead of the 'below you can see' exception; join battlements.py edge_named() with FIX.2048's cure.", "source": "storage/topics/bugfixing-1224b/review-independent-89.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2057 — Side words: a sentence about elsewhere hides the room's own railing (115013), and six wordings about far things still choose an edge
@@ -54,3 +55,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-27 · 6a966888c8f8 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 6a966888c8f8
+- verdict: hold
+- check: test_side_compose.py
+- remaining: side_sentences() must drop by clause instead of the 'below you can see' exception; join battlements.py edge_named() with FIX.2048's cure.
+- source: storage/topics/bugfixing-1224b/review-independent-89.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
