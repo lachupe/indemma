@@ -7,7 +7,6 @@ track: "Hardening"
 area: "ui"
 renamed_from: []
 owner: "Live-session-bugs"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
 stage: "in-progress"
 branch: "feat/whois-801-1227"
 worktree: "whois-801"
@@ -16,6 +15,8 @@ verification: {"scenario": "Maps and Weather in the toolbox column open their vi
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, menu_smoke"
 deep_check: "landing gate"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
+review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "47e3b9612a46", "verdict": "land", "check": ["info_window_smoke", "protocol_decoder_smoke", "net_fuzz_smoke", "indemma-libs:TestCommandFlow"], "remaining": "lands with the library pin; weather and maps buttons by Hardening tickets; the user's look at the card", "source": "<storage>/readings/hardening-five-1227/review-801.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # FEAT.801 — World / Intel dialog (HUD button: Who/Whois, Where, global & darkness maps, Weather, Quests & Achievements, Field Intel)
@@ -71,3 +72,15 @@ Blockers / unverified: none
 ## Scope change 2026-12-27
 
 The World button of this ticket is replaced by the button column of FEAT.832 (the user, 2026-12-27), which also brings Quests and Achievements. Who, Where and Whois came with feat/who-where-tell-1227. Left here: weather, the maps, structured whois.
+
+## Independent review 2026-12-28 · 47e3b9612a46 · hardening-review
+
+- reviewer: hardening-review
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 47e3b9612a46
+- verdict: land
+- check: info_window_smoke, protocol_decoder_smoke, net_fuzz_smoke, indemma-libs:TestCommandFlow
+- remaining: lands with the library pin; weather and maps buttons by Hardening tickets; the user's look at the card
+- source: <storage>/readings/hardening-five-1227/review-801.md
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
