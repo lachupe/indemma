@@ -17,7 +17,7 @@ branch: "fix/comms-window-moves-1227"
 worktree: "mume3d"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Communications window", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/comms-window-moves-1227", "started": "2026-12-27T12:44:38Z"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Communications window"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "e55237806bde", "verdict": "hold", "check": ["comms_window_move_smoke", "window_move_resize_smoke"], "remaining": "tests/comms_window_move_smoke.gd lacks committed .uid (uid_check.py / quick_gate.sh / handover_check.py fail) and tests/tiers.txt entry (tiers.py --check / text_check.py fail); also missing on integration/client-fixes-1227 @ 947cda1df1", "source": "<storage>/reviews-1227/review-comms-moves.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "e55237806bde", "verdict": "hold", "check": ["comms_window_move_smoke", "window_move_resize_smoke", "room_window_interaction_smoke"], "remaining": "tests/comms_window_move_smoke.gd still lacks committed .uid on integration @ f754fd6757 (tiers.txt was added in f754fd6757); joint-smokes-1227e failed room_window_interaction_smoke.gd:109 (window_frame.gd:140 bounds_of left edge clamps Details size below remembered)", "source": "<storage>/reviews-1227/review-console-merge-1227.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2072 — The Communications window cannot be moved
@@ -57,5 +57,18 @@ Blockers / unverified: none
 - check: comms_window_move_smoke, window_move_resize_smoke
 - remaining: tests/comms_window_move_smoke.gd lacks committed .uid (uid_check.py / quick_gate.sh / handover_check.py fail) and tests/tiers.txt entry (tiers.py --check / text_check.py fail); also missing on integration/client-fixes-1227 @ 947cda1df1
 - source: <storage>/reviews-1227/review-comms-moves.md
+- holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-27 · e55237806bde · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: e55237806bde
+- verdict: hold
+- check: comms_window_move_smoke, window_move_resize_smoke, room_window_interaction_smoke
+- remaining: tests/comms_window_move_smoke.gd still lacks committed .uid on integration @ f754fd6757 (tiers.txt was added in f754fd6757); joint-smokes-1227e failed room_window_interaction_smoke.gd:109 (window_frame.gd:140 bounds_of left edge clamps Details size below remembered)
+- source: <storage>/reviews-1227/review-console-merge-1227.md
 - holders: Reviews (Antigravity)
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
