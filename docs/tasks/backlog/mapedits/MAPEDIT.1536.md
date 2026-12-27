@@ -221,3 +221,7 @@ mapedit/1536-leaves-1227 @ a72ea947f4: 345 leaf faces moved from the oak's wood 
 ## Review of the oak 2026-12-27
 
 Model files cleared for upload (<storage>/topics/mapedits-1226/review-1536-oak.md): only the oak differs, 345 faces moved, none lost, original recoverable. Before PLEASE LAND: store push, leaf_crowns.py record, data/store.json and data/asset-provenance.json on the branch, smokes and gate on that tip.
+
+## Landing 2026-12-27
+
+Store push done (store 3325c512; now 4d955a6a with the orc palisade). It lands with feat/orc-palisade-776-1227, which contains cee171a32c, in the second bake. Its own landing gate was refused (packs not on the rented machine), so it counts as not run.
