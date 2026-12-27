@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+Red on main afe17b05de and 27155dae67 (2026-12-27): 'Both rooms build the same cliff, point for point and shade for shade: 2367 and 2229 points' and '123.31 of steep edges unmet'. The log also says the edge table holds 30057 rooms, the made-up map 34.
