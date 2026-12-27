@@ -12,36 +12,30 @@ verification: {}
 # FEAT.838 — Allow three automatic combat reads in a burst while protecting player input
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 27 December
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Ok, this lifts my ban for running info during combar. And stat and score and alias
+>
+> Just make sure not to run lets say more then 3 at once.
+>
+> Yes, we can add handling for instant commands and use them as we need anytime. List the bad from pk and combat situations for them.
+>
+> I guess you can use about the same way cockpit does it.
+> Use smart info with markers, get stat and score and xp if needed etc - look whatwe need
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Allow existing automatic marked info, info, stat and exact level query during combat. At most three in five seconds across the core. One at a time. Preserve input and pager checks.
+- Old cores keep their old gates. Preserve manual commands. No new polling.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+auto_gate_smoke, character_sheet_smoke, quiet_read_smoke, session_gate_smoke and C++ TestCommandRunner, TestCommandList, TestCommandFlow and frontend fixtures.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Supersedes FIX.714 only for approved reads. MUME news 2693 lists info, stat and alias but not score. Use the marked sheet for score vitals. Manual aliases stay visible. No automatic alias reader exists. The existing XP request runs on entry or changes. Read-only exceptions exclude alias edits, settings and arbitrary formats. The rolling five seconds is an implementation choice, independent of server heartbeat timing.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Client and shared core under review.

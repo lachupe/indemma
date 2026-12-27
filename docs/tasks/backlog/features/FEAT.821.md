@@ -53,3 +53,8 @@ MUME news 2693 lists info, change, stat, sneak, alias and label as instant. A si
 ### Offline checkpoint exercise, 27 December
 
 Ran storage/readings/indemma-info/checkpoint_model.py on arch. Section 38.2 supplies the read ID and sender. Observe the first live sent transition for that ID, exclude attach replay and repeated busy updates, and consume the snapshot once only on a complete matching parsed sheet (CommandRunner.cpp 792–820). Record progress only. The model excludes held/dropped/refused lines and later sends, ignores foreign and invalid replies, and invalidates on clear, disconnect, pager, edits and interruption. This models invalidation, not live cast behavior. Four preceding instants still shift an ordinary action by a pulse in the model. The recorded 12:51 session has 12 Input.Reply records but no Command.State events, so it cannot validate this inference. No new traffic or combat exception. Next capture requires both streams on a commandState-capable core.
+
+
+### Implementation and later combat decision
+
+User “Ok, go on with 2. Can we use the info markers we send anyway to see where MUME is in our command queue?” Existing marked replies now provide ordinal evidence in indemma-libs feat/info-checkpoints-821 e47d874. See client tools/queue_checkpoints.py. Four Python tests and three C++ suites pass. FEAT.838 supersedes the earlier combat hold for bounded instant reads. No extra markers.
