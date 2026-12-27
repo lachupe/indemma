@@ -10,13 +10,13 @@ request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "557ccbd3b8", "verdict": "hold", "remaining": "SW hill shape unchanged", "source": "<storage>/verify-queue/review-mapedit-1225.md", "holders": ["verify-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
 stage: "in-progress"
 branch: "claude/mapedit-refix-check-1227-326b7a"
 worktree: "mapedit-refix-check-1227-326b7a"
 stage_note: "finishing the 1224 refix branches taken over from Tickets Verification"
 assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "mapedit refix 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-26T23:21:08Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+review: {"reviewer": "refix-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "a1ea3fc30b", "verdict": "hold", "check": ["test_patch_cap.py"], "remaining": "south-west: 48 loose land points still over patch level+4; lowering land in a late pass breaks bake rule 5.10, the fix belongs in the join", "source": "<storage>/verify-queue/refix-1227/review-opus-1227.md", "holders": ["verify-reviewer-1225", "refix-reviewer-1227"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 ---
 
 # MAPEDIT.1152 — why is this a hill?
@@ -154,3 +154,16 @@ Rule refix 2026-12-24, branch mapedit/1152-rule-refix-1224 @ 557ccbd3b8, pushed,
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - holders: verify-reviewer-1225
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Independent review 2026-12-27 · a1ea3fc30b · refix-reviewer-1227
+
+- reviewer: refix-reviewer-1227
+- model: opus
+- day: 2026-12-27
+- sha: a1ea3fc30b
+- verdict: hold
+- check: test_patch_cap.py
+- remaining: south-west: 48 loose land points still over patch level+4; lowering land in a late pass breaks bake rule 5.10, the fix belongs in the join
+- source: <storage>/verify-queue/refix-1227/review-opus-1227.md
+- holders: verify-reviewer-1225, refix-reviewer-1227
+- recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
