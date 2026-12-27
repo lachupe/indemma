@@ -12,12 +12,13 @@ fast_check: "unit_frame_smoke"
 deep_check: "landing gate"
 requests: []
 dropped_requests: ["2b5651b9ca065a59b5e5ede1add715b7"]
-implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "feat/side-buttons-1227c"
 worktree: "mume3d-side-buttons"
 stage_note: "Updated onto 0f058cc62a including window audit. Old branch superseded."
 assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227c", "started": "2026-12-27T17:19:49Z"}
+implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Codex second", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "149402229bf8", "verdict": "land", "check": ["wimpy_bar_smoke"], "source": "storage/mapedits-1227/ui-review2.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4"}
 ---
 
 # FIX.2097 — Remove the wimpy 999 heart button beside the own hit-point bar
@@ -62,3 +63,14 @@ Blockers / unverified: none
 ## Request link 2026-12-27
 
 This picture belongs to FIX.2075 (status icon). It was cited here to identify the heart. The removal was requested separately in chat. (requests none. dropped 2b5651b9ca065a59b5e5ede1add715b7, which held camera in room 74 at 45:21.39:180.1:0:45.8)
+
+## Independent review 2026-12-27 · 149402229bf8 · Codex second
+
+- reviewer: Codex second
+- model: gpt-6.2-sol
+- day: 2026-12-27
+- sha: 149402229bf8
+- verdict: land
+- check: wimpy_bar_smoke
+- source: storage/mapedits-1227/ui-review2.md
+- recorded_by: 01a2b849-5b39-7700-85b4-8a0a16b65ae4
