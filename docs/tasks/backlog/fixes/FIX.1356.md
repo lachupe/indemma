@@ -81,3 +81,7 @@ Blockers / unverified: see the proof levels under Cause
 ## Picture check 2026-12-27
 
 Pictures of a4164a3b9c on the released bake (rented run 1227-011143). 12855 south still shows two fences (acceptance: one). Which test of boundary.palisade_gate fails there has not been run. Next: run it, then a rule on the cause.
+
+## Cause 2026-12-27
+
+Baked data (side_pieces.bin): at 12855 south the ring row is laid (ring:town/12855#1, 2.2 units outside the line, bare gap) and the side also lays its own low fence, which hangs the gate (ced5f99aee, city_ring fenced_inside: no gatehouse where the inner fence hangs it). Same on 5 of 33 ring gate sides: 115477 south, 118851 north, 12855 south, 13964 west, 13966 east. Asked House kit whether the side should lay no fence and the ring's gate carry the leaf. No code changed.
