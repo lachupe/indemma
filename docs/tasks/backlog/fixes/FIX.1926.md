@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"measurement": "27 of 27 ice rooms take the ice tint, no other cave changes"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "fix/ice-and-sky-1227"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/ice-and-sky-1227", "started": "2026-12-27T08:28:49Z"}
 ---
 
 # FIX.1926 — Ice caves are drawn as brown rock (8608 Icy Cave)
