@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
 verification: {"visual": "Natural grass and clear flowers, distinct rock shapes and stable shrub silhouettes in matched game views"}
 topic_plan: "self"
 fast_check: "Geometry, bounds and distance checks"
 deep_check: "Matched before and after in real rooms and measured triangle budgets"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+stage: "in-progress"
+branch: "feat/scenery-1227"
+worktree: "mume3d-visual1227"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-visual1227", "branch": "feat/scenery-1227", "started": "2026-12-27T14:30:15Z"}
 ---
 
 # FEAT.833 — Refine common rocks, grass, wildflowers and the remaining shrub distance levels
