@@ -41,3 +41,7 @@ ADR 0553. Reference c7a5ea6b09. Performance owns the freeze investigation on boa
 ## Handoff / resume
 
 Measure alternatives on the same compiler.
+
+## Note 2026-12-27
+
+At 71c06ae5b6 isolated GPU spread 37 tiles, 6 scales and three source variants: -11.7% to -12.1%, five road tiles -13.2% to -13.5%, no 8-bit colour differences. Intel 5757 to 5724 instructions. Full timings and caveats storage/perf/near-terrain-1227/results.md. No claim for compile, laptop or whole frames.
