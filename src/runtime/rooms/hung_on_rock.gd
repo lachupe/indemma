@@ -3,6 +3,7 @@ extends RefCounted
 
 const SHIFT: StringName = &"rock_shift"
 const AGAINST: StringName = &"against_rock"
+const HOST: StringName = &"set_on_host"
 const COVERED: float = -0.08
 const FLOATING: float = 0.08
 const SUNK: float = 0.02
@@ -29,9 +30,31 @@ static func note(holder: Node3D, slot: Dictionary) -> void:
 	if slot.has("off_wall") and not slot.has("fresco") and not slot.has("wall_art"):
 		holder.set_meta(AGAINST, true)
 
+static func set_on(thing: Node3D, host: Node3D) -> void:
+	thing.set_meta(HOST, host)
+
 static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	if holder == null or holder.has_meta("exact"):
 		return
+	var planned: Transform3D = holder.transform
+	_seat(holder, room, catalogue)
+	if holder.transform != planned:
+		_carry(holder, planned)
+
+static func _carry(host: Node3D, from: Transform3D) -> void:
+	var by: Transform3D = host.transform * from.affine_inverse()
+	for thing: Node in host.get_parent().get_children():
+		if not thing.has_meta(HOST) or thing.get_meta(HOST) != host:
+			continue
+		var carried := thing as Node3D
+		var was: Transform3D = carried.transform
+		carried.transform = by * was
+		var held: HungSeat = HungSeat.of(carried)
+		if held != null:
+			held.moved(carried)
+		_carry(carried, was)
+
+static func _seat(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var hung: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false).filter(
 		func(node: Node) -> bool: return node.has_meta("hung"))
 	if hung.is_empty():
