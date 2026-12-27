@@ -11,11 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "collector_smoke"
 deep_check: "Replay the look south of 13:10:09 with the tick between the command and its answer"
-implementers: ["56caf2f3-55e4-4406-8164-a6a6b5dc681f", "Window and exit look"]
 stage: "in-progress"
 branch: "fix/window-and-exit-1227"
 worktree: "window-exit-1227-574000"
 assignment: {"session": "56caf2f3-55e4-4406-8164-a6a6b5dc681f", "name": "Window and exit look", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "window-exit-1227-574000", "branch": "fix/window-and-exit-1227", "started": "2026-12-27T14:29:10Z"}
+implementers: ["56caf2f3-55e4-4406-8164-a6a6b5dc681f", "Window and exit look"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "89a8ca1a2446", "verdict": "land", "check": ["collector_smoke"], "remaining": "core/MMapper rebuild and pin bump with indemma-libs:92884297e1", "source": "<storage>/reviews-1227/review-window-and-exit.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2086 — The collector files MUME's minute lines as what an exit looks like: You are hungry. You are thirsty.
@@ -58,3 +59,15 @@ Blockers / unverified: what is marked as read from the code or as a guess above
 ## Fix 2026-12-27
 
 Fixed on fix/window-and-exit-1227 (89a8ca1a24), for the joint branch integration/client-fixes-1227; library part indemma-libs fix/look-own-state-1227 (92884297e1). Correction to the evidence above: the tick at 13:10:09 had no prompt of its own; it stood inside the look's own block, whose answer was the bare prompt. Text nobody asked for starts with an empty line. Both cases are covered: an unasked block closes no look, and lines the library names as events are left out of an answer. The false entry is dropped whenever an exits file is read. collector_smoke fails on the old code and passes now (rented machine).
+
+## Independent review 2026-12-27 · 89a8ca1a2446 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 89a8ca1a2446
+- verdict: land
+- check: collector_smoke
+- remaining: core/MMapper rebuild and pin bump with indemma-libs:92884297e1
+- source: <storage>/reviews-1227/review-window-and-exit.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
