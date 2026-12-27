@@ -16,6 +16,13 @@ class CliffLand extends FrameLandFile:
 			return 6.0
 		return 3.0 if middle.y > centre.y else 0.0
 
+class MoorLand extends FrameLandFile:
+	var centre := Vector2.ZERO
+	var bed := 0.0
+
+	func bed_at(_frame: StringName, middle: Vector2) -> float:
+		return Grid.LEVEL_HEIGHT if middle.x < centre.x - 0.85 else bed
+
 class HillRoom extends Node3D:
 	var id: String = HIGH
 	var ground_facts := RoomGroundFacts.new()
@@ -37,6 +44,7 @@ func run() -> void:
 	check_cross_storey_floors(made_up_map())
 	check_raised_bank(made_up_map())
 	check_shelf(made_up_map())
+	check_moor_paths(made_up_map())
 	check_shown_storey(map)
 	check_walked_floor(map)
 	check_rooms_beside(map)
@@ -278,6 +286,45 @@ func check_shelf(map: MapCatalogue) -> void:
 		check(stair_clear, "No rock crosses the stair opening")
 		check(seated, "The walk below sees the underside of the outcrop")
 		check(floor_clear, "The buttress leaves the path and its sightline clear")
+
+func check_moor_paths(map: MapCatalogue) -> void:
+	var road := {"floor_terrain": "ROAD", "sky": BakedRooms.OPEN, "bridge": false, "encloses": false}
+	BakedFixture.room_rows(map, {HIGH: road, "t-loft": road.duplicate()})
+	map.layout.grounds[HIGH] = {"f": 0.0}
+	map.layout.grounds["t-loft"] = {"f": 0.0}
+	var view := MapRoomView.new()
+	view.id = "t-loft"
+	view.terrain = "ROAD"
+	view.vertical_exits.append("down")
+	var down := {"column": HIGH, "way": "slope", "way_material": "stone", "at": [3.0, 5.0], "size": [2.4, 5.0], "facing": 270.0}
+	view.anchors["exit:down"] = down
+	var entry := TypedRead.dict(map.layout.space(&"town"), "entry")
+	entry["hillside"] = {"storey": 0}
+	var land := MoorLand.new()
+	land.centre = map.layout.centre_of(view.id)
+	map.set_meta(FrameLandFile.HELD, land)
+	check_eq(RoomPlinths.shelf_bank(map, view.id, HIGH, 0.0), Vector2.LEFT, "A flat verge in front of the rising bank still seats the path")
+	RoomPlinths.build_terrace(view, map, null)
+	var shelf := view.get_node_or_null("Ground/RockShelf") as MeshInstance3D
+	check(shelf != null and shelf.mesh != null and shelf.material_override != null, "A linked slope has a textured rock footing")
+	if shelf != null and shelf.mesh != null:
+		var cut := RoomExits.stair_hole(view).grow(-0.001)
+		var clear := cut.has_area()
+		for point: Vector3 in GpuReadback.faces(shelf.mesh):
+			clear = clear and not cut.has_point(Vector2(point.x, point.z))
+		check(clear, "The footing leaves the turning slope clear")
+	down.erase("column")
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "An unlinked slope cannot borrow a landing")
+	down["way"] = "climb"
+	map.layout.rects.sizes[HIGH] = Vector2(0.5, 1.5)
+	map.layout.rects.centres[HIGH] = land.centre + Vector2.LEFT * 0.25
+	check_eq(RoomPlinths.shelf_path(view, map), HIGH, "A climb joins a narrow path under the outer half of the overlook")
+	check(not RoomPlinths.shelf_bedded(map, view.id, HIGH, Grid.LEVEL_HEIGHT), "A low crossing is no support")
+	land.bed = Grid.LEVEL_HEIGHT
+	check(RoomPlinths.shelf_bedded(map, view.id, HIGH, Grid.LEVEL_HEIGHT), "The overhang rests on the raised half beside the lower path")
+	map.layout.rects.centres[HIGH] = land.centre + Vector2.LEFT
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A climb onto a neighbouring plot needs no shelf")
+	view.free()
 
 func check_shown_storey(map: MapCatalogue) -> void:
 	var window := MapWindow.new()

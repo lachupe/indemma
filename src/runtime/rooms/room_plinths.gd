@@ -136,9 +136,14 @@ static func shelf_path(view: MapRoomView, catalogue: MapCatalogue) -> String:
 	if view.terrain != "ROAD" or view.sky != BakedRooms.OPEN or view.aloft or view.bridge or "down" not in view.vertical_exits:
 		return ""
 	var down := TypedRead.dict(view.anchors, "exit:down")
-	if TypedRead.text(down, "way") not in ["winding", "stairs"] or TypedRead.text(down, "way_material") != "stone" or not WayShape.drawn_room_end(down):
+	var kind := TypedRead.text(down, "way")
+	if kind not in ["winding", "stairs", "slope", "climb"] or TypedRead.text(down, "way_material") != "stone" or not WayShape.drawn_room_end(down):
 		return ""
 	var lower := TypedRead.text(down, "column")
+	if lower.is_empty() and kind == "climb":
+		var targets := catalogue.known_targets(view.id, "down")
+		if targets.size() == 1:
+			lower = targets[0]
 	var layout := catalogue.layout
 	var frame := layout.frame_of(view.id)
 	if frame == MapLayout.WORLD or not TypedRead.dict(layout.space(frame), "entry").has("hillside"):
@@ -147,7 +152,7 @@ static func shelf_path(view: MapRoomView, catalogue: MapCatalogue) -> String:
 		return ""
 	if BakedRooms.sky(catalogue, lower) != BakedRooms.OPEN or BakedRooms.word(catalogue, lower, "floor_terrain") != "ROAD":
 		return ""
-	if BakedRooms.flag(catalogue, lower, "bridge") or not layout.rect_of(lower).encloses(layout.rect_of(view.id)):
+	if BakedRooms.flag(catalogue, lower, "bridge") or reaches_over(layout, view.id, lower, frame):
 		return ""
 	return lower
 
@@ -162,8 +167,12 @@ static func build_shelf(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var hole := RoomExits.stair_hole(view)
 	if rise < LedgeShelf.HEAD_ROOM + 1.0 or not hole.has_area():
 		return
-	var bank := shelf_bank(catalogue, view.id, lower, low)
-	if bank == Vector2.ZERO:
+	var bank := Vector2.ZERO
+	if layout.rect_of(lower).encloses(layout.rect_of(view.id)):
+		bank = shelf_bank(catalogue, view.id, lower, low)
+		if bank == Vector2.ZERO:
+			return
+	elif not shelf_bedded(catalogue, view.id, lower, low + rise):
 		return
 	var shelf := MeshInstance3D.new()
 	shelf.name = "RockShelf"
@@ -171,22 +180,35 @@ static func build_shelf(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	shelf.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.ROCK)
 	RoomGroundFrame.ground_node(view).add_child(shelf)
 
+static func shelf_bedded(catalogue: MapCatalogue, upper: String, lower: String, top: float) -> bool:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(upper)
+	var land := FrameLandFile.of(catalogue)
+	var rect := layout.rect_of(upper)
+	for wing: Rect2 in RectCut.less(rect, layout.rect_of(lower)):
+		if wing.get_area() >= REACH_SHARE * rect.get_area() and land.bed_at(frame, wing.get_center()) >= top - LedgeShelf.THIN:
+			return true
+	return false
+
 static func shelf_bank(catalogue: MapCatalogue, upper: String, lower: String, low: float) -> Vector2:
 	var frame := catalogue.layout.frame_of(upper)
 	var rect := catalogue.layout.rect_of(upper)
 	var land := FrameLandFile.of(catalogue)
 	var highest := low + LedgeShelf.THIN
 	var bank := Vector2.ZERO
-	for side: int in Grid.SIDES.size():
-		if not catalogue.known_targets(lower, Grid.SIDES[side]).is_empty():
-			continue
-		var step := Grid.OFFSETS[side]
-		var out := Vector2(step.x, step.y)
-		var sample := rect.get_center() + out * (rect.size * 0.5 + Vector2.ONE * (3.0 / Grid.SIZE))
-		var height := land.bed_at(frame, sample)
-		if height > highest:
-			highest = height
-			bank = Vector2(out.x, -out.y)
+	for reach: float in [3.0, 7.0]:
+		for side: int in Grid.SIDES.size():
+			if not catalogue.known_targets(lower, Grid.SIDES[side]).is_empty():
+				continue
+			var step := Grid.OFFSETS[side]
+			var out := Vector2(step.x, step.y)
+			var sample := rect.get_center() + out * (rect.size * 0.5 + Vector2.ONE * (reach / Grid.SIZE))
+			var height := land.bed_at(frame, sample)
+			if height > highest:
+				highest = height
+				bank = Vector2(out.x, -out.y)
+		if bank != Vector2.ZERO:
+			break
 	return bank
 
 static func shelf_axis(low: float, high: float) -> Array[float]:
