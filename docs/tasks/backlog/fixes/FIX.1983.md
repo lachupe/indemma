@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found while checking FIX.1915
+
+Of 186 concealed leaf-cover faces 93 lead into rooms of no building, and 41 of those carry no disguise, among them planks (1048 east, 2227 north) and gates. By data only; no picture yet. ADR 0504: a hidden way is never given away before it is found. Source: storage/topics/bugfixing-1224b/1915-findings.md.
