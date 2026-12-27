@@ -13,10 +13,10 @@ deep_check: "Compile both land variants across renderer paths and verify the sam
 review: {"reviewer": "Independent Claude Opus terrain reviewer 376e0379", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "227595debf", "verdict": "land", "check": ["test_land_shader.py"], "measured": "13 loops x 2 shaders x 3 renderers, 78 old-bound failures, 0 after. Mesa Mobile 5757 of 6000.", "source": "storage/perf/shader-resume-1227/terrain-review.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "cedd6936-32dd-4912-8e86-f749bd11cf5c", "prclaude fixer FIX.1996", "worker-fixer-FIX.1996-652ca32a"]
 stage: "handed-over"
-branch: "fix/terrain-loop-1227@227595debf"
+branch: "fix/terrain-loop-1227@f0662dc94a"
 worktree: "mume3d-terrain-loop-1227"
-stage_note: "Both reviews clear. 13 elevation-sensitive shader loops fixed. 78 red-before checks, Mesa 5757/6000. Landing gate pending."
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-terrain-loop-1227", "branch": "fix/terrain-loop-1227@227595debf", "started": "2026-12-27T01:23:27Z"}
+stage_note: "Combines approved terrain correction and approved coverage slice with no manual merge changes. Coverage gate 237 checks. Combined gate pending."
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-terrain-loop-1227", "branch": "fix/terrain-loop-1227@f0662dc94a", "started": "2026-12-27T01:44:06Z"}
 ---
 
 # FIX.1996 — Keep terrain shader loop counts independent of player elevation
