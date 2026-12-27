@@ -5,13 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 request_id: "a8cd742bd5702c157382b0464f7e5f51"
 requested_at: "2026-12-27T00:23:36Z"
 verification: {"visual": "Identify the south entrance as the main house from 105225 and verify the return from 105227."}
 topic_plan: "self"
 fast_check: "tests.test_side_frames"
 deep_check: "Inspect the arch, stair and landing from 105225 and 105227 on the combined world."
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "integration/rivendell-finish-1227"
+worktree: "mume3d-rivendell-finish-1227"
+stage_note: "Pickup recorded late. Main house south entrance assessed with FIX.1992, now inspect its legibility in both directions on the combined build."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227", "started": "2026-12-27T08:19:16Z"}
 ---
 
 # MAPEDIT.1570 — For example this exit south is the entrance to the main house
