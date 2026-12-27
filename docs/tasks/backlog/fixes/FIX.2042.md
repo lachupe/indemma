@@ -12,7 +12,7 @@ verification: {}
 # FIX.2042 — Ice cave 119239: an ochre patch of other stone over the north door
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: the ice hall 119239 shows an ochre patch of other stone over its north door.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The wall round the door of 119239 north reads as the room's ice, and so in every ice room (list them).
+- The pinkish hard-edged floor patches at 8608 south and 60219 north are explained; the same cause is cured here, another gets its own ticket.
 
 ## Validation
 

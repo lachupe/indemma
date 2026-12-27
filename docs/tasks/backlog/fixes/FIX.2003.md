@@ -12,7 +12,7 @@ verification: {}
 # FIX.2003 — Room 774 north: a black wedge stands between the sky and the valley seen through the doorway
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: a black wedge between the sky and the valley, seen from 774 through the north doorway.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- What draws the wedge is named by a run with layers hidden.
+- 774 north shows sky and land that meet; the strip at 545 north is explained.
+- Every other room with the same cause is counted.
 
 ## Validation
 

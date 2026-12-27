@@ -12,7 +12,7 @@ verification: {}
 # FIX.2104 — Bree: A Small House 117690 draws no house, the cave shell takes it (masonry drawer "shell" after the found refresh)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: found with the second bake: 117690, A Small House in Bree, draws no house, because the found refresh calls its masonry shell.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 117690 is built as a house and its house stands; no other room of the refresh changed from built to shell without its words (list).
+- tests/small_town_smoke.gd is back in tier map without the parked comment and green after the bake.
 
 ## Validation
 

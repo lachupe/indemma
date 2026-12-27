@@ -12,7 +12,7 @@ verification: {}
 # FIX.2041 — A doorway shows on the side of a room that has no exit there (34378 to 34341, 119770 to 101339)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: a doorway drawn for a room that has no exit on that side; the neighbour's one-way exit leads there. Same root as FIX.2070.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 34378 toward 34341 and 119770 toward 101339 show no doorway from the side that has no exit, unless its words name one.
+- The one-way doorways of the whole map are counted and two are looked at; the rule fits the one-way doors of FIX.1778.
+- The room that has the exit still shows its doorway.
 
 ## Validation
 
