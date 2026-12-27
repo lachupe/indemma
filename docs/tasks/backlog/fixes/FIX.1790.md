@@ -108,3 +108,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: picture of 118520 south
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Pictures on main 27 Dec
+
+118520 south: the light falls on the rock, but no torch and no flame can be seen. Look again after the second bake; if still so, not cured. (main 049c22b380, storage/topics/bugfixing-1224b/seen-close-doubt.png; seen by the session Bugfixing.)
