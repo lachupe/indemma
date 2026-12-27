@@ -638,6 +638,13 @@ static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: 
 static func leads_elsewhere(layout: MapLayout, room: String, side: int, far: String) -> bool:
 	return far.is_empty() or not (layout.room_table.has(far) and abuts(layout, room, side, far))
 
+static func passes_under(layout: MapLayout, room: String, side: int, far: String) -> bool:
+	for up: int in range(6):
+		for over: String in layout.taken_by(layout.rect_of(far), layout.frame_of(far), layout.storey_of(far) + up, [room, far]):
+			if layout.ground.floor_gap(over, far) > ElevationRead.SAME and abuts(layout, room, side, over):
+				return true
+	return false
+
 static func dark_behind(catalogue: MapCatalogue, room: String, side: int, far: String, high: float) -> bool:
 	return BakedRooms.sky(catalogue, room) == BakedRooms.UNDERGROUND and (ChimneyLevels.drop_shown(catalogue, room) or not OutdoorWays.shows_outside(catalogue, room, Grid.SIDES[side])) \
 		and (leads_elsewhere(catalogue.layout, room, side, far) or not catalogue.drawn(far) \
@@ -689,7 +696,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 			continue
 		var far: String = str(face.get("far", ""))
 		if not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret") or WayRecords.shuts(row) \
-				or not leads_elsewhere(layout, owner, facing, far) or HouseDoor.kept_from(catalogue, row, owner):
+				or not (leads_elsewhere(layout, owner, facing, far) or passes_under(layout, owner, facing, far)) or HouseDoor.kept_from(catalogue, row, owner):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, owner, side, window)
 		var high: float = float(window.get("height", 0.0))

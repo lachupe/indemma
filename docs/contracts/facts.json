@@ -20465,7 +20465,7 @@
    },
    {
    "id": "way.wall_opening",
-   "sees": "which ways open a raised wall (the face between two floors), the same for the room on either side of it: a way through that wall by a window, with an exit, not secret, not shut, not leading to a room across that side and not kept from its own room, taken from the room that draws the wall and from each room beside it that stands no higher",
+   "sees": "which ways open a raised wall (the face between two floors), the same for the room on either side of it: a way through that wall by a window, with an exit, not secret, not shut, not leading to a room across that side unless that room lies under a raised one there, and not kept from its own room, taken from the room that draws the wall and from each room beside it that stands no higher",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/map_room_view.gd:openings_of",
    "record": "data/world/ways.json.gz#sides rows[].faces.a|b (window, exit, secret, far)",
