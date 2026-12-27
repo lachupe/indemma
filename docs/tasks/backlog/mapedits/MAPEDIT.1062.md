@@ -101,3 +101,7 @@ The cause is not a placement on the map. FIX.375 covers it; this place is in its
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.375: it does not cover this place yet. NOT fixed: 106078 W side pieces 95% at 1.0 but only 25% at 1.7, widest gap 10.6 (before 78%/40%). Way-object hedgerow cover (unfound only) is not in this count
+
+## Picture check 2026-12-27
+
+Pictures of a4164a3b9c on the released bake (rented run 1227-011143). West of 106078 shows hedges, trees and a log barrier; the side view is very dark.
