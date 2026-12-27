@@ -120,12 +120,9 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 			result.append(circle(through, spot))
 	return result
 
-static func side_obstacles(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
+static func side_spots(catalogue: MapCatalogue, id: String) -> Array[Vector3]:
 	var result: Array[Vector3] = []
-	if view == null or view.id.is_empty():
-		return result
-	var catalogue: MapCatalogue = view.catalogue_of()
-	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(view.id):
+	if id.is_empty() or catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id):
 		return result
 	if not BakedEdges.stands(catalogue):
 		return result
@@ -136,23 +133,22 @@ static func side_obstacles(view: MapRoomView, frame: Node3D = null) -> Array[Vec
 	if pieces == null or not pieces.loaded:
 		return result
 	var layout: MapLayout = catalogue.layout
-	var frame_idx: int = pieces.frames.find(str(layout.frame_of(view.id)))
+	var frame_idx: int = pieces.frames.find(str(layout.frame_of(id)))
 	if frame_idx < 0:
 		return result
-	var storey: int = layout.storey_of(view.id)
-	var rect: Rect2 = layout.rect_of(view.id)
+	var storey: int = layout.storey_of(id)
+	var rect: Rect2 = layout.rect_of(id)
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
 		return result
-	var relief: float = maxf(layout.ground.relief_scale(view.id), 0.01) if layout.ground != null else 1.0
+	var relief: float = maxf(layout.ground.relief_scale(id), 0.01) if layout.ground != null else 1.0
 	var scale_x: float = rect.size.x * relief
 	var scale_y: float = rect.size.y * relief
-	var room: Transform3D = relative(view, frame)
 	var centre := Vector2(rect.get_center().x, rect.get_center().y) * Grid.SIZE
 	var min_x: float = rect.position.x * Grid.SIZE - SIDE_PIECE_WIDEST
 	var max_x: float = rect.end.x * Grid.SIZE + SIDE_PIECE_WIDEST
 	var min_y: float = rect.position.y * Grid.SIZE - SIDE_PIECE_WIDEST
 	var max_y: float = rect.end.y * Grid.SIZE + SIDE_PIECE_WIDEST
-	var floor_y: float = layout.ground.stand_height(view.id) if layout.ground != null else float(storey) * Grid.LEVEL_HEIGHT
+	var floor_y: float = layout.ground.stand_height(id) if layout.ground != null else float(storey) * Grid.LEVEL_HEIGHT
 	var storey_y: float = float(storey) * Grid.LEVEL_HEIGHT
 	var tx0: int = int(floorf(min_x / SidePieces.TILE))
 	var tx1: int = int(floorf(max_x / SidePieces.TILE))
@@ -193,11 +189,20 @@ static func side_obstacles(view: MapRoomView, frame: Node3D = null) -> Array[Vec
 				var edge_key: String = pieces.edges[edge_idx]
 				if pieces.inside_only.has(edge_key):
 					var covered: PackedStringArray = pieces.covered_rooms(catalogue, edge_key)
-					if not covered.is_empty() and not (view.id in covered):
+					if not covered.is_empty() and not (id in covered):
 						continue
 				var local_x: float = (px - centre.x) / scale_x
 				var local_z: float = -(py - centre.y) / scale_y
-				result.append(circle(room, Vector3(local_x, local_z, radius / scale_x)))
+				result.append(Vector3(local_x, local_z, radius / scale_x))
+	return result
+
+static func side_obstacles(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if view == null:
+		return result
+	var room: Transform3D = relative(view, frame)
+	for spot: Vector3 in view.side_spots:
+		result.append(circle(room, spot))
 	return result
 
 ## The room's pieces a role belongs at (KEEPER_ANCHORS), best first, as RoomSpots.counter_spot() and keeper_spot() take

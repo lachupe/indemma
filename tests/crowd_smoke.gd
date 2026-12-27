@@ -928,7 +928,9 @@ func side_rock_obstacles() -> void:
 
 func built_room(map: MapCatalogue, id: String) -> MapRoomView:
 	var view := MapRoomView.new()
-	view.begin_build(map, MapOverlay.new(), id)
+	var overlay := MapOverlay.new()
+	overlay.looks = func(_id: String) -> Variant: return {}
+	view.begin_build(map, overlay, id)
 	view.end_build()
 	return view
 
