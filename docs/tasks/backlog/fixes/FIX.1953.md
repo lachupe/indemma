@@ -12,9 +12,9 @@ fast_check: "the new test of the cure"
 deep_check: "pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "fix/1910-earth-wedge-1226"
-worktree: "mume3d-bf-935"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1910-earth-wedge-1226", "started": "2026-12-26T22:51:40Z"}
+branch: "fix/1953-fornost-cliff-1227"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1953-fornost-cliff-1227", "started": "2026-12-27T03:07:21Z"}
 ---
 
 # FIX.1953 — Fornost's high cliff is nearly black and its slope has a saw-toothed edge
