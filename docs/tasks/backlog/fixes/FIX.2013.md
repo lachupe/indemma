@@ -84,3 +84,7 @@ Reworked @ a4b0941020: door questions pass all_known and read the room table, no
 ## Note 2026-12-27
 
 Review round 2, two low notes for the next change of these tests: the discovery rule's exception is too wide (exempt explorer_root.gd by path; subscript writes pass too), and edge_faces_discovery_smoke covers one named hidden door only. Split off: FIX.2028. The bake's Python SecretsHidden still swaps its field; bake/edges and bake/shared start no threads that could read it (searched 2026-12-27).
+
+## Note 2026-12-27
+
+Queued by the coordinator for the no-bake landing after the second bake. After landing: ticket_review.py attribute FIX.2013 --session="Performance worker (ed1e9ec8)".
