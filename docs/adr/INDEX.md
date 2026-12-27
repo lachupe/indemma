@@ -162,6 +162,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Places: entrances, instances, caves and doors
 
+- [0570 — No no-ride sign stands at a way into a house](0570-no-no-ride-sign-stands-at-a-way-into-a-house.md) · accepted · ways, houses, signs
 - [0414 — The coast stands back from every dry room; decks, bridges and rooms of water keep their water](0414-the-coast-stands-back-from-every-dry-room-decks-bridges-and-rooms-of-w.md) · accepted · land, water, bake
 - [0439 — House kit prototype uses one building plan and measured supports across views](0439-house-kit-prototype-uses-one-building-plan-and-measured-supports-acros.md) · accepted · houses, walls, terrain, doors, instances
 - [0501 — Inside an instance touching rooms are separate buildings unless a hand says one_roof, and indoor rooms meet](0501-inside-an-instance-touching-rooms-are-separate-buildings-unless-a-hand.md) · accepted · rooms, roofs, instances, layout
@@ -369,7 +370,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0332, 0487
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543
 - **hills**: 0443, 0499
-- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568
+- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564
@@ -438,6 +439,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531
 - **sight**: 0311
+- **signs**: 0570
 - **skills**: 0161, 0253, 0507, 0528
 - **sky**: 0527
 - **solver**: 0466
@@ -468,5 +470,5 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verify**: 0216, 0220, 0222, 0332, 0511, 0521
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542
-- **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558
+- **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558, 0570
 - **windows**: 0433, 0491

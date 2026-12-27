@@ -114,6 +114,7 @@ Check the ticket and later decisions before reopening an old item.
 - The Prancing Pony keeps five rooms at Bree scale and guides the Bree look (0382). City houses combine roofed models and reusable
   parts (0384); shared engine rules decide terrain, doors and house geometry, and the prototype hold stays until the user checks
   it again (0439). Track: [house kit](../plan/house-kit-track.md).
+- A way into a house has no no-ride sign; other no-ride ways keep theirs, and the exit list says it everywhere (0570).
 - Elven roofs of the house kit are steep with a slight curve that eases towards the eave; gables and spires stay (0530, revising 0174
   in part).
 - Settlement studies connect geography, buildings and travel, and show the result across views (0449).

@@ -37,6 +37,7 @@ Evidence: ["TODO.md:1118 (live snapshot 2026-10-12)"]
    a carved ladder/rope; no-ride = a round board with a horse crossed out. The death post keeps its skull and red rag
    (the only one with them). Muted Tolkien look, no glowing or modern traffic-sign colours.
 4. Which exits are one-way, climb or no-ride comes from MMapper's exit flags, not from text read in the client.
+   Changed 2026-12-27 for no-ride: no such sign at a way into a house (FEAT.809, ADR 0570).
 
 ## Handoff, 2026-10-17 (branch feat11-exit-signs-2026-10-17)
 
