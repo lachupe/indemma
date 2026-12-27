@@ -1033,7 +1033,13 @@
     "src/runtime/app/startup_watch.gd",
     "src/runtime/render/performance_switches.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "native/band_body/src/tile_preparation.h",
+     "of": "src/runtime/rooms/room_fill.gd",
+     "parity": "tests/room_tiles_smoke.gd"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/room_tiles_smoke.gd"
@@ -6245,7 +6251,13 @@
     "src/runtime/features/notable_mobs.gd",
     "tools/found_gd/layout/room_layout.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "native/band_body/src/crowd_clearance.h",
+     "of": "src/runtime/world/figure_floor.gd",
+     "parity": "tests/crowd_smoke.gd"
+    }
+   ],
    "forbid": [
     {
      "pattern": "const (SIDE_PIECE_HEIGHT|SIDE_PIECE_RADIUS|SIDE_PIECE_WIDEST|COUNTER_GAP|WALL_MARGIN|DOOR_CLEARANCE|STAIRWELL_CLEARANCE|KEEPER_ANCHORS)\\b",
