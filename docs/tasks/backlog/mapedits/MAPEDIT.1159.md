@@ -172,3 +172,7 @@ Pictures:
 ## Audit against git 2026-12-27
 
 Checked against git: 755a12e1e6 (mapedit/1159-forested-peak-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with AGY mapedits+fixes, who can pick it up again for what is left. Its last stage note was: Smoke and landing gate passed; needs bake 8t
+
+## Pictures and cause 2026-12-28
+
+Seen on main da3e28cd31: more trees and shrubs, but from the top one looks up at higher rock to the east, so still no peak. Pictures: <storage>/rented/results/main-1227-232832-3419598/pics/peak*.png. Cause: the roomless land east of 112047 is coarse land at 36.8-37.8 with crags up to 42 on it, against a floor of 34.19; hand summits and ridges only raise land and nothing lowers roomless land. mapedit/1159-1227 @ 8e5fc55e8e takes only the crags away (three region entries), so it is not handed over. Needed: a rule in the land step that keeps roomless ground around a room named as a peak or summit below that summit (79 rooms are named so), with a bake. Notes: <storage>/mapedits-1227/ten/work-1159.md.
