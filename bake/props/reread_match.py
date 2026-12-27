@@ -58,17 +58,19 @@ def closeness(asked, here, own_place):
     return tier, exact, kind.split('.')[0] == here_kind.split('.')[0], run, own_place
 
 
-def still_named(answers, taken, words):
-    """[(item id, answer)]: the confirmed answers no item took whose quote the room's `words` (norm()ed) still hold."""
+def still_named(answers, taken, words, refused=()):
+    """[(item id, answer)]: the confirmed answers no item took, and none `refused` as rivals, whose quote the room's
+    `words` (norm()ed) still hold."""
     used = {id(answer) for answer in taken.values()}
     return [(iid, answer) for iid, answer in answers.items()
-            if id(answer) not in used and not iid.startswith('x:') and answer.get('asked')
-            and answer.get('verdict') == 'right' and quote_of(answer['asked'][1]) and quote_of(answer['asked'][1]) in words]
+            if id(answer) not in used and iid not in refused and not iid.startswith('x:') and answer.get('asked')
+            and answer.get('verdict') == 'right' and quote_of(answer['asked'][1])
+            and ' %s ' % quote_of(answer['asked'][1]) in ' %s ' % words]
 
 
-def answers_for(reading, answers):
+def answers_for(reading, answers, refused=None):
     """{item id of `reading`: answer}: each answer goes to the one item it fits best and each item takes its best answer.
-    Where two answers of different kinds fit an item equally well, it takes neither."""
+    Where two answers of different kinds fit an item equally well, it takes neither, and both ids go into `refused`."""
     now = asked_of(reading)
     said = {iid: answer for iid, answer in answers.items() if answer.get('asked')}
     fits = []
@@ -84,9 +86,12 @@ def answers_for(reading, answers):
     for score, _, iid, other in fits:
         if iid in out or iid in unsure or other in used:
             continue
-        if any(rival == score and item == iid and name not in used and said[name].get('kind') != said[other].get('kind')
-               for rival, _, item, name in fits):
+        rivals = {name for rival, _, item, name in fits
+                  if rival == score and item == iid and name not in used and said[name].get('kind') != said[other].get('kind')}
+        if rivals:
             unsure.add(iid)
+            if refused is not None:
+                refused.update(rivals | {other})
             continue
         out[iid] = said[other]
         used.add(other)

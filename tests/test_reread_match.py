@@ -100,6 +100,15 @@ class StillInTheWords(unittest.TestCase):
                            desc='Two solid oak desks stand here. There are no signs of the wooden crates.')
         self.assertEqual(said, {'table': 1})
 
+    def test_words_are_matched_whole(self):
+        said = self.stands(answer('crate', ['crate', 'ate'], 5))
+        self.assertEqual(said, {'table': 1})
+
+    def test_rival_answers_an_item_takes_neither_of_bring_nothing(self):
+        said = self.stands(answer('crate', ['table', 'two solid oak desks'], 1),
+                           answer('barrel', ['table', 'two solid oak desks'], 1))
+        self.assertEqual(said, {'table': 1})
+
     def test_an_exit_stays_as_it_was(self):
         entry, _, _ = bake(props=[DESKS], desc=DESC + ' A door leads east.', rr7_items={
             'x:east': answer('door', ['doorway', 'A door leads east'])})
