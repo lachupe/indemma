@@ -62,3 +62,7 @@ Room 8197, south: the stored reading (data/world/readings) has a cliff, way down
 ## Note 2026-12-27
 
 Cause (2026-12-27): not the stored reading (rr-6 says only 'blocked south cliff'); bake/side_plan/side_facts.py way_of() takes 'deep' from the sentence 'cut deep into the mountains' as down; the sides reading (sd-2) says gorge, sense up, and is not read. Census on main: 35 of 812 reading facts with an sd-2 sense disagree with the word rule. Cure awaits the lead: sd-2 sense first (about 35 sides) or only 'cutting off' as up (1 side).
+
+## Note 2026-12-27
+
+2026-12-27: fix/river-land-1227 @ dcee646f1d78c952640257d61538de977ce9abf3. 64 closed sides change (laptop bugfix-1226/1940-sides.md). Tests 11 files and landing gate passed; needs a bake (5, 5h, world). Review 1 HOLD at 11fbc6cc (8374 hand line still word-guessed), review 2 LAND. Not landed; no Fixes line until a bake shows 8197 south.
