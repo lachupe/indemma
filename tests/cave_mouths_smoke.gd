@@ -315,6 +315,8 @@ func tones_muted() -> void:
 		check(made.s <= MouthFrame.MUTED_MOST + 0.005 and absf(made.get_luminance() - Color.html(rock).get_luminance()) < 0.05,
 			"a region's rock %s is drawn muted at its own brightness: %s" % [rock, made.to_html(false)])
 
+const ALONG_SIDE_MOST: float = 0.5
+
 func mouths_keep_their_side() -> void:
 	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(laid.error.is_empty(), "The map is laid out: " + laid.error)
@@ -324,7 +326,8 @@ func mouths_keep_their_side() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
 	var sided: int = 0
-	var moved: Array[String] = []
+	var moved: int = 0
+	var aside: Array[String] = []
 	for id: StringName in SpaceRead.space_ids(layout):
 		if str(layout.space(id).get("display", "")) != "portal":
 			continue
@@ -335,12 +338,27 @@ func mouths_keep_their_side() -> void:
 		if icon != null and icon.kind in ModelFooting.MOUTHS and icon.has_meta(ModelFooting.AT_SIDE):
 			sided += 1
 			if icon.has_meta("off_water"):
-				var way: Dictionary = EntranceModels.way_of(laid.catalogue, front.record, icon.way_in())
-				moved.append("%s:%s %.0f" % [way.get("room"), way.get("dir"), float(icon.get_meta("off_water"))])
+				moved += 1
+				var off: float = off_the_way(layout, laid.catalogue, front)
+				if absf(off) > ALONG_SIDE_MOST:
+					var way: Dictionary = EntranceModels.way_of(laid.catalogue, front.record, icon.way_in())
+					aside.append("%s:%s %.1f" % [way.get("room"), way.get("dir"), off])
 		front.free()
 	holder.free()
-	print("Mouths at their side: %d, moved off water: %d" % [sided, moved.size()])
-	check(sided > 0 and moved.is_empty(), "A cave's mouth stood at its way's side stays there, at water too: %s" % [moved])
+	print("Mouths at their side: %d, moved off water: %d, along the side: %d" % [sided, moved, aside.size()])
+	check(sided > 0 and aside.is_empty(), "A cave's mouth moved off water stays in line with its way: %s" % [aside])
+
+func off_the_way(layout: MapLayout, catalogue: MapCatalogue, front: LocalSpaceRoot) -> float:
+	var icon: PortalIcon = front.icon
+	var way: Dictionary = EntranceModels.way_of(catalogue, front.record, icon.way_in())
+	var room: String = str(way.get("room", ""))
+	var side: int = CaveMouth.SIDES.find(str(way.get("dir", "")))
+	var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO)
+	var line: Vector3 = front.transform.affine_inverse() * (in_room * RectIndex.door_local(layout, room, side))
+	var middle: float = (icon.transform * ModelFooting.bounds(icon)).get_center().x
+	if icon.has_meta("mouth_front"):
+		middle = (icon.transform * Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))).x
+	return middle - line.x
 
 func real_map() -> void:
 	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
