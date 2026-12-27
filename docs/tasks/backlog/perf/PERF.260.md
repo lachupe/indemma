@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Compare identical floor candidates and durations with fresh and reused door lists and transforms."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare crowd_smoke candidates with a reference using the original individual checks."
 deep_check: "Check blocked doors, room transforms and crowded placement on the same laptop route."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/260-floor-1227"
+worktree: "mume3d-perf260-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf260-1227", "branch": "perf/260-floor-1227", "started": "2026-12-27T02:24:50Z"}
 ---
 
 # PERF.260 — Prepare crowd floor checks once per candidate pass
