@@ -106,3 +106,7 @@ Found by the worker of FIX.1709 and confirmed by the Opus reviewer by reading (s
 - remaining: stairs_smoke, room_ladder_smoke, map_smoke, one_building_map_smoke to be compared with main; rooms left with no free place not counted
 - source: storage/topics/bugfixing-1224b/review-independent-56.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Compared with main
+
+stairs_smoke (107215, 108615), map_smoke (three spaces) and one_building_map_smoke (7988 over 8035) fail on main c7a5ea6b09 with the same rooms and numbers; room_ladder_smoke and room_mobs_smoke pass on b7efeb82e5. Nothing of this change.
