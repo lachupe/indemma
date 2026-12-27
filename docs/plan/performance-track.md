@@ -7,6 +7,29 @@ checked: 2026-12-26
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
+## Adaptive terrain bake and rock faces, 27 Dec
+
+The user approved implementing the Adaptive terrain bake after the earlier
+runtime trial. [PERF.142, Adaptive terrain](../tasks/backlog/perf/PERF.142.md)
+now has an integrated local branch, `perf/terrain-study-1227`. The two Python
+steps 8r and 8re read the existing land store and export `ring0.bin`.
+Same cut pixels, dimensions and clipped origin select the same ready geometry.
+The index also records known plain tiles. A changed snapshot takes the live
+worker path. The game reads only the needed payloads. Validate against native
+and script meshes for all four alignments and confirm visible-frame timings
+before shipping. The older 55 MB figure was a prototype with different packing.
+The production comparison is in `prod/baked_visible.md` on Arch under
+`storage/topics/crowd-native-1227/`. The release freeze still blocks testing.
+
+**Rock faces can be partly baked.** The static candidate is the mesh and
+supporting data in FaceRows, including ledge joints. A revealed opening can
+change the next room's edge. Match floor relief, neighbouring visibility,
+overlay edits and the full side inputs. Keep attachment, materials and
+uncertain geometry live. Never include hidden variants that reveal secrets.
+Measure sizes on the same detailed start after settlement, counting aliased
+rows once. This is separate from the held [BAKE.207 wall facts](../tasks/backlog/bake/BAKE.207.md).
+The analysis is in `prod/rockdeps.md`. The bake owner has the proposal.
+
 ## Five comparisons, 27 Dec
 
 The user approved all five, including the C++ worker versus fully baked Adaptive
