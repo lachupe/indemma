@@ -159,3 +159,7 @@ Checked 2026-12-25: both asks (smaller dike, north side joined to the hill) are 
 ## Checked again, 2026-12-26
 
 integration/seven-towns-1226 @ a2f00178f5 holds both asks in gem.bree: ditch 0.13 deep (2.2 on main) on west, south and east only, and the hedge open on the north where the model's ground climbs into Bree-hill. Needs that branch's landing and its bake; not yet seen in the game.
+
+## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
+
+o117097: the huge dike is gone. NOT met on the north: the model's ground ends there in a straight cut slab not joined to the hill, and three houses stand off it on the grass. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
