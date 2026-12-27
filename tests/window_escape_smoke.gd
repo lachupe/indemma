@@ -201,7 +201,8 @@ func native_back(made: Array[Surface], targets: Dictionary[String, Vector2i]) ->
 		if not targets.has(surface.name):
 			continue
 		var window: Window = await native_window(surface)
-		check(window != null and window.position == targets[surface.name], "%s: the native window's place comes back in a new start: %s vs %s" % [surface.name, place_of(window), targets[surface.name]])
+		var wanted: Vector2i = Vector2i(WindowFrame.dialog_rect(app.hud, KEPT_DIALOGS[surface.name], Rect2(Vector2(targets[surface.name]), Vector2(window.size) if window != null else Vector2.ZERO), Rect2(Vector2.ZERO, app.hud.screen)).position)
+		check(window != null and window.position == wanted and wanted.y == targets[surface.name].y, "%s: the native window's place comes back in a new start, inside the room of the new screen: %s vs %s kept %s" % [surface.name, place_of(window), wanted, targets[surface.name]])
 		if window != null:
 			window.hide()
 		await settle(2)
