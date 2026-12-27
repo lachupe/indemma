@@ -45,22 +45,31 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 			if name == "Boulder_Rounded":
 				var shoulder: float = clampf(1.0 - absf(unit.y * 2.0 - 0.78), 0.0, 1.0)
 				var shoulder_scale: float = shoulder * edge_weight * 0.16
-				unit.x = clampf(0.5 + (unit.x - 0.5) * (1.0 + shoulder_scale), 0.0, 1.0)
-				unit.z = clampf(0.5 + (unit.z - 0.5) * (1.0 + shoulder_scale), 0.0, 1.0)
+				unit.x += _bounded_unit_offset(unit.x, (unit.x - 0.5) * shoulder_scale)
+				unit.z += _bounded_unit_offset(unit.z, (unit.z - 0.5) * shoulder_scale)
 				unit.y = _boulder_height(unit.y)
 				point = bounds.position + unit * extent
 			if name == "Rock_Angular":
 				grain = grain * 0.5 + _fracture(unit) * 0.5
-			point += Vector3(grain, _grain(point + Vector3(3.1, 0.0, 7.3), name),
+			var detail_offset := Vector3(grain, _grain(point + Vector3(3.1, 0.0, 7.3), name),
 				_grain(point + Vector3(0.0, 5.7, 2.9), name)) * relief * edge_weight
+			unit = _offset_unit(unit, Vector3(detail_offset.x / maxf(extent.x, 0.0001),
+				detail_offset.y / maxf(extent.y, 0.0001), detail_offset.z / maxf(extent.z, 0.0001)))
+			point = bounds.position + unit * extent
 			if name == "Rock_Angular":
-				point += Vector3(_fracture(unit), _fracture(Vector3(unit.y, unit.z, unit.x)),
+				var fracture_offset := Vector3(_fracture(unit), _fracture(Vector3(unit.y, unit.z, unit.x)),
 					_fracture(Vector3(unit.z, unit.x, unit.y))) * min_detail * 0.075 * edge_weight
+				unit = _offset_unit(unit, Vector3(fracture_offset.x / maxf(extent.x, 0.0001),
+					fracture_offset.y / maxf(extent.y, 0.0001), fracture_offset.z / maxf(extent.z, 0.0001)))
+				point = bounds.position + unit * extent
 			if flatten_slab:
 				point.y = bounds.position.y + pow(unit.y, 1.55) * extent.y
+				unit.y = (point.y - bounds.position.y) / maxf(extent.y, 0.0001)
 			if name == "Rock_Flat_Slab":
 				var layer: float = _ledge(unit.y * 4.0 + unit.x * 0.18 - unit.z * 0.14)
-				point.y += layer * minf(extent.y * 0.035, min_detail * 0.045) * edge_weight
+				var layer_offset: float = layer * minf(extent.y * 0.035, min_detail * 0.045) * edge_weight
+				unit.y += _bounded_unit_offset(unit.y, layer_offset / maxf(extent.y, 0.0001))
+				point.y = bounds.position.y + unit.y * extent.y
 			vertices[index] = point
 			var base: Color = source_colors[index] if index < source_colors.size() else Color.WHITE
 			var foot: float = clampf(unit.y / 0.24, 0.0, 1.0)
@@ -130,6 +139,17 @@ static func _ledge(value: float) -> float:
 
 static func _boulder_height(value: float) -> float:
 	return value * (0.58 + value * 0.42)
+
+static func _offset_unit(unit: Vector3, offset: Vector3) -> Vector3:
+	return Vector3(_bounded_unit_offset(unit.x, offset.x), _bounded_unit_offset(unit.y, offset.y),
+		_bounded_unit_offset(unit.z, offset.z)) + unit
+
+static func _bounded_unit_offset(value: float, offset: float) -> float:
+	var room: float = 1.0 - value if offset > 0.0 else value
+	if room <= 0.000001:
+		return 0.0
+	var magnitude: float = room * (1.0 - exp(-absf(offset) / room))
+	return magnitude if offset > 0.0 else -magnitude
 
 static func _rebuild_normals(arrays: Array, vertices: PackedVector3Array, source: PackedVector3Array) -> PackedVector3Array:
 	var accumulated := PackedVector3Array()
