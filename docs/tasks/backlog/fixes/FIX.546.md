@@ -153,3 +153,7 @@ Pictures:
 ## Seen in the new world
 
 2026-12-26, world of nb1226, pictures storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics/f*.png: 21003 S, 118119 E, 106267 W, 106266 S and E, 113986 E: no green bank stands as a wall between the open rooms (woods and growth as the words give them). 116842 E: a natural earth slope beside the road, to be compared with the room's words. 111415 N and 8865 W: rock.
+
+## Audit against git 2026-12-27
+
+Checked against git: c3415e17a2 (fix/bugfixing-joint-1225j) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left.
