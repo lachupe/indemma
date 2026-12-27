@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 From FIX.1791 (storage/topics/bugfixing-1224b/1791-findings.md). Four rules are missing: (1) a built open room over another room gets no parapet (kit_face.py room_face(): open_place() asks for CITY terrain); (2) the side words do not read 'parapet', 'battlements', 'crenellations'; (3) a railing named without a direction lays one side only (117647 'a round floor with a stone railing'); (4) 'walls here rise high above the landing' (117951) raises no wall. 18813: 'The battlements stand as high as four feet and run along all the walls'. 120177 names none. Exits never get one.
+
+## Finding
+
+2026-12-27, seen in main (release 0.4.3, c7a5ea6b09): the closed sides of these roof terraces now carry boulders and bushes standing on the planks (117647, 117951, 18807, 120177; 1791's natural bank at the terrace's own floor). A terrace on a building must never get a natural bank: a built open room over another room takes a parapet or railing by its words, else a plain low edge. Pictures: storage/topics/bugfixing-1224b/seen-main-c7a5/t1791-*-orb.png. Count the case over the map first.
