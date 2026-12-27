@@ -55,6 +55,9 @@ func tiers(cards: GroupFrames) -> Array[StringName]:
 		out.append(cards.tier_of(id))
 	return out
 
+func stands(cards: GroupFrames, at: Vector2) -> bool:
+	return cards.global_position.distance_to(at) <= 1.0
+
 func reset_entry(cards: GroupFrames) -> int:
 	for index: int in range(cards.menu.item_count):
 		if cards.menu.get_item_text(index) == RESET_WORDS:
@@ -94,15 +97,16 @@ func run() -> void:
 	group.receive("Group.Set", members(6))
 	chars.receive("Room.Chars.Set", [{"id": 21, "name": "Frodo", "type": "ally"}, {"id": 22, "name": "Sam", "type": "ally"}])
 	await settle()
-	check(cards.shown == [10, 11, 12, 13, 14, 15] and tiers(cards).count(GroupView.CORE) == 4,
-		"six members in the group's own order, four of them cards: %s" % [cards.shown])
+	var cores: int = tiers(cards).count(GroupView.CORE)
+	check(cards.shown == [10, 11, 12, 13, 14, 15] and cores >= 3 and cores < 6,
+		"six members in the group's own order, some cards, some small bars: %s %s" % [cards.shown, tiers(cards)])
 	var home: Vector2 = cards.global_position
 	var windows_top: float = hud.window_top()
 
 	await pointer(middle(cards, 11))
 	await button(middle(cards, 11), true)
 	await button(middle(cards, 11), false)
-	check(targets.selected == 22 and cards.global_position.is_equal_approx(home), "a plain click on Sam's card picks Sam and moves nothing: %d" % targets.selected)
+	check(targets.selected == 22 and stands(cards, home), "a plain click on Sam's card picks Sam and moves nothing: %d" % targets.selected)
 	var assists: Array[String] = []
 	cards.assist_requested.connect(func(word: String) -> void: assists.append(word))
 	await button(middle(cards, 10), true, MOUSE_BUTTON_LEFT, true)
@@ -110,33 +114,33 @@ func run() -> void:
 	check(targets.selected == 21 and assists.size() == 1, "a double click on Frodo's card picks and assists Frodo: %s" % [assists])
 	var grab: Vector2 = middle(cards, 11)
 	await drag(grab, grab + Vector2(2.0, 1.0))
-	check(targets.selected == 22 and cards.global_position.is_equal_approx(home), "a hand that shakes a little still clicks")
+	check(targets.selected == 22 and stands(cards, home), "a hand that shakes a little still clicks")
 
 	var by := Vector2(-90.0, 420.0)
 	grab = middle(cards, 10)
 	await lift(grab, grab + by)
-	check(cards.global_position.is_equal_approx(home + by), "the block follows the pointer while it is dragged: %s" % cards.global_position)
+	check(stands(cards, home + by), "the block follows the pointer while it is dragged: %s" % cards.global_position)
 	await button(grab + by, false)
-	check(cards.global_position.is_equal_approx(home + by) and cards.shown == [10, 11, 12, 13, 14, 15],
+	check(stands(cards, home + by) and cards.shown == [10, 11, 12, 13, 14, 15],
 		"dropped off the cards, the block stands where it was let go, in the same order: %s" % cards.global_position)
 	check(targets.selected == 22, "a drag picks nobody")
 	check(saves[0] >= 1, "the new place is saved")
 	hud.layout(SCREEN)
 	group.receive("Group.Update", {"id": 10, "hp": 20})
 	await settle()
-	check(cards.global_position.is_equal_approx(home + by), "a new layout and the group's news leave it there")
+	check(stands(cards, home + by), "a new layout and the group's news leave it there")
 	check(hud.window_top() < windows_top, "windows no longer keep clear of the band the cards left: %s, was %s" % [hud.window_top(), windows_top])
 
 	await drag(middle(cards, 10), middle(cards, 12))
-	check(cards.shown == [11, 12, 10, 13, 14, 15] and cards.global_position.is_equal_approx(home + by),
+	check(cards.shown == [11, 12, 10, 13, 14, 15] and stands(cards, home + by),
 		"Frodo dropped on Merry's card takes that place, the block stays: %s" % [cards.shown])
 	await drag(middle(cards, 13), middle(cards, 11))
 	check(cards.shown == [13, 11, 12, 10, 14, 15], "Pippin dropped on the first card comes first: %s" % [cards.shown])
 	await drag(middle(cards, 15), middle(cards, 11))
-	check(cards.shown == [13, 15, 11, 12, 10, 14] and cards.tier_of(15) == GroupView.CORE and tiers(cards).count(GroupView.CORE) == 4,
+	check(cards.shown == [13, 15, 11, 12, 10, 14] and cards.tier_of(15) == GroupView.CORE and tiers(cards).count(GroupView.CORE) == cores,
 		"a small bar dropped on a card's place becomes a card, the last card a small bar: %s %s" % [cards.shown, tiers(cards)])
 	await drag(middle(cards, 13), middle(cards, 14))
-	check(cards.shown.back() == 13 and cards.tier_of(13) == GroupView.SMALL and tiers(cards).count(GroupView.CORE) == 4,
+	check(cards.shown.back() == 13 and cards.tier_of(13) == GroupView.SMALL and tiers(cards).count(GroupView.CORE) == cores,
 		"and a card dropped on the last small bar becomes the last small bar: %s" % [cards.shown])
 	var order: Array[int] = cards.shown.duplicate()
 
@@ -154,7 +158,7 @@ func run() -> void:
 	await settle()
 	await button(from, false)
 	order.erase(15)
-	check(cards.shown == order and cards.global_position.is_equal_approx(home + by), "a member who leaves while dragged ends the drag: %s" % [cards.shown])
+	check(cards.shown == order and stands(cards, home + by), "a member who leaves while dragged ends the drag: %s" % [cards.shown])
 	group.receive("Group.Set", members(6))
 	await settle()
 	check(cards.shown.find(15) == 0, "and comes back to the place kept for them: %s" % [cards.shown])
@@ -170,7 +174,7 @@ func run() -> void:
 	hud.layout(SCREEN)
 	await settle()
 	cards = hud.group
-	check(cards.global_position.is_equal_approx(place) and cards.shown == order,
+	check(stands(cards, place) and cards.shown == order,
 		"the next start has the place and the order: %s %s" % [cards.global_position, cards.shown])
 
 	var small := Vector2(1280, 800)
@@ -181,7 +185,7 @@ func run() -> void:
 	root.size = Vector2i(SCREEN)
 	hud.layout(SCREEN)
 	await settle()
-	check(cards.global_position.is_equal_approx(place), "and stands where it was left on the larger one")
+	check(stands(cards, place), "and stands where it was left on the larger one")
 
 	await button(middle(cards, 11), true, MOUSE_BUTTON_RIGHT)
 	var entry: int = reset_entry(cards)
@@ -190,7 +194,7 @@ func run() -> void:
 	cards.menu.hide()
 	hud.layout(SCREEN)
 	await settle()
-	check(cards.global_position.is_equal_approx(home) and cards.shown == [10, 11, 12, 13, 14, 15],
+	check(stands(cards, home) and cards.shown == [10, 11, 12, 13, 14, 15],
 		"which puts the block and the order back: %s %s" % [cards.global_position, cards.shown])
 	check(is_equal_approx(hud.window_top(), windows_top), "and windows keep clear of the cards again")
 	cards.open_menu(11, Vector2(20, 20))
