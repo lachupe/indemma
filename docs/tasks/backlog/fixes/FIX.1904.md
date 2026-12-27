@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY mapedits+fixes"
 verification: {"scenario": "Starting through run.sh or the launcher while pipelines.*.cache is newer than 60 s and shorter than its header waits up to 30 s until complete before starting Godot"}
 topic_plan: "self"
 fast_check: "pipeline cache startup wait unit test"
 deep_check: "landing gate"
+implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "in-progress"
+branch: "fix/1904-cache-startup-wait-1227"
+worktree: "mume3d-fix-1904"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1904", "branch": "fix/1904-cache-startup-wait-1227", "started": "2026-12-27T08:44:51Z"}
 ---
 
 # FIX.1904 — A second start while the old game still writes the pipeline cache can begin with an empty cache
