@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## What the review found
+
+From the review of indemma-libs land/libs-joint-1227b (<storage>/readings/libs-joint-1227/review.md), traced in the code, not seen live. (1) A foreign line directly after a whole stat, with no blank line between, marks the stat incomplete, so an effect that ended silently stays shown until the next clean stat. The automatic combat reads of FEAT.838 make this more common. (2) info has the older form of the gap FIX.2093 closed for stat (CharLines.cpp:735): a line inside its effects list can still drop tracked wounds. Done when a library test holds both cases. FIX.2093 has no own test for a fight line, a disconnect or a listed wound; add them with it.
