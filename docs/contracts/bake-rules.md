@@ -413,7 +413,7 @@ takes the whole map.
 | `7` | puts the answers of `6e` into the edge table and the side plan | side |
 | `7p` | paints the paths and the wet ground, each secret way apart | tile |
 | `7v` | decides which ways have a gate | way |
-| `7c` | decides which ground and plants lie where | tile |
+| `7c` | decides ground cover and the bounds of planted rows in shared cells | tile |
 | `7y` | judges the finished land and stops the bake on a fault | check |
 | `7s` | places every wall, fence, front and cliff side | side |
 | `7sy` | judges the sides and what stands on the land, and stops the bake on a fault | check |
@@ -428,7 +428,7 @@ takes the whole map.
 | `8x` | writes the layout as one file for the game | file |
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
-| `8f` | draws the land with the land painter, far and near, in Godot | tile |
+| `8f` | draws the land in Godot, far and near, using 7c’s shared plot bounds | tile |
 | `8n` | writes the near land as place pictures, with the patches the game lays when something is found | tile |
 | `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |

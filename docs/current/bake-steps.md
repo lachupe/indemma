@@ -531,6 +531,10 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
   area's vote, spread to cells, voted regionally (FEAT.290); then the ground field per tile (PERF.62), and the final
   `world.json`/`.var`.
+  In a shared cell, `surface.cover.plots` records the crop bounds derived from the room cores. Each entry gives the
+  absolute east and south cell and its left, top, right and bottom offsets in world units from the northwest corner.
+  The ground field and 8f fade to regional growth at the plot edge. The game places planted rows and sheaves inside it.
+  Wild growth still spreads across rooms.
   The road into a town, from 7p's `site_roads`, is worn as the most used (`road_surfaces.used_most()`).
 - **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here, so a bad
   land stops the bake before the side pieces, the cave shell, the far levels and the room tiles. It writes verdicts only.
