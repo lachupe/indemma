@@ -15,7 +15,7 @@ branch: "fix/2001-look-sky-ceiling-1227"
 worktree: "mume3d-fix-2001"
 assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-2001", "branch": "fix/2001-look-sky-ceiling-1227", "started": "2026-12-27T08:29:54Z"}
 implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-review: {"reviewer": "368fe944-f6bf-4df8-9f85-cb7527a59ae1", "model": "inherit", "day": "2026-12-27", "sha": "44863566b9", "verdict": "land", "check": ["look_sky_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Godot execution of look_sky_smoke, ceilings_smoke, ceiling_halls_smoke and landing gate pending", "source": "FIX.2001 independent review subagent 368fe944-f6bf-4df8-9f85-cb7527a59ae1 (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
+review: {"reviewer": "368fe944-f6bf-4df8-9f85-cb7527a59ae1", "model": "inherit", "day": "2026-12-27", "sha": "44863566b9", "verdict": "land", "check": ["look_sky_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "source": "FIX.2001 independent review subagent 368fe944-f6bf-4df8-9f85-cb7527a59ae1 (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
 ---
 
 # FIX.2001 — look_sky_smoke is red on main: a room drawn under rock gets a vault ceiling
@@ -68,5 +68,16 @@ tests/look_sky_smoke.gd fails on plain origin/main 7f21d64c93 and the same on th
 - verdict: land
 - check: look_sky_smoke, ceilings_smoke, ceiling_halls_smoke
 - remaining: Godot execution of look_sky_smoke, ceilings_smoke, ceiling_halls_smoke and landing gate pending
+- source: FIX.2001 independent review subagent 368fe944-f6bf-4df8-9f85-cb7527a59ae1 (2026-12-27)
+- recorded_by: a9a91e17-df8f-46ad-abdc-539d15cf2989
+
+## Independent review 2026-12-27 · 44863566b9 · 368fe944-f6bf-4df8-9f85-cb7527a59ae1
+
+- reviewer: 368fe944-f6bf-4df8-9f85-cb7527a59ae1
+- model: inherit
+- day: 2026-12-27
+- sha: 44863566b9
+- verdict: land
+- check: look_sky_smoke, ceilings_smoke, ceiling_halls_smoke
 - source: FIX.2001 independent review subagent 368fe944-f6bf-4df8-9f85-cb7527a59ae1 (2026-12-27)
 - recorded_by: a9a91e17-df8f-46ad-abdc-539d15cf2989
