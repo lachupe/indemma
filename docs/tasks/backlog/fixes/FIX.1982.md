@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-28
+
+Checked 2026-12-28 by worker fix-1982 from code and data, no Godot run: all 94 rooms up a tree in 26 miniatures with their own land have whole land under them. frame_land.gd under_plot() only lowers land to a room's floor, never removes it. No code changed. Not independently reviewed. Apart from this ticket: world room 22618 may have such a hole, not probed. Evidence: storage/bugfixing-ten-1227/fix-1982-evidence.md
