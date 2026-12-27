@@ -11,12 +11,13 @@ topic_plan: "self"
 fast_check: "the side piece tests"
 deep_check: "landing gate and the picture or count named in the verification"
 landed: "3c7cd19f0b66 2026-12-25"
-stage: "in-progress"
-branch: "fix/1700-wall-over-bridge-1227"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1700-wall-over-bridge-1227", "started": "2026-12-27T10:15:48Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "2798a852e4a3", "verdict": "land", "check": ["test_open_span_sides.py"], "remaining": "after the third batch's bake: pictures of 105228, 105229 and 117068", "source": "storage/topics/bugfixing-1224b/review-independent-74.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227t@b10278a75555462d81f3a8bf0062f9a8c4f4a890"
+worktree: "mume3d-bf-1787"
+stage_note: "Reviewed (74, LAND), in the third batch; needs a bake (edges, side records, side pieces)."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1227t@b10278a75555462d81f3a8bf0062f9a8c4f4a890", "started": "2026-12-27T12:17:55Z"}
 ---
 
 # FIX.1700 — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge
