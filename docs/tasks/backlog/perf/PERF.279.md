@@ -5,46 +5,38 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
 verification: {"measurement": "Equivalent palette outputs with one cover read and no new requests from omitted layouts"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "Compare old and new palette outputs, and test remaining draws against same-material controls on both Vulkan renderers"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "in-progress"
+branch: "perf/palette-cover-1227"
+worktree: "mume3d-palette-cover-1227"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-palette-cover-1227", "branch": "perf/palette-cover-1227", "started": "2026-12-27T18:44:10Z"}
 ---
 
 # PERF.279 — Share palette snow and rain inputs and verify remaining replay candidates
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request from the user on 2026-12-27
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Keep going. Simplify the palette shaders without changing how they look too much. Can we verify those remaining 31 combinations too? And look for the next most expensive shaders. Build, test, land.
+
+Also explain to me - how are you simplifying the pipelines?
+
+Outcome: Compute exposure once for palette shading and measure replay omissions against isolated controls.
+Depends on: PERF.276.
+Constraints: ADR 0478, 0561. Keep cold proof, feature filtering and independent rendering paths intact.
+Fact and owner: render.palette_pbr (Palette.shade), start.held_kinds (ShaderWarmup.pick).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Preserve snow colour before luminance and rain on bare surfaces, including roof, indoor and out-of-map boundaries. Compare actual shader calculations.
+- Challenge the 31 cases using the same material for potential representatives. Only share proven layouts in stamp-matched Vulkan replay.
+- Rank the next candidates using the revised source.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Shader compile and warmup smoke tests, numeric comparisons, Mobile and Forward+ probe, Compatibility coverage, landing gate.
