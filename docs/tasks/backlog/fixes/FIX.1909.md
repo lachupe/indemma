@@ -14,8 +14,8 @@ stage: "in-progress"
 branch: "claude/fix-1909-1913-cave-exits-0e0db1"
 worktree: "perf-walk-stalls-1226-6a5891"
 assignment: {"session": "f84ba557-bd72-40c9-9e92-6ef8eaad1623", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/fix-1909-1913-cave-exits-0e0db1", "started": "2026-12-26T18:06:15Z"}
-implementers: ["Bugfixing laptop", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
-review: {"reviewer": "Opus reviewer a9131a75e868ff79a (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "6f09bbd756e1", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "a part only: 113256 north still shows sky through a gap between two wall pieces; the ways into the open (17294 west and the rest) show no real land; 797 north; a picture per group; the rest of FIX.1756; 123174/123176 and the blind ends after the bake", "source": "storage/bugfix-1226/1909-1913-review.md", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
+implementers: ["Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
+review: {"reviewer": "fresh Opus subagent (indemma-reviewer)", "model": "opus", "day": "2026-12-27", "sha": "9e44ce78e951", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "outdoor_ways_smoke"], "remaining": "The dark box behind a way out once 1227a is in (774 north seen); 14 rooms keep today's sky (3156 17395 9204 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850); group B rooms are FIX.1997.", "source": "<storage>/bugfix-1226/1909-review.md", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
@@ -104,3 +104,15 @@ The outdoor view (fix/1909-outdoor-view-main-1227) does not close this ticket. L
 ## Rooms that keep today's sky (2026-12-27)
 
 On fix/1909-outdoor-view-main-1227, 695 rooms under rock show the sky, plain and weather at their ways out. 14 rooms with a way out keep today's sky and so are still wrong, because the sky is one per room and would also show behind something that is not drawn: by an open way into a room not drawn beside them 3156 17395 9204 34357 111353 113256 118907 123219 123225; only by ways with doors 2976 18381 34061 111942 (the door state is not read for holding back: group too small to add it); over a drop the view shows 60850. None of 545 774 797 986 17294 105039 646 is among them. A cure that covers these needs the sky set per opening (something dark behind the other way, which is what MapRoomView.dark_behind on fix/bugfixing-laptop-1227a does), not per room: after 1227a lands, check these 14 with its dark box and drop the hold-back. Also left: the dark box still stands behind a way out once 1227a is in (774 north seen), see the note above; B-group rooms are FIX.1997.
+
+## Independent review 2026-12-27 · 9e44ce78e951 · fresh Opus subagent (indemma-reviewer)
+
+- reviewer: fresh Opus subagent (indemma-reviewer)
+- model: opus
+- day: 2026-12-27
+- sha: 9e44ce78e951
+- verdict: land
+- check: outdoor_ways_rule_smoke, outdoor_ways_smoke
+- remaining: The dark box behind a way out once 1227a is in (774 north seen); 14 rooms keep today's sky (3156 17395 9204 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850); group B rooms are FIX.1997.
+- source: <storage>/bugfix-1226/1909-review.md
+- recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
