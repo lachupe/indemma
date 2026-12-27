@@ -86,6 +86,8 @@ func run() -> void:
 	if drawn and map_path.is_empty():
 		return
 	shipped_list()
+	replay_layouts()
+	replay_inputs()
 	pieces()
 	shader_text()
 	await pass_spreads()
@@ -186,6 +188,55 @@ func shipped_list() -> void:
 			unmade.size(), kinds.size(), meshes.size(), unmade])
 	else:
 		print("  ok: every shipped kind can be made again: its material and a mesh of its %d vertex formats" % meshes.size())
+
+func replay_layouts() -> void:
+	var all: Array[Dictionary] = []
+	var expected: Array[Dictionary] = []
+	for shader: String in ["hover_rim", "ice_coat", "ice_coat_held", "palette_scan", "future"]:
+		for format: int in [1, 9, 7, 23, 39, 3079, 536870919, 536870935, 3095, 8199]:
+			var kind := {"m": WarmMaterials.WORLD_SHADERS + shader + ".gdshader", "f": format,
+				"p": Mesh.PRIMITIVE_TRIANGLES, "i": format == 3095}
+			all.append(kind)
+			if shader == "future" or (shader == "palette_scan" and format not in [39, 3079]):
+				expected.append(kind)
+			elif shader != "palette_scan" and format in [1, 7, 536870919, 8199]:
+				expected.append(kind)
+	var line := all[1].duplicate()
+	line["p"] = Mesh.PRIMITIVE_LINES
+	all.append(line)
+	expected.append(line)
+	var before := all.duplicate(true)
+	for method: String in ["mobile", "forward_plus"]:
+		check(WarmMaterials.replay(all, method, "vulkan") == expected, method + " retains a draw per tested shader input layout")
+	check(all == before, "the full proof list survives replay")
+	check(WarmMaterials.replay(all, "gl_compatibility", "opengl3") == before, "Compatibility keeps all kinds")
+	check(WarmMaterials.replay(all, "mobile", "metal") == before, "other drivers keep all kinds")
+	var subset: Array[Dictionary] = [all[3], all[2]]
+	check(WarmMaterials.replay(subset, "mobile", "vulkan") == [all[3]], "the first available kind represents its layout")
+
+func replay_inputs() -> void:
+	var material := StandardMaterial3D.new()
+	var plain := ShaderWarmup.id_of(material)
+	material.vertex_color_use_as_albedo = true
+	var coloured := ShaderWarmup.id_of(material)
+	var layouts := {
+		plain: [7, 23, 39, 3127],
+		coloured: [7, 15, 23, 39, 3127],
+		"std:StandardMaterial3D|unknown": [7, 15, 23, 39, 3079, 3095, 3127],
+		FOLDER + "/stand_in_held.gdshader": [7, 15],
+		FOLDER + "/plain_held.gdshader": [7, 15, 23, 3127],
+		FOLDER + "/water_surface.gdshader": [7, 15, 3079, 3095, 3127],
+		FOLDER + "/terrain_floor.gdshader": [7, 15, 39, 3079, 3095, 3127],
+	}
+	var kinds: Array[Dictionary] = []
+	var expected: Array[Dictionary] = []
+	for path: String in layouts:
+		for format: int in [7, 15, 23, 39, 3079, 3095, 3127]:
+			var kind := {"m": path, "p": Mesh.PRIMITIVE_TRIANGLES, "f": format, "i": format in [3095, 3127]}
+			kinds.append(kind)
+			if format in layouts[path]:
+				expected.append(kind)
+	check(WarmMaterials.replay(kinds, "mobile", "vulkan") == expected, "keep colour, UV and UV2 inputs where read")
 
 func pieces() -> void:
 	var base: StandardMaterial3D = MaterialLibrary.standard(Color(0.4, 0.5, 0.6), 0.8)
@@ -414,6 +465,13 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	check(saves[0] == 1 and int(written.get("pipeline_cache_bytes", -1)) == int(PipelineCacheSeal.state_of(cache)[0]),
 		"its stamp is written once the cache was saved after the pass, with the saved size: %s" % [written])
 	check(str(written.get("shaders", "")) == "t1", "and holds the shaders' text it compiled")
+	var proven := TypedRead.dict(written, "proven")
+	for kind: Dictionary in ShaderWarmup.read_file(list):
+		var path: String = kind["m"]
+		if path == FOLDER + "/spirit.gdshader":
+			check(proven.has(ShaderWarmup.kind_id(kind)), "cold proof covers each separate spirit layout")
+		elif path == "res://no/such.gdshader":
+			check(not proven.has(ShaderWarmup.kind_id(kind)), "no proof for the skipped material")
 	first.queue_free()
 	await process_frame
 	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), chunk_before),
@@ -422,8 +480,10 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	warm.begin(true)
 	check(warm.stage == ShaderWarmup.Stage.JUDGE and warm.holds_play() and not warm.warm_start, "until the shaders' text is read nothing opens")
 	await verdict(warm)
-	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == wanted,
-		"a matching stamp: the load is not held once the text is read, all %d kinds left for the tail (%d)" % [wanted, int(warm.progress()["left"])])
+	var shares_layouts := RenderPath.method() in ["mobile", "forward_plus"] and RenderingServer.get_current_rendering_driver_name() == "vulkan"
+	var replay_count := wanted - 8 if shares_layouts else wanted
+	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == replay_count
+		and warm.total == replay_count, "a matching stamp leaves %d draws for the tail with no hold" % replay_count)
 	await process_frame
 	check(not warm.holding_load(), "nor in the frame after")
 	warm.view_opening(root)
