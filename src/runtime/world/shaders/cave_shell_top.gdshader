@@ -69,19 +69,19 @@ vec4 top_two() {
 	float w[16] = {surface_weights_0.x, surface_weights_0.y, surface_weights_0.z, surface_weights_0.w, surface_weights_1.x, surface_weights_1.y,
 		surface_weights_1.z, surface_weights_1.w, surface_weights_2.x, surface_weights_2.y, surface_weights_2.z, surface_weights_2.w,
 		surface_weights_3.x, surface_weights_3.y, surface_weights_3.z, surface_weights_3.w};
-	int a = 0;
-	for (int i = 1; i < 16; i++) {
-		if (w[i] > w[a]) {
-			a = i;
+	vec4 best = vec4(0.0, 1.0, w[0], w[1]);
+	if (best.w > best.z) {
+		best = best.yxwz;
+	}
+	for (int i = 2; i < 16; i++) {
+		float weight = w[i];
+		if (weight > best.z) {
+			best = vec4(float(i), best.x, weight, best.z);
+		} else if (weight > best.w) {
+			best.yw = vec2(float(i), weight);
 		}
 	}
-	int b = a == 0 ? 1 : 0;
-	for (int i = 0; i < 16; i++) {
-		if (i != a && w[i] > w[b]) {
-			b = i;
-		}
-	}
-	return vec4(float(a), float(b), w[a], w[b]);
+	return best;
 }
 
 vec4 stone_read(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
