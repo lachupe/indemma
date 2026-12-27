@@ -243,26 +243,36 @@ vec3 dusting(vec3 albedo, vec3 world, vec3 face) {
 	return mix(albedo, vec3(0.60, 0.63, 0.68), facing * lying);
 }
 
-// A hash of a whole-numbered point, in integers, so that it holds at any distance from the
-// origin; the sine hash above repeats itself in blocks once its argument is large.
+const uvec3 DETAIL_STEP = uvec3(73856093u, 19349663u, 83492791u);
+
 float detail_hash(ivec3 c) {
-	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
+	uvec3 point = uvec3(c) * DETAIL_STEP;
+	uint h = point.x ^ point.y ^ point.z;
 	h ^= h >> 13u;
 	h *= 1274126177u;
 	h ^= h >> 16u;
 	return float(h & 16777215u) / 16777215.0;
 }
 
+vec4 detail_corners(uvec4 h) {
+	h ^= h >> uvec4(13u);
+	h *= uvec4(1274126177u);
+	h ^= h >> uvec4(16u);
+	return vec4(h & uvec4(16777215u)) / 16777215.0;
+}
+
 float detail_noise(vec3 p) {
-	vec3 i = floor(p);
+	ivec3 c = ivec3(floor(p));
 	vec3 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	ivec3 c = ivec3(i);
-	float low = mix(mix(detail_hash(c), detail_hash(c + ivec3(1, 0, 0)), f.x),
-		mix(detail_hash(c + ivec3(0, 1, 0)), detail_hash(c + ivec3(1, 1, 0)), f.x), f.y);
-	float high = mix(mix(detail_hash(c + ivec3(0, 0, 1)), detail_hash(c + ivec3(1, 0, 1)), f.x),
-		mix(detail_hash(c + ivec3(0, 1, 1)), detail_hash(c + ivec3(1, 1, 1)), f.x), f.y);
-	return mix(low, high, f.z);
+	uvec3 first = uvec3(c) * DETAIL_STEP;
+	uvec3 last = first + DETAIL_STEP;
+	uvec4 xy = uvec4(first.x, last.x, first.x, last.x) ^ uvec4(first.yy, last.yy);
+	vec4 low = detail_corners(xy ^ uvec4(first.z));
+	vec4 high = detail_corners(xy ^ uvec4(last.z));
+	vec4 rows = mix(vec4(low.xz, high.xz), vec4(low.yw, high.yw), f.x);
+	vec2 planes = mix(rows.xz, rows.yw, f.y);
+	return mix(planes.x, planes.y, f.z);
 }
 
 vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
