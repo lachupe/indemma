@@ -11,12 +11,12 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/emote_picker_smoke.gd"
 deep_check: "One independent review; no picture stored in the request"
-review: {"reviewer": "indemma-reviewer-agent", "model": "claude", "day": "2026-12-27", "sha": "2c62f00abba8", "verdict": "land", "check": ["emote_picker_smoke"], "remaining": "no test for refresh_live or the wheel over the picker; copied text gains a space before each icon; full-scrollback render time unmeasured", "source": "reviewer agent's final report to the builder session, 2026-12-27", "topic": {}, "recorded_by": "fd3ddaba-3872-4586-8267-97afea3b5bf8"}
-implementers: ["Compact smiley picker for the command prompt", "Emote picker", "fd3ddaba-3872-4586-8267-97afea3b5bf8"]
 stage: "handed-over"
 branch: "claude/feat-emote-picker@2c62f00abb"
 worktree: "stoic-burnell-cec3d8"
 assignment: {"session": "fd3ddaba-3872-4586-8267-97afea3b5bf8", "name": "Compact smiley picker for the command prompt", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "stoic-burnell-cec3d8", "branch": "claude/feat-emote-picker@2c62f00abb", "started": "2026-12-27T01:10:22Z"}
+implementers: ["Compact smiley picker for the command prompt", "Emote picker", "fd3ddaba-3872-4586-8267-97afea3b5bf8"]
+review: {"reviewer": "indemma-reviewer-agent", "model": "claude", "day": "2026-12-27", "sha": "2c62f00abba8", "verdict": "land", "check": ["emote_picker_smoke"], "source": "reviewer agent's final report to the builder session, 2026-12-27; non-blocking notes in the ticket", "topic": {}, "recorded_by": "fd3ddaba-3872-4586-8267-97afea3b5bf8"}
 ---
 
 # FEAT.810 — Emote and smiley picker on the command line; received emotes shown as icons
@@ -62,4 +62,15 @@ Branch `claude/feat-emote-picker`.
 - check: emote_picker_smoke
 - remaining: no test for refresh_live or the wheel over the picker; copied text gains a space before each icon; full-scrollback render time unmeasured
 - source: reviewer agent's final report to the builder session, 2026-12-27
+- recorded_by: fd3ddaba-3872-4586-8267-97afea3b5bf8
+
+## Independent review 2026-12-27 · 2c62f00abba8 · indemma-reviewer-agent
+
+- reviewer: indemma-reviewer-agent
+- model: claude
+- day: 2026-12-27
+- sha: 2c62f00abba8
+- verdict: land
+- check: emote_picker_smoke
+- source: reviewer agent's final report to the builder session, 2026-12-27; non-blocking notes in the ticket
 - recorded_by: fd3ddaba-3872-4586-8267-97afea3b5bf8
