@@ -19,7 +19,7 @@ rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one
   heights       each segment stands on the lowest ground under it on either side of the line (RoomGroundFrame.lowest_ground()'s rule); over a
                 drop it is stretched from the lower floor to the module's height over the higher one, as RoomSides.build_side() stretches a
                 wall standing in a face, at most STRETCH_MOST; past that it stands at its own height on the floor of each built room
-                (MapPresentation.built_room(): a cave is one), the lower drawn down to the drop, on the higher floor where neither is built
+                (MapPresentation.built_room(): a cave is one), the lower one stacked up to the drop, on the higher floor where neither is built
                 (RoomSides.stand_in_tiers(), FIX.103); the room's face between the floors stays the room's (RoomFaces), but a built
                 room under the rock, or beside a higher room with no wall of its own, has a course on its own floor too (tiers()'
                 `fronted`), an open room's under a higher house one the whole drop up (`housed`), and a room's wall with nobody
