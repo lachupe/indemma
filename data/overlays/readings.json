@@ -2750,6 +2750,16 @@
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Ferry in the Anduin (111275), a ferry by its name, between the banks its ways east and west lead to. FIX.113 (the user's answer of 2026-10-15, shape A): `hull` ferry, a hull about 4 wide by 10 long in the river's channel with short gangplanks to both banks, the water showing on both sides",
 			"waterfront": {"deck": "planks", "hull": "ferry", "kind": "vessel", "water_sides": ["north", "south"]}
 		},
+		"mume:13843827": {
+			"environment": "interior",
+			"curated": true,
+			"note": "FEAT.633, Rivendell, 2026-12-27. A Small House (123230) has pine walls and one curtained window. Inside the house behind the Hidden Corridor. Undo by removing this reading."
+		},
+		"mume:15409798": {
+			"environment": "interior",
+			"curated": true,
+			"note": "FEAT.633, Rivendell, 2026-12-27. Emmanuelle’s Boudoir (123231) above it has a mirror on the ceiling and a window in its southern wall. Inside the house behind the Hidden Corridor. Undo by removing this reading."
+		},
 		"mume:14296852": {
 			"environment": "interior",
 			"curated": true,
