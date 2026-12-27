@@ -96,3 +96,7 @@ The lead accepted the proposal on the user's words ("Cave exits that leave outdo
 ## The user's choice for the outdoors view, 2026-12-27
 
 After the trial pictures at 545 north (portal by day and in rain) and its price, the user chose: "Simple view. Keep today's sky and flat plain at the exits, only with the right light and weather." No portal, no near rooms. The portal trial works and is written up (laptop storage/bugfix-1226/1909-portal3, 1909-portal-545.png) should it be wanted later.
+
+## Left after the outdoor view on main (2026-12-27)
+
+The outdoor view (fix/1909-outdoor-view-main-1227) does not close this ticket. Left: the part that takes the dark box away behind a way out. It changes MapRoomView.dark_behind, which only fix/bugfixing-laptop-1227a has, so it stays on fix/1909-outdoor-view-1226 and comes as a small follow-up after 1227a has landed. Until then, on a main that holds 1227a without the follow-up, a level way out that 1227a gives a dark box keeps it: 774 north is one seen (the old-code run listed it). Ways the box stands behind today on main: none, main has no dark box.
