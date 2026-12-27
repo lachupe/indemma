@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
 
 var failed: bool = false
 
@@ -58,6 +59,11 @@ func run() -> void:
 	check_eq(int(counts["made"]), after - before, "the preload made exactly those not made before: %s" % counts)
 	check_eq(int(counts["adopted"]), int(counts["made"]), "each mesh made was taken (no room made it meanwhile): %s" % counts)
 	check(is_same(NatureMeshes.mesh("bush"), first), "a mesh made before the preload is kept")
+	if ThornMeshes.available():
+		for piece: String in NatureMeshes.all_pieces():
+			if ThornMeshes.supports(piece):
+				var species: String = ThornMeshes.species_of(piece)
+				check(is_same(NatureMeshes.mesh(piece), NatureMeshes.mesh(species)), "%s: preload keeps the generated thorn mesh" % piece)
 	for piece: String in NatureMeshes.barrier_pieces():
 		var path: String = NatureKit.path_of(piece)
 		if path.is_empty() or not ResourceLoader.exists(path):

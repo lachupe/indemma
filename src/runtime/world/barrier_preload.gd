@@ -1,6 +1,8 @@
 class_name BarrierPreload
 extends RefCounted
 
+const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
+
 const ENV: String = "INDEMMA_BARRIER_PRELOAD"
 var enabled: bool = OS.get_environment(ENV) == "1" or (OS.get_environment(ENV) != "0" and DisplayServer.get_name() != "headless")
 var threaded: bool = DisplayServer.get_name() != "headless"
@@ -48,6 +50,8 @@ func start() -> void:
 	var have: Dictionary = {}
 	var crowns_have: Dictionary = {}
 	for piece: String in NatureMeshes.all_pieces():
+		if ThornMeshes.supports(piece) and ThornMeshes.available():
+			continue
 		if NatureMeshes.cached(piece):
 			have[piece] = NatureMeshes.mesh(piece)
 			continue
