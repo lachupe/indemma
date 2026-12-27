@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+2026-12-27, from FIX.1919. The arranger lays out a fixed pattern and ignores a larger stated number: 37818 6 of 20 columns, 105082 10 of 17, 101339 8 of 12, 111187 6 of 12. Loose further pieces beside the set were tried and look wrong (two styles of columns in 37818, storage/bugfix-1226/1919-pictures/sheet.png). Wanted: the set itself is laid out for the number, in rows, clear of the ways.
