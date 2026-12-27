@@ -18,6 +18,8 @@ const MENU_IDS: Dictionary[StringName, int] = {
 	&"unlock": ID_UNLOCK, &"pick": ID_PICK, &"lock": ID_LOCK, &"get_all": ID_GET, &"butcher": ID_BUTCHER,
 	&"drag": 210, &"bury": 211, &"empty": 212}
 const ACTION: String = "interact"
+const CAMPFIRE_PIECE: String = "rustic_campfire"
+const CAMPFIRE_WIDTH: float = 1.1
 const CHEST_WORDS: Array[String] = ["chest", "coffer", "casket", "strongbox", "trunk", "box", "cabinet",
 	"cupboard", "wardrobe", "cage"]
 const STAND_INS: Dictionary = {
@@ -99,8 +101,7 @@ const FADE_FAR: float = Nameplate.FADE_FAR
 const WALL_INSET: float = 1.1
 const WALL_OFFSETS: Array[float] = [0.0, -3.6, 3.6, -5.6, 5.6]
 const STAND_RADIUS: float = 0.55
-const BEHIND_DEGREES: float = 100.0
-const AT_FEET: float = 1.0
+const AHEAD := Vector3(0.0, 0.0, -1.0)
 const LOOT_SPACING: float = 1.2
 const LABEL_HEIGHT: float = 0.85
 const LABEL_COLOUR := Color(0.76, 0.73, 0.65)
@@ -226,6 +227,8 @@ func refresh() -> void:
 	_dirty = false
 	shown_room = ctx.body.room()
 	_shown_view = _listing_view()
+	if ctx.ui.combat != null:
+		ctx.ui.combat.acts.corpse_way = listed_corpse
 	var here: String = shown_room + "|"
 	var stale: Array = []
 	for key: String in _corpse_at.keys():
@@ -245,10 +248,7 @@ func refresh() -> void:
 	var used: Array[Node3D] = []
 	var used_places: Array[Vector3] = []
 	var spawned: int = 0
-	var sight: Array[Vector3] = []
-	for object: Dictionary in contents.objects:
-		if not bool(object.get("container", false)):
-			continue
+	for object: Dictionary in placing_order(contents.objects):
 		var index: int = int(object.get("index", -1))
 		var keyword: String = str(object.get("keyword", "")) if object.get("keyword") != null else ""
 		var line: String = str(object.get("line", ""))
@@ -262,17 +262,6 @@ func refresh() -> void:
 			record["matched"] = true
 			prop.set_meta("observed", true)
 			prop.set_meta("container_index", index)
-			if sight.is_empty():
-				sight = _viewpoint(view)
-			if prop.get_parent() is Node3D and behind(sight[0], sight[1], view.to_local(prop.global_position)):
-				var moved: Dictionary = loot_slot(view, taken, spawned, props)
-				spawned += 1
-				record["moved_from"] = prop.transform
-				var spot: Vector3 = moved["position"]
-				record["floor_spot"] = spot
-				record["footing_extent"] = (prop as MeshInstance3D).get_aabb() if prop is MeshInstance3D else MapProps.extent_of(prop)
-				prop.rotation.y = float(moved["yaw"])
-				taken.append(Vector3(spot.x, spot.z, STAND_RADIUS))
 		else:
 			var node: Node3D = stand_in(keyword, contents.state_of(index), view)
 			var spot: Vector3
@@ -298,11 +287,64 @@ func refresh() -> void:
 			record["node"] = node
 		shown.append(record)
 		show_state(record, view)
+	shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["index"]) < int(b["index"]))
 	for record: Dictionary in FixtureTies.tie(contents.objects, props, used, ctx.session.readers.room_objects.fixed, shown_room):
 		shown.append(record)
 		show_state(record, view)
+	spawned = stand_campfires(view, props, taken, spawned)
 	settle_heights()
 	fade()
+
+func placing_order(objects: Array[Dictionary]) -> Array[Dictionary]:
+	var sorter: FixedObjects = ctx.session.readers.room_objects.fixed
+	var ordered: Array[Dictionary] = objects.filter(func(object: Dictionary) -> bool: return bool(object.get("container", false)))
+	var rank: Callable = func(object: Dictionary) -> String:
+		var passing: bool = str(object.get("keyword", "")) == "corpse" or sorter.taken_by_get_all(object)
+		return "%d|%s|%06d" % [int(passing), str(object.get("line", "")), int(object.get("index", 0))]
+	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(rank.call(a)) < str(rank.call(b)))
+	return ordered
+
+static func is_campfire(object: Dictionary) -> bool:
+	if bool(object.get("container", false)):
+		return false
+	return str(object.get("keyword", "")) == "campfire" or GroundItems.shown_name(object).ends_with("campfire")
+
+static func burns(line: String) -> bool:
+	return line.contains("burn") and not line.contains("embers")
+
+static func built_campfire(props: Array[Node3D], lit: bool) -> bool:
+	for prop: Node3D in props:
+		if str(prop.get_meta("kind", "")) == "campfire" and (not lit or not prop.find_children("*", "FireView", true, false).is_empty()):
+			return true
+	return false
+
+func stand_campfires(view: Node3D, props: Array[Node3D], taken: Array[Vector3], spawned: int) -> int:
+	for object: Dictionary in contents.objects:
+		if not is_campfire(object):
+			continue
+		var line: String = str(object.get("line", ""))
+		var lit: bool = burns(line)
+		if built_campfire(props, lit):
+			continue
+		var node := Node3D.new()
+		node.name = "Campfire"
+		node.add_child(MapProps.kit_piece({"piece": CAMPFIRE_PIECE, "width": CAMPFIRE_WIDTH}, view as MapRoomView))
+		var slot: Dictionary = loot_slot(view, taken, spawned, props)
+		spawned += 1
+		var spot: Vector3 = slot["position"]
+		taken.append(Vector3(spot.x, spot.z, STAND_RADIUS))
+		_holder.add_child(node, true)
+		var extent: AABB = MapProps.extent_of(node)
+		node.set_meta("extent", extent)
+		if lit:
+			var laid: Array[String] = [CAMPFIRE_PIECE]
+			PropLights.attach(node, laid, extent, view as MapRoomView, "")
+		var record: Dictionary = {"index": int(object.get("index", -1)), "line": line, "keyword": "campfire",
+			"room": shown_room, "matched": false, "padlock": null, "hidden": [], "added": [], "floor_spot": spot,
+			"footing_extent": extent, "node": node}
+		shown.append(record)
+		show_state(record, view)
+	return spawned
 
 func settle_heights() -> void:
 	if shown.is_empty():
@@ -328,12 +370,17 @@ func stand_on_floor(record: Dictionary) -> void:
 	var where: Placement.Spot = Placement.spot(func(_at: Vector3) -> float: return foot.y,
 		Vector2(foot.x, foot.z), -Placement.bottom_of(node, extent))
 	where.box = extent
-	var previous: Variant = node.get_meta(Placement.META) if node.has_meta(Placement.META) else null
 	Placement.place(node, where, Placement.Footing.STAND)
-	if record.has("moved_from"):
-		node.set_meta(Placement.META, previous)
-		node.set_meta("stood_for_view", [record["moved_from"], node.transform])
 	place_ring(record, height)
+
+func listed_corpse(object: String) -> Vector3:
+	var wanted: String = object.to_lower()
+	for record: Dictionary in shown:
+		var node: Node3D = record["node"]
+		if str(record["keyword"]) == "corpse" and not wanted.is_empty() and str(record["line"]).to_lower().contains(wanted) \
+				and is_instance_valid(node) and node.is_inside_tree():
+			return node.global_position
+	return Vector3.INF
 
 func corpse_spot(record: Dictionary, used: Array[Vector3]) -> Dictionary:
 	if str(record["keyword"]) != "corpse":
@@ -371,9 +418,6 @@ func clear_shown() -> void:
 			var prop: Node3D = node
 			prop.remove_meta("observed")
 			prop.remove_meta("container_index")
-			if record.has("moved_from"):
-				prop.transform = record["moved_from"]
-				prop.remove_meta("stood_for_view")
 			for added: Variant in record["added"]:
 				if is_instance_valid(added):
 					(added as Node).free()
@@ -402,9 +446,7 @@ func loot_slot(view: Node3D, taken: Array[Vector3], order: int, props: Array[Nod
 		return {"position": WayShape.point(loot) + aside * step, "yaw": yaw}
 	if order == 0:
 		_take_footprints(view, props, taken)
-	var sight: Array[Vector3] = _viewpoint(view)
-	var viewer: Vector3 = sight[0]
-	var ahead: Vector3 = sight[1]
+	var viewer: Vector3 = Vector3.ZERO
 	var candidates: Array[Dictionary] = []
 	var half: float = Grid.SIZE / 2.0
 	for side: int in range(4):
@@ -419,39 +461,24 @@ func loot_slot(view: Node3D, taken: Array[Vector3], order: int, props: Array[Nod
 				continue
 			var point: Vector3 = normal * (half - WALL_INSET) + tangent * offset
 			candidates.append({"position": point, "yaw": PropSlots.facing(-normal),
-				"ahead": (point - viewer).normalized().dot(ahead)})
-	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["ahead"]) > float(b["ahead"]))
+				"ahead": (point - viewer).normalized().dot(AHEAD), "order": candidates.size()})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if not is_equal_approx(float(a["ahead"]), float(b["ahead"])):
+			return float(a["ahead"]) > float(b["ahead"])
+		return int(a["order"]) < int(b["order"]))
 	for candidate: Dictionary in candidates:
 		var point: Vector3 = candidate["position"]
-		if not RoomSpots.in_view(viewer, ahead, point):
+		if not RoomSpots.in_view(viewer, AHEAD, point):
 			continue
 		if view is MapRoomView and RoomExits.in_stairwell(view as MapRoomView, point, STAND_RADIUS):
 			continue
 		if not PropSlots.unoccupied(point, STAND_RADIUS, taken):
 			continue
 		return candidate
-	var far: Vector3 = RoomSpots.far_spot(viewer, ahead, Rect2(-half, -half, Grid.SIZE, Grid.SIZE),
+	var far: Vector3 = RoomSpots.far_spot(viewer, AHEAD, Rect2(-half, -half, Grid.SIZE, Grid.SIZE),
 		LOOT_SPACING * float(order))
 	var back: Vector3 = viewer - far
 	return {"position": Vector3(far.x, 0.0, far.z), "yaw": PropSlots.facing(back) if back.length() > 0.01 else 0.0}
-
-static func behind(viewer: Vector3, ahead: Vector3, point: Vector3) -> bool:
-	var towards := Vector3(point.x - viewer.x, 0.0, point.z - viewer.z)
-	if towards.length() < AT_FEET:
-		return true
-	return towards.normalized().dot(ahead) < cos(deg_to_rad(BEHIND_DEGREES))
-
-func _viewpoint(view: Node3D) -> Array[Vector3]:
-	var viewer: Vector3 = Vector3.ZERO
-	var ahead := Vector3(0.0, 0.0, -1.0)
-	if ctx != null and ctx.body.has_player_spot():
-		viewer = view.to_local(ctx.body.player_spot(shown_room, ctx.body.came_from()))
-	if ctx != null:
-		ahead = view.global_basis.inverse() * ctx.body.facing()
-	viewer.y = 0.0
-	ahead.y = 0.0
-	ahead = ahead.normalized() if ahead.length() > 0.01 else Vector3(0.0, 0.0, -1.0)
-	return [viewer, ahead]
 
 func _boundary(side: int) -> Dictionary:
 	var catalogue: MapCatalogue = ctx.map.catalogue() if ctx != null else null

@@ -122,6 +122,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 				explorer.account_screen.restore_pins(kept))
 	store.section(&"room_autoresize", Settings.CHARACTER, func() -> Dictionary: return {"room_autoresize": explorer.hud.info.autoresize},
 		func(kept: Dictionary) -> void: explorer.hud.info.set_autoresize(TypedRead.flag(kept, "room_autoresize", true)))
+	store.section(&"room_props_info", Settings.CHARACTER, func() -> Dictionary: return {"room_props_info": explorer.hud.info.notes_lines.wanted},
+		func(kept: Dictionary) -> void: explorer.hud.info.set_room_props_shown(TypedRead.flag(kept, "room_props_info", false)))
 	store.section(&"room_modern_view", Settings.CHARACTER, func() -> Dictionary: return {"room_modern_view": explorer.hud.info.modern_mode},
 		func(kept: Dictionary) -> void: explorer.hud.info.set_modern_mode(TypedRead.flag(kept, "room_modern_view", false)))
 	store.section(&"minimap", Settings.CHARACTER, explorer.hud.minimap.corner_settings, explorer.hud.minimap.restore_corner_settings)

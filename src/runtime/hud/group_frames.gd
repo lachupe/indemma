@@ -4,6 +4,7 @@ extends Control
 signal assist_requested(word: String)
 signal follower_picked(id: int)
 signal manage_requested(id: int)
+signal block_moved
 
 const CARD_WIDTH: float = 200.0
 const CARD_HEIGHT: float = 58.0
@@ -28,9 +29,12 @@ const LINE_HEIGHT: float = 16.0
 const THIN_HP: float = 6.0
 const THIN_BAR: float = 4.0
 const COMPACT_NAME: float = 14.0
+const WORDS_HEIGHT: float = 15.0
+const CARD_ROWS: float = COMPACT_NAME + 3.0 + THIN_HP + THIN_BAR * 2.0 + 4.0 + 1.0 + WORDS_HEIGHT
 const AWAY_ALPHA: float = 0.45
 const MENU_SHOWN: int = 0
 const MENU_WINDOW: int = 90
+const MENU_RESET: int = 91
 const MENU_TOGGLE: int = 100
 const MENU_BOND: int = 300
 const LEADS_TEXT: String = "leads"
@@ -53,6 +57,9 @@ const COUNT_TEXT: String = "×%d"
 const UNGROUPED_TEXT: String = "not grouped"
 const ALL_LOST_TEXT: String = "all lost"
 const FLASH_SECONDS: float = 1.0
+const DRAG_START: float = 6.0
+const LIFTED: int = 4
+const RESET_TEXT: String = "Reset place and order"
 const PERIL_EDGE: float = 1.0
 const PERIL_EDGE_WORSE: float = 2.0
 const PERIL_BEAT: float = 1.2
@@ -87,7 +94,7 @@ class CoreCard extends Control:
 		hp.segments = UnitFrame.SEGMENTS
 
 	static func extent(by: float) -> Vector2:
-		return Vector2(roundf(CARD_WIDTH * by), roundf(CARD_HEIGHT * by))
+		return Vector2(roundf(CARD_WIDTH * by), maxf(roundf(CARD_HEIGHT * by), CARD_ROWS + 2.0))
 
 	func layout_for(by: float) -> void:
 		scale_by = by
@@ -108,15 +115,19 @@ class CoreCard extends Control:
 		queue_redraw()
 
 	func name_top() -> float:
-		return roundf((extent(scale_by).y - COMPACT_NAME - 3.0 - THIN_HP - THIN_BAR * 2.0 - 4.0) * 0.5)
+		return floorf((extent(scale_by).y - CARD_ROWS) * 0.5)
 
 	func name_row() -> Rect2:
 		return Rect2(hp.position.x, name_top(), size.x - hp.position.x - UnitFrame.PAD, COMPACT_NAME)
+
+	func words_row() -> Rect2:
+		return Rect2(hp.position.x, moves.position.y + THIN_BAR + 1.0, hp.size.x, WORDS_HEIGHT)
 
 	func show_member(member: Dictionary, first: bool) -> void:
 		GroupFrames.show_pools([hp, mana, moves], member, first)
 		hp.grade(GroupState.pool_word(member, "hp"), CharVitals.number(member.get("hp"), 1.0))
 		who = GroupFrames.name_of(member)
+		KeyHints.set_hint(self, GroupFrames.health_hint(who, member))
 		var race: String = str(member.get("race", ""))
 		if race != portrait.race or portrait.texture == null:
 			portrait.set_race(race)
@@ -125,7 +136,7 @@ class CoreCard extends Control:
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
-		GroupFrames.draw_name_line(self, name_row(), who, hp, state)
+		GroupFrames.draw_name_line(self, name_row(), who, state)
 		GroupFrames.draw_peril(self, peril)
 
 class SmallLine extends Control:
@@ -151,7 +162,7 @@ class SmallLine extends Control:
 			add_child(bar)
 
 	static func extent(by: float) -> Vector2:
-		return Vector2(roundf(SMALL_WIDTH * by), 2.0 + SMALL_NAME + 1.0 + SMALL_LINE * 3.0 + 2.0 + 3.0)
+		return Vector2(roundf(SMALL_WIDTH * by), 2.0 + SMALL_NAME + 1.0 + (SMALL_LINE + 1.0) * 3.0 + WORDS_HEIGHT + 1.0)
 
 	func layout_for(by: float) -> void:
 		var whole: Vector2 = extent(by)
@@ -168,15 +179,19 @@ class SmallLine extends Control:
 	func name_row() -> Rect2:
 		return Rect2(UnitFrame.PAD, 2.0, size.x - UnitFrame.PAD * 2.0, SMALL_NAME)
 
+	func words_row() -> Rect2:
+		return Rect2(UnitFrame.PAD, moves.position.y + SMALL_LINE + 1.0, hp.size.x, WORDS_HEIGHT)
+
 	func show_member(member: Dictionary, first: bool) -> void:
 		GroupFrames.show_pools([hp, mana, moves], member, first)
 		hp.grade(GroupState.pool_word(member, "hp"), CharVitals.number(member.get("hp"), 1.0))
 		who = GroupFrames.name_of(member)
+		KeyHints.set_hint(self, GroupFrames.health_hint(who, member))
 		queue_redraw()
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
-		GroupFrames.draw_name_line(self, name_row(), who, hp, state)
+		GroupFrames.draw_name_line(self, name_row(), who, state)
 		GroupFrames.draw_peril(self, peril)
 
 class Chip extends Control:
@@ -369,6 +384,15 @@ var menu_names: PackedStringArray = []
 var confirm := ConfirmationDialog.new()
 var confirming: Dictionary = {}
 var _ridden: Dictionary[int, bool] = {}
+var home := Vector2.ZERO
+var held_id: int = 0
+var held_card: Control
+var held_at := Vector2.ZERO
+var held_corner := Vector2.ZERO
+var pointer_at := Vector2.ZERO
+var dragging: bool = false
+var lifted_by := Vector2.ZERO
+var drop_mark := Panel.new()
 
 func _init() -> void:
 	name = "GroupFrames"
@@ -387,6 +411,15 @@ func _init() -> void:
 	confirm.canceled.connect(on_confirm_canceled)
 	add_child(confirm)
 	view.changed.connect(refresh)
+	set_meta(WindowFrame.REPLACE, stand)
+	drop_mark.name = "DropMark"
+	drop_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	drop_mark.z_index = 2
+	drop_mark.visible = false
+	add_child(drop_mark)
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			let_go())
 	hide_timer.name = "HideTimer"
 	hide_timer.one_shot = true
 	hide_timer.timeout.connect(refresh)
@@ -440,19 +473,28 @@ func watch_room() -> void:
 	var chars: RoomChars = targets.chars if targets != null else null
 	if chars == _chars:
 		return
-	if _chars != null and is_instance_valid(_chars) and _chars.occupants_reset.is_connected(refresh):
-		_chars.occupants_reset.disconnect(refresh)
+	if _chars != null and is_instance_valid(_chars) and _chars.occupants_reset.is_connected(on_room_reset):
+		_chars.occupants_reset.disconnect(on_room_reset)
 		_chars.occupant_added.disconnect(on_room_changed)
 		_chars.occupant_removed.disconnect(on_room_changed)
 		_chars.occupant_updated.disconnect(on_room_updated)
 	_chars = chars
 	if _chars != null:
-		_chars.occupants_reset.connect(refresh)
+		_chars.occupants_reset.connect(on_room_reset)
 		_chars.occupant_added.connect(on_room_changed)
 		_chars.occupant_removed.connect(on_room_changed)
 		_chars.occupant_updated.connect(on_room_updated)
 
+func on_room_reset() -> void:
+	forget_beckon()
+	refresh()
+
+func forget_beckon() -> void:
+	if followers != null and _chars != null:
+		followers.forget_beckon(_chars)
+
 func on_room_changed(_id: int, _mob: Dictionary) -> void:
+	forget_beckon()
 	if followers_block.visible or has_followers():
 		refresh()
 
@@ -505,7 +547,7 @@ static func status_of(entry: Dictionary) -> String:
 	return COUNT_TEXT % count if count > 0 else ""
 
 func place(at: Vector2, width: float, bottom: float) -> void:
-	position = at
+	home = at
 	column_width = width
 	room_below = maxf(bottom - at.y, 0.0)
 	refresh()
@@ -525,6 +567,8 @@ static func pool_fraction(member: Dictionary, pool: String) -> float:
 	return CharVitals.share_of_word(pool, said, maximum)
 
 static func pool_figures(member: Dictionary, pool: String) -> String:
+	if pool == "mp" and member.has(CharVitals.MOVES_OLD):
+		return ""
 	var current: float = CharVitals.number(member.get(pool), -INF)
 	var maximum: float = CharVitals.number(member.get("max" + pool), -1.0)
 	if current == -INF or maximum <= 0.0:
@@ -542,22 +586,21 @@ static func show_pools(bars: Array, member: Dictionary, first: bool) -> void:
 		if first:
 			bar.settle()
 
-static func draw_name_line(on: Control, row: Rect2, who: String, hp: VitalBar, state_word: String = "") -> void:
+static func health_hint(who: String, member: Dictionary) -> String:
+	var said: String = GroupState.pool_word(member, "hp").to_lower()
+	return "" if said.is_empty() else "%s · %s" % [who, said]
+
+static func draw_name_line(on: Control, row: Rect2, who: String, state_word: String = "") -> void:
 	var font: Font = on.get_theme_default_font()
 	var baseline: float = row.position.y + (row.size.y + font.get_ascent(HudStyle.SMALL_SIZE) - font.get_descent(HudStyle.SMALL_SIZE)) * 0.5
-	var said: String = hp.word.to_lower() if hp.known else ""
-	var word_width: float = font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x if not said.is_empty() else 0.0
-	var room: float = row.size.x - (word_width + 6.0 if word_width > 0.0 else 0.0)
 	var lead: float = UnitFrame.state_lead(on, state_word)
-	var shown_name: String = UnitFrame.fitted(font, who, maxf(room - lead, 0.0))
-	on.draw_string(font, Vector2(row.position.x, baseline), shown_name, HORIZONTAL_ALIGNMENT_LEFT, room,
+	var shown_name: String = UnitFrame.fitted(font, who, maxf(row.size.x - lead, 0.0))
+	on.draw_string(font, Vector2(row.position.x, baseline), shown_name, HORIZONTAL_ALIGNMENT_LEFT, row.size.x,
 		HudStyle.SMALL_SIZE, HudStyle.ink(on, &"text"))
-	if lead > 0.0:
-		var name_width: float = font.get_string_size(shown_name, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
-		UnitFrame.draw_state(on, Vector2(row.position.x + name_width + UnitFrame.STATE_GAP, baseline), state_word)
-	if not said.is_empty():
-		var colour: Color = HudStyle.ink(on, &"danger") if hp.danger or hp.dying else HudStyle.ink(on, &"text_dim")
-		on.draw_string(font, Vector2(row.position.x, baseline), said, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x, HudStyle.TINY_SIZE, colour)
+	if lead <= 0.0:
+		return
+	var name_width: float = font.get_string_size(shown_name, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
+	UnitFrame.draw_state(on, Vector2(row.position.x + name_width + UnitFrame.STATE_GAP, baseline), state_word)
 
 static func draw_peril(on: Control, rank: int) -> void:
 	if rank <= 0:
@@ -893,6 +936,8 @@ func refresh() -> void:
 	place_notes()
 	place_tags()
 	place_edges()
+	lifted_by = Vector2.ZERO
+	follow_pointer()
 	_pulsing = false
 	for item: Control in items.values() + follower_items.values():
 		_pulsing = _pulsing or int(item.get("peril")) >= 2
@@ -1004,15 +1049,20 @@ func on_waiting_input(event: InputEvent, chip: Chip) -> void:
 		open_menu(chip.member_id, click.global_position)
 	accept_event()
 
-func name_row_of(id: int) -> Rect2:
+func words_row_of(id: int) -> Rect2:
+	return row_of(id, "words_row")
+
+func row_of(id: int, row_name: StringName) -> Rect2:
 	var item: Control = items[id]
-	var row: Rect2 = item.call("name_row")
+	var row: Rect2 = item.call(row_name)
 	return Rect2(item.position + row.position, row.size)
 
-func word_width_of(id: int) -> float:
-	var hp: VitalBar = items[id].get("hp")
-	var said: String = hp.word.to_lower() if hp != null and hp.known else ""
-	return get_theme_default_font().get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x + 6.0 if not said.is_empty() else 0.0
+func place_words(label: Label, id: int, words: String) -> void:
+	label.text = words
+	var row: Rect2 = words_row_of(id)
+	var wide: float = ceilf(label.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x) + 7.0
+	label.size = Vector2(minf(wide, row.size.x), row.size.y)
+	label.position = row.position
 
 func place_notes() -> void:
 	var keep: Dictionary[int, bool] = {}
@@ -1026,14 +1076,12 @@ func place_notes() -> void:
 			note = HudStyle.text("", HudStyle.TINY_SIZE, &"warning")
 			note.name = "Went%d" % id
 			note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			note.clip_text = true
+			note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			note.add_theme_stylebox_override("normal", HudStyle.soft_panel(&"surface_dense", 4, 3.0, 0.0))
 			add_child(note)
 			notes[id] = note
-		note.text = words
-		note.reset_size()
-		var wanted: Vector2 = note.get_combined_minimum_size()
-		var row: Rect2 = name_row_of(id)
-		note.position = Vector2(row.end.x - word_width_of(id) - wanted.x, row.position.y + (row.size.y - wanted.y) * 0.5)
+		place_words(note, id, words)
 	for id: int in notes.keys():
 		if not keep.has(id):
 			notes[id].queue_free()
@@ -1069,17 +1117,12 @@ func place_tags() -> void:
 			tag = HudStyle.text("", HudStyle.TINY_SIZE, &"title")
 			tag.name = "Bond%d" % id
 			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tag.clip_text = true
+			tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			tag.add_theme_stylebox_override("normal", HudStyle.soft_panel(&"surface_dense", 4, 3.0, 0.0))
-			tag.z_index = 1
 			add_child(tag)
 			tags[id] = tag
-		tag.text = " · ".join(words)
-		tag.reset_size()
-		var wanted: Vector2 = tag.get_combined_minimum_size()
-		tag.size = wanted
-		var row: Rect2 = name_row_of(id)
-		tag.position = Vector2(row.end.x - word_width_of(id) - wanted.x, row.position.y + (row.size.y - wanted.y) * 0.5)
+		place_words(tag, id, " · ".join(words))
 	for id: int in tags.keys():
 		if not keep.has(id):
 			tags[id].queue_free()
@@ -1133,18 +1176,129 @@ func tier_of(id: int) -> StringName:
 	return tiers.get(id, GroupView.NONE) if shown.has(id) else GroupView.NONE
 
 func on_item_input(event: InputEvent, id: int) -> void:
-	if not event is InputEventMouseButton or not (event as InputEventMouseButton).pressed:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		drag_card(motion)
 		return
-	var click: InputEventMouseButton = event
-	if click.button_index == MOUSE_BUTTON_RIGHT:
-		open_menu(id, click.global_position)
+	var click := event as InputEventMouseButton
+	if click == null:
+		return
+	if click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
+		var was_dragging: bool = dragging
+		let_go()
+		if not was_dragging:
+			open_menu(id, click.global_position)
 		accept_event()
 	elif click.button_index == MOUSE_BUTTON_LEFT:
-		if click.double_click:
+		if not click.pressed:
+			drop_card(click.global_position)
+		elif click.double_click:
 			assist_member(id)
 		else:
-			pick_member(id)
+			hold_card(id, click.global_position)
 		accept_event()
+
+func hold_card(id: int, point: Vector2) -> void:
+	let_go()
+	held_id = id
+	held_card = items[id]
+	held_at = point
+	pointer_at = point
+	held_corner = position
+
+func drag_card(motion: InputEventMouseMotion) -> void:
+	if held_id == 0:
+		return
+	if not motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		let_go()
+		return
+	pointer_at = motion.global_position
+	dragging = dragging or held_at.distance_to(pointer_at) >= DRAG_START
+	follow_pointer()
+	accept_event()
+
+func drop_card(point: Vector2) -> void:
+	var id: int = held_id
+	if id == 0:
+		return
+	if not dragging:
+		let_go()
+		pick_member(id)
+		return
+	pointer_at = point
+	var onto: int = card_under_pointer()
+	var corner: Vector2 = WindowFrame.inside(self, held_corner + pointer_at - held_at, size)
+	let_go()
+	if onto != 0:
+		view.reorder(str(state.member_of(id).get("name", "")), str(state.member_of(onto).get("name", "")))
+		return
+	WindowFrame.keep(self, Rect2(corner, size))
+	stand()
+	WindowFrame.remember(self)
+	block_moved.emit()
+
+func let_go() -> void:
+	lift_card(Vector2.ZERO, 0)
+	held_id = 0
+	held_card = null
+	dragging = false
+	drop_mark.visible = false
+	stand()
+
+func follow_pointer() -> void:
+	if held_id != 0 and items.get(held_id) != held_card:
+		held_id = 0
+		held_card = null
+		dragging = false
+		drop_mark.visible = false
+	if dragging:
+		var onto: int = card_under_pointer()
+		lift_card(pointer_at - held_at if onto != 0 else Vector2.ZERO, LIFTED)
+		drop_mark.visible = onto != 0
+		if onto != 0:
+			var target: Rect2 = items[onto].get_rect()
+			drop_mark.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.ground(self, &"accent", HudStyle.PICKED_ALPHA), UnitFrame.PAD))
+			drop_mark.position = target.position
+			drop_mark.size = target.size
+	stand()
+
+func card_under_pointer() -> int:
+	for id: int in shown:
+		if id != held_id and Rect2(held_corner + items[id].position, items[id].size).has_point(pointer_at):
+			return id
+	return 0
+
+func lift_card(by: Vector2, over: int) -> void:
+	if held_id == 0 or not items.has(held_id):
+		return
+	var parts: Array[Control] = [items[held_id], notes.get(held_id), tags.get(held_id), edges.get(held_id), hide_buttons.get(held_id)]
+	var layers: PackedInt32Array = [0, 0, 0, 1, 2]
+	for index: int in range(parts.size()):
+		if parts[index] != null:
+			parts[index].position += by - lifted_by
+			parts[index].z_index = layers[index] + over
+	lifted_by = by
+
+func stand() -> void:
+	if dragging and card_under_pointer() == 0:
+		position = WindowFrame.inside(self, held_corner + pointer_at - held_at, size)
+	elif dragging:
+		position = held_corner
+	elif WindowFrame.kept(self):
+		position = WindowFrame.inside(self, WindowFrame.rect_of(self).position, size)
+	else:
+		position = home
+
+func at_home() -> bool:
+	return position.is_equal_approx(home)
+
+func put_back() -> void:
+	WindowFrame.forget(self)
+	block_moved.emit()
+
+func add_reset() -> void:
+	if WindowFrame.kept(self) or view.ordered():
+		menu.add_item(RESET_TEXT, MENU_RESET)
 
 func on_follower_input(event: InputEvent, line: FollowerLine) -> void:
 	if not event is InputEventMouseButton or not (event as InputEventMouseButton).pressed:
@@ -1257,11 +1411,19 @@ func figure_offers(occupant: int) -> Array[Dictionary]:
 	if followers == null or targets == null or targets.chars == null or not targets.chars.occupants.has(occupant):
 		return none
 	var mob: Dictionary = targets.chars.occupants[occupant]
-	if not RoomChars.is_player(mob):
-		return none
 	var named: String = str(mob.get("name", ""))
+	if not RoomChars.is_player(mob):
+		return creature_offers(occupant, named)
 	var member: bool = state != null and state.member_called(RoomChars.bare_name(mob)) != 0
 	return followers.bond_offers(named, member, fought(occupant))
+
+func creature_offers(occupant: int, named: String) -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	var word: String = targets.chars.exact_for(occupant)
+	var own: bool = targets.chars.is_own_mount(occupant) or (state != null and state.own_figures(targets.chars).has(occupant))
+	if word.is_empty() or own:
+		return none
+	return followers.creature_offers(named, word, fought(occupant))
 
 func do_offer(offer: Dictionary) -> bool:
 	if offer.is_empty() or not send.is_valid():
@@ -1350,9 +1512,11 @@ func open_menu(id: int, at: Vector2) -> bool:
 				var choice: StringName = GroupView.CHOICES[index]
 				menu.add_radio_check_item(CHOICE_WORDS[choice], MENU_SHOWN + index)
 				menu.set_item_checked(menu.get_item_index(MENU_SHOWN + index), choice == current)
+			add_reset()
 		add_offers()
 	else:
 		menu.add_item("Group…", MENU_WINDOW)
+		add_reset()
 		var list: Array[Dictionary] = view.players()
 		if not list.is_empty():
 			menu.add_separator("Shown")
@@ -1381,6 +1545,10 @@ func on_menu(id: int) -> void:
 		return
 	if id == MENU_WINDOW:
 		manage_requested.emit(menu_for)
+		return
+	if id == MENU_RESET:
+		view.reset_order()
+		put_back()
 		return
 	var member: Dictionary = state.member_of(menu_for) if state != null and menu_for != 0 else {}
 	if not member.is_empty() and id - MENU_SHOWN < GroupView.CHOICES.size():

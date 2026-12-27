@@ -1153,8 +1153,10 @@ Sent only by the core, where the position sync runs:
 - `sync`, the **position sync (FEAT.414, ADR 0176)**. Once the game has given the core its map
   (`MumeCoreGodot.load_sync_map(path)`, the file's format at the top of indemma-libs `mumecore/src/frontend/FrontendSync.h`),
   the package carries `"sync":{"how":"tracked","room":"812","candidates":["812"],"count":1,"steps":3}`: `how` is
-  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit; `room` matched the most
-  evidence) or `searching` (none, or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
+  `confirmed` (MUME named the room), `tracked` (one room fits since), `guess` (several fit and `room` matched the most
+  evidence, or a single room is in doubt, so `count` can be 1: it was followed although something MUME showed contradicts
+  it, or MUME gave a `serverId` the map lacks and the room was found away from where the step led) or `searching` (none,
+  or more than 50; `room` empty); `room` and `candidates` (at most 5, best first) are
   the keys of the game's map file (Indemma's map ids); `count` how many fit; `steps` the room displays since MUME last
   named the room.
 
@@ -3204,6 +3206,14 @@ falling, suddenly disappears." is a fall room, not magic, and is no event. No cl
 portal is known. Only the wearer is told of an icy ring wearing thin; middle stages, if MUME has
 any, are not in the logs.
 
+A campfire is no `MMapper.Room.Event`, but changes the room's objects the same way, `entered` false:
+"You finish gathering the wood into a pile and set it on fire." / "X finishes gathering the wood into
+a pile and sets it on fire." lists "A small campfire burns here, its low flames giving off only a
+little light." (`name` and `keyword` `campfire`), or relights the small campfire already listed; "You
+cover a campfire." / "X covers a campfire." turns a burning one into "... its embers barely giving off
+any light."; "A campfire slowly decays into dust." and "The small campfire flickers and diminishes into
+ashes." take it off the list. Nothing is added in a room the last display could not show.
+
 ### Watched rooms (watch room)
 
 Since FEAT.522: while watch room is up, MUME puts the watched room's lines among the player's own,
@@ -4882,7 +4892,8 @@ cast, condition, affect, rescue, assist, refused), `combat.<outcome>` (hit, parr
 `login`, `account`, `container`, `door`, `refused`, `items`, `item`, `stat`, `score`, `info`,
 `followers`, `shop`, `guild`, `inn`, `trophies`, `comm`, `comm.<kind>` (tell, gtell, narrate, yell,
 shout, say, song, pray, emote, social), `move`, `magic`, `achievement`, `weather`, and `text` when
-nothing else claimed the line. A message of communication over several lines is one record.
+nothing else claimed the line. A message of communication over several lines is one record, and both
+`text` and `plain` join them as one line: MUME's line breaks follow the player's line width.
 An `items` line of the player's own listing (and of every container) is about `you`; one of
 someone else's (`<Name> is using:`, a peek) has the owner among its names, so it is `other` or `group`.
 

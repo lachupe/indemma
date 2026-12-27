@@ -21,11 +21,11 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/hud.gd` | `Hud`: owns every region, its canvas layers and `layout()`; the room/log sizes and drags |
 | `src/runtime/hud/hud_style.gd`, `hud_palette.gd`, `ui_theme.gd`, `hud_fade.gd`, `hud_icons.gd` | Shared type and colours, the live palette, the theme files' loader and the Theme's one writer (`data/ui/`), fading grounds, the generated spell/skill/effect pictures |
 | `src/runtime/hud/unit_frame.gd`, `vital_bar.gd`, `xp_bar.gd`, `character_effects.gd` | The player's frame top left: portrait, three pools, experience hairline, watched effects |
-| `src/runtime/hud/group_frames.gd`, `group_window.gd`; `src/runtime/session/group_view.gd` | The group's cards and small bars as `GroupView` arranges them, and the Group window that sets who is shown and how (FEAT.492) |
+| `src/runtime/hud/group_frames.gd`, `group_window.gd`; `src/runtime/session/group_view.gd` | The group's cards and small bars as `GroupView` arranges them, and the Group window that sets who is shown and how (FEAT.492). Dragging a card moves the whole block; dropped on another card it takes that card's place (FEAT.827) |
 | `src/runtime/hud/info_bar.gd`, `room_list.gd`, `room_details_window.gd` | The room card under the frame, its people/things lists, the Details window |
 | `src/runtime/hud/thing_card.gd`, `subject_verbs.gd`, `hover_card.gd`, `examine_popup.gd` | The thing card, the one list of a subject's verbs, the hover card, the details (examine) dialog |
-| `src/runtime/hud/minimap.gd`, `map_clock.gd`, `game_clock_label.gd`, `zone_card.gd`, `zone_notice.gd` | The minimap and large map, MUME's time and moon on it, the Zone card and Zone found notice |
-| `src/runtime/hud/top_strip.gd`, `stat_field.gd`, `frame_stats.gd`, `ping_field.gd`, `mark_button.gd` | The top strip, its two explained number fields and its drawn state marks |
+| `src/runtime/hud/minimap.gd`, `map_clock.gd`, `clock_card.gd`, `game_clock_label.gd`, `zone_card.gd`, `zone_notice.gd` | The minimap and large map, MUME's time and moon under it with their card, the Zone card and Zone found notice |
+| `src/runtime/hud/top_strip.gd`, `stat_field.gd`, `pinned_card.gd` (the card a click on a field or on the clock opens), `frame_stats.gd`, `ping_field.gd`, `mark_button.gd` | The top strip, its two explained number fields and its drawn state marks |
 | `src/runtime/hud/edge_menu.gd`, `menu_registry.gd`, `settings_window.gd`, `system_buttons.gd`, `graphics_dialog.gd` | The corner game menu, the registry of every entry, the Settings window, the lower-right system buttons, the Graphics tab |
 | `src/runtime/hud/target_bar.gd`, `action_buttons.gd`, `action_bar.gd`, `order_bar.gd` | Fight line, action cells, commands and followers' orders |
 | `src/runtime/hud/variables_line.gd`, `door_row.gd` | The Stats header and its door actions |
@@ -65,14 +65,14 @@ It uses the width remaining between the protected left column and the right inse
 | top left | `UnitFrame`: portrait (a click opens the profile), hit points, mana, moves, experience hairline, and the good effects' row (`CharacterEffects`), its own child: the frame lays it out and reports its height; `layout()` lays the frame out once |
 | under it | `InfoBar`, the room card; resizable right and bottom edges (`DockGrip`); Autoresize grows it to the log's top |
 | right of the Avatar and Room Info | `GroupFrames`, up to the minimap's left |
-| top right | `TopStrip`, one strip at the window's top and right edge (FEAT.775, FEAT.781), at window heights of 1080 and more no wider than the default minimap. Left to right, with a thin line between the groups: the sound button; the capture record dot and the auto-examine eye (`MarkButton`, `attach_capture_mark()`, ranked; the state is in the icon and said in the tooltip); the FPS field (`FrameStats`: average FPS over the time 99 of 100 frames stay under, both for the last 10 s); the ping field (`PingField`: average ping over packet loss, from `LinkQuality`); the link mark (`LinkStatus`: an icon tinted by the one reading of the link, no words; its tooltip says the reading, the quality and what a click does; a click connects or cancels a waiting connection, and while connected or connecting offers Disconnect; with no link open the reading is what the start window's port look found, and it is hidden while a start window stands, FIX.471), the report flag and the gear (`GearButton`, the game menu) in the corner. Both fields are a `StatField`: one fixed width from the widest text they can hold, so nothing moves as the numbers change; hovering explains them and a click keeps the same words open as a panel until a second click or a click elsewhere. The transcript chip stands to the left of the strip while the full transcript covers the screen. The clock and the moon (`MapClock`) sit in the minimap's lower right corner, or under the strip at the right edge when the minimap is off or the large map is open. Nothing stands at the top centre |
+| top right | `TopStrip`, one strip at the window's top and right edge (FEAT.775, FEAT.781), at window heights of 1080 and more no wider than the default minimap. Left to right, with a thin line between the groups: the sound button; the capture record dot and the auto-examine eye (`MarkButton`, `attach_capture_mark()`, ranked; the state is in the icon and said in the tooltip); the FPS field (`FrameStats`: average FPS over the time 99 of 100 frames stay under, both for the last 10 s); the ping field (`PingField`: average ping over packet loss, from `LinkQuality`); the link mark (`LinkStatus`: an icon tinted by the one reading of the link, no words; its tooltip says the reading, the quality and what a click does; a click connects or cancels a waiting connection, and while connected or connecting offers Disconnect; with no link open the reading is what the start window's port look found, and it is hidden while a start window stands, FIX.471), the report flag and the gear (`GearButton`, the game menu) in the corner. Both fields are a `StatField`: one fixed width from the widest text they can hold, so nothing moves as the numbers change; hovering explains them and a click keeps the same words open as a panel until a second click or a click elsewhere. The transcript chip stands to the left of the strip while the full transcript covers the screen. The clock and the moon (`MapClock`) stand in a row of their own right under the minimap, clear of the map (FEAT.826), or under the strip at the right edge when the minimap is off or the large map is open. Hovering the clock gives the time in words; a click opens `ClockCard`: the date and hour, this month's dawn and dusk, the moon's phase and its next rise and set, and the table of months (`data/ui/calendar.json`, from MMapper's clock). What the clock does not know it calls "Not known yet". Nothing stands at the top centre |
 | under the minimap | `Hud.map_row`, right-aligned to the minimap's right edge, tops lined up: the offline world's Time, Weather, Ground and pause buttons and the place picture; it takes no room while empty. The room grid and Find (`EdgeMenu`'s buttons) stand in `Hud.map_tools`, in the minimap's upper right corner, Find right below the gear. Both are hidden with the minimap and under the large map. The minimap has a bottom-left resize grip and its preferred size saved per character |
 | bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
 | bottom middle | The action block includes followers' orders, the fight line, quick actions and twelve skill and spell cells. The cells split into two rows where needed. |
 | bottom right | `StatusCorner` stacks effects and notices over the Stats header (`Tgt:` and `Door:`), OB/DB/PB, modes and system buttons. A click on the door opens its actions. Stat peek replaces the rows while shown. |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
-| windows | every game window (the popups `WindowPlace` places, the group window, Settings, the log's settings, loot, Room Details) moves by its title or free background and resizes from its right, bottom and corner grips, never under 240 x 140 or its content's least; the place is kept per window in the HUD settings (`hud.windows`) for the next start, and a double-click puts it back (`WindowFrame`, ADR 0435) |
+| windows | every game window (the popups `WindowPlace` places, the group window, Settings, the log's settings, loot, Room Details) moves by its title or free background and resizes from its right, bottom and corner grips, never under 240 x 140 or its content's least; the place is kept per window in the HUD settings (`hud.windows`) for the next start, and a double-click puts it back (`WindowFrame`, ADR 0491). A moved window stays right of Room Info while that shows. Communications opens in the lower right corner of the window area (`WindowPlace.set_corner()`, `Hud.corner_region()`) The block of group cards is kept there too: a card dragged off the cards moves the block, never over Room Info (a moved block reserves no room, so windows may open over it), a card dropped on another takes its place (kept per character in `group_view.order`), a right click ends the drag, and "Reset place and order" in a card's menu or Reset in the Group window puts both back (ADR 0569) |
 
 The band over the cells (`Hud.selected_row`) holds the fight line and the session buttons (`QuickButtons`, `quick_buttons.gd`; FEAT.370 slice 1). `#quick [-for SECONDS] [-pri N] LABEL=COMMAND` puts
 one, typed or from an action (`#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1`); a click runs COMMAND as a
@@ -108,10 +108,12 @@ The fight bar (`TargetBar`, `target_bar.gd`; FEAT.480, FEAT.592) is the MUME fig
 reads left to right the player's own hit points (a small bar and "66/66", or MUME's word where it gave no figures;
 `CharVitals`), the target and its condition (Char.Vitals `opponent-hits`, the six-step bar and MUME's word), the tank
 (`buffer`, `buffer-hits`): "→ Gandalf wounded", or "→ you" in the `danger` colour, then Rescue (the rescue pill, and Rescue
-for a group member close to death), Flee and Look. Look sends one `look` a press, as its key does (`L`, Keypad 9); nothing sends one
+for a group member close to death), Flee and Look. Look sends one `look` a press, as its key does (`F`, Keypad 9); nothing sends one
 by itself (FEAT.759). The opponent's and the tank's health are MUME's words only; no figure is made
 up. A target who is a friend or not to be angered stands in the warning colour as "Friend: Gandalf" in place of its name
-(`FriendRules`). In a fight the bar's ground has a thin `danger` edge. Hit, Assist, labelling and the group's calls are
+(`FriendRules`). In a fight the bar's ground has a thin `danger` edge. While a group member in the room fights and the
+player does not, the bar stands with "Assist NAME" (also while riding, and with Quick actions off; never against a player,
+FEAT.824); the button assists whom it names, the assist key and `#assist` keep to the picked ally or the leader. Hit, labelling and the group's calls are
 commands and keys, not buttons: the attack and assist keys, `#target label` and `#target a`, `#calls` (the group's six
 calls over the bar), and the mood letters in the mode row (`tests/fight_prompt_smoke.gd`).
 
@@ -129,8 +131,9 @@ cells, figures and system strip. The palette (`HudPalette`; Westmarch, Imladris 
 Settings › Interface and in the guide, [ADR 0489](../adr/0489-three-palettes-with-westmarch-the-default-thin-side-aware-window-ornam.md)) is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
 The command row begins with MUME's room light glyph from `WeatherState` and the clickable `ModeLetters`. The gear at the far right opens Log & Transcript settings. Ctrl+L switches between two modes (`Hud.VIEWS`), the compact Log and the
 transcript. The transcript is the opened-up reader over the world, or covers the screen with **Full screen transcript**
-on in those settings (`Hud.transcript_covers_screen`; the terminal login opens it not full and keeps nothing). The
-Log's channel tabs
+on in those settings (`Hud.transcript_covers_screen`; the terminal login opens it not full and keeps nothing).
+What covers the world under the pointer is asked in one place, `WorldPointer.covered()`: over the transcript, a window
+or a menu nothing of the world is named, lit or clicked (FIX.2078). The Log's channel tabs
 exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)). While the
 transcript is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
 tab), "Live" or "N lines behind", and Return to live (as Escape: the split closes at the newest line); the compact
@@ -474,7 +477,8 @@ the table edit the picked row, and its actions are New, Save, Unbind (an empty b
 Character's own entry for that input taken away); Actions and Gags switch a labelled one on or off. Under the Bindings
 table, `KeysFoot` explains how to change the defaults. Settings also offers reset and reload.
 With the developer options off no file name, id or internal word shows in the room details, cards, link status ("Connected",
-"Watching") or Graphics notes (FIX.454); the Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay.
+"Watching") or Graphics notes (FIX.454); the room card's Drawn/Missing lines stay. The Log leaves the "(auto: ...)" lines out unless asked;
+the Transcript carries them (ADR 0565).
 
 ### Key hints
 
@@ -640,6 +644,10 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   Verbs from MUME's help only (docs/references/mume-object-commands-audit.md): what changes the world for good
   (Drag and Bury a corpse, Empty a movable container) is marked `late`, last and on a row of its own; the room menu lists
   at most `SubjectVerbs.MENU_GETS` Gets of a looked-into container.
+  A figure offers Nod; a creature that is neither the player's follower nor mount offers Follow (Stop following for the
+  one followed) by its target word. A friend or one not to be angered is said in words on its card, with what that does.
+  When someone beckons the player (`MMapper.Room.Social`), the quick actions offer "Follow <name>" while they are in the
+  room and not followed (row `calm.beckon` of `data/ui/smart_panel.json`); the beckon is over once followed or once they leave.
 - **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew
   a prop (its evidence names the line, whole or quoted) is that prop: ringed, a left click opens its card, the room menu has its verbs.
 - **Details dialog** (`ExaminePopup`): a right click on a figure sends `examine` and opens it beside the room card:
@@ -755,7 +763,7 @@ names the user file or writes it (`tests/test_settings_store.py`). The command h
 6. Escape closes only the top-most dialog (`DialogStack`); Ctrl+Shift+Esc can be rebound (`KeysDialog`).
 7. A pass phrase never reaches the transcript, history or capture (`LoginDialog`, `SessionController.send_login()`).
 8. A button and its key share one implementation: the key runs a command, and the command calls the control's own
-   function (`#slot N` presses the cell, `#assist` the Assist button).
+   function (`#slot N` presses the cell, `#assist` the fight bar's `press_assist`).
 11. Every input is a binding to a command; no key table, `#do` or `add_action` (`tests/test_no_key_table.py`, ratchet 0).
 9. Discovery mode hides every trace of an unentered room (`DiscoveryPolicy`); a door's word in a command follows the
    Discovery setting through `MapDoorWord` alone (`tests/map_doors_smoke.gd`).

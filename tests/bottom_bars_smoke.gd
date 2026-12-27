@@ -442,6 +442,27 @@ func run() -> void:
 	await settle(2)
 	check(hud.messages.lines().is_empty(), "and goes")
 
+	var prompt: PromptField = app.commands.prompt
+	for window: Vector2i in [Vector2i(1920, 1163), Vector2i(1280, 720)]:
+		root.size = window
+		await settle(4)
+		for index: int in FloatingMessages.MAX_LINES:
+			hud.messages.add("Gandalf tells you 'Fly %d!'" % index)
+		prompt.ask("say:", "say %s")
+		await settle(3)
+		var lifted: float = hud.bars.position.y - Hud.STRIP_GAP - QuickStrip.HEIGHT - Hud.MARGIN - hud.screen.y * 0.075
+		var lowest: Rect2 = (hud.messages.get_child(FloatingMessages.MAX_LINES - 1) as Control).get_global_rect()
+		var highest: Rect2 = (hud.messages.get_child(0) as Control).get_global_rect()
+		check(absf(lowest.end.y - lifted) < 1.0,
+			"%s: the lowest floating line ends 7.5%% of the height above the strip's margin: %.1f for %.1f" % [window, lowest.end.y, lifted])
+		check(prompt.visible and highest.position.y >= prompt.get_global_rect().end.y,
+			"%s: five one-line messages stay clear of the prompt field: %s under %s" % [window, highest, prompt.get_global_rect()])
+		prompt.cancel()
+		hud.messages.clear()
+		await settle(2)
+	root.size = Vector2i(2200, 800)
+	await settle(4)
+
 	var calls: GroupCalls = hud.group_calls()
 	var long_call := "Gandalf: DISENGAGE west now — trolls and wargs incoming from the bridge, fall back to the crossroads and hold"
 	for window: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 900)]:

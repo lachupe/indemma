@@ -121,7 +121,6 @@ func _ready() -> void:
 	var monospace: Font = HudStyle.monospace()
 	ground_style()
 
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 3)
@@ -274,6 +273,7 @@ func _ready() -> void:
 	column.add_child(tabs)
 
 func ground_style() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP if expanded else Control.MOUSE_FILTER_IGNORE
 	if expanded:
 		add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, false, reader_alpha))
 	else:
@@ -671,13 +671,23 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 	else:
 		write_highlighted(tab, text, style)
 
+func write_auto(text: String, color: String, entry: Dictionary) -> void:
+	_ended_at_ga = false
+	if not _pending.is_empty():
+		commit_line()
+	_main.add("[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)], now(), "auto")
+	_main.trim(scrollback_lines)
+	if channel == "main":
+		queue_render()
+	write_log_note(text, color, entry)
+
 func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bold: bool = false) -> void:
 	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), bold), entry)
 
 
 signal auto_filter_changed
 var _log_all: Array[Dictionary] = []
-var auto_hidden: bool = false
+var auto_hidden: bool = true
 var auto_hidden_sources: Dictionary[String, bool] = {}
 var _last_log_plain: String = ""
 var _last_log_base: String = ""
@@ -715,11 +725,11 @@ func auto_filter_settings() -> Dictionary:
 	for source: String in auto_hidden_sources:
 		hidden.append(source)
 	hidden.sort()
-	return {"all": not auto_hidden, "hidden": hidden}
+	return {"in_log": not auto_hidden, "hidden": hidden}
 
 func restore_auto_filter(settings: Variant) -> void:
 	var kept: Dictionary = settings if settings is Dictionary else {}
-	auto_hidden = not bool(kept.get("all", true))
+	auto_hidden = not bool(kept.get("in_log", false))
 	auto_hidden_sources.clear()
 	var hidden: Variant = kept.get("hidden", [])
 	if hidden is Array:
@@ -1008,8 +1018,28 @@ func append_to(tab: String, line: String, time: float = -1.0, kind: String = "mu
 	else:
 		mark_unread(tab, true)
 
+func echo_answered(reply: String) -> int:
+	var number: int = _main.dropped + _main.size() - 1
+	var found: int = -1
+	while number >= _main.dropped and _main.kind_at(number - _main.dropped) == "echo":
+		if TellEcho.answers(strip_bbcode(_main.line_at(number - _main.dropped)), reply):
+			found = number
+		number -= 1
+	return found
+
 func commit_line() -> void:
-	_main.add(linkify_bbcode(_pending), _pending_time if _pending_time > 0.0 else now(), "mud")
+	var linked: String = linkify_bbcode(_pending)
+	var time: float = _pending_time if _pending_time > 0.0 else now()
+	var echoed: int = echo_answered(strip_bbcode(_pending))
+	if echoed >= 0:
+		_main.set_at(echoed, linked, time, "mud")
+		var view: TabView = _views["main"]
+		if echoed == _main.dropped + _main.size() - 1:
+			view.last_replaced = true
+		else:
+			view.written = false
+	else:
+		_main.add(linked, time, "mud")
 	_pending = ""
 	_pending_time = 0.0
 
@@ -1293,7 +1323,7 @@ func wheel(press: InputEventMouseButton) -> void:
 	if lines == null or not lines.get_global_rect().has_point(point):
 		return
 	var over: Control = get_viewport().gui_get_hovered_control()
-	if over != null and not is_ancestor_of(over):
+	if over != null and over != self and not is_ancestor_of(over):
 		return
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
 	if bar.max_value - bar.min_value <= bar.page + 0.5 and not split:

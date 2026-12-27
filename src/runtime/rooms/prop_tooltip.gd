@@ -51,10 +51,7 @@ func _input(event: InputEvent) -> void:
 		pointer_moved = true
 
 func pointer_on_world(viewport: Viewport) -> bool:
-	if not pointer_moved:
-		return false
-	var hovered: Control = viewport.gui_get_hovered_control()
-	return hovered == null or hovered == panel or hovered == label
+	return pointer_moved and not WorldPointer.covered(viewport)
 
 func update(camera: Camera3D, views: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay,
 		extras: Array[Node3D] = []) -> void:

@@ -31,6 +31,79 @@ func worded_dying_check() -> void:
 	frame.free()
 	said.free()
 
+func old_count_check() -> void:
+	var own := CharVitals.new()
+	var frame := UnitFrame.new()
+	own.receive("Room.Info", {"id": 1.0})
+	own.receive("Char.Vitals", {"mp": 128.0, "maxmp": 129.0, "mp-string": "steadfast"})
+	own.receive("Room.Info", {"id": 1.0})
+	frame.show_vitals(own)
+	check(frame.moves.figures == "128/129" and not frame.moves.estimated, "a look leaves the count: %s" % frame.moves.figures)
+	own.receive("Room.Info", {"id": 2.0})
+	frame.show_vitals(own)
+	check(frame.moves.figures.is_empty() and frame.moves.estimated and frame.moves.word == "Steadfast"
+		and RegEx.create_from_string("128 / 129 at the last count \\(\\d\\d:\\d\\d\\)").search(own.describe("mp")) != null, "after a walk the old count is not shown as current: %s %s" % [frame.moves.figures, own.describe("mp")])
+	own.receive("MMapper.Char.Score", {"mp": 101.0, "maxmp": 129.0})
+	frame.show_vitals(own)
+	check(frame.moves.figures == "101/129" and not frame.moves.estimated, "the score reply counts again: %s" % frame.moves.figures)
+	own.receive("Room.Info", {"id": 3.0})
+	own.receive("Char.Vitals", {"mp": 129.0, "mp-string": "unwearied"})
+	own.receive("Room.Info", {"id": 4.0})
+	frame.show_vitals(own)
+	check(frame.moves.figures == "129/129", "unwearied is full, so a walk that says nothing leaves it: %s" % frame.moves.figures)
+	var time: Array[float] = [1000.0]
+	own.clock = func() -> float: return time[0]
+	own.receive("Char.Vitals", {"mp": 101.0, "mp-string": "tired"})
+	time[0] += CharVitals.MOVES_KEEP_SECONDS - 1.0
+	own.expire_stale_moves()
+	frame.show_vitals(own)
+	check(frame.moves.figures == "101/129", "a count just heard stands where the player stands: %s" % frame.moves.figures)
+	var heard: Array = []
+	own.vitals_changed.connect(func() -> void: heard.append(true))
+	time[0] += 1.0
+	own.expire_stale_moves()
+	own.expire_stale_moves()
+	frame.show_vitals(own)
+	check(heard.size() == 1 and frame.moves.figures.is_empty() and frame.moves.estimated and frame.moves.word == "Tired",
+		"with no news it is old without a step, and said once: %s %d" % [frame.moves.figures, heard.size()])
+	own.receive("MMapper.Char.Score", {"mp": 129.0, "maxmp": 129.0})
+	time[0] += CharVitals.MOVES_KEEP_SECONDS * 10.0
+	own.expire_stale_moves()
+	frame.show_vitals(own)
+	check(frame.moves.figures == "129/129", "a full count does not age: %s" % frame.moves.figures)
+	frame.free()
+	own.free()
+	var group := GroupState.new()
+	group.following.clock = func() -> float: return time[0]
+	var bars: Array = [VitalBar.new(), VitalBar.new(), VitalBar.new()]
+	var bar: VitalBar = bars[2]
+	group.receive("Group.Add", {"id": 2.0, "name": "Sam", "mapid": 1.0, "mp": 133.0, "maxmp": 134.0, "mp-string": "steadfast"})
+	group.receive("Group.Update", {"id": 2.0, "mapid": 2.0})
+	GroupFrames.show_pools(bars, group.members[2], false)
+	check(bar.figures.is_empty() and bar.estimated and bar.word == "Steadfast", "a member who walked: the word, not the old count: %s" % bar.figures)
+	var told: Array = []
+	group.member_updated.connect(func(_id: int, _member: Dictionary, changed: PackedStringArray) -> void: told.append(changed))
+	group.receive("Group.Update", {"id": 2.0, "mp": 133.0})
+	GroupFrames.show_pools(bars, group.members[2], false)
+	check(told.size() == 1 and bar.figures == "133/134" and not bar.estimated, "the same count sent again is current and the card hears it: %s %s" % [told, bar.figures])
+	group.receive("Group.Update", {"id": 2.0, "mapid": 3.0, "mp": 132.0})
+	GroupFrames.show_pools(bars, group.members[2], false)
+	check(bar.figures == "132/134", "moves sent with the new room are shown: %s" % bar.figures)
+	told.clear()
+	time[0] += CharVitals.MOVES_KEEP_SECONDS
+	group.expire_stale_moves()
+	group.expire_stale_moves()
+	GroupFrames.show_pools(bars, group.members[2], false)
+	check(told.size() == 1 and bar.figures.is_empty() and bar.estimated, "a member's count with no news is old too, and the card hears it once: %s %s" % [told, bar.figures])
+	group.receive("Group.Set", [{"id": 2.0, "name": "Sam", "mp": 134.0, "maxmp": 134.0, "mp-string": "unwearied"}])
+	time[0] += CharVitals.MOVES_KEEP_SECONDS
+	group.expire_stale_moves()
+	GroupFrames.show_pools(bars, group.members[2], false)
+	check(bar.figures == "134/134", "a member's full count does not age: %s" % bar.figures)
+	for each: VitalBar in bars:
+		each.free()
+	group.free()
+
 static func lab_of(colour: Color) -> Vector3:
 	var linear: Array[float] = []
 	for channel: float in [colour.r, colour.g, colour.b]:
@@ -174,6 +247,7 @@ func run() -> void:
 	check(not frame.hp.dying and frame.hp.danger and frame.hp.fill_colour() != VitalBar.DYING_FILL,
 		"reborn in Mandos at awful: back to red")
 	worded_dying_check()
+	old_count_check()
 	health_scale_check()
 	vitals.receive("Char.Vitals", {"hp": 5, "hp-string": "bad"})
 	frame.show_vitals(vitals)
