@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "21229, 5862, 98802 looking north: whole trees, no smooth green shape"}
 topic_plan: "self"
 fast_check: "tests/far_levels_smoke.gd"
 deep_check: "tests/far_levels_smoke.gd"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2016-green-blobs-1227"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2016-green-blobs-1227", "started": "2026-12-27T06:51:46Z"}
 ---
 
 # FIX.2016 — Smooth green blobs float among the trees where a tree's model should be (21229, 5862, 98802)
