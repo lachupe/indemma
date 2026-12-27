@@ -44,6 +44,8 @@ func run() -> void:
 	catalogue.index_room(room("30", "FIELD", [-119, 0, 0], {"west": "28"}))
 	catalogue.index_room(room("31", "CAVERN", [-130, 0, 0], {"east": "32"}))
 	catalogue.index_room(room("32", "FIELD", [-129, 0, 0], {"west": "31"}))
+	catalogue.index_room(room("33", "TUNNEL", [-140, 0, 0], {"east": "34"}))
+	catalogue.index_room(room("34", "FIELD", [-139, 0, 0], {"west": "33"}))
 	catalogue.index_room(room("19", "TUNNEL", [-90, 0, 0], {}))
 	catalogue.index_room(room("20", "FIELD", [-89, 0, 0], {}))
 	catalogue.room_table.set_exit("19", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["20"]})
@@ -56,6 +58,7 @@ func run() -> void:
 		spaces["space:%s" % at[0]] = {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"}
 	spaces["space:2"] = {"rooms": ["2", "27"], "front": "1 west", "origin": "hand", "display": "instance"}
 	spaces["space:28"] = {"rooms": ["28", "29"], "front": "30 west", "origin": "hand", "display": "instance"}
+	spaces["space:33"] = {"rooms": ["33"], "front": "34 west", "origin": "hand", "display": "instance", "below": "shown"}
 	LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
 		"room 2 stands in a space of its own, room 11 beside its field")
@@ -97,6 +100,9 @@ func run() -> void:
 	lighting.enter(catalogue, overlay, "28", true)
 	check(catalogue.layout.frame_of("28") == catalogue.layout.frame_of("29") and not lighting.way_out,
 		"a way to a room drawn apart in the same space keeps the room's own sky")
+
+	lighting.enter(catalogue, overlay, "33", true)
+	check(lighting.over_void and not lighting.way_out, "over a drop the view shows, the room keeps its own sky")
 
 	var doors: Dictionary[String, bool] = {"open": false}
 	lighting.door_open = func(_id: String, _direction: String) -> bool: return doors["open"]

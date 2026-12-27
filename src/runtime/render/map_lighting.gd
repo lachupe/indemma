@@ -396,8 +396,11 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
 	room = id
+	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
+		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
+	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
 	_ways_out.clear()
-	if wanted == BakedRooms.UNDERGROUND:
+	if wanted == BakedRooms.UNDERGROUND and not over_void:
 		_ways_out.append_array(ways_outdoors(catalogue, id))
 	covered.clear()
 	if not _ways_out.is_empty():
@@ -406,9 +409,6 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 	level_out = not open_sides_of(_ways_out).is_empty()
 	_outside_seen_shut = sees_outside(wanted, mouth, looking_out, catalogue, id)
 	outside_seen = level_out or _outside_seen_shut
-	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
-		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
-	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
 	gloom = gloom_of(catalogue, overlay, id) if wanted == BakedRooms.OPEN else 0.0
 	outside_gloom = gloom if wanted == BakedRooms.OPEN else gloom_beyond(wanted, catalogue, overlay, id)
 	if jump:
