@@ -10,12 +10,13 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2030-shared-openings-1227"
-worktree: "mume3d-bf-1770"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2030-shared-openings-1227", "started": "2026-12-27T08:13:29Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "7efbc6354002", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "after the bake: under_ways in the header equals the 6 sides of 2030-findings.md, no foot course in those mouths, pictures of 101438 and 37854 n", "source": "storage/topics/bugfixing-1224b/review-independent-76.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227t@d3a20c8119f7b32872cba3b12459c69e08993a10"
+worktree: "mume3d-bf-1770"
+stage_note: "Reviewed (76, LAND), in the third batch; needs its bake."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-joint-1227t@d3a20c8119f7b32872cba3b12459c69e08993a10", "started": "2026-12-27T13:22:52Z"}
 ---
 
 # FIX.2030 — Two rooms draw their shared wall with different openings, the upper one more open (37854/37852, 117675/119463, 117712/119366, 117713/119462)
