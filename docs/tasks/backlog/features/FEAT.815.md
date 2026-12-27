@@ -13,38 +13,30 @@ deep_check: "Replay consecutive moves with a split, failed follower, duplicate n
 ---
 
 # FEAT.815 — Keep travelling group members together across staggered room arrivals
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-27, WebCockpit comparison
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Do 2 and for groupmembers 5. members arrive with you. You can see it in "follows your" or so as well.
+
+Show companions arriving with the player on consecutive steps. Preserve relative places across delayed packets.
+
+Existing owners — GroupState.figures, RoomChars, RoomOccupants.party_places, FollowersState and shared C++ movement readers.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Correlate the previous party and each step with Group mapid, Room.Chars and move_in in either order. Preserve a place during short skew. No invented occupant, target or duplicate.
+- Verify exact follow wording against recorded movement. Use confirmed accompanying evidence. Distinguish starting to follow, failure, split, teleport, late arrival, repeated names and a second move before the first settles. Preserve selection and combat placement.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Extend group_figures_smoke, group_sync_smoke. Run the scenario and deeper check above before closure.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+CharFollowers.cpp distinguishes “now follows you” from “has arrived from the north” and “didn’t follow you”. A relationship alone cannot confirm each step. No player route prediction. [Comparison source](https://github.com/Khazdul/webcockpit/blob/4032ca4e1eb74214618bce5b43ce81633968a09a/native/core/map3d/crowd.ts).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Open for implementation. Source review only.

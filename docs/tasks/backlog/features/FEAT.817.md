@@ -13,38 +13,31 @@ deep_check: "Replay idle, gift, theft, drag burst, busy gate, late reply, trade 
 ---
 
 # FEAT.817 — Coordinate inventory and related dialog reads across idle periods and competing requests
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-27, WebCockpit comparison
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Analyse how exactly they update info with hidden info. 
+> Compare to ours, esp. in inventory and similar dialogs.
+
+Reduce unnecessary automatic reads without losing silent gifts, theft, container changes or recovery. Measure existing writes before changing cadence.
+
+Existing owners — CharItems.ask_carried, inventory.gd, QuietRead and SessionGate. Preserve FIX.714 and explicit player commands..
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Trace actual commands across ground, inventory, equipment, container, examine and purse reads. Reuse fresh answers, coalesce overlapping needs and suspend nonessential repeats during inactivity. Resume with needed reads when active.
+- No automatic traffic in combat or unsafe input states. Preserve explicit looting, confirmed operations and recovery after close. Reject outdated lists after changes and preserve player text during interrupted answers. Bound repeated failures.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Extend inventory_smoke, inventory_operations_smoke, quiet_read_smoke, test_auto_gate_contract.py. Run the scenario and deeper check above before closure.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Our ground and carried checks have separate 5 and 10 second thresholds. WebCockpit polls character totals, not item lists. Do not infer individual items from burden. [Comparison source](https://github.com/Khazdul/webcockpit/blob/4032ca4e1eb74214618bce5b43ce81633968a09a/src/gmcp/info-filter.ts).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Open for implementation. Source review only.

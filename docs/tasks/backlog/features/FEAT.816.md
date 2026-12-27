@@ -13,38 +13,31 @@ deep_check: "Replay combat, paging, reconnect and shared inventory and trade tra
 ---
 
 # FEAT.816 — Refresh stale character figures after changes without repeating fresh reads
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-27, WebCockpit comparison
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Analyse how exactly they update info with hidden info. 
+> Compare to ours, esp. in inventory and similar dialogs.
+
+Reuse recent manual and automatic reads. Request missing or invalidated visible character data together.
+
+Existing owners — CharSheet field times, character_sheet.gd, SessionGate and QuietRead. Shared C++ owns reply parsing..
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Fresh reopen sends nothing. Gear, mood, position and affect changes coalesce. A newer manual answer cancels covered needs only. Closing cancels unneeded automatic work. Explicit refresh stays available.
+- Compare plain info with a bounded formatted read for missing values including %c, %K and %P. Verify semantics, wrapping, missing fields, interrupted replies and newer GMCP before adopting fields. Preserve MMXP, MMAB, transcript and replay. No fight polling, width changes or unconditional periodic commands.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Extend character_sheet_smoke, char_sheet_info_smoke, quiet_read_smoke, test_auto_gate_contract.py. Run the scenario and deeper check above before closure.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The one-second redraw only ages the dots. WebCockpit uses a tagged formatted info and accepts manual results. Its combat policy conflicts with FIX.714. [Comparison source](https://github.com/Khazdul/webcockpit/blob/4032ca4e1eb74214618bce5b43ce81633968a09a/src/gmcp/info-poll.ts).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Open for implementation. Source review only.
