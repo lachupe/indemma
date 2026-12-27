@@ -132,6 +132,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 		if not wall.is_empty() and is_nan(floor):
 			floor = SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
 		found.append({"drawn": drawn_by_bake(id, side), "walled": not wall.is_empty(),
+			"heights": pieces.wall_heights(wall, floor) if pieces != null else [] as Array[Vector2],
 			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0,
 			"own_top": pieces.own_wall_top(id, key, floor) if pieces != null and not wall.is_empty() else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
 			"stretches": pieces.room_spans(layout, key, id, side, pieces.wall_spans(wall)) if not wall.is_empty() else [],

@@ -146,6 +146,7 @@
   "7": {
    "name": "Troll_Cauldron_Goo",
    "piece": "troll_cauldron_goo",
+   "painted_light": false,
    "target": [
     {
      "hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Troll Warrens (and the other troll places)",

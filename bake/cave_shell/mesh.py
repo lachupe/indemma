@@ -33,6 +33,7 @@ MOUND_IN = 2.0         # units past a room's side over which the heaps rise
 CELL_CLEAR = 8.0       # units a vast place's heart keeps off its rooms
 HEART_UP = 3.5
 BED_UNDER, BED_INTO = 0.06, 2.5   # the bed of the solid rock: how far under the floor, how far it runs in under the hollow
+BED_PAST = 0.25
 FIELD_PAST = 2.0        # units a room's field runs past its sides
 DOOR_SCAN, DOOR_TOP, DOOR_DEPTH = 10.0, 7.0, 1.1   # a rock door: how far its opening is looked for, its highest top, half its depth
 SEED = 7.0              # the shell's noise: the floor and what stands on it read the same one
@@ -1333,6 +1334,68 @@ def open_voids(parts, rects):
     return out
 
 
+def drawn_back(px, py, tri, go, qx, qy, rx, ry):
+    """Which of the corners `go` of the plan triangles `tri` may move to (`qx`, `qy`) without baring a point (`rx`, `ry`) they covered."""
+    order = np.argsort(rx)
+    ordered = rx[order]
+
+    def within(x, y, t):
+        i = order[np.searchsorted(ordered, x[t].min()):np.searchsorted(ordered, x[t].max(), side="right")]
+        side = np.array([(x[b] - x[a]) * (ry[i] - y[a]) - (y[b] - y[a]) * (rx[i] - x[a]) for a, b in zip(t, np.roll(t, -1))])
+        return i[(side >= -1e-6).all(0) | (side <= 1e-6).all(0)]
+
+    before = [within(px, py, t) for t in tri]
+    while True:
+        x, y = np.where(go, qx, px), np.where(go, qy, py)
+        seen = np.zeros(len(rx), bool)
+        for t in tri:
+            seen[within(x, y, t)] = True
+        stay = np.zeros(len(px), bool)
+        for t, held in zip(tri, before):
+            stay[t] |= not seen[held].all()
+        if not (go & stay).any():
+            return go
+        go = go & ~stay
+
+
+def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
+    """(points, triangles) of the bed under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat
+    and dark, under `floor` (under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow) and under
+    the rock's top `top` wherever that rolls down. It lies under the massif (`M` under -GRID) as far as BED_INTO into the hollow, and under every
+    coarse cell with any point of rock out to where the cap ends (`M` under EDGE_OUT) or of the rim `rim` (points, triangles; FIX.1932: without
+    these it stopped short of them, and a cut there looked into nothing). The rim leans out over the hollow past the floor's edge. A coarse
+    corner more than BED_PAST past the cap's end is drawn back to there (onto_line()), as the cap's are: kept where the grid has it, the bed
+    stood out in steps over the void. It stays where drawing it back would bare the rim (drawn_back())."""
+    jx, ix = (np.unique(np.append(np.arange(0, n, 2), n - 1)) for n in CF.shape)
+    at = np.ix_(jx, ix)
+    rock = (CF > 0.0) & (M < EDGE_OUT)
+    rock = rock[:-1, :-1] | rock[1:, :-1] | rock[:-1, 1:] | rock[1:, 1:]
+    under = ((CF > -BED_INTO) & (M < -GRID))[at]
+    need = np.logical_or.reduceat(np.logical_or.reduceat(rock, jx[:-1], axis=0), ix[:-1], axis=1)
+    need |= under[:-1, :-1] & under[1:, :-1] & under[:-1, 1:] & under[1:, 1:]
+    k = 4
+    weights = np.array([(i / k, j / k, 1.0 - (i + j) / k) for i in range(k + 1) for j in range(k + 1 - i)])
+    over = np.einsum("sc,tcd->tsd", weights, rim[0][rim[1]]).reshape(-1, 3)
+    col = np.clip(np.searchsorted(CX[0, ix], over[:, 0], side="right") - 1, 0, len(ix) - 2)
+    row = np.clip(np.searchsorted(CY[jx, 0], -over[:, 2], side="right") - 1, 0, len(jx) - 2)
+    need[row, col] = True
+    low = np.minimum(floor, top)
+    for _ in range(2):
+        p = np.pad(low, 1, mode="edge")
+        low = np.minimum.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
+    v, tri = grid_mesh(CX[at], CY[at], low[at] - BED_UNDER, ~built[at], True, need)
+    px, py = v[:, 0].copy(), -v[:, 2]
+    end = EDGE_OUT + BED_PAST
+    past = rock_edge(f, px, py) > end
+    if past.any():
+        qx, qy = px.copy(), py.copy()
+        qx[past], qy[past] = onto_line(lambda x, y: rock_edge(f, x, y), end, px[past], py[past], True)
+        past &= rock_edge(f, qx, qy) <= end + BED_PAST
+        go = drawn_back(px, py, tri, past, qx, qy, over[:, 0], -over[:, 2])
+        v[go, 0], v[go, 2] = qx[go], -qy[go]
+    return v, tri
+
+
 def build(f, seed=SEED):
     """{part: (points, normals, triangles)} of a storey. From above: floor, walls, rim, cap. From inside also: walls_high, ceiling, dark. Under the rock: bed.
     The hollow (floor, walls, walls_high, ceiling, dark) is closed (FIX.796 step 3, loose_edges()): the walls stand on the zero line of the
@@ -1368,10 +1431,7 @@ def build(f, seed=SEED):
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)
     cap = cap_mesh(f, CX, CY, CF, seed, top, M)
-    # Under the solid rock: what shows where the rock's top is cut away to keep the figure in sight. Coarse, flat and dark.
-    # Under a room of water's bank it lies under the water's bed (water_bed()), not over it inside the hollow.
-    bed = grid_mesh(CX[::2, ::2], CY[::2, ::2], water_bed(f, CX, CY, floor)[::2, ::2] - BED_UNDER,
-                    ((CF > -BED_INTO) & (M < -GRID) & ~built)[::2, ::2], True)
+    bed = bed_mesh(f, CX, CY, CF, M, top, water_bed(f, CX, CY, floor), built, rim)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
     return shaded(parts)

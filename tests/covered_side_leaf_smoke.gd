@@ -86,7 +86,7 @@ func hang(row: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 		holder = Node3D.new()
 		holder.name = WayObject.HOLDER
 		view.add_child(holder)
-	var way: WayObject = WayObject.make(row, f, tall)
+	var way: WayObject = WayObject.make(row, f, Basis.from_scale(Vector3(1.0, tall, 1.0)))
 	holder.add_child(way)
 	way.follow(map, doors, policy)
 	return way

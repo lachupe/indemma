@@ -161,7 +161,7 @@ static func on_model(row_in: Dictionary, f: String) -> bool:
 			return true
 	return false
 
-static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
+static func make(row_in: Dictionary, f: String, back: Basis = Basis.IDENTITY) -> WayObject:
 	if not draws_face(row_in, f):
 		return null
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
@@ -175,7 +175,9 @@ static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	way.row = city_gate(row_in, stood) if not stood.is_empty() else portal_gate(row_in, f)
 	way.face = f
 	way.name = "Way_%s_%s" % [str((faces[f] as Dictionary).get("room", "")), str((faces[f] as Dictionary).get("dir", ""))]
-	way.transform = window_transform(faces[f], tall) * placed_in_city(stood, f)
+	var seat := window_transform(faces[f])
+	seat.basis = back * seat.basis
+	way.transform = seat * placed_in_city(stood, f)
 	return way
 
 static func city_gate(source: Dictionary, stood: Dictionary) -> Dictionary:
@@ -228,7 +230,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 	var holder: Node3D = null
 	var walls: Dictionary = over_walls(catalogue, overlay)
 	for pair: Array in WayRecords.sides_of(catalogue, room_id):
-		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]), MapLayout.room_scale(catalogue.layout, room_id) if catalogue.layout != null else 1.0)
+		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]), back_in(catalogue, room_id))
 		if way == null:
 			continue
 		way.over_wall = str(walls.get(str(pair[0]), ""))
@@ -252,13 +254,16 @@ static func hang_listed(view: MapRoomView, room_id: String, catalogue: MapCatalo
 	holder.name = HOLDER
 	view.add_child(holder)
 	for listed: String in ways:
-		var way := make(TypedRead.dict(WayRecords.sides(catalogue), listed.get_slice(" ", 0)), listed.get_slice(" ", 1), MapLayout.room_scale(catalogue.layout, room_id))
+		var way := make(TypedRead.dict(WayRecords.sides(catalogue), listed.get_slice(" ", 0)), listed.get_slice(" ", 1), back_in(catalogue, room_id))
 		if way == null:
 			continue
 		holder.add_child(way)
 		way.stand_on(Placement.view_ground(view))
 		way.frame_node(Placement.view_ground(view))
 		way.follow(catalogue, doors_in(way.get_tree()) if way.is_inside_tree() else null, DiscoveryPolicy.of(catalogue))
+
+static func back_in(catalogue: MapCatalogue, room_id: String) -> Basis:
+	return RectIndex.shape_back_of(catalogue.layout, room_id) if catalogue.layout != null and catalogue.room_table.has(room_id) else Basis.IDENTITY
 
 static func over_walls(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	if overlay == null:
@@ -292,13 +297,13 @@ static func of_view(view: Node3D) -> Array[WayObject]:
 				out.append(way as WayObject)
 	return out
 
-static func window_transform(face_row: Dictionary, tall: float = 1.0) -> Transform3D:
+static func window_transform(face_row: Dictionary) -> Transform3D:
 	var window: Dictionary = face_row.get("window", {})
 	var at: Array = window.get("at", [0.0, 0.0])
 	var side: int = Grid.SIDES.find(str(face_row.get("dir", "")))
 	var out: Vector3 = RectIndex.side_normal(side) if side >= 0 else Vector3.BACK
 	var across: Vector3 = Vector3.UP.cross(out)
-	return Transform3D(Basis(across, Vector3.UP * tall, out), Vector3(float(at[0]), 0.0, -float(at[1])))
+	return Transform3D(Basis(across, Vector3.UP, out), Vector3(float(at[0]), 0.0, -float(at[1])))
 
 func stand_on(ground: Callable) -> void:
 	var height: float = float(ground.call(position)) if ground.is_valid() else NAN
@@ -397,6 +402,18 @@ static func covered(row_in: Dictionary, f: String) -> bool:
 	return face_row.get("cover") is Dictionary and (DiscoveryPolicy.face_conceals(face_row) \
 			or (not ring_cover_of(row_in, f).is_empty() and DiscoveryPolicy.row_conceals(row_in)))
 
+static func reads_as_wall(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	var row_in := WayRecords.side_row(catalogue, id, direction)
+	if row_in.is_empty():
+		return catalogue.known_targets(id, direction).is_empty()
+	if HouseDoor.walled_up(catalogue, row_in, id):
+		return true
+	var shown_here: bool = DiscoveryPolicy.of(catalogue).row_shown(row_in, func() -> bool: return HouseDoor.in_whole_wall(catalogue, row_in, id))
+	var faces := TypedRead.dict(row_in, "faces")
+	return not shown_here and faces.keys().any(func(f: String) -> bool:
+		var face_row := TypedRead.dict(faces, f)
+		return TypedRead.text(face_row, "room") == id and TypedRead.text(face_row, "dir") == direction and covered(row_in, f))
+
 static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	return not str(leaf.get("kind", "none")) in ["none", ""] and WayRecords.shuts(row_in) and seats(row_in).has(f)
@@ -461,6 +478,8 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
 func draw_state(open: bool, found: bool) -> void:
+	var unseen := HouseDoor.unseen_from(_catalogue, row)
+	InsideOnly.blind(self, HouseDoor.walled_for(_catalogue, row) if own_room() in unseen else unseen, false)
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
 	support_kept = keeps_to_own_room(row, face, open, found)
 	show_support(now)

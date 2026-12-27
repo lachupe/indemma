@@ -438,6 +438,61 @@ class Terraces(Rules, unittest.TestCase):
         self.assertTrue((self.land.storey == high).any(), "the top storey's room holds land of its own")
 
 
+class BetweenRooms(Rules, unittest.TestCase):
+    GRADE = fl.LEVEL_HEIGHT / fl.TERRACE
+
+    def land(self, high):
+        rows = {"low": row(0, 0, 0, sky="roofed"), "high": high}
+        land = fl.make(rows)
+        self.assert_footing(land, rows)
+        self.assert_nothing_covered(land, rows)
+        self.assert_faces(land)
+        px, py = game_axes(land)
+        between = np.ix_((py > -0.5) & (py < 0.5), (px > 0.25) & (px < high[0] + 0.25))
+        height, open_ = land.height[between], land.kind[between] == fl.OPEN
+        for axis in (0, 1):
+            step = np.abs(np.diff(height, axis=axis))
+            both = open_[1:, :] & open_[:-1, :] if axis == 0 else open_[:, 1:] & open_[:, :-1]
+            self.assertLessEqual(float(step[both].max()), self.GRADE + 0.02, "a step in the open land between the rooms")
+        return land
+
+    def strip(self, land, high):
+        px, py = game_axes(land)
+        cols = (px > 0.5) & (px < high[0])
+        return land.height[np.ix_((py > -0.25) & (py < 0.25), cols)]
+
+    def test_a_strip_wide_enough_eases_from_one_floor_to_the_other(self):
+        high = row(1.5, 0, 0, floor=2.3, sky="roofed")
+        profile = self.strip(self.land(high), high)[0]
+        self.assertAlmostEqual(float(profile[0]), -UNDER_ROOM, delta=0.02)
+        self.assertAlmostEqual(float(profile[-1]), 2.3 - UNDER_ROOM, delta=0.02)
+        self.assertTrue(np.all(np.diff(profile) >= -0.02))
+
+    def test_a_narrow_strip_keeps_the_step_at_the_higher_rooms_side(self):
+        high = row(1.25, 0, 1, sky="roofed")
+        profile = self.strip(self.land(high), high)[0]
+        self.assertAlmostEqual(float(profile[0]), -UNDER_ROOM + self.GRADE, delta=0.02)
+        self.assertLessEqual(float(profile.max()), len(profile) * self.GRADE, "a wedge against the higher room")
+
+    def test_a_wide_enough_gap_leaves_no_step_at_either_rooms_edge(self):
+        high = row(1.75, 0, 0, floor=6.9, sky="roofed")
+        land = self.land(high)
+        px, py = game_axes(land)
+        between = np.ix_((py > -0.5) & (py < 0.5), (px > 0.25) & (px < high[0] + 0.25))
+        height, kind = land.height[between], land.kind[between]
+        on = (kind == fl.OPEN) | (kind == fl.ROOM)
+        for axis in (0, 1):
+            step = np.abs(np.diff(height, axis=axis))
+            both = on[1:, :] & on[:-1, :] if axis == 0 else on[:, 1:] & on[:, :-1]
+            self.assertLessEqual(float(step[both].max()), self.GRADE + 0.03, "a step at a room's edge")
+
+    def test_the_land_past_an_eased_spread_starts_from_its_rim(self):
+        land = self.land(row(2, 0, 0, floor=6.9, sky="roofed"))
+        open_ = land.kind == fl.OPEN
+        step = np.abs(np.diff(land.height, axis=0))
+        self.assertLessEqual(float(step[open_[1:, :] & open_[:-1, :]].max()), self.GRADE + 0.02, "the land past the rim stands over it")
+
+
 class WallTops(Rules, unittest.TestCase):
     """A wall top (a rampart, a wall walk: bake/side_pieces/frame_land.py wall_top(), MAPEDIT.766) spreads no plateau past its sides: the open land
     next to it is a storey under it at the most, while any other raised room keeps its flat spread; a name beside or in the wall is no wall top."""
@@ -469,6 +524,40 @@ class WallTops(Rules, unittest.TestCase):
         north_of_terrace[np.ix_((py > terrace[1] + 1.2) & (py < terrace[1] + 2.0), (px > terrace[0]) & (px < terrace[0] + 1.0))] = True
         self.assertTrue(np.all(self.land.height[north_of_wall & open_] < top(wall) - 1.0), "a plateau at the wall top's height past it")
         self.assertTrue(np.all(self.land.height[north_of_terrace & open_] > top(terrace) - 0.1), "a raised terrace lost its flat spread")
+
+
+class OuterLand(unittest.TestCase):
+
+    def setUp(self):
+        self.rows = {"1": row(0, 0, 0, terrain="CITY"), "2": row(0, 2, 1, terrain="CITY"), "3": row(12, 0, -2)}
+        self.land = fl.make(self.rows)
+
+    def border(self, land):
+        h = land.height
+        return np.concatenate((h[0], h[-1], h[:, 0], h[:, -1]))
+
+    def test_a_dry_side_runs_on_at_its_rooms_level(self):
+        px, py = game_axes(self.land)
+        self.assertGreater(float(self.land.height[abs(py).argmin(), 0]), -0.5, "the land west of the street sinks to the low room's level")
+        self.assertGreater(float(self.land.height[0, abs(px).argmin()]), -0.5, "the land north of the street sinks to the low room's level")
+
+    def test_a_low_dry_room_keeps_its_ground(self):
+        py = game_axes(self.land)[1]
+        self.assertLess(float(self.land.height[abs(py).argmin(), -1]), top(self.rows["3"]) + 0.5)
+
+    def test_a_room_above_the_ground_lifts_nothing(self):
+        self.assertLessEqual(float(self.border(self.land).max()), 0.0)
+
+    def test_a_river_keeps_the_base_and_its_banks_land_stands_with_the_town(self):
+        rows, kinds = RiverBodies().river()
+        land = fl.make(rows, world_kinds=kinds)
+        px = game_axes(land)[0]
+        town = (px > 1.0) & (px < 5.0)
+        self.assertTrue(np.all(land.height[0, town] > -0.5) and np.all(land.height[-1, town] > -0.5), "the field past the town sinks to the river")
+        wet = land.water[:, -1] > 0
+        self.assertTrue(wet.any(), "the river does not reach the land's east edge")
+        self.assertLess(float(land.height[wet, -1].max()), top(rows["w0"]), "land over the river at the edge")
+        self.assertFalse(any(fl.water_faults(land, rows).values()))
 
 
 class Water(Rules, unittest.TestCase):
@@ -1036,16 +1125,13 @@ class DecksOverDikes(unittest.TestCase):
 
 
 class CourseGround(unittest.TestCase):
-    """The ground between the outermost rooms or homes and a stated ring course belongs to the town: level, open, dry, grass and
-    rubble (the user's plan, 23 Dec 2026); before, the land past the rooms' spread fell to the frame's base as a hole."""
-
     COURSE = {"parts": [{"kind": "stone", "points": [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]],  # noqa: RUF012
                          "reason": "quoted from the rooms"}]}
 
     def test_the_course_interior_is_level_open_grass_and_rubble_not_the_low_base(self):
         from bake.shared import cover_codecs as cc
         rows = {"a": row(0, 0, 0, sky="open", terrain="CITY", w=0.5, h=0.5),
-                "b": row(5, 5, -2, sky="roofed", terrain="CITY")}
+                "b": row(5, 0, -2, sky="roofed", terrain="CITY")}
         land = fl.make(rows, town_courses=[self.COURSE])
         self.assertLess(land.base, -5.0)
         px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
@@ -1066,7 +1152,7 @@ class CourseGround(unittest.TestCase):
     def test_the_wall_band_is_level_and_a_short_bank_falls_to_the_land_outside(self):
         course = {"parts": [{"kind": "stone", "points": [[-2.5, -2.5], [-2.5, 2.5], [2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]],
                              "reason": "quoted"}]}
-        rows = {"a": row(0, 0, 0, sky="open", terrain="CITY"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
+        rows = {"a": row(0, 0, 0, sky="open", terrain="CITY"), "low": row(-5, 0, -2, sky="roofed", terrain="CITY")}
         land = fl.make(rows, town_courses=[course])
         px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
 
@@ -1084,7 +1170,7 @@ class CourseGround(unittest.TestCase):
     def test_the_ground_under_a_palisade_is_level_on_both_its_sides_in_the_space_beyond(self):
         logs = {"kind": "palisade", "points": [[-2.5, -2.5], [-2.5, 2.5]], "assembly": "log-gate", "beyond": "space:ruins", "reason": "quoted"}
         course = {"parts": [{"kind": "stone", "points": [[-2.5, 2.5], [2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]], "reason": "quoted"}, logs]}
-        rows = {"road": row(-3, 0, 0, sky="open", terrain="ROAD"), "low": row(-9, 6, -2, sky="roofed", terrain="CITY")}
+        rows = {"road": row(-3, 0, 0, sky="open", terrain="ROAD"), "low": row(-2, -4, -2, sky="roofed", terrain="CITY")}
         rows["road"][:2] = [-3.5, -0.5]
         table = {"frames": {"space:ruins": {"rooms": rows}, "space:third": {"rooms": dict(rows)}}, "edges": []}
         laid = fl.make_all(table, {}, courses={"space:town": [course]}, ways={})
@@ -1100,7 +1186,7 @@ class CourseGround(unittest.TestCase):
         self.assertLess(at(laid["space:third"], -1.7, -1.9), -1.0, "a space the course does not name keeps its land")
 
     def test_an_open_course_levels_the_strip_under_its_wall_and_no_ground_of_the_town(self):
-        rows = {"a": row(0, 0, 0, sky="open", terrain="CITY"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
+        rows = {"a": row(0, 0, 0, sky="open", terrain="CITY"), "low": row(3, -4, -2, sky="roofed", terrain="CITY")}
         shut = {"parts": [{"kind": "stone", "points": [[-0.5, -4.5], [-0.5, 0.5], [5.5, 0.5], [5.5, -4.5], [-0.5, -4.5]], "reason": "quoted"}]}
         open_ = {"open": True, "parts": [{"kind": "stone", "points": shut["parts"][0]["points"][:3], "reason": "quoted"}]}
         bare, closed, opened = (fl.make(rows, town_courses=courses) for courses in ((), [shut], [open_]))
@@ -1136,10 +1222,10 @@ class CourseGround(unittest.TestCase):
 
     RISE = 40.0
 
-    def cliffed(self, shelled=None, more=None):
+    def cliffed(self, shelled=None, more=None, rise=RISE):
         course = {"parts": [
             {"kind": "stone", "points": [[-2.5, 2.5], [2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]], "reason": "quoted"},
-            {"kind": "open", "points": [[-2.5, -2.5], [-2.5, 2.5]], "reason": "quoted", "rise": self.RISE}]}
+            {"kind": "open", "points": [[-2.5, -2.5], [-2.5, 2.5]], "reason": "quoted", "rise": rise}]}
         rows = {"a": row(-1, 0, 0, sky="open", terrain="CITY"), "b": row(1, 1, 0, sky="open", terrain="CITY"),
                 "u": row(-2, 1, 1, floor=0.0, sky="underground", terrain="INDOORS"), "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
         rows.update(more or {})
@@ -1197,12 +1283,21 @@ class CourseGround(unittest.TestCase):
         town = np.ix_((py > -2.0) & (py < 6.0), (px > 0.0) & (px < 3.0))
         self.assertLessEqual(float(land.height[town].max()), 0.0, "the rock lies in the town")
 
+    def test_a_high_cliffs_end_falls_as_a_slope_and_at_most_one_face_never_a_flight_of_steps(self):
+        beyond = {"n": row(-3, 6, 0, sky="open", terrain="CITY")}
+        _rows, land, px, py = self.cliffed({"u"}, beyond, rise=91.0)
+        for x in (-3.0, -2.5):
+            line = land.height[:, int(np.argmin(abs(px - x)))]
+            for flank in (line[(py > 3.0) & (py < 6.0)], line[py < -2.0]):
+                steps = int(np.count_nonzero(np.abs(np.diff(flank)) > fl.grid.UNIT))
+                self.assertLessEqual(steps, 1, "a flight of %d steps at the cliff's end" % steps)
+
     def test_rock_and_shell_cells_inside_the_course_stay_and_an_open_side_keeps_its_cliff(self):
         stone = {"parts": [
             {"kind": "stone", "points": [[-2.5, 2.5], [2.5, 2.5], [2.5, -2.5], [-2.5, -2.5]], "reason": "quoted"},
             {"kind": "open", "points": [[-2.5, -2.5], [-2.5, 2.5]], "reason": "quoted"}]}
         rows = {"a": row(2, 0, 0, sky="open", terrain="CITY"), "u": row(0, 0, 0, sky="underground", terrain="INDOORS"),
-                "low": row(6, 6, -2, sky="roofed", terrain="CITY")}
+                "low": row(-4, 0, -2, sky="roofed", terrain="CITY")}
         for shelled, kind in ((None, fl.ROCK), ({"u"}, fl.SHELL)):
             plain, land = fl.make(rows, shelled=shelled), fl.make(rows, town_courses=[stone], shelled=shelled)
             px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)

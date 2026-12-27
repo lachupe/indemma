@@ -30,6 +30,15 @@ class Together(unittest.TestCase):
         rs = {"1": {"rect": (0, 0, 1, 1), "floor": 0.0}, "2": {"rect": (0, 0, 1, 1), "floor": 0.1}}
         self.assertTrue(st.drawn_together({"rooms": rs})(lone("1", "north"), lone("2", "north")))
 
+    def test_two_houses_a_face_step_apart_each_keep_their_own_wall(self):
+        rs = {"1": {"rect": (0, 0, 1, 1), "floor": -4.6, "terrain": "INDOORS"}, "2": {"rect": (1, 0, 2, 1), "floor": 0.0, "terrain": "INDOORS"}}
+        together = st.drawn_together({"rooms": rs})
+        self.assertFalse(together(lone("1", "east"), lone("2", "west")))
+        rs["1"]["sky"] = rs["2"]["sky"] = "underground"
+        self.assertTrue(st.drawn_together({"rooms": rs})(lone("1", "east"), lone("2", "west")), "under the rock: foot_course's drop")
+        del rs["1"]["sky"], rs["2"]["sky"]
+        rs["1"]["floor"] = -1.5
+        self.assertTrue(st.drawn_together({"rooms": rs})(lone("1", "east"), lone("2", "west")))
 
 class Lines(unittest.TestCase):
     def test_a_frame_rows_third_and_a_whole_cell_meet_on_one_line(self):
