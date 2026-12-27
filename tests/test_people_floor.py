@@ -187,8 +187,8 @@ class WriterTest(unittest.TestCase):
 
         got = []
         for workers in (1, 4):
-            with mock.patch.object(people_floor, "land_rooms", lambda _reader: map(room, range(60))), \
-                    mock.patch.object(piece_runner, "workers_for", lambda _step, _items=None, n=workers: n):
+            with mock.patch.object(people_floor, "land_rooms", return_value=map(room, range(60))), \
+                    mock.patch.object(piece_runner, "workers_for", return_value=workers):
                 rooms, none = people_floor.records(None)
             got.append((list(rooms.items()), sorted(none.items())))
         self.assertEqual(got[0], got[1])
