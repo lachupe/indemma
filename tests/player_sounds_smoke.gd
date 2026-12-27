@@ -54,6 +54,9 @@ func run() -> void:
 
 func check_kept_audio() -> void:
 	var previous: KitLoad.Mode = KitLoad.mode
+	var was_closed: bool = KitLoad.reader.closed()
+	KitLoad.close()
+	KitLoad.open()
 	KitLoad.mode = KitLoad.Mode.PLAY
 	var stream := load(GAME_HILLS) as AudioStream
 	var engine := CountingEngine.new(SoundSettings.new(PATH, false))
@@ -75,7 +78,8 @@ func check_kept_audio() -> void:
 	await check_arrival_order(engine)
 	KitLoad.close()
 	check(read_hills(engine, stream) == before, "closing the session drops the held recording")
-	KitLoad.open()
+	if not was_closed:
+		KitLoad.open()
 	KitLoad.mode = previous
 	engine.free()
 
