@@ -773,10 +773,11 @@ func refresh_present() -> void:
 		return
 	var people: Array[Dictionary] = []
 	var opponent: int = combat.targets.opponent_id()
+	var targets := room_chars.exact_targets()
 	for id: int in room_chars.order:
 		var mob: Dictionary = room_chars.occupants.get(id, {})
 		if not mob.is_empty() and not occupants.is_self(mob):
-			var entry: Dictionary = InfoBar.person_entry(room_chars, id, combat.friends, group, opponent, keeper_role(id, mob))
+			var entry: Dictionary = InfoBar.person_entry(room_chars, id, targets[id], combat.friends, group, opponent, keeper_role(id, mob))
 			entry["unexamined"] = occupants.unexamined(mob)
 			people.append(entry)
 	var objects: Array[Dictionary] = []
