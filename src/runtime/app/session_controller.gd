@@ -559,6 +559,7 @@ func setup_group_window() -> void:
 	group_window.region = hud.dialog_region
 	group_window.frames_shown = func() -> bool: return hud.group_shown
 	group_window.set_frames_shown = hud.set_group_shown
+	group_window.put_cards_back = hud.group.put_back
 	hud.mount(group_window, Hud.Mount.OVERLAY, group_window.close)
 	hud.laid_out.connect(func() -> void:
 		if group_window.visible:

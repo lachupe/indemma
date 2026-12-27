@@ -4,6 +4,7 @@ extends Control
 signal assist_requested(word: String)
 signal follower_picked(id: int)
 signal manage_requested(id: int)
+signal block_moved
 
 const CARD_WIDTH: float = 200.0
 const CARD_HEIGHT: float = 58.0
@@ -33,6 +34,7 @@ const CARD_ROWS: float = COMPACT_NAME + 3.0 + THIN_HP + THIN_BAR * 2.0 + 4.0 + 1
 const AWAY_ALPHA: float = 0.45
 const MENU_SHOWN: int = 0
 const MENU_WINDOW: int = 90
+const MENU_RESET: int = 91
 const MENU_TOGGLE: int = 100
 const MENU_BOND: int = 300
 const LEADS_TEXT: String = "leads"
@@ -55,6 +57,9 @@ const COUNT_TEXT: String = "×%d"
 const UNGROUPED_TEXT: String = "not grouped"
 const ALL_LOST_TEXT: String = "all lost"
 const FLASH_SECONDS: float = 1.0
+const DRAG_START: float = 6.0
+const LIFTED: int = 4
+const RESET_TEXT: String = "Reset place and order"
 const PERIL_EDGE: float = 1.0
 const PERIL_EDGE_WORSE: float = 2.0
 const PERIL_BEAT: float = 1.2
@@ -379,6 +384,15 @@ var menu_names: PackedStringArray = []
 var confirm := ConfirmationDialog.new()
 var confirming: Dictionary = {}
 var _ridden: Dictionary[int, bool] = {}
+var home := Vector2.ZERO
+var held_id: int = 0
+var held_card: Control
+var held_at := Vector2.ZERO
+var held_corner := Vector2.ZERO
+var pointer_at := Vector2.ZERO
+var dragging: bool = false
+var lifted_by := Vector2.ZERO
+var drop_mark := Panel.new()
 
 func _init() -> void:
 	name = "GroupFrames"
@@ -397,6 +411,15 @@ func _init() -> void:
 	confirm.canceled.connect(on_confirm_canceled)
 	add_child(confirm)
 	view.changed.connect(refresh)
+	set_meta(WindowFrame.REPLACE, stand)
+	drop_mark.name = "DropMark"
+	drop_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	drop_mark.z_index = 2
+	drop_mark.visible = false
+	add_child(drop_mark)
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			let_go())
 	hide_timer.name = "HideTimer"
 	hide_timer.one_shot = true
 	hide_timer.timeout.connect(refresh)
@@ -524,7 +547,7 @@ static func status_of(entry: Dictionary) -> String:
 	return COUNT_TEXT % count if count > 0 else ""
 
 func place(at: Vector2, width: float, bottom: float) -> void:
-	position = at
+	home = at
 	column_width = width
 	room_below = maxf(bottom - at.y, 0.0)
 	refresh()
@@ -913,6 +936,8 @@ func refresh() -> void:
 	place_notes()
 	place_tags()
 	place_edges()
+	lifted_by = Vector2.ZERO
+	follow_pointer()
 	_pulsing = false
 	for item: Control in items.values() + follower_items.values():
 		_pulsing = _pulsing or int(item.get("peril")) >= 2
@@ -1151,18 +1176,129 @@ func tier_of(id: int) -> StringName:
 	return tiers.get(id, GroupView.NONE) if shown.has(id) else GroupView.NONE
 
 func on_item_input(event: InputEvent, id: int) -> void:
-	if not event is InputEventMouseButton or not (event as InputEventMouseButton).pressed:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		drag_card(motion)
 		return
-	var click: InputEventMouseButton = event
-	if click.button_index == MOUSE_BUTTON_RIGHT:
-		open_menu(id, click.global_position)
+	var click := event as InputEventMouseButton
+	if click == null:
+		return
+	if click.button_index == MOUSE_BUTTON_RIGHT and click.pressed:
+		var was_dragging: bool = dragging
+		let_go()
+		if not was_dragging:
+			open_menu(id, click.global_position)
 		accept_event()
 	elif click.button_index == MOUSE_BUTTON_LEFT:
-		if click.double_click:
+		if not click.pressed:
+			drop_card(click.global_position)
+		elif click.double_click:
 			assist_member(id)
 		else:
-			pick_member(id)
+			hold_card(id, click.global_position)
 		accept_event()
+
+func hold_card(id: int, point: Vector2) -> void:
+	let_go()
+	held_id = id
+	held_card = items[id]
+	held_at = point
+	pointer_at = point
+	held_corner = position
+
+func drag_card(motion: InputEventMouseMotion) -> void:
+	if held_id == 0:
+		return
+	if not motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		let_go()
+		return
+	pointer_at = motion.global_position
+	dragging = dragging or held_at.distance_to(pointer_at) >= DRAG_START
+	follow_pointer()
+	accept_event()
+
+func drop_card(point: Vector2) -> void:
+	var id: int = held_id
+	if id == 0:
+		return
+	if not dragging:
+		let_go()
+		pick_member(id)
+		return
+	pointer_at = point
+	var onto: int = card_under_pointer()
+	var corner: Vector2 = WindowFrame.inside(self, held_corner + pointer_at - held_at, size)
+	let_go()
+	if onto != 0:
+		view.reorder(str(state.member_of(id).get("name", "")), str(state.member_of(onto).get("name", "")))
+		return
+	WindowFrame.keep(self, Rect2(corner, size))
+	stand()
+	WindowFrame.remember(self)
+	block_moved.emit()
+
+func let_go() -> void:
+	lift_card(Vector2.ZERO, 0)
+	held_id = 0
+	held_card = null
+	dragging = false
+	drop_mark.visible = false
+	stand()
+
+func follow_pointer() -> void:
+	if held_id != 0 and items.get(held_id) != held_card:
+		held_id = 0
+		held_card = null
+		dragging = false
+		drop_mark.visible = false
+	if dragging:
+		var onto: int = card_under_pointer()
+		lift_card(pointer_at - held_at if onto != 0 else Vector2.ZERO, LIFTED)
+		drop_mark.visible = onto != 0
+		if onto != 0:
+			var target: Rect2 = items[onto].get_rect()
+			drop_mark.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.ground(self, &"accent", HudStyle.PICKED_ALPHA), UnitFrame.PAD))
+			drop_mark.position = target.position
+			drop_mark.size = target.size
+	stand()
+
+func card_under_pointer() -> int:
+	for id: int in shown:
+		if id != held_id and Rect2(held_corner + items[id].position, items[id].size).has_point(pointer_at):
+			return id
+	return 0
+
+func lift_card(by: Vector2, over: int) -> void:
+	if held_id == 0 or not items.has(held_id):
+		return
+	var parts: Array[Control] = [items[held_id], notes.get(held_id), tags.get(held_id), edges.get(held_id), hide_buttons.get(held_id)]
+	var layers: PackedInt32Array = [0, 0, 0, 1, 2]
+	for index: int in range(parts.size()):
+		if parts[index] != null:
+			parts[index].position += by - lifted_by
+			parts[index].z_index = layers[index] + over
+	lifted_by = by
+
+func stand() -> void:
+	if dragging and card_under_pointer() == 0:
+		position = WindowFrame.inside(self, held_corner + pointer_at - held_at, size)
+	elif dragging:
+		position = held_corner
+	elif WindowFrame.kept(self):
+		position = WindowFrame.inside(self, WindowFrame.rect_of(self).position, size)
+	else:
+		position = home
+
+func at_home() -> bool:
+	return position.is_equal_approx(home)
+
+func put_back() -> void:
+	WindowFrame.forget(self)
+	block_moved.emit()
+
+func add_reset() -> void:
+	if WindowFrame.kept(self) or view.ordered():
+		menu.add_item(RESET_TEXT, MENU_RESET)
 
 func on_follower_input(event: InputEvent, line: FollowerLine) -> void:
 	if not event is InputEventMouseButton or not (event as InputEventMouseButton).pressed:
@@ -1376,9 +1512,11 @@ func open_menu(id: int, at: Vector2) -> bool:
 				var choice: StringName = GroupView.CHOICES[index]
 				menu.add_radio_check_item(CHOICE_WORDS[choice], MENU_SHOWN + index)
 				menu.set_item_checked(menu.get_item_index(MENU_SHOWN + index), choice == current)
+			add_reset()
 		add_offers()
 	else:
 		menu.add_item("Group…", MENU_WINDOW)
+		add_reset()
 		var list: Array[Dictionary] = view.players()
 		if not list.is_empty():
 			menu.add_separator("Shown")
@@ -1407,6 +1545,10 @@ func on_menu(id: int) -> void:
 		return
 	if id == MENU_WINDOW:
 		manage_requested.emit(menu_for)
+		return
+	if id == MENU_RESET:
+		view.reset_order()
+		put_back()
 		return
 	var member: Dictionary = state.member_of(menu_for) if state != null and menu_for != 0 else {}
 	if not member.is_empty() and id - MENU_SHOWN < GroupView.CHOICES.size():

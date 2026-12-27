@@ -312,6 +312,7 @@ func _ready() -> void:
 	frame.with_xp = false
 	frame.tooltip_text = ""
 	group.view.changed.connect(queue_layout)
+	group.block_moved.connect(queue_layout)
 	frame.hold_effects(frame_effects)
 	frame_effects.minimum_size_changed.connect(func() -> void: layout())
 	effects.minimum_size_changed.connect(func() -> void: layout())
@@ -1120,7 +1121,7 @@ func window_left() -> float:
 		left = maxf(left, frame.get_rect().end.x)
 	if console != null and log_layer.visible and console.is_visible_in_tree() and not transcript_covers_screen():
 		left = maxf(left, console.get_rect().end.x)
-	var members: Rect2 = group_rect()
+	var members: Rect2 = group_band()
 	if members.has_area() and not group.view.across():
 		left = maxf(left, members.end.x)
 	return left
@@ -1136,6 +1137,9 @@ func group_rect() -> Rect2:
 		var at := Rect2(group.position + card.position, card.size)
 		union = at if not union.has_area() else union.merge(at)
 	return union
+
+func group_band() -> Rect2:
+	return group_rect() if group.at_home() else Rect2()
 
 func window_area(_wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	return sheet_region(Vector2(screen.x, window_floor()), window_left(), window_top(over_roster))
@@ -1154,7 +1158,7 @@ func window_top(over_roster: bool = false) -> float:
 	var top: float = maxf(MARGIN, menu_back.get_rect().end.y + GAP_BELOW_MENU)
 	if WindowPlace.top_band() > 0.0:
 		top = maxf(top, WindowPlace.top_band() + MARGIN)
-	var members: Rect2 = group_rect()
+	var members: Rect2 = group_band()
 	if members.has_area() and group.view.across() and not over_roster:
 		top = maxf(top, members.end.y + MARGIN)
 	return top
@@ -1166,13 +1170,13 @@ func loading_slot() -> Rect2:
 	var top_y: float = top_strip.get_rect().end.y + GAP_BELOW_MENU if top_strip.status.visible else MARGIN
 	var left: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if base.visible and frame.is_visible_in_tree() else 0.0) + MARGIN
 	var right: float = (shown_map().position.x if shown_map().has_area() and not map_large else screen.x) - MARGIN
-	var members: Rect2 = group_rect()
+	var members: Rect2 = group_band()
 	if members.has_area() and not group.view.across():
 		left = maxf(left, members.end.x + MARGIN)
 	return Rect2(left, top_y, maxf(right - left, 0.0), 0.0)
 
 func roster_across() -> bool:
-	return group_rect().has_area() and group.view.across()
+	return group_band().has_area() and group.view.across()
 
 func shown_map() -> Rect2:
 	return map_corner if minimap.visible and top.visible else Rect2()

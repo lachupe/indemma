@@ -17,9 +17,12 @@ static func settle(panel: Control, replace: Callable) -> void:
 	var bounds: Rect2 = bounds_of(panel)
 	var least: Vector2 = panel.get_combined_minimum_size().max(LEAST).min(bounds.size)
 	var extent: Vector2 = rect.size.max(least).min(bounds.size)
-	var corner: Vector2 = rect.position.clamp(bounds.position, (bounds.end - extent).max(bounds.position))
-	panel.global_position = corner.round()
+	panel.global_position = inside(panel, rect.position, extent)
 	panel.size = extent
+
+static func inside(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
+	var bounds: Rect2 = bounds_of(panel)
+	return corner.clamp(bounds.position, (bounds.end - extent).max(bounds.position)).round()
 
 static func adopt(panel: Control, replace: Callable) -> void:
 	panel.set_meta(REPLACE, replace)
