@@ -10,11 +10,12 @@ verification: {"scenario": "Made-up land beyond the last row of rooms has no fla
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
 stage: "in-progress"
 branch: "fix/1374-north-border-hills-1227"
 worktree: "mume3d-fix-1374"
 assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1374", "branch": "fix/1374-north-border-hills-1227", "started": "2026-12-27T08:39:47Z"}
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+review: {"reviewer": "2e95ccff-51ec-40a7-bf52-032782e903d8", "model": "inherit", "day": "2026-12-27", "sha": "a3a60e509e", "verdict": "land", "check": ["test_coarse_bodies.py"], "source": "storage/reviews/FIX.1374-MAPEDIT.502-a3a60e509e.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1374 — The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms
@@ -82,3 +83,14 @@ Released by the mapedit-orphans session, not started. Branch fix/me1223-paint-hi
 ## Note 2026-12-27
 
 Bake-rules part 8 summary for fix/1374-north-border-hills-1227 @ a3a60e509e: Keep no exit clearance into mapped rooms and share unmapped ridge crests clear_of() kept EXIT_GAP_DEEP (3 cells) clear on every exit side even when a mapped room occupied the next cell on the same storey, pushing border hills two cells past the last row of rooms (5370 and 5323 stayed flat to y -72 instead of rising from y -73.5). Skip exit clearance when the next cell on that storey already holds a mapped room; its own skirt keeps it clear. join_crests() ran only on border=True ridges, leaving edge=True escarpments (84/815) and unmapped plain ridges/escarpments (337/815) with flat plates wider than half a cell beside risers over 1.0. Share crests across all unmapped land body strips ("lengths" in rec, 519/815 ridges; mapped 0.75-cell strips stay unjoined). Moved bodies on the real map (read-only): 890/1494 strips across 333/815 ridge records (332 unique IDs): border:ridge 98/98, edge:escarpment 79/84, plain:ridge 92/308, plain:escarpment 62/325, mapped:escarpment 2/296. Safety: 0 mapped room cells and 0 open-side exits lifted (>0.5 increased). Hand-over (bake-rules part 8): - Steps woken: 5 (coarse_bodies.py) and downstream readers of changed land/cut tiles (6e..11); 5h and earlier unchanged. - Outputs equal: 5h and earlier, edges.json.gz coarse marks, masses.json, and the 604/1494 strips (482/815 ridge records) whose raster is unchanged. - Outputs changed: height_fine.bin, height.bin, cuts.bin (lips read avoid and across), faces.bin, surface.json, and downstream land/side/far outputs for the 333 moved ridge records (890 strips) and 424 ridges gaining across. Fixes: FIX.1374 Root: MAPEDIT.502 Changelog: Hills and cliffs along the map's edges now start right at the last row of rooms and share continuous crests without flat steps.
+
+## Independent review 2026-12-27 · a3a60e509e · 2e95ccff-51ec-40a7-bf52-032782e903d8
+
+- reviewer: 2e95ccff-51ec-40a7-bf52-032782e903d8
+- model: inherit
+- day: 2026-12-27
+- sha: a3a60e509e
+- verdict: land
+- check: test_coarse_bodies.py
+- source: storage/reviews/FIX.1374-MAPEDIT.502-a3a60e509e.md
+- recorded_by: unregistered
