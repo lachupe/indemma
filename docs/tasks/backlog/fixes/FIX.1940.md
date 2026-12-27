@@ -10,12 +10,13 @@ verification: {"measurement": "8197 south has no side fact down"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
-stage: "in-progress"
-branch: "fix/river-land-1227"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/river-land-1227", "started": "2026-12-27T08:29:30Z"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "dcee646f1d78", "verdict": "land", "check": ["test_side_way.py"], "remaining": "heights.json of the next bake: no side fact down on 8197 south; the picture after that bake; feature_catalogue.py's own up/down word lists (a ticket of its own)", "source": "bugfix-1226/1940-review.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "handed-over"
+branch: "fix/bugfixing-laptop-1227d@81ae7617bed3a08636cd3b0958ec7ace6694d5cf"
+worktree: "mume3d"
+stage_note: "on the next-bake list of Bake maintenance"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227d@81ae7617bed3a08636cd3b0958ec7ace6694d5cf", "started": "2026-12-27T09:30:30Z"}
 ---
 
 # FIX.1940 — 8197's reading turns a wall going up (cutting off passage south) into a cliff down
