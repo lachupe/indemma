@@ -345,6 +345,17 @@ def side_kinds_step(ctx):
     ctx.face_pairs, ctx.prim_rooms, ctx.side_kinds = face_pairs, prim_rooms, side_kinds
 
 
+LEVEL_EDGE = 1
+
+
+def level_core(entry, faces):
+    """The core box of a room the hand holds level (land_hand.json `level_floor`): its whole block, less LEVEL_EDGE points on a side that carries
+    a face (`faces`), where the face starts; a side without one keeps the inset the settle gave it."""
+    north, east, south, west = (min(n, LEVEL_EDGE) if side in faces else n for side, n in zip("nesw", entry["inset"]))
+    b0, b1, b2, b3 = land_samples.block_of(entry)
+    return b0 + west, b1 - east, b2 + north, b3 - south
+
+
 OPENING_GROW_MAX = 2
 
 
@@ -648,7 +659,9 @@ def stand_areas_step(ctx):
             b0_, b1_, b2_, b3_ = land_samples.block_of(e)
             core_box[i] = (max(mi - pf.ROCK_TOP, b0_), min(mi + pf.ROCK_TOP + 1, b1_), max(mj - pf.ROCK_TOP, b2_), min(mj + pf.ROCK_TOP + 1, b3_))
             continue
-        if klass[i] in ("natural", "cultivated", "water"):
+        if i in ctx.pc.level_floor:
+            c0, c1, c2, c3 = level_core(e, face_sides.get(i, set()))
+        elif klass[i] in ("natural", "cultivated", "water"):
             fs = face_sides.get(i, set())
             def cut(a, b, lo_face, hi_face):
                 if b - a <= pf.CORE_KEEP or not (lo_face or hi_face):

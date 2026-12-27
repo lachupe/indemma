@@ -12477,11 +12477,13 @@
    "owner": "bake/planes/room_planes.py:steepest",
    "record": "data/overlays/land_hand.json level_floor (LF.n), read by bake/inputs/hand_readers.py read_land_extras(); the solved tilt is surface.json plates[].tilt",
    "readers": [
-    "bake/planes/planes_faces_stage.py:run_in"
+    "bake/planes/planes_faces_stage.py:run_in",
+    "bake/planes/planes_region.py:level_core"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/test_front_stair_plates.py",
     "tests/test_height_grid.py",
     "tests/test_land_reading_first.py"
    ],
