@@ -43,3 +43,7 @@ Fact and owner: src/runtime/session/comms_feed.gd (every place that reads the te
 ## Handoff / resume
 
 Next action: Sonnet worker, branch fix/comms-one-line-1227 from origin/integration/client-fixes-1227, which holds the newest comms_feed.gd.
+
+## Handover 2026-12-27
+
+Built, not tested: fix/comms-one-line-1227b @ 2f496a981f (one commit on integration/client-fixes-1227b @ a9914bfecd). Ignore fix/comms-one-line-1227: it stands on the old joint branch, whose history holds players' names. Left: log_blank_lines_smoke and the comms smokes on the rented machine, a check that the new case was red before, one independent review, the landing gate.
