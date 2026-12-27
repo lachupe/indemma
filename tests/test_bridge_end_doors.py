@@ -35,6 +35,17 @@ class BridgeEndDoor(unittest.TestCase):
                     expected = D.threshold(door, xs, ys)[0] > 0.0
                     np.testing.assert_array_equal(D.touched([door, dict(door, x=900.0)], xs, ys), expected)
 
+    def test_the_farthest_points_of_a_wandering_threshold_are_touched_alone(self):
+        rng = np.random.default_rng(3)
+        for _ in range(600):
+            side = ("north", "east", "south", "west")[rng.integers(4)]
+            door = dict(DOOR, side=side, cells=[], x=float(rng.uniform(0, 500)), y=float(rng.uniform(-500, 0)))
+            xs, ys = door["x"] + np.arange(-10, 11) / FINE, door["y"] - np.arange(-10, 11) / FINE
+            rows, columns = np.nonzero(D.threshold(door, xs, ys)[0] > 0.0)
+            for at in (columns.argmin(), columns.argmax(), rows.argmin(), rows.argmax()):
+                j, i = rows[at], columns[at]
+                self.assertTrue(D.touched([door], xs[i:i + 1], ys[j:j + 1]).all(), (door, xs[i], ys[j]))
+
     def test_a_door_on_a_deck_end_is_marked_and_a_side_door_is_not(self):
         side = dict(DOOR, side="north", y=-151.5, x=516.0)
         self.assertEqual(D.mark_deck_ends([DOOR, side], PLATES), 1)
