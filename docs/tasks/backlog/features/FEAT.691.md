@@ -127,3 +127,7 @@ feat/towns-dense-1226 @ 2236e99f95 has integration/rivendell-finish-1227 @ 8dae9
 ## Landing gate read, 2026-12-27 07:10
 
 Full gate on 2c8bd1a120 (arch job towns-gate2-1227): FAILED, 30 of 33 smokes, 129 of 130 Python modules. Red: face_rows_smoke, small_town_smoke, walk_ground_smoke, test_house_drawers_ratchet, all bake_reds; the smokes name the same rooms as House kit's own gates on d86b7fe51a and dde5fdf965. Then dde5fdf965 merged without conflicts: feat/towns-dense-1226 @ 9369108853b7b3272adf0cf55e3c40f18727bfe8, pushed, NOT gated itself. handover_check there refuses only for the missing gate record; main 27155dae67 has no stored result either. Asked Bake maintenance (f35cb3e7ac0e): take it on this evidence, or gate again first? Nothing started until the answer. Needs a bake and House kit's base.
+
+## Handed over, 2026-12-27 07:27
+
+PLEASE LAND feat/towns-dense-1226 @ c6bd138cbc51cb5d821fa6a0bddc299d3fe78edc to Bake maintenance (Vale, Rivendell, Lorien; needs a bake). Contains integration/rivendell-finish-1227 @ 94bd9b43e4 with main c7a5ea6b09. No gate of its own: Bake maintenance takes it with the package gate (fa18a203eef2). Town, gem, fact and provenance tests green on arch; no smoke run on this merge. After the bake: the four bake reds must be green; look at the three towns in the game.
