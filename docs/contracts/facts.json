@@ -7214,7 +7214,7 @@
   },
   {
    "id": "prop.pieces",
-   "sees": "how many pieces one item of a room's props stands as: a stated number (n of 2 or more) is that many for every kind, an arranged kind no more than PropArrangement.MOST; where the arranger places a set (prop.arrangement) the set is all that stands, where it declines each piece takes a place of its own, and a further piece of an arranged kind stands in no way, also indoors",
+   "sees": "how many pieces one item of a room's props stands as: a stated number (n of 2 or more) is that many for every kind, an arranged kind no more than PropArrangement.MOST; where the arranger places a set (prop.arrangement) the set is all that stands, where it declines each piece takes a place of its own, after every other piece and the house furniture, and a further piece of an arranged kind stands in no way, also indoors",
    "stage": "runtime props",
    "owner": "src/runtime/rooms/prop_amounts.gd:expand",
    "record": "",

@@ -173,6 +173,35 @@ func check_the_further_pieces_of_a_room_stand_beside_its_ways() -> void:
 	check(further > 0 and in_a_way == 0, "The further statues of a stated number stand in no way: %d of %d do" % [in_a_way, further])
 	view.free()
 
+func check_a_stated_number_takes_nothing_from_the_room() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"terrain": "INDOORS"}})
+	var alone: Dictionary = others(map, 1)
+	var many: Dictionary = others(map, PropArrangement.MOST)
+	var lost: Array = alone.keys().filter(func(item: String) -> bool: return alone[item] != many.get(item))
+	check(alone.size() > 1 and lost.is_empty(),
+		"More benches move or remove nothing else of the room: %s of %d" % [lost, alone.size()])
+
+func others(map: MapCatalogue, benches: int) -> Dictionary:
+	var overlay := MapOverlay.new()
+	for held: Dictionary in [overlay.data, overlay.base]:
+		held["rooms"]["1"] = {"props": [{"prop": "bench", "n": benches}, {"prop": "hearth"}, {"prop": "barrel"}, {"prop": "crate"},
+			{"prop": "chair", "n": 3}, {"prop": "rubble", "amount": "many"}]}
+	overlay.forget_resolved()
+	bake_made_up(map, overlay)
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "1")
+	if not view.has_node("Props"):
+		MapProps.build(view, map, overlay)
+	var found: Dictionary = {}
+	for holder: Node3D in view.get_node("Props").get_children():
+		var item: String = str(holder.get_meta("item", ""))
+		if item.begins_with("hand:bench") and item.contains("~"):
+			continue
+		found[item] = holder.position
+	view.free()
+	return found
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	var counted := func(n: int) -> Dictionary: return PiecePlacer.amount(PiecePlacer.COUNTED, n)
@@ -259,5 +288,6 @@ func run() -> void:
 	check_stated_numbers_of_arranged_kinds()
 	check_a_further_piece_keeps_out_of_the_way()
 	check_the_further_pieces_of_a_room_stand_beside_its_ways()
+	check_a_stated_number_takes_nothing_from_the_room()
 	check_cave_pocket_and_fates()
 	end_test(1 if failed else 0)

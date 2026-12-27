@@ -24,6 +24,9 @@ static func spare(item: Dictionary) -> bool:
 static func arranged(spec: Dictionary) -> bool:
 	return spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"]))
 
+static func further(item: Dictionary) -> bool:
+	return item.has("amount_copy") and bool(item.get("counted", false)) and arranged(PropNames.kind_row(PropNames.kind_of(str(item["prop"]))))
+
 static func expand(items: Array[Dictionary], key: String, cells: float) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for item: Dictionary in items:
