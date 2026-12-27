@@ -15,6 +15,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import feature_catalogue as fc  # noqa: E402
+
 from bake.facts import terrain_facts as tf  # noqa: E402
 from bake.inputs import pandora_survey  # noqa: E402
 from bake.shared import keys as room_keys  # noqa: E402
