@@ -6,9 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+requests: ["15f56abc125a7daf32db557b9ec9c5e8"]
 verification: {"scenario": "Check the actual span visible from 1122 against both banks. Keep the replacement design on the related map edit."}
 topic_plan: "self"
-requests: ["15f56abc125a7daf32db557b9ec9c5e8"]
+fast_check: "focused test of the changed rule"
+deep_check: "fresh review, and the stored camera view after the bake"
 ---
 
 # FIX.1988 — Harlond east approach bridge hangs above its support
