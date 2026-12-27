@@ -37,7 +37,7 @@ static func hand_bridge_missed(layout: MapLayout, stored: Dictionary) -> bool:
 				if room != id and not stored.has(room) and not layout.places.moved.has(room) and not layout.water(room):
 					return true
 		if str((layout.places.moved[id] as Dictionary).get("by", "")) != "hand" or not layout.room_table.has(id) \
-				or layout.frame_of(id) != MapLayout.WORLD or layout.water(id) or layout.deathtrap(id):
+				or layout.frame_of(id) != MapLayout.WORLD or layout.water(id) or layout.undrawn(id):
 			continue
 		for room: String in layout.rooms_at(MapLayout.WORLD, layout.cell_of(id)):
 			if room != id and layout.water(room) and not stored.has(room) and not layout.places.moved.has(room) \
@@ -46,7 +46,7 @@ static func hand_bridge_missed(layout: MapLayout, stored: Dictionary) -> bool:
 	return false
 
 static func over_by_hand(layout: MapLayout, id: String) -> bool:
-	if str(layout.places.moved.get(id, {}).get("by", "")) != "hand" or layout.water(id) or layout.deathtrap(id):
+	if str(layout.places.moved.get(id, {}).get("by", "")) != "hand" or layout.water(id) or layout.undrawn(id):
 		return false
 	var entry: Variant = layout.places.hand.get(id)
 	return entry is Dictionary and bool((entry as Dictionary).get("over", false))
@@ -79,7 +79,7 @@ static func rivers_under(layout: MapLayout) -> Dictionary[String, Array]:
 				if layout.cell_of(id) == middle or RectIndex.joined(layout, a, b):
 					continue
 				for room: String in layout.rooms_at(MapLayout.WORLD, middle):
-					if not layout.water(room) and not layout.deathtrap(room) and not taken.has(room) \
+					if not layout.water(room) and not layout.undrawn(room) and not taken.has(room) \
 							and (river or room in layout.room_table.leads(id, "up")):
 						found = [room, a, b]
 						break
@@ -101,7 +101,7 @@ static func rivers_under(layout: MapLayout) -> Dictionary[String, Array]:
 		var pair: Array = across(layout, id, waters) if found.is_empty() and river else []
 		if not pair.is_empty():
 			for room: String in layout.rooms_at(MapLayout.WORLD, layout.cell_of(id)):
-				if room != id and not layout.water(room) and not layout.deathtrap(room) and not taken.has(room) \
+				if room != id and not layout.water(room) and not layout.undrawn(room) and not taken.has(room) \
 						and str(layout.places.moved.get(room, {}).get("by", "")) == "hand":
 					found = [room, pair[0], pair[1]]
 					break
@@ -135,12 +135,12 @@ static func across(layout: MapLayout, id: String, waters: Array[String]) -> Arra
 
 static func hand_river_under(layout: MapLayout, id: String, taken: Dictionary) -> Array:
 	if str((layout.places.moved.get(id, {}) as Dictionary).get("by", "")) != "hand" or not layout.room_table.has(id) \
-			or layout.frame_of(id) != MapLayout.WORLD or not layout.water(id) or layout.deathtrap(id):
+			or layout.frame_of(id) != MapLayout.WORLD or not layout.water(id) or layout.undrawn(id):
 		return []
 	var cell: Vector3i = layout.cell_of(id)
 	var bridge: String = ""
 	for room: String in layout.rooms_at(MapLayout.WORLD, cell):
-		if room != id and layout.is_bridge(room) and not layout.water(room) and not layout.deathtrap(room) \
+		if room != id and layout.is_bridge(room) and not layout.water(room) and not layout.undrawn(room) \
 				and not taken.has(room):
 			bridge = room
 			break
@@ -171,7 +171,7 @@ static func stored_under_holds(layout: MapLayout, stored: Dictionary) -> bool:
 		for other: Variant in entry.slice(0, 3):
 			if not layout.room_table.has(str(other)) or layout.frame_of(str(other)) != MapLayout.WORLD:
 				return false
-		if layout.water(bridge) or layout.deathtrap(bridge):
+		if layout.water(bridge) or layout.undrawn(bridge):
 			return false
 	return true
 
@@ -459,7 +459,7 @@ static func find_decks(layout: MapLayout, catalogue: MapCatalogue, overlay: MapO
 static func bank_pairs(layout: MapLayout) -> Dictionary:
 	var result: Dictionary = {}
 	for id: String in layout.room_table.ids():
-		if not layout.water(id) or layout.deathtrap(id):
+		if not layout.water(id) or layout.undrawn(id):
 			continue
 		var pairs: Array = []
 		for side: int in [0, 1]:
@@ -536,6 +536,6 @@ static func stored_banks(catalogue: MapCatalogue, overlay: MapOverlay) -> Varian
 
 static func land_across(layout: MapLayout, id: String, direction: String) -> String:
 	for other: String in layout.room_table.leads(id, direction):
-		if other != id and not layout.water(other) and not layout.deathtrap(other):
+		if other != id and not layout.water(other) and not layout.undrawn(other):
 			return other
 	return ""

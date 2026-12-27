@@ -54,7 +54,7 @@ class LegendHouseTest(unittest.TestCase):
         rect_index.enter(layout.frames.cells.setdefault(frame, {}), "below", map_layout.cells_under(layout, "below"))
         front = {"room": "arch", "dir": "west", "to": "home"}
         layout.doors.front_ways["study"] = front
-        record = {"id": "study", "parent": "town", "front": front, "front_level": 0,
+        record = {"id": "study", "icon": "house", "parent": "town", "front": front, "front_level": 0,
                   "box": {"low": gm.ZERO3I, "high": gm.ZERO3I},
                   "entry": {"display": "instance", "portals": {"front": {"look": "door"}}}}
         layout_placement.place(layout, record, sky)

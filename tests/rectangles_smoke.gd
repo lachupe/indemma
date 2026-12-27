@@ -79,7 +79,7 @@ static func old_near(layout: MapLayout, id: String, radius: int, limit: int) -> 
 				if maxi(absi(x), absi(y)) != ring:
 					continue
 				for candidate: String in layout.rooms_at(frame, middle + Vector3i(x, y, 0)):
-					if not result.has(candidate) and result.size() < limit and not layout.deathtrap(candidate):
+					if not result.has(candidate) and result.size() < limit and not layout.undrawn(candidate):
 						result.append(candidate)
 	return result
 
@@ -230,7 +230,7 @@ func squashed_agree(layout: MapLayout, rooms: Array[String], label: String) -> v
 			var want: Array[String] = [id]
 			for cell: Vector3i in RectIndex.rect_cells(box.grow(1.0), storey):
 				for room: String in layout.index_of(frame).get(cell, MapLayout.NOBODY):
-					if room != id and not layout.deathtrap(room) and layout.rect_of(room).intersects(box) and not want.has(room):
+					if room != id and not layout.undrawn(room) and layout.rect_of(room).intersects(box) and not want.has(room):
 						want.append(room)
 			want.sort()
 			var now: Array[String] = RectIndex.near(layout, id, radius, 400)
