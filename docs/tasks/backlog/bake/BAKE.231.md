@@ -6,42 +6,42 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "every packed tile equal before and after; seconds, processor seconds and memory of step 8tp"}
+topic_plan: "self"
+fast_check: "tests/test_room_tiles.py, tests/test_room_tiles_stamps.py, tests/test_bake_recipe.py"
+deep_check: "a full and a partial pack on a kept store, old against new"
 ---
 
 # BAKE.231 — Room tiles packed one after another on one core: 113 seconds of the bake of 27 December, and nearly half come out the same
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: `bake/room_tiles/packed.py` (step 8tp) packs its tiles on the shared pool instead of on one core, with the same bytes. Say why tiles that come out the same were packed at all; fix it here only if the cause is small and sound, else it gets its own ticket.
+Depends on: none.
+Constraints: use `bake/shared/piece_runner.py` under the memory rule of `bake/shared/pool_size.py`; no new rows there (they wake every pool step). The parent alone writes the store. Compression level and bytes stay. One path only.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none decided.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every packed tile, every row of the rooms' tiles and the footprints are equal before and after, for a full pack and for a partial one.
+- The result is the same with one worker and with several.
+- The seconds, processor seconds and memory of the step are written before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_room_tiles.py, tests/test_room_tiles_stamps.py, tests/test_bake_recipe.py. Deeper: a full and a partial pack on a kept store, old against new.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Bake of 2026-12-27 02:48, step8tp.log: 113 s, user 81.8 s; 3104 tiles of 29,864 rooms redone, 1987 changed, 2384 the same, 6 removed.
+To measure first: seconds in reading rows, `tile_bytes()`, compressing and writing.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 (Europe/Berlin)
+Commit: none; start from perf/bake-184-1227 @ 8ca388a140
+Implemented: nothing yet
+Validation: none
+Next action: the Antigravity bake worker measures first, then builds
+Blockers / unverified: none
