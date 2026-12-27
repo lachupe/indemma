@@ -8,11 +8,12 @@ renamed_from: []
 owner: "Mapedit orphans"
 request_id: "f103ec0a424679bad3811bc9ea748261"
 requested_at: "2026-11-26T21:50:50Z"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "e9966fd5-5c66-404e-ac2e-473a8f1d8e77"]
 stage: "in-progress"
 branch: "claude/mapedit-orphans-1227-abd506"
 worktree: "mapedit-orphans-1227-abd506"
 assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:30:02Z"}
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "e9966fd5-5c66-404e-ac2e-473a8f1d8e77"]
+review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "Apply mapedit_20261223_1243.json with the package; two captures at 17755, zoomed in and out.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
 ---
 
 # MAPEDIT.1243 — the skulls and bones here do not seem to react on zooming in and out. Shouldn't they?
@@ -106,3 +107,15 @@ Give the bones and skeleton props of 3787268 an amount of scattered/many (layout
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1599 (hand prop lines without an amount). two hand 'bones' lines n=12 are counted, never thin; a hand prop line cannot carry 'amount' (OverlaySchema.PLACED_KEYS). Reading bones are 'many'
+
+## Independent review 2026-12-27 · 9b8c5f559c · Fresh Opus review of orphan batch
+
+- reviewer: Fresh Opus review of orphan batch
+- model: opus
+- day: 2026-12-27
+- sha: 9b8c5f559c
+- verdict: land
+- check: prop_amounts_smoke
+- remaining: Apply mapedit_20261223_1243.json with the package; two captures at 17755, zoomed in and out.
+- source: Opus re-review at 9b8c5f559c, 2026-12-27
+- recorded_by: 5ca783d7-c4f8-40ba-9cc1-e11b40cb304e
