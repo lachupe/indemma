@@ -12,36 +12,22 @@ verification: {}
 # FIX.2107 — End unsent quiet reads immediately and distinguish requests across clients
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+User “Proofreading our network code.” and “Ok, go one, point per point”. Keep the existing core queue under ADR 0520. User “About dynamic weather and sky - don't we have it already? The game controls the dynamic we draw?” Retain existing server-driven weather.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Return local refusal without claiming a command, package, purchase or filter was sent.
+- End failed quiet reads immediately. Distinguish replies between clients and preserve synchronous replies.
+- Pass absent, clear and sheltered weather through the decoder.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+quiet_read_smoke, shared_input_smoke, weather_smoke, link_transports_smoke and transcript_filter_smoke.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+See storage/readings/indemma-info/protocol-audit.md. Local acceptance cannot prove execution. No new automatic traffic.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Review and gate on fix/link-acceptance-1227.
