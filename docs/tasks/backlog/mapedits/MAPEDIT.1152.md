@@ -10,12 +10,12 @@ request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-review: {"reviewer": "refix-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "a1ea3fc30b", "verdict": "hold", "check": ["test_patch_cap.py"], "remaining": "south-west: 48 loose land points still over patch level+4; lowering land in a late pass breaks bake rule 5.10, the fix belongs in the join", "source": "<storage>/verify-queue/refix-1227/review-opus-1227.md", "holders": ["verify-reviewer-1225", "refix-reviewer-1227"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
 stage: "in-progress"
 branch: "mapedit/1152-patch-join-1227"
 worktree: "mume3d-mapedit-1152"
 assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-mapedit-1152", "branch": "mapedit/1152-patch-join-1227", "started": "2026-12-27T08:39:51Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+review: {"reviewer": "6320f229-af25-440d-b993-0a783f7d05d5", "model": "inherit", "day": "2026-12-27", "sha": "1c2e3a5b5f", "verdict": "land", "check": ["test_patch_land_join.py", "test_join_case_capture.py", "test_water_bake.py", "test_world_io.py"], "remaining": "28 SW points after banks+backs (behind 757 and 265 R1 bank); no synthetic end-to-end join_tiles() WorldFolder test; post-bake visual check on 17535 (ticket stays open under Root:)", "source": "MAPEDIT.1152 independent re-review subagent 6320f229-af25-440d-b993-0a783f7d05d5 (2026-12-27)", "held_by": ["verify-reviewer-1225", "refix-reviewer-1227"], "answers": "Replaced the late pass (a1ea3fc30b) with dry loose-land easing directly inside planes_join.join_tiles() before closed_side_banks/banks/water_verdict (bake rule 5.10), passing spaces via join_args() and writing through land_mask.write(). SW corner eases 36.28->32.87 and 35.91->33.17; SW(1820..32,3168..80) >level+4 drops 35->24 (28 after banks+backs); R1 bank_faults 11->11, R6 bank 350->350 (266 south 0.25->0.0), back 8->0.", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # MAPEDIT.1152 — why is this a hill?
@@ -170,3 +170,17 @@ Rule refix 2026-12-24, branch mapedit/1152-rule-refix-1224 @ 557ccbd3b8, pushed,
 ## Note 2026-12-27
 
 2026-12-27: re-fix held by the review, not handed over. Work kept on branch claude/mapedit-1152-patch-cap-1227 (a1ea3fc30b). East and north mounds drop in an offline run (39.4 and 37.9 to 32.9); south-west loose land is still high. The fix belongs in the pass that joins the land (bake rule 5.10), not in a later one.
+
+## Independent review 2026-12-27 · 1c2e3a5b5f · 6320f229-af25-440d-b993-0a783f7d05d5
+
+- reviewer: 6320f229-af25-440d-b993-0a783f7d05d5
+- model: inherit
+- day: 2026-12-27
+- sha: 1c2e3a5b5f
+- verdict: land
+- check: test_patch_land_join.py, test_join_case_capture.py, test_water_bake.py, test_world_io.py
+- remaining: 28 SW points after banks+backs (behind 757 and 265 R1 bank); no synthetic end-to-end join_tiles() WorldFolder test; post-bake visual check on 17535 (ticket stays open under Root:)
+- source: MAPEDIT.1152 independent re-review subagent 6320f229-af25-440d-b993-0a783f7d05d5 (2026-12-27)
+- held_by: verify-reviewer-1225, refix-reviewer-1227
+- answers: Replaced the late pass (a1ea3fc30b) with dry loose-land easing directly inside planes_join.join_tiles() before closed_side_banks/banks/water_verdict (bake rule 5.10), passing spaces via join_args() and writing through land_mask.write(). SW corner eases 36.28->32.87 and 35.91->33.17; SW(1820..32,3168..80) >level+4 drops 35->24 (28 after banks+backs); R1 bank_faults 11->11, R6 bank 350->350 (266 south 0.25->0.0), back 8->0.
+- recorded_by: unregistered
