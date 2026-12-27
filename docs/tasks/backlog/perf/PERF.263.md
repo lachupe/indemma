@@ -10,11 +10,12 @@ verification: {"measurement": "No land shader requested by script load, both var
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "test_shader_materials.py and warm_pick_smoke"
 deep_check: "Cold Mobile cache requests and warm_kinds_smoke"
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
 stage: "in-progress"
 branch: "perf/sky-reuse-1227"
 worktree: "mume3d-sky-reuse-1227"
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-sky-reuse-1227", "branch": "perf/sky-reuse-1227", "started": "2026-12-27T10:38:51Z"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+review: {"reviewer": "Claude Opus 5.6 2bb7aae1 and 13095996 (test delta)", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "73460477fd", "verdict": "land", "check": ["test_shader_materials.py", "warm_pick_smoke", "warm_kinds_smoke", "variance_smoke"], "measured": "Mobile isolated cold start: 0 land misses loading scripts, 1 map miss on selection. Old preload pair requested inactive natural once, new requests it only at switch.", "source": "storage/perf/sky-reuse-1227/review-exit.md carries 25ec32cbba to this tip. storage/perf/sky-reuse-1227/review-land.md, storage/perf/sky-reuse-1227/land-final.json, storage/perf/sky-reuse-1227/results.md. Trailer on 25ec32cbba.", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # PERF.263 — Avoid asking the driver for the inactive outdoor land shader when scripts load
@@ -36,3 +37,15 @@ warm_pick_smoke, warm_kinds_smoke, test_shader_materials.py and a cold Mobile re
 ## Decisions and evidence
 
 The earlier PERF.190 selection test covers the warm list only. Check material creation before that list runs.
+
+## Independent review 2026-12-27 · 73460477fd · Claude Opus 5.6 2bb7aae1 and 13095996 (test delta)
+
+- reviewer: Claude Opus 5.6 2bb7aae1 and 13095996 (test delta)
+- model: Claude Opus 5.6 high
+- day: 2026-12-27
+- sha: 73460477fd
+- verdict: land
+- check: test_shader_materials.py, warm_pick_smoke, warm_kinds_smoke, variance_smoke
+- measured: Mobile isolated cold start: 0 land misses loading scripts, 1 map miss on selection. Old preload pair requested inactive natural once, new requests it only at switch.
+- source: storage/perf/sky-reuse-1227/review-exit.md carries 25ec32cbba to this tip. storage/perf/sky-reuse-1227/review-land.md, storage/perf/sky-reuse-1227/land-final.json, storage/perf/sky-reuse-1227/results.md. Trailer on 25ec32cbba.
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
