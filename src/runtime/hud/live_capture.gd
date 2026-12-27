@@ -101,6 +101,9 @@ var enabled: bool = false
 var root: String = DEFAULT_ROOT
 ## The wishlist's entries, each with its regexes made: {id, entry, sent, line, known: [RegEx], before, after}.
 var entries: Array[Dictionary] = []
+var command_triggers: Array[Dictionary] = []
+var line_triggers: Array[Dictionary] = []
+var package_triggers: Array[Dictionary] = []
 ## Per entry id: {"status", "count", "last"}; what the shipped list says, then what was captured here.
 var status: Dictionary = {}
 ## What was wrong with the wishlist, one line each.
@@ -196,6 +199,9 @@ func _ready() -> void:
 ## Reads the wishlist; an entry whose pattern does not compile is left out and named in `problems`.
 func load_wishlist(path: String) -> void:
 	entries.clear()
+	command_triggers.clear()
+	line_triggers.clear()
+	package_triggers.clear()
 	problems = []
 	var parsed: Variant = JsonFile.read_if_exists(path)
 	if not parsed is Dictionary or not (parsed as Dictionary).get("entries") is Array:
@@ -217,6 +223,12 @@ func load_wishlist(path: String) -> void:
 			if known != null:
 				(item["known"] as Array).append(known)
 		entries.append(item)
+		if item["sent"] != null:
+			command_triggers.append(item)
+		if item["line"] != null:
+			line_triggers.append(item)
+		if item["sent"] == null and item["line"] == null and str(entry.get("kind", "text")) == "gmcp":
+			package_triggers.append(item)
 		status[id] = {"status": str(entry.get("status", STATUS_WANTED)), "count": 0, "last": 0}
 
 func pattern(id: String, text: String) -> RegEx:
@@ -360,9 +372,9 @@ func on_command(command: String) -> void:
 		return
 	var typed: String = command.strip_edges()
 	note(">", typed)
-	for item: Dictionary in entries:
+	for item: Dictionary in command_triggers:
 		var sent: RegEx = item["sent"]
-		if sent != null and sent.search(typed) != null:
+		if sent.search(typed) != null:
 			open_window(item, "sent", typed)
 
 ## MUME's output as it comes, in pieces: cut into lines, each without its colours.
@@ -384,9 +396,9 @@ func on_line(line: String) -> void:
 		if int(window["left"]) <= 0:
 			close_window(window)
 	if not line.is_empty():
-		for item: Dictionary in entries:
+		for item: Dictionary in line_triggers:
 			var wanted_line: RegEx = item["line"]
-			if wanted_line != null and wanted_line.search(line) != null:
+			if wanted_line.search(line) != null:
 				open_window(item, "line", line)
 	_backlog.append(line)
 	if _backlog.size() > BACKLOG:
@@ -402,8 +414,8 @@ func on_package(package: String, payload: Variant) -> void:
 		if wants_package(window["item"], package):
 			(window["payloads"] as Array).append({"package": package, "payload": payload})
 	# An entry with no trigger takes the package whenever it comes, a few times a run.
-	for item: Dictionary in entries:
-		if item["sent"] != null or item["line"] != null or not wants_package(item, package):
+	for item: Dictionary in package_triggers:
+		if not wants_package(item, package):
 			continue
 		var id: String = item["id"]
 		if int(_gmcp_written.get(id, 0)) >= GMCP_PER_RUN:

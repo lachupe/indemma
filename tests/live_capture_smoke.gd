@@ -74,6 +74,26 @@ func marks(lines: PackedStringArray) -> Array:
 
 var stamp := RegEx.create_from_string("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3} \\S")
 
+func check_triggers(capture: LiveCapture) -> void:
+	var commands: Array[Dictionary] = []
+	var lines: Array[Dictionary] = []
+	for item: Dictionary in capture.entries:
+		if item["sent"] != null:
+			commands.append(item)
+		if item["line"] != null:
+			lines.append(item)
+	check(commands == capture.command_triggers and lines == capture.line_triggers, "both trigger lists retain wishlist order")
+	for package: String in ["Char", "Char.Vitals", "Char.Vitals.Update", "Char.VitalsExtra", "Room.Chars.Set"]:
+		var expected: Array[String] = []
+		var actual: Array[String] = []
+		for item: Dictionary in capture.entries:
+			if item["sent"] == null and item["line"] == null and LiveCapture.wants_package(item, package):
+				expected.append(item["id"])
+		for item: Dictionary in capture.package_triggers:
+			if LiveCapture.wants_package(item, package):
+				actual.append(item["id"])
+		check(expected == actual, "same automatic captures for " + package)
+
 func run() -> void:
 	wipe(ROOT)
 	DirAccess.make_dir_recursive_absolute(ROOT)
@@ -112,6 +132,7 @@ func run() -> void:
 	root.add_child(capture)
 	await process_frame
 	capture.load_wishlist(list)
+	check_triggers(capture)
 	check(capture.entries.size() == 4 and capture.problems.size() == 2, "the list is read, a pattern that does not compile and an entry without an id named: %s" % [capture.problems])
 	check(not capture.enabled and not capture.mark.visible and capture.status_words().is_empty(),
 		"a profile that said no has capture off, with no mark and no words")
@@ -357,6 +378,8 @@ func run() -> void:
 	shipped.root = ROOT.path_join("none")
 	root.add_child(shipped)
 	await process_frame
+	check_triggers(shipped)
+	print("Wishlist rows visited per package, full %d, indexed %d" % [shipped.entries.size(), shipped.package_triggers.size()])
 	var ids: Dictionary = {}
 	var complete: bool = true
 	for item: Dictionary in shipped.entries:
