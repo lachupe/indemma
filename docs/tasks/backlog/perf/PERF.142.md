@@ -102,3 +102,7 @@ User confirmed “Yes! Unless I already confirmed.” Keep the C++ worker trial 
 ## Implementation approved 27 December
 
 User: “Go on with prebaking the Adaptive terrain geometry, align with the bake session. Why can’t we prebake those rock faces as well?” Implement sparse precomputed terrain, keep worker fallback and parity measurements. Investigate rock faces independently.
+
+## Local Adaptive archive candidate
+
+perf/terrain-study-1227 @ 23f3e2327d55 integrates Python 8r/8re and worker decode. Independent static review completed. Arch freeze holds runtime and bake verification. Use storage/topics/crowd-native-1227/prod/baked_visible.md and the production harness. Bake contact 8f167aa4530a. No release bake launched.
