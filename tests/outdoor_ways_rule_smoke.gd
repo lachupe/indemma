@@ -1,5 +1,4 @@
-# tier: map
-# world: readonly
+# tier: fast
 extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
