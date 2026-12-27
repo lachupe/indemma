@@ -145,11 +145,14 @@ func before_play() -> bool:
 ## Whether a key's command runs before a character is in. A global key of the client's own does (the keys window), one
 ## that sends to the game does not; in the terminal login the command line's own keys do.
 func answers_before_play(command: String, context: String) -> bool:
-	if not before_play() or command.is_empty():
+	if not before_play() or not context in [InputBindings.PLAY, InputBindings.GLOBAL]:
 		return true
+	# No command at the press: the key may still act when it is let go, or together with another one.
+	if command.is_empty():
+		return false
 	if context == InputBindings.GLOBAL:
 		return command.strip_edges().begins_with("#")
-	if context != InputBindings.PLAY or bindings().group(command) in ANSWER_BEFORE_PLAY:
+	if bindings().group(command) in ANSWER_BEFORE_PLAY:
 		return true
 	var said: String = InputBindings.normal(command)
 	return ports.ui.hud.gate.terminal_login and (said == COMMAND_LINE or InputBindings.first_word(said) in LINE_COMMANDS)

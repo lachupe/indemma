@@ -401,14 +401,16 @@ func login_keeps_play_keys_away() -> void:
 		"no play key acts on the login screen: inventory %s, sent %s" % [bag.call("is_open"), link.sent])
 	typed("#bind global:F10=score")
 	typed("#bind Mouse Middle=look")
+	typed("#bind release:F9=stand")
 	link.sent.clear()
 	await press("F10")
+	await press("F9")
 	var middle := InputEventMouseButton.new()
 	middle.button_index = MOUSE_BUTTON_MIDDLE
 	middle.pressed = true
 	middle.position = root.get_visible_rect().size * Vector2(0.6, 0.45)
 	check(not app.commands.mouse(middle) and link.sent.is_empty(),
-		"no global key and no mouse binding sends to the game on the login screen: %s" % [link.sent])
+		"no global key, no key let go and no mouse binding sends to the game on the login screen: %s" % [link.sent])
 	var line: LineEdit = app.console.input
 	app.hud.gate.set_terminal_login(true)
 	await settle(2)
@@ -428,8 +430,9 @@ func login_keeps_play_keys_away() -> void:
 	bag.call("close")
 	app.commands.mouse(middle)
 	await press("F10")
-	check("look" in link.sent and "score" in link.sent, "the same button and global key act in the game: %s" % [link.sent])
-	for chord: String in ["F11", "global:F10", "Mouse Middle"]:
+	await press("F9")
+	check("look" in link.sent and "score" in link.sent and "stand" in link.sent, "the same button and keys act in the game: %s" % [link.sent])
+	for chord: String in ["F11", "global:F10", "release:F9", "Mouse Middle"]:
 		typed("#unbind " + chord)
 	link.sent.clear()
 
