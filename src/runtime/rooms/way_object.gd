@@ -40,6 +40,8 @@ var _catalogue: MapCatalogue = null
 var _doors: Node = null
 var _watched: PackedStringArray = []
 var _discovery: DiscoveryPolicy = null
+var _baked: Dictionary = {}
+var _stood: Vector3 = Vector3.ZERO
 
 const GROUP: StringName = &"way_objects"
 const DOORS_GROUP: StringName = &"way_doors"
@@ -65,6 +67,8 @@ func _enter_tree() -> void:
 	var doors: Node = doors_in(get_tree())
 	if _catalogue != null and doors != null:
 		follow_doors(doors)
+	if WaySeat.waits(row, face):
+		settle.call_deferred()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
@@ -112,7 +116,7 @@ static func seats_face(row_in: Dictionary, f: String) -> bool:
 	if space.is_empty():
 		return false
 	if frames_of(row_in).size() > 1:
-		return TypedRead.text(TypedRead.dict(faces, f), "frame") == space
+		return TypedRead.text(TypedRead.dict(faces, f), "frame") == space or TypedRead.flag(TypedRead.dict(faces, f), WaySeat.SEATED)
 	return WayRecords.shuts(row_in) and not space.begins_with(KIT_DOORS) and f != model_face(row_in)
 
 const APART: String = "apart"
@@ -190,7 +194,7 @@ static func on_model(row_in: Dictionary, f: String) -> bool:
 	return false
 
 static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
-	if not draws_face(row_in, f):
+	if not draws_face(row_in, f) and not WaySeat.waits(row_in, f):
 		return null
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
 	var why: String = refusal(row_in, f)
@@ -331,6 +335,39 @@ static func window_transform(face_row: Dictionary, tall: float = 1.0) -> Transfo
 func stand_on(ground: Callable) -> void:
 	var height: float = float(ground.call(position)) if ground.is_valid() else NAN
 	position = Vector3(position.x, height if is_finite(height) else 0.0, position.z)
+
+func settle() -> void:
+	if not _baked.is_empty():
+		row = _baked
+		position = _stood
+	if not WaySeat.waits(row, face) or not is_inside_tree():
+		return
+	_baked = row
+	_stood = position
+	var found: Dictionary = WaySeat.surface(self, row)
+	if found.has("behind"):
+		row = WaySeat.seated(row, face, true)
+		position += basis.z * (float(found["local"]) - LEAF_DEPTH)
+	elif not found.has("own") and not TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), face), WaySeat.SEAT).is_empty():
+		row = WaySeat.seated(row, face, false)
+	redraw()
+
+func redraw() -> void:
+	var frame: Node = get_node_or_null(FRAME_NODE)
+	if frame != null:
+		remove_child(frame)
+		frame.free()
+	shown = ""
+	for child: Node in get_children():
+		if child != label:
+			remove_child(child)
+			child.free()
+	if not draws_face(row, face):
+		return
+	frame_node(Placement.view_ground(room_view()) if room_view() != null else Callable())
+	if _catalogue != null:
+		support_node()
+		refresh()
 
 func seat_mouth(catalogue: MapCatalogue, room_id: String) -> bool:
 	_catalogue = catalogue
@@ -1086,6 +1123,8 @@ func _on_secrets(_id: String, _direction: String) -> void:
 	refresh()
 
 func refresh() -> void:
+	if not draws_face(row, face):
+		return
 	if label == null and _catalogue != null and is_found() and room_view() != null:
 		labelled(room_view())
 	draw_state(held_open or is_open(), is_found())
@@ -1097,7 +1136,7 @@ static func hold_open(view: Node3D, open: bool) -> void:
 
 static func open_at(view: Node3D, direction: String) -> bool:
 	for way: WayObject in of_view(view):
-		if way.direction() == direction and WayRecords.shuts(way.row) and (way.held_open or way.is_open()):
+		if way.direction() == direction and draws_face(way.row, way.face) and WayRecords.shuts(way.row) and (way.held_open or way.is_open()):
 			return true
 	return false
 
@@ -1159,6 +1198,8 @@ func wall_family(view: MapRoomView) -> String:
 	return family
 
 func labelled(view: MapRoomView) -> void:
+	if not draws_face(row, face):
+		return
 	if _catalogue != null and _catalogue.discovering() and not _catalogue.drawn(own_room()):
 		return
 	var side: int = Grid.SIDES.find(direction())

@@ -647,8 +647,32 @@ def set_walls(doc, answers):
                 if not hung_ok(ans["hung"], faces):
                     raise ValueError("%s: hung %r is not leaf.hung's shape" % (key, ans["hung"]))
                 leaf["hung"] = ans["hung"]
+        seat_outer_faces(row, ans)
         changed += json.dumps(row, sort_keys=True) != before or square is not None
     return changed
+
+
+def seat_outer_faces(row, ans):
+    faces, leaf, drawer = row.get("faces") or {}, row.get("leaf"), str(row.get("drawer", "way_object"))
+    for face in faces.values():
+        face.pop("seat", None)
+    if not drawer.startswith("model:") or drawer.startswith("model:gem:") or ans.get("hung") or not isinstance(leaf, dict) \
+            or leaf.get("kind", "none") in ("none", "") or "closed" not in (row.get("states") or ()) \
+            or len({face.get("frame") for face in faces.values()}) < 2 or any(face.get("secret") for face in faces.values()):
+        return
+    for f, face in faces.items():
+        if face.get("frame") != drawer[len("model:"):] and not face.get("leafless") and not face.get("falls"):
+            face["seat"] = seat_of(str(face.get("wall", "")), dict(leaf, **(leaf.get("per_face") or {}).get(f, {})))
+
+
+def seat_of(wall, leaf):
+    if wall != "kit" and not wall.startswith("course:"):
+        return {}
+    if wall == "course:forest_edge" and leaf.get("plain"):
+        return {}
+    if wall == "course:cliff_face" and leaf.get("plain"):
+        return {"kind": "kit", "material": "rock"}
+    return {key: leaf[key] for key in ("kind", "material", "size") if key in leaf}
 
 
 def walled(doc, answers):

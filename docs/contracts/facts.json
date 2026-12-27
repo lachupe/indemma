@@ -10943,6 +10943,25 @@
    "state": "open"
   },
   {
+   "id": "model.face_stand",
+   "sees": "where the leaf of a way's outer face into a model place hangs: on the model's own front where that front stands within half a cell of the room's edge, else in the course or kit wall on the edge the bake named (FIX.2036, FIX.2055: the outer face of a model-drawn way got no leaf at all)",
+   "stage": "5 planes stage (the side stage)",
+   "owner": "tools/model_doors.py:stands",
+   "record": "data/model_doors.json `stands` per face in the model's own space (the front at the door window, measured by tools/model_doors.py; never measured in the running game); data/world/ways.json.gz#sides face `seat` {kind, material, size} from bake/ways/way_records.py:seat_outer_faces, the leaf to hang if the model's front is not at the edge ({} none); src/runtime/rooms/way_seat.gd puts the table's number through the placement PortalIcon already has",
+   "readers": [
+    "src/runtime/rooms/way_seat.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_model_seat.py",
+    "tests/model_seat_smoke.gd"
+   ],
+   "drawn_check": "tests/model_seat_smoke.gd",
+   "ticket": "FIX.2055",
+   "state": "open"
+  },
+  {
    "id": "house.model_stands",
    "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it, or over a ruin (MapBuildings.ruined()) one of whose rooms has a chosen model (MapBuildings.chosen(): a hand's house_model, a building in place or a hut, the one reading of those lines; DoorLook.building_model() resolves its file), which stands as the building in place of a lid (the user, 2026-12-05: \"ruin models - i guess let ruins stand chosen models\", FIX.934 slice 4) (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
    "stage": "shared rule (the edge step and the window read it alike)",

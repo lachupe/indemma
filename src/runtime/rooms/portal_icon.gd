@@ -278,6 +278,8 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		model_path = path
 		model_seat = seat
 		mark_door_leaf(path, found, seat)
+		add_to_group(WaySeat.MODELS)
+		WaySeat.moved(self)
 	return true
 
 func mark_door_leaf(path: String, found: Array[Array], seat: Transform3D) -> void:
