@@ -2312,15 +2312,22 @@ func check_thicket_opacity(dense: Array[Mesh], airy: Array[Mesh], dense_box: AAB
 		"dense thicket is substantially more opaque than the open thicket across normal and light levels")
 
 func check_scenery() -> void:
-	var head: Array = [[], [], [], []]
-	CoverSettle._flower_head(head, Vector3.ZERO, 0.12, Color.WHITE, Vector3.RIGHT, Vector3.BACK)
-	var order: Array = head[3]
-	check(order.size() == 15, "each flower has five petals")
-	for offset: int in range(0, order.size(), 3):
-		var a: Vector3 = head[0][order[offset]]
-		var b: Vector3 = head[0][order[offset + 1]]
-		var c: Vector3 = head[0][order[offset + 2]]
-		var normal: Vector3 = head[1][order[offset]]
+	var single: Dictionary = (CoverPlan.CLUMPS["flowers"] as Dictionary).duplicate()
+	single["blades"] = 1
+	single["heads"] = 1
+	var flower: Array = CoverSettle.clump_arrays(single, Color.WHITE)
+	single["heads"] = 0
+	var stem: Array = CoverSettle.clump_arrays(single, Color.WHITE)
+	var stem_size: int = (stem[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+	var order: PackedInt32Array = flower[Mesh.ARRAY_INDEX]
+	var points: PackedVector3Array = flower[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = flower[Mesh.ARRAY_NORMAL]
+	check(order.size() == stem_size + 15, "each flower has five petals")
+	for offset: int in range(stem_size, order.size(), 3):
+		var a: Vector3 = points[order[offset]]
+		var b: Vector3 = points[order[offset + 1]]
+		var c: Vector3 = points[order[offset + 2]]
+		var normal: Vector3 = normals[order[offset]]
 		check(normal.y > 0.0 and (c - a).cross(b - a).dot(normal) > 0.0, "the petal faces the sky with its lit side")
 	for name: String in ["flowers", "fine_flowers"]:
 		var spec: Dictionary = CoverPlan.CLUMPS[name]
