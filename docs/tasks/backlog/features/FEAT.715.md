@@ -212,3 +212,7 @@ By reading: FrontendPublishers clears the held item listings (ReplayScopeEnum::I
 - check: indemma-libs:TestCommandFlow, indemma-libs:TestCommandList, indemma-libs:TestCommandRunner
 - source: storage/small-fixes-1225/review-715-step7.md
 - recorded_by: unregistered
+
+## Handover 2026-12-27
+
+All core steps landed on indemma-libs origin/main (8076c92517): Step 3 (f61cd4f), Step 4 (17c247a), Step 5 (833e8a6), and Step 7 (52ec2eb), merged in 36b1780. Worktrees mume3d-libs-715-step3/4/5/7 and local branches removed. Next: bump external/indemma-libs in MMapper (from 780a841e), sync data/protocol/protocol_vocab.json in mume3d, then implement mume3d client halves for Steps 4/5/7 and FEAT.719 (Step 6 HUD).
