@@ -45,7 +45,7 @@ func played() -> PackedByteArray:
 
 func logged(words: String) -> String:
 	for line: String in app.console.lines_of("log"):
-		if line.contains(words):
+		if line.contains(words) and not line.contains("Mark "):
 			return ConsolePanel.strip_bbcode(line)
 	return ""
 
