@@ -440,6 +440,13 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	check(saves[0] == 1 and int(written.get("pipeline_cache_bytes", -1)) == int(PipelineCacheSeal.state_of(cache)[0]),
 		"its stamp is written once the cache was saved after the pass, with the saved size: %s" % [written])
 	check(str(written.get("shaders", "")) == "t1", "and holds the shaders' text it compiled")
+	var proven := TypedRead.dict(written, "proven")
+	for kind: Dictionary in ShaderWarmup.read_file(list):
+		var path: String = kind["m"]
+		if path == FOLDER + "/spirit.gdshader":
+			check(proven.has(ShaderWarmup.kind_id(kind)), "cold proof covers each separate spirit layout")
+		elif path == "res://no/such.gdshader":
+			check(not proven.has(ShaderWarmup.kind_id(kind)), "no proof for the skipped material")
 	first.queue_free()
 	await process_frame
 	check(is_equal_approx(float(ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)), chunk_before),
@@ -448,8 +455,10 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	warm.begin(true)
 	check(warm.stage == ShaderWarmup.Stage.JUDGE and warm.holds_play() and not warm.warm_start, "until the shaders' text is read nothing opens")
 	await verdict(warm)
-	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == wanted,
-		"a matching stamp: the load is not held once the text is read, all %d kinds left for the tail (%d)" % [wanted, int(warm.progress()["left"])])
+	var shares_spirit := RenderPath.method() in ["mobile", "forward_plus"] and RenderingServer.get_current_rendering_driver_name() == "vulkan"
+	var replay_count := wanted - 2 if shares_spirit else wanted
+	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == replay_count
+		and warm.total == replay_count, "a matching stamp leaves %d draws for the tail with no hold" % replay_count)
 	await process_frame
 	check(not warm.holding_load(), "nor in the frame after")
 	warm.view_opening(root)
