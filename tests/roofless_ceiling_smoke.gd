@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const BrokenVault = preload("res://src/runtime/rooms/broken_vault.gd")
 
 var failed: bool = false
 
@@ -67,6 +68,7 @@ func check_parts_left_out(window: MapWindow) -> void:
 		var plan: Dictionary = window.views[id].ceiling.get_meta("ceiling_plan")
 		var torn: int = torn_points(RoomCeiling.mesh_for(plan).get_faces(), plan)
 		check(torn == 0, "Room %s: what did not break is one closed skin at the vault's height, with no row missing and no slit: %d" % [id, torn])
+	check_toothed(RoomCeiling.broken_gaps(window.views["14"].ceiling.get_meta("ceiling_plan")))
 	var heap: MeshInstance3D = window.views["14"].ceiling.get_node_or_null("FallenStones")
 	check(heap != null, "Fallen stones lie under a stone ceiling half gone")
 	if heap != null:
@@ -77,6 +79,22 @@ func check_parts_left_out(window: MapWindow) -> void:
 		check(heap.mesh.get_aabb().end.y > 0.4, "The fallen stones are heaped high enough to be seen: %.2f" % heap.mesh.get_aabb().end.y)
 	for id: String in ["11", "12", "13"]:
 		check(window.views[id].ceiling.get_node_or_null("FallenStones") == null, "Room %s, timber, has no fallen stones" % id)
+
+func check_toothed(gone: Array[Rect2]) -> void:
+	var rows: Array[Array] = BrokenVault.by_course(gone)
+	var edges: PackedFloat32Array = []
+	for row: Array in rows:
+		for run: Vector2 in row:
+			edges.append(run.x if run.y > Grid.SIZE / 2.0 - 0.01 else run.y)
+	var teeth: int = 0
+	var longest: float = 0.0
+	for i: int in range(1, edges.size()):
+		longest = maxf(longest, absf(edges[i] - edges[i - 1]))
+		if i + 1 < edges.size():
+			teeth += int((edges[i] - edges[i - 1]) * (edges[i + 1] - edges[i]) < 0.0)
+	check(edges.size() == rows.size(), "Every row of a half fallen stone ceiling ends once: %d of %d" % [edges.size(), rows.size()])
+	check(teeth >= rows.size() / 3, "The break is toothed stone by stone, which rows cut along a curve never are: %d teeth in %d rows" % [teeth, rows.size()])
+	check(longest <= 3.0 * BrokenVault.STONE.y, "No step of the break is a slab longer than three stones: %.2f m" % longest)
 
 func break_places(faces: PackedVector3Array) -> int:
 	var places: Dictionary[int, bool] = {}
