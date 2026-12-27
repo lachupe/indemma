@@ -1,3 +1,4 @@
+import itertools
 import math
 
 import numpy as np
@@ -9,6 +10,7 @@ FLOAT = 0.05
 HERO_BURY = 0.15
 ROUNDED = 0.01
 OVERHANG_MOST = 0.1
+SLIVER = 1e-3
 RING = np.arange(8) * (math.pi / 4.0)
 RING_X = np.concatenate([[0.0], np.cos(RING)])
 RING_Y = np.concatenate([[0.0], np.sin(RING)])
@@ -96,9 +98,14 @@ def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
 
 
 def rooms_under(rows, storey):
-    """The rooms of `rows` {room: [west, south, wide, deep, storey, floor, scale]} of a storey below `storey`: (x0, y0, x1, y1 on the lattice, the top
-    of its walls from `storey`'s level)."""
-    return [(*lattice_rect(row), row[5] + (row[4] - storey) * grid.LEVEL_HEIGHT + grid.WALL_HEIGHT * min(row[6], 1.0)) for row in rows.values() if row[4] < storey]
+    """The rooms of `rows` {room: [west, south, wide, deep, storey, floor, scale]} of a storey below `storey`: (x0, y0, x1, y1 on the lattice, its
+    floor, the top of its walls, both from `storey`'s level)."""
+    out = []
+    for row in rows.values():
+        if row[4] < storey:
+            floor = row[5] + (row[4] - storey) * grid.LEVEL_HEIGHT
+            out.append((*lattice_rect(row), floor, floor + grid.WALL_HEIGHT * min(row[6], 1.0)))
+    return out
 
 
 def own_floor(lows, built):
@@ -107,14 +114,33 @@ def own_floor(lows, built):
     return min([low for low, on in zip(lows[:2], built, strict=True) if on] or [max(lows[:2])])
 
 
-def over_lower_room(post, foot, low, under):
+def over_lower_room(post, foot, low, under, at):
     """The `foot` seat() gives a `post`, held out of the rooms of `under` (rooms_under()) below it: a foot under such a room's wall top and under
     the post's own floor (`post.floor`, else where it was laid) goes to the higher of that wall top and `low`, the ground under it, never over that
-    floor (FIX.1986)."""
+    floor (FIX.1986). A room is below only where its floor is under the post's own. The foot is never raised over this storey's ground `at` in the
+    part of its footprint that no such room lies under (open_ground())."""
     x, y, reach = post.x / grid.CELL_UNITS + 0.5, post.y / grid.CELL_UNITS + 0.5, max(post.wr, post.r) / grid.CELL_UNITS
-    tops = [top for x0, y0, x1, y1, top in under if x0 < x + reach and x - reach < x1 and y0 < y + reach and y - reach < y1]
     floor = getattr(post, "floor", None)
     floor = post.z if floor is None else floor
-    if tops and foot < min(max(tops), floor):
-        return float(min(max(low, *tops), floor))
-    return foot
+    rooms = [(x0, y0, x1, y1, top) for x0, y0, x1, y1, bottom, top in under
+             if bottom < floor - ROUNDED and x0 < x + reach and x - reach < x1 and y0 < y + reach and y - reach < y1]
+    if not rooms or foot >= min(max(r[4] for r in rooms), floor):
+        return foot
+    held = min(max(low, *(r[4] for r in rooms)), floor)
+    return float(min(held, max(foot, open_ground((x - reach, y - reach, x + reach, y + reach), rooms, at))))
+
+
+def open_ground(square, rooms, at):
+    """The lowest ground `at` (world points) in the part of `square` (x0, y0, x1, y1 on the lattice) that none of `rooms` (x0, y0, x1, y1, ...)
+    covers, inf where they cover it all."""
+    xs, ys = (sorted({square[i], square[i + 2], *(min(max(r[j], square[i]), square[i + 2]) for r in rooms for j in (i, i + 2))}) for i in (0, 1))
+    points = []
+    for a, b in itertools.pairwise(xs):
+        for c, d in itertools.pairwise(ys):
+            mx, my = (a + b) / 2.0, (c + d) / 2.0
+            if b - a > SLIVER and d - c > SLIVER and not any(r[0] < mx < r[2] and r[1] < my < r[3] for r in rooms):
+                points.extend((px, py) for px in (a + SLIVER, mx, b - SLIVER) for py in (c + SLIVER, my, d - SLIVER))
+    if not points:
+        return math.inf
+    X, Y = ((np.array(v) - 0.5) * grid.CELL_UNITS for v in zip(*points))
+    return float(np.min(at(X, Y)))

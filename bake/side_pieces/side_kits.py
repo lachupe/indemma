@@ -525,14 +525,14 @@ def seat(pieces, ground):
         x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])
         t = np.array([max(p.wr, p.r) for p in ps])[:, None] * piece_footing.RING_X[None, :]
         under = np.asarray(own.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
-        lows.extend(zip(ps, under))
+        lows.extend((p, low, own) for p, low in zip(ps, under))
     if not lows:
         return 0
     drawn, inside = 0, set()
-    for p, low in lows:
+    for p, low, own in lows:
         foot = float(low) if p.z > low and not getattr(p, "held_up", False) else p.z
         if p.role == "kit_post":
-            foot = piece_footing.over_lower_room(p, foot, float(low), getattr(ground, "under", ()))
+            foot = piece_footing.over_lower_room(p, foot, float(low), getattr(ground, "under", ()), own.at)
         if foot == p.z:
             continue
         raised = foot > p.z
