@@ -90,3 +90,7 @@ Laptop proof @ 50ca7aceb0 (<storage>/topics/performance-check-1226/prove-225/run
 - measured: view after an update 262.6 s with a full hold to 58.2 s; 7 kinds held, 507 trusted (laptop, 2026-12-27)
 - source: <storage>/topics/performance-check-1226/review-225c.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Note 2026-12-27
+
+Laptop @ 574ffc95aa, on a copy of the user's game folder whose stamp an older build wrote: verdict build_changed, all 517 kinds held, view after 361.8 s. So the FIRST start after the release that brings this still holds for everything, once; the shorter hold (58.2 s) comes from the update after that. The next start of the same build was proven warm, view after 29.2 s.
