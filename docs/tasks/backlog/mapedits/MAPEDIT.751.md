@@ -5,10 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY mapedits+fixes"
 request_id: "72e75dfca2122748bb07a85269dc0cd5"
 requested_at: "2026-11-14T16:43:14Z"
-implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "8e6e850d-ae1f-4f81-a3ea-1b8d1f3321f9", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "mapedit-745"]
+implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "8e6e850d-ae1f-4f81-a3ea-1b8d1f3321f9", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "AGY mapedits+fixes", "Mapedit orphans", "Mapedits", "a9a91e17-df8f-46ad-abdc-539d15cf2989", "mapedit-745"]
+stage: "in-progress"
+branch: "mapedit/751-ditch-side-gap-1227"
+worktree: "mume3d-mapedit-751"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-mapedit-751", "branch": "mapedit/751-ditch-side-gap-1227", "started": "2026-12-27T08:40:07Z"}
 ---
 
 # MAPEDIT.751 — exit west is fully open
