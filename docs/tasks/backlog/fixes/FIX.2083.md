@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Ten unfound pictures (storage/topics/bugfixing-1224b/seen-2083-sheet.png): only 3895 south clearly shows a frame (two free pillars); 8031 north and 8033 south show a whole wall. 550 counts rows, not faults; the rule is to be limited to the kinds that really stand.
