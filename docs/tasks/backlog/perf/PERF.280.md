@@ -15,36 +15,29 @@ deep_check: "Measure startup, unique appearance construction, packed bytes, miss
 # PERF.280 — Prepare static dressing appearance inputs in room tiles
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 27 December 2026. “Go on with 1 and 2, parallel workers. Also investigate 4. Align with the bake and laptop performance sessions so we don't duplicate the work.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Item 2 covers dressing appearance inputs. Move stable work to room production. Preserve live settings and resource selection, editor changes and compatibility with older packs. Follow bake rules 1–8 and ADR 0212. The separate review of room and sync lookups includes JSON and full scans.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Prove equal appearance and fallback on changed inputs.
+- Separate collection, look construction, and resource work. Measure timing and bytes against the same world.
+- No change to discovery, texture quality, or release inputs.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare fresh, kept and edited rooms and matching starts before rollout. Independent review precedes Godot.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+14.158 s in historical dressing callbacks on 26 December includes work that must stay live. See storage/topics/crowd-native-1227/prod/startup_rank.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: perf/looks-1227 from e741f3eda2
+Implemented: in progress
+Validation: pending
+Next action: integrate and review with PERF.238 prop demand
+Blockers / unverified: release has machine priority
