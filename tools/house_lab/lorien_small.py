@@ -19,6 +19,7 @@ if not __package__:
 
 from bake.shared import grid, map_seed
 from tools.house_lab import lorien_guard_parts as guards
+from tools.house_lab import small_ground
 from tools.house_lab import small_mallorns as mallorns
 from tools.house_lab import small_rampart as rampart
 
@@ -27,12 +28,9 @@ CELL = grid.CELL_UNITS
 RISE = 3.6
 LIFT = 0.04
 BED_HALF = 5.35
-RIM_INNER = 3.5
-RIM_OUTER = 5.25
 SLOPE_FADE_IN = 4.2
 SLOPE_FADE_OUT = 5.3
 LAND_GAIN = 1.05
-LORIEN_CELL = (440, -157)
 DRY_EARTH = np.array([0.46, 0.45, 0.34], dtype=np.float64)
 TURF = np.array([0.40, 0.47, 0.27], dtype=np.float64)
 WALK = np.array([0.55, 0.55, 0.40], dtype=np.float64)
@@ -62,7 +60,7 @@ GATE_ROOM = "21955"
 BRIDGE_ROOM = "21954"
 CITY = "data/house_kit/lorien_city.json"
 FRAMES = "data/house_kit/mallorn_frames.json"
-HELPERS = ("small_greenery.py", "small_mallorns.py", "small_rampart.py")
+HELPERS = ("small_greenery.py", "small_ground.py", "small_mallorns.py", "small_rampart.py")
 
 
 def srgb_hex(code: str) -> np.ndarray:
@@ -162,35 +160,6 @@ def load_frame_land(world_dir: Path) -> dict:
     }
 
 
-def load_world_ground(world_dir: Path) -> dict:
-    wj = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
-    box = wj["box"]
-    g = wj["ground"]
-    raw = zlib.decompress((world_dir / g["file"]).read_bytes())
-    arr = np.frombuffer(raw, dtype=np.uint8).reshape(int(g["height"]), int(g["width"]), 3).astype(np.float64) / 255.0
-    return {
-        "west": float(box["west"]),
-        "north": float(box["north"]),
-        "tpr": float(g["texels_per_room"]),
-        "rgb": arr,
-    }
-
-
-def sample_world_ground(wg: dict, cell_x: float, cell_y: float) -> np.ndarray:
-    h, w, _ = wg["rgb"].shape
-    u = (cell_x - wg["west"]) * wg["tpr"]
-    v = (wg["north"] - cell_y) * wg["tpr"]
-    i0 = max(0, min(w - 2, int(math.floor(u))))
-    j0 = max(0, min(h - 2, int(math.floor(v))))
-    fx = max(0.0, min(1.0, u - i0))
-    fy = max(0.0, min(1.0, v - j0))
-    c00 = wg["rgb"][j0, i0]
-    c10 = wg["rgb"][j0, i0 + 1]
-    c01 = wg["rgb"][j0 + 1, i0]
-    c11 = wg["rgb"][j0 + 1, i0 + 1]
-    return (c00 * (1.0 - fx) + c10 * fx) * (1.0 - fy) + (c01 * (1.0 - fx) + c11 * fx) * fy
-
-
 def sample_frame_land(fl: dict, wx: float, wz: float) -> tuple[float, int, int]:
     cell_x = wx / CELL
     cell_y = -wz / CELL
@@ -216,6 +185,10 @@ class MeshBuilder:
         self.norms: list[tuple[float, float, float]] = []
         self.cols: list[tuple[float, float, float, float]] = []
         self.indices: list[int] = []
+        self.ground = (0, 0)
+
+    def close_ground(self) -> None:
+        self.ground = (len(self.verts), len(self.indices))
 
     def add_tri(self, p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, c0: np.ndarray, c1: np.ndarray | None = None, c2: np.ndarray | None = None, n0: np.ndarray | None = None, n1: np.ndarray | None = None, n2: np.ndarray | None = None) -> None:
         e1 = p1 - p0
@@ -281,66 +254,10 @@ class MeshBuilder:
 
 
 def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
-    pos = np.asarray(builder.verts, dtype="<f4")
-    nrm = np.asarray(builder.norms, dtype="<f4")
-    col = np.asarray(builder.cols, dtype="<f4")
-    idx = np.asarray(builder.indices, dtype="<u4")
-    pmin = pos.min(axis=0).tolist()
-    pmax = pos.max(axis=0).tolist()
-    chunks = [pos.tobytes(), nrm.tobytes(), col.tobytes(), idx.tobytes()]
-    views, offsets = [], []
-    cur = 0
-    for chunk in chunks:
-        pad = (4 - (cur % 4)) % 4
-        cur += pad
-        offsets.append(cur)
-        views.append({"buffer": 0, "byteOffset": cur, "byteLength": len(chunk)})
-        cur += len(chunk)
-    bin_buf = bytearray(cur)
-    for off, chunk in zip(offsets, chunks, strict=True):
-        bin_buf[off:off + len(chunk)] = chunk
-    while len(bin_buf) % 4:
-        bin_buf.append(0)
-    gltf = {
-        "asset": {"version": "2.0", "generator": "indemma-lorien-small", "extras": extras},
-        "scene": 0,
-        "scenes": [{"nodes": [0]}],
-        "nodes": [{"mesh": 0, "name": path.stem}],
-        "materials": [{
-            "name": "LorienSmall",
-            "pbrMetallicRoughness": {
-                "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
-                "metallicFactor": 0.0,
-                "roughnessFactor": 0.94,
-            },
-        }],
-        "meshes": [{
-            "name": path.stem,
-            "primitives": [{
-                "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2},
-                "indices": 3,
-                "material": 0,
-            }],
-        }],
-        "accessors": [
-            {"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3", "min": pmin, "max": pmax},
-            {"bufferView": 1, "componentType": 5126, "count": len(nrm), "type": "VEC3"},
-            {"bufferView": 2, "componentType": 5126, "count": len(col), "type": "VEC4"},
-            {"bufferView": 3, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
-        ],
-        "bufferViews": views,
-        "buffers": [{"byteLength": len(bin_buf)}],
-    }
-    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
-    while len(json_bytes) % 4:
-        json_bytes += b" "
-    total = 12 + 8 + len(json_bytes) + 8 + len(bin_buf)
-    header = struct.pack("<4sII", b"glTF", 2, total)
-    jchunk = struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
-    bchunk = struct.pack("<II", len(bin_buf), 0x004E4942) + bytes(bin_buf)
+    raw, size = small_ground.glb_bytes(path.stem, "LorienSmall", "indemma-lorien-small", builder, builder.ground, extras)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(header + jchunk + bchunk)
-    return {"tris": len(idx) // 3, "min": pmin, "max": pmax}
+    path.write_bytes(raw)
+    return size
 
 
 def load_lorien_data(world_dir: Path) -> dict:
@@ -348,7 +265,6 @@ def load_lorien_data(world_dir: Path) -> dict:
     rows = edges["frames"]["space:lorien"]["rooms"]
     ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
     fl = load_frame_land(world_dir)
-    wg = load_world_ground(world_dir)
 
     s0 = {rid: r for rid, r in rows.items() if r[4] == 0}
     bx0 = min(float(r[0]) * CELL for r in s0.values())
@@ -396,7 +312,7 @@ def load_lorien_data(world_dir: Path) -> dict:
         "bridge_room": BRIDGE_ROOM,
         "ground_colours": ground_colours,
         "fl": fl,
-        "wg": wg,
+        "patch": small_ground.painted_patch(world_dir, small_ground.socket_centre(world_dir, "gem.lorien")),
         "scale": scale,
         "cx": cx,
         "cz": cz,
@@ -418,25 +334,21 @@ def ground_height(data: dict, bx: float, bz: float) -> float:
 
 
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
-    cell_x = float(LORIEN_CELL[0]) + bx / CELL
-    cell_y = float(LORIEN_CELL[1]) - bz / CELL
-    surround = sample_world_ground(data["wg"], cell_x, cell_y) * LAND_GAIN
     noise = hash2(math.floor(bx * 2.0), math.floor(bz * 2.0))
     field_col = srgb_hex(data["ground_colours"]["FIELD"])
     forest_col = srgb_hex(data["ground_colours"]["FOREST"])
-    inside = (field_col * 0.65 + forest_col * 0.20 + DRY_EARTH * 0.15) * (0.94 + 0.10 * noise) * LAND_GAIN
-    edge = max(abs(bx), abs(bz))
-    rim_t = smoothstep(RIM_INNER, RIM_OUTER, edge)
-    return np.clip(inside * (1.0 - rim_t) + surround * rim_t, 0.0, 1.0)
+    return np.clip((field_col * 0.65 + forest_col * 0.20 + DRY_EARTH * 0.15) * (0.94 + 0.10 * noise) * LAND_GAIN, 0.0, 1.0)
 
 
 def land_tone(data: dict, kind: str, bx: float, bz: float, u: float) -> np.ndarray:
     ground = ground_colour(data, bx, bz)
-    if kind in ("hill", "lane", "rim"):
+    if kind == "rim":
+        return small_ground.painted(data["patch"], bx, bz)
+    if kind in ("hill", "lane"):
         return ground
     patch = 0.90 + 0.20 * hash2(round(u * 5.0), len(kind))
     tone = {"foot": 0.5 * (ground + TURF), "turf": TURF, "brow": TURF * 1.06, "crest": TURF * 1.12, "walk": WALK, "cheek": GUARD_WOOD * 0.86,
-            "fosse": FOSSE_TURF, "water": WATER_TONE, "lip": 0.6 * ground + 0.4 * TURF}[kind]
+            "fosse": FOSSE_TURF, "moat": 0.5 * (0.5 * (ground + TURF) + WATER_TONE), "water": WATER_TONE, "lip": 0.7 * small_ground.painted(data["patch"], bx, bz) + 0.3 * TURF}[kind]
     return np.clip(tone * (1.0 if kind in ("water", "cheek") else patch), 0.0, 1.0)
 
 
@@ -768,6 +680,7 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
 
     land = land_of(data, lod)
     land.draw(part("land"))
+    parts[0][1].close_ground()
     add_bridge(part("bridge"), lod)
     gate = part("gate")
     add_gate(gate, data, lod)
@@ -797,6 +710,7 @@ def build_parts(data: dict, lod: int) -> list[tuple[str, MeshBuilder]]:
 
 def joined(parts: list[tuple[str, MeshBuilder]]) -> MeshBuilder:
     whole = MeshBuilder()
+    whole.ground = parts[0][1].ground
     for _, part in parts:
         base = len(whole.verts)
         whole.verts += part.verts

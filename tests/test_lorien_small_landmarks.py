@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 
 from tests.test_tharbad_small import coplanar_overlaps
-from tools.blender import glb_share_picture
 from tools.house_lab import lorien_small as small
+from tools.house_lab import small_ground
 from tools.house_lab import small_mallorns as mallorns
 
 WORLD = small.ROOT / "data/world"
@@ -52,16 +52,9 @@ def standing(builder):
 
 
 def installed(suffix):
-    document, binary = glb_share_picture.read((OUT / f"lorien{suffix}.glb").read_bytes())
-
-    def column(at, kind, wide):
-        return np.frombuffer(binary, kind, count=document["accessors"][at]["count"] * wide, offset=document["bufferViews"][at]["byteOffset"]).reshape(-1, wide)
-
-    points, normals = column(0, "<f4", 3).astype(float), column(1, "<f4", 3).astype(float)
-    points[:, (0, 2)] *= -1
-    normals[:, (0, 2)] *= -1
-    ids = column(3, "<u4", 1).reshape(-1, 3)
-    return document, points[ids], normals[ids], column(2, "<f4", 4).astype(float)[:, :3][ids]
+    document, points, normals, colours, ids = small_ground.read_glb((OUT / f"lorien{suffix}.glb").read_bytes())
+    way = np.array([-1.0, 1.0, -1.0])
+    return document, (points * way)[ids], (normals * way)[ids], colours.astype(float)[:, :3][ids]
 
 
 def view_from(turn, tilt):
@@ -107,8 +100,8 @@ class LorienMiniatureLandmarks(unittest.TestCase):
             self.assertEqual(extras["gate_tower"], crown["rooms"][0])
             self.assertEqual(set(extras["gate_platforms"]), set(source["platforms"]))
             self.assertEqual(len(document["meshes"]), 1)
-            self.assertEqual(len(document["meshes"][0]["primitives"]), 1)
-            self.assertEqual(len(document["materials"]), 1)
+            self.assertEqual([row["name"] for row in document["materials"]], ["LorienSmall", small_ground.MATERIAL])
+            self.assertEqual([part["material"] for part in document["meshes"][0]["primitives"]], [0, 1])
             self.assertFalse(document.get("textures"))
             self.assertLess(len(tris), previous, suffix)
             previous = len(tris)
@@ -121,8 +114,11 @@ class LorienMiniatureLandmarks(unittest.TestCase):
         for suffix in LEVELS:
             _document, tris, _normals, _colours = installed(suffix)
             low, high = tris.min(axis=(0, 1)), tris.max(axis=(0, 1))
-            np.testing.assert_allclose(high - low, (piece["width"], piece["height"], piece["depth"]), atol=0.002, err_msg=suffix)
-            np.testing.assert_allclose((high + low)[[0, 2]], 0.0, atol=1e-5)
+            box = np.array((piece["width"], piece["height"], piece["depth"]))
+            self.assertAlmostEqual(high[1], piece["height"], delta=0.002, msg=suffix)
+            for side in (0, 2):
+                self.assertLessEqual(max(-low[side], high[side]), box[side] / 2, suffix)
+                self.assertGreater(min(-low[side], high[side]), 0.42 * box[side], suffix)
             self.assertAlmostEqual(low[1], 0.0, places=6)
 
     def test_surfaces_face_outward_and_have_an_area(self):

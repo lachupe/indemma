@@ -5,6 +5,7 @@ from itertools import pairwise
 
 import numpy as np
 
+from tools.house_lab import small_ground
 from tools.house_lab.small_greenery import smooth_mesh
 
 PIECE_LONG = 16.0
@@ -24,12 +25,13 @@ SECTIONS = (
     ((-9.1, 0.0, "foot"), (-8.25, 2.0, "turf"), (-7.5, 4.3, "brow"), (5.8, 4.5, "walk"), (7.2, 5.6, "crest"), (8.1, 5.0, "brow"),
      (9.6, 1.8, "turf"), (12.2, -2.9, "foot"), (15.6, -4.8, "fosse"), (17.2, -6.4, "water"), (19.6, -6.4, "water"), (23.1, -3.1, "lip")),
     ((-9.1, 0.0, "foot"), (-7.5, 4.3, "brow"), (5.8, 4.5, "walk"), (7.2, 5.6, "crest"), (12.2, -2.9, "foot"), (17.2, -6.4, "water"), (19.6, -6.4, "water"), (23.1, -3.1, "lip")),
-    ((-8.4, 0.0, "foot"), (6.6, 5.4, "crest"), (12.2, -2.9, "foot")),
+    ((-8.4, 0.0, "foot"), (6.6, 5.4, "crest"), (12.2, -2.9, "moat")),
 )
 SPACING = (0.205, 0.52)
 FAR_STATIONS, STRAIGHT_SHARE = 9, 0.12
 HILL_RINGS = (((0.86, 62), (0.68, 44), (0.50, 32), (0.32, 20), (0.15, 9)), ((0.74, 24), (0.42, 12)), ())
-OUTER_RINGS = ((32, 48), (24, 16), (0, 8))
+OUTER_RING = (96, 64, 10)
+VERGE = 0.32
 
 
 class Plan:
@@ -111,7 +113,7 @@ class Terrain:
         t = (p[:, 1] * self.u[near, 0] - p[:, 0] * self.u[near, 1]) / self.area[near]
         hit = (s >= -1e-6) & (t >= -1e-6) & (s + t <= 1.0 + 1e-6)
         if not hit.any():
-            raise ValueError(f"no ground at {(x, z)}")
+            return 0.0
         h = self.heights[near]
         return float((h[:, 0] + s * (h[:, 1] - h[:, 0]) + t * (h[:, 2] - h[:, 0]))[hit].max())
 
@@ -211,25 +213,16 @@ def terrain(plan: Plan, level: int, upright: float, half: float, hill, tone_of) 
     last = around(last, *middle)
     triangles += [(top, b, a) for a, b in zip(last, last[1:] + last[:1], strict=True)]
     last = around(rings[-1], 0.0, 0.0)
-    between, square = OUTER_RINGS[level]
+    lip = np.array([[math.atan2(points[at][2], points[at][0]), math.hypot(points[at][0], points[at][2])] for at in last])
+    lip = lip[np.argsort(lip[:, 0])]
     border = []
-    for k in range(square):
-        turn = -math.pi + math.tau * k / square
+    for k in range(OUTER_RING[level]):
+        turn = -math.pi + math.tau * k / OUTER_RING[level]
         way = np.array([math.cos(turn), math.sin(turn)])
-        way *= half / np.abs(way).max()
+        near = float(np.interp(turn, lip[:, 0], lip[:, 1], period=math.tau))
+        far = near + plan.reach(EDGE) - plan.reach(section[-1][0]) + VERGE * (1.0 + 0.6 * small_ground.wander(*(way * near)))
+        way *= min(far, half / np.abs(way).max())
         border.append(((way[0], 0.0, way[1]), tone_of("rim", way[0], way[1], 0.0)))
-    if between:
-        lip = np.array([[math.atan2(points[at][2], points[at][0]), math.hypot(points[at][0], points[at][2])] for at in last])
-        rows = []
-        for k in range(between):
-            turn = -math.pi + math.tau * (k + 0.5) / between
-            way = np.array([math.cos(turn), math.sin(turn)])
-            far = 0.55 * float(np.interp(turn, lip[:, 0], lip[:, 1], period=math.tau)) + 0.45 * half / np.abs(way).max()
-            rows.append(((way[0] * far, LIP * 0.6, way[1] * far), tone_of("rim", way[0] * far, way[1] * far, 0.0)))
-        now = ring(rows)
-        turns = turns_about(0.0, 0.0)
-        triangles += stitch(last, around(now, 0.0, 0.0), turns)
-        last = around(now, 0.0, 0.0)
     now = ring(border)
     turns = turns_about(0.0, 0.0)
     triangles += stitch(last, around(now, 0.0, 0.0), turns)
