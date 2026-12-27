@@ -53,3 +53,7 @@ The trial branch perf/near-perimeter-1226 @ 1f53e689bf was removed on the user's
 ## Note 2026-12-27
 
 User on 2026-12-27: “Also check how often the perimeter search is called while walking.” Measure per caller, step and idle on a real offline walk before deciding whether to pursue the loop change.
+
+## Walking frequency, 2026-12-27
+
+Offline full-map probe perf/234-walk-1227 @ 79130369ff on 7f21d64c93. Count only. HeadlessWorld.boot with OfflineLink, verified body moved to each target. Blue Mountains Trader’s Way (39), 20 completed moves, 44 near_point calls (22 window_rooms radius 8, 20 look_far radius 12, 2 near radius 3). Bree South Mason Road (117635), 20 moves, 46 calls (21 window_rooms radius 8–20, 20 look_far radius 12, 5 near radius 3). Of 40 moves, 34 had 2 calls, 4 had 3 and 2 had 5. Zero while settling after each step or for 120 stationary frames per route. No ExitLines calls. Halls revisited rooms, no online updates simulated. No timings claimed. After WALK_OK steps=40 a WorkerThreadPool group allocator error at exit, process code 0. Evidence on Arch storage/topics/performance-laptop-1226/spatial/build/{walk234.MEaAhY/walk.log,count_moves.py,count234-result.txt,reviewwalk.md}. Defer changing the perimeter loop pending heavier measured costs. Do not land the probe.
