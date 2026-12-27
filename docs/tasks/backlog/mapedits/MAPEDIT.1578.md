@@ -24,7 +24,8 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- After the secret is found, the stair is seen from 5400 and 109557 as a ramped cut in the floor.
+- Before it is found the floor of both rooms is whole and nothing gives the secret away.
 
 ## Validation
 
