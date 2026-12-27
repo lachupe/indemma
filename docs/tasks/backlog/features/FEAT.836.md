@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"live": "Paired sessions with Khadir compare marked info, info, score and stat against no-command intervals and classify matching Group.Update movement reports"}
+topic_plan: "self"
+fast_check: "paired synthetic logs"
+deep_check: "two real synchronized sessions"
 ---
 
 # FEAT.836 — Paired session evidence for Khadir’s info, score and stat against Group.Update movement
