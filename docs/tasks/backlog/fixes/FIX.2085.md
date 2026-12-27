@@ -55,3 +55,7 @@ Implemented: nothing
 Validation: none; found by reading logs and code, no test was run
 Next action: measure or replay the case, then fix
 Blockers / unverified: what is marked as read from the code or as a guess above
+
+## Fix 2026-12-27
+
+Fixed on fix/window-and-exit-1227 (89a8ca1a24, first commit), for the joint branch integration/client-fixes-1227. Cause: after a pause the display takes 4 to 5 frames into free buffers before it holds one for a second, so three quick frames proved nothing. A probe now needs 12 in a row; a hold among them doubles the wait, up to a minute. unseen_window_smoke fails on the old rule and passes now (rented machine). Still open: five minutes on another workspace on a real display.
