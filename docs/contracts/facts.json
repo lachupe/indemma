@@ -18462,8 +18462,7 @@
       "src/runtime/bodies/social_billboard.gd",
       "src/runtime/bodies/steady_label.gd",
       "src/runtime/demo/creature_gallery.gd",
-      "src/runtime/rooms/prop_wall_art.gd",
-      "src/runtime/world/place_label_view.gd"
+      "src/runtime/rooms/prop_wall_art.gd"
      ],
      "removed_by": "PERF.202 (label and sprite draw flags come from one owner whose looks the warm-up compiles); a base material's flag in these files goes with PERF.143"
     },
