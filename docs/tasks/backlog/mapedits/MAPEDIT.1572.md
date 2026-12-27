@@ -123,8 +123,9 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- Ingrove stands one cell south of where it does at room 9545 ("1s of me"), checked against the map's exits and cells.
-- The record holds a before/after table per moved cell, and the whole village is inspected after the move.
+- Ingrove stands directly next to room 9545 on its south side: its outer wall on or right behind 9545's south edge, with no strip of grass between (the user's answer of 2026-12-27). The miniature stays within its cell (499,-75) and is not scaled up.
+- The way in from 104493 on the east keeps working with its gate in place, and the rooms touching the village are checked.
+- One picture from the request camera on the rebuilt model, before and after, with the measured gap.
 
 ## Processing and acceptance
 
@@ -141,3 +142,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Homestead work 2026-12-27
 
 Nothing built for this ticket yet. 9545 is at cell (499,-74); the Ingrove miniature already stands one cell south at (499,-75) (data/overlays/gems_hand.json gem.vale-ingrove), as the homestead-road entrance does. The request picture shows the old flat miniature (v0.4.2); the rebuilt one (57c0067ee4) is in origin/integration/rivendell-finish-1227, not released. Open question to the user: (a, recommended) the box should simply read as Ingrove, which the rebuilt model covers; (b) walls and village should start right at 9545's south edge; (c) something else. Before/after of the builder people per room, from FIX.1994's rule (same branch): | before | after | area | rooms (map id) | |---|---|---|---| | mannish | beorning | - | 9706, 9708, 17287, 103153 | | mannish | beorning | the Northern Anduin Vale | 9547, 9549, 9550, 9551, 9552, 9554, 9555, 9558, 9560, 9563, 9568, 9570, 9573, 9697, 9699, 9700, 9702, 9703, 9705, 17284, 17286, 17290, 17291, 103304, 115029 | | mannish | rohan | Fangorn | 18573, 18766, 18822 | | mannish | rohan | Rohan | 18806, 18807, 18808, 18810, 18811, 18812, 18813, 18814, 18815, 18817, 18818, 18819, 18820 |
+
+## The user's answer 2026-12-27
+
+Relayed by the session "Mapedit tickets from Cloudflare": "Something is off there with position of ingrove icon. Check the screenshot. I stand in a room and ingove is south of me, must be in direct vicinity, but on the screen it was like 1 full room away". Ingrove does not move to another cell; it must begin at 9545's south edge.
