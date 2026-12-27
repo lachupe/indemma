@@ -6,23 +6,23 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "78 census rooms show the real sky or are named"}
+topic_plan: "self"
+fast_check: "rule test of the cure"
+deep_check: "landing gate and a picture"
 ---
 
 # FIX.1997 — Underground rooms beside open land show a sky mixed with rock, or a black one
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: an underground room beside open land shows the real sky at its opening, neither mixed with rock nor black.
+Constraints: cured at the cause for every place it affects; no room list.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The 24 rooms with a mixed sky and the 54 with a black one (census of 2026-12-27) show the sky of the hour and weather, or each is named with its reason.
+- The 722 ways FIX.1909 cured do not change.
+- A rule test is red before and green after.
 
 ## Validation
 
