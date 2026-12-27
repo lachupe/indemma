@@ -15,7 +15,7 @@ branch: "feat/thorn-rose-736"
 worktree: "mume3d-thorns736"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-thorns736", "branch": "feat/thorn-rose-736", "started": "2026-12-27T07:56:35Z"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-review: {"reviewer": "livesecond", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "4a70143fadb2", "verdict": "land", "check": ["cover_plan_smoke", "exact_hand_smoke"], "source": "<storage>/trees794/live/review2delta.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
+review: {"reviewer": "preloadsecond", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "08613ed34e53", "verdict": "land", "check": ["barrier_preload_smoke", "cover_plan_smoke", "exact_hand_smoke"], "source": "<storage>/trees794/live/preload2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.736 — Find or make good blackthorn, hawthorn and wild rose models, with middle and far versions
@@ -83,4 +83,15 @@ User asked “And add all the missing ones your've found?” Extend placement to
 - verdict: land
 - check: cover_plan_smoke, exact_hand_smoke
 - source: <storage>/trees794/live/review2delta.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Independent review 2026-12-27 · 08613ed34e53 · preloadsecond
+
+- reviewer: preloadsecond
+- model: gpt-6-luna
+- day: 2026-12-27
+- sha: 08613ed34e53
+- verdict: land
+- check: barrier_preload_smoke, cover_plan_smoke, exact_hand_smoke
+- source: <storage>/trees794/live/preload2.md
 - recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
