@@ -10,11 +10,12 @@ verification: {"scenario": "skill_acts_smoke passes unchanged: the stabbed orc k
 topic_plan: "self"
 fast_check: "skill_acts_smoke"
 deep_check: "combat_smoke, crowd_smoke"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 stage: "in-progress"
 branch: "fix/stab-holds-victim-1227"
 worktree: "mume3d"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/stab-holds-victim-1227", "started": "2026-12-27T13:50:24Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b4ec634d63a8", "verdict": "land", "check": ["skill_acts_smoke", "combat_smoke"], "remaining": "Re-confirm skill_acts_smoke, combat_smoke, crowd_smoke when joint-smokes-1227e (fix-stab-holds-victim-1227-1227-144924-2290919) finishes", "source": "<storage>/reviews-1227/review-stab-2087.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2087 — A backstabbed orc that fights back leaves its place and turns: skill_acts_smoke is red on main
@@ -43,3 +44,15 @@ Cause, read from the code: on_backstab() in src/runtime/world/combat_states.gd t
 
 Commit: fix/stab-holds-victim-1227 (tests: job joint-smokes-1227e)
 Next action: join integration/client-fixes-1227 when the tests pass; independent review by the Reviews session.
+
+## Independent review 2026-12-27 · b4ec634d63a8 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: b4ec634d63a8
+- verdict: land
+- check: skill_acts_smoke, combat_smoke
+- remaining: Re-confirm skill_acts_smoke, combat_smoke, crowd_smoke when joint-smokes-1227e (fix-stab-holds-victim-1227-1227-144924-2290919) finishes
+- source: <storage>/reviews-1227/review-stab-2087.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
