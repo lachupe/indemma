@@ -93,3 +93,7 @@ ceiling_rise 6 and one shared ceiling_hall h22 for 22 and 25: walls about 6.3 m,
 ## Stalactites 2026-12-27
 
 The exact ceiling lines were taken back: main's FIX.1787 (from_roof) already seats gem_stalactite on the roof. The earlier claim that they float is out of date. Changelog line to use: 'The giant cavern of Felak Mahal in the Blue Mountains is a high natural cavern of rough rock, and one altar stands in it.'
+
+## Pictures before the bake 2026-12-27
+
+Taken @ 642fcf5622 without a bake: the rooms look as before (laid stone, two altars, stalactites at the old height). The readings reach the game through the baked overlay, so neither the rock, the height nor the single altar can be judged before the package's bake. The pictures prove nothing about the change. Folder: storage/ticket-shots/mapedits-1557-1227/. Repeat the four views after the bake: 25 orbit 0 0.8 36 and 20 0.15 18, 22 orbit 0 0.6 30 and 340 0.15 18.
