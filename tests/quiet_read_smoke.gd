@@ -67,6 +67,7 @@ func next_turn() -> void:
 	reads.tick()
 
 func run() -> void:
+	dispatch_results()
 	build()
 	the_quiet_command()
 	closed_window()
@@ -83,6 +84,62 @@ func run() -> void:
 	if not failed:
 		print("PASS: the client's own reads go as MMapper.Input.Quiet, one at a time, never again by themselves, a refusal or a failure said in Info; prac and the level request go through it")
 	end_test(1 if failed else 0)
+
+func dispatch_results() -> void:
+	var first := QuietRead.new()
+	var second := QuietRead.new()
+	var notes: Array[String] = []
+	var ids: Array[String] = []
+	for reader: QuietRead in [first, second]:
+		reader.on_session_state(PLAYING)
+		reader.clock = func() -> float: return t
+		reader.send_package = func(_package: String, payload: Dictionary) -> void: ids.append(payload["id"])
+		reader.ask("info")
+	check(ids.size() == 2 and ids[0] != ids[1] and ids[0].begins_with("indemma-") and ids[0].length() <= 128,
+		"two clients start with distinct quiet ids")
+	var answer: Dictionary = {"id": ids[0], "status": "done", "text": "info"}
+	second.receive(Protocol.MMAPPER_INPUT_REPLY, answer)
+	check(second.reading(), "a broadcast reply leaves another client's read alone")
+	second.free()
+	first.note = func(said: String, _source: String) -> void: notes.append(said)
+	first.send_package = func(_package: String, _payload: Dictionary) -> bool: return false
+	check(first.ask("stat", remember) == QuietRead.Way.QUIET, "a queued request is owed a reply")
+	first.receive(Protocol.MMAPPER_INPUT_REPLY, answer)
+	t += QuietRead.SETTLE_SECONDS
+	first.tick()
+	check(not first.reading() and replies.size() == 1 and replies[0].get("reason") == "not sent" and replies[0].get("local"),
+		"a rejected queued send ends locally once")
+	t += QuietRead.SETTLE_SECONDS
+	check(first.ask("prac", remember, AutoCommands.SOURCE_SKILLS) == QuietRead.Way.NONE and replies.size() == 1,
+		"an immediate send failure leaves no callback pending")
+	first.gate = SessionGate.new()
+	check(first.ask("stat", remember) == QuietRead.Way.NONE and first.gate.quiet_from < 0.0, "a rejected player read leaves the quiet timer alone")
+	first.gate.room_fight_source = func() -> bool: return true
+	check(first.ask("prac", remember, AutoCommands.SOURCE_SKILLS) == QuietRead.Way.HELD, "the gate can hold the next request")
+	first.gate = null
+	first.tick()
+	check(not first.reading() and replies.size() == 2 and replies[1].get("reason") == "not sent"
+		and first.sent_quiet == 1 and notes.is_empty(), "a held request ends too and no rejected send is logged or counted")
+	t += QuietRead.SETTLE_SECONDS
+	first.send_package = func(_package: String, payload: Dictionary) -> bool:
+		first.receive(Protocol.MMAPPER_INPUT_REPLY, {"id": payload["id"], "text": "prac", "status": "done"})
+		return true
+	check(first.ask("prac", remember, AutoCommands.SOURCE_SKILLS) == QuietRead.Way.QUIET and replies.size() == 2,
+		"a synchronous answer waits until the caller has recorded the request")
+	first.tick()
+	check(not first.reading() and replies.size() == 3 and replies[2].get("status") == "done"
+		and first.sent_quiet == 2 and notes.size() == 1, "the next request finishes once")
+	t += QuietRead.SETTLE_SECONDS
+	first.send_package = func(_package: String, _payload: Dictionary) -> bool:
+		first.stop()
+		first.on_session_state(PLAYING)
+		first.send_package = func(_key: String, _body: Dictionary) -> bool: return true
+		first.ask("score")
+		return false
+	check(first.ask("stat", remember) == QuietRead.Way.NONE and first.waiting_for("score")
+		and replies.size() == 4 and replies[3].get("status") == "stopped", "a send interrupted by reconnect leaves the new request alone")
+	first.free()
+	replies.clear()
 
 func the_quiet_command() -> void:
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])

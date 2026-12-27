@@ -34,13 +34,14 @@ class FakeLink extends OfflineLink:
 	var filter_on: bool = false
 	var quiet_waiting: Array[Dictionary] = []
 
-	func send_package(package: String, payload: Variant = null) -> void:
-		super.send_package(package, payload)
+	func send_package(package: String, payload: Variant = null) -> bool:
+		var accepted: bool = super.send_package(package, payload)
 		if package == Protocol.MMAPPER_TERMINAL_FILTER and version >= 1:
 			filter_on = bool((payload as Dictionary).get("roomDescriptions", false))
 			feed([[Protocol.MMAPPER_TERMINAL_FILTER, {"roomDescriptions": filter_on}]])
 		elif package == Protocol.MMAPPER_INPUT_QUIET:
 			quiet_waiting.append(payload)
+		return accepted
 
 var app: Node3D
 var link: FakeLink

@@ -184,12 +184,12 @@ func poll(idle_ms: int) -> void:
 		_background_after = at + REPEAT_S
 	if not window.visible and (reader.quiet < 2 or reader.gate == null or not reader.gate.in_game or at < _background_after or at - _last_attempt < REPEAT_S):
 		return
-	if reader.reading() or not reader.settled() or not reader.gate_open() or reader.waiting_for("info"):
+	if reader.reading() or not reader.settled() or not reader.gate_open("info") or reader.waiting_for("info"):
 		return
 	if at - _last_attempt < MIN_READ_S or at - _changed_at < SETTLE_S:
 		return
 	if not window.visible:
-		if vitals.needs_refresh(vitals.now()) and reader.queue.is_empty() and reader.held.is_empty():
+		if vitals.needs_refresh(vitals.now()) and reader.can_poll_info():
 			reader.ask("info", on_background, AutoCommands.SOURCE_CHARACTER_SHEET, "info", false, self, snapshot)
 		return
 	if _failed >= 2:
@@ -200,7 +200,7 @@ func poll(idle_ms: int) -> void:
 		return
 	if reader.quiet < 2 or (not due and (at < _next_repeat or (sheet.last_marked != -INF and at - sheet.last_bonuses < REPEAT_S))):
 		return
-	if reader.queue.is_empty() and reader.held.is_empty():
+	if reader.can_poll_info():
 		reader.ask("info", on_marked, AutoCommands.SOURCE_CHARACTER_SHEET, "info", false, self, snapshot)
 
 func on_background(reply: Dictionary) -> void:
@@ -349,7 +349,7 @@ func ask(command: String, by_player: bool = true) -> void:
 	sent.append(command)
 	window.waiting(command)
 	if way == QuietRead.Way.HELD:
-		window.say("`%s` is asked once the fight is over and the room is quiet." % QUIET_SAID[command])
+		window.say("`%s` is waiting for a safe moment." % QUIET_SAID[command])
 		return
 	window.say("Asked MUME for `%s`; the sheet follows its reply." % QUIET_SAID[command])
 
