@@ -10,12 +10,13 @@ verification: {"scenario": "the answer is the same during and after a room's bui
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2022-unknown-way-cut-1227"
-worktree: "mume3d-bf-1770"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2022-unknown-way-cut-1227", "started": "2026-12-27T07:25:50Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "1277dedc020b", "verdict": "land", "check": ["cave_floor_holes_smoke"], "remaining": "the smoke does not cover an ordinary way, a storey change or a rebuild after the find; gather time not measured", "source": "storage/topics/bugfixing-1224b/review-independent-59.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860"
+worktree: "mume3d-bf-1770"
+stage_note: "Landing gate PASSED on this SHA (7 of 7 smokes, 26 of 26 Python, bake fresh); reviewed."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860", "started": "2026-12-27T07:55:36Z"}
 ---
 
 # FIX.2022 — A cave wall's opening may be cut for a way the player has not found, when the room is drawn again after its build (cave_shell_draw.cut_holes skips the unknown-way check)
