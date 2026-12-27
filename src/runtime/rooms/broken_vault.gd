@@ -4,147 +4,175 @@ const HALF: String = "half"
 const HOLED: String = "holed"
 
 const COURSES: int = 24
-const STONE := Vector2(0.45, 0.75)
+const ROWS: int = COURSES * 2
+const STONE := Vector2(0.4, 0.7)
 const BOW: float = 3.2
 const WANDER: float = 0.7
-const TEETH: Array[int] = [-1, -1, 0, 1, 1]
 const SPRINGING: int = 3
-const STEP_MOST: float = 1.5
 const RISE: float = 0.7
-const RAGGED: float = 0.35
-const BACK_MOST: float = 2.5
+const RAGGED: float = 0.22
+const TOOTH := Vector2(0.4, 0.65)
+const TOOTH_SHARE: float = 0.35
+const TWO_DEEP: float = 0.45
 const STUMP := Vector2(1.1, 1.7)
 const PULLED: float = 0.15
 const HEAP_OUT: float = 3.8
 const HEAPS: Array[Vector2] = [Vector2(5.0, 2.8), Vector2(2.8, 5.2), Vector2(5.0, -2.8), Vector2(2.8, -5.2),
 	Vector2(-5.0, 2.8), Vector2(-2.8, 5.2), Vector2(-5.0, -2.8), Vector2(-2.8, -5.2)]
 
-static var _joints: Dictionary[int, Array] = {}
-
-static func joints(variant: int) -> Array[PackedFloat32Array]:
-	if not _joints.has(variant):
-		var rng := RandomNumberGenerator.new()
-		rng.seed = variant * 3571 + 17
-		var half: float = Grid.SIZE / 2.0
-		var courses: Array[PackedFloat32Array] = []
-		for course: int in range(COURSES):
-			var line: PackedFloat32Array = [-half]
-			var x: float = -half + rng.randf_range(0.0, STONE.x)
-			while x < half - STONE.x:
-				if x - line[line.size() - 1] > 0.2:
-					line.append(x)
-				x += rng.randf_range(STONE.x, STONE.y)
-			line.append(half)
-			courses.append(line)
-		_joints[variant] = courses
-	var held: Array[PackedFloat32Array] = []
-	held.assign(_joints[variant])
-	return held
-
-static func nearest_joint(line: PackedFloat32Array, x: float) -> int:
-	var at: int = line.bsearch(x)
-	if at >= line.size():
-		return line.size() - 1
-	return at - 1 if at > 0 and x - line[at - 1] < line[at] - x else at
-
-static func course_from(course: int) -> float:
-	return -Grid.SIZE / 2.0 + Grid.SIZE * course / COURSES
-
-static func gaps(roof: String, variant: int, holes: Array[Vector3]) -> Array[Rect2]:
+static func marks(variant: int) -> PackedFloat32Array:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = variant * 911 + 5
-	var courses: Array[PackedFloat32Array] = joints(variant)
-	var half: float = Grid.SIZE / 2.0
+	rng.seed = variant * 3571 + 17
 	var width: float = Grid.SIZE / COURSES
-	var result: Array[Rect2] = []
-	var last: float = 0.0
+	var result := PackedFloat32Array()
 	for course: int in range(COURSES):
-		var line: PackedFloat32Array = courses[course]
-		var z: float = course_from(course) + width / 2.0
-		var gone: Array[Vector2i] = []
-		if roof == HALF:
-			var at: float = BOW / 2.0 - BOW * cos(PI * z / Grid.SIZE) + WANDER * sin(z * 1.3 + variant * 2.0)
-			at += RISE * maxi(0, SPRINGING - mini(course, COURSES - 1 - course))
-			var tooth: int = TEETH[rng.randi_range(0, TEETH.size() - 1)]
-			var joint: int = clampi(nearest_joint(line, at if variant == 0 else -at) + tooth, 0, line.size() - 1)
-			if course > 0:
-				joint = nearest_joint(line, clampf(line[joint], last - STEP_MOST, last + STEP_MOST))
-			last = line[joint]
-			var end: int = line.size() - 1
-			gone.append(Vector2i(joint, end) if variant == 0 else Vector2i(0, joint))
-		else:
-			for hole: Vector3 in holes:
-				var off: float = absf(z - hole.y)
-				if off >= hole.z and off > width / 2.0:
-					continue
-				var reach: float = sqrt(maxf(hole.z * hole.z - off * off, 0.0))
-				var from: int = nearest_joint(line, hole.x - reach + rng.randf_range(-RAGGED, RAGGED))
-				var to: int = nearest_joint(line, hole.x + reach + rng.randf_range(-RAGGED, RAGGED))
-				gone.append(Vector2i(mini(from, line.size() - 2), maxi(to, mini(from, line.size() - 2) + 1)))
-		gone.sort()
-		var merged: Array[Vector2i] = []
-		for run: Vector2i in gone:
-			if not merged.is_empty() and run.x <= merged[-1].y:
-				merged[-1].y = maxi(merged[-1].y, run.y)
-			elif run.y > run.x:
-				merged.append(run)
-		for run: Vector2i in merged:
-			var left: float = maxf(line[run.x], -half)
-			result.append(Rect2(left, course_from(course), minf(line[run.y], half) - left, width))
+		var from: float = -Grid.SIZE / 2.0 + width * course
+		result.append(from)
+		result.append(from + width * rng.randf_range(0.38, 0.62))
+	result.append(Grid.SIZE / 2.0)
 	return result
 
-static func by_course(gone: Array[Rect2]) -> Array[Array]:
-	var courses: Array[Array] = []
-	for course: int in range(COURSES):
-		courses.append([])
-	for gap: Rect2 in gone:
-		var course: int = roundi((gap.position.y + Grid.SIZE / 2.0) * COURSES / Grid.SIZE)
-		courses[course].append(Vector2(gap.position.x, gap.end.x))
-	return courses
+static func piece(z0: float, z1: float, left: Vector2, right: Vector2) -> PackedVector2Array:
+	return [Vector2(left.x, z0), Vector2(right.x, z0), Vector2(right.y, z1), Vector2(left.y, z1)]
 
-static func band(variant: int, gone: Array[Rect2]) -> Array[Rect2]:
-	var courses: Array[PackedFloat32Array] = joints(variant)
-	var runs: Array[Array] = by_course(gone)
+static func left_of(shape: PackedVector2Array) -> Vector2:
+	return Vector2(shape[0].x, shape[3].x)
+
+static func right_of(shape: PackedVector2Array) -> Vector2:
+	return Vector2(shape[1].x, shape[2].x)
+
+static func bounds(shape: PackedVector2Array) -> Rect2:
+	var from: float = minf(shape[0].x, shape[3].x)
+	return Rect2(from, shape[0].y, maxf(shape[1].x, shape[2].x) - from, shape[3].y - shape[0].y)
+
+static func gaps(roof: String, variant: int, holes: Array[Vector3]) -> Array[PackedVector2Array]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = variant * 911 + 5
+	return half_gone(variant, rng) if roof == HALF else holed(variant, holes, rng)
+
+static func half_gone(variant: int, rng: RandomNumberGenerator) -> Array[PackedVector2Array]:
+	var at: PackedFloat32Array = marks(variant)
 	var half: float = Grid.SIZE / 2.0
 	var width: float = Grid.SIZE / COURSES
-	var stones: Array[Rect2] = []
-	var taken: Dictionary[Vector2i, bool] = {}
-	for course: int in range(COURSES):
-		var line: PackedFloat32Array = courses[course]
-		for run: Vector2 in runs[course]:
+	var line := PackedFloat32Array()
+	for z: float in at:
+		var springing: float = maxf(SPRINGING - minf(z + half, half - z) / width, 0.0)
+		line.append(BOW / 2.0 - BOW * cos(PI * z / Grid.SIZE) + WANDER * sin(z * 1.3 + variant * 2.0) + RISE * springing +
+			rng.randf_range(-RAGGED, RAGGED))
+	var result: Array[PackedVector2Array] = []
+	var toothed: bool = false
+	for row: int in range(ROWS):
+		var tooth: float = 0.0 if toothed else tooth_of(rng)
+		toothed = tooth != 0.0
+		var edge := Vector2(clampf(line[row] + tooth, -half, half), clampf(line[row + 1] + tooth, -half, half))
+		var whole := Vector2(half, half)
+		var gone: PackedVector2Array = piece(at[row], at[row + 1], edge, whole) if variant == 0 \
+				else piece(at[row], at[row + 1], -whole, -edge)
+		if bounds(gone).size.x > 0.01:
+			result.append(gone)
+	return result
+
+static func tooth_of(rng: RandomNumberGenerator) -> float:
+	if rng.randf() >= TOOTH_SHARE:
+		return 0.0
+	return rng.randf_range(TOOTH.x, TOOTH.y) * (-1.0 if rng.randf() < 0.5 else 1.0)
+
+static func holed(variant: int, holes: Array[Vector3], rng: RandomNumberGenerator) -> Array[PackedVector2Array]:
+	var at: PackedFloat32Array = marks(variant)
+	var half: float = Grid.SIZE / 2.0
+	var rows: Array[Array] = []
+	for row: int in range(ROWS):
+		rows.append([])
+	for hole: Vector3 in holes:
+		var lefts := PackedFloat32Array()
+		var rights := PackedFloat32Array()
+		for z: float in at:
+			var reach: float = sqrt(maxf(hole.z * hole.z - (z - hole.y) * (z - hole.y), 0.0))
+			var left: float = hole.x - reach + rng.randf_range(-RAGGED, RAGGED)
+			lefts.append(left)
+			rights.append(maxf(hole.x + reach + rng.randf_range(-RAGGED, RAGGED), left + 0.1))
+		for row: int in range(ROWS):
+			if absf((at[row] + at[row + 1]) / 2.0 - hole.y) >= hole.z:
+				continue
+			var out: float = maxf(tooth_of(rng), 0.0)
+			var back: float = maxf(tooth_of(rng), 0.0)
+			rows[row].append(piece(at[row], at[row + 1],
+				Vector2(clampf(lefts[row] - out, -half, half), clampf(lefts[row + 1] - out, -half, half)),
+				Vector2(clampf(rights[row] + back, -half, half), clampf(rights[row + 1] + back, -half, half))))
+	var result: Array[PackedVector2Array] = []
+	for row: int in range(ROWS):
+		var last: int = -1
+		for gone: PackedVector2Array in from_left(rows[row]):
+			if last >= 0 and (gone[0].x <= result[last][1].x or gone[3].x <= result[last][2].x):
+				result[last] = piece(gone[0].y, gone[3].y, left_of(result[last]).min(left_of(gone)),
+					right_of(result[last]).max(right_of(gone)))
+			else:
+				result.append(gone)
+				last = result.size() - 1
+	return result
+
+static func from_left(shapes: Array) -> Array:
+	var sorted: Array = shapes.duplicate()
+	sorted.sort_custom(func(a: PackedVector2Array, b: PackedVector2Array) -> bool: return a[0].x + a[3].x < b[0].x + b[3].x)
+	return sorted
+
+static func by_row(variant: int, shapes: Array[PackedVector2Array]) -> Array[Array]:
+	var at: PackedFloat32Array = marks(variant)
+	var rows: Array[Array] = []
+	for row: int in range(ROWS):
+		rows.append([])
+	for shape: PackedVector2Array in shapes:
+		rows[clampi(at.bsearch((shape[0].y + shape[3].y) / 2.0) - 1, 0, ROWS - 1)].append(shape)
+	for row: int in range(ROWS):
+		rows[row] = from_left(rows[row])
+	return rows
+
+static func band(variant: int, gone: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = variant * 1297 + 3
+	var half: float = Grid.SIZE / 2.0
+	var stones: Array[PackedVector2Array] = []
+	for row: Array in by_row(variant, gone):
+		var taken := Vector2(-half, -half)
+		for i: int in range(row.size()):
+			var gap: PackedVector2Array = row[i]
 			for side: int in range(2):
-				var edge: float = run[side]
-				if absf(edge) > half - 0.01:
-					continue
+				var from: Vector2 = left_of(gap) if side == 0 else right_of(gap)
 				var away: float = -1.0 if side == 0 else 1.0
-				var back: float = edge + away * 0.01
-				for other: int in [course - 1, course + 1]:
-					if other < 0 or other >= COURSES:
-						continue
-					for theirs: Vector2 in runs[other]:
-						var behind: float = (theirs[side] - edge) * away
-						if behind > 0.0 and behind <= BACK_MOST and (theirs[side] - back) * away > 0.0:
-							back = theirs[side]
-				var first: int = nearest_joint(line, edge)
-				var last: int = nearest_joint(line, back)
-				last = clampi(last + int(away) * (1 + (course * 7 + side) % 2), 0, line.size() - 1)
-				for i: int in range(mini(first, last), maxi(first, last)):
-					var mid: float = (line[i] + line[i + 1]) / 2.0
-					if taken.has(Vector2i(course, i)) or runs[course].any(func(own: Vector2) -> bool: return mid > own.x and mid < own.y):
-						continue
-					taken[Vector2i(course, i)] = true
-					stones.append(Rect2(line[i], course_from(course), line[i + 1] - line[i], width))
+				var lowest: Vector2 = taken if side == 0 else right_of(gap)
+				var highest := Vector2(half, half)
+				if side == 0:
+					highest = from
+				elif i + 1 < row.size():
+					highest = left_of(row[i + 1])
+				for stone: int in range(2 if rng.randf() < TWO_DEEP else 1):
+					var to: Vector2 = from + Vector2.ONE * away * rng.randf_range(STONE.x, STONE.y)
+					to = to.max(lowest).min(highest)
+					var shape: PackedVector2Array = piece(gap[0].y, gap[3].y, from.min(to), from.max(to))
+					if absf(to.x - from.x) + absf(to.y - from.y) > 0.1:
+						stones.append(shape)
+						if side == 1:
+							taken = to
+					from = to
+			taken = taken.max(right_of(gap))
 	return stones
 
-static func standing(gone: Array[Rect2], point: Vector2) -> bool:
-	return not gone.any(func(gap: Rect2) -> bool: return gap.has_point(point))
+static func standing(gone: Array[PackedVector2Array], point: Vector2, margin: float = 0.0) -> bool:
+	for gap: PackedVector2Array in gone:
+		if point.y < gap[0].y - margin or point.y > gap[3].y + margin:
+			continue
+		var share: float = clampf((point.y - gap[0].y) / (gap[3].y - gap[0].y), 0.0, 1.0)
+		if point.x >= lerpf(gap[0].x, gap[3].x, share) - margin and point.x <= lerpf(gap[1].x, gap[2].x, share) + margin:
+			return false
+	return true
 
-static func held_runs(gone: Array[Rect2], from: Vector2, to: Vector2, beside: Vector2) -> Array[Vector2]:
+static func held_runs(gone: Array[PackedVector2Array], from: Vector2, to: Vector2, beside: Vector2) -> Array[Vector2]:
 	var axis: int = 0 if is_equal_approx(from.y, to.y) else 1
 	var length: float = from.distance_to(to)
 	var swept: Rect2 = Rect2(from - beside, to - from + beside * 2.0).abs().grow(0.001)
 	var ends := Vector2(length, length)
-	for gap: Rect2 in gone:
+	for shape: PackedVector2Array in gone:
+		var gap: Rect2 = bounds(shape)
 		if swept.intersects(gap):
 			ends.x = minf(ends.x, maxf(gap.position[axis] - from[axis], 0.0))
 			ends.y = minf(ends.y, maxf(to[axis] - gap.end[axis], 0.0))
@@ -157,7 +185,7 @@ static func held_runs(gone: Array[Rect2], from: Vector2, to: Vector2, beside: Ve
 		runs.append(Vector2(0.0, reach) if end == 0 else Vector2(length - reach, length))
 	return runs
 
-static func fallen_spots(roof: String, gone: Array[Rect2], holes: Array[Vector3], way_up: Rect2) -> Array[Vector2]:
+static func fallen_spots(roof: String, gone: Array[PackedVector2Array], holes: Array[Vector3], way_up: Rect2) -> Array[Vector2]:
 	var spots: Array[Vector2] = []
 	if roof == HOLED:
 		for hole: Vector3 in holes:

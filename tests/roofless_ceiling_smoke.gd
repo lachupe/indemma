@@ -80,21 +80,27 @@ func check_parts_left_out(window: MapWindow) -> void:
 	for id: String in ["11", "12", "13"]:
 		check(window.views[id].ceiling.get_node_or_null("FallenStones") == null, "Room %s, timber, has no fallen stones" % id)
 
-func check_toothed(gone: Array[Rect2]) -> void:
-	var rows: Array[Array] = BrokenVault.by_course(gone)
-	var edges: PackedFloat32Array = []
-	for row: Array in rows:
-		for run: Vector2 in row:
-			edges.append(run.x if run.y > Grid.SIZE / 2.0 - 0.01 else run.y)
-	var teeth: int = 0
+func check_toothed(gone: Array[PackedVector2Array]) -> void:
+	var line := PackedVector2Array()
+	var tallest: float = 0.0
+	for gap: PackedVector2Array in gone:
+		var open_end: bool = gap[1].x > Grid.SIZE / 2.0 - 0.01
+		line.append(gap[0 if open_end else 1])
+		line.append(gap[3 if open_end else 2])
+		tallest = maxf(tallest, gap[3].y - gap[0].y)
+	var turns: int = 0
 	var longest: float = 0.0
-	for i: int in range(1, edges.size()):
-		longest = maxf(longest, absf(edges[i] - edges[i - 1]))
-		if i + 1 < edges.size():
-			teeth += int((edges[i] - edges[i - 1]) * (edges[i + 1] - edges[i]) < 0.0)
-	check(edges.size() == rows.size(), "Every row of a half fallen stone ceiling ends once: %d of %d" % [edges.size(), rows.size()])
-	check(teeth >= rows.size() / 3, "The break is toothed stone by stone, which rows cut along a curve never are: %d teeth in %d rows" % [teeth, rows.size()])
-	check(longest <= 3.0 * BrokenVault.STONE.y, "No step of the break is a slab longer than three stones: %.2f m" % longest)
+	var way: float = 0.0
+	for i: int in range(1, line.size()):
+		var step: float = line[i].x - line[i - 1].x
+		longest = maxf(longest, absf(step))
+		if absf(step) > 0.05:
+			turns += int(way * step < 0.0)
+			way = step
+	check(line.size() == 2 * BrokenVault.ROWS, "Every half row of a half fallen stone ceiling ends once: %d of %d" % [line.size() / 2, BrokenVault.ROWS])
+	check(tallest <= BrokenVault.STONE.y, "No stone end of the break is taller than a stone: %.2f m" % tallest)
+	check(turns > BrokenVault.COURSES / 2, "The break turns back and forth stone by stone, which rows cut along a curve never do: %d turns" % turns)
+	check(longest <= 2.0 * BrokenVault.STONE.y, "No step of the break is a slab longer than two stones: %.2f m" % longest)
 
 func break_places(faces: PackedVector3Array) -> int:
 	var places: Dictionary[int, bool] = {}
@@ -102,7 +108,7 @@ func break_places(faces: PackedVector3Array) -> int:
 		var normal: Vector3 = (faces[t + 1] - faces[t]).cross(faces[t + 2] - faces[t]).normalized()
 		var centre: Vector3 = (faces[t] + faces[t + 1] + faces[t + 2]) / 3.0
 		var tall: float = maxf(faces[t].y, maxf(faces[t + 1].y, faces[t + 2].y)) - minf(faces[t].y, minf(faces[t + 1].y, faces[t + 2].y))
-		if absf(normal.x) > 0.9 and tall > 0.4 and absf(centre.x) < 7.5 and absf(centre.z) < 7.5:
+		if absf(normal.x) > 0.5 and absf(normal.y) < 0.1 and tall > 0.4 and absf(centre.x) < 7.5 and absf(centre.z) < 7.5:
 			places[roundi(centre.x * 10.0)] = true
 	return places.size()
 
@@ -130,13 +136,13 @@ func hung_points(faces: PackedVector3Array, plan: Dictionary) -> int:
 	return count
 
 func torn_points(faces: PackedVector3Array, plan: Dictionary) -> int:
-	var gone: Array[Rect2] = RoomCeiling.broken_gaps(plan)
+	var gone: Array[PackedVector2Array] = RoomCeiling.broken_gaps(plan)
 	var shaft: Rect2 = plan["hole"]
 	var count: int = 0
 	for i: int in range(52):
 		for j: int in range(52):
 			var at := Vector2(-7.8 + 0.3 * i + 0.013, -7.8 + 0.3 * j + 0.017)
-			if shaft.grow(0.05).has_point(at) or gone.any(func(gap: Rect2) -> bool: return gap.grow(0.05).has_point(at)):
+			if shaft.grow(0.05).has_point(at) or not BrokenVault.standing(gone, at, 0.05):
 				continue
 			var roof: float = RoomCeiling.course_height(plan, at.y)
 			var flush: bool = false
