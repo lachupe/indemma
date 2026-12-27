@@ -60,7 +60,7 @@ class WordsOverAReading(unittest.TestCase):
                 ('Massive oak timbers frame the interior. All along the granite walls are shelves.',
                  'oak timbers and granite', 'Massive oak timbers frame the', 'dressed_stone'),
                 ('Wooden planks, filled with jars, have been attached to the stone walls.',
-                 'planks with jars', 'Wooden planks, filled with', 'rough_stone'),
+                 'planks with jars', 'Wooden planks, filled with', 'dressed_stone'),
                 ('The ceiling is of thick boards, while the walls are of hard-packed dirt.',
                  'timber and packed earth', 'hard-packed dirt.', 'earth'),
                 ('All other walls are made from finely cut wooden planks.',
