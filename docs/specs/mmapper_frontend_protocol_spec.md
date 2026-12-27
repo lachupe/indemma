@@ -2969,9 +2969,9 @@ an MMapper before them never sends):
 
 ```json
 MMapper.Char.Followers {"followers":[],"following":"Grayelf",
- "leader":{"name":"Grayelf","you":false},"players":["Budach"],
+ "leader":{"name":"Grayelf","you":false},"players":["Budrin"],
  "protect":{"protecting":["Kazadoe"]}}
-MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budach"]}
+MMapper.Char.Followers {"followers":[],"leader":{"you":true},"players":["Budrin"]}
 MMapper.Char.Followers {"followers":[],"players":[],"protect":{"protecting":[]}}
 ```
 
@@ -3200,6 +3200,14 @@ next room display says what is really there. "X suddenly falls twisting to the g
 falling, suddenly disappears." is a fall room, not magic, and is no event. No closing line of a
 portal is known. Only the wearer is told of an icy ring wearing thin; middle stages, if MUME has
 any, are not in the logs.
+
+A campfire is no `MMapper.Room.Event`, but changes the room's objects the same way, `entered` false:
+"You finish gathering the wood into a pile and set it on fire." / "X finishes gathering the wood into
+a pile and sets it on fire." lists "A small campfire burns here, its low flames giving off only a
+little light." (`name` and `keyword` `campfire`), or relights the small campfire already listed; "You
+cover a campfire." / "X covers a campfire." turns a burning one into "... its embers barely giving off
+any light."; "A campfire slowly decays into dust." and "The small campfire flickers and diminishes into
+ashes." take it off the list. Nothing is added in a room the last display could not show.
 
 ### Watched rooms (watch room)
 

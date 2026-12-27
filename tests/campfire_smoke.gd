@@ -69,6 +69,8 @@ func made_checks() -> void:
 	await feed([fire(UNLIT)])
 	await feed([fire(BURNING)], false)
 	check(fires() == 1 and flames() == 1, "a laid campfire that is set on fire burns, and is still one")
+	await feed([fire(EMBERS)], false)
+	check(fires() == 1 and flames() == 0, "a campfire covered while the body stands here loses its flame")
 
 func fire(line: String) -> Dictionary:
 	return {"index": 0, "line": line, "name": "campfire", "count": 1, "container": false, "keyword": "campfire",
