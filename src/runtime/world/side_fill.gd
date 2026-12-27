@@ -49,6 +49,9 @@ var _to_make: Array[Callable] = []
 func filling() -> bool:
 	return stage == NAMING or stage == LEARNING or stage == POSING or stage == MAKING
 
+func distance_bytes() -> int:
+	return _distances.size() * 8
+
 func ready() -> bool:
 	return stage == READY
 
