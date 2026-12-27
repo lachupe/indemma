@@ -74,6 +74,7 @@ const STAMP: String = "user://warm_up_stamp.json"
 const TEXT_UNREAD: String = "shaders_unread"
 const FEATURES_NEW: String = "features_new"
 const RECIPE: int = 1
+const COLD_ROUNDS_ENV: String = "INDEMMA_COLD_ROUNDS"
 ## Where the engine keeps its pipeline cache (one file a renderer and device: pipelines.*.cache).
 const PIPELINE_CACHE: String = "user://vulkan"
 const PIPELINE_CACHE_SETTING: String = "rendering/rendering_device/pipeline_cache/enable"
@@ -203,6 +204,7 @@ var _resumed_whole: bool = false
 var _noted: Dictionary = {}
 var _trusted: Dictionary[String, bool] = {}
 var _shown_ids: PackedStringArray = []
+var _unproven_ids: PackedStringArray = []
 var _bound_ids: PackedStringArray = []
 var shipped_path: String = SHIPPED
 var needs: Dictionary = {}
@@ -216,6 +218,7 @@ var hold: Hold = Hold.BLIND
 var pass_mode: Pass = Pass.BACKGROUND
 ## `--warm-free-view=early`.
 var free_early: bool = false
+var cold_rounds: bool = OS.get_environment(COLD_ROUNDS_ENV) == "1"
 var chunk_mb: float = -1.0
 ## `--warm-up=on|off`, "" where the command line says nothing.
 var forced: String = ""
@@ -290,6 +293,7 @@ var _pause_until_ms: int = 0
 var _since_ms: int = 0
 var _asked_since: int = 0
 var _settle: bool = false
+var _heavy_batch: bool = false
 var _worker_ran_usec: int = -1
 var _wait: CompileWait = null
 var threads: WorkerClock = null
@@ -434,6 +438,8 @@ func flags() -> String:
 		"hold=%s" % HOLD_NAMES.find_key(hold), "pass=%s" % PASS_NAMES.find_key(pass_mode)]
 	if free_early:
 		words.append("free-view=early")
+	if cold_rounds:
+		words.append("cold-rounds=on")
 	if chunk_mb > 0.0:
 		words.append("chunk=%s" % number(chunk_mb))
 	return " ".join(words)
@@ -445,7 +451,7 @@ static func number(value: float) -> String:
 ## Whether every mode is this adapter's default: the log then says nothing of them.
 func modes_default() -> bool:
 	return hold == hold_default and pass_mode == Pass.BACKGROUND and not free_early \
-		and chunk_mb <= 0.0
+		and not cold_rounds and chunk_mb <= 0.0
 
 func graphics_extra() -> Dictionary:
 	var extra: Dictionary = {"cache_check": cache_evidence} if not cache_evidence.is_empty() else {}
@@ -1549,6 +1555,7 @@ func process_frame_work(_delta: float) -> void:
 func _give_up(before: String) -> void:
 	capped = true
 	_shown_ids.clear()
+	_unproven_ids.clear()
 	say_now("Shader warm-up: gave up before %s: for %d s no worker thread compiled, no pipeline was asked for and none came through; %d kinds left out; waited for: %s." % [
 		before, CompileStall.most_ms(_wait.clock().readable()) / 1000, _queue.size() + _batch.size() + _showing.size(),
 		_waited_ids()])
@@ -1627,11 +1634,13 @@ func _advance(frame_ms: float) -> void:
 			_paced("batches", 1)
 			if _batch_size == BATCH_LEAST:
 				_paced("least", 1)
+			_heavy_batch = false
 			var taken: int = 0
 			while taken < _batch_size and not _queue.is_empty():
 				var alone: bool = is_heavy(need_of(_queue[0], needs))
 				if alone and taken > 0:
 					break
+				_heavy_batch = alone
 				var piece: Node3D = _make_piece(_queue.pop_front())
 				taken += 1
 				if piece != null:
@@ -1769,7 +1778,11 @@ func _worker_cpu_ms() -> int:
 	return -1 if ran < 0 or _worker_ran_usec < 0 else (ran - _worker_ran_usec) / 1000
 
 func _proof() -> CompileWait.Proof:
-	return CompileWait.Proof.ONE_ROUND if _trusting() else CompileWait.Proof.STILL
+	if _trusting():
+		return CompileWait.Proof.ONE_ROUND
+	if cold_rounds and not tail and _after_mark == Stage.REVEAL and not _settle and not _heavy_batch:
+		return CompileWait.Proof.TWO_ROUNDS
+	return CompileWait.Proof.STILL
 
 ## Whether a batch goes on to the next without waiting for the marker (FIX.821 P2): on a start proven warm by its
 ## stamp, between batches only (not after the last, not before the materials are bound, and never with `--warm-trace`).
@@ -1784,12 +1797,15 @@ func _notes() -> bool:
 		and str(_observed.get("pipeline_cache", "off")) != "off"
 
 func _note_through() -> void:
-	var ids: PackedStringArray = []
 	if not _trusting():
 		for id: String in _shown_ids:
 			if not _trusted.has(id):
-				ids.append(id)
+				_unproven_ids.append(id)
 	_shown_ids.clear()
+	if _wait.proof == CompileWait.Proof.TWO_ROUNDS:
+		return
+	var ids: PackedStringArray = _unproven_ids
+	_unproven_ids = []
 	if not ids.is_empty() and _notes() and view_words() == str(_observed.get("view", "")):
 		pass_note.add(ids, _note_fields(), cache_file(), cache_files)
 
