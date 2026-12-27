@@ -15,7 +15,7 @@ branch: "feat/bushes-1227"
 worktree: "mume3d-bushes794"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-bushes794", "branch": "feat/bushes-1227", "started": "2026-12-27T07:52:55Z"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-review: {"reviewer": "verdicttip", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "6b32dab78d5b", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/all/verdict.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
+review: {"reviewer": "darkfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "67354a3296bf", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/all/dark-final.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.818 — Fine leaves and shared distance levels for all eight Rustic bushes and both side thickets
@@ -53,4 +53,15 @@ Updated 2026-12-27. Implementation in progress. Verify the integrated material a
 - verdict: land
 - check: cover_plan_smoke, foliage_level_smoke
 - source: <storage>/trees794/all/verdict.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Independent review 2026-12-27 · 67354a3296bf · darkfinal
+
+- reviewer: darkfinal
+- model: gpt-6-luna
+- day: 2026-12-27
+- sha: 67354a3296bf
+- verdict: land
+- check: cover_plan_smoke, foliage_level_smoke
+- source: <storage>/trees794/all/dark-final.md
 - recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
