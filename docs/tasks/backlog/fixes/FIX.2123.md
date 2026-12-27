@@ -12,36 +12,40 @@ verification: {}
 # FIX.2123 — Lower right for the release: grouped icons, Abandon on a follower's card, and the variables under their own names
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27, for the release:
+- "did we get the additional options in left click card? group, follow etc, listed in some ticket"
+- "did we group the icons down below on the right side? there was a ticket and idea to group them with a separator. Sort of room actions, account actions etc"
+- "Also, write the Tgt fully, write the actual variable name"
+- "Add abandon. Do we have rest / sit, sleep, wake, stand? This may be all two buttons, may be actually in OWN card, when clicking on yourself. May be also in the panels,"
+Outcome: thin separators group the lower right icons (parts 1 and 5 of FEAT.812 that FEAT.832 left); Abandon on the led mount's card; the pills read the variables' own names; a click on yourself opens your own card with the postures. FEAT.812's wider corner and icon audit are left out.
+Depends on: FEAT.832, FIX.2118, FEAT.803 (the posture menu at the avatar)
+Constraints: ADR 0491 (windows keep room and controls in view); nothing is sent without a click
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the postures and their commands: src/runtime/hud/unit_frame.gd; the card's verbs: src/runtime/hud/subject_verbs.gd; the icon row: src/runtime/hud/system_buttons.gd; the pills: src/runtime/hud/variables_line.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The lower right row stands in three groups with a thin upright line between: Info, Inventory, Skills, Trophies; Trading, Inn, Guild; Account, Profile.
+- The card of the mount the player leads offers Abandon, which sends `abandon`; no other card does (MUME's help: the command makes a led mount stop following, and takes no name).
+- The two pills read `target: ...` and `door: ...`, the names a player types as $target and $door.
+- A left click on the player's own figure opens an own card with two buttons: Rest or Stand, Sleep or Wake, by the present position, and Sit beside them; each sends its one command.
+- The avatar's posture menu offers Sit too.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+hud_lower_right_smoke, status_line_smoke, hud_on_change_smoke, thing_card_smoke, examine_popup_smoke, key_hints_smoke; pictures for the user.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+mume.org/help/abandon and mume.org/help/sit, read 2026-12-27.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-27 CET
+Commit: branch fix/corner-release-1227, from integration/nonbake-1227
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Validation: none
+Next action: build
+Blockers / unverified: none
