@@ -99,6 +99,29 @@ func check_cave_pocket_and_fates() -> void:
 		"MapProps records expanded asked counts per item: %s" % JSON.stringify(asked_map))
 	view.free()
 
+func check_stated_numbers_of_arranged_kinds() -> void:
+	var map := MapCatalogue.new()
+	for n: int in range(4):
+		map.index_room({"room_id": str(n + 1), "server_id": str(1001 + n), "name": "Hall", "map_position_enu": [n * 4, 0, 0],
+			"fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	var overlay := MapOverlay.new()
+	var bench: Dictionary = {"prop": "bench", "origin": "reading", "builder": "props", "evidence": "reading: bench \"sturdy benches\""}
+	for held: Dictionary in [overlay.data, overlay.base]:
+		held["rooms"]["1"] = {"props": [{"prop": "bench", "n": 2}]}
+		held["rooms"]["2"] = {"baked_props": [bench.merged({"n": 3})]}
+		held["rooms"]["3"] = {"baked_props": [bench.merged({"n": 2, "where": "along the walls"})]}
+		held["rooms"]["4"] = {"baked_props": [bench.duplicate()]}
+	overlay.forget_resolved()
+	map.layout = LayoutPipeline.relayout(map, overlay).layout
+	var hand: Array = stood(map, overlay, "1", "bench")
+	var read: Array = stood(map, overlay, "2", "bench")
+	var set_out: Array = stood(map, overlay, "3", "bench")
+	var single: Array = stood(map, overlay, "4", "bench")
+	check(hand[0] == 2, "A hand line of two benches in a room whose words name no wall stands two: %d" % hand[0])
+	check(read[0] == 3, "Three benches the reading counted stand three though no words set them out: %d" % read[0])
+	check(set_out[0] == 2, "Two benches the words set along the walls stand as that set, not doubled: %d" % set_out[0])
+	check(single[0] == 1, "A bench with no number stands one: %d" % single[0])
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	var counted := func(n: int) -> Dictionary: return PiecePlacer.amount(PiecePlacer.COUNTED, n)
@@ -182,5 +205,6 @@ func run() -> void:
 	check(one == 1, "A room with bones and no amount stands one: %d" % one)
 	check(troughs[0] == 3 and boulders[0] == 7 and troughs[1].is_empty(),
 		"Three troughs and seven boulders the words count stand exactly so, none unplaced: %d, %d" % [troughs[0], boulders[0]])
+	check_stated_numbers_of_arranged_kinds()
 	check_cave_pocket_and_fates()
 	end_test(1 if failed else 0)
