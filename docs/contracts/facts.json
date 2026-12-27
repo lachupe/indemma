@@ -9992,6 +9992,7 @@
    ],
    "mirrors": [],
    "forbid": [],
+   "drawn_check": "bake/shape_checks.py side_facts_final() (on the drawn final land, whether the ground past each side fact stands over or under the floor as its way says; it reports, it does not fail)",
    "ticket": "FIX.1940",
    "state": "open"
   },
