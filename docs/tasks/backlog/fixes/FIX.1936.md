@@ -10,12 +10,13 @@ verification: {"scenario": "no doorway of an unfound covered way is drawn for th
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "pictures of 1590 and 1691, unfound and found"
-stage: "in-progress"
-branch: "fix/1922-wall-gaps-1226"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T18:03:22Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b8ca68a568af", "verdict": "land", "check": ["hidden_way_other_room_smoke"], "remaining": "none blocking; a test that the exit mark returns once found", "source": "storage/topics/bugfixing-1224b/review-independent-47.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227s@601f7ec112cc4ffaf7503e6b45be9a2960353ec1"
+worktree: "mume3d-bf-1787"
+stage_note: "Second bake batch, in Bake maintenance's combined bake."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1227s@601f7ec112cc4ffaf7503e6b45be9a2960353ec1", "started": "2026-12-27T08:22:36Z"}
 ---
 
 # FIX.1936 — A hidden way gives itself away: its doorway arch shows through the faded near wall before it is found (1590 south, 1691 north)
