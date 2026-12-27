@@ -270,8 +270,8 @@ static func _flower_or_fruit(piece: String, tip: Vector3, normal: Vector3, level
 			var center := tip + right.rotated(normal, float(i) * TAU / 5.0) * 0.027 - Vector3.UP * 0.015
 			var berry := far_tint.lightened(0.09 * float(i % 3))
 			levels[NEAR].berry(center, 0.018, berry)
-			if i < 3:
-				levels[MIDDLE].berry(center, 0.022, berry)
+			if i == 0 or i == 2:
+				levels[MIDDLE].berry(center, 0.027, berry)
 	elif piece == "hawthorn":
 		far_tint = Color("fff4d8")
 		radius = 0.070

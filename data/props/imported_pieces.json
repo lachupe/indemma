@@ -7513,8 +7513,8 @@
 		"blackberry": {
 			"path": "res://assets/props/meshy-lcplants/Bramble_Mound_A.glb",
 			"thorn_species": "blackberry",
-			"width": 2.25,
-			"depth": 2.15,
+			"width": 2.1098,
+			"depth": 2.1396,
 			"height": 1.05,
 			"plant": true,
 			"centre": true,
