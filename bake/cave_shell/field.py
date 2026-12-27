@@ -153,8 +153,24 @@ def in_blocks(read, px, py, *more):
     point's numbers are its own. `more` numbers a point, shaped as the points, go to `read` after x and y."""
     px, py = np.asarray(px, float), np.asarray(py, float)
     each = [np.ravel(row) for row in (px, py, *more)]
-    parts = [read(*[row[lo:lo + BLOCK] for row in each]) for lo in range(0, max(px.size, 1), BLOCK)]
+    order = None
+    if px.ndim == 2 and px.size > BLOCK:
+        side = max(1, int(np.sqrt(BLOCK)))
+        r, c = np.indices(px.shape)
+        cols = (px.shape[1] + side - 1) // side
+        tile = (r // side).ravel() * cols + (c // side).ravel()
+        order = np.argsort(tile, kind="stable")
+        each = [row[order] for row in each]
+        cuts = np.flatnonzero(np.diff(tile[order])) + 1
+        bounds = [0, *cuts.tolist(), px.size]
+        parts = [read(*[row[a:b] for row in each]) for a, b in pairwise(bounds)]
+    else:
+        parts = [read(*[row[lo:lo + BLOCK] for row in each]) for lo in range(0, max(px.size, 1), BLOCK)]
     out = parts[0] if len(parts) == 1 else np.concatenate(parts, axis=-1)
+    if order is not None:
+        back = np.empty_like(out)
+        back[..., order] = out
+        out = back
     return out.reshape(out.shape[:-1] + px.shape)
 
 
@@ -201,8 +217,23 @@ def ring_rows(table, x, y):
     return np.hypot(x - cx, y - cy) - radius
 
 
+CULL_MIN = 8
+
+
 def nearest(read, table, x, y):
     """The least of `read`'s rows over the shapes of `table`, TABLE numbers at a time; FAR where it has none."""
+    n = len(table[0])
+    if n > CULL_MIN and x.size > CULL_MIN:
+        x0, x1 = float(x.min()), float(x.max())
+        y0, y1 = float(y.min()), float(y.max())
+        half = 0.5 * float(np.hypot(x1 - x0, y1 - y0))
+        if np.isfinite(half):
+            d = read(table, np.array([0.5 * (x0 + x1)]), np.array([0.5 * (y0 + y1)]))[:, 0]
+            least = float(d.min())
+            margin = 1e-6 + 1e-12 * (abs(least) + half)
+            keep = d <= least + 2.0 * half + margin
+            if int(keep.sum()) < n:
+                table = tuple(column[keep] for column in table)
     out = np.full(x.shape, FAR)
     rows = max(1, TABLE // max(x.size, 1))
     for lo in range(0, len(table[0]), rows):

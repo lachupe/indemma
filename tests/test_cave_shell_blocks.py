@@ -235,6 +235,52 @@ class Blocks(unittest.TestCase):
         self.assertTrue(f._kept)
         self.assertEqual(pickle.dumps(self.p, protocol=4), before)
 
+    def test_nearest_culling_matches_reading_every_shape(self):
+        def plain_nearest(read, table, x, y):
+            out = np.full(x.shape, field.FAR)
+            if len(table[0]):
+                out = np.minimum(out, np.minimum.reduce(read(table, x, y), axis=0))
+            return out
+
+        draw = np.random.default_rng(7)
+        segs = field.segments([(a, b, a + da, b + db) for a, b, da, db in draw.uniform(-200.0, 200.0, (24, 4))]
+                              + [(0.0, 0.0, 10.0, 0.0), (0.0, 0.0, 10.0, 0.0)])
+        boxes = field.rects([(cx, cy, hx, hy, min(hx, hy) * c) for cx, cy, hx, hy, c in
+                             zip(draw.uniform(-200.0, 200.0, 24), draw.uniform(-200.0, 200.0, 24),
+                                 draw.uniform(1.0, 12.0, 24), draw.uniform(1.0, 12.0, 24), draw.uniform(0.05, 0.9, 24), strict=True)]
+                            + [(5.0, 5.0, 4.0, 4.0, 1.0), (5.0, 5.0, 4.0, 4.0, 1.0)])
+        rings = field.columns([(cx, cy, r) for cx, cy, r in
+                               zip(draw.uniform(-200.0, 200.0, 24), draw.uniform(-200.0, 200.0, 24), draw.uniform(0.0, 10.0, 24), strict=True)]
+                              + [(5.0, 5.0, 3.0), (5.0, 5.0, 3.0)], 3)
+        empty = (field.segments([]), field.rects([]), field.columns([], 3))
+        cases = [
+            (np.array([0.0, 5.0, 10.0, 2.0, 8.0, 5.0, 5.0, 1.0, 9.0, 3.0]), np.array([0.0, 0.0, 0.0, 5.0, 5.0, 2.0, 8.0, 1.0, 9.0, 4.0])),
+            (draw.uniform(-10.0, 20.0, 64), draw.uniform(-10.0, 20.0, 64)),
+            (draw.uniform(-250.0, 250.0, 128), draw.uniform(-250.0, 250.0, 128)),
+            (np.array([5.0]), np.array([5.0])),
+            (np.empty(0), np.empty(0)),
+            (np.full(16, 2.0 * field.FAR) + np.arange(16), np.full(16, -2.0 * field.FAR)),
+        ]
+        for read, table, none in ((field.segment_rows, segs, empty[0]), (field.rect_rows, boxes, empty[1]), (field.ring_rows, rings, empty[2])):
+            for x, y in cases:
+                self.assertEqual(field.nearest(read, table, x, y).tobytes(), plain_nearest(read, table, x, y).tobytes(), (read.__name__, x.size))
+                self.assertEqual(field.nearest(read, none, x, y).tobytes(), plain_nearest(read, none, x, y).tobytes(), (read.__name__, "empty", x.size))
+
+    def test_in_blocks_tiles_2d_grids_in_squares_and_restores_grid_order(self):
+        X, Y = np.meshgrid(np.arange(37, dtype=float), np.arange(29, dtype=float))
+        W = X * 100.0 + Y
+        spans = []
+
+        def probe(x, y, w):
+            spans.append((float(x.max() - x.min()), float(y.max() - y.min()), x.size))
+            return np.stack([x + 2.0 * y, w])
+
+        got = field.in_blocks(probe, X, Y, W)
+        self.assertEqual(got[0].tobytes(), (X + 2.0 * Y).tobytes())
+        self.assertEqual(got[1].tobytes(), W.tobytes())
+        self.assertGreater(len(spans), 1)
+        self.assertTrue(all(dx <= 21.0 and dy <= 21.0 and n <= field.BLOCK for dx, dy, n in spans), spans)
+
 
 class Recorded(unittest.TestCase):
     def test_every_task_that_reads_a_hollows_size_names_the_files_it_comes_from(self):
