@@ -88,3 +88,7 @@ Review round 2, two low notes for the next change of these tests: the discovery 
 ## Note 2026-12-27
 
 Queued by the coordinator for the no-bake landing after the second bake. After landing: ticket_review.py attribute FIX.2013 --session="Performance worker (ed1e9ec8)".
+
+## Note 2026-12-27
+
+Also contained in the second bake's branch through fix/agy-e-batch (bake/nb3-agy-1227 @ edc78d93db, taken by Bake maintenance 09:55); no landing of its own needed.
