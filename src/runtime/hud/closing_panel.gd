@@ -5,9 +5,10 @@ const WIDTH: float = 420.0
 const TITLE: String = "Closing Indemma"
 const SHADERS: String = "Keeping the compiled shaders"
 const MODELS: String = "Finishing the model being read"
-const SAVING: String = "Saving what you learned"
-const ENDING: String = "Ending the game"
-const STEPS: PackedStringArray = [MODELS, SHADERS, SAVING, ENDING]
+const ENDING: String = "Saving and ending the game"
+const STEPS: PackedStringArray = [MODELS, SHADERS, ENDING]
+const DRAWN_FRAMES: int = 2
+const DRAWN_MOST_MS: int = 400
 
 var card := PanelContainer.new()
 var bar := Meter.new(&"accent")
@@ -48,9 +49,13 @@ func show_step(step: String) -> void:
 	line.text = step
 	visible = true
 
+## Shows `step` and waits until it is on screen: an unfocused window draws few of its frames, a hidden one none, so
+## drawn frames are counted, for a while at most.
 func drawn(step: String) -> void:
 	show_step(step)
 	if DisplayServer.get_name() == "headless":
 		return
-	for frame: int in 2:
+	var until: int = Time.get_ticks_msec() + DRAWN_MOST_MS
+	var from: int = Engine.get_frames_drawn()
+	while Engine.get_frames_drawn() < from + DRAWN_FRAMES and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
