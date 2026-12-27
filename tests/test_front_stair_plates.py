@@ -51,10 +51,8 @@ class Footing(unittest.TestCase):
 
 
 class LevelByHand(unittest.TestCase):
-    ENTRY = {"core": [12, 14, 12, 14], "inset": [1, 2, 2, 2]}
-
     def test_the_whole_block_is_level_but_one_point_a_side(self):
-        self.assertEqual(R.level_core(self.ENTRY), (11, 15, 12, 15))
+        self.assertEqual(R.level_core({"core": [12, 14, 12, 14], "inset": [1, 2, 2, 2]}), (11, 15, 12, 15))
 
     def test_a_smaller_inset_is_never_widened(self):
         self.assertEqual(R.level_core({"core": [10, 14, 12, 14], "inset": [0, 2, 2, 0]}), (10, 15, 12, 15))
