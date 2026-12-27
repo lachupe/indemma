@@ -61,3 +61,7 @@ Moved to the laptop. fix/wall-pieces-rock-1927-1227 @ 147a51aefb: gate, prop smo
 ## Note 2026-12-27
 
 2026-12-27: PLEASE LAND sent for fix/wall-pieces-rock-1927-1227 @ 147a51aefb, client only, landing gate passed, review LAND (wall_piece_rock_smoke). 13 before and after views looked at, good. Topic now run by the laptop House kit session (the user, 27 Dec).
+
+## Landed 2026-12-27
+
+Fix 147a51aefb2c56f93690ad6b52b3eb1e603e1187 is on main (package r050e, bake 8e37c15069). Not yet seen in the game: look at the forge hood in 8618 and the shackles in 9241.
