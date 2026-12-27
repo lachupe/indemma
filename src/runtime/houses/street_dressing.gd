@@ -241,8 +241,7 @@ static func front_runs(face: Dictionary, tangent: Vector3, long: float = 1.0) ->
 static func _runs(catalogue: MapCatalogue, id: String, side: int, placing := false) -> Array[Vector2]:
 	var direction := Grid.SIDES[side]
 	var face := {}
-	var kept: bool = WayRecords.side_concealed(catalogue, id, direction) \
-			or id in HouseDoor.walled_for(catalogue, WayRecords.side_row(catalogue, id, direction))
+	var kept := HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, id, direction), id)
 	if (placing or not kept) and not catalogue.room_table.leads(id, direction).is_empty():
 		face = HouseDoor.entry_face(catalogue, id, direction)
 		var far := TypedRead.text(face, "far")

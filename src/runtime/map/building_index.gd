@@ -6,6 +6,7 @@ const PLANS := &"building_plans"
 const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 
 var catalogue: MapCatalogue
+var kept_from := Callable()
 
 var planned_keys: Dictionary[String, String] = {}
 var planned_clusters: Dictionary[String, Dictionary] = {}
@@ -69,7 +70,9 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 		connect_hillsides()
 	return candidates
 
-func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Callable()) -> void:
+func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Callable(), street_kept := Callable()) -> void:
+	if street_kept.is_valid():
+		kept_from = street_kept
 	if map_data != null:
 		map_data.derived_drop(PLANS)
 	var candidates := planned(map_data, plans)
@@ -191,6 +194,9 @@ func renew_approaches() -> void:
 	if catalogue != null and catalogue.layout != null:
 		catalogue.layout.ground.building_approaches = approaches(resolved(catalogue, "sockets"))
 
+func keeps(row: Dictionary, room: String) -> bool:
+	return kept_from.call(catalogue, row, room) == true if kept_from.is_valid() else catalogue.side_concealed(row)
+
 func approaches(sockets: Dictionary) -> Dictionary:
 	var layout := catalogue.layout
 	var result := {}
@@ -200,7 +206,7 @@ func approaches(sockets: Dictionary) -> Dictionary:
 			var face := TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
 			var far := TypedRead.text(face, "far")
 			var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
-			if side < 0 or sockets.has(far) or catalogue.side_concealed(row) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
+			if side < 0 or sockets.has(far) or keeps(row, far) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
 				continue
 			if layout.storey_of(far) != layout.storey_of(id) or not is_equal_approx(layout.scale_of(far), 1.0) or layout.ground.surfaced(far):
 				continue

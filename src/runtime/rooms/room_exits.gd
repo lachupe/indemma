@@ -306,7 +306,7 @@ static func way_reach(catalogue: MapCatalogue, id: String, side: int, free: floa
 	if catalogue.layout == null:
 		return free
 	var near: float = front_reach(catalogue.layout, id, side) - HOUSE_CLEAR
-	if near >= free or near < -Grid.SIZE * 0.5 or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+	if near >= free or near < -Grid.SIZE * 0.5 or HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]), id):
 		return free
 	return near
 
