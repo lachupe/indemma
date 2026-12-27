@@ -17,7 +17,7 @@ worktree: "comms-1227b"
 stage_note: "In feat/comms-see-through-1227b, gate 92 of 92 at a293b43d11."
 assignment: {"session": "92ee9db9-4e55-42f1-beaa-d2be05120150", "name": "Communications window can be moved", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "comms-1227b", "branch": "feat/comms-see-through-1227b@a293b43d11e63caafdd8ed1d1763863abe4ba4c2", "started": "2026-12-27T19:18:08Z"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "92ee9db9-4e55-42f1-beaa-d2be05120150", "Communications window", "Communications window can be moved"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-27", "sha": "a293b43d11e6", "verdict": "land", "check": ["comms_window_move_smoke"], "source": "side-session-notes/review-feat-828-a293b43d11.md", "topic": {}, "recorded_by": "92ee9db9-4e55-42f1-beaa-d2be05120150"}
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "a293b43d11e6", "verdict": "land", "check": ["comms_pin_smoke", "comms_look_smoke", "comms_window_move_smoke"], "source": "side-session-notes/review-feat-828-a293b43d11.md", "topic": {}, "recorded_by": "92ee9db9-4e55-42f1-beaa-d2be05120150"}
 ---
 
 # FEAT.828 — Communications can stay on screen, half transparent, where the player puts it
@@ -80,5 +80,16 @@ Blockers / unverified: none
 - sha: a293b43d11e6
 - verdict: land
 - check: comms_window_move_smoke
+- source: side-session-notes/review-feat-828-a293b43d11.md
+- recorded_by: 92ee9db9-4e55-42f1-beaa-d2be05120150
+
+## Independent review 2026-12-27 · a293b43d11e6 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: claude-opus-5-6
+- day: 2026-12-27
+- sha: a293b43d11e6
+- verdict: land
+- check: comms_pin_smoke, comms_look_smoke, comms_window_move_smoke
 - source: side-session-notes/review-feat-828-a293b43d11.md
 - recorded_by: 92ee9db9-4e55-42f1-beaa-d2be05120150
