@@ -533,6 +533,8 @@ static func pool_fraction(member: Dictionary, pool: String) -> float:
 	return CharVitals.share_of_word(pool, said, maximum)
 
 static func pool_figures(member: Dictionary, pool: String) -> String:
+	if pool == "mp" and member.has(CharVitals.MOVES_OLD):
+		return ""
 	var current: float = CharVitals.number(member.get(pool), -INF)
 	var maximum: float = CharVitals.number(member.get("max" + pool), -1.0)
 	if current == -INF or maximum <= 0.0:
