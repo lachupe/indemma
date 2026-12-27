@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and at the named
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2030-shared-openings-1227"
 worktree: "mume3d-bf-1770"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2030-shared-openings-1227", "started": "2026-12-27T08:13:29Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "588c51decdb1", "verdict": "land", "check": ["face_opening_smoke"], "remaining": "the bake half (wall over a way under a raised room, 37854 north) is on hold; pictures of 101438 and 37854 n after its bake", "source": "storage/topics/bugfixing-1224b/review-independent-75.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2030 — Two rooms draw their shared wall with different openings, the upper one more open (37854/37852, 117675/119463, 117712/119366, 117713/119462)
@@ -61,3 +62,15 @@ From FIX.2009 (storage/topics/bugfixing-1224b/2009-findings.md): of 217 faces bu
 ## Possible leak
 
 Review 61: openings_of() (map_room_view.gd:665) does not skip secret and shut ways as own_openings() does, and asks side_concealed instead of HouseDoor.kept_from() for a third room. By reading only, no real place shown. First prove whether an unfound way opens the neighbour's wall; if so cure that first.
+
+## Independent review 2026-12-27 · 588c51decdb1 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 588c51decdb1
+- verdict: land
+- check: face_opening_smoke
+- remaining: the bake half (wall over a way under a raised room, 37854 north) is on hold; pictures of 101438 and 37854 n after its bake
+- source: storage/topics/bugfixing-1224b/review-independent-75.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
