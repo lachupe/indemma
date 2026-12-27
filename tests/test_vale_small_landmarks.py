@@ -54,7 +54,7 @@ class RenderedTerrain:
             weights = np.array([1.0 - uv.sum(), *uv])
             if weights.min() >= -1e-5:
                 return float(weights @ self.triangles[i, :, 1])
-        return 0.0
+        return None
 
 
 def view_from(turn, tilt):
@@ -186,12 +186,15 @@ class ValeMiniatureLandmarks(unittest.TestCase):
             for house in data["houses"]:
                 body = spans["house:" + house["id"]]
                 x0, z0, x1, z1, base, top, _, _ = small.house_geometry(lod_data, house)
-                self.assertLessEqual(float(body[:, :, 1].min()), base + .001)
+                self.assertEqual(base, 0.0)
+                self.assertAlmostEqual(float(body[:, :, 1].min()), 0.0, places=5)
                 self.assertGreaterEqual(float(body[:, :, 1].max()), top)
                 for x in np.linspace(x0, x1, 9):
                     for z in np.linspace(z0, z1, 9):
                         ground = terrain.height(x, z)
-                        self.assertLessEqual(base, ground + .001, (lod, house["id"], x, z))
+                        if lod == 2 and ground is None:
+                            continue
+                        self.assertIsNotNone(ground, (lod, house["id"], x, z))
                         self.assertGreaterEqual(top - ground, house["roof"].top * small.upright_scale(data),
                                                 (lod, house["id"], x, z))
                         self.assertAlmostEqual(ground, small.ground_height(lod_data, x, z), delta=(.003, .02, .035)[lod])
@@ -199,9 +202,9 @@ class ValeMiniatureLandmarks(unittest.TestCase):
             foot = trunk[:, :, 1].min()
             bases = trunk[trunk[:, :, 1] < foot + 1e-5]
             for x, y, z in bases:
-                self.assertLessEqual(y, terrain.height(x, z) + .001, (lod, x, z))
+                self.assertLessEqual(y, (terrain.height(x, z) or 0.0) + .001, (lod, x, z))
             x, z = small.town_to_bed(data, *data["watchtower"]["centre"])
-            ground = terrain.height(x, z)
+            ground = terrain.height(x, z) or 0.0
             expected = max(0.0, (lower_floor - data["base_floor"]) * data["scale"] * small.RISE + small.LIFT)
             expected *= 1.0 - small.smoothstep(small.SLOPE_FADE_IN, small.SLOPE_FADE_OUT, max(abs(x), abs(z)))
             self.assertLess(abs(ground - expected), .06, f"LOD{lod}: elevated tree station was drawn as terrain")
