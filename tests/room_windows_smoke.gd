@@ -248,7 +248,7 @@ func check_mixed_side(map: MapCatalogue) -> void:
 	const ROOM: String = "117643"
 	var finishes: Dictionary = BuildingIndex.resolved(map, "finishes")
 	var side: int = Grid.SIDES.find("north")
-	var shared: Array = PropWallArt.pieces_of(map).keys_along(BakedEdges.of(map), map.layout, ROOM, side).map(func(key: String) -> bool:
+	var shared: Array = Array(PropWallArt.pieces_of(map).keys_along(BakedEdges.of(map), map.layout, ROOM, side)).map(func(key: String) -> bool:
 		return Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != ROOM and finishes.has(other)))
 	check(shared.has(true) and shared.has(false), "117643 north: one stretch is open and one is shared, got %s" % [shared])
 	check(PropWallArt.outer_side(map, ROOM, side), "117643 north: a side with an open stretch is outer")
