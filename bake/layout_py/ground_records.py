@@ -10,7 +10,7 @@ import math
 from collections.abc import Mapping
 
 from bake.layout_py import elevation_read, face_depth, ground_choice, ground_edges, layout_land, map_elevation, map_layout, rect_index
-from bake.layout_py import terrain_facts, town_hill
+from bake.layout_py import space_nesting, terrain_facts, town_hill
 from bake.layout_py.godot_values import PackedFloat32Array, PackedStringArray
 from bake.room_rules.room_facts import water
 from bake.room_rules.side_records import boundary
@@ -284,8 +284,11 @@ def records(reads, layout, w, laid, grounds=None):
 
 
 def way_records(layout, w, grounds):
+    map_layout.holes(layout, map_layout.WORLD)
+    ground_choice.land_room_ids(layout)
+    space_nesting.nested_in(layout, map_layout.WORLD)
     grounds = grounds.asking(w, None)
-    return {str(rid): grounds.way_record(str(rid)) for rid in layout.rooms}
+    return piece_runner.compute("layout_grounds", [str(rid) for rid in layout.rooms], grounds.way_record)
 
 
 class Record(Mapping):
