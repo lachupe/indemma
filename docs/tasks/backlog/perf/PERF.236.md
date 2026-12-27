@@ -11,11 +11,11 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "side_fill_smoke and side_dial_smoke with permuted and missing frames, equal priorities and requeues."
 deep_check: "full queue order comparison over stationary waves, moves, dial changes, jumps and negative coordinates."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "in-progress"
-branch: "perf/native-room-1227@4284761f1e"
+stage: "handed-over"
+branch: "perf/native-room-1227@77ef088246"
 worktree: "mume3d-native-prod-1227"
-stage_note: "Combined native room branch. Linked parity passed. Combined gate follows second bake per coordinator 4637637075f6."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native-prod-1227", "branch": "perf/native-room-1227@4284761f1e", "started": "2026-12-27T11:23:42Z"}
+stage_note: "Reviewed production branch. Setup 5.310 to 1.981 ms, selection 249.514 to 114.153 ms, 52064 bytes of temporary distances. First wave 371 ms in the busy run. No paired end-to-end startup claim. Loading probe reported a worker group at exit."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native-prod-1227", "branch": "perf/native-room-1227@77ef088246", "started": "2026-12-27T19:28:09Z"}
 ---
 
 # PERF.236 — Reuse frame lookups and unchanged priorities in the side tile queue
