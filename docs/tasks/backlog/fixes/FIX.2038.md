@@ -12,17 +12,15 @@ verification: {}
 # FIX.2038 — Far models lose their long thin parts: door braces, edge strips, door width
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found while looking for the cause of FIX.1964.
+Outcome: FarLevels.clustered() removes every triangle of a part thinner than the level's cell and still offers the level, so far doors lose braces and width. A part longer than the cell is carried over from the last kept level. Findings: storage/topics/bugfixing-1224b/1964-findings.md.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No far level loses a part that is longer than its cell; a test is red without the cure.
+- Models left without any far level are printed by name and held to a small share of those checked.
 
 ## Validation
 
