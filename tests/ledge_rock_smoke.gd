@@ -17,6 +17,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/ledge_rock_smoke.gd
 
+const LandInputsFixture = preload("res://tests/land_inputs_fixture.gd")
 const HUE_MOST: float = 0.06
 
 var failed: bool = false
@@ -87,12 +88,8 @@ func run() -> void:
 
 func check_land_rock() -> void:
 	var folder: String = test_path("ledge_rock_land")
-	DirAccess.make_dir_recursive_absolute(folder)
-	var file := FileAccess.open_compressed(folder.path_join(LandInputsFile.FILE), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
-	file.store_var({"format": LandInputsFile.FORMAT, "version": LandInputsFile.VERSION, "box": Rect2(10, 20, 2, 2), "palette": {}, "plate_cuts": [],
-		"held_rooms": {}, "country": PackedByteArray([0, 0, 0, 0]), "owned": PackedByteArray([0, 0, 0, 0]),
-		"rock": PackedByteArray([93, 96, 100, 76, 106, 86, 81, 128, 98, 98, 94, 127, 0, 0, 0, 0])})
-	file.close()
+	LandInputsFixture.write(folder, LandInputsFixture.made(Rect2(10, 20, 2, 2),
+		PackedByteArray([93, 96, 100, 76, 106, 86, 81, 128, 98, 98, 94, 127, 0, 0, 0, 0])))
 	var inputs := LandInputsFile.new()
 	check(inputs.read_in(folder).is_empty(), "LAND: the made-up land is read")
 	var grey: Color = inputs.rock_at(Vector3i(10, 20, 0))
