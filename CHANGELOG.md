@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-26 — Made the guide's window palette selector more obvious with clearer prompt text, a bolder selected-card mark, and synced palette choice buttons in the row below.
+
 ## 2026-12-26 — Release notes for 0.4.2.
 
 ## 2026-12-26 — Figures going in or out of a house now stop at its front instead of walking through it.
@@ -295,5 +297,3 @@ A spell now sounds once, when it lands, with its own sound or its group's; the f
 A lost armour, shield or sanctuary rings, and the cure spells, silence, colour spray and the rest each have their own.
 
 ## 2026-12-25 — Fixed casting spinner backspaces accumulating in the transcript and log.
-
-## 2026-12-25 — Release notes for 0.4.1.

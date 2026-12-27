@@ -25,7 +25,7 @@ The data flow: watch [since=N] [from=mume|core|engine|client|guard|server|test|n
                   packages made from it, the rules and actions, and where it is on the screen) | told WORDS (does the last trace say so?)
               feed PACKAGE JSON (as if the core had made it) | hold | step [N] | go
 The screen: placed (each line of MUME's and the tabs it landed in) | lands [2s] TAB[,TAB] WORDS | lands nowhere WORDS
-            read [WINDOW] (the words in the open windows) | reads [5s] WINDOW WORDS
+            read [WINDOW] (the words in the open windows) | reads [5s] WINDOW WORDS | lacks [5s] WINDOW WORDS[|WORDS...] (* for all open windows except the console)
 Inside: about | errors | frames | dialogs [NAME] | story [SECONDS] | find WORD (a node's name or kind) | moment NAME (keep the last ten minutes) | save NAME
 Checks: expect [15s] [from=WHO] PATTERN | is [5s] PATH VALUE | isnt [5s] PATH VALUE | has [5s] PATH WORDS | above [5s] PATH NUMBER
 React: react NAME [from=WHO] /PATTERN/ do COMMAND | unreact NAME | reactions | note WORDS
