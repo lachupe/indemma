@@ -25,6 +25,13 @@ class RealGateLists(unittest.TestCase):
             picked, _ = gate_lists.select([path], "quick", "python", REAL)
             self.assertIn("tests.test_readings_stale", picked, path)
 
+    def test_a_file_the_home_path_scan_reads_picks_that_scan_at_landing(self):
+        for path in ("tests/test_quick_gate_cache.py", "src/runtime/rooms/made_up.gd", "run.sh", "map.conf", "data/made_up.json",
+                     "tools/made_up.py", "scenes/made_up.tscn", "project.godot.cfg", ".claude/settings.json"):
+            self.assertIn("tests.test_store_paths", gate_lists.select([path], "land", "python", REAL)[0], path)
+        for path in ("docs/made_up.json", "assets/made_up.json", "README.md", "native/made_up.sh", "src/made_up.gdshader"):
+            self.assertNotIn("tests.test_store_paths", gate_lists.select([path], "land", "python", REAL)[0], path)
+
     def test_quick_gate_never_calls_pick_tests(self):
         script = (REAL / "tools/quick_gate.sh").read_text(encoding="utf-8")
         self.assertNotIn("pick_tests", script)
