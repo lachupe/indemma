@@ -5811,6 +5811,28 @@
    "state": "settled"
   },
   {
+   "id": "cover.crop_plot",
+   "sees": "where planted rows, stubble and sheaves end in a cell shared with uncultivated ground",
+   "stage": "7c",
+   "owner": "bake/surface/cover_stage.py:split_crop_plots",
+   "record": "world.json surface.cover.plots",
+   "readers": [
+    "bake/surface/cover_field.py:planted",
+    "bake/far/far_levels.py",
+    "src/runtime/world/cover_clutter.gd",
+    "src/runtime/world/cover_plan.gd:plan_field"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cover_field.py",
+    "tests/cover_plan_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_plan_smoke.gd",
+   "ticket": "FIX.2051",
+   "state": "settled"
+  },
+  {
    "id": "cover.water_banks",
    "sees": "which fallen trunks, charred beams and debris lie on the banks of a water room: what its words name (desolation.pieces_of()), written as accents into the room's cell, which holds no ground cover; the cover lays each on dry land, off every way",
    "stage": "7c",
