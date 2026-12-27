@@ -483,7 +483,7 @@ def lip(line, outer, inner):
 def apron(line, gap, edge, ground_at, level):
     """(points, triangles) of the ground through a mouth, from the cave's own ground at the side (`edge`: its points where it was cut there, so what
     moves them moves this with them) down or up to the open room's, `level`, where the front's foot stands. Beside the hollow (`gap` along the
-    side) it runs on level under the rock, as far in as the lip."""
+    side) it runs on level under the rock, and there it laps under the cave's ground past the lip's foot."""
     ends = np.array([max(0.0, gap[0] - joins.SILL_LAP), min(line.length, gap[1] + joins.SILL_LAP)])
     along, deep = place_of(line, edge)
     on = (along > ends[0]) & (along < ends[1])
@@ -500,11 +500,14 @@ def apron(line, gap, edge, ground_at, level):
     falls = standing(line, np.tile(along, len(out)), (row[:, 1] + (level - joins.SILL_UNDER - row[:, 1]) * share).reshape(-1), np.repeat(out, n))
     k = (np.arange(len(out))[:, None] * n + np.arange(n - 1)[None, :]).reshape(-1)
     tri = np.concatenate([np.stack([k, k + n, k + 1], axis=1), np.stack([k + 1, k + n, k + n + 1], axis=1)])
-    v, beside = np.concatenate([row, falls]), []
-    for one, two in ((0, 1), (n - 2, n - 1)):
-        beside.append([len(v), len(v) + 1, one, two])
-        v = np.concatenate([v, standing(line, along[[one, two]], row[[one, two], 1], np.full(2, CUT))])
-    tri = np.concatenate([tri, [cell for a, b, c, d in beside for cell in ((a, c, b), (b, c, d))]])
+    v = np.concatenate([row, falls])
+    for one, two in ((along[0], own[0] + joins.SILL_LAP), (own[-1] - joins.SILL_LAP, along[-1])):
+        A, D = (part.reshape(-1) for part in np.meshgrid(np.linspace(one, two, 4), [-CUT / 2.0, 0.0, CUT, 2.0 * CUT]))
+        under = ground_at(*line.at(np.clip(A, own[0], own[-1]), np.maximum(D, 0.0)))
+        under += (level - under) * eased(-D / joins.RELIEF) - joins.SILL_UNDER
+        k = len(v) + (np.arange(3)[:, None] * 4 + np.arange(3)[None, :]).reshape(-1)
+        tri = np.concatenate([tri, np.stack([k, k + 1, k + 4], axis=1), np.stack([k + 1, k + 5, k + 4], axis=1)])
+        v = np.concatenate([v, standing(line, A, under, D)])
     left = line.ux * line.step[1] - line.uy * line.step[0] < 0.0
     return v, tri if left else tri[:, ::-1]
 
