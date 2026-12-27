@@ -592,6 +592,33 @@ static func land_of(state: Dictionary, grounds: Array, floors: Array) -> Diction
 		return {}
 	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, int(state["storey"]), floors, state["wells"])
 
+static func job_floors(state: Dictionary, holes: Array[Dictionary]) -> Array:
+	if not bool(state["land"]):
+		return []
+	var floors := FrameLand.floors_of(holes)
+	var catalogue: MapCatalogue = state["catalogue"]
+	var layout := catalogue.layout
+	var space: StringName = state["space"]
+	var storey: int = state["storey"]
+	var hill := TypedRead.dict(TypedRead.dict(layout.space(space), "entry"), "hillside")
+	if not hill.has("storey") or TypedRead.int_of(hill, "storey") != storey:
+		return floors
+	var origin: Vector3i = state["origin"]
+	var left: Dictionary[String, bool] = state["left"]
+	for id: String in SpaceRead.members_of(layout, space):
+		if RectIndex.authored_cell(layout, id).z == storey or left.has(id) or not catalogue.drawn(id):
+			continue
+		if layout.frame_of(id) != space or StoreyRead.standing_hill(layout, id).is_empty():
+			continue
+		var drawn := RoomFloor.drawn_relief(catalogue, id)
+		if drawn.is_empty():
+			continue
+		var plot := {"rect": SurroundMesh.window_rect(layout.rect_of(id), origin),
+			"floor": RectIndex.room_transform(layout, id, space, origin).origin.y, "drawn_relief": drawn}
+		if FrameLand.slopes(plot):
+			floors.append(plot)
+	return floors
+
 static func gather_end(state: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = state["catalogue"]
 	var overlay: MapOverlay = state["overlay"]
@@ -640,7 +667,8 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
 	var seed: int = hash(str(space))
-	var job: Dictionary = {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]), "frame_land": state["land"], "grounds": land["grounds"], "storey": int(state["storey"]), "floors": FrameLand.floors_of(holes) if bool(state["land"]) else []}
+	var job := {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]),
+		"frame_land": state["land"], "grounds": land["grounds"], "storey": storey, "floors": job_floors(state, holes)}
 	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)

@@ -10543,6 +10543,7 @@
     "bake/layout_rooms/layout_emit.py:steps_of",
     "bake/side_pieces/frame_hill.py:lay",
     "bake/side_pieces/frame_hill.py:woodland",
+    "src/runtime/world/instance_surround.gd:job_floors",
     "src/runtime/world/instance_surround.gd:plant_groves",
     "bake/side_pieces/frame_land.py:encode",
     "bake/side_pieces/frame_land.py:make",
@@ -10554,6 +10555,7 @@
     "src/runtime/world/map_window.gd:shown_storey",
     "src/shared/map/frame_land_file.gd:slope_on",
     "src/shared/map/height/ground_height.gd:on_slope",
+    "src/shared/map/storey_read.gd:standing_hill",
     "src/shared/map/map_layout.gd:beside",
     "tools/hand_exits_meet.py:drawn_meet"
    ],
