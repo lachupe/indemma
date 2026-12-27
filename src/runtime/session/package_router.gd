@@ -126,6 +126,7 @@ func route(package: String, payload: Variant) -> void:
 			_routes[package] = handlers
 	var freed: bool = false
 	_routing += 1
+	FrameBudget.begin(&"link.route")
 	for handler: Callable in handlers:
 		if handler.is_valid():
 			var owner: StringName = timer_name(&"read", handler)
@@ -134,6 +135,7 @@ func route(package: String, payload: Variant) -> void:
 			FrameBudget.end(owner)
 		else:
 			freed = true
+	FrameBudget.end(&"link.route")
 	_routing -= 1
 	if freed:
 		for index: int in range(_entries.size() - 1, -1, -1):
@@ -141,13 +143,21 @@ func route(package: String, payload: Variant) -> void:
 				_entries.remove_at(index)
 		_routes.clear()
 
+## kind -> {script: its timer's name}: made once, since making it for every reader of every package counted as the session's own work.
+static var _timer_names: Dictionary[StringName, Dictionary] = {}
+
 static func timer_name(kind: StringName, handler: Callable) -> StringName:
 	var reader: Object = handler.get_object()
 	var script: Script = reader as Script
 	if script == null and reader != null:
 		script = reader.get_script()
-	var name: String = script.resource_path.get_file().get_basename() if script != null else ""
-	return StringName("link.%s.%s" % [kind, name if not name.is_empty() else "unnamed"])
+	if not _timer_names.has(kind):
+		_timer_names[kind] = {}
+	var named: Dictionary = _timer_names[kind]
+	if not named.has(script):
+		var name: String = script.resource_path.get_file().get_basename() if script != null else ""
+		named[script] = StringName("link.%s.%s" % [kind, name if not name.is_empty() else "unnamed"])
+	return named[script]
 
 func _entry(handler: Callable) -> Dictionary:
 	for entry: Dictionary in _entries:
