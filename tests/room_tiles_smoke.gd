@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const NORMAL_NEAR: float = 0.03
 const SHADE_NEAR: float = 1.0 / TileStore.UV2_STEPS
 const POINT_NEAR: float = 0.5 / TileStore.QUANTUM + 1e-4
@@ -42,6 +43,7 @@ func run() -> void:
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
 	local_dressing_keeps_its_stamp_between_storeys("7")
+	land_bump_between_samples_moves_kept_tree("7", "8")
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -59,6 +61,65 @@ func local_dressing_keeps_its_stamp_between_storeys(id: String) -> void:
 	for kit: String in DressingStore.TREE_KITS:
 		var key: String = id + "|trees." + kit
 		check(before.has(key) and after.get(key) == before.get(key), "local dressing keeps its inputs when the room moves: " + kit)
+
+func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) -> void:
+	var layout: MapLayout = catalogue.layout
+	var old_land: GroundLand = layout.ground.land
+	var rec_e: Dictionary = layout.ground_record(edited)
+	var rec_s: Dictionary = layout.ground_record(sibling)
+	var old_se: Variant = rec_e.get("S", false)
+	var old_ss: Variant = rec_s.get("S", false)
+	var surf := WorldSurfaceScript.new()
+	surf.west = -2
+	surf.east = 18
+	surf.south = -2
+	surf.north = 2
+	surf.width = surf.east - surf.west + 1
+	surf.height = surf.north - surf.south + 1
+	surf.owned = PackedByteArray()
+	surf.owned.resize(surf.width * surf.height)
+	surf.owned.fill(1)
+	surf.owned_cells = surf.width * surf.height
+	surf.loaded = true
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surf.fine = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_RF)
+	surf.cuts = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_R8)
+	layout.ground.hold(GroundLand.of_surface(surf))
+	rec_e["S"] = true
+	rec_s["S"] = true
+	var knowledge := RecordingKnowledge.new()
+	var first_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
+	var first_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, {}, {})
+	var stored: Dictionary = {}
+	for kit: String in DressingStore.TREE_KITS:
+		stored[edited + "|trees." + kit] = first_e["families"]["trees." + kit]["stamp"]
+		stored[sibling + "|trees." + kit] = first_s["families"]["trees." + kit]["stamp"]
+	var flat_emit: PackedByteArray = first_e["families"]["trees.full"]["emit"]
+	var kept_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
+	var kept_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, stored, {})
+	for kit: String in DressingStore.TREE_KITS:
+		check(not (kept_e["families"]["trees." + kit] as Dictionary).has("emit"), "unchanged land keeps %s trees.%s" % [edited, kit])
+		check(not (kept_s["families"]["trees." + kit] as Dictionary).has("emit"), "unchanged land keeps %s trees.%s" % [sibling, kit])
+	var cell: Vector3i = layout.cell_of(edited)
+	var ox: int = (cell.x - surf.west) * per
+	var oy: int = (surf.north - cell.y) * per
+	for py: int in range(1, per - 1):
+		for px: int in range(1, per - 1):
+			if ((px + py) & 1) == 1:
+				surf.fine.set_pixel(ox + px, oy + py, Color(2.5, 0.0, 0.0, 1.0))
+	var moved_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
+	var moved_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, stored, {})
+	var cold_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
+	for kit: String in DressingStore.TREE_KITS:
+		var fam: Dictionary = moved_e["families"]["trees." + kit]
+		check(fam.has("emit"), "a land bump between 5x5 samples remakes %s trees.%s" % [edited, kit])
+		if fam.has("emit"):
+			check_eq(fam["emit"], cold_e["families"]["trees." + kit]["emit"], "remade %s trees.%s matches cold run" % [edited, kit])
+		check(not (moved_s["families"]["trees." + kit] as Dictionary).has("emit"), "a bump in %s keeps %s trees.%s" % [edited, sibling, kit])
+	check(cold_e["families"]["trees.full"]["emit"] != flat_emit, "the land bump between 5x5 samples actually moves %s trees" % edited)
+	rec_e["S"] = old_se
+	rec_s["S"] = old_ss
+	layout.ground.hold(old_land)
 
 func stamps_of(ids: Array) -> Dictionary:
 	var knowledge := RecordingKnowledge.new()
