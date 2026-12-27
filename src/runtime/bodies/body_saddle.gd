@@ -16,6 +16,7 @@ var seat: int = 0
 ## Those riding this figure, re-seated each time it steps or turns (EntityView._travel(), _turn()). Untyped:
 ## a rider may be freed while listed.
 var riders: Array = []
+var steed: EntityView
 ## The hold on a rider's legs (saddle_lock.gd) while it is mounted, on the library's skeleton, and
 ## its fade in or out.
 var lock: SaddleLock
