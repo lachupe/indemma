@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["own"]
+review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "28c188b11e7b", "verdict": "land", "check": ["unit_frame_smoke"], "source": "<storage>/readings/indemma-info/secondclient.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FIX.2091 — Reconcile avatar vitals and score after stale HP or full moves
@@ -49,3 +51,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-27
 
 User “Ok, i observed stale hp in avatar window and the same actually got my group mate - him moves i think also stays alwas full in his avatar window.” “Please, get on this recommented topics. Ths seems critical” “May be align with laptop sessions!” Follow-up to FIX.2066, confirmed by its owner on board 2e4f98c2fdb8. Client batch includes joint 6bd7f906d4, FEAT.816/817 and its dependency FEAT.819/820 with FIX.2093 in indemma-libs. Cover partial reports, recovery, timing and interruption without a live character.
+
+## Independent review 2026-12-27 · 28c188b11e7b · secondclient
+
+- reviewer: secondclient
+- model: Codex high
+- day: 2026-12-27
+- sha: 28c188b11e7b
+- verdict: land
+- check: unit_frame_smoke
+- source: <storage>/readings/indemma-info/secondclient.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
