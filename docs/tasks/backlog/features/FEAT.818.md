@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
 verification: {"scenario": "Fine leaves and stable levels across all Rustic bushes and both thickets"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "foliage_level_smoke"
 deep_check: "cover_plan_smoke, shader_compile_smoke and a Shire view"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+stage: "in-progress"
+branch: "feat/bushes-1227"
+worktree: "mume3d-bushes794"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-bushes794", "branch": "feat/bushes-1227", "started": "2026-12-27T07:52:55Z"}
 ---
 
 # FEAT.818 — Fine leaves and shared distance levels for all eight Rustic bushes and both side thickets
