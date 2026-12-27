@@ -118,6 +118,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			kinds[k] = ROOM
 	var beside := join_walled(corners, gradients, heights, kinds, waters, wide, deep, Grid.SIZE / per, start, doorways)
 	var splits := join_cliffs(corners, beside, gradients, heights, kinds, waters, Vector2i(wide, deep), Grid.SIZE / per, start, doorways)
+	join_shores(splits, corners, beside, heights, kinds, waters, Vector2i(wide, deep), Grid.SIZE / per, start, doorways)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -342,10 +343,37 @@ static func join_cliffs(corners: PackedFloat32Array, beside: PackedFloat32Array,
 				splits[at] = shared
 	return splits
 
-static func reached_by_grade(own: PackedFloat32Array, most: float) -> PackedInt32Array:
+static func join_shores(splits: Dictionary[int, PackedFloat32Array], corners: PackedFloat32Array, beside: PackedFloat32Array,
+		heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray, size: Vector2i, spacing: float, start: Vector2,
+		doorways: Dictionary[Vector2i, Array]) -> void:
+	var wide := size.x
+	for j: int in range(1, size.y):
+		for i: int in range(1, wide):
+			var k := j * wide + i
+			var points: Array[int] = [k - wide - 1, k - wide, k - 1, k]
+			var at := k + j
+			if points.all(func(point: int) -> bool: return waters[point] == 0) or not is_nan(corners[at]) or not is_nan(beside[at]):
+				continue
+			var own := PackedFloat32Array()
+			var bank: Array[bool] = []
+			for point: int in points:
+				own.append(heights[point])
+				bank.append(kinds[point] == OPEN and waters[point] == 0)
+			var reached := reached_by_grade(own, minf(spacing, 2.0), bank)
+			var shared := own.duplicate()
+			for m: int in 4:
+				var sum := 0.0
+				for other: int in 4:
+					if reached[other] == reached[m]:
+						sum += own[other]
+				shared[m] = sum / reached.count(reached[m])
+			if shared != own and not in_doorway(doorways, Vector2i(i, j), start + Vector2(i, j) * spacing, spacing):
+				splits[at] = shared
+
+static func reached_by_grade(own: PackedFloat32Array, most: float, among: Array[bool] = [true, true, true, true]) -> PackedInt32Array:
 	var reached := PackedInt32Array([0, 1, 2, 3])
 	for pair: Vector2i in [Vector2i(0, 1), Vector2i(2, 3), Vector2i(0, 2), Vector2i(1, 3)]:
-		if absf(own[pair.x] - own[pair.y]) > most:
+		if not among[pair.x] or not among[pair.y] or absf(own[pair.x] - own[pair.y]) > most:
 			continue
 		var gone := reached[pair.y]
 		for m: int in 4:
