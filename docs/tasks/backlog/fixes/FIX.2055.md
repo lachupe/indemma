@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Same root as part 2 of FIX.2036 (the outside face of an ordinary way into a model place gets no seat): both are cured by one rule on one branch, fix/2036-door-seat-1227. 113321 east and 4598 north have another cause and stay to be explained. See storage/topics/bugfixing-1224b/2055-findings.md.
