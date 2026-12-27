@@ -10,11 +10,12 @@ verification: {"scenario": "the before and after list of the fall groups"}
 topic_plan: "self"
 fast_check: "tests/test_falls.py"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2099-fall-floor-1227"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2099-fall-floor-1227", "started": "2026-12-27T18:03:05Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "798451b8eb", "verdict": "land", "check": ["test_falls.py"], "remaining": "Next bake; needs a changelog line or a reason for none; 7136 has no floor below it afterwards.", "source": "storage/topics/bugfixing-1224b/review-independent-90.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2099 — Falls: the floor below a fall is found by a shared name word, not by height (7136 Roaring Waterfall takes 7058, which lies above it)
@@ -53,3 +54,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-28 · 798451b8eb · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 798451b8eb
+- verdict: land
+- check: test_falls.py
+- remaining: Next bake; needs a changelog line or a reason for none; 7136 has no floor below it afterwards.
+- source: storage/topics/bugfixing-1224b/review-independent-90.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
