@@ -125,6 +125,17 @@ func run() -> void:
 		and opener_at.end.x <= column.global_position.x and hud.window_top() >= opener_at.end.y and hud.window_top() <= column.global_position.y,
 		"with no group the Group button stands by the player's frame, clear of it, and takes no height from the windows: %s, frame %s, windows from %s" % [opener_at, frame.get_rect(), hud.window_top()])
 
+	check(column.button_in_top_row(), "and it stands in the top row")
+	var moves: Array[int] = [0]
+	column.block_moved.connect(func() -> void: moves[0] += 1)
+	group.receive("Group.Set", [{"id": 30, "name": "a brown horse", "type": "npc", "hp": 100, "hp-string": "fine"}])
+	check(column.shown.is_empty() and column.follower_shown == [30] and moves[0] == 1 and not column.button_in_top_row(),
+		"a first follower brings the button down once and asks for a new layout: %d" % moves[0])
+	await settle()
+	check(moves[0] == 1 and hud.window_top() >= opener.get_global_rect().end.y, "that layout moves it no further, and windows start below it")
+	group.clear()
+	await settle()
+	check(moves[0] == 2 and column.button_in_top_row(), "without the follower it goes back up")
 	group.receive("Group.Set", members(2, {1: {"hp": null, "maxhp": null, "hp-string": "wounded", "race": "dwarf"}}))
 	check(column.shown == [10, 11] and all_of(tiers_of(column), GroupView.CORE), "two members, two core cards: %s" % str(tiers_of(column)))
 	var first: GroupFrames.CoreCard = column.item_of(10)

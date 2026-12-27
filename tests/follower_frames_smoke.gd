@@ -267,15 +267,8 @@ func run() -> void:
 		and column.followers_block.get_child_count() == 2, "a follower that leaves is gone from the block, and orders go to all again")
 
 	# Only followers, no other player: the block right under the player's frame's room.
-	group.clear()
-	await settle()
-	check(column.button_in_top_row(), "alone, the Group button stands in the top row")
-	var moves: Array[int] = [0]
-	column.block_moved.connect(func() -> void: moves[0] += 1)
 	say("Group.Set", [PLAYERS[0], npc(30, "a mother eagle", {"label": "one"})])
 	await settle()
-	check(moves[0] == 1 and not column.button_in_top_row() and hud.window_top() >= column.group_button.get_global_rect().end.y,
-		"a first follower brings the button down once, and the windows are placed again below it: %d moves" % moves[0])
 	check(column.shown.is_empty() and column.follower_shown == [30] and near(column.followers_block.position.y, 0.0, 0.5)
 		and line(30).size.y == GroupFrames.FOLLOWER_HEIGHT, "alone with a follower: the block is the column, a line as before")
 
