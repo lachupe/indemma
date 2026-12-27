@@ -41,6 +41,9 @@ func run() -> void:
 	await process_frame
 
 	for number: int in range(1, FightKeys.last_slot(fight.rows) + 1):
+		if number == 11:  # F11 reports a bug.
+			check(hud.bindings.chords_of(FightKeys.slot_command(number)).is_empty(), "slot 11 ships with no key")
+			continue
 		check(hud.bindings.hint(FightKeys.slot_command(number)) == "F%d" % number, "slot %d ships bound to F%d" % [number, number])
 	var slots := InputProfile.new()
 	for pair: Array in [["1", 1], ["F2", 2], ["F3", 3], ["7", 7], ["F12", 12]]:
@@ -81,5 +84,5 @@ func run() -> void:
 	for frame: int in range(5):
 		await process_frame
 	if not failed:
-		print("PASS: slots ship bound to F1-F12; the player's own keys use picked skills and spells, a passive one explained")
+		print("PASS: slots ship bound to F1-F12 but 11; the player's own keys use picked skills and spells, a passive one explained")
 	end_test(1 if failed else 0)

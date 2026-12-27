@@ -271,6 +271,8 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 			return false
 		if not clear_lane(area, point, circle.z, lane_ok):
 			return false
+		if spec.has(PropAmounts.KEEPS_WAYS) and area.on_way(point, circle.z):
+			return false
 		if in_stairwell(room, point, circle.z):
 			return false
 		if spec.has("length") and not RoadLines.fits_road(room, point, circle.z):
@@ -291,10 +293,7 @@ static func wall_clearance(point: Vector3, normal: Vector3, spans: Array, radius
 	return point + normal * (limit - reach)
 
 static func room_faces(room: MapRoomView) -> Array[float]:
-	var catalogue: MapCatalogue = room.catalogue_of()
-	if catalogue == null or catalogue.layout == null or not catalogue.layout.room_table.has(room.id):
-		return UNIT_FACES
-	return wall_faces(catalogue.layout, room.id)
+	return room.built_facts.wall_faces if room != null and not room.built_facts.wall_faces.is_empty() else UNIT_FACES
 
 static func room_backs(room: MapRoomView, spec: Dictionary) -> Array[float]:
 	if room == null or str(spec.get("place", "edge")) != "wall" or room.cave or CaveRoomField.of(room) != null:

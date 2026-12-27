@@ -14,6 +14,7 @@ static func text_of(told: Dictionary, asked: String = "#inspect") -> String:
 	if told.has("error"):
 		return "%s: %s" % [asked, told["error"]]
 	var rows: PackedStringArray = []
+	var left_out: int = 0
 	for key: Variant in told:
 		var held: Variant = told[key]
 		if held is Dictionary and held != {}:
@@ -22,13 +23,16 @@ static func text_of(told: Dictionary, asked: String = "#inspect") -> String:
 				rows.append(row("%s.%s" % [key, inner], fields[inner]))
 		elif held is Array and held != []:
 			var items: Array = held
-			for item: Variant in items:
+			var unshown: int = maxi(0, items.size() - ROWS_MOST)
+			left_out += unshown
+			for item: Variant in items.slice(unshown):
 				rows.append(row(str(key), item))
 		else:
 			rows.append(row(str(key), held))
 	if rows.size() > ROWS_MOST:
-		var left_out: int = rows.size() - ROWS_MOST
-		rows = rows.slice(left_out)
+		left_out += rows.size() - ROWS_MOST
+		rows = rows.slice(rows.size() - ROWS_MOST)
+	if left_out > 0:
 		rows.insert(0, "(%d earlier rows left out)" % left_out)
 	return "\n".join(rows)
 

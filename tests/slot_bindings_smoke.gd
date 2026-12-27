@@ -59,7 +59,7 @@ func run() -> void:
 	await settle()
 
 	for number: int in range(1, FightKeys.last_slot(fight.rows) + 1):
-		if number <= 12:
+		if number <= 12 and number != 11:  # F11 reports a bug.
 			check(keys.hint(FightKeys.slot_command(number)) == "F%d" % number, "slot %d ships bound to F%d" % [number, number])
 		else:
 			check(keys.chords_of(FightKeys.slot_command(number)).is_empty(), "slot %d ships with no key" % number)
@@ -121,5 +121,5 @@ func run() -> void:
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: the slots are Bindings: F1-F12 shipped, keys on cells, the window, #bind and #slot")
+		print("PASS: the slots are Bindings: F1-F12 but 11 shipped, keys on cells, the window, #bind and #slot")
 	end_test(1 if failed else 0)

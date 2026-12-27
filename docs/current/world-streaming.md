@@ -429,7 +429,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
   the text of every shipped shader and include with the project settings that enter generated code
-  (`ShaderCatalogue.text_hash()`), the features compiled, device, view settings, shader cache files, pipeline cache size).
+  (`ShaderCatalogue.scan().digest`), the features compiled, device, view settings, shader cache files, pipeline cache size).
   A start whose stamp matches (`warm_by()`) holds nothing: every kind goes to the tail and the world is built at once
   (ADR 0242). The text is read and hashed on a worker thread at every start; until it is known the start holds
   (`Stage.JUDGE`). A changed shader text or a feature not compiled yet makes the start hold like a first one. A tail that

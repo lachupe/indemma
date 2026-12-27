@@ -37,6 +37,7 @@ var flee := Button.new()
 var look := Button.new()
 var held_words: String = ""
 var save := Button.new()
+var assist := Button.new()
 var saving: Dictionary = {}
 var _saving_since: float = 0.0
 var _hud: Hud
@@ -102,6 +103,10 @@ func _init() -> void:
 	save.visible = false
 	HudStyle.tint(save, &"danger")
 	save.pressed.connect(press_save)
+	HudStyle.soft_button(assist, ASSIST_TEXT)
+	assist.name = "Assist"
+	assist.visible = false
+	assist.pressed.connect(press_offer)
 	HudStyle.soft_button(buffer, "")
 	buffer.name = "Buffer"
 	buffer.visible = false
@@ -124,7 +129,7 @@ func _init() -> void:
 	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	own_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	own_health.visible = false
-	for part: Control in [flee, save, own_health, target, health, buffer, look]:
+	for part: Control in [flee, save, assist, own_health, target, health, buffer, look]:
 		row.add_child(part)
 	visible = false
 
@@ -282,6 +287,9 @@ func dispatch(command: String) -> bool:
 
 func press_assist() -> void:
 	request_assist(str(assist_ally().get("word", "")))
+
+func press_offer() -> void:
+	request_assist(str(assist_offer().get("word", "")))
 
 func request_assist(word: String) -> void:
 	var playing: bool = gate != null and gate.playing()
@@ -450,6 +458,58 @@ func ally_fighting(ally: Dictionary) -> bool:
 	return id >= 0 and targets.chars != null and targets.chars.occupants.has(id) \
 		and RoomChars.in_combat(targets.chars.occupants[id])
 
+func assist_whom() -> Dictionary:
+	var named: Dictionary = assist_ally()
+	if not named.is_empty() and ally_fighting(named):
+		return named
+	var chars: RoomChars = targets.chars if targets != null else null
+	if chars == null:
+		return named
+	var stranger: Dictionary = {}
+	for id: int in chars.order:
+		if not chars.occupants.has(id) or not is_ally(chars.occupants[id]) or not RoomChars.in_combat(chars.occupants[id]):
+			continue
+		var found: Dictionary = {"word": chars.target_for(id), "title": RoomChars.title(chars.occupants[id]), "id": id}
+		if in_group(id):
+			return found
+		if stranger.is_empty():
+			stranger = found
+	return stranger if not stranger.is_empty() else named
+
+func in_group(id: int) -> bool:
+	return group != null and targets.chars != null and targets.chars.occupants.has(id) \
+		and group.member_called(str(targets.chars.occupants[id].get("name", ""))) != 0
+
+func opponent_of(id: int) -> Array:
+	var chars: RoomChars = targets.chars if targets != null else null
+	if chars == null or not chars.occupants.has(id):
+		return ["", false]
+	var aim: Variant = chars.occupants[id].get("fighting")
+	if (aim is float or aim is int) and chars.occupants.has(int(aim)):
+		return [RoomChars.title(chars.occupants[int(aim)]), RoomChars.is_player(chars.occupants[int(aim)])]
+	for other: int in chars.occupants:
+		var theirs: Variant = chars.occupants[other].get("fighting")
+		if other != id and (theirs is float or theirs is int) and int(theirs) == id:
+			return [RoomChars.title(chars.occupants[other]), RoomChars.is_player(chars.occupants[other])]
+	if not aim is String or CombatFeed.is_you(aim as String):
+		return ["", false]
+	var named: int = occupant_named(chars, aim as String)
+	if named >= 0:
+		return [RoomChars.title(chars.occupants[named]), RoomChars.is_player(chars.occupants[named])]
+	var member: bool = group != null and group.member_called(aim as String) != 0
+	return [RoomChars.title({"name": aim}), member or RoomChars.is_player({"name": aim})]
+
+func assist_offer() -> Dictionary:
+	if gate == null or not gate.playing() or in_fight():
+		return {}
+	var whom: Dictionary = assist_whom()
+	if whom.is_empty() or not ally_fighting(whom):
+		return {}
+	var id: int = int(whom.get("id", -1))
+	if not in_group(id) and str(assist_ally().get("word", "")) != str(whom["word"]):
+		return {}
+	return {} if bool(opponent_of(id)[1]) else whom
+
 func rescue_word() -> String:
 	var name: String = buffer_name()
 	if name.is_empty() or is_self(name):
@@ -509,6 +569,10 @@ func refresh() -> void:
 	var spared: String = FriendRules.words_of(verdict_of(id)) if playing else ""
 	if not spared.is_empty():
 		name_text = spared
+	var offer: Dictionary = assist_offer()
+	var assist_text: String = "%s %s" % [ASSIST_TEXT, offer["title"]] if not offer.is_empty() else ""
+	var assist_key: String = key_of(&"assist") if not offer.is_empty() and offer["word"] == ally.get("word") else ""
+	var assist_alpha: float = ActionNotice.alpha_of(answer_of(&"assist", about(int(offer["id"])))) if not offer.is_empty() else 1.0
 	var flee_key: String = key_of(&"flee")
 	var save_key: String = key_of(&"save")
 	var look_key: String = key_of(LOOK)
@@ -520,7 +584,7 @@ func refresh() -> void:
 	var rescue_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about())) if rescuable else 1.0
 	var save_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about(int(dying.get("occupant", -1))))) if not dying.is_empty() else 1.0
 	var seen: String = "|".join(PackedStringArray([str(playing), name_text, spared, condition, str(engaged), held_text, str(rescuable),
-		str(helping), str(waiting("rescue")), save_text, flee_key, save_key, rescue_key, look_key, str(look_alpha),
+		str(helping), str(waiting("rescue")), save_text, assist_text, assist_key, str(assist_alpha), str(waiting("assist")), flee_key, save_key, rescue_key, look_key, str(look_alpha),
 		str(flee_alpha), str(rescue_alpha), str(save_alpha), str(own_shown), own_figures, own_word, own_graded, str(own_share),
 		str(vitals.estimated("hp") if own_shown else false)]))
 	if timed():
@@ -531,6 +595,11 @@ func refresh() -> void:
 	KeyHints.set_hint(flee, flee_key)
 	KeyHints.set_hint(save, save_key)
 	KeyHints.set_hint(look, look_key)
+	KeyHints.set_hint(assist, assist_key)
+	assist.text = assist_text
+	assist.visible = not assist_text.is_empty()
+	assist.disabled = waiting("assist")
+	assist.modulate.a = WAITING_ALPHA if waiting("assist") else assist_alpha
 	KeyHints.set_hint(buffer, KeyHints.worded(rescue_key, "rescue") if not rescue_key.is_empty() else "")
 	flee.text = FLEE_TEXT
 	flee.modulate.a = flee_alpha
@@ -561,7 +630,7 @@ func refresh() -> void:
 	own_health.set_state(own_share, own_word, own_figures, own_shown and vitals.estimated("hp"), "")
 	own_health.grade(own_graded, CharVitals.number(vitals.vitals.get("hp"), 1.0) if own_shown else 1.0)
 	add_theme_stylebox_override("panel", _fight_ground if playing and engaged else _ground)
-	var show: bool = playing and (engaged or helping or not dying.is_empty())
+	var show: bool = playing and (engaged or helping or not offer.is_empty() or not dying.is_empty())
 	if show != visible:
 		visible = show
 		shown_changed.emit(show)

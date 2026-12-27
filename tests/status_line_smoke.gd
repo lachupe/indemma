@@ -440,6 +440,14 @@ func run() -> void:
 	await click(arm)
 	peek_over()
 	check(sent_since(mark) == ["stat"], "a click on any of them while they wait sends nothing")
+	say("MMapper.Char.Score", {"reply": "score", "hp": 44, "maxhp": 100})
+	check(stats.waiting(StatsBar.STAT), "pool counts do not answer stat")
+	say("MMapper.Char.Score", {"ob": 60, "db": 42, "pb": 55})
+	app.char_sheet.stated_at["score"]["ob"] = app.char_sheet.now() - 15.0
+	app.char_sheet.stated_at["stat"]["ob"] = app.char_sheet.now() - 20.0
+	say("MMapper.Char.Score", {"hp": 43})
+	check(stats.figure_age("ob") >= 15.0, "a pool count leaves bonus ages untouched")
+	check(stats.waiting(StatsBar.STAT), "a concurrent marked read does not acknowledge stat")
 	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "armour": 45, "affects": [], "wounds": []})
 	check(not stats.waiting(StatsBar.STAT) and not ob.disabled and stats.figure_text("ob") == "OB 61"
 		and stats.figure_text("armour") == "Arm 45%" and is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH),

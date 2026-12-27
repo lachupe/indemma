@@ -115,8 +115,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var guests: Array[int] = []
 	var flanks: Array[int] = []
 	var spares: Array[int] = []
+	var furthers: Array[int] = []
 	for index: int in order:
-		if PropAmounts.spare(items[index]):
+		if PropAmounts.further(items[index]):
+			furthers.append(index)
+		elif PropAmounts.spare(items[index]):
 			spares.append(index)
 		elif items[index].has("at"):
 			pinned.append(index)
@@ -132,6 +135,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	for next: Array[int] in [leaders, hosts_first, guests, flanks, spares]:
 		order.append_array(next)
 	each_hold_first(items, order)
+	var after_the_furniture: Array[int] = spares + furthers
+	order.append_array(furthers)
 	var hung: Dictionary = {}
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
@@ -139,7 +144,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var carried_names: Array[String] = []
 	var hay_piles := 0
 	for index: int in order:
-		if not spares.is_empty() and index == spares[0] and not furnishing.is_empty():
+		if not after_the_furniture.is_empty() and index == after_the_furniture[0] and not furnishing.is_empty():
 			var before := taken.size()
 			HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 			firm.append_array(taken.slice(before))
@@ -188,11 +193,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			on_host = top_slot(hosts.get(str(item["on"])), spec["on_top"])
 			if not on_host.is_empty():
 				spec = on_top_spec(spec)
+		if PropAmounts.further(item):
+			spec = spec.merged({PropAmounts.KEEPS_WAYS: true})
 		var place_kind: String = str(spec.get("place", "edge"))
 		var way: bool = place_kind == "span" or bool(spec.get("sided", false))
 		var side: int = BakedRooms.SIDES.find(PropNames.side_of(name)) if way else -1
 		var toward: String = "" if way or seeded else PropNames.side_of(name)
-		if not seeded and spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])) and not item.has("at") and on_host.is_empty():
+		if not seeded and PropAmounts.arranged(spec) and not item.has("at") and on_host.is_empty():
 			if not grouped.has(kind):
 				var before: int = group.get_child_count()
 				grouped[kind] = arrange(group, room, catalogue, overlay, items, kind, spec, name, item, index, taken, firm, records)
@@ -411,7 +418,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"],
 			"place": place_kind, "index": index, "item": item["id"], "origin": item["origin"],
 			"pinned": bool(item.get("by_hand", false))})
-		HungSeat.keep(holder, records[-1], float(spec.get("footprint", 0.5)), PropSlots.footprints(spec, slot), taken)
+		HungSeat.keep(holder, records[-1], spec, slot, sides, taken)
 		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
@@ -691,10 +698,12 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 	var backs: Array[float] = PropSlots.room_backs(room, spec)
 	var appearance: String = PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 	var by_side: Array[Array] = []
+	var closures: Array[Dictionary] = []
 	for side: int in range(4):
 		var slots: Array[Dictionary] = []
 		var closure: Dictionary = BakedEdges.closure_on(catalogue, room.id, side)
 		var open: bool = (side < room.open_sides.size() and room.open_sides[side]) or bool(closure["opening"])
+		closures.append(closure.merged({"opening": open}, true))
 		if side < room.boundary_styles.size() and (room.boundary_styles[side] != "none" or room.bridge) \
 				and RoomSides.walled(room, side, open, room.doors.has(Grid.SIDES[side]) or bool(closure["door"])):
 			var normal: Vector3 = room.normals[side]
@@ -735,7 +744,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		firm.append_array(PropSlots.footprints(spec, slot))
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"], "place": "arranged",
 			"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
-		HungSeat.keep(holder, records[-1], radius, PropSlots.footprints(spec, slot), taken)
+		HungSeat.keep(holder, records[-1], spec, slot, closures, taken)
 		stood += 1
 	if stood > 0:
 		group.set_meta("arranged_" + kind, plan)
@@ -793,8 +802,8 @@ static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array
 		var of_kit: Array[Mesh] = CaveKit.pillar_parts(room.wall_kit, OverlayKeys.stable_key(catalogue, room.id) if catalogue != null else "")
 		if not of_kit.is_empty():
 			return of_kit
-	if room._overlay != null and catalogue != null and catalogue.room_table.has(room.id):
-		return CaveKit.look_pillar_parts(BakedRooms.word(catalogue, room.id, "wall_look"))
+	if room.built_facts.has_overlay and not room.built_facts.wall_look.is_empty():
+		return CaveKit.look_pillar_parts(room.built_facts.wall_look)
 	return []
 
 static func stand_parts(holder: Node3D, room: MapRoomView, parts: Array[Mesh], height: float) -> void:
@@ -1182,6 +1191,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	PropLights.attach(holder, laid, extent, room, item_state)
+	HungOnRock.note(holder, slot)
 	RockHeld.hold(holder, room)
 	if not paths.is_empty():
 		var children: Array[int] = []

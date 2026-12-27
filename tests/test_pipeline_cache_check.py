@@ -1,8 +1,11 @@
 """tools/pipeline_cache_check.py: the verdicts on Godot's pipeline cache files, and --mend."""
 import os
+import re
 import struct
 import sys
 import tempfile
+import threading
+import time
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
@@ -71,6 +74,126 @@ class PipelineCacheCheckTest(unittest.TestCase):
 
     def test_nothing_found(self) -> None:
         self.assertEqual(check.main([os.path.join(self.dir.name, "nowhere")]), 2)
+
+    def test_being_written_filters_candidates(self) -> None:
+        data = bytes(range(128))
+        cache(self.path("pipelines.whole.cache"), data)
+        cache(self.path("pipelines.long.cache"), data, named=64)
+        short = self.path("pipelines.short.cache")
+        cache(short, data[:32], named=128)
+        old = self.path("pipelines.old.cache")
+        cache(old, data[:32], named=128)
+        os.utime(old, (time.time() - 120, time.time() - 120))
+        cache(self.path("other.cache"), data[:32], named=128)
+        os.symlink(short, self.path("pipelines.link.cache"))
+        empty = self.path("pipelines.empty.cache")
+        open(empty, "wb").close()
+        self.assertEqual(check.being_written(self.vulkan), [empty, short])
+        self.assertEqual(check.being_written(os.path.join(self.dir.name, "nowhere")), [])
+
+    def test_header_state_skips_body_hash(self) -> None:
+        data = bytes(range(128))
+        path = self.path("pipelines.badhash.cache")
+        cache(path, data)
+        with open(path, "r+b") as file:
+            file.seek(check.HEADER)
+            file.write(b"\xff")
+        self.assertEqual(check.header_state(path), ("whole", check.HEADER + len(data), len(data)))
+
+    def test_wait_returns_at_once_when_nothing_is_short_and_recent(self) -> None:
+        data = bytes(range(128))
+        cache(self.path("pipelines.whole.cache"), data)
+        old = self.path("pipelines.old.cache")
+        cache(old, data[:16], named=128)
+        os.utime(old, (time.time() - 120, time.time() - 120))
+        started = time.monotonic()
+        self.assertEqual(check.main(["--wait", self.vulkan]), 0)
+        self.assertEqual(check.main(["--wait", os.path.join(self.dir.name, "nowhere")]), 0)
+        self.assertLess(time.monotonic() - started, 0.2)
+
+    def test_wait_follows_growing_cache_until_whole(self) -> None:
+        data = bytes(range(128))
+        path = self.path("pipelines.growing.cache")
+        cache(path, data[:16], named=len(data))
+
+        def finish() -> None:
+            for chunk in (data[16:64], data[64:]):
+                time.sleep(0.08)
+                with open(path, "ab") as file:
+                    file.write(chunk)
+
+        writer = threading.Thread(target=finish)
+        writer.start()
+        try:
+            self.assertEqual(check.main(["--wait", self.vulkan]), 0)
+        finally:
+            writer.join()
+        self.assertEqual(check.header_state(path), ("whole", check.HEADER + len(data), len(data)))
+
+    def test_wait_follows_empty_file_until_whole(self) -> None:
+        data = bytes(range(128))
+        path = self.path("pipelines.empty.cache")
+        open(path, "wb").close()
+        header = struct.pack("<IIQ", check.MAGIC, len(data), check.murmur3(data)) + bytes(check.HEADER - 16)
+
+        def finish() -> None:
+            for chunk in (header, data):
+                time.sleep(0.06)
+                with open(path, "ab") as file:
+                    file.write(chunk)
+
+        writer = threading.Thread(target=finish)
+        writer.start()
+        try:
+            self.assertEqual(check.wait_for_caches([path], most_ms=2000, still_ms=300, poll_s=0.01), [])
+        finally:
+            writer.join()
+        self.assertEqual(check.state(path), ("whole", check.HEADER + len(data), len(data)))
+
+    def test_wait_stops_when_stalled_or_past_cap(self) -> None:
+        data = bytes(range(128))
+        stalled = self.path("pipelines.stalled.cache")
+        cache(stalled, data[:16], named=len(data))
+        started = time.monotonic()
+        self.assertEqual(check.main(["--wait", self.vulkan]), 1)
+        elapsed = time.monotonic() - started
+        self.assertGreaterEqual(elapsed, 0.45)
+        self.assertLess(elapsed, 2.0)
+
+        growing = self.path("pipelines.slow.cache")
+        cache(growing, data[:16], named=1024)
+        stop = threading.Event()
+
+        def drip() -> None:
+            while not stop.is_set():
+                time.sleep(0.02)
+                with open(growing, "ab") as file:
+                    file.write(b"x")
+
+        writer = threading.Thread(target=drip)
+        writer.start()
+        try:
+            left = check.wait_for_caches([growing], most_ms=120, still_ms=1000, poll_s=0.01)
+        finally:
+            stop.set()
+            writer.join()
+        self.assertEqual(left, [growing])
+
+    def test_run_sh_waits_only_on_game_starts(self) -> None:
+        run_sh = os.path.join(os.path.dirname(__file__), "..", "run.sh")
+        with open(run_sh) as file:
+            text = file.read()
+        self.assertRegex(text, r"(?m)--headless\|.*game=0")
+        non_game = text.find("if (( ! game )); then")
+        self.assertGreater(non_game, 0)
+        game_body = text[text.find("\nfi\n", non_game):]
+        launches = [m.start() for m in re.finditer(r'"\$engine" --path "\$PWD" "\$@"', game_body)]
+        waits = [m.start() for m in re.finditer(r"(?m)^wait_pipeline_cache$", game_body)]
+        self.assertEqual(len(launches), 2)
+        self.assertEqual(len(waits), 2)
+        self.assertLess(waits[0], launches[0])
+        self.assertLess(launches[0], waits[1])
+        self.assertLess(waits[1], launches[1])
 
 
 if __name__ == "__main__":

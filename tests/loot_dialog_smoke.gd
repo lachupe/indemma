@@ -55,6 +55,7 @@ static func names_of(rows: Array[Dictionary]) -> PackedStringArray:
 
 func run() -> void:
 	rows_alone()
+	get_all_takes()
 	dialog_alone()
 	await in_the_game()
 	end_test(1 if failed else 0)
@@ -111,6 +112,48 @@ func rows_alone() -> void:
 	check(tiers[0] < tiers[1] and tiers[1] < LootRows.TIER_KNOWN * LootRows.RANK_STEP + 1 and tiers[2] <= LootRows.TIER_KIND * LootRows.RANK_STEP
 		and tiers[3] == LootRows.TIER_OTHER * LootRows.RANK_STEP, "the tiers: a first row, another row, a kind, the rest: %s" % [tiers])
 	check(LootRows.plain_target(lying, 3, loot.classifier) == "3.sword", "the room menu's rule is the same one (LootRows.plain_target())")
+
+func get_all_takes() -> void:
+	var loot := LootRows.new(SessionReaders.new().classifier())
+	var bed: Dictionary = thing(2, "A sturdy bed made from solid oak lies here, covered in warm blankets.", "sturdy bed", 1, "bed")
+	bed["holds"] = [{"name": "well-thumbed book", "count": 1, "text": "well-thumbed book"}]
+	var listed: Array[Dictionary] = typed([thing(0, "A sturdy leather backpack has been left here.", "leather backpack", 1, "backpack"),
+		thing(1, "A brass lantern has been set on the ground.", "lantern"), bed,
+		thing(3, "A sturdy crate made of nailed wooden planks sits on the floor.", "crate", 1, "crate")])
+	var rows: Array[Dictionary] = loot.from_objects(listed)
+	check(names_of(rows) == PackedStringArray(["leather backpack", "lantern", "well-thumbed book"]),
+		"the list names all `get all` takes: the carried bag, the loose thing and what lies on the bed: %s" % [names_of(rows)])
+	check(str(rows[0]["target"]) == "backpack" and str(rows[2]["target"]) == "book bed",
+		"each taken as MUME names it, the book from the bed: %s, %s" % [rows[0]["target"], rows[2]["target"]])
+	var dialog := LootDialog.new()
+	root.add_child(dialog)
+	dialog.show_rows("On the ground", rows)
+	check(dialog.grab_all.text == "Grab all 3", "Grab all counts what it takes: %s" % dialog.grab_all.text)
+	dialog.queue_free()
+	var view := GroundItemsView.new()
+	view.loot = loot
+	root.add_child(view)
+	var source := GroundItems.new()
+	view.bind(source)
+	source.take_contents(listed)
+	check(view.pile.visible and shapes(view) == 1,
+		"the bag and the book stand where they are, only the lantern is heaped: %d shapes" % shapes(view))
+	check(view.heap_icons.get_child_count() == 3, "and all three are pictured: %d" % view.heap_icons.get_child_count())
+	source.take_contents([listed[0]])
+	check(view.pile.visible and shapes(view) == 0 and view.tooltip_target() != null, "a bag alone keeps the marker to click")
+	view.queue_free()
+	source.free()
+	var contents := RoomContentsScript.new()
+	contents.classifier = SessionReaders.new().classifier()
+	contents.on_contents({"objects": listed, "entered": true})
+	contents.apply_item_event({"action": "get", "item": "a leather backpack"})
+	contents.apply_item_event({"action": "get", "item": "a lantern"})
+	contents.apply_item_event({"action": "get", "item": "a well-thumbed book", "container": "a sturdy bed"})
+	check(loot.from_objects(contents.objects).is_empty(), "after the gets nothing is listed: %s" % [names_of(loot.from_objects(contents.objects))])
+	contents.free()
+
+func shapes(view: GroundItemsView) -> int:
+	return view.pile.get_children().filter(func(child: Node) -> bool: return not child.is_queued_for_deletion()).size()
 
 ## The dialog alone: rows, takes, Grab all, the card, Close.
 func dialog_alone() -> void:
@@ -183,6 +226,7 @@ func dialog_alone() -> void:
 	dialog.free()
 
 const ItemTooltipScript = preload("res://src/runtime/hud/item_tooltip.gd")
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, name: String) -> void:
 	map.index_room({"room_id": id, "server_id": str(700 + int(id)), "name": name, "map_position_enu": [cell.x, cell.y, cell.z],
