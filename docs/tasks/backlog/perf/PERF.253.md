@@ -12,23 +12,25 @@ verification: {}
 # PERF.253 — A creature sighting refreshes the room's figures and list once a frame, not once per sighting
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: opened 2026-12-27 01:53 by the session Online game performance, from the user's report that steps into rooms with
+people in them are slow (FIX.1942, PERF.249). The user asked on 2026-12-27 for all open reports "asap", priority 1.
+Outcome: sightings that arrive in one frame refresh the figures' marks and the room list once. What is shown stays the same.
+Excluded: laying out the crowd (FIX.1942) and building bodies.
+Depends on: PERF.251, PERF.252 (landed).
+Constraints: PERF.255's rule that a position change leaves the list current when it returns.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes owner; MobDatabase keeps the sightings, UiContext decides when the list and marks are redone.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Several sightings in one delivery cause one refresh of the marks and one of the list.
+- The rows, their order and the marks equal a fresh rebuild.
+- Nothing that reads the room after a sighting sees old data; the readers are listed below.
+- A time before and after on Arch, from the same input.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+room_card_smoke (sighting_checks) counts the lists and database questions for five sightings in one delivery.
 
 ## Decisions and evidence
 
