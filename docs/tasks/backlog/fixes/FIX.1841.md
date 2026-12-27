@@ -32,7 +32,7 @@ Accept only round-trippable piece store JSON. Preserve normal operation. No perf
 
 ## Acceptance
 
-- Reject nonfinite values, handle nested tuple set members without corrupting existing JSON or set data.
+- Handle nested tuple set members without corrupting existing JSON or set data. (Refusing nonfinite values moved to FIX.2021 on 2026-12-27.)
 - Exercise the failure and the successful path without a live game.
 
 ## Validation
