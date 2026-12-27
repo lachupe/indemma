@@ -9,7 +9,8 @@ owner: "unassigned"
 request_id: "929c3dc503faa04cfcc28707ad1d40f5"
 requested_at: "2026-10-31T12:23:32Z"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "mapedit refix 1227"]
+review: {"reviewer": "refix-reviewer-1227b", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "hold", "remaining": "picture 108350 after a bake; corpses wait on prop:skeleton-animal-lying", "source": "<storage>/verify-queue/refix-1227/review-opus-1227b.md", "landed": "0b5f16233bb8 2026-12-19", "holders": ["refix-reviewer-1227b"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 ---
 
 # MAPEDIT.198 — The room description literally says- LITTERED with decaying corpses of animals and bones etc. We hav
@@ -146,3 +147,15 @@ Pictures:
 ## Note 2026-12-27
 
 Re-fix 2026-12-27 (448a7147b0): a smaller heap of bones in place of 24 small kit bits; shows after a bake, not pictured. The real gap is the animal skeleton model, prop:skeleton-animal-lying in docs/model-requests.md (requested, P3); this ticket stays with it.
+
+## Independent review 2026-12-27 · 448a7147b0 · refix-reviewer-1227b
+
+- reviewer: refix-reviewer-1227b
+- model: opus
+- day: 2026-12-27
+- sha: 448a7147b0
+- verdict: hold
+- remaining: picture 108350 after a bake; corpses wait on prop:skeleton-animal-lying
+- source: <storage>/verify-queue/refix-1227/review-opus-1227b.md
+- holders: refix-reviewer-1227b
+- recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
