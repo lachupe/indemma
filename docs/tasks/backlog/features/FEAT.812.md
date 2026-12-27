@@ -11,11 +11,12 @@ verification: {"scenario": "The corner is wider and leaves the action block clea
 topic_plan: "self"
 fast_check: "tests/hud_lower_right_smoke.gd"
 deep_check: "tests/character_sheet_smoke.gd"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
 stage: "in-progress"
 branch: "feat/corner-812-1227"
 worktree: "corner-812"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live-session-bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "corner-812", "branch": "feat/corner-812-1227", "started": "2026-12-27T22:41:08Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
+review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "747269820ab7", "verdict": "land", "check": ["bottom_bars_smoke"], "remaining": "the user's look at the corner and the seven icons", "source": "<storage>/readings/hardening-five-1227/review-798-812.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # FEAT.812 — Lower-right HUD: grouped SystemButtons, Group button, wider StatusCorner, separate XP/TP rows, icon audit, and Abandon/Whois room actions
@@ -80,3 +81,15 @@ The Social & World group of part 1 (Comms, Group, World, News) moves to the butt
 ## Note 2026-12-28
 
 Built; joint branch feat/hardening-five-1228 @ 4af3c9db5a (FEAT.798, FEAT.812 with FIX.2123, one test timing commit). Tests and one fresh review running. Notes: <storage>/readings/hardening-five-1227/FEAT.812.md
+
+## Independent review 2026-12-28 · 747269820ab7 · hardening-review
+
+- reviewer: hardening-review
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: 747269820ab7
+- verdict: land
+- check: bottom_bars_smoke
+- remaining: the user's look at the corner and the seven icons
+- source: <storage>/readings/hardening-five-1227/review-798-812.md
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
