@@ -145,16 +145,9 @@ static func bush_cutout(source: StandardMaterial3D, atlas: Texture2D) -> Standar
 	return bush
 
 static func vertex_coloured(source: StandardMaterial3D, roughness: float) -> StandardMaterial3D:
-	assert(Threads.main(), "MaterialLibrary is main-thread only")
-	var key: String = "vertex_colour|%d|%.3f" % [source.get_instance_id(), roughness]
-	var found: StandardMaterial3D = _cache.get(key) as StandardMaterial3D
-	if found != null:
-		return found
 	var made: StandardMaterial3D = source.duplicate() as StandardMaterial3D
 	made.vertex_color_use_as_albedo = true
 	made.roughness = roughness
-	_cache[key] = made
-	keep(made)
 	return made
 
 static func textured(name: String, albedo: Texture2D, normal: Texture2D = null) -> StandardMaterial3D:
