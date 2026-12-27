@@ -393,6 +393,7 @@ var pointer_at := Vector2.ZERO
 var dragging: bool = false
 var lifted_by := Vector2.ZERO
 var drop_mark := Panel.new()
+var group_button := GroupButton.new()
 
 func _init() -> void:
 	name = "GroupFrames"
@@ -400,6 +401,7 @@ func _init() -> void:
 	view.name = "GroupView"
 	add_child(view)
 	add_child(followers_block)
+	add_child(group_button)
 	followers_block.gui_input.connect(on_block_input)
 	menu.name = "GroupMenu"
 	add_child(menu)
@@ -1221,7 +1223,7 @@ func drop_card(point: Vector2) -> void:
 		return
 	pointer_at = point
 	var onto: int = card_under_pointer()
-	var corner: Vector2 = WindowFrame.inside_block(self, held_corner + pointer_at - held_at, size)
+	var corner: Vector2 = inside(held_corner + pointer_at - held_at)
 	let_go()
 	if onto != 0:
 		view.reorder(str(state.member_of(id).get("name", "")), str(state.member_of(onto).get("name", "")))
@@ -1275,13 +1277,17 @@ func lift_card(by: Vector2, over: int) -> void:
 
 func stand() -> void:
 	if dragging and card_under_pointer() == 0:
-		position = WindowFrame.inside_block(self, held_corner + pointer_at - held_at, size)
+		position = inside(held_corner + pointer_at - held_at)
 	elif dragging:
 		position = held_corner
 	elif WindowFrame.kept(self):
-		position = WindowFrame.inside_block(self, WindowFrame.rect_of(self).position, size)
+		position = inside(WindowFrame.rect_of(self).position)
 	else:
 		position = home
+
+func inside(corner: Vector2) -> Vector2:
+	var block: Rect2 = Rect2(Vector2.ZERO, size).merge(group_button.get_rect())
+	return WindowFrame.inside_block(self, corner + block.position, block.size) - block.position
 
 func at_home() -> bool:
 	return position.is_equal_approx(home)

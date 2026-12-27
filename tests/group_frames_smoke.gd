@@ -118,6 +118,12 @@ func run() -> void:
 
 	column.watch(group)
 	check(column.view.across() and column.shown.is_empty() and column.size.y == 0.0, "the group across the top; no group, nothing in it")
+	var opener: Button = column.group_button
+	var opener_at: Rect2 = opener.get_global_rect()
+	check(opener.is_visible_in_tree() and opener.icon != null and opener.size.is_equal_approx(Vector2.ONE * SystemButtons.SIDE)
+		and opener_at.position.x >= maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP - 0.5
+		and opener_at.end.x <= column.global_position.x and absf(opener_at.position.y - column.global_position.y) < 0.5,
+		"with no group the Group button stands by the player's frame, clear of it: %s, frame %s" % [opener_at, frame.get_rect()])
 
 	group.receive("Group.Set", members(2, {1: {"hp": null, "maxhp": null, "hp-string": "wounded", "race": "dwarf"}}))
 	check(column.shown == [10, 11] and all_of(tiers_of(column), GroupView.CORE), "two members, two core cards: %s" % str(tiers_of(column)))
@@ -135,11 +141,15 @@ func run() -> void:
 		"the word stays in the card's key hint: %s, %s" % [KeyHints.hint_of(first), KeyHints.hint_of(worded)])
 	var group_end: float = hud.map_corner.position.x - Hud.REGION_GAP
 	check(near(column.position.y, hud.top_strip.get_rect().end.y + Hud.EDGE_PAD, 0.5)
-		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, 0.5)
+		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP + GroupButton.ROOM, 0.5)
 		and near(column.column_width, group_end - column.position.x, 0.5)
 		and worded.get_global_rect().end.x <= group_end + 1.0
 		and not first.get_global_rect().intersects(frame.get_rect()),
 		"right of the player's frame, under the top status row, short of the minimap: %s, %s" % [column.get_rect(), first.get_global_rect()])
+	opener_at = opener.get_global_rect()
+	check(opener.is_visible_in_tree() and not opener_at.intersects(first.get_global_rect()) and not opener_at.intersects(worded.get_global_rect())
+		and not opener_at.intersects(frame.get_rect()) and not opener_at.intersects(hud.room_panel_rect()) and opener_at.end.x <= first.get_global_rect().position.x,
+		"with a group the Group button stands left of the cards and covers none: %s, card %s" % [opener_at, first.get_global_rect()])
 	check(near(first.position.y, worded.position.y, 0.5) and first.get_rect().end.x + GroupFrames.CARD_GAP <= worded.position.x + 0.5, "side by side")
 	var tips: bool = false
 	for item: Control in [first, worded, first.hp, first.mana, first.moves]:

@@ -61,6 +61,11 @@ timestamps, or the Log’s own and automatic commands on or off. Choose **More s
 and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
+**Communications** (O) lists what is said: tells, group, room, tales and the rest, one button each. **Pin** keeps it on
+screen while you play. Its gear opens the settings: whether the pinned window is transparent and has its border, title and
+ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at the
+window to get it back.
+
 ## Moving
 
 | Input | Action |

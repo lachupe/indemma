@@ -67,9 +67,9 @@ func check_dialogs_and_layouts() -> void:
 			unread_banner.show_unread(summary, primary)
 			hud.queue_layout())
 		text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
-			hud.system.set_badge("News", text_reader.total_global_unread()))
+			hud.toolbox.set_badge("News", text_reader.total_global_unread()))
 		comms_feed.unread_changed.connect(func(total: int, _by: Dictionary) -> void:
-			hud.system.set_badge("Comms", total))
+			hud.toolbox.set_badge("Comms", total))
 		intel_state.reply_started.connect(func(tab: String) -> void:
 			skill_intel.open(tab)
 			hud.queue_layout())
@@ -79,8 +79,8 @@ func check_dialogs_and_layouts() -> void:
 
 		await settle(2)
 
-		check(hud.system.get_node_or_null("News") != null and hud.system.get_node_or_null("Comms") != null,
-			"SystemButtons includes News and Comms glyphs at %s" % screen)
+		check(hud.toolbox.get_node_or_null("News") != null and hud.toolbox.get_node_or_null("Comms") != null,
+			"the toolbox holds News and Comms glyphs at %s" % screen)
 
 		text_reader.feed_terminal("Unread messages:\n  News of Arda (2)\n  Justice (1)\n", true)
 		await settle(2)
@@ -303,13 +303,13 @@ func check_dialogs_and_layouts() -> void:
 		comms_feed.on_speech({"tag": "tell", "category": "communication", "text": "*Elrond* tells you 'Ready!'",
 			"children": [{"tag": "player", "text": "*Elrond*"}]})
 		await settle(1)
-		var news_badge: Node = hud.system.get_node("Comms").get_node("Badge")
-		check(int(news_badge.get("count")) == 1, "Comms badge increments on unread tell")
+		var comms_badge: Node = hud.toolbox.find_child("Comms", true, false).find_child("Badge", true, false)
+		check(int(comms_badge.get("count")) == 1, "Comms badge increments on unread tell")
 		comms_drawer.open()
 		await settle(2)
 		hud.layout(Vector2(screen))
 		await settle(1)
-		check(int(news_badge.get("count")) == 0 and comms_drawer.visible, "opening CommsDrawer clears unread badge")
+		check(int(comms_badge.get("count")) == 0 and comms_drawer.visible, "opening CommsDrawer clears unread badge")
 		var drawer_rect: Rect2 = comms_drawer.get_global_rect()
 		check(drawer_rect.end.y <= hud.status_corner.rest_top() + 0.5
 			and Rect2(Vector2.ZERO, Vector2(screen)).encloses(drawer_rect),
@@ -541,6 +541,7 @@ func check_window_link() -> void:
 	link.feed([[Protocol.MMAPPER_VIEW_TEXT, {"title": "Local post", "text": "Second letter."}]])
 	check(link.sent.back() == "view 26" and not room.visible and state.room_docs.size() == 2,
 		"an external viewer response is stored without reopening a dismissed board")
+	check_toolbox(app, dialogs, link)
 	dialogs.open_intel("track")
 	dialogs.skill_intel.track_room_button.pressed.emit()
 	dialogs.skill_intel.close()
@@ -584,5 +585,119 @@ func check_window_link() -> void:
 	docs = state.docs_for("global", "help")
 	check(link.sent.count("help sun") == 1 and docs.size() == 2 and docs[0]["body"] == "New session.",
 		"reconnect sends once, with no text carried over")
+	reader.close()
+	await check_toolbox_placement(app, dialogs, link)
 	app.queue_free()
 	await settle(3)
+
+func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	var toolbox: SideColumn = app.hud.toolbox
+	app.hud.system.refresh()
+	var journal: ImportantLog = app.readers.important_log
+	var replies: Dictionary[String, String] = {
+		"who": "Players\n-------\n      Alder the Wanderer\n\n1 ally on.",
+		"where": "Player               Distance    Direction  Room\nAlder                Very near   North      East Road",
+		"quests": "Quests:\n\n  Return the key.",
+		"achievements": "Achievements:\n\n  Walker",
+		"track": "You see some tracks of a pack horse leading west"
+	}
+	for command: String in replies:
+		var tool: Button = toolbox.button_of(StringName("toolbox." + command))
+		link.sent.clear()
+		tool.pressed.emit()
+		check(not tool.disabled and link.sent == [command] and dialogs.is_intel_on(command), "%s asks once and opens its tab" % command)
+		var reply: String = replies[command]
+		if command != "track":
+			link.terminal_output.emit("o HP:Fine>", "mud", true)
+			check(app.readers.skill_intel.awaiting_reply(), "%s waits through a prompt before its reply" % command)
+		var held: int = journal.held
+		var line: String = reply.get_slice("\n", 0)
+		link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": line, "text": line, "priority": 2, "route": "log", "tags": ["text"]}]])
+		check(journal.held == held + 1 and not line in app.console.lines_of("log"), "%s goes to its tab and stays out of the Log" % command)
+		link.terminal_output.emit(reply + "\no HP:Fine>", "mud", true)
+		if command in ["quests", "achievements"]:
+			check(dialogs.skill_intel.text_views[command].text == reply, "%s keeps blank lines and indentation" % command)
+		elif command in ["who", "where"]:
+			check(dialogs.skill_intel.people_pages[command].rows.get_child_count() == 1, "%s lists the returned player" % command)
+		tool.pressed.emit()
+		check(not dialogs.is_intel_open() and link.sent == [command], "the second %s press closes without asking again" % command)
+
+	link.feed([[Protocol.COMM_CHANNEL_TEXT, {"channel": "tells", "talker": "Alder", "text": "Alder tells you 'hello'"}]])
+	link.sent.clear()
+	var whois: Button = toolbox.button_of(&"toolbox.whois")
+	var prompt: PromptField = app.commands.prompt
+	whois.pressed.emit()
+	check(dialogs.is_intel_on("whois") and prompt.visible and prompt.pick_row.visible and "Alder" in prompt.picks and link.sent.is_empty(), "Whois offers names without sending")
+	whois.pressed.emit()
+	check(not dialogs.is_intel_open() and not prompt.visible and link.sent.is_empty(), "the second Whois press closes the prompt and window")
+	whois.pressed.emit()
+	prompt.choose("Alder")
+	prompt.submit("")
+	link.terminal_output.emit("Alder the Wanderer is an Elf.\no HP:Fine>", "mud", true)
+	check(link.sent == ["whois Alder"] and dialogs.skill_intel.text_views["whois"].text.contains("Wanderer"), "Whois sends just the chosen name and displays its reply")
+	whois.pressed.emit()
+
+	link.sent.clear()
+	var locate: Button = toolbox.button_of(&"toolbox.locate")
+	locate.pressed.emit()
+	var window: SkillIntelWindow = dialogs.skill_intel
+	check(dialogs.is_intel_on("locate") and window.locate_object_button.disabled and link.sent.is_empty(), "Locate waits for a name")
+	window.locate_name.text = "  ring  "
+	window.locate_name.text_changed.emit(window.locate_name.text)
+	check(not window.locate_object_button.disabled and link.sent.is_empty(), "typing alone never casts")
+	window.locate_object_button.pressed.emit()
+	link.terminal_output.emit("  | * |\no HP:Fine>", "mud", true)
+	check(link.sent == ["cast 'locate' ring"] and not window.open_disc_button.disabled, "a named object asks for its disc")
+	window.locate_name.text = "Alder"
+	window.locate_life_button.pressed.emit()
+	link.terminal_output.emit("Alder - East Road\no HP:Fine>", "mud", true)
+	check(link.sent == ["cast 'locate' ring", "cast 'locate life' Alder"], "Locate life also accepts a name")
+	var kept := Rect2(Vector2(510, 100), Vector2(380, 420))
+	WindowFrame.keep(window, kept)
+	locate.pressed.emit()
+	check(not dialogs.is_intel_open() and link.sent.size() == 2, "the second Locate press closes without another cast")
+
+	link.sent.clear()
+	var scout: Button = toolbox.button_of(&"toolbox.scout")
+	scout.pressed.emit()
+	var places: Dictionary = WindowFrame.from_settings(app.hud.settings()["windows"])
+	check(WindowFrame.kept(window) and places.get(WindowFrame.key_of(window)) == kept, "toolbox tabs share a saved window position")
+	window.reset_position()
+	check(dialogs.is_intel_on("scout") and link.sent.is_empty(), "Scout waits for a direction")
+	window.scout_buttons["north"].pressed.emit()
+	link.terminal_output.emit("Two riders.\no HP:Fine>", "mud", true)
+	check(link.sent == ["scout north"] and window.scout_view.text.contains("Two riders."), "a direction scouts once and shows the reply")
+	scout.pressed.emit()
+	check(not dialogs.is_intel_open() and link.sent == ["scout north"], "the second Scout press closes without scouting")
+
+	for key: String in ["comms", "news"]:
+		var opener: Button = toolbox.button_of(StringName("game." + key))
+		opener.pressed.emit()
+		check(app.hud.menu.windows.is_open(key), "%s opens its window" % key)
+		if app.readers.text_reader.awaiting_reply():
+			link.terminal_output.emit("No new messages.\no HP:Fine>", "mud", true)
+		var sent: int = link.sent.size()
+		opener.pressed.emit()
+		check(not app.hud.menu.windows.is_open(key) and link.sent.size() == sent, "%s closes without sending" % key)
+
+func check_toolbox_placement(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	link.feed([ProtocolFrames.session_state(), ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
+	var replies: Dictionary[String, String] = {"who": "Players\n-------\n      Birch the Smith", "quests": "Quests:\n\n  Find the bridge."}
+	for screen: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		root.size = screen
+		await settle(4)
+		for command: String in replies:
+			var tool: Button = app.hud.toolbox.button_of(StringName("toolbox." + command))
+			tool.pressed.emit()
+			var line: String = replies[command].get_slice("\n", 2).strip_edges()
+			var held: int = app.readers.important_log.held
+			link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": line, "text": line, "priority": 2, "route": "log", "tags": ["text"]}],
+				ProtocolFrames.terminal_output(replies[command] + "\no HP:Fine>", "mud", true)])
+			await settle(5)
+			var panel: Rect2 = dialogs.skill_intel.get_global_rect()
+			var bars: Rect2 = app.hud.bars.get_global_rect()
+			check(dialogs.is_intel_on(command) and app.hud.bars.visible and panel.position.y >= 0.0 and panel.end.y <= bars.position.y,
+				"%s at %s stays above the actions after the tabs wrap: %s above %s" % [command, screen, panel, bars])
+			check(app.console.channel == "log" and app.readers.important_log.held == held + 1 and not "\n".join(app.console.lines_of("log")).contains(line)
+				and "\n".join(app.console.lines_of("main")).contains(line), "%s keeps its reply in the transcript only at %s" % [command, screen])
+			tool.pressed.emit()
