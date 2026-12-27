@@ -96,7 +96,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var band: int = edge_band(per, wide, deep)
 	var far := far_levels(heights, kinds, waters, wide, deep, band)
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
-	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
+	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, land.slope_on(frame, shown))
 	for cut_floor: Dictionary in floors:
 		if slopes(cut_floor):
 			join_slope(corners, heights, kinds, waters, cut_floor, e, per, origin, floors)
@@ -258,7 +258,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE}
 
 static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
-		wide: int, deep: int, spacing: float) -> PackedVector3Array:
+		wide: int, deep: int, spacing: float, slope := PackedByteArray()) -> PackedVector3Array:
 	var gradients := PackedVector3Array()
 	gradients.resize(corners.size())
 	for j: int in range(1, deep):
@@ -277,14 +277,15 @@ static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, 
 			var low := minf(minf(heights[a], heights[b]), minf(heights[c], heights[k]))
 			if high == low:
 				continue
-			join_corner(corners, gradients, k + j, heights[a], heights[b], heights[c], heights[k], spacing)
+			var hillside := slope.size() == heights.size() and slope[a] != 0 and slope[b] != 0 and slope[c] != 0 and slope[k] != 0
+			join_corner(corners, gradients, k + j, heights[a], heights[b], heights[c], heights[k], spacing, hillside)
 	return gradients
 
 static func join_corner(corners: PackedFloat32Array, gradients: PackedVector3Array, at: int, a: float, b: float, c: float, d: float,
-		spacing: float) -> void:
+		spacing: float, hillside: bool = false) -> void:
 	var across := maxf(absf(a - b), absf(c - d))
 	var along := maxf(absf(a - c), absf(b - d))
-	if maxf(across, along) <= minf(spacing, 2.0):
+	if hillside or maxf(across, along) <= minf(spacing, 2.0):
 		corners[at] = (a + b + c + d) * 0.25
 		gradients[at] = Vector3(a + c - b - d, 2.0 * spacing, a + b - c - d).normalized()
 
