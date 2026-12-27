@@ -4300,6 +4300,10 @@
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Mighty Hammer Weaponry (3888, fornost), a building: proofreading class A1 (I1), \"behind the counter\"; roofed and indoors."
 		},
 		"mume:14849802": {
+			"hand": [
+				{"prop": "bush", "pieces": ["tevy_juniper_shrub"], "anchor": "floor", "at": [-2.7, 6.0], "facing": 0.0, "height": 2.45, "tint": "none", "evidence": "MAPEDIT.1569, 2026-12-27. Hunter’s Guild 115621, “A path in the north opens between two large bushes.” Juniper on the west side of the opening. Undo by removing this hand item."},
+				{"prop": "bush", "pieces": ["tevy_juniper_shrub"], "anchor": "floor", "at": [2.7, 6.1], "facing": 180.0, "height": 2.35, "tint": "none", "evidence": "MAPEDIT.1569, 2026-12-27. Hunter’s Guild 115621, “A path in the north opens between two large bushes.” Juniper on the east side of the opening. Undo by removing this hand item."}
+			],
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hunter's Guild (115621, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
