@@ -2252,6 +2252,24 @@
    "state": "settled"
   },
   {
+   "id": "door.covering",
+   "sees": "what grows on a boulder that closes a way: moss (the stone turns green) and hanging vines (ivy clumps from its brow, on every face and rolling aside with it), where the door's name or its rooms' read words name them; none named, bare stone. Before a hidden door is found nothing of it shows (MAPEDIT.1132, FIX.1351)",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:covering_of",
+   "record": "data/world/ways.json.gz#sides rows[].leaf.covering",
+   "readers": [
+    "src/runtime/rooms/way_looks/way_looks.gd:hang_boulder_leaf"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_sides.py"
+   ],
+   "drawn_check": "tests/door_leaf_fit_smoke.gd (check_vine_cover)",
+   "ticket": "MAPEDIT.1132",
+   "state": "settled"
+  },
+  {
    "id": "door.plain_leaf",
    "sees": "the real leaf model chosen for an arched kit doorway that has no fitting wall-kit leaf on every face (otherwise left plain): first a walled face's fitting kit leaf matching the door's material, else the first fitting row of data/props/wall_kits.json `plain_leaves` by cave, people and material, always gated by WayOpening.model_fits() (outline form and ASPECT_TOLERANCE); rows with no fitting model stay plain: true and rock plain leaves tint stony, not timber; hidden doors keep their cover until found (ADR 0504, FEAT.776)",
    "stage": "4 edges",
