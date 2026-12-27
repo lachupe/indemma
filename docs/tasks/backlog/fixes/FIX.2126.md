@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a roofed room whose words state daylight is at least as bright by day as a silent room with a window; dim, dappled and dark words keep their order"}
+topic_plan: "self"
+fast_check: "lighting_smoke"
+deep_check: "before and after pictures of four rooms"
 ---
 
 # FIX.2126 — Rooms described as sunlit are dimmer by day than rooms that only have a window
