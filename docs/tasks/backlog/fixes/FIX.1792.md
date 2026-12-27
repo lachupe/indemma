@@ -5,16 +5,11 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"scenario": "way_models_walk_smoke: porch lamps hang over their door leaves; after the bake 105226, 8020 and 8344 walk in at their window"}
 topic_plan: "self"
 fast_check: "way_models_walk_smoke porch lamp line"
 deep_check: "a map-wide rule test that the window and the door leaf are at one spot, after the bake"
-stage: "in-progress"
-branch: "claude/fix-1757-1792-fronts-0f35dd"
-worktree: "fix-1757-1792-fronts-0f35dd"
-stage_note: "lamp half built; window half waits for the lead"
-assignment: {"session": "02145e90-a40a-4b1b-9bf0-f117c511578b", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1757-1792-fronts-0f35dd", "branch": "claude/fix-1757-1792-fronts-0f35dd", "started": "2026-12-26T08:47:33Z"}
 implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "9d54eeb03f", "verdict": "land", "check": ["way_models_walk_smoke"], "remaining": "the bake's window at the door leaf (85 of 167 leafed fronts differ): leaf offset per model in data/model_doors.json, the window keeps its one writer, the seat stands the model so the leaf lands on it; 105226, 8020, 8344 green after the bake; do not close", "source": "independent review 2026-12-26, run fix-1757-1792-fronts-1226-1226-103752-1429816", "topic": {}, "recorded_by": "02145e90-a40a-4b1b-9bf0-f117c511578b"}
 ---
