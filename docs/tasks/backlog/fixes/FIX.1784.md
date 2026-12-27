@@ -10,11 +10,12 @@ verification: {"visual": "14190 and 118520, flames on the torches"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "prop_prefabs_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "a75abde57073 2026-12-27"
 landed_work: "8d8984495c88"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "6a7ddcd104d9", "verdict": "land", "check": ["test_props_unlit.py"], "remaining": "look at 118601 and 38150 after the bake; two painted ember patches stay on the furnace", "source": "storage/topics/bugfixing-1224b/review-independent-57.md", "landed": "a75abde57073 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: look at 118601 and 38150 after the bake; two painted ember patches stay on the furnace; a review of what landed (it judged 6a7ddcd104d9, the work is 8d8984495c88)"
 ---
 
 # FIX.1784 — The flame of a wall torch burns beside the torch, not on it: cave rooms 14190 and 118520
@@ -109,4 +110,16 @@ Blockers / unverified: <explicit, or none>
 - remaining: needs the bake; look at 5095's empty holder and cold camp fires after it
 - source: storage/topics/bugfixing-1224b/review-independent-1784.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 6a7ddcd104d9 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 6a7ddcd104d9
+- verdict: land
+- check: test_props_unlit.py
+- remaining: look at 118601 and 38150 after the bake; two painted ember patches stay on the furnace
+- source: storage/topics/bugfixing-1224b/review-independent-57.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
