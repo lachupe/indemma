@@ -46,7 +46,8 @@ python3 tools/leaf_crowns.py prepare "$dir" oak
 A moved face keeps its place, size and normals. It is drawn on the atlas's white swatch, as the twigs are,
 with its old bark sheet colour as vertex colour. The packet's `before` part keeps the original tree.
 The oak's near packet is corrected (MAPEDIT.1536). The other trees are not: run
-`python3 tools/leaf_sheets.py count PACKET...` for their numbers. Any new tree needs this step.
+`python3 tools/leaf_sheets.py count PACKET...` for their numbers. Check any new tree
+with `count`. Before keeping a `move`, look at a picture of the open crown: on other trees it may take real twigs too.
 
 After the required reviews, import and build in that checkout using the same shell.
 
