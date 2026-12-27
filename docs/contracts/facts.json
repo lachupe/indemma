@@ -20515,7 +20515,7 @@
   },
   {
    "id": "player.race",
-   "sees": "what race a player is drawn as, and so which body: the title or house the room shows the player with, else what a who, whois or look answer said (kept per name), else a race word of the name itself; the body is picked by name among that race's models",
+   "sees": "what race a player is drawn as, and so which body: what a whois or examine answer said (kept per name; whois outranks examine), else a title that is the race or house name, alone or followed by one of MUME's default level words in data/creature_catalogue.json (the room line's, else the one kept from a room line or who), else a race word of the name itself; the body is picked by name among that race's models",
    "stage": "game runtime",
    "owner": "src/runtime/session/player_races.gd:race_of",
    "record": "user://play/players.json",

@@ -143,7 +143,6 @@ func setup_link() -> void:
 	occupants.bind(room_chars)
 	occupants.races.persist = ports.persist()
 	occupants.races.load_file()
-	readers.races = occupants.races
 	mob_db.listen(room_chars)
 	mob_db.noted.connect(hud.reaction_places.tell)
 	collector.bind_contexts(ports)
@@ -160,6 +159,7 @@ func setup_link() -> void:
 	collector.status_changed.connect(console.set_side_status)
 	collector.mode_changed.connect(func(_mode: String) -> void: ports.ui.remember_settings())
 	collector.update_status()
+	occupants.races.listen(readers.skill_intel, collector.capture, readers.quiet)
 	ports.ui.add_node(scout)
 	scout.bind(func() -> MapCatalogue: return ports.map.catalogue())
 	scout.listen(ports.session.link_now())

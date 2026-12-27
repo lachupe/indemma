@@ -56,6 +56,7 @@ var unresolved: Dictionary[String, int] = {}
 var female_words: PackedStringArray = []
 var player_races: PackedStringArray = []
 var title_races: Dictionary = {}
+var title_level_words: PackedStringArray = []
 ## The table's `size_words`, word to a factor on a creature's height: "a tiny spider", "a young troll" (every kind).
 var size_words: Dictionary = {}
 ## The smallest a creature's longest side is drawn, in metres: below it a snake or an ant is lost from the map's
@@ -95,6 +96,7 @@ func load_table(path: String) -> void:
 	female_words = TypedRead.strings(data, "female_words")
 	player_races = TypedRead.strings(data, "player_races")
 	title_races = TypedRead.dict(data, "title_races")
+	title_level_words = TypedRead.strings(data, "title_level_words")
 	size_words = TypedRead.dict(data, "size_words")
 	model_looks = TypedRead.dict(data, "model_looks")
 	community = TypedRead.strings(data, "community_models")
@@ -216,9 +218,10 @@ static func own_name(player_name: String) -> String:
 	return words[0].trim_suffix(",")
 
 func race_titled(phrase: String) -> String:
-	var spoken: String = phrase.to_lower()
-	var race: String = str(title_races.get(spoken, archetype_of_word(spoken)))
-	return race if race in player_races else ""
+	var words: PackedStringArray = phrase.split(" ", false)
+	if words.size() > 1 and words[-1] in title_level_words:
+		words.remove_at(words.size() - 1)
+	return str(title_races.get(" ".join(words).to_lower(), ""))
 
 func resolve_player(player_name: String, race: String = "") -> Dictionary:
 	var bare: String = player_name.strip_edges()
