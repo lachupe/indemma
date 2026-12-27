@@ -104,7 +104,7 @@ func stand(spec: Dictionary, state: String, appearance: String = "") -> Node3D:
 	root.add_child(group)
 	var slot: Dictionary = PropLooks.tagged_slot({"position": Vector3.ZERO, "yaw": 0.0}, {"state": state}, null)
 	var holder: Node3D = MapProps.place(group, spec, appearance, slot, null)
-	if not state.is_empty():
+	if PropLooks.unlit(state):
 		check(holder.find_children("*", "FireView", true, false).is_empty(), "An unlit prop has no flame")
 		check(holder.find_children("*", "Light3D", true, false).is_empty(), "An unlit prop has no light")
 		check(holder.find_children("LampGlow", "MeshInstance3D", true, false).is_empty(), "An unlit prop has no glow")
