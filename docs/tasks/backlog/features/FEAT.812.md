@@ -3,7 +3,7 @@ id: "FEAT.812"
 kind: "feature"
 status: "open"
 priority: "P2"
-area: "feature"
+area: "ui"
 renamed_from: []
 owner: "unassigned"
 verification: {}
@@ -12,36 +12,54 @@ verification: {}
 # FEAT.812 — Lower-right HUD: grouped SystemButtons, Group button, wider StatusCorner, separate XP/TP rows, icon audit, and Abandon/Whois room actions
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27 (exact words):
+- "We need some grouping, we also need grouping for the right lower section, i guess"
+- "Where is the group button? I think we need one, to quickly open it"
+- "Actions on others, most popular: group, follow, abandon"
+- "Lower right can use more horizontal space as well."
+- "And double check the icons, if they are clear and make sense."
+- "I did not like the xp and tps lines being in one line btw"
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: polish the lower-right HUD (`StatusCorner` / `SystemButtons`) and room figure actions:
+1. **Group `SystemButtons` (`src/runtime/hud/system_buttons.gd`) with thin vertical dividers** (matching `TopStrip` style) into 4 logical groups:
+   - **Character:** `Info · Inventory · Skills · Trophies`
+   - **Social & World:** `Comms · Group · World · News` (add **Group** button opening `GroupWindow`, reserve **World** slot for `FEAT.801`, update **News** tooltip to `"News, Boards & Help"` so `help` is discoverable)
+   - **Room Services:** `Trading · Inn · Guild`
+   - **Account:** `Account · Profile`
+2. **Widen lower-right `StatusCorner` horizontal space (`src/runtime/hud/hud.gd`):** increase `corner_width` budget (currently `clampf(size.x * CORNER_SHARE, 240.0, 420.0)`) so the grouped system buttons, stats, and progress bars have comfortable horizontal room without crowding the action block.
+3. **Separate XP and TP bars onto two stacked rows (`src/runtime/hud/status_corner.gd`):** replace the side-by-side single-row `progress_row` (`xp_bar` + `tp_bar`) with two distinct full-width rows (XP bar over TP bar).
+4. **System icon audit (`assets/ui/icons/system/*.svg`):** review all 11 existing SVGs (`account`, `comms`, `guild`, `info`, `inn`, `inventory`, `news`, `profile`, `skills`, `trading`, `trophies`) for immediate readability and distinctness, revise any unclear ones, and add crisp icons for `group.svg` and `world.svg`.
+5. **Popular actions on others (`src/runtime/hud/subject_verbs.gd`):** alongside existing `Group` and `Follow / Unfollow`, add **Abandon** (for followers/mounts) and **Whois** (for players, opening `FEAT.801`'s `whois` view when available).
+
+Exclusions: World / Intel dialog contents (`Who`, `Where`, `Maps`, `Weather`, `Quests & Achievements`, `Field Intel`) live in `FEAT.801`.
+Depends on: none (can ship ahead of or alongside `FEAT.801`).
+Constraints: preserve `ADR 0491` (windows keep room and controls in view) and `hud.repaint` fact (no new `_process` in HUD files).
+
+Fact and owner: to assign when scoping the implementation (`tools/facts.py who`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Lower-right `SystemButtons` are visibly separated into 4 groups with thin dividers and include a working **Group** button (`#window group`) and `"News, Boards & Help"` tooltip.
+- Lower-right `StatusCorner` has a wider horizontal budget while keeping the action block clear at 1280×720 and 1920×1080.
+- XP and TP progress bars render on two separate stacked lines in `StatusCorner` (not side-by-side).
+- Every `assets/ui/icons/system/*.svg` icon is audited for clarity/distinctness, plus new `group.svg` (and `world.svg` for `FEAT.801`).
+- Clicking another player/follower in the room offers **Group**, **Follow / Unfollow**, **Abandon** (for followers/mounts), and **Whois** (for players).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Godot smokes covering `SystemButtons` grouping & **Group** button, `StatusCorner` stacked XP/TP rows and width at 1280×720 and 1920×1080, and `SubjectVerbs` (`Abandon`, `Whois`).
+- `tools/quick_gate.sh --landing` and user visual look at the lower-right HUD and icons.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-27: user review of lower-right HUD and room actions alongside `FEAT.801`.
+- Related tickets: `FEAT.801` (*World / Intel dialog*), `FEAT.492` (*Group window*).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: audit `assets/ui/icons/system/*.svg` and implement `StatusCorner` / `SystemButtons` / `SubjectVerbs` updates
+Blockers / unverified: none

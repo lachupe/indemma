@@ -9,43 +9,52 @@ owner: "unassigned"
 verification: {}
 ---
 
-# FEAT.801 — Quick Who dialog (HUD button, click player to tell or whois) and whois display
+# FEAT.801 — World / Intel dialog (HUD button: Who/Whois, Where, global & darkness maps, Weather, Quests & Achievements, Field Intel)
 ## Goal and scope
 
-Request: the user, 2026-12-26 (exact words): "Add tickets to add quick reading of who. button somewhere which shows quick dialog, where you can click on a name and tell or do a \"whois\". We also need to show whois somehow. also in same ticket"
+Request: the user, 2026-12-26 & 2026-12-27 (exact words):
+- 2026-12-26: "Add tickets to add quick reading of who. button somewhere which shows quick dialog, where you can click on a name and tell or do a \"whois\". We also need to show whois somehow. also in same ticket"
+- 2026-12-27: "I found out who is already showing up, there iw just no button anywhere. We need to thing about how to do that, where to put it."
+- 2026-12-27: "1 agreed. place who, where, map global, map global darkness, may be weather also. What else?"
+- 2026-12-27: "time and moon phase (see mmapper) go to minimaps time / quests and achievements - correct! / help is already somewhere, but we dont have a button, right?"
 
-Outcome: two parts shipped together under this ticket, splitting out and covering the `who`/`whois` UI from `FEAT.489` (*Small MUME views: who and where list, MUME's change settings page, achievements and quests*, part 1):
-1. **Quick `who` dialog & HUD button:** a button on the HUD opening a compact quick dialog populated via a quiet `who` read (`who` is already in MMapper's quiet capture table), listing online players with click actions per name to **Tell** (opens the tell prompt addressed to that player) or **Whois** (runs a quiet `whois <name>`).
-2. **`whois` display (same ticket):** structured UI display for `whois <name>` output (e.g., a detail pane/card inside or beside the Who dialog, also shown when `whois <name>` is invoked directly) backed by a proper `mumetext` `whois` block parser so word-spelled ages, height/weight, fellowship/bio, reroll/reset lines, and wrapped continuations render cleanly in the UI instead of leaking into the Log.
+Outcome: a **World / Intel** button placed next to **Comms** in `SystemButtons` (grouped with `Comms · Group · World · News` per `FEAT.812`), opening a tabbed quick dialog covering MUME's world/player status queries:
+1. **Who & Whois:** populated via quiet `who` read (plus optional group filter chips like `all`, `newbies`, `rangers`, `legends`). Clicking any player name offers **Tell** (opens tell prompt addressed to that player) and **Whois** (runs quiet `whois <name>`). Structured `whois <name>` display (word-spelled ages, height/weight, fellowship/bio, reroll/reset lines, wrapped continuations) shown inside/beside the dialog whether triggered from the list, a room figure (`FEAT.812`), or typed directly, while staying out of the Log (`CharLinesTracker` already tags `whois` as `INFO` in `indemma-libs`).
+2. **Where:** zone/group players (`where`), with the same clickable **Tell** / **Whois** actions.
+3. **Maps:** quick read views for `map global`, `map global darkness`, and local `map`.
+4. **Weather:** current sky/weather conditions (`weather`). *(Time and moon phase stay on the minimap's `MapClock`, not duplicated here.)*
+5. **Quests & Achievements:** `quests` and `achievements` view (superseding part 3 of `FEAT.489`).
+6. **Field Intel (`Track`, `Locate`, `Scout`):** folds in or links cleanly with existing `SkillIntelWindow` (`src/runtime/hud/skill_intel_window.gd`), which previously had no HUD button.
 
-Exclusions: `where` list, MUME's `change` settings tab, achievements/quests, and beep stay in `FEAT.489`.
-Depends on: none (`who` quiet capture already exists in MMapper; `whois` quiet/block parser belongs in `indemma-libs` `mumetext`).
-Constraints: nothing is sent without a click; keep `whois` output out of the Log once parsed.
+Exclusions: `time` and moon phase stay on `MapClock` (minimap); MUME `help` stays inside `GlobalReaderWindow` (`News, Boards & Help` button); MUME `change` settings tab and `beep` stay in `FEAT.489`; lower-right `SystemButtons` grouping, `Group` button, wider `StatusCorner`, separate XP/TP rows, icon audit, and room `Abandon`/`Whois` actions are in `FEAT.812`.
+Depends on: none (`who` quiet capture already exists in MMapper; `where` quiet capture is one row in MMapper `QuietCapture.cpp`; `whois` block tagging is in `indemma-libs` `feat/log-proofread-1226`, and structured `whois` field parsing belongs in `indemma-libs` `mumetext`).
+Constraints: nothing is sent without a click; keep `whois` output out of the Log.
 
 Fact and owner: to assign when scoping the implementation (`tools/facts.py who`).
 
 ## Acceptance
 
-- A HUD button opens a quick Who dialog populated via quiet `who` read.
-- Clicking a player name offers **Tell** (opens tell prompt targeting that player) and **Whois** (runs quiet `whois <name>`).
-- `whois <name>` output renders cleanly in a structured UI view (word-spelled ages, height/weight, fellowship/bio, reroll/reset lines, wrapped continuations) whether triggered from the Who dialog or typed directly, and stays out of the Log.
+- A **World** button in `SystemButtons` (beside `Comms`) opens the World / Intel dialog.
+- **Who** and **Where** list players with click actions for **Tell** and **Whois**; `whois <name>` renders in a structured UI view and stays out of the Log.
+- **Maps** (`map global`, `map global darkness`, local `map`), **Weather**, **Quests & Achievements**, and **Track / Locate / Scout** are reachable from the dialog without duplicating `time`/moon (which stay on `MapClock`) or `help` (which stays in `GlobalReaderWindow`).
 
 ## Validation
 
-- Godot smoke covering the Who dialog button/list, Tell/Whois click actions, and structured `whois` display.
-- `mumetext` parser unit test covering real `whois` samples (including word-spelled ages, height/weight, reroll/reset, fellowship/bio, wrapped lines).
+- Godot smoke covering the World button/dialog, Who/Where Tell & Whois click actions, structured `whois` display, and tabs.
+- `mumetext` parser unit test covering real `whois` samples (word-spelled ages, height/weight, reroll/reset, fellowship/bio, wrapped lines).
 - `tools/quick_gate.sh --landing` and user look at the HUD button and dialog.
 
 ## Decisions and evidence
 
-- 2026-12-26: user requested this ticket during the log/gag proofreading review after Dec 2026 live captures showed `whois` leaks (16 brittle `d.ok.whois_*` templates missing word-spelled ages like `eleventy-eight years...`, height/weight, `full reroll now`, `an age reset now`, fellowship/bio, and wrapped lines).
-- Related ticket: `FEAT.489` (*Small MUME views: who and where list, MUME's change settings page, achievements and quests*, part 1).
+- 2026-12-26: user requested quick `who` + `whois` dialog during log/gag proofreading review.
+- 2026-12-27: user discovered `who` already popped `SkillIntelWindow` with no HUD button; agreed to dedicated **World** button beside `Comms` holding `who`, `where`, `map global`, `map global darkness`, `weather`, `quests & achievements` (and `Field Intel`), keeping `time` & moon phase on the minimap's `MapClock` and `help` in `GlobalReaderWindow`.
+- Related tickets: `FEAT.489` (*Small MUME views*), `FEAT.812` (*Lower-right HUD grouping, Group button, wider StatusCorner, separate XP/TP rows, icon audit, Abandon/Whois room actions*).
 
 ## Handoff / resume
 
-Updated: 2026-12-26 CET
+Updated: 2026-12-27 CET
 Commit: none
 Implemented: nothing
 Validation: none
-Next action: design HUD button placement + dialog layout and build quiet `who`/`whois` UI
+Next action: scope and implement World / Intel dialog + `mumetext` structured `whois` parser
 Blockers / unverified: none
