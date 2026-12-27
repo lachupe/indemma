@@ -414,7 +414,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		stood.append(PropAmounts.stood(holder, item))
 	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
-	HungOnRock.hang_all(group, room, catalogue)
+	HungOnRock.hang_all(group, room, catalogue, records)
 	group.set_meta("records", records)
 	group.set_meta("unplaced", unplaced)
 	group.set_meta("shared", shared)

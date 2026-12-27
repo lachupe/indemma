@@ -62,7 +62,7 @@ func check_rock(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	print("no rock behind: %s" % str(found["bare"]))
 	print("left off the rock because the way there is a way out: %d, %s" % [(found["held"] as Array).size(), str(found["held"])])
 	check(int(found["pieces"]) > 100, "The shell rooms hang their pieces: %d" % found["pieces"])
-	for key: String in ["covered", "floating", "mounts floating"]:
+	for key: String in ["covered", "floating", "mounts floating", "held", "bare"]:
 		var cases: Array = found[key]
 		var rooms: Dictionary = {}
 		for case: String in cases:
