@@ -13,11 +13,12 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review, and the stored camera view after the bake"
-implementers: ["Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
 stage: "in-progress"
 branch: "claude/mapedit-havens-1227-118c91"
 worktree: "mapedit-havens-1227-118c91"
 assignment: {"session": "dde89bf7-a5a8-4a42-b994-209da2021bfc", "name": "Havens mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-havens-1227-118c91", "branch": "claude/mapedit-havens-1227-118c91", "started": "2026-12-27T08:24:24Z"}
+implementers: ["Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
+review: {"reviewer": "indemma-reviewer (Havens)", "day": "2026-12-27", "sha": "ed95a4c6c333", "verdict": "land", "check": ["bridge_placeholders_smoke"], "source": "fresh indemma-reviewer subagent, 2026-12-27, judged ed95a4c6c3", "topic": {}, "recorded_by": "dde89bf7-a5a8-4a42-b994-209da2021bfc"}
 ---
 
 # MAPEDIT.1564 — This here does not look correct. the bridge floats, the bridge is very simple and should be replaced
@@ -147,3 +148,13 @@ FIX.1988 tracks the floating span separately from this replacement.
 ## Havens 2026-12-27
 
 Cause: bridge 257 was a raft of 16 logs with no rails or supports. Change (branch claude/mapedit-havens-1227-118c91): object_bridges.gd build_log_bridge: round cross logs on two stringers, plank-free, trestle piles, posts and rails; an arm has its trestle at the outer end only. Built in code, no model or credits. It changes the only other log deck, 7619, too. Evidence: bridge_placeholders_smoke (feet at both ends, walk clear, turn), picture from the stored camera at 1122. Left: look again after the bake.
+
+## Independent review 2026-12-27 · ed95a4c6c333 · indemma-reviewer (Havens)
+
+- reviewer: indemma-reviewer (Havens)
+- day: 2026-12-27
+- sha: ed95a4c6c333
+- verdict: land
+- check: bridge_placeholders_smoke
+- source: fresh indemma-reviewer subagent, 2026-12-27, judged ed95a4c6c3
+- recorded_by: dde89bf7-a5a8-4a42-b994-209da2021bfc
