@@ -290,6 +290,33 @@ def face(mouth, cuts, marks, roof_cuts, runs, ground_at, arch_at, hill_cut, hill
     return joined(made)
 
 
+def reveal(f, mouth, roof_cuts, marks, seed, sunk):
+    """(points, triangles) closing the step along the arch: from the cave's cut roof as the face stands (stood()) back to the same edge
+    as the shell stands `sunk` behind it, looking down into the opening."""
+    line, at, down = mouth.line, [], []
+    for a, low, b, high in roof_cuts:
+        if b < a:
+            a, low, b, high = b, high, a, low
+        stops = np.concatenate([[a], marks[(marks > a + 1e-4) & (marks < b - 1e-4)], [b]])
+        heights = np.interp(stops, [a, b], [low, high]) if b > a else np.array([low, high])
+        for i, j in pairwise(range(len(stops))):
+            at.extend([(stops[i], heights[i]), (stops[j], heights[j])])
+            down.append((heights[j] - heights[i], stops[i] - stops[j]))
+    at, down = np.array(at).reshape(-1, 2), np.array(down).reshape(-1, 2)
+    x, y = line.at(at[:, 0], 0.0)
+    edge = np.stack([x, at[:, 1], -y], axis=1)
+    n = len(at)
+    v = np.concatenate([stood(f, mouth, (edge, None), seed, by)[0] for by in (0.0, sunk)])
+    k = np.arange(0, n, 2)
+    tri = np.concatenate([np.stack([k, k + 1, k + n], axis=1), np.stack([k + 1, k + n + 1, k + n], axis=1)])
+    looks = np.stack([down[:, 0] * line.ux, down[:, 1], -down[:, 0] * line.uy], axis=1)
+    looks = np.concatenate([looks, looks])
+    front = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+    tri = np.where(((front * looks).sum(axis=1) < 0.0)[:, None], tri[:, ::-1], tri)
+    front = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+    return v, tri[np.abs(front).sum(axis=1) > 1e-9]
+
+
 def stood(f, mouth, part, seed, sunk=0.0):
     """The part's points on the side moved as the face stands: out into the open room by joins.RELIEF and back again with the rock's
     lumps, so that nothing of the shell behind the side shows through it. `sunk`: units behind the face, for what the face and the
@@ -379,7 +406,7 @@ def opened(f, parts, seed, jamb_runs, ground_at, roof_at, hill_at, shafts):
         for name in parts:
             parts[name] = stood(f, mouth, parts[name], seed, 0.0 if name == "hill" else 2.0 * joins.COLLAR_SUNK)
         front = face(mouth, cuts, marks, roof_cuts, runs, ground_at, arch_at, hill_cut, hill_at)
-        parts["hill"] = joined([parts["hill"], stood(f, mouth, front, seed)])
+        parts["hill"] = joined([parts["hill"], stood(f, mouth, front, seed), reveal(f, mouth, roof_cuts, marks, seed, 2.0 * joins.COLLAR_SUNK)])
         for k, (a, b) in enumerate(gaps):
             sill = joins.sill(line, (a, b), ground_at, mouth.over.floor, joins.sill_reach(line, (a, b), shafts))
             parts["floor"] = joined([parts["floor"], sill])
