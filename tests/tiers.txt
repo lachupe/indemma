@@ -935,3 +935,4 @@ roofless_ceiling_smoke fast own
 outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
 cave_floor_holes_smoke fast
+tell_echo_smoke fast
