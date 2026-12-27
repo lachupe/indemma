@@ -137,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1572.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Homestead work 2026-12-27
+
+Nothing built for this ticket yet. 9545 is at cell (499,-74); the Ingrove miniature already stands one cell south at (499,-75) (data/overlays/gems_hand.json gem.vale-ingrove), as the homestead-road entrance does. The request picture shows the old flat miniature (v0.4.2); the rebuilt one (57c0067ee4) is in origin/integration/rivendell-finish-1227, not released. Open question to the user: (a, recommended) the box should simply read as Ingrove, which the rebuilt model covers; (b) walls and village should start right at 9545's south edge; (c) something else. Before/after of the builder people per room, from FIX.1994's rule (same branch): | before | after | area | rooms (map id) | |---|---|---|---| | mannish | beorning | - | 9706, 9708, 17287, 103153 | | mannish | beorning | the Northern Anduin Vale | 9547, 9549, 9550, 9551, 9552, 9554, 9555, 9558, 9560, 9563, 9568, 9570, 9573, 9697, 9699, 9700, 9702, 9703, 9705, 17284, 17286, 17290, 17291, 103304, 115029 | | mannish | rohan | Fangorn | 18573, 18766, 18822 | | mannish | rohan | Rohan | 18806, 18807, 18808, 18810, 18811, 18812, 18813, 18814, 18815, 18817, 18818, 18819, 18820 |
