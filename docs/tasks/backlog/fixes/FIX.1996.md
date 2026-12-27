@@ -10,11 +10,12 @@ verification: {"scenario": "Elevation never reduces terrain material, road, weat
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Compare the actual loop bounds at 0 and \u00b14.6 m and run tools/land_shader_size.py --gate"
 deep_check: "Compile both land variants across renderer paths and verify the same terrain work below the origin"
-implementers: ["cedd6936-32dd-4912-8e86-f749bd11cf5c", "prclaude fixer FIX.1996", "worker-fixer-FIX.1996-652ca32a"]
 stage: "in-progress"
 branch: "fix/terrain-loop-1227"
 worktree: "mume3d-terrain-loop-1227"
 assignment: {"session": "worker-fixer-FIX.1996-652ca32a", "name": "prclaude fixer FIX.1996", "machine": "archalpha", "worktree": "mume3d-terrain-loop-1227", "branch": "fix/terrain-loop-1227", "started": "2026-12-27T01:18:56Z"}
+implementers: ["cedd6936-32dd-4912-8e86-f749bd11cf5c", "prclaude fixer FIX.1996", "worker-fixer-FIX.1996-652ca32a"]
+review: {"reviewer": "Independent Claude Opus terrain reviewer 376e0379", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "227595debf", "verdict": "land", "check": ["test_land_shader.py"], "measured": "13 loops x 2 shaders x 3 renderers, 78 old-bound failures, 0 after. Mesa Mobile 5757 of 6000.", "source": "storage/perf/shader-resume-1227/terrain-review.md", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
 ---
 
 # FIX.1996 — Keep terrain shader loop counts independent of player elevation
@@ -38,3 +39,15 @@ At 7f21d64c93 ground_cover.gd publishes the signed height from the current cell 
 ## Handoff / resume
 
 2026-12-27. Branch fix/terrain-loop-1227. Check the compiler size before handover.
+
+## Independent review 2026-12-27 · 227595debf · Independent Claude Opus terrain reviewer 376e0379
+
+- reviewer: Independent Claude Opus terrain reviewer 376e0379
+- model: Claude Opus 5.6 high
+- day: 2026-12-27
+- sha: 227595debf
+- verdict: land
+- check: test_land_shader.py
+- measured: 13 loops x 2 shaders x 3 renderers, 78 old-bound failures, 0 after. Mesa Mobile 5757 of 6000.
+- source: storage/perf/shader-resume-1227/terrain-review.md
+- recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
