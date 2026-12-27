@@ -1,0 +1,86 @@
+"""A roofed room whose side another room's way holds shows its own inner face there (bake/side_pieces/inner_lining.py), on synthetic maps:
+rules any correct map satisfies.
+
+    python3 -m unittest tests.test_inner_lining
+"""
+import math
+import unittest
+
+from bake.coarse_plan import plan_world as pw
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_kits as sk
+from bake.side_pieces import side_pieces as sp
+from tests import test_side_kits as tk
+
+GATE = "dungeonkit/gate"
+FLOOR = 10.0
+
+
+def gate_map(leads_in=False, terrain="INDOORS", roofed=True, below=0.0):
+    """Two rooms side by side, g with a one-way door through its east side into nothing h can use (h has no exit there; `leads_in` has the way lead to h)."""
+    house = dict(tk.dressed("dwarven"), roofed=roofed)
+    rooms = {"g": tk.room(0, 0, "INDOORS"), "h": tk.room(1, 0, terrain), "n": tk.room(1, -1, "INDOORS", FLOOR - below)}
+    way = tk.closed("g", "east", kit_a=dict(tk.dressed("dwarven"), roofed=True), side_kit="dwarven")
+    way.update(kind="opening", way_kind="door", doorway={"piece": "gate", "file": GATE, "family": "worked", "opening": dict(tk.OPENING)},
+               discovery={"secret": False}, door={"family": "", "flags": [], "secret": False, "size": 1.0, "leaf": "kit"},
+               exit_a=True, exit_b=False)
+    if leads_in:
+        way["far"] = "h"
+    lined = tk.closed("h", "west", kit_a=house, side_kit="dwarven", beside="n" if below else "g")
+    return rooms, [way, lined]
+
+
+def laid(rooms, edges):
+    world = pw.make_world(rooms)
+    world["plates"] = {}
+    world["way_sides"] = {edges[0]["key"]: {"drawer": "way_object", "leaf": {"kind": "door"}}}
+    composed = sc.compose(world, edges)
+    doc = {"sides": composed["sides"], "runs": composed["runs"]}
+    ground = tk.ground_of(lambda x, y: tk.np.full(x.shape, FLOOR))
+    return sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
+
+
+def span_across(piece):
+    """(west, east) world x of piece's drawn box on a south-north side."""
+    flat = sk.LINING_DEPTH / sk.depth_of(piece.mesh[4:].split(":")[0]) if piece.mesh.endswith(":" + sk.LINED) else 1.0
+    lo, hi = sk.across_box(piece.mesh[4:].split(":")[0])
+    ends = [piece.x + z * flat * piece.deep * math.sin(piece.yaw) for z in (lo, hi)]
+    return min(ends), max(ends)
+
+
+class InnerLining(unittest.TestCase):
+
+    def test_a_room_with_no_exit_shows_its_own_wall_over_the_other_rooms_door(self):
+        result = laid(*gate_map())
+        way, lined = "g:east|", "h:west|"
+        self.assertEqual(result["held"].get(lined), "stretch")
+        ps = result["pieces"].get(lined) or []
+        self.assertTrue(ps)
+        self.assertEqual({p.role for p in ps}, {sk.LINING})
+        self.assertTrue(all(p.mesh.endswith(":" + sk.LINED) for p in ps))
+        line = 0.5 * tk.CELL
+        holder = [p for p in result["pieces"][way] if p.role in (sk.KIT, sk.LINING, "kit_door", "kit_mouth", "kit_seam")]
+        reach = max(line, max(span_across(p)[1] for p in holder))
+        for p in ps:
+            self.assertGreaterEqual(span_across(p)[0], line - 1e-3)
+            self.assertLessEqual(span_across(p)[0], reach + 1e-3)
+        ground = [p for p in ps if p.z < FLOOR + 0.5]
+        self.assertGreater(sum(2.0 * p.ar for p in ground), 0.9 * tk.CELL)
+        for tag in ("T0", "T1", "T3", "T9", "T10"):
+            self.assertEqual([f for f in result["failures"].get(tag, []) if f[0] in (way, lined)], [], tag)
+
+    def test_a_one_way_into_the_room_keeps_the_doorway(self):
+        result = laid(*gate_map(leads_in=True))
+        self.assertFalse(result["counts"]["inner_linings"])
+
+    def test_an_open_air_room_gets_no_lining(self):
+        result = laid(*gate_map(terrain="FIELD", roofed=False))
+        self.assertFalse(result["counts"]["inner_linings"])
+
+    def test_a_room_standing_a_face_step_over_the_room_beside_it_looks_down(self):
+        result = laid(*gate_map(below=4.0))
+        self.assertFalse(result["counts"]["inner_linings"])
+
+
+if __name__ == "__main__":
+    unittest.main()
