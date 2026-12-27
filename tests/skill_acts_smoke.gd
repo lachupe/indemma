@@ -12,6 +12,8 @@ func run() -> void:
 	await missed_checks()
 	await kill_checks()
 	await work_checks()
+	await butcher_checks()
+	await saddle_checks()
 	await rite_checks()
 	await sneak_checks()
 	await veil_checks()
@@ -197,6 +199,64 @@ func work_checks() -> void:
 	check(director.acts.act_of(man) == null and man.held.is_empty(), "and ends by its own length")
 	feed.receive(EVENT, {"kind": "skill", "phase": "started", "actor": "you", "detail": "never-heard-of"})
 	check(director.acts.act_of(actor) == null and feed.unrouted == 0, "a skill with no row shows nothing")
+	await end_room(room)
+
+func butcher(feed: CombatFeed, phase: String, who: String) -> void:
+	feed.receive(EVENT, {"kind": "skill", "phase": phase, "actor": who, "detail": "butcher", "effect": "corpse of a brown fox"})
+
+func butcher_checks() -> void:
+	var room: Dictionary = await fight_room(["a brown fox", "a tall man"])
+	var actor: EntityView = room["actor"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var listed: Vector3 = actor.global_position + Vector3(2.0, 0.0, 1.0)
+	director.acts.corpse_way = func(object: String) -> Vector3: return listed if object == "corpse of a brown fox" else Vector3.INF
+	butcher(feed, "started", "you")
+	check(await until(func() -> bool: return not actor.moving()), "the player goes to the corpse")
+	check(RoomOccupants.flat_distance(actor.global_position, listed) <= EntityView.REACH * SkillActs.scale_of(actor) + 0.05,
+		"and stands over the one named: %.2f" % RoomOccupants.flat_distance(actor.global_position, listed))
+	director.acts.step(CombatBlows.now_seconds(director) + 20.0)
+	check(director.acts.skill_of(actor) == "butcher", "a long butchering goes on until MUME ends it")
+	butcher(feed, "done", "you")
+	check(director.acts.act_of(actor) == null, "which it does")
+	await end_room(room)
+
+func saddle_checks() -> void:
+	var room: Dictionary = await fight_room(["Kwarin", "a mountain mule"])
+	var chars: RoomChars = room["chars"]
+	var occupants: RoomOccupants = room["occupants"]
+	var feed: CombatFeed = room["feed"]
+	chars.apply_update({"id": 10, "desc": "Kwarin is here riding a mountain mule.", "position": "riding"})
+	occupants.sync_pairs()
+	var rider: EntityView = occupants.views[10]
+	var mule: EntityView = occupants.views[11]
+	check(rider.saddle.mount == mule, "the butcher rides in")
+	butcher(feed, "started", "Kwarin")
+	check(rider.saddle.mount == null, "and gets down to butcher")
+	occupants.sync_pairs()
+	occupants.relayout(true)
+	check(rider.saddle.mount == null, "staying down while at it, whoever else comes")
+	await seconds(1.0)
+	check(rider.animator.current_animation == str(rider.clips["work"]), "bent over it: %s" % rider.animator.current_animation)
+	butcher(feed, "done", "Kwarin")
+	check(await until(func() -> bool: return rider.saddle.mount == mule), "and mounts again when finished")
+	check(rider.held.is_empty(), "upright")
+	await end_room(room)
+	room = await fight_room(["a mountain mule"])
+	chars = room["chars"]
+	occupants = room["occupants"]
+	feed = room["feed"]
+	var actor: EntityView = room["actor"]
+	var director: CombatDirector = room["director"]
+	mule = occupants.views[10]
+	occupants.seat_player(mule)
+	butcher(feed, "started", "you")
+	check(actor.saddle.mount == null, "the player gets down too")
+	occupants.seat_player(mule)
+	check(actor.saddle.mount == null, "and is not put back mid-way")
+	butcher(feed, "started", "you")
+	director.acts.end(actor)
+	check(actor.saddle.steed == null and actor.held.is_empty(), "cut off, nothing holds the player on foot")
 	await end_room(room)
 
 func rite_checks() -> void:

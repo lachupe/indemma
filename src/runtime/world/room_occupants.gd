@@ -1118,7 +1118,7 @@ func sync_pairs(arriving: int = -1) -> void:
 	var own: int = int(pairs.get(RoomChars.PLAYER, -1))
 	for id: int in views.keys():
 		var view: EntityView = views[id]
-		if id == own or view == own_mount_view():
+		if id == own or view == own_mount_view() or is_instance_valid(view.saddle.steed):
 			continue
 		var mount: EntityView = null
 		var mount_id: int = int(pairs.get(id, -1))
@@ -1150,7 +1150,7 @@ func seat_own() -> void:
 ## Puts the player's own figure on `mount`, or with null back on its feet where the mount stood: the
 ## mount is then one of the crowd, and it is the mount that goes to a place, not the player.
 func seat_player(mount: EntityView) -> void:
-	if player == null or not is_instance_valid(player):
+	if player == null or not is_instance_valid(player) or (mount != null and is_instance_valid(player.saddle.steed)):
 		return
 	var was: EntityView = own_mount_view()
 	if was == mount:

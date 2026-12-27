@@ -228,6 +228,8 @@ func refresh() -> void:
 	_dirty = false
 	shown_room = ctx.body.room()
 	_shown_view = _listing_view()
+	if ctx.session.combat != null:
+		ctx.session.combat.acts.corpse_way = listed_corpse
 	var here: String = shown_room + "|"
 	var stale: Array = []
 	for key: String in _corpse_at.keys():
@@ -379,6 +381,15 @@ func stand_on_floor(record: Dictionary) -> void:
 		node.set_meta(Placement.META, previous)
 		node.set_meta("stood_for_view", [record["moved_from"], node.transform])
 	place_ring(record, height)
+
+func listed_corpse(object: String) -> Vector3:
+	var wanted: String = object.to_lower()
+	for record: Dictionary in shown:
+		var node: Node3D = record["node"]
+		if str(record["keyword"]) == "corpse" and not wanted.is_empty() and str(record["line"]).to_lower().contains(wanted) \
+				and is_instance_valid(node) and node.is_inside_tree():
+			return node.global_position
+	return Vector3.INF
 
 func corpse_spot(record: Dictionary, used: Array[Vector3]) -> Dictionary:
 	if str(record["keyword"]) != "corpse":
