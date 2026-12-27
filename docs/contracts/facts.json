@@ -5736,7 +5736,7 @@
   },
   {
    "id": "plant.bush_sprays",
-   "sees": "how generated bushes and thickets keep their original twigs and leaf groups through zoom, including hedge pieces that start at the middle level",
+   "sees": "how generated bushes and thickets keep their original twigs and leaf groups through zoom",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/bush_sprays.gd:levels",
    "record": "",
