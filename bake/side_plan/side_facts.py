@@ -159,6 +159,10 @@ def sense_of(sides_reading, side):
     return senses.pop() if len(senses) == 1 else None
 
 
+def way_at(sides_reading, side, sentence, quote, kind_way=None, rise_row=None):
+    return sense_of(sides_reading, side) or way_of(sentence, quote, kind_way, rise_row)
+
+
 def side_kinds_of(room, mm=None):
     """{compass letter: bake/water/falls.py walk_kind()} of a room's exits: "walk", "climb" or "death" (into a deathtrap, MMapper's flag in
     `mm`: never a walk, the fall's lip owns that side, a canyon body's, bake/planes/canyon_planes.py)."""
@@ -337,7 +341,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             ev = str(sk.get("evidence", ""))
             quote = (re.findall(r'"([^"]+)"', ev) or [ev])[-1]
             sentence = sentence_of(mm[i].get("desc", ""), quote)
-            way = sense_of(sides_readings.get(i), side) or way_of(sentence, quote, None, None) or "up"
+            way = way_at(sides_readings.get(i), side, sentence, quote) or "up"
             h, why = height_of(sentence, 6.0)
             fact = {"way": way, "height": h, "angle": 84.0, "kind": "cliff", "source": "hand", "basis": "curated",
                     "quote": quote, "sentence": sentence[:200], "height_why": why}
@@ -405,7 +409,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
                 counts["blocked wall, not natural rock (not used)"] += 1
                 continue
             kind_way, angle, default = KINDS[kind]
-            way = sense_of(sides_readings.get(i), side) or way_of(sentence, quote, kind_way, rises.get(side))
+            way = way_at(sides_readings.get(i), side, sentence, quote, kind_way, rises.get(side))
             if way is None:
                 counts["blocked %s with no way said (not used)" % kind] += 1
                 continue

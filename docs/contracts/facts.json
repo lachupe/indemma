@@ -10015,7 +10015,7 @@
   },
   {
    "id": "side.way",
-   "sees": "which way the face on a closed side of a room goes, up or down (a cliff rising beyond the side, or a drop): for a reading's blocked row and a hand cliff line, the sense of the sides reading of the room's current text where its rows for that side there or in the next room agree on one, else the words of the quote and its sentence; a hand line outranks a reading and a hand line that states a way keeps it; death steps, stated rises, catalogue walls and terrain masses say their own",
+   "sees": "which way the face on a closed side of a room goes, up or down (a cliff rising beyond the side, or a drop): for a reading's blocked row, a hand cliff line and every wall of the feature catalogue, the sense of the sides reading of the room's current text where its rows for that side there or in the next room agree on one, else the words of the quote and its sentence; a hand line outranks a reading and a hand line that states a way keeps it; the catalogue keeps the map's own height between a climb's two rooms over both; death steps, stated rises and terrain masses say their own",
    "stage": "5 bake Python (the planes stage)",
    "owner": "bake/side_plan/side_facts.py:facts_for_map",
    "record": "data/world/heights.json side_facts",
@@ -10023,10 +10023,15 @@
     "bake/planes/planes_faces_stage.py",
     "bake/planes/room_planes.py",
     "bake/side_plan/closed_sides.py",
-    "tools/land_features.py"
+    "tools/land_features.py",
+    "tools/feature_catalogue.py"
    ],
    "mirrors": [],
    "forbid": [],
+   "guards": [
+    "tests/test_side_way.py",
+    "tests/test_feature_way.py"
+   ],
    "drawn_check": "bake/shape_checks.py side_facts_final() (on the drawn final land, whether the ground past each probed side fact stands over or under the floor as its way says, not whether the way is right; it reports, it does not fail)",
    "ticket": "FIX.1940",
    "state": "open"
