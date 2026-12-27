@@ -863,8 +863,15 @@ def wall_beside(ps, a, b):
             any(abs(p.u - p.ar - b) < 0.3 or p.u - p.ar < b < p.u + p.ar for p in stone))
 
 
+def wall_slot(kind, ps, a, b, attempt):
+    if b - a >= gap_rule.GAP_MOST:
+        return True
+    return kind == "drystone_wall" and attempt < 2 and b - a >= gap_rule.WALL_SLOT_MIN and any(wall_beside(ps, a, b))
+
+
 def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, support=None, over=None, beside=()):
-    """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times, stood on `support` (else `ground`), eye high over the room's floor `over`
+    """T0 on one side: fillers into every gap of 0.9 or more (and every slot of gap_rule.WALL_SLOT_MIN or more beside wall pieces in an unscreened
+    drystone_wall during the wall-module rounds), up to FILL_ROUNDS times, stood on `support` (else `ground`), eye high over the room's floor `over`
     (side_rise.raised()). `beside`: other rooms' ways this side's course does not clear (side_small.in_way()): no filler goes into one while there is
     room across the band. Returns (pieces, widest gap left)."""
     clear = list(ways) + list(beside)
@@ -873,7 +880,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
     for attempt in range(FILL_ROUNDS):
         free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole, band)
         small = 0.6 ** attempt
-        wide = [(a, b) for a, b in free if b - a >= gap_rule.GAP_MOST]
+        wide = [(a, b) for a, b in free if wall_slot(kind, ps, a, b, attempt)]
         if not wide and not bridge:
             return ps, left
         counts["filler_clusters"] += len(wide) + bool(bridge)

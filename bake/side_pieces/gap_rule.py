@@ -3,6 +3,7 @@ import numpy as np
 from bake.side_pieces.walk_step import WALK_STEP
 
 GAP_MOST = 0.9
+WALL_SLOT_MIN = 0.1
 HEAP_CREST = {"scree": 0.6, "rubble": 0.6, "rapids": 0.7, "rock": 0.75, "thicket": 0.75}
 CLOSE_H = 1.7
 
