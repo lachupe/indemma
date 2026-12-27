@@ -289,7 +289,7 @@ static func spots(plan: Dictionary, normals: Array[Vector3], walled: Array[bool]
 					points.remove_at(3)
 	var kept: Array[Vector3] = []
 	for point: Vector3 in points:
-				if kind == "centre" or not in_lane(point, normals, open):
+		if kind == "centre" or not in_lane(point, normals, open):
 			kept.append(point)
 	var found: Array[Dictionary] = []
 	for index: int in range(mini(kept.size(), MOST)):
