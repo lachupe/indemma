@@ -9843,6 +9843,25 @@
    "state": "settled"
   },
   {
+   "id": "model.texture_stream",
+   "sees": "Which mip levels of model pictures stay on the GPU, when visible character detail takes priority, and how the running texture budget allows an upload.",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/texture_stream.gd:advance",
+   "record": "",
+   "readers": [
+    "src/runtime/app/map_explorer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/texture_stream_smoke.gd",
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "Check preset tier, first frame and movement counters, character promotion and no file reads after Play.",
+   "ticket": "PERF.278",
+   "state": "settled"
+  },
+  {
    "id": "model.shadow_mesh",
    "sees": "Mobile drops dedicated shadow geometry when sun shadows are off. Re-enabling shadows uses the ordinary model without another read. Other renderers keep their imported depth geometry.",
    "stage": "game runtime",

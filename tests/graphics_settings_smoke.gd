@@ -146,7 +146,7 @@ func check_presets() -> void:
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
 		"tree_shadows": "off", "land": "on", "land_mesh": "2", "fine": false, "water": "plain", "house_detail": "low",
-		"atmosphere": "classic", "cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
+		"atmosphere": "classic", "cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "character_textures": "medium", "full_textures": false, "dynamic_scale": true, "cache_max": 4096},
 		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land on, land mesh 2x2, no fine ground, plain water, low house detail, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
 	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
 	check(GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "2" and GraphicsSettings.model_textures_in(PATH) == "low",
@@ -155,19 +155,23 @@ func check_presets() -> void:
 	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "raising model_textures after Laptop reads Custom")
 	check(GraphicsSettings.store_preset("balanced", PATH), "balanced preset stored after laptop")
 	check(not GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "adaptive"
-		and GraphicsSettings.model_textures_in(PATH) == GraphicsSettings.TEXTURES_DEFAULT,
-		"switching from Laptop to Balanced resets dynamic_scale, land_mesh and model_textures to defaults")
+		and GraphicsSettings.model_textures_in(PATH) == "medium",
+		"switching from Laptop to Balanced resets dynamic_scale and land_mesh and selects Medium models")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
 		"tree_shadows": "near", "land": "on", "fine": true, "water": "low", "house_detail": "medium", "atmosphere": "enhanced",
-		"cascades": 2, "anti_aliasing": "auto", "cache_max": 0},
+		"cascades": 2, "anti_aliasing": "auto", "model_textures": "medium", "character_textures": "medium", "full_textures": false, "cache_max": 0},
 		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land on, fine ground, water low, medium house detail, enhanced atmosphere, 2 cascades")
 	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
 		"tree_shadows": "all", "land": "on", "fine": true, "water": "high", "house_detail": "high", "atmosphere": "enhanced",
-		"cascades": 4, "anti_aliasing": "auto", "cache_max": 0},
+		"cascades": 4, "anti_aliasing": "auto", "model_textures": "high", "character_textures": "medium", "full_textures": false, "cache_max": 0},
 		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land on, fine ground, water high, high house detail, enhanced atmosphere, 4 cascades")
 	for name: String in GraphicsSettings.PRESETS:
+		GraphicsSettings.write_full_textures(true, PATH)
+		GraphicsSettings.write_character_textures("low", PATH)
 		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
 		var rows: Dictionary = GraphicsSettings.preset_rows(PATH)
+		var tier: String = {"minimum": "minimum", "laptop": "low", "balanced": "medium", "full": "high"}[name]
+		check(rows["model_textures"] == tier and rows["character_textures"] == "medium" and not rows["full_textures"], "%s resets every texture selection" % name)
 		var preset: Dictionary = GraphicsSettings.PRESETS[name]
 		check(is_equal_approx(float(rows["scale"]), float(preset["scale"])) and rows["fps"] == preset["fps"]
 			and rows["shadows"] == preset["shadows"] and rows["props"] == preset["props"] and rows["trees"] == preset["trees"]
@@ -225,8 +229,8 @@ func check_minimum_is_lowest() -> void:
 		check(int(minimum["cascades"]) <= int(other["cascades"]), "Minimum's cascades are not above %s's" % name)
 		check(minimum["anti_aliasing"] == "off", "Minimum smooths no edges")
 	check(minimum["land"] == GraphicsSettings.LAND_DETAIL_CHOICES[0] and not minimum.has("warm_up")
-		and minimum["model_textures"] == GraphicsSettings.TEXTURE_CHOICES.back() and minimum["character_textures"] == GraphicsSettings.CHARACTER_TEXTURE_CHOICES[0]
-		and minimum["full_textures"] == false, "Minimum has land detail off, the lowest texture rows, and leaves the warm-up alone (PERF.132)")
+		and minimum["model_textures"] == GraphicsSettings.TEXTURE_CHOICES.back() and minimum["character_textures"] == "medium"
+		and minimum["full_textures"] == false, "Minimum has land detail off, Minimum models and Medium characters, and leaves the warm-up alone (PERF.132)")
 	check(GraphicsSettings.PRESET_NAMES.has("minimum") and GraphicsSettings.PRESETS.keys().all(func(each: String) -> bool: return GraphicsSettings.PRESET_NAMES.has(each)),
 		"every preset has its name for the dialog")
 	GraphicsSettings.store_preset("minimum", PATH)

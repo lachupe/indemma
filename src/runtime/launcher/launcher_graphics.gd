@@ -12,7 +12,7 @@ const ROW_LABELS: Dictionary[String, String] = {"display_driver": "Game display 
 	"character_textures": "Character textures", "full_textures": "Full-quality textures"}
 const WARM_WORDS: Dictionary[String, String] = {"on": "On", "off": "Off"}
 const LAND_WORDS: Dictionary[String, String] = {"off": "Off", "on": "On"}
-const TEXTURE_WORDS: Dictionary[String, String] = {"low": "Low", "medium": "Medium", "high": "High"}
+const TEXTURE_WORDS: Dictionary[String, String] = {"minimum": "Minimum", "low": "Low", "medium": "Medium", "high": "High"}
 const AUTO_SCALE: float = -1.0
 const AUTO_FPS: int = -1
 const SECTION: String = "graphics"

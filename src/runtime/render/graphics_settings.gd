@@ -84,7 +84,7 @@ const ENHANCED_SSR_STEPS: int = 48
 const ENHANCED_SSR_FADE_IN: float = 0.15
 const ENHANCED_SSR_FADE_OUT: float = 1.5
 const ENHANCED_SSR_TOLERANCE: float = 0.25
-const TEXTURE_CHOICES: Array[String] = ["high", "low"]
+const TEXTURE_CHOICES: Array[String] = ["high", "medium", "low", "minimum"]
 const TEXTURES_DEFAULT: String = "high"
 const FULL_TEXTURES_KEY: String = "full_textures"
 const FULL_TEXTURES_DEFAULT: bool = false
@@ -118,17 +118,17 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 const PRESETS: Dictionary[String, Dictionary] = {
 	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
 		"land": "off", "fine": false, "water": "plain", "house_detail": "low", "atmosphere": "classic", "cascades": 2,
-		"anti_aliasing": "off", "model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
+		"anti_aliasing": "off", "model_textures": "minimum", "character_textures": "medium", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
 		"land": "on", "land_mesh": "2", "fine": false, "water": "plain", "house_detail": "low", "atmosphere": "classic",
-		"cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
+		"cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "character_textures": "medium", "full_textures": false, "dynamic_scale": true, "cache_max": 4096},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
 		"land": "on", "fine": true, "water": "low", "house_detail": "medium", "atmosphere": "enhanced", "cascades": 2,
-		"anti_aliasing": "auto", "cache_max": 0},
+		"anti_aliasing": "auto", "model_textures": "medium", "character_textures": "medium", "full_textures": false, "cache_max": 0},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "on",
 		"fine": true, "water": "high", "house_detail": "high", "atmosphere": "enhanced", "cascades": 4,
-		"anti_aliasing": "auto", "cache_max": 0},
+		"anti_aliasing": "auto", "model_textures": "high", "character_textures": "medium", "full_textures": false, "cache_max": 0},
 }
 const PRESET_START_ROWS: Array[String] = ["warm_up", "model_textures", "character_textures", "full_textures", "land_light",
 	"barrier"]

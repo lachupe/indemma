@@ -1,6 +1,9 @@
 class_name MapExplorer
 extends Node3D
 
+const TextureStream = preload("res://src/runtime/render/texture_stream.gd")
+var texture_stream := TextureStream.new()
+
 var catalogue: MapCatalogue
 var layout: MapLayout:
 	get:
@@ -232,6 +235,7 @@ func _ready() -> void:
 			KitLoad.history().open(FindsShare.world_key)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
+	texture_stream.start(get_tree())
 	AntiAliasing.lay(get_viewport(), AntiAliasing.for_run(OS.get_cmdline_user_args()))
 	render_scale.gpu_source = _gpu_usec
 	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
@@ -853,6 +857,7 @@ func process_frame_work(delta: float) -> void:
 		input_controller._context_button = MOUSE_BUTTON_NONE
 	hud.minimap.look_towards(fps.bearing() if first_person else NAN)
 	var eye: Camera3D = get_viewport().get_camera_3d()
+	texture_stream.tick(eye)
 	if eye != null:
 		var ahead: Vector3 = -eye.global_transform.basis.z
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
@@ -913,6 +918,7 @@ func _exit_tree() -> void:
 	if worker != null: worker.wait_to_finish()
 	if not KitLoad.close():
 		push_warning("KitLoad: the model reader was still in a read at exit; it is left to end with the process")
+	texture_stream.stop(get_tree())
 	zones.finish()
 	if not QuitExit.planned():
 		Workers.end_all()
