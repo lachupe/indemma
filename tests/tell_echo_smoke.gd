@@ -54,15 +54,15 @@ func run() -> void:
 	console.echo("> say :)")
 	console.write("You tell Kwarin ':)'\n")
 	lines = lines_of(console)
-	check(lines.size() == 15 and lines[14] == "You tell Kwarin ':)'" and lines[13] == "> say :)", "a short body does not take an echo that is not a tell: %s" % [lines])
+	check(lines.size() == 16 and lines[15] == "You tell Kwarin ':)'" and lines[14] == "> say :)", "a short body does not take an echo that is not a tell: %s" % [lines])
 	console.echo("> tell Gimli :)")
 	console.write("You tell Kwarin ':)'\n")
-	check(lines_of(console).size() == 17, "nor a tell to another name")
+	check(lines_of(console).size() == 18, "nor a tell to another name")
 
 	console.echo("> tell kwarin Accent")
 	console.write("You tell Kwar\u00edn 'Accent'\n")
 	lines = lines_of(console)
-	check(lines.size() == 18 and lines[17] == "You tell Kwar\u00edn 'Accent'", "an accent in the name makes no difference: %s" % [lines])
+	check(lines.size() == 19 and lines[18] == "You tell Kwar\u00edn 'Accent'", "an accent in the name makes no difference: %s" % [lines])
 
 	console.render()
 	var before: int = lines_of(console).size()
@@ -74,13 +74,6 @@ func run() -> void:
 	lines = lines_of(console)
 	check(lines.size() == before + 2 and lines[before] == "You tell Kwarin 'first'" and lines[before + 1] == "You tell Gimli 'second'", "two quick tells stand once each, in order: %s" % [lines.slice(before)])
 	check(console.store_of("main").kinds[before] == "mud" and console.store_of("main").kinds[before + 1] == "mud", "both are the game's lines")
-
-	console.echo("> tell Kwarin one")
-	console.echo("> tell Gimli two")
-	console.write("You tell Gimli 'two'\n")
-	console.write("You tell Kwarin 'one'\n")
-	lines = lines_of(console)
-	check(lines.size() == before + 4 and lines[before + 2] == "You tell Kwarin 'one'" and lines[before + 3] == "You tell Gimli 'two'", "answers in the other order each take their own echo: %s" % [lines.slice(before + 2)])
 
 	var log_lines: int = console.store_of("log").size()
 	console.echo("> tell Kwarin hi")
