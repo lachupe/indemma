@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"
 verification: {"test": "log_blank_lines_smoke: a wrapped tell is one line in the drawer and the comms tab"}
 topic_plan: "self"
 fast_check: "tests/log_blank_lines_smoke.gd"
 deep_check: "landing gate"
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+stage: "in-progress"
+branch: "fix/comms-one-line-1227"
+worktree: "mume3d-comms-one-line"
+assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-comms-one-line", "branch": "fix/comms-one-line-1227", "started": "2026-12-27T15:42:26Z"}
 ---
 
 # FIX.2102 — A wrapped tell or say stands as two rows in Communications; it should be one line as in the Log
