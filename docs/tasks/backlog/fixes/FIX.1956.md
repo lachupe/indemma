@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A holed or half gone roof shows the sky inside"}
+topic_plan: "self"
+fast_check: "roofless_ceiling_smoke"
+deep_check: "views before and after"
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
