@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Live session bugs"
 review: {"reviewer": "fight-refusal-review", "model": "Opus 5.6", "day": "2026-12-27", "sha": "762cf4b330e9", "verdict": "land", "check": ["auto_gate_smoke", "character_sheet_smoke", "quiet_read_smoke"], "source": "<storage>/readings/fight-refusal-1227/review.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 verification: {"test": "auto_gate_smoke, character_sheet_smoke and quiet_read_smoke pass: a read refused or stopped by a fight waits and goes later, with no Log line and no failure on the sheet"}
 topic_plan: "self"
 fast_check: "quiet_read_smoke"
 deep_check: "auto_gate_smoke, character_sheet_smoke"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+stage: "handed-over"
+branch: "fix/package-smokes-1227@cc0ffcd5b9"
+worktree: "mume3d"
+stage_note: "In the joint branch fix/package-smokes-1227 @ cc0ffcd5b9; the coordinator merges it into the package, whose gate covers it"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/package-smokes-1227@cc0ffcd5b9", "started": "2026-12-27T22:14:52Z"}
 ---
 
 # FIX.2121 — A read refused because of a fight waits and goes later, and never stops the open sheet
