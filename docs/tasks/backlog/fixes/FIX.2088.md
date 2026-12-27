@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Window audit"
 verification: {"scenario": "A smoke opens every window by its real route and checks Escape, drag, and the place after a restart"}
 topic_plan: "self"
 fast_check: "window_escape_smoke, window_move_resize_smoke"
 deep_check: "landing gate"
+implementers: ["Window audit", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "fix/window-audit-1227"
+worktree: "mume3d-window-audit"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Window audit", "machine": "archalpha", "worktree": "mume3d-window-audit", "branch": "fix/window-audit-1227", "started": "2026-12-27T14:07:25Z"}
 ---
 
 # FIX.2088 — Every window and dialog: Escape closes it, the mouse moves it, its place is kept between starts
