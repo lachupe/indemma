@@ -124,3 +124,7 @@ The secret stair up to 5400 has a leaf (Hatch_up/DoorLeaf): a flat stone 1.5 x 0
 ## Rule and fix 2026-12-27
 
 The user's words ('eastern stair is a secret and needs a doorleaf') name no height; the door's own name from 5424 is 'stairtop'. 30 doored ways up are climbed on the ground; all hung their lid at the foot. Fix on claude/mapedit-defects-1227 (34234bcdfa): the lid stands at the route's highest point. 16 top out inside their room; 14 top out beyond its wall, 5424 among them, where the lid lies on the floor of the room above, as a well stair's does (FIX.1087). Where no opening is cut toward the stair (MAPEDIT.740, 742, FEAT.272) that lid is not visible from the room below. arrow_way_smoke, way_openings_smoke, way_kind_rules_smoke, architecture_smoke pass; pictures and review to follow.
+
+## Review 2026-12-27: held
+
+Opus review of 34234bcdfa: hold. In 5424 the moved lid goes past the wall and by calculation is mostly sunk in 5400's floor, so the request is not shown met; the highest route point is not always the stair's top (12124, 16267, 113880); the way.lid row in facts.json and tools/ways_census.gd still say the old place; the test covers one flat-topped step only. Waits for the pictures and the user's choice. Not handed over.
