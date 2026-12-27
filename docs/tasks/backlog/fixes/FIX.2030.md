@@ -74,3 +74,7 @@ Review 61: openings_of() (map_room_view.gd:665) does not skip secret and shut wa
 - remaining: the bake half (wall over a way under a raised room, 37854 north) is on hold; pictures of 101438 and 37854 n after its bake
 - source: storage/topics/bugfixing-1224b/review-independent-75.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+Client half merged into fix/bugfixing-joint-1227t @ faf565d717f0b0b324fc90108e8ad96549fee279; the bake half is reworked on fix/2030-under-ways-bake-b.
