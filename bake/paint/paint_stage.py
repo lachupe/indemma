@@ -23,8 +23,6 @@ import sys
 import time
 import zlib
 
-import numpy as np
-
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
@@ -32,7 +30,7 @@ from bake.paint import secret_walks  # noqa: E402
 from bake.shared import ctx  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.shared.ctx import tiles_of  # noqa: E402
-from bake.shared.grid import FINE  # noqa: E402
+from bake.shared.land_samples import sample_inside
 from bake.surface.paint_files import merge_entry, put_entry, write_paint  # noqa: E402
 from bake.surface.corridor_rows import corridor_rows
 from bake.surface.owned_cells import owned_cells  # noqa: E402
@@ -80,7 +78,7 @@ def final_corridors(C, world, rows):
     surface's where the room has none) and each point of the line at the land there (height_fine.bin, bilinear). Returns the number of rows whose
     ends changed."""
     box = world.box
-    fine = world.fine.astype(np.float64)
+    fine = world.fine
     hdoc = world.json("heights.json")
     floor_of = {k: float(v["floor"]) for k, v in hdoc.get("rooms", {}).items() if "floor" in v}
     floor_of.update({k: float(v["floor"]) for k, v in hdoc.get("fixed", {}).items() if "floor" in v})
@@ -90,13 +88,9 @@ def final_corridors(C, world, rows):
         ha, hb = floor_of.get(a, row[4]), floor_of.get(b, row[5])
         line = row[8]
         for q in range(0, len(line) - 2, 3):
-            fx = (line[q] - box["west"] + 0.5) * FINE - 0.5
-            fy = (box["north"] + 0.5 - line[q + 1]) * FINE - 0.5
-            i0, j0 = int(np.floor(fx)), int(np.floor(fy))
-            blk = fine[j0:j0 + 2, i0:i0 + 2]
-            if blk.shape == (2, 2):
-                tx, ty = fx - i0, fy - j0
-                line[q + 2] = round(float((blk[0, 0] * (1 - tx) + blk[0, 1] * tx) * (1 - ty) + (blk[1, 0] * (1 - tx) + blk[1, 1] * tx) * ty), 3)
+            value = sample_inside(fine, box, line[q], line[q + 1])
+            if value is not None:
+                line[q + 2] = round(value, 3)
         if abs(ha - row[4]) > 1e-3 or abs(hb - row[5]) > 1e-3:
             changed += 1
         row[4], row[5] = round(ha, 3), round(hb, 3)

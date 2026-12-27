@@ -732,6 +732,13 @@ def window_sheet(lab, model, sheets=None):
     return sheets.sheet(lab, model) if sheets is not None else sheet_window(lab, model)[0]
 
 
+def tile_sheet(lab, model, sheets=None):
+    """The float32 sheet of one tile's padded reach window: window_sheet() where any reach in the window is big, else each wet point's reach
+    level, NaN at dry points."""
+    wet = lab > 0
+    return window_sheet(lab, model, sheets) if model.big[lab[wet]].any() else np.where(wet, model.level[lab], np.nan).astype(np.float32)
+
+
 def shore_ring(lab, sheet):
     """(reach, height) over a window: for each dry point 8-adjacent to water, the lowest sheet among the water points beside it and that
     point's reach (the shore ring); reach 0 and NaN elsewhere."""
@@ -767,10 +774,7 @@ def sheet_bands(final, doc, sheets=None):
             if not (lab > 0).any():
                 continue
             wet = lab > 0
-            if model.big[lab[wet]].any():
-                sheet = window_sheet(lab, model, sheets)
-            else:
-                sheet = np.where(wet, model.level[lab], np.nan).astype(np.float32)
+            sheet = tile_sheet(lab, model, sheets)
             ring_reach, ring_height = shore_ring(lab, sheet)
             own = (slice(oy, oy + ty), slice(ox, ox + tx))
             there = (slice(0, ty), slice(x0, x0 + tx))

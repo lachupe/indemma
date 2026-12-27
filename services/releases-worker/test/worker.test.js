@@ -109,3 +109,40 @@ test("Range headers it does not serve fall back to the whole object", async () =
   assert.equal(parseRange("bytes=-0"), "bad");
   assert.equal((await call(CHUNK, { headers: { range: "bytes=0-1,4-5" } })).status, 200);
 });
+
+test("bad percent escapes never reach storage", async () => {
+  for (const method of ["GET", "HEAD"]) {
+    assert.equal((await call("/delta/%E0%A4", { method }, {})).status, 404);
+  }
+});
+
+test("conditional responses distinguish validators for GET and HEAD", async () => {
+  const environment = env();
+  const etag = (await call(CHUNK, {}, environment)).headers.get("etag");
+  for (const method of ["GET", "HEAD"]) {
+    for (const [headers, expected] of [
+      [{ "if-match": '"different"' }, 412],
+      [{ "if-match": "W/" + etag }, 412],
+      [{ "if-match": '"other", ' + etag }, 200],
+      [{ "if-match": "*" }, 200],
+      [{ "if-none-match": "*" }, 304],
+      [{ "if-none-match": "W/" + etag }, 304],
+      [{ "if-match": '"different"', "if-none-match": etag }, 412],
+      [{ "if-none-match": etag, range: "bytes=999-" }, 304],
+    ]) {
+      const got = await call(CHUNK, { method, headers }, environment);
+      assert.equal(got.status, expected, JSON.stringify({ method, headers }));
+      if (expected !== 200) assert.equal(got.text, "");
+    }
+  }
+});
+
+test("storage faults do not masquerade as invalid ranges", async () => {
+  const environment = env();
+  environment.BUCKET.get = async () => { throw new Error("unavailable"); };
+  for (const headers of [{}, { range: "bytes=0-3" }]) {
+    assert.equal((await call(CHUNK, { headers }, environment)).status, 503);
+  }
+  environment.BUCKET.head = environment.BUCKET.get;
+  assert.equal((await call(CHUNK, { method: "HEAD" }, environment)).status, 503);
+});

@@ -95,6 +95,8 @@ func forget_checks() -> void:
 	readers.char_modes = CharModes.new()
 	readers.skills = KnownSkills.new()
 	readers.group = GroupState.new()
+	readers.actions = ActionModel.new()
+	readers.combat_feed = CombatFeed.new()
 	var clock := CountingClock.new()
 	readers.world_clock = clock
 	readers.weather = WeatherState.new()
@@ -120,7 +122,11 @@ func forget_checks() -> void:
 		check(not readers.char_modes.values.is_empty(), "the modes hold what they were fed (%s): %s" % [reason, readers.char_modes.values])
 		check(readers.skills.known, "the skills hold what they were fed (%s)" % reason)
 		var cleared: int = clock.cleared
+		readers.actions.learn_noride("hall", "east", "no riding")
+		readers.combat_feed.thrown = true
 		readers.forget(reason)
+		check(not readers.actions.noride_learnt("hall", "east") and not readers.combat_feed.thrown,
+			"forget(%s) clears session-only movement and combat facts" % reason)
 		check(readers.room_chars.occupants.is_empty() and readers.vitals.hit_points() < 0.0
 			and readers.char_sheet.received_at.is_empty() and readers.group.members.is_empty()
 			and readers.char_modes.values.is_empty() and not readers.skills.known and readers.skills.rows.is_empty()

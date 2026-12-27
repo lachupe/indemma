@@ -31,9 +31,15 @@ const BRIGHT: PackedStringArray = [
 
 var foreground: int = -1
 var background: int = -1
+var _partial: String = ""
+var _ink: String = ""
+var _paper: String = ""
 var bold: bool = false
 
 func reset() -> void:
+	_partial = ""
+	_ink = ""
+	_paper = ""
 	foreground = -1
 	background = -1
 	bold = false
@@ -235,6 +241,8 @@ static func osc_end(text: String, start: int) -> int:
 ## The text between escapes is taken a run at a time (find()), not a character at a time: under a flood of MUME's text
 ## (FEAT.481) the character loop was a large share of each chunk's cost.
 func to_bbcode(text: String) -> String:
+	text = _partial + text
+	_partial = ""
 	var out: String = ""
 	var index: int = 0
 	var size: int = text.length()
@@ -246,7 +254,14 @@ func to_bbcode(text: String) -> String:
 			out += styled(text.substr(index, next - index))
 		if next >= size:
 			break
+		if next + 1 == size:
+			_partial = ESCAPE
+			break
 		index = consume_escape(text, next)
+		if index == size and text[next + 1] == "[":
+			var last: int = text.unicode_at(size - 1)
+			if size - next <= 128 and (size == next + 2 or last < 0x40 or last > 0x7e):
+				_partial = text.substr(next)
 	return out
 
 func consume_escape(text: String, start: int) -> int:
@@ -268,7 +283,25 @@ func consume_escape(text: String, start: int) -> int:
 func apply_sgr(parameters: String) -> void:
 	# A bare CSI m means the same as CSI 0 m.
 	var codes: PackedStringArray = parameters.split(";") if not parameters.is_empty() else PackedStringArray(["0"])
-	for code: String in codes:
+	var cursor: int = 0
+	while cursor < codes.size():
+		var code: String = codes[cursor]
+		cursor += 1
+		if code == "38" or code == "48":
+			if cursor == codes.size():
+				break
+			var count: int = 1 if codes[cursor] == "5" else (3 if codes[cursor] == "2" else 0)
+			cursor += 1
+			if count == 0 or cursor + count > codes.size():
+				break
+			var colour: String = _extended(codes.slice(cursor, cursor + count))
+			cursor += count
+			if not colour.is_empty():
+				if code == "38":
+					_ink = colour
+				else:
+					_paper = colour
+			continue
 		var value: int = int(code) if code.is_valid_int() else 0
 		if value == 0:
 			reset()
@@ -277,31 +310,57 @@ func apply_sgr(parameters: String) -> void:
 		elif value == 22:
 			bold = false
 		elif value >= 30 and value <= 37:
+			_ink = ""
 			foreground = value - 30
 		elif value == 39:
+			_ink = ""
 			foreground = -1
 		elif value >= 40 and value <= 47:
+			_paper = ""
 			background = value - 40
 		elif value == 49:
+			_paper = ""
 			background = -1
 		elif value >= 90 and value <= 97:
+			_ink = ""
 			foreground = value - 90
 			bold = true
 		elif value >= 100 and value <= 107:
+			_paper = ""
 			background = value - 100
+
+static func _extended(values: PackedStringArray) -> String:
+	var parts: Array[int] = []
+	for part: String in values:
+		if not part.is_valid_int() or int(part) < 0 or int(part) > 255:
+			return ""
+		parts.append(int(part))
+	if parts.size() == 3:
+		return "#%02x%02x%02x" % parts
+	var slot: int = parts[0]
+	if slot < 16:
+		return NORMAL[slot] if slot < 8 else BRIGHT[slot - 8]
+	if slot >= 232:
+		var grey: int = 8 + 10 * (slot - 232)
+		return "#%02x%02x%02x" % [grey, grey, grey]
+	var levels: PackedInt32Array = [0, 95, 135, 175, 215, 255]
+	slot -= 16
+	return "#%02x%02x%02x" % [levels[floori(slot / 36.0)], levels[floori(slot / 6.0) % 6], levels[slot % 6]]
 
 ## The colour the text has now, as the terminal draws it: bold picks the bright palette. "" for MUME's default.
 func shade() -> String:
+	if not _ink.is_empty():
+		return _ink
 	if foreground < 0:
 		return ""
 	return (BRIGHT if bold else NORMAL)[foreground]
 
 func styled(run: String) -> String:
 	var body: String = escape(run)
-	if foreground >= 0:
+	if not shade().is_empty():
 		body = "[color=%s]%s[/color]" % [shade(), body]
 	elif bold:
 		body = "[b]%s[/b]" % body
-	if background >= 0:
-		body = "[bgcolor=%s]%s[/bgcolor]" % [NORMAL[background], body]
+	if not _paper.is_empty() or background >= 0:
+		body = "[bgcolor=%s]%s[/bgcolor]" % [_paper if not _paper.is_empty() else NORMAL[background], body]
 	return body
