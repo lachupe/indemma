@@ -55,7 +55,7 @@ func no_ride_signs_away_from_houses() -> void:
 	var before_houses: Array[String] = []
 	var elsewhere: int = 0
 	var told: int = 0
-	for id: String in app.catalogue.room_table:
+	for id: String in app.catalogue.room_table.ids():
 		for direction: String in app.catalogue.room_table.exits(id):
 			var taken: String = KnownExits.target(app.catalogue, id, direction)
 			if taken.is_empty() or not BakedRooms.exit_flag(app.catalogue, id, direction, "into_noride"):

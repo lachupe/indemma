@@ -11729,6 +11729,26 @@
    "state": "settled"
   },
   {
+   "id": "way.no_ride_sign",
+   "sees": "at which ways the no-ride sign stands: from a ridable room into one no horse is ridden in, except into a house (the user, 2026-12-27: \"just remove no-rides away from infront of every house\"). A house is a room that stands in a building (layout buildings.keys) or in a place whose way in is drawn as a house, hut, tower, dark tower, chapel or legend's home (space.kind). The exit list and the tooltip say `noride` there all the same",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_exits.gd:sign_kinds",
+   "record": "none stored; asked of the exit's into_noride and HouseReach.in_house() (src/runtime/map/house_reach.gd)",
+   "readers": [
+    "src/runtime/rooms/room_exits.gd:exit_signs",
+    "src/runtime/rooms/room_exits.gd:has_signs"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/sign_kit_smoke.gd",
+    "tests/house_marks_smoke.gd"
+   ],
+   "drawn_check": "tests/house_marks_smoke.gd: over the whole map no way at which a house is drawn has the no-ride sign, ways elsewhere still have it, and the exit words into a house still say noride",
+   "ticket": "FEAT.809",
+   "state": "settled"
+  },
+  {
    "id": "way.marks_before_house",
    "sees": "no exit marker, floor mark, warning or road sign, way label or far way stands inside or behind the house its way leads into: it stands just before the house's front; an unfound hidden way stands where it would without a house",
    "stage": "game runtime",

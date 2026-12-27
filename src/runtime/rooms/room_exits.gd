@@ -277,7 +277,7 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 		signs.append(SIGN_NO_FLEE)
 	if not onward:
 		return signs
-	if BakedRooms.exit_flag(catalogue, id, direction, "into_noride"):
+	if BakedRooms.exit_flag(catalogue, id, direction, "into_noride") and not HouseReach.in_house(catalogue, taken):
 		signs.append(SIGN_NO_RIDE)
 	if DiscoveryPolicy.of(catalogue).troll and str(catalogue.field(id, "sundeath", "")) != "SUNDEATH" \
 			and str(catalogue.field(taken, "sundeath", "")) == "SUNDEATH":
