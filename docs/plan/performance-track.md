@@ -11,9 +11,53 @@ Active plan for Goal 4 (Performance track), building on [loading-track.md](loadi
 
 The user asked “So what else is eating those 158 ms per step?” and “Send found problems to other agents, fix some most critical parts yourself.”
 This takes priority over further cave work. The separate laptop team keeps PERF.249 (room items, minimap and HUD corners), PERF.222 (tile order) and PERF.232 (neighbours). Online game performance keeps FIX.1942 (crowd layout).
-Performance neighbours is tracing session dispatch, room changes and repeated key lookups.
-Use only the 33 online steps in the 23:09–23:10 UTC window for the 157.75 ms baseline.
-Arch evidence is under storage/topics/runtime-review-1227.
+The laptop probe at 1fc9736c61 recorded 33 online step frames in the Blue Mountains halls on Dec 26,
+23:09–23:10 UTC, before the room item and drawing changes. Other logged online frames in the same window
+had a median of 32.77 ms. The two example columns below each describe one whole frame.
+Each uses exclusive timers plus remaining phase time. Rounding accounts for differences under 0.02 ms.
+GPU time overlaps the CPU figures. The buckets measure work done, not potential savings.
+
+| Time in ms | Median frame 17033 | Mean of 33 | Slowest frame 16434 |
+|---|---:|---:|---:|
+| Corners, minimap, contents | 30.39 | 44.21 | 32.14 |
+| Session and packet work | 26.70 | 26.96 | 47.24 |
+| Other world and callbacks | 21.07 | 18.75 | 28.32 |
+| Crowd and room characters | 5.81 | 16.76 | 165.98 |
+| Draw phase | 17.47 | 12.54 | 16.27 |
+| Unassigned phase time | 11.47 | 12.54 | 37.69 |
+| Other UI and features | 17.57 | 12.02 | 26.12 |
+| Other step work | 15.29 | 10.07 | 22.48 |
+| Roster and target bar | 4.73 | 9.42 | 60.78 |
+| Audio | 3.91 | 5.86 | 28.90 |
+| Streaming | 3.35 | 2.66 | 4.00 |
+| Total | 157.75 | 171.78 | 469.93 |
+
+The worst frame spent 102.04 ms in crowd, 15.02 in step.people.crowd, 48.92 reading Room.Chars and
+53.76 building the roster. The room contents reader took just 0.38 ms there, though 13 other steps
+spent over 1 ms in that reader. No step recorded a model miss or room tile fill. First-step streaming
+reached 26.53 ms. The figures do not rule out page faults.
+
+Performance neighbours has three changes under test. PERF.250 indexes the aim key when bindings change.
+PERF.251 counts exact person targets once per roster, retaining no cache between packets.
+PERF.252 avoids rereading the 996 KB shipped database for a creature without a model, avoids JSON
+round trips on sightings and checks descriptions without building a complete creature entry.
+Compare the same route with the cheaper session probe. Session time includes probe overhead,
+so a lower number there cannot be credited to game changes alone.
+
+Remaining leads, in order of what to measure next
+
+1. Count roster rebuilds within one position transition. The normal mapped path requests at least four.
+   Check callers that need immediate results before batching. Six steps with Room.Chars above 1 ms
+   accounted for 79% of roster time.
+2. Live session bugs is checking dispatch. Separate DoorState (4.10 ms median) and LiveCapture (2.13 ms).
+   The latter scans 105 wishlist rows per packet. Index by trigger while preserving redaction.
+3. Split audio loop starts from hearing traversal and resource checks. Beds or points reached 4 ms
+   on ten steps. PERF.245 covers marked sound sources only. Check held recordings before disk probes.
+4. ContainerView can refresh every frame while a visible room lacks matching contents. Check room
+   identity and late server mapping. Avoid footprint work when there are no containers and preserve fixture ties.
+
+Arch evidence and reproduction scripts are under storage/topics/runtime-review-1227
+(analyze.py, budget.py, frame.md, map.md, stream.md). Keep the original trace private.
 
 ## Adaptive terrain and walking, 2026-12-27
 
