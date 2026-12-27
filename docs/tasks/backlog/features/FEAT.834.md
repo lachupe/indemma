@@ -48,3 +48,7 @@ Tower, shared two-floor lid, west rail preservation at 483991135e. Two independe
 ## Note 2026-12-27
 
 Landing check PASSED in 464 s at d4baa6c25d, all four Python tower tests passed. Named small_town_smoke ran 48 checks, only failure 117690 (FIX.2104, separately parked on main). See storage/rented/results/feat-bree-sorcerer-1227-1227-190358-1375190/tests/small_town_smoke.log.
+
+## Note 2026-12-27
+
+Pushed fit correction f0408cdbf1 on feat/bree-sorcerer-1227. Balcony posts seat independently and north corner clears neighbour. 34 framing/crown + 16 miniature/regeneration checks passed. Earlier landing gate was for d4baa6c25d only. Held for user release direction.
