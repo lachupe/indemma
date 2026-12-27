@@ -44,14 +44,6 @@ func check_stale_has_views() -> void:
 var stale_reported: bool = false
 
 
-## Hobbiton's square made a group (R4, docs/current/map-layout.md, "Groups, macros and the relax solver"), on the real map given with --map and the shipped
-## layers only. Since 2026-10-02 Hobbiton ships as the user laid it out: seven hand miniatures, the one round Hobbiton
-## Central (space:mume:13574054, "hobbitonsquare") holding the Small Street. `sdraw group` on it, on a copy of the
-## overlay, writes what the miniature drew as lines of the world, and laid out again every room of the square and of
-## its Small Street stands on the same rectangle at the same scale, a room of the world, in the group; no line is left
-## in the miniature's frame; the Small Street's footprint is written in the world's units; and the group's small rooms
-## have no lids (MapBuildings.lidless()). Skipped without a map.
-## The Small Street's footprint after `sdraw group` on the square, in the world's units (measured 2026-10-02).
 const STREET_AT := Vector2(8.0, 0.0)
 const STREET_SIZE := Vector2(8.0, 12.0)
 
@@ -95,37 +87,39 @@ func hobbiton_group() -> void:
 			framed.append("%s size" % room)
 	check(framed.is_empty(), "No line of the square's rooms is left in the miniature's frame: %s" % [framed])
 	var fresh: MapLayout = trial.fresh_layout()
-	# Written absolute in the world (FEAT.83, OpsPortals: the front Portal's `at`, its size in cells), laid out round its
-	# way in as before.
 	var footprint: Dictionary = SpaceSchema.front_said(trial.overlay.space_entry(str(street)))
 	var laid: Dictionary = LayoutPlacement.fit_in_units(fresh.space(street))
 	var size: Array = footprint.get("size", [0, 0])
 	check(footprint.get("at") is Array and (laid.get("at", Vector2.ZERO) as Vector2).is_equal_approx(STREET_AT)
 		and (Vector2(float(size[0]), float(size[1])) * SpaceSchema.UNITS).is_equal_approx(STREET_SIZE),
 		"The Small Street's footprint is written in the world's units, 0.5 by 0.75 of the miniature's [16, 0] and [16, 16]: %s, laid out %s" % [footprint, laid])
+	var max_stretch: float = RuleSettings.of_map(trial.catalogue).max_stretch
+	var street_rooms: Array[String] = SpaceRead.members_of(layout, street)
 	var moved: Array[String] = []
 	var wrong: Array[String] = []
 	for room: String in before:
 		var rect: Rect2 = fresh.rect_of(room)
 		var was: Rect2 = before[room][0]
-		if (rect.position - was.position).length() > MapLayout.RECT_EPSILON or (rect.size - was.size).length() > MapLayout.RECT_EPSILON \
-				or absf(fresh.scale_of(room) - float(before[room][1])) > MapLayout.RECT_EPSILON:
+		var scale: float = float(before[room][1])
+		var held: Vector2 = was.size.min(Vector2.ONE * scale * max_stretch)
+		var clamped: bool = room in street_rooms and (was.size - held).length() > MapLayout.RECT_EPSILON \
+				and trial.space_name(street) in trial.warning
+		var stood: bool = clamped or (rect.position - was.position).length() <= MapLayout.RECT_EPSILON
+		if not stood or (rect.size - (held if clamped else was.size)).length() > MapLayout.RECT_EPSILON \
+				or absf(fresh.scale_of(room) - scale) > MapLayout.RECT_EPSILON:
 			moved.append("%s %s at %s -> %s at %s" % [room, was, before[room][1], rect, fresh.scale_of(room)])
 		var in_village: bool = room in SpaceRead.members_of(layout, village)
 		if fresh.frame_of(room) != MapLayout.WORLD or fresh.realised(room) != not in_village \
 				or (in_village and (fresh.group_of(room) != village or fresh.space_of(room) != MapLayout.WORLD)):
 			wrong.append("%s: frame %s, space %s, group %s, realised %s" % [room, fresh.frame_of(room), fresh.space_of(room), fresh.group_of(room), fresh.realised(room)])
-	check(moved.is_empty(), "Laid out again, the square's %d rooms and its Small Street's stand where they stood: %s" % [before.size(), moved])
+	check(moved.is_empty(), "Laid out again, the square's %d rooms and its Small Street's stand where they stood, save a stretch over the limit that the group says it loses: %s; %s" % [before.size(), moved, trial.warning])
 	check(wrong.is_empty() and fresh.is_group(village) and SpaceRead.space_ids(fresh).find(village) < 0 and fresh.space(street).get("parent", &"x") == MapLayout.WORLD,
 		"The square's rooms are rooms of the world in the group, and the Small Street a miniature of the world: %s" % [wrong])
-	# No building's mass in a cell a room of the village left, inside the rectangle the village fills: its ground, as the
-	# miniature's footprint was (MapLayout.holes()).
 	var bounds: Rect2 = fresh.rect_of(SpaceRead.members_of(fresh, village)[0])
 	for room: String in SpaceRead.members_of(fresh, village):
 		bounds = bounds.merge(fresh.rect_of(room))
 	var masses: Array[Vector3i] = SpaceNesting.holes(fresh, MapLayout.WORLD).filter(func(cell: Vector3i) -> bool: return bounds.has_point(Vector2(cell.x, cell.y)))
 	check(masses.is_empty(), "No hole is drawn as a building inside the square's rectangle %s: %s" % [bounds, masses])
-	# No lid over a group's rooms drawn smaller than a cell: a village-sized roof over a row of cells otherwise.
 	var buildings := MapBuildings.new()
 	buildings.configure(ops.catalogue, trial.overlay)
 	ops.catalogue.layout = fresh
@@ -164,7 +158,6 @@ func make_map() -> MapCatalogue:
 
 func run() -> void:
 	var map: MapCatalogue = make_map()
-	# MMapper's grid where no rule is applied, and the rules' moves where they are.
 	var plain := MapLayout.new(map)
 	LayoutSpaces.apply_spaces(plain, {})
 	check(plain.cell_of("10") == Vector3i(8, 3, 0) and plain.cell_of("20") == Vector3i(5, -3, 0) and plain.moved_rooms().is_empty(),
@@ -183,6 +176,7 @@ func run() -> void:
 	check(map.layout.mmapper_cell("20") == Vector3i(5, -3, 0), "MMapper's cell is left as it is")
 	check(map.layout.beside("3", 2) == ["10"], "The backyard is the east end's neighbour now")
 	check(RectIndex.above(map.layout, "2") == ["20"], "and the platform is over the oak")
+	bake_made_up(map, overlay)
 
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -196,8 +190,6 @@ func run() -> void:
 	app.navigator.confirm_room("2", true)
 	await frames(30)
 
-	# The room panel: MMapper's coordinates, and Indemma's after an arrow where they differ. The place column is a
-	# developer's since the room card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): not there without the developer options.
 	check(app.hud.info.place_text().is_empty() and not app.hud.info.place_column.visible, "without the developer options the room panel has no place column")
 	app.hud.menu.registry.set_developer(true)
 	app.navigator.confirm_room("20", true)
@@ -211,7 +203,6 @@ func run() -> void:
 	check(not "In  " in app.hud.info.place_text(), "and a room of the world names no space: " + app.hud.info.place_text())
 	check(not "Space  " in app.hud.info.place_text(), "nor a Space line (FIX.72): " + app.hud.info.place_text())
 
-	# With no session attached a direction typed on the command line is the explorer's own step.
 	app.session_controller.run_line("w")
 	await frames(3)
 	check(str(app.body_view.current) == "1", "w typed on the command line walks west from the oak: %s" % app.body_view.current)
@@ -220,14 +211,8 @@ func run() -> void:
 	check(str(app.body_view.current) == "5", "and North, whole and in capitals, on to the garden: %s" % app.body_view.current)
 
 
-	# Through the eyes the window builds rooms only as far as they see (MapWindow.EYES_REACH), a little way under a
-	# roof or rock, and as far as the map camera again after: "There are some extreme slowdowns, when i entered
-	# 117184 in FPS".
 	app.navigator.confirm_room("2", true)
 	await frames(30)
-	# A way on out of a miniature from a room under the sky -- the west end's east into the oak -- is open across half
-	# its side, the kit's middle pieces left out; one under a roof keeps a doorway's width. "why are openings
-	# sometimes so small".
 	check(CaveKit.segments(true, "", true).size() == 2 and CaveKit.segments(true).size() == 4,
 		"A wide way leaves the kit's two middle pieces out")
 	var west_end: MapRoomView = app.window.view_of("1")
