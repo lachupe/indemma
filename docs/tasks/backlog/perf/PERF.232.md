@@ -13,10 +13,10 @@ deep_check: "Full-world ordered parity against MapLayout._beside_body and replay
 review: {"reviewer": "Independent review session PERF.232", "model": "Claude Opus 5.6", "day": "2026-12-26", "sha": "d399e7769847", "verdict": "land", "check": ["baked_layout_smoke", "test_baked_layout_pieces.py"], "measured": "All-sides lookup over 30,057 rooms, median of 3 on arch: 882 ms geometry, 136 ms packed; 0 of 120,228 ordered sides different (beside_probe, projected layout)", "remaining": "After the package bake: beside_probe without --layout must give 0 different, plus baked_layout_smoke and the packed-world map smokes. Startup and walking effect not measured.", "source": "storage/topics/performance-check-1226/review-232.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "433b1448-0a78-46f6-8f12-cf87da295a9b", "Codex 01a2af9c, Performance neighbours", "Performance", "Performance neighbours", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
 stage: "handed-over"
-branch: "perf/adjacent-1226@d399e77698"
+branch: "perf/bake2-222-232-1227@67915b5f88"
 worktree: "mume3d"
-stage_note: "Landing gate and independent review passed; needs the next bake."
-assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "perf/adjacent-1226@d399e77698", "started": "2026-12-26T20:25:47Z"}
+stage_note: "Joint branch for the second bake of 2026-12-27; reviews LAND; landing gate rerunning since 05:58 after a fix in tools/world_memory_probe.gd"
+assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "perf/bake2-222-232-1227@67915b5f88", "started": "2026-12-27T04:58:32Z"}
 ---
 
 # PERF.232 — Keep ordered direct room neighbours by side in the baked layout
