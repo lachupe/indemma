@@ -178,6 +178,22 @@ func changes_since(revision: int) -> Array[Array]:
 		first -= 1
 	return changes.slice(first)
 
+static func revealed_since(map: MapCatalogue, last: HouseApproaches.Reveals) -> HouseApproaches.Reveals:
+	var policy := map.discovery as DiscoveryPolicy
+	var reveals := HouseApproaches.Reveals.new()
+	reveals.source = policy
+	reveals.revision = policy.map_revision if policy != null else 0
+	reveals.whole = last == null or not is_same(last.source, policy) or (policy != null and policy.configured_at > last.revision)
+	if policy != null and not reveals.whole:
+		reveals.rooms = policy.rooms_changed_since(last.revision)
+	return reveals
+
+func rooms_changed_since(revision: int) -> Array[String]:
+	var rooms: Array[String] = []
+	for change: Array in changes_since(revision):
+		rooms.append(str(change[2]))
+	return rooms
+
 func mapped(id: String) -> bool:
 	return not enabled or visited.has(id)
 
@@ -279,9 +295,7 @@ func _follow_houses(map: MapCatalogue, plans: Dictionary) -> void:
 	_standing = next
 
 func _changed_rooms() -> Array[String]:
-	var rooms: Array[String] = []
-	for change: Array in changes_since(_standing_map):
-		rooms.append(str(change[2]))
+	var rooms := rooms_changed_since(_standing_map)
 	if sight_revision != _standing_sight:
 		for room: String in _standing_seen:
 			if not seen.has(room):

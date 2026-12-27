@@ -8,6 +8,7 @@ from bake.inputs import folk
 from bake.edges import door_look, doorway_openings, doors, kit_face, portal_look, portals, way_opening
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
+from bake.room_rules.room_facts import words
 from bake.room_rules.side_records import door_models, geometry
 from bake.water import mouth_water
 
@@ -23,6 +24,7 @@ SEATED = ("kit", "slab", "inlay", "rockdoor")
 PICTURED = ("inlay", "rockdoor")
 GROWN = ("thicket", "branches", "growth")
 CARVED = ("slab", "furniture", "cloth")
+COVERINGS = (("moss", door_look.SURFACE_GROWTH), ("vines", r"\b(?:vines?|ivy|ivied|creepers?|overgrown)"))
 GATE_PIECES = "gate"
 LAND_PIECES = (portal_look.PIECE_CUT, portal_look.PIECE_INSET)
 WINDOW_STEP = 0.001
@@ -358,6 +360,13 @@ def seat_details(step, kind, named, door, e, f, by, fallback=None):
     return got
 
 
+def covering_of(step, door, e):
+    said = [str(door.get("called", "")), str(door.get("named", ""))]
+    said += [str(doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))).get("look", "")) for f in FACES]
+    text = " ".join(said).lower()
+    return [name for name, pattern in COVERINGS if words.compiled(pattern).search(text)]
+
+
 def leaf_details(step, leaf, door, e, by, fallback=None):
     kind = str(leaf.get("kind", "none"))
     named = named_of(door)
@@ -376,6 +385,11 @@ def leaf_details(step, leaf, door, e, by, fallback=None):
     if kind in CARVED and str(door.get("model", "")):
         leaf["carved"] = {"file": str(door["model"]), "named": named}
         by["leaf_carved"] = "data/door_models.json by the door's name (EdgeWays' door record `model`)"
+    if kind in door_look.BANK_LEAVES:
+        covering = covering_of(step, door, e)
+        if covering:
+            leaf["covering"] = covering
+            by["leaf_covering"] = "the door's name and read words name a covering of the boulder (COVERINGS), drawn on it by WayLooks.hang_boulder_leaf()"
     if kind != "none":
         leaf["scale"] = float(door["size"]) if door.get("size") is not None else 1.0
     return leaf

@@ -221,26 +221,39 @@ struct FarLand {
 	float marshland;
 };
 FarLand far_walk(vec2 field, float pixel) {
-	vec4 a = vec4(srgb_in(water_color), 0.0);
-	vec4 b = vec4(0.5, 0.5, 1.0, 0.0);
-	vec4 c = vec4(1.0, 0.0, 1.0, 0.0);
+	vec4 a = vec4(0.0);
+	vec4 b = vec4(0.0);
+	vec4 c = vec4(0.0);
+	float remaining = 1.0;
 	FarLand f;
 	f.fine = 0.0;
 	f.marshland = 0.0;
-	for (int level = FAR_LEVELS - 1 + KEEP_LOOP; level >= 0; level--) {
+	for (int level = 0; level < FAR_LEVELS + KEEP_LOOP; level++) {
 		vec3 at;
 		float lod;
 		float use = far_use(level, field, pixel, at, lod);
-		f.fine = use;
+		if (level == 0) {
+			f.fine = use;
+		}
 		if (use > 0.0) {
-			a = mix(a, textureLod(far_levels, at, lod), use);
-			b = mix(b, textureLod(far_levels, at + vec3(0.0, 0.0, 1.0), lod), use);
-			c = mix(c, textureLod(far_levels, at + vec3(0.0, 0.0, 2.0), lod), use);
-			if (level == FAR_LEVELS - 1) {
+			float weight = remaining * use;
+			if (weight > 0.0) {
+				a += textureLod(far_levels, at, lod) * weight;
+				b += textureLod(far_levels, at + vec3(0.0, 0.0, 1.0), lod) * weight;
+				c += textureLod(far_levels, at + vec3(0.0, 0.0, 2.0), lod) * weight;
+				remaining *= 1.0 - use;
+			}
+			if (atlas_amount > 0.0 && level == FAR_LEVELS - 1) {
 				f.marshland = textureLod(far_levels, at, far_lod_last).a * use;
+			}
+			if (remaining == 0.0 && atlas_amount <= 0.0) {
+				break;
 			}
 		}
 	}
+	a.rgb += srgb_in(water_color) * remaining;
+	b += vec4(0.5, 0.5, 1.0, 0.0) * remaining;
+	c += vec4(1.0, 0.0, 1.0, 0.0) * remaining;
 	vec2 n = b.rg * 2.0 - 1.0;
 	f.colour = a.rgb;
 	f.marsh = a.a;
