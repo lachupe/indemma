@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"
 verification: {"test": "last_teller_smoke: the old starter rule and #var tell are taken, a tell writes the variable again"}
 topic_plan: "self"
 fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/client_bindings_smoke.gd"
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+stage: "in-progress"
+branch: "feat/tell-names-1227"
+worktree: "mume3d-tell-names"
+assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-tell-names", "branch": "feat/tell-names-1227", "started": "2026-12-27T12:06:42Z"}
 ---
 
 # FIX.2056 — Every tell prints that the tell variable is read-only: the old starter rule still sets it
