@@ -41,3 +41,7 @@ Our ground and carried checks have separate 5 and 10 second thresholds. WebCockp
 ## Handoff / resume
 
 Open for implementation. Source review only.
+
+## Refinement
+
+User 2026-12-27 “Carried inventory periodic poll” “Make it 5” and “Give up waiting for scheduled refresh” “make it 10”. Seconds. Keep safety gates.
