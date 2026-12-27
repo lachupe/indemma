@@ -11,6 +11,10 @@ func run() -> void:
 	check_set("column", 12, "", "", ["north", "south", "east", "west"])
 	check_set("column", 10, "along the walls", "", ["north", "south"])
 	check_set("statue", 8, "along the walls", "", ["north", "south"])
+	for count: int in [10, 12]:
+		check_set("statue", count, "along the walls", "", ["north", "south", "east", "west"])
+	for count: int in [6, 8]:
+		check_set("statue", count, "along the walls", "", ["north", "south", "east"])
 	end_test(1 if failed else 0)
 
 func check_set(kind: String, count: int, where: String, evidence: String, ways: Array) -> void:
@@ -26,7 +30,7 @@ func check_set(kind: String, count: int, where: String, evidence: String, ways: 
 	var map: MapCatalogue = made_up_catalogue(rooms)
 	var overlay := MapOverlay.new()
 	for held: Dictionary in [overlay.data, overlay.base]:
-		held["rooms"]["1"] = {"props": [{"prop": kind, "n": count, "where": where, "evidence": evidence}]}
+		held["rooms"]["1"] = {"props": [{"prop": "table"}, {"prop": kind, "n": count, "where": where, "evidence": evidence}]}
 	overlay.forget_resolved()
 	bake_made_up(map, overlay)
 	var view := MapRoomView.new()
@@ -37,7 +41,9 @@ func check_set(kind: String, count: int, where: String, evidence: String, ways: 
 	var area: ActiveArea = RoomArea.dressing_of(view)
 	var stood: Array[Vector3] = []
 	var in_a_way: int = 0
+	var tables: int = 0
 	for holder: Node3D in view.get_node("Props").get_children():
+		tables += int(str(holder.get_meta("kind", "")) == "table")
 		if str(holder.get_meta("kind", "")) != kind:
 			continue
 		var at := Vector3(holder.position.x, 0.0, holder.position.z)
@@ -49,4 +55,5 @@ func check_set(kind: String, count: int, where: String, evidence: String, ways: 
 			least = minf(least, stood[a].distance_to(stood[b]))
 	check(stood.size() == count, "A set of %d %s %s stands that many: %d" % [count, kind, where, stood.size()])
 	check(in_a_way == 0 and least >= 1.99, "clear of the ways and apart: %d in a way, %.2f apart" % [in_a_way, least])
+	check(tables == 1, "and the room keeps its table: %d" % tables)
 	view.free()
