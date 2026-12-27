@@ -10,12 +10,12 @@ verification: {"visual": "No black slit at 105603's opening"}
 topic_plan: "self"
 fast_check: "a test of the shell mesh's edges"
 deep_check: "bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "a07fda0a1914 2026-12-25"
 landed_work: "d2efcd3de754"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "10db8eed05", "verdict": "land", "check": ["cave_formation_loose_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1641.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "a07fda0a1914 2026-12-25"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "10db8eed05", "verdict": "land", "check": ["cave_formation_loose_smoke"], "remaining": "picture of 5614", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "a07fda0a1914 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 10db8eed05)"
+stage_note: "Missing to close: the rest of the work: picture of 5614; a review of what landed (1 commit(s) with changes after the judged 10db8eed05)"
 ---
 
 # FIX.1641 — Dark slits in the rock at the rim of a cave shell's way down (105603)
@@ -55,4 +55,16 @@ Bugfixing read the diff and compared the pictures (storage/topics/bugfixing-1224
 - verdict: land
 - check: cave_formation_loose_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-1641.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 10db8eed05 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 10db8eed05
+- verdict: land
+- check: cave_formation_loose_smoke
+- remaining: picture of 5614
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
