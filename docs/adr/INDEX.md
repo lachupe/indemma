@@ -220,6 +220,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0222 — A ticket that changes only tests or tools closes on its evidence, not on the acceptance page](0222-a-ticket-that-changes-only-tests-or-tools-closes-on-its-evidence.md) · accepted, revised in part by 0371, 0521 · verify, tickets
 - [0223 — No message from outside can break the engine, the game or the renderer](0223-no-message-from-outside-can-break-the-engine-the-game-or-the-renderer.md) · accepted · network, client, protocol, tests
 - [0231 — One owner decides which people built a room (place.people)](0231-one-owner-decides-which-people-built-a-room-place-people.md) · accepted · houses, culture, bake, models, facts
+- [0568 — Beorning walls no words name are log walls, and a broader builder word takes the place's closer one](0568-beorning-walls-no-words-name-are-log-walls-and-a-broader-builder-word.md) · accepted · houses, culture, bake
 - [0487 — What a rule decides about a house lives in the census layer, under the hand; the hand layer holds a person's lines only](0487-what-a-rule-decides-about-a-house-lives-in-the-census-layer-under-the.md) · accepted · houses, models, hand, overlays
 - [0254 — A model made for a mob is bound to it exactly; nothing unused ships](0254-a-model-made-for-a-mob-is-bound-to-it-exactly-nothing-unused-ships.md) · accepted · models, assets, release, store
 - [0318 — Any prop may stand anywhere: a piece with a gem block is no gem-only piece](0318-any-prop-may-stand-anywhere.md) · accepted · props, gems
@@ -318,7 +319,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555
+- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506, 0557
 - **bugs**: 0019
@@ -334,7 +335,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **communication**: 0508
 - **containers**: 0566
 - **crowd**: 0557
-- **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496
+- **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496, 0568
 - **data**: 0047, 0055, 0060, 0120, 0175
 - **deathtraps**: 0492
 - **dial**: 0069, 0503
@@ -367,7 +368,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0332, 0487
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471, 0543
 - **hills**: 0443, 0499
-- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548
+- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564
