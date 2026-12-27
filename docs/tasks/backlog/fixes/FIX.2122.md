@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every file in a piece's `lod` list gets the stand-in shape of the piece's own row; beorn-byre_LOD1.glb and beorn-byre_LOD2.glb read house.
+- A test holds that every level of a piece reads the same shape.
 
 ## Validation
 

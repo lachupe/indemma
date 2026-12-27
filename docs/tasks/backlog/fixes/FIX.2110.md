@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause of the empty terrain mask is named with evidence, not guessed.
+- `check_mask_cells` reads the mask only once it is filled, by a condition and not by a longer fixed wait; repeated runs of terrain_smoke pass.
 
 ## Validation
 

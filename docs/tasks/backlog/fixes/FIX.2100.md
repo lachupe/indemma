@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A lamp or candle set on a host that is moved off the cave rock moves with the host by the same offset.
+- A thing whose host does not move stays exactly where it stood (3158, 15298, 114191, 122395, 116785).
 
 ## Validation
 

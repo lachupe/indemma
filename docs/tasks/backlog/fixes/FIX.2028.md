@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause that gate room 3902 is now and then not built is named with evidence.
+- The test waits for the room to be built, or the cause is cured; no longer fixed wait. Repeated runs of town_sides_smoke pass.
 
 ## Validation
 
