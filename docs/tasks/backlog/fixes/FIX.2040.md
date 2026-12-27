@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found while doing FIX.2034
+
+2026-12-27, session wall-gaps, fix/wall-gaps-1227 @ 2986aaab73. The reliefs of the two rooms do not meet at the line: 96000|96001, 37597|37598, 34374|38534, 34276|38018, 34061|34062, 37316|37756, 7989|7990, 8020|99001, 8044|18155. Whose record is wrong is not found. Nothing seen in the game yet: first a picture of each. Wanted: the record that is wrong is named and cured at its source; no guessed height. List and scripts: <storage>/bugfix-1226/2034-findings.md, wall-gaps/.
