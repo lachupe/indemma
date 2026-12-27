@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY mapedits+fixes"
 verification: {"scenario": "tests/look_sky_smoke.gd, tests/ceilings_smoke.gd, and tests/ceiling_halls_smoke.gd all pass and real look_sky=underground rooms follow the decided ceiling rule"}
 topic_plan: "self"
 fast_check: "look_sky_smoke, ceilings_smoke, ceiling_halls_smoke"
 deep_check: "landing gate"
+implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "in-progress"
+branch: "fix/2001-look-sky-ceiling-1227"
+worktree: "mume3d-fix-2001"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-2001", "branch": "fix/2001-look-sky-ceiling-1227", "started": "2026-12-27T08:29:54Z"}
 ---
 
 # FIX.2001 — look_sky_smoke is red on main: a room drawn under rock gets a vault ceiling
