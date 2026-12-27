@@ -9,6 +9,7 @@ const GORSE_B: String = "Gorse_Bush_B.glb"
 const BRAMBLE_A: String = "Bramble_Mound_A.glb"
 const BRAMBLE_B: String = "Bramble_Mound_B.glb"
 const BRAMBLE_C: String = "Bramble_Mound_C.glb"
+const _MaterialLibrary = preload("res://src/runtime/render/material_library.gd")
 
 static func authored_levels(glb_basename: String, near: Mesh, levels: Array[Mesh]) -> Array[Mesh]:
 	if near == null or levels.is_empty():
@@ -112,9 +113,7 @@ static func _relief(mesh: Mesh, strength: float, phase: float) -> Mesh:
 		arrays[Mesh.ARRAY_VERTEX] = vertices
 		var made_material: Material = material
 		if standard != null and not colours.is_empty():
-			var tinted: StandardMaterial3D = standard.duplicate() as StandardMaterial3D
-			tinted.vertex_color_use_as_albedo = true
-			made_material = tinted
+			made_material = _MaterialLibrary.vertex_coloured(standard, maxf(standard.roughness, 0.82))
 			arrays[Mesh.ARRAY_COLOR] = colours
 		_add_surface(result, mesh, surface, arrays, made_material)
 	return result if result.get_surface_count() > 0 else mesh

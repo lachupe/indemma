@@ -67,10 +67,7 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 		output.surface_set_name(surface, mesh.surface_get_name(surface))
 		var material := mesh.surface_get_material(surface) as StandardMaterial3D
 		if material != null:
-			var refined := material.duplicate() as StandardMaterial3D
-			refined.vertex_color_use_as_albedo = true
-			refined.roughness = maxf(refined.roughness, 0.86)
-			output.surface_set_material(surface, refined)
+			output.surface_set_material(surface, MaterialLibrary.vertex_coloured(material, maxf(material.roughness, 0.86)))
 		else:
 			output.surface_set_material(surface, mesh.surface_get_material(surface))
 	output.resource_name = mesh.resource_name
