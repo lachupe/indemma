@@ -45,3 +45,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the Antigravity bake worker measures first, then builds
 Blockers / unverified: none
+
+## Note 2026-12-27
+
+Implemented on perf/bake-233-1227 @ 049326c9dd: wrapped call_cache.py cache-machinery I/O in _machinery() (code_ran._MAKING stack) leaving call(), code_ran.hit(), and code_ran._handed() unguarded; refusal log names changed file(s) and reason. Deep check (storage/bake-review-1221/measure_bake_233.txt): cold desolation+coarse_bodies 27.93s kept (376 files, 0 cache refs) -> warm read-back 0.49s (57.0x faster), byte-equal outputs. All Python tests incl. test_call_cache (36/36) and test_code_ran green on arch; rented --landing gate PASSED (exit 0).
