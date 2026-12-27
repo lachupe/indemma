@@ -10,11 +10,12 @@ verification: {"scenario": "Fornost's cliff reads as rock by day with an even sl
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1953-fornost-cliff-1227"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1953-fornost-cliff-1227", "started": "2026-12-27T03:07:21Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "e79073ca0097", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "Picture of the Fornost cliff on the second bake of 27 Dec: no field of separate squares, no hard facets at split corners", "source": "storage/topics/bugfixing-1224b/review-independent-52.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1953 — Fornost's high cliff is nearly black and its slope has a saw-toothed edge
@@ -61,3 +62,15 @@ Left over from FIX.1943 (review-independent-35.md point 4); pictures storage/top
 ## Decisions and evidence
 
 Nearly black is only shade: the face is rock with the right ground average; the same pixel reads (23,22,21) at 13h and (129,117,101) at 9h when the sun reaches it. Nothing changed for it. The dark zigzag patches at the foot (fornost-erain j 64-84, i 34-51) are ordinary slopes turned from the sun, no cast shadow.
+
+## Independent review 2026-12-27 · e79073ca0097 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: e79073ca0097
+- verdict: land
+- check: frame_land_made_up_smoke
+- remaining: Picture of the Fornost cliff on the second bake of 27 Dec: no field of separate squares, no hard facets at split corners
+- source: storage/topics/bugfixing-1224b/review-independent-52.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
