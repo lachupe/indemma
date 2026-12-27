@@ -162,7 +162,7 @@ def _room_rows(rooms, height, solve, story, absent):
             row["height"] = float(height[i])
         if i in solve["landform"]:
             row["landform"] = solve["landform"][i]
-        for name, held in (("house", solve["house_rooms"]), ("absent", absent), ("world", story["world"])):
+        for name, held in (("house", solve["house_rooms"]), ("silent", solve["silent"]), ("absent", absent), ("world", story["world"])):
             if i in held:
                 row[name] = True
         for name in ("solved", "held_why"):
@@ -253,7 +253,8 @@ def take(tx, rooms, box, texels):
     stood = np.flatnonzero(~np.isnan(laid))
     house_rooms = {i for i, row in held.items() if row.get("house")}
     solve = {"flows": sorted((tuple(json.loads(data)) for data in tx.all_bytes(FLOW).values()), key=lambda pair: (int(pair[0]), int(pair[1]))),
-             "beds": beds, "house_rooms": house_rooms, "landform": {i: row["landform"] for i, row in held.items() if "landform" in row}}
+             "beds": beds, "house_rooms": house_rooms, "landform": {i: row["landform"] for i, row in held.items() if "landform" in row},
+             "silent": {i for i, row in held.items() if row.get("silent")}}
     return Heights(
         height={i: held[i]["height"] for i in rooms if "height" in held.get(i, ())}, house_rooms=house_rooms,
         absent={i for i, row in held.items() if row.get("absent")}, solve=HandedOn("solve", solve), story=_story_of(tx.all_bytes(STORY), held),

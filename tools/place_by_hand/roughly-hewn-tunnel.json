@@ -1,0 +1,62 @@
+{
+ "name": "roughly-hewn-tunnel",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:111725",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    582.5,
+    -61.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"in the centre of a large chamber\". today x 582.5 y -61.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:111726",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    584.25,
+    -61.0,
+    0
+   ],
+   "size": [
+    1.5,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"Many burrows branch out from this cave\". today x 583.5 y -61.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:111731",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    584.0,
+    -61.75,
+    0
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"The ceiling slants downward until it meets the floor\". today x 583.5 y -62.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:111730",
+   "frame": "space:roughly-hewn-tunnel",
+   "at": [
+    582.5,
+    -62.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"from the low ceiling of a broad chamber\". today x 582.5 y -62.5 1x1 storey 0. Undo: drop this line"
+  }
+ ]
+}

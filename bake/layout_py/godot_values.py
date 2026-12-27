@@ -75,8 +75,10 @@ class GodotObject:
         self.meta = {} if meta is None else meta
 
     def __getattr__(self, name):
+        if name == "props":
+            raise AttributeError(name)
         try:
-            return object.__getattribute__(self, "props")[name]
+            return self.props[name]
         except KeyError:
             raise AttributeError(name) from None
 

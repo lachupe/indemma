@@ -35,11 +35,6 @@ const float ROCK_GRAIN = 0.9;
 const float ROCK_TONE = 0.8;
 const float ROCK_BUMP = 0.8;
 
-vec3 triplanar_weights(vec3 n) {
-	vec3 w = pow(abs(n), vec3(4.0));
-	return w / max(w.x + w.y + w.z, 0.0001);
-}
-
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
@@ -49,25 +44,28 @@ void fragment() {
 		// palette.gdshaderinc has the vertex stage: the point and its normal in the world, from the view.
 		vec3 rock_normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		float rock_away = length(eye - world);
-		vec3 rock_world = rock_parallax(world, rock_normal, (eye - world) / max(rock_away, 0.001), rock_map, ROCK_TILE, ROCK_RELIEF, vec2(1.0, 0.0), false,
-			ground_fine ? rock_parallax_share(rock_away) : 0.0, ground_fine ? rock_parallax_steps(rock_away) : 0);
-		vec3 w = triplanar_weights(rock_normal);
+		vec3 w = rock_projection_weights(rock_normal, mat3(INV_VIEW_MATRIX) * cross(dFdx(VERTEX), dFdy(VERTEX)));
+		float relief_share = rock_parallax_unfolded(rock_normal, VERTEX, ROCK_RELIEF, ground_fine ? rock_parallax_share(rock_away) : 0.0);
+		vec3 rock_world = rock_parallax(world, rock_normal, w, (eye - world) / max(rock_away, 0.001), rock_map, ROCK_TILE, ROCK_RELIEF, vec2(1.0, 0.0), false,
+			relief_share, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec2 ux = rock_world.zy / ROCK_TILE;
 		vec2 uy = rock_world.xz / ROCK_TILE;
 		vec2 uz = rock_world.xy / ROCK_TILE;
-		vec4 read = texture(rock_map, ux) * w.x + texture(rock_map, uy) * w.y + texture(rock_map, uz) * w.z;
+		vec3 dx = dFdx(world) / ROCK_TILE;
+		vec3 dy = dFdy(world) / ROCK_TILE;
+		vec4 read = textureGrad(rock_map, ux, dx.zy, dy.zy) * w.x + textureGrad(rock_map, uy, dx.xz, dy.xz) * w.y + textureGrad(rock_map, uz, dx.xy, dy.xy) * w.z;
 		vec3 picture = read.rgb;
 		// The picture's mean, from its smallest mip: the grain is light and dark about it, the colour the rock's own.
 		vec3 mean = textureLod(rock_map, vec2(0.5), 12.0).rgb;
 		float light = dot(picture, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
 		albedo *= mix(1.0, light, ROCK_GRAIN) * ROCK_TONE;
 		albedo *= mix(1.0, mix(ROCK_HOLLOW, ROCK_CREST, smoothstep(0.12, 0.58, read.a)), ground_fine ? rock_parallax_share(rock_away) : 0.0);
-		vec2 nx = texture(rock_normals, ux).rg * 2.0 - 1.0;
-		vec2 ny = texture(rock_normals, uy).rg * 2.0 - 1.0;
-		vec2 nz = texture(rock_normals, uz).rg * 2.0 - 1.0;
+		vec2 nx = textureGrad(rock_normals, ux, dx.zy, dy.zy).rg * 2.0 - 1.0;
+		vec2 ny = textureGrad(rock_normals, uy, dx.xz, dy.xz).rg * 2.0 - 1.0;
+		vec2 nz = textureGrad(rock_normals, uz, dx.xy, dy.xy).rg * 2.0 - 1.0;
 		// Each projection's tangent-space tilt, carried onto the world axes it lies across, then into view space.
 		vec3 tilt = vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
-		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP);
+		vec3 bent = rock_normal_seen(normalize(rock_normal + tilt * ROCK_BUMP), rock_normal, (eye - world) / max(rock_away, 0.001));
 		NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 	} else {
 		albedo = surface_detail(albedo, world, face, eye);
