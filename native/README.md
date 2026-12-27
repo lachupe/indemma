@@ -167,3 +167,16 @@ The computation in crowd_clearance.h has no Godot dependency.
 For a linked check, run `INDEMMA_NATIVE_CROWD=1 tools/godot_slot.sh ./run.sh --headless --script res://tests/crowd_smoke.gd`.
 Check for `Native crowd clearance active: true` and `crowd smoke OK`.
 Repeat with `INDEMMA_NATIVE_BANDS=0` to exercise the script path.
+
+## Room tile preparation (PERF.239)
+
+NativeBands reads the existing packed tile and room directories. It returns an
+ordered array of tile indices and two packed arrays for the workers. The offsets
+describe ground groups in delivery order followed by tree groups in that order.
+Each group is a half-open range in the flat row array. The final offset is the row
+count. RoomFill holds both arrays while workers run. It releases offsets after
+joining the workers and releases rows after preparing floors and dressing.
+
+The script path builds the same groups if the library or either method is absent.
+Use `INDEMMA_NATIVE_BANDS=0` to test without the library. Run `room_tiles_smoke`
+for family selection, equal-distance ordering, and geometry batch parity.

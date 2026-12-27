@@ -18,6 +18,8 @@ var overlay: MapOverlay
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	tile_priority_and_families()
+	sparse_ground_batches()
 	catalogue = MapCatalogue.new()
 	var x: int = 0
 	for id: String in ROOMS:
@@ -48,6 +50,99 @@ func run() -> void:
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func tile_priority_and_families() -> void:
+	var fill := RoomFill.new()
+	var store := TileStore.new()
+	fill.store = store
+	var count: int = 41
+	store.tile_rows.resize(count * TileStore.TILE_ROW)
+	for tile: int in count:
+		var at: int = TileStore.TILE_ROW * tile
+		store.tile_rows.encode_u16(at, 65535 if tile % 7 == 0 else 0)
+		store.tile_rows.encode_s16(at + 2, tile % 3 - 1)
+		store.tile_rows.encode_s32(at + 4, tile % 5 - 2)
+		store.tile_rows.encode_s32(at + 8, 2 - tile % 5)
+	store.tile_rows.encode_s32(4, -2147483648)
+	store.tile_rows.encode_s32(8, -2147483648)
+	store.tile_rows.encode_s32(TileStore.TILE_ROW + 4, 2147483647)
+	store.tile_rows.encode_s32(TileStore.TILE_ROW + 8, 2147483647)
+	var ground: int = RoomTileKeys.GROUND
+	var full: int = RoomTileKeys.TREES["full"]
+	var light: int = RoomTileKeys.TREES["light"]
+	var tiles: Array[int] = [3, 0, count, 3, 0xffffffff, 7, 40, 0, 3]
+	var masks: Array[int] = [ground | full, 0, ground, ground | light, full | light, light, ground, full, ground | full | light]
+	store.room_rows.resize(tiles.size() * TileStore.ROOM_ROW)
+	for row: int in tiles.size():
+		var at: int = TileStore.ROOM_ROW * row
+		store.room_rows.encode_u32(at + 4, tiles[row])
+		store.room_rows.encode_u16(at + 10, masks[row])
+	var body: Object = BandBodies.native_if_wanted()
+	if body != null:
+		check(body.has_method(&"tile_order") and body.has_method(&"tile_groups"), "native tile preparation is present")
+		if not body.has_method(&"tile_order") or not body.has_method(&"tile_groups"):
+			return
+	for home: int in [-1, count, 0, 1, 7, 3, 3]:
+		var expected: Array[int] = []
+		expected.assign(range(count))
+		if home >= 0 and home < count:
+			var place: Vector4i = fill.tile_place(home)
+			expected.sort_custom(func(a: int, b: int) -> bool: return fill.tile_distance(a, place) < fill.tile_distance(b, place))
+		var order := PackedInt32Array(expected)
+		check_eq(fill.tile_order(home, null), order, "cached distances retain ties and signed extremes")
+		if body != null:
+			check_eq(Callable(body, &"tile_order").call(store.tile_rows, home), order, "native priority matches the engine including ties")
+		for trees: int in [0, full, light]:
+			var offsets := PackedInt32Array([0])
+			var rows := PackedInt32Array()
+			for family: int in [ground, trees]:
+				for tile: int in order:
+					for row: int in tiles.size():
+						if tiles[row] == tile and masks[row] & family:
+							rows.append(row)
+					offsets.append(rows.size())
+			check_eq(fill.tile_groups(order, trees, null), [offsets, rows], "script groups preserve room order and kit")
+			if body != null:
+				check_eq(Callable(body, &"tile_groups").call(store.room_rows, order, ground, trees), [offsets, rows], "native groups preserve every span and row")
+		if home == 3:
+			store.tile_rows.encode_s16(3 * TileStore.TILE_ROW + 2, -32768)
+			tiles[0] = 9
+			store.room_rows.encode_u32(4, tiles[0])
+	if body != null:
+		var group := Callable(body, &"tile_groups")
+		var one := PackedInt32Array([0])
+		check_eq(Callable(body, &"tile_order").call(store.tile_rows.slice(1), 0), PackedInt32Array(), "partial tile rejected")
+		check_eq(group.call(store.room_rows.slice(1), one, ground, full), [], "partial room rejected")
+		check_eq(group.call(store.room_rows, PackedInt32Array([0, 0]), ground, full), [], "repeated tile rejected")
+		check_eq(group.call(store.room_rows, PackedInt32Array([-1]), ground, full), [], "invalid tile rejected")
+		check_eq(group.call(PackedByteArray(), one, ground, full), [PackedInt32Array([0, 0, 0]), PackedInt32Array()], "tile with no rooms")
+
+func sparse_ground_batches() -> void:
+	var store := TileStore.new()
+	var first: Dictionary[String, Variant] = {"part": "ground", "record": {"n": 1}}
+	var second: Dictionary[String, Variant] = {"part": "ground", "record": {"n": 2}}
+	var records: Dictionary[int, Array] = {60000: [var_to_bytes({"batches": [first, second]})], 1: [var_to_bytes({"batches": [first]})]}
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	var batches: Array[Array] = [[60000, 0, arrays], [60000, 1, arrays], [1, 0, arrays]]
+	var whole: Dictionary[int, Variant] = {TileStore.KEYS: [["land", "water"], []], TileStore.GEOMETRY: {"records": records, "batches": batches}}
+	var ranges: Dictionary[int, Vector2i] = RoomSink.batch_ranges(whole)
+	check_eq(ranges.get(60000), Vector2i(0, 2), "a sparse slot spans both materials")
+	for slot: int in [1, 60000, 2]:
+		var indexed := RoomSink.from_tile(whole, slot, store, "", ranges)
+		check_eq(indexed.batches, RoomSink.from_tile(whole, slot, store, "").batches, "indexed batches match full scan including missing slot")
+	var other: Array = batches.pop_back()
+	batches.insert(1, other)
+	ranges = RoomSink.batch_ranges(whole)
+	check(ranges.is_empty(), "separate runs require a full scan")
+	var split := RoomSink.from_tile(whole, 60000, store, "", ranges)
+	check_eq(split.batches.size(), 2, "both separate runs retained")
+	if split.batches.size() == 2:
+		check_eq(split.batches[0]["key"], "land", "first split material stays first")
+		check_eq(split.batches[1]["record"], {"n": 2}, "second split record follows the first")
+	batches.clear()
+	check(RoomSink.from_tile(whole, 1, store, "", RoomSink.batch_ranges(whole)).batches.is_empty(), "room without any geometry")
+	check_eq(store.faults, 0, "valid sparse records")
 
 func local_dressing_keeps_its_stamp_between_storeys(id: String) -> void:
 	var layout: MapLayout = catalogue.layout
