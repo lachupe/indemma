@@ -132,3 +132,7 @@ The cause is not a placement on the map. It is filed as FIX.1356 (Palisade ways 
 - 12855 south shows the palisade gate with a wooden leaf and a single palisade
 
 Capture rooms: 12855
+
+## Picture check 2026-12-27
+
+Pictures of a4164a3b9c on the released bake (rented run 1227-011143). 12855 south: the gate has a wooden leaf, but a low fence still stands in front of the palisade, so it is still doubled. FIX.1356 is not finished there. 13228 north was not pictured.
