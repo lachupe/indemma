@@ -2,6 +2,7 @@ class_name HungOnRock
 extends RefCounted
 
 const SHIFT: StringName = &"rock_shift"
+const AGAINST: StringName = &"against_rock"
 const COVERED: float = -0.08
 const FLOATING: float = 0.08
 const SUNK: float = 0.02
@@ -24,13 +25,20 @@ static func hang_all(group: Node3D, room: MapRoomView, catalogue: MapCatalogue) 
 	for holder: Node in group.get_children():
 		hang(holder as Node3D, room, catalogue)
 
+static func note(holder: Node3D, slot: Dictionary) -> void:
+	if slot.has("off_wall") and not slot.has("fresco") and not slot.has("wall_art"):
+		holder.set_meta(AGAINST, true)
+
 static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
-	var job: CaveWebSeats = CaveWebSeats.of(room)
-	if job == null or holder == null or holder.has_meta("exact"):
+	if holder == null or holder.has_meta("exact"):
 		return
 	var hung: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false).filter(
 		func(node: Node) -> bool: return node.has_meta("hung"))
 	if hung.is_empty():
+		_stand_off(holder, room)
+		return
+	var job: CaveWebSeats = CaveWebSeats.of(room)
+	if job == null:
 		return
 	job.wait_done()
 	var children: Array[Node] = holder.get_children()
@@ -40,6 +48,11 @@ static func hang(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> 
 		_fits(job, holder, hung, room, catalogue)
 	_mounts(job, holder, holder.basis.z.normalized())
 	holder.set_meta("extent", MapProps.extent_of(holder))
+
+static func _stand_off(holder: Node3D, room: MapRoomView) -> void:
+	var field: CaveRoomField = CaveRoomField.of(room)
+	if field != null and holder.has_meta(AGAINST):
+		PropAnchor.hang_on_rock(holder, field, 0.0)
 
 static func _fits(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: MapRoomView, catalogue: MapCatalogue) -> bool:
 	var ways: Array[Vector3] = [holder.basis.z.normalized(), -room.normals[PropSlots.nearest_side(room, holder.position)]]
