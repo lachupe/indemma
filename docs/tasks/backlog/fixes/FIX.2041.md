@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Found while doing FIX.2034
 
 2026-12-27, session wall-gaps. The map has an exit only from 34341 and only from 101339; the doorway is drawn for both faces, before and after FIX.2034. Read from the pieces, not seen in the game. First count one-way doorways over the whole map and look at two; ask whether a one-way exit should show a closed wall from the far side (compare the rule for one-way exit doors in FIX.1778).
+
+## Decisions and evidence
+
+4598 north (Ruins of a Citadel) belongs to this group: a round arch stands open there although 4598 has no exit north; it is drawn from the one-way exit of 4599. Its only way on, to the Crypts in the east, is hidden. Picture: storage/rented/results/probe-2036-seat-pictures-1227-1227-193106-1681780/4598n-eyes.png
