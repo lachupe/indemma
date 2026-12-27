@@ -141,3 +141,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Related evidence · 27 December 2026
 
 FEAT.763 matched the floor elevations. Room 105227 connects the guild to 105225. Verify the opening and route before considering any change to the connection.
+
+## Note 2026-12-27
+
+The northern link is required. 115621 describes a path between two large bushes and 105227 climbs to the house. The floors meet. The bare opening still needs the two bushes. See storage/topics/feat-633/rivendell-finish-1227/northlink.md.
