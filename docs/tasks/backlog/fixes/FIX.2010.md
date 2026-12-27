@@ -10,13 +10,13 @@ verification: {"scenario": "a branch that spells a home folder in a test is refu
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_paths"
 deep_check: "python3 -m unittest tests.test_store_paths tests.test_quick_gate_cache"
-stage: "handed-over"
-branch: "fix/2010-home-path-1227@1274615ffccabec9fd3a86a137864167f4faca0d"
-worktree: "mume3d-bf-1782"
-stage_note: "For review: every gate run scans the tracked files for a home folder; the sample lines are cured. No bake."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/2010-home-path-1227@1274615ffccabec9fd3a86a137864167f4faca0d", "started": "2026-12-27T05:26:18Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "590b073247cb", "verdict": "land", "check": ["test_gate_retest.py"], "remaining": "none that blocks; the scan after a real bake landing not seen yet", "source": "storage/topics/bugfixing-1224b/review-independent-60.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860"
+worktree: "mume3d-bf-1782"
+stage_note: "Landing gate PASSED on this SHA (7 of 7 smokes, 26 of 26 Python, bake fresh); reviewed."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-nobake-1227e@60b245105de838541e4051ca06c0c6c45f4d0860", "started": "2026-12-27T07:55:39Z"}
 ---
 
 # FIX.2010 — test_store_paths red on main: a test spells a home folder
