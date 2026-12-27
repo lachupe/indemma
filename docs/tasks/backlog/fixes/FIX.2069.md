@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Exact for 23 unlaid ways only: 13 free, 3 covered up to 0.3 m, 7 more. The other 107 are estimates. Bake half goes first; the found look is decided on exact heights from a dry run on the rented machine.
