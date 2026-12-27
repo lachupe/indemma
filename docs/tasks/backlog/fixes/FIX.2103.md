@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Moving a built-in command names the old key as silent and Reset as the way back; window, engine message and #unbind say built-in"}
+topic_plan: "self"
+fast_check: "keys_capture_smoke"
+deep_check: "quick_gate.sh --landing"
 ---
 
 # FIX.2103 — Keys window: say that the old key is silent after a built-in command moves, and say built-in everywhere
