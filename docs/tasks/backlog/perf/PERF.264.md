@@ -50,3 +50,7 @@ Opt-in proof of concept complete on local trial/crowd-native-1227 @653685a1ba. I
 ## Decisions and evidence
 
 User 27 Dec: “Prepare the C++ crowd placement for production and implement tile preparation as the second module. Align with the laptop performance session.” Supersedes opt-in-only scope. Enable by default on capable native bands, preserve script fallback, allow an independent off switch. One combined branch perf/native-room-1227 with PERF.239 and PERF.236 per coordinator 4637637075f6.
+
+## Decisions and evidence
+
+User 27 Dec, “Yes, remove those ten finished checkouts”. Applies only to mume3d-perf{142,250,251,252,255,256,257,258,259,260}-1227. Retain branches and active work. Verify ancestry and archive all untracked files before removal.
