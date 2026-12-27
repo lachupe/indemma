@@ -8,10 +8,6 @@ const FLOOR: float = 5.0
 const HIGH: String = "t-high"
 const LOW: String = "t-low"
 
-class Unseen extends RefCounted:
-	func drawn(_id: String) -> bool:
-		return false
-
 class HillRoom extends Node3D:
 	var id: String = HIGH
 	var ground_facts := RoomGroundFacts.new()
@@ -171,9 +167,10 @@ func check_cross_storey_floors(map: MapCatalogue) -> void:
 	left["t-loft"] = true
 	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "Ground already left to the land is not cut twice")
 	left.clear()
-	map.discovery = Unseen.new()
+	var policy := DiscoveryPolicy.of(map)
+	policy.enabled = true
 	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "An undiscovered ramp leaves the slope alone")
-	map.discovery = null
+	policy.enabled = false
 	state["storey"] = -1
 	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "No slope cuts a lower storey")
 	state["storey"] = 0
