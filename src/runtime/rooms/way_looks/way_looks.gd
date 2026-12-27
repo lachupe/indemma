@@ -88,7 +88,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			if kind == "plug":
 				WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
 			else:
-				hang_boulder_leaf(view, holder, turn, side, size, kind == "heap")
+				hang_boulder_leaf(view, holder, turn, side, size, kind == "heap", TypedRead.arr(leaf, "covering"))
 		"burrow":
 			if not NatureKit.available():
 				return false
@@ -173,8 +173,11 @@ static func leaf_of_row(model: Dictionary) -> WallKits.Leaf:
 ## The rocks a door of rock is (hang_boulder_leaf()): the bank's broad boulders, those of them present.
 const DOOR_BOULDERS: Array[String] = ["boulder", "boulder_round_a", "boulder_round_b", "grey_boulder"]
 const BOULDER_SINK: float = 0.14
+const MOSS_TONE := Color(0.66, 0.8, 0.5)
+const VINE := Color(0.24, 0.42, 0.2)
+const VINES_PER_FACE: int = 7
 
-static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false) -> void:
+static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false, covering: Array = []) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":leaf").hash()
 	var pool: Array[String] = NatureKit.present(DOOR_BOULDERS)
@@ -197,7 +200,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	var leaf := MeshInstance3D.new()
 	leaf.name = PIECE
 	leaf.mesh = mesh
-	var material: ShaderMaterial = view.shaded_material(mesh, rng.randi() % view.SHADES.size())
+	var material: ShaderMaterial = view.shaded_material(mesh, rng.randi() % view.SHADES.size(), MOSS_TONE if "moss" in covering else Color.WHITE)
 	leaf.material_override = material
 	leaf.set_meta("opaque_material", material)
 	leaf.set_meta("made", "rock")
@@ -206,6 +209,8 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	if heap:
 		heap_stones(view, leaf, bounds, stretch, rng)
 	var foot: Vector3 = Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
+	if "vines" in covering:
+		hang_vines(view, leaf, side, bounds, stretch)
 	var whole: AABB = WayLid.leaf_bounds(leaf, Transform3D(Basis.from_scale(stretch), -foot * stretch))
 	var pivot: Vector3 = WayLid.aside_hinge(size.x * 0.5, whole.position.z, whole.end.z)
 	var offset: Transform3D = Transform3D(Basis(), Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z) - foot)
@@ -236,6 +241,32 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 		shoulder.transform = turn * Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(stone_stretch),
 			Vector3(at.x, sunk, at.z)) * Transform3D(Basis(), -stone_foot)
 		holder.add_child(shoulder, true)
+
+## Vines over the two faces of a boulder leaf (the leaf's `covering` "vines"): strands hung from its upper half, one mesh, a child of `leaf`
+## placed in the room's units from the boulder's foot with the leaf's stretch taken back out, so they roll aside with it. Seeded by the edge.
+static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bounds: AABB, stretch: Vector3) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (view.edge_key(side) + ":vines").hash()
+	var strand := ShapeLibrary.make_cylinder(0.03, 0.05, 1.0, 5, 1)
+	var foot := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
+	var wide: float = bounds.size.x * stretch.x
+	var deep: float = bounds.size.z * stretch.z
+	var high: float = bounds.size.y * stretch.y
+	var vines := ArrayMesh.new()
+	for face: float in [-1.0, 1.0]:
+		for n: int in range(VINES_PER_FACE):
+			var length: float = high * rng.randf_range(0.35, 0.7)
+			var at := Vector3(lerpf(-0.4, 0.4, (n + rng.randf_range(0.1, 0.9)) / VINES_PER_FACE) * wide,
+				high * rng.randf_range(0.75, 0.95) - length * 0.5, face * deep * rng.randf_range(0.36, 0.44))
+			var sway := Basis(Vector3.BACK, rng.randf_range(-0.15, 0.15))
+			append_mesh(vines, strand, Transform3D(sway * Basis.from_scale(Vector3(rng.randf_range(0.9, 1.6), length, rng.randf_range(0.9, 1.6))), at),
+				MaterialLibrary.standard(VINE))
+	var unstretch := Basis.from_scale(Vector3(1.0 / stretch.x, 1.0 / stretch.y, 1.0 / stretch.z))
+	var strands := MeshInstance3D.new()
+	strands.name = "DoorVines"
+	strands.mesh = vines
+	strands.transform = Transform3D(unstretch, foot)
+	leaf.add_child(strands, true)
 
 ## How many smaller stones lie against a heap's boulder, and how big they are across.
 const HEAP_STONES: int = 6
