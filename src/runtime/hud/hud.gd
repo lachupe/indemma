@@ -1143,15 +1143,20 @@ func window_floor() -> float:
 		bottom = minf(bottom, status_corner.window_top())
 	return bottom
 
-func window_left() -> float:
+func block_left(top: float = -INF, bottom: float = INF) -> float:
 	var left: float = room_panel_rect().end.x
 	for panel: Control in left_side:
 		if panel.is_visible_in_tree():
 			left = maxf(left, panel.get_rect().end.x)
-	if base.visible and frame.is_visible_in_tree():
+	if base.visible and frame.is_visible_in_tree() and top < frame.get_rect().end.y and bottom > frame.position.y:
 		left = maxf(left, frame.get_rect().end.x)
 	if console != null and log_layer.visible and console.is_visible_in_tree() and not transcript_covers_screen():
-		left = maxf(left, console.get_rect().end.x)
+		if top < console.get_rect().end.y and bottom > console.position.y:
+			left = maxf(left, console.get_rect().end.x)
+	return left
+
+func window_left() -> float:
+	var left: float = block_left()
 	var members: Rect2 = group_band()
 	if members.has_area() and not group.view.across():
 		left = maxf(left, members.end.x)
