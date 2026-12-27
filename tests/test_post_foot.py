@@ -112,6 +112,21 @@ class PostOverLowerRoom(unittest.TestCase):
         g.under += piece_footing.rooms_under({"deep": [-0.5, -0.5, 1.0, 1.0, -3, 0.0, 1.0]}, 0)
         self.assertAlmostEqual(self.seated(g, post(1.0)), UNDER_FLOOR + 1.0, 3)
 
+    def strip(self, room_east):
+        """A post over the room below but for a strip 0.15 of its width, where the ground falls from its own floor to that room's."""
+        g = ground(UNDER_FLOOR)
+        g.fine[:, :8] = OWN
+        g.drawn = [(0.0, 0.0, room_east, 1.0)]
+        p = post(1.0 + 0.7 * 0.6 / CELL)
+        p.z, p.h, p.floor = UNDER_FLOOR - 1.0, 5.0 - UNDER_FLOOR + 1.0, OWN
+        return self.seated(g, p)
+
+    def test_the_falling_edge_of_a_floor_beside_the_room_below_is_not_ground(self):
+        self.assertAlmostEqual(self.strip(1.0), OWN, 3)
+
+    def test_the_edge_past_a_floor_is_not_open_land(self):
+        self.assertAlmostEqual(self.strip(0.95), min(WALL_TOP, OWN), 3)
+
     def test_the_posts_own_floor_is_the_lowest_built_one_beside_it(self):
         self.assertEqual(piece_footing.own_floor([2.0, -1.0, -1.5], [True, True]), -1.0)
         self.assertEqual(piece_footing.own_floor([2.0, -1.0, -1.5], [True, False]), 2.0)
