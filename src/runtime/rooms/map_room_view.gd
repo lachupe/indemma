@@ -102,6 +102,7 @@ class BuiltFacts:
 	var wall_look: String = ""
 	var formation_kinds: Array = []
 	var side_facts: Array[Dictionary] = []
+	var shell_face: ShaderMaterial = null
 
 	func record(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, patch: Dictionary) -> void:
 		var room_id: String = view.id
@@ -141,6 +142,7 @@ class BuiltFacts:
 		has_overlay = overlay != null
 		wall_look = BakedRooms.word(catalogue, room_id, "wall_look") if in_table else ""
 		formation_kinds = TileStore.of(catalogue).formation_kinds if catalogue != null else []
+		shell_face = RockMass.shell_face(catalogue, room_id)
 
 var _built: bool = false
 var built_facts := BuiltFacts.new()
@@ -177,6 +179,9 @@ const FACE_HORN: float = 0.6
 func land_spans_of(catalogue: MapCatalogue) -> Array:
 	return catalogue.layout.ground.land_spans(id)
 
+func _init() -> void:
+	ground_facts.catalogue_read = catalogue_of
+
 func catalogue_of() -> MapCatalogue:
 	if _built:
 		push_error(BUILT_CATALOGUE_READ + " for room " + id)
@@ -203,6 +208,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	id = room_id
 	_built = false
 	built_facts = BuiltFacts.new()
+	ground_facts.catalogue_read = catalogue_of
 	_build_step = PIECE_GROUND
 	name = "MapRoom_" + id
 	_catalogue = catalogue
@@ -887,9 +893,8 @@ const TREE_CROWN: float = 4.4
 func face_material(leaves: bool = false, cliff: bool = false) -> ShaderMaterial:
 	if leaves:
 		return Palette.shade(null, kit_tint * PlantColours.calmed(FACE_LEAVES), kit_saturation, 0.0, Palette.DETAIL_NONE)
-	var shell: ShaderMaterial = RockMass.shell_face(_catalogue, id)
-	if shell != null:
-		return shell
+	if built_facts.shell_face != null:
+		return built_facts.shell_face
 	return LandRock.material(self, NatureKit.ROCK_TONES["cliff" if cliff else "neutral"], cliff)
 
 static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: String) -> String:

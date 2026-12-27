@@ -148,8 +148,11 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 	return TypedRead.num(record, "rise") * deck_profile(t)
 
 static func catalogue_of(room: Node) -> MapCatalogue:
-	if room != null and room.has_method(&"catalogue_of"):
-		var got: Object = room.call(&"catalogue_of")
+	if room == null:
+		return null
+	var reader: Callable = RoomGroundFacts.of(room).catalogue_read
+	if reader.is_valid():
+		var got: Object = reader.call()
 		return got as MapCatalogue
 	var held: Object = room.get("_catalogue")
 	return held as MapCatalogue

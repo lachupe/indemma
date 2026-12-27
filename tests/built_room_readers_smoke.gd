@@ -157,6 +157,15 @@ func run() -> void:
 	check(down_edge != null, "down edge record exists")
 	if down_edge != null:
 		down_edge.door = {"leaf": "trapdoor"}
+	var ways: WayRecords = WayRecords.of(map)
+	ways.side_rows["1:east|2:west"] = {
+		"states": ["open", "closed"],
+		"leaf": {"kind": "plank", "size": [2.4, 3.0], "opening": {"depth": 1.2}},
+		"faces": {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, 0.0]}}},
+	}
+	ways._faces_built = false
+	ways._faces.clear()
+	map.set_meta(WayRecords.OURS, true)
 
 	var view := MapRoomView.new()
 	root.add_child(view)
@@ -193,7 +202,7 @@ func run() -> void:
 	var formations_after: Array[Vector3] = CaveFormations.footprints(view)
 	var bands_after: Dictionary = RoomBands.side_facts(view, 2)
 
-	check(not area_during.ways.is_empty() and area_after.ways == area_during.ways and area_after.stand == area_during.stand
+	check(not area_during.ways.is_empty() and not area_during.swings.is_empty() and area_after.ways == area_during.ways and area_after.stand == area_during.stand
 		and area_after.indoor == area_during.indoor and area_after.swings == area_during.swings,
 		"room_area.make matches during and after build")
 	check(faces_during != PropSlots.UNIT_FACES and faces_after == faces_during,
@@ -222,6 +231,7 @@ func run() -> void:
 		"asking a built view for catalogue_of emits an error")
 	check_eq(built_catalogue_reads_of(func() -> void: check(DrawnGround.catalogue_of(view) == null, "DrawnGround sees null catalogue on built view")), 1,
 		"DrawnGround.catalogue_of on a built view emits an error")
+	check(DrawnGround.catalogue_of(null) == null, "DrawnGround.catalogue_of returns null for null room")
 	view.free()
 
 	var front_view := MapRoomView.new()

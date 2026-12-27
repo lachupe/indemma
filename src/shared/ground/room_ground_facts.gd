@@ -8,6 +8,7 @@ var relief_scale: float = 1.0
 var road_lines: Dictionary = {}
 var land_spans: Array = [[], [], [], []]
 var on_slope: bool = false
+var catalogue_read: Callable
 var _land_spans_set: bool = false
 var _cell := Vector3i.MAX
 
