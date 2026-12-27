@@ -10,12 +10,13 @@ verification: {"measurement": "the first start after the next update holds only 
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke"
 deep_check: "the next update's first start on the laptop"
-implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
 stage: "in-progress"
 branch: "fix/shader-release-1226-c"
 worktree: "perf-shader-cache-writes-1226-d45e63"
 stage_note: "not handed over: the laptop proof is still missing (performance-check-1226/prove-225); no PLEASE LAND before it"
 assignment: {"session": "fe32b205-4b57-4341-aefa-1056c65ffa0d", "name": "shader cache worker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-shader-cache-writes-1226-d45e63", "branch": "fix/shader-release-1226-c", "started": "2026-12-26T18:22:30Z"}
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
+review: {"reviewer": "independent review agent (third review)", "model": "Claude Opus", "day": "2026-12-26", "sha": "59157ce44f", "verdict": "land", "check": ["shader_warmup_smoke"], "measured": "view after an update 262.6 s with a full hold to 58.2 s; 7 kinds held, 507 trusted (laptop, 2026-12-27)", "source": "<storage>/topics/performance-check-1226/review-225c.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.226 — An update recompiles only the shaders it changed: the start holds for those kinds alone
@@ -77,3 +78,15 @@ Next action: the laptop proof (storage topic performance-check-1226, prove-225/r
 ## Note 2026-12-27
 
 Laptop proof @ 50ca7aceb0 (<storage>/topics/performance-check-1226/prove-225/run-1227-022625): after an update 7 kinds were held, all from spirit.gdshader, 507 were trusted, and the view came after 58.2 s against 262.6 s with a full hold.
+
+## Independent review 2026-12-26 · 59157ce44f · independent review agent (third review)
+
+- reviewer: independent review agent (third review)
+- model: Claude Opus
+- day: 2026-12-26
+- sha: 59157ce44f
+- verdict: land
+- check: shader_warmup_smoke
+- measured: view after an update 262.6 s with a full hold to 58.2 s; 7 kinds held, 507 trusted (laptop, 2026-12-27)
+- source: <storage>/topics/performance-check-1226/review-225c.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
