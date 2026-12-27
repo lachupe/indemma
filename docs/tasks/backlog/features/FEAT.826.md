@@ -13,36 +13,27 @@ requests: ["eec032499407429dd674c6ab39065688"]
 # FEAT.826 — The game clock and moon stand beside the minimap, with a card on click: day and night times, months, moon phase
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, in game, 2026-12-27): "the time and clock should be a bit out of the minimap, i guess. I cannot click on it or get a tooltip, map is behind and activates. I want info when i click on it - day and night times (mume helpfile, or table for months), moon phase"
+Outcome: the clock stands clear of the map, takes the mouse itself and opens a small card.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The clock and moon stand outside the minimap's map area; hover gives a tooltip; a click opens the card and never reaches the map.
+- The card says the date and hour, dawn and dusk of this month, the table of all months, the moon's phase and when it rises, as far as the client knows them.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke for the place, the click and the card.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+No picture was sent. Owner: src/runtime/hud/map_clock.gd. The user decided on 2026-12-27 that time and moon stay with the minimap (FEAT.801).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: fix
+Blockers / unverified: none

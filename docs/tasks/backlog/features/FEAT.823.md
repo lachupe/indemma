@@ -13,36 +13,27 @@ requests: ["1780b231a8dc6b1b7a708b9ff494f67b"]
 # FEAT.823 — Click on a person: Whois, beside Follow, Group and Tell
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, in game, 2026-12-27): "click on a char needs a whois action, follow action, group action etc"
+Outcome: the menu of a clicked player offers Whois; Follow and Group are there already.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Clicking a player offers Whois, Follow (or Unfollow), Group and Tell; Whois sends `whois NAME` and its answer is shown in the Who window.
+- A creature gets no Whois.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/info_window_smoke.gd and the thing card smokes.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Picture: `<keep>/finds/request-pictures/1780b231a8dc6b1b7a708b9ff494f67b.webp`. Part 5 of FEAT.812, done here on `feat/who-where-tell-1227`; Abandon stays with FEAT.812. Nod and Follow for creatures are on `claude/feat-people-menu-1545-1547-1555-1556-caf994`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: fix
+Blockers / unverified: none

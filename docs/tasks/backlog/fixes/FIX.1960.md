@@ -153,3 +153,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: riding_smoke
 - source: subagent report, riding and posture session, 2026-12-27: LAND holds at 4f5011bc0b
 - recorded_by: bd34376f-9138-4d59-857f-67178cc28fe1
+
+## Asked again 2026-12-27
+
+The user, in game (request 059c22ac01447ee19654ad64e7a25260, room 87): "i am backriding, but it is not shown". The lines
+there read "Kwadir and you leave west riding a mountain mule." The fix waits to land on
+`claude/feat-riding-posture-1551-1553-94ad54`. Picture: `<keep>/finds/request-pictures/059c22ac01447ee19654ad64e7a25260.webp`.
