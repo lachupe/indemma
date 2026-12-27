@@ -47,6 +47,19 @@ func run() -> void:
 	await settle()
 	check(drawer.get_global_rect().is_equal_approx(moved), "closed and opened again it stands where it was left: %s" % drawer.get_global_rect())
 
+	await key(KEY_ESCAPE)
+	check(not drawer.visible, "Escape closes Communications")
+	drawer.open()
+	await settle()
+	check(drawer.visible and drawer.get_global_rect().is_equal_approx(moved), "and it opens again where it was left")
+
+	var far: Vector2 = title_of(drawer)
+	await drag(far, Vector2(2.0, 2.0))
+	check(drawer.get_global_rect().position.x >= app.hud.window_left() - 0.5,
+		"dragged far to the left it stops at the Avatar, Room Info and Log edge %s: %s" % [app.hud.window_left(), drawer.get_global_rect()])
+	await drag(title_of(drawer), title_of(drawer) + moved.position - drawer.get_global_rect().position)
+	moved = drawer.get_global_rect()
+
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(app.hud.settings()))
 	drawer = null
 	app.queue_free()

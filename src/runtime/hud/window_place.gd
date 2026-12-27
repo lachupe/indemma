@@ -132,7 +132,7 @@ static func beside_rect(panel: Rect2, screen: Vector2, wanted: Vector2, gap: flo
 	at.y = clampf(panel.position.y, 0.0, maxf(screen.y - size.y, 0.0))
 	return Rect2(at.round(), size)
 
-static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO) -> void:
+static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: String = "") -> void:
 	for part: Node in window.get_children():
 		if part is Control:
 			HudStyle.window_type(part as Control)
@@ -183,9 +183,13 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO) -> void:
 	if area.size.x > 0.0 and area.size.y > 0.0:
 		window.max_size = Vector2i(maxi(int(floorf(area.size.x)), 1), maxi(int(floorf(area.size.y)), 1))
 	var placed: Rect2 = window_rect(area, size)
-	if not window.is_embedded():
+	if window.is_embedded():
+		placed = WindowFrame.dialog_rect(board, kept_as, placed, viewport_area)
+	else:
 		placed = window.get_parent().get_viewport().get_screen_transform() * placed
 	var placed_rect := Rect2i(placed)
+	if window.is_embedded():
+		WindowFrame.watch_dialog(window, board, kept_as, placed_rect.position)
 	window.popup(placed_rect)
 	if explicit_both:
 		window.position = placed_rect.position

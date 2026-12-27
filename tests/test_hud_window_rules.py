@@ -27,6 +27,35 @@ CENTRED_WINDOW = re.compile(r"\bpopup_centered\w*\(")
 ## Developer windows, not in-game ones: the file pickers and the props report (FEAT.256).
 CENTRED_WINDOW_ALLOWED = re.compile(r"_picker\.popup_centered_ratio\(|props_report\.popup_centered\(")
 
+WINDOW_CALL = re.compile(r"WindowPlace\.popup\(|add_popup\(|\.mount\(")
+## Every file that stands a window up, with how many calls it makes (FIX.2088). A new call makes the test fail until
+## tests/window_escape_smoke.gd opens that window (Escape, head drag, place kept) or lists it in LEFT_OUT with a reason.
+WINDOW_CALLS = {
+    "src/runtime/app/command_runner.gd": 9,
+    "src/runtime/app/log_off_controller.gd": 1,
+    "src/runtime/app/main_menu.gd": 1,
+    "src/runtime/app/map_explorer.gd": 1,
+    "src/runtime/app/profiles_controller.gd": 1,
+    "src/runtime/app/session_controller.gd": 6,
+    "src/runtime/app/start_controller.gd": 2,
+    "src/runtime/features/finds_share.gd": 1,
+    "src/runtime/hud/character_sheet.gd": 1,
+    "src/runtime/hud/client_docs_dialog.gd": 2,
+    "src/runtime/hud/data_program_dialog.gd": 1,
+    "src/runtime/hud/group_asks.gd": 1,
+    "src/runtime/hud/group_frames.gd": 1,
+    "src/runtime/hud/guide/map_requests_page.gd": 1,
+    "src/runtime/hud/hud.gd": 3,
+    "src/runtime/hud/inventory.gd": 1,
+    "src/runtime/hud/inventory_window.gd": 2,
+    "src/runtime/hud/request_picture_dialog.gd": 1,
+    "src/runtime/hud/skills_list.gd": 1,
+    "src/runtime/hud/text_dialogs.gd": 6,
+    "src/runtime/hud/thing_card.gd": 1,
+    "src/runtime/hud/trade_windows.gd": 1,
+    "src/runtime/hud/window_place.gd": 1,
+}
+
 
 def lines(pattern, folders, code_only=False):
     found = []
@@ -57,6 +86,15 @@ class HudWindowRules(unittest.TestCase):
                                         code_only=True)
                  if not CENTRED_WINDOW_ALLOWED.search(line)]
         self.assertEqual(found, [], "an in-game Window pops up through WindowPlace.popup(), in the dialog region (FEAT.256)")
+
+    def test_every_window_call_is_known_to_the_escape_smoke(self):
+        found = {}
+        for line in lines(WINDOW_CALL, ["src"], code_only=True):
+            path = line.split(":", 1)[0]
+            if "func " not in line:
+                found[path] = found.get(path, 0) + 1
+        self.assertEqual(found, WINDOW_CALLS,
+                         "a window is stood up in a new place: add it to tests/window_escape_smoke.gd or its LEFT_OUT, then to WINDOW_CALLS")
 
     def test_one_window_button_helper(self):
         self.assertEqual(lines(BUTTON_COPY, ["src/runtime"]), [],
