@@ -11,7 +11,7 @@ import re
 import struct
 import unittest
 from itertools import pairwise
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 from typing import ClassVar
 from unittest import mock
 
@@ -176,14 +176,14 @@ class GateGap(unittest.TestCase):
 class TheRunAcrossAHiddenGapMeetsItsNeighbours(unittest.TestCase):
     """FIX.1983 (review 62): the run that closes a hidden gap in the palisade stands on its two neighbours' feet, joined, and is stepped after both."""
 
-    def lay(self, ceded=()):
+    def lay(self, ceded=(), **more):
         import numpy as np
 
         from bake.side_pieces import side_pieces as sp
         slope = np.tile(np.arange(64, dtype=np.float32) * 0.1, (64, 1)) + 10.0
         ground = sp.Ground(slope, -2, 4, 8, 8, 8)
         line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
-        row = {"kind": ring.PALISADE, "out": 1, "gate": True, "ruined": False, "side": "north"}
+        row = {"kind": ring.PALISADE, "out": 1, "gate": True, "ruined": False, "side": "north", **more}
         way = {"key": "a:north|", "u": 8.0, "w": 3.2, "cx": 8.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hl": 1.6, "hw": 1.6, "h": 2.5}
         with mock.patch.object(sp, "leaf_way", return_value=False):
             pieces = ring.lay_side(sp, {"rooms": {}}, {"key": "a:north|", "a": "a", "dir_a": "north"}, row, line, (0.0, 0.0), ground, [way], ceded=ceded)
@@ -209,6 +209,36 @@ class TheRunAcrossAHiddenGapMeetsItsNeighbours(unittest.TestCase):
         step = sum(ring.module_step(run, 1.0) for run in runs) / 2.0
         tiles = cover["width"] / (cover["stretch"] * (hi[0] - lo[0]) * cover["scale"])
         self.assertEqual(round(tiles), max(1, round(cover["width"] / (step * ring.MODULE_OVERLAP))))
+
+
+    def test_a_hidden_way_into_a_place_of_the_town_is_cut_and_covered_like_any(self):
+        cover, _, _ = self.lay(into=True, concealed=True)
+        self.assertEqual(cover["path"], self.lay()[0]["path"])
+
+
+class AHiddenGateStandsNoModel(unittest.TestCase):
+    """FIX.1983 (13964 west, 13228 north): a standing gate at a covered face gives the hidden way away, whether the ring's own rules or a
+    declared settlement gate put it there."""
+
+    KEY = "f1:west|t1:east"
+    DECLARED = MappingProxyType({"path": "gate"})
+
+    def row(self, covered):
+        world, edges = town({"t1": (0, 0)}, kind=ring.PALISADE, others={"f1": (1, 0)})
+        for e in edges:
+            if e["key"] == self.KEY:
+                e["kind"] = "opening"
+        world["way_sides"] = {self.KEY: {"faces": {"a": {"room": "f1", "dir": "west", "covered": False},
+                                                   "b": {"room": "t1", "dir": "east", "covered": covered}}}}
+        return ring.plan(world, edges)[self.KEY]
+
+    def test_no_gate_stands_at_a_covered_face(self):
+        row = dict(self.row(True), pal_gate=True)
+        self.assertIsNone(ring.gate_model_of(row, (row["side"], self.DECLARED)))
+
+    def test_an_uncovered_face_keeps_its_declared_gate(self):
+        row = self.row(False)
+        self.assertEqual(ring.gate_model_of(row, (row["side"], self.DECLARED)), self.DECLARED)
 
 
 class Exceptions(unittest.TestCase):

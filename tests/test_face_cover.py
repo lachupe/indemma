@@ -286,8 +286,19 @@ class TheGapInTheTownRing(unittest.TestCase):
     RUN = MappingProxyType({"path": "wall.glb", "scale": 1.0, "stretch": 1.36, "width": 5.45, "height": 2.4, "foot": -0.15, "shade": 2,
                             "span": (2.0, 2.44)})
 
+    COURSE = MappingProxyType({"of": "course", "kind": "fence", "mesh": "fence", "piece": "", "colour": "", "stones": []})
+
+    def geo(self, ends=((0.0, 0.0), (16.0, 0.0))):
+        return side_pieces.Geo(self.KEY, *ends, side_pieces.pw.SIDES["south"], -1.6, 1.6, side_pieces.sc.run_course(self.KEY, 1, 3.2))
+
+    def beside_a_course(self, off_middle=0.0):
+        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True, "window": {"at": [0.0, -8.0]}}}
+        answers = {"b": {"wall": "course:fence", "cover": dict(self.COURSE)}}
+        info = {"row": {"cover_wall": dict(self.RUN)}, "off_middle": off_middle, "geo": self.geo()}
+        return side_pieces.gap_covers(faces, answers, {"2:south|": info}), answers["b"]["cover"]
+
     def covers(self, secret=True, off_middle=0.0, run=None, ends=((0.0, 0.0), (16.0, 0.0))):
-        g = side_pieces.Geo(self.KEY, *ends, side_pieces.pw.SIDES["south"], -1.6, 1.6, side_pieces.sc.run_course(self.KEY, 1, 3.2))
+        g = self.geo(ends)
         row = {"key": self.KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "field_gate", "hinge": "a", "size": [2.9, 1.4]},
                "faces": {f: {"room": "1" if f == "a" else "2", "dir": "north" if f == "a" else "south", "frame": "world", "exit": True,
                              "covered": f == "b" and secret, "secret": f == "b" and secret,
@@ -308,11 +319,22 @@ class TheGapInTheTownRing(unittest.TestCase):
     def test_an_open_way_leaves_the_gap_open(self):
         self.assertEqual(self.covers(secret=False), {"a": None, "b": None})
 
-    def test_a_face_with_a_wall_of_its_own_keeps_that_walls_cover(self):
-        faces = {"b": {"room": "2", "dir": "south", "covered": True, "secret": True}}
-        answers = {"b": {"wall": "course:fence", "cover": {"of": "course", "kind": "fence"}}}
-        side_pieces.gap_covers(faces, answers, {"2:south|": {"row": {"cover_wall": dict(self.RUN)}, "off_middle": 0.0, "geo": None}})
-        self.assertEqual(answers["b"]["cover"], {"of": "course", "kind": "fence"})
+    def test_a_face_with_a_course_of_its_own_keeps_it_in_front_and_the_run_behind(self):
+        unfit, cover = self.beside_a_course()
+        self.assertEqual(unfit, [])
+        self.assertEqual(cover, dict(self.COURSE, behind=dict(self.RUN, of="ring", turned=False, span=[2.0, 2.44])))
+        self.assertTrue(way_records.cover_ok(cover, "course:fence"))
+
+    def test_only_a_run_of_the_ring_stands_behind_a_course(self):
+        _, cover = self.beside_a_course()
+        for bad in (dict(cover, behind=dict(self.COURSE)), dict(cover, behind=dict(cover["behind"], scale=0.0)),
+                    dict(cover["behind"], behind=dict(cover["behind"]))):
+            self.assertFalse(way_records.cover_ok(bad, "course:fence"), bad)
+
+    def test_a_run_that_does_not_fit_stands_behind_no_course_and_is_listed(self):
+        unfit, cover = self.beside_a_course(off_middle=1.0)
+        self.assertEqual(cover, dict(self.COURSE))
+        self.assertEqual(unfit, ["2:south: the ring's gap is 1.00 off the way's window"])
 
     def test_a_run_that_does_not_fit_the_window_keeps_the_old_cover_and_is_listed(self):
         self.assertEqual(self.covers(off_middle=1.0)["b"], {"of": "leaf", "word": ""})

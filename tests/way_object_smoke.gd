@@ -139,6 +139,7 @@ func run() -> void:
 	check_model_keeps_cover()
 	check_kit_fronts()
 	check_ring_covers()
+	await check_run_behind_a_course()
 	check_own_bay()
 	check_stretched_ring_cover()
 	check_leaning_ring_cover()
@@ -467,6 +468,21 @@ func check_ring_covers() -> void:
 	var open_cut: ArrayMesh = WayObject.cut_to_window(wall, Vector2(1.0, low), across)
 	var closed_cut: ArrayMesh = WayObject.cut_to_window(wall, Vector2(1.0, low), across, 0.0, 1, true)
 	check(closed_cut.get_faces().size() > open_cut.get_faces().size() and closed_cut.get_aabb().is_equal_approx(open_cut.get_aabb()), "a closed cut has caps inside the same box")
+
+func check_run_behind_a_course() -> void:
+	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
+	var row: Dictionary = ring_row(false, 5.4, 2.4, [[-0.44, 0.0], [0.0, 0.44]], 1.0, PATH)
+	var run: Dictionary = row["faces"]["b"]["cover"]
+	row["faces"]["b"]["cover"] = {"of": "course", "kind": "fence", "mesh": "fence", "piece": "", "colour": "", "stones": [], "behind": run}
+	var way: WayObject = WayObject.make(row, "b")
+	root.add_child(way)
+	way.draw_state(false, false)
+	var behind: Node = way.find_child("Behind", true, false)
+	check(behind != null and behind.find_child("CoverPiece", false, false) != null, "unfound, the ring's run stands behind the face's own course")
+	way.draw_state(false, true)
+	await process_frame
+	check(way.find_child("Behind", true, false) == null, "found, the run behind the course is gone")
+	way.free()
 
 func check_own_bay() -> void:
 	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
