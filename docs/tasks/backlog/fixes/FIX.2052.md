@@ -41,14 +41,14 @@ tests/test_reread_match.py
 
 ## Decisions and evidence
 
-Whole map against base, both tickets: 82 pieces down (27 are FIX.2053), 54 up, 210 rooms differ; every room listed in storage/bugfix-1226/2052-findings.md. Named things that go because their answer was about other words: 16256, 95761, 14417, 105288, 120871, 13775, 106340, 120807, 11636, 106434, 97569. 11601: two desks, five crates, its own shelf.
+An answer matched by its words; a confirmed answer no item takes stands as its own thing while the room's words hold its quote, never adding to a standing thing's number. Whole map with the bake's last pass, both tickets: base 33844 pieces, head 33900; against 881bbcbff5 85 pieces back in 82 rooms (33 restored from base, 52 new), and 14427 drops the tent it saw through the way. Lists and named open items: storage/bugfix-1226/2052-findings.md. 20758 (one plant as herbs and flowers) and 5213 (tree and bush) remain. Fresh review: LAND at a8526a66e2; after it only one test sentence changed.
 
 ## Handoff / resume
 
 Updated: 2026-12-27 UTC
-Commit: 881bbcbff5fd7127518faeeda8b339a06a52a4c0
+Commit: d635c4b1afd270b9900df91bede7a391038a00bf
 Implemented: each reread answer carries what it was asked about; bake/props/reread_match.py gives it to the item its words fit best, else refuses it and the reading decides.
-Validation: tests/test_reread_match.py red on the old code, green in gate at 881bbcbff5 (rented; only red: architecture_smoke placement_y prop_anchor.gd:76, inherited). Frame time and the drawn rooms not checked (needs the `props` bake step).
+Validation: tests/test_reread_match.py red on the old code, green in gate at d635c4b1af (rented; only red: architecture_smoke placement_y prop_anchor.gd:76, inherited). Frame time and the drawn rooms not checked (needs the `props` bake step).
 Next action: lead lands it with the no-bake/props package.
 Blockers / unverified: none beyond the above.
 

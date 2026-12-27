@@ -47,9 +47,9 @@ Losses: 37518 statue 24 -> 0, 795 2 -> 1, 34339 3 -> 2, 116656 bench 2 -> 1. No 
 ## Handoff / resume
 
 Updated: 2026-12-27 UTC
-Commit: 881bbcbff5fd7127518faeeda8b339a06a52a4c0
+Commit: d635c4b1afd270b9900df91bede7a391038a00bf
 Implemented: a part (a head) and a bare repeat of the room line add no number; a total removal denies (bake/props/amounts.py merge_count, words.py).
-Validation: tests/test_counted_once.py red on the old code, green in gate at 881bbcbff5 (rented; only red: architecture_smoke placement_y prop_anchor.gd:76, inherited). Frame time and the drawn rooms not checked (needs the `props` bake step).
+Validation: tests/test_counted_once.py red on the old code, green in gate at d635c4b1af (rented; only red: architecture_smoke placement_y prop_anchor.gd:76, inherited). Frame time and the drawn rooms not checked (needs the `props` bake step).
 Next action: lead lands it with the no-bake/props package.
 Blockers / unverified: none beyond the above.
 
