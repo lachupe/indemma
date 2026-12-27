@@ -322,6 +322,7 @@ class Memo:
             box = sp.box_of(g)
             e = c.by_key.get(k) or {}
             keys[k] = sign(canon({"rec": c.sides.get(k), "edge": c.by_key.get(k), "geo": vars(g), "trimmed": c.trimmed.get(k), "taken": c.taken.get(k),
+                             "openings": c.openings.get(k),
                              "towered": c.towered.get(k), "gate_yield": k in c.gate_yield, "tower_gate": k in c.tower_gate,
                              "material": c.materials.get(str(e.get("coarse"))), "ruin": sp.RUIN_MAKE.get(k), "rim": c.rims.get(k),
                              "corridors": cells_near(c.index, box, PAD), "walls": cells_near(c.walls, box, PAD)}))

@@ -145,6 +145,65 @@ class Store(unittest.TestCase):
             if saved is not None:
                 os.environ[store_mod.ENV] = saved
 
+    def test_string_keys_rejects_non_string_keys_including_inside_lists(self):
+        with self.assertRaises(TypeError):
+            store_mod.canon({1: "a"})
+        with self.assertRaises(TypeError):
+            store_mod.canon([{"ok": [1, {2: "bad"}]}])
+
+    def test_warm_hashes_tracks_same_put_bytes_and_remove(self):
+        with self.store.tx() as tx:
+            tx.put("room", "a", {"v": 1}, "t")
+            tx.put("room", "c", {"v": 3}, "t")
+            seq1 = tx.seq
+        with self.store.tx() as tx:
+            tx.warm_hashes([("room", "a"), ("room", "b"), ("room", "c")])
+            self.assertFalse(tx.put_bytes("room", "a", store_mod.canon({"v": 1}), "t"))
+            self.assertEqual(tx.puts["same"], 1)
+            self.assertTrue(tx.put_bytes("room", "b", store_mod.canon({"v": 2}), "t"))
+            self.assertFalse(tx.put_bytes("room", "b", store_mod.canon({"v": 2}), "t"))
+            self.assertTrue(tx.remove("room", "c", "t"))
+            self.assertIsNone(tx._hash("room", "c"))
+        with self.store.tx() as tx:
+            tx.warm_hashes([("room", "c")])
+            self.assertTrue(tx.put_bytes("room", "c", store_mod.canon({"v": 3}), "t"))
+            self.assertEqual(tx.get("room", "b"), {"v": 2})
+            self.assertGreater(tx.seq, seq1)
+
+    def test_transform_run_encoded_fields_and_deletions_over_300_calls(self):
+        from unittest import mock
+
+        from bake.inputs import input_view, transform
+        from bake.shared import manifest
+
+        active = {"keys": ["k%03d" % i for i in range(300)], "val": 1}
+
+        def compute(calls, _tx, _got):
+            return {("out", k): store_mod.Encoded(store_mod.canon({"x": active["val"], "k": k}))
+                    for k in calls if k in active["keys"]}
+
+        step = transform.Step("many", (), transform.PER_CALL, lambda _got: set(active["keys"]),
+                              compute, lambda _kind, key, _val: (key,), lambda _tx, _got, say=print: None,
+                              field_outputs=("out",))
+        with mock.patch.object(manifest, "static_code", return_value={}), \
+                mock.patch.object(manifest, "step_data", return_value=()), \
+                mock.patch.object(input_view.Ingested, "keys", {}):
+            first = transform.run(step, self.store, None, ingest=False, say=lambda _: None)
+            self.assertEqual(first["changed"], 300)
+            seen = self.store.reader().seq_now()
+            self.assertEqual(self.store.reader().get_bytes("out", "k000"), store_mod.canon({"x": 1, "k": "k000"}))
+
+            active["val"] = 2
+            active["keys"] = ["k%03d" % i for i in range(250)]
+            step2 = transform.Step("many", (), transform.PER_CALL, lambda _got: set(active["keys"]),
+                                   compute, lambda _kind, key, _val: (key,), lambda _tx, _got, say=print: None,
+                                   wakes=lambda _ch, _tx, _got: {"k%03d" % i for i in range(300)}, field_outputs=("out",))
+            second = transform.run(step2, self.store, None, ingest=False, say=lambda _: None)
+        self.assertEqual(second["changed"], 300)
+        self.assertEqual(len(self.store.reader().keys("out")), 250)
+        self.assertIsNone(self.store.reader().get("out", "k299"))
+        self.assertEqual(self.store.reader().changed_fields("out", "k000", seen), {"x"})
+
 
 if __name__ == "__main__":
     unittest.main()

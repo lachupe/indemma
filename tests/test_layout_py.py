@@ -1,6 +1,7 @@
 import json
 import math
 import os
+import pickle
 import sys
 import tempfile
 import unittest
@@ -85,6 +86,16 @@ class Sharing(unittest.TestCase):
         self.assertEqual(report.fields["layout.@meta.water_flow"].kinds["missing"], 1)
         self.assertTrue(exact_compare.compare("B8", {"layout": {"heights": [1.0], "zero": 0.0, "meta": {"water_flow": {"a": 1}}}},
                                               {"layout": dump}).same)
+
+
+class Copies(unittest.TestCase):
+    def test_an_object_comes_back_from_a_worker_whole(self):
+        back = pickle.loads(pickle.dumps(gv.GodotObject("L", {"zero": 0.5}, {"flow": 1})))
+        self.assertEqual((back.cls, back.zero, back.meta), ("L", 0.5, {"flow": 1}))
+
+    def test_an_object_not_yet_filled_has_no_attribute(self):
+        with self.assertRaises(AttributeError):
+            _ = gv.GodotObject.__new__(gv.GodotObject).zero
 
 
 class Compare(unittest.TestCase):

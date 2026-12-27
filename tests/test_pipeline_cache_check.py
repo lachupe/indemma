@@ -53,6 +53,22 @@ class PipelineCacheCheckTest(unittest.TestCase):
         self.assertEqual(check.main([self.path("long.cache"), "--mend"]), 0)
         self.assertEqual(check.state(self.path("long.cache")), ("whole", check.HEADER + 700, 700))
 
+    def test_mend_leaves_bad_headers_and_links_untouched(self) -> None:
+        path = self.path("pipelines.invalid.cache")
+        for magic, size in [(0, 64), (869, 0)]:
+            data = bytes(range(128))
+            header = struct.pack("<IIQ", magic, size, check.murmur3(data[:size])) + bytes(check.HEADER - 16)
+            with open(path, "wb") as file:
+                file.write(header + data)
+            self.assertEqual(check.main([path, "--mend"]), 1)
+            with open(path, "rb") as file:
+                self.assertEqual(file.read(), header + data)
+        cache(path, data, named=64)
+        link = self.path("pipelines.link.cache")
+        os.symlink(path, link)
+        self.assertEqual(check.main([link, "--mend"]), 1)
+        self.assertEqual(check.state(path)[0], "LONG")
+
     def test_nothing_found(self) -> None:
         self.assertEqual(check.main([os.path.join(self.dir.name, "nowhere")]), 2)
 

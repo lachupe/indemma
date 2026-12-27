@@ -49,8 +49,23 @@ def _file_sha(path, viewed):
     return digest.hexdigest()
 
 
+def list_sha(path):
+    from bake.shared import code_ran
+    code_ran._MAKING.append(True)
+    try:
+        try:
+            names = sorted(os.listdir(path))
+        except OSError:
+            return "missing"
+        return "list:" + hashlib.sha256(json.dumps(names).encode()).hexdigest()
+    finally:
+        code_ran._MAKING.pop()
+
+
 def holds(path, sha):
-    """Whether the file at `path` still sums to `sha`, as file_sha() summed it: a view's sum ("read:") by the view."""
+    """Whether the file at `path` still sums to `sha`, as file_sha() summed it: a view's sum ("read:") by the view, a folder listing ("list:") by its names."""
+    if sha.startswith("list:"):
+        return list_sha(path) == sha
     return file_sha(path, viewed=sha.startswith("read:")) == sha
 
 

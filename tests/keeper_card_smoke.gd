@@ -31,7 +31,7 @@ const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 
 ## A link that says it is attached, drives or only observes, and records what would have been sent.
 const MARKS: PackedStringArray = ["Mark as friend", "Do not anger", "(Clear mark)"]
-const CREATURE: PackedStringArray = ["Examine", "Ask", "Say", "Nod", "Group"]
+const CREATURE: PackedStringArray = ["Examine", "Ask", "Say", "Nod", "Group", "Track"]
 ## The rooms' people.
 const ARMOURY: Array = [{"id": 11, "name": "a plump potter", "type": "npc"}, {"id": 12, "name": "a stray dog", "type": "npc"},
 	{"id": 13, "name": "an elven tailor", "type": "npc"}]
@@ -868,7 +868,7 @@ func refusals() -> void:
 	link.driving = false
 	await click_at(row_point(51))
 	var why: String = "Observing: another client drives this session, so nothing is asked from here."
-	check(card.up() and asked(before).is_empty() and why in card.text() and read(card.verbs) == PackedStringArray(["(Rent)", "(Examine)", "(Ask)", "(Say)", "(Nod)", "(Follow Innkeeper)", "(Group)"]) + marks_of(51),
+	check(card.up() and asked(before).is_empty() and why in card.text() and read(card.verbs) == PackedStringArray(["(Rent)", "(Examine)", "(Ask)", "(Say)", "(Nod)", "(Follow Innkeeper)", "(Group)", "(Track)"]) + marks_of(51),
 		"observing, a click on the innkeeper asks nothing; the card says why, dim, and has Rent, off: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
 	var reason: Label = null
 	for child: Node in card.column.get_children():
