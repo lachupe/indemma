@@ -13,7 +13,7 @@ branch: "claude/mapedit-rock-1227-6ebb1b"
 worktree: "dreamy-mclean-8271e7"
 assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:24:31Z"}
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "6403b04e-c62a-49a2-ae8c-4093629084d1", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedit orphans", "Mapedits"]
-review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "98fd3333d699", "verdict": "land", "check": ["test_front_stair_plates.py", "test_height_grid.py"], "remaining": "Pictures after the next bake: level yard, fence and granite, trough and hay on the ground", "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
+review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "30a16fe59c72", "verdict": "land", "check": ["test_front_stair_plates.py", "test_height_grid.py"], "remaining": "Pictures after the next bake", "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
 ---
 
 # MAPEDIT.941 — make this rooms floor more even and if possible, as description suggests "enclosed ingranite"
@@ -128,3 +128,15 @@ The user, 2026-12-27, in the map edit session, about 8343 Animal Pen: "That plac
 ## After the bake
 
 Built at 98fd3333d6: the pen takes a whole cell (461.75, -57.5), In a Valley 8288 the south half of its cell; planes_region.level_core() keeps the floor of a level_floor room level to one point from its edge (by calculation 10 by 10 units here; before, 10 by 2). Post and rail between the granite on east, south and west, trough and hay on the floor. Only the bake proves the land and the drops. Look at: `#view pen0:8343:orbit:0:0.6:30`, `#view pen40:8343:orbit:40:0.9:30`, `#view pen180:8343:orbit:180:0.9:35`, `#view penE:8343:eyes:90`, `#view penS:8343:eyes:180`, `#view penW:8343:eyes:270`. Check: even floor to the fence, no fence or rock floating or sunk, no rock underside over the drop, the gate way free, the hut still at its door, 8288 whole. `found.json` `bake/rects` still holds the old 8343 rectangle. Undo: the 8343 and 8288 lines of the spec mapedit-20261227-animal-pen-land.
+
+## Independent review 2026-12-28 · 30a16fe59c72 · indemma-reviewer-ac171a76
+
+- reviewer: indemma-reviewer-ac171a76
+- model: opus
+- day: 2026-12-28
+- sha: 30a16fe59c72
+- verdict: land
+- check: test_front_stair_plates.py, test_height_grid.py
+- remaining: Pictures after the next bake
+- source: review-941-pen-land.md
+- recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
