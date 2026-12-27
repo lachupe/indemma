@@ -6,8 +6,10 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Keep sky colours within rounding and reduce equivalent sky shading work."}
 topic_plan: "docs/plan/shader-track.md"
+fast_check: "Compare day, dusk and night sky response and shader compilation"
+deep_check: "Measure full sky on integrated and discrete GPUs, run weather and renderer draws"
 ---
 
 # PERF.187 — The sky works out the stars by day and its air twice a pixel for values the whole sky shares
