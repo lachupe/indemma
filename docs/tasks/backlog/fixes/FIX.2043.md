@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance lines hold in pictures of the named rooms"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2043 — The arm of a crossing bridge runs to the room's edge and sticks through a kit wall where no way leads (116587 west)
