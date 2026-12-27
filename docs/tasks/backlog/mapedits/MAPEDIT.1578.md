@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Once the secret is found the stair is seen from the upper rooms 5400 and 109557 as a ramped cut in the floor; before that the floor is whole"}
+topic_plan: "self"
+fast_check: "cave shell tests"
+deep_check: "cave secret smokes and pictures after a bake"
 ---
 
 # MAPEDIT.1578 — Open the floor above a doored stair once its secret is found (5400 over 5424, 109557 over 109560)
