@@ -35,6 +35,175 @@
 			"bare": true,
 			"reason": "The user: \"a rugged slab of rock juts to the north and hangs above a charred valley\". The room's words: a rugged slab of rock, littered with debris, boulders at the edges.",
 			"request": "MAPEDIT.1342"
+		},
+		"mume:7571803": {
+			"under": "whole",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"thick vegetation sprawls wildly and not a copse or a solitary tree rises\", \"grass, weeds, and green bushes grow there on the sloping ground\". Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:11348499": {
+			"under": "whole",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"brush-covered hills that spread in almost every direction\". Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:279151": {
+			"under": "whole",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moor: \"encumbered with roots and bushes, and surrounded by thick vegetation\"; the heather was lent by its neighbours, not read here. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:12730350": {
+			"under": "whole",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"matted undergrowth covers the ground - brambles and creepers growing to the height of a man's waist\"; the heather was lent by its neighbours, not read here. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:4710923": {
+			"under": "whole",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"twisting through the thick vegetation\"; its words name no heather. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:10085070": {
+			"under": "whole",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"The vegetation is thick enough to hide many of the small tracks\", \"encumbered with roots and bushes\"; its words name no heather. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:3527910": {
+			"under": "whole",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"the brush-covered hills\", \"the vegetation is thick enough to hide many possible passages\", white stones \"that stick out of the grass\". Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:5590844": {
+			"under": "whole",
+			"ground": "grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"A bush growing a few feet high in the form of a small recumbent pine tree has completely invaded the uneven ground\"; its words name no heather. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:954872": {
+			"under": "whole",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moor: \"much matted underbrush covers the ground\", \"among the brambles and the bushes\"; the heather was lent by its neighbours, not read here. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:7711490": {
+			"under": "patches",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"heather and thick vegetation covering the undulating ground\"; the heather stays, bushes stand in it. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:14970558": {
+			"under": "patches",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moor: \"thick heather growing on them ... their branches sway gently in the breeze\"; the heather stays, shrubs stand in it. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:13120657": {
+			"under": "patches",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): High Moors: \"Thick heather covers the low, rocky hills\"; the heather stays, shrubs stand in it. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:16573786": {
+			"ground": "grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): River Bank: \"the grass and weeds that grow in the soft mud\"; the bank reads as grass, not half as mud. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:6219175": {
+			"ground": "meadow",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Valley of the Bruinen: \"A green meadow lies between the Bruinen and the outskirts of a forest\", mud only at the water. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:2491083": {
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Valley of the Bruinen: \"covered by tall green and brown clumps of grass\", mud only at the shoreline. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:14703023": {
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Bend in the Path: \"borders the southern edge of a wide forest\", whose floor (7489) is high grass; the gravel was lent by the track, not read here. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:12945794": {
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Path to the Misty Mountains: \"an ivy-clad wall\", \"A forest of silvery firs spread to the north\", whose floor (7489) is high grass; the gravel was lent by the track, not read here. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:13343959": {
+			"under": "patches",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Path to the Misty Mountains: \"Thick matted undergrowth and brambles\", \"high grass spreads over the undulating ground\". Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:7617192": {
+			"under": "whole",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Deep Dike in Front of the Wall: \"completely covered by ivy\", the \"brush filled dike\" of 116020; the gravel was lent by its neighbours, not read here. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:8946367": {
+			"ground": "grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Path to the Misty Mountains: \"ivy-clad hillocks\"; the heather and gravel were lent by its neighbours, not read here. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:1936393": {
+			"under": "patches",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Path to the Misty Mountains: \"wild and tangled vegetation is all that covers the slightly undulating ground\". Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:2510630": {
+			"under": "patches",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Path to the Misty Mountains: \"tangled vegetation and small ivy-clad hillocks\"; the heather was lent by its neighbours, not read here. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:4526016": {
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Path to the Misty Mountains: \"An easy track passes through the moors\", \"North of here the vegetation grows thicker\"; the gravel was lent by its neighbours, not read here. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:12950092": {
+			"under": "patches",
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Bend in the Trail: \"The vegetation is thick enough to partly hide the track\". Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:11217570": {
+			"ground": "tall_grass",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Lane behind the Walls: \"bushes and tufts of high grass invade the trail\". Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:12886019": {
+			"under": "whole",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Bruinen Moor: \"covered with wildly sprawling vegetation and thick ground cover, dry as it is\"; the brown heather stays, the thick growth of its twin rooms stands on it. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:770700": {
+			"under": "whole",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Bruinen Moor: \"wildly sprawling vegetation and thick ground cover which makes the going rough\"; the brown heather stays, the thick growth of its twin rooms stands on it. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:8662499": {
+			"under": "whole",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Bruinen Moor: \"wildly sprawling vegetation and thick ground cover, dry as it is\"; the brown heather stays, the thick growth of its twin rooms stands on it. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:10957264": {
+			"under": "whole",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Bruinen Moor: \"wildly sprawling vegetation and thick ground cover, dry as it is\"; the brown heather stays, the thick growth of its twin rooms stands on it. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:133565": {
+			"under": "patches",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Bruinen Hollow: \"wildly sprawling vegetation and thick ground cover, dry and deader than usual\"; the brown heather stays, patches only. Undo: delete this row.",
+			"request": "FEAT.691"
+		},
+		"mume:15119064": {
+			"under": "whole",
+			"reason": "FEAT.691 (the user, 2026-12-27: \"About rivendell - it could be way greener around, right?\", then \"a greener valley\"): Flat Bruinen Moor: \"covered with wildly sprawling vegetation in earthen colours\"; the brown heather stays, the thick growth of its twin rooms stands on it. Undo: delete this row.",
+			"request": "FEAT.691"
 		}
 	}
 }
