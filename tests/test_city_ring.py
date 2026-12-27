@@ -303,7 +303,7 @@ class Corners(unittest.TestCase):
 
 class OneOwner(unittest.TestCase):
     """The contract: the ring's models and its rules live in bake/side_pieces/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
-    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|tharbad/(?:city-wall|corner-tower|gate-tower)|Palisade_Run_Village|Palisade_Ring_Corner")
+    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|tharbad/(?:city-wall|corner-tower|gate-tower)|Palisade_Run_(?:Village|Orc)|Palisade_Ring_Corner")
     OLD = re.compile(r"\bring_pieces\(|\bWALL_EDGES\b|\bbuild_wall_tower\(|\bRING_INSET\b")
 
     def files(self, folder, ends):
@@ -671,6 +671,59 @@ class OuterFace(unittest.TestCase):
         self.assertIn("kit:props/meshy-p1/Gate_Arch", [p.mesh for p in actual])
         self.assertTrue(any(p.mesh == "kit:props/meshy-p1/Wall_Ashlar_Straight" for p in actual))
         self.assertFalse(any("city-wall-a" in p.mesh for p in actual))
+
+
+class PalisadeOfAPeople(unittest.TestCase):
+    """The user, 2026-12-27, on the orc camps' log palisade: "keep it, may be make a copy and tweak the texture a bit"."""
+    COMMON = ring.MODULE[ring.PALISADE][0]
+    ORC = "props/meshy-orcish/Palisade_Run_Orc"
+
+    def runs(self, people, ring_kind=ring.PALISADE, **edge):
+        from bake.side_pieces import side_pieces as sp
+        world, edges = town({"t1": (0, 0), "t2": (1, 0), "t3": (2, 0)}, kind=ring_kind)
+        world["places"] = {"people": people}
+        for e in edges:
+            if e["key"] == "t1:south|":
+                e.update(**edge)
+        rows = ring.plan(world, edges)
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        out = {}
+        for e in edges:
+            if e["key"] in rows and not rows[e["key"]]["why"]:
+                g = sp.Geo(e["key"], (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course(e["key"], 1, 3.2))
+                out[e["key"]] = {p.mesh[len("kit:"):] for p in ring.lay_side(sp, world, e, rows[e["key"]], g, (0.0, 0.0), ground, [])}
+        self.assertTrue(out)
+        return out
+
+    def test_an_orc_camps_ring_is_laid_of_its_own_run(self):
+        for meshes in self.runs({"t1": "orc", "t2": "orc", "t3": "orc"}).values():
+            self.assertEqual(meshes, {self.ORC})
+
+    def test_any_other_place_keeps_the_common_run(self):
+        for people in ({}, {"t1": "mannish", "t2": "mannish"}, {"t1": "dunland", "t2": "dunland", "t3": "dunland"}):
+            with self.subTest(people=people):
+                self.assertEqual(set().union(*self.runs(people).values()), {self.COMMON})
+
+    def test_one_ring_is_of_one_run_the_most_of_its_rooms_choose(self):
+        self.assertEqual(set().union(*self.runs({"t1": "orc", "t2": "mannish", "t3": "mannish"}).values()), {self.COMMON})
+        self.assertEqual(set().union(*self.runs({"t1": "mannish", "t2": "orc", "t3": "orc"}).values()), {self.ORC})
+
+    def test_rooms_of_no_stated_people_do_not_vote_and_a_draw_goes_to_the_first_by_name(self):
+        self.assertEqual(set().union(*self.runs({"t2": "orc"}).values()), {self.ORC})
+        self.assertEqual(set().union(*self.runs({"t1": "orc", "t2": "mannish"}).values()), {self.COMMON})
+
+    def test_a_stone_ring_of_orcs_is_no_palisade_but_its_palisade_gates_side_is(self):
+        orcs = {"t1": "orc", "t2": "orc", "t3": "orc"}
+        self.assertFalse(any(self.ORC in m for m in self.runs(orcs, ring_kind=ring.STONE).values()))
+        gated = self.runs(orcs, ring_kind=ring.STONE, **{"kind": "drawn", "door": {"leaf": "palisade_gate"}})
+        self.assertEqual(gated["t1:south|"], {self.ORC})
+
+    def test_every_peoples_run_is_the_common_runs_size_and_a_ring_piece(self):
+        for who, (file, *size) in ring.palisade_runs().items():
+            with self.subTest(people=who):
+                self.assertEqual(tuple(size), ring.MODULE[ring.PALISADE][1:])
+                self.assertEqual(ring.sk.bounds(file), ring.sk.bounds(self.COMMON))
+                self.assertTrue(ring.is_ring_piece(SimpleNamespace(mesh="kit:" + file)))
 
 
 class Holes(unittest.TestCase):

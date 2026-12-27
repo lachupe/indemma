@@ -60,7 +60,7 @@ from bake.room_rules import wall_kits
 from bake.room_rules.side_records.city_way import fenced_inside
 from bake.shared import meet
 from bake.shared.grid import CELL_UNITS as CELL
-from bake.side_pieces import hedge_ring, model_floor
+from bake.side_pieces import hedge_ring, model_floor, side_variants
 from bake.side_pieces import side_kits as sk
 from bake.sockets import curtain_walls, gem_layout
 
@@ -122,7 +122,7 @@ def ringed(world, room):
 
 def is_ring_piece(p):
     """Whether piece `p` is one of the ring's (its modules, towers, gatehouse, a palisade's gate): not the room's own wall."""
-    files = [m[0] for m in MODULE.values()] + [each for turn in IN_TURN.values() for each in turn] + [TOWER[0], GATEHOUSE, "Palisade_Gate"] + kit_ring_files() + assembly_files()
+    files = [m[0] for m in (*MODULE.values(), *palisade_runs().values())] + [each for turn in IN_TURN.values() for each in turn] + [TOWER[0], GATEHOUSE, "Palisade_Gate"] + kit_ring_files() + assembly_files()
     return any(f in str(p.mesh) for f in files)
 
 
@@ -221,9 +221,29 @@ def palisade_gate_model():
     return out
 
 
+@code_ran.memo()
+def palisade_runs():
+    """{people: module} the palisade runs of a people's own (side_families.json rule `palisade`), each a piece of the common run's size (MODULE)."""
+    own = side_variants.table()["rules"]["palisade"]["people"]
+    return {who: (mesh_path(side_variants.pieces()[piece]), *MODULE[PALISADE][1:]) for who, piece in own.items()}
+
+
+def ring_people(world):
+    """{place: the people most of its rooms belong to} of the ring's places: one ring, one run, so the place answers and not each side. Rooms of no
+    stated people do not vote; a draw goes to the first by name."""
+    people = (world.get("places") or {}).get("people") or {}
+    votes = {}
+    for room, place in ((world.get("ring") or {}).get("town") or {}).items():
+        if people.get(room):
+            votes.setdefault(place, Counter())[people[room]] += 1
+    return {place: min(tally, key=lambda who: (-tally[who], who)) for place, tally in votes.items()}
+
+
 def module_of(row, which):
     if which == STONE and row.get("ring_wall"):
         return row["ring_wall"]
+    if which == PALISADE and row.get("palisade_run"):
+        return row["palisade_run"]
     return MODULE[which]
 
 
@@ -1060,6 +1080,7 @@ def plan(world, edges):
             check_course(world, place, course, edges)
     every = dict(world.get("plates") or {}, **world["rooms"])
     frame_of = ring.get("frame") or {}
+    runs, folk_of = palisade_runs(), ring_people(world)
     outside = {}
     for place in {town[r] for r in world["rooms"] if r in kinds}:
         outside[place] = Outside([pw.drawn_rect(world["rooms"][r]) for r in world["rooms"] if town.get(r) == place])
@@ -1095,6 +1116,8 @@ def plan(world, edges):
             ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
             row = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
                    "roofed": bool((kit or {}).get("roofed")), "out": sign}
+            if kind == PALISADE and folk_of.get(town.get(here)) in runs:
+                row["palisade_run"] = runs[folk_of[town[here]]]
             if pal_gate:
                 row["pal_gate"] = True
             if arch_gate:
@@ -1211,7 +1234,7 @@ def register_file(file, thick):
 
 def register():
     """The ring's models in the kits table (side_kits.PROPS: each at a size of its own)."""
-    for file, _, _, thick in MODULE.values():
+    for file, _, _, thick in (*MODULE.values(), *palisade_runs().values()):
         for each in IN_TURN.get(file, (file,)):
             register_file(each, thick)
     sk.PROPS[GATEHOUSE] = 1.0

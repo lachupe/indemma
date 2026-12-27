@@ -1812,6 +1812,24 @@
    "state": "settled"
   },
   {
+   "id": "settlement.palisade_run",
+   "sees": "which log run a settlement's palisade ring is laid of: the run of the people most of its rooms belong to (place.people) where data/props/side_families.json rule `palisade` names one (the orc camps' darker copy), else the common run; one run for the whole ring, all of one size",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/city_ring.py:palisade_runs",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/city_ring.py:module_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_city_ring.py"
+   ],
+   "drawn_check": "bake/tools/place_walls_census.py (ring_keys(): a palisaded place's outline holds a drawn piece of a palisade run, by the model's name)",
+   "ticket": "FEAT.776",
+   "state": "settled"
+  },
+  {
    "id": "kit.course_height",
    "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers(); across a drop of FACE_STEP or more only a built lower room under the rock has one, and not where the record carries a doorway, FIX.1754) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
    "stage": "3 bake Python",

@@ -7164,6 +7164,10 @@
 			"position": {"at": [247.0, -65.25, 0.0], "evidence": "MAPEDIT.925 (the user, 2026-11-17, at Pass through the Weather Hills 17756: \"squeeze this room with 4733, storing them in this rooms place\"): Grassy Hillside 4733 (up from 17756) in the south half of 17756's cell, Hilltop Plateau 17762 south of it and At an Old Wall 4734 east. Undo: drop this line (the user, 2026-11-14 and 2026-11-17 (MAPEDIT.755, 925, 926, 928, 929; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand", "was": [250.0, -62.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.925 (the user, 2026-11-17, at Pass through the Weather Hills 17756; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand"}
 		},
+		"mume:2378459": {
+			"culture": "mannish",
+			"note": "117945 stands in the smugglers' camp, whose site reading is mannish: its Fortified Tent 117948 holds \"The chief of smugglers\" with \"paper maps of the surrounding areas\", its barracks \"rotten pilfered purses\". The room's own reading took its rough tents for orcs' (FEAT.776). Undo: drop this row"
+		},
 		"mume:2379036": {
 			"position": {"at": [246.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path around the Cliff 4609 one north (246,-83) to (246,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [246.0, -83.0, 0.0]}
 		},
@@ -7369,6 +7373,10 @@
 		"mume:2683875": {
 			"position": {"at": [203.0, -89.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [181.0, -118.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:2686268": {
+			"culture": "mannish",
+			"note": "117928 stands in the smugglers' camp, whose site reading is mannish: its Fortified Tent 117948 holds \"The chief of smugglers\" with \"paper maps of the surrounding areas\", its barracks \"rotten pilfered purses\". The room's own reading took its rough tents for orcs' (FEAT.776). Undo: drop this row"
 		},
 		"mume:2687156": {
 			"elevation": -9.2,
@@ -9283,6 +9291,10 @@
 			"elevation": 4.7,
 			"instance_grade": 0.9
 		},
+		"mume:5022925": {
+			"culture": "mannish",
+			"note": "117934 stands in the smugglers' camp, whose site reading is mannish: its Fortified Tent 117948 holds \"The chief of smugglers\" with \"paper maps of the surrounding areas\", its barracks \"rotten pilfered purses\". The room's own reading took its rough tents for orcs' (FEAT.776). Undo: drop this row"
+		},
 		"mume:5029165": {
 			"position": {"at": [298.0, -82.0, 0.0], "evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): Stony Plateau 5411, west of Rocky Slope 5412; the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec hand-20261114-hollow-ridge) (the user, 2026-11-13 (mapedit batch 6 of 2026-11-14, caves and the stoor village)) (tools/place_by_hand.py, hand-20261114-hollow-ridge)", "origin": "hand", "was": [300.0, -85.0, 0.0]}
 		},
@@ -11127,6 +11139,10 @@
 		},
 		"mume:730180": {
 			"sky": "underground"
+		},
+		"mume:7302042": {
+			"culture": "mannish",
+			"note": "117944 stands in the smugglers' camp, whose site reading is mannish: its Fortified Tent 117948 holds \"The chief of smugglers\" with \"paper maps of the surrounding areas\", its barracks \"rotten pilfered purses\". The room's own reading took its rough tents for orcs' (FEAT.776). Undo: drop this row"
 		},
 		"mume:730462": {
 			"local": {"at": [501.0, -173.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dirty Tunnel 115333. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [512.0, -141.0, 0.0]}
