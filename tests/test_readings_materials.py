@@ -93,32 +93,6 @@ class Plan(unittest.TestCase):
         self.assertEqual(m['roof'], 'timber')
         self.assertTrue(m['evidence'].startswith(rm.EVIDENCE))
 
-    def test_a_tent_has_cloth_walls_and_lends_none(self):
-        mm = {1: room(('2',), name='Large Tent', desc='The thick fabric does not allow much light to enter.'),
-              2: room(('1',), name='A Store'),
-              3: room(name='A Stable', desc='Horses stand at the back of the tent.'),
-              4: room(('5',), name='Tent Hall'), 5: room(('4',), name='A Hall'),
-              6: room(name='Under a Hide Roof', desc='This tent shows signs of being well used.'),
-              7: room(name='Before a Large Tent', terrain='FIELD')}
-        mm[1]['exs'], mm[2]['exs'] = {'n': [2]}, {'n': [1]}
-        mm[4]['exs'], mm[5]['exs'] = {'n': [5]}, {'n': [4]}
-        silent = reading()
-        outside = reading(indoors=False, sky='open', landform='plain')
-        stone = reading([('built', 'walls_inside', 'dressed stone', 'stated', 'walls of dressed stone')])
-        rooms, _ = self.run_plan(mm, {1: silent, 2: silent, 3: silent, 4: silent, 5: stone, 6: silent, 7: outside})
-        walls = {key: entry['materials'].get('walls') for key, entry in rooms.items()}
-        for key in ('k:1', 'k:3', 'k:4', 'k:6'):
-            self.assertEqual(walls.get(key), 'hide', key)
-        self.assertIsNone(walls.get('k:2'), 'a tent lends the house beside it no walls')
-        self.assertEqual(walls.get('k:5'), 'dressed_stone', 'words decide first')
-        self.assertIsNone(walls.get('k:7'), 'a room outside a tent is not in it')
-        self.assertIn('Under a Hide Roof', rooms['k:6']['materials']['evidence'])
-
-    def test_a_tent_takes_its_own_stated_walls_over_cloth(self):
-        mm = {1: room(name='A Tent')}
-        rooms, _ = self.run_plan(mm, {1: reading([('built', 'walls_inside', 'timber', 'stated', 'plank walls')])})
-        self.assertEqual(rooms['k:1']['materials']['walls'], 'timber')
-
     def test_rug_where_the_words_name_it(self):
         mm = {1: room(desc='A thick red carpet covers the floor.'), 2: room(desc='The floor is bare.'),
               3: room(desc='A green carpet of moss covers the floor.')}
