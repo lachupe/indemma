@@ -108,3 +108,7 @@ Released: waits on FIX.1372 (a reading's side kind does not reach the pieces; to
 - remaining: after the bake: level floor, fence with gate on the north, pictures
 - source: side-session notes: review-1342-941-813.md
 - recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
+
+## The user's words 2026-12-27
+
+The user, 2026-12-27, in the map edit session, about 8343 Animal Pen: "That place - animal pen, nextto slag pit, S all E, all S, near the hut. Fix this place PLEASE. Let it have a proper piece of land? or at least let it have some proper FLAT piece of land? LEt its properties stand where they belong, not hand half falling into the abyss. Add some proper fences, they keep their animals here"
