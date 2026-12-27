@@ -10,6 +10,8 @@ verification: {"measurement": "Measure people floor loading separately and remov
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "bake_folder_smoke for reload and missing files"
 deep_check: "Compare startup, first room, peak memory and floor answers before and after preparation."
+implementers: ["Performance neighbours"]
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "0c9567975b2a", "verdict": "land", "check": ["bake_folder_smoke"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-small-four.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.291 — Prepare people floors during map loading before the first room
@@ -29,3 +31,15 @@ Check replacement, missing files and changed folders. Compare total loading, fir
 ## Progress
 
 Local branch perf/first-room-1227 at 0c9567975b. Static inspection only. Execution, measurements and landing await the end of the Arch hold.
+
+## Independent review 2026-12-27 · 0c9567975b2a · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-27
+- sha: 0c9567975b2a
+- verdict: land
+- check: bake_folder_smoke
+- remaining: The timings the acceptance asks for
+- source: <storage>/topics/performance-split-1227/review-small-four.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
