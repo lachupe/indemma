@@ -161,3 +161,7 @@ Rock versions of the burning village (38150) and the crude map (7881) named and 
 ## Note 2026-12-27
 
 Hung pieces on the drawn rock: fix/orc-hung-on-drawn-rock-776-1227 @ 87722fab48, client only, gate passed, handed over. The earlier list of 13 pieces off their wall was measured against the coarse room map; against the drawn rock 9 torches were buried beside passages and 8 pieces stood in open passages with no wall behind. Open, low: cave_wall_art.gd:65 can still take a 14 unit seat with no wall for a picture.
+
+## Note 2026-12-27
+
+Landed on main at 049c22b380: hung pieces on the drawn rock (87722fab48).
