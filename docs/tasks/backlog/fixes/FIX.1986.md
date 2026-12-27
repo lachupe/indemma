@@ -57,3 +57,7 @@ The piece is Kit_7991_south__/Side_kit_house_parts_rivendell_corner, 1.3 x 6.7 x
 ## Review 45, 2026-12-27
 
 The FIX.1977 mark does not cure it: 7991 south has one single post at that corner. The lay has its foot at -0.56 and 4.37 high; the picture shows 2.55 under its floor and 6.7 high, so seat() probably draws a lone upper post down to the land. Start with that difference.
+
+## Finding
+
+2026-12-27: still so in main c7a5ea6b09, storage/topics/bugfixing-1224b/seen-main-c7a5/t1925-111188-0.png.
