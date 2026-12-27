@@ -190,7 +190,7 @@ func native_places(made: Array[Surface], targets: Dictionary[String, Vector2i]) 
 		await settle(2)
 		check(app.hud.window_rects.has(KEPT_DIALOGS[surface.name]), "%s: a moved window is kept in the one store of places" % surface.name)
 		var again: Window = await native_window(surface)
-		check(again != null and again.position == target, "%s: opened again it is where it was put: %s vs %s" % [surface.name, place_of(again), target])
+		check(again != null and again.position == target, "%s: opened again it is where it was put: %s vs %s, size %s, put at %s %s, screen %s, kept %s, windows %s" % [surface.name, place_of(again), target, again.size if again != null else Vector2i.ZERO, centred, window.size, app.hud.screen, app.hud.window_rects.get(KEPT_DIALOGS[surface.name]), shown_windows().size()])
 		targets[surface.name] = target
 		if again != null:
 			again.hide()
@@ -223,6 +223,7 @@ func grip_resizes(surface: Surface, panel: Control) -> bool:
 	var shift := Vector2(40.0, 30.0)
 	var bounds: Rect2 = WindowFrame.bounds_of(panel)
 	if not bounds.encloses(Rect2(panel.global_position, panel.size + shift + Vector2(20.0, 20.0))):
+		print("NO ROOM %s: %s in %s" % [surface.name, panel.get_global_rect(), bounds])
 		return false
 	var grips: Array[DockGrip] = WindowFrame.grips_of(panel)
 	var corner: DockGrip = grips.back()
