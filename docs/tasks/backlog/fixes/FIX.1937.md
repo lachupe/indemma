@@ -92,3 +92,7 @@ f24b597f25: the floor's bank before a wall that holds the drop is gone in the da
 - source: storage/topics/bugfixing-1224b/review-independent-42.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decision 2026-12-27 (coordinator of the bug fixing session)
+
+The version that decided the levels in step 8t is not landed: it reached into the runtime and read two more step files. New design: 7s hands on, as a store piece, how high an unbroken wall covers each room side; step 8 levels the relief; the client reads the same baked fact. A side with a house front counts as not holding. This also gives the far levels the level floors. Branch fix/1910-earth-wedge-1226 @ 8811b4be56 is kept for reference and must not be merged (its release note would come along).
