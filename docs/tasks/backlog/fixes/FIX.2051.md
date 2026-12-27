@@ -13,12 +13,13 @@ verification: {"visual": "Garden grassy inside, soft boundary, intact grain next
 topic_plan: "self"
 fast_check: "shared crop extent regression"
 deep_check: "actual game showing both plots"
-stage: "in-progress"
-branch: "fix/garden-2051"
-worktree: "mume3d-garden2051"
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-garden2051", "branch": "fix/garden-2051", "started": "2026-12-27T11:42:25Z"}
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
 review: {"reviewer": "gardenfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "2e53539cf55b", "verdict": "land", "check": ["cover_plan_smoke", "test_cover_field.py"], "source": "<storage>/trees794/garden/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+stage: "handed-over"
+branch: "fix/garden-2051@95fa617f8b"
+worktree: "mume3d-garden2051"
+stage_note: "Both reviews LAND. Gate passed on vast-9950x, 10 Godot, 42 Python modules. Capture Rose Garden rows and eyes after bake."
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-garden2051", "branch": "fix/garden-2051@95fa617f8b", "started": "2026-12-27T13:41:53Z"}
 ---
 
 # FIX.2051 — Keep crop rows and sheaves on their own side of a shared land cell in the Rose Garden
