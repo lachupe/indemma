@@ -41,12 +41,14 @@ func check_parts_left_out(window: MapWindow) -> void:
 	check(whole == 0.0, "A whole roof leaves nothing open overhead: %.3f" % whole)
 	var holed: float = open_share(window.views["12"], middle)
 	check(holed > 0.02 and holed < 0.3, "A holed roof is open in a few places and still a roof: %.3f" % holed)
-	for id: String in ["13", "14"]:
-		var shares: Array[float] = []
-		for half: Rect2 in halves:
-			shares.append(open_share(window.views[id], half))
-		check(shares.max() > 0.7 and shares.min() < 0.05, "Room %s, roof half gone, is open over one half and roofed over the other: %s" % [id, shares])
-	check(window.views["14"].ceiling.get_meta("ceiling_kind") == RoomCeiling.VAULT, "Room 14 is the vaulted case")
+	var shares: Array[float] = []
+	for half: Rect2 in halves:
+		shares.append(open_share(window.views["13"], half))
+	check(shares.max() > 0.7 and shares.min() < 0.05, "A timber roof half gone is open over one half and roofed over the other: %s" % [shares])
+	for id: String in ["14", "15"]:
+		var stone: float = open_share(window.views[id], middle)
+		check(window.views[id].ceiling.get_meta("ceiling_kind") == RoomCeiling.VAULT and stone == 0.0,
+			"Room %s, a stone ceiling under a broken roof, stays whole: %.3f" % [id, stone])
 
 func run() -> void:
 	var map := MapCatalogue.new()
@@ -54,13 +56,15 @@ func run() -> void:
 	map.index_room(joined("11", [1, 0, 0], {"west": "10", "east": "12"}))
 	map.index_room(joined("12", [2, 0, 0], {"west": "11", "east": "13"}))
 	map.index_room(joined("13", [3, 0, 0], {"west": "12", "east": "14"}))
-	map.index_room(joined("14", [4, 0, 0], {"west": "13"}))
+	map.index_room(joined("14", [4, 0, 0], {"west": "13", "east": "15"}))
+	map.index_room(joined("15", [5, 0, 0], {"west": "14"}))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("10", {"roof_state": "gone"})
 	overlay.set_room_entry("12", {"roof_state": "holed"})
 	overlay.set_room_entry("13", {"roof_state": "half"})
 	overlay.set_room_entry("14", {"roof_state": "half", "materials": {"roof": "stone", "how": {"roof": "named"}}})
+	overlay.set_room_entry("15", {"roof_state": "holed", "materials": {"roof": "stone", "how": {"roof": "named"}}})
 	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	root.add_child(window)
@@ -69,7 +73,7 @@ func run() -> void:
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.build_all_pending()
 	window.update_boundaries()
-	for id: String in ["10", "11", "12", "13", "14"]:
+	for id: String in ["10", "11", "12", "13", "14", "15"]:
 		check(window.views.has(id), "The window built room %s" % id)
 	if failed:
 		end_test(1)
@@ -82,7 +86,7 @@ func run() -> void:
 		window.roofing.build_waiting_ceilings(-1)
 		check(window.views["10"].ceiled and BakedRooms.roof_state(window.catalogue, "10") == "gone", "Room 10 is a roofed room whose roof is baked gone")
 		check(not drawn_over(window, "10"), "No ceiling is drawn in the room whose roof is gone, seen from %s" % stood)
-		for id: String in ["11", "12", "13", "14"]:
+		for id: String in ["11", "12", "13", "14", "15"]:
 			check(drawn_over(window, id), "Room %s keeps its ceiling, seen from %s" % [id, stood])
 		check(window.views["10"].get_node_or_null(MapRoomView.SHADE) != null, "The sun flag's shade stays over the roofless room")
 		window.roofing.set_ceilings(false)
@@ -94,5 +98,5 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: a roof that is gone is no ceiling, and a holed or half roof leaves its parts out")
+	print("PASS: a roof that is gone is no ceiling, a holed or half timber roof leaves its parts out and a stone one stays whole")
 	end_test(0)
