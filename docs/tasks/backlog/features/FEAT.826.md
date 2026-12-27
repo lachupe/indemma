@@ -12,11 +12,12 @@ verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "ticket smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Clock and places", "Clock card", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "feat/map-clock-1227"
 worktree: "mume3d"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Clock card", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "feat/map-clock-1227", "started": "2026-12-27T12:48:33Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Clock and places", "Clock card", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "5978a0df9f56", "verdict": "land", "check": ["map_clock_smoke"], "source": "<storage>/reviews-1227/review-map-clock.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FEAT.826 — The game clock and moon stand beside the minimap, with a card on click: day and night times, months, moon phase
@@ -46,3 +47,14 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · 5978a0df9f56 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 5978a0df9f56
+- verdict: land
+- check: map_clock_smoke
+- source: <storage>/reviews-1227/review-map-clock.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
