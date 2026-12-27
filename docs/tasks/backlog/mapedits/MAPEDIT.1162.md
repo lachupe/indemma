@@ -147,3 +147,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 
 Pictures:
 - <storage>/verify-queue/refix-1227/MAPEDIT.1162/112121-close.png
+
+## Note 2026-12-27
+
+2026-12-27, not re-fixed: the cause is wider, FIX.1999.
