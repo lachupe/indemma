@@ -10,11 +10,12 @@ verification: {"scenario": "8466 north and 3157 north: the mouth stands where th
 topic_plan: "self"
 fast_check: "tests/cave_mouths_smoke.gd"
 deep_check: "tests/cave_mouths_smoke.gd"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2002-mouths-by-water-1227"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2002-mouths-by-water-1227", "started": "2026-12-27T05:52:14Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "d8262e9cb12e", "verdict": "land", "check": ["cave_mouths_smoke"], "remaining": "8466 north stays 6 units inside its side (dry, in line), the same before and after; 3157 north still has 10 wet points, older than this change; runtime code only, no bake for this change itself", "source": "storage/topics/bugfixing-1224b/review-independent-54.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2002 — Cave mouths beside water are moved off the side their way leaves by (8466 north by 6, 3157 north by 1)
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Found while studying FIX.1989
 
 off_water in src/runtime/world/model_footing.gd moves side-stood cave mouths off their side: 8466 north by 6 units, 3157 north by 1. Red test: cbc5308cb423f26573890806055076661f430bda on fix/1989-exit-under-bridge-1227 (its Root trailer names FIX.1989 wrongly: reuse the test, not the commit).
+
+## Independent review 2026-12-27 · d8262e9cb12e · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: d8262e9cb12e
+- verdict: land
+- check: cave_mouths_smoke
+- remaining: 8466 north stays 6 units inside its side (dry, in line), the same before and after; 3157 north still has 10 wet points, older than this change; runtime code only, no bake for this change itself
+- source: storage/topics/bugfixing-1224b/review-independent-54.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
