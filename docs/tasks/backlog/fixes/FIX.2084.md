@@ -12,7 +12,7 @@ verification: {}
 # FIX.2084 — Green Dragon 2482: the unfound hidden way east shows as a gap with open sky, and sky shows in a slit all along under the ceiling
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: seen on main 049c22b380 while checking FIX.2036, picture storage/rented/results/main-1227-132516-168933/c19.png (discovery on, unfound).
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With discovery on, 2482's east wall is whole timber wall up to the ceiling; nothing tells where the way is.
+- No sky shows between the walls and the ceiling of the room.
+- Rooms with the same fault (a side whose cover or wall is lower than the ceiling over it) are counted over the map; one rule cures them.
 
 ## Validation
 
