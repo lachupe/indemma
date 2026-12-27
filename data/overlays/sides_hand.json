@@ -745,6 +745,18 @@
    "origin": "hand",
    "evidence": "98768: \"the strong hedges of thornbushes that protected the fields to the north and east\"; 98784: \"To the south is a hedge of dense bushes\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
   },
+  "tharbad-greyflood-bank-frontages": {
+   "kind": "wall",
+   "sides": [
+    "11592 south",
+    "11593 south",
+    "11594 north",
+    "11577 south"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "FEAT.633: the same three closed banks bear a masonry abutment or bank house frontages in the floor sockets of these river rooms. 11593 houses and shops “built right up to the bank”; 11594 buildings “on the north and south banks”. The upper south bank at 11592 has retaining flanks beside the existing timber bridge piles, with the central river bank under the bridge still closed. Both faces of the shared 11577 south|11594 north edge identify that one bank. No exit is held, including the Landing and hidden warehouse way."
+  },
   "tharbad-house-fills-block-a": {
    "kind": "wall",
    "sides": [
@@ -797,14 +809,13 @@
    "sides": [
     "11564 south",
     "11574 north",
-    "11574 east",
     "11602 east",
     "11602 west",
     "119659 west"
    ],
    "origin": "hand",
-   "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these six sides stand the model in place of the field wall. No exit or door is on any of them."
-  },
+   "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these five sides stand the model in place of the field wall. No exit or door is on any of them. 11574 east left the line on 2026-12-26: its words name the massive city wall there, which the town's ring stands (FEAT.633)."
+   },
   "fix1660-wall-98679-south": {
    "kind": "wall",
    "sides": [
@@ -845,6 +856,24 @@
    "evidence": "MAPEDIT.589, the user: \"this exit east should be more cliffy\"; rework 2026-12-24: a gentle grassy slope with bushes, no cliff. No exit east; the room words: \"a deep dike bars the way to the east\", the Downs rise beyond. Added 2026-12-24. Undo: drop this line.",
    "way": "up"
   },
+  "feat776-blackened-rockslide": {
+   "kind": "rock_slope",
+   "sides": [
+    "111714 north"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111714 \"Large swathes of missing vegetation on the northern and western mountainsides reveal the origin of the rockslide\". Undo: drop this line"
+  },
+  "feat776-blackened-gate-north-cliff": {
+   "kind": "cliff",
+   "sides": [
+    "111721 north"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111721 \"a recess in the northern cliff shelters a stash of food and weapons\". The path above (Eroding Mountainside 111715) stands 2 over the gate, so the face states 2 at the least. Undo: drop this line",
+   "way": "up",
+   "by_at_least": 2.0
+  },
   "feat776-blackened-valley-walls": {
    "kind": "cliff",
    "sides": [
@@ -858,24 +887,6 @@
    "origin": "hand",
    "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111710 \"Steep rock walls close in to either side, making this a natural bottleneck\"; 111711 \"A cascade of water falls from the southern slope of a charred valley\"; 111720 \"Sheer, exposed rock lines the valley walls\"; 111721 \"sheer cliff walls\". Rock, not a built wall. Undo: drop this line",
    "way": "up"
-  },
-  "feat776-blackened-gate-north-cliff": {
-   "kind": "cliff",
-   "sides": [
-    "111721 north"
-   ],
-   "origin": "hand",
-   "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111721 \"a recess in the northern cliff shelters a stash of food and weapons\". The path above (Eroding Mountainside 111715) stands 2 over the gate, so the face states 2 at the least. Undo: drop this line",
-   "way": "up",
-   "by_at_least": 2.0
-  },
-  "feat776-blackened-rockslide": {
-   "kind": "rock_slope",
-   "sides": [
-    "111714 north"
-   ],
-   "origin": "hand",
-   "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111714 \"Large swathes of missing vegetation on the northern and western mountainsides reveal the origin of the rockslide\". Undo: drop this line"
   }
  }
 }

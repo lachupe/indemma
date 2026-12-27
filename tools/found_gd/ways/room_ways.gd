@@ -102,8 +102,23 @@ static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 			return line
 	return ""
 
-static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	return ExitRule.far(catalogue.room_table, catalogue.known_targets(id, direction), id, direction)
+static func exits_of(catalogue: MapCatalogue, id: String, all_known: bool) -> Dictionary:
+	if not all_known:
+		return catalogue.exits_of(id)
+	return catalogue.room_table.exits(id) if catalogue.room_table.has(id) else {}
+
+static func outgoing(catalogue: MapCatalogue, id: String, direction: String, all_known: bool) -> Array[String]:
+	return catalogue.room_table.outgoing(id, direction) if all_known else catalogue.known_outgoing(id, direction)
+
+static func leads(catalogue: MapCatalogue, id: String, direction: String, all_known: bool) -> Array[String]:
+	if not all_known:
+		return catalogue.known_targets(id, direction)
+	if not catalogue.room_table.has(id):
+		return []
+	return catalogue.room_table.leads(id, direction)
+
+static func far_end(catalogue: MapCatalogue, id: String, direction: String, all_known: bool = false) -> String:
+	return ExitRule.far(catalogue.room_table, leads(catalogue, id, direction, all_known), id, direction)
 
 static func ends_of(catalogue: MapCatalogue, id: String, direction: String) -> Array[Dictionary]:
 	var own: Dictionary = {"room": id, "direction": direction, "entry": catalogue.exits_of(id).get(direction, {})}

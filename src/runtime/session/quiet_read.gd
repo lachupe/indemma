@@ -83,7 +83,7 @@ func listen(link: MumeLink) -> void:
 ## for this very read, so it is the player's command (the gate does not hold it) though its source is named.
 ## Way.HELD: an automatic read of HELD_SOURCES that waits for the gate and goes when it opens.
 func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false, window: Node = null) -> Way:
-	if not playing or not allowed():
+	if text != CommandSink.one_line(text) or not playing or not allowed():
 		return Way.NONE
 	if quiet < 1 or not send_package.is_valid():
 		return Way.NONE
@@ -109,11 +109,17 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 	return Way.QUIET
 
 func cancel_pending(window: Node) -> void:
+	if window == null:
+		return
+	var cancelled: Array[Dictionary] = []
 	var sent: Dictionary = out.get("request", {})
 	if sent.get("window") == window:
+		cancelled.append(sent.duplicate())
+		sent["window"] = null
 		sent["auto"] = false
 		sent["again"] = false
-	var cancelled: Array[Dictionary] = []
+		sent["on_reply"] = Callable()
+		out["on_reply"] = Callable()
 	for pending: Array[Dictionary] in [held, queue]:
 		for index: int in range(pending.size() - 1, -1, -1):
 			var request: Dictionary = pending[index]

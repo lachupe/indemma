@@ -957,7 +957,7 @@ meshy-fornost-1123/Fornost_Town_Leaves_Image_0.jpg
 meshy-fornost-gate/Gate_Frame.glb
 meshy-fornost-gate/Gate_Frame_Image_0.jpg
 meshy-fornost-gate/Gate_Frame_Image_1.png
-meshy-fornost-gate/Gate_Guard_Cabin.glb  # reserved: FEAT.633 palisade gate of room 3902, installed unplaced; the placing wires it
+meshy-fornost-gate/Gate_Guard_Cabin.glb
 meshy-fornost-gate/Gate_Guard_Cabin_Image_0.jpg
 meshy-fornost-gate/Gate_Guard_Cabin_Image_1.png
 meshy-fornost-gate/Gate_Leaf.glb
@@ -1771,6 +1771,8 @@ meshy-orcish/Hide_Partition.glb
 meshy-orcish/Hide_Partition_Image_0.jpg
 meshy-orcish/Junk_Heap_Loot.glb
 meshy-orcish/Junk_Heap_Loot_Image_0.jpg
+meshy-orcish/Palisade_Run_Orc.glb
+meshy-orcish/Palisade_Run_Orc_Image_0.jpg
 meshy-orcish/Pallet_Furs.glb
 meshy-orcish/Pallet_Furs_Image_0.jpg
 meshy-orcish/Shop_Counter.glb

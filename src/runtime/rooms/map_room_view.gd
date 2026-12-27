@@ -83,6 +83,7 @@ var freed_sides: Dictionary[int, Dictionary] = {}
 var _catalogue: MapCatalogue
 var _overlay: MapOverlay
 var _side_records: Dictionary[int, Dictionary] = {}
+var side_standing: Dictionary[String, PackedVector3Array] = {}
 var room_build: RoomBuild
 var room_sink: RoomSink
 var prop_plan: Dictionary = {}
@@ -141,6 +142,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	people_floor = PeopleFloor.of(catalogue, id)
 	roof_walk = RoofWalk.of(catalogue, id)
 	_side_records.clear()
+	side_standing = SidePieces.standing_in(catalogue, id)
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_above(catalogue.layout, id)
 	wall_scale = MapLayout.room_scale(catalogue.layout, id) if catalogue != null and catalogue.room_table.has(id) else 1.0
@@ -593,6 +595,7 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 				result[side]["blind"] = blind
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, layout.in_open_space(id))
 	RoomTrees.mark_tree_steps(result, catalogue, aloft)
+	RoomFaces.stand_on_walls(result, catalogue, id)
 	return [result, spans]
 
 static func steps_across(catalogue: MapCatalogue, id: String, miniature: bool) -> Array[Dictionary]:
@@ -651,6 +654,8 @@ static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary
 	return {}
 
 static func abuts(layout: MapLayout, id: String, side: int, across: String) -> bool:
+	if layout.frame_of(id) != layout.frame_of(across):
+		return false
 	var mine: Rect2 = layout.rect_of(id)
 	var theirs: Rect2 = layout.rect_of(across)
 	var on_line: bool

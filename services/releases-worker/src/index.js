@@ -1,14 +1,3 @@
-// The releases Worker (FEAT.424/425, ADR 0193): serves the one cumulative delta from the private R2 bucket to the
-// launcher. GET and HEAD /delta/<name> only, <name> flat (the delta's files are flat); the object's key in the bucket
-// is the same path without the leading slash. No auth for reads (public content; integrity is the manifest's signature)
-// and no write route at all.
-//   200 the whole object; 206 with Content-Range for a single byte range (bytes=a-b, bytes=a-, bytes=-n); 416 for a
-//   range past the end; 304 for a matching If-None-Match; 404 when absent (the launcher's "no delta"), also for any
-//   path outside delta/; 405 for other methods.
-// Cache: the manifests (manifest.json, read by launchers from before ADR 0537, and manifest-<platform>.json) and their
-// signatures for 60 s (they switch on a publish), chunk files a year, immutable (their names carry the whole file's
-// sha256).
-
 const PREFIX = "/delta/";
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const MANIFEST = /^manifest(-[A-Za-z0-9._]+)?\.json(\.sig)?$/;
@@ -48,40 +37,64 @@ function headersOf(object, name) {
   return headers;
 }
 
+function matches(value, etag, weak) {
+  if (value.trim() === "*") return true;
+  return (value.match(/(?:W\/)?"[^"]*"/g) || []).some((tag) => (weak ? tag.replace(/^W\//, "") : tag) === etag);
+}
+
+function condition(headers, object) {
+  const match = headers.get("if-match");
+  const none = headers.get("if-none-match");
+  const modified = Math.floor(Number(object.uploaded) / 1000) * 1000;
+  if (match !== null ? !matches(match, object.httpEtag, false) : modified > Date.parse(headers.get("if-unmodified-since"))) return 412;
+  if (none !== null ? matches(none, object.httpEtag, true) : modified <= Date.parse(headers.get("if-modified-since"))) return 304;
+  return 0;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      return plain(405, "method not allowed\n", { allow: "GET, HEAD" });
-    }
+    const head = request.method === "HEAD";
+    if (!head && request.method !== "GET") return plain(405, "method not allowed\n", { allow: "GET, HEAD" });
     if (!url.pathname.startsWith(PREFIX)) return plain(404, "not found\n");
-    const name = decodeURIComponent(url.pathname.slice(PREFIX.length));
+    let name;
+    try {
+      name = decodeURIComponent(url.pathname.slice(PREFIX.length));
+    } catch {
+      return plain(404, "not found\n");
+    }
     if (!NAME.test(name) || name.includes("..")) return plain(404, "not found\n");
     const key = PREFIX.slice(1) + name;
-    if (request.method === "HEAD") {
-      const object = await env.BUCKET.head(key);
-      if (!object) return plain(404, "not found\n");
-      const headers = headersOf(object, name);
-      headers.set("content-length", String(object.size));
-      return new Response(null, { status: 200, headers });
-    }
-    const range = parseRange(request.headers.get("range"));
+    const range = head ? null : parseRange(request.headers.get("range"));
     let object;
     try {
-      object = range === "bad" ? undefined : await env.BUCKET.get(key, { range: range || undefined, onlyIf: request.headers });
-    } catch (error) {
-      object = undefined;  // R2 refuses a range past the end
-    }
-    if (object === undefined) {
-      const head = await env.BUCKET.head(key);
-      if (!head) return plain(404, "not found\n");
-      return plain(416, "range not satisfiable\n", { "content-range": `bytes */${head.size}` });
+      if (head || range === "bad") {
+        object = await env.BUCKET.head(key);
+      } else {
+        try {
+          object = await env.BUCKET.get(key, { range: range || undefined });
+        } catch (error) {
+          if (!range) throw error;
+          object = await env.BUCKET.head(key);
+          if (!object || (object.size && !(range.offset >= object.size))) throw error;
+        }
+      }
+    } catch {
+      return new Response(null, { status: 503 });
     }
     if (!object) return plain(404, "not found\n");
     const headers = headersOf(object, name);
-    if (!("body" in object) || object.body === undefined) {
-      return new Response(null, { status: 304, headers });  // If-None-Match matched (onlyIf failed: no body)
+    const status = condition(request.headers, object);
+    if (status) {
+      await object.body?.cancel();
+      if (status === 412) headers.delete("cache-control");
+      return new Response(null, { status, headers });
     }
+    if (head) {
+      headers.set("content-length", String(object.size));
+      return new Response(null, { status: 200, headers });
+    }
+    if (!object.body) return plain(416, "range not satisfiable\n", { "content-range": `bytes */${object.size}` });
     if (range && object.range) {
       const offset = object.range.offset ?? (object.size - object.range.suffix);
       const length = object.range.length ?? (object.size - offset);

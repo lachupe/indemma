@@ -61,6 +61,16 @@ class WorktreeSetup(unittest.TestCase):
     def sh(self, *args, cwd=None):
         return subprocess.run(["bash", *args], cwd=cwd or self.wt, env=self.env, capture_output=True, text=True, timeout=120)
 
+    def test_check_keeps_shared_measurements_and_lock(self):
+        folder = self.main / ".git/bake-pools"
+        folder.mkdir(exist_ok=True)
+        for file in ("peaks.json", "peaks.json.lock"):
+            (folder / file).write_text("held")
+        inode = (folder / "peaks.json.lock").stat().st_ino
+        self.sh("tools/worktree_setup.sh", "--check")
+        self.assertEqual((folder / "peaks.json").read_text(), "held")
+        self.assertEqual((folder / "peaks.json.lock").stat().st_ino, inode)
+
     def test_main_checkout_is_always_ready(self):
         self.assertEqual(self.sh("tools/worktree_setup.sh", "--check", cwd=self.main).returncode, 0)
 

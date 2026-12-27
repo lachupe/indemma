@@ -157,6 +157,7 @@
 		"6": {
 			"name": "Dwarven_Bloomery_Furnace",
 			"piece": "bloomery_furnace",
+			"painted_light": false,
 			"target": [
 				{
 					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",
@@ -184,6 +185,7 @@
 		"7": {
 			"name": "Dwarven_Smelting_Pot",
 			"piece": "smelting_pot",
+			"painted_light": true,
 			"target": [
 				{
 					"hand": "a look or kind of data/props/rules.json wired by hand, placed by hand lines in the Blue Mountains crafts quarter",

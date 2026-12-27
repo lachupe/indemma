@@ -147,7 +147,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.shell")
 			pieces.use_shells(TileStore.of(window.catalogue))
 			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
-			_shell.cut_holes(window.views, window.to_global(here))
+			_shell.cut_holes(window.views, window.to_global(here), window.catalogue, window.views_serial)
 			_shell.follow_cells(window.catalogue)
 			if window.catalogue.room_table.has(window.current):
 				_shell.clear_to(window.to_global(here) + Vector3.UP)
@@ -358,10 +358,11 @@ func follow_inside(room: String, standing: String = "") -> void:
 	_room_now = room if standing.is_empty() else standing
 	if is_inside_tree():
 		InsideOnly.follow(get_tree(), room, _room_now)
-	if room == _kits.here:
+	if room == _kits.here and _room_now == _kits.standing:
 		return
 	_kits.here = room
-	SideKitDraw.follow_inside(built, room)
+	_kits.standing = _room_now
+	SideKitDraw.follow_inside(built, room, _room_now)
 
 func shows(edge: int) -> bool:
 	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
@@ -831,7 +832,7 @@ func style_frame_holder(holder: Node3D) -> void:
 		holder.visible = InsideOnly.shows(holder, _room_now)
 	else:
 		InsideOnly.untag(holder)
-		holder.visible = true
+		holder.visible = InsideOnly.shows(holder, _room_now)
 
 func shared_facts() -> Dictionary:
 	if not _facts.is_read_only():

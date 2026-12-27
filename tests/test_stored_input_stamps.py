@@ -98,7 +98,7 @@ class StoredInputStamps(unittest.TestCase):
             self.assertCountEqual(read_stamp_keys(path), ['inputs', 'map.sha256', 'bundle_hash'])
 
     def test_writers_keep_room_data_with_either_key_spelling(self):
-        light_report = {'lamps by kind': {}, 'palettes by tint': {}, 'rooms written': 1}
+        light_report = {'lamps by kind': {}, 'palettes by tint': {}, 'daylight under a roof': {}, 'rooms written': 1}
         materials_report = {'rooms written': 1}
         exports = (
             (readings_light.layer, light_report, {'lamp': {'kind': 'torch'}}, overlay_layer.write_layer, 'light.json'),

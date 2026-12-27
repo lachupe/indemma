@@ -49,8 +49,11 @@ class HallFurniture(unittest.TestCase):
                 self.assertNotIn("COLOR_0", primitive["attributes"])
                 self.assertIn("TEXCOORD_0", primitive["attributes"])
                 counts.append(model.doc["accessors"][primitive["indices"]]["count"] // 3)
+                span = np.ptp(verts, axis=0)
                 if level == 0:
-                    np.testing.assert_allclose(np.ptp(verts, axis=0), [spec["width"], spec["height"], spec["depth"]], atol=0.0001)
+                    np.testing.assert_allclose(span, [spec["width"], spec["height"], spec["depth"]], atol=0.0001)
+                else:
+                    np.testing.assert_allclose(span[[0, 2]], [spec["width"], spec["depth"]], rtol=0.09, err_msg=name)
             self.assertGreater(counts[0], counts[1], name)
             self.assertGreater(counts[1], counts[2], name)
             models = [model_of(name, level) for level in range(3)]

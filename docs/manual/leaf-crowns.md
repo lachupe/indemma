@@ -32,6 +32,23 @@ LOD paths from `data/props/imported_pieces.json`. It writes `crowns-build.json` 
 directory and installs the shared atlases and import settings in `assets/props/leaf-crowns/`.
 Keep the library's existing import sidecars to preserve their UIDs and setting order.
 
+Preparation prints how many wood faces of each near packet are thin sheets. The authoring scripts take
+every connected component over 100 triangles as wood, so leaves welded to a bough are saved in the wood
+surface, where they stay hanging when the crown opens. Move them to the leaves before the build, then
+prepare again and look at the result:
+
+```bash
+python3 tools/leaf_sheets.py move "$dir/model/oak.json" "$dir/oak-moved.json"
+mv "$dir/oak-moved.json" "$dir/model/oak.json"
+python3 tools/leaf_crowns.py prepare "$dir" oak
+```
+
+A moved face keeps its place, size and normals. It is drawn on the atlas's white swatch, as the twigs are,
+with its old bark sheet colour as vertex colour. The packet's `before` part keeps the original tree.
+The oak's near packet is corrected (MAPEDIT.1536). The other trees are not: run
+`python3 tools/leaf_sheets.py count PACKET...` for their numbers. Check any new tree
+with `count`. Before keeping a `move`, look at a picture of the open crown: on other trees it may take real twigs too.
+
 After the required reviews, import and build in that checkout using the same shell.
 
 ```bash

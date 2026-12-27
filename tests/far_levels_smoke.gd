@@ -9,9 +9,11 @@ var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_
 
 func run() -> void:
 	check_levels_rule()
+	check_seam_rule()
 	check_bias()
 	check_full_points()
 	check_level_size()
+	check_levels_by_side()
 	check_batches()
 	check_surround()
 	var checked: int = 0
@@ -193,7 +195,7 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var coarse: int = 0
 	var placed: float = NatureKit.height_of(piece, true)
 	var modelled: float = placed + NatureKit.base_of(piece, true)
-	var size: float = NatureMeshes.level_size(Vector3(NatureMeshes.drawn_width_of(piece), modelled, NatureMeshes.drawn_depth_of(piece)))
+	var size: float = NatureMeshes.level_measure(Vector3(NatureMeshes.drawn_width_of(piece), modelled, NatureMeshes.drawn_depth_of(piece)), NatureMeshes.making_entry(piece))
 	for surface: int in range(made.get_surface_count()):
 		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(made, surface)):
 			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
@@ -216,9 +218,13 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,
 		"%s: its first level stands as the light kit places the model (%.3f of %.3f tall, foot at %.3f of %.3f)"
 		% [piece, box.size.y, stands, box.position.y, foot])
-	var wide: float = maxf(box.size.x, box.size.z) * 0.5
+	var width: float = NatureMeshes.drawn_width_of(piece)
+	var depth: float = NatureMeshes.drawn_depth_of(piece)
+	var wide: float = (box.size.x if depth > width else maxf(box.size.x, box.size.z)) * 0.5
 	check(absf(wide - NatureMeshes.drawn_radius_of(piece)) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
 		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
+	if depth > width:
+		check(absf(box.size.z - depth) < box.size.z * 0.1, "%s: its drawn depth matches its length (%.2f, %.2f)" % [piece, depth, box.size.z])
 	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])
 
 ## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added to `missing` where such a surface
@@ -287,6 +293,42 @@ func check_levels_rule() -> void:
 	var small := BoxMesh.new()
 	check(FarLevels.with_levels(small) == small, "a light mesh (a box) is kept as it is")
 
+func check_seam_rule() -> void:
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var index := PackedInt32Array()
+	var side: int = 22
+	for patch: int in range(2):
+		var from: int = points.size()
+		for row: int in range(side):
+			for column: int in range(side):
+				points.append(Vector3((column + patch * (side - 1)) * 0.1, row * 0.1, 0.0))
+				normals.append(Vector3.BACK)
+				uvs.append(Vector2(patch * 0.6 + 0.4 * column / float(side - 1), row / float(side - 1)))
+		for row: int in range(side - 1):
+			for column: int in range(side - 1):
+				var a: int = from + row * side + column
+				index.append_array([a, a + side, a + 1, a + 1, a + side, a + side + 1])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = index
+	for by_facing: bool in [true, false]:
+		var levels: Dictionary = FarLevels.clustered(arrays, 4.2, by_facing)
+		check(not levels.is_empty(), "a sheet of two atlas patches gets far levels (by facing %s)" % by_facing)
+		for key: float in levels:
+			var level: PackedInt32Array = levels[key]
+			var across: int = 0
+			for t: int in range(0, level.size(), 3):
+				var left: bool = uvs[level[t]].x < 0.5
+				if (uvs[level[t + 1]].x < 0.5) != left or (uvs[level[t + 2]].x < 0.5) != left:
+					across += 1
+			check(across == 0, "a far level's triangle keeps to its own patch of the texture: %d of %d cross (key %.3f, by facing %s)"
+				% [across, level.size() / 3, key, by_facing])
+
 func box_scene(size: Vector3) -> PackedScene:
 	var box := BoxMesh.new()
 	box.size = size
@@ -324,6 +366,15 @@ func check_level_size() -> void:
 		var distance: float = keys[0] if not keys.is_empty() else 0.0
 		var wanted: float = measures[size] * DrawReach.lod_pixels() / NatureMeshes.LEVEL_PIXELS[0]
 		check(is_equal_approx(distance, wanted), "a model of %s changes level by %.2f of its size: %.5f, wanted %.5f" % [size, measures[size], distance, wanted])
+
+func check_levels_by_side() -> void:
+	var size := Vector3(10.7, 6.568, 10.7)
+	for by_side: bool in [false, true]:
+		var made: Mesh = NatureMeshes.from_scene(box_scene(size), {"lod": ["level"], NatureMeshes.BY_SIDE: by_side}, {"level": box_scene(size)})
+		var keys: Array = ((made.get_meta(GpuReadback.WHOLE) as Array)[0] as Dictionary).keys()
+		var wanted: float = (size.x if by_side else size.y) * DrawReach.lod_pixels() / NatureMeshes.LEVEL_PIXELS[0]
+		check(keys.size() == 1 and is_equal_approx(float(keys[0]), wanted), "a town with one tall tree changes level by its side only where its row says so (%s): %s, wanted %.5f" % [by_side, keys, wanted])
+	check(TypedRead.flag(NatureMeshes.entry_of("lorien_small"), NatureMeshes.BY_SIDE), "Caras Galadhon changes level by its side")
 
 func check_full_points() -> void:
 	var near: Array = []

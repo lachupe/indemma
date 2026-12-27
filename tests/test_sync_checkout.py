@@ -49,7 +49,7 @@ class SyncCheckoutRepoTest(unittest.TestCase):
         git(self.repo, "commit", "-qm", "base")
 
     def run_sync(self, *args, extra_env=None):
-        env = {**os.environ, **GIT_ENV, "TMPDIR": str(self.tmpdir)}
+        env = {**os.environ, **GIT_ENV, "TMPDIR": self.tmp.name, "SCRATCH": str(self.tmpdir)}
         if extra_env:
             env.update(extra_env)
         return subprocess.run(
@@ -135,6 +135,7 @@ class SyncCheckoutStoreFailureTest(SyncCheckoutRepoTest):
         self.assertNotIn("kept set 20261216-before-pull", done.stderr)
 
         log_path = extract_full_log_path(done.stderr)
+        self.assertEqual(log_path.parent, self.tmpdir)
         self.assertIsNotNone(log_path, done.stderr)
         self.assertTrue(log_path.is_file(), f"expected preserved log at {log_path}")
         log_text = log_path.read_text(encoding="utf-8")
@@ -194,6 +195,7 @@ class SyncCheckoutStoreFailureTest(SyncCheckoutRepoTest):
         self.assertIn("0" * 64, done.stderr)
 
         log_path = extract_full_log_path(done.stderr)
+        self.assertEqual(log_path.parent, self.tmpdir)
         self.assertIsNotNone(log_path, done.stderr)
         self.assertTrue(log_path.is_file(), f"expected preserved log at {log_path}")
         log_text = log_path.read_text(encoding="utf-8")
@@ -212,6 +214,7 @@ class SyncCheckoutStoreFailureTest(SyncCheckoutRepoTest):
         self.assertEqual(done.returncode, 1)
         self.assertIn("tools/store.sh pull: the store checkout cannot fast-forward", done.stderr)
         log_path = extract_full_log_path(done.stderr)
+        self.assertEqual(log_path.parent, self.tmpdir)
         self.assertIsNotNone(log_path, done.stderr)
         self.assertTrue(log_path.is_file())
         self.assertIn("detail line 12", log_path.read_text(encoding="utf-8"))
@@ -252,6 +255,7 @@ class SyncCheckoutStoreFailureTest(SyncCheckoutRepoTest):
         self.assertIn("neither data/map nor a map of data/store.json has this sha256", done.stderr)
         self.assertIn("missing [pack props] (2000):", done.stderr)
         log_path = extract_full_log_path(done.stderr)
+        self.assertEqual(log_path.parent, self.tmpdir)
         self.assertIsNotNone(log_path, done.stderr)
         self.assertTrue(log_path.is_file())
 
@@ -283,6 +287,19 @@ class SyncCheckoutStepsTest(SyncCheckoutRepoTest):
             f"open('native-args', 'w').write(' '.join(sys.argv[1:]))\nprint({line!r})\n",
             encoding="utf-8",
         )
+
+    def test_waiter_leaves_the_active_import_log_intact(self):
+        self.write_stub_store("exit 0\n")
+        self.commit_files(["assets/a.glb"])
+        log = self.repo / ".godot/land-import.log"
+        log.parent.mkdir()
+        log.write_text("active")
+        lock = self.tmpdir / "flock"
+        lock.write_text("#!/bin/sh\nexit 75\n")
+        lock.chmod(0o755)
+        done = self.run_sync("--from=HEAD~1", extra_env={"PATH": f"{self.tmpdir}:{os.environ['PATH']}"})
+        self.assertEqual(done.returncode, 75, done.stderr)
+        self.assertEqual(log.read_text(), "active")
 
     def test_a_large_update_still_finds_its_native_and_asset_files(self):
         self.write_stub_store("exit 0\n")
