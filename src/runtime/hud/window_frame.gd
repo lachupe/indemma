@@ -89,14 +89,16 @@ static func moving(panel: Control, event: InputEvent) -> void:
 		var corner: Vector2 = Vector2(start[1]) + motion.global_position - Vector2(start[0])
 		keep(panel, Rect2(corner, panel.size))
 		settle(panel, panel.get_meta(REPLACE, Callable()))
+		keep(panel, Rect2(panel.global_position, panel.size))
 		panel.accept_event()
 
 static func resize(panel: Control, point: Vector2, axes: Vector2) -> void:
 	var extent: Vector2 = panel.size
+	var edge: Vector2 = point.min(bounds_of(panel).end)
 	if axes.x != 0:
-		extent.x = point.x - panel.global_position.x
+		extent.x = edge.x - panel.global_position.x
 	if axes.y != 0:
-		extent.y = point.y - panel.global_position.y
+		extent.y = edge.y - panel.global_position.y
 	keep(panel, Rect2(panel.global_position, extent.max(LEAST)))
 	replace_now(panel)
 
