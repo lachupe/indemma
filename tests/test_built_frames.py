@@ -127,7 +127,9 @@ class RoofWords(unittest.TestCase):
                                  ("An Abandoned Watchtower", "", bl.PARAPET_LOW),
                                  ("Vaulted Belfry", "this vaulted tower once held a bell", bl.PARAPET_LOW),
                                  ("Northern Battlements", "", bl.PARAPET_LOW),
-                                 ("Ornate Balcony", "", bl.PARAPET_LOW)):
+                                 ("Ornate Balcony", "", bl.PARAPET_LOW),
+                                 ("Western Wall", "", bl.PARAPET_LOW),
+                                 ("Wall above the Gates", "", bl.PARAPET_LOW)):
             room = {"name": name, "text": "", "stands_on": "building", "stands_on_quote": quote}
             self.assertEqual(bl.edge_facts(dict(bl.PLAIN_FACTS), None, "", room).get("low"), low, name)
 
