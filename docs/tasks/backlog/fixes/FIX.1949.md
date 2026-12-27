@@ -5,17 +5,14 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "a silent roofed room with a visible window has soft daylight by day, none by night, the same with and without its hidden ways found"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "pictures of 10360 and 12035 by day and night"
-stage: "in-progress"
-branch: "fix/1782-covers-and-panels-1226"
-worktree: "mume3d-bf-1782"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T20:45:37Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b6f18dffd385", "verdict": "land", "check": ["room_windows_smoke"], "remaining": "The user chooses the strength by pictures; recount at the head; tests of faces_room and the plan branch.", "source": "storage/topics/bugfixing-1224b/review-independent-39.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+blocked_on: "user"
 ---
 
 # FIX.1949 — A roofed room with a visible window and silent words gets no daylight through it
@@ -76,3 +73,7 @@ Asked: should a visible window let some daylight into a room whose words say not
 - remaining: The user chooses the strength by pictures; recount at the head; tests of faces_room and the plan branch.
 - source: storage/topics/bugfixing-1224b/review-independent-39.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Question for the user
+
+- How strong should window daylight be: 0.35, 0.6 or 0.85?
