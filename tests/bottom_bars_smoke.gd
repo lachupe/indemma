@@ -399,8 +399,8 @@ func run() -> void:
 	check(hud.skill_buttons.cell_names() == ["Kill", "bash", "kick", "rescue", "Open", "Close"]
 		and hud.spell_buttons.cell_names() == ["Unlock", "Lock", "chill touch", "magic missile", "cure light", "armour"],
 		"the slots are the default commands and the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.cell_names(), hud.spell_buttons.cell_names()])
-	check(bash.tooltip_text.is_empty() and KeyHints.hint_of(bash).contains("bash 2.orc") and KeyHints.hint_of(bash).contains("Fair"),
-		"a skill has no tooltip; its hint says what a click sends and MUME's word for how well it is known: %s" % KeyHints.hint_of(bash))
+	check(bash.tooltip_text.is_empty() and KeyHints.hint_of(bash).begins_with("bash 2.orc") and KeyHints.hint_of(bash).contains("Fair"),
+		"a skill has no tooltip; its hint begins with what a click sends, its key standing in the cell's corner, and MUME's word for how well it is known: %s" % KeyHints.hint_of(bash))
 	check(KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]).contains("10 mana"),
 		"a spell's: its mana: %s" % KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]))
 	mark = link.sent.size()
