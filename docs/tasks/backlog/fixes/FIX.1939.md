@@ -70,3 +70,7 @@ Land that is at or over the water after the surface stage ends below it in the f
 ## Decision
 
 2026-12-27, the user: "Yes, run it" to one test run of bake step 5 with --snapshots on the rented machine, after the second bake (nb3) has landed.
+
+## Decision
+
+2026-12-27, the user: "No, keep waiting" to running the one step 5 test on arch after nb3. It stays approved for the rented machine only, which has no way to run a bake step yet; no run on arch.
