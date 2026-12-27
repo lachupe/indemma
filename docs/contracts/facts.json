@@ -7907,7 +7907,7 @@
   },
   {
    "id": "log.info_reply",
-   "sees": "which reply goes to the information window (the Track, locate & scout window, `#window intel`) instead of the Log: the reply to a command of data/ui/info_commands.json, from the command to the next prompt; while the window is shown its Log lines that MMapper claimed for nothing else (tag `text` alone) are routed `info` and not drawn in the Log, a claimed line (a tell, a fight line) still is; with the window closed the reply stays in the Log; the Transcript keeps it all (FEAT.526, ADR 0433)",
+   "sees": "which reply goes to the information window (the Who, where, track & scout window, `#window intel`) instead of the Log: the reply to a command of data/ui/info_commands.json, from the command to the next prompt; while the window is shown its Log lines that MMapper claimed for nothing else (tag `text` alone) are routed `info` and not drawn in the Log, a claimed line (a tell, a fight line) still is; with the window closed the reply stays in the Log; the Transcript keeps it all (FEAT.526, ADR 0433)",
    "stage": "game runtime",
    "owner": "src/runtime/session/skill_intel_state.gd:holds",
    "record": "data/ui/info_commands.json",
@@ -7924,6 +7924,25 @@
    ],
    "drawn_check": "tests/info_window_smoke.gd (the Log's drawn lines after a track command: the reply held, a tell drawn; after the prompt and with the window closed the reply drawn)",
    "ticket": "FEAT.526",
+   "state": "settled"
+  },
+  {
+   "id": "players.listed",
+   "sees": "the players the Who and Where tabs list, one a row: name, title or room, mark and state, read from MUME's reply to who and where (FEAT.801)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/player_list.gd:read",
+   "record": "",
+   "readers": [
+    "src/runtime/session/skill_intel_state.gd",
+    "src/runtime/hud/people_page.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/info_window_smoke.gd"
+   ],
+   "drawn_check": "tests/info_window_smoke.gd (the rows of a who and a where reply, their Tell and Whois)",
+   "ticket": "FEAT.801",
    "state": "settled"
   },
   {
