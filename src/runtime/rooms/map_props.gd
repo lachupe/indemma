@@ -409,6 +409,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		holder.set_meta("carries", carries)
 		if not on_host.is_empty():
 			holder.set_meta("on", str(item["on"]))
+			HungOnRock.set_on(holder, hosts[str(item["on"])])
 		holder.set_meta("scenery", seeded)
 		holder.set_meta("movable", place_kind != "span" and not bool(slot.get("portal", false)))
 		taken.append_array(PropSlots.footprints(spec, slot))

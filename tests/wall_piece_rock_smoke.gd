@@ -25,6 +25,7 @@ func run() -> void:
 	check_slides_at_its_planned_depth()
 	check_books_its_whole_length()
 	check_leaves_the_rest_alone()
+	check_carries_what_is_set_on_it()
 	check_notes_only_wall_seats()
 	end_test(1 if failed else 0)
 
@@ -184,6 +185,29 @@ func check_leaves_the_rest_alone() -> void:
 	HungOnRock.hang(exact, room, null)
 	check(is_equal_approx(exact.position.z, WALL_Z), "An exact hand piece is left to its own measure")
 	room.free()
+
+func check_carries_what_is_set_on_it() -> void:
+	for bulge: float in [INF, 0.0]:
+		var room: MapRoomView = made_up_room()
+		bulge_half = bulge
+		var host: Node3D = made_up_piece(room)
+		var thing := Node3D.new()
+		thing.position = host.position + Vector3(0.3, 2.0, 0.25)
+		room.add_child(thing)
+		var taken: Array[Vector3] = []
+		var record: Dictionary = {"name": "lamp", "pinned": false, "position": thing.position, "yaw": 0.0}
+		HungSeat.keep(thing, record, LAID, laid_at(thing), closed_sides(), taken)
+		HungOnRock.set_on(thing, host)
+		HungOnRock.note(host, {"off_wall": 0.0})
+		var host_from: Vector3 = host.position
+		var thing_from: Vector3 = thing.position
+		HungOnRock.hang(host, room, null)
+		var by: Vector3 = host.position - host_from
+		check(by.is_zero_approx() == is_zero_approx(bulge), "The host moves only off a bulge: %s" % by)
+		check(thing.position.is_equal_approx(thing_from + by), "What is set on it moves by the same offset: %s, the host %s" % [thing.position - thing_from, by])
+		check((record["position"] as Vector3).is_equal_approx(thing.position), "Its record follows it")
+		bulge_half = INF
+		room.free()
 
 func check_notes_only_wall_seats() -> void:
 	for slot: Dictionary in [{}, {"off_wall": 0.0, "fresco": 0.1}, {"off_wall": 0.0, "wall_art": {}}]:

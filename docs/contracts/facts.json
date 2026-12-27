@@ -20586,7 +20586,7 @@
   },
   {
    "id": "props.hung_on_rock",
-   "sees": "how far a torch, lamp, vine or shackles hung on a wall of a cave shell room stands from its planned seat: along its own facing, else the wall's normal, onto the drawn rock when the rock covers it or it floats off it, never into a way",
+   "sees": "how far a torch, lamp, vine or shackles hung on a wall of a cave shell room stands from its planned seat: along its own facing, else the wall's normal, onto the drawn rock when the rock covers it or it floats off it, never into a way; what stands on a piece it moves goes with it",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/hung_on_rock.gd:HungOnRock",
    "record": "",
