@@ -39,7 +39,7 @@ var held_words: String = ""
 var save := Button.new()
 var assist := Button.new()
 var saving: Dictionary = {}
-var spared_now: Array[Dictionary] = []
+var rescuable_now: Array[Dictionary] = []
 var _saving_since: float = 0.0
 var fought_searches: int = 0
 var _fought: Array[Dictionary] = []
@@ -349,7 +349,7 @@ func save_candidate() -> Dictionary:
 	saving = first
 	return saving
 
-func spared_candidates() -> Array[Dictionary]:
+func rescuable() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if pk_active() or group == null or targets == null or targets.chars == null or group.members.size() < 2:
 		return found
@@ -357,7 +357,7 @@ func spared_candidates() -> Array[Dictionary]:
 	if facts != null and int(facts.requires([{"skill": "rescue"}])["answer"]) == ActionFacts.NO:
 		return found
 	for one: Dictionary in fought_now():
-		if not (bool(one["attacked"]) and int(one["rank"]) > 0) and group.members.has(int(one["id"])):
+		if group.members.has(int(one["id"])):
 			found.append(one)
 	return found
 
@@ -623,9 +623,9 @@ func refresh() -> void:
 	var save_key: String = key_of(&"save")
 	var look_key: String = key_of(LOOK)
 	var dying: Dictionary = save_candidate() if playing else {}
-	spared_now.clear()
+	rescuable_now.clear()
 	if playing:
-		spared_now.assign(spared_candidates())
+		rescuable_now.assign(rescuable())
 	var save_text: String = "%s %s" % [SAVE_TEXT, dying["title"]] if not dying.is_empty() else ""
 	var flee_answer: Dictionary = answer_of(&"flee") if playing else {}
 	var flee_alpha: float = 1.0 if bool(flee_answer.get("held", false)) else minf(1.0, maxf(ActionNotice.alpha_of(flee_answer), ActionNotice.USELESS_ALPHA))

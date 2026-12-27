@@ -267,8 +267,8 @@ func press(key: String) -> bool:
 	if went != null and not bool(went):
 		return false
 	sends += 1
-	if key in ["unlock", "pick", "break", "bash"] and model != null:
-		model.forget_refusal("door.open")
+	if model != null:
+		model.note_door_dealt_with(line)
 	_shown = ""
 	return true
 
@@ -374,8 +374,9 @@ func want_quick(one: Dictionary, state: String) -> void:
 	for action: Dictionary in ACTIONS:
 		var key: String = action["key"]
 		var label: String = ""
-		if (key == "open" and state == "closed") or (key == "unlock" and state == "locked"):
-			label = "%s %s" % [action["text"], word_of(one)]
+		if (key == "open" and state == "closed") or (key == "unlock" and state == "locked") \
+				or (key == "pick" and state == "locked" and needed(action) == ActionFacts.YES):
+			label = "%s %s · %s" % [action["text"], word_of(one), _direction_letters.get(str(one["dir"]), str(one["dir"]))]
 		elif action.has("side") and stands_at(action, one) and (is_gate(one) or guards_here()):
 			label = str(action["text"])
 		if not label.is_empty() and needed(action) != ActionFacts.NO:

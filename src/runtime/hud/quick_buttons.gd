@@ -37,6 +37,7 @@ class Entry:
 	var number: int = 0
 	var left: float = INF
 	var act: Callable = Callable()
+	var owned: bool = false
 
 class Reply:
 	var text: String = ""
@@ -121,16 +122,23 @@ func number_for(entry: Entry) -> int:
 	for number: int in range(1, MOST + 1):
 		if not entries.any(func(other: Entry) -> bool: return other.number == number):
 			free.append(number)
+	var open: Array[int] = free.filter(func(number: int) -> bool: return not freed_by_another_owner(number, entry))
+	if open.is_empty():
+		open = free
 	var before: int = _last_number.get(entry.key, 0)
-	if before in free:
+	if before in open:
 		return before
-	for number: int in free:
+	for number: int in open:
 		if _freed_by.has(number) and shown(_freed_by[number]) == shown(entry):
 			return number
-	for number: int in free:
+	for number: int in open:
 		if _clock - float(_freed_at.get(number, -INF)) >= TAKEOVER_REST:
 			return number
-	return free[0]
+	return open[0]
+
+func freed_by_another_owner(number: int, entry: Entry) -> bool:
+	var before: Entry = _freed_by.get(number)
+	return entry.owned and before != null and before.owned and before.key != entry.key
 
 func seat(entry: Entry, number: int) -> void:
 	entry.number = number
@@ -151,23 +159,25 @@ func entry_of(label: String) -> Entry:
 	for entry: Entry in entries:
 		if entry.key == label:
 			return entry
+	for entry: Entry in entries:
+		if entry.owned and entry.label == label:
+			return entry
 	return null
 
-func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds: float = INF, values: Dictionary = {}, instead_of: String = "") -> bool:
-	var old: Entry = entry_of(label)
-	if old == null and not instead_of.is_empty():
-		old = entry_of(instead_of)
+func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds: float = INF, values: Dictionary = {}, key: String = "") -> bool:
+	var old: Entry = entry_of(label if key.is_empty() else key)
 	if old != null:
 		drop(old)
 	var entry := Entry.new()
-	entry.key = label
+	entry.key = label if key.is_empty() else key
+	entry.owned = not key.is_empty()
 	entry.label = label
 	entry.command = command
 	entry.values = values
 	entry.priority = clampi(priority, PRIORITY_SPARE, PRIORITY_MOST)
 	entry.left = seconds
 	_made += 1
-	entry.made = _made
+	entry.made = old.made if old != null and entry.owned else _made
 	if not admit(entry, old):
 		return false
 	rebuild()

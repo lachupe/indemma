@@ -30,6 +30,7 @@ const BOROMIR: int = 24
 const GRISH: int = 25
 const ORC: int = 51
 const ORC2: int = 52
+const COOK: int = 61
 const M_GANDALF: int = 2
 const M_SAM: int = 3
 
@@ -68,6 +69,29 @@ func click(label: String) -> Array[String]:
 func later(seconds: float) -> void:
 	clock_now += seconds
 	quick.advance(seconds)
+	calls.offers.tick(hud)
+
+func number_of(label: String) -> int:
+	var entry: QuickButtons.Entry = quick.entry_of(label)
+	return entry.number if entry != null else 0
+
+func rescue_lines() -> Array[String]:
+	var out: Array[String] = []
+	for entry: QuickButtons.Entry in quick.standing():
+		if entry.command.begins_with(RescueOffers.RESCUE):
+			out.append(entry.command)
+	return out
+
+func room_list() -> Array:
+	return [
+		{"id": GANDALF, "name": "*Gandalf*", "type": "ally", "position": "standing"},
+		{"id": SAM, "name": "*Sam*", "type": "ally", "position": "standing"},
+		{"id": TIPP, "name": "*Tipp*", "type": "ally", "position": "standing"},
+		{"id": BOROMIR, "name": "*Boromir*", "type": "ally", "position": "standing"},
+		{"id": GRISH, "name": "*Grishnakh*", "type": "enemy", "position": "standing"},
+		{"id": ORC, "name": "an orc", "type": "npc", "position": "standing"},
+		{"id": ORC2, "name": "a snaga", "type": "npc", "position": "standing"},
+	]
 
 func build() -> void:
 	hud = Hud.new()
@@ -102,15 +126,7 @@ func build() -> void:
 		{"id": M_GANDALF, "name": "Gandalf", "type": "ally", "mapid": 100, "leader": true, "hp-string": "fine"},
 		{"id": M_SAM, "name": "Sam", "type": "ally", "mapid": 100, "hp-string": "fine"},
 	])
-	say("Room.Chars.Set", [
-		{"id": GANDALF, "name": "*Gandalf*", "type": "ally", "position": "standing"},
-		{"id": SAM, "name": "*Sam*", "type": "ally", "position": "standing"},
-		{"id": TIPP, "name": "*Tipp*", "type": "ally", "position": "standing"},
-		{"id": BOROMIR, "name": "*Boromir*", "type": "ally", "position": "standing"},
-		{"id": GRISH, "name": "*Grishnakh*", "type": "enemy", "position": "standing"},
-		{"id": ORC, "name": "an orc", "type": "npc", "position": "standing"},
-		{"id": ORC2, "name": "a snaga", "type": "npc", "position": "standing"},
-	])
+	say("Room.Chars.Set", room_list())
 	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})
 	say("Char.Vitals", {"opponent": "a snaga", "opponent-hits": "hurt", "buffer": "you"})
 	await settle(4)
@@ -122,6 +138,7 @@ func run() -> void:
 	await hurting()
 	await searching()
 	await fighting()
+	await own_numbers()
 	await skilled()
 	hud.queue_free()
 	await settle(2)
@@ -211,13 +228,13 @@ func searching() -> void:
 		bar.refresh()
 	check(bar.fought_searches == before, "nothing changed, nothing searched: %d after %d" % [bar.fought_searches, before])
 	say("Room.Chars.Update", {"id": ORC, "fighting": null})
-	check(bar.fought_searches == before + 1 and bar.spared_now.is_empty(),
-		"a changed `fighting` shows on the next refresh: %d searches, %s" % [bar.fought_searches - before, bar.spared_now])
+	check(bar.fought_searches == before + 1 and bar.rescuable_now.is_empty(),
+		"a changed `fighting` shows on the next refresh: %d searches, %s" % [bar.fought_searches - before, bar.rescuable_now])
 	say("Room.Chars.Update", {"id": ORC, "fighting": SAM})
-	check(bar.spared_now.size() == 1 and bar.saving.is_empty(), "fought and not low: %s, %s" % [bar.spared_now, bar.saving])
+	check(bar.rescuable_now.size() == 1 and bar.saving.is_empty(), "fought and not low: %s, %s" % [bar.rescuable_now, bar.saving])
 	before = bar.fought_searches
 	say("Group.Update", {"id": M_SAM, "hp-string": "bad"})
-	check(bar.fought_searches == before + 1 and int(bar.saving.get("id", -1)) == M_SAM and bar.spared_now.is_empty(),
+	check(bar.fought_searches == before + 1 and int(bar.saving.get("id", -1)) == M_SAM,
 		"a changed `hp-string` shows on the next refresh, in one search: %d, %s" % [bar.fought_searches - before, bar.saving])
 
 func fighting() -> void:
@@ -234,10 +251,79 @@ func fighting() -> void:
 	say("Group.Update", {"id": M_SAM, "hp-string": "fine"})
 	say("Room.Chars.Update", {"id": ORC2, "fighting": GANDALF})
 	await settle(2)
-	check(labels() == ["Rescue Gandalf"], "one somebody fights comes before one who only fights: %s" % [labels()])
+	check(labels() == ["Rescue Gandalf", "Rescue Sam"], "each fighting member has a button of his own: %s" % [labels()])
 	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})
 	await settle(2)
 	check(labels() == ["Rescue Sam"], "and Sam again: %s" % [labels()])
+
+func own_numbers() -> void:
+	bar.pending.clear()
+	quick.clear()
+	await settle(2)
+	var sam: int = number_of("Rescue Sam")
+	say("Group.Update", {"id": M_SAM, "hp-string": "bad"})
+	say("Room.Chars.Update", {"id": ORC, "fighting": SAM})
+	await settle(2)
+	check(sam > 0 and number_of("Rescue Sam · hurt") == sam, "plain to hurt keeps Sam's number %d: %s" % [sam, quick.listing()])
+	heard("Sam says 'resc'")
+	check(number_of("Rescue Sam · asked") == sam, "hurt to asked keeps it: %s" % [quick.listing()])
+	later(GroupCalls.BANNER_SECONDS + 0.1)
+	check(number_of("Rescue Sam · hurt") == sam, "and back to hurt: %s" % [quick.listing()])
+	say("Group.Update", {"id": M_GANDALF, "hp-string": "dying"})
+	say("Room.Chars.Update", {"id": ORC2, "fighting": GANDALF})
+	later(TargetBar.SAVE_HOLD + 0.1)
+	await settle(2)
+	var gandalf: int = number_of("Rescue Gandalf · hurt")
+	check(gandalf > 0 and gandalf != sam and number_of("Rescue Sam") == sam,
+		"Gandalf worse off: a button of his own, Sam keeps his: %s" % [quick.listing()])
+	bar.pending.clear()
+	check(click("Rescue Sam") == ["rescue sam"], "Sam's button still sends his word: %s" % [sent])
+	check("#rescue worst" not in rescue_lines() and rescue_lines().size() == 2, "no button sends `#rescue worst`: %s" % [rescue_lines()])
+	bar.pending.clear()
+	say("Group.Update", {"id": M_SAM, "hp-string": "fine"})
+	say("Room.Chars.Update", {"id": ORC, "fighting": null})
+	say("Room.Chars.Update", {"id": SAM, "fighting": null})
+	await settle(2)
+	check(number_of("Rescue Sam") == 0, "nothing on Sam: his button is gone: %s" % [quick.listing()])
+	sent.clear()
+	quick.press_number(sam)
+	check(sent.is_empty() and number_of("Rescue Gandalf · hurt") == gandalf, "his old number sends nothing: %s" % [sent])
+	say("Group.Update", {"id": M_GANDALF, "hp-string": "fine"})
+	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})
+	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
+	await settle(2)
+	quick.clear()
+	await settle(2)
+	for index: int in range(QuickButtons.MOST - 1):
+		quick.put("b%d" % index, "look", QuickButtons.PRIORITY_LEAST)
+	var only: int = number_of("Rescue Sam")
+	say("Room.Chars.Update", {"id": SAM, "fighting": null})
+	say("Room.Chars.Update", {"id": ORC2, "fighting": GANDALF})
+	calls.offers.tick(hud)
+	await settle(2)
+	bar.pending.clear()
+	sent.clear()
+	quick.press_number(number_of("Rescue Gandalf"))
+	check(sent.is_empty(), "a taken number rests: %s, Sam had %d: %s" % [sent, only, quick.listing()])
+	later(QuickButtons.TAKEOVER_REST)
+	quick.press_number(number_of("Rescue Gandalf"))
+	check(sent == ["rescue gandalf"], "and then presses the new button: %s" % [sent])
+	bar.pending.clear()
+	quick.clear()
+	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})
+	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
+	await settle(2)
+	var held: int = number_of("Rescue Sam")
+	var cook: Array = [{"id": COOK, "name": "Sam Gamgee", "type": "npc", "position": "standing"}]
+	say("Room.Chars.Set", cook + room_list())
+	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
+	await settle(2)
+	check(held > 0 and number_of("Rescue Sam") == held and rescue_lines() == ["#rescue 2.sam"],
+		"his word changes, the number stays: %s" % [quick.listing()])
+	say("Room.Chars.Set", room_list())
+	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})
+	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
+	await settle(2)
 
 func skilled() -> void:
 	skills = KnownSkills.new()
@@ -250,7 +336,7 @@ func skilled() -> void:
 	await learnt([])
 	check(labels() == ["Rescue Sam"], "the skills not read: the button shows: %s" % [labels()])
 	await learnt([{"name": "bash", "knowledge": "Fair"}])
-	check(bar.spared_now.is_empty() and labels().is_empty(), "no rescue skill: no button: %s" % [labels()])
+	check(bar.rescuable_now.is_empty() and labels().is_empty(), "no rescue skill: no button: %s" % [labels()])
 	await learnt([{"name": "rescue", "knowledge": "Fair"}])
 	check(labels() == ["Rescue Sam"], "rescue learnt: the button again: %s" % [labels()])
 

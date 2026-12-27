@@ -83,21 +83,28 @@ than all six is not shown. Each button has a number, 1 to 6, that it keeps while
 back when the same label returns; `#quick N` presses it (Alt+1 to Alt+6 as shipped) and the button shows the key bound
 now. A new button of a command that stood before takes that one's number, so "Pull lever" keeps its key from one
 lever's room into the next. Any other takes a number that has been free for a second (`TAKEOVER_REST`) where there is one. Else it takes one
-just freed, which rests until that second is over, so a key pressed for the old button sends nothing. A button with the
-same command as the old one ("Rescue Sam · hurt", then "Rescue Bob · hurt", both `#rescue worst`) does not rest. The fight line keeps its place. A band too narrow leaves the last in
+just freed, which rests until that second is over, so a key pressed for the old button sends nothing (a click has no
+rest). A button with the same command as the old one does not rest. A button may have an owner apart from its label
+(`put()`'s key): the same owner put again changes label, command and priority and keeps its number, and it takes a
+number another owner left only where no other is free. The fight line keeps its place. A band too narrow leaves the last in
 that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. The session buttons are kept in no file and
 go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
 
-The bar also offers what the moment calls for (FEAT.798); nothing is sent without the press. A group member in the room
-who is fighting (his own `fighting`, or somebody's naming him) gets "Rescue Sam" (`#rescue WORD`) while the rescue
-skill is not known to be missing, one at a time, one somebody fights first, and none where that member has an asked or
-hurt button. The order is asked (priority 9), hurt (8), this one (7), and the PK switch takes all
-three away (`RescueOffers`, `tests/rescue_call_smoke.gd`). While `DoorRow`'s current door is shut, a closed one gets
-"Open gate" and a locked one "Unlock gate", and at a gate or where a guard stands "Call" or "Say open" joins it, by the
-door row's own rule. They press as the row's buttons do, take a free place only and stand below every other button
-(`PRIORITY_SPARE`), so they push none out and give their place first; a hidden door gets none
-(`tests/door_row_smoke.gd`).
+The bar also offers what the moment calls for (FEAT.798); nothing is sent without the press. Each group member has at
+most one rescue button, his own: "Rescue Sam · asked" (priority 9) while his heard call stands, "Rescue Sam · hurt" (8)
+while he is Save's pick, else plain "Rescue Sam" (7) while he is in the room and fighting (his own `fighting`, or
+somebody's naming him) and the rescue skill is not known to be missing. His number stays through those changes, and
+every one sends `#rescue` with his own word, following it ("2.sam"); `#rescue worst` is for keys and the fight line's
+Save. A same-side player outside the group who asks gets a button too. All who ask and Save's pick are offered, and
+plain ones up to three rescue buttons in all, those already standing first. With the escape skill known, "Escape" (6)
+stands while the fight pins the character, below the rescues and only in a free place. The PK switch takes rescues and
+Escape away (`RescueOffers`, `tests/rescue_call_smoke.gd`). While `DoorRow`'s current door is shut, a closed one gets
+"Open gate · e" and a locked one "Unlock gate · e", with "Pick gate · e" beside it where the pick skill is known, and at
+a gate or where a guard stands "Call" or "Say open" joins them, by the door row's own rule. They press as the row's
+buttons do, take a free place only and stand below every other button (`PRIORITY_SPARE`), so they push none out and
+give their place first; a hidden door gets none. A remembered "locked" is dropped by an unlock, pick, bash or break
+door command, typed or pressed (`ActionModel.note_door_dealt_with`, `tests/door_row_smoke.gd`).
 
 The same bar holds the saved place buttons (FEAT.370). `#quick -room [ID]|-mob WORD|-item WORD [-pri N] LABEL=COMMAND` is a
 rule of core.txt (`-char`: the character's file) that stands only while the body is in that room, a mob that answers to WORD
