@@ -26,10 +26,6 @@ float fire_noise(vec2 p) {
 		mix(fire_hash(i + vec2(0.0, 1.0)), fire_hash(i + vec2(1.0)), f.x), f.y);
 }
 
-#ifdef HELD
-#include "res://src/runtime/world/shaders/rock_held.gdshaderinc"
-#endif
-
 void vertex() {
 	// Turned to the camera about its own origin, keeping its scale: a flame is the same from any side.
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
