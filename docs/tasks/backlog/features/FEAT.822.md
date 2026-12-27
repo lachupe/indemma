@@ -6,42 +6,40 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "last_teller_smoke: who, where and channel names offered, tells first then recency, Tab picks"}
+topic_plan: "self"
+fast_check: "tests/last_teller_smoke.gd"
+deep_check: "tests/window_front_smoke.gd"
 ---
 
 # FEAT.822 — Tell prompt: names from who, where and everywhere heard; Tab picks too
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27: "\"T\" prompt opens tell propmpt. Its suggestion should remember names seen everywhere. On where on who and recency and latest tells from them or you are most important. Also space selects suggestion and tab also selects suggestion in tha prompt"
+Outcome: the pick box of the tell prompt (T) offers every player name the client has read this session: `who` and `where` output, every channel's speaker, the room, the group, narrates, tells. Tab picks the highlighted name as Space does.
+Builds on: FEAT.784 (the ranked list, type to filter, Space). Its "just current session" stands; nothing is kept between sessions.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `comm.tellers` (src/runtime/session/last_teller.gd Candidates, src/runtime/app/command_runner.gd); `input.prompt` (src/runtime/hud/prompt_field.gd)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A private tell, received or sent, ranks its name above every other name; among them the latest first.
+- All other names follow by how recently they were seen or heard. A long `who` never pushes a tell partner out of the memory.
+- Names in the output of `who` and `where` are offered, titles and tags left off; no mob, enemy, room or zone word and not the player's own name.
+- Names heard on the other channels (say, yell, narrate, song, prayer, group) are offered.
+- Tab in the name box picks the highlighted name and moves to the message, as Space does; Tab with nothing to pick does not leave the prompt.
+- Typing to filter, Up, Down, Enter, Escape, R and any other `#prompt -pick=VAR` work as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: last_teller_smoke
+- check: window_front_smoke
+- check: client_bindings_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Session memory only: the user, 2026-12-25 ("skip last one for now, just current session"), not reversed on 12-27.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: Sonnet worker in worktree mume3d-tell-names, branch feat/tell-names-1227, together with FIX.2056.
