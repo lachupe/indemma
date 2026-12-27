@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "no doorway from the side without an exit, in pictures of 34378 and 119770"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2070-inner-lining-1227"
+worktree: "mume3d-bf-1770"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/2070-inner-lining-1227", "started": "2026-12-27T18:02:49Z"}
 ---
 
 # FIX.2041 — A doorway shows on the side of a room that has no exit there (34378 to 34341, 119770 to 101339)
