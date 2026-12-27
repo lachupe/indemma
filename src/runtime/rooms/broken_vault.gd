@@ -7,9 +7,9 @@ const COURSES: int = 24
 const STONE := Vector2(0.45, 0.75)
 const BOW: float = 3.2
 const WANDER: float = 0.7
-const TOOTH: float = 0.4
+const TEETH: Array[int] = [-1, -1, 0, 1, 1]
 const SPRINGING: int = 3
-const RISE: float = 2.0
+const RISE: float = 0.7
 const RAGGED: float = 0.35
 const BACK_MOST: float = 2.5
 const STUMP := Vector2(1.1, 1.7)
@@ -63,10 +63,8 @@ static func gaps(roof: String, variant: int, holes: Array[Vector3]) -> Array[Rec
 		if roof == HALF:
 			var at: float = BOW / 2.0 - BOW * cos(PI * z / Grid.SIZE) + WANDER * sin(z * 1.3 + variant * 2.0)
 			at += RISE * maxi(0, SPRINGING - mini(course, COURSES - 1 - course))
-			var tooth: float = rng.randf_range(-1.0, 1.0)
-			var joint: int = nearest_joint(line, at if variant == 0 else -at)
-			if absf(tooth) > TOOTH:
-				joint = clampi(joint + int(signf(tooth)), 0, line.size() - 1)
+			var tooth: int = TEETH[rng.randi_range(0, TEETH.size() - 1)]
+			var joint: int = clampi(nearest_joint(line, at if variant == 0 else -at) + tooth, 0, line.size() - 1)
 			var end: int = line.size() - 1
 			gone.append(Vector2i(joint, end) if variant == 0 else Vector2i(0, joint))
 		else:
