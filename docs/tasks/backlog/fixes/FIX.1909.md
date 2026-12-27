@@ -15,7 +15,7 @@ branch: "claude/fix-1909-1913-cave-exits-0e0db1"
 worktree: "perf-walk-stalls-1226-6a5891"
 assignment: {"session": "f84ba557-bd72-40c9-9e92-6ef8eaad1623", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/fix-1909-1913-cave-exits-0e0db1", "started": "2026-12-26T18:06:15Z"}
 implementers: ["Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
-review: {"reviewer": "fresh Opus subagent (indemma-reviewer)", "model": "opus", "day": "2026-12-27", "sha": "230bb07302c2", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "outdoor_ways_smoke"], "remaining": "The dark box behind a way out once 1227a is in (774 north seen); 13 rooms keep today's sky (9204 17395 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850); group B rooms are FIX.1997. Judged at cc4edc7ac9; 230bb07302 changes only the facts row text.", "source": "<storage>/bugfix-1226/1909-review.md", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
+review: {"reviewer": "fresh Opus subagent (indemma-reviewer)", "model": "opus", "day": "2026-12-27", "sha": "cc0658d2c46d", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "outdoor_ways_smoke"], "remaining": "13 rooms keep today's sky (9204 17395 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850); FIX.1997 (mixed-sky and black-sky rooms); FIX.2003 (wedge at 774).", "source": "<storage>/bugfix-1226/1909-review.md", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 ---
 
 # FIX.1909 — Underground ways show open sky or a black void where no room is drawn across
@@ -136,3 +136,15 @@ On 230bb07302: a way into an UNDERWATER room is not a way outdoors (797 north sh
 ## After the merge with nb2 (2026-12-27, replaces 'dark box left over')
 
 On fix/1909-outdoor-view-main-1227 @ cc0658d2c4 (merged with origin/main afe17b05de): the dark behind a doorway is now left away where the view shows the outside, by the same rule as the sky (OutdoorWays.shows_outside and ChimneyLevels.drop_shown); it stays at ways into roofed rooms, under water, rooms over a drop and the rooms that keep their own sky. The dark-box part is no longer left over. What remains: the 13 rooms (9204 17395 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850), and FIX.1997, FIX.2003.
+
+## Independent review 2026-12-27 · cc0658d2c46d · fresh Opus subagent (indemma-reviewer)
+
+- reviewer: fresh Opus subagent (indemma-reviewer)
+- model: opus
+- day: 2026-12-27
+- sha: cc0658d2c46d
+- verdict: land
+- check: outdoor_ways_rule_smoke, outdoor_ways_smoke
+- remaining: 13 rooms keep today's sky (9204 17395 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850); FIX.1997 (mixed-sky and black-sky rooms); FIX.2003 (wedge at 774).
+- source: <storage>/bugfix-1226/1909-review.md
+- recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
