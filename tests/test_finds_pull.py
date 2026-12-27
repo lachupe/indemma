@@ -110,6 +110,13 @@ class Queue(unittest.TestCase):
         finds.log(self.out, [record(5, contact="old")], "rejected")
         self.assertEqual(json.loads((self.out / "contacts.json").read_text())["ab" * 4]["contact"], "new")
 
+    def test_a_contact_the_player_took_back_is_dropped_past_a_broken_line(self):
+        finds.log(self.out, [record(5, contact="old")], "rejected")
+        self.assertIn("ab" * 4, json.loads((self.out / "contacts.json").read_text()))
+        (self.out / "records" / "2026-11-01.jsonl").write_text('{"half\n')
+        finds.log(self.out, [{**record(6), "received_at": "2026-11-08T10:00:00Z"}], "rejected")
+        self.assertEqual(json.loads((self.out / "contacts.json").read_text()), {})
+
     def test_review_shows_the_reporter_and_the_contact(self):
         self.fake.records.append(record(5, contact="frodo@shire.example"))
         said = io.StringIO()

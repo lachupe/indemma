@@ -185,13 +185,24 @@ def contact(record: dict) -> str:
     return "".join(c for c in given if c.isprintable()).strip()[:80] if isinstance(given, str) else ""
 
 
+def stored_records(out: Path) -> list[dict]:
+    found = []
+    for path in sorted((out / "records").glob("*.jsonl")):
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            try:
+                found.append(json.loads(line))
+            except ValueError:
+                print(f"{path.name}:{number}: a broken line, not read for the contacts")
+    return found
+
+
 def keep_contacts(out: Path) -> None:
-    stored = [json.loads(line) for path in (out / "records").glob("*.jsonl") for line in path.read_text().splitlines() if line.strip()]
-    latest = {record["install_id"][:8]: {"contact": contact(record), "character": record.get("character", ""),
-                                         "received_at": record.get("received_at", "")}
-              for record in sorted(stored, key=lambda r: r.get("received_at", "")) if contact(record)}
-    if latest:
-        mapedit_inbox.atomic_write(out / "contacts.json", json.dumps(latest, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+    latest = {record["install_id"][:8]: record for record in sorted(stored_records(out), key=lambda r: r.get("received_at", ""))
+              if record.get("kind") == "request"}
+    kept = {tag: {"contact": contact(record), "character": record.get("character", ""), "received_at": record.get("received_at", "")}
+            for tag, record in latest.items() if contact(record)}
+    if kept or (out / "contacts.json").exists():
+        mapedit_inbox.atomic_write(out / "contacts.json", json.dumps(kept, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
 
 def as_mrequest(record: dict) -> dict:

@@ -289,7 +289,7 @@ unless you are a member.
   do not carry your character's name.
 - When you join you may say **how to reach you** with questions or feedback: a Discord name, an email address or a MUME
   character name. It is optional. It goes with your reports, only the project sees it, and it is never published. Change or
-  clear it in the same window; opting out removes it from your computer.
+  clear it in the same window: the change goes with your next report. Opting out clears it there too.
 - Each report carries your character's name and the client's version. A bug report also carries the game's recent
   errors and details of your system, such as the graphics card and memory.
 - The game asks whether to **add a picture**. The picture shows your whole screen as you saw it, **including open
