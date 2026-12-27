@@ -146,3 +146,7 @@ Carries the exterior view from MAPEDIT.1367. Preserve its valley and bridge chec
 ## Note 2026-12-27
 
 The seed map diverts 7491 north, 7492 north and 7488 west to the valley. The 7492 north link is also its instance anchor. Separate conditional seek entry from compass movement and verify allowed destinations before changing the seed. See storage/topics/feat-633/rivendell-finish-1227/moors.md.
+
+## Note 2026-12-27
+
+The MUME wiki https://docs.mume.org/wiki/pages/Seek confirms conditional admission. A historical transcript https://sites.google.com/site/greyc4t/home/welcome-to-mume records seek imladris reaching On a Huge Outcrop of Rock (8026) from a High Moors room with four exits. It does not identify that room by server ID. No proof this is the destination at 7491 or 7492. Online position must continue to be driven by MMapper.Map.Position. Avoid hard-coding entry into 7996 or 17786.
