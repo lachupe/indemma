@@ -1500,6 +1500,14 @@ static func left_out(plan: Dictionary) -> Array[Rect2]:
 					gaps.append(Rect2(from, -half + (spot.y + p) * row, to - from, row))
 	return gaps
 
+static func across(gaps: Array[Rect2], z0: float, z1: float) -> Array[Rect2]:
+	var band := Rect2(-Grid.SIZE / 2.0, z0, Grid.SIZE, z1 - z0)
+	var near: Array[Rect2] = []
+	for gap: Rect2 in gaps:
+		if band.intersects(gap):
+			near.append(gap)
+	return near
+
 static func pieces_of(x0: float, x1: float, z0: float, z1: float, gaps: Array[Rect2]) -> Array[Rect2]:
 	var pieces: Array[Rect2] = [Rect2(x0, z0, x1 - x0, z1 - z0)]
 	for gap: Rect2 in gaps:
@@ -1895,7 +1903,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		for course: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * course / COURSES
 			var z1: float = -half + Grid.SIZE * (course + 1) / COURSES
-			for piece: Rect2 in pieces_of(-half, half, z0, z1, gaps):
+			for piece: Rect2 in pieces_of(-half, half, z0, z1, across(gaps, z0, z1)):
 				strip(surface, piece, z0, vault_height(plan, z0), z1, vault_height(plan, z1), Color.WHITE, uv)
 		if stone != null:
 			surface = stone
@@ -1907,6 +1915,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		var stagger: float = block / 2.0 if course % 2 == 1 else 0.0
 		var x: float = -half - stagger
 		var index: int = 0
+		var near: Array[Rect2] = across(gaps, z0, z1)
 		while x < half:
 			var x0: float = maxf(x, -half)
 			var x1: float = minf(x + block, half)
@@ -1914,7 +1923,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 			index += 1
 			if x1 - x0 < 0.05:
 				continue
-			for piece: Rect2 in pieces_of(x0, x1, z0, z1, gaps):
+			for piece: Rect2 in pieces_of(x0, x1, z0, z1, near):
 				strip(surface, piece, z0, h0 + 0.05, z1, h1 + 0.05, bed, uv)
 			var shade: float = 0.84 + 0.18 * (lattice(seed, course, index) * 0.5 + 0.5)
 			var sink: float = 0.03 * (lattice(seed + 1, course, index) * 0.5 + 0.5)
@@ -1922,7 +1931,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 			var bz1: float = z1 - joint
 			var bh0: float = vault_height(plan, bz0) - sink
 			var bh1: float = vault_height(plan, bz1) - sink
-			for piece: Rect2 in pieces_of(x0 + joint, x1 - joint, bz0, bz1, gaps):
+			for piece: Rect2 in pieces_of(x0 + joint, x1 - joint, bz0, bz1, near):
 				strip(surface, piece, bz0, bh0, bz1, bh1, Color(shade, shade, shade), uv)
 	var end_colour := Color(0.78, 0.78, 0.78)
 	var through: Array = plan.get("through", [])
@@ -2080,6 +2089,7 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 		var stagger := 2.0 + 4.0 * posmod(p + int(plan["variant"]), 2)
 		var x: float = -half - stagger
 		var index: int = 0
+		var near: Array[Rect2] = across(gaps, z0, z1)
 		while x < half:
 			var x0: float = maxf(x, -half)
 			var x1: float = minf(x + length, half)
@@ -2087,10 +2097,10 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 			index += 1
 			if x1 - x0 < 0.05:
 				continue
-			for piece: Rect2 in pieces_of(x0, x1, z0, z1, gaps):
+			for piece: Rect2 in pieces_of(x0, x1, z0, z1, near):
 				strip(surface, piece, z0, edge + 0.03, z1, edge + 0.03, GAP, Vector2.ZERO)
 			var shade: float = 0.82 + 0.26 * (lattice(seed, p, index) * 0.5 + 0.5)
-			for piece: Rect2 in pieces_of(x0 + gap, x1 - gap, z0 + gap, z1 - gap, gaps):
+			for piece: Rect2 in pieces_of(x0 + gap, x1 - gap, z0 + gap, z1 - gap, near):
 				strip(surface, piece, z0, edge, z1, edge, board_colour * shade, Vector2.RIGHT)
 	var beam_width: float = 0.42
 	var beam_depth: float = 0.48
