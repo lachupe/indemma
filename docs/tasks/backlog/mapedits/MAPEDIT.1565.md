@@ -137,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Havens 2026-12-27
 
 Done (branch claude/mapedit-havens-1227-118c91): rock the words say water shaped is living rock (tools/readings_materials.py; also 1384, 109452, 113121, 123223) and a hollow water room's closed sides are rock, not stone (boundary.py, seen only after a bake). Evidence: test_readings_materials, test_side_provenance; picture: the passage is a rock shell with no masonry. NOT done, so this ticket stays open: no water is drawn. Cause: bake/room_rules/room_facts/floor.py floor_terrain gives a room with masonry 'natural' a CAVERN floor even when its own terrain is water. That rule dries about 267 water rooms (lakes, underground rivers); changing it is a separate piece of work.
+
+## Water, 2026-12-27
+
+The missing water is FIX.2082; this ticket stays open until water runs through 100528.
