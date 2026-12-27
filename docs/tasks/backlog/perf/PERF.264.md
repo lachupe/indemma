@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Measure linked GDExtension clearance including packing with exact ordered fallback parity."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Run crowd_smoke with native clearance enabled and unavailable, compare exact ordered points and final positions."
 deep_check: "Compare fresh and cached combat and crowd layouts with and without native filtering on the same fixtures, then check laptop frame costs separately."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "trial/crowd-native-1227"
+worktree: "mume3d-crowd-native-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-crowd-native-1227", "branch": "trial/crowd-native-1227", "started": "2026-12-27T10:51:14Z"}
 ---
 
 # PERF.264 — Batch crowd and combat clearance in the native room library
