@@ -21,4 +21,4 @@ static func in_house_wall(catalogue: MapCatalogue, id: String, side: int, wall: 
 	if PropWallArt.plan_draws(catalogue, id, wall):
 		var finish := TypedRead.dict(BuildingIndex.resolved(catalogue, "finishes"), id)
 		return not TypedRead.arr(TypedRead.dict(finish, "windows"), side).is_empty() and PropWallArt.outer_side(catalogue, id, side)
-	return PropWallArt.piece_parts(catalogue, id, side).any(func(part: Dictionary) -> bool: return str(part["kind"]) == "window")
+	return PropWallArt.kit_glazed(catalogue, id, side)
