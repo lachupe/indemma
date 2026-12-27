@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "774 north shows no black wedge"}
 topic_plan: "self"
 fast_check: "a red test at the cause"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2003-black-wedge-1227"
+worktree: "mume3d-bf-1997"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/2003-black-wedge-1227", "started": "2026-12-27T18:02:58Z"}
 ---
 
 # FIX.2003 — Room 774 north: a black wedge stands between the sky and the valley seen through the doorway
