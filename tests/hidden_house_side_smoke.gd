@@ -137,6 +137,9 @@ func looks(map: MapCatalogue, walled: bool, plain: Array, cut: Array, said: Stri
 	var shut := walled or street_covers
 	check_eq(ground_raised(map), not shut, "%s: the street rises to the threshold" % said)
 	check_eq(HouseDoor.known_face(map, "lane", "south").is_empty(), shut, "%s: the street's floor has a way to the door" % said)
+	map.layout.doors.way_fronts["lane"] = {2: {"at": Vector2(0.0, -6.0), "size": Vector2(4.0, 2.0)}}
+	check_eq(is_equal_approx(RoomExits.way_reach(map, "lane", 2, 6.5), 6.5), shut, "%s: the side's marks stop short of the house" % said)
+	map.layout.doors.way_fronts.erase("lane")
 	for f: String in ["a", "b"]:
 		var way := hung(map, f)
 		check_eq(way.shown == WayObject.WALLED, walled, "%s, face %s: %s" % [said, f, way.shown])
