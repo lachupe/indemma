@@ -15,6 +15,7 @@ const Probe = preload("res://tools/figures_ground_probe.gd")
 const Stage = preload("res://tools/battle_line_capture.gd")
 const SHORT_BEHIND: float = 1.0
 const FIGHTS: Array[String] = ["3184", "11312", "118738"]
+const FLOORS: Array[String] = ["6964", "116752", "14678", "5925", "16294"]
 
 ## Bridge rooms of different builds: the Brandywine Bridge (stone, west-east), Bridge over the Water at Hobbiton (planks,
 ## north-south, arched), a Rope Bridge of the tree village (rope, between trees), the Covered Bridge over a Confluence
@@ -87,6 +88,8 @@ func run() -> void:
 	for id: String in FIGHTS:
 		for stage: String in ["lines", "hit"]:
 			await survey_fight(id, stage)
+	for id: String in FLOORS:
+		await survey_floor(id)
 	for id: String in UNDER:
 		await check_under(id)
 	if not hidden.is_empty():
@@ -266,6 +269,24 @@ func survey_fight(id: String, stage: String) -> void:
 	check(their_front.x > 0.0, "%s: nobody of the other side stands behind the player: %s" % [where, rows])
 	check(not occupants.line.is_hit(RoomChars.PLAYER) or occupants.field.front < 0.001 or free.x > -SHORT_BEHIND,
 		"%s: a player who is hit stands in front wherever his side has room behind him: %.2f, floor %s" % [where, occupants.field.front, free])
+	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
+
+func survey_floor(id: String) -> void:
+	app.navigator.request_room(id, true)
+	await Probe.settle(self, app)
+	app.link.feed([[Protocol.ROOM_CHARS_SET, Stage.crowd_of("third")]])
+	await Probe.still(self, app)
+	var occupants: RoomOccupants = app.occupants
+	var view: MapRoomView = occupants.ground_view
+	var area: ActiveArea = PeopleFloor.measured(view)
+	check(view.id == id and area != null, "%s: the built room stands its people on the floor the bake measured" % id)
+	if area != null:
+		var points: Array[Vector3] = [occupants.viewer]
+		for who: int in occupants.views:
+			points.append(occupants.stand_point(who, occupants.mob_of(who)))
+		var off: Array[Vector3] = points.filter(func(at: Vector3) -> bool: return not PeopleFloor.takes(view, view.to_local(at)))
+		print("bridge deck crowd smoke: %s: measured floor, size %.2f, spacing %.2f, %d without a place" % [id, occupants.crowd_scale, occupants.crowd_pitch, occupants.overflow_count()])
+		check(off.is_empty(), "%s: nobody stands off the measured floor: %s" % [id, off])
 	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
 
 func check_under(id: String) -> void:

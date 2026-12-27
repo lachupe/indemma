@@ -6237,6 +6237,7 @@
    ],
    "guards": [
     "tests/crowd_smoke.gd",
+    "tests/bridge_deck_crowd_smoke.gd",
     "tests/test_people_floor.py"
    ],
    "drawn_check": "tests/crowd_smoke.gd measured_floors() (standing and fighting, nobody off a measured ledge; few on a flat measured floor stand as without it; many use it before anyone is drawn smaller; a record that misses the stand point is not used; a half-size indoor room keeps people inside)",

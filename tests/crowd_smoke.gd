@@ -738,7 +738,7 @@ func square(half_x: float, half_z: float, middle_x: float = 0.0) -> Array:
 
 func stood_on(view: MapRoomView, today: ActiveArea, record: Dictionary, place: Place, list: Array[Dictionary]) -> RoomOccupants:
 	RoomArea.keep(view, today)
-	PeopleFloor.keep(view, record)
+	view.people_floor = record
 	var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
 	occupants.bodies_per_frame = 0
 	occupants.ground_view = view

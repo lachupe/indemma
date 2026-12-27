@@ -5,13 +5,11 @@ const META: StringName = &"people_floor"
 const EDGE_SLACK: float = 0.001
 
 static func measured(view: MapRoomView) -> ActiveArea:
-	var kept: Array = view.get_meta(META, [])
-	if kept.size() == 3 and str(kept[0]) == view.id and kept[1] == RoomArea.of(view):
-		return kept[2]
-	return keep(view, record_of(view))
-
-static func keep(view: MapRoomView, record: Dictionary) -> ActiveArea:
 	var today: ActiveArea = RoomArea.of(view)
+	var kept: Array = view.get_meta(META, [])
+	if kept.size() == 3 and str(kept[0]) == view.id and kept[1] == today:
+		return kept[2]
+	var record: Dictionary = view.people_floor
 	var found: ActiveArea = null
 	if today.zone.is_empty() and not record.is_empty():
 		var area := ActiveArea.zoned(PlayZone.outline_of(record), today.stand, 1.0, [])
@@ -20,12 +18,9 @@ static func keep(view: MapRoomView, record: Dictionary) -> ActiveArea:
 	view.set_meta(META, [view.id, today, found])
 	return found
 
-static func record_of(view: MapRoomView) -> Dictionary:
-	var catalogue: MapCatalogue = view.catalogue_of()
-	if catalogue == null:
-		return {}
+static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var parsed: Variant = WorldPack.cached(MapBake.in_map(catalogue, BakeFolder.PEOPLE_FLOORS))
-	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(parsed), "rooms"), view.id)
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(parsed), "rooms"), id)
 
 static func takes(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = measured(view)
