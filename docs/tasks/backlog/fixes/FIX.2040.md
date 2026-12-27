@@ -6,14 +6,17 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "whole-map list before and after, gains and losses named"}
+topic_plan: "self"
+fast_check: "rule test of the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2040 — At nine doorways the two rooms' records disagree about the ground's height, so the door keeps its old foot (96000|96001, 37597|37598 and seven more)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found while fixing FIX.2034, 2026-12-27; filed by Bugfixing laptop.
+Outcome: at each doorway both rooms' records give one height for the ground at their line; the wrong record is cured at its source.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +24,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- For each of the nine doorways the record that is wrong is named, with the reason.
+- The cause is cured where the record is made, for every doorway it affects over the whole map; no guessed height, no room list in code.
+- A rule test is red before and green after.
+- Rooms the cause does not touch stay as they are.
 
 ## Validation
 
