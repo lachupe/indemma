@@ -256,6 +256,17 @@ else
   echo "quick_gate: uid: none untracked"
 fi
 
+if [[ "$phase" != after && -f tests/test_store_paths.py ]]; then
+  scans=(); for scan in no_committed_file_spells_a_machine no_data_file_names_a_home_folder every_exemption_is_still_used; do scans+=("tests.test_store_paths.Guard.test_$scan"); done
+  if python3 -B -m unittest "${scans[@]}" > "$out/home-paths.log" 2>&1; then
+    echo "quick_gate: home paths: none in a tracked file"
+  else
+    status=1 checks_bad=1; bad_checks+=(home-path)
+    echo "quick_gate: FAILED: a tracked file spells a home folder, or an exemption is no longer needed; $out/home-paths.log"
+    tail -n 25 "$out/home-paths.log" | sed 's/^/quick_gate:   /'
+  fi
+fi
+
 python_pid="" modules=()
 if (( ${#named[@]} == 0 )) && [[ -s "$out/changed.txt" ]]; then
   if python3 tools/gate_lists.py "--mode=$gate_mode" --kind=python "--files-from=$out/changed.txt" > "$out/python-modules.txt" 2> "$out/python-pick.log"; then
