@@ -1,7 +1,7 @@
 ---
 id: "FIX.1481"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "a headless check that publishing levels queues the reached tiles ag
 deep_check: "two captures of one list on one commit with far water in the first view"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "3f10f6b195", "verdict": "land", "check": ["land_bake_plan_smoke"], "remaining": "instance return, idle() and wanted levels, captures", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+user_word: {"quote": "Close it then, remove from the board.", "day": "2026-12-27", "source": "coordinator session, about FIX.1481 waiting 44h", "recorded_by": "170d0d0e-2678-44f3-bfb9-90375a0f4328"}
+closed: "2026-12-27"
 ---
 
 # FIX.1481 — A land tile drawn before the water levels are published keeps its old water: publishing the levels queues no redraw of the tiles it reaches
@@ -70,3 +72,9 @@ By reading, not run: the water setting is a second input that queues no redraw. 
 - remaining: instance return, idle() and wanted levels, captures
 - source: storage/verify-queue/review-five-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-27
+
+> Close it then, remove from the board.
+
+Source: coordinator session, about FIX.1481 waiting 44h. Recorded by 170d0d0e-2678-44f3-bfb9-90375a0f4328.
