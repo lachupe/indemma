@@ -87,3 +87,7 @@ perf/169-world-accounting-1226 @ 89c75cbe81; this replaces the table under 'Load
 ## Note 2026-12-27
 
 Landed on main in 27155dae67 (2026-12-27 05:14), no bake. The commits carry no Fixes trailer because the ticket stays open for the rest of its work, so the stage still reads handed-over.
+
+## Indexed feature catalogue sizing on Arch, 27 December
+
+At e741f3eda2 the runtime parses a complete gzip JSON feature file. The 12,726 keys contain 20,376 entries. A keyed export needs about 4.37 MiB with deflated rows or 10.31 MiB with plain rows before container and cache costs. These measure payload sizes only. The 97.1 MiB pre-view attribution is not a saving. Count misses and lookup time before choosing. See storage/topics/crowd-native-1227/prod/featureindex.md.
