@@ -1857,7 +1857,30 @@ func renew_house_ground() -> void:
 const ALL: StringName = &"*"
 const ALL_FRAMES: Array[StringName] = [ALL]
 
+func sync_hillside_stairs() -> void:
+	if active_frame == MapLayout.WORLD or catalogue == null:
+		return
+	var layout := catalogue.layout
+	if not TypedRead.dict(layout.space(active_frame), "entry").has("hillside"):
+		return
+	for id: String in views:
+		var upper: MapRoomView = views[id]
+		if not upper.stair_frames.has("down"):
+			continue
+		var down := TypedRead.dict(upper.anchors, "exit:down")
+		if not down.has("column") or TypedRead.text(down, "way") != "stairs" or not WayShape.drawn_room_end(down):
+			continue
+		var descent := upper.stair_frames["down"].get_node_or_null("Way") as Node3D
+		if descent == null:
+			continue
+		var lower: MapRoomView = views.get(TypedRead.text(down, "column"))
+		var paired := lower != null and lower.stair_frames.has("up") and TypedRead.text(TypedRead.dict(lower.anchors, "exit:up"), "way") == "stairs" \
+			and lower.stair_frames["up"].has_node("Way") \
+			and (lower.stair_frames["up"].get_parent() as Node3D).visible
+		descent.visible = not (paired and hillside_top != Vector3i.MIN.z and layout.storey_of(upper.id) > horizon.level)
+
 func update_boundaries() -> void:
+	sync_hillside_stairs()
 	roofing.roofs_dirty.clear()
 	roofing.sync_roofs()
 	distant_made()
@@ -1904,6 +1927,7 @@ func resume_boundaries(changed: Array[String], fresh: bool = false) -> void:
 	update_boundaries_near(changed, true)
 
 func update_boundaries_near(changed: Array[String], deferred: bool = false) -> void:
+	sync_hillside_stairs()
 	var touched: Dictionary[String, bool] = {}
 	var layout: MapLayout = catalogue.layout
 	for id: String in changed:
