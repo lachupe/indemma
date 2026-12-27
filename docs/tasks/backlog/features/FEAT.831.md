@@ -3,6 +3,7 @@ id: "FEAT.831"
 kind: "feature"
 status: "open"
 priority: "P2"
+track: "UX & UI track"
 area: "feature"
 renamed_from: []
 owner: "UX & UI review"

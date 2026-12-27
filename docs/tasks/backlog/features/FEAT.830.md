@@ -3,6 +3,7 @@ id: "FEAT.830"
 kind: "feature"
 status: "open"
 priority: "P3"
+track: "UX & UI track"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
@@ -12,7 +13,7 @@ fast_check: "hud_corners_smoke and window_frame_smoke check reserved space and r
 deep_check: "Switch text sides, expand Log, vary Room Info and restart with a smaller screen and pinned Communications. Supply two notifications, read, update one and clear."
 ---
 
-# FEAT.830 — Customize Combined mode layout and pin Communications
+# FEAT.830 — Customize HUD layout, window styles and client access to window data
 ## Goal and scope
 
 UX & UI track, user review 2026-12-27. Low priority. “move minimap below room info”, “sticky, like the player wanted for communications tab”, “we also have this pairs of auto growing windows, log and room info”.
@@ -29,7 +30,7 @@ No need to add commands for resizing, moving and such.” Also “May be need co
 
 - In Combined mode put the minimap below Room Info. Exercise both left and right text placement. Map controls follow it and stay usable.
 - Long room descriptions and a growing or expanded Log share space with the map. Shorten the room again. Verify readable content, command entry and action bars throughout, without panels covering each other.
-- Pin Communications during play. Opening and closing unrelated windows keeps it available without taking command focus. Unpin and close normally.
+- Integrate the Communications pin from FEAT.828 (already in progress under Hardening). Reuse its saved position, size, transparency and focus behaviour. Opening and closing unrelated windows keeps it available without taking command focus. Unpin and close normally.
 - Let players choose automatic or manual sizing, dark shadow or concrete background, borders on or off, and title with close cross shown or hidden per applicable window.
 - Include the lower-right notifications panel in the movable, resizable windows. Keep layout and styling operations in the UI. Provide a UI route to restore hidden title and close controls.
 - Built-in client commands can supply, read, update and clear window data. Exercise the notifications panel end to end. A targeted update changes the displayed data and readback together. Clearing it leaves other windows alone. No commands for moving, resizing or styling windows.
