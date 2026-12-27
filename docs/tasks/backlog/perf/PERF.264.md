@@ -12,9 +12,10 @@ fast_check: "Run crowd_smoke with native clearance enabled and unavailable, comp
 deep_check: "Compare fresh and cached combat and crowd layouts with and without native filtering on the same fixtures, then check laptop frame costs separately."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
-branch: "trial/crowd-native-1227"
-worktree: "mume3d-crowd-native-1227"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-crowd-native-1227", "branch": "trial/crowd-native-1227", "started": "2026-12-27T10:51:14Z"}
+branch: "perf/native-room-1227@4284761f1e"
+worktree: "mume3d-native-prod-1227"
+stage_note: "Combined native room branch. Linked parity passed. Combined gate follows second bake per coordinator 4637637075f6."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native-prod-1227", "branch": "perf/native-room-1227@4284761f1e", "started": "2026-12-27T11:23:38Z"}
 ---
 
 # PERF.264 — Batch crowd and combat clearance in the native room library
