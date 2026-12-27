@@ -49,16 +49,23 @@ func run() -> void:
 		window.retire(view)
 	check(paved > 0, "a side with pavement was checked")
 	check(bare > 0, "a side with no pavement was checked")
-	floor_owner_needs_no_node(map, window)
+	floor_owner_needs_no_node(map, loaded.overlay, window)
 	natural_face_stays_rock(map, window)
 	window.queue_free()
 	await process_frame
 	end_test(0)
 
-func floor_owner_needs_no_node(map: MapCatalogue, window: MapWindow) -> void:
-	var view: MapRoomView = window.ladder.build_now(TUNNEL, map.layout.frame_of(TUNNEL))
+func floor_owner_needs_no_node(map: MapCatalogue, overlay: MapOverlay, window: MapWindow) -> void:
+	var view: MapRoomView = window.make_view(TUNNEL, map.layout.frame_of(TUNNEL))
+	view.begin_build(map, overlay, TUNNEL, window.buildings)
+	while not view.floor_laid and view.build_next_piece():
+		pass
+	check(view.floor_laid and view.catalogue_of() != null, "%s is asked while its faces are being built" % TUNNEL)
 	check(RoomAttach.floor_material(view) == null, "%s draws no floor of its own" % TUNNEL)
 	check(StreetDressing.side_ground(view, TUNNEL_SIDE) != null, "%s: the floor's owner still says what the ground is" % TUNNEL)
+	while view.build_next_piece():
+		pass
+	window.finish_shell(view)
 	for side: int in range(view.side_steps.size()):
 		for face: Node in faces(view, side):
 			check(face.get_node_or_null("Crest") == null, "%s side %d: a tunnel's face stays rock" % [TUNNEL, side])
