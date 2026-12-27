@@ -25,6 +25,7 @@ func run() -> void:
 	var map: MapCatalogue = laid.catalogue
 	var index := BuildingIndex.new()
 	index.configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
+	sorcerer_lid(map, laid.overlay, index)
 	clay_crown_from_street(map, laid.overlay, index)
 	shaded_stone_windows(map)
 	every_plot_stands(map)
@@ -40,6 +41,37 @@ func run() -> void:
 		await late_arrival(map, row)
 		quit_unfinished(map, row)
 	end_test(1 if failed else 0)
+
+func sorcerer_lid(map: MapCatalogue, overlay: MapOverlay, index: BuildingIndex) -> void:
+	var key := index.key_held("117694")
+	var house := index.building(key)
+	check(not house.is_empty() and index.key_held("117695") == key, "The balcony and tower share a building")
+	if house.is_empty():
+		return
+	var ground := RectIndex.authored_cell(map.layout, "117694").z
+	var frame := map.layout.frame_of("117694")
+	var peak := NAN
+	for step: int in [0, 1, 0]:
+		var cluster := BuildingIndex.on_level(house, ground + step, ground + step, map.layout)
+		check(TypedRead.text(cluster, "anchor") == "117694", "The tower stays seated on the hall on both floors")
+		if cluster.is_empty():
+			return
+		var roof := MapRoof.new()
+		roof.map_catalogue = map
+		roof.map_overlay = overlay
+		roof.transform = LidPlacement.of_house(map, cluster, frame, Vector3i.ZERO)
+		roof.build(cluster, {})
+		check(roof.labels.has("HouseKitCrown") and roof.extent.end.y > 20.0, "Both floors draw the authored spire")
+		check(roof.holds("117694") and roof.holds("117695") and not roof.holds("117668"), "Entering either floor cuts away the same lid")
+		roof.take_off(roof.holds("117694" if step == 0 else "117695"))
+		check(not roof.visible, "The lid lifts when standing in the tower")
+		roof.take_off(roof.holds("117668"))
+		check(roof.visible, "The garden sees the lid again")
+		var height := (roof.transform * roof.extent).end.y
+		if is_nan(peak):
+			peak = height
+		check(is_equal_approx(peak, height), "Going upstairs and back keeps the spire at one elevation")
+		roof.free()
 
 func clay_crown_from_street(map: MapCatalogue, overlay: MapOverlay, index: BuildingIndex) -> void:
 	var crowns := BuildingIndex.resolved(map, "crowns")

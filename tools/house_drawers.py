@@ -205,7 +205,7 @@ def kit_rooms(world):
                 continue
             cluster = world.clusters.get(anchor, {})
             cells = dict(zip(cluster.get("rooms", ()), cluster.get("cells", ()), strict=True))
-            if anchor not in cells or not any(p["key"].startswith("s1/") for p in crown["placements"]):
+            if len(cells) != 2 or crown["rooms"] != [anchor] or anchor not in cells or not any(p["key"].startswith("s1/") for p in crown["placements"]):
                 continue
             x, y, level = cells[anchor]
             for room in crown["upper_rooms"]:
