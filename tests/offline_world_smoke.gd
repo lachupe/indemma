@@ -72,8 +72,8 @@ func run() -> void:
 	hud.layout()
 	await settle(2)
 	row = world.buttons.get_global_rect()
-	check(is_equal_approx(row.end.x, hud.map_corner.end.x) and is_equal_approx(row.position.y, hud.map_corner.end.y + Hud.MARGIN),
-		"with no picture the row ends at the minimap's edge, the same gap below the minimap: %s, %s" % [row, hud.map_corner])
+	check(is_equal_approx(row.end.x, hud.map_corner.end.x) and is_equal_approx(row.position.y, hud.map_clock.get_global_rect().end.y + Hud.MARGIN),
+		"with no picture the row ends at the minimap's edge, a gap below the clock under it: %s, %s" % [row, hud.map_clock.get_global_rect()])
 
 	hud.minimap.restore_corner_settings({"minimap_width": 1.0, "minimap_height": 1.0})
 	hud.info.art_thumb.visible = true
