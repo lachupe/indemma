@@ -77,3 +77,7 @@ Decision (ADR 0033, the user): "If we only raise the banks, we will get aqueduct
 ## Review of the part, 2026-12-26
 
 Branch claude/fix-1845-1842-river-banks-fed486 @ 30a827fde6 holds only this ticket's counter (tools/low_banks.py); the reviewer found it does no harm and gave no verdict for this ticket: there is no fix here yet. The 5h passes wait for 1225k and FIX.1895.
+
+## Released, 2026-12-27
+
+Nobody works on it now. The part that landed is described above; open is the rest, best taken after tonight's bake together with FIX.1939 and FIX.1895 (rivers come down, banks are not raised). Branch claude/fix-1845-1842-river-banks-fed486 is no longer needed.
