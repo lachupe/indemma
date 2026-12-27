@@ -37,7 +37,7 @@ The worst frame spent 102.04 ms in crowd, 15.02 in step.people.crowd, 48.92 read
 spent over 1 ms in that reader. No step recorded a model miss or room tile fill. First-step streaming
 reached 26.53 ms. The figures do not rule out page faults.
 
-Three runtime fixes passed independent review and landing checks on Arch. PERF.250 indexes the aim key when bindings change.
+All three first-pass fixes are on main as of 27155dae67. PERF.250 indexes the aim key when bindings change.
 PERF.251 counts exact person targets once per roster, retaining no cache between packets.
 PERF.252 avoids rereading the 996 KB shipped database for a creature without a model, avoids JSON
 round trips on sightings and checks descriptions without building a complete creature entry.
@@ -75,6 +75,23 @@ Compare measured work on Arch with the same room and controller inputs. Whole-fr
   Merge with FIX.1967 using its stable placement order and fixed ahead direction.
 - PERF.260 prepares the room inverse transform and door list per crowd pass. Online game performance
   owns the size search for a floor where no strict level fits. Check the first and repeated searches separately.
+
+All six changes passed independent review and branch checks on Arch. At main 27155dae67 the two
+packet changes had landed. The coordinator has the remaining four branches.
+
+| Arch check | Before | After |
+|---|---:|---:|
+| PERF.255 roster rebuilds on move / reconfirmation / peek | 4 / 1 / 3 | 1 / 1 / 1 |
+| PERF.256 availability probes for 32 sound selections and reads | 64 | 0 while pinned, 64 after close |
+| PERF.257 container refreshes over 120 frames each, unlisted / unmatched / lost view | 120 / 120 / 120 | 0 / 0 / 1 |
+| PERF.258 automatic capture candidates per packet with shipped rules | 105 | 0 |
+| PERF.259 door lookups on arrival with three open directions | 6 | 3 |
+| PERF.260 time for 1,452 floor checks, single point vs prepared inputs | 6.535 ms | 4.857 ms |
+
+The old container and door counts follow from the previous loops. Audio counts are calls, not measured disk reads.
+The roster comparison used the same fixture with batching disabled and enabled. Both logged the same five
+missing-data errors on a synthetic map. The floor timing excludes measured stage bounds, sorting and retries.
+Repeat the laptop route after integration before assigning any reduction in the 157.75 ms median to these changes.
 
 **Native option.** The most plausible C++ boundary is a batch of floor candidates. First separate geometry
 checks from sorting and retries. If geometry still dominates, pass packed candidates, circles, doors and a
