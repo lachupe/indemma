@@ -111,7 +111,7 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 			far = _fit(_brush(frame, seed, fans, double_lobes, 1, 0, 22 if double_lobes else 24,
 				0.79 if double_lobes else 0.78, 0.70 if double_lobes else 0.42, 1.7, dry, leaf, share, false, 0.79 if double_lobes else 0.78), frame)
 	if cards:
-		var sprays: Dictionary = BushSprays.levels(basename, near, frame, dry)
+		var sprays := BushSprays.levels(basename, near, frame, dry)
 		near = [] if reduced else sprays["near"]
 		mid = sprays["mid"]
 		far = sprays["far"]
