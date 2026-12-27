@@ -663,6 +663,16 @@ class Drops(unittest.TestCase):
                     reach = foot + tall
                 self.assertAlmostEqual(reach, rise, msg=(rise, told, parts))
 
+    def test_a_ways_lower_course_reaches_the_higher_floor_however_tall_the_drop(self):
+        for rise in (3.2, 4.6, 9.2, 11.5, 18.4):
+            parts = sk.tiers([0.0, rise, 0.0], 4.4, [True, True], False)
+            reach = 0.0
+            for foot, tall, _ in sorted(part for part in parts if not part[2]):
+                self.assertLessEqual(foot, reach + 1e-9, (rise, parts))
+                self.assertLessEqual(tall / 4.4, sk.STRETCH_MOST + 1e-9, (rise, parts))
+                reach = foot + tall
+            self.assertAlmostEqual(reach, rise, msg=(rise, parts))
+
     def test_a_stacked_course_ends_under_the_banks_course_as_the_lowest_one_does(self):
         def course(z, h, lift=0.0, held_up=False):
             return SimpleNamespace(role=sk.KIT, u=1.0, z=z, h=h, lift=lift, held_up=held_up)

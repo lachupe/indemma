@@ -40,6 +40,7 @@ class Together(unittest.TestCase):
         rs["1"]["floor"] = -1.5
         self.assertTrue(st.drawn_together({"rooms": rs})(lone("1", "east"), lone("2", "west")))
 
+
 class Lines(unittest.TestCase):
     def test_a_frame_rows_third_and_a_whole_cell_meet_on_one_line(self):
         # Bree 117700 north (a whole cell's top at -105) and 120171 south (a third-cell row's foot at -104.999): one line, one owner
