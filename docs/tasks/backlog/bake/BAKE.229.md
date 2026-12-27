@@ -46,3 +46,7 @@ Updated: 2026-12-27
 Implemented: perf/bake-229-1227 on land/nb2-1226 8f82fcc5f2
 Next action: review and gate, then hand over
 Blockers / unverified: the stage time
+
+## Audit against git 2026-12-27
+
+Checked against git: 6d45924cbf (perf/bake-229-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bake improvements, who can pick it up again for what is left. Its last stage note was: Reviewed: land. Step 8p 58 to 16 s with 8 workers, files equal to the bake's. Open: its time in a bake.
