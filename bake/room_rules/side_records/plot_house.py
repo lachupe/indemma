@@ -96,6 +96,12 @@ def builders_of(w, rooms):
     return max(count, key=lambda people: (count[people], people), default="")
 
 
+def plot_people(w, rooms):
+    builder = builders_of(w, rooms)
+    local = table().get("frame_peoples", {}).get(w.layout.frame_of(rooms[0]), {}).get("peoples", {})
+    return local.get(builder, table()["peoples"].get(builder))
+
+
 def slivers(w, ground):
     return any(min(w.layout.of(room).get("size", (FULL, FULL))) < HALF * min(FULL, w.layout.scale_of(room)) - LEVEL for room in ground)
 
@@ -180,7 +186,7 @@ def asked(w, rooms):
     rooms = own_rooms(w, rooms)
     if not rooms or w.layout.frame_of(rooms[0]) == WORLD or (w.layout.frame_of(rooms[0]) in table()["own_plans"] and not (left_out(w, rooms) or joined_row(w, rooms))):
         return {}
-    if builders_of(w, rooms) not in table()["peoples"]:
+    if plot_people(w, rooms) is None:
         return {}
     if any(w.catalogue.keys.get(room, "") in table()["waits"] for room in rooms):
         return {}
@@ -289,7 +295,7 @@ def plot_part(w, rooms, found):
     ground = sorted(found["rooms"], key=lambda room: (len(room), room))
     kind = kit_house.kind_of(w, rooms, [])
     said = kit_house.told_by(w, rooms)
-    people = table()["peoples"][builders_of(w, rooms)]
+    people = plot_people(w, rooms)
     town = table()["towns"].get(w.layout.frame_of(rooms[0]), {})
     read = {fact for room in ground for fact, value in (w.resolve(room).get("materials") or {}).items() if value}
     wall = table()["types"][said.type].get("wall") or ("walls" not in read and town.get("wall")) or kit_house.wall_of(w, ground, kind)

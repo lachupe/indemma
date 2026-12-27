@@ -8,6 +8,7 @@ func run() -> void:
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	check_rails()
 	check_deck()
+	check_walked_decks()
 	check_table()
 	check_city()
 	check_gate()
@@ -67,6 +68,34 @@ func check_rails() -> void:
 	var bole := trunk * TreeDeck.RAIL_AT * 0.82
 	for line: PackedVector2Array in lines:
 		check(line[0].lerp(line[1], 0.5).distance_to(bole) > 1.0, "no rail runs across the bole")
+
+
+func check_walked_decks() -> void:
+	for mallorn: bool in [true, false]:
+		var view := MapRoomView.new()
+		view.shell_facts = RoomWalls.new()
+		for side: int in 4:
+			view.shell_facts.sides.append({ShellFacts.OPENING: false})
+		if mallorn:
+			MallornFlet.build(view, {"rail": ""}, [])
+		else:
+			WoodsmanDeck.build(view, [])
+		var deck := view.get_node_or_null("Deck") as MeshInstance3D
+		check(deck != null, "the tree platform has boards")
+		if deck != null:
+			var surface := GpuReadback.triangles(deck.mesh)
+			var back := deck.transform.affine_inverse()
+			var ground := Placement.view_ground(view)
+			for at: Vector3 in [Vector3(0.37, 0.0, 0.41), Vector3(3.15, 0.0, -2.19)]:
+				var hit := surface.intersect_segment(back * (at + Vector3.UP), back * (at + Vector3.DOWN))
+				check(not hit.is_empty(), "boards underneath the sample point")
+				if hit.is_empty():
+					continue
+				var point: Vector3 = hit["position"]
+				var boards := (deck.transform * point).y
+				check(absf(DrawnGround.in_room(view, at) - boards) < 0.012, "feet on deck")
+				check(absf(float(ground.call(at)) - boards) < 0.012, "props on deck")
+		view.free()
 
 
 func check_deck() -> void:

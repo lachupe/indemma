@@ -12,6 +12,7 @@ from bake.layout_py import town_hill, tree_trunk
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
 from bake.layout_py.overlay_schema import LAYOUT_NAMED, LAYOUT_OVER
+from bake.room_rules.room_facts.sky import OPEN
 from bake.shared import code_ran, grid
 from bake.shared.common import PROJECT
 
@@ -146,6 +147,7 @@ def stands_in_world(layout, record, holder):
     return not cave(record)
 
 LEGEND_HOUSE = 1.0
+STANDING_CLEAR = 1.0
 FULL_FIT = 1.0 - 0.0001
 FOREST_GROUND = ("FOREST", "BRUSH")
 STACKED = "stacked storeys"
@@ -177,7 +179,7 @@ def legend_garden(layout, record):
         record["legend_garden"] = True
 
 
-def place_spaces(layout, space_types):
+def place_spaces(layout, space_types, sky):
     frames = layout.frames
     frames.props["order"] = placing_order(layout)
     layout.fit_answers.clear()
@@ -185,7 +187,7 @@ def place_spaces(layout, space_types):
         record = frames.spaces[id]
         site_type = (space_types or {}).get(id, "")
         describe(layout, record, site_type)
-        place(layout, record)
+        place(layout, record, sky)
         tree_trunk.stand(layout, record)
         legend_placed(record)
         legend_garden(layout, record)
@@ -288,6 +290,11 @@ def hand_footprint(stated, found):
     return result
 
 
+def over_open_ground(layout, frame, cell, sky):
+    below = ml.taken_by(layout, rect_index.cell_rect(cell), frame, cell[2] - 1)
+    return any(sky.look_sky(room) == OPEN for room in below)
+
+
 def face_taken(layout, front_room, side, at, size, round_middle):
     if side < 0 or size[0] <= 0.0 or size[1] <= 0.0:
         return False
@@ -305,6 +312,26 @@ def face_taken(layout, front_room, side, at, size, round_middle):
     half = gm.mul2(gm.div2(size, grid.CELL_UNITS), 0.5)
     cell = gm.rect2(gm.sub2(Vector2(float(across[0]), float(across[1])), Vector2(0.5, 0.5)), gm.ONE2)
     return gm.rect_intersects(gm.rect_grow(gm.rect2(gm.sub2(middle, half), gm.mul2(half, 2.0)), -0.01), cell)
+
+
+def clear_behind(layout, front_room, own, normal, origin, at, size):
+    front_cell = ml.cell_of(layout, front_room)
+    axis = 0 if normal.x else 1
+    near = at[axis] * normal[axis] - size[axis] * 0.5
+    far = near + size[axis]
+    for room in layout.rooms:
+        cell = ml.cell_of(layout, room)
+        if room == front_room or room in own or cell[2] != front_cell[2] or abs(cell[0] - front_cell[0]) > 1 \
+                or abs(cell[1] - front_cell[1]) > 1 or ml.frame_of(layout, room) != ml.frame_of(layout, front_room):
+            continue
+        rel = gm.mul2(gm.sub2(ml.centre_of(layout, room), origin), grid.CELL_UNITS)
+        out = rel[axis] * normal[axis]
+        if near + STANDING_CLEAR < out <= far and abs(rel[1 - axis] - at[1 - axis]) < size[1 - axis] * 0.5:
+            far = out - STANDING_CLEAR
+    if far == near + size[axis]:
+        return at, size
+    middle, depth = (near + far) * 0.5 * normal[axis], far - near
+    return (gm.v2(middle, at.y), gm.v2(depth, size.y)) if axis == 0 else (gm.v2(at.x, middle), gm.v2(size.x, depth))
 
 
 def put_fit(record, origin, at, size, facing):
@@ -874,7 +901,7 @@ def place_in_own_cells(layout, record, front):
     return True
 
 
-def place(layout, record):
+def place(layout, record, sky):
     from bake.layout_py import rule_settings, space_doors
     settings = rule_settings.of(layout)
     entry = record["entry"]
@@ -992,7 +1019,9 @@ def place(layout, record):
         house = gm.mul2(normal2, grid.CELL_UNITS * (0.5 + LEGEND_HOUSE * 0.5))
         house_size = gm.mul2(gm.ONE2, grid.CELL_UNITS * LEGEND_HOUSE)
         in_miniature = parent != ml.WORLD and str(layout.frames.spaces.get(parent, {}).get("display", "")) == "miniature"
-        if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) and not face_taken(layout, front_room, side, house, house_size, False):
+        if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) \
+                and not face_taken(layout, front_room, side, house, house_size, False) \
+                and not over_open_ground(layout, parent, gm.add3i(front_cell, normal), sky):
             at = house
             size = house_size
             by = "house"
@@ -1007,6 +1036,9 @@ def place(layout, record):
     origin = gm.v2_of(front_cell)
     if stated_at or bool(record["inside"]):
         origin = ml.centre_of(layout, front_room)
+    if str(record["icon"]) in space_schema.HOUSE_ICONS and not space_schema.door_only(record):
+        own = set(record["claimed"]) | set(record["members"])
+        at, size = clear_behind(layout, front_room, own, normal2, origin, at, size)
     rotation = facing - ml.BEARINGS[door]
     quarter = gm.posmod(gm.roundi(rotation / 90.0), 2) == 1
     east_span = float(span[1] if quarter else span[0])

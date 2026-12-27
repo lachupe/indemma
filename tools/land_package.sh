@@ -112,6 +112,18 @@ if (( resume || continuing )); then
   held="$(git -C "$here" worktree list --porcelain | awk -v b="branch refs/heads/land/$name" '/^worktree /{w=substr($0,10)} $0==b{print w}')"
   [[ -z "$held" ]] || wt="$held"
 fi
+wt="$(realpath -m -- "$wt")" || exit 5
+require_landing_tree() {
+  local target="$1" common shared private top
+  common="$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)" &&
+    shared="$(git -C "$target" rev-parse --path-format=absolute --git-common-dir)" &&
+    private="$(git -C "$target" rev-parse --absolute-git-dir)" &&
+    top="$(git -C "$target" rev-parse --show-toplevel)" &&
+    [[ "$target" -ef "$top" && "$common" -ef "$shared" && ! "$private" -ef "$shared" ]] && return 0
+  echo "land_package.sh: refusing $wt: use a linked landing worktree of this repository, never the primary checkout" >&2
+  exit 5
+}
+[[ ! -d "$wt" ]] || require_landing_tree "$wt"
 storage="$(cd "$here" && python3 tools/store_paths.py storage)"
 log_dir="$storage/packages/$name"
 phases_file="$log_dir/phases" attempt_file="$log_dir/attempt"
@@ -215,22 +227,16 @@ attempt() { sed -n "s/^$1 //p" "$attempt_file" 2>/dev/null | head -n 1; }
 home="$here"
 (( ! continuing )) || home="$(attempt home)"
 next_package() {
-  local queue="$storage/landing-queue.txt" popped queued_at line stamp turn_dir i
-  if [[ -f "$home/tools/landing_queue.py" ]]; then
-    popped="$(cd "$home" && python3 tools/landing_queue.py "--queue=$queue" pop 2>/dev/null)" || return 0
-    [[ -n "$popped" ]] || return 0
-    queued_at="${popped%% *}"
-    line="${popped#* }"
-  else
-    [[ -s "$queue" ]] || return 0
-    queued_at="$(date +%s%N)"
-    line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
-  fi
-  step "next package: $line"
+  local queue="$storage/landing-queue.txt" queued_at stamp turn_dir i
+  local -a popped=()
+  mapfile -d '' -t popped < <(cd "$home" && python3 tools/landing_queue.py "--queue=$queue" pop-argv)
+  wait "$!" || { step "could not read the landing queue"; return 0; }
+  (( ${#popped[@]} >= 2 )) || return 0
+  queued_at="${popped[0]}"
+  step "next package: ${popped[*]:1}"
   stamp="$(land_turn_stamp "$queued_at")"
   turn_dir="$(land_turns_dir "$home")"
-  # shellcheck disable=SC2086
-  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD -u LAND_TURN_TICKET LAND_PACKAGE_QUEUED_AT="$queued_at" tools/land_package.sh $line 7>&- 8>&- > /dev/null 2>&1)
+  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD -u LAND_TURN_TICKET LAND_PACKAGE_QUEUED_AT="$queued_at" tools/land_package.sh "${popped[@]:1}" 7>&- 8>&- > /dev/null 2>&1)
   for (( i = 0; i < 40; i++ )); do
     compgen -G "$turn_dir/${stamp}-pkg-*" > /dev/null && break
     sleep 0.05
@@ -518,11 +524,14 @@ room_prints_before() {
 }
 
 if (( ! continuing )); then
+  [[ ! -d "$wt" ]] || require_landing_tree "$wt"
   while IFS= read -r line; do [[ "$line" != "stays queued: "* ]] || step "the queue: $line"; done \
     < <(cd "$here" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" began -- "${orig[@]}" 2>/dev/null)
   if (( ! alone )); then
     have=(); for b in "${branches[@]}"; do have+=("--have=$b"); done
-    while read -r kind value; do
+    while IFS= read -r row; do
+      kind="${row%% *}"
+      value="${row#* }"
       case "$kind" in
         from) step "batched: the queue's waiting package $value joins this one" ;;
         branch) branches+=("$value") ;;
@@ -557,6 +566,7 @@ if (( ! continuing )); then
     git worktree add -q -B "land/$name" "$wt" origin/main && (cd "$wt" && tools/worktree_setup.sh > "$log_dir/setup.log" 2>&1) || fail "landing worktree"
   fi
   cd "$wt" || fail "landing worktree"
+  require_landing_tree .
   git merge --abort 2>/dev/null
   git config rerere.enabled true; git config rerere.autoupdate true
   if (( resume )); then
@@ -628,7 +638,9 @@ if (( ! continuing )); then
   fi
   printf 'kind %s\nhome %s\npremerge %s\nbranchbase %s\nbase %s\nlast %s\nchanged %s\ndrops %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$branchbase" "$base" "${last:--}" "$changed" "${drops:-no}" > "$attempt_file"
   carried_options
-  while IFS= read -r line; do step "candidate $line"; done < <((cd "$here" && python3 -B tools/bake_candidates.py warn $(cat "$log_dir/merged")) 2> /dev/null)
+  merged_branches=()
+  [[ ! -f "$log_dir/merged" ]] || mapfile -t merged_branches < "$log_dir/merged"
+  while IFS= read -r line; do step "candidate $line"; done < <((cd "$here" && python3 -B tools/bake_candidates.py warn "${merged_branches[@]}") 2> /dev/null)
   step "the merge exists: land/$name's own tools/land_package.sh goes on ($(git rev-parse --short HEAD))"
   exec "$wt/tools/land_package.sh" --continue "$name" "${carry[@]+"${carry[@]}"}"
   fail "exec of land/$name's own tools/land_package.sh"
@@ -636,6 +648,7 @@ fi
 
 [[ -s "$attempt_file" ]] || { echo "land_package.sh: --continue $name: no attempt record $attempt_file (start it plain or --resume it)" >&2; exit 5; }
 cd "$wt" || fail "landing worktree"
+require_landing_tree .
 kind="$(attempt kind)" premerge="$(attempt premerge)" branchbase="$(attempt branchbase)" base="$(attempt base)" last="$(attempt last)" changed="$(attempt changed)" drops="$(attempt drops)"
 [[ "$last" != - ]] || last=""
 resume=0; [[ "$kind" != resume ]] || resume=1

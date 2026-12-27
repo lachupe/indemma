@@ -12,6 +12,7 @@ from itertools import pairwise
 
 import numpy as np
 
+from bake.cave_shell.distinct import distinct
 from bake.shared.cave_way_size import ARROW_HALF
 
 
@@ -529,17 +530,16 @@ def rim_loops(whole, parts, names, rects):
     if not before or not after:
         return {}
     old = np.vstack([whole[name][0] for name in names if name in whole and len(whole[name][-1])])
-    _key, first, inverse = np.unique(np.rint(old * pack.QUANTUM).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    _key, first, inverse, _count = distinct(np.rint(old * pack.QUANTUM).astype(np.int64))
     pos = np.vstack(vs)[first]
-    inverse = inverse.reshape(-1)
-    spot = np.unique(np.rint(pos * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)
+    spot = distinct(np.rint(pos * pack.QUANTUM).astype(np.int64))[2]
 
     def lone(tri):
         tri = inverse[tri]
         tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0])]
         directed = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
-        _u, back, count = np.unique(np.sort(directed, axis=1), axis=0, return_inverse=True, return_counts=True)
-        return directed[count[back.reshape(-1)] == 1]
+        _edges, _first, back, count = distinct(np.sort(directed, axis=1))
+        return directed[count[back] == 1]
     was = {tuple(sorted(e)) for e in lone(np.vstack(before)).tolist()}
     opened = [e for e in lone(np.vstack(after)).tolist() if tuple(sorted(e)) not in was]
     nxt = {a: b for a, b in opened}
@@ -641,10 +641,10 @@ def without_flaps(parts):
     for name, (v, n, tri) in parts.items():
         tri = np.asarray(tri).reshape(-1, 3)
         used, at = np.unique(tri, return_inverse=True)
-        spot = np.unique(np.rint(v[used] * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)[at].reshape(-1, 3)
+        spot = distinct(np.rint(v[used] * pack.QUANTUM).astype(np.int64))[2][at].reshape(-1, 3)
         whole = np.flatnonzero((spot[:, 0] != spot[:, 1]) & (spot[:, 1] != spot[:, 2]) & (spot[:, 2] != spot[:, 0]))
-        _u, first, count = np.unique(np.sort(spot[whole], axis=1), axis=0, return_inverse=True, return_counts=True)
-        first, drop = first.reshape(-1), []
+        _corners, _at, first, count = distinct(np.sort(spot[whole], axis=1))
+        drop = []
         for k in np.flatnonzero(count > 1):
             sides = {True: [], False: []}
             for t in whole[first == k]:

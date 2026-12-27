@@ -5,7 +5,9 @@ A hand's wall kit (a room patch's `wall_kit`, layout_hand.json: no other layer s
 group says, and the group takes the hand's kit over any count of readings. A room's own reading (own()) is one vote. The group is the building (layout.house(), two rooms or more) or, for a room of a space in
 no such building, the space's rooms in no such building; a room of the world in no building is its own group. Of the group's rooms of
 the asker's masonry family and hewn state, the wear most of them state wins (the lowest room breaks a tie); a room with no reading of
-its own (the plain default kit) states nothing and takes the group's. Each room keeps its own roof: the chosen kit stands under the
+its own (the plain default kit) states nothing and takes the group's. A room indoors or in a hollow whose own words call its walls wood, earth or stone
+(words.walls_said()) keeps its own wear where the group, unless it wears a people's kit, would draw another of the three; dressed stone and marble it states
+stay against a group's timber, and no people's timber look is drawn over them. Each room keeps its own roof: the chosen kit stands under the
 room's roof as wall_kits.under_roof() gives it.
 
 Last, the place: wall_kits.json `places` says which kit stands in for a roofed people's kit in a space and the spaces inside it, the
@@ -28,12 +30,15 @@ from bake.room_rules.room_facts.layout import WORLD
 WALL_VOTE = "wall_vote"
 STONE_PLACE = "stone_place"
 PLACE_STONES = ("dressed_stone", "marble")
+WALL_MATERIALS = {"timber": "wood", "earth": "earth", "rough_stone": "stone"}
+LOOK_MATERIALS = {look.TIMBER: "wood", look.LOGS: "wood", look.EARTH: "earth", look.ROUGH: "stone", "": "stone"}
 
 
-def own(w, rid, patch, family):
+def own(w, rid, patch, family, side=""):
     t = w.catalogue.field(rid, "terrain", "FIELD")
     roofed = look.roofed(t, patch) or w.sky.look_sky(rid) != "open"
-    kit = str(patch.get("wall_kit", ""))
+    hand_side = str((patch.get("wall_kits_by_side") or {}).get(side, ""))
+    kit = hand_side or str(patch.get("wall_kit", ""))
     if roofed:
         kit = look.under_roof(kit)
     wall = look.wall_look(patch.get("materials"))
@@ -43,11 +48,11 @@ def own(w, rid, patch, family):
     if fallback:
         stated = w.layout.space_walls(rid)
         under = w.sky.look_sky(rid) == sky.UNDERGROUND
-        stone = culture == "orcish" and (bool(own_walls(patch)) or (not under and stone_place(w, rid)))
+        stone = bool(own_walls(patch)) or (not under and stone_place(w, rid)) if culture == "orcish" else t == "INDOORS" and own_walls(patch) in PLACE_STONES
         kit, wall = look.built_of(culture, roofed, stated, under, stone)
         default = bool(kit) or (culture == "orcish" and not stone)
     return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "default": default, "fallback": fallback, "from": rid,
-            "hand": bool(look.hand_kit(w.overlay.data["rooms"].get(rid)))}
+            "hand": bool(hand_side or look.hand_kit(w.overlay.data["rooms"].get(rid)))}
 
 
 def stone_place(w, rid):
@@ -192,7 +197,9 @@ def street_keeps(w, rid):
     return frozenset(str(room) for room in wall_kits.street_row([w.layout.frame_of(rid)]).get("keeps", ()))
 
 
-def of(w, rid, patch, family, street=""):
+def of(w, rid, patch, family, street="", side=""):
+    if (patch.get("wall_kits_by_side") or {}).get(side):
+        return own(w, rid, patch, family, side)
     wears = in_group(w, rid, patch, family)
     if wears["roofed"] or wall_kits.placed_open(w.layout.spaces_round(rid)):
         kit = placed(w, rid, patch, family, wears["kit"], wears["culture"])
@@ -213,13 +220,29 @@ def placed(w, rid, patch, family, kit, culture, kits=None):
     return "" if keeps_own_wall(patch, instead) else instead
 
 
+def peoples_kit(kit):
+    return open_kit(kit).split("_")[0] in set(look.CULTURE_KITS.values()) - {look.INDOOR_KIT}
+
+
+def says_its_walls(w, rid, patch, mine, theirs):
+    material = WALL_MATERIALS.get(own_walls(patch))
+    if not material or LOOK_MATERIALS.get(mine) != material or LOOK_MATERIALS.get(theirs) == material:
+        return False
+    if family_of(w, rid, patch) != "natural" and w.catalogue.field(rid, "terrain", "") != "INDOORS":
+        return False
+    return words.walls_said(material, w.catalogue.field(rid, "description", "")) is not None
+
+
 def in_group(w, rid, patch, family):
     mine = own(w, rid, patch, family)
     source = chosen(w, rid, family, bool(patch.get("hewn", False)))
     if source is None or source == rid or mine["hand"]:
         return mine
     theirs = own(w, source, w.resolve(source), family)
-    if own_walls(patch) == "dressed_stone" and theirs["look"] and not mine["look"]:
+    said_stone = PLACE_STONES if w.catalogue.field(rid, "terrain", "") == "INDOORS" else PLACE_STONES[:1]
+    if own_walls(patch) in said_stone and theirs["look"] and not mine["look"]:
+        return mine
+    if not peoples_kit(theirs["kit"]) and says_its_walls(w, rid, patch, mine["look"], theirs["look"]):
         return mine
     kit = open_kit(theirs["kit"])
     return dict(mine, kit=look.under_roof(kit) if mine["roofed"] else kit, look=theirs["look"], walls=theirs["walls"],

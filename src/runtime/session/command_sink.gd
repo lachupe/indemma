@@ -102,7 +102,7 @@ func send_typed_login(text: String) -> bool:
 	return _send_login(text, true)
 
 func _send_login(text: String, secret: bool) -> bool:
-	if not guard():
+	if text != one_line(text) or not guard():
 		return false
 	if not secret and echo.is_valid():
 		echo.call("> " + text)
@@ -122,9 +122,10 @@ func send_auto(text: String, source: String, said: String = "", echo_line: bool 
 func send_auto_by(said: String, source: String, sender: Callable) -> bool:
 	if not auto_refusal().is_empty():
 		return false
+	var outer: bool = _sending_auto
 	_sending_auto = true
 	var went: bool = bool(sender.call())
-	_sending_auto = false
+	_sending_auto = outer
 	if went:
 		note_auto(said, source)
 	return went

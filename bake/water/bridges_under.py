@@ -153,11 +153,8 @@ def rest_ends(fine, wet, j0, j1, i0, i1, top, low, per_cell, box=None, doors=(),
     ends = REST_SIDES.get(along, ("west", "east", "north", "south"))
     near_door = np.zeros((h, w), bool)
     if box is not None and doors:
-        from bake.edges.door_sites import threshold
-        xs = east_cells(box, np.arange(i0, i1), per_cell)
-        ys = north_cells(box, np.arange(j0, j1), per_cell)
-        for d in doors:
-            near_door |= threshold(d, xs, ys)[0] > 0.0
+        from bake.edges.door_sites import touched
+        near_door = touched(doors, east_cells(box, np.arange(i0, i1), per_cell), north_cells(box, np.arange(j0, j1), per_cell))
     def dist(shape, axis, reverse):
         k = np.arange(shape[axis], dtype=np.float64)
         k = k[::-1] if reverse else k
@@ -297,11 +294,8 @@ def open_under_decks(fine, wet, box, plates, floors, exits, per_cell=8, doors=()
         rr, cc = np.indices(h.shape)
         keep = np.zeros(h.shape, bool)
         if box is not None and doors:
-            from bake.edges.door_sites import threshold
-            xs = east_cells(box, np.arange(i0, i1), per_cell)
-            ys = north_cells(box, np.arange(j0, j1), per_cell)
-            for d in doors:
-                keep |= threshold(d, xs, ys)[0] > 0.0
+            from bake.edges.door_sites import touched
+            keep = touched(doors, east_cells(box, np.arange(i0, i1), per_cell), north_cells(box, np.arange(j0, j1), per_cell))
         if wet is not None:
             keep |= wet[j0:j1, i0:i1]
         floor = min(f for _r, f in under)

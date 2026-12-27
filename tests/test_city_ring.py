@@ -11,7 +11,7 @@ import re
 import struct
 import unittest
 from itertools import pairwise
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 from typing import ClassVar
 from unittest import mock
 
@@ -173,6 +173,74 @@ class GateGap(unittest.TestCase):
         self.assertEqual(ring.module_overlap("props/meshy-p1/Wall_Ashlar_Straight"), ring.MODULE_OVERLAP)
 
 
+class TheRunAcrossAHiddenGapMeetsItsNeighbours(unittest.TestCase):
+    """FIX.1983 (review 62): the run that closes a hidden gap in the palisade stands on its two neighbours' feet, joined, and is stepped after both."""
+
+    def lay(self, ceded=(), **more):
+        import numpy as np
+
+        from bake.side_pieces import side_pieces as sp
+        slope = np.tile(np.arange(64, dtype=np.float32) * 0.1, (64, 1)) + 10.0
+        ground = sp.Ground(slope, -2, 4, 8, 8, 8)
+        line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
+        row = {"kind": ring.PALISADE, "out": 1, "gate": True, "ruined": False, "side": "north", **more}
+        way = {"key": "a:north|", "u": 8.0, "w": 3.2, "cx": 8.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hl": 1.6, "hw": 1.6, "h": 2.5}
+        with mock.patch.object(sp, "leaf_way", return_value=False):
+            pieces = ring.lay_side(sp, {"rooms": {}}, {"key": "a:north|", "a": "a", "dir_a": "north"}, row, line, (0.0, 0.0), ground, [way], ceded=ceded)
+        return row["gate_cover"]["cover"], pieces, float(ground.at([8.0], [0.0])[0])
+
+    def bottom(self, p):
+        lo, hi = ring.sk.box(ring.MODULE[ring.PALISADE][0])
+        return p.z + lo[1] * p.h / (hi[1] - lo[1])
+
+    def test_its_foot_joins_the_two_neighbours_feet_on_a_slope(self):
+        cover, pieces, at_the_way = self.lay()
+        left = max((p for p in pieces if p.x < 8.0), key=lambda p: p.x)
+        right = min((p for p in pieces if p.x > 8.0), key=lambda p: p.x)
+        self.assertGreater(self.bottom(right) - self.bottom(left), 0.2)
+        self.assertAlmostEqual(at_the_way + cover["foot"] - cover["rise"] / 2.0, self.bottom(left), delta=0.01)
+        self.assertAlmostEqual(at_the_way + cover["foot"] + cover["rise"] / 2.0, self.bottom(right), delta=0.01)
+
+    def test_its_step_is_that_of_both_neighbouring_runs(self):
+        cover, pieces, _ = self.lay(ceded=[(0.0, 3.5)])
+        lo, hi = ring.sk.box(ring.MODULE[ring.PALISADE][0])
+        gap = (8.0 - cover["width"] / 2.0, 8.0 + cover["width"] / 2.0)
+        runs = (gap[0] - 3.5, 16.0 + ring.OUT - gap[1])
+        step = sum(ring.module_step(run, 1.0) for run in runs) / 2.0
+        tiles = cover["width"] / (cover["stretch"] * (hi[0] - lo[0]) * cover["scale"])
+        self.assertEqual(round(tiles), max(1, round(cover["width"] / (step * ring.MODULE_OVERLAP))))
+
+
+    def test_a_hidden_way_into_a_place_of_the_town_is_cut_and_covered_like_any(self):
+        cover, _, _ = self.lay(into=True, concealed=True)
+        self.assertEqual(cover["path"], self.lay()[0]["path"])
+
+
+class AHiddenGateStandsNoModel(unittest.TestCase):
+    """FIX.1983 (13964 west, 13228 north): a standing gate at a covered face gives the hidden way away, whether the ring's own rules or a
+    declared settlement gate put it there."""
+
+    KEY = "f1:west|t1:east"
+    DECLARED = MappingProxyType({"path": "gate"})
+
+    def row(self, covered):
+        world, edges = town({"t1": (0, 0)}, kind=ring.PALISADE, others={"f1": (1, 0)})
+        for e in edges:
+            if e["key"] == self.KEY:
+                e["kind"] = "opening"
+        world["way_sides"] = {self.KEY: {"faces": {"a": {"room": "f1", "dir": "west", "covered": False},
+                                                   "b": {"room": "t1", "dir": "east", "covered": covered}}}}
+        return ring.plan(world, edges)[self.KEY]
+
+    def test_no_gate_stands_at_a_covered_face(self):
+        row = dict(self.row(True), pal_gate=True)
+        self.assertIsNone(ring.gate_model_of(row, (row["side"], self.DECLARED)))
+
+    def test_an_uncovered_face_keeps_its_declared_gate(self):
+        row = self.row(False)
+        self.assertEqual(ring.gate_model_of(row, (row["side"], self.DECLARED)), self.DECLARED)
+
+
 class Exceptions(unittest.TestCase):
     def test_no_ring_on_a_pier_a_stated_open_side_or_where_the_words_state_a_way_out(self):
         world, edges = town({"t1": (0, 0), "t2": (1, 0), "t3": (2, 0), "t4": (3, 0)}, names={"t1": "On the Long Pier"},
@@ -232,6 +300,47 @@ class Exceptions(unittest.TestCase):
         rows = ring.plan(world, edges)
         self.assertTrue(rows["t1:north|"]["ruined"])
         self.assertFalse(rows["t2:north|"]["ruined"])
+
+    def test_a_wall_falling_to_pieces_is_a_ruin(self):
+        for words in ("The city walls are quite old here and are promptly falling to pieces.", "The city wall is falling apart."):
+            world, edges = town({"t1": (0, 0)}, texts={"t1": words})
+            self.assertTrue(ring.plan(world, edges)["t1:north|"]["ruined"], words)
+        world, edges = town({"t1": (0, 0)}, texts={"t1": "The city wall is high. The houses are falling to pieces."})
+        self.assertFalse(ring.plan(world, edges)["t1:north|"]["ruined"])
+
+
+class BelowTheMainStorey(unittest.TestCase):
+    SAID = "The massive city wall just a few steps to the east, prevents further movement. A path leads west."
+
+    def towns(self, said=SAID, sky="open", kind="town_wall", level=-1):
+        streets = {"s%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""] for i in range(4)}
+        rows = dict(streets, low=[3.0, 1.0, 1.0, 1.0, level, 0.0, 1.0, "----", sky, "CITY", "", ""])
+        facts = {rid: {"terrain": "CITY", "name": "A Street", "text": "", "x": row[0], "y": row[1], "z": row[4]} for rid, row in rows.items()}
+        facts["low"]["text"] = said
+        return town_ring.towns({"frames": {"space:town": {"rooms": rows}}}, facts, ({rid: "Town" for rid in rows}, {"Town": kind})), facts
+
+    def planned(self, found, facts, kind="closed", rooms=("low",)):
+        edges = [{"a": "low", "dir_a": side, "kind": kind, "key": "low:%s|" % side} for side in STEP]
+        world = {"rooms": {rid: facts[rid] for rid in rooms}, "ring": found}
+        return {key for key, row in ring.plan(world, edges).items() if not row["why"]}
+
+    def test_only_the_side_the_words_name_carries_the_wall(self):
+        self.assertEqual(self.planned(*self.towns()), {"low:east|"})
+
+    def test_a_way_is_no_wall(self):
+        self.assertEqual(self.planned(*self.towns(), kind="open"), set())
+
+    def test_no_wall_without_the_words_the_sky_or_a_stone_town(self):
+        for case in ({"said": "A stone wall stands to the east."}, {"said": "The city wall rises to the north-east."}, {"sky": "roofed"}, {"kind": "hedge"}):
+            self.assertNotIn("low", self.towns(**case)[0]["kind"], case)
+
+    def test_a_room_above_the_streets_is_left_alone(self):
+        self.assertNotIn("low", self.towns(level=2)[0]["kind"])
+
+    def test_a_street_that_names_the_wall_keeps_every_outer_side(self):
+        found, _ = self.towns(level=0)
+        self.assertEqual(found["named"], {})
+        self.assertEqual(set(found["kind"]), {"s0", "s1", "s2", "s3", "low"})
 
 
 class Kinds(unittest.TestCase):
@@ -303,7 +412,7 @@ class Corners(unittest.TestCase):
 
 class OneOwner(unittest.TestCase):
     """The contract: the ring's models and its rules live in bake/side_pieces/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
-    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|tharbad/(?:city-wall|corner-tower|gate-tower)|Palisade_Run_Village|Palisade_Ring_Corner")
+    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|tharbad/(?:city-wall|corner-tower|gate-tower)|Palisade_Run_(?:Village|Orc)|Palisade_Ring_Corner")
     OLD = re.compile(r"\bring_pieces\(|\bWALL_EDGES\b|\bbuild_wall_tower\(|\bRING_INSET\b")
 
     def files(self, folder, ends):
@@ -594,6 +703,31 @@ class OuterFace(unittest.TestCase):
                 row = self.palisade_side(kind=kind, discovery={"secret": True})
                 self.assertEqual((row["kind"], row["gate"], "pal_gate" in row, ring.gate_model_of(row)), (ring.PALISADE, True, False, None))
 
+    def test_the_run_laid_across_a_hidden_gap_is_a_neighbouring_run(self):
+        row = self.palisade_side(discovery={"secret": True})
+        pieces = self.lay("t1:south|", row=row)
+        got = row.get("gate_cover") or {}
+        cover = got.get("cover") or {}
+        self.assertEqual(cover.get("path"), ring.sk.ROOT % ring.MODULE[ring.PALISADE][0])
+        lo, hi = ring.sk.box(ring.MODULE[ring.PALISADE][0])
+        left = max(p.x + p.wr for p in pieces if p.x < 8.0)
+        right = min(p.x - p.wr for p in pieces if p.x > 8.0)
+        self.assertGreaterEqual(cover["width"], right - left - 0.01)
+        self.assertLessEqual(cover["width"], right - left + (ring.MODULE_OVERLAP - 1.0) * 2.0 * pieces[0].wr)
+        mesh = (hi[0] - lo[0]) * cover["scale"]
+        tiles = cover["width"] / (cover["stretch"] * mesh)
+        self.assertAlmostEqual(tiles, round(tiles), delta=0.002)
+        self.assertLessEqual(tiles, round(tiles))
+        self.assertAlmostEqual(cover["stretch"] / (2.0 * pieces[0].wr / mesh), 1.0, delta=0.15)
+        self.assertAlmostEqual(cover["height"], pieces[0].h, delta=0.01)
+        self.assertEqual((got["off_middle"], cover["span"][1] - cover["span"][0] > 0.0), (0.0, True))
+
+    def test_a_stone_gap_takes_no_palisade_run(self):
+        row = self.palisade_side(kind=ring.STONE)
+        row["kind"] = ring.STONE
+        self.lay("t1:south|", row=row)
+        self.assertNotIn("gate_cover", row)
+
     def split_side(self, inner):
         from bake.side_pieces import side_portals
         outer = "b" if inner == "a" else "a"
@@ -671,6 +805,59 @@ class OuterFace(unittest.TestCase):
         self.assertIn("kit:props/meshy-p1/Gate_Arch", [p.mesh for p in actual])
         self.assertTrue(any(p.mesh == "kit:props/meshy-p1/Wall_Ashlar_Straight" for p in actual))
         self.assertFalse(any("city-wall-a" in p.mesh for p in actual))
+
+
+class PalisadeOfAPeople(unittest.TestCase):
+    """The user, 2026-12-27, on the orc camps' log palisade: "keep it, may be make a copy and tweak the texture a bit"."""
+    COMMON = ring.MODULE[ring.PALISADE][0]
+    ORC = "props/meshy-orcish/Palisade_Run_Orc"
+
+    def runs(self, people, ring_kind=ring.PALISADE, **edge):
+        from bake.side_pieces import side_pieces as sp
+        world, edges = town({"t1": (0, 0), "t2": (1, 0), "t3": (2, 0)}, kind=ring_kind)
+        world["places"] = {"people": people}
+        for e in edges:
+            if e["key"] == "t1:south|":
+                e.update(**edge)
+        rows = ring.plan(world, edges)
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        out = {}
+        for e in edges:
+            if e["key"] in rows and not rows[e["key"]]["why"]:
+                g = sp.Geo(e["key"], (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course(e["key"], 1, 3.2))
+                out[e["key"]] = {p.mesh[len("kit:"):] for p in ring.lay_side(sp, world, e, rows[e["key"]], g, (0.0, 0.0), ground, [])}
+        self.assertTrue(out)
+        return out
+
+    def test_an_orc_camps_ring_is_laid_of_its_own_run(self):
+        for meshes in self.runs({"t1": "orc", "t2": "orc", "t3": "orc"}).values():
+            self.assertEqual(meshes, {self.ORC})
+
+    def test_any_other_place_keeps_the_common_run(self):
+        for people in ({}, {"t1": "mannish", "t2": "mannish"}, {"t1": "dunland", "t2": "dunland", "t3": "dunland"}):
+            with self.subTest(people=people):
+                self.assertEqual(set().union(*self.runs(people).values()), {self.COMMON})
+
+    def test_one_ring_is_of_one_run_the_most_of_its_rooms_choose(self):
+        self.assertEqual(set().union(*self.runs({"t1": "orc", "t2": "mannish", "t3": "mannish"}).values()), {self.COMMON})
+        self.assertEqual(set().union(*self.runs({"t1": "mannish", "t2": "orc", "t3": "orc"}).values()), {self.ORC})
+
+    def test_rooms_of_no_stated_people_do_not_vote_and_a_draw_goes_to_the_first_by_name(self):
+        self.assertEqual(set().union(*self.runs({"t2": "orc"}).values()), {self.ORC})
+        self.assertEqual(set().union(*self.runs({"t1": "orc", "t2": "mannish"}).values()), {self.COMMON})
+
+    def test_a_stone_ring_of_orcs_is_no_palisade_but_its_palisade_gates_side_is(self):
+        orcs = {"t1": "orc", "t2": "orc", "t3": "orc"}
+        self.assertFalse(any(self.ORC in m for m in self.runs(orcs, ring_kind=ring.STONE).values()))
+        gated = self.runs(orcs, ring_kind=ring.STONE, **{"kind": "drawn", "door": {"leaf": "palisade_gate"}})
+        self.assertEqual(gated["t1:south|"], {self.ORC})
+
+    def test_every_peoples_run_is_the_common_runs_size_and_a_ring_piece(self):
+        for who, (file, *size) in ring.palisade_runs().items():
+            with self.subTest(people=who):
+                self.assertEqual(tuple(size), ring.MODULE[ring.PALISADE][1:])
+                self.assertEqual(ring.sk.bounds(file), ring.sk.bounds(self.COMMON))
+                self.assertTrue(ring.is_ring_piece(SimpleNamespace(mesh="kit:" + file)))
 
 
 class Holes(unittest.TestCase):

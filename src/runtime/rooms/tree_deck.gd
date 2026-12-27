@@ -48,6 +48,12 @@ static func piece(file: String, mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	return node
 
 
+static func mount(view: MapRoomView, deck: MeshInstance3D) -> void:
+	deck.name = "Deck"
+	view.add_child(deck)
+	view.set_meta(DrawnGround.WALKED_FLOOR, func(_point: Vector3) -> float: return TOP)
+
+
 static func models(folder: String = MODELS) -> PackedStringArray:
 	var found: PackedStringArray = []
 	for file: String in DirAccess.get_files_at("res://assets/" + folder):

@@ -40,6 +40,7 @@ def state(rooms=("1", "2", "9"), moved=None):
                       "feet": {"space:inn": {"cells": [tagged("v3i", [9, 0, 0])], "blend": False}},
                       "paths": {"000000": {"from": "1", "to": "2", "roads": tagged("pc", [0.0, 1.0, 0.0, 0.0])}}},
         "layout": {
+            "neighbours": {room: [[], [], [], []] for room in rooms},
             "_world_cells": {"#": "d", "k": [tagged("v3i", [1, 0, 0])], "v": [["1"]]},
             "frames": obj("LayoutFrames", {"frame_of": {"9": "space:inn"}, "spaces": {"space:inn": {"members": ["9"]}}, "order": ["space:inn"]}),
             "claimed": obj("SpaceClaims", {"cells": {"": {"#": "d", "k": [], "v": []}, "space:inn": {"#": "d", "k": [], "v": []}}}),
@@ -153,6 +154,59 @@ class Step(unittest.TestCase):
         with self.store.tx() as tx:
             with self.assertRaises(baked_layout.NotALayout):
                 baked_layout.read(tx)
+
+    def test_the_final_layout_takes_the_seated_neighbours_not_the_dry_ones(self):
+        from types import SimpleNamespace
+
+        from bake.layout_py import layout_facts, map_layout
+        from bake.layout_py.godot_values import GodotObject, Vector3i
+        from bake.layout_rooms import layout_emit
+
+        rooms = {"a": {"map_position_enu": [0, 0, 0]}, "b": {"map_position_enu": [1, 0, 0]}}
+        cells = {Vector3i(0, 0, 0): ["a"], Vector3i(1, 0, 0): ["b"]}
+        catalogue = GodotObject("MapCatalogue", {"rooms": rooms, "cells": cells, "server_ids": {}})
+        layout = map_layout.new(catalogue)
+        catalogue.props["layout"] = layout
+        world = SimpleNamespace(layout=layout_emit.LiveLayout(layout_emit.Emit(catalogue, None, None)))
+        facts = layout_facts.Facts(None, world, catalogue, None, layout)
+        self.assertEqual(layout_facts.neighbours(facts)["a"][2], ["b"])
+        layout.places.local["b"] = Vector3i(1, 0, 0)
+        layout.lifted.lifts["b"] = 10.0
+        layout.props["version"] += 1
+        self.assertEqual(layout_facts.neighbours(facts)["a"][2], [])
+
+    def test_neighbours_follow_final_rank_and_side_order_after_an_edit(self):
+        made = state()
+        self.step(made)
+        made["layout"]["neighbours"]["1"] = [[], ["9", "2"], [], ["9"]]
+        self.assertEqual(self.step(made)["changed"], 1)
+        rooms = made["room_rows"]["rooms"]
+        rooms["1"]["k"], rooms["9"]["k"] = rooms["9"]["k"], rooms["1"]["k"]
+        self.step(made)
+        out = T.export(self.store, self.world, say=self.said.append)
+        with open(out, "rb") as handle:
+            self.assertEqual(handle.read(), layout_rows.file_of(baked_layout.join(stored(baked_layout.split(made)))))
+        doc = game_file.read_file(out)
+        self.assertNotIn("layout/neighbours", doc["tables"]["fields"]["index"])
+        self.assertEqual(doc["head"]["room_ids"], game_file.Strings(["9", "2", "1"]))
+        self.assertEqual(doc["head"]["neighbour_starts"], array.array("i", [0] * 10 + [2, 2, 3]))
+        self.assertEqual(doc["head"]["neighbours"], array.array("i", [0, 1, 0]))
+
+    def test_missing_or_unaddressable_neighbours_stop_export(self):
+        made = state()
+        made["layout"].pop("neighbours")
+        with self.assertRaises(layout_rows.NotNative):
+            layout_rows.file_of(made)
+        for bad in ([[], [], []], [[], [], [], "2"], [[], ["gone"], [], []]):
+            with self.subTest(lists=bad), self.assertRaises(layout_rows.NotNative):
+                made = state()
+                made["layout"]["neighbours"]["2"] = bad
+                layout_rows.file_of(made)
+        for rank in (0, -1, 3, None):
+            with self.subTest(rank=rank), self.assertRaises(layout_rows.NotNative):
+                made = state()
+                made["room_rows"]["rooms"]["2"]["k"] = rank
+                layout_rows.file_of(made)
 
     def test_the_room_rows_read_from_the_pieces_are_the_exported_file(self):
         self.step(state())

@@ -326,6 +326,142 @@ def chime(name):
     return made
 
 
+def drape(name):
+    made = Fine(name)
+    rng = made.rng
+    half, drop, post_foot = 0.78, 2.45, -2.75
+    made.stick((-half - 0.1, 0.0, 0.0), (half + 0.1, 0.0, 0.0), 0.028, 0.028, silver(rng), OUTER, 0.4)
+    for px in (-half - 0.08, half + 0.08):
+        made.round([((px, post_foot, 0.0), 0.055, [1.0] * 8), ((px, 0.08, 0.0), 0.045, [1.0] * 8)], pale(rng, 0.92, 0.03), BASE, 1.0, 8, capped=True)
+        made.round([((px, 0.08, 0.0), 0.055, [1.0] * 8), ((px, 0.22, 0.0), 0.0, [1.0] * 8)], silver(rng), OUTER, 0.4, 8)
+    cols, rows_n = 12, 10
+    palette = (
+        np.array((0.86, 0.78, 0.46)),
+        np.array((0.44, 0.64, 0.54)),
+        np.array((0.72, 0.80, 0.86)),
+        np.array((0.88, 0.84, 0.66)),
+    )
+    grid = []
+    for r in range(rows_n + 1):
+        v = r / rows_n
+        y = -0.04 - (drop - 0.04) * v
+        sway = 0.11 * math.sin(math.pi * v)
+        band = []
+        for c in range(cols + 1):
+            u = c / cols
+            x = -half + 2.0 * half * u
+            pleat = 0.055 * math.sin(math.tau * 3.0 * u) * (0.35 + 0.65 * v)
+            band.append(np.array((x, y, sway + pleat)))
+        grid.append(band)
+    for r in range(rows_n):
+        v_mid = (r + 0.5) / rows_n
+        colour = silver(rng) if v_mid > 0.88 or v_mid < 0.09 else palette[int(v_mid * len(palette)) % len(palette)]
+        for c in range(cols):
+            p00, p10, p11, p01 = grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]
+            normal = np.cross(p10 - p00, p01 - p00)
+            norm = float(np.linalg.norm(normal))
+            normal = normal / norm if norm > 1e-6 else np.array((0.0, 0.0, 1.0))
+            for way in (1.0, -1.0):
+                quad = [p00, p10, p11, p01] if way > 0 else [p00, p01, p11, p10]
+                made.turned([made.vertex(p, normal * way, colour, BASE, 1.0) for p in quad], normal * way)
+    return made
+
+
+def chime_post(name):
+    made = Fine(name)
+    rng = made.rng
+    made.round([((0.0, 0.0, 0.0), 0.06, [1.0] * 8), ((0.0, 2.88, 0.0), 0.045, [1.0] * 8)], pale(rng, 0.93, 0.03), BASE, 1.0, 8, capped=True)
+    made.round([((0.0, 2.88, 0.0), 0.055, [1.0] * 8), ((0.0, 3.04, 0.0), 0.0, [1.0] * 8)], silver(rng), OUTER, 0.4, 8)
+    made.stick((0.0, 2.85, 0.0), (0.0, 2.85, 0.36), 0.024, 0.024, silver(rng), OUTER, 0.4)
+    made.stick((0.0, 2.55, 0.0), (0.0, 2.85, 0.26), 0.018, 0.018, pale(rng, 0.95, 0.02), BASE, 1.0)
+    return made
+
+
+def _tarp_pole(made, rng, px, pz, wall_h, cord):
+    made.round([((px, 0.0, pz), 0.11, [1.0] * 8), ((px, wall_h + 0.15, pz), 0.09, [1.0] * 8)], pale(rng, 0.90, 0.03), BASE, 1.0, 8, capped=True)
+    for cy in (0.55, 1.45, 2.35):
+        made.round([((px, cy - 0.03, pz), 0.125, [1.0] * 8), ((px, cy + 0.03, pz), 0.125, [1.0] * 8)], cord, OUTER, 0.6, 8, capped=True)
+
+
+def tarp_shelter(name):
+    made = Fine(name)
+    wall_h = 2.75
+    x_min, x_max = 0.65, 5.8
+    z_min, z_max = -5.8, 4.8
+    tarp = np.array((0.22, 0.46, 0.28))
+    tarp_hi = np.array((0.28, 0.54, 0.33))
+    nx, nz = 8, 8
+    grid = []
+    for iz in range(nz + 1):
+        vz = iz / nz
+        z = (z_min - 0.25) + (z_max - z_min + 0.5) * vz
+        band = []
+        for ix in range(nx + 1):
+            ux = ix / nx
+            x = (x_min - 0.25) + (x_max - x_min + 0.5) * ux
+            crown = 0.42 * math.sin(math.pi * ux) * math.sin(math.pi * vz)
+            y = wall_h + 0.12 + crown
+            band.append(np.array((x, y, z)))
+        grid.append(band)
+    for iz in range(nz):
+        for ix in range(nx):
+            p00, p10, p11, p01 = grid[iz][ix], grid[iz][ix + 1], grid[iz + 1][ix + 1], grid[iz + 1][ix]
+            normal = np.cross(p10 - p00, p01 - p00)
+            norm = float(np.linalg.norm(normal))
+            normal = normal / norm if norm > 1e-6 else np.array((0.0, 1.0, 0.0))
+            col = tarp_hi if (ix + iz) % 2 == 0 else tarp
+            for way in (1.0, -1.0):
+                quad = [p00, p10, p11, p01] if way > 0 else [p00, p01, p11, p10]
+                made.turned([made.vertex(p, normal * way, col, BASE, 1.0) for p in quad], normal * way)
+    return made
+
+
+def tarp_wall_north(name):
+    made = Fine(name)
+    rng = made.rng
+    wall_h = 2.75
+    x_min, x_max = 0.65, 5.8
+    z_min = -5.8
+    cord = np.array((0.68, 0.58, 0.40))
+    for px in (x_min, (x_min + x_max) * 0.5, x_max):
+        _tarp_pole(made, rng, px, z_min, wall_h, cord)
+    mid_y = (wall_h + 0.14) * 0.5
+    half_h = (wall_h + 0.14) * 0.5
+    for i in range(18):
+        u0 = x_min + (x_max - x_min) * i / 18.0 + 0.015
+        u1 = x_min + (x_max - x_min) * (i + 1) / 18.0 - 0.015
+        made.beam((u0, mid_y, z_min), (u1, mid_y, z_min), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), 0.04, half_h, pale(rng, 0.92, 0.05), TURNED, rng.uniform(0, 8), 1, 0.008, 0.0)
+    for cy in (0.55, 1.45, 2.35):
+        made.stick((x_min, cy, z_min), (x_max, cy, z_min), 0.03, 0.03, cord, OUTER, 0.6)
+    return made
+
+
+def tarp_wall_east(name):
+    made = Fine(name)
+    rng = made.rng
+    wall_h = 2.75
+    x_max = 5.8
+    z_min, z_max = -5.8, 4.8
+    cord = np.array((0.68, 0.58, 0.40))
+    for pz in ((z_min + z_max) * 0.5, z_max):
+        _tarp_pole(made, rng, x_max, pz, wall_h, cord)
+    mid_y = (wall_h + 0.14) * 0.5
+    half_h = (wall_h + 0.14) * 0.5
+    for i in range(20):
+        v0 = z_min + (z_max - z_min) * i / 20.0 + 0.015
+        v1 = z_min + (z_max - z_min) * (i + 1) / 20.0 - 0.015
+        made.beam((x_max, mid_y, v0), (x_max, mid_y, v1), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.04, half_h, pale(rng, 0.92, 0.05), TURNED, rng.uniform(0, 8), 1, 0.008, 0.0)
+    for cy in (0.55, 1.45, 2.35):
+        made.stick((x_max, cy, z_min), (x_max, cy, z_max), 0.03, 0.03, cord, OUTER, 0.6)
+    return made
+
+
+def tarp_post(name):
+    made = Fine(name)
+    _tarp_pole(made, made.rng, 0.65, 4.8, 2.75, np.array((0.68, 0.58, 0.40)))
+    return made
+
+
 def lattice(rng, across, down=48):
     return np.array([[rng.uniform(-1.0, 1.0) for _ in range(down)] for _ in range(across)])
 
@@ -1421,7 +1557,7 @@ def rampart_gate(name):
 
 
 PARTS = {"flet-deck": (deck, FLET), "flet-arms": (arms, BARK), "flet-rail": (rail, FLET), "flet-rail-post": (rail_post, FLET), "flet-chain": (chain, "lorien_chain"), "flet-step": (step, FLET),
-         "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-boughs": (boughs, BARK), "deck-far": (deck_whole, "lorien_far"),
+         "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-chime-post": (chime_post, FLET), "flet-drape": (drape, FLET), "flet-tarp-shelter": (tarp_shelter, FLET), "flet-tarp-wall-north": (tarp_wall_north, FLET), "flet-tarp-wall-east": (tarp_wall_east, FLET), "flet-tarp-post": (tarp_post, FLET), "flet-boughs": (boughs, BARK), "deck-far": (deck_whole, "lorien_far"),
          "mallorn-bole": (bole, BARK), "bole-far": (bole_whole, "lorien_far"), "bole-far-stair": (bole_whole, "lorien_far"), "mallorn-grove-trunk": (grove_trunk, BARK), "mallorn-wood-trunk": (wood_trunk, BARK),
          **{name: (rampart_gate if name.endswith(GATE_PIECE) else rampart, TURF) for name in RAMPARTS}, **{name.replace("-", "-blades-"): (blades, BLADES) for name in RAMPARTS}, **{name + "-far": (far_rampart, TURF) for name in RAMPARTS},
          "gate-frame": (gate, FLET), "gate-landing": (landing, STONE), "stone-bridge": (bridge, STONE), "gate-leaf": (leaf, FLET), "gate-far": (gate_far, STONE), "stone-fountain": (fountain, STONE), "stone-basin": (basin, STONE), "stone-bench": (bench, STONE),
