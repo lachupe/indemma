@@ -335,6 +335,7 @@ var step_lines: PackedStringArray = []
 ## Pass.PLAIN: the piece shown in the frame just drawn.
 var _plain_piece: Node3D = null
 var _unfade: Array[Node3D] = []
+var _retire_after_draw: Array[Node3D] = []
 var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
@@ -1284,6 +1285,7 @@ func _free_view() -> void:
 	_batch.clear()
 	_showing.clear()
 	_unfade.clear()
+	_retire_after_draw.clear()
 	_plain_piece = null
 	if _view != null:
 		_view.free()
@@ -1487,6 +1489,11 @@ func _see_drawn() -> void:
 	_drawn_seen = count
 
 func _count_drawn() -> bool:
+	for piece: Node3D in _retire_after_draw:
+		piece.visible = false
+	_retire_after_draw.clear()
+	if tail and _trusting() and pass_mode == Pass.BACKGROUND:
+		_retire_after_draw.append_array(_unfade)
 	for piece: Node3D in _unfade:
 		var kind: Dictionary = piece.get_meta(&"warm_kind")
 		_note_shown(kind)
@@ -1844,6 +1851,7 @@ func _end_set() -> void:
 func _close() -> void:
 	_building = true
 	_unfade.clear()
+	_retire_after_draw.clear()
 	_batch.clear()
 	_showing.clear()
 	if _view != null:

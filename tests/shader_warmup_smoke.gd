@@ -451,10 +451,25 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	check(not warm.holding_view(), "and the view is not held")
 	check(not warm.done() and not warm.holds_play(), "a warm start's pass, still running, keeps Play shut no longer (ADR 0242 item 9)")
 	files[0] = 51
+	var draws_seen: Array[int] = [0]
+	warm.draw_count = func() -> int: return draws_seen[0]
+	warm.draw_hidden = func() -> bool: return false
+	var draw_paused := false
+	var shown_frames: Dictionary[Node, int] = {}
+	var fade_wrong: Array[String] = []
+	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
 	frames = 0
 	while warm.progress()["active"] and frames < 4000:
+		if not draw_paused and warm.shown > 0:
+			draw_paused = true
+		else:
+			draws_seen[0] += 1
+			fade_wrong.append_array(fade_steps(warm.get_node_or_null("WarmStage"), shown_frames, faded))
 		await process_frame
 		frames += 1
+	var twice: int = shown_frames.values().count(2)
+	check(draw_paused and twice == wanted and shown_frames.size() == wanted and warm.shown == wanted and fade_wrong.is_empty(),
+		"trusted replay shows each sample for two draws even across an undrawn frame: %d of %d, fade errors %s" % [twice, wanted, fade_wrong])
 	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device") and not warm.seal.running(),
 		"a warm start whose tail grew the shader cache takes the untrue stamp away, and saves nothing in play")
 	frames = 0
