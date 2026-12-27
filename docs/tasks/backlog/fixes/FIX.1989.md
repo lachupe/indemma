@@ -140,3 +140,7 @@ North at 1384 is a known open exit to 100528. The hand row for space:within-a-ro
 - remaining: after the bake: 1384:north in mouth_seats.json and a picture
 - source: storage/topics/bugfixing-1224b/review-independent-48.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Audit against git 2026-12-27
+
+Checked against git: 601f7ec112 (fix/bugfixing-joint-1227s) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: Second bake batch, in Bake maintenance's combined bake.
