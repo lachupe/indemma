@@ -37,7 +37,7 @@ def run_along(key, side, rect, frame=1, z=0.0, shift=0.0):
     return out
 
 
-def context(rooms, edges, pieces, held=None, shell=(), frames=("", FRAME), inside_only=None, over=None):
+def context(rooms, edges, pieces, held=None, shell=(), frames=("", FRAME), inside_only=None, over=None, grounds=None):
     """The census's context of made-up rooms; a face no edge of `edges` names is given an exit (a way out of the test)."""
     named = {"%s:%s" % (e[k], e["dir_" + k]) for e in edges for k in ("a", "b") if e.get(k)}
     edges = edges + [dict(way(r.id, d, "", ""), key="%s:%s|" % (r.id, d), b="") for r in rooms for d in C.SIDES if "%s:%s" % (r.id, d) not in named]
@@ -55,7 +55,7 @@ def context(rooms, edges, pieces, held=None, shell=(), frames=("", FRAME), insid
     table = {"edges": edges}
     return {"table": table, "faces": C.faces_of(table), "pieces": C.Pieces(head, cols), "rooms": by_id, "grid": C.Grid(by_id),
             "shell": set(shell), "city": set(), "interface": set(), "land": set(), "plates": {}, "inside_only": dict(inside_only or {}),
-            "over": dict(over or {})}
+            "over": dict(over or {}), "grounds": dict(grounds or {})}
 
 
 def room(rid, rect, frame=FRAME, place=None, floor=0.0, sky="roofed", terrain="INDOORS", scale=1.0):
@@ -68,6 +68,11 @@ def closed(a, d):
 
 def way(a, da, b, db):
     return {"a": a, "dir_a": da, "b": b, "dir_b": db, "key": "%s:%s|%s:%s" % (a, da, b, db), "kind": "opening", "exit_a": True, "exit_b": True}
+
+
+def step(side, rise, face=True, surfaced=False):
+    record = {"ac": [{"face": face, "rise": rise, "plinth": False} if d == side else {} for d in C.SIDES]}
+    return dict(record, S=True) if surfaced else record
 
 
 def classes(ctx):
@@ -160,9 +165,26 @@ class Rules(unittest.TestCase):
         ctx = context([room("1", (10.0, 10.0, 1.0, 1.0)), room("2", (11.0, 10.0, 1.0, 1.0))], [closed("1", "east")], [])
         self.assertEqual(classes(ctx), {"flush_only": {("1", "east")}})
 
-    def test_a_higher_floor_across_is_a_face(self):
-        ctx = context([room("1", (10.0, 10.0, 1.0, 1.0)), room("2", (11.0, 10.0, 1.0, 1.0), floor=C.FACE_STEP + 1.0)], [closed("1", "east")], [])
-        self.assertEqual(C.closers(ctx, ctx["rooms"]["1"], "east")[0], "closed")
+    def test_a_higher_floor_across_closes_only_where_its_face_is_drawn(self):
+        rooms = [room("1", (10.0, 10.0, 1.0, 1.0)), room("2", (11.0, 10.0, 1.0, 1.0), floor=C.FACE_STEP + 1.0)]
+        for record, verdict in ((step("east", 4.0), "closed"), (step("east", 0.0, face=False, surfaced=True), "closed"),
+                                (step("east", -2.4), "open"), (step("east", 4.0, face=False), "open"), ({}, "open")):
+            ctx = context(rooms, [closed("1", "east")], [], grounds={"1": record})
+            self.assertEqual(C.closers(ctx, ctx["rooms"]["1"], "east")[0], verdict, record)
+
+    def test_an_undrawn_step_under_the_face_height_is_no_floor_going_on(self):
+        rooms = [room("1", (10.0, 10.0, 1.0, 1.0)), room("2", (11.0, 10.0, 1.0, 1.0), floor=C.FACE_STEP - 0.1)]
+        ctx = context(rooms, [closed("1", "east")], [], grounds={"1": step("east", -2.4)})
+        self.assertEqual(classes(ctx)["closed_no_closer"], {("1", "east")})
+
+    def test_the_higher_rooms_wall_closes_the_lower_side_only_over_a_drawn_face(self):
+        high = C.FACE_STEP + 1.0
+        rooms = [room("1", (10.0, 10.0, 1.0, 1.0)), room("2", (11.0, 10.0, 1.0, 1.0), floor=high)]
+        wall_above = run_along("1:east|2:west", "east", (10.0, 10.0, 1.0, 1.0), z=high)
+        edge = dict(closed("1", "east"), b="2", dir_b="west", key="1:east|2:west")
+        for rise, verdict in ((high, "closed"), (-2.4, "open")):
+            ctx = context(rooms, [edge], wall_above, grounds={"1": step("east", rise)})
+            self.assertEqual(C.closers(ctx, ctx["rooms"]["1"], "east")[0], verdict, rise)
 
     def test_a_shell_room_is_closed_by_its_rock(self):
         ctx = context([room("1", (10.0, 10.0, 1.0, 1.0), sky="underground", terrain="CAVERN")], [closed("1", "east")], [], shell={"1"})
