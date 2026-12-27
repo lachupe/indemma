@@ -2,7 +2,7 @@
 masonry by MasonryRule and ComplexRule, the street floor by MaterialRule, the builders' culture, the wall kit by WallKitRule).
 
 A house's inside whose own words say nothing of its walls takes them from its read row (the room field `house_words`: the outside room
-that says it and the quote), outside_walls()."""
+that says it and the quote), outside_walls(); its roof the same way, kit_house.roof_state()."""
 from __future__ import annotations
 
 import copy
