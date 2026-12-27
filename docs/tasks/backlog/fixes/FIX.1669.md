@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_side_closers.py"
 deep_check: "a bake and the three captures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225k"
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227t@e98516c1f13c040a221b9ddfeb6e5ed9612a143a"
 worktree: "mume3d-bf-1776"
-stage_note: "landed in main (bb1f4dac61); pictures of 37392 37927 9204 and 60835 south not looked at yet"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225k", "started": "2026-12-26T08:30:08Z"}
+stage_note: "The work is on main since 25-26 Dec, but no landed commit named the ticket; the third batch will name it, then only review and check are left."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1227t@e98516c1f13c040a221b9ddfeb6e5ed9612a143a", "started": "2026-12-27T08:24:39Z"}
 ---
 
 # FIX.1669 — A door slab fills half the opening at 37392 north and 37927 north; a black slit in the wall at 9204 east
