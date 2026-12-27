@@ -11,6 +11,8 @@ const PAYLOAD_MOST: int = 4000
 const FOUND_MOST: int = 60
 const NODES_A_FRAME: int = 2000
 const SLOW_NOTED_EVERY_MSEC: int = 1000
+const ANSWER_MOST: int = 1 << 23
+const SPELLED: PackedStringArray = ["story", "wire"]
 const PHRASE_LEAST: int = 4
 const NAME_LEAST: int = 3
 const QUOTED_DEEP: int = 4
@@ -65,9 +67,9 @@ func _init(contexts: Contexts) -> void:
 		"errors": func(_args: String) -> Dictionary: return {"errors": Array(error_ring.entries()), "older_dropped": error_ring.dropped()},
 		"frames": func(_args: String) -> Dictionary: return frames(),
 		"dialogs": func(args: String) -> Dictionary: return {"dialogs": open_windows(args)},
-		"story": func(args: String) -> Dictionary: return {"story": record.since(seconds_of(args)).map(WireBytes.readable), "recording": recording},
+		"story": func(args: String) -> Dictionary: return await spelled_out("story", args),
 		"wire": wire,
-		"trace": func(args: String) -> Dictionary: return LineTrace.of(record.entries, args, hidden()),
+		"trace": trace,
 		"moment": keep_moment,
 		"save": save,
 	}
@@ -95,7 +97,7 @@ func ask(word: String, args: String = "") -> Dictionary:
 	if not words.has(word):
 		return failed("nothing called '%s'; there is: %s" % [word, ", ".join(words.keys())])
 	var told: Dictionary = await words[word].call(args)
-	return masked(told)
+	return told if word in SPELLED else masked(told)
 
 func unheard(act: Callable) -> void:
 	if recording:
@@ -279,7 +281,60 @@ func wire(args: String) -> Dictionary:
 	var why: String = ports.session.link_now().no_wire()
 	if not why.is_empty():
 		return failed(why)
-	return {"wire": record.since(seconds_of(args)).filter(func(entry: Dictionary) -> bool: return entry.has("bytes")).map(WireBytes.readable), "recording": recording}
+	return await spelled_out("wire", args)
+
+func spelled_out(word: String, args: String) -> Dictionary:
+	var now: float = Time.get_unix_time_from_system()
+	var from: float = now - seconds_of(args)
+	var entries: Array[Dictionary] = record.entries.duplicate()
+	var secrets: Array[PackedStringArray] = hidden()
+	var told: Dictionary = {}
+	await aside(func() -> void: told.merge(newest_that_fit(entries, from, word == "wire", secrets, ANSWER_MOST)))
+	var rows: Array = told["rows"]
+	var answer: Dictionary = {word: rows, "recording": recording}
+	var left_out: int = told["left_out"]
+	if left_out > 0:
+		var oldest: Dictionary = rows[0] if not rows.is_empty() else {}
+		var fits: float = snappedf(now - TypedRead.num(oldest, "t", now), 0.1)
+		answer["left_out"] = left_out
+		answer["fits_s"] = fits
+		answer["note"] = "too large to send whole: the last %.1f s fit, %d earlier entries are left out" % [fits, left_out]
+	return answer
+
+static func newest_that_fit(entries: Array[Dictionary], from: float, bytes_only: bool, secrets: Array[PackedStringArray], most: int) -> Dictionary:
+	var rows: Array[Dictionary] = []
+	var size: int = 0
+	var left_out: int = 0
+	for at: int in range(entries.size() - 1, -1, -1):
+		var entry: Dictionary = entries[at]
+		if InspectorRecord.told_at(entry) < from or (bytes_only and not entry.has("bytes")):
+			continue
+		if left_out == 0:
+			var row: Dictionary = WireBytes.readable(entry)
+			var text: String = JSON.stringify(row)
+			var clean_text: String = without(text, secrets)
+			size += clean_text.to_utf8_buffer().size() + 1
+			if size <= most:
+				rows.append(taken_clean(row, text, clean_text))
+				continue
+		left_out += 1
+	rows.reverse()
+	return {"rows": rows, "left_out": left_out}
+
+func trace(args: String) -> Dictionary:
+	var entries: Array[Dictionary] = record.entries.duplicate()
+	var secrets: Array[PackedStringArray] = hidden()
+	var told: Dictionary = {}
+	await aside(func() -> void: told.merge(LineTrace.of(entries, args, secrets)))
+	return told
+
+func aside(work: Callable) -> void:
+	var task: int = Workers.start(work, null, false, "Inspector answer")
+	Workers.owe(task)
+	while not Workers.is_done(task):
+		await root.get_tree().process_frame
+	Workers.wait(task)
+	Workers.forget(task)
 
 func settle() -> void:
 	var now: Dictionary = state()
@@ -380,6 +435,9 @@ func masked(told: Dictionary) -> Dictionary:
 	var text: String = JSON.stringify(told)
 	var clean_text: String = without(text, hidden())
 	_letters = clean_text.length()
+	return taken_clean(told, text, clean_text)
+
+static func taken_clean(told: Dictionary, text: String, clean_text: String) -> Dictionary:
 	if clean_text == text:
 		return told
 	var clean: Variant = parsed(clean_text)

@@ -115,6 +115,7 @@ func run() -> void:
 	for word: String in ["about", "state", "errors", "frames", "dialogs", "story", "engine", "windows"]:
 		var told: Dictionary = await ask(word)
 		check(bool(told.get("ok", false)), "%s answers: %s" % [word, JSON.stringify(told).left(200)])
+	await long_story_is_cut()
 	check(str((await ask("look", "readers.vitals")).get("object", "")) == "CharVitals", "look reads an object")
 	var found: Dictionary = await ask("find", "ConsolePanel")
 	check(JSON.stringify(found.get("found", [])).contains("ConsolePanel"), "find finds a node by its kind: %s" % [found])
@@ -606,6 +607,70 @@ func hands_controls() -> void:
 	menu.queue_free()
 	box.queue_free()
 	await settle(2)
+
+func answer_in(bytes: PackedByteArray) -> Dictionary:
+	var start: int = bytes.find(TelnetLines.IAC)
+	while start >= 0 and start + 3 < bytes.size():
+		if bytes[start + 1] != TelnetLines.SB:
+			start = bytes.find(TelnetLines.IAC, start + 2)
+			continue
+		var end: int = bytes.find(TelnetLines.IAC, start + 2)
+		if end < 0:
+			return {}
+		var words: String = bytes.slice(start + 3, end).get_string_from_utf8()
+		if words.begins_with(GameHands.ANSWER):
+			var told: Variant = JSON.parse_string(words.substr(GameHands.ANSWER.length() + 1))
+			return told if told is Dictionary else {}
+		start = bytes.find(TelnetLines.IAC, end + 2)
+	return {}
+
+func long_story_is_cut() -> void:
+	const PHRASE: String = "seven-crooked-lanterns"
+	var inspector: Inspector = app.inspector
+	inspector.keep_private(PHRASE, true)
+	inspector.record.clear()
+	var filling: String = "x".repeat(3400)
+	for number: int in 6000:
+		inspector.record.add("core", {"package": "Test.Long", "payload": "%s %s entry-%d." % [filling, PHRASE, number]}, 3500)
+	var idle: int = 0
+	for turn: int in 100:
+		var from: int = Time.get_ticks_usec()
+		await process_frame
+		idle = maxi(idle, Time.get_ticks_usec() - from)
+	asked += 1
+	visitor.put_data(TelnetLines.message(GameHands.ASK, {"id": asked, "word": "story", "rest": "3600"}))
+	var bytes: PackedByteArray = []
+	var told: Dictionary = {}
+	var frames: int = 0
+	var longest: int = 0
+	var began: int = Time.get_ticks_msec()
+	while told.is_empty() and Time.get_ticks_msec() - began < 60000:
+		var before: int = Time.get_ticks_usec()
+		await process_frame
+		longest = maxi(longest, Time.get_ticks_usec() - before)
+		frames += 1
+		visitor.poll()
+		var waiting: int = visitor.get_available_bytes()
+		if waiting > 0:
+			var got: Array = visitor.get_data(waiting)
+			var part: PackedByteArray = got[1]
+			bytes.append_array(part)
+			if bytes[-1] == TelnetLines.SE and bytes[-2] == TelnetLines.IAC:
+				told = answer_in(bytes)
+	print("MEASURED story 3600 of a %d MB record: longest frame %.1f ms, %d frames, %d ms until the answer, %.1f MB told%s" % [inspector.record.letters / 1000000,
+		longest / 1000.0, frames, Time.get_ticks_msec() - began, bytes.size() / 1000000.0, " (WARNING: over 33 ms)" if longest > 33000 else ""])
+	print("MEASURED longest frame of a hundred with nothing asked: %.1f ms" % (idle / 1000.0))
+	var rows: Array = told.get("story", [])
+	check(bool(told.get("ok", false)) and rows.size() > 100, "a story too large to send is answered with the part that fits: %s" % JSON.stringify(told).left(200))
+	check(int(str(told.get("left_out", 0)).to_float()) + rows.size() >= 6000 and told.has("fits_s") and str(told.get("note", "")).contains("s fit"),
+		"it says how many seconds fit and how many entries are left out")
+	check(rows.any(func(row: Dictionary) -> bool: return str(row.get("payload", "")).ends_with("entry-5999.")), "the part told is the newest")
+	check(not bytes.get_string_from_ascii().contains(PHRASE) and JSON.stringify(rows.slice(-3)).contains(Inspector.PASS_PHRASE), "and the pass phrase in it stays hidden")
+	check(frames >= 10, "the game goes on drawing while the story is spelled out: %d frames" % frames)
+	inspector.record.clear()
+	inspector.record.add("core", {"package": "Test.Short", "payload": "one"}, 10)
+	var short: Dictionary = await ask("story", "60")
+	check(JSON.stringify(short).contains("Test.Short") and not short.has("left_out"), "a short story is told whole: %s" % JSON.stringify(short).left(200))
 
 func slow_entries() -> Array:
 	return app.inspector.record.entries.filter(func(entry: Dictionary) -> bool: return entry["from"] == "frame")

@@ -45,9 +45,6 @@ const PICTURE_MENU: String = "Picture with map requests"
 const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the screen", PICTURE_ALWAYS],
 	["Never add a picture", PICTURE_NEVER]]
 
-static var _world_key: PackedStringArray = []
-static var _world_key_lock := Mutex.new()
-
 var ctx: Contexts
 var root: String = ROOT
 var base_url: String = ServiceAddresses.url("uploads")
@@ -77,6 +74,8 @@ var picture_dialog := RequestPictureDialog.new()
 var asking: Array[Dictionary] = []
 ## Seconds until the next send; _process() counts it down while the switch is on.
 var wait: float = SOON
+var _world_key: String = ""
+var _world_key_read: bool = false
 var _http := HTTPRequest.new()
 ## "register", "records" or "picture" while a request is out (the smokes set it to hand took_answer() an answer).
 var busy: String = ""
@@ -108,6 +107,7 @@ func _ready() -> void:
 	if not given.is_empty():
 		base_url = given
 	load_config()
+	IoQueue.ask(FindsShare.world_key, "", keep_world_key)
 	_http.timeout = 30.0
 	_http.body_size_limit = ANSWER_LIMIT
 	add_child(_http)
@@ -358,10 +358,19 @@ func queue_update(store: String, key: String, entry: Dictionary, base_version: S
 	if was_sent("update", id):
 		return false
 	var record: Dictionary = {"id": id, "kind": "update", "created_at": Time.get_datetime_string_from_system(true) + "Z",
-		"character": "", "client_version": client_version(), "map_sha256": "", "world_key": world_key(), "payload": payload}
+		"character": "", "client_version": client_version(), "map_sha256": "", "world_key": own_world_key(), "payload": payload}
 	put(root.path_join("outbox").path_join(id + ".json"), JsonFile.text(record))
 	send_soon()
 	return true
+
+func own_world_key() -> String:
+	if not _world_key_read:
+		keep_world_key(world_key())
+	return _world_key
+
+func keep_world_key(key: String) -> void:
+	_world_key = key
+	_world_key_read = true
 
 func put(path: String, text: String) -> void:
 	_leaving.erase(path)
@@ -428,14 +437,6 @@ static func content_id(store: String, key: String, entry: Dictionary) -> String:
 	return ("%s|%s|%s" % [store, key, JSON.stringify(known, "", true)]).sha1_text().left(32)
 
 static func world_key() -> String:
-	_world_key_lock.lock()
-	if _world_key.is_empty():
-		_world_key.append(read_world_key())
-	var key: String = _world_key[0]
-	_world_key_lock.unlock()
-	return key
-
-static func read_world_key() -> String:
 	var manifest: Variant = JsonFile.read_if_exists(WORLD_MANIFEST)
 	var key: String = str((manifest as Dictionary).get("key", "")) if manifest is Dictionary else ""
 	return key if key.length() <= 128 and only_of(key, LETTERS + "0123456789_.+:-") else ""

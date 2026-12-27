@@ -54,7 +54,6 @@ func a_save_is_not_felt() -> void:
 	var from: int = Time.get_ticks_usec()
 	var manifest: Variant = JsonFile.read_if_exists(FindsShare.WORLD_MANIFEST)
 	var one_read: int = Time.get_ticks_usec() - from
-	FindsShare.world_key()
 	from = Time.get_ticks_usec()
 	for number: int in 20:
 		outbox.queue_update("exits", "mume:%d" % number, {"south": {"description": "Road %d." % number}}, "dev")
