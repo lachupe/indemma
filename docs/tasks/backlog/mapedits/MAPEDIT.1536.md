@@ -233,3 +233,7 @@ Store push done (store 3325c512; now 4d955a6a with the orc palisade). It lands w
 ## Deck compared 2026-12-27
 
 118067 deck-in, main 7f21d64c93 against cee171a32c: the pale plates round the open trunk are gone. The dark leaf pieces through the boards at the south edge are on both, so not from the oak: the crown under the deck reaches through it; still to mend. The forest gaps may be palette_canopy_body.gdshaderinc's leaves_out() opening over the player; main's picture decides.
+
+## Oak cleared 2026-12-27
+
+2989 from above, main @ 27155dae67 (old oak, its plates still seen at 118067) against cee171a32c: the same gaps in the crowns, so they are the crown opening over the player, not the oak. storage/ticket-shots/mapedits-1536-forest-main-1227/. Left: the dark leaf pieces through the deck's south edge (older than this change).
