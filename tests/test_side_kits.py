@@ -12,6 +12,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 import zlib
+from itertools import pairwise
 
 import numpy as np
 
@@ -687,7 +688,7 @@ class Drops(unittest.TestCase):
             rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1, "INDOORS", floor=10.0 + rise)}
             face = stone("building", "dwarven", built=True, roofed=True)
             edges = [closed("h", "north", "n", "south", kit_a=face, kit_b=face, side_kit="dwarven")]
-            _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
+            _, result = laid(rooms, edges, ground_of(lambda X, Y, high=10.0 + rise: np.where(Y > CELL * 0.5, high, 10.0)))
             corners = {}
             for p in result["pieces"]["h:north|n:south"]:
                 if p.role == "kit_post":
@@ -696,7 +697,7 @@ class Drops(unittest.TestCase):
             for courses in corners.values():
                 courses.sort()
                 self.assertGreater(len(courses), 1, (rise, courses))
-                for (_, under), (foot, top) in zip(courses, courses[1:]):
+                for (_, under), (foot, top) in pairwise(courses):
                     self.assertAlmostEqual(under - foot, sk.TIER_SINK, places=2, msg=(rise, courses))
                     self.assertLessEqual(top - foot, sk.POST_TOP * sk.STRETCH_MOST + 1e-6, (rise, courses))
 
