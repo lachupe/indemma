@@ -82,7 +82,7 @@ func run() -> void:
 		and settings_at.end.x <= purse_at.position.x + 0.5
 		and absf(system_at.end.y - (hud.screen.y - Hud.EDGE_PAD * 0.5)) < 0.5
 		and settings_at.end.y <= system_at.position.y
-		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_HEIGHT)) < 0.5
+		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_ROW)) < 0.5
 		and hud.status_corner.progress_row.visible and progress_at.position.y >= stats.get_global_rect().end.y
 		and progress_at.end.y <= settings_at.position.y,
 		"the stats, XP/TP bars, the settings and purse over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])

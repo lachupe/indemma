@@ -7,8 +7,8 @@ const ROW_GAP: float = HudStyle.GAP_ROW
 const GROUP_GAP: float = HudStyle.GAP_GROUP
 const LEAST_WIDTH: float = 240.0
 const PROGRESS_HEIGHT: float = 4.0
-const PROGRESS_GAP: float = 4.0
-const XP_SHARE: float = 0.68
+const PROGRESS_GAP: float = 2.0
+const PROGRESS_ROW: float = PROGRESS_HEIGHT * 2.0 + PROGRESS_GAP
 const PURSE_COIN_PX: int = 10
 const PURSE_DOT_PAD: float = 4.0
 
@@ -44,7 +44,6 @@ func _init() -> void:
 	xp_bar.name = "XpBar"
 	xp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	tp_bar.name = "TpBar"
-	tp_bar.ticks = 5
 	tp_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	progress_row.add_child(xp_bar)
 	progress_row.add_child(tp_bar)
@@ -174,14 +173,11 @@ func place_rows(area: Rect2) -> void:
 	progress_row.visible = modes.visible and figures.visible
 	if progress_row.visible:
 		var progress_width: float = maxf(bottom_width, figures_width)
-		set_row(progress_row, right, foot - ROW_GAP - PROGRESS_HEIGHT, progress_width, PROGRESS_HEIGHT)
-		var usable: float = maxf(progress_width - PROGRESS_GAP, 0.0)
-		var xp_width: float = roundf(usable * XP_SHARE)
-		var tp_width: float = maxf(usable - xp_width, 0.0)
+		set_row(progress_row, right, foot - ROW_GAP - PROGRESS_ROW, progress_width, PROGRESS_ROW)
 		xp_bar.position = Vector2.ZERO
-		xp_bar.size = Vector2(xp_width, PROGRESS_HEIGHT)
-		tp_bar.position = Vector2(xp_width + PROGRESS_GAP, 0.0)
-		tp_bar.size = Vector2(tp_width, PROGRESS_HEIGHT)
+		xp_bar.size = Vector2(progress_width, PROGRESS_HEIGHT)
+		tp_bar.position = Vector2(0.0, PROGRESS_HEIGHT + PROGRESS_GAP)
+		tp_bar.size = Vector2(progress_width, PROGRESS_HEIGHT)
 		foot = progress_row.position.y - ROW_GAP
 	elif modes.visible:
 		foot -= ROW_GAP
