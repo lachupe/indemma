@@ -10,11 +10,12 @@ verification: {"scenario": "the answer is the same during and after a room's bui
 topic_plan: "self"
 fast_check: "a smoke red before the cure"
 deep_check: "landing gate"
-implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
 stage: "in-progress"
 branch: "fix/2023-built-room-readers-1227"
 worktree: "mume3d-fix-2023"
 assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-2023", "branch": "fix/2023-built-room-readers-1227", "started": "2026-12-27T08:29:10Z"}
+implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+review: {"reviewer": "3fdb8e63-59d1-42f3-88c8-ad1111e2c24e", "model": "inherit", "day": "2026-12-27", "sha": "e4891edbd2", "verdict": "land", "check": ["built_room_readers_smoke", "town_hillside_smoke", "play_zone_smoke", "active_area_smoke", "crowd_smoke", "architecture_smoke"], "source": "storage/topics/bugfixing-1224b/2023-review.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2023 — Ten readers of a room's records answer empty in silence once the room is built (people in stalagmites, lost rock colour, flat floor on a slope)
@@ -57,3 +58,14 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 From FIX.1747 (storage/topics/bugfixing-1224b/1747-findings.md): end_build() sets the view's catalogue to null and ten readers ask it later and get nothing: room_area.make, shaped_rooms.beside_floor, prop_slots.room_faces, prop_wall_art.wall_parts, land_rock.under, natural_rock (way_mouth.stamped), way_model.is_way, map_props.pillar_parts_of, cave_formations.footprints, room_bands.side_facts. Seen as runtime call chains; what each does on screen is not shown. Cure the class, not ten places: what is needed later is recorded at begin_build(), and asking a built view for its catalogue is an error a test sees.
+
+## Independent review 2026-12-27 · e4891edbd2 · 3fdb8e63-59d1-42f3-88c8-ad1111e2c24e
+
+- reviewer: 3fdb8e63-59d1-42f3-88c8-ad1111e2c24e
+- model: inherit
+- day: 2026-12-27
+- sha: e4891edbd2
+- verdict: land
+- check: built_room_readers_smoke, town_hillside_smoke, play_zone_smoke, active_area_smoke, crowd_smoke, architecture_smoke
+- source: storage/topics/bugfixing-1224b/2023-review.md
+- recorded_by: unregistered
