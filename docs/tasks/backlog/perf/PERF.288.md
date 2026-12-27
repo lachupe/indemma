@@ -10,12 +10,13 @@ verification: {"measurement": "Equivalent terrain within float tolerance and few
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_compile_smoke"
 deep_check: "Compare GPU outputs, run Intel instruction gate and time cold shader compilation before and after"
-stage: "in-progress"
-branch: "perf/land-reads-1227"
-worktree: "mume3d-land-reads-1227"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-land-reads-1227", "branch": "perf/land-reads-1227", "started": "2026-12-27T20:33:43Z"}
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Performance neighbours"]
 review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "a820698e925e", "verdict": "land", "check": ["test_land_shader.py", "shader_compile_smoke"], "remaining": "Paired compile timings; the Compatibility pictures", "source": "<storage>/topics/performance-split-1227/review-small-four.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+stage: "baking"
+branch: "perf/land-reads-1227"
+worktree: "mume3d-land-reads-1227"
+stage_note: "package r050g"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-land-reads-1227", "branch": "perf/land-reads-1227", "started": "2026-12-27T20:33:43Z"}
 ---
 
 # PERF.288 — Skip hidden land texture work and measure terrain shader compilation

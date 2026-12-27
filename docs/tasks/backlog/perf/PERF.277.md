@@ -11,9 +11,10 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "kit_load_smoke"
 deep_check: "Mobile graphics counters on the same route"
 implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "in-progress"
+stage: "baking"
 branch: "perf/278-texture-detail"
 worktree: "mume3d-perf278"
+stage_note: "package r050g"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf278", "branch": "perf/278-texture-detail", "started": "2026-12-27T21:46:34Z"}
 ---
 
