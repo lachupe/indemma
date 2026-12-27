@@ -6,7 +6,7 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 
 const CAVE: String = "inst:cave"
 const ROCK: String = "6b5a48"
-const WAY_DOWN: Dictionary = {"way": "stairs", "at": [2.4, 4.2], "facing": 270.0, "size": [1.8, 3.4]}
+const WAY_DOWN: Dictionary = {"way": "stairs", "at": [2.4, 4.2], "facing": 270.0, "size": [1.8, 3.4], "reach": 4.0}
 
 var failed: bool = false
 
@@ -61,8 +61,8 @@ func overlay() -> MapOverlay:
 	made.looks = func(_id: String) -> Variant: return {}
 	return made
 
-func cut(draw: CaveShellDraw, views: Dictionary, _map: MapCatalogue) -> void:
-	draw.cut_holes(views, Vector3.ZERO)
+func cut(draw: CaveShellDraw, views: Dictionary, map: MapCatalogue) -> void:
+	draw.cut_holes(views, Vector3.ZERO, map, 0)
 
 func holes_of(draw: CaveShellDraw) -> int:
 	var count: Variant = (draw.ground_of(ROCK) as ShaderMaterial).get_shader_parameter("floor_hole_count")

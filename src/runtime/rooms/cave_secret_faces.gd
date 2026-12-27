@@ -3,17 +3,6 @@ extends RefCounted
 ## Which face of a cave shell's hidden way the character knows (DiscoveryPolicy), for the rooms that hang its door and the shell that draws it
 ## (CaveSecretDraw). Room code asks here; nothing here draws.
 
-## Whether room `view`'s side `side` is a hidden door of a shell room that the character knows from neither face: it hangs no leaf. One room
-## builds a shared side for both, so a door known from the other face still hangs (face_of()).
-static func hidden_in_shell(view: MapRoomView, side: int) -> bool:
-	if view.room_build == null or not view.room_build.in_shell(view.id):
-		return false
-	var map: MapCatalogue = view.room_build.catalogue
-	if not DiscoveryPolicy.of(map).way_unknown(map, view.id, Grid.SIDES[side]):
-		return false
-	var back: String = back_of(view, side)
-	return back.is_empty() or DiscoveryPolicy.of(map).way_unknown(map, back.get_slice(":", 0), back.get_slice(":", 1))
-
 ## Which face of the side a door stands on while only one is known: 1 the room across (+Z of the side's frame), -1 `view`'s own, 0 both.
 ## `catalogue`: the map, where the view's build is over (a WayObject draws again after it).
 static func face_of(view: MapRoomView, side: int, catalogue: MapCatalogue = null) -> int:
