@@ -24,15 +24,15 @@ assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d0
 
 Request: the user, 2026-12-27: "Tells in log lead to a newline. FIx this and check output in log in general, for this extra newlines" (second kind found by the audit of FIX.2058)
 Cause: indemma-libs, mumetext/src/mumetext/LineTags.cpp, `LineTagger::finish` joins the rows of one message with `\n` though the held text already ends with its own line end, so the text reads `first row\r\n\nsecond row`.
-Outcome: the rows of a wrapped message follow each other without an empty line, in the Log and wherever `MMapper.Log.Line` text is shown.
+Outcome: a message MUME wraps over several rows is one line, as FIX.1968 (indemma-libs b80974a) builds it; this ticket adds the checks. The first cure (one line end between rows, 0bab1c3) is withdrawn.
 
 Fact and owner: the joined text of a line: `LineTagger::finish` (indemma-libs)
 
 ## Acceptance
 
-- A tell of two and of three rows has no empty line between its rows; every row's words and colours stay.
-- The Log keeps leaving out empty rows, inside a message too: the parser gives the tagger no blank row, as before. (Corrected 2026-12-27 by the session: the first wording asked to keep them, against the request.)
-- `plain` (rows joined by a blank) is unchanged.
+- A say or tell of two rows, of three rows, and with a blank row inside gives one line in MMapper.Log.Line: words joined by one blank, no line end inside, colours kept.
+- No empty line follows it in the Log, the Transcript or Communications.
+- `plain` is unchanged.
 
 ## Validation
 
@@ -40,6 +40,7 @@ Fact and owner: the joined text of a line: `LineTagger::finish` (indemma-libs)
 
 ## Decisions and evidence
 
+- One line, not rows: the user on FIX.1968, 2026-12-26, "output of gandalfs says is broken in several lines in log"; and, as the session "Live session bugs" relays it, 2026-12-27, "Then it should stay one line, without extra line anywhere".
 - Audit: <storage>/log-blank-lines-1227/AUDIT.md, row 2.
 
 ## Handoff / resume
