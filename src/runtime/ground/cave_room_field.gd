@@ -53,6 +53,9 @@ func into(x: float, z: float) -> Vector3:
 	var way := Vector3(depth_at(x + step.x, z) - depth_at(x - step.x, z), 0.0, depth_at(x, z + step.y) - depth_at(x, z - step.y))
 	return way.normalized() if way.length() > 0.001 else Vector3.ZERO
 
+func stretch_along(way: Vector3) -> float:
+	return way.x * way.x * stretch.x + way.z * way.z * stretch.y if way != Vector3.ZERO else 1.0
+
 func against_wall(start: Vector3, way: Vector3, keep: float, reach: float = WALL_REACH) -> Vector3:
 	var best: Vector3 = Vector3.INF
 	var run: float = 0.0
@@ -143,8 +146,8 @@ static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary, 
 	if seat == Vector3.INF:
 		return {}
 	slot["position"] = seat
-	slot["off_wall"] = field.depth_at(seat.x, seat.z)
 	var out: Vector3 = field.into(seat.x, seat.z)
+	slot["off_wall"] = field.depth_at(seat.x, seat.z) / field.stretch_along(out)
 	if out != Vector3.ZERO:
 		slot["yaw"] = atan2(out.x, out.z)
 	return slot
