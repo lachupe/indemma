@@ -897,7 +897,7 @@ func process_frame_work(delta: float) -> void:
 		horizon_view.update_light(lighting)
 		weather_view.follow(actor.global_position if actor.visible else focus)
 		var open_sides: PackedInt32Array = lighting.open_sides()
-		weather_view.fall_beyond(Transform3D.IDENTITY if open_sides.is_empty() else window.placement(lighting.room), open_sides)
+		weather_view.fall_beyond(Transform3D.IDENTITY if open_sides.is_empty() else window.placement(lighting.room), open_sides, lighting.covered)
 		FrameBudget.end(&"explorer.sight")
 
 var _quitting: bool = false

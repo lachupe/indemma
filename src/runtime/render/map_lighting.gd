@@ -98,6 +98,8 @@ var over_country: bool = false
 var outside_seen: bool = true
 var door_open: Callable = Callable()
 var way_out: bool = false
+const AROUND_CELLS: float = 3.0
+var covered: Array[AABB] = []
 var level_out: bool = false
 var _ways_out: Array[Dictionary] = []
 var room: String = ""
@@ -397,6 +399,9 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 	_ways_out.clear()
 	if wanted == BakedRooms.UNDERGROUND:
 		_ways_out.append_array(ways_outdoors(catalogue, id))
+	covered.clear()
+	if not _ways_out.is_empty():
+		covered.append_array(rooms_around(catalogue, id))
 	way_out = way_out_open()
 	level_out = not open_sides_of(_ways_out).is_empty()
 	_outside_seen_shut = sees_outside(wanted, mouth, looking_out, catalogue, id)
@@ -427,6 +432,24 @@ static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
 			if catalogue.room_table.has(other) and other != id and open_mouths(catalogue, other) > 0:
 				return NEAR_MOUTH_SHARE
 	return 0.0
+
+static func rooms_around(catalogue: MapCatalogue, id: String) -> Array[AABB]:
+	var found: Array[AABB] = []
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(id)
+	var index: Dictionary = layout.index_of(frame)
+	var here: Vector3 = RectIndex.room_transform(layout, id, frame).origin
+	var seen: Dictionary[String, bool] = {id: true}
+	for storey: int in range(layout.storey_of(id) - 1, layout.storey_of(id) + 2):
+		for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id).grow(AROUND_CELLS), storey):
+			for other: String in index.get(cell, []):
+				if seen.has(other) or not catalogue.drawn(other):
+					continue
+				seen[other] = true
+				var place: Transform3D = RectIndex.room_transform(layout, other, frame)
+				place.origin -= here
+				found.append(place * AABB(Vector3(-0.5, 0.0, -0.5) * Grid.SIZE, Vector3(1.0, 0.0, 1.0) * Grid.SIZE))
+	return found
 
 static func ways_outdoors(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
@@ -1252,7 +1275,9 @@ func flat_light() -> Dictionary:
 	}
 
 func weather_presence() -> float:
-	if weather == null or not weather.known or (open_sides().is_empty() and not weather.exposed):
+	if weather == null or not weather.known:
+		return 0.0
+	if open_sides().is_empty() and (not weather.exposed or (way_out and not looking_out)):
 		return 0.0
 	return closeness() * float(current.get("exposure", 0.0))
 

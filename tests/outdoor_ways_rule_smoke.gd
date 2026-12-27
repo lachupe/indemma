@@ -38,6 +38,12 @@ func run() -> void:
 	catalogue.index_room(room("22", "TUNNEL", [-110, 0, 0], {"east": "23", "west": "24"}))
 	catalogue.index_room(room("23", "FIELD", [-109, 0, 0], {"west": "22"}))
 	catalogue.index_room(room("24", "TUNNEL", [-111, 0, 0], {"east": "22"}))
+	catalogue.index_room(room("27", "TUNNEL", [-1, 1, 0], {}))
+	catalogue.index_room(room("28", "TUNNEL", [-120, 0, 0], {"east": "30", "west": "29"}))
+	catalogue.index_room(room("29", "TUNNEL", [-124, 0, 0], {"east": "28"}))
+	catalogue.index_room(room("30", "FIELD", [-119, 0, 0], {"west": "28"}))
+	catalogue.index_room(room("31", "CAVERN", [-130, 0, 0], {"east": "32"}))
+	catalogue.index_room(room("32", "FIELD", [-129, 0, 0], {"west": "31"}))
 	catalogue.index_room(room("19", "TUNNEL", [-90, 0, 0], {}))
 	catalogue.index_room(room("20", "FIELD", [-89, 0, 0], {}))
 	catalogue.room_table.set_exit("19", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["20"]})
@@ -46,8 +52,10 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	bake_made_up(catalogue, overlay)
 	var spaces: Dictionary = {}
-	for at: Array in [["13", "14 down"], ["19", "20 west"], ["21", "1 north"], ["22", "23 west"], ["15", "16 up"], ["17", "18 west"], ["2", "1 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"]]:
+	for at: Array in [["13", "14 down"], ["19", "20 west"], ["21", "1 north"], ["22", "23 west"], ["15", "16 up"], ["17", "18 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"]]:
 		spaces["space:%s" % at[0]] = {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"}
+	spaces["space:2"] = {"rooms": ["2", "27"], "front": "1 west", "origin": "hand", "display": "instance"}
+	spaces["space:28"] = {"rooms": ["28", "29"], "front": "30 west", "origin": "hand", "display": "instance"}
 	LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
 		"room 2 stands in a space of its own, room 11 beside its field")
@@ -86,6 +94,10 @@ func run() -> void:
 	check(BakedRooms.leads_outdoors(catalogue, "22", "east") and not lighting.way_out and lighting.open_sides().is_empty(),
 		"a room whose sky would also show behind a way deeper into the rock keeps its own sky")
 
+	lighting.enter(catalogue, overlay, "28", true)
+	check(catalogue.layout.frame_of("28") == catalogue.layout.frame_of("29") and not lighting.way_out,
+		"a way to a room drawn apart in the same space keeps the room's own sky")
+
 	var doors: Dictionary[String, bool] = {"open": false}
 	lighting.door_open = func(_id: String, _direction: String) -> bool: return doors["open"]
 	lighting.enter(catalogue, overlay, "3", true)
@@ -115,6 +127,19 @@ func run() -> void:
 		if point.x <= Grid.SIZE * 0.5:
 			inside += 1
 	check(inside == 0, "and no drop of it falls inside the room: %d" % inside)
+	check(not lighting.covered.is_empty(), "the rooms around a way out are known")
+	var over_rooms: int = 0
+	for point: Vector3 in WeatherView.beyond_points(Basis.IDENTITY, lighting.open_sides(), lighting.covered):
+		for box: AABB in lighting.covered:
+			if WeatherView.over(box, point):
+				over_rooms += 1
+	check(over_rooms == 0, "and no drop falls over another room: %d" % over_rooms)
+	weather.exposed = true
+	lighting.enter(catalogue, overlay, "13", true)
+	check(is_zero_approx(lighting.weather_presence()), "under an opening upwards no rain falls around the character")
+	lighting.enter(catalogue, overlay, "31", true)
+	check(lighting.mouth > 0.0 and not lighting.way_out and lighting.weather_presence() > 0.0,
+		"at a mouth beside the land the weather MUME reports there is still seen")
 	var view := WeatherView.new()
 	root.add_child(view)
 	await process_frame

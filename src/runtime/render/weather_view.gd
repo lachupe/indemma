@@ -74,6 +74,8 @@ var snow_shown: float = 0.0
 var _heavy: bool = true
 var _open_sides := PackedInt32Array()
 var _beyond_basis := Basis.IDENTITY
+var _covered: Array[AABB] = []
+var _nowhere: bool = false
 var driven: bool = false
 var _bolt_left: float = 0.0
 var _bolt_strength: float = 0.0
@@ -104,16 +106,18 @@ const BEYOND_POINTS: int = 300
 const BEYOND_SPREAD: float = 6.0
 const RAIN_SLANT: Vector3 = Vector3(0.10, -1.0, 0.05)
 
-func fall_beyond(place: Transform3D, sides: PackedInt32Array) -> void:
+func fall_beyond(place: Transform3D, sides: PackedInt32Array, covered: Array[AABB] = []) -> void:
 	if not sides.is_empty():
 		position = place.origin
-	if sides == _open_sides and (sides.is_empty() or place.basis == _beyond_basis):
+	if sides == _open_sides and (sides.is_empty() or (place.basis == _beyond_basis and covered == _covered)):
 		return
+	_covered = covered.duplicate()
 	_open_sides = sides.duplicate()
 	_beyond_basis = place.basis
 	drive_snow(driven)
 	fall_straight_at_an_opening()
-	var points: PackedVector3Array = beyond_points(place.basis, sides)
+	var points: PackedVector3Array = beyond_points(place.basis, sides, covered)
+	_nowhere = not sides.is_empty() and points.is_empty()
 	for falling: CPUParticles3D in [rain, snow]:
 		falling.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX if sides.is_empty() else CPUParticles3D.EMISSION_SHAPE_POINTS
 		falling.emission_points = points
@@ -129,7 +133,7 @@ func fall_straight_at_an_opening() -> void:
 	snow.gravity = Vector3(0.0, snow.gravity.y, 0.0)
 	snow.spread = BEYOND_SPREAD
 
-static func beyond_points(basis: Basis, sides: PackedInt32Array) -> PackedVector3Array:
+static func beyond_points(basis: Basis, sides: PackedInt32Array, covered: Array[AABB] = []) -> PackedVector3Array:
 	var points := PackedVector3Array()
 	var draw := RandomNumberGenerator.new()
 	draw.seed = 1
@@ -137,9 +141,15 @@ static func beyond_points(basis: Basis, sides: PackedInt32Array) -> PackedVector
 		var out := Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
 		var along: Vector3 = out.cross(Vector3.UP)
 		for at: int in range(BEYOND_POINTS):
-			points.append(basis * (out * (Grid.SIZE * 0.5 + draw.randf_range(BEYOND_NEAR, BEYOND_DEPTH)) \
-				+ along * draw.randf_range(-Grid.SIZE, Grid.SIZE)))
+			var point: Vector3 = basis * (out * (Grid.SIZE * 0.5 + draw.randf_range(BEYOND_NEAR, BEYOND_DEPTH)) \
+				+ along * draw.randf_range(-Grid.SIZE, Grid.SIZE))
+			if not covered.any(over.bind(point)):
+				points.append(point)
 	return points
+
+static func over(box: AABB, point: Vector3) -> bool:
+	var wide: AABB = box.grow(BEYOND_NEAR)
+	return point.x > wide.position.x and point.x < wide.end.x and point.z > wide.position.z and point.z < wide.end.z
 
 func build_rain() -> void:
 	rain.name = "Rain"
@@ -253,7 +263,7 @@ func process_frame_work(delta: float) -> void:
 
 ## Rain and snow as strong as MapLighting says the weather is here and now.
 func show_weather() -> void:
-	var presence: float = lighting.weather_presence() if lighting != null else 0.0
+	var presence: float = lighting.weather_presence() if lighting != null and not _nowhere else 0.0
 	var mix: Dictionary = lighting.mix if lighting != null else {}
 	rain_shown = clampf(float(mix.get("rain", 0.0)) * presence, 0.0, 1.0)
 	snow_shown = clampf(float(mix.get("snow", 0.0)) * presence, 0.0, 1.0)
