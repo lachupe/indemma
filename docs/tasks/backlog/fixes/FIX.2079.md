@@ -57,3 +57,7 @@ Next action: Sonnet worker on indemma-libs, then the client's pin.
 - remaining: client pin and log_blank_lines_smoke after the libs are taken in
 - source: <storage>/log-blank-lines-1227/review-2079.md
 - recorded_by: 1cb99d09-4418-5005-b37b-87790bdf2f35
+
+## The user's word on wrapped messages, 2026-12-27
+
+The user, 2026-12-27: "If Gandalf has spoken a very long like / Gandalf says aaaaaaaa bbbbb zzzzzz / Then it should stay one line, without extra line anywhere - within (between bbbbb and zzzz) or after. And one line is also correct". So a wrapped message is one line, with no line end inside and no empty line after it. The library commit b80974a (FIX.1968) joins the rows; FIX.2079 goes on top of it.
