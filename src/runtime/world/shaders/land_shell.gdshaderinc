@@ -169,6 +169,7 @@ bool room_covers(vec2 uv) {
 }
 
 bool shell_left_out(vec2 uv, vec3 camera, vec3 camera_dir, vec2 frag, out float cut_rim) {
+	float edge_noise = texture(noise_map, world_xz / 37.0).a;
 	cut_rim = 0.0;
 	if (inner.z > inner.x && world_xz.x > inner.x && world_xz.x < inner.z && world_xz.y > inner.y && world_xz.y < inner.w) {
 		return true;
@@ -204,7 +205,7 @@ bool shell_left_out(vec2 uv, vec3 camera, vec3 camera_dir, vec2 frag, out float 
 		}
 	}
 	vec2 inside = min(uv, 1.0 - uv) * world_box.zw;
-	return texture(noise_map, world_xz / 37.0).a > smoothstep(0.0, edge_cells, min(inside.x, inside.y));
+	return edge_noise > smoothstep(0.0, edge_cells, min(inside.x, inside.y));
 }
 
 struct FarLand {
@@ -339,20 +340,14 @@ vec4 cover_here(vec2 xz) {
 	return sum * cover_strength;
 }
 
-vec3 shell_marks(vec3 color, vec2 uv, vec2 wander, float open_water, float snow_hold, float road_here, out LandWeather w) {
-	vec4 lies = cover_here(world_xz + wander);
-	w = LandWeather(0.0, 0.0, 0.0, 0.0, 0.0);
-	w.frost = lies.y;
-	vec2 cell = vec2(world_xz.x / 16.0 + world_origin.x, -world_xz.y / 16.0 + world_origin.y);
-	if (dot(lies, vec4(1.0)) > 0.001) {
-		color = weather_lies(color, vec2(cell.x, -cell.y) * 16.0, lies, open_water, snow_hold, road_here, w);
-	}
+vec3 shell_lines(vec2 uv, vec2 cell) {
+	vec3 marks = vec3(0.0);
 	if (area_amount > 0.001) {
 		float per_cell = float(textureSize(room_mask, 0).x) / world_box.z;
 		float area = textureLod(room_mask, uv, 1.5 + log2(max(per_cell, 1.0))).r;
-		color = mix(color, color * 0.75 + area_tint * 0.25, smoothstep(0.06, 0.2, area) * 0.55 * area_amount);
+		marks.x = 0.25 * smoothstep(0.06, 0.2, area) * 0.55 * area_amount;
 		float edge = abs(area - 0.12) / max(fwidth(area), 0.0001);
-		color = mix(color, area_line, (1.0 - smoothstep(0.75, 1.75, edge)) * 0.7 * area_amount);
+		marks.y = (1.0 - smoothstep(0.75, 1.75, edge)) * 0.7 * area_amount;
 		if (zones_on) {
 			vec2 zone_point = cell;
 			for (int k = 0; k < 2 + KEEP_LOOP; k++) {
@@ -364,9 +359,9 @@ vec3 shell_marks(vec3 color, vec2 uv, vec2 wander, float open_water, float snow_
 			int zone_other = int(vote.z + 0.5);
 			float gap = vote.x / max(fwidth(vote.x), 0.0001);
 			bool hovered = zone_hover > 0 && (zone_here == zone_hover || zone_other == zone_hover);
-			color = mix(color, color * 0.85 + area_line * 0.15, smoothstep(0.35, 0.65, vote.w) * 0.6 * area_amount);
+			marks.y = mix(marks.y, 1.0, 0.15 * smoothstep(0.35, 0.65, vote.w) * 0.6 * area_amount);
 			float strength = zone_here > 0 && zone_other > 0 ? (hovered ? 0.75 : 0.35) : (hovered ? 0.5 : 0.0);
-			color = mix(color, area_line, (1.0 - smoothstep(0.5, 1.5, gap)) * strength * area_amount);
+			marks.y = mix(marks.y, 1.0, (1.0 - smoothstep(0.5, 1.5, gap)) * strength * area_amount);
 		}
 	}
 	if (room_grid) {
@@ -379,7 +374,19 @@ vec3 shell_marks(vec3 color, vec2 uv, vec2 wander, float open_water, float snow_
 			vec2 home = (floor(vec2(cell.x - world_box.x + 0.5, world_box.y + 0.5 - cell.y)) + 0.5) / world_box.zw;
 			grid_strength = home == clamp(home, vec2(0.0), vec2(1.0)) && textureLod(room_mask, home, 0.0).r > 0.5 ? 0.26 : 0.0;
 		}
-		color = mix(color, vec3(0.86, 0.87, 0.78), grid_line * grid_strength);
+		marks.z = grid_line * grid_strength;
 	}
-	return color * mix(0.94, 1.04, texture(noise_map, world_xz / 3.1).a);
+	return marks;
+}
+
+vec3 shell_marks(vec3 color, vec2 cell, vec2 wander, vec3 marks, float open_water, float snow_hold, float road_here, out LandWeather w) {
+	vec4 lies = cover_here(world_xz + wander);
+	w = LandWeather(0.0, 0.0, 0.0, 0.0, 0.0);
+	w.frost = lies.y;
+	if (dot(lies, vec4(1.0)) > 0.001) {
+		color = weather_lies(color, vec2(cell.x, -cell.y) * 16.0, lies, open_water, snow_hold, road_here, w);
+	}
+	color = mix(color, area_tint, marks.x);
+	color = mix(color, area_line, marks.y);
+	return mix(color, vec3(0.86, 0.87, 0.78), marks.z);
 }

@@ -814,7 +814,7 @@ class Panes:
 		return view
 
 
-static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
+static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
 		stock: HouseKitParts.Stock = HouseKitParts.Stock.new()) -> void:
 	var placements := TypedRead.arr(src, "placements")
 	var filled := HouseKitParts.fill(src, stock)
@@ -1063,7 +1063,7 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 		return openings
 	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
 	for side: String in Grid.SIDES:
-		var face := HouseDoor.known_face(catalogue, room, side)
+		var face := HouseDoor.drawn_face(catalogue, room, side)
 		var window := TypedRead.dict(face, "window")
 		var size := Vector2(TypedRead.num(window, "width"), TypedRead.num(window, "height"))
 		if size.x > 0.0 and size.y > 0.0:
@@ -1261,7 +1261,7 @@ static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: 
 	var offset := TypedRead.arr(finish, "offset")
 	var pour := Pour.new(true)
 	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
-	_append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
+	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
 	for node: MeshInstance3D in pour.nodes():
 		node.name = label
 		holder.add_child(node)
@@ -1566,7 +1566,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var body := Pour.new()
 	var foot := Pour.new()
 	var panes := Panes.new(space_id, true)
-	_append_plan(src, Vector3.ZERO, body, foot, panes, icon)
+	append_plan(src, Vector3.ZERO, body, foot, panes, icon)
 	if body.kinds.is_empty():
 		return false
 	var is_old: bool = src.get("old", false) == true

@@ -32,8 +32,44 @@ fi
 display_started() {
   (( $1 != 69 )) || { echo "build.sh: the display could not start, nothing was exported; see $2" >&2; exit 69; }
 }
-notes_file="" full=""
-trap 'rm -rf "$full" "$notes_file"' EXIT
+notes_file="" full="" export_pid="" restore=0 launching=0 interrupted=0
+restore_project() {
+  (( restore )) || return 0
+  if ! cp -p "$full/project.godot" project.godot; then
+    echo "build.sh: could not restore project.godot, original kept in $full" >&2
+    exit 1
+  fi
+  restore=0
+}
+cleanup() {
+  trap '' HUP INT TERM
+  if [[ -n "$export_pid" ]]; then
+    kill -TERM "$export_pid" 2>/dev/null || true
+    wait "$export_pid" 2>/dev/null || true
+  fi
+  restore_project
+  rm -rf "$full" "$notes_file"
+}
+interrupt() {
+  (( launching )) || exit "$1"
+  interrupted=$1
+}
+run_export() {
+  restore=1
+  export_status=0
+  launching=1
+  "$@" &
+  export_pid=$!
+  launching=0
+  (( ! interrupted )) || exit "$interrupted"
+  wait "$export_pid" || export_status=$?
+  export_pid=""
+  restore_project
+}
+trap cleanup EXIT
+trap 'interrupt 129' HUP
+trap 'interrupt 130' INT
+trap 'interrupt 143' TERM
 if [[ -n "$release_name" ]]; then
   notes_file="$(mktemp "${SCRATCH:-/tmp}/release-notes.XXXXXX")"
   python3 tools/release/notes.py bake "$release_name" "$notes_file" || { rm -f "$notes_file"; exit 2; }
@@ -58,31 +94,28 @@ if [[ -n "$exported" ]]; then
 else
   echo "build.sh: exporting the whole project once for every platform (minutes)" >&2
   rm -rf .godot/exported
-  cp project.godot "$full/project.godot"
-  export_status=0
-  env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
+  cp -p project.godot "$full/project.godot"
+  run_export env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
     tools/xvfb.sh -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
     --rendering-driver vulkan --rendering-method forward_plus \
-    --export-pack "Linux release" "$full/indemma.pck" > "$out/export.log" 2>&1 || export_status=$?
-  cp "$full/project.godot" project.godot
+    --export-pack "Linux release" "$full/indemma.pck" > "$out/export.log" 2>&1
   display_started "$export_status" "$out/export.log"
   (( export_status == 0 )) || { echo "build.sh: the export failed; see $out/export.log" >&2; exit 1; }
   echo "build.sh: exporting again on Mobile for its baked shaders (minutes)" >&2
   rm -rf .godot/exported
-  env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
+  run_export env -u DISPLAY -u WAYLAND_DISPLAY nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" \
     tools/xvfb.sh -s "-screen 0 1280x720x24" tools/godot_slot.sh ./run.sh --display-driver x11 \
     --rendering-driver vulkan --rendering-method mobile \
-    --export-pack "Linux release" "$full/mobile.pck" > "$out/export-mobile.log" 2>&1 || export_status=$?
-  cp "$full/project.godot" project.godot
+    --export-pack "Linux release" "$full/mobile.pck" > "$out/export-mobile.log" 2>&1
   rm -rf .godot/exported
   display_started "$export_status" "$out/export-mobile.log"
   (( export_status == 0 )) && [[ -s "$full/mobile.pck" ]] \
     || { echo "build.sh: the Mobile export failed; see $out/export-mobile.log" >&2; exit 1; }
   baked_args=(--baked "$full/mobile.pck" --export-log "$out/export.log" --export-log "$out/export-mobile.log")
   echo "build.sh: exporting the launcher" >&2
-  nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" tools/godot_slot.sh ./run.sh --headless \
-    --export-pack "Launcher" "$out/launcher.pck" > "$out/export-launcher.log" 2>&1 \
-    || { echo "build.sh: the launcher's export failed; see $out/export-launcher.log" >&2; exit 1; }
+  run_export nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" tools/godot_slot.sh ./run.sh --headless \
+    --export-pack "Launcher" "$out/launcher.pck" > "$out/export-launcher.log" 2>&1
+  (( export_status == 0 )) || { echo "build.sh: the launcher's export failed; see $out/export-launcher.log" >&2; exit 1; }
 fi
 [[ -s "$full/indemma.pck" ]] || { echo "build.sh: no game pack came out; see $out/export.log" >&2; exit 1; }
 [[ -s "$out/launcher.pck" ]] || { echo "build.sh: no launcher.pck came out; see $out/export-launcher.log" >&2; exit 1; }

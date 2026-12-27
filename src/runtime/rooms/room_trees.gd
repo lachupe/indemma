@@ -130,6 +130,8 @@ static func trunk_piece(model: Mesh, base: Vector3, reach: float, crown: float) 
 		return model.get_meta(TRUNK_PIECE)
 	var piece := ArrayMesh.new()
 	for surface: int in range(model.get_surface_count()):
+		if is_leaf(model.surface_get_material(surface)):
+			continue
 		var arrays: Array = GpuReadback.arrays(model, surface).duplicate()
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var corners := PackedInt32Array()
@@ -149,6 +151,10 @@ static func trunk_piece(model: Mesh, base: Vector3, reach: float, crown: float) 
 		piece.surface_set_material(piece.get_surface_count() - 1, model.surface_get_material(surface))
 	model.set_meta(TRUNK_PIECE, piece)
 	return piece
+
+static func is_leaf(material: Material) -> bool:
+	var skin := material as BaseMaterial3D
+	return skin != null and skin.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 
 static func joined_to_trunk(points: PackedVector3Array, corners: PackedInt32Array, base: Vector3, reach: float, crown: float) -> PackedInt32Array:
 	var first: Dictionary[Vector3, int] = {}

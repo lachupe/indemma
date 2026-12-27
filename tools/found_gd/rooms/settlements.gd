@@ -113,10 +113,10 @@ static func ring_space(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			return &""
 	return space if palisaded_space(catalogue, overlay, laid, space) else &""
 
-static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null) -> int:
-	var across: String = MapPresentation.outdoor_edge(catalogue, overlay, id, side, layout)
+static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null, all_known: bool = false) -> int:
+	var across: String = MapPresentation.outdoor_edge(catalogue, overlay, id, side, layout, all_known)
 	if across.is_empty() or not catalogue.room_table.has(across):
-		var targets: Array = catalogue.known_outgoing(id, MapPresentation.SIDES[side])
+		var targets: Array = RoomWays.outgoing(catalogue, id, MapPresentation.SIDES[side], all_known)
 		across = str(targets[0]) if not targets.is_empty() else ""
 	if across.is_empty() or not catalogue.room_table.has(across):
 		return 0

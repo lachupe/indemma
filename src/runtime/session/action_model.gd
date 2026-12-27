@@ -188,6 +188,22 @@ var _rows_of: Dictionary = {}
 
 # -- Loading ---------------------------------------------------------------------------------------------------
 
+func forget() -> void:
+	for entry: Dictionary in _armed.duplicate():
+		disarm(str(entry["key"]), "session")
+	_active.clear()
+	_refusals.clear()
+	_pressed.clear()
+	_paused.clear()
+	_last_press = {}
+	_counted = {}
+	_last_walk = {}
+	_noride.clear()
+	last_notice = {}
+	_answers.clear()
+	update(ActionFacts.new())
+
+
 ## Reads the rules file; false, with nothing loaded, when it cannot be read.
 func load_rules(path: String = RULES_PATH) -> bool:
 	var parsed: Variant = JsonFile.read(path)

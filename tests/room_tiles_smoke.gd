@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const NORMAL_NEAR: float = 0.03
 const SHADE_NEAR: float = 1.0 / TileStore.UV2_STEPS
 const POINT_NEAR: float = 0.5 / TileStore.QUANTUM + 1e-4
@@ -42,6 +43,8 @@ func run() -> void:
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
 	local_dressing_keeps_its_stamp_between_storeys("7")
+	land_bump_between_samples_moves_kept_tree("7", "8")
+	land_reach_and_edge_cases("7", "8")
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -59,6 +62,275 @@ func local_dressing_keeps_its_stamp_between_storeys(id: String) -> void:
 	for kit: String in DressingStore.TREE_KITS:
 		var key: String = id + "|trees." + kit
 		check(before.has(key) and after.get(key) == before.get(key), "local dressing keeps its inputs when the room moves: " + kit)
+
+func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) -> void:
+	var layout: MapLayout = catalogue.layout
+	var old_land: GroundLand = layout.ground.land
+	var old_rows: WorldRows = layout.ground_rows
+	var old_grounds: Dictionary = layout.grounds
+	var copy_grounds: Dictionary = {}
+	for rid: String in ROOMS:
+		var rec: Dictionary = layout.ground_record(rid).duplicate(true)
+		if rid == edited or rid == sibling:
+			rec["S"] = true
+		copy_grounds[rid] = rec
+	var surf := WorldSurfaceScript.new()
+	surf.west = -2
+	surf.east = 18
+	surf.south = -2
+	surf.north = 2
+	surf.width = surf.east - surf.west + 1
+	surf.height = surf.north - surf.south + 1
+	surf.owned = PackedByteArray()
+	surf.owned.resize(surf.width * surf.height)
+	surf.owned.fill(1)
+	surf.owned_cells = surf.width * surf.height
+	surf.loaded = true
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surf.fine = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_RF)
+	surf.cuts = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_R8)
+	layout.ground_rows = null
+	layout.grounds = copy_grounds
+	layout.ground.hold(GroundLand.of_surface(surf))
+	var knowledge := RecordingKnowledge.new()
+	var first_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
+	var first_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, {}, {})
+	var stored: Dictionary = {}
+	for kit: String in DressingStore.TREE_KITS:
+		stored[edited + "|trees." + kit] = first_e["families"]["trees." + kit]["stamp"]
+		stored[sibling + "|trees." + kit] = first_s["families"]["trees." + kit]["stamp"]
+	var flat_emit: PackedByteArray = first_e["families"]["trees.full"]["emit"]
+	var kept_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
+	var kept_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, stored, {})
+	for kit: String in DressingStore.TREE_KITS:
+		check(not (kept_e["families"]["trees." + kit] as Dictionary).has("emit"), "unchanged land keeps %s trees.%s" % [edited, kit])
+		check(not (kept_s["families"]["trees." + kit] as Dictionary).has("emit"), "unchanged land keeps %s trees.%s" % [sibling, kit])
+	var cell: Vector3i = layout.cell_of(edited)
+	var ox: int = (cell.x - surf.west) * per
+	var oy: int = (surf.north - cell.y) * per
+	for py: int in range(2, per - 2):
+		for px: int in range(2, per - 2):
+			if ((px + py) & 1) == 1:
+				surf.fine.set_pixel(ox + px, oy + py, Color(2.5, 0.0, 0.0, 1.0))
+	for k: int in [1, 3, 5]:
+		surf.fine.set_pixel(ox, oy + k, Color(2.5, 0.0, 0.0, 1.0))
+		surf.fine.set_pixel(ox + k, oy, Color(2.5, 0.0, 0.0, 1.0))
+	for k: int in [2, 4, 6]:
+		surf.fine.set_pixel(ox + per - 1, oy + k, Color(2.5, 0.0, 0.0, 1.0))
+		surf.fine.set_pixel(ox + k, oy + per - 1, Color(2.5, 0.0, 0.0, 1.0))
+	var moved_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
+	var moved_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, stored, {})
+	var cold_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
+	for kit: String in DressingStore.TREE_KITS:
+		var fam: Dictionary = moved_e["families"]["trees." + kit]
+		check(fam.has("emit"), "a land bump between 5x5 samples remakes %s trees.%s" % [edited, kit])
+		if fam.has("emit"):
+			check_eq(fam["emit"], cold_e["families"]["trees." + kit]["emit"], "remade %s trees.%s matches cold run" % [edited, kit])
+		check(not (moved_s["families"]["trees." + kit] as Dictionary).has("emit"), "a bump in %s keeps %s trees.%s" % [edited, sibling, kit])
+	check(cold_e["families"]["trees.full"]["emit"] != flat_emit, "the land bump between 5x5 samples actually moves %s trees" % edited)
+	var after_bump: Dictionary = {}
+	for kit: String in DressingStore.TREE_KITS:
+		after_bump[edited + "|trees." + kit] = cold_e["families"]["trees." + kit]["stamp"]
+		after_bump[sibling + "|trees." + kit] = first_s["families"]["trees." + kit]["stamp"]
+	surf.cuts.set_pixel(ox + 2, oy + 2, Color(float(LandCodecs.CUT_EAST) / 255.0, 0.0, 0.0, 1.0))
+	var cut_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, after_bump, {})
+	var cut_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, after_bump, {})
+	for kit: String in DressingStore.TREE_KITS:
+		check((cut_e["families"]["trees." + kit] as Dictionary).has("emit"), "a cut bit change remakes %s trees.%s" % [edited, kit])
+		check(not (cut_s["families"]["trees." + kit] as Dictionary).has("emit"), "a cut bit change in %s keeps %s trees.%s" % [edited, sibling, kit])
+	layout.ground_rows = old_rows
+	layout.grounds = old_grounds
+	layout.ground.hold(old_land)
+
+func check_recorded_reach_case(label: String, site: DressingSite, own: PackedByteArray, fine: Image,
+		west: int, north: int, per: int, must_move: bool) -> void:
+	var placed: Transform3D = site.land_placed
+	var frozen: GroundHeight = site.land_frozen
+	var cold_before: Dictionary = RoomEmit.dressing_family(site, own, "")
+	var stored_stamp: String = str(cold_before["stamp"])
+	var flat_emit: PackedByteArray = cold_before["emit"]
+	var rec_mm: Variant = DressingSite.stored_reach(stored_stamp)
+	check(rec_mm != null and int(rec_mm) > 0, "%s: stored stamp carries recorded reach (%s)" % [label, stored_stamp])
+	if rec_mm == null:
+		return
+	var rec_reach: float = float(int(rec_mm)) / 1000.0
+	var spy: Dictionary = {"reach": -1.0, "pt": Vector3.ZERO}
+	var orig_ground: Callable = site.ground
+	var orig_heights: Callable = site.heights
+	site.ground = func(local: Vector3) -> float:
+		var d: float = maxf(absf(local.x), absf(local.z))
+		if d > float(spy["reach"]):
+			spy["reach"] = d
+			spy["pt"] = local
+		return float(orig_ground.call(local))
+	site.heights = func(points: PackedVector3Array) -> PackedFloat64Array:
+		for pt: Vector3 in points:
+			var d: float = maxf(absf(pt.x), absf(pt.z))
+			if d > float(spy["reach"]):
+				spy["reach"] = d
+				spy["pt"] = pt
+		return orig_heights.call(points)
+	site.place()
+	site.ground = orig_ground
+	site.heights = orig_heights
+	var true_reach: float = float(spy["reach"])
+	var furthest_pt: Vector3 = spy["pt"]
+	check(rec_reach >= true_reach and rec_reach <= true_reach + 0.002,
+		"%s: recorded reach (%.4f) matches actual furthest land read (%.4f)" % [label, rec_reach, true_reach])
+	var kept_flat: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
+	check(not kept_flat.has("emit"), "%s: unchanged land keeps row" % label)
+	for bad_stamp: String in ["", "noreachhex0123456789abcd", "bad:0123456789abcdef", "-1:0123456789abcdef", "1.5:0123456789abcdef"]:
+		var redone_bad: Dictionary = RoomEmit.dressing_family(site, own, bad_stamp)
+		check(redone_bad.has("emit"), "%s: unreadable stored reach (%s) redoes row" % [label, bad_stamp])
+	var fp_world: Vector3 = placed * furthest_pt
+	var fp_e: float = fp_world.x / Grid.SIZE
+	var fp_n: float = -fp_world.z / Grid.SIZE
+	var px_f: float = (fp_e - (float(west) - 0.5)) * float(per) - 0.5
+	var py_f: float = ((float(north) + 0.5) - fp_n) * float(per) - 0.5
+	var fp_px: int = clampi(floori(px_f) + (1 if px_f - floor(px_f) > 1e-4 else 0), 0, fine.get_width() - 1)
+	var fp_py: int = clampi(floori(py_f), 0, fine.get_height() - 1)
+	fine.set_pixel(fp_px, fp_py, Color(-5.0, 0.0, 0.0, 1.0))
+	var in_kept: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
+	var in_cold: Dictionary = RoomEmit.dressing_family(site, own, "")
+	check(in_kept.has("emit"), "%s: changing furthest real-read pixel (%d,%d) redoes row" % [label, fp_px, fp_py])
+	if in_kept.has("emit"):
+		check_eq(in_kept["emit"], in_cold["emit"], "%s: redone row equals cold run" % label)
+	if must_move:
+		check(in_cold["emit"] != flat_emit, "%s: changing furthest real-read pixel really changes the row" % label)
+	fine.set_pixel(fp_px, fp_py, Color(0.0, 0.0, 0.0, 1.0))
+	var win: Rect2i = DressingSite.land_window(frozen, placed, rec_reach)
+	var out_x: int = mini(win.end.x, fine.get_width() - 1)
+	var out_y: int = clampi(win.position.y + win.size.y / 2, 0, fine.get_height() - 1)
+	if out_x >= win.end.x:
+		fine.set_pixel(out_x, out_y, Color(-5.0, 0.0, 0.0, 1.0))
+		var out_kept: Dictionary = RoomEmit.dressing_family(site, own, stored_stamp)
+		check(not out_kept.has("emit"), "%s: changing pixel just outside recorded window keeps row" % label)
+		fine.set_pixel(out_x, out_y, Color(0.0, 0.0, 0.0, 1.0))
+
+func land_reach_and_edge_cases(edited: String, sibling: String) -> void:
+	var layout: MapLayout = catalogue.layout
+	var old_land: GroundLand = layout.ground.land
+	var old_rows: WorldRows = layout.ground_rows
+	var old_grounds: Dictionary = layout.grounds
+	var old_rule: Callable = overlay.look_rule
+	var copy_grounds: Dictionary = {}
+	for rid: String in ROOMS:
+		var rec: Dictionary = layout.ground_record(rid).duplicate(true)
+		if rid == edited or rid == sibling:
+			rec["S"] = true
+		copy_grounds[rid] = rec
+	var surf := WorldSurfaceScript.new()
+	surf.west = -4
+	surf.east = 22
+	surf.south = -4
+	surf.north = 4
+	surf.width = surf.east - surf.west + 1
+	surf.height = surf.north - surf.south + 1
+	surf.owned = PackedByteArray()
+	surf.owned.resize(surf.width * surf.height)
+	surf.owned.fill(1)
+	surf.owned_cells = surf.width * surf.height
+	surf.loaded = true
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surf.fine = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_RF)
+	surf.cuts = Image.create(surf.width * per, surf.height * per, false, Image.FORMAT_R8)
+	layout.ground_rows = null
+	layout.grounds = copy_grounds
+	layout.ground.hold(GroundLand.of_surface(surf))
+	overlay.look_rule = func(ov: MapOverlay, map: MapCatalogue, id: String) -> Dictionary:
+		var res: Dictionary = old_rule.call(ov, map, id)
+		if id == edited:
+			res["canopy"] = 1.0
+			res["tree_height"] = [16.0, 20.0]
+		elif id == sibling:
+			res["variant"] = 1
+		return res
+	var knowledge := RecordingKnowledge.new()
+	var rf_e: RoomFloor = RoomFloor.of(catalogue, overlay, edited, knowledge)
+	var own_e: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, edited)
+	var deep_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	check_recorded_reach_case("deep_forest", deep_site, own_e, surf.fine, surf.west, surf.north, per, true)
+	var light_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, true)
+	check_recorded_reach_case("light_kit", light_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var wood_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	wood_site.deep = false
+	wood_site.canopy_tier = Canopy.CLOSED
+	wood_site.wood = true
+	check_recorded_reach_case("closed_wood", wood_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var lone_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	lone_site.deep = false
+	lone_site.wood = false
+	lone_site.stand = "none"
+	lone_site.canopy_tier = Canopy.LONE
+	lone_site.one_tree = true
+	check_recorded_reach_case("lone_tree", lone_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var dial_site: DressingSite = DressingSite.of(catalogue, overlay, edited, rf_e.facts, false)
+	dial_site.on_dial = true
+	check(DistanceDial.on(dial_site.dial), "dial_extras case has DistanceDial enabled")
+	check_recorded_reach_case("dial_extras", dial_site, own_e, surf.fine, surf.west, surf.north, per, false)
+	var rf_s: RoomFloor = RoomFloor.of(catalogue, overlay, sibling, knowledge)
+	var own_s: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, sibling)
+	var boulder_site: DressingSite = DressingSite.of(catalogue, overlay, sibling, rf_s.facts, false)
+	boulder_site.massif = false
+	boulder_site.terrain = "MOUNTAINS"
+	check_recorded_reach_case("boulder_group", boulder_site, own_s, surf.fine, surf.west, surf.north, per, false)
+	var frozen: GroundHeight = layout.ground.frozen()
+	var placed: Transform3D = RectIndex.room_transform(layout, edited)
+	var reach: float = maxf(deep_site.read_box[0], 14.0)
+	var win: Rect2i = DressingSite.land_window(frozen, placed, reach)
+	var mid_y: int = win.position.y + win.size.y / 2
+	var rotated: Transform3D = Transform3D(Basis(Vector3.UP, PI * 0.25), placed.origin)
+	var rot_win: Rect2i = DressingSite.land_window(frozen, rotated, reach)
+	check(rot_win.size.x > win.size.x and rot_win.size.y > win.size.y, "a 45-degree turned room widens its land window")
+	var rot_before: PackedByteArray = DressingSite.land_digest(frozen, rotated, reach)
+	surf.fine.set_pixel(rot_win.end.x - 1, mid_y, Color(1.5, 0.0, 0.0, 1.0))
+	var rot_after: PackedByteArray = DressingSite.land_digest(frozen, rotated, reach)
+	check(rot_after != rot_before, "a pixel inside a turned room's corner changes its digest")
+	surf.fine.set_pixel(rot_win.end.x - 1, mid_y, Color(0.0, 0.0, 0.0, 1.0))
+	surf.cuts = Image.create(surf.width * per - 4, surf.height * per - 4, false, Image.FORMAT_R8)
+	layout.ground.hold(GroundLand.of_surface(surf))
+	var cut_frozen: GroundHeight = layout.ground.frozen()
+	var cut_before: PackedByteArray = DressingSite.land_digest(cut_frozen, placed, reach)
+	var cut_pt := Vector2i(mini(win.position.x + 2, surf.cuts.get_width() - 1), mini(win.position.y + 2, surf.cuts.get_height() - 1))
+	surf.cuts.set_pixel(cut_pt.x, cut_pt.y, Color(float(LandCodecs.CUT_SOUTH) / 255.0, 0.0, 0.0, 1.0))
+	var cut_after: PackedByteArray = DressingSite.land_digest(cut_frozen, placed, reach)
+	check(cut_after != cut_before, "a cut change in a smaller cuts image still changes land_digest")
+	var edge_surf := WorldSurfaceScript.new()
+	var cell: Vector3i = layout.cell_of(edited)
+	edge_surf.west = cell.x
+	edge_surf.east = cell.x + 1
+	edge_surf.south = cell.y
+	edge_surf.north = cell.y + 1
+	edge_surf.width = 2
+	edge_surf.height = 2
+	edge_surf.owned = PackedByteArray([1, 1, 1, 1])
+	edge_surf.owned_cells = 4
+	edge_surf.loaded = true
+	edge_surf.fine = Image.create(2 * per, 2 * per, false, Image.FORMAT_RF)
+	edge_surf.cuts = Image.create(2 * per, 2 * per, false, Image.FORMAT_R8)
+	layout.ground.hold(GroundLand.of_surface(edge_surf))
+	var edge_frozen: GroundHeight = layout.ground.frozen()
+	var edge_win: Rect2i = DressingSite.land_window(edge_frozen, placed, reach)
+	check(edge_win.size.x == 2 * per and edge_win.size.y == 2 * per, "room at the land edge clamps window instead of shrinking (%s)" % [edge_win])
+	var edge_before: PackedByteArray = DressingSite.land_digest(edge_frozen, placed, reach)
+	edge_surf.fine.set_pixel(per / 2, per / 2, Color(3.0, 0.0, 0.0, 1.0))
+	var edge_after: PackedByteArray = DressingSite.land_digest(edge_frozen, placed, reach)
+	check(edge_after != edge_before, "pixel change inside an edge room's clamped window changes land_digest")
+	var bump: Dictionary = {"hit": 0.0}
+	var sampler_land := GroundLand.new()
+	sampler_land.source = GroundHeight.Source.SAMPLER
+	sampler_land.sampler = func(i: int, j: int) -> float:
+		return float(bump["hit"]) if i == cell.x + 1 and j == cell.y else 0.0
+	layout.ground.hold(sampler_land)
+	var samp_frozen: GroundHeight = layout.ground.frozen()
+	var samp_before: PackedByteArray = DressingSite.land_digest(samp_frozen, placed, reach)
+	bump["hit"] = 2.0
+	var samp_after: PackedByteArray = DressingSite.land_digest(samp_frozen, placed, reach)
+	check(samp_after != samp_before, "SAMPLER cell change inside reach changes land_digest")
+	overlay.look_rule = old_rule
+	layout.ground_rows = old_rows
+	layout.grounds = old_grounds
+	layout.ground.hold(old_land)
 
 func stamps_of(ids: Array) -> Dictionary:
 	var knowledge := RecordingKnowledge.new()
