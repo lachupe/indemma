@@ -12,9 +12,9 @@ fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "fix/2046-black-floor-1227"
+branch: "fix/2046-death-traps-drawn-1227"
 worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2046-black-floor-1227", "started": "2026-12-27T10:16:02Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2046-death-traps-drawn-1227", "started": "2026-12-27T15:15:30Z"}
 ---
 
 # FIX.2046 — House of Mirdain 13343: from inside the floor and the ceiling of the room are black
