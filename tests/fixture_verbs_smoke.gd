@@ -50,9 +50,7 @@ func check_verbs() -> void:
 func check_without() -> void:
 	var fixed := FixedObjects.new()
 	var other := FixedObjects.new()
-	fixed.is_fixed({})
-	other.is_fixed({})
-	check(not fixed._known.is_empty() and is_same(fixed._known, other._known), "two readers share one parsed items.json: it is not read again for each")
+	check(is_same(fixed.kind_named("a bulletin board"), other.kind_named("a bulletin board")), "two readers share the parsed data files: they are not read again for each")
 	var here: Array[Dictionary] = [{"line": "A large bulletin board, entitled \"Board of the Free Peoples\", is mounted here.", "name": "a large bulletin board"},
 		{"line": "A short sword lies here.", "name": "a short sword"}, {"line": "There is some snow on the ground.", "name": null}]
 	var kept: Array[Dictionary] = fixed.without(here)
