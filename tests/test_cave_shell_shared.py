@@ -24,14 +24,14 @@ class StoreyBrows(unittest.TestCase):
             cuts = step.brows_task(sent, spots, 0)
             self.assertTrue(cuts, "the made-up storey has a brow")
 
-            def made():
+            def made(sent=sent, spots=spots, cuts=cuts):
                 parts = [step.plan_part(sent, spots, 0, cuts, 0, 2)]
                 plans, aprons = step.joined_plan(sent, spots, 0, parts)
                 return pickle.dumps((parts, step.tiles_task(sent, spots, 0, cuts, aprons), step.openings_task(sent, spots, 0, cuts, aprons),
                                      step.rooms_part(sent, spots, 0, cuts, plans, aprons, 0, 2)), protocol=4)
 
             handed = made()
-            with mock.patch.object(mesh, "give_brow_cuts", lambda f, given: None):
+            with mock.patch.object(mesh, "give_brow_cuts", return_value=None):
                 own = made()
             self.assertEqual(handed, own, window)
 
@@ -60,7 +60,7 @@ class WindowedJambs(unittest.TestCase):
             a, b = (secrets.crop({str(n): (v, mesh.normals(v, tri), tri) for n, (v, tri) in enumerate(got)}, box, None) for got in (near, whole))
             self.assertEqual(sorted(a), sorted(b))
             for name in a:
-                for one, two in zip(a[name], b[name]):
+                for one, two in zip(a[name], b[name], strict=True):
                     self.assertEqual(np.asarray(one).tobytes(), np.asarray(two).tobytes(), (i, name))
                 cropped += len(a[name][2])
         self.assertGreater(cropped, 0)
