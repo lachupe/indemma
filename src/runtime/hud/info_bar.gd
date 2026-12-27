@@ -4,6 +4,7 @@ extends PanelContainer
 
 signal description_toggled(shown: bool)
 signal autoresize_toggled(on: bool)
+signal room_props_toggled(on: bool)
 signal row_clicked(kind: StringName, key: Variant)
 signal row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton)
 signal place_verb_pressed(role: String)
@@ -52,6 +53,7 @@ var settings_popup := PopupPanel.new()
 var modern_box := CheckBox.new()
 var show_id_box := CheckBox.new()
 var show_notices_box := CheckBox.new()
+var room_props_box := CheckBox.new()
 var show_room_id: bool = true
 var show_notices: bool = true
 const DETAILS_ICON: float = 16.0
@@ -333,6 +335,13 @@ func _build_details() -> void:
 	show_notices_box.button_pressed = show_notices
 	show_notices_box.toggled.connect(set_notices_shown)
 	HudStyle.keep_keys_away(show_notices_box)
+	room_props_box.text = "Room props info"
+	room_props_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	room_props_box.button_pressed = notes_lines.wanted
+	room_props_box.toggled.connect(func(on: bool) -> void:
+		set_room_props_shown(on)
+		room_props_toggled.emit(on))
+	HudStyle.keep_keys_away(room_props_box)
 	modern_box.text = "Modern room view"
 	modern_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	modern_box.button_pressed = modern_mode
@@ -442,7 +451,7 @@ func _build_settings_popover() -> void:
 	var head := HudStyle.text("ROOM INFO", HudStyle.TINY_SIZE, &"title")
 	pop_col.add_child(head)
 	pop_col.add_child(HudStyle.rule())
-	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box, modern_box]:
+	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box, room_props_box, modern_box]:
 		pop_col.add_child(box)
 	add_child(settings_popup)
 
@@ -533,6 +542,11 @@ func _on_exit_meta_clicked(meta: Variant) -> void:
 	var dir: String = parts[1].to_lower()
 	var entry: Dictionary = _exit_meta_entries.get(dir, {"direction": dir, "door": parts[0] == "door", "open": false, "door_name": ""})
 	exit_clicked.emit(dir, str(entry.get("door_name", "")), bool(entry.get("door", false)), bool(entry.get("open", false)), MOUSE_BUTTON_LEFT)
+
+func set_room_props_shown(on: bool) -> void:
+	room_props_box.set_pressed_no_signal(on)
+	notes_lines.set_wanted(on)
+	update_minimum_size()
 
 func set_autoresize(on: bool) -> void:
 	autoresize = on
@@ -664,7 +678,6 @@ func set_developer(on: bool) -> void:
 	developer = on
 	place_column.visible = on
 	exit_flags.visible = on and not exit_flags.text.is_empty()
-	notes_lines.refresh(on)
 	details.set_developer(on)
 	write_details()
 
@@ -1042,7 +1055,7 @@ static func thing_name(object: Dictionary) -> String:
 	var line: Variant = object.get("line")
 	return AnsiText.strip(str(line)).strip_edges().trim_suffix(".") if line is String else ""
 
-func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel: bool = false) -> void:
+func show_exits(entries: Array[Dictionary], notes: Dictionary = {}) -> void:
 	_last_exits = entries.duplicate(true)
 	_exit_meta_entries.clear()
 	for entry: Dictionary in entries:
@@ -1053,7 +1066,7 @@ func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel:
 	doors.visible = not doors.text.is_empty()
 	exit_flags.text = flag_line(entries)
 	exit_flags.visible = developer and not exit_flags.text.is_empty()
-	notes_lines.show(notes, free_travel, developer)
+	notes_lines.show(notes)
 	if is_modern_active():
 		_rebuild_modern_exits()
 	_apply_room_view_mode()

@@ -62,9 +62,16 @@ func prompt() -> void:
 	await click(hud.modes.buttons["W"])
 	check(link.sent.slice(sent) == ["climb", "swim"], "clicking the prompt letters sends one command for each")
 	await click(app.console.gear)
-	check(app.session_controller.log_settings.is_visible_in_tree() and (app.main_menu.settings == null or not app.main_menu.settings.visible),
-		"clicking the prompt gear opens only Log & Transcript")
-	check(DialogStack.close_top(self) and not app.session_controller.log_settings.visible,
+	var dialog: LogSettingsDialog = app.session_controller.log_settings
+	check(dialog.settings_popup.visible and not dialog.visible and (app.main_menu.settings == null or not app.main_menu.settings.visible),
+		"clicking the prompt gear opens only quick options")
+	var popup_area := Rect2(Vector2(dialog.settings_popup.position), Vector2(dialog.settings_popup.size))
+	check(app.console.get_viewport_rect().encloses(popup_area) and not gear_rect.intersects(popup_area),
+		"the popover fits beside the gear at the screen edge: %s" % popup_area)
+	dialog.more_button.pressed.emit()
+	await settle(2)
+	check(dialog.is_visible_in_tree() and not dialog.settings_popup.visible, "More settings opens Log & Transcript")
+	check(DialogStack.close_top(self) and not dialog.visible,
 		"Close dialog dismisses Log & Transcript")
 	app.commands.engine.set_var("door", "iron gate north")
 	await settle(2)

@@ -209,22 +209,22 @@ func a_warrior() -> void:
 	check(click(skills.buttons[skills.place_named("bash")]) == ["bash orc"] and click(skills.buttons[skills.place_named("kick")]) == ["kick orc"], "an orc picked: at it: %s" % [sent])
 	check(click(skills.buttons[skills.place_named("rescue")]) == ["rescue"], "a rescue does not name an orc: bare: %s" % [sent])
 	skills.refresh()
-	check(hint(skills, "bash") == "bash orc · Fair" and hint(skills, "rescue") == "rescue · Average",
-		"the hint with no key bound: what a click sends now, MUME's word; nothing else: %s | %s" % [hint(skills, "bash"), hint(skills, "rescue")])
+	check(hint(skills, "bash") == "F1 · bash orc · Fair" and hint(skills, "rescue") == "F3 · rescue · Average",
+		"the hint outside a cell: the slot's shipped key once, what a click sends now, MUME's word; nothing else: %s | %s" % [hint(skills, "bash"), hint(skills, "rescue")])
 	director.targets.select(9)
 	check(click(skills.buttons[skills.place_named("rescue")]) == ["rescue gandalf"], "a member of the group picked: rescue names him: %s" % [sent])
 	director.targets.select(-1)
 	skills.refresh()
-	check(hint(skills, "kick") == "kick · Good", "and with nobody picked the hint says the bare word: %s" % hint(skills, "kick"))
+	check(hint(skills, "kick") == "F2 · kick · Good", "and with nobody picked the hint says the bare word: %s" % hint(skills, "kick"))
 	var bound := InputProfile.new()
-	bound.bindings["play|F2"] = FightKeys.slot_command(2)
-	check(hud.bindings.lay([bound]).is_empty(), "the player binds a key to slot 2")
+	bound.bindings["play|9"] = FightKeys.slot_command(2)
+	check(hud.bindings.lay([bound]).is_empty(), "the player binds a key of their own to slot 2")
 	skills.refresh()
-	check(hint(skills, "kick") == "F2 · kick · Good", "and the hint begins with it: %s" % hint(skills, "kick"))
+	check(hint(skills, "kick") == "9 · kick · Good", "and the hint begins with it, not with the shipped F2: %s" % hint(skills, "kick"))
 	# A use that improved the skill since the table (MMapper.Char.Improved): its word says it may have moved.
 	say(Protocol.MMAPPER_CHAR_IMPROVED, {"skill": "kick", "text": "Yes! You're beginning to get the idea."})
 	await settle(2)
-	check(hint(skills, "kick") == "F2 · kick · Good, improved since", "an improved skill's word says so: %s" % hint(skills, "kick"))
+	check(hint(skills, "kick") == "9 · kick · Good, improved since", "an improved skill's word says so: %s" % hint(skills, "kick"))
 	known.improved = {}
 	known.changed.emit()
 	await settle(2)
@@ -321,9 +321,9 @@ func a_mage() -> void:
 	check(click(spells.buttons[spells.place_named("cure light")]) == ["cast 'cure light'"] and click(spells.buttons[spells.place_named("shield")]) == ["cast 'shield'"],
 		"a cure with an orc picked is cast on oneself, and a shield names nobody: %s" % [sent])
 	spells.refresh()
-	check(hint(spells, "lightning bolt") == "cast 'lightning bolt' orc · Good · 11 mana",
-		"the hint: what a click sends, MUME's word, the table's mana: %s" % hint(spells, "lightning bolt"))
-	check(hint(spells, "shield") == "cast 'shield' · Good · 31 mana · right click: change",
+	check(hint(spells, "lightning bolt") == "F1 · cast 'lightning bolt' orc · Good · 11 mana",
+		"the hint: the slot's key, what a click sends, MUME's word, the table's mana: %s" % hint(spells, "lightning bolt"))
+	check(hint(spells, "shield") == "F4 · cast 'shield' · Good · 31 mana · right click: change",
 		"the group is full and has no \"+\": its outermost button says what a right click does: %s" % hint(spells, "shield"))
 	director.targets.select(9)
 	check(click(spells.buttons[spells.place_named("cure light")]) == ["cast 'cure light' gandalf"], "with a member of the group picked the cure is his: %s" % [sent])

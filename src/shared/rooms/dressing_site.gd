@@ -209,7 +209,8 @@ func set_growth(catalogue: MapCatalogue) -> void:
 		under = str(growth.get("under", ""))
 		bare = bool(growth.get("bare", false))
 	var allow_canopy: bool = not tree_raised and stand in ["", "deep"]
-	deep = allow_canopy and float(patch.get("canopy", 0.0)) > 0.0 and terrain in TerrainPlacing.DEEP_TERRAINS
+	deep = allow_canopy and float(patch.get("canopy", 0.0)) > 0.0 \
+		and (terrain in TerrainPlacing.DEEP_TERRAINS or (stand == "deep" and (terrain == "HILLS" or terrain == "MOUNTAINS")))
 	canopy_tier = BakedRooms.canopy(catalogue, id) if allow_canopy and not deep else Canopy.NONE
 	if not stand.is_empty() and canopy_tier == Canopy.LONE:
 		canopy_tier = Canopy.NONE
@@ -366,7 +367,7 @@ func place() -> Dictionary:
 		CanopyStand.dress(groups, self, rng, canopy_tier)
 	elif has_stand():
 		TerrainPlacing.dress_forest(groups, self, rng, density, tree_scale)
-	match terrain if not wood else "":
+	match terrain if not wood or (deep and (terrain == "HILLS" or terrain == "MOUNTAINS")) else "":
 		"FOREST":
 			if stand == "none":
 				TerrainPlacing.dress_field(groups, self, rng, density, false)

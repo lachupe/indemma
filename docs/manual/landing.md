@@ -69,6 +69,12 @@ the merge result: fresh lands with the gate alone; otherwise it needs `--bake` (
 layer, one commit of their outputs, then the gate), and without it land.sh stops with exit 5. No full tests at a landing:
 they are the verifier's, run when the user asks.
 
+**Background world upload** (BAKE.232). When `land.sh --bake` runs `bake/release.sh`, the store pushes `main` synchronously before
+recording `data/store.json` and stages the new `world` commit locally under `refs/indemma/staged-world/<sha>` instead of waiting
+for the `world` network push. Right after the bake commit, `land.sh` starts `tools/store.sh upload-world` in the background so the
+`world` upload overlaps the landing gate (`STORE_UPLOAD_TIMEOUT`, default `1800`s). Before pushing `main`, `land.sh` waits for that
+upload to finish and verifies that `origin` holds the exact `world` and `main` commits recorded in `HEAD:data/store.json`.
+
 **Packages.** `tools/land_package.sh NAME [--changelog-file=F] [--spec-order=F] BRANCH...` lands several handed-over branches in
 one run, under `tools/godot_slot.sh --package` (packages first: bakes and imports from outside wait, `bake/release.sh` refuses trials, so does `tools/preview_bake.sh`; plain tests and gates run beside it in the free slots, `GODOT_SLOT_PACKAGE_RESERVE` (2) kept for the package): one
 reused landing worktree, the branches merged (a conflicting one dropped and named), the specs applied, the found layer

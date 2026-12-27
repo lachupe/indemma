@@ -65,8 +65,7 @@ func run() -> void:
 	check(not shows_sky(lighting), "a deathtrap leaves the sky as a mouth has it")
 
 	lighting.enter(catalogue, overlay, "11", true)
-	var mouth_sky: Dictionary = MapLighting.through_mouth(lighting.outdoor(), lighting.mouth)
-	check((lighting.current["horizon"] as Color).is_equal_approx(mouth_sky["horizon"]), "beside a field drawn right there the sky is left as a mouth has it")
+	check(shows_sky(lighting), "beside a field drawn right there the sky is not mixed with the rock: %s of %s" % [lighting.current["horizon"], lighting.outdoor()["horizon"]])
 
 	end_test(1 if failed else 0)
 

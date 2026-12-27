@@ -18,6 +18,7 @@ const HISTORY_LINES: int = 100
 const HISTORY_FILE: String = "user://command-history.json"
 const FONT_SIZE: int = 12
 const TEXT_SIZE: int = 11
+const EMOTE_ICON: float = 20.0
 const SPLIT_SHARE: float = 2.0 / 3.0
 const CHANNELS: PackedStringArray = ["main", "comms", "combat", "group", "info", "log"]
 const TITLES: Dictionary[String, String] = {"main": "Main", "comms": "Comms", "combat": "Combat", "group": "Group", "info": "Info", "log": "Log"}
@@ -53,6 +54,8 @@ var prompt_light := Label.new()
 var prompt_weather: WeatherState
 var prompt_mark := Label.new()
 var gear := GearButton.new()
+var emote_button := Button.new()
+var emotes := EmotePicker.new()
 var live: RichTextLabel = PassingText.new()
 var divider := ColorRect.new()
 var split: bool = false
@@ -121,7 +124,6 @@ func _ready() -> void:
 	var monospace: Font = HudStyle.monospace()
 	ground_style()
 
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 3)
@@ -259,6 +261,20 @@ func _ready() -> void:
 	input_row.add_child(flags_slot)
 	input_row.add_child(prompt_mark)
 	input_row.add_child(input)
+	emote_button.name = "EmoteButton"
+	emote_button.tooltip_text = "Emotes and smileys"
+	HudStyle.bare_button(emote_button, "")
+	emote_button.icon = SocialBillboard.load_art(EmoteMarks.art_of("smile"))
+	emote_button.expand_icon = true
+	emote_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	emote_button.custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
+	HudStyle.pad_to_hit(emote_button, Vector2(EMOTE_ICON, EMOTE_ICON))
+	HudStyle.keep_keys_away(emote_button)
+	emote_button.pressed.connect(toggle_emotes)
+	input_row.add_child(emote_button)
+	add_child(emotes)
+	emotes.picked.connect(insert_pick)
+	emotes.closed.connect(_back_to_input)
 	input_row.add_child(gear)
 	column.add_child(input_row)
 
@@ -274,6 +290,7 @@ func _ready() -> void:
 	column.add_child(tabs)
 
 func ground_style() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP if expanded else Control.MOUSE_FILTER_IGNORE
 	if expanded:
 		add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, false, reader_alpha))
 	else:
@@ -340,6 +357,41 @@ func is_typing() -> bool:
 func focus_input() -> void:
 	summoned.emit()
 	input.edit()
+
+func toggle_emotes() -> void:
+	if emotes.visible:
+		emotes.close()
+		return
+	emotes.recent_path = "" if history_path.is_empty() else history_path.get_base_dir().path_join("emote-recents.json")
+	input.deselect_on_focus_loss_enabled = false
+	emotes.open(input_row.get_global_rect())
+
+func insert_pick(value: String, emote: bool) -> void:
+	var text: String = input.text
+	var start: int = input.caret_column
+	var end: int = start
+	if input.has_selection():
+		start = input.get_selection_from_column()
+		end = input.get_selection_to_column()
+	var head: String = text.left(start)
+	var tail: String = text.substr(end)
+	var word: String = value
+	if emote and not (head + tail).strip_edges().is_empty():
+		word = "*%s*" % value
+	if not head.is_empty() and not head[-1] in [" ", "'", "\""]:
+		word = " " + word
+	input.deselect()
+	input.text = head + word + tail
+	_back_to_input()
+	input.caret_column = start + word.length()
+
+func _back_to_input() -> void:
+	var at: int = input.caret_column
+	if input.is_inside_tree():
+		input.grab_focus()
+		input.edit()
+		input.caret_column = at
+	input.deselect_on_focus_loss_enabled = true
 
 func propose(text: String) -> void:
 	input.text = text
@@ -671,13 +723,23 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 	else:
 		write_highlighted(tab, text, style)
 
+func write_auto(text: String, color: String, entry: Dictionary) -> void:
+	_ended_at_ga = false
+	if not _pending.is_empty():
+		commit_line()
+	_main.add("[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)], now(), "auto")
+	_main.trim(scrollback_lines)
+	if channel == "main":
+		queue_render()
+	write_log_note(text, color, entry)
+
 func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bold: bool = false) -> void:
 	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), bold), entry)
 
 
 signal auto_filter_changed
 var _log_all: Array[Dictionary] = []
-var auto_hidden: bool = false
+var auto_hidden: bool = true
 var auto_hidden_sources: Dictionary[String, bool] = {}
 var _last_log_plain: String = ""
 var _last_log_base: String = ""
@@ -715,11 +777,11 @@ func auto_filter_settings() -> Dictionary:
 	for source: String in auto_hidden_sources:
 		hidden.append(source)
 	hidden.sort()
-	return {"all": not auto_hidden, "hidden": hidden}
+	return {"in_log": not auto_hidden, "hidden": hidden}
 
 func restore_auto_filter(settings: Variant) -> void:
 	var kept: Dictionary = settings if settings is Dictionary else {}
-	auto_hidden = not bool(kept.get("all", true))
+	auto_hidden = not bool(kept.get("in_log", false))
 	auto_hidden_sources.clear()
 	var hidden: Variant = kept.get("hidden", [])
 	if hidden is Array:
@@ -956,6 +1018,10 @@ static func _linkify_segment(seg: String, board_context: bool) -> String:
 						break
 				if ok:
 					var speaker: String = seg.substr(i + 1, end_star - i - 1)
+					if EmoteMarks.is_emote(speaker):
+						out += "*%s*" % speaker
+						i = end_star + 1
+						continue
 					out += "[url=tell:%s]*%s*[/url]" % [speaker, speaker]
 					i = end_star + 1
 					continue
@@ -1008,8 +1074,28 @@ func append_to(tab: String, line: String, time: float = -1.0, kind: String = "mu
 	else:
 		mark_unread(tab, true)
 
+func echo_answered(reply: String) -> int:
+	var number: int = _main.dropped + _main.size() - 1
+	var found: int = -1
+	while number >= _main.dropped and _main.kind_at(number - _main.dropped) == "echo":
+		if TellEcho.answers(strip_bbcode(_main.line_at(number - _main.dropped)), reply):
+			found = number
+		number -= 1
+	return found
+
 func commit_line() -> void:
-	_main.add(linkify_bbcode(_pending), _pending_time if _pending_time > 0.0 else now(), "mud")
+	var linked: String = linkify_bbcode(_pending)
+	var time: float = _pending_time if _pending_time > 0.0 else now()
+	var echoed: int = echo_answered(strip_bbcode(_pending))
+	if echoed >= 0:
+		_main.set_at(echoed, linked, time, "mud")
+		var view: TabView = _views["main"]
+		if echoed == _main.dropped + _main.size() - 1:
+			view.last_replaced = true
+		else:
+			view.written = false
+	else:
+		_main.add(linked, time, "mud")
 	_pending = ""
 	_pending_time = 0.0
 
@@ -1111,7 +1197,7 @@ func render_all(view: TabView) -> void:
 		body += ("\n" if not body.is_empty() else "") + pending
 	if view.edited:
 		view.label.text = ""
-	view.label.text = body
+	view.label.text = EmoteMarks.pictured(body, line_height())
 	view.edited = false
 	view.last_replaced = false
 	view.written = true
@@ -1149,7 +1235,8 @@ func render_new(view: TabView) -> bool:
 		return false
 	if open:
 		var continued: String = store.line_at(view.to - first) if add > 0 else pending
-		if not continued.begins_with(view.pending):
+		if not continued.begins_with(view.pending) or (continued != view.pending
+				and EmoteMarks.pictured(continued, line_height()) != continued):
 			return false
 	if view.last_replaced:
 		if open or shown - drop <= 1 or keep:
@@ -1175,7 +1262,7 @@ func render_new(view: TabView) -> bool:
 	if not pending.is_empty():
 		text += pending.substr(view.pending.length()) if open else "\n" + pending
 	if not text.is_empty():
-		label.append_text(text)
+		label.append_text(EmoteMarks.pictured(text, line_height()))
 		view.edited = true
 	if drop > 0 and not keep:
 		label.deselect()
@@ -1293,7 +1380,7 @@ func wheel(press: InputEventMouseButton) -> void:
 	if lines == null or not lines.get_global_rect().has_point(point):
 		return
 	var over: Control = get_viewport().gui_get_hovered_control()
-	if over != null and not is_ancestor_of(over):
+	if over != null and ((over != self and not is_ancestor_of(over)) or over == emotes or emotes.is_ancestor_of(over)):
 		return
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
 	if bar.max_value - bar.min_value <= bar.page + 0.5 and not split:
@@ -1418,7 +1505,7 @@ func refresh_live() -> void:
 	var pending: String = shown_pending()
 	if not pending.is_empty():
 		shown.append(pending)
-	live.text = "\n".join(shown)
+	live.text = EmoteMarks.pictured("\n".join(shown), line_height())
 	live.scroll_following = true
 	gutter.redraw()
 

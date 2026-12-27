@@ -62,6 +62,7 @@ func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
 	important_log = readers.important_log
 	transcript = readers.transcript
 	stat_request = readers.stat_request
+	teleport_look = readers.teleport_look
 	actions = readers.actions
 	map_match = readers.map_match
 	avatar_state = readers.avatar_state
@@ -93,6 +94,7 @@ var skills: KnownSkills = null
 var flee_marks := FleeMarks.new()
 var track_marks := TrackMarks.new()
 var stat_request: CharStatRequest = null
+var teleport_look: TeleportLook = null
 var quiet: QuietRead = null
 var transcript: TranscriptFilter = null
 var important_log: ImportantLog = null
@@ -134,11 +136,14 @@ func setup_link() -> void:
 	install_sink()
 	setup_verbs()
 	ports.ui.add_node(ports.session.link_now())
+	PackageRouter.of(ports.session.link_now()).on_delivery(ports.ui.hold_present, ports.ui.release_present)
 	lifecycle.link = ports.session.link_now()
 	lifecycle.bind_forget(readers, forget_features)
 	ports.ui.add_node(room_chars)
 	room_chars.listen(ports.session.link_now())
 	occupants.bind(room_chars)
+	occupants.races.persist = ports.persist()
+	occupants.races.load_file()
 	mob_db.listen(room_chars)
 	mob_db.noted.connect(hud.reaction_places.tell)
 	collector.bind_contexts(ports)
@@ -155,6 +160,7 @@ func setup_link() -> void:
 	collector.status_changed.connect(console.set_side_status)
 	collector.mode_changed.connect(func(_mode: String) -> void: ports.ui.remember_settings())
 	collector.update_status()
+	occupants.races.listen(readers.skill_intel, collector.capture, readers.quiet)
 	ports.ui.add_node(scout)
 	scout.bind(func() -> MapCatalogue: return ports.map.catalogue())
 	scout.listen(ports.session.link_now())
@@ -216,6 +222,8 @@ func setup_link() -> void:
 	if readers.skill_intel != null:
 		ports.ui.add_node(readers.skill_intel)
 		important_log.held_for_info = readers.skill_intel.holds
+		readers.skill_intel.people_read.connect(func(list: PlayerList, _source: String) -> void:
+			commands.note_people(list.names()))
 	if readers.track != null:
 		ports.ui.add_node(readers.track)
 		readers.track.listen(ports.session.link_now())
@@ -235,7 +243,7 @@ func setup_link() -> void:
 	ports.ui.add_node(important_log)
 	important_log.listen(ports.session.link_now())
 	ports.ui.add_node(auto_commands)
-	auto_commands.write = console.write_log_note
+	auto_commands.write = console.write_auto
 	sink.auto_commands = auto_commands
 	quiet.note = sink.note_auto
 	var auto_gate: SessionGate = ports.session.gate
@@ -290,6 +298,9 @@ func setup_link() -> void:
 	ports.ui.add_node(stat_request)
 	stat_request.reader = quiet
 	stat_request.listen(ports.session.link_now())
+	ports.ui.add_node(teleport_look)
+	teleport_look.reader = quiet
+	teleport_look.listen(ports.session.link_now())
 	hud.skill_buttons.bind_skills(skills)
 	hud.spell_buttons.bind_skills(skills)
 	hud.extra_buttons.bind_skills(skills)
@@ -335,6 +346,7 @@ func setup_link() -> void:
 	CombatGroup.bind_group(combat, group)
 	ports.ui.add_node(social_feed)
 	social_feed.listen(ports.session.link_now())
+	social_feed.social_seen.connect(take_beckon)
 	ports.ui.add_node(socials)
 	socials.bind(social_feed, occupants, actor, vitals)
 	socials.view_rect = func() -> Rect2: return hud.free_rect
@@ -540,13 +552,14 @@ func setup_log_settings() -> void:
 			log_settings.place())
 	hud.menu.windows.add("logsettings", LogSettingsDialog.TITLE, log_settings.open, log_settings.close,
 		func() -> bool: return log_settings.visible)
-	console.settings_requested.connect(hud.menu.windows.toggle.bind("logsettings"))
+	log_settings.bind_gear()
 
 func setup_group_window() -> void:
 	group_window.bind(hud.group.view)
 	group_window.region = hud.dialog_region
 	group_window.frames_shown = func() -> bool: return hud.group_shown
 	group_window.set_frames_shown = hud.set_group_shown
+	group_window.put_cards_back = hud.group.put_back
 	hud.mount(group_window, Hud.Mount.OVERLAY, group_window.close)
 	hud.laid_out.connect(func() -> void:
 		if group_window.visible:
@@ -576,6 +589,7 @@ func setup_actions(gate: SessionGate) -> void:
 	combat_feed.blow.connect(func(event: Dictionary) -> void:
 		if str(event.get("target", "")).to_lower() == "you" and str(event.get("outcome", "")) == "hit" \
 				and str(event.get("phase", "")) != "attempt" and hud != null:
+			ports.ui.settle_present()
 			hud.info.note_hit(str(event.get("actor", ""))))
 	group.following.reply.connect(on_order_reply)
 	PackageRouter.of(ports.session.link_now()).on_position(func(_payload: Dictionary) -> void: queue_facts())
@@ -615,6 +629,10 @@ func update_side() -> void:
 	if side.is_empty():
 		side = str(_friends_profile.get("side", ""))
 	friends.set_side(side)
+
+func take_beckon(event: Dictionary) -> void:
+	if str(event.get("social", "")) == "beckon" and str(event.get("target", "")) == "you":
+		group.following.beckon(str(event.get("actor", "")))
 
 func warn_typed(text: String) -> void:
 	var words: String = friends.typed_warning(text, room_chars, group, combat.targets.opponent_id())
@@ -825,12 +843,12 @@ func on_entity_seen(_element: Dictionary) -> void:
 func on_speech_heard(element: Dictionary) -> void:
 	hud.messages.speech(element)
 	if hud.reactions.answer(CommsFeed.kind_of_element(element)).zone == Reactions.COMMS:
-		console.write_to("comms", XmlStream.text(element))
+		console.write_to("comms", AnsiText.one_line(XmlStream.text(element)))
 	for kind: String in [LastTeller.DIRECT, LastTeller.GROUP]:
 		hear_tell(kind, LastTeller.from_speech(element, kind), XmlStream.text(element), LastTeller.Source.MARKUP)
 	if commands != null:
 		commands.note_candidate(LastTeller.sent_from_speech(element), LastTeller.Tier.TELL)
-		commands.note_candidate(LastTeller.narrate_from_speech(element), LastTeller.Tier.NARRATE)
+		commands.note_candidate(LastTeller.speaker_from_speech(element), LastTeller.Tier.SEEN)
 	hud.group_calls().speech(element)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_speech(element)
@@ -844,7 +862,7 @@ func on_channel_text(payload: Dictionary) -> void:
 		hear_tell(kind, LastTeller.from_channel(payload, kind), TypedRead.text(payload, "text"), LastTeller.Source.CHANNEL)
 	if commands != null:
 		commands.note_candidate(LastTeller.sent_from_channel(payload), LastTeller.Tier.TELL)
-		commands.note_candidate(LastTeller.narrate_from_channel(payload), LastTeller.Tier.NARRATE)
+		commands.note_candidate(LastTeller.speaker_from_channel(payload), LastTeller.Tier.SEEN)
 	hud.group_calls().channel_text(payload)
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_channel_text(payload)
@@ -877,6 +895,8 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 	var speaker: String = TypedRead.text(fields, "speaker")
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_group_tell(fields)
+	if commands != null:
+		commands.note_candidate(LastTeller.teller(speaker), LastTeller.Tier.SEEN)
 	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), TypedRead.text(fields, "text"), LastTeller.Source.GROUP)
 
 func hear_tell(kind: String, named: String, text: String, source: LastTeller.Source) -> void:
@@ -884,6 +904,8 @@ func hear_tell(kind: String, named: String, text: String, source: LastTeller.Sou
 		return
 	if kind == LastTeller.DIRECT:
 		commands.told_by(named)
+	else:
+		commands.note_candidate(named, LastTeller.Tier.SEEN)
 	var plain: String = AnsiText.plain(text)
 	var parts: Dictionary = GroupCalls.split_line(plain)
 	var words: String = TypedRead.text(parts, "said") if LastTeller.teller(TypedRead.text(parts, "who")) == named else plain
@@ -916,7 +938,7 @@ func on_reaction(verdict: Dictionary) -> void:
 	var kind: String = TypedRead.text(verdict, "kind_id")
 	place_line(kind, verdict)
 	if kind == "comm.narrate" and commands != null:
-		commands.note_candidate(LastTeller.narrate_from_line(TypedRead.text(verdict, "cleaned")), LastTeller.Tier.NARRATE)
+		commands.note_candidate(LastTeller.speaker_from_line(TypedRead.text(verdict, "cleaned")), LastTeller.Tier.SEEN)
 	if kind in [LastTeller.DIRECT, LastTeller.GROUP]:
 		var parts: Dictionary = GroupCalls.split_line(TypedRead.text(verdict, "cleaned"))
 		var speaker: String = LastTeller.teller(TypedRead.text(parts, "who"))
@@ -1122,9 +1144,10 @@ func note_group_tell_sent(text: String) -> void:
 	var body: String = CommsFeed.group_tell_command_text(text)
 	if body.is_empty():
 		return
-	if readers != null and readers.comms_feed != null:
-		readers.comms_feed.on_group_tell_sent(body)
 	var line: String = "You tell the group '%s'" % body
+	if readers != null and readers.comms_feed != null:
+		var shown: String = important_log.in_group_tell_colour(line) if important_log != null else line
+		readers.comms_feed.on_group_tell_sent(body, shown)
 	if important_log != null:
 		important_log.add_local_group_tell(line)
 	elif console != null:
@@ -1357,9 +1380,9 @@ func say_corpse() -> void:
 		ports.ui.flash("Your corpse: %s, %d step%s: %s" % [place, steps.size(), "" if steps.size() == 1 else "s",
 			KnownRoute.short(steps)])
 func apply_remote_position() -> bool:
-	ports.ui.begin_position()
+	ports.ui.hold_present()
 	var placed: bool = place_remote_position()
-	ports.ui.end_position()
+	ports.ui.release_present()
 	return placed
 
 func place_remote_position() -> bool:

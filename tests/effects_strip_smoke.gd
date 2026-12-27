@@ -13,6 +13,9 @@ const TABLE: Array = [
 	{"name": "Breath of briskness", "knowledge": "Good", "class": "Cleric", "mana": 25, "casting": "Short"},
 	{"name": "Bash", "knowledge": "Fair", "class": "Warrior"}, {"name": "Kick", "knowledge": "Good", "class": "Warrior"}]
 
+const LIGHT_WOUND: Dictionary = {"severity": "light", "location": "head", "state": "clean"}
+const DEEP_WOUND: Dictionary = {"severity": "deep", "location": "leg", "state": "clean"}
+
 var failed: bool = false
 var playing: bool = true
 var time: float = 100.0
@@ -111,6 +114,53 @@ func free_strip() -> void:
 	affects = null
 	model = null
 
+func wound_icon_goes_with_the_wound() -> void:
+	fresh_strip()
+	told.publish()
+	sheet.receive("MMapper.Char.Stat", {"affects": [], "wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]})
+	told.wounds([LIGHT_WOUND, DEEP_WOUND])
+	check(troubles() == ["Wounds 2"], "a stat lists two wounds: one icon that counts them: %s" % [troubles()])
+	var tip: String = (strip.trouble_cells["wounds"] as Button).tooltip_text
+	check("Light wound, head: clean" in tip and "Deep wound, leg: clean" in tip, "its hover names each wound: %s" % tip)
+	told.wounds([DEEP_WOUND])
+	check(troubles() == ["Wounds 1"], "one of them ends: one is left: %s" % [troubles()])
+	told.wounds([])
+	check(troubles().is_empty() and not (strip.trouble_cells["wounds"] as Button).visible,
+		"MMapper's list has no wound any more: its icon goes at once, whatever the last stat said: %s" % [troubles()])
+	free_strip()
+
+func every_icon_of_the_row_says_what_it_is() -> void:
+	fresh_strip(2000.0)
+	var row := CharacterEffects.new()
+	row.source = strip
+	row.icons = strip.icons
+	row.size = Vector2(4000.0, 24.0)
+	root.add_child(row)
+	stat(["hunger", "thirst", "unable to quit"])
+	row.refresh()
+	check(row.cells.is_empty() and "No quit" in troubles(),
+		"\"unable to quit\" is a lock among the troubles, no scroll in the row under the bars: %s / %s" % [row.cells.keys(), troubles()])
+	var no_quit: Button = strip.trouble_cells.get("No quit") as Button
+	check(no_quit != null and "cannot quit" in no_quit.tooltip_text, "its hover says in words what it is")
+	var names: Array = affects.places.effects.keys().filter(func(name: String) -> bool:
+		return affects.places.state_of(name) == MessagePlaces.FRAME)
+	names.append("an effect nobody listed")
+	stat(names)
+	row.refresh()
+	var wordless: PackedStringArray = []
+	var faceless: PackedStringArray = []
+	var parchment: Texture2D = load("res://assets/items/icons/Parchment.png")
+	for cell_of: Button in row.cells.values():
+		if cell_of.tooltip_text.split("\n", false).size() < 2:
+			wordless.append(cell_of.tooltip_text)
+		if cell_of.icon == parchment or (cell_of.icon == null and cell_of.text.is_empty()):
+			faceless.append(cell_of.tooltip_text)
+	check(row.cells.size() == names.size() and wordless.is_empty(),
+		"every one of the row's %d icons has its name and a line of what it is on hover: %s" % [row.cells.size(), wordless])
+	check(faceless.is_empty(), "none is a scroll that stands for anything: its own picture or its letters: %s" % [faceless])
+	row.free()
+	free_strip()
+
 func run() -> void:
 	await settle(2)
 
@@ -121,6 +171,9 @@ func run() -> void:
 	check(not bare.visible and bare.good_words().is_empty() and bare.trouble_words().is_empty() and bare.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"bound to nothing: hidden, no word, the pointer let through, no error")
 	bare.free()
+
+	wound_icon_goes_with_the_wound()
+	every_icon_of_the_row_says_what_it_is()
 
 	fresh_strip()
 	check(strip.visible and words().is_empty() and troubles().is_empty() and not strip.unknown.visible and strip.rows_used == 0,
@@ -322,7 +375,7 @@ func run() -> void:
 	pass_time(EffectsStrip.BUBBLE_SECONDS + 0.1)
 	group.receive("Group.Set", [{"id": 1, "name": "Tester", "type": "you", "hungry": true, "thirsty": true, "blind": true, "poison": true,
 		"wound": true, "snared": true, "slept": true}])
-	sheet.receive("MMapper.Char.Stat", {"wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]})
+	told.wounds([LIGHT_WOUND, DEEP_WOUND])
 	stat(["armour", "poison (type: venom)", "blindness", "sleep", "hunger", "thirst", "noquit", "novoid", "nosneak", "panic", "tiredness", "haggardness",
 		"lethargy", "depression", "disorientation", "disease (type: flu)", "chill touch", "smother"])
 	var all: Array = ["Hungry", "Tired", "No quit", "Thirsty", "Smother", "Chill", "Disease", "Dazed", "Despair", "Lethargy", "Haggard", "Panic",
@@ -332,8 +385,7 @@ func run() -> void:
 	check(shown_words == ["Hungry", "", "", "Thirsty", "", "", "", "", "", "", "", "Panic", "Snared", "Asleep", "Blind", "Poisoned", "Bleeding", ""]
 		and (strip.trouble_marks[strip.troubles.back()["key"]] as EffectsStrip.Mark).count == 2,
 		"the words beside the icons are the important ones only; two light and deep wounds are an icon with a 2: %s" % [shown_words])
-	sheet.receive("MMapper.Char.Stat", {"wounds": ["a light wound at the head (clean)", "a grievous wound at the leg (clean)"]})
-	strip.refresh()
+	told.wounds([LIGHT_WOUND, {"severity": "grievous", "location": "leg", "state": "clean"}])
 	check(strip.shown_word(strip.troubles.back()) == "Wounds 2", "a grievous one among them: the word too: %s" % [strip.troubles.back()])
 	check(strip.trouble_cells.size() == all.size() and KeyHints.hint_of(no_quit) == "noquit · novoid" and not "Nosneak" in troubles(),
 		"one word where a flag and an effect say the same thing (blind and blindness), noquit and novoid one \"No quit\", nosneak never (it is Sneak's blocked)")
@@ -354,7 +406,7 @@ func run() -> void:
 		warm = warm and same(colour(strip.trouble_cells[key]), ModeLetters.colour(null, "partial"))
 	check(warm, "all in the one warm colour once settled")
 	group.receive("Group.Set", [{"id": 1, "name": "Tester", "type": "you", "blind": false, "wound": true}])
-	sheet.receive("MMapper.Char.Stat", {"wounds": []})
+	told.wounds([])
 	stat(["blindness", "poison"])
 	var poisoned: Button = strip.trouble_cells["poison"]
 	check(troubles() == ["Poisoned", "Bleeding"] and strip.rows_used == 2 and is_equal_approx(strip.row_rect(poisoned).end.y, strip.size.y - HudStyle.HIT - EffectsStrip.ROW_GAP),
@@ -575,10 +627,14 @@ func run() -> void:
 	var band: Rect2 = hud.bars.get_global_rect()
 	print("at 1280: the fight row %s (skills %.0f, line %.0f, spells %.0f) in the band %s; the strip %s" % [row, hud.skill_buttons.size.x,
 		hud.target.size.x, hud.spell_buttons.size.x, band, effects.get_global_rect()])
-	check(hud.fight_row.visible and hud.skill_buttons.buttons.size() == 4 and hud.spell_buttons.buttons.size() == hud.spell_buttons.places and hud.target.buffer.visible
-		and row.position.x >= band.position.x - 0.5 and row.end.x <= band.end.x + 0.5 and row.size.x >= hud.fight_row.get_combined_minimum_size().x - 0.5
-		and hud.target.get_global_rect().end.x <= row.end.x + 0.5 and hud.target.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5,
-		"at 1280 logical the fullest fight row (the line with its buffer over the cells, four skills, a full row of six spells cells) is whole and inside the band: %s in %s" % [row, band])
+	check(hud.fight_row.visible and hud.target.buffer.visible, "at 1280 logical the fullest fight row shows, its line with the buffer")
+	check(hud.skill_buttons.buttons.size() == hud.skill_buttons.places and hud.spell_buttons.buttons.size() == hud.spell_buttons.places,
+		"at 1280 logical both rows of the fight row are full: skills %d of %d, spells %d of %d" % [hud.skill_buttons.buttons.size(),
+		hud.skill_buttons.places, hud.spell_buttons.buttons.size(), hud.spell_buttons.places])
+	check(row.position.x >= band.position.x - 0.5 and row.end.x <= band.end.x + 0.5 and row.size.x >= hud.fight_row.get_combined_minimum_size().x - 0.5,
+		"at 1280 logical the fullest fight row is whole and inside the band: %s in %s, least %s" % [row, band, hud.fight_row.get_combined_minimum_size()])
+	check(hud.target.get_global_rect().end.x <= row.end.x + 0.5 and hud.target.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5,
+		"at 1280 logical the line stands over the cells and inside the row: %s over %s" % [hud.target.get_global_rect(), hud.cell_row.get_global_rect()])
 	var centre: float = clampf(640.0, band.position.x + row.size.x * 0.5, band.end.x - row.size.x * 0.5)
 	check(absf(row.get_center().x - centre) < 0.5 and not row.intersects(effects.get_global_rect())
 		and not row.intersects(hud.stats.get_global_rect()) and not row.intersects(hud.modes.get_global_rect())

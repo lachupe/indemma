@@ -261,7 +261,20 @@ for argument in "$@"; do
     --) break ;;
   esac
 done
+user_data_dir() {
+  local name
+  name="$(sed -n 's/^config\/name="\([^"]*\)"/\1/p' project.godot | head -n 1)"
+  if [[ "$(uname -s)" == Darwin ]]; then
+    printf '%s/Library/Application Support/Godot/app_userdata/%s\n' "$HOME" "$name"
+  else
+    printf '%s/godot/app_userdata/%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}" "$name"
+  fi
+}
+wait_pipeline_cache() {
+  python3 tools/pipeline_cache_check.py --wait "$(user_data_dir)/vulkan" || true
+}
 code=0
+wait_pipeline_cache
 "$engine" --path "$PWD" "$@" || code=$?
 if (( code != 75 )); then
   exit "$code"
@@ -269,10 +282,10 @@ fi
 echo "run.sh: the game quit to switch renderer for this GPU (not a crash); starting it once more" >&2
 started=$SECONDS
 code=0
+wait_pipeline_cache
 INDEMMA_RESTARTED=1 "$engine" --path "$PWD" "$@" || code=$?
 if (( code > 128 && code != 130 && code != 143 && SECONDS - started < 10 )); then
-  name="$(grep -oP '^config/name="\K[^"]+' project.godot)"
-  cfg="${XDG_DATA_HOME:-$HOME/.local/share}/godot/app_userdata/$name/renderer.cfg"
+  cfg="$(user_data_dir)/renderer.cfg"
   if [[ -f "$cfg" ]]; then
     sed -i '/^renderer\/rendering_method=/d' "$cfg"
     echo "run.sh: the game died at once with the renderer it chose; its line is out of $cfg," \

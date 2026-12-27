@@ -43,6 +43,10 @@ const BASE_DEV: String = "dev"
 ## know (tools/finds_updates.py VOLATILE is the same list).
 const VOLATILE: PackedStringArray = ["at", "first_seen"]
 
+const MISTAKEN: Dictionary[String, Array] = {
+	"exits": [{"key": "mume:4242926", "field": "south", "description": "You are hungry.\nYou are thirsty."}],
+}
+
 ## The shipped file, read-only: "" for a store with no base.
 var path: String = ""
 ## This install's own entries (user://play/<store>.json): the only file the store writes.
@@ -96,9 +100,8 @@ func load_file(file: String = "") -> bool:
 		var data: Dictionary = read(mine)
 		if data.is_empty():
 			return false
-		# A newer shipped file may hold what this install learned: those entries leave the own file (the user,
-		# 2026-11-29: "when new files arrives, the local one has to be edited").
-		if take_in_own(data.get(section, {}), true) > 0:
+		var mistaken: int = drop_mistaken(section, data[section])
+		if take_in_own(data[section], true) + mistaken > 0:
 			dirty = true
 			if persist:
 				saver.touch()
@@ -162,6 +165,20 @@ static func read_store(file: String, store_section: String) -> Dictionary:
 	if not parsed is Dictionary or not (parsed as Dictionary).get(store_section) is Dictionary:
 		return {}
 	return parsed
+
+static func drop_mistaken(store_section: String, stored: Dictionary) -> int:
+	var dropped: int = 0
+	for wrong: Dictionary in MISTAKEN.get(store_section, []):
+		var key: String = wrong["key"]
+		var field: String = wrong["field"]
+		var entry: Dictionary = TypedRead.dict(stored, key)
+		if TypedRead.text(TypedRead.dict(entry, field), "description") != wrong["description"]:
+			continue
+		entry.erase(field)
+		if entry.is_empty():
+			stored.erase(key)
+		dropped += 1
+	return dropped
 
 func take_in(data: Dictionary) -> void:
 	var stored: Dictionary = data.get(section, {})
@@ -235,7 +252,7 @@ static func write_out(file: String, store_section: String, store_about: String, 
 	else:
 		data = {"about": store_about, "schema": store_schema, store_section: {}}
 	var stored: Dictionary = data[store_section]
-	# What a newer shipped file holds leaves the own file, whatever run wrote it there.
+	drop_mistaken(store_section, stored)
 	for key: String in gone:
 		if not ours.has(key):
 			stored.erase(key)

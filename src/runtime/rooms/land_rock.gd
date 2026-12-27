@@ -2,7 +2,7 @@ class_name LandRock
 extends RefCounted
 
 static func under(view: MapRoomView) -> Color:
-	return at(view.catalogue_of(), view)
+	return view.built_facts.land_rock if view != null else Color.TRANSPARENT
 
 static func at(catalogue: MapCatalogue, view: MapRoomView) -> Color:
 	if catalogue == null or catalogue.land_inputs == null or catalogue.layout == null or view.in_rock() or catalogue.layout.space_of(view.id) != MapLayout.WORLD:
