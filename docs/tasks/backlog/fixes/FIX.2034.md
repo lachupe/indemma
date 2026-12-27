@@ -10,12 +10,13 @@ verification: {"measurement": "holes in the rock over a door counted over the wh
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
-stage: "in-progress"
-branch: "fix/wall-gaps-1227"
-worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/wall-gaps-1227", "started": "2026-12-27T08:13:56Z"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "indemma-reviewer-a07b4d51", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "2986aaab7310", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "picture of 116613 north after the bake; look at 101335 south, 105227 west, 111188 east", "source": "<storage>/bugfix-1226/review-1916-2034.md", "topic": {}, "recorded_by": "de52c945-873b-42b2-9429-6602102e5a67"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "handed-over"
+branch: "fix/bugfixing-laptop-1227d@81ae7617bed3a08636cd3b0958ec7ace6694d5cf"
+worktree: "mume3d"
+stage_note: "on the next-bake list of Bake maintenance"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227d@81ae7617bed3a08636cd3b0958ec7ace6694d5cf", "started": "2026-12-27T09:30:42Z"}
 ---
 
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond
