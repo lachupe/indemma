@@ -50,3 +50,7 @@ perf/prep-1227 at f360099b33 integrates ordered demand in slot 4 with PERF.280 d
 ## Paired file validation, Arch
 
 perf/prep-1227 at 4f51d3284b passed all five focused Godot checks. The fixture hashes the same compressed room file on both sides, compares ordered demand with live resolution and replaces the table under the same paths. Installed-world fallback passed 70,465 assertions with a worker group shutdown error. No speedup claimed.
+
+## Global prop manifest, 27 December
+
+Local perf/prep-1227 at 17a1a535be. 8t captures complete room order and contextual props. 8tp updates per-room summaries with the tile. 8te combines ordinary names in first-use order with counts and keeps bridges, portals and absent rows in sequence. An optional checksummed trailer in room_tiles.bin avoids another packaged file. The client checks order, room data, overlay and portal coverage. The per-room path remains available. Static review fixed an export log error and a dependency violation. Added incremental edit, undo, removal, damaged trailer, mismatched order and parity coverage. No execution under the Arch hold. Measure manifest_used, manifest_events, demand_usec, readiness, peak memory and bytes versus the individual room path.
