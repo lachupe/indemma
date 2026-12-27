@@ -56,3 +56,7 @@ Source comparison and refinement, 2026-12-27.
 - check: indemma-libs:TestCommandRunner, indemma-libs:TestMumeCore
 - source: <storage>/readings/indemma-info/review-libs.md
 - recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Note 2026-12-27
+
+Combined local core feat/819-820-protocol @ 5bc51487dc1a1dc4370412424b51f66657c24213 passed 7/7 CTests in storage/readings/indemma-info/combined.log. Pair with feat/816-character. No live or packaged check. Standalone GUI and exact script offsets remain outside this embedded pass.
