@@ -56,3 +56,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Rescue rule 2026-12-27
+
+User on the plain Rescue button: "Just keep quick action rescue, if you have a rescue skill may be. As soon as your group member is fighting someone in the room." Being built: the plain button needs the rescue skill (shown while the skills are not read) and stands as soon as a member fights or is fought. Open question to the user: whether the asked and hurt buttons of ADR 0347 ("Keep both on the quick panel, one asking, one clients things needs resquing") go. Same message: "Add action to protect on right click on a GROUP MEMBER." The code at 62c075e103 already offers Protect for player members in the group card's right-click menu (GroupFrames.member_offers) and on the figure (figure_offers), not for creatures in the group and not while the member and the player fight each other.
