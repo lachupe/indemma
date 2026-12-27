@@ -61,3 +61,7 @@ Probe into the shared core based on b38058c. All 39 known names plus an unknown 
 ## Note 2026-12-27
 
 Combined local core feat/819-820-protocol @ 5bc51487dc1a1dc4370412424b51f66657c24213 passed 7/7 CTests in storage/readings/indemma-info/combined.log. Pair with feat/816-character. No live or packaged check. Standalone GUI and exact script offsets remain outside this embedded pass.
+
+## Note 2026-12-27
+
+Embedded work sent to coordinator with FIX.2093 on indemma-libs fix/2093-stat @ 526ff3af5f3999fed2b8e8aac7dba7e2888c481d, CTest 7/7. Exact script occurrence ranges and separate GUI parser remain open.
