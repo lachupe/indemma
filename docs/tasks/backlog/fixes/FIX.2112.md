@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 verification: {"scenario": "The form keeps and sends an optional contact; a filed ticket has the reporter tag and never the contact"}
 topic_plan: "self"
 fast_check: "finds_share_smoke, tests/test_finds_pull.py"
 deep_check: "quick_gate landing on the tip"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "fix/ticket-reporter-id-1227"
+worktree: "mume3d-reporter-id-1227"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-reporter-id-1227", "branch": "fix/ticket-reporter-id-1227", "started": "2026-12-27T18:54:46Z"}
 ---
 
 # FIX.2112 — A pulled ticket does not say who reported it, and a player cannot leave a contact for questions
