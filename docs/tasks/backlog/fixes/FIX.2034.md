@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Seen
+
+2026-12-27 by Bugfixing laptop on main afe17b05de (after the bake nb2), not reported by the user. Picture <storage>/bugfix-1226/landed-nb2/n116613.png: 116613 looking north, the way is open (FIX.1892), but above the door frame a hole as wide as the door, up to the picture's edge, shows the dark masonry ceiling of the built room beyond. At f11535441e (before FIX.1892) the same view was closed rock over a shut door (Bugfixing, 1791-findings.md), so first ask whether FIX.1892's height rule opened too much. Split from FIX.1791. Wanted: closed over the door; the class counted over the whole map; cured at the cause, no room list.
