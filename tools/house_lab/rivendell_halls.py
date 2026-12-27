@@ -9,12 +9,13 @@ from pathlib import Path
 
 import numpy as np
 
+from bake.shared.grid import LEVEL_HEIGHT
+
 ROOT = Path(__file__).resolve().parents[2]
 ROOFS = ROOT / "data/house_kit/elven_roofs.json"
 SIDES = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 UP = np.array([0.0, 1.0, 0.0])
 DOWN = -UP
-STOREY = 4.6
 WALL_TOP = 4.15
 SCALE = 0.19
 BAY = 4.0 * SCALE
@@ -327,7 +328,7 @@ def round_head(half: float, foot: float, spring: float, high: float, turns: int)
 
 
 def opening_sizes(kind: dict, storey: float) -> dict:
-    tall = storey / STOREY
+    tall = storey / LEVEL_HEIGHT
     half, rim = kind["half"] * SCALE, kind["rim"] * SCALE
     foot, spring = kind["foot"] * tall, kind["spring"] * tall
     return {"half": half, "rim": rim, "foot": foot, "spring": spring, "head": spring + kind["half"] * tall}

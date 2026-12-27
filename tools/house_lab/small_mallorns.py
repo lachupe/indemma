@@ -216,7 +216,7 @@ def far_crown(builder, tree: Tree) -> None:
             builder.add_tri(b, a, tree.at(0.0, TALL, 0.0), tree.leaf * LEAF_RIM, tree.leaf * LEAF_RIM, tree.leaf)
         return
     wide = tree.envelope(4, [tree.raised(29.0), tree.raised(40.0)], 5.0, math.pi / 4)
-    for number, ((share, peak, grown), reach) in enumerate(zip(FAR_TIERS, wide, strict=True)):
+    for (share, peak, grown), reach in zip(FAR_TIERS, wide, strict=True):
         low = tree.low + span * share
         rim = [tree.at(far * grown * math.cos(t), low, far * grown * math.sin(t)) for far, t in ((far, math.pi / 4 + math.tau * k / 4) for k, far in enumerate(reach))]
         top = tree.at(0.0, tree.low + span * peak, 0.0)

@@ -164,7 +164,7 @@ class SmallLogHouse:
         return [{**run, "low": low, "high": high} for low, high in _merged([ends for ends, clear in zip(pairwise(marks), seen, strict=True) if clear], 1e-6)]
 
     def logs(self) -> None:
-        for run in [part for run in self.runs for part in self.shown(run)]:
+        for run in [part for whole in self.runs for part in self.shown(whole)]:
             side, y, reach = run["side"], run["y"], run["reach"]
             shade = self.rng.uniform(0.93, 1.07)
             tone = self.tones["log"] * shade

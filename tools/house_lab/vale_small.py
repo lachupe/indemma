@@ -23,7 +23,8 @@ from bake.shared import grid, map_seed
 from bake.side_pieces import frame_land
 from tools.house_lab import log_houses, log_parts, small_greenery
 from tools.house_lab.bree_small import mean_tone
-from tools.house_lab.small_log_house import SmallLogHouse, mean_tone as mean_of_faces
+from tools.house_lab.small_log_house import SmallLogHouse
+from tools.house_lab.small_log_house import mean_tone as mean_of_faces
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
