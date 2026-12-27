@@ -5,13 +5,18 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["Codex"]
+owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
 review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "2763b6a8bd5d", "verdict": "land", "check": ["character_sheet_smoke", "quiet_read_smoke"], "source": "<storage>/readings/indemma-info/secondclient.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 verification: {"scenario": "A closed sheet refreshes stale avatar counts through marked info at ten-second intervals or slower. No automated read in combat, after five idle minutes or on legacy cores. Failed background reads wait sixty seconds."}
 topic_plan: "self"
 fast_check: "character_sheet_smoke, quiet_read_smoke"
 deep_check: "combined client landing gate"
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "Codex"]
+stage: "handed-over"
+branch: "fix/avatar-vitals-2091@2763b6a8bd5d955c2fe9c9ba71e671d962c7d013"
+worktree: "mume3d-2091"
+stage_note: "Pushed. Board 0a85299acd84, rented gate 82/82 passed in 367 s. No bake. Pair with 526ff3af marked info."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-2091", "branch": "fix/avatar-vitals-2091@2763b6a8bd5d955c2fe9c9ba71e671d962c7d013", "started": "2026-12-27T14:47:38Z"}
 ---
 
 # FIX.2095 — Refresh stale avatar vitals with quiet marked info
