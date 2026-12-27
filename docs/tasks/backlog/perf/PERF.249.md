@@ -1,7 +1,7 @@
 ---
 id: "PERF.249"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "perf"
