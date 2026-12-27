@@ -12,36 +12,34 @@ verification: {}
 # FIX.2118 — XP and TP stand as two lines one over the other in the status corner, without numbers
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27: "Did we update the xp and tps panels in stat panel? draw two lines over over the other, no numbers. numbers show up when stat is pressed", and earlier the same day (FEAT.812): "I did not like the xp and tps lines being in one line btw"
+Outcome: the XP line stands over the TP line, both the row's full width, with no numbers on them. The rest of FEAT.812 stays there; this takes its part 3.
+Depends on: none
+Constraints: ADR 0491 (windows keep room and controls in view)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no new fact; the layout is src/runtime/hud/status_corner.gd's
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- XP and TP are two lines, one over the other, equally wide, between the figures and the settings.
+- No number stands on or beside them.
+- Pressing Stat shows MUME's reply, whose line "Needed: N xp, N tp" has the numbers.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+status_line_smoke, bottom_bars_smoke, stat_peek_smoke, hud_corners_smoke, hud_lower_right_smoke; a picture for the user.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The numbers already show at the press of Stat (stat_peek_smoke, FEAT.479). The hover text of each line keeps its exact numbers.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-27 CET
+Commit: branch fix/xp-tp-lines-1227
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: the two lines
+Validation: pending
+Next action: tests, picture, review
+Blockers / unverified: none
