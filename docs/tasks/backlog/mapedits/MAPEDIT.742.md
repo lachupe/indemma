@@ -8,11 +8,12 @@ renamed_from: []
 owner: "Mapedit orphans"
 request_id: "4a008c93b03cd2c57381990469ddfc5f"
 requested_at: "2026-11-14T16:17:31Z"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
 stage: "in-progress"
 branch: "claude/mapedit-orphans-1227-abd506"
 worktree: "mapedit-orphans-1227-abd506"
 assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:29:46Z"}
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
+review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_edges_records.py"], "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
 ---
 
 # MAPEDIT.742 — same thing with the stair E U
@@ -100,3 +101,14 @@ The cause is not a placement on the map. FEAT.272 covers it; this place is in it
 ## Status 2026-12-23
 
 Looked into today; it waits on FEAT.272 (ways up and down drawn from the words). 5426 sides all walls
+
+## Independent review 2026-12-27 · 9b8c5f559c · Fresh Opus review of orphan batch
+
+- reviewer: Fresh Opus review of orphan batch
+- model: opus
+- day: 2026-12-27
+- sha: 9b8c5f559c
+- verdict: land
+- check: test_edges_records.py
+- source: Opus re-review at 9b8c5f559c, 2026-12-27
+- recorded_by: 5ca783d7-c4f8-40ba-9cc1-e11b40cb304e
