@@ -208,6 +208,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked
 	var crossed: bool = way == "enter" or way == "leave"
 	var from: String = ports.body_view.body_room
 	ports.body_view.stand(id)
+	if ports.session.readers != null and ports.session.readers.track != null:
+		ports.session.readers.track.note_room(id)
 	moves.arrived(ports.map.catalogue(), from, id, Time.get_ticks_msec())
 	if relocate:
 		stop_route(RELOCATED)
