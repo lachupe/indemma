@@ -53,3 +53,7 @@ src/runtime local_space_root.gd unstretch_by() undoes the room's stretch for pro
 ## Built, not baked
 
 Same branch @ edadf211ba: LocalSpaceRoot.unstretch_by() turns the ways back too, in rooms and house fronts; 130 leaves in 113 rooms change. way_room_size_smoke (new), exact_hand, deck_length and unknown_house smokes still to run.
+
+## Also covers FIX.1963 (2026-12-27)
+
+Covers the user's request MAPEDIT.1539, now FIX.1963, at Kizdin Crafts (map id 1) north: "The door to the north, it is still sticking out of the doorway" (picture <keep>/finds/request-pictures/MAPEDIT.1539.webp). Probe on the rented machine: on main the leaf is 0.8 deep (z 7.97..8.77) and stands 0.27 in front of the frame (z 7.85..8.50); with edadf211ba it is 0.4 deep (z 7.98..8.38), inside the frame. Check this room when FIX.1925 is verified.
