@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Rooms read as dense/impenetrable undergrowth (e.g. `112121`, `MAPEDIT.1162`) or forested peaks (e.g. `112047`, `MAPEDIT.1159`) draw real dense undergrowth, shrubs, or saplings across the walking disc instead of leaving the player spot bare and ankle-high.
+- The immediate player standing spot and walkable exit corridors remain unobstructed, and light mode / frame budget rules are preserved.
+- `tests/active_area_smoke.gd` covers the rule (fails before the fix, passes after).
 
 ## Validation
 
