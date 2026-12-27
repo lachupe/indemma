@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "log_blank_lines_smoke: highlighted tell, narrate and plain line end without an empty line; MUME's own page keeps its"}
+topic_plan: "self"
+fast_check: "tests/log_blank_lines_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.2058 — A tell leaves an empty line under it in the Log; audit the Log for extra empty lines
@@ -28,11 +31,12 @@ Fact and owner: to be found by the worker (`tools/facts.py who`), recorded here
 
 ## Validation
 
-- check: the worker names the smoke it adds or extends, by file name
+- check: log_blank_lines_smoke
 
 ## Decisions and evidence
 
-- none yet
+- Cause: `HighlightStyle.bbcode` trimmed only spaces and tabs, so every highlighted line kept MUME's line end; plain lines were trimmed whole. Any `#mark` had it, not only tells.
+- Audit: <storage>/log-blank-lines-1227/AUDIT.md, 120 recorded Log lines matched outside the client, not replayed through it. The other kind found, wrapped speech, is FIX.2079.
 
 ## Handoff / resume
 
