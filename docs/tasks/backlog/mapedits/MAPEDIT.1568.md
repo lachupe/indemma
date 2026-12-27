@@ -150,3 +150,7 @@ FEAT.763 matched the lane heights. Recheck the separate north and vertical exits
 ## Note 2026-12-27
 
 Pushed integration/rivendell-routes-1227 @ 601dc5a9ff. The two exterior gates stand 5 m either side of the open climb, indoor returns centred. Only two qualifying doors in the solved map. 308 focused tests passed. Two reviews passed. Await package schedule and actual game checks.
+
+## Note 2026-12-27
+
+User 27 Dec: “THe exit north was a door, but it should be some small house.” Keep up visibly continuous and north a distinct timber cottage as in 95144.
