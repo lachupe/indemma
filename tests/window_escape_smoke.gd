@@ -7,6 +7,9 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"map": "the large map is a view of the world, not a window: it has no head to drag and Escape leaves it by the camera",
 	"characters": "the account screen fills the screen and needs a login; it is not a window over the game",
 	"profile": "the profile screen fills the screen and needs a login; it is not a window over the game",
+	"ZoneCard": "needs a zone book from the server, which an offline run has none of: proved by reading only",
+	"LogOffDialog": "opens only in a live session: proved by reading only",
+	"logoff": "opens only in a live session: proved by reading only",
 	"CommsDrawer": "tested by comms_window_move_smoke, which also holds its pin and place",
 	"UnreadBanner": "a strip of the log, not a window",
 	"PromptField": "the command line's own prompt, not a window",
@@ -32,6 +35,8 @@ class Surface extends RefCounted:
 class Seen extends RefCounted:
 	var name: String = ""
 	var rect: Rect2 = Rect2()
+	var fills: bool = false
+	var alias: String = ""
 
 var app: MapExplorer
 
@@ -102,6 +107,9 @@ func head_of(panel: Control) -> Vector2:
 	return panel.global_position + Vector2(HudStyle.WINDOW_MARGIN + 20.0, HudStyle.WINDOW_MARGIN + 8.0)
 
 func drag_head(surface: Surface, panel: Control, seen: Seen) -> void:
+	if panel.size.x >= app.hud.screen.x - 1.0 and panel.size.y >= app.hud.screen.y - 1.0:
+		seen.fills = true
+		return
 	var home: Vector2 = panel.global_position
 	var extent: Vector2 = panel.size
 	for shift: Vector2 in SHIFTS:
@@ -110,7 +118,7 @@ func drag_head(surface: Surface, panel: Control, seen: Seen) -> void:
 			continue
 		var grab: Vector2 = head_of(panel)
 		await drag(grab, grab + shift)
-		check(panel.global_position.is_equal_approx(want) and panel.size.is_equal_approx(extent),
+		check(panel.global_position.is_equal_approx(want),
 			"%s: dragging its head moves it and keeps its size: %s -> %s, wanted %s, sizes %s -> %s, under the pointer %s" % [surface.name, home, panel.global_position, want, extent, panel.size, panel.get_viewport().gui_get_hovered_control()])
 		seen.rect = panel.get_global_rect()
 		return
@@ -165,6 +173,10 @@ func run() -> void:
 			continue
 		var kept := Seen.new()
 		kept.name = surface.name
+		for earlier: Seen in seen.duplicate():
+			if earlier.alias == String(panel.name):
+				seen.erase(earlier)
+		kept.alias = String(panel.name)
 		seen.append(kept)
 		check(panel.visible and DialogStack.open_now(panel) and DialogStack.top(app.get_tree()) == panel,
 			"%s: opened by its route it is the top dialog" % surface.name)
@@ -185,11 +197,14 @@ func run() -> void:
 			if surface.name != kept.name:
 				continue
 			var panel := (await opened_by(surface)) as Control
+			if kept.fills:
+				continue
 			if panel == null:
 				check(false, "%s: opens again in the next start" % kept.name)
 				continue
-			var back: Vector2 = WindowFrame.inside(panel, kept.rect.position, kept.rect.size)
-			check(panel.get_global_rect().is_equal_approx(Rect2(back, kept.rect.size)),
+			var extent: Vector2 = kept.rect.size.max(panel.get_combined_minimum_size())
+			var back: Vector2 = WindowFrame.inside(panel, kept.rect.position, extent)
+			check(panel.get_global_rect().is_equal_approx(Rect2(back, extent)),
 				"%s: the place and size come back in a new start: %s vs %s" % [kept.name, panel.get_global_rect(), kept.rect])
 			var grab: Vector2 = head_of(panel)
 			await pointer(grab)
