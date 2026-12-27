@@ -11,11 +11,12 @@ verification: {"scenario": "Pinned Communications stays through Escape and a res
 topic_plan: "self"
 fast_check: "comms_window_move_smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Communications window"]
 stage: "in-progress"
 branch: "fix/comms-window-moves-1227"
 worktree: "mume3d"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Communications window", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/comms-window-moves-1227", "started": "2026-12-27T13:14:53Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Communications window"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "056d7fdceca4", "verdict": "land", "check": ["comms_pin_smoke", "comms_look_smoke", "comms_window_move_smoke"], "remaining": "User look at pinned_comms pictures (first visible change); run settings_sections_smoke + full landing gate after merging onto e724f61da4; minor non-blocking nit: _in_use() returning true when hidden causes a 1-frame solid/flaps flash on open() and Ctrl rebuilds while hidden", "source": "<storage>/reviews-1227/review-feat-828-and-joint.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FEAT.828 — Communications can stay on screen, half transparent, where the player puts it
@@ -54,3 +55,15 @@ Implemented: nothing
 Validation: none
 Next action: after FIX.2072, on top of its branch
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · 056d7fdceca4 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 056d7fdceca4
+- verdict: land
+- check: comms_pin_smoke, comms_look_smoke, comms_window_move_smoke
+- remaining: User look at pinned_comms pictures (first visible change); run settings_sections_smoke + full landing gate after merging onto e724f61da4; minor non-blocking nit: _in_use() returning true when hidden causes a 1-frame solid/flaps flash on open() and Ctrl rebuilds while hidden
+- source: <storage>/reviews-1227/review-feat-828-and-joint.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
