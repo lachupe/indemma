@@ -68,7 +68,7 @@ NATURAL_WALL = pattern("rock|rocky|stone|cliffs?|mountains?|mountainside|granite
 _PLACE_SEEN = r"(?:shack|hut|cottage|farmhouse|house|barn|building|village|settlement|city|castle|tower|manor|fort)s?"
 _RUIN_SEEN = r"(?:ruined|crumbling|crumbled|tumbled)\s+(?:[a-z-]+\s+){0,2}?" + _PLACE_SEEN
 ELSEWHERE = re.compile(r"\b(?:in\s+the\s+(?:far\s+)?distance|in\s+the\s+distant\s+(?:north|south|east|west)\w*|(?:on|to|below)\s+the\s+horizon|"
-                       r"below\s+you(?!\s+(?:can|see)\b)|far\s+(?:below|away)|beyond\s+(?:this|that)\s+(?:slope|rise|hill|ridge)|"
+                       r"below\s+you|far\s+(?:below|away)|beyond\s+(?:this|that)\s+(?:slope|rise|hill|ridge)|"
                        r"(?:across|on\s+the\s+other\s+side\s+of)\s+(?:the|a)\s+(?:valley|river|tributary|crevice|chasm|gorge)|"
                        r"(?<!going\s)(?<!goes\s)(?<!travels\s)(?<!extends\s)(?<!continues\s)(?<!stretches\s)(?<!runs\s)(?<!reaches\s)(?<!and\s)"
                        r"far\s+(?:to\s+the\s+)?(?:north|south|east|west)\w*\b(?!\s+(?:corner|side|end|part|wall|edge)\b)|"
