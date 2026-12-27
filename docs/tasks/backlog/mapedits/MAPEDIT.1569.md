@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "85cd922a73356552b60d149eb3564f26"
 requested_at: "2026-12-27T00:22:56Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "115621 northern connection and return toward 105225"}
+topic_plan: "self"
+fast_check: "Compare room text, exits and hand placements for 115621 northern connection and return toward 105225"
+deep_check: "Inspect both directions of 115621 northern connection and return toward 105225 against the combined layout"
 ---
 
 # MAPEDIT.1569 — This connection to the north is ... broken, special, is it even really needed like this?
