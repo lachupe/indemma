@@ -13,10 +13,10 @@ deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "1cf68469e06c", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "after the bake: 17292, 17933, 2705, 117346 show their gaps; 116897, 9757 walls; outer faces of 2175, 4646, 11229, 12077 unchanged at hidden ways", "source": "storage/topics/bugfixing-1224b/review-independent-81.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@9ea477bc50caa17dbc21e56889c364d5c5b80e45"
+branch: "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da"
 worktree: "mume3d-bf-1782"
-stage_note: "Walls and roofs reviewed (80, 81), in the third batch; needs its bake."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-joint-1227t@9ea477bc50caa17dbc21e56889c364d5c5b80e45", "started": "2026-12-27T15:03:27Z"}
+stage_note: "Third bake batch, handed to Bake maintenance."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da", "started": "2026-12-27T19:05:03Z"}
 ---
 
 # FIX.2019 — A ruined log house is built of stone inside with a whole plank ceiling, because its walls and roof are described only in the rooms outside (17292)
