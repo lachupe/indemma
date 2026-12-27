@@ -5,13 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "d319c3c8cbf85d4a4156c9104a3825a1"
 requested_at: "2026-11-23T00:13:31Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-review: {"reviewer": "c91c12d4-c5b2-4bc9-a5f8-8fbf425fd8c2", "model": "inherit", "day": "2026-12-27", "sha": "755a12e1e6", "verdict": "land", "check": ["active_area_smoke"], "remaining": "SE roomless ridge 36.81-36.91 coarse / 40.2-42.1 fine vs 34.1875 floor; post-bake visual check", "source": "MAPEDIT.1159 independent review subagent c91c12d4-c5b2-4bc9-a5f8-8fbf425fd8c2 (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Ten map edits 1227", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "in-progress"
+branch: "mapedit/1159-1227"
+worktree: "mume3d-mapedit-1159-1227"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1159-1227", "branch": "mapedit/1159-1227", "started": "2026-12-27T22:25:24Z"}
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this
