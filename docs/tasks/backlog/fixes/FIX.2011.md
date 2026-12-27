@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+From FIX.1956 (27 Dec), whose rule cuts the ceiling RoomCeiling builds. (1) No such ceiling in 101639 (half: 'the northern part of the roof has fallen down'), 104072 (half: 'The broken walls barely provide enough support for the collapsing roof', names no missing part, so the baked half is doubtful), 2227 (holed: 'Several large holes in the roof'), 707 (holed: 'composed of large branches, wooden plates, and gaping holes'). (2) The open side comes from the room id. 121511 (east missing) happens to be right; 106417 opens east although 'walls to the east and north carry what is left of the ceiling'; 101639 says north. Needs a baked side fact from kit_house.roof_fact, a word rule, a hand value, and left_out() choosing the side in world terms: a bake.
