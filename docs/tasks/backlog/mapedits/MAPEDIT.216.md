@@ -136,3 +136,7 @@ Part 1 (pits): today's data shows no dry hole in 238's own cell or west of it (p
 ## 2026-12-27
 
 Boulders: FEAT.169, closed by the user 2026-12-25. Pits: as MAPEDIT.215. Waits for a picture.
+
+## Picture check 2026-12-27
+
+Pictures of a4164a3b9c on the released bake (rented run 1227-011143). No boulder on the Iron Bridge deck or its approaches. Water corners as in 215; recheck after the FIX.295 bake.
