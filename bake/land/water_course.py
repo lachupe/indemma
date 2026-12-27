@@ -4,6 +4,7 @@ import collections
 import itertools
 import re
 
+from bake.shared import lexicon
 from bake.shared.common import WATERY
 
 WAYS = "north|south|east|west|northeast|northwest|southeast|southwest"
@@ -12,7 +13,7 @@ VERB = (r"(?:flow\w*|run\w*|turn\w*|travel\w*|head\w*|wind\w*|meander\w*|mov\w*|
 MOTION = r"(?:flow\w*|run\w*|travel\w*|head\w*|cours\w*)"
 WATER_WORD = re.compile(r"\b(?:waters?|rivers?|streams?|brooks?|currents?|flows?|rivulets?|channel|it|anduin|bruinen|glanduin|sirannon"
                         r"|gladden|celebrant|silverlode|loudwater|hoarwell|greyflood|brandywine)\b")
-DRY_SUBJECT = re.compile(r"\b(?:bed|riverbed|streambed|path|trail|road|ground|land|bank|banks|hills)\b(?:\s+\w+){0,6}?\s+" + VERB + r"\b")
+DRY_SUBJECT = re.compile(r"\b" + lexicon.dry_nouns() + r"\b(?:\s+\w+){0,6}?\s+" + VERB + r"\b")
 FROM_TO = re.compile(r"from (?:the )?(%s)\b(?:\s+\w+){0,3}?\s+to(?:wards)? (?:the )?(%s)\b" % (WAYS, WAYS))
 OUT_WARD = re.compile(r"\b%s\b(?:\s+\w+){0,2}?\s+(?:in (?:a |an )?)?(?:to (?:the )?|due )?(%s)(?:wards?|erly)\b" % (VERB, WAYS))
 OUT_BARE = re.compile(r"\b%s\b(?: \w+ly)? (?:to the |due )?(%s)\b(?! (?:of|bank|side))" % (MOTION, WAYS))
