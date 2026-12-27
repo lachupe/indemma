@@ -28,7 +28,9 @@ func run() -> void:
 	var waiting: Dictionary = share.queue_request(request(first))
 	check(share.outbox().is_empty() and share.held.size() == 1 and str(waiting["message"]).contains("join"),
 		"out of the program a request is held, nothing is queued, and the player is asked to join")
+	share.dialog.contact.text = "typed, then Not now"
 	share.dialog.canceled.emit()
+	check(share.contact.is_empty(), "Not now keeps no contact")
 	check(share.held.is_empty() and share.outbox().is_empty() and share.asked and not share.should_offer(),
 		"Not now: nothing is sent, the held request is dropped, the banner is not offered again")
 	var later := FindsShare.new()

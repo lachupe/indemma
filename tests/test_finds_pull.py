@@ -3,6 +3,8 @@ or rejected (a request), never before its ticket exists; nothing on this machine
 
 Runs against a fake Worker (its own rules are services/requests-worker/test/), never the live one.
 """
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -100,6 +102,20 @@ class Queue(unittest.TestCase):
         self.assertNotIn("Idwar", text)
         kept = json.loads((self.out / "contacts.json").read_text())
         self.assertEqual((kept["ab" * 4]["contact"], kept["ab" * 4]["character"]), ("frodo@shire.example", "Idwar"))
+
+    def test_an_older_request_handled_later_or_a_broken_file_never_loses_the_newest_contact(self):
+        newer = {**record(6, contact="new"), "received_at": "2026-11-08T10:00:00Z"}
+        finds.log(self.out, [newer], "filed")
+        (self.out / "contacts.json").write_text("{broken")
+        finds.log(self.out, [record(5, contact="old")], "rejected")
+        self.assertEqual(json.loads((self.out / "contacts.json").read_text())["ab" * 4]["contact"], "new")
+
+    def test_review_shows_the_reporter_and_the_contact(self):
+        self.fake.records.append(record(5, contact="frodo@shire.example"))
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            finds.main(["--out", str(self.out), "review"], self.worker, self.root)
+        self.assertIn("reporter Idwar (install abababab)  contact frodo@shire.example", said.getvalue())
 
     def test_pull_stores_finds_deletes_them_and_leaves_requests_waiting(self):
         summary = finds.pull(self.worker, self.out, self.root)

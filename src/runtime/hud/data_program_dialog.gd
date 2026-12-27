@@ -14,12 +14,12 @@ const SENT: String = ("What is sent\n" +
 	"screen and window size and scale, graphics card, its driver and API version, and the renderer; no user or computer " +
 	"name, folders or addresses of your computer;\n" +
 	"  • the items, exits and mobs this install learns as you play, with the version of the data they add to;\n" +
-	"  • with each map request and bug ticket, your character's name, the client's version and, if you fill it in below, how to " +
-	"reach you.")
+	"  • with each map request and bug ticket, your character's name, the client's version and, if you gave one, your " +
+	"contact for questions.")
 const WHEN: String = ("When\n" +
 	"Nothing is sent before you join, and you can leave at any time in Settings › Profiles & Data.")
 const PRIVATE: String = ("What stays private\n" +
-	"It never sends your password, or anything you type other than the words of your requests and tickets. " +
+	"It never sends your password, or anything you type other than the words of your requests and tickets and the contact you give. " +
 	"What you say or hear in the game leaves this computer only as far as it shows in a picture you allowed.")
 const CONTACT_ASK: String = "How can we reach you with questions or feedback about your requests? (optional)"
 const CONTACT_HINT: String = "Discord name, email or MUME character name"

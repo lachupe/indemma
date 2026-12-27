@@ -177,7 +177,7 @@ def log(out: Path, records: list[dict], verdict: str, **facts) -> None:
         for record in records:
             line = {**record, "verdict": verdict, "processed_at": at, **facts.get(record["id"], {})}
             file.write(json.dumps(line, ensure_ascii=False, sort_keys=True) + "\n")
-    keep_contacts(out, records)
+    keep_contacts(out)
 
 
 def contact(record: dict) -> str:
@@ -185,14 +185,13 @@ def contact(record: dict) -> str:
     return "".join(c for c in given if c.isprintable()).strip()[:80] if isinstance(given, str) else ""
 
 
-def keep_contacts(out: Path, records: list[dict]) -> None:
-    path = out / "contacts.json"
-    known = json.loads(path.read_text()) if path.is_file() else {}
-    given = {record["install_id"][:8]: {"contact": contact(record), "character": record.get("character", ""),
-                                        "received_at": record.get("received_at", "")}
-             for record in sorted(records, key=lambda r: r.get("received_at", "")) if contact(record)}
-    if given:
-        mapedit_inbox.atomic_write(path, json.dumps({**known, **given}, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+def keep_contacts(out: Path) -> None:
+    stored = [json.loads(line) for path in (out / "records").glob("*.jsonl") for line in path.read_text().splitlines() if line.strip()]
+    latest = {record["install_id"][:8]: {"contact": contact(record), "character": record.get("character", ""),
+                                         "received_at": record.get("received_at", "")}
+              for record in sorted(stored, key=lambda r: r.get("received_at", "")) if contact(record)}
+    if latest:
+        mapedit_inbox.atomic_write(out / "contacts.json", json.dumps(latest, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
 
 
 def as_mrequest(record: dict) -> dict:
