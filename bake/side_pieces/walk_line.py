@@ -11,10 +11,7 @@ def height_at(room, relief, side, point):
     if len(relief) <= relief_height.LIFT_AT:
         return float(room["floor"])
     x0, y0, x1, y1 = pw.drawn_rect(room)
-    if side in ("north", "south"):
-        along = (point[0] - (x0 + x1) / 2.0) / (x1 - x0)
-    else:
-        along = ((y0 + y1) / 2.0 - point[1]) / (y1 - y0)
+    along = (point[0] - (x0 + x1) / 2.0) / (x1 - x0) if side in ("north", "south") else ((y0 + y1) / 2.0 - point[1]) / (y1 - y0)
     return float(room["floor"]) + relief_height.side_lift(relief, relief_height.LIFT_AT, SIDES.index(side), along * grid.CELL_UNITS)
 
 
