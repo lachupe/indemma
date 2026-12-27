@@ -74,17 +74,13 @@ static func outer_face(facts: Dictionary) -> float:
 		inner = minf(inner, TypedRead.num(span, "face", half))
 	return 2.0 * half - inner
 
-static func candidate(catalogue: MapCatalogue, id: String) -> bool:
-	return not BuildingIndex.resolved(catalogue, "owners").has(id) and not HouseKitCrown.owns_room(id) \
-		and MapLayout.unit_room(catalogue.layout, id) and inhabited(catalogue, id)
-
 static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if room == null or room.miniature or catalogue == null or catalogue.layout == null:
 		return found
-	# The accepted building plan already cuts and frames its own glazing.
-	# Its blank bays are deliberate too. Rejected plans keep the fallback.
-	if not candidate(catalogue, room.id):
+	if BuildingIndex.resolved(catalogue, "owners").has(room.id) or HouseKitCrown.owns_room(room.id):
+		return found
+	if not MapLayout.unit_room(catalogue.layout, room.id) or not inhabited(catalogue, room.id):
 		return found
 	var use: WindowLight.Use = WindowLight.use_of(catalogue, [room.id])
 	var half: float = Grid.SIZE * 0.5
