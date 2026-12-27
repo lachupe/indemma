@@ -79,7 +79,7 @@ Asked: should a visible window let some daylight into a room whose words say not
 - source: storage/topics/bugfixing-1224b/review-independent-39.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
 
-## Question for the user
+## Question for the user (answered 27 Dec 2026: 0.6 stays)
 
 - How strong should window daylight be: 0.35, 0.6 or 0.85?
 
@@ -102,3 +102,5 @@ The user on 27 Dec, shown the strengths: "Looks good to me, no opinion on the 4 
 - remaining: Landing; sunlit rooms being dimmer is a ticket of its own.
 - source: storage/topics/bugfixing-1224b/review-independent-90.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+Answered by the user on 27 Dec 2026, shown four strengths with 0.6 as the default: "Looks good to me, no opinion on the 4 presented strengths, really". So 0.6 stays. The user had agreed to window light on the footing that it is weaker than in a room whose words say it is sunlit; at 0.6 it is stronger (0.524 against 0.38 at noon), so a follow-up ticket lifts the sunlit rooms to at least that.
