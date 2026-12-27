@@ -215,6 +215,18 @@ static func trim(text: String) -> String:
 			index = end
 	return out
 
+static func one_line(text: String) -> String:
+	var out: String = ""
+	var codes: String = ""
+	for row: String in text.replace("\r", "").split("\n"):
+		var kept: String = trim(row)
+		if kept.is_empty():
+			codes += row.replace(" ", "").replace("\t", "")
+		else:
+			out += codes + ("" if out.is_empty() else " ") + kept
+			codes = ""
+	return "" if out.is_empty() else out + codes
+
 static func escape_end(text: String, start: int) -> int:
 	if start + 1 < text.length() and text[start + 1] == "]":
 		return osc_end(text, start + 2)

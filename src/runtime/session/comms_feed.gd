@@ -120,8 +120,8 @@ func forget() -> void:
 
 func on_speech(element: Dictionary) -> void:
 	var tag_name: String = XmlStream.tag(element).to_lower()
-	var raw_text: String = XmlStream.text(element)
-	var plain: String = AnsiText.strip(raw_text).replace("\r", "").strip_edges()
+	var raw_text: String = AnsiText.one_line(XmlStream.text(element))
+	var plain: String = AnsiText.strip(raw_text).strip_edges()
 	if plain.is_empty():
 		return
 	var heard := Heard.new(LastTeller.Source.MARKUP, channel_of(tag_name, plain), tag_name)
@@ -135,7 +135,7 @@ func on_speech(element: Dictionary) -> void:
 		return
 	heard.enemy = not XmlStream.find_tag(element, Protocol.XML_TAG_ENEMY).is_empty() \
 		or tag_name == Protocol.XML_TAG_ENEMY
-	heard.bbcode = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
+	heard.bbcode = AnsiText.coloured(raw_text)
 	_record_entry(heard)
 
 func on_group_tell_sent(text: String, shown: String = "") -> void:
@@ -143,7 +143,7 @@ func on_group_tell_sent(text: String, shown: String = "") -> void:
 
 func on_group_tell(payload: Dictionary) -> void:
 	var speaker: String = TypedRead.text(payload, "speaker").strip_edges()
-	var text: String = TypedRead.text(payload, "text").replace("\r", "").strip_edges()
+	var text: String = AnsiText.one_line(TypedRead.text(payload, "text"))
 	_hear_group_tell(LastTeller.Source.GROUP, speaker, text)
 
 func _hear_group_tell(source: LastTeller.Source, speaker: String, text: String, shown: String = "") -> void:
@@ -168,7 +168,7 @@ func on_channel_text(payload: Dictionary) -> void:
 	if not channel in CHANNELS or channel == "all":
 		channel = "room"
 	var talker: String = AnsiText.strip(TypedRead.text(payload, "talker")).strip_edges()
-	var raw_text: String = AnsiText.trim(TypedRead.text(payload, "text").replace("\r", ""))
+	var raw_text: String = AnsiText.one_line(TypedRead.text(payload, "text"))
 	var text: String = AnsiText.strip(raw_text).strip_edges()
 	if text.is_empty():
 		return
@@ -191,15 +191,15 @@ func on_channel_text(payload: Dictionary) -> void:
 	_record_entry(heard)
 
 func on_watch_line(watch: String, entry: Dictionary) -> void:
-	var raw_text: String = str(entry.get("text", entry.get("plain", "")))
-	var plain: String = AnsiText.strip(raw_text).replace("\r", "").strip_edges()
+	var raw_text: String = AnsiText.one_line(str(entry.get("text", entry.get("plain", ""))))
+	var plain: String = AnsiText.strip(raw_text).strip_edges()
 	if plain.is_empty():
 		return
 	var heard := Heard.new(LastTeller.Source.LOG, "watched", "watch")
 	heard.speaker = watch.strip_edges()
 	heard.words = plain
 	heard.plain = plain
-	heard.bbcode = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
+	heard.bbcode = AnsiText.coloured(raw_text)
 	_record_entry(heard)
 
 func on_placed(words: String) -> void:
@@ -227,7 +227,7 @@ static func channel_of(tag_name: String, plain: String) -> String:
 
 static func kind_of_element(element: Dictionary) -> String:
 	var tag_name: String = XmlStream.tag(element).to_lower()
-	return kind_of(channel_of(tag_name, AnsiText.strip(XmlStream.text(element))), tag_name)
+	return kind_of(channel_of(tag_name, AnsiText.strip(AnsiText.one_line(XmlStream.text(element)))), tag_name)
 
 static func channel_named(word: String) -> String:
 	var clean: String = word.strip_edges().to_lower()
@@ -352,7 +352,7 @@ func _take_colour(copy: Heard, raw_text: String) -> void:
 				or not _is_copy_of(kept, copy):
 			continue
 		kept["plain"] = copy.plain
-		kept["bbcode"] = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
+		kept["bbcode"] = AnsiText.coloured(raw_text)
 		message_recoloured.emit(kept)
 		return
 
@@ -378,7 +378,7 @@ static func _is_told_line(text: String, talker: String) -> bool:
 
 static func _speaker_from_element(element: Dictionary, plain: String) -> String:
 	for part: Dictionary in XmlStream.participants(element):
-		var named: String = AnsiText.strip(str(part.get("text", ""))).strip_edges()
+		var named: String = AnsiText.strip(AnsiText.one_line(str(part.get("text", "")))).strip_edges()
 		if not named.is_empty():
 			return _first_word_cleaned(named)
 	var trimmed: String = plain.strip_edges()

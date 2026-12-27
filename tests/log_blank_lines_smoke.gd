@@ -88,5 +88,34 @@ func run() -> void:
 	var first: int = main.find("First paragraph.")
 	check(first >= 0 and first + 2 < main.size() and main[first + 1].is_empty() and main[first + 2] == "Second paragraph.",
 		"the empty line inside MUME's page stays: %s" % [main])
+	wrapped_in_communications()
 	print("log_blank_lines_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
+
+func wrapped_in_communications() -> void:
+	var green: String = "\u001b[32m"
+	var reset: String = "\u001b[0m"
+	var two: String = "%sBalin tells you 'wait by the \r\n  old ford'%s" % [green, reset]
+	var three: String = "%sDwalin tells%s\r\n%syou 'the road%s\r\n%sis closed'%s\r\n" % [green, reset, green, reset, green, reset]
+	var blank: String = "%sGloin tells you 'first part\r\n%s \r\n\r\n%ssecond part'%s" % [green, reset, green, reset]
+	var wanted: PackedStringArray = ["Balin tells you 'wait by the old ford'", "Dwalin tells you 'the road is closed'",
+		"Gloin tells you 'first part second part'"]
+	for said: Array in [["Balin", two], ["Dwalin", three], ["Gloin", blank]]:
+		app.session_controller.on_speech_heard({"tag": "tell", "text": said[1], "children": [{"tag": "character", "text": said[0]}]})
+	app.session_controller.on_channel_text({"channel": "tells", "talker": "Balin", "text": "Balin tells you 'wait\r\nby the old ford'"})
+	app.session_controller.on_channel_text({"channel": "tales", "talker": "Ori", "text": "%sOri narrates 'orcs near\r\nthe pass'%s" % [green, reset]})
+	app.session_controller.on_group_tell(Protocol.MMAPPER_COMM_GROUP, {"speaker": "Nori", "text": "rest here\r\n\r\nfor now"})
+	var feed: CommsFeed = app.readers.comms_feed
+	var told: Array[Dictionary] = feed.messages_for("tell").filter(func(entry: Dictionary) -> bool: return str(entry["speaker"]) in ["Balin", "Dwalin", "Gloin"])
+	var plain: Array = told.map(func(entry: Dictionary) -> String: return str(entry["plain"]))
+	check(plain == Array(wanted), "each wrapped tell is one line and one entry, with its speaker: %s" % JSON.stringify(plain))
+	check(told.all(func(entry: Dictionary) -> bool: return not str(entry["bbcode"]).contains("\n") and str(entry["bbcode"]).contains("[color=")),
+		"the drawer's text is one coloured line: %s" % JSON.stringify(told.map(func(entry: Dictionary) -> String: return str(entry["bbcode"]))))
+	for other: Array in [["narrate", "Ori narrates 'orcs near the pass'"], ["group", "Nori tells the group 'rest here for now'"]]:
+		var held: Array = feed.messages_for(other[0]).map(func(entry: Dictionary) -> String: return str(entry["plain"]))
+		check(held.has(other[1]), "the %s message is one line: %s" % [other[0], JSON.stringify(held)])
+	var tab: Array = Array(app.console.lines_of("comms")).map(func(line: String) -> String: return ConsolePanel.strip_bbcode(line))
+	var floating: Array = Array(app.hud.messages.lines())
+	for line: String in wanted:
+		check(tab.has(line), "the comms tab holds one line \"%s\": %s" % [line, JSON.stringify(tab)])
+		check(floating.has(line), "the floating tell is one line \"%s\": %s" % [line, JSON.stringify(floating)])

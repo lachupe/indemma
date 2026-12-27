@@ -843,7 +843,7 @@ func on_entity_seen(_element: Dictionary) -> void:
 func on_speech_heard(element: Dictionary) -> void:
 	hud.messages.speech(element)
 	if hud.reactions.answer(CommsFeed.kind_of_element(element)).zone == Reactions.COMMS:
-		console.write_to("comms", XmlStream.text(element))
+		console.write_to("comms", AnsiText.one_line(XmlStream.text(element)))
 	for kind: String in [LastTeller.DIRECT, LastTeller.GROUP]:
 		hear_tell(kind, LastTeller.from_speech(element, kind), XmlStream.text(element), LastTeller.Source.MARKUP)
 	if commands != null:
