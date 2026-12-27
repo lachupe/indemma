@@ -15,36 +15,23 @@ deep_check: "Trace unique GPU buffer owners at preload, first view and through t
 # PERF.274 — Attribute resident GPU buffers and measure the gap to 3 GiB with Medium character textures
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 27 Dec. “Please check what eats those 1.3 GB of GPU buffers while the other session investigates textures. Let's aim for below 3 GB while keeping Medium character textures.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Measure buffers separately from PERF.271 (texture ownership). Keep Medium characters, Low models, Mobile, shadows off and the same map for comparison. Preserve preloading under ADR 0469 and mesh.arrays (GpuReadback). No change to defaults or appearance.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Identify imported, generated and derived meshes, instance and other buffer allocations by unique resource. Report unknown bytes and avoid counting shared references twice.
+- Compare total graphics usage against 3072 MiB throughout startup and travel, including texture costs. Do not equate imported payload with live savings or a driver budget.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare imported surface metadata to held paths and mesh RIDs without GPU readback. Separate base, shadow, level indices and skin. Check repeated instances count geometry once, distinct copies separately. Reconcile renderer samples at preload, first view and travel on matched hardware. Check that no models load after Play.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+27 Dec, build 049c22b380, Intel Mobile. See storage/topics/gpu-buffers-1227/report.md. The trace shows 910 MiB of buffers before view, 1293 at first view and 1378 by travel. The local import inventory found 702.58 MiB of selected mesh streams including 399.93 creatures and 212.76 props. Runtime ownership remains to verify. Keep Medium.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated 2026-12-27 UTC. Analysis only. Next correlate retained meshes and instance allocation capacities with renderer deltas in a scheduled rendered measurement after the gate freeze. No new Godot run or bake.
