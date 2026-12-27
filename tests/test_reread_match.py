@@ -96,8 +96,8 @@ class StillInTheWords(unittest.TestCase):
         self.assertEqual(self.stands(answer('table', ['table', 'a long shelf'], 2)), {'table': 2})
 
     def test_words_that_deny_the_thing_bring_nothing(self):
-        said = self.stands(answer('crate', ['crate', 'wooden crates'], 5),
-                           desc='Two solid oak desks stand here. There are no wooden crates.')
+        said = self.stands(answer('crate', ['crate', 'crates'], 5),
+                           desc='Two solid oak desks stand here. There are no crates.')
         self.assertEqual(said, {'table': 1})
 
     def test_words_are_matched_whole(self):
