@@ -81,3 +81,7 @@ The user, on an older main: "the miniature looks a bit off. It is placed in one 
 ## Decided, 2026-12-27
 
 The user chose the bigger Havens joined to gate and sea; made on feat/havens-bigger-1227.
+
+## Bigger Havens built, 2026-12-27
+
+feat/havens-bigger-1227 @ fb5de40236: Forlond on 2 x 2 cells (24.3 x 28.9), Harlond in its cell but 18.2 x 15.5, gates at 146 and 1122, no plate, quays in the real sea; dry fit lays both, 66 Python tests green on arch. In review; no bake, not seen in the game. Pictures storage/miniatures-1226/havens-bigger/out/comparison.png.
