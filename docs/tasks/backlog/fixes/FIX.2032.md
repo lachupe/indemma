@@ -12,36 +12,21 @@ verification: {}
 # FIX.2032 — Make the distant tree shader compile on Compatibility while retaining alpha compensation
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked to build, test and land significant shader findings. The three-renderer test for PERF.261 found a separate Compatibility shader failure in the tree atlas. ADR 0031 keeps Compatibility a fallback. Use supported derivatives for the same mip footprint on that path.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Draw far_tree_pictures on Compatibility without shader errors and keep the alpha compensation for distant foliage.
+- Preserve the native mip query on Mobile and Forward+, the scissor threshold, atlas cells, texture settings and tint.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+shader_compile_smoke@gl_compatibility fails on c7a5ea6b09 source for the tree shader. Rerun with the fallback, compare the preprocessed high-end paths with the green runs and verify the footprint calculation.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+storage/perf/near-terrain-1227/renderers/shader_compile_smoke@gl_compatibility.log. Unsupported textureQueryLod is the only compile failure.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Fix and rerun Compatibility.
