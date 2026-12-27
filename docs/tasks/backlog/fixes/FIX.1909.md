@@ -116,3 +116,7 @@ On fix/1909-outdoor-view-main-1227, 695 rooms under rock show the sky, plain and
 - remaining: The dark box behind a way out once 1227a is in (774 north seen); 14 rooms keep today's sky (3156 17395 9204 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850); group B rooms are FIX.1997.
 - source: <storage>/bugfix-1226/1909-review.md
 - recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
+
+## Water and the sky below the horizon (2026-12-27, replaces the counts above)
+
+On 230bb07302: a way into an UNDERWATER room is not a way outdoors (797 north showed blue sky at the bottom of a lake). Such ways, left as they were: 797 north, 3156 south, 3167 west, 14675 west, 18157 south (5). At a level way out the sky below the horizon now follows the outside light (it was the dark backdrop: a band between sky and plain). Count on the real map: 722 ways in 691 rooms show the outside; 13 rooms keep today's sky: by an open way 9204 17395 34357 111353 113256 118907 123219 123225; only by ways with doors 2976 18381 34061 111942; over a drop 60850.
