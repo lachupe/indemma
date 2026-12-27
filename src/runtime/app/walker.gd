@@ -134,14 +134,8 @@ func drawn_opening(id: String, side: int) -> Vector3:
 	return Vector3.INF
 
 static func footprint_front(layout: MapLayout, id: String, side: int) -> Vector3:
-	var inner: Dictionary = SpaceRead.inner_footprint(layout, id, side)
-	if inner.is_empty():
-		return Vector3.INF
-	var towards: Vector3i = Grid.OFFSETS[side]
-	var at: Vector2 = inner["at"]
-	var size: Vector2 = inner["size"]
-	var depth: float = size.x if towards.x != 0 else size.y
-	return RectIndex.side_normal(side) * (at.x * towards.x + at.y * towards.y - depth * 0.5)
+	var near: float = RoomExits.front_reach(layout, id, side)
+	return Vector3.INF if near == INF else RectIndex.side_normal(side) * near
 
 func crossing_door(id: String, side: int) -> Vector3:
 	var door: Vector3 = SidePieces.opened_door(ports.map.catalogue(), id, side)
@@ -158,10 +152,15 @@ func way_opening(id: String, side: int, view: MapRoomView) -> Vector3:
 
 func own_opening(id: String, side: int, view: MapRoomView) -> Vector3:
 	var stood: Vector3 = drawn_opening(id, side)
-	if stood != Vector3.INF or ports.map.catalogue() == null:
+	if ports.map.catalogue() == null:
 		return stood
 	var front: Vector3 = footprint_front(ports.map.catalogue().layout, id, side)
-	return front + door_across(id, side, view) if front != Vector3.INF else Vector3.INF
+	var normal: Vector3 = RectIndex.side_normal(side)
+	if front == Vector3.INF or (stood != Vector3.INF and stood.dot(normal) <= front.dot(normal)):
+		return stood
+	if stood == Vector3.INF:
+		return front + door_across(id, side, view)
+	return stood + normal * (front - stood).dot(normal)
 
 func door_across(id: String, side: int, view: MapRoomView) -> Vector3:
 	var door: Vector3 = SidePieces.opened_door(ports.map.catalogue(), id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
@@ -731,6 +730,11 @@ func street_arrival(id: String) -> bool:
 	return catalogue != null and catalogue.layout != null and catalogue.room_table.has(id) \
 			and StreetDressing.is_street(catalogue, id) and not PlayZone.has(catalogue, id)
 
+static func along_long_room(dims: Vector2, side: int) -> bool:
+	var length: float = dims.y if side % 2 == 1 else dims.x
+	var width: float = dims.x if side % 2 == 1 else dims.y
+	return length >= 2.0 and length >= 2.0 * width
+
 func spot_in_room(id: String, came_from: String) -> Vector3:
 	if RoofWalk.of(ports.map.catalogue(), id) != null:
 		return ports.map.window().center(id)
@@ -753,8 +757,14 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 	var side: int = Grid.SIDES.find(came_from)
 	if side < 0:
 		return ports.map.window().spot(id, "player")
-	var offset: Vector3i = Grid.OFFSETS[side]
-	var arrival := Vector3.ZERO if street_arrival(id) else Vector3(float(offset.x), 0.0, -float(offset.y)) * PLAYER_INSET + road_aside(id, side)
+	var catalogue: MapCatalogue = ports.map.catalogue()
+	var arrival := Vector3.ZERO
+	if along_long_room(catalogue.layout.dims_of(id), side):
+		var zone: Dictionary = PlayZone.of(catalogue, id)
+		arrival = PlayZone.stand_of(zone) if not zone.is_empty() else WayShape.point(anchor)
+	elif not street_arrival(id):
+		var offset: Vector3i = Grid.OFFSETS[side]
+		arrival = Vector3(float(offset.x), 0.0, -float(offset.y)) * PLAYER_INSET + road_aside(id, side)
 	return RoomArea.hold_in(ports.map.window().view_of(id), ports.map.window().in_room(id, RoomArea.walked_in(ports.map.catalogue().layout, ports.map.window().places(id), id,
 		arrival)))
 

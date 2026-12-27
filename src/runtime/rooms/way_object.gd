@@ -191,7 +191,7 @@ static func placed_in_city(stood: Dictionary, f: String) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, TypedRead.num(seat, "turn")), Vector3(at.x, 0.0, at.y))
 
 static func portal_gate(source: Dictionary, f: String) -> Dictionary:
-	if source.get("kind") != "portal" or source.get("drawer") != DRAWER or not WayRecords.shuts(source) or TypedRead.dict(source, "leaf").get("kind") != "none":
+	if source.get("kind") != "portal" or source.get("drawer") != DRAWER or not WayRecords.shuts(source):
 		return source
 	var model := HouseKitCrown.gate_model(TypedRead.text(source, "key"))
 	var frame := TypedRead.text(model, "lift_frame")
@@ -441,6 +441,7 @@ static func seated_leaf(row_in: Dictionary, f: String = "") -> Dictionary:
 	if seat is Dictionary:
 		leaf.merge(seat as Dictionary, true)
 	leaf.erase("per_face")
+	leaf["turned"] = not f.is_empty() and str(leaf.get("rock_face", f)) != f
 	return leaf
 
 static func unfinished(leaf: Dictionary) -> Dictionary:

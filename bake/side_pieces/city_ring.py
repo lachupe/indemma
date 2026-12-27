@@ -1111,11 +1111,11 @@ def plan(world, edges):
 
 
 def front_of(e, room):
-    """(along, width, depth) units of the building model a front way `e` from `room` stands beyond its side (bake/planes/building_fronts.py: a
+    """(along, width, depth) units of the building model a front way `e` from `room` stands beyond its side (bake/planes/front_rules.py: a
     hut, house, tower or chapel drawn as a model, its front on the side line, its footprint outside), or None (no such model, or a hand set
     it inside the room). The ring goes round that footprint, never between the town and the building it enters (the user, 2026-11-16, at
     the Dunland camp's hide hut 12858: "cut off the village like twice", a wall and the palisade across the way)."""
-    from bake.planes import building_fronts as bf
+    from bake.planes import front_rules as bf
     front = bf.beyond(e, room)
     if front is None:
         return None
@@ -1309,7 +1309,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         own = [w for w in ways if w["key"] == e["key"]]
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
-        if not gate_model and kind in (STONE, RUINED, LOW_WALL):
+        if not gate_model and (kind in (STONE, RUINED, LOW_WALL) or P.leaf_way(world, e)):
             way = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             wide = min(wide, way + 2.0 * (SLOT * k * (module_overlap(module_of(row, module_key(kind))[0], kind) - 1.0) / 2.0 + GATE_EDGE * k))
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0

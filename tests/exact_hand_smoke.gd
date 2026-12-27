@@ -79,13 +79,19 @@ func check_baked_walls() -> void:
 		MapProps.build(view, opened.catalogue, opened.overlay)
 		slowest = maxi(slowest, Time.get_ticks_usec() - from)
 		var field: CaveRoomField = CaveRoomField.of(view)
-		for line: Dictionary in hung:
-			var slot: Dictionary = PropAnchor.on_the_rock(PropAnchor.resolve(line), line, view)
-			var seat: Vector3 = (slot["position"] as Vector3) + Vector3.UP * (float(line["height"]) * 0.5)
-			var out: Vector3 = Basis(Vector3.UP, float(slot["yaw"]) + deg_to_rad(float(line.get("facing", 0.0)))).z
+		for child: Node in view.get_node("Props").get_children():
+			var line: Dictionary = {}
+			for item: Dictionary in opened.overlay.room_items(opened.catalogue, id):
+				if str(item["id"]) == str(child.get_meta("item", "")):
+					line = item
+			if not line.has("anchor") or not PropAnchor.hung_up(line) or float(line["off"]) > CaveRoomField.LOOK_MOST:
+				continue
+			var holder := child as Node3D
+			var seat: Vector3 = holder.position + Vector3.UP * (float(line["height"]) * 0.5)
+			var out: Vector3 = Basis(Vector3.UP, holder.rotation.y + deg_to_rad(float(line.get("facing", 0.0)))).z
 			var met: Variant = field.rock.call(field.to_rock * (seat + out * field.clearest(seat, out)), field.to_rock * (seat - out * CaveRoomField.LOOK_MOST))
 			pieces += 1
-			moved += 1 if field.stand_off(seat, out, 1.0, 1.0) > 0.0 else 0
+			moved += 1 if field.stand_off(PropAnchor.resolve(line)["position"], out, 1.0, 1.0) > 0.0 else 0
 			check(met != null, "%s: the drawn wall is met behind the piece hung %s" % [id, line.get("side", "")])
 		view.free()
 	print("  hung on baked cave walls: %d pieces, %d before a wall that stands proud, slowest room's props %d us" % [pieces, moved, slowest])
@@ -239,7 +245,34 @@ func check_on_the_rock() -> void:
 	check_eq(PropAnchor.resolve(line, view), PropAnchor.resolve(line), "a wall item that hangs in the open hollow stays where its line says")
 	check_floor_pieces(view)
 	check_hung_pieces(view)
+	check_hung_in_a_mouth(view)
+	check_hung_under_a_low_lid(view)
 	view.free()
+
+func check_hung_in_a_mouth(view: MapRoomView) -> void:
+	var tunnel: CaveRoomField = round_cave(5.0)
+	for row: int in range(25):
+		for column: int in range(25):
+			tunnel.depths.encode_s8(row * 25 + column, int((3.0 - absf(column - 12.0)) * CaveRoomField.DEPTH_STEPS))
+	CaveRoomField.attach(view, tunnel)
+	var line: Dictionary = {"anchor": "wall", "side": "north", "along": 0.6, "off": 0.3, "up": 2.8, "facing": 0}
+	var seated: Dictionary = PropAnchor.resolve(line, view)
+	var at: Vector3 = seated["position"]
+	check(at.x > 2.3 and at.x <= 2.71 and is_equal_approx(at.z, -7.7) and is_equal_approx(at.y, 2.8), "a piece hung in an open mouth goes to the rock beside it: %s" % [at])
+	check(absf(angle_difference(float(seated["yaw"]), -PI / 2.0)) < 0.01, "it faces off that rock: %s" % [seated["yaw"]])
+	line["up"] = 0.0
+	check_eq(PropAnchor.resolve(line, view), PropAnchor.resolve(line), "a piece standing on the floor of the mouth stays where its line says")
+
+func check_hung_under_a_low_lid(view: MapRoomView) -> void:
+	var group := Node3D.new()
+	view.add_child(group)
+	CaveRoomField.attach(view, round_cave(5.0))
+	var field: CaveRoomField = CaveRoomField.of(view)
+	for lid: float in [2.0, 6.0]:
+		field.rock = func(from: Vector3, to: Vector3) -> Variant: return Vector3(from.x, lid, from.z) if from.y < lid and to.y > lid else null
+		var holder: Node3D = hung_box(group, 1.8)
+		PropAnchor.meet_the_rock(holder, "wall", view, group)
+		check(is_equal_approx(holder.position.y, minf(1.8, lid - 1.0)), "a hung piece comes down under a low ceiling and no other: lid %s, %s" % [lid, holder.position])
 
 func leaning_wall(low: float, high: float) -> TriangleMesh:
 	var arrays: Array

@@ -12,6 +12,7 @@ from bake.layout_py import town_hill, tree_trunk
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
 from bake.layout_py.overlay_schema import LAYOUT_NAMED, LAYOUT_OVER
+from bake.room_rules.room_facts.sky import OPEN
 from bake.shared import code_ran, grid
 from bake.shared.common import PROJECT
 
@@ -177,7 +178,7 @@ def legend_garden(layout, record):
         record["legend_garden"] = True
 
 
-def place_spaces(layout, space_types):
+def place_spaces(layout, space_types, sky):
     frames = layout.frames
     frames.props["order"] = placing_order(layout)
     layout.fit_answers.clear()
@@ -185,7 +186,7 @@ def place_spaces(layout, space_types):
         record = frames.spaces[id]
         site_type = (space_types or {}).get(id, "")
         describe(layout, record, site_type)
-        place(layout, record)
+        place(layout, record, sky)
         tree_trunk.stand(layout, record)
         legend_placed(record)
         legend_garden(layout, record)
@@ -202,6 +203,7 @@ def place_spaces(layout, space_types):
     space_doors.place_side_doors(layout)
     from bake.layout_py import layout_seat
     layout_seat.realise(layout)
+    space_doors.write_way_fronts(layout)
 
 
 def placing_order(layout):
@@ -285,6 +287,11 @@ def hand_footprint(stated, found):
         result["facing"] = float(stated["facing"])
     result["by_hand"] = bool(stated)
     return result
+
+
+def over_open_ground(layout, frame, cell, sky):
+    below = ml.taken_by(layout, rect_index.cell_rect(cell), frame, cell[2] - 1)
+    return any(sky.look_sky(room) == OPEN for room in below)
 
 
 def face_taken(layout, front_room, side, at, size, round_middle):
@@ -873,7 +880,7 @@ def place_in_own_cells(layout, record, front):
     return True
 
 
-def place(layout, record):
+def place(layout, record, sky):
     from bake.layout_py import rule_settings, space_doors
     settings = rule_settings.of(layout)
     entry = record["entry"]
@@ -991,7 +998,9 @@ def place(layout, record):
         house = gm.mul2(normal2, grid.CELL_UNITS * (0.5 + LEGEND_HOUSE * 0.5))
         house_size = gm.mul2(gm.ONE2, grid.CELL_UNITS * LEGEND_HOUSE)
         in_miniature = parent != ml.WORLD and str(layout.frames.spaces.get(parent, {}).get("display", "")) == "miniature"
-        if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) and not face_taken(layout, front_room, side, house, house_size, False):
+        if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) \
+                and not face_taken(layout, front_room, side, house, house_size, False) \
+                and not over_open_ground(layout, parent, gm.add3i(front_cell, normal), sky):
             at = house
             size = house_size
             by = "house"
@@ -1044,19 +1053,25 @@ def place(layout, record):
                 and tried_in_world(record):
             record["display"] = "portal"
             record["display_by"] = "a cave" if cave(record) else "not on its own cells"
-        if by == "fit" and str(record["display_by"]) in ("a delving", "behind a door", "a cave", "not on its own cells") and len(best) == 3:
-            deep_cells = min(best[2], settings.model_cells)
-            right = min(best[1], settings.model_cells - 1)
-            left = min(best[0], settings.model_cells - 1 - right)
-            middle = gm.add2(gm.div2(gm.mul2(normal2, 1.0 + deep_cells), 2.0), gm.div2(gm.mul2(tangent2, right - left), 2.0))
-            at = gm.mul2(middle, grid.CELL_UNITS)
-            across_units = (left + right + 1) * grid.CELL_UNITS
-            deep_units = deep_cells * grid.CELL_UNITS
-            size = gm.v2(across_units, deep_units) if normal[0] == 0 else gm.v2(deep_units, across_units)
-            record["footprint_by"] = "fit, cut to a model's"
         if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ("fit", "a small building"):
             record["display"] = "portal"
             record["display_by"] = OVER_STOREYS
+    cut = str(record["display_by"]) in ("a delving", "behind a door", "a cave", "not on its own cells")
+    centred = record["display"] == "portal" and record["icon"] in ml.SETTLED_ICONS
+    if by == "fit" and (cut or centred) and len(best) == 3:
+        left, right, deep_cells = best
+        if cut:
+            deep_cells = min(deep_cells, settings.model_cells)
+            right = min(right, settings.model_cells - 1)
+            left = min(left, settings.model_cells - 1 - right)
+        if centred:
+            left = right = min(left, right)
+        middle = gm.add2(gm.div2(gm.mul2(normal2, 1.0 + deep_cells), 2.0), gm.div2(gm.mul2(tangent2, right - left), 2.0))
+        at = gm.mul2(middle, grid.CELL_UNITS)
+        across_units = (left + right + 1) * grid.CELL_UNITS
+        deep_units = deep_cells * grid.CELL_UNITS
+        size = gm.v2(across_units, deep_units) if normal[0] == 0 else gm.v2(deep_units, across_units)
+        record["footprint_by"] = "fit, cut to a model's" if cut else by
     stated_turn = "facing" in fit
     if record["display"] == "miniature" and gm.posmod(gm.roundi(rotation / 90.0), 4) != 0 and not stated_turn and "scale" not in entry:
         flat = min(min(size[0] / grid.CELL_UNITS / span[0], size[1] / grid.CELL_UNITS / span[1]), 1.0)

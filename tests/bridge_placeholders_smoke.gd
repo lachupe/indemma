@@ -37,6 +37,7 @@ func run() -> void:
 	check_arm_prefab()
 	check_model_arms()
 	check_made_up_decks()
+	check_land_colour()
 	print("bridge placeholders smoke: %d stand-ins %s" % [ObjectBridges.PLACEHOLDERS.size(), "FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
 
@@ -185,6 +186,42 @@ func catalogued_key(wanted: Dictionary) -> String:
 		if RoomKey.kind_of(key) == RoomKey.Kind.SERVER and wanted.keys().all(func(name: String) -> bool: return rooms[key].get(name) == wanted[name]):
 			return key
 	return ""
+
+func check_land_colour() -> void:
+	var folder: String = test_path("bridge_land")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open_compressed(folder.path_join(LandInputsFile.FILE), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
+	file.store_var({"format": LandInputsFile.FORMAT, "version": LandInputsFile.VERSION, "box": Rect2(0, 0, 4, 1), "palette": {}, "plate_cuts": [],
+		"held_rooms": {}, "country": PackedByteArray([0, 0, 0, 0]), "owned": PackedByteArray([0, 0, 0, 0]),
+		"rock": PackedByteArray([200, 40, 40, 255, 0, 0, 0, 0, 93, 96, 100, 255, 106, 86, 81, 255])})
+	file.close()
+	var inputs := LandInputsFile.new()
+	check(inputs.read_in(folder).is_empty(), "the made-up land is read")
+	var key: String = catalogued_key({"kind": "natural_rock"})
+	for column: int in [2, 3]:
+		var map: MapCatalogue = made_up_catalogue({"1": {"terrain": "ROAD", "cell": Vector3i(column, 0, 0)}})
+		map.layout = MapLayout.new(map)
+		map.layout.take_grounds({"1": {"s": 1.0}})
+		map.room_table.set_server("1", RoomKey.server_id_of(key))
+		BakedFixture.room_rows(map, {"1": {"bridge": true}})
+		map.land_inputs = inputs
+		var overlay := MapOverlay.new()
+		overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, _id: String) -> Dictionary:
+			return {"props": ["bridge@north"]}
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, "1")
+		MapProps.build(view, map, overlay)
+		var wanted: Color = LandRock.lit(inputs.rock_at(Vector3i(column, 0, 0)), NatureKit.ROCK_TONES["cliff"])
+		var tints: Array[Color] = []
+		for found: Node in view.find_children("*", "MeshInstance3D", true, false):
+			var material := (found as MeshInstance3D).material_override as ShaderMaterial
+			if material != null and material.shader == Palette.ROCK_SHADER and found.get_parent() is RoomObjectView:
+				var tint: Color = material.get_shader_parameter("tint")
+				tints.append(tint)
+		check(not tints.is_empty() and tints.all(func(tint: Color) -> bool: return tint.to_html() == wanted.to_html()),
+			"a natural bridge built with its room takes the land's rock at column %d, %s: %s" % [column, wanted, tints])
+		view.free()
 
 const ARM_LOOKS: Array[String] = ["", "stone", "marble", "rope", "iron", "silver", "natural", "natural_turf", "log", "covered", "covered_hide",
 	"covered_marble"]
@@ -417,15 +454,14 @@ func check_picks() -> void:
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		var model: String = PropLooks.bridge_model(key)
-		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
+		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in BridgeModel.BUILT or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
 			"%s's model %s has a look for its arms" % [rooms[key]["name"], model])
 	var by_kind: Dictionary = {}
 	for key: String in rooms:
-		# A room the catalogue draws by a model of its own (`model`, BridgeModel) takes the model's look, whatever its kind's stand-in:
-		# the Great Causeway's straight rooms, the Ruined Bridge among them, are the dwarven span (FEAT.120).
-		if not str(rooms[key].get("model", "")).is_empty():
-			check(PropLooks.catalogue_look(key, "stone") == BridgeModel.LOOK + str(rooms[key]["model"]),
-				"%s is drawn by its model %s" % [rooms[key]["name"], rooms[key]["model"]])
+		var row := TypedRead.dict(rooms, key)
+		var model := TypedRead.text(row, "model", TypedRead.text(row, "built_model"))
+		if not model.is_empty():
+			check(PropLooks.catalogue_look(key, "stone") == BridgeModel.LOOK + model, "%s is drawn by its model %s" % [rooms[key]["name"], model])
 			continue
 		by_kind[str(rooms[key]["kind"]) + ":" + str(rooms[key]["condition"])] = key
 	var expect: Dictionary = {"fallen_trunk": "trunk", "web": "web", "stone_multi_arch": "stone_piers", "viaduct": "viaduct",
@@ -447,4 +483,8 @@ func check_picks() -> void:
 		check(PropLooks.catalogue_look(key, "covered_marble") == "covered_marble" and PropLooks.catalogue_look(key, "silver") == "silver",
 			"a covered or a silver bridge keeps its build (%s)" % rooms[key]["name"])
 		break
+	for key: String in rooms:
+		if str(rooms[key]["kind"]) == "natural_rock":
+			check(PropLooks.catalogue_look(key, "stone") == "natural" and PropLooks.catalogue_look(key, "") == "natural",
+				"%s is the land's rock, not a built deck: %s" % [rooms[key]["name"], PropLooks.catalogue_look(key, "stone")])
 	check(PropLooks.catalogue_look("mume:no-such-room", "stone") == "stone", "a room the catalogue lacks keeps its look")

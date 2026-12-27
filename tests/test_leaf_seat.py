@@ -79,6 +79,25 @@ def rock_way(face="b"):
     return way
 
 
+class OutlineRing(unittest.TestCase):
+    """A gate in a ring on a town's outline: the ring stands under its own key (city_ring `apart`), and that is the wall the leaf hangs in."""
+    def seated(self, stones):
+        inside = passes({"ring:town/b#0": stones})
+        inside["ring"] = {"apart": {"b:west|": "ring:town/b#0"}, "plan": {"b:west|": {"room": "b", "side": "west", "kind": "palisade", "gate": True}}}
+        return walls(passes(), framed=[inside])
+
+    def test_the_leaf_hangs_in_the_ring_that_stands_there(self):
+        answers, unseated, unlaid = self.seated(["kit_wall"])
+        faces = answers[KEY]["faces"]
+        self.assertEqual((faces["a"]["wall"], faces["b"]["wall"], answers[KEY]["hinge"]), ("none", "course:city", "b"))
+        self.assertEqual((unseated, unlaid), ([], []))
+
+    def test_a_ring_that_laid_no_stone_is_no_wall(self):
+        answers, unseated, _ = self.seated([])
+        self.assertEqual(answers[KEY]["faces"]["b"]["wall"], "none")
+        self.assertEqual(len(unseated), 1)
+
+
 class Seat(unittest.TestCase):
     def test_the_rule_in_order(self):
         self.assertEqual(st.seat({"a": "course:fence", "b": "model:space:hut"}, "a"), "b")

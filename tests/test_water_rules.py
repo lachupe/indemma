@@ -88,5 +88,14 @@ class Pieces(unittest.TestCase):
         self.assertEqual(height["2"], 7.0)
 
 
+class BankRooms(unittest.TestCase):
+    def test_the_dry_rooms_of_the_eight_cells_without_the_channel_and_the_silent(self):
+        def room(x, y, terrain="FIELD"):
+            return {"x": x, "y": y, "z": 0, "terrain": terrain, "rect": (x - 0.5, y - 0.5, 1.0, 1.0)}
+        rooms = {"1": room(5, 5, "WATER"), "2": room(6, 6), "3": room(4, 5), "4": room(5, 6), "5": room(7, 5), "6": room(6, 5, "SHALLOW")}
+        self.assertEqual(sorted(water_rules.bank_rooms(rooms, rooms)["1"]), ["2", "3", "4"])
+        self.assertEqual(water_rules.bank_rooms(rooms, rooms, channel={"4"}, silent={"3"})["1"], ["2"])
+
+
 if __name__ == "__main__":
     unittest.main()

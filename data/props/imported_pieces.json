@@ -2156,7 +2156,8 @@
 				"kind": "torch",
 				"width": 0.75,
 				"height": 1.3,
-				"at": 0.98
+				"at": 0.98,
+				"z": 0.84
 			}
 		},
 		"mapedit_hanged_corpse": {
@@ -2810,6 +2811,118 @@
 			"kit": "orcish-generated",
 			"item": 16,
 			"what": "a charred bark log post with iron bands, a rope and a jawbone: a side of the support in an orc cave opening"
+		},
+		"orc_bone_rattle_horn_rack": {
+			"path": "res://assets/props/meshy-orcish/Bone_Rattle_Horn_Rack.glb",
+			"width": 0.9536,
+			"depth": 0.3818,
+			"height": 0.8403,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 20,
+			"what": "an orcish rack with two war horns, a rattle of long bones, two small skulls and a bunch of knuckle bones"
+		},
+		"orc_hide_partition": {
+			"path": "res://assets/props/meshy-orcish/Hide_Partition.glb",
+			"width": 0.96,
+			"depth": 0.3115,
+			"height": 0.5752,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 22,
+			"what": "a free-standing screen of stitched raw hides and furs on three charred poles, weighed down with stones"
+		},
+		"orc_shop_counter": {
+			"path": "res://assets/props/meshy-orcish/Shop_Counter.glb",
+			"width": 0.957,
+			"depth": 0.3574,
+			"height": 0.459,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 23,
+			"what": "an orcish shop counter: a split trunk on broken stone and logs, plank front with iron plates and skulls, a padlocked strongbox and a cleaver on top"
+		},
+		"orc_trophy_rack": {
+			"path": "res://assets/props/meshy-orcish/Trophy_Rack.glb",
+			"width": 0.9653,
+			"depth": 0.3403,
+			"height": 0.8643,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 21,
+			"what": "an orcish trophy rack: a split round shield, a dented tall shield, two helmets on the posts, a horned beast skull between two human skulls"
+		},
+		"orc_war_drum": {
+			"path": "res://assets/props/meshy-orcish/War_Drum.glb",
+			"width": 0.9536,
+			"depth": 0.9033,
+			"height": 0.8906,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 18,
+			"what": "an orcish war drum on three stump feet: charred staves, two iron hoops, a laced hide with a ragged edge, jawbones, two bone clubs on top"
+		},
+		"orc_war_gong": {
+			"path": "res://assets/props/meshy-orcish/War_Gong.glb",
+			"width": 0.9648,
+			"depth": 0.3765,
+			"height": 0.834,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 19,
+			"what": "an orcish war gong of riveted iron and bronze plates on two chains in a charred log frame, a horned skull on the beam"
+		},
+		"orc_alarm_bell": {
+			"path": "res://assets/props/meshy-orcish/Alarm_Bell.glb",
+			"width": 0.9492,
+			"depth": 0.8052,
+			"height": 0.917,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 26,
+			"what": "a large alarm bell hung in an A-frame of rough timbers"
+		},
+		"orc_anvil_stump": {
+			"path": "res://assets/props/meshy-orcish/Anvil_Stump.glb",
+			"width": 0.9131,
+			"depth": 0.7368,
+			"height": 0.9526,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 25,
+			"what": "an orcish anvil on a hooped tree stump, tongs and a hammer by it"
+		},
+		"orc_forge_bellows": {
+			"path": "res://assets/props/meshy-orcish/Forge_Bellows.glb",
+			"width": 0.9521,
+			"depth": 0.8159,
+			"height": 0.4922,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 24,
+			"what": "an orcish forge: a hearth of rough boulders with a bed of ash and live embers right of the middle, a leather bellows on an iron-bound box at the back left, a stone hood, logs at its foot; unlit, the game burns it",
+			"fire": {
+				"kind": "campfire",
+				"point": [
+					0.1191,
+					0.2018,
+					-0.019
+				],
+				"size": [
+					0.2448,
+					0.2448
+				]
+			}
+		},
+		"orc_torment_rack": {
+			"path": "res://assets/props/meshy-orcish/Torment_Rack.glb",
+			"width": 0.9546,
+			"depth": 0.3628,
+			"height": 0.3691,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 27,
+			"what": "an orcish torture rack: a low plank bed with rollers and straps, a crank wheel at one end (the file front); the long side runs in depth"
 		},
 		"outpost_banner_skull": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb",
@@ -11636,7 +11749,9 @@
 				"kind": "torch",
 				"width": 0.75,
 				"height": 1.3,
-				"at": 0.98
+				"at": 0.98,
+				"x": 0.59,
+				"z": 0.79
 			}
 		},
 		"bmh_gem_display_shelf": {
@@ -15269,66 +15384,6 @@
 			"item": 7,
 			"what": "the gate tower of a city wall in cut stone, 30.8 x 17.5 x 23.9 m, a round-arched passage through it, a timber hut on its deck"
 		},
-		"orc_bone_rattle_horn_rack": {
-			"path": "res://assets/props/meshy-orcish/Bone_Rattle_Horn_Rack.glb",
-			"width": 0.9536,
-			"depth": 0.3818,
-			"height": 0.8403,
-			"centre": true,
-			"kit": "orcish-generated",
-			"item": 20,
-			"what": "an orcish rack with two war horns, a rattle of long bones, two small skulls and a bunch of knuckle bones"
-		},
-		"orc_hide_partition": {
-			"path": "res://assets/props/meshy-orcish/Hide_Partition.glb",
-			"width": 0.96,
-			"depth": 0.3115,
-			"height": 0.5752,
-			"centre": true,
-			"kit": "orcish-generated",
-			"item": 22,
-			"what": "a free-standing screen of stitched raw hides and furs on three charred poles, weighed down with stones"
-		},
-		"orc_shop_counter": {
-			"path": "res://assets/props/meshy-orcish/Shop_Counter.glb",
-			"width": 0.957,
-			"depth": 0.3574,
-			"height": 0.459,
-			"centre": true,
-			"kit": "orcish-generated",
-			"item": 23,
-			"what": "an orcish shop counter: a split trunk on broken stone and logs, plank front with iron plates and skulls, a padlocked strongbox and a cleaver on top"
-		},
-		"orc_trophy_rack": {
-			"path": "res://assets/props/meshy-orcish/Trophy_Rack.glb",
-			"width": 0.9653,
-			"depth": 0.3403,
-			"height": 0.8643,
-			"centre": true,
-			"kit": "orcish-generated",
-			"item": 21,
-			"what": "an orcish trophy rack: a split round shield, a dented tall shield, two helmets on the posts, a horned beast skull between two human skulls"
-		},
-		"orc_war_drum": {
-			"path": "res://assets/props/meshy-orcish/War_Drum.glb",
-			"width": 0.9536,
-			"depth": 0.9033,
-			"height": 0.8906,
-			"centre": true,
-			"kit": "orcish-generated",
-			"item": 18,
-			"what": "an orcish war drum on three stump feet: charred staves, two iron hoops, a laced hide with a ragged edge, jawbones, two bone clubs on top"
-		},
-		"orc_war_gong": {
-			"path": "res://assets/props/meshy-orcish/War_Gong.glb",
-			"width": 0.9648,
-			"depth": 0.3765,
-			"height": 0.834,
-			"centre": true,
-			"kit": "orcish-generated",
-			"item": 19,
-			"what": "an orcish war gong of riveted iron and bronze plates on two chains in a charred log frame, a horned skull on the beam"
-		},
 		"bree_small": {
 			"path": "res://assets/house_parts/small_towns/bree.glb",
 			"lod": [
@@ -15381,6 +15436,7 @@
 				]
 			}
 		},
+
 		"rivendell_small": {
 			"path": "res://assets/house_parts/small_towns/rivendell.glb",
 			"lod": [
