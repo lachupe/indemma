@@ -6,15 +6,11 @@ priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"scenario": "Each way shows what it leads to: land and sky for a way out into the open, never sky towards an underground room, a stair or dark towards a room storeys above or below"}
 topic_plan: "self"
 fast_check: "way_beyond_smoke once it judges right"
 deep_check: "pictures of one way per group"
-stage: "in-progress"
-branch: "claude/fix-1909-1913-cave-exits-0e0db1"
-worktree: "perf-walk-stalls-1226-6a5891"
-assignment: {"session": "f84ba557-bd72-40c9-9e92-6ef8eaad1623", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-walk-stalls-1226-6a5891", "branch": "claude/fix-1909-1913-cave-exits-0e0db1", "started": "2026-12-26T18:06:15Z"}
 implementers: ["Bugfixing laptop", "Caves session (Sonnet)", "f84ba557-bd72-40c9-9e92-6ef8eaad1623"]
 review: {"reviewer": "fresh Opus subagent (indemma-reviewer)", "model": "opus", "day": "2026-12-27", "sha": "cc0658d2c46d", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "outdoor_ways_smoke"], "remaining": "13 rooms keep today's sky (9204 17395 34357 111353 113256 118907 123219 123225 2976 18381 34061 111942 60850); FIX.1997 (mixed-sky and black-sky rooms); FIX.2003 (wedge at 774).", "source": "<storage>/bugfix-1226/1909-review.md", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 ---
