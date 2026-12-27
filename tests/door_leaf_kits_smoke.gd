@@ -198,6 +198,8 @@ func check_leaves() -> void:
 	var shared: Array[MeshInstance3D] = leaves_of(way)
 	check(shared.size() == 1 and shared[0].mesh in [CaveKit.kit_leaf("dwarven"), CaveKit.kit_leaf("dwarven", "door")],
 		"A dwarven doorway hangs one leaf, the kit's own, drawn by its look and not as a plain board: %d" % shared.size())
+	for leaf: MeshInstance3D in shared:
+		check(leaf.lod_bias >= 100.0, "A door leaf is drawn whole at any distance, not from a reduced level: lod_bias %s" % leaf.lod_bias)
 	check(WayFixture.pieces(way).size() == shared.size() and not WayFixture.pieces(way).is_empty(), "and nothing else stands in the window")
 	doors.open(doors.key_of(map, "1"), "east", true)
 	check(way.shown == WayObject.LEAF and leaves_of(way).size() == 1 and WayFixture.swung_open(way),
