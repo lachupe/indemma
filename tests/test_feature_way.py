@@ -26,6 +26,9 @@ CUT_OFF = "cutting off passage to the south"
 HUGGING = "Hugging a steep cliff-face to the south, the brook makes its way along the bottom of a long valley."
 WALLED = "A rock wall to the south bars the way."
 EDGED = "The plain stops at jagged edges to the south."
+DROP_OFF = "A steep drop off from the high ground allows movement only to the south."
+TWO_SIDES = "To the south the hills become sharp and impassable, and to the west they drop off in ragged cliffs."
+MOORS = "Land lies between the river and the cliff that marks the western edge of the high moors to the south."
 
 
 def row(sense, where="here"):
@@ -68,6 +71,13 @@ class FeatureWay(unittest.TestCase):
     def test_without_a_sense_the_side_facts_word_rule_reads_the_words(self):
         for desc, quote in ((FLUME, CUT_OFF), (WALLED, "A rock wall to the south bars the way"), (EDGED, "jagged edges to the south")):
             self.assertEqual(walls(desc, quote=quote)[("cliff", "reading")], sf.way_of(sf.sentence_of(desc, quote), quote, None, None))
+
+    def test_a_named_drop_outranks_a_height_word_beside_it(self):
+        self.assertEqual(walls(DROP_OFF, quote="drop off from the high ground")[("cliff", "reading")], "down")
+
+    def test_a_drop_said_of_another_side_says_nothing_about_this_one(self):
+        self.assertEqual(walls(TWO_SIDES, quote="the hills become sharp and impassable")[("cliff", "reading")], "up")
+        self.assertEqual(walls(MOORS, quote="the cliff that marks the western edge")[("cliff", "reading")], "up")
 
 
 if __name__ == "__main__":
