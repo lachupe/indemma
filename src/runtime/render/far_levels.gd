@@ -127,12 +127,15 @@ static func own_levels(mesh: Mesh, surface: int) -> Dictionary:
 ## The levels of a triangle surface's `arrays` (indexed) in a mesh whose longest side is `size`: cell size -> the level's
 ## index array, coarser with each; empty for a surface under TRIANGLES_LEAST.
 static func levels_of(arrays: Array, size: float) -> Dictionary:
-	var levels: Dictionary = clustered(arrays, size, true)
+	if (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 < TRIANGLES_LEAST:
+		return {}
+	var islands: PackedInt32Array = islands_of(arrays)
+	var levels: Dictionary = clustered(arrays, size, true, islands)
 	# A surface whose vertices face every way (a field of blades, a hanging vine) wins nothing kept by facing: its cells are shared
 	# whatever way they face, the light of a leaf being no surface's to keep.
-	return levels if not levels.is_empty() else clustered(arrays, size, false)
+	return levels if not levels.is_empty() else clustered(arrays, size, false, islands)
 
-static func clustered(arrays: Array, size: float, by_facing: bool) -> Dictionary:
+static func clustered(arrays: Array, size: float, by_facing: bool, islands: PackedInt32Array) -> Dictionary:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var levels: Dictionary = {}
@@ -155,7 +158,6 @@ static func clustered(arrays: Array, size: float, by_facing: bool) -> Dictionary
 	if by_facing and normals is PackedVector3Array and (normals as PackedVector3Array).size() == points.size():
 		for i: int in range(points.size()):
 			faces[i] = facing((normals as PackedVector3Array)[i])
-	var islands: PackedInt32Array = islands_of(arrays)
 	var last: int = index.size()
 	var remap := PackedInt32Array()
 	remap.resize(points.size())
@@ -193,25 +195,30 @@ static func islands_of(arrays: Array) -> PackedInt32Array:
 	var uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
 	if not uvs is PackedVector2Array or (uvs as PackedVector2Array).size() != points.size():
 		return islands
-	var welded: Dictionary[Array, int] = {}
-	var parent := PackedInt32Array()
-	parent.resize(points.size())
-	for i: int in range(points.size()):
-		parent[i] = welded.get_or_add([points[i], (uvs as PackedVector2Array)[i]], i)
+	var bare: Array = []
+	bare.resize(Mesh.ARRAY_MAX)
+	bare[Mesh.ARRAY_VERTEX] = points
+	bare[Mesh.ARRAY_TEX_UV] = uvs
+	var tool := SurfaceTool.new()
+	tool.create_from_arrays(bare)
+	tool.index()
+	var welded: PackedInt32Array = tool.commit_to_arrays()[Mesh.ARRAY_INDEX]
+	var parent := PackedInt32Array(range(points.size()))
 	for t: int in range(0, index.size(), 3):
-		var root: int = index[t]
+		var root: int = welded[index[t]]
 		while parent[root] != root:
 			parent[root] = parent[parent[root]]
 			root = parent[root]
-		for corner: int in [1, 2]:
-			var other: int = index[t + corner]
+		for corner: int in range(t + 1, t + 3):
+			var other: int = welded[index[corner]]
 			while parent[other] != other:
 				parent[other] = parent[parent[other]]
 				other = parent[other]
 			parent[other] = root
 	for i: int in range(points.size()):
-		var root: int = i
+		var root: int = welded[i]
 		while parent[root] != root:
+			parent[root] = parent[parent[root]]
 			root = parent[root]
 		islands[i] = root
 	return islands
