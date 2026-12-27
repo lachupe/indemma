@@ -30,7 +30,7 @@ def ground(low):
     return g
 
 
-def post(x=1.0):
+def post(x=1.5):
     return SimpleNamespace(role="kit_post", u=0.0, x=(x - 0.5) * CELL, y=0.0, yaw=0.0, wr=0.6, r=0.01, z=OWN, h=5.0, lift=0.01, held_up=False)
 
 
@@ -97,17 +97,15 @@ class PostOverLowerRoom(unittest.TestCase):
         self.assertAlmostEqual(self.seated(g), OWN - 2.0, 3)
 
     def test_a_half_covered_post_stays_on_the_ground_beside_the_room_below(self):
-        self.assertAlmostEqual(self.seated(ground(UNDER_FLOOR + 1.0), post(0.5)), UNDER_FLOOR + 1.0, 3)
+        self.assertAlmostEqual(self.seated(ground(UNDER_FLOOR + 1.0), post(1.0)), UNDER_FLOOR + 1.0, 3)
 
     def test_a_half_covered_post_laid_under_its_floor_rises_no_higher_than_the_open_ground(self):
         g = ground(UNDER_FLOOR)
-        g.fine[:, :4] = OWN - 1.0
-        g.fine[:, 4:] = OWN - 3.0
-        p = post(0.5)
+        g.fine[:, :9] = OWN - 1.0
+        g.fine[:, 9:] = OWN - 3.0
+        p = post(1.0)
         p.z, p.h, p.floor = UNDER_FLOOR, 5.0 - UNDER_FLOOR, OWN
-        foot = self.seated(g, p)
-        self.assertGreater(foot, UNDER_FLOOR)
-        self.assertLessEqual(foot, OWN - 1.0)
+        self.assertAlmostEqual(self.seated(g, p), OWN - 1.0, 3)
 
     def test_the_posts_own_floor_is_the_lowest_built_one_beside_it(self):
         self.assertEqual(piece_footing.own_floor([2.0, -1.0, -1.5], [True, True]), -1.0)

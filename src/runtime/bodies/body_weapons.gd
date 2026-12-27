@@ -148,10 +148,6 @@ func hang_weapons() -> void:
 				child.queue_free()
 	if UnseenLook.SKINS.has(view.finish):
 		return
-	# A spirit's material and the overlay go on whatever is new too.
-	var was_spirit: bool = view.spirit
-	if was_spirit:
-		view.marks.set_spirit(false)
 	EntityView.WeaponProps.attach(view, view.skeleton, "weapon", weapon_name, weapon_kind, view.figure_height(),
 		_two_handed, both_hands, carried, side)
 	if not shield_name.is_empty():
@@ -160,12 +156,7 @@ func hang_weapons() -> void:
 	if not offhand_name.is_empty():
 		EntityView.WeaponProps.attach(view, view.skeleton, "offhand", offhand_name, EntityView.WeaponKinds.kind_of(offhand_name), view.figure_height(), false,
 			Callable(), Callable(), side)
-	if was_spirit:
-		view.marks.set_spirit(true)
-	if view.marks.overlaid():
-		view.marks.lift_overlay()
-		view.marks.refresh_overlay()
-	view.fader.refresh()
+	view.marks.refresh_equipment()
 
 ## Whether both hands hold the two-hander now (WeaponProps.GripReach asks each frame). They do in every clip a
 ## figure on its feet plays -- standing, on guard, walking, swinging, parrying, struck, dodging -- but where two

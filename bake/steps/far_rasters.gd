@@ -41,12 +41,13 @@ func run() -> void:
 	var layers: Dictionary = {"grounds": base.grounds, "roads": base.roads, "offsets": base.offsets,
 		"cover_base": cells[0].get_data(), "cover_region": cells[1].get_data(), "mask": built["chain"]}
 	for name: String in layers:
-		var out := FileAccess.open(jobs.path_join("%s.bin" % name), FileAccess.WRITE)
-		out.store_buffer(layers[name])
-		out.close()
-	var meta := FileAccess.open(jobs.path_join("far_rasters.json"), FileAccess.WRITE)
-	meta.store_string(JSON.stringify({"width": surface.width, "height": surface.height, "west": surface.west, "north": surface.north,
-		"mask_texels": GroundRaster.MASK_TEXELS}))
-	meta.close()
+		if not write_output(jobs.path_join("%s.bin" % name), layers[name]):
+			done(1)
+			return
+	var meta: String = JSON.stringify({"width": surface.width, "height": surface.height, "west": surface.west, "north": surface.north,
+		"mask_texels": GroundRaster.MASK_TEXELS})
+	if not write_output(jobs.path_join("far_rasters.json"), meta.to_utf8_buffer()):
+		done(1)
+		return
 	print("far_rasters: %d x %d cells in %.1f s" % [surface.width, surface.height, float(Time.get_ticks_msec() - started) / 1000.0])
 	done(0)

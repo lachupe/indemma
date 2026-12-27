@@ -116,18 +116,25 @@ if [[ " $* " != *" --import "* ]] && ! { cache_current && imports_current; }; th
   echo "run.sh: the class cache or an asset's import is out of date; importing once (headless) first" >&2
   mkdir -p .godot
   (
-    flock 9
+    interactive=0
+    import_wait="${GODOT_SLOT_WAIT:-7200}"
+    if [[ " $* " != *" --headless "* ]] && (( ! test_script )); then
+      interactive=1
+      deadline=$((SECONDS + 120))
+      flock -w 120 9 || { echo "run.sh: checkout import is still busy; run again" >&2; exit 75; }
+      import_wait=$((deadline - SECONDS))
+    else
+      flock 9
+    fi
     if ! { cache_current && imports_current; }; then
-      import_wait="${GODOT_SLOT_WAIT:-7200}"
-      [[ " $* " == *" --headless "* ]] || (( test_script )) || import_wait=120
       import_code=0
-      if [[ -x tools/godot_slot.sh ]]; then
+      if [[ -x tools/godot_slot.sh ]] && (( ! interactive || import_wait > 0 )); then
         GODOT_SLOT_WAIT="$import_wait" GODOT_SLOT_TIMEOUT="${INDEMMA_TIMEOUT:-900}" tools/godot_slot.sh --exclusive \
           "$engine" --path "$PWD" --headless --import > .godot/run-import.log 2>&1 || import_code=$?
       else
         import_code=75
       fi
-      if (( import_code == 75 )) && { { [[ ! -x tools/godot_slot.sh ]] && ! cache_current; } || { (( import_wait == 120 )) && ! { cache_current && imports_current; }; }; }; then
+      if (( import_code == 75 )) && { { [[ ! -x tools/godot_slot.sh ]] && ! cache_current; } || { (( interactive )) && ! { cache_current && imports_current; }; }; }; then
         nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" "$engine" --path "$PWD" --headless --import >> .godot/run-import.log 2>&1 || true
       elif (( import_code == 75 )) && { ! cache_current || { (( test_script )) && ! imports_current; }; }; then
         echo "run.sh: NO SLOT for the import (neither pass nor failure; run it again)" >&2

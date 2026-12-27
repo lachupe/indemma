@@ -56885,6 +56885,9 @@
    "up_a_tree": false
   },
   "mume:4119350": {
+   "environment": "interior",
+   "note": "reading (tools/readings_skies.py, MAPEDIT.891): A6, a space of trunk hollows only (room.trunk) has the wood over it",
+   "sky": "roofed",
    "up_a_tree": false
   },
   "mume:4119885": {
@@ -61283,6 +61286,9 @@
    "up_a_tree": false
   },
   "mume:485131": {
+   "environment": "interior",
+   "note": "reading (tools/readings_skies.py, MAPEDIT.891): A6, a space of trunk hollows only (room.trunk) has the wood over it",
+   "sky": "roofed",
    "up_a_tree": false
   },
   "mume:4851983": {

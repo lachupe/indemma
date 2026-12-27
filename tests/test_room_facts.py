@@ -263,7 +263,7 @@ class Rules(unittest.TestCase):
             cases = json.load(handle)["cases"]
         self.assertTrue(cases)
         for case in cases:
-            asked = (case["terrain"], case["sky"], case["up_a_tree"])
+            asked = (case["terrain"], case["sky"], case["up_a_tree"], case["building"])
             self.assertEqual(look.hollow(*asked), case["hollow"], case)
             self.assertEqual(look.default_family(*asked), "natural" if case["hollow"] else "worked", case)
 
@@ -275,6 +275,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(look.family_of({"look_sky": "open"}, "CAVERN", False), "natural")
         self.assertEqual(look.family_of({"look_sky": "roofed", "masonry": "natural"}, "CAVERN", False), "natural")
         self.assertEqual(look.family_of({"look_sky": "underground"}, "FIELD", False), "worked")
+        self.assertEqual(look.family_of({"look_sky": "roofed", "building": True}, "TUNNEL", True), "worked")
         with self.assertRaises(TypeError):
             look.default_family("CAVERN")
 
@@ -567,7 +568,7 @@ class Step(unittest.TestCase):
         with open(path, "rb") as handle:
             return handle.read()
 
-    def test_only_changed_room_rows_encode_and_assembly_matches_the_full_writer(self):
+    def test_only_woken_room_rows_encode_and_assembly_matches_the_full_writer(self):
         base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")
         write_map(base, BASE)
         write_map(edit, edited())
@@ -579,9 +580,11 @@ class Step(unittest.TestCase):
         self.addCleanup(store.close)
         seen = store.reader().seq_now()
         with mock.patch.object(transform_rooms, "encode_room", wraps=transform_rooms.encode_room) as encode:
-            run_rooms(path, edit, project, out)
-            changed = store.reader().changed([transform_rooms.OUTPUT], seen)
-            self.assertEqual(encode.call_count, len(changed))
+            counts = run_rooms(path, edit, project, out)
+            changed_facts = store.reader().changed([transform_rooms.OUTPUT], seen)
+            changed_rows = store.reader().changed([transform_rooms.ROW], seen)
+            self.assertEqual(encode.call_count, counts["woken"])
+            self.assertEqual(len(changed_rows), len(changed_facts))
             self.assertLess(encode.call_count, len(BASE))
             encode.reset_mock()
             run_rooms(path, edit, project, out)
@@ -712,17 +715,78 @@ class Step(unittest.TestCase):
                 for name in ("rooms.json.gz", "rooms.var"):
                     self.assertEqual(self.bytes_of(os.path.join(self.tmp, cause, "b", name)), self.bytes_of(os.path.join(self.tmp, cause, "c", name)))
 
-    def test_one_worker_and_twelve_make_the_same_bytes(self):
-        base = os.path.join(self.tmp, "base")
+    def test_one_worker_and_four_make_the_same_bytes_full_and_incremental(self):
+        base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")
         write_map(base, BASE)
+        write_map(edit, edited())
         project = os.path.join(self.tmp, "project")
-        made = []
-        for n in ("1", "12"):
+        full_out, full_rows, inc_out, inc_rows = [], [], [], []
+        for n in ("1", "4"):
             with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": n}), mock.patch("bake.shared.piece_runner.MIN_KEYS", 1):
-                out = os.path.join(self.tmp, n, "rooms.json.gz")
-                run_rooms(os.path.join(self.tmp, n + ".sqlite"), base, project, out)
-                made.append(self.bytes_of(out))
-        self.assertEqual(made[0], made[1])
+                sp = os.path.join(self.tmp, n + ".sqlite")
+                out_a = os.path.join(self.tmp, n + "_a", "rooms.json.gz")
+                run_rooms(sp, base, project, out_a)
+                st = Store(sp)
+                self.addCleanup(st.close)
+                full_out.append((self.bytes_of(out_a), self.bytes_of(os.path.join(self.tmp, n + "_a", "rooms.var"))))
+                full_rows.append(st.reader().all_bytes(transform_rooms.ROW))
+                out_b = os.path.join(self.tmp, n + "_b", "rooms.json.gz")
+                run_rooms(sp, edit, project, out_b)
+                inc_out.append((self.bytes_of(out_b), self.bytes_of(os.path.join(self.tmp, n + "_b", "rooms.var"))))
+                inc_rows.append(st.reader().all_bytes(transform_rooms.ROW))
+        self.assertEqual(full_out[0], full_out[1])
+        self.assertEqual(full_rows[0], full_rows[1])
+        self.assertEqual(inc_out[0], inc_out[1])
+        self.assertEqual(inc_rows[0], inc_rows[1])
+
+    def test_removing_a_room_on_an_incremental_edit_removes_its_encoded_row(self):
+        more, less = os.path.join(self.tmp, "more"), os.path.join(self.tmp, "less")
+        write_map(more, edited())
+        write_map(less, BASE)
+        project = os.path.join(self.tmp, "project")
+        sp = os.path.join(self.tmp, "rem.sqlite")
+        run_rooms(sp, more, project, os.path.join(self.tmp, "a", "rooms.json.gz"))
+        counts = run_rooms(sp, less, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
+        self.assertLess(counts["woken"], len(BASE))
+        run_rooms(os.path.join(self.tmp, "cold.sqlite"), less, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
+        st = Store(sp)
+        self.addCleanup(st.close)
+        for kind in (transform_rooms.OUTPUT, transform_rooms.READS, transform_rooms.ROW):
+            self.assertNotIn("mume:110", st.reader().keys(kind))
+        for name in ("rooms.json.gz", "rooms.var"):
+            self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", name)), self.bytes_of(os.path.join(self.tmp, "c", name)))
+
+    def test_upgrading_a_store_without_row_made_lines_drops_removed_room_rows(self):
+        more, less = os.path.join(self.tmp, "more"), os.path.join(self.tmp, "less")
+        write_map(more, edited())
+        write_map(less, BASE)
+        project = os.path.join(self.tmp, "project")
+        sp = os.path.join(self.tmp, "upgrade.sqlite")
+        run_rooms(sp, more, project, os.path.join(self.tmp, "a", "rooms.json.gz"))
+        st = Store(sp)
+        self.addCleanup(st.close)
+        with st.tx() as tx:
+            tx.db.execute("DELETE FROM made WHERE step=? AND kind=?", (transform_rooms.NAME, transform_rooms.ROW))
+            tx.db.execute("DELETE FROM step WHERE name=?", (transform_rooms.NAME,))
+        run_rooms(sp, less, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
+        cold = os.path.join(self.tmp, "cold.sqlite")
+        run_rooms(cold, less, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
+        cold_st = Store(cold)
+        self.addCleanup(cold_st.close)
+        for kind in (transform_rooms.OUTPUT, transform_rooms.READS, transform_rooms.ROW):
+            self.assertNotIn("mume:110", st.reader().keys(kind))
+        self.assertEqual(st.reader().all_bytes(transform_rooms.ROW), cold_st.reader().all_bytes(transform_rooms.ROW))
+        for name in ("rooms.json.gz", "rooms.var"):
+            self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", name)), self.bytes_of(os.path.join(self.tmp, "c", name)))
+
+    def test_encode_room_matches_json_round_trip_regardless_of_key_order(self):
+        defaults, table = transform_rooms._row_spec()
+        unsorted = {"z_flag": True, "a_num": 3, "exits": {"south": {"to": 2, "door": True}, "east": {"to": 1}}}
+        round_tripped = json.loads(json.dumps(unsorted, sort_keys=True))
+        self.assertEqual(
+            transform_rooms.encode_room("7", unsorted, defaults, table),
+            transform_rooms.encode_room("7", round_tripped, defaults, table),
+        )
 
 
 if __name__ == "__main__":

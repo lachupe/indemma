@@ -11,6 +11,7 @@ HERO_BURY = 0.15
 ROUNDED = 0.01
 OVERHANG_MOST = 0.1
 SLIVER = 1e-3
+SAMPLES = 9
 RING = np.arange(8) * (math.pi / 4.0)
 RING_X = np.concatenate([[0.0], np.cos(RING)])
 RING_Y = np.concatenate([[0.0], np.sin(RING)])
@@ -139,7 +140,7 @@ def open_ground(square, rooms, at):
         for c, d in itertools.pairwise(ys):
             mx, my = (a + b) / 2.0, (c + d) / 2.0
             if b - a > SLIVER and d - c > SLIVER and not any(r[0] < mx < r[2] and r[1] < my < r[3] for r in rooms):
-                points.extend((px, py) for px in (a + SLIVER, mx, b - SLIVER) for py in (c + SLIVER, my, d - SLIVER))
+                points.extend(itertools.product(np.linspace(a + SLIVER, b - SLIVER, SAMPLES), np.linspace(c + SLIVER, d - SLIVER, SAMPLES)))
     if not points:
         return math.inf
     X, Y = ((np.array(v) - 0.5) * grid.CELL_UNITS for v in zip(*points, strict=True))

@@ -92,16 +92,45 @@ static func open(folder: String) -> WorldRows:
 	return WorldRows.open(path, WRITER) if FileAccess.file_exists(path) else null
 
 
-static func fill(catalogue: MapCatalogue, rows: WorldRows) -> String:
+static func take_neighbours(layout: MapLayout, rows: WorldRows) -> String:
+	layout.neighbours = null
+	var count: int = layout.room_table.size()
+	if not rows.has_head("room_ids") or not rows.head("room_ids") is PackedStringArray:
+		return "%s has no packed room ids: run the bake" % FILE
+	var ids: PackedStringArray = rows.head("room_ids")
+	if count == 0 or count != ids.size():
+		return "%s differs from the packed room count: run the bake" % FILE
+	for row: int in count:
+		if ids[row] != layout.room_table.id_at(row):
+			return "%s differs from the packed room order at %s: run the bake" % [FILE, ids[row]]
+	for name: String in ["neighbour_starts", "neighbours"]:
+		if not rows.has_head(name) or not rows.head(name) is PackedInt32Array:
+			return "%s has no packed %s: run the bake" % [FILE, name]
+	var starts: PackedInt32Array = rows.head("neighbour_starts")
+	var rooms: PackedInt32Array = rows.head("neighbours")
+	if starts.size() != count * 4 + 1 or starts[0] != 0 or starts[-1] != rooms.size():
+		return "%s has incomplete neighbour ranges: run the bake" % FILE
+	for at: int in range(1, starts.size()):
+		if starts[at] < starts[at - 1]:
+			return "%s has reversed neighbour range %d: run the bake" % [FILE, at]
+	for row: int in rooms:
+		if row < 0 or row >= count:
+			return "%s has unknown neighbour row %d: run the bake" % [FILE, row]
+	layout.neighbours = MapLayout.Neighbours.new(layout, starts, rooms)
+	return ""
+
+
+static func fill(catalogue: MapCatalogue, rows: WorldRows, frozen: bool = false) -> String:
 	if rows == null:
 		return "no baked layout the game can read (%s): %s" % [FILE, WRITER]
-	var ids: PackedStringArray = rows.head("room_ids") if rows.has_head("room_ids") else PackedStringArray()
-	var known: int = 0
-	for id: String in ids:
-		if catalogue.room_table.has(id):
-			known += 1
-	if ids.is_empty() or known * 2 <= ids.size():
-		return "the baked layout (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, known, ids.size()]
+	if not frozen:
+		var ids: PackedStringArray = rows.head("room_ids") if rows.has_head("room_ids") else PackedStringArray()
+		var known: int = 0
+		for id: String in ids:
+			if catalogue.room_table.has(id):
+				known += 1
+		if ids.is_empty() or known * 2 <= ids.size():
+			return "the baked layout (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, known, ids.size()]
 	var layout: MapLayout = catalogue.layout
 	var refused: Array[String] = []
 	var made: Dictionary = {}
@@ -132,7 +161,9 @@ static func fill(catalogue: MapCatalogue, rows: WorldRows) -> String:
 	if room_rows == null:
 		return "the baked layout has no %s beside it: %s" % [RoomRowsFile.FILE, RoomRowsFile.WRITER]
 	layout.room_rows = room_rows
-	return _refuse("the baked layout cannot be read", refused) if not refused.is_empty() else ""
+	if not refused.is_empty():
+		return _refuse("the baked layout cannot be read", refused)
+	return take_neighbours(layout, rows) if frozen else ""
 
 
 static func _cells_of(columns: Variant) -> Dictionary:

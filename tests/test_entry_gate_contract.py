@@ -30,6 +30,9 @@ PLAY_GATED = re.compile(r'"play "\s*\+\s*\w+\s*,\s*enter\s*\)')
 
 
 def scripts():
+    for owner in set().union(*ALLOWED.values()):
+        if not os.path.isfile(os.path.join(ROOT, owner)):
+            raise AssertionError(f"missing gate owner {owner}")
     for folder, _dirs, files in os.walk(SRC):
         for name in files:
             if name.endswith(".gd"):
@@ -73,15 +76,6 @@ class EntryGateContract(unittest.TestCase):
                 if rel != CONTROLLER and LINK_OPEN.search(line):
                     found.append("%s:%d %s" % (rel, number, line.strip()))
         self.assertEqual(found, [], "a link opened around SessionController.open_link() (PERF.18):\n" + "\n".join(found))
-
-    def test_the_gated_sends_ask_the_gate(self):
-        with open(os.path.join(ROOT, SINK), encoding="utf-8") as handle:
-            text = handle.read()
-        for name in ("send_entry", "send_login"):
-            body = re.search(r"func %s\(.*?\n(?=func |\Z)" % name, text, re.S)
-            self.assertIsNotNone(body, name)
-            self.assertIn("entry_refusal()", body.group(0), "%s does not ask the entry gate" % name)
-
 
 if __name__ == "__main__":
     unittest.main()

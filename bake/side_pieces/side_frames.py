@@ -44,7 +44,7 @@ from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import edge_way, grid, meet, side_key, wood_city
-from bake.room_rules import aloft_tree
+from bake.room_rules import aloft_tree, wall_kits
 from bake.room_rules.side_records import split_way
 from bake.side_pieces import side_city
 from bake.side_pieces import side_open
@@ -61,6 +61,7 @@ from bake.side_pieces import crown_cells
 from bake.side_pieces import side_canopy
 from bake.side_pieces import foot_course
 from bake.side_pieces import piece_footing
+from bake.side_pieces import way_mouths
 
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.side_pieces import battlements, closer_band, side_rim
@@ -449,7 +450,8 @@ def rest_edge(key, line, low, high, faces_left):
     keep_own_inside(rest)
     kit = rest.get("kit_a") or rest.get("kit_b")
     if kit:
-        rest["side_kit"] = kit.get("face_kit")
+        name = kit.get("face_kit")
+        rest["side_kit"] = wall_kits.outside_kit(name) if name and not (rest.get("kit_a") and rest.get("kit_b")) else name
     return rest
 
 
@@ -611,7 +613,7 @@ def seat_way(world, e, frame_rooms):
     return sp.leaf_way(world, e) and way_left(e, frame_rooms) != RING_HELD
 
 
-def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None, grounds=None):
+def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None, grounds=None, reliefs=None):
     """One deck of one storey of a frame (storey_decks(): rooms stacked in one cell a wall's height apart each have their own sides, laid on their own
     floor): compose and lay its course sides and its kit walls. None where it has neither, else the side_pieces result, its
     pieces only on those edges, with `course` (course keys, a stone side's field wall among them), `kit` (kit wall keys: closed sides and ways
@@ -626,7 +628,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     if beside:
         world["plates"] = {rid: r for rid, r in dict(base.get("plates") or {}, **base["rooms"]).items() if rid not in world["rooms"]}
     world["town_edge"] = base.get("town_edge")
-    world["ring"], world["deck"] = base.get("ring"), deck
+    world["ring"], world["deck"], world["reliefs"] = base.get("ring"), deck, reliefs
     world["diked"] = land is not None and land.dug is not None
     ring_sides = city_ring.outline(world["ring"])
     here = world["rooms"]
@@ -693,8 +695,10 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops | walled] for t, fs in result["failures"].items()}
     for key, (ps, span, _look) in planks.items():
         result["pieces"][key], result["line_spans"][key] = ps, span
+    under = way_mouths.cut(result["pieces"], world, base, frame_rooms, edges_of)
     result["foot"] = foot_course.lay(result["pieces"], world, [*chosen, *own])
     result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground, footing, beside)
+    result["under_ways"], result["over_ways"] = under, way_mouths.still_across(result.get("over_ways") or {}, under)
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}
     for key, (_ps, _span, look) in planks.items():
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
@@ -745,7 +749,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     return result
 
 
-def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None, dikes=None, places=None, built=frozenset()):
+def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None, dikes=None, places=None, built=frozenset(), reliefs=None):
     """Every frame's storeys with course sides or kit walls: [{"frame", "storey", "result"}], sorted by frame and storey. `city`: the keys the land's
     pass lists as a city's interface (no piece there); `town`
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
@@ -785,10 +789,10 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
         lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, base["ring_courses"], works=works, hills=hills)
         if dikes is not None:
             dikes += frame_land.dike_faults(works, lands, table, base["rooms"])
-    return lay_frames(base, table, city, edges, lands, memo)
+    return lay_frames(base, table, city, edges, lands, memo, reliefs)
 
 
-def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None):
+def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None, reliefs=None):
     """lay() on `base`, a world (coarse_bodies.make_world()) holding the frames' rooms with the map's facts (terrain, name, text, region); `lands`
     {frame: frame_land.Land}."""
     frames = table.get("frames") or {}
@@ -811,7 +815,8 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
             for deck in storey_decks(base, frame_rooms, by_storey[storey]):
                 jobs.append((fid, storey, deck, by_storey[storey]))
     common = {"rooms": {fid: f["rooms"] for fid, f in frames.items()}, "models": {fid: f.get("models") or () for fid, f in frames.items()},
-              "edges_of": edges_of, "city": city, "lands": lands or {}, "stands": stands_before(frames, walls, lands or {})}
+              "edges_of": edges_of, "city": city, "lands": lands or {}, "stands": stands_before(frames, walls, lands or {}),
+              "reliefs": {fid: {rid: reliefs[rid] for rid in f["rooms"] if rid in reliefs} for fid, f in frames.items()} if reliefs is not None else {}}
     out = lay_storeys(base, common, jobs, memo)
     if out:
         drawn = {k for f in out for k, ps in f["result"]["pieces"].items() if ps}
@@ -919,6 +924,7 @@ def lay_storeys(base, common, jobs, memo=None):
     for result, looks, props, models, kits in packed:
         sk.PROPS.update(props)
         sk._BOXES.update(models.get("boxes") or {})
+        sk._SHORT.update(models.get("short") or {})
         building_size.BOUNDS.update(models.get("sizes") or {})
         results.append(renumber_looks(result, looks, kits))
     return [{"frame": fid, "storey": storey, "deck": deck, "result": result} for (fid, storey, deck, _), result in zip(jobs, results) if result is not None]
@@ -942,7 +948,8 @@ def storey_view(shared, job, frames=None):
                                 "land": (shared.get("lands") or {}).get(fid), "city": sorted(k for k in shared["city"] if named(k)),
                                 "beside": list(shared.get("beside") or ()) if fid == "" else [],
                                 "stands": sorted((shared.get("stands") or {}).get(fid, {}).items()),
-                                "grounds": (shared.get("grounds") or {}).get(fid)})
+                                "grounds": (shared.get("grounds") or {}).get(fid),
+                                "reliefs": (shared.get("reliefs") or {}).get(fid)})
         if frames is None:
             frames = {}
         frames[fid] = part
@@ -954,7 +961,7 @@ def _storey_job(shared, job):
     return lay_storey(shared["base"], shared["rooms"][fid], rids, shared["edges_of"], shared["city"], deck, shared["models"][fid],
                       land=(shared.get("lands") or {}).get(fid), support=shared.get("support") if fid == "" and storey == 0 else None,
                       beside=shared.get("beside") or () if fid == "" and storey == 0 and deck == 0 else (), stands=(shared.get("stands") or {}).get(fid),
-                      grounds=(shared.get("grounds") or {}).get(fid))
+                      grounds=(shared.get("grounds") or {}).get(fid), reliefs=(shared.get("reliefs") or {}).get(fid))
 
 
 def storey_alone(shared, job):
@@ -1016,13 +1023,13 @@ def renumber_looks(result, looks, kits=None):
     return result
 
 
-def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land, support, memo=None, shell=None):
+def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land, support, memo=None, shell=None, reliefs=None):
     """Every side laid apart from the land's pass `result`: the local frames' (lay()) and the world's storeys off storey 0 (world_storeys(), held to
     `support`, the world's support). `land` (the folder of the bake's world water, the folder frame_land.bin goes into): the frames' own land first (lay())."""
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
     dikes = result.setdefault("dikes", [])
-    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell, dikes, world.get("places"), world.get("built_rooms", frozenset())) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values())
+    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell, dikes, world.get("places"), world.get("built_rooms", frozenset()), reliefs) + world_storeys(world, off_storeys(heights_rows), edges, support, taken, result["ways"].values())
 
 
 def table_rooms(world, table, map_path, overlays_dir):
@@ -1256,7 +1263,7 @@ def write(path, result, framed=(), memo=None):
     with open(path, "wb") as handle:
         handle.write(data)
     with gzip_writer(os.path.join(os.path.dirname(os.path.abspath(path)), WAYS_FILE), "wt") as handle:
-        json.dump(ways_doc(result, framed), handle, separators=(",", ":"))
+        handle.write(json.dumps(ways_doc(result, framed), separators=(",", ":")))
     return data
 
 
@@ -1451,6 +1458,7 @@ def encode(result, framed=(), memo=None):
                                        if v.get("house") and k in drawn},
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),
                        "over_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("over_ways") or {}).items()))),
+                       "under_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("under_ways") or {}).items()))),
                        "twin_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("twin_ways") or {}).items()))),
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,

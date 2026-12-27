@@ -1470,7 +1470,337 @@ def fenced_camp(part, spec):
         part.boulder((math.cos(a) * 0.52, 0.1, -0.15 + math.sin(a) * 0.52), 0.18, FINE, (0.4, 0.39, 0.37), flat=0.6)
 
 
-KINDS = {"watchtower": watchtower, "outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress, "timber_gatehouse": timber_gatehouse, "pontoon_guardroom": pontoon_guardroom, "squat_fortress": squat_fortress, "crude_camp": crude_camp, "bandit_hilltop": bandit_hilltop, "fenced_camp": fenced_camp}
+FIRED = ((1.0, 0.96, 0.9), (0.86, 0.8, 0.76), (0.94, 0.86, 0.78), (0.76, 0.7, 0.68), (0.9, 0.92, 0.88))
+OLD_WOOD = ((0.62, 0.58, 0.54), (0.54, 0.52, 0.5), (0.68, 0.6, 0.52), (0.58, 0.57, 0.56))
+NEW_WOOD = ((1.0, 0.94, 0.84), (0.92, 0.84, 0.72), (0.98, 0.88, 0.74))
+
+
+def sides_of(x0, x1, z0, z1):
+    return {"north": Flat((x0, z0), (x1, z0), (0, -1)), "east": Flat((x1, z0), (x1, z1), (1, 0)), "south": Flat((x1, z1), (x0, z1), (0, 1)), "west": Flat((x0, z1), (x0, z0), (-1, 0))}
+
+
+def crude_bricks(part, frame, high, holes, count):
+    rng = part.rng
+    for hole in holes:
+        surround(part, frame, hole, 0.24, (-0.4, 0.06), 9, rise=0.16, level=MIDDLE, wet=0.3)
+    for i in range(count):
+        s, row = frame.long * (i + rng.uniform(0.1, 0.9)) / count, rng.randrange(4, int(high / 0.1) - 3)
+        wide = rng.choice((0.24, 0.24, 0.5))
+        for a, b in clear([(max(0.05, s - wide / 2), min(frame.long - 0.05, s + wide / 2))], Hole(0, 0, 0, 0) if not holes else Hole(holes[0].middle, holes[0].half * 2 + 0.9, 0.0, holes[0].high + 0.4), row * 0.1, row * 0.1 + 0.08):
+            tint = times(rng.choice(FIRED), rng.uniform(0.6, 1.0))
+            slab(part, frame, (a, b), (row * 0.1, row * 0.1 + 0.08), (-0.03, rng.uniform(0.025, 0.06)), level=FINE, tones=(times(tint, 0.7), tint), inset=0.008)
+
+
+def boarded(part, frame, y0, y1, holes, woods, wide=0.3, warp=0.03, s0=0.0, s1=None, top=None):
+    rng = part.rng
+    s1 = frame.long if s1 is None else s1
+    count = max(2, round((s1 - s0) / wide))
+    for i in range(count):
+        a, b = s0 + (s1 - s0) * i / count, s0 + (s1 - s0) * (i + 1) / count
+        head = y1 if top is None else top((a + b) / 2)
+        pieces, y = [], y0
+        for hole in sorted((h for h in holes if h.middle - h.half < b and a < h.middle + h.half), key=lambda h: h.low):
+            pieces.append((y, hole.low))
+            y = hole.high
+        for low, up in [*pieces, (y, head)]:
+            if up - low < 0.08:
+                continue
+            tint = times(rng.choice(woods), rng.uniform(0.74, 1.0))
+            slab(part, frame, (a + 0.012, b - 0.012), (low + rng.uniform(0.0, 0.02), up - rng.uniform(0.0, 0.02)), (-0.02, 0.045 + rng.uniform(0.0, warp)), "accent", MIDDLE if i % 3 == 0 else FINE, (times(tint, 0.78), tint))
+
+
+def brace(part, frame, start, end, wide, d, tint, level=MIDDLE):
+    way = Vector((end[0] - start[0], end[1] - start[1])).normalized()
+    side = Vector((-way[1], way[0])) * wide / 2
+    outline = [(start[0] + side[0], start[1] + side[1]), (end[0] + side[0], end[1] + side[1]), (end[0] - side[0], end[1] - side[1]), (start[0] - side[0], start[1] - side[1])]
+    prism(part, frame, outline, d, "accent", level, tint)
+
+
+def brick_watchtower(part, spec):
+    rng = part.rng
+    x0, x1 = spec["base"]
+    half, high, door, tower = spec["across"] / 2, spec["high"], spec["door"], spec["tower"]
+    base = sides_of(x0, x1, -half, half)
+    entry = Hole(-x0, door["wide"] + 0.04, 0.0, door["tall"] + 0.03)
+    for name, frame in base.items():
+        holes = [entry] if name == "north" else []
+        inset = 0.5 if name in ("east", "west") else 0.0
+        mass(part, frame, 0.5, high, 1.3, inset, frame.long - inset, holes, tint=(0.88, 0.84, 0.8), inner=(0.6, 0.56, 0.54))
+        band(part, frame, 0.0, 0.34, 0.09, 0.8, -0.08, frame.long + 0.08, holes)
+        band(part, frame, high - 0.16, 0.16, 0.08, 0.8, -0.06, frame.long + 0.06)
+        crude_bricks(part, frame, high, holes, 46)
+    for hand in (-1, 1):
+        slab(part, base["north"], sorted((entry.middle + hand * entry.half, entry.middle + hand * (entry.half - 0.1))), (0.0, entry.high), (-0.5, -0.36), "accent", CORE, ((0.4, 0.37, 0.34), (0.56, 0.5, 0.44)))
+    slab(part, base["north"], (entry.middle - entry.half - 0.4, entry.middle + entry.half + 0.4), (door["tall"], door["tall"] + 0.29), (-0.4, 0.11), "accent", CORE, ((0.44, 0.4, 0.36), (0.62, 0.55, 0.48)))
+    part.box((-1.15, -0.04, -half - 0.6), (1.15, 0.03, -half + 0.4), "body", CORE, (0.8, 0.76, 0.72), (0.6, 1.0), 0.01)
+    inner = half - 0.5
+    part.box((x0 + 0.5, -0.02, -inner), (x1 - 0.5, 0.04, inner), "accent", CORE, (0.4, 0.37, 0.34))
+    part.box((x0 + 0.5, high - 0.05, -inner), (x1 - 0.5, high, inner), "accent", CORE, (0.16, 0.15, 0.14))
+    middle = (x0 + x1) / 2
+    hipped(part, ((x1 - x0) / 2, half), 0.32, high + 0.04, 0.5, 0.46, 0.6, at=(middle, 0.0), tone=0.4)
+
+    reach, eave, floor = tower["across"] / 2, high + tower["eave"], high + tower["floor"]
+    shaft = sides_of(middle - reach, middle + reach, -reach, reach)
+    foot = high - 0.1
+    for frame in shaft.values():
+        slab(part, frame, (0.05, frame.long - 0.05), (foot, floor), (-0.14, 0.0), "accent", CORE, ((0.3, 0.28, 0.26), (0.36, 0.34, 0.32)))
+        boarded(part, frame, foot, floor, (), OLD_WOOD)
+        stages = [high + 1.15, (high + 1.15 + floor) / 2, floor - 0.12]
+        for y in stages:
+            tint = times(rng.choice(OLD_WOOD), 0.8)
+            slab(part, frame, (0.0, frame.long), (y - 0.11, y + 0.11), (0.02, 0.15), "accent", CORE, (times(tint, 0.7), tint))
+        for i, (low, up) in enumerate(pairwise(stages)):
+            tint = times(rng.choice(OLD_WOOD), 0.76)
+            ends = ((0.2, low + 0.1), (frame.long - 0.2, up - 0.1))
+            brace(part, frame, *(ends if i % 2 else ((ends[0][0], ends[1][1]), (ends[1][0], ends[0][1]))), 0.17, (0.03, 0.13), tint, CORE)
+    for x in (middle - reach, middle + reach):
+        for z in (-reach, reach):
+            timbered(part, (x - 0.16, foot, z - 0.16), (x + 0.16, floor, z + 0.16), CORE, 0.6)
+
+    wide = reach + tower["jetty"]
+    part.box((middle - wide - 0.06, floor - 0.12, -wide - 0.06), (middle + wide + 0.06, floor + 0.1, wide + 0.06), "accent", CORE, (0.52, 0.48, 0.44))
+    for frame in sides_of(middle - wide, middle + wide, -wide, wide).values():
+        for i in range(5):
+            s = frame.long * (i + 0.5) / 5
+            slab(part, frame, (s - 0.09, s + 0.09), (floor - 0.32, floor - 0.1), (-tower["jetty"] - 0.05, 0.14), "accent", MIDDLE, ((0.4, 0.37, 0.34), (0.56, 0.52, 0.48)))
+        slits = [Hole(frame.long * share, 0.2, floor + 1.0, floor + 1.95) for share in (0.25, 0.75)]
+        slab(part, frame, (0.05, frame.long - 0.05), (floor, eave), (-0.14, 0.0), "accent", CORE, ((0.3, 0.28, 0.26), (0.36, 0.34, 0.32)))
+        boarded(part, frame, floor + 0.08, eave, slits, OLD_WOOD, frame.long / 14)
+        for hole in slits:
+            slab(part, frame, (hole.middle - hole.half, hole.middle + hole.half), (hole.low, hole.high), (-0.05, 0.012), "accent", CORE, ((0.05, 0.05, 0.05), (0.05, 0.05, 0.05)))
+            for hand in (-1, 1):
+                slab(part, frame, sorted((hole.middle + hand * hole.half, hole.middle + hand * (hole.half + 0.1))), (hole.low - 0.1, hole.high + 0.1), (0.0, 0.13), "accent", CORE, ((0.44, 0.4, 0.36), (0.66, 0.6, 0.54)))
+            for y in (hole.low - 0.1, hole.high):
+                slab(part, frame, (hole.middle - hole.half - 0.1, hole.middle + hole.half + 0.1), (y, y + 0.1), (0.0, 0.15), "accent", CORE, ((0.44, 0.4, 0.36), (0.66, 0.6, 0.54)))
+        for y in (floor + 0.7, eave - 0.14):
+            slab(part, frame, (0.0, frame.long), (y - 0.09, y + 0.09), (0.02, 0.14), "accent", MIDDLE, ((0.4, 0.37, 0.34), (0.54, 0.5, 0.46)))
+    for x in (middle - wide, middle + wide):
+        for z in (-wide, wide):
+            timbered(part, (x - 0.14, floor - 0.2, z - 0.14), (x + 0.14, eave, z + 0.14), CORE, 0.62)
+    hipped(part, (wide, wide), 0.42, eave + 0.05, 0.72, 0.42, 0.5, at=(middle, 0.0), tone=0.4)
+
+    annex_of(part, spec["annex"], x0)
+
+
+def annex_of(part, annex, wall):
+    rng = part.rng
+    x0, (z0, z1), low, up = annex["to"], annex["deep"], annex["low"], annex["high"]
+    long = wall - x0
+    head = lambda s: low + (up - low) * s / long
+    sides = sides_of(x0, wall, z0, z1)
+    window = Hole(z1 - annex["window_z"], 0.66, 1.25, 1.95)
+    slopes = {"north": head, "south": lambda s: head(long - s), "west": None}
+    for name, slope in slopes.items():
+        frame = sides[name]
+        blank = [window] if name == "west" else []
+        if slope:
+            prism(part, frame, [(0.0, 0.2), (frame.long, 0.2), (frame.long, slope(frame.long)), (0.0, slope(0.0))], (-0.14, 0.0), "accent", CORE, (0.42, 0.38, 0.33))
+        else:
+            slab(part, frame, (0.0, frame.long), (0.2, low), (-0.14, 0.0), "accent", CORE, ((0.38, 0.34, 0.3), (0.44, 0.4, 0.34)))
+        boarded(part, frame, 0.2, low, blank, NEW_WOOD, (z1 - z0) / 18, 0.02, top=slope)
+        slab(part, frame, (-0.06, frame.long + (0.06 if name == "west" else 0.0)), (0.0, 0.22), (-0.2, 0.1), "accent", CORE, ((0.5, 0.46, 0.4), (0.74, 0.68, 0.58)))
+    frame = sides["west"]
+    pane, trim = (0.34, 0.33, 0.29), (0.86, 0.78, 0.66)
+    slab(part, frame, (window.middle - window.half, window.middle + window.half), (window.low, window.high), (-0.02, 0.03), "accent", CORE, (times(pane, 0.8), pane))
+    for hand in (-1, 1):
+        slab(part, frame, sorted((window.middle + hand * window.half, window.middle + hand * (window.half + 0.1))), (window.low - 0.1, window.high + 0.1), (0.0, 0.11), "accent", CORE, (times(trim, 0.8), trim))
+    for y in (window.low - 0.1, window.high):
+        slab(part, frame, (window.middle - window.half - 0.1, window.middle + window.half + 0.1), (y, y + 0.1), (0.0, 0.13), "accent", CORE, (times(trim, 0.8), trim))
+    for start, end in (((-0.4, 0.16), (0.4, 0.3)), ((-0.42, 0.5), (0.38, 0.4))):
+        brace(part, frame, (window.middle + start[0], window.low + start[1]), (window.middle + end[0], window.low + end[1]), 0.13, (0.1, 0.15), times(rng.choice(OLD_WOOD), 0.95))
+    for z in (z0, z1):
+        timbered(part, (x0 - 0.1, 0.0, z - 0.1), (x0 + 0.1, low, z + 0.1), CORE, 1.0)
+    fall = (up - low) / long
+    out = 0.3
+    line = lambda x, lift: low + fall * (x - x0) + lift
+    boards = max(4, round((z1 - z0 + 2 * out) / 0.4))
+    a, b = x0 - out, wall + 0.02
+    part.solid([(x, line(x, lift), z) for lift in (0.0, 0.09) for x, z in ((a, z0 - out), (b, z0 - out), (b, z1 + out), (a, z1 + out))], HEXA, "accent", CORE, (0.4, 0.36, 0.3))
+    for i in range(boards):
+        p, q = (z0 - out + (z1 - z0 + 2 * out) * (i + k) / boards for k in (0.03, 0.97))
+        tint, lift, end = times(rng.choice(NEW_WOOD), rng.uniform(0.7, 0.94)), rng.uniform(0.0, 0.025), a - rng.uniform(0.0, 0.08)
+        part.solid([(x, line(x, h), z) for h in (0.08, 0.13 + lift) for x, z in ((end, p), (b, p), (b, q), (end, q))], HEXA, "accent", MIDDLE, [times(tint, 0.6)] * 4 + [tint] * 4)
+
+
+SOIL, TURF, DIRT = (0.74, 0.62, 0.48), (0.5, 0.52, 0.34), (0.8, 0.56, 0.4)
+BARK, SAWN = (0.62, 0.5, 0.38), (0.84, 0.7, 0.54)
+PEBBLE, TRODDEN, STRAW, CANVAS, HIDE = (0.95, 0.93, 0.88), (0.74, 0.69, 0.62), (0.8, 0.68, 0.42), (0.88, 0.82, 0.68), (0.5, 0.38, 0.27)
+FLAG_GREEN = (0.13, 0.46, 0.2)
+STALLION = ((-0.78, -0.42), (-0.62, -0.42), (-0.46, -0.05), (0.12, -0.06), (0.3, -0.45), (0.46, -0.45), (0.36, 0.0), (0.44, 0.22), (0.72, 0.18), (0.76, 0.32), (0.42, 0.52), (0.2, 0.26), (-0.42, 0.24), (-0.8, 0.1))
+
+
+def island(part, middle, half, high, tint):
+    rng, count = part.rng, 24
+    rim = []
+    for i in range(count):
+        turn = math.tau * i / count
+        c, s = math.cos(turn), math.sin(turn)
+        reach = (abs(c) ** 4 + abs(s) ** 4) ** -0.25
+        rim.append((c * reach, s * reach, rng.uniform(0.98, 1.03)))
+    points = [(middle[0] + x * half[0] * share * grow, y, middle[1] + z * half[1] * share * grow) for y, grow in ((-0.04, 1.07), (high, 1.0)) for x, z, share in rim]
+    faces = [tuple(range(count)), tuple(range(count, 2 * count))] + [(i, (i + 1) % count, (i + 1) % count + count, i + count) for i in range(count)]
+    part.solid(points, faces, "body", CORE, [times(tint, 0.7)] * count + [tint] * count)
+
+
+def earth_ring(part, box, low, high, thick, batter, step, tint, rough=0.1):
+    rng = part.rng
+    x0, x1, z0, z1 = box
+    sides = [((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))]
+    walk = []
+    for start, end in sides:
+        count = max(2, round(math.dist(start, end) / step))
+        walk += [((start[0] + (end[0] - start[0]) * i / count - x0) / (x1 - x0), (start[1] + (end[1] - start[1]) * i / count - z0) / (z1 - z0), i == 0) for i in range(count)]
+    points, tones = [], []
+    for inset, y, tone in ((0.0, low, 0.68), (batter, high, 1.0), (batter + thick, high, 0.95), (batter * 2 + thick, low, 0.62)):
+        for u, v, at_corner in walk:
+            shake = 0.0 if at_corner else rough
+            drop = rng.uniform(-shake, shake) if y == high else 0.0
+            points.append((x0 + inset + u * (x1 - x0 - 2 * inset) + rng.uniform(-shake, shake), y + drop, z0 + inset + v * (z1 - z0 - 2 * inset) + rng.uniform(-shake, shake)))
+            tones.append(times(tint, tone * rng.uniform(0.9, 1.05)))
+    count = len(walk)
+    faces = [(ring * count + i, ring * count + (i + 1) % count, (ring + 1) % 4 * count + (i + 1) % count, (ring + 1) % 4 * count + i) for ring in range(4) for i in range(count)]
+    part.solid(points, faces, "body", CORE, tones)
+
+
+def stake_ring(part, box, low, high, step, radius):
+    rng = part.rng
+    x0, x1, z0, z1 = box
+    for start, end in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
+        flat = [sorted((start[axis], end[axis])) for axis in (0, 1)]
+        solid = low + (high - low) * 0.78
+        part.box((flat[0][0] - 0.05, low, flat[1][0] - 0.05), (flat[0][1] + 0.05, solid, flat[1][1] + 0.05), "accent", CORE, times(BARK, 0.62))
+        count = round(math.dist(start, end) / step)
+        for i in range(count):
+            x, z = (start[axis] + (end[axis] - start[axis]) * i / count + rng.uniform(-0.04, 0.04) for axis in (0, 1))
+            top = high + rng.uniform(-0.22, 0.14)
+            pointed_log(part, x, z, low, top, radius, FINE, 1.25)
+            pointed_tip(part, x, z, solid - 0.05, top - 0.03, radius * 1.02, MIDDLE, 1.2)
+
+
+def shut_gate(part, face, inward, wide, tall, low):
+    rng = part.rng
+    deep = lambda a, b: sorted((face + inward * a, face + inward * b))
+    back = deep(0.02, 1.2)
+    part.box((back[0], low, -wide / 2), (back[1], low + tall, wide / 2), "accent", CORE, times(SAWN, 0.62))
+    boards = 8
+    pitch = wide / boards
+    leaf = deep(-0.08, 0.06)
+    for i in range(boards):
+        z = -wide / 2 + pitch * i
+        gap = 0.035 if i == boards // 2 else 0.012
+        part.box((leaf[0], low + 0.05, z + gap), (leaf[1], low + tall - 0.03, z + pitch - 0.012), "accent", FINE, times(SAWN, rng.uniform(0.72, 0.95)))
+    iron = deep(-0.13, -0.05)
+    for y in (0.22, 0.52, 0.82):
+        for hand in (-1, 1):
+            spread = sorted((hand * 0.08, hand * (wide / 2 - 0.06)))
+            part.box((iron[0], low + tall * y - 0.08, spread[0]), (iron[1], low + tall * y + 0.08, spread[1]), "accent", MIDDLE, (0.24, 0.23, 0.24))
+    frame = deep(-0.28, 1.3)
+    for hand in (-1, 1):
+        jamb = sorted((hand * wide / 2, hand * (wide / 2 + 0.36)))
+        part.box((frame[0], low, jamb[0]), (frame[1], low + tall + 0.02, jamb[1]), "accent", CORE, BARK, rough=0.02)
+    part.box((frame[0] - 0.06, low + tall, -wide / 2 - 0.62), (frame[1] + 0.06, low + tall + 0.38, wide / 2 + 0.62), "accent", CORE, times(BARK, 1.1), rough=0.02)
+
+
+def pitched(part, box, low, eave, ridge, along, wall, roof, over=0.3):
+    x0, x1, z0, z1 = box
+    part.box((x0, low, z0), (x1, eave, z1), "accent", CORE, wall)
+    a, b, c, d = x0 - over, x1 + over, z0 - over, z1 + over
+    drop = eave - 0.12
+    if along == "z":
+        points = [(a, drop, c), (b, drop, c), ((a + b) / 2, ridge, c), (a, drop, d), (b, drop, d), ((a + b) / 2, ridge, d)]
+    else:
+        points = [(a, drop, c), (a, drop, d), (a, ridge, (c + d) / 2), (b, drop, c), (b, drop, d), (b, ridge, (c + d) / 2)]
+    part.solid(points, ((0, 1, 2), (3, 5, 4), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)), "trim", CORE, [times(roof, part.rng.uniform(0.82, 1.05)) for _ in points])
+
+
+def lookout(part, at, half, low, floor, eave, rails):
+    x, z = at
+    for a in (-1, 1):
+        for b in (-1, 1):
+            px, pz = x + a * half, z + b * half
+            top = eave + (0.55 if b < 0 else -0.1)
+            part.box((px - 0.13, low, pz - 0.13), (px + 0.13, top, pz + 0.13), "accent", CORE, BARK)
+    part.box((x - half - 0.25, floor - 0.2, z - half - 0.25), (x + half + 0.25, floor, z + half + 0.25), "accent", CORE, times(SAWN, 0.8))
+    heights = (0.55, 1.05) if rails else (0.35, 0.65, 0.95)
+    thick, tint = (0.07, SAWN) if rails else (0.045, HIDE)
+    for y in heights:
+        for hand in (-1, 1):
+            part.box((x - half, floor + y - thick, z + hand * half - thick), (x + half, floor + y + thick, z + hand * half + thick), "accent", MIDDLE, tint)
+            part.box((x + hand * half - thick, floor + y - thick, z - half), (x + hand * half + thick, floor + y + thick, z + half), "accent", MIDDLE, tint)
+    reach = half + 0.55
+    front, back = eave + 0.75, eave - 0.05
+    boards = 6
+    pitch = 2 * reach / boards
+    for level, spans in ((CORE, [(-reach, reach, 0.0)]), (FINE, [(-reach + pitch * i + 0.03, -reach + pitch * (i + 1) - 0.03, 0.09) for i in range(boards)])):
+        for a, b, lift in spans:
+            low_side = 0.12 - lift
+            points = [(x + u, y + up, z + side) for up in (lift - low_side, lift + 0.02) for u, y, side in ((a, front, -reach), (b, front, -reach), (b, back, reach), (a, back, reach))]
+            part.solid(points, HEXA, "accent", level, times(SAWN, part.rng.uniform(0.62, 0.86)))
+
+
+def stallion_flag(part, x, z, foot, top, wide, tall):
+    part.box((x - 0.06, foot, z - 0.06), (x + 0.06, top + 0.15, z + 0.06), "accent", CORE, SAWN)
+    part.box((x - 0.03, top - tall, z), (x + 0.03, top, z + wide), "trim", CORE, FLAG_GREEN)
+    count, share = len(STALLION), tall * 0.8
+    points = [(x + face, top - tall / 2 + v * share, z + wide / 2 - u * share) for face in (-0.05, 0.05) for u, v in STALLION]
+    faces = [tuple(range(count)), tuple(range(count, 2 * count))] + [(i, (i + 1) % count, (i + 1) % count + count, i + count) for i in range(count)]
+    part.solid(points, faces, "trim", MIDDLE, PEBBLE)
+
+
+def earth_fort(part, spec, ground):
+    x0, x1, z0, z1 = spec["box"]
+    high, thick, batter = ground + spec["high"], spec["thick"], spec["batter"]
+    earth_ring(part, spec["box"], ground - 0.05, high, thick, batter, 2.6, SOIL)
+    crest = high
+    line = [x0 + batter + 0.35, x1 - batter - 0.35, z0 + batter + 0.35, z1 - batter - 0.35]
+    if spec.get("parapet"):
+        crest = high + spec["parapet"]
+        earth_ring(part, (x0 + batter, x1 - batter, z0 + batter, z1 - batter), high - 0.12, crest, 0.55, 0.06, 2.6, times(SOIL, 1.05), 0.05)
+    stake_ring(part, line, crest - 0.3, crest + spec["stakes"], 0.5, 0.17)
+    inner = batter + thick
+    walk = spec["walk"] + ground
+    for a, b, c, d in ((x0 + inner - 0.2, x1 - inner + 0.2, z0 + inner - 0.2, z0 + inner + 0.8), (x0 + inner - 0.2, x1 - inner + 0.2, z1 - inner - 0.8, z1 - inner + 0.2)):
+        part.box((a, walk - 0.12, c), (b, walk, d), "accent", MIDDLE, times(SAWN, 0.8))
+    for a, inset_x in ((x0, 1), (x1, -1)):
+        for c, inset_z in ((z0, 1), (z1, -1)):
+            foot, head = 0.02, batter - 0.02
+            points = [(a + inset_x * (off + u), y, c + inset_z * (off + v)) for y, off in ((ground - 0.05, foot - 0.2), (crest + 0.3, head - 0.2)) for u, v in ((0.0, 0.0), (0.42, 0.0), (0.42, 0.42), (0.0, 0.42))]
+            part.solid(points, HEXA, "accent", CORE, [times(BARK, 0.8)] * 4 + [BARK] * 4)
+    part.box((x0 + inner, ground - 0.04, z0 + inner), (x1 - inner, ground + 0.06, z1 - inner), "body", CORE, DIRT)
+    inward = 1 if x0 > 0 else -1
+    shut_gate(part, x0 if inward > 0 else x1, inward, spec["gate"]["wide"], spec["gate"]["tall"], ground)
+    for house in spec["houses"]:
+        roof = {"straw": STRAW, "canvas": CANVAS, "hide": HIDE}[house["roof"]]
+        wall = {"straw": times(SAWN, 0.72), "canvas": times(CANVAS, 0.9), "hide": times(SOIL, 0.85)}[house["roof"]]
+        pitched(part, house["box"], ground, ground + house["eave"], ground + house["ridge"], house["along"], wall, roof)
+    tower = spec["lookout"]
+    lookout(part, tower["at"], tower["half"], ground + spec["walk"] - 0.4, ground + tower["floor"], ground + tower["eave"], tower["rails"])
+    if spec.get("flag"):
+        stallion_flag(part, tower["at"][0], tower["at"][1], ground + tower["eave"] - 0.2, ground + tower["eave"] + 3.6, 2.7, 1.7)
+
+
+def earth_forts(part, spec):
+    rng = part.rng
+    middle, half, ground = spec["island"]["at"], spec["island"]["half"], spec["island"]["high"]
+    island(part, middle, half, ground, TURF)
+    reach, side = half[1] + 1.0, spec["road"] / 2
+    points = []
+    for up in (-0.2, 0.06):
+        for z, y in ((-reach, 0.06), (-half[1] - 0.35, ground), (half[1] + 0.35, ground), (reach, 0.06)):
+            points += [(-side, y + up, z), (side, y + up, z)]
+    faces = [(0, 1, 9, 8), (6, 7, 15, 14)] + [tuple(k + i for k in ring) for i in (0, 2, 4) for ring in ((0, 1, 3, 2), (8, 9, 11, 10), (0, 2, 10, 8), (1, 3, 11, 9))]
+    part.solid(points, faces, "body", CORE, TRODDEN)
+    for _ in range(spec["cobbles"]):
+        x, z, size = rng.uniform(-side + 0.3, side - 0.3), rng.uniform(-half[1] + 0.8, half[1] - 0.8), rng.uniform(0.22, 0.42)
+        part.box((x - size, ground, z - size * 0.8), (x + size, ground + 0.1, z + size * 0.8), "trim", FINE, times(PEBBLE, rng.uniform(0.34, 0.5)), rough=0.03, turn=(0.0, rng.uniform(0.0, 1.5), 0.0))
+    for hand in (-1, 1):
+        for i in range(spec["pebbles"]):
+            part.boulder((rng.uniform(-side - 1.4, side + 1.4), 0.12, hand * (half[1] + rng.uniform(-0.5, 0.4))), rng.uniform(0.45, 0.8), MIDDLE if i % 3 == 0 else FINE, PEBBLE, "trim", 0.6)
+    for fort in spec["forts"]:
+        earth_fort(part, fort, ground)
+
+
+KINDS = {"earth_forts": earth_forts, "watchtower": watchtower, "brick_watchtower": brick_watchtower, "outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress, "timber_gatehouse": timber_gatehouse, "pontoon_guardroom": pontoon_guardroom, "squat_fortress": squat_fortress, "crude_camp": crude_camp, "bandit_hilltop": bandit_hilltop, "fenced_camp": fenced_camp}
 
 
 def object_of(part):

@@ -23,6 +23,7 @@ func run() -> void:
 	imported_profile()
 	white_bridge()
 	high_span()
+	open_marble_span()
 	side_ways()
 	mud_crossing()
 	natural_checks()
@@ -286,7 +287,7 @@ func high_span() -> void:
 	var look := PropLooks.catalogue_look("mume:1529262", "stone", slot)
 	check(look == BridgeModel.LOOK + BridgeModel.HIGH and BridgeModel.stands(look, slot), "Tharbad selects the built high span")
 	var span := BridgeModel.make(BridgeModel.HIGH, 1.0, 0.0, true, 6.1)
-	var road := span.get_node("BridgeModel") as MeshInstance3D
+	var road := span.get_node(BridgeModel.HighBridge.ROAD_NODE) as MeshInstance3D
 	var feet := span.get_node(BridgeAbutment.NODE_NAME) as MeshInstance3D
 	var profile: PackedFloat32Array = span.get_meta(BridgeModel.PROFILE)
 	check(feet.mesh.get_aabb().position.y < -6.1, "The abutments reach below the river bed")
@@ -315,6 +316,48 @@ func high_span() -> void:
 	bridge.add_child(span)
 	check(WindowRoofs.shells_of(room).is_empty(), "A high bridge with deep piers is never cut open as a building")
 	room.free()
+
+func open_marble_span() -> void:
+	var slot := {}
+	var look := PropLooks.catalogue_look("mume:3036400", "marble", slot)
+	check(look == BridgeModel.LOOK + BridgeModel.OPEN_MARBLE and BridgeModel.stands(look, slot), "The bare, pale arch has a fitted span")
+	var holder := Node3D.new()
+	var span := BridgeModel.stand(look, holder, 0, {"bed_drop": 6.1})
+	holder.add_child(span)
+	var profile: PackedFloat32Array = span.get_meta(BridgeModel.PROFILE)
+	var width := TypedRead.num_of(holder.get_meta(ObjectBridges.WIDTH_META))
+	var road := span.get_node(BridgeModel.HighBridge.ROAD_NODE) as MeshInstance3D
+	var feet := span.get_node(BridgeAbutment.NODE_NAME) as MeshInstance3D
+	var tint := Color.BLACK
+	if road.material_override is ShaderMaterial:
+		var scanned: Color = (road.material_override as ShaderMaterial).get_shader_parameter("tint")
+		tint = scanned
+	elif road.material_override is StandardMaterial3D:
+		tint = (road.material_override as StandardMaterial3D).albedo_color
+	check(minf(tint.r, minf(tint.g, tint.b)) > 0.7, "The walk is pale stone")
+	check(width > 0.0 and is_zero_approx(profile[0]) and is_zero_approx(profile[-1]), "The open span meets both banks")
+	check(feet.mesh.get_aabb().position.y < -6.1, "The landings reach the river bed")
+	for i: int in range(profile.size() >> 1):
+		check(profile[i] < profile[i + 1] and is_equal_approx(profile[i], profile[-1 - i]), "A single symmetric crown")
+	var raised := 0.0
+	var bottom := INF
+	for child: Node in span.get_children():
+		var part := child as MeshInstance3D
+		for point: Vector3 in GpuReadback.faces(part.mesh):
+			var walk := DrawnGround.road_lift(profile, point.x / ObjectBridges.DECK_LENGTH + 0.5)
+			raised = maxf(raised, point.y - walk)
+			if absf(point.x) <= ObjectBridges.MIDDLE_HALF:
+				bottom = minf(bottom, point.y)
+	check(raised < 0.001, "Neither kerb nor rail stands above the walk")
+	check(bottom >= -ObjectBridges.MIDDLE_DEPTH, "The vault clears the water passage")
+	var pieces := drawn_pieces(span)
+	for i: int in range(-1, 2 * BridgeModel.INTERVALS + 2):
+		var t := float(i) / (2 * BridgeModel.INTERVALS)
+		var x := ObjectBridges.DECK_LENGTH * (t - 0.5)
+		for z: float in [-width * 0.49, 0.0, width * 0.49]:
+			var at := Vector3(x, 0, z)
+			check(absf(drawn_top(pieces, at) - DrawnGround.road_lift(profile, t)) < 0.001, "Feet follow the visible deck at %s" % at)
+	holder.free()
 
 func side_ways() -> void:
 	const PIECE: String = "br1219_stone_arch"

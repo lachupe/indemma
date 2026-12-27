@@ -231,7 +231,9 @@ func abutment_opening_rule() -> void:
 
 func bridge_leaves_the_way_open() -> void:
 	var sill: float = -Grid.LEVEL_HEIGHT
-	var looks: Array[String] = ["", "stone", "marble", "log", BridgeModel.LOOK + BridgeModel.HIGH, BridgeModel.LOOK + BridgeModel.BOARDWALK]
+	var looks: Array[String] = ["", "stone", "marble", "log"]
+	for piece: String in BridgeModel.BUILT:
+		looks.append(BridgeModel.LOOK + piece)
 	looks.append_array(ObjectBridges.PLACEHOLDERS)
 	for row: Variant in ((JsonFile.cached(BridgeCatalogue.PATH) as Dictionary)["rooms"] as Dictionary).values():
 		var model: String = str((row as Dictionary).get("model", ""))
