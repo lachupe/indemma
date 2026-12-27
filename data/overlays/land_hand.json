@@ -1155,7 +1155,7 @@
 		{
 			"id": "LF.1",
 			"room": "8343",
-			"reason": "MAPEDIT.941 (the user, 2026-11-17, at Animal Pen 8343: \"make this rooms floor more even\"): the pen's ground counts as rock, so its floor may tilt 0.5; it was baked 0.44 steep, 63.1 at its west end and 57.9 at its east. A pen for animals stands on a level shelf. Undo: drop this row",
+			"reason": "MAPEDIT.941 (the user, 2026-11-17, at Animal Pen 8343: \"make this rooms floor more even\"): the pen's ground counts as rock, so its floor may tilt 0.5; it was baked 0.44 steep, 63.1 at its west end and 57.9 at its east. A pen for animals stands on a level shelf. The user again, 2026-12-27: \"at least let it have some proper FLAT piece of land\". Undo: drop this row",
 			"author": "the user",
 			"made": "2026-12-27",
 			"request": "MAPEDIT.941"
