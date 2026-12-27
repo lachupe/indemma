@@ -23,7 +23,8 @@ func _initialize() -> void:
 				var holder := h as Node3D
 				var e: AABB = holder.transform * MapProps.extent_of(holder)
 				var toward: Vector3 = holder.basis.z.normalized()
-				var middle: Vector3 = e.get_center() - toward * (absf(e.size.x * toward.x) + absf(e.size.z * toward.z)) * 0.5
+				var own: AABB = MapProps.extent_of(holder)
+				var middle: Vector3 = holder.transform * (own.position + Vector3(own.size.x, own.size.y, 0.0) * 0.5)
 				var rays := PackedStringArray()
 				for up: float in [-0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.45]:
 					rays.append("%.2f" % field.proud_of(middle + Vector3.UP * (up * e.size.y), toward))
