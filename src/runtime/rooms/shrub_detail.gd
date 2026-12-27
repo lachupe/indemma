@@ -91,7 +91,6 @@ static func _relief(mesh: Mesh, strength: float, phase: float) -> Mesh:
 	for surface: int in range(mesh.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(mesh, surface).duplicate(true)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
 		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
 		var material: Material = mesh.surface_get_material(surface)
 		var standard: StandardMaterial3D = material as StandardMaterial3D
