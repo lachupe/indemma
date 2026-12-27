@@ -151,3 +151,7 @@ Looked into today; it waits on FIX.793 (one course per closed stretch). north cl
 ## Aligned with House kit 2026-12-24
 
 House kit takes this (Fornost 3907). claude/me-793-walls-0939a7 does not change it.
+
+## Acceptance
+
+- From 3907 looking north, one wall course separates the ruined street from the intact room. No parallel wall appears on the street or from 102579 looking back.
