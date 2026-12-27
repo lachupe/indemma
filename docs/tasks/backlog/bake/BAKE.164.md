@@ -126,3 +126,7 @@ perf/bake-164-1227 @ 7c73523226, first slice, not gated: a deck asks only the do
 ## Note 2026-12-27
 
 Second round, perf/bake-164-1227 @ d1d02b0d34: decks ask only doors that can reach their cell (decks replay 8.7 -> 4.6 s on a calm machine); the bank rule works only the columns near water (replay 11.5 -> 1.0 s), land and reports equal on three replays. Side land left as it is: most of its time is loading a real run already holds.
+
+## Note 2026-12-27
+
+Reviewed (review-164.md): code right, 18,828 made-up lands without a difference; its test findings are done in 1e405a85b0. The stage's cold-bake time (acceptance 2) stays open: this ticket does not close with the branch, although commit 7c73523226 says Fixes.
