@@ -77,9 +77,9 @@ func geometry_checks(grounds: HudCorners, said: String) -> void:
 		check(made.colours.size() == wanted.size() and worst < 0.001 and least == 0,
 			"%s: the %s ground is drawn as its shade says at all %d points: off by %.4f, %d left out" % [said, ground["name"], wanted.size(), worst, least])
 	print("corner grounds %s: %d us shaded, %d us point by point" % [said, made_usec, plain_usec])
-	grounds._made.clear()
+	grounds.geometries.clear()
 	for ground: Dictionary in grounds.shown:
-		grounds._made[ground["name"]] = grounds.geometry_of(ground)
+		grounds.geometries[ground["name"]] = grounds.geometry_of(ground)
 	var before: int = grounds.shaded
 	for ground: Dictionary in grounds.shown:
 		grounds.geometry_of(ground)

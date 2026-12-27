@@ -159,8 +159,7 @@ func entrance_near_checks(map: MapCatalogue, minimap: Minimap) -> void:
 	var ways: Array[Dictionary] = []
 	for room: String in ["2", "8", "1"]:
 		ways.append({"room": room, "to": room, "space": &"", "dir": "north", "level": minimap.source.cell(room).z})
-	minimap._entrances = ways
-	minimap._entrances_near.clear()
+	minimap.use_entrances(ways)
 	var rooms: Array = minimap.entrances_in_sight().map(func(way: Dictionary) -> String: return way["room"])
 	check(rooms == ["2", "1"], "the ways in on this level have their arrows, in the list's order, the one a level up none: %s" % [rooms])
 	DiscoveryPolicy.of(map).enabled = true

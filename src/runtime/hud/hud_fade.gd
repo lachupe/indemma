@@ -39,24 +39,9 @@ func ground_rect(block: Rect2, screen: Rect2) -> Rect2:
 		bottom = screen.end.y if anchor.y > 0.5 else bottom
 	return Rect2(left, top, right - left, bottom - top)
 
-## `kept` -> how far along the fade that much of it is left (hold_keeping()): the same two or three values, asked for at every step.
-static var _fallen: Dictionary[float, float] = {}
-
 static func hold_keeping(share: float, kept: float) -> float:
-	var u: float = 0.0
-	if _fallen.has(kept):
-		u = _fallen[kept]
-	else:
-		var low: float = 0.0
-		var high: float = 1.0
-		for step: int in range(24):
-			var middle: float = (low + high) * 0.5
-			if smoothstep(0.0, 1.0, middle) < 1.0 - kept:
-				low = middle
-			else:
-				high = middle
-		u = (low + high) * 0.5
-		_fallen[kept] = u
+	# Where smoothstep has fallen to `kept`: its inverse, exactly.
+	var u: float = 0.5 - sin(asin(2.0 * kept - 1.0) / 3.0)
 	return clampf((share - u) / maxf(1.0 - u, 0.001), 0.0, 0.99)
 
 static func falloff(t: float, kept: float) -> float:

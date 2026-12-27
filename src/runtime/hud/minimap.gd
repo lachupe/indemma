@@ -442,8 +442,7 @@ func prepare_map() -> void:
 		return
 	_preparing = true
 	source.prepare_marks()
-	_entrances = source.entrances()
-	_entrances_near.clear()
+	use_entrances(source.entrances())
 	_preparation = Preparation.new()
 	_preparation.grid = source.preparation_source()
 	_preparation.everything = show_all
@@ -518,6 +517,10 @@ func restyle() -> void:
 
 func ink(token: StringName) -> Color:
 	return palette.colour(token) if palette != null else HudStyle.ink(self, token)
+
+func use_entrances(ways: Array[Dictionary]) -> void:
+	_entrances = ways
+	_entrances_near.clear()
 
 func invalidate() -> void:
 	stop_preparation()
@@ -1550,8 +1553,7 @@ func entrances_in_sight() -> Array[Dictionary]:
 	if not in_sight() or step < PlaceLabels.ENTRANCE_LEAST_CELL:
 		return drawn
 	if _entrances.is_empty() and not _preload_enabled:
-		_entrances = source.entrances()
-		_entrances_near.clear()
+		use_entrances(source.entrances())
 	var level: int = source.cell(centre).z
 	var half: float = step * 0.5
 	if _entrances_near.is_empty():

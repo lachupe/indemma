@@ -195,7 +195,7 @@ func draw_timed() -> void:
 		kept[ground["name"]] = made
 		if not made.indices.is_empty():
 			RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), made.indices, made.points, made.colours)
-	_made = kept
+	geometries = kept
 
 ## One ground's triangles, kept until something they are made from changes (PERF.249): most steps change one ground, the room's
 ## words, and all of them were shaded again, 18 ms of every step on the laptop.
@@ -206,7 +206,7 @@ class Geometry:
 	var colours := PackedColorArray()
 
 ## Ground name -> its triangles as last drawn; a ground no longer shown is let go.
-var _made: Dictionary[StringName, Geometry] = {}
+var geometries: Dictionary[StringName, Geometry] = {}
 ## How many grounds were shaded anew since the start, for the test.
 var shaded: int = 0
 
@@ -215,7 +215,7 @@ func geometry_of(ground: Dictionary) -> Geometry:
 	for part: Dictionary in parts_of(ground):
 		var box: HudFade = part["box"]
 		made_for.append_array([part["rect"], box.colour, box.anchor, box.hold, box.reach])
-	var held: Geometry = _made.get(ground["name"])
+	var held: Geometry = geometries.get(ground["name"])
 	if held != null and held.made_for == made_for:
 		return held
 	shaded += 1
