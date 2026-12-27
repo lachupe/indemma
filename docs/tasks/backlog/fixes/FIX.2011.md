@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The rooms whose house model is the building itself show their roof as their words say: holed or half gone, not whole.
+- The open side of a half-gone roof lies where the words put it; where they name no side, one rule decides it.
+- Pictures of the four rooms before and after, from inside and outside.
 
 ## Validation
 
