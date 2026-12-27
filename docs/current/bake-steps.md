@@ -181,13 +181,13 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 5 | the land | Python, forked tiles | 745 s | store `heights_*`, `fact`, settle, census, `layout_room`, `room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `room_floor`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
 | 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked`, `side_way` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
-| 6w | ways on the land | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | store `land_surface.land`, `land_answer`, rooms, `shell_room`, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
+| 6w | ways on the land | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | store `land_surface.land`, `land_answer`, rooms, `shell_room`, `shell_frame`, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
 | 7 | answered edges, side plan | Python | 68 s | store edge kinds, `land_answer`, `side_ground`, `coarse_mark` | `edges.json.gz`/`.var`, `sides.json` **E**; store `world_edges.world` |
 | 7p | paint | Python | 29 s | 5's files; store `world_meta.world`, surface inputs, constraints, `side_row`, `exit_door` | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles, `paint.secret` |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, sides | store `way_gate` |
 | 7c | cover and ground field | Python | 55 s | 5's files; store `world_meta.world`, paint entry, cover tiles, `props_room` | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
 | 7y | verify of the land | Python | 53 s | 5's, 7's, 7p's and 7c's files; the hand's places and side lines | verdict pieces |
-| 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
+| 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, `land.baked_ground`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7sy | verify of the sides | Python | not timed | 7s's files, 5's and 7c's land, 7's edges | verdict pieces |
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
 | 7ky | verify of the caves | Python | not timed | `cave_shell.bin`, `edges.json.gz` | verdict pieces |
@@ -497,7 +497,9 @@ for the whole map each run; the log has a line for each part. To see what a tile
   puts it as `land.baked_*` pieces and decides every room's way ends (`bake/ways/land_ways.py`).
   A room whose drawn floor is the land itself has no land heights (`ed`) in its ground piece here and in 8s: the way rules ask the land
   (`Grounds.way_record()`), and `LandLayout.edge()` stops the step if one asks for them. The game's copy, step 8's, keeps them.
-- **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w.
+  The rooms of the cave shells come from 6c's pieces, as in 8s: such a room keeps its floor level to its sides and the room beside it
+  climbs or falls to that floor, so the relief kept here is the one the game draws.
+- **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w; `land.baked_ground`, whose relief 7s reads.
 - **Redo**: per room from `way_reads`; the layout runs whole in Python each time (about 30 s). A changed edge, door or side row does not
   wake it: of the edges it reads the land's answers alone (`BASE_INPUTS`). A change in the code the step ran decides every room again, on
   the bake's pool (`way_trace.decided_on_pool()`, pool `way_ends`): all rooms are still decided, only faster (about 150 s for 6w and 8s together,
@@ -543,6 +545,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   footprints from `mouth_seats.json` and the land from step 5, so a change to the fit code alone leaves their code keys intact.
   It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
   (Tharbad's south gate), by the way's edge key; that way gets no kit gate piece and no lintel wall.
+  A doorway between two rooms of one frame stands at the height the walk crosses its line, read from the relief in 6w's `land.baked_ground`
+  (`walk_line.crossing()`); on the open land, and where the two reliefs do not meet at the line, it stands on the lowest ground of its side. The wall is laid whole under and over every doorway
+  (`side_kits.closed_round()`). A way with no doorway piece stays open.
 - **7k cave shell** (`bake/cave_shell/step.py --zones`): the caves' meshes per space in forked processes, as a tile store
   (appendix), then the play zones.
 - **Hard part**: these ran in one process with the land; split, each reads only what it declares, and a stop keeps its

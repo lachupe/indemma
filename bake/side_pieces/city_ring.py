@@ -232,6 +232,8 @@ def tower_of(row):
 
 
 def gate_model_of(row, model=("", None)):
+    if row.get("concealed"):
+        return None
     gate_model = model[1] if row["gate"] and model[0] == row["side"] else None
     if row["gate"] and gate_model is None:
         if row.get("pal_gate"):
@@ -618,6 +620,32 @@ def course_cover(file, tall, thick, wide, high, deep, foot=-SINK):
     lo, hi = sk.box(file)
     return {"path": sk.ROOT % file, "scale": round(scale * tall / (hi[1] - lo[1]), 4), "width": round(wide, 3), "height": round(high, 3),
             "foot": round(foot, 3), "shade": SHADE, "span": [round(thick - deep, 3), round(thick, 3)]}
+
+
+def module_step(length, k):
+    return length / max(1, int(math.floor(length / (SLOT * k) + 0.5)))
+
+
+def gap_run(row, kind, k, beside, wide, off, feet):
+    file, _, tall, thick = module_of(row, module_key(kind))
+    cover = course_cover(file, tall * k, thick, wide, tall * k, thick, sum(feet) / len(feet))
+    lo, hi = sk.box(file)
+    native = (hi[0] - lo[0]) * cover["scale"]
+    step = sum(module_step(length, k) for length in beside) / len(beside)
+    tiles = max(1, round(cover["width"] / (step * module_overlap(file, kind))))
+    stretch = math.ceil(cover["width"] / (tiles * native) * 1.001 * 1e4) / 1e4
+    return dict(cover, stretch=stretch, rise=round(feet[1] - feet[0], 3), span=[round(off - thick / 2.0, 3), round(off + thick / 2.0, 3)])
+
+
+def neighbour_gap_run(row, kind, k, runs, stood, at, wide, off, base):
+    gap = (at - wide / 2.0, at + wide / 2.0)
+    before = max((r for r in runs if r[1] <= gap[0] + 0.01), key=lambda r: r[1], default=None)
+    after = min((r for r in runs if r[0] >= gap[1] - 0.01), key=lambda r: r[0], default=None)
+    beside = [b - a for a, b in filter(None, (before, after))]
+    left = max((s for s in stood if s[0] < at), default=None)
+    right = min((s for s in stood if s[0] > at), default=None)
+    feet = [foot - base for _, foot in (left or right, right or left)] if left or right else [-SINK * k]
+    return gap_run(row, kind, k, beside, wide, off, (feet[0], feet[-1])) if beside else None
 
 
 def course_tower(spec):
@@ -1095,6 +1123,8 @@ def plan(world, edges):
             ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
             row = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
                    "roofed": bool((kit or {}).get("roofed")), "out": sign}
+            if row["gate"] and any(covered and (room, at) == (here, side) for room, at, covered in course_way_faces(world, e, world["rooms"])):
+                row["concealed"] = True
             if pal_gate:
                 row["pal_gate"] = True
             if arch_gate:
@@ -1303,17 +1333,20 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         register_file(row["ring_wall"][0], row["ring_wall"][3])
     reach = [reach_of(row, kind, t, abs(g.dx) > abs(g.dy)) for t in ends]
     lo, hi = -reach[0] * k, g.L + reach[1] * k
-    spans, pieces = [(lo, hi)], []
-    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED, LOW_WALL) or gate_model):
+    spans, pieces, hidden_gap, stood = [(lo, hi)], [], None, {}
+    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED, LOW_WALL) or gate_model or row.get("concealed")):
         own = [w for w in ways if w["key"] == e["key"]]
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
         if not gate_model and (kind in (STONE, RUINED, LOW_WALL) or P.leaf_way(world, e)):
             way = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             wide = min(wide, way + 2.0 * (SLOT * k * (module_overlap(module_of(row, module_key(kind))[0], kind) - 1.0) / 2.0 + GATE_EDGE * k))
+        way_at = at
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
         row["cut"] = None if gate_model or fenced_inside(e) else gate_cut(row, kind, wide, k)
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
+        if (kind == PALISADE or (kind == STONE and row.get("concealed"))) and not gate_model and spans:
+            hidden_gap = (at, wide, way_at)
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
             walked = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)], strict=True))))
@@ -1330,8 +1363,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         if length < 0.05:
             return
         at = lambda s: (p0[0] + (p1[0] - p0[0]) * s / length, p0[1] + (p1[1] - p0[1]) * s / length)
-        n = max(1, int(math.floor(length / (SLOT * k) + 0.5)))
-        each = length / n
+        each = module_step(length, k)
+        n = round(length / each)
         for i in range(n):
             u = each * (i + 0.5)
             pts = [at(u + t * each) for t in (-0.45, -0.2, 0.0, 0.2, 0.45)]
@@ -1349,8 +1382,10 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
                 continue
             if file in IN_TURN:
                 pieces.append(place(P, g, IN_TURN[file][i % len(IN_TURN[file])], "kit_wall", X, Y, facing, (each, tall * k, thick), foot - SINK * k))
+                stood[id(pieces[-1])] = (g.uv(X, Y)[0], foot - SINK * k)
                 continue
             pieces.append(place(P, g, file, "kit_wall", X, Y, facing, (each * MODULE_OVERLAP, tall * k, thick), foot - SINK * k))
+            stood[id(pieces[-1])] = (g.uv(X, Y)[0], foot - SINK * k)
     if row.get("front"):
         far = row["out"] * (OUT * k + row["front"][2])
         course(g.xy(lo, off), g.xy(lo, far), (-g.dx, -g.dy), "<")
@@ -1360,9 +1395,16 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         return clear(pieces, ways, ground)
     if kind == LOW_WALL:
         others = stretches.merged(others + way_spans(g, off, ways, MODULE[LOW_WALL][2] * k))
-    for a, b in stretches.minus(spans, others):
+    runs = stretches.minus(spans, others)
+    for a, b in runs:
         course(g.xy(a, off), g.xy(b, off), out)
     kept = clear(pieces, ways, ground)
+    if hidden_gap:
+        at, wide, way_at = hidden_gap
+        base = float(ground.at(*zip(g.xy(way_at, 0.0), strict=True))[0])
+        cover = neighbour_gap_run(row, kind, k, runs, [stood[id(p)] for p in kept if id(p) in stood], at, wide, off, base)
+        if cover:
+            row["gate_cover"] = {"cover": cover, "off_middle": round(at - way_at, 3)}
     if kind == LOW_WALL and pieces and not kept and clear(pieces, [w for w in ways if not w.get("bridge")], ground):
         row["bridge_held"] = True
     return kept

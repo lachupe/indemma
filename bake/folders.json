@@ -1333,6 +1333,7 @@
     "bake.side_pieces.tile_pieces",
     "bake.side_pieces.town_houses",
     "bake.side_pieces.tree_heights",
+    "bake.side_pieces.walk_line",
     "bake.side_pieces.walk_step",
     "bake.side_pieces.way_clear",
     "bake.side_pieces.way_mouths",
@@ -1365,7 +1366,8 @@
     "bake.water.water_verdict": "the water's verdict files and rules (is_deck_room, closed sides, reach levels, the bank constants): the side land and the frames read the water's result as the water bake writes it",
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
     "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)",
-    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces"
+    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces",
+    "bake.layout.baked_layout": "the layout step's interface: the ground record of step 6w, whose relief says at what height the walk crosses a side's line (fact floor.joined_side)"
    },
    "rows": {
     "side_view": {
