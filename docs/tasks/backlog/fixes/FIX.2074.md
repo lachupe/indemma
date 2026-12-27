@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "a8358f32-4336-57b9-99e6-a54794557bfe"
 requests: ["5a2308d2f8289aeada0a67c9f28e2e80"]
 verification: {"scenario": "After a prompt closes, the control that had the focus has it again"}
 topic_plan: "self"
 fast_check: "prompt field smoke"
 deep_check: "landing gate"
+implementers: ["a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "fix/transcript-1227"
+worktree: "mume3d-transcript"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "a8358f32-4336-57b9-99e6-a54794557bfe", "machine": "archalpha", "worktree": "mume3d-transcript", "branch": "fix/transcript-1227", "started": "2026-12-27T12:41:53Z"}
 ---
 
 # FIX.2074 — After a report made in the full-screen Transcript the keys go to the world, not the command line
