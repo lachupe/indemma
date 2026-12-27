@@ -42,19 +42,38 @@ room_card_smoke (sighting_checks) counts the lists and database questions for fi
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The link says when a frame's delivery of packages begins and ends. UiContext holds the marks and the list until the end,
+with the hold PERF.255 made for position changes. A deferred call (the earlier 79a2b9f881) left one list for each package.
+A change outside a delivery refreshes at once.
+
+Who reads the room after a sighting:
+- InfoBar.note_hit (a blow flashes the attacker's row) runs inside a delivery: it settles the list first; tested.
+- The HUD's own frame work (picked row, layout, card height) runs after the link's in the same frame.
+- MobPanel.on_changed keeps its own immediate connection and reads the database, not the list.
+- Hover, clicks and cards read RoomChars and the database themselves, which are never held.
+
+Measured 2026-12-27 on the rented machine, because Arch was frozen for package nb3-1227 by the user's word. The same made-up
+packages both times, headless, 30 rounds, median of a delivery; the range is that of three runs. The rows at the end are the same.
+
+| One delivery | Before | After | Lists |
+|---|---:|---:|---:|
+| Entering a room with 12 creatures | 44 to 59 ms | 19 to 24 ms | 14 to 1 |
+| Entering a room with 24 creatures | 141 to 182 ms | 36 to 37 ms | 26 to 1 |
+| 12 creatures change | 99 to 134 ms | 46 to 59 ms | 24 to 1 |
+| 24 creatures change | 323 to 409 ms | 98 to 100 ms | 48 to 1 |
+
+Every creature in the probe is new to the database, so this is the worst case. Probe: <storage>/perf/online-bm-1226/sightings_probe.gd.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Commit: 287839227ff3c35f56e2bb4cf4f70dfc29218888 on perf/sightings-once-1227, from integration/client-fixes-1227
+Implemented: one refresh of the marks and the list for each delivery.
+Validation: room_card_smoke red at 64b5b1d79e (10 lists, 80 database questions for five sightings), green at the commit (1 and 15).
+14 smokes pass there: room_card, examine_marks, link_waits, keeper_card, mobs, link_frame_size, hud, offline_link,
+link_transports, thing_card, architecture, scripts_compile, crowd, tutorial_offers.
+Next action: Live session bugs joins the branch into integration/client-fixes-1227, reviews and gates it.
+Blockers / unverified: no time from Arch, from a recorded session or from the laptop.
 
 ## Work 2026-12-27
 
