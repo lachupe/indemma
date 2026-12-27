@@ -211,6 +211,17 @@ def named_walls(materials, name, terrain):
     return dict(said, walls=walls, how=how)
 
 
+def log_built(materials, people):
+    """Beorning walls no words name are logs; the materials that say so, else `materials` as they were."""
+    said = materials if isinstance(materials, dict) else {}
+    if people != "beorning" or str(said.get("walls", "")):
+        return materials
+    how = dict(said.get("how")) if isinstance(said.get("how"), dict) else {}
+    how["walls"] = "people"
+    evidence = "; ".join(part for part in (str(said.get("evidence", "")), "walls timber: logs, as the Beornings build") if part)
+    return dict(said, walls="timber", how=how, evidence=evidence)
+
+
 def wall_look(materials):
     if not isinstance(materials, dict):
         return ""
@@ -547,6 +558,11 @@ def resolve(catalogue, overlay, people, floors, sky, rid):
     kit = rural_kit(kit, name, terrain)
     if not kit and result.get("hewn", False):
         kit = hewn_kit(str(result.get("culture", "")))
+    if kit and not hand_kit(room_patch):
+        logs = log_built(said, own_or_house(people.of, catalogue, overlay, sky, rid))
+        if wall_look(logs):
+            result["materials"] = logs
+            kit = ""
     kit = hand_kit(room_patch) or kit
     if kit:
         result["wall_kit"] = kit

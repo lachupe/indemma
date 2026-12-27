@@ -152,8 +152,13 @@ def _own_words(entry, site=""):
         return ""
     how = entry["materials"].get("how")
     said = _culture(entry) if isinstance(how, dict) and how.get("culture") == "desc" else ""
+    return "" if _closer(said, site) != said else said
+
+
+def _closer(said, site):
+    """The site reading's word where `said` is only the people that very one is sized as (a room read "mannish" in a Beorning village)."""
     near = people_word(site.strip().lower()) if said and site else ""
-    return "" if near and near != people_word(said) and size_as(near) == people_word(said) else said
+    return site if near and near != people_word(said) and size_as(near) == people_word(said) else said
 
 
 def _culture(entry):
@@ -297,6 +302,8 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
                 if key not in into:
                     into[key] = word
                     site_home[key] = site_home.get(key) or home_named(name)
+                else:
+                    into[key] = _closer(into[key], word)
     hand_rooms = rooms_of(INPUTS[0])
     area_region = regions_mod.region_of_areas(regions_doc)
     areas, regs = regions_doc.get("areas") or {}, regions_doc.get("regions") or {}
@@ -307,8 +314,8 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
         region = area_region.get(area, "")
         key_region[key] = region
         said = [("hand", _culture(hand_rooms.get(key))),
-                ("room reading", _culture(rooms_of("data/overlays/readings_materials.json").get(key))
-                 or _culture(rooms_of(INPUTS[2]).get(key))),
+                ("room reading", _closer(_culture(rooms_of("data/overlays/readings_materials.json").get(key))
+                                         or _culture(rooms_of(INPUTS[2]).get(key)), site_read.get(key, ""))),
                 ("site hand", site_hand.get(key, "")),
                 ("room words", _own_words(rooms_of("data/overlays/place_culture.json").get(key), site_read.get(key, ""))),
                 ("site", site_read.get(key, "")),
