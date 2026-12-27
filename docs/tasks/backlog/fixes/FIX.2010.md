@@ -10,12 +10,13 @@ verification: {"scenario": "a branch that spells a home folder in a test is refu
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_paths"
 deep_check: "python3 -m unittest tests.test_store_paths tests.test_quick_gate_cache"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
 branch: "fix/2010-home-path-1227@1274615ffccabec9fd3a86a137864167f4faca0d"
 worktree: "mume3d-bf-1782"
 stage_note: "For review: every gate run scans the tracked files for a home folder; the sample lines are cured. No bake."
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/2010-home-path-1227@1274615ffccabec9fd3a86a137864167f4faca0d", "started": "2026-12-27T05:26:18Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "590b073247cb", "verdict": "land", "check": ["test_gate_retest.py"], "remaining": "none that blocks; the scan after a real bake landing not seen yet", "source": "storage/topics/bugfixing-1224b/review-independent-60.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2010 — test_store_paths red on main: a test spells a home folder
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 test_no_committed_file_spells_a_machine names tests/test_quick_gate_cache.py:396-397 (/home/someone in strace sample lines). Red on main 27155dae67. The landing gate does not choose test_store_paths for such a change, so it slipped in: cure both, the lines and the choice.
+
+## Independent review 2026-12-27 · 590b073247cb · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 590b073247cb
+- verdict: land
+- check: test_gate_retest.py
+- remaining: none that blocks; the scan after a real bake landing not seen yet
+- source: storage/topics/bugfixing-1224b/review-independent-60.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
