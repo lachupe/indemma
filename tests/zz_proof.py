@@ -12,7 +12,7 @@ import numpy as np
 from bake.cave_shell import rooms as R, step, ways
 from bake.cave_shell.field import StoreyField
 edges, pkl = sys.argv[1], sys.argv[2]
-table, _names = R.sources(edges, None)
+table, _names = R.sources(edges, R.default_map())
 for rid in sys.argv[3:]:
     frame = next((k for k, v in table["frames"].items() if rid in v["rooms"]), None)
     if frame is None:
