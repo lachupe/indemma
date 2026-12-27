@@ -24,6 +24,7 @@ const SET_REQUESTS: Dictionary = {
 	"reference": "info MMAB reference %B",
 }
 const COLUMN_LEAST: float = 240.0
+const WEIGHT_WIDTH: float = 96.0
 const PORTRAIT_SIDE: float = 52.0
 const SET_BUTTON_W: float = 84.0
 const POOLS: Dictionary = {"hp": ["Hit points", &"hp"], "mana": ["Mana", &"mana"], "mp": ["Moves", &"moves"]}
@@ -432,6 +433,8 @@ func build_burden_card() -> Control:
 	weight_line.name = "WeightLine"
 	weight_line.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	side.add_child(weight_line)
+	burden_pounds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	burden_pounds.custom_minimum_size.x = WEIGHT_WIDTH
 	weight_line.add_child(burden_pounds)
 	burden_comfort.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	burden_comfort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
