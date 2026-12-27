@@ -5,13 +5,8 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-717"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225j@c3415e17a2"
-worktree: "mume3d-bf-1776"
-stage_note: "code in package nb1226; one Compatibility picture run after it lands"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/bugfixing-joint-1225j@c3415e17a2", "started": "2026-12-26T08:30:32Z"}
 ---
 
 # FIX.717 — Compatibility renderer: rocks, bushes and grass tufts on the land draw black, the land's rock and colour washed out
