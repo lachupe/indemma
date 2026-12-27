@@ -308,10 +308,10 @@ func settle(frames: int = 3) -> void:
 func click_quick(quick: QuickButtons, label: String) -> void:
 	await settle(4)
 	quick.watch_places()
-	var entry: QuickButtons.Entry = quick.entry_of(label)
-	if entry != null and quick.click_rests(entry):
-		quick.advance(QuickButtons.TAKEOVER_REST + 0.01)
 	var at: int = quick.labels().find(label)
+	if at >= 0 and quick.click_rests(quick.standing()[at]):
+		quick.advance(QuickButtons.TAKEOVER_REST + 0.01)
+		at = quick.labels().find(label)
 	if at >= 0 and at < quick.buttons.size():
 		quick.buttons[at].pressed.emit()
 

@@ -199,7 +199,7 @@ func hurting() -> void:
 	await settle(2)
 	check(bar.save.visible and labels().has("Rescue Sam · hurt"), "Save's pick is on the quick panel: %s" % [labels()])
 	heard("Gandalf says 'resc'")
-	check(labels() == ["Rescue Gandalf · asked", "Rescue Sam · hurt"], "both side by side, the asked one first: %s" % [labels()])
+	check(labels() == ["Rescue Sam · hurt", "Rescue Gandalf · asked"], "both side by side, Sam's place kept: %s" % [labels()])
 	check(sent.is_empty(), "still nothing sent: %s" % [sent])
 	check(await click("Rescue Sam · hurt") == ["rescue sam"], "the hurt one sends `rescue sam`: %s" % [sent])
 	check((await click("Rescue Gandalf · asked")).is_empty(), "one rescue waits for MUME's answer at a time: %s" % [sent])
@@ -272,6 +272,14 @@ func fighting() -> void:
 	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})
 	await settle(2)
 	check(labels() == ["Rescue Sam"], "and Sam again: %s" % [labels()])
+
+func state() -> String:
+	var out: Array = []
+	for index: int in range(quick.buttons.size()):
+		var entry: QuickButtons.Entry = quick.standing()[index]
+		out.append([entry.label, quick.buttons[index].visible, quick.resting(entry.number), quick.click_rests(entry),
+			quick.buttons[index].get_global_rect()])
+	return str([out, hud.get_viewport().get_visible_rect().size, quick.size])
 
 func in_numbers() -> bool:
 	var numbers: Array[int] = []
@@ -362,7 +370,7 @@ func places() -> void:
 		bar.pending.clear()
 		sent.clear()
 		quick.buttons[index].pressed.emit()
-		check(sent == [lines[index].trim_prefix("#")], "button %d sends its own member: %s of %s" % [index, sent, lines])
+		check(sent == [lines[index].trim_prefix("#")], "button %d sends its own member: %s of %s %s" % [index, sent, lines, state()])
 	say("Group.Remove", 4)
 
 func crowded() -> void:
@@ -422,6 +430,7 @@ func gone() -> void:
 	await settle(2)
 	check(labels().is_empty(), "and his old word is not kept: %s" % [labels()])
 	say("Room.Chars.Update", {"id": SAM, "fighting": ORC})
+	later(GroupCalls.BANNER_SECONDS + 0.1)
 	await settle(2)
 
 func own_numbers() -> void:
@@ -475,7 +484,7 @@ func own_numbers() -> void:
 	check(sent.is_empty(), "a taken number rests: %s, Sam had %d: %s" % [sent, only, quick.listing()])
 	later(QuickButtons.TAKEOVER_REST)
 	quick.press_number(number_of("Rescue Gandalf"))
-	check(sent == ["rescue gandalf"], "and then presses the new button: %s" % [sent])
+	check(sent == ["rescue gandalf"], "and then presses the new button: %s %s" % [sent, state()])
 	bar.pending.clear()
 	quick.clear()
 	say("Room.Chars.Update", {"id": ORC2, "fighting": "you"})
