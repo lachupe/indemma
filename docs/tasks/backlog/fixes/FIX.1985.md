@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The named sides read right in a picture and the same case is counted over the map"}
 topic_plan: "self"
 fast_check: "a unit test on the rule"
 deep_check: "views before and after"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1754-rest-1226"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1754-rest-1226", "started": "2026-12-27T00:15:05Z"}
 ---
 
 # FIX.1985 — Rivendell 111187 north: a stone wall stands behind the open double door
