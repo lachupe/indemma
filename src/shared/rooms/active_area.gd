@@ -44,8 +44,20 @@ const ROAD_STEP: float = 0.25
 const ON_ROAD: float = 0.2
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 
+static func swings_of_room(catalogue: MapCatalogue, room: String, sides_known: Array[Dictionary]) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if catalogue == null or sides_known.size() != 4 or not WayRecords.ours(catalogue):
+		return found
+	var probe := ActiveArea.new()
+	for side: int in sides_known.size():
+		if TypedRead.arr(sides_known[side], "targets").is_empty():
+			continue
+		var row := WayRecords.side_row(catalogue, room, Grid.SIDES[side])
+		probe.reserve_swing(row, room, side)
+	return probe.swings
+
 static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dictionary, sides_known: Array[Dictionary],
-		interior: bool, catalogue: MapCatalogue, room: String) -> ActiveArea:
+		interior: bool, catalogue: MapCatalogue, room: String, kept_swings: Array[Rect2] = []) -> ActiveArea:
 	var doors: Array[Vector3] = doors_of(sides_known)
 	var area: ActiveArea
 	if not play_zone.is_empty():
@@ -55,12 +67,10 @@ static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dict
 		area = inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), doors)
 	else:
 		area = outdoor(stand_of(anchors, road_lines), doors)
-	if catalogue != null and not doors.is_empty() and WayRecords.ours(catalogue):
-		for side: int in sides_known.size():
-			if TypedRead.arr(sides_known[side], "targets").is_empty():
-				continue
-			var row := WayRecords.side_row(catalogue, room, Grid.SIDES[side])
-			area.reserve_swing(row, room, side)
+	if catalogue != null and not doors.is_empty():
+		area.swings = swings_of_room(catalogue, room, sides_known)
+	elif not kept_swings.is_empty():
+		area.swings = kept_swings.duplicate()
 	return area
 
 static func leaf_on(row: Dictionary, f: String) -> Dictionary:
