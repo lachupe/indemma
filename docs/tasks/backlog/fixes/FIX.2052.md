@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "rule test of the matching or counting"
 deep_check: "landing gate"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-stage: "in-progress"
-branch: "fix/prop-readings-1227"
+stage: "handed-over"
+branch: "fix/prop-readings-1227@d635c4b1afd270b9900df91bede7a391038a00bf"
 worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/prop-readings-1227", "started": "2026-12-27T13:53:53Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/prop-readings-1227@d635c4b1afd270b9900df91bede7a391038a00bf", "started": "2026-12-27T16:03:14Z"}
 ---
 
 # FIX.2052 — Seven rooms draw furniture with the numbers of other items: reread answers are matched by list position
