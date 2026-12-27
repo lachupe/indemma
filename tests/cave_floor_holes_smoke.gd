@@ -72,7 +72,7 @@ func run() -> void:
 	cut(draw, {"s1": view}, map)
 	var before: Vector4 = first_hole(draw)
 	view.position.x += 10.0
-	draw._shown = [CAVE, [0] as Array[int], Vector3i.ZERO]
+	draw.follow(shells, CAVE, [0] as Array[int], Vector3i.ZERO, Vector3.ZERO, null)
 	cut(draw, {"s1": view}, map)
 	check(is_equal_approx(first_hole(draw).x, before.x + 10.0),
 		"a change of the storeys shown places the holes again (%s, %s)" % [before, first_hole(draw)])
