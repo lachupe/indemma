@@ -10,7 +10,8 @@ request_id: "6dd11dce85a627f9a40adbf6583e20f5"
 requested_at: "2026-11-20T00:23:09Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "mapedit refix 1227"]
+review: {"reviewer": "refix-reviewer-1227b", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "hold", "remaining": "pictures 21921 and 21446 after a bake; boats wait on item:narrow-grey-boat", "source": "<storage>/verify-queue/refix-1227/review-opus-1227b.md", "landed": "0b5f16233bb8 2026-12-19", "holders": ["refix-reviewer-1227b"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 ---
 
 # MAPEDIT.1122 — this should be elven place
@@ -140,3 +141,15 @@ Pictures:
 ## Note 2026-12-27
 
 Re-fix 2026-12-27 (448a7147b0): two elven lamps and two wall paintings inside 21921; shows after a bake, not pictured. The narrow grey boats wait on item:narrow-grey-boat.
+
+## Independent review 2026-12-27 · 448a7147b0 · refix-reviewer-1227b
+
+- reviewer: refix-reviewer-1227b
+- model: opus
+- day: 2026-12-27
+- sha: 448a7147b0
+- verdict: hold
+- remaining: pictures 21921 and 21446 after a bake; boats wait on item:narrow-grey-boat
+- source: <storage>/verify-queue/refix-1227/review-opus-1227b.md
+- holders: refix-reviewer-1227b
+- recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
