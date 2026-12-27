@@ -641,9 +641,10 @@ static func leads_elsewhere(layout: MapLayout, room: String, side: int, far: Str
 static func passes_under(layout: MapLayout, room: String, side: int, far: String) -> bool:
 	if not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(room):
 		return false
-	return layout.beside(room, side).any(func(over: String) -> bool:
-		return over != far and layout.frame_of(over) == layout.frame_of(room) and stands_above(layout, over, room) and stands_above(layout, over, far) \
-			and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far)))
+	var frame: StringName = layout.frame_of(room)
+	return layout.edge_cells(room, side).any(func(cell: Vector3i) -> bool:
+		return layout.rooms_at(frame, cell).any(func(over: String) -> bool:
+			return over != far and stands_above(layout, over, room) and stands_above(layout, over, far) and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far))))
 
 static func stands_above(layout: MapLayout, upper: String, lower: String) -> bool:
 	return layout.ground.floor_gap(upper, lower) + float(layout.storey_of(upper) - layout.storey_of(lower)) * Grid.LEVEL_HEIGHT > ElevationRead.SAME

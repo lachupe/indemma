@@ -174,8 +174,9 @@ func leads_next_door(catalogue: MapCatalogue, id: String, side: int, opening: Ve
 		var far: String = str(face.get("far", ""))
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") or far.is_empty() or not layout.room_table.has(far):
 			continue
-		if is_equal_approx(float(TypedRead.dict(face, "window").get("width", 0.0)) * 0.5, opening.y) and MapRoomView.abuts(layout, id, side, far) \
-				and catalogue.drawn(far) and absf(layout.ground.floor_gap(far, id)) <= MapRoomView.OPENING_SLACK:
+		if is_equal_approx(float(TypedRead.dict(face, "window").get("width", 0.0)) * 0.5, opening.y) and catalogue.drawn(far) \
+				and (MapRoomView.abuts(layout, id, side, far) and absf(layout.ground.floor_gap(far, id)) <= MapRoomView.OPENING_SLACK \
+					or MapRoomView.passes_under(layout, id, side, far) and MapRoomView.stands_above(layout, id, far)):
 			return true
 	return false
 
@@ -457,9 +458,10 @@ func ways_under(catalogue: MapCatalogue) -> void:
 			if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width") \
 					or not TypedRead.flag(face, "exit") or HouseDoor.kept_from(catalogue, row, id) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
 				continue
-			var under: bool = layout.beside(id, side).any(func(over: String) -> bool:
-				return over != far and layout.frame_of(over) == layout.frame_of(id) and MapRoomView.stands_above(layout, over, id) and MapRoomView.stands_above(layout, over, far) \
-					and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far)))
+			var under: bool = layout.edge_cells(id, side).any(func(cell: Vector3i) -> bool:
+				return layout.rooms_at(layout.frame_of(id), cell).any(func(over: String) -> bool:
+					return over != far and MapRoomView.stands_above(layout, over, id) and MapRoomView.stands_above(layout, over, far) \
+						and RectIndex.rects_overlap(layout.rect_of(over), layout.rect_of(far))))
 			var centre: float = MapRoomView.opening_centre(layout, pieces, ways, id, id, side, window)
 			if not under or absf(centre) >= half:
 				continue
