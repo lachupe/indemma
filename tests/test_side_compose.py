@@ -621,6 +621,10 @@ class RoofRooms(unittest.TestCase):
                 "to break the unchanging plains other than the hazy shadow of a large forest far\nto the northwest.")
         self.assertFalse(sc.is_place({"text": text}))
 
+    def test_the_crumbling_wood_of_a_stump_is_no_ruined_wall(self):
+        said = "others have little left besides a ring of crumbling wood\nrising from the edges of a small depression."
+        self.assertEqual([kind for kind, rx in sc.WORD_RES if kind in sc.BUILT and rx.search(said)], [])
+
     def test_a_wall_seen_here_is_still_this_rooms(self):
         for side, kind, text in (("north", "ruined_wall", "To the north you see a crumbling stone wall."),
                                  ("north", "ruined_wall", "A crumbling stone wall can be seen to the north, on top of the bank."),
