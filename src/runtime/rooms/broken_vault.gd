@@ -12,7 +12,6 @@ const WANDER: float = 0.7
 const HOLE_RAGGED: float = 0.5
 const STUMP := Vector2(1.1, 1.7)
 const PULLED: float = 0.15
-const SAMPLE: float = 0.1
 const CORNER: float = 6.3
 
 static var _cut: Dictionary[String, Array] = {}
@@ -118,18 +117,25 @@ static func nearest_of(cut: Array[Dictionary], point: Vector2) -> int:
 static func standing(cut: Array[Dictionary], point: Vector2) -> bool:
 	return not bool(cut[nearest_of(cut, point)]["gone"])
 
-static func held_runs(cut: Array[Dictionary], from: Vector2, to: Vector2, beside: Vector2) -> Array[Vector2]:
+static func gone_reach(cut: Array[Dictionary], from: Vector2, to: Vector2) -> Vector2:
 	var length: float = from.distance_to(to)
 	var along: Vector2 = (to - from) / length
-	var ends: Array[float] = [0.0, 0.0]
-	for end: int in range(2):
-		var reach: float = 0.0
-		while reach < length:
-			var at: Vector2 = from + along * (reach if end == 0 else length - reach)
-			if not standing(cut, at - beside) or not standing(cut, at + beside):
-				break
-			reach += SAMPLE
-		ends[end] = reach
+	var line: PackedVector2Array = [from, to]
+	var reach := Vector2(length, length)
+	for stone: Dictionary in cut:
+		if not bool(stone["gone"]) or absf(along.orthogonal().dot(stone["at"] - from)) > REACH:
+			continue
+		for part: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(line, stone["shape"]):
+			for point: Vector2 in part:
+				var at: float = along.dot(point - from)
+				reach = Vector2(minf(reach.x, at), minf(reach.y, length - at))
+	return reach
+
+static func held_runs(cut: Array[Dictionary], from: Vector2, to: Vector2, beside: Vector2) -> Array[Vector2]:
+	var length: float = from.distance_to(to)
+	var left: Vector2 = gone_reach(cut, from - beside, to - beside)
+	var right: Vector2 = gone_reach(cut, from + beside, to + beside)
+	var ends := Vector2(minf(left.x, right.x), minf(left.y, right.y))
 	if ends[0] >= length:
 		return [Vector2(0.0, length)]
 	var runs: Array[Vector2] = []
@@ -141,9 +147,16 @@ static func held_runs(cut: Array[Dictionary], from: Vector2, to: Vector2, beside
 
 static func pieces(shape: PackedVector2Array, hole: Rect2, xs: PackedFloat32Array, zs: PackedFloat32Array) -> Array[PackedVector2Array]:
 	var whole: Array[PackedVector2Array] = []
+	var bounds := Rect2(shape[0], Vector2.ZERO)
+	for point: Vector2 in shape:
+		bounds = bounds.expand(point)
 	for i: int in range(xs.size() - 1):
+		if xs[i + 1] <= bounds.position.x or xs[i] >= bounds.end.x:
+			continue
 		var column: PackedVector2Array = between(shape, Vector2.RIGHT, xs[i], xs[i + 1])
 		for j: int in range(zs.size() - 1):
+			if zs[j + 1] <= bounds.position.y or zs[j] >= bounds.end.y:
+				continue
 			var piece: PackedVector2Array = between(column, Vector2.DOWN, zs[j], zs[j + 1])
 			if piece.size() < 3:
 				continue
