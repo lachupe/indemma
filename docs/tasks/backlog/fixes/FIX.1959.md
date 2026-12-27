@@ -10,12 +10,13 @@ verification: {"test": "closing_panel_smoke passes: each closing step moves the 
 topic_plan: "self"
 fast_check: "closing_panel_smoke"
 deep_check: "tools/quit_probe.gd --fast-exit=1 with the map"
-stage: "in-progress"
-branch: "fix/closing-line-1226"
-worktree: "closing-line-1226"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "closing-line-1226", "branch": "fix/closing-line-1226", "started": "2026-12-26T22:48:18Z"}
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 review: {"reviewer": "Independent reviewer (closing line)", "model": "opus", "day": "2026-12-27", "sha": "3b4ac19701", "verdict": "land", "check": ["closing_panel_smoke"], "remaining": "The laptop: the user's next close, its quit: lines within about 5 s and the closing line seen", "source": "subagent report to Live session bugs, 2026-12-27 04:00; first verdict HOLD at a3e35ae923, met by 3b4ac19701", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+stage: "handed-over"
+branch: "fix/closing-line-1226@3b4ac19701"
+worktree: "closing-line-1226"
+stage_note: "ready for coordinator, no bake"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "closing-line-1226", "branch": "fix/closing-line-1226@3b4ac19701", "started": "2026-12-27T03:03:37Z"}
 ---
 
 # FIX.1959 — Closing the game takes 25 s with no sign of progress: show a closing line, and end without taking the drawn world apart
