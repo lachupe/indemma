@@ -125,3 +125,7 @@ Replay the captured view and the return approach on the candidate build. Record 
 ## Handoff / resume
 
 Filed from the 27 December reports. No runtime verification yet.
+
+## Havens 2026-12-27
+
+Built in the branch (object_bridges.gd build_log_bridge; cause and evidence as in MAPEDIT.1564). Left: the check proves only modelled feet at both ends. Under-span views from 1384 are not conclusive (the client fades the bridge there), so keep this open until that view is seen after the bake.
