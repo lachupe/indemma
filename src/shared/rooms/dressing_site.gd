@@ -5,7 +5,6 @@ const OWN_COLOURS: String = ":own-colours"
 const FEATURE_COLOURS: String = ":features-v1"
 const CLOSERS: String = ":closers-v1"
 const STAMP_LENGTH: int = 24
-const LAND_REACH: float = Grid.SIZE * 0.5 + TerrainPlacing.MAX_FOOTPRINT * 2.0
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 const THICKET_FLOOR_STEP: float = 0.75
 const WOOD_FLOOR_STEP: float = 1.1
@@ -59,6 +58,8 @@ var relief := PackedFloat32Array()
 var edge := PackedFloat32Array()
 var relief_scale: float = 1.0
 var land: bool = false
+var _land_frozen: GroundHeight = null
+var _land_placed: Transform3D = Transform3D.IDENTITY
 var ground: Callable = Callable()
 var heights: Callable = Callable()
 var light: bool = false
@@ -123,7 +124,6 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	site.one_tree = BakedRooms.flag(catalogue, room, "one_tree")
 	site.dial = DistanceDial.numbers(catalogue)
 	site.on_dial = dialled(catalogue, room, site.dial, site.miniature, site.terrain)
-	var land_bytes := PackedByteArray()
 	site.land = layout.ground.surfaced(room) and layout.ground.has_land()
 	var sample_faces: bool = not site.miniature and layout.ground.has_land() and (site.land or layout.frame_of(room) == MapLayout.WORLD)
 	var placed: Transform3D = RectIndex.room_transform(layout, room) if site.land or sample_faces else Transform3D.IDENTITY
@@ -131,7 +131,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		var frozen: GroundHeight = layout.ground.frozen()
 		site.ground = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
 		site.heights = LandPoints.land_heights(frozen, Vector3i.ZERO, placed)
-		land_bytes = land_digest(frozen, placed, LAND_REACH)
+		site._land_frozen = frozen
+		site._land_placed = placed
 	else:
 		var relief_now: PackedFloat32Array = site.relief
 		var edge_now: PackedFloat32Array = site.edge
@@ -149,7 +150,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
 		"bare": site.bare_rock, "top": site.rock_top, "gnarled": site.gnarled, "one": site.one_tree, "miniature": site.miniature,
 		"features": site.features, "faces": site.face_rises, "dial": site.dial, "on_dial": site.on_dial, "relief": site.relief,
-		"edge": site.edge, "scale": site.relief_scale, "land": site.land, "land_digest": land_bytes,
+		"edge": site.edge, "scale": site.relief_scale, "land": site.land,
 		"falloff": side_facts(site.side_edge), "light": kit_light}
 	if site.land or sample_faces:
 		site.input["placed"] = placed
@@ -210,47 +211,161 @@ static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, 
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
 		and floor_terrain != "INDOORS"
 
-static func land_digest(frozen: GroundHeight, placed: Transform3D, half_extent: float) -> PackedByteArray:
+static func max_foot_share() -> float:
+	var most: float = 0.0
+	for share: float in DressingPlan.FOOT_SHARES:
+		most = maxf(most, share)
+	return most
+
+static func stand_tall_radius(piece: String, height: float, kit_light: bool) -> float:
+	var spread: float = height / maxf(NatureKit.height_of(piece, kit_light), 0.001) / TerrainPlacing.DEEP_STRETCH
+	return NatureKit.radius_of(piece, kit_light) * spread
+
+func spot_limit() -> float:
+	var limit: float = maxf(Grid.SIZE * 0.5, float(ForestStand.numbers().get("reach", 7.4)))
+	if on_dial:
+		for kind_class: int in [DistanceDial.TREE, DistanceDial.ROCK, DistanceDial.STONE, DistanceDial.UNDERGROWTH,
+				DistanceDial.COUNTED, DistanceDial.PIECE, DistanceDial.LINE]:
+			limit = maxf(limit, float(DistanceDial.class_numbers(dial, kind_class).get("reach", 7.0)))
+	return limit
+
+func max_crown_radius() -> float:
+	var radius: float = TerrainPlacing.MAX_FOOTPRINT
+	if deep:
+		var tall_pair: Array = patch.get("tree_height", TreeHeights.pair("dark_wood"))
+		var max_h: float = maxf(float(tall_pair[0]), float(tall_pair[1]))
+		var kit: Dictionary = NatureKit.trial_deep(id, mood, region, species)
+		var taller: float = NatureKit.trial_tall(id, mood)
+		if not kit.is_empty():
+			for model: Variant in kit["trees"]:
+				var name_m: String = str(model)
+				radius = maxf(radius, stand_tall_radius(name_m, max_h * NatureKit.trial_height(name_m) * taller, light))
+			for model: Variant in kit["dead"]:
+				var name_m: String = str(model)
+				radius = maxf(radius, stand_tall_radius(name_m, max_h * 0.85 * NatureKit.trial_height(name_m) * taller, light))
+		else:
+			for model: Variant in NatureKit.TREES["tree_mirk"]:
+				radius = maxf(radius, stand_tall_radius(str(model), max_h, light))
+			radius = maxf(radius, NatureKit.radius_of("tree_dead", light) * max_h * 0.8)
+	elif wood:
+		var max_h: float = TreeHeights.most(CanopyStand.GROWTH[canopy_tier])
+		var v: int = clampi(variant, 0, NatureKit.FOREST_TREES.size() - 1)
+		var pool: Array = NatureKit.trial_trees(id, v, NatureKit.TREES[NatureKit.FOREST_TREES[v]], mood, region, species)
+		var taller: float = NatureKit.trial_tall(id, mood)
+		for model: Variant in pool:
+			var name_m: String = str(model)
+			radius = maxf(radius, stand_tall_radius(name_m, max_h * NatureKit.trial_height(name_m) * taller, light))
+		if canopy_tier == Canopy.CLOSED and gnarled:
+			radius = maxf(radius, NatureKit.radius_of("tree_dead", light) * max_h * 0.8)
+	elif has_stand():
+		var pool: Array = NatureKit.trial_trees(id, variant, NatureKit.TREES[NatureKit.FOREST_TREES[variant]], mood, region, species)
+		var taller: float = NatureKit.trial_tall(id, mood)
+		var cap_h: float = TreeHeights.cap("room") * TerrainPlacing.TREE_UNEVEN.y
+		for model: Variant in pool:
+			var name_m: String = str(model)
+			var h: float = cap_h * NatureKit.trial_height(name_m) * (taller if NatureKit.is_kit_tree(name_m) else 1.0)
+			var s: float = NatureKit.scale_for(name_m, h, light)
+			radius = maxf(radius, NatureKit.radius_of(name_m, light) * s)
+	if canopy_tier == Canopy.LONE:
+		var max_h: float = TreeHeights.most(CanopyStand.LONE_GROWTH)
+		var pool: Array = NatureKit.trial_trees(id, 0, NatureKit.TREES[NatureKit.FOREST_TREES[0]], mood, region, species)
+		for model: Variant in pool:
+			radius = maxf(radius, stand_tall_radius(str(model), max_h, light))
+	for entry: Dictionary in features:
+		var k: String = str(entry.get("kind", ""))
+		if k == "ruined_wall":
+			var wall_h: float = FeatureDressing.size_of(entry, "h", 1.9, 0.9, 2.8)
+			for piece: String in FeatureDressing.present(FeatureDressing.RUINED_WALL_PIECES, "rock_flat"):
+				radius = maxf(radius, NatureKit.radius_of(piece, light) * NatureKit.scale_for(piece, wall_h, light))
+		elif k == "arch":
+			radius = maxf(radius, FeatureDressing.size_of(entry, "w", 3.0, 2.0, 4.0) * 0.5)
+	return radius
+
+func land_reach() -> float:
+	return spot_limit() + max_crown_radius() * max_foot_share()
+
+static func land_window(frozen: GroundHeight, placed: Transform3D, half_extent: float) -> Rect2i:
 	var gl: GroundLand = frozen.land
-	if gl.source == GroundHeight.Source.NONE:
-		return PackedByteArray()
+	if gl.source != GroundHeight.Source.FINE:
+		return Rect2i()
 	var world := PackedVector3Array([
 		placed * Vector3(-half_extent, 0.0, -half_extent),
 		placed * Vector3(half_extent, 0.0, -half_extent),
 		placed * Vector3(-half_extent, 0.0, half_extent),
 		placed * Vector3(half_extent, 0.0, half_extent),
 	])
+	var min_e: float = INF
+	var max_e: float = -INF
+	var min_n: float = INF
+	var max_n: float = -INF
+	for at: Vector3 in world:
+		var e: float = at.x / Grid.SIZE
+		var n: float = -at.z / Grid.SIZE
+		min_e = minf(min_e, e)
+		max_e = maxf(max_e, e)
+		min_n = minf(min_n, n)
+		max_n = maxf(max_n, n)
+	var half: float = 0.5
+	var west_line: float = gl.west - half
+	var east_line: float = gl.west + gl.wide - half
+	var north_line: float = gl.north + half
+	var south_line: float = gl.north - gl.deep + 1 - half
+	var lo_e: float = maxf(min_e, west_line)
+	var hi_e: float = minf(max_e, east_line)
+	var lo_n: float = maxf(min_n, south_line)
+	var hi_n: float = minf(max_n, north_line)
+	if lo_e > hi_e or lo_n > hi_n:
+		return Rect2i()
+	var per: float = float(gl.per)
+	var p0 := Vector2((lo_e - west_line) * per - 0.5, (north_line - hi_n) * per - 0.5)
+	var p1 := Vector2((hi_e - west_line) * per - 0.5, (north_line - lo_n) * per - 0.5)
+	var last := Vector2i(gl.wide * gl.per - 1, gl.deep * gl.per - 1)
+	var from: Vector2i = Vector2i(p0.floor()).clamp(Vector2i.ZERO, last)
+	var to: Vector2i = (Vector2i(p1.floor()) + Vector2i.ONE).clamp(Vector2i.ZERO, last)
+	return Rect2i(from, to - from + Vector2i.ONE)
+
+static func land_digest(frozen: GroundHeight, placed: Transform3D, half_extent: float) -> PackedByteArray:
+	var gl: GroundLand = frozen.land
+	if gl.source == GroundHeight.Source.NONE:
+		return PackedByteArray()
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	if gl.source == GroundHeight.Source.FINE:
-		var corners := PackedVector2Array()
-		corners.resize(4)
-		var window: Rect2i = frozen.quads_under(world, 0.0, 0.0, corners)
+		var window: Rect2i = land_window(frozen, placed, half_extent)
 		context.update(var_to_bytes([GroundHeight.Source.FINE, window.position, window.size, gl.west, gl.north, gl.wide, gl.deep, gl.per]))
 		if window.has_area():
 			var piece: Image = gl.image.get_region(window)
 			piece.convert(Image.FORMAT_RF)
 			context.update(piece.get_data())
-			if gl.cuts != null and gl.cuts.get_size() == gl.image.get_size():
-				var cut_piece: Image = gl.cuts.get_region(window)
-				cut_piece.convert(Image.FORMAT_R8)
-				context.update(cut_piece.get_data())
+			if gl.cuts != null:
+				var cut_rect: Rect2i = window.intersection(Rect2i(Vector2i.ZERO, gl.cuts.get_size()))
+				context.update(var_to_bytes([gl.cuts.get_size(), cut_rect.position, cut_rect.size]))
+				if cut_rect.has_area():
+					var cut_piece: Image = gl.cuts.get_region(cut_rect)
+					cut_piece.convert(Image.FORMAT_R8)
+					context.update(cut_piece.get_data())
 		return context.finish()
-	var min_x: float = INF
-	var max_x: float = -INF
-	var min_y: float = INF
-	var max_y: float = -INF
+	var world := PackedVector3Array([
+		placed * Vector3(-half_extent, 0.0, -half_extent),
+		placed * Vector3(half_extent, 0.0, -half_extent),
+		placed * Vector3(-half_extent, 0.0, half_extent),
+		placed * Vector3(half_extent, 0.0, half_extent),
+	])
+	var min_e: float = INF
+	var max_e: float = -INF
+	var min_n: float = INF
+	var max_n: float = -INF
 	for at: Vector3 in world:
-		var cx: float = at.x / Grid.SIZE
-		var cy: float = -at.z / Grid.SIZE
-		min_x = minf(min_x, cx)
-		max_x = maxf(max_x, cx)
-		min_y = minf(min_y, cy)
-		max_y = maxf(max_y, cy)
-	var i0: int = floori(min_x)
-	var i1: int = floori(max_x) + 1
-	var j0: int = floori(min_y)
-	var j1: int = floori(max_y) + 1
+		var e: float = at.x / Grid.SIZE
+		var n: float = -at.z / Grid.SIZE
+		min_e = minf(min_e, e)
+		max_e = maxf(max_e, e)
+		min_n = minf(min_n, n)
+		max_n = maxf(max_n, n)
+	var i0: int = floori(min_e)
+	var i1: int = floori(max_e) + 1
+	var j0: int = floori(min_n)
+	var j1: int = floori(max_n) + 1
 	var vals := PackedFloat32Array()
 	for j: int in range(j0, j1 + 1):
 		for i: int in range(i0, i1 + 1):
@@ -268,6 +383,8 @@ func stamp() -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(var_to_bytes(input))
+	if land and _land_frozen != null:
+		context.update(land_digest(_land_frozen, _land_placed, land_reach()))
 	return context.finish().hex_encode().substr(0, STAMP_LENGTH)
 
 func relight(kit_light: bool) -> void:
