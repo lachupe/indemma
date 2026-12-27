@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
 verification: {"measurement": "Keep sky colours within rounding and reduce equivalent sky shading work."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Compare day, dusk and night sky response and shader compilation"
 deep_check: "Measure full sky on integrated and discrete GPUs, run weather and renderer draws"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "in-progress"
+branch: "perf/sky-reuse-1227"
+worktree: "mume3d-sky-reuse-1227"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-sky-reuse-1227", "branch": "perf/sky-reuse-1227", "started": "2026-12-27T10:31:55Z"}
 ---
 
 # PERF.187 — The sky works out the stars by day and its air twice a pixel for values the whole sky shares
