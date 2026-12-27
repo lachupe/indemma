@@ -300,6 +300,7 @@ func _ready() -> void:
 	ui.results = results
 	ui.search = search
 	ui.map_picker = map_picker
+	lighting.window_seen = RoomGlazing.seen
 	ui.lighting = lighting
 	ui.ground_cover = ground_cover
 	ui.host_remember_settings = remember_settings
