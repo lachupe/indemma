@@ -5,17 +5,13 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Mob reports"
+owner: "unassigned"
 requests: ["50e9672bfddfb0895a4d62e2439c2210"]
 verification: {"scenario": "Saved mob lines stand only in the system log"}
 topic_plan: "self"
 fast_check: "log route smoke"
 deep_check: "landing gate"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Mob reports"]
-stage: "in-progress"
-branch: "fix/mob-reports-system-log-1227"
-worktree: "mume3d"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Mob reports", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/mob-reports-system-log-1227", "started": "2026-12-27T12:45:01Z"}
 ---
 
 # FIX.2077 — Reports about saved mobs go to the system log only
