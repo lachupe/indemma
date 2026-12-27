@@ -61,3 +61,7 @@ From FIX.1791 (storage/topics/bugfixing-1224b/1791-findings.md). Four rules are 
 ## Finding
 
 2026-12-27, seen in main (release 0.4.3, c7a5ea6b09): the closed sides of these roof terraces now carry boulders and bushes standing on the planks (117647, 117951, 18807, 120177; 1791's natural bank at the terrace's own floor). A terrace on a building must never get a natural bank: a built open room over another room takes a parapet or railing by its words, else a plain low edge. Pictures: storage/topics/bugfixing-1224b/seen-main-c7a5/t1791-*-orb.png. Count the case over the map first.
+
+## Cause and rule
+
+Cause: lay_all() takes the built rooms from the land pass, which holds no framed room, so FIX.1791's rule for roof sides never fired in a bake (18 sides still carry rock). Rule: 66 rooms over another room, 93 sides with natural pieces; the edge their words name, else a low edge; battlements.py is the one owner. Table: storage/topics/bugfixing-1224b/1917-findings.md.
