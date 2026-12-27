@@ -237,8 +237,6 @@ func figure_verbs(id: int) -> Array[Dictionary]:
 	return SubjectVerbs.figure(mob, room.exact_for(id), offers, friends.mark_of(named),
 		friends.unmarked_verdict(room, ctx.session.group, id), driving(), first)
 
-## Whether the figure `id` is a mount the player is leading now: a bound follower of kind mount (MMapper.Char.Followers)
-## that is this figure, and not the one ridden.
 func is_led_mount(id: int) -> bool:
 	var room: RoomChars = chars()
 	var group: GroupState = ctx.session.group

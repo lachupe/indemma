@@ -499,7 +499,6 @@ func take_bonds(payload: Dictionary) -> bool:
 func follows(name: String) -> bool:
 	return not followed.is_empty() and plain(followed) == plain(name)
 
-## Whether `name` is among the players following the player, as far as is known.
 func followed_by(name: String) -> bool:
 	var wanted: String = plain(name)
 	for other: String in players:

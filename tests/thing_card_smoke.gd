@@ -825,13 +825,15 @@ func in_the_game() -> void:
 	app.camera_controller.set_first_person(false)
 	await settle(90)
 
-	# -- The player's own card --
 	var own_card: OwnCard = app.own_card
 	link.feed([ProtocolFrames.char_vitals({"position": "standing"})])
 	await settle(3)
 	var own_at: Vector2 = app.get_viewport().get_camera_3d().unproject_position(app.actor.global_position + Vector3(0.0, 1.0, 0.0))
 	check(app.commands.object_at(own_at, false, {}) == CommandRunner.OWN_FIGURE, "the player's own figure is under the pointer at %s" % [own_at])
 	link.sent.clear()
+	app.commands.own_card.press(own_at)
+	own_card.release(own_at + Vector2(40.0, 0.0))
+	check(not own_card.up(), "a drag that begins on the own figure opens no card")
 	await click_at(own_at)
 	check(own_card.up() and not card.up() and read_buttons(own_card) == PackedStringArray(["Sleep", "Rest"]) and link.sent.is_empty(),
 		"a left click on the own figure opens the own card, standing: Sleep and Rest, nothing sent: %s" % [read_buttons(own_card)])

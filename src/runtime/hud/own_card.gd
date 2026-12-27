@@ -1,9 +1,8 @@
 class_name OwnCard
 extends Control
 
-signal changed(up: bool)
-
 const BUTTON_GAP: int = 4
+const CLICK_SLACK: float = 6.0
 
 var card := PanelContainer.new()
 var row := HBoxContainer.new()
@@ -15,6 +14,9 @@ var run: Callable = Callable()
 var _camera_at := Transform3D()
 var _room: String = ""
 var _dismissed_frame: int = -1
+var _pressed: bool = false
+var _pressed_at := Vector2.ZERO
+var _pressed_camera := Transform3D()
 var _inputs: HudInputs
 
 func _init() -> void:
@@ -33,6 +35,7 @@ func _init() -> void:
 	_inputs = HudInputs.on(self, &"hud.own_card", refresh)
 	_inputs.fact(standing_now)
 	_inputs.fact(camera_transform)
+	_inputs.fact(driving)
 	_inputs.fact(func() -> Variant: return ctx.body.room() if ctx != null else "")
 	_inputs.fact(func() -> Variant: return ctx != null and ctx.session.gate.in_fight_self())
 
@@ -47,6 +50,9 @@ func bind(contexts: Contexts, subjects: ThingCard, runner: Callable) -> void:
 func avatar() -> AvatarState:
 	return ctx.session.readers.avatar_state if ctx != null else null
 
+func driving() -> bool:
+	return ctx != null and ctx.session.gate.driving()
+
 func standing_now() -> String:
 	return avatar().player() if avatar() != null else ""
 
@@ -58,13 +64,19 @@ func may_open() -> bool:
 		return false
 	return not AvatarState.card_choices(standing_now()).is_empty()
 
-func click() -> bool:
-	if up():
-		close()
-		return false
+func press(at: Vector2) -> void:
 	if _dismissed_frame == Engine.get_process_frames():
-		return false
-	return open()
+		return
+	_pressed = true
+	_pressed_at = at
+	_pressed_camera = camera_transform()
+
+func release(at: Vector2) -> void:
+	if not _pressed:
+		return
+	_pressed = false
+	if at.distance_to(_pressed_at) <= CLICK_SLACK and camera_transform().is_equal_approx(_pressed_camera):
+		open()
 
 func open() -> bool:
 	if not may_open():
@@ -77,7 +89,6 @@ func open() -> bool:
 	_camera_at = camera_transform()
 	visible = true
 	place()
-	changed.emit(true)
 	return true
 
 func close() -> void:
@@ -85,7 +96,6 @@ func close() -> void:
 		return
 	visible = false
 	shown = ""
-	changed.emit(false)
 
 func camera_transform() -> Transform3D:
 	var through: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -94,6 +104,8 @@ func camera_transform() -> Transform3D:
 func fill() -> void:
 	var at: String = standing_now()
 	if at == shown:
+		for button: Button in buttons:
+			button.disabled = not driving()
 		return
 	shown = at
 	buttons.clear()
@@ -104,7 +116,7 @@ func fill() -> void:
 		var button := Button.new()
 		HudStyle.soft_button(button, label)
 		button.name = label
-		button.disabled = not ctx.session.gate.driving()
+		button.disabled = not driving()
 		KeyHints.set_hint(button, " then ".join(AvatarState.posture_commands(label, at)))
 		button.pressed.connect(choose.bind(label))
 		row.add_child(button)
@@ -113,7 +125,7 @@ func fill() -> void:
 		resize()
 
 func choose(label: String) -> void:
-	if not run.is_valid():
+	if not run.is_valid() or not driving():
 		return
 	for command: String in AvatarState.posture_commands(label, shown):
 		run.call(command)
@@ -157,7 +169,13 @@ func refresh() -> void:
 
 func _input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
-	if button == null or not button.pressed or not up():
+	if button == null:
+		return
+	if not button.pressed:
+		if button.button_index == MOUSE_BUTTON_LEFT:
+			release((make_input_local(button) as InputEventMouseButton).position)
+		return
+	if not up():
 		return
 	if not button.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		return

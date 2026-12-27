@@ -1011,7 +1011,7 @@ func mouse(button: InputEventMouseButton) -> bool:
 	if on.is_empty() and button.button_index == MOUSE_BUTTON_LEFT and not looking and own_card != null \
 			and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed) \
 			and object_at(point, false, {}) == OWN_FIGURE:
-		own_card.click()
+		own_card.press(point)
 	var command: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
