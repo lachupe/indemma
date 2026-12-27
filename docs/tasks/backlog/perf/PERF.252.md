@@ -10,11 +10,12 @@ verification: {"measurement": "Check repeated sightings and description queries 
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare changed signals, labels, aliases, descriptions, record snapshots and update notices on repeat sightings."
 deep_check: "Measure repeated NPC observations and description checks on both held and changed data. Preserve saves and capture behavior."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "perf/252-sightings-1227"
 worktree: "mume3d-perf252-1227"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf252-1227", "branch": "perf/252-sightings-1227", "started": "2026-12-27T00:44:11Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "review252", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "45d2a29efedd", "verdict": "land", "check": ["mobs_smoke", "examine_marks_smoke", "mob_notes_smoke", "keeper_card_smoke"], "measured": "200 unchanged sighting comparisons on Arch, JSON 10260 us and direct 30 us. Changed sightings and model removal caused zero further database reads. Save and reload passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review252.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # PERF.252 — Avoid serializing sightings and rebuilding creature entries during room changes
@@ -48,3 +49,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-27 · 45d2a29efedd · review252
+
+- reviewer: review252
+- model: gpt-6.3-astra
+- day: 2026-12-27
+- sha: 45d2a29efedd
+- verdict: land
+- check: mobs_smoke, examine_marks_smoke, mob_notes_smoke, keeper_card_smoke
+- measured: 200 unchanged sighting comparisons on Arch, JSON 10260 us and direct 30 us. Changed sightings and model removal caused zero further database reads. Save and reload passed.
+- remaining: Online laptop effect unmeasured.
+- source: <storage>/topics/runtime-review-1227/review252.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
