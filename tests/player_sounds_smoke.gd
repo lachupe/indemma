@@ -10,6 +10,13 @@ class FileWarnings extends Logger:
 		if error_type == ERROR_TYPE_WARNING and (file in code or file in rationale):
 			count += 1
 
+class CountingEngine extends SoundEngine:
+	var probes: int = 0
+
+	func probe(path: String) -> bool:
+		probes += 1
+		return super.probe(path)
+
 class DelayedEngine extends SoundEngine:
 	var waiting: Array[SoundEngine.Request] = []
 
@@ -30,6 +37,7 @@ var PATH: String = test_path("player-sounds-smoke.cfg")
 var folder: String = test_path("player-sounds")
 
 func run() -> void:
+	await check_kept_audio()
 	make_folder()
 	check_unread_folder()
 	check_order()
@@ -43,6 +51,61 @@ func run() -> void:
 	await check_shared_default_music()
 	check_free_pending_read()
 	end_test(0)
+
+func check_kept_audio() -> void:
+	var previous: KitLoad.Mode = KitLoad.mode
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var stream := load(GAME_HILLS) as AudioStream
+	var engine := CountingEngine.new(SoundSettings.new(PATH, false))
+	engine.sounds = SoundCatalogue.new(SOUNDS.duplicate(true))
+	var before: int = read_hills(engine, stream)
+	check(KitLoad.keep(GAME_HILLS), "the game keeps a preloaded recording")
+	var after: int = read_hills(engine, stream)
+	print("Player sounds, availability probes for 32 selections and reads, cached %d, kept %d" % [before, after])
+	check(before > 0 and after == 0, "a kept recording needs no further availability probes")
+	var cancelled := engine.request("bed.hills", GAME_HILLS)
+	cancelled.cancel()
+	engine.read_audio(cancelled)
+	check(cancelled.state == SoundEngine.Request.State.CANCELLED and cancelled.stream == null, "an immediate read respects cancellation")
+	engine.failed_paths[GAME_HILLS] = true
+	var refused := SoundEngine.Request.new(GAME_HILLS, Callable(), Callable())
+	engine.read_audio(refused)
+	check(not engine.available(GAME_HILLS) and refused.state == SoundEngine.Request.State.FAILED, "a failed path stays unavailable while kept")
+	engine.failed_paths.clear()
+	await check_arrival_order(engine)
+	KitLoad.close()
+	check(read_hills(engine, stream) == before, "closing the session drops the held recording")
+	KitLoad.open()
+	KitLoad.mode = previous
+	engine.free()
+
+func check_arrival_order(engine: SoundEngine) -> void:
+	var path: String = ""
+	for candidate: String in PackedStringArray([GAME_TAKE]) + engine.catalogue().every_file():
+		if not ResourceLoader.has_cached(candidate) and ResourceLoader.exists(candidate):
+			path = candidate
+			break
+	check(not path.is_empty(), "a second recording is available for deferred delivery")
+	if path.is_empty():
+		return
+	var ticket := engine.request("second", path)
+	check(KitLoad.keep(path), "a second recording starts loading")
+	KitLoad.late(path, func(_resource: Resource) -> void:
+		engine.read_audio(ticket)
+		check(ticket.state == SoundEngine.Request.State.PENDING, "the second request waits its turn during delivery"))
+	await await_until(func() -> bool:
+		KitLoad.settle()
+		return ticket.state != SoundEngine.Request.State.PENDING, 10.0, "queued recording delivery")
+	check(ticket.state == SoundEngine.Request.State.LOADED, "the queued request receives the recording")
+
+func read_hills(engine: CountingEngine, stream: AudioStream) -> int:
+	engine.probes = 0
+	for attempt: int in 32:
+		var path: String = engine.picked("bed.hills")
+		var ticket := engine.request("bed.hills", path)
+		engine.read_audio(ticket)
+		check(ticket.state == SoundEngine.Request.State.LOADED and ticket.stream == stream, "the selected recording arrives immediately and unchanged")
+	return engine.probes
 
 func make_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(folder.path_join(PlayerSounds.ZONES))
