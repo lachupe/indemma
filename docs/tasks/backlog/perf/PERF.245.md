@@ -36,3 +36,7 @@ PointSounds scans marked nodes every half second and on room or map changes. Mea
 ## Handoff / resume
 
 Filed 2026-12-26 CET for later work. No implementation or verification yet. Start by measuring the current owner on the same input as the comparison.
+
+## Note 2026-12-27
+
+Asked by Performance neighbours (board 04ea3df86599): when profiling, time loop starts, available/resource checks and hearing traversal apart. Beds or points took 4 ms or more on 10 of 33 online steps (Blue Mountains halls, 1fc9736c61); in frame 17612 beds took 16.53 ms with only 3.66 ms of the frame's work blocked. Breakdown in docs/plan/performance-track.md, Online room entry review 2026-12-27.
