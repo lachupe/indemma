@@ -37,10 +37,25 @@ The worst frame spent 102.04 ms in crowd, 15.02 in step.people.crowd, 48.92 read
 spent over 1 ms in that reader. No step recorded a model miss or room tile fill. First-step streaming
 reached 26.53 ms. The figures do not rule out page faults.
 
-Performance neighbours has three changes under test. PERF.250 indexes the aim key when bindings change.
+Three runtime fixes passed independent review and landing checks on Arch. PERF.250 indexes the aim key when bindings change.
 PERF.251 counts exact person targets once per roster, retaining no cache between packets.
 PERF.252 avoids rereading the 996 KB shipped database for a creature without a model, avoids JSON
 round trips on sightings and checks descriptions without building a complete creature entry.
+
+| Arch check | Before | After |
+|---|---:|---:|
+| PERF.250, 60 flee hint lookups | 13.917 ms | 0.024 ms |
+| PERF.251, mean list preparation for 1 person over 16 runs | 19.5 µs | 20.2 µs |
+| Same test with 8 people | 562.5 µs | 103.7 µs |
+| Same test with 24 people | 2999.4 µs | 192.2 µs |
+| PERF.252, 200 unchanged sighting comparisons | 10.260 ms | 0.030 ms |
+
+The sighting test also counted zero additional database reads for model removal and changed sightings.
+These isolated checks do not predict whole-frame savings. Online game performance owns PERF.253,
+which batches changes after sightings. That session reported 20 database queries down to 4 for five
+sightings. It also owns the search for space on genuinely crowded floors after FIX.1942 fixed stale floors.
+The four positional refresh requests below are a separate issue.
+
 Compare the same route with the cheaper session probe. Session time includes probe overhead,
 so a lower number there cannot be credited to game changes alone.
 
