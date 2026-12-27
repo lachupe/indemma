@@ -12,7 +12,7 @@ verification: {}
 # FIX.2064 — Bridge 105229: its words name dense green hedges along both sides of the path in place of banisters; the bridge shows none
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: found by the review of FIX.1700 (storage/topics/bugfixing-1224b/review-independent-74.md); part of the bridge model, not of a room side.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The bridge at 105229 has hedges along both sides of its path where its words put them ("dense, green hedges which grow on both sides of the pathway"), and no banister there.
+- Other bridges whose words name hedges or plants as their rail are counted; one rule covers them.
 
 ## Validation
 
