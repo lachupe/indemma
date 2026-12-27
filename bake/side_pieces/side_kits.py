@@ -1132,6 +1132,8 @@ def closed_round(g, door, ps, closing):
             part.x, part.y = g.xy(part.u, part.v)
             if over:
                 part.lift, part.held_up = 0.01, True
+            else:
+                door.held_up = True
             out.append(part)
     return out
 
