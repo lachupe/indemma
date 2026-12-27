@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "one_building_map_smoke and verify actual deck versus river elevation and both routes"}
+topic_plan: "self"
+fast_check: "Compare the solver and stored layout"
+deep_check: "Check both levels in the combined world"
 ---
 
 # FIX.2026 — one_building_map_smoke is red on main: two Rivendell rooms overlap on one storey (7988 and 8035)
