@@ -12,23 +12,21 @@ verification: {}
 # FIX.2124 — A tell whose closing tag comes on the next line loses its mark or goes missing in the Log
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the review of FEAT.820, 2026-12-28 (read in the code and confirmed with a probe; not reported by the user).
+Outcome: a message ends where its tag closes, wherever the tag stands. When MUME puts `</tell>` alone on a line or at the start of the next one, the tell lost its mark in Log.Line, was glued to the next line, or was missing from the Log.
+Depends on: none
+Constraints: FIX.2079: a wrapped message stays one line, with no extra line within or after.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: indemma-libs mumexmlparser.cpp and LineTags.cpp
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A tell whose closing tag stands on the next line is one Log line with its tell tag, whatever follows: a prompt, text, or a fight line.
+- What follows the closing tag is a line of its own.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+indemma-libs: TestMumeCore, TestFrontend
 
 ## Decisions and evidence
 
