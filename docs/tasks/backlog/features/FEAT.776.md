@@ -133,3 +133,11 @@ The user, 2026-12-27, on the palisade of the orc camps: "keep it, may be make a 
 ## Note 2026-12-27
 
 nb2-1226 step 8y: fix/orc-nb2-8y-1227 @ 8f82fcc5f2 handed to Bake maintenance. A climb whose rock is out of reach stands free (ADR 0408) at both ends; a long stair keeps its whole footprint in its room. 598 cave frames: 19 faults before, 0 after, 24 way ends differ. Landing gate and Godot smokes not run. After the bake look at 109733, 9461, 115753/115782.
+
+## Note 2026-12-27
+
+Palisade branch feat/orc-palisade-776-1227 @ 25fdd40199: independent review done, its findings fixed. The camp in the rolling hills is the smugglers' (rooms 117928, 117934, 117944, 117945 now men's), so only space:trail-in-the-camp takes the orc palisade. Waits for nb2-1226 to land, then store push, landing gate, PLEASE LAND (needs a bake).
+
+## Note 2026-12-27
+
+Palisade branch feat/orc-palisade-776-1227 @ 25fdd40199: independent review done, its findings fixed. The camp in the rolling hills is the smugglers' (rooms 117928, 117934, 117944, 117945 now men's), so only space:trail-in-the-camp takes the orc palisade. Waits for nb2-1226 to land, then store push, landing gate, PLEASE LAND (needs a bake).
