@@ -12,9 +12,9 @@ fast_check: "a unit test on the rule"
 deep_check: "views before and after"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "fix/1754-rest-1226"
+branch: "fix/1986-lone-posts-1227"
 worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1754-rest-1226", "started": "2026-12-27T00:15:12Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1986-lone-posts-1227", "started": "2026-12-27T08:24:10Z"}
 ---
 
 # FIX.1986 — Rivendell 111188 north: a corner pilaster of the room above hangs down in front of the door
