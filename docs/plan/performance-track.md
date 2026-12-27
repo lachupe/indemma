@@ -59,17 +59,29 @@ The four positional refresh requests below are a separate issue.
 Compare the same route with the cheaper session probe. Session time includes probe overhead,
 so a lower number there cannot be credited to game changes alone.
 
-Remaining leads, in order of what to measure next
+### Second runtime pass, 2026-12-27
 
-1. Count roster rebuilds within one position transition. The normal mapped path requests at least four.
-   Check callers that need immediate results before batching. Six steps with Room.Chars above 1 ms
-   accounted for 79% of roster time.
-2. Live session bugs is checking dispatch. Separate DoorState (4.10 ms median) and LiveCapture (2.13 ms).
-   The latter scans 105 wishlist rows per packet. Index by trigger while preserving redaction.
-3. Split audio loop starts from hearing traversal and resource checks. Beds or points reached 4 ms
-   on ten steps. PERF.245 covers marked sound sources only. Check held recordings before disk probes.
-4. ContainerView can refresh every frame while a visible room lacks matching contents. Check room
-   identity and late server mapping. Avoid footprint work when there are no containers and preserve fixture ties.
+The user asked to continue all five leads and “Keep the C++ option in mind.”
+Compare measured work on Arch with the same room and controller inputs. Whole-frame results still need a later laptop walk.
+
+- PERF.255 batches position-triggered roster rebuilds until the outermost call returns. Keep sighting updates under PERF.253 separate.
+- PERF.258 partitions the wishlist by compiled trigger. PERF.259 resolves open views once during Room.Info.
+  The original LiveCapture and DoorState scopes were 2.13 and 4.10 ms median, including unrelated work.
+- PERF.256 checks pinned, deliverable sound resources before availability probes. Thirteen of 33 step frames
+  spent over 1 ms in both audio players, none reached 4 ms in both. The timers include voice setup.
+  Bed selection can skip traversal entirely. Before coordinating the independent ticks, measure how often
+  both traverse the same graph with identical door and discovery state. PERF.245 covers marked emitters.
+- PERF.257 avoids redundant container refreshes and defers footprints until automatic placement.
+  Merge with FIX.1967 using its stable placement order and fixed ahead direction.
+- PERF.260 prepares the room inverse transform and door list per crowd pass. Online game performance
+  owns the size search for a floor where no strict level fits. Check the first and repeated searches separately.
+
+**Native option.** The most plausible C++ boundary is a batch of floor candidates. First separate geometry
+checks from sorting and retries. If geometry still dominates, pass packed candidates, circles, doors and a
+single transform through the existing extension once per pass. Include packing time and allocations in the
+comparison. Require identical ordered candidates, boundary decisions and fallback on machines without
+the extension. Keep live scene objects, dynamic door state and the final authority for placement in the game.
+A binding call per candidate would retain much of the overhead. The UI fixes eliminate calls entirely.
 
 Arch evidence and reproduction scripts are under storage/topics/runtime-review-1227
 (analyze.py, budget.py, frame.md, map.md, stream.md). Keep the original trace private.
