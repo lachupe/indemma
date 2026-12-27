@@ -730,7 +730,7 @@ class Amounts(unittest.TestCase):
             with open(os.path.join(tmp, 'run', 'out', 'a.txt'), 'w') as f:
                 f.write('mume:1 p0 many\nmume:1 p1 few\n')
             good = {'kind': 'bones', 'material': 'bone', 'make': 'natural', 'size': 'small', 'state': 'broken', 'n': 0,
-                    'place': 'around', 'fixed': 'loose', 'verdict': 'right', 'note': ''}
+                    'place': 'around', 'fixed': 'loose', 'verdict': 'right', 'note': '', 'asked': ['bones', 'bones lie']}
             out = os.path.join(tmp, 'rr7.jsonl.gz')
             with gzip.open(out, 'wt') as f:
                 f.write(json.dumps({'key': 'mume:1', 'reader': {}, 'items': {'p0': good, 'p1': dict(good, n=2)}}) + '\n')
@@ -1161,7 +1161,7 @@ class RowsReread(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, 'rr7.jsonl.gz')
             old = {'key': 'mume:1', 'reader': {'model': 'm', 'prompt': 'rr-7', 'date': 'd'},
-                   'items': {'p0': dict(zip(rr7.FIELDS, ['statue'] + good[1:]))}}
+                   'items': {'p0': dict(zip(rr7.FIELDS, ['statue'] + good[1:]), asked=['statue', 'a statue'])}}
             with gzip.open(out, 'wt') as f:
                 f.write(json.dumps(old) + '\n')
             os.makedirs(os.path.join(tmp, 'run', 'out'))
@@ -1169,7 +1169,9 @@ class RowsReread(unittest.TestCase):
                 f.write(json.dumps({'k': 'mume:1', 'i': {'f3': good, 'p0': ['bush'] + good[1:]}}) + '\n')
                 f.write(json.dumps({'k': 'mume:2', 'i': {'f1': good}}) + '\n')
             scope = {'room_items': {'mume:1': [{'id': 'f3'}], 'mume:2': [{'id': 'f1'}, {'id': 'f2'}]}}
-            rep = rr7.add([os.path.join(tmp, 'run')], scope, 'm2', 'd2', out, None)
+            rows = [['vegetation', 'trees', 'oaks', 'stated', 'oaks stand %d' % n] for n in range(4)]
+            read = {key: {'features': rows} for key in ('mume:1', 'mume:2')}
+            rep = rr7.add([os.path.join(tmp, 'run')], scope, 'm2', 'd2', out, None, readings=read)
             self.assertEqual((rep['rooms_added_to'], rep['rooms_new'], rep['rooms_incomplete']), (1, 1, 1))
             got = {d['key']: d for d in map(json.loads, gzip.open(out, 'rt'))}
             self.assertEqual(got['mume:1']['items']['p0']['kind'], 'statue')
