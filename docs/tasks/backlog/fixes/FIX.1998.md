@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"scenario": "Room water foam is finite and symmetric either side of the crest before masking, with the same peak and width"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Evaluate the foam falloff on both sides of 0.35 and at its peak"
 deep_check: "Compile both water_surface variants including Compatibility and compare the edge profile"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/1998-shore-foam-1227"
+worktree: "fix-1998-1227"
+stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1998-1227", "branch": "fix/1998-shore-foam-1227", "started": "2026-12-27T22:54:15Z"}
 ---
 
 # FIX.1998 — Define shoreline foam for negative distances from its crest
