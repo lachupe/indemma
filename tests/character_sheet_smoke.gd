@@ -253,11 +253,14 @@ func marked_reads(quiet: QuietRead) -> void:
 	quiet.quiet = 2
 	link.receive('Char.Vitals {"hp":121,"maxhp":175,"mana":33,"maxmana":50,"mp":45,"maxmp":99}')
 	feature.poll(0)
-	check(quiet_asked(first).is_empty(), "closed sheet skips idle, combat, legacy and fresh vitals")
+	check(quiet_asked(first).is_empty(), "closed sheet skips idle, legacy combat and fresh vitals")
 	at[0] += 10.1
+	quiet.quiet = 3
+	blocked["fight"] = true
 	feature.poll(0)
 	feature.poll(0)
-	check(quiet_asked(first) == ["info"] and quiet.out.has("sheet"), "one marked refresh for stale avatar with sheet closed")
+	check(quiet_asked(first) == ["info"] and quiet.out.has("sheet"), "one marked refresh for stale avatar in combat with sheet closed")
+	blocked["fight"] = false
 	if quiet.out.has("sheet"):
 		link.receive('MMapper.Char.Score {"reply":"score","hp":77,"maxhp":175}')
 		reply["id"] = quiet.out["id"]
