@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 Measured on main c7a5ea6b09 on 2026-12-27: storage/rented/results/probe-main-1747-compare-1227-1227-082841-2036792. Find when it began and cure the rule, not the named rooms.
+
+## Cause and rule
+
+place_vertical (bake/layout_py/storeys.py and its GDScript twin) drops an entrance room's offset from the middle of its cell when the way is not seated, so the stairwell misses its room: 3 of 395 spaces. Rule: the stairwell meets the entrance room's own middle; the way's spot is added only when seated. Needs a bake.
