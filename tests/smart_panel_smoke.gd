@@ -135,6 +135,7 @@ func run() -> void:
 	the_bash()
 	await the_key()
 	await nothing_by_itself()
+	await the_assist_offer()
 	hud.queue_free()
 	await settle(3)
 	await the_menu()
@@ -323,6 +324,46 @@ func the_chain() -> void:
 	check(click(strip.cells[0]).is_empty() and act(bar.press_assist).is_empty(), "one wait: neither the panel nor the Assist button sends again")
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
 	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == 3, "MUME answers (an opponent): three clicks, three commands")
+
+func the_assist_offer() -> void:
+	var member: Dictionary = {"id": 3, "name": "Kwarin", "type": "ally", "mapid": 100, "hp": 90, "maxhp": 100}
+	var fox: Dictionary = {"id": 24, "name": "a brown fox", "type": "npc", "fighting": 12}
+	var friend: Dictionary = {"id": 12, "name": "Kwarin", "type": "ally", "fighting": 24}
+	var assist: Button = bar.find_child("Assist", true, false) as Button
+	check(assist != null, "the fight bar has an Assist button")
+	if assist == null:
+		return
+	for riding: bool in [false, true]:
+		var how: String = "riding" if riding else "standing"
+		for actions: bool in [true, false]:
+			hud.set_quick_actions_shown(actions)
+			say("Char.Vitals", {"position": "standing", "opponent": null, "ride": riding, "bashed": false})
+			say("Group.Set", [GANDALF, TESTER, member])
+			say("Room.Chars.Set", [{"id": 12, "name": "Kwarin", "type": "ally"}, {"id": 24, "name": "a brown fox", "type": "npc"}])
+			clock_now += 10.0
+			bar.pending.clear()
+			look()
+			check(not assist.visible, "%s, nobody fights: no Assist" % how)
+			say("Room.Chars.Set", [friend, fox])
+			look()
+			check(bar.visible and assist.visible and assist.text == "Assist Kwarin",
+				"%s, quick actions %s, a member fights: the fight bar offers it: '%s'" % [how, "on" if actions else "off", assist.text])
+			if actions:
+				check(large_text() == "Assist Kwarin", "%s: the quick actions offer it too: '%s'" % [how, large_text()])
+			check(click(assist) == ["assist kwarin"] and assist.disabled and click(assist).is_empty(), "%s: one press, one `assist kwarin`" % how)
+	bar.pending.clear()
+	say("Room.Chars.Set", [friend, {"id": 24, "name": "*an elf*", "type": "enemy", "fighting": 12}])
+	look()
+	check(not assist.visible, "the member fights a player: no Assist is offered")
+	say("Room.Chars.Set", [{"id": 30, "name": "a stranger", "type": "ally", "fighting": 24}, fox])
+	look()
+	check(not assist.visible, "a stranger's fight is not offered on the bar")
+	say("Room.Chars.Set", [friend, fox])
+	say("Char.Vitals", {"position": "fighting", "opponent": "a brown fox"})
+	look()
+	check(not assist.visible, "the player fights: no Assist")
+	say("Char.Vitals", {"position": "standing", "opponent": null, "ride": false})
+	hud.set_quick_actions_shown(true)
 
 func the_fight_action() -> void:
 	director.targets.select(8)
