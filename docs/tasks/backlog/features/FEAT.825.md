@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Campfire and butchering shown"
 requests: ["2cd72c1a9c84a39a32df521836ecfcd8"]
 verification: {"scenario": "A butcher is shown at work from start to finish or interruption"}
 topic_plan: "self"
 fast_check: "butcher smoke"
 deep_check: "quick gate landing"
+implementers: ["Campfire and butchering shown", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "feat/butcher-clock-1227"
+worktree: "mume3d-butcher-clock"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Campfire and butchering shown", "machine": "archalpha", "worktree": "mume3d-butcher-clock", "branch": "feat/butcher-clock-1227", "started": "2026-12-27T12:26:12Z"}
 ---
 
 # FEAT.825 — Butchering is shown: the one who butchers works on the corpse
