@@ -8,7 +8,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-from bake.surface import cover_field as cf, land_table
+from bake.surface import cover_field as cf, cover_stage as cs, land_table
 from bake.shared import cover_codecs as cc  # noqa: E402
 
 NEAR = land_table.NEAR_FADE
@@ -237,6 +237,39 @@ class Sides(unittest.TestCase):
 
 
 class Fields(unittest.TestCase):
+    def test_split_crop_bounds_follow_disjoint_core_sides_and_box_origin(self):
+        cell = (682, 420)
+        records = {"crop": {"base": [("crop_grain", 1.0)]}, "west": {"base": [("grass", 1.0)]},
+                   "north": {"base": [("grass", 1.0)]}}
+        rooms = {"crop": {"core": [5461, 5463, 3365, 3367]},
+                 "west": {"core": [5457, 5459, 3365, 3367]},
+                 "north": {"core": [5461, 5463, 3361, 3363]}}
+        placed = [(rid, cell, 0) for rid in records]
+        plots = cs.split_crop_plots({cell: "crop"}, rooms, records, placed, {"west": -360, "north": 181})
+        self.assertEqual(plots, [{"cell": [322, 239], "bounds": [8.0, 8.0, 16.0, 16.0]}])
+
+    def test_a_split_crop_cell_keeps_rows_only_inside_its_midpoint_bounds(self):
+        crop = cc.B["crop_grain"]
+        grass = cc.B["grass"]
+        window = uniform(crop, 8, 8)
+        window.region[...] = cc.pack_region(grass, grass, 1.0, 0)
+        window.plots[(4, 4)] = (8.0, 0.0, 16.0, 16.0)
+        pe = np.array([60.0, 64.0, 68.0])
+        ps = np.full(pe.shape, 64.0)
+        read = cf.split(cf.at_points(window, pe, ps, NEAR))
+        crop_weight = np.where(read["kinds"] == crop, read["weights"], 0.0).sum(axis=1)
+        self.assertEqual(float(crop_weight[0]), 0.0)
+        self.assertGreater(float(crop_weight[2]), 0.95)
+        self.assertGreater(float(read["grass"][0]), 0.95)
+
+    def test_plot_bounds_survive_only_their_own_cut(self):
+        window = uniform(cc.B["crop_grain"], 16, 16)
+        window.plots[(5, 6)] = (8.0, 0.0, 16.0, 16.0)
+        inside = window.cut(4, 5, 4, 4)
+        outside = window.cut(8, 8, 4, 4)
+        self.assertEqual(inside.plots, {(5, 6): (8.0, 0.0, 16.0, 16.0)})
+        self.assertEqual(outside.plots, {})
+
     def test_a_planted_rooms_core_is_all_its_crop(self):
         window = made_up(21, 12, 12, crops=0.0)
         crop = cc.B["crop_grain"]
@@ -382,6 +415,16 @@ class TilesInTheStore(unittest.TestCase):
             self.assertEqual(set(made), reach)
             self.assertEqual(data, cf.build(changed))
             self.build(self.window)
+
+    def test_one_plot_changed_solves_only_the_tiles_that_read_it(self):
+        row, col = 5 - self.window.top, 5 - self.window.left
+        self.window.base[row, col] = cc.pack_base(cc.B["crop_grain"], cc.B["crop_grain"], 1.0, 0)
+        self.window.region[row, col] = cc.pack_region(cc.B["grass"], cc.B["grass"], 1.0, 0)
+        self.build(self.window)
+        changed = cf.Window(self.window.base.copy(), self.window.accent.copy(), self.window.region.copy(),
+                            self.window.left, self.window.top, [{"cell": [5, 5], "bounds": [8.0, 0.0, 16.0, 16.0]}])
+        _data, made = self.solved(changed)
+        self.assertEqual(set(made), {(0, 0)})
 
     def test_the_map_moved_whole_solves_nothing_where_tiles_keep_their_cells(self):
         first = self.build(self.window)

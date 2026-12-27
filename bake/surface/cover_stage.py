@@ -763,6 +763,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     census["soft_edge_cells"] = len(edges)
     census["soft_edge_pairs"] = dict(sorted(pairs.items()))
     tex, owner = cells(placed, records, shape, bloom, sharp=sharp, meta=rooms, regions_out=regions, edges=edges, edge_kinds=edge_kinds)
+    plots = split_crop_plots(owner, rooms, records, placed, box)
     banks = bank_pieces(shores, desol, drawn)
     bank_cells = lay_banks(tex, owner, shores, banks)
     census["banks"] = {"rooms": len(banks), "laid": len(bank_cells)}
@@ -806,10 +807,11 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             paint_files.merge_entry(meta, paint)
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
                                     "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
+                                    "plots": plots,
                                     "growth": {rid: {k: v for k, v in profile.items() if k in ("stand", "under", "bare")}
                                                for rid, profile in profiles.items()},
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
-        meta["surface"]["ground_field"] = ground_field(world, tex, box, field_step, workers, say)
+        meta["surface"]["ground_field"] = ground_field(world, tex, box, plots, field_step, workers, say)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)
         world.flush()
     say("cover: %d open rooms (%s), %d cells of rooms, %d drawn; dropped: %d snow rows, %d unsure crops, %d crops on roads or built ground" % (
@@ -820,13 +822,48 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
 
 
 def field_window(tex, box):
-    T = cc.TEXELS_PER_CELL
-    return cover_field.Window(tex[:, 0::T], tex[:, 1::T], tex[:, cc.REGION_TEXEL::T], box["west"], -box["north"])
+    return cover_field.Window.from_cover(tex, box)
 
 
-def ground_field(world, tex, box, step, workers, say):
+def split_crop_plots(owner, rooms, records, placed, box):
+    by_cell = collections.defaultdict(list)
+    for rid, cell, _priority in placed:
+        if rid in records:
+            by_cell[cell].append(rid)
+    plots = []
+    for cell, rid in sorted(owner.items()):
+        if not any(kind in CROPS for kind, _share in records[rid]["base"]):
+            continue
+        siblings = [other for other in by_cell[cell] if other != rid
+                    and not any(kind in CROPS for kind, _share in records[other]["base"])]
+        if not siblings:
+            continue
+        own = rooms[rid]["core"]
+        others = [rooms[other]["core"] for other in siblings]
+        bounds = [0.0, 0.0, cover_field.CELL, cover_field.CELL]
+        for axis in range(2):
+            own_low, own_high = own[axis * 2], own[axis * 2 + 1]
+            below = [(other[axis * 2 + 1] + own_low) * 0.5 for other in others if other[axis * 2 + 1] < own_low]
+            above = [(own_high + other[axis * 2]) * 0.5 for other in others if other[axis * 2] > own_high]
+            if axis == 0:
+                if below:
+                    bounds[0] = (max(below) - cell[0] * FINE) * cover_field.CELL / FINE
+                if above:
+                    bounds[2] = (min(above) - cell[0] * FINE) * cover_field.CELL / FINE
+            else:
+                if below:
+                    bounds[1] = (max(below) - cell[1] * FINE) * cover_field.CELL / FINE
+                if above:
+                    bounds[3] = (min(above) - cell[1] * FINE) * cover_field.CELL / FINE
+        if bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+            plots.append({"cell": [cell[0] + box["west"], cell[1] - box["north"]],
+                          "bounds": [round(v, 6) for v in bounds]})
+    return plots
+
+
+def ground_field(world, tex, box, plots, step, workers, say):
     from bake.shared import ctx
-    data = cover_field.build(field_window(tex, box), step, workers or ctx.machine_workers(), say)
+    data = cover_field.build(cover_field.Window.from_cover(tex, box, plots), step, workers or ctx.machine_workers(), say)
     world.write_bytes(cover_field.FILE, data)
     return cover_field.spec()
 
