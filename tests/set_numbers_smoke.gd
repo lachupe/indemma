@@ -38,7 +38,7 @@ func check_set(kind: String, count: int, where: String, evidence: String, ways: 
 	root.add_child(view)
 	view.build_map_room(map, overlay, "1")
 	if ramped:
-		view.ground_facts.relief = ramp_up(1, 2.3)
+		view.ground_facts.relief = ramp_up(1, 3.3)
 	if not view.has_node("Props"):
 		MapProps.build(view, map, overlay)
 	var area: ActiveArea = RoomArea.dressing_of(view)
