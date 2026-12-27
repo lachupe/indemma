@@ -428,13 +428,16 @@ func build_burden_card() -> Control:
 	card.add_child(side)
 	add_section(side, "burden", "Carried Weight")
 	HudStyle.embolden(burden_pounds)
-	burden_pounds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	burden_pounds.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_child(burden_pounds)
+	var weight_line := HBoxContainer.new()
+	weight_line.name = "WeightLine"
+	weight_line.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	side.add_child(weight_line)
+	weight_line.add_child(burden_pounds)
 	burden_comfort.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	burden_comfort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	burden_comfort.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	burden_comfort.visible = false
-	side.add_child(burden_comfort)
+	weight_line.add_child(burden_comfort)
 	values["burden"] = {"Burden": burden_pounds}
 	bodies["burden"] = burden_pounds
 	return card
