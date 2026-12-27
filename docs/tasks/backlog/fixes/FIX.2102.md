@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "log_blank_lines_smoke: a wrapped tell is one line in the drawer and the comms tab"}
+topic_plan: "self"
+fast_check: "tests/log_blank_lines_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.2102 — A wrapped tell or say stands as two rows in Communications; it should be one line as in the Log
