@@ -2,6 +2,9 @@ import math
 
 import numpy as np
 
+from bake.room_rules.side_records.frame_rect import lattice_rect
+from bake.shared import grid
+
 FLOAT = 0.05
 HERO_BURY = 0.15
 ROUNDED = 0.01
@@ -90,3 +93,17 @@ def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
     hero = plain & HERO & ((G[:, 0] - Z) < HERO_BURY * H - 1e-6)
     hang = plain & (((d[:, 1:] > FLOAT + 1e-6).sum(axis=1)) > OVERHANG_MOST * 8)
     return np.nonzero(off)[0], np.nonzero(hero)[0], np.nonzero(hang)[0]
+
+
+def rooms_under(rows, storey):
+    """The rooms of `rows` {room: [west, south, wide, deep, storey, floor, scale]} of a storey below `storey`: (x0, y0, x1, y1 on the lattice, the top
+    of its walls from `storey`'s level)."""
+    return [(*lattice_rect(row), row[5] + (row[4] - storey) * grid.LEVEL_HEIGHT + grid.WALL_HEIGHT * min(row[6], 1.0)) for row in rows.values() if row[4] < storey]
+
+
+def over_lower_room(post, low, under):
+    """The foot a `post` over `low`, the ground under it, is drawn down to: over a room of `under` (rooms_under()) the higher of that room's wall top
+    and the ground, never over the post's own floor; `low` elsewhere (FIX.1986)."""
+    x, y, reach = post.x / grid.CELL_UNITS + 0.5, post.y / grid.CELL_UNITS + 0.5, max(post.wr, post.r) / grid.CELL_UNITS
+    tops = [top for x0, y0, x1, y1, top in under if x0 < x + reach and x - reach < x1 and y0 < y + reach and y - reach < y1]
+    return min(post.z, max([low, *tops])) if tops else low

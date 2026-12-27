@@ -509,7 +509,8 @@ def seat(pieces, ground):
     into the world): its base never over the support (bake/side_pieces/support.py) under its own length, read along its yaw at the footing ring's points as
     the hanging rule reads it; a piece over it is drawn down to it and as much taller (a built floor's land wanders in from its rect, a step
     slopes under a lifted wall). A lower course then ends at its slot's lifted course as tiers() ends it, TIER_SINK into the lifted one's foot
-    wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
+    wherever seating drew that foot down (ADR 0403: one module a slot; under_lifted()). A post over a room of a lower storey (`ground.under`) stops
+    over_lower_room(). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
     from bake.side_pieces import piece_footing
     stands = {}
     for key in sorted(pieces):
@@ -528,6 +529,10 @@ def seat(pieces, ground):
     drawn = 0
     for p, low in lows:
         if p.z > low and not getattr(p, "held_up", False):
+            if p.role == "kit_post":
+                low = piece_footing.over_lower_room(p, float(low), getattr(ground, "under", ()))
+                if p.z <= low:
+                    continue
             p.h, p.z = p.h + p.z - float(low), round(float(low), 3)
             drawn += 1
     for key in sorted(pieces):

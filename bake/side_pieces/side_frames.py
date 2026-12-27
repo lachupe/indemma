@@ -60,6 +60,7 @@ from bake.side_pieces import side_bodies as sb
 from bake.side_pieces import crown_cells
 from bake.side_pieces import side_canopy
 from bake.side_pieces import foot_course
+from bake.side_pieces import piece_footing
 
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.side_pieces import battlements, closer_band, side_rim
@@ -614,7 +615,7 @@ def seat_way(world, e, frame_rooms):
     return sp.leaf_way(world, e) and way_left(e, frame_rooms) != RING_HELD
 
 
-def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None):
+def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None, grounds=None):
     """One deck of one storey of a frame (storey_decks(): rooms stacked in one cell a wall's height apart each have their own sides, laid on their own
     floor): compose and lay its course sides and its kit walls. None where it has neither, else the side_pieces result, its
     pieces only on those edges, with `course` (course keys, a stone side's field wall among them), `kit` (kit wall keys: closed sides and ways
@@ -675,6 +676,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     ground, footing = side_grounds(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0, support)
+    (footing or ground).under = piece_footing.rooms_under(dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4]))
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     edge_of = {e["key"]: e for e in chosen}
     drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"], land)
@@ -853,6 +855,12 @@ def legend_home_cells(table):
     return dict(out)
 
 
+def world_row(room, storey):
+    """The frame row (without its side letters) of a world `room` of `storey`."""
+    x0, y0, x1, y1 = room.get("rect") or (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
+    return [x0 - 0.5, y0 - 0.5, x1 - x0, y1 - y0, storey, float(room["floor"]) - storey * LEVEL_HEIGHT, float(room.get("scale", 1.0))]
+
+
 def world_storeys(world, storeys, edges, support, taken=frozenset(), beside=()):
     """The kit walls of the world's rooms off storey 0 (FEAT.67 S4 B2: a cellar, a cave under the land, an attic or an upper floor): laid as a frame's
     storey is (lay_storey(): side_kits' walls back to back, corner posts, a way through with its doorway and entrance row), each storey and deck on its
@@ -871,9 +879,7 @@ def world_storeys(world, storeys, edges, support, taken=frozenset(), beside=()):
         room = world["rooms"].get(rid)
         if room is None:
             continue
-        x0, y0, x1, y1 = room.get("rect") or (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
-        sides = ALOFT * 4 if rid in aloft else STOREY_SIDES
-        rooms[rid] = [x0 - 0.5, y0 - 0.5, x1 - x0, y1 - y0, storey, float(room["floor"]) - storey * LEVEL_HEIGHT, float(room.get("scale", 1.0)), sides]
+        rooms[rid] = [*world_row(room, storey), ALOFT * 4 if rid in aloft else STOREY_SIDES]
     edges_of = defaultdict(list)
     for e in edges:
         for face in (e.get("a"), e.get("b")):
@@ -884,7 +890,7 @@ def world_storeys(world, storeys, edges, support, taken=frozenset(), beside=()):
         by_storey[row[4]].append(rid)
     jobs = [("", storey, deck, by_storey[storey]) for storey in sorted(by_storey) for deck in storey_decks(world, rooms, by_storey[storey])]
     common = {"rooms": {"": rooms}, "models": {"": world.get("models") or ()}, "edges_of": edges_of, "city": frozenset(taken), "support": support,
-              "beside": tuple(beside)}
+              "beside": tuple(beside), "grounds": {"": {rid: world_row(r, 0) for rid, r in world["rooms"].items() if rid not in storeys and not world.get("frame_of", {}).get(rid)}}}
     return lay_storeys(world, common, jobs)
 
 
@@ -939,7 +945,8 @@ def storey_view(shared, job, frames=None):
         part = side_keys.canon({"rows": rows, "models": shared["models"][fid], "edges": {rid: shared["edges_of"].get(rid, []) for rid in sorted(rows)},
                                 "land": (shared.get("lands") or {}).get(fid), "city": sorted(k for k in shared["city"] if named(k)),
                                 "beside": list(shared.get("beside") or ()) if fid == "" else [],
-                                "stands": sorted((shared.get("stands") or {}).get(fid, {}).items())})
+                                "stands": sorted((shared.get("stands") or {}).get(fid, {}).items()),
+                                "grounds": (shared.get("grounds") or {}).get(fid)})
         if frames is None:
             frames = {}
         frames[fid] = part
@@ -950,7 +957,8 @@ def _storey_job(shared, job):
     fid, storey, deck, rids = job
     return lay_storey(shared["base"], shared["rooms"][fid], rids, shared["edges_of"], shared["city"], deck, shared["models"][fid],
                       land=(shared.get("lands") or {}).get(fid), support=shared.get("support") if fid == "" and storey == 0 else None,
-                      beside=shared.get("beside") or () if fid == "" and storey == 0 and deck == 0 else (), stands=(shared.get("stands") or {}).get(fid))
+                      beside=shared.get("beside") or () if fid == "" and storey == 0 and deck == 0 else (), stands=(shared.get("stands") or {}).get(fid),
+                      grounds=(shared.get("grounds") or {}).get(fid))
 
 
 def storey_alone(shared, job):
