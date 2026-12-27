@@ -12,36 +12,30 @@ verification: {}
 # FIX.2063 — The body stays behind when MUME numbers a room our map holds without a number (Home of the Grey)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-27, laptop, live in the Blue Mountains: "mapper is loosing position, kinda, does not draw me moving"; on the cause: "What do you mean, it lacks ID? sync lin is there exactly for that - to sync when ID is missing".
+Outcome: when MUME sends a room number our map does not have, the position sync looks for the room among the map's rooms without a number, and the body stands there when one fits.
+Constraints: MUME's number still decides where the map has it; a room with another number is never taken; a room the map really lacks stays "searching".
+Fact and owner: the body's room, the core's `mumesync` and `MapMatch.place()` (ADR 0473).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- North from An Excavation (97403) into Home of the Grey (119452, MUME 12412411) places the body there; south again is confirmed.
+- A number the map lacks with other words, or with no description, stays searching.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+indemma-libs:TestMumeSync (testNumberTheMapLacks; 6 of its checks fail without the fix). Over the game's map: 464 steps from a numbered room into one without a number, 428 tracked, 4 a guess, 32 searching, none wrong; 4163 numbered rooms shown under a number the map lacks, 2 taken for a room with the same words. Live: the user walks into Home of the Grey.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Cause: `Sync::onRoom()` answered searching for every number it did not know, without looking. 958 of the map's 30,057 rooms have no number.
+- Evidence: the live log of 13:08:14 to 13:09:10, `<storage>/perf/live-1227-position/`.
+- Not in scope: writing the learnt number into the map seed; the client lists it in `unknown_rooms.json`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Commit: indemma-libs fix/sync-unnumbered-room-1227 @ 8076c9251754
+Implemented: the search for a number the map lacks, in mumesync.
+Next action: independent review, then land on indemma-libs main and rebuild the core library.
+Blockers / unverified: not yet walked live.

@@ -13,6 +13,9 @@ Note: Accepted (merges two accepted decisions; no new rule).
 ## Decision
 1. **The id decides.** A position with MUME's `serverId` is placed by it alone, resolved in the game's own baked map
    (`MapMatch.resolve_room()`). The sync never overrides it. (from 0169, 0176)
+   A `serverId` the map does not hold is looked for by the sync among the map's rooms without a number, and only where
+   both have a description that agrees (FIX.2063; the user, 2026-12-27: "sync lin is there exactly for that - to sync when
+   ID is missing").
 2. The client reads none of `externalId`, `fingerprint`, `layout`, the session `id` or MMapper's map identity, from either
    backend; `architecture_smoke` "mmapper_map_identity" forbids the names in `src/` and `tools/` (ratchet 0). (from 0169)
 3. What the client needs of a room (riding, for the room and the rooms behind its exits, included) comes from its own map by
