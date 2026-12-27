@@ -70,3 +70,7 @@ minimap_smoke and props_smoke on main 28ba318a07: minimap_smoke passes, props_sm
 - remaining: After the package bake: beside_probe without --layout must give 0 different, plus baked_layout_smoke and the packed-world map smokes. Startup and walking effect not measured.
 - source: storage/topics/performance-check-1226/review-232.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Note 2026-12-27
+
+On the landed bake, main da3e28cd31, rented machine: tools/beside_probe.gd 15 checks, 0 failures; 120,228 room sides compared, 0 different. Reading all sides: geometry 1.22-1.35 s, packed 0.17-0.21 s. baked_layout_smoke and minimap_smoke pass on the same commit. Results: arch storage/rented/results/main-1227-213239-417470 and main-1227-212607-206967.
