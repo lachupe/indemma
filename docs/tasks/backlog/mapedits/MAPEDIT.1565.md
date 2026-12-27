@@ -138,3 +138,7 @@ Done (branch claude/mapedit-havens-1227-118c91): rock the words say water shaped
 ## Water, 2026-12-27
 
 The missing water is FIX.2082; this ticket stays open until water runs through 100528.
+
+## Correction, 2026-12-27
+
+FIX.2082 does not cover 100528, and the earlier note naming it as this room's water cause was wrong. The floor rule run on main e741f3eda2 lays 100528 as WATER already (it is not a rock-floor room there or on branch claude/mapedit-havens-1227-118c91); 15310, 121052 and 117975 are laid CAVERN, so the fault is real for them. Yet the picture of 100528 on integration/rivendell-finish-1227 showed a dry pebble floor. Why is NOT established. Left: picture 100528 on main's world and, if still dry, find the cause (the water sheet, its level, or the shell floor over it).
