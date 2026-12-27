@@ -10,12 +10,13 @@ verification: {"measurement": "a live session on the laptop: no rewrite of the p
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warmup_default_smoke, shader_warmup_smoke"
 deep_check: "the player's next live session on the laptop; pipeline_cache_smoke@mobile on the test machine"
-implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
 stage: "in-progress"
 branch: "fix/shader-release-1226-c"
 worktree: "perf-shader-cache-writes-1226-d45e63"
 stage_note: "not handed over: the laptop proof is still missing (performance-check-1226/prove-225); no PLEASE LAND before it"
 assignment: {"session": "fe32b205-4b57-4341-aefa-1056c65ffa0d", "name": "shader cache worker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "perf-shader-cache-writes-1226-d45e63", "branch": "fix/shader-release-1226-c", "started": "2026-12-26T18:22:22Z"}
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "fe32b205-4b57-4341-aefa-1056c65ffa0d", "shader cache worker"]
+review: {"reviewer": "independent review agent (third review)", "model": "Claude Opus", "day": "2026-12-26", "sha": "21aa91c91a", "verdict": "land", "check": ["shader_warmup_smoke", "no_early_open_smoke"], "measured": "shader cache writes in play 4 in 20 s to 0; one write at the quit; next start warm (laptop, 2026-12-27)", "remaining": "quit after new shaders 27.5 and 43.8 s against 10.6 s", "source": "<storage>/topics/performance-check-1226/review-225c.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.225 — Freezes in play: the whole shader pipeline cache is rewritten after entering a new place
@@ -101,3 +102,16 @@ Laptop proof complete @ 50ca7aceb0 (<storage>/topics/performance-check-1226/prov
 ## Note 2026-12-27
 
 Correction to the note above: frame 5627 (24.8 s) in start A is not in play. It is the quit itself, after the window was minimized: 20.1 s of it is the shader warm-up step waiting on a lock while the pipeline cache is written. No unexplained freeze in play is left from that start.
+
+## Independent review 2026-12-26 · 21aa91c91a · independent review agent (third review)
+
+- reviewer: independent review agent (third review)
+- model: Claude Opus
+- day: 2026-12-26
+- sha: 21aa91c91a
+- verdict: land
+- check: shader_warmup_smoke, no_early_open_smoke
+- measured: shader cache writes in play 4 in 20 s to 0; one write at the quit; next start warm (laptop, 2026-12-27)
+- remaining: quit after new shaders 27.5 and 43.8 s against 10.6 s
+- source: <storage>/topics/performance-check-1226/review-225c.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
