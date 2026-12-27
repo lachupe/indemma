@@ -51,3 +51,7 @@ Found 2026-12-23 by the worker of BAKE.149, by reading only; not shown on a room
 ## Note 2026-12-27
 
 perf/bake-184-1227 @ 3efcd8b43e (off 7f21d64c93): replaced DressingSite's 5x5 sampled() with land_digest() hashing the exact land.image (FORMAT_RF) + land.cuts (FORMAT_R8) quads_under window (and exact Source.SAMPLER cells) over LAND_REACH = Grid.SIZE*0.5 + TerrainPlacing.MAX_FOOTPRINT*2.0; deleted LAND_SAMPLES/sampled() and redundant face_ground sampling; kept land_digest inside dressing_site.gd so only 8t wakes. Audited all other room_tiles rows (props hashes var_to_bytes(plan), ground hashes [key, input], floor numbers compared whole) — none sample coarser than read. Red test on ec697f1a33 failed on 7 trees.full/light keeping stale trees while cold run moved them; green on 3efcd8b43e (+ cut-bit test). Real-map 8t (29,864 rooms, 70,901 families, 1 shard on vast-9950x): emit_sha identical (64546f0c9301...), max_stamp_len 64 -> 64 (+0 bytes), cold 411.6s -> 403.4s, warm 43.1s -> 50.1s (+7.0s on 1 shard), peak RSS 3012.7 -> 3005.6 MB. Rented landing gate PASSED in 76s (5/5 Godot, 12/12 Python).
+
+## Review 2026-12-27
+
+Hold at 3efcd8b43e: the hashed window (13.2) is smaller than the widest trees' reach (20.6), and the test does not guard it. Back with the Antigravity worker. Review: <storage>/bake-review-1221/review-184.md
