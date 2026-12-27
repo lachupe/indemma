@@ -150,3 +150,11 @@ Change (branch feat/towns-blend-1227): the ground of each town is its own surfac
 Evidence: before and after at landed/towns.views (storage/miniatures-1226/blend, blend2). One fresh review (Opus): no broken drawing path; its test gaps were closed with tests/test_small_ground.py and tests/town_ground_smoke.gd.
 
 Known: without its base the Vale model is 9.3 wide, so LOD1 starts at a closer distance; claude/mapedit-homestead-ingrove-1227 (14.67 wide) should cure it and should land together. Rain and snow were not looked at.
+
+## Roads, gates and bridges, 2026-12-27/28
+
+The user, after the blend pictures ("Change something"): "Bree: roads do not lead into the city; eat gate is missing, bridge is missing; north side is nor covered by the green bush wall", "ingrove: gate is missing; houses and trees now lost detail and look too plain; no road leads into ingrove?", "Lorien: there is an island with the moat around and ON this island we place another island with another moat; no bridge to the actual lorien city?" Then: "Your last Bree drafts lack cover from the south now. Cover it with green wall from all sides, really".
+
+This replaces, for the hedge only, the gem row's "The north is open to Bree-hill" (the user, 2026-12-25): the houses still climb the hill and the green wall now closes behind them. `gems_hand.json` is unchanged, so its reason text still says the north is open; correct it with the next change that bakes anyway.
+
+All of it is in the three models, no bake needed: Bree has cart roads through both gates, the stone East Gate with its tower north of it (120214, 120219), the humpback bridge over the dike (117068) and a green wall on every side open only at the gates; Ingrove has an open brush gate in the west (104493 "good-natured inhabitants leave the gates open") and a cart lane to the Old Forest Road; Lórien lost its own moat, is 1.36 times larger so that it fills the island in the land's own fosse, and has a white bridge without pillars (21954) to the road.
