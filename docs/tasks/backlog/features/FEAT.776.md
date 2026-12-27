@@ -145,3 +145,7 @@ Palisade branch feat/orc-palisade-776-1227 @ 25fdd40199: independent review done
 ## Note 2026-12-27
 
 nb2-1226 gate, props_smoke (shackles of 14167): fix/orc-nb2-hung-1227 @ 943dc0ab2f to Bake maintenance, client only. Hung pieces were pushed back in map units instead of room units. Of 250 hung pieces in shell rooms 33 were off, 13 left with other causes: 9246, 20786, 96192, 105637, 113402, 114085, 117201, 118524, 119281, 121128, 122293. exact_hand_smoke (38152, 38186, 107797, 110155, 118513, 119701) and murals_smoke (37083, 38150) fail on nb2's world with and without it.
+
+## Note 2026-12-27
+
+nb2-1226 gate, exact_hand_smoke: fix/orc-nb2-hand-1227 @ c2e6800a94 to Bake maintenance, client only. Six hand-hung pieces had no rock behind them in the narrower caves: 38152's mural and 38186's three torches come down under the ceiling, 118513's two torches go to the nearest rock. 107797, 119701, 110155 are not hung and are no longer asked for rock behind. After landing look at 38152, 38186 (torches now low, about 1 over the floor), 118513, 14167.
