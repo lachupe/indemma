@@ -287,7 +287,7 @@ func a_way_in_without_a_model_is_drawn_as_its_word_says() -> void:
 		room(map, "1", Vector3i.ZERO, "FIELD", {"north": "10"})
 		room(map, "10", Vector3i(0, 1, 0), "CAVE", {"south": "1"})
 		LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave:bare": {"rooms": ["10"], "front": "1 north", "origin": "hand",
-			"display": "instance", "portals": {"1 north": {"look": "none"}}}}))
+			"display": "instance", "icon": "cave", "portals": {"1 north": {"look": "none"}}}}))
 		var overlay := MapOverlay.new()
 		bake_made_up(map, overlay)
 		var seats_path: String = map.bake_folder.path_join(BakeFolder.MOUTH_SEATS)
@@ -306,7 +306,7 @@ func a_way_in_without_a_model_is_drawn_as_its_word_says() -> void:
 			check(way_in.icon == null, "A way in that is worded none draws nothing outside")
 		else:
 			check(way_in.icon != null and labelled(way_in.icon, "Opening").size() == 1,
-				"A way in without a model is drawn as its word says: %s" % word)
+				"A way in without a model is drawn as its word says: %s on %s" % [word, way_in.record])
 		holder.free()
 
 func hill_is_hump() -> void:
