@@ -38,6 +38,7 @@ not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-
 | `data/world/exits.json`, `data/items/items.json`, `data/items/item_stats.json` | Collector output as reviewed into main (exits, items; read-only to the client, ADR 0175); players' item numbers |
 | `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417) |
 | `user://unknown_rooms.json` | The rooms MUME named by id that the loaded map did not hold when met in play (id, name, first day); it stays on this machine, is never sent, and is a history: a row stays after a later map gains the room |
+| `user://play/players.json` | The race of each player MUME has given one for (a title or house in the room line, a `who`, `whois` or `look` answer), by name, so that the player keeps a body of that race after a restart; it stays on this machine and is never sent |
 | `*-state.json`, `place_actions.json`, `action_reports.log`, `captures/` | The player's rules, layers, reports and captures |
 
 ## The MUME link

@@ -382,6 +382,7 @@ lockpick_examine_smoke fast
 log_rent_smoke fast
 log_settings_smoke fast
 occupant_bodies_smoke fast
+player_bodies_smoke fast
 occupant_spots_smoke fast
 offline_avatar_smoke fast
 quiet_looks_smoke fast

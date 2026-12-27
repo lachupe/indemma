@@ -20439,6 +20439,25 @@
    "drawn_check": "tests/outdoor_ways_smoke.gd (a made-up map: the sky the room is lit with at an open way, a shut and an opened door, a deathtrap)",
    "ticket": "FIX.1909",
    "state": "settled"
+  },
+  {
+   "id": "player.race",
+   "sees": "what race a player is drawn as, and so which body: the title or house the room shows the player with, else what a who, whois or look answer said (kept per name), else a race word of the name itself; the body is picked by name among that race's models",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/player_races.gd:race_of",
+   "record": "user://play/players.json",
+   "readers": [
+    "src/runtime/world/room_occupants_bodies.gd:own_appearance",
+    "src/runtime/world/social_director.gd:race_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/player_bodies_smoke.gd"
+   ],
+   "drawn_check": "tests/player_bodies_smoke.gd (the body drawn for each seen player, before and after a restart)",
+   "ticket": "FIX.2059",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

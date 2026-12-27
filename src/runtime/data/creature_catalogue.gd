@@ -31,6 +31,7 @@ const FALLBACK_TINT: Color = Color(0.55, 0.53, 0.48)
 ## to one model, so none of them outlives a change of model: see with_model().
 const LOOK_KEYS: Array[String] = ["body_tint", "clips", "rise", "turn", "girth", "finish"]
 const SILHOUETTE_PREFIX: String = "silhouette:"
+const NOT_NAMES: PackedStringArray = ["a", "an", "the", "he", "she", "it", "this", "that", "there", "you", "someone"]
 
 var archetypes: Dictionary[String, Dictionary] = {}
 ## Every model found under CREATURE_ROOT.
@@ -52,8 +53,8 @@ var unresolved: Dictionary[String, int] = {}
 ## The table's `female_words`: a name carrying one is drawn from an archetype's
 ## `female_models` where it has any.
 var female_words: PackedStringArray = []
-## The table's `player_races`: the only archetypes a player's name is matched against.
 var player_races: PackedStringArray = []
+var title_races: Dictionary = {}
 ## The table's `size_words`, word to a factor on a creature's height: "a tiny spider", "a young troll" (every kind).
 var size_words: Dictionary = {}
 ## The smallest a creature's longest side is drawn, in metres: below it a snake or an ant is lost from the map's
@@ -92,6 +93,7 @@ func load_table(path: String) -> void:
 	neutral = TypedRead.dict(data, "neutral")
 	female_words = TypedRead.strings(data, "female_words")
 	player_races = TypedRead.strings(data, "player_races")
+	title_races = TypedRead.dict(data, "title_races")
 	size_words = TypedRead.dict(data, "size_words")
 	model_looks = TypedRead.dict(data, "model_looks")
 	community = TypedRead.strings(data, "community_models")
@@ -204,24 +206,30 @@ func resolve(mob_name: String) -> Dictionary:
 
 	return appearance_of(archetype, mob_name)
 
-## What to draw for a player. A player's name is their own choice, so it is matched against
-## race words only (`player_races`): "*a Hobbit*" is a hobbit, while players called Pike, Lark
-## or Shade are townsfolk, not a fish, a crow and a wraith.
-func resolve_player(player_name: String) -> Dictionary:
-	# A player's name is one word; a name of several ("Stray dog", a follower the group packet calls an ally) is a
-	# creature's, read as any creature's name is: the user, 2026-10-11, of a stray dog drawn as a man in a vest: "Thats
-	# not really a stray dog".
-	# An unknown player stays a player ("*a Hobbit*", in asterisks).
+static func own_name(player_name: String) -> String:
+	var words: PackedStringArray = player_name.replace("*", "").split(" ", false)
+	if words.is_empty() or words[0].to_lower() in NOT_NAMES:
+		return ""
+	return words[0].trim_suffix(",")
+
+func race_titled(phrase: String) -> String:
+	var spoken: String = phrase.to_lower()
+	var race: String = str(title_races.get(spoken, archetype_of_word(spoken)))
+	return race if race in player_races else ""
+
+func resolve_player(player_name: String, race: String = "") -> Dictionary:
 	var bare: String = player_name.strip_edges()
-	if bare.contains(" ") and not bare.begins_with("*"):
-		return resolve(bare)
-	if is_unseen(bare):
-		return resolve(bare)
-	var archetype: String = match_in(player_name, player_races, false)
-	if archetype.is_empty():
-		return townsfolk(player_name)
-	var appearance: Dictionary = appearance_of(archetype, player_name)
-	# A player has no side: what an orc player wields is its own (EntityView.set_side()).
+	var drawn: String = race
+	if drawn.is_empty():
+		if (bare.contains(" ") and not bare.begins_with("*")) or is_unseen(bare):
+			return resolve(bare)
+		drawn = match_in(bare, player_races, false)
+	var own: String = own_name(bare)
+	if own.is_empty():
+		own = bare
+	if drawn.is_empty():
+		return townsfolk(own)
+	var appearance: Dictionary = appearance_of(drawn, own)
 	appearance.erase("side")
 	return appearance
 

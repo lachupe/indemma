@@ -186,7 +186,7 @@ static func own_appearance(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
 					looks.erase("side")
 				return looks
 		if RoomChars.is_player(mob):
-			return occ.catalogue.resolve_player(str(mob.get("name", "")))
+			return occ.catalogue.resolve_player(str(mob.get("name", "")), occ.races.race_of(mob))
 		return occ.catalogue.resolve(identity)
 	var archetype: String = str(choice.get("archetype", ""))
 	var appearance: Dictionary = occ.catalogue.appearance_of(archetype, identity) if not archetype.is_empty() \
@@ -206,11 +206,20 @@ static func refresh_appearance(occ: RoomOccupants, key: String) -> void:
 		if MobDatabase.key_of(str(mob.get("name", ""))) != key \
 				and (occ.database == null or occ.database.primary(MobDatabase.key_of(str(mob.get("name", "")))) != key):
 			continue
-		var appearance: Dictionary = dressed(occ, mob)
-		occ.views[id].rebody(appearance, RoomChars.plate_title(mob))
-		occ.catalogue.dress(occ.views[id], appearance)
-		keep_looks(occ.views[id], appearance)
-		occ.bodies_new = true
+		redraw(occ, id, mob)
+
+static func refresh_player(occ: RoomOccupants, key: String) -> void:
+	for id: int in occ.views.keys():
+		var mob: Dictionary = occ.mob_of(id)
+		if RoomChars.is_player(mob) and PlayerRaces.key_of(str(mob.get("name", ""))) == key:
+			redraw(occ, id, mob)
+
+static func redraw(occ: RoomOccupants, id: int, mob: Dictionary) -> void:
+	var appearance: Dictionary = dressed(occ, mob)
+	occ.views[id].rebody(appearance, RoomChars.plate_title(mob))
+	occ.catalogue.dress(occ.views[id], appearance)
+	keep_looks(occ.views[id], appearance)
+	occ.bodies_new = true
 
 ## Draws again every spider in the room after Spiders as ladybirds was switched (ProfilesController.switch_spiders()), as
 ## refresh_appearance() does: only the body is swapped.
