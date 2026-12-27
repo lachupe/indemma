@@ -181,20 +181,35 @@ def held_side(relief, base, side):
     return False
 
 
+def side_row(relief, base, side, at):
+    half = SIZE * 0.5
+    plain = -1
+    for k in range(base + 10, len(relief) - 5, 6):
+        coded = int(relief[k])
+        if coded % ABUTMENT_CODE != side or not relief[k + 1] - 0.001 <= at <= relief[k + 2] + 0.001:
+            continue
+        if plain >= 0:
+            if coded >= RAMP_CODE:
+                return k
+        elif coded < ABUTMENT_CODE and relief[k + 1] <= -half and relief[k + 2] >= half:
+            plain = k
+        else:
+            return k
+    return plain
+
+
 def side_lift(relief, base, side, along):
     half = SIZE * 0.5
     at = min(max(along, -half), half)
-    k = base + 10
-    while k + 5 < len(relief):
+    k = side_row(relief, base, side, at)
+    if k >= 0:
         coded = int(relief[k])
-        if coded % ABUTMENT_CODE == side and relief[k + 1] - 0.001 <= at <= relief[k + 2] + 0.001:
-            if coded >= STRAIGHT_CODE:
-                return straight_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
-            if coded >= ABUTMENT_CODE:
-                t = min(max((at - relief[k + 1]) / max(relief[k + 2] - relief[k + 1], 0.0001), 0.0), 1.0)
-                return lerp(relief[k + 4], relief[k + 5], smoothstep(0.0, 1.0, t))
-            return piece_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
-        k += 6
+        if coded >= STRAIGHT_CODE:
+            return straight_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
+        if coded >= ABUTMENT_CODE:
+            t = min(max((at - relief[k + 1]) / max(relief[k + 2] - relief[k + 1], 0.0001), 0.0), 1.0)
+            return lerp(relief[k + 4], relief[k + 5], smoothstep(0.0, 1.0, t))
+        return piece_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along)
     ends = ((5, 8), (5, 6), (6, 7), (8, 7))
     return piece_height(-half, half, relief[base + 1 + side], relief[base + ends[side][0]], relief[base + ends[side][1]], along)
 
