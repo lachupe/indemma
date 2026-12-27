@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-27 (FIX.1909 pictures)
+
+From room 774 (mine gate room), looking north through the doorway: a near-black V-shaped wedge lies between the sky and the green valley. It is on plain origin/main 7f21d64c93 too and unchanged on FIX.1909 @ 230bb07302 (pixel 25,31,38 before and after the sky's below-horizon colour was changed there, so it is not that dome colour; what draws it was not traced). Pictures: <storage>/bugfix-1226/1909-final/b774n_day.png and today/b774n_today.png. Also seen at 545 north on the FIX.1909 branch: a narrow strip of sky colour between the doorstep and the near edge of the flat plain, where no ground is drawn (it was dark before). No fix made.
