@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Vale scale"
 requests: ["006a69e25d35575d2cc3412e9ada583c"]
 verification: {"scenario": "Compare the same figure against trees and a building at several camera distances from 9546. Check perspective and level transitions before changing scale."}
 topic_plan: "self"
 fast_check: "Compare figure and scenery scaling and bounding dimensions across detail levels."
 deep_check: "Match 9546 using the reported view, near and far, and return."
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Vale scale"]
+stage: "in-progress"
+branch: "fix/vale-scale-1227"
+worktree: "mume3d-vale-scale-1227"
+stage_note: "Investigate independently from the Homestead panels. No character or camera scale changes unless supported by evidence."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Vale scale", "machine": "archalpha", "worktree": "mume3d-vale-scale-1227", "branch": "fix/vale-scale-1227", "started": "2026-12-27T10:41:59Z"}
 ---
 
 # FIX.1993 — Ingrove figures and scenery appear to scale differently at distance
