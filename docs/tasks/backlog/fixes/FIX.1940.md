@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Found while doing FIX.1890, 2026-12-26
 
 Room 8197, south: the stored reading (data/world/readings) has a cliff, way down, height 16, basis stated, quote 'cutting off passage to the south', from 'The flume through which the water flows here is cut deep into the mountains, cutting off passage to the south.' The words mean rock going up. It is a reading, not a word rule or a hand line. It did not make the dug ground of FIX.1939: word_cliffs skipped that side (a walk or water beyond). heights.json still carries side_facts s down and fact_words cliff for 8197. Count: 4 reading facts have 'cut deep into' or 'cut off passage' in their sentence; only this one says down.
+
+## Note 2026-12-27
+
+Cause (2026-12-27): not the stored reading (rr-6 says only 'blocked south cliff'); bake/side_plan/side_facts.py way_of() takes 'deep' from the sentence 'cut deep into the mountains' as down; the sides reading (sd-2) says gorge, sense up, and is not read. Census on main: 35 of 812 reading facts with an sd-2 sense disagree with the word rule. Cure awaits the lead: sd-2 sense first (about 35 sides) or only 'cutting off' as up (1 side).
