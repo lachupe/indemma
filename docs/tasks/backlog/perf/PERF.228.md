@@ -66,3 +66,7 @@ VALID Mobile stamp match at f5376ce0bb. storage/topics/perf-228-1226/runs/2026-1
 ## Note 2026-12-27
 
 Diagnostic landed in c7a5ea6b09 via 8d18ed3e0d. Package passed 21/21 including first_view_trace_smoke. No Fixes trailer on the tools branch. 11 joined frames, 16.711 s worst, 9.612 s blocked in draw. Further work needs thread attribution. Storage report storage/perf/shader-resume-1227/review.md.
+
+## Note 2026-12-27
+
+Cause of the blocked draw (<storage>/topics/perf-228-1226/cause.md): FanOut.start posts urgent groups on every worker thread; the draw queues its cull group and ubershader pipelines behind them. Mechanism proven headless (1951 ms wait of a 2001 ms group, 0 ms when not urgent). In 8 warm starts the first freeze falls in the frame that starts RoomFill.read (+1.62 GB); a second one 200 to 240 frames later (4.0 to 12.3 s, 7 of 8 starts) has no pipeline request, likely RoomFill.faces. Missing: one changed laptop run (trial.sh). Proposed: background groups never urgent, plus the low priority thread ratio.
