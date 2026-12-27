@@ -9857,7 +9857,7 @@
     "tests/texture_stream_smoke.gd",
     "tests/graphics_settings_smoke.gd"
    ],
-   "drawn_check": "Check preset tier, first frame and movement counters, character promotion and no file reads after Play.",
+   "drawn_check": "tests/texture_stream_smoke.gd Check preset tier, first frame and movement counters, character promotion and no file reads after Play.",
    "ticket": "PERF.278",
    "state": "settled"
   },

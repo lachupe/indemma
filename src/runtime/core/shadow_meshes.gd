@@ -1,8 +1,6 @@
 class_name ShadowMeshes
 extends RefCounted
 
-const SLICE_USEC: int = 250
-
 static var _lock := Mutex.new()
 static var _mobile: bool = false
 static var _omit: bool = false
@@ -61,7 +59,11 @@ static func _track(mesh: ArrayMesh) -> void:
 static func poll() -> void:
 	if not _omit or _tracked.is_empty():
 		return
-	var until: int = Time.get_ticks_usec() + SLICE_USEC
+	var allowance: int = FrameBudget.left_now(&"shadow.release")
+	if allowance <= 0:
+		return
+	var started: int = Time.get_ticks_usec()
+	var until: int = started + mini(allowance, 250)
 	_lock.lock()
 	while not _tracked.is_empty():
 		var entry: WeakRef = _tracked.pop_back()
@@ -71,3 +73,4 @@ static func poll() -> void:
 		if Time.get_ticks_usec() >= until:
 			break
 	_lock.unlock()
+	FrameBudget.charge(&"shadow.release", Time.get_ticks_usec() - started)

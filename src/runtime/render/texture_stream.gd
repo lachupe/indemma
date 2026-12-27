@@ -7,7 +7,6 @@ const FOLDERS: PackedStringArray = ["creatures", "texture_variants", "props", "h
 const TARGET: int = 2944 << 20
 const RESERVE: int = 64 << 20
 const HOLD_MS: int = 4000
-const SCAN_USEC: int = 350
 
 class Detail:
 	var small: Image
@@ -145,6 +144,10 @@ func inspect_node(node: GeometryInstance3D, eye: Camera3D, now: int) -> void:
 func tick(eye: Camera3D) -> void:
 	if not attached or eye == null:
 		return
+	var allowance: int = FrameBudget.left_now(&"textures")
+	if allowance <= 0:
+		return
+	var started: int = Time.get_ticks_usec()
 	var now: int = Time.get_ticks_msec()
 	if Engine.get_process_frames() % 4 == 0:
 		for id: int in figures.keys():
@@ -153,7 +156,7 @@ func tick(eye: Camera3D) -> void:
 				figures.erase(id)
 			else:
 				inspect_node(figure, eye, now)
-	var until: int = Time.get_ticks_usec() + SCAN_USEC
+	var until: int = started + mini(allowance, 350)
 	for index: int in mini(watching.size(), 128):
 		if Time.get_ticks_usec() >= until:
 			break
@@ -167,8 +170,9 @@ func tick(eye: Camera3D) -> void:
 			continue
 		cursor += 1
 		inspect_node(node, eye, now)
-	if not wanted.is_empty() or not resident.is_empty():
+	if Time.get_ticks_usec() - started < allowance and (not wanted.is_empty() or not resident.is_empty()):
 		advance(now, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))
+	FrameBudget.charge(&"textures", Time.get_ticks_usec() - started)
 
 func advance(now: int, used: int) -> void:
 	var promote: int = 0
