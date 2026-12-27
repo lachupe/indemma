@@ -268,7 +268,17 @@ func check_steep_hillside() -> void:
 	land.body.append_array(slope)
 	check_eq(land.slope_on(&"f", -1).count(1), 0, "A lower cut hides even steep hillside points")
 	check_eq(land.slope_on(&"f", 0), slope, "The surface still has its own slope after the cut")
-	var ground := TypedRead.arr(FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0), "ground")
+	entry["trees"] = [[36, "pine", 12.0, 0.5]]
+	var made := FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0)
+	var roots := TypedRead.arr(TypedRead.dict(made, "trees"), "pine")
+	check_eq(roots.size(), 1, "One hillside pine belongs to the drawn surface")
+	if not roots.is_empty():
+		var pose: Transform3D = roots[0]
+		check(pose.origin.is_equal_approx(Vector3(0, 14.0 - ForestBand.SINK, 0)), "The trunk starts at the shared corner on the steep slope")
+		check(is_equal_approx(pose.basis.y.length(), 12.0), "Tree height stays independent of the slope")
+	var cut := FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], -1)
+	check(TypedRead.dict(cut, "trees").is_empty(), "A hidden slope has no floating pines")
+	var ground := TypedRead.arr(made, "ground")
 	var verts: PackedVector3Array = ground[0]
 	var norms: PackedVector3Array = ground[1]
 	var shared := 0

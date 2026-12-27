@@ -139,6 +139,7 @@ class Land:
     `storey` int8 on them (storey_plane()), the cells `west`, `north`, `wide`, `deep`, its `base` and `bodies` (frame_land.bin's frame entry). `slope` and `hillside`: the points whose land a town's stated hillside is and that statement."""
     slope = None
     hillside = None
+    trees = None
 
     def __init__(self, west, north, wide, deep, height, kind, face, water, base, bodies, storeys, storey, shell=False, cover=None, dug=None, spans=(), hill=None):
         self.cover, self.dug, self.spans, self.hill = cover, dug, tuple(spans), hill
@@ -587,6 +588,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     if slope is not None:
         land.slope, land.hillside = slope, hill.stated()
         land.storey[slope] = hill.storey
+        land.trees = frame_hill.woodland(hill, land, px, py, OPEN)
     return land
 
 
@@ -1534,6 +1536,8 @@ def encode(lands, shells=None, ways=None):
             + land.storey.astype(np.int8).tobytes()
         frames[fid] = {"west": land.west, "north": land.north, "wide": land.wide, "deep": land.deep, "offset": at, "count": int(land.height.size),
                        "base": land.base, "storeys": land.storeys, "bodies": land.bodies}
+        if land.trees:
+            frames[fid]["trees"] = land.trees
         if land.cover is not None:
             frames[fid]["cover_offset"] = at + len(blob)
             blob += land.cover.tobytes()

@@ -2,6 +2,8 @@ class_name InstanceSurround
 extends Node3D
 
 
+const Filler = preload("res://src/runtime/world/map_filler.gd")
+const GROVE_MODELS: Dictionary[String, String] = {"pine": "trees_1119_pine", "oak": "trees_1119_broad_oak"}
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 const TILE: float = 16.0
@@ -978,6 +980,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
 		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]))
+		plant_groves(TypedRead.dict(TypedRead.dict(kept, "land"), "trees"))
 	elif kept["ground"] != null:
 		ground = MeshInstance3D.new()
 		ground.name = "Ground"
@@ -997,6 +1000,35 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		"take_ms": (Time.get_ticks_usec() - taking) / 1000.0,
 		"kept": made.is_empty(), "vertices": kept["vertices"], "tiles": kept["tiles"], "rooms": kinds.size(), "tufts": tufts.tuft_count,
 		"skies": counts.duplicate(), "rock": kept["rock_points"], "ground": kept["ground_points"]}
+
+func plant_groves(trees: Dictionary) -> void:
+	for species: String in trees:
+		var piece: String = GROVE_MODELS[species]
+		var mesh := Filler.dressed(piece, "", {}, false)
+		var chunks: Dictionary[Vector2i, Array] = {}
+		var scale_by := NatureKit.scale_for(piece, 1.0)
+		for tree: Transform3D in TypedRead.arr(trees, species):
+			var chunk := Vector2i((Vector2(tree.origin.x, tree.origin.z) / (Grid.SIZE * 5.0)).floor())
+			if not chunks.has(chunk):
+				chunks[chunk] = []
+			chunks[chunk].append(Transform3D(tree.basis.scaled(Vector3.ONE * scale_by), tree.origin))
+		for chunk: Vector2i in chunks:
+			var poses: Array[Transform3D] = []
+			poses.assign(chunks[chunk])
+			var batch := MultiMesh.new()
+			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.mesh = mesh
+			batch.instance_count = poses.size()
+			var largest := 0.0
+			for index: int in poses.size():
+				largest = maxf(largest, poses[index].basis.y.length())
+				batch.set_instance_transform(index, poses[index])
+			var layer := DrawReach.batch(batch, largest)
+			layer.name = "Grove_%s_%d_%d" % [species, chunk.x, chunk.y]
+			layer.layers = RenderLayers.OUTSIDE_LAYER
+			layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+			DrawReach.tree(layer)
+			body.add_child(layer)
 
 func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 	if _catalogue == null or RenderPath.method() == "gl_compatibility":

@@ -10542,6 +10542,8 @@
     "bake/layout_py/town_hill.py",
     "bake/layout_rooms/layout_emit.py:steps_of",
     "bake/side_pieces/frame_hill.py:lay",
+    "bake/side_pieces/frame_hill.py:woodland",
+    "src/runtime/world/instance_surround.gd:plant_groves",
     "bake/side_pieces/frame_land.py:encode",
     "bake/side_pieces/frame_land.py:make",
     "bake/side_pieces/side_frames.py:on_slope",
