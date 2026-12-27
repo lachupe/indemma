@@ -7,8 +7,10 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 track: "Improvement"
-verification: {"measurement": "Cold and warm load time, peak and retained memory, identical recorded position decisions"}
+verification: {"scenario": "Same candidates, order, confidence and decisions on identical recorded packets through both readers"}
 topic_plan: "docs/plan/performance-track.md"
+fast_check: "position_sync_smoke"
+deep_check: "recorded walk through both readers; cold and warm load time, peak and retained memory"
 ---
 
 # PERF.282 — Bake the position sync map and avoid the second full room JSON load
