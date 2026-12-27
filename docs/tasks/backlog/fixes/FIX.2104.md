@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause, found in the nb3-1227 gate
+
+found.json refresh 132cb7c1f0 gives mume:12574319 (room 117690, A Small House, Bree, wall_kit finish_green_board) a masonry drawer "shell". The cave shell then draws the room and FIX.1887 gives it no house record, so no house stands there. tests/small_town_smoke.gd answers "refused 117690"; it is parked (user 2026-12-27: "GO without it, we need bake to land asap"). Fix in the next bake: the found/masonry reading must say built (wakes layout and cave shell); then set the smoke back to tier map and drop the parked comment.
