@@ -15,36 +15,27 @@ deep_check: "landing gate"
 # FIX.2097 — Remove the wimpy 999 heart button beside the own hit-point bar
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-27): "Remove the max hp button next to avatar btw."
+Outcome: the gold heart after the own hit-point bar (`change wimpy 999`, flee at the first blow) is gone.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No button stands after the own hit-point bar.
+- A click or drag on the bar still sets the wimpy; `#change wimpy 999` and a key bound to it still work.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+wimpy_bar_smoke, unit_frame_smoke.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- It is the only button beside the bar (request picture `2b5651b9ca065a59b5e5ede1add715b7`). It takes back the button part of FEAT.512 (the user, 2026-12-03: "there also needs to be a button and bind to set wimpy to 999"); the bind stays.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: own commit on feat/side-buttons-1227
+Blockers / unverified: none
