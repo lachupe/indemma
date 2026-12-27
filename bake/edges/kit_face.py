@@ -11,7 +11,7 @@ from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts.catalogue import SIDES
-from bake.room_rules.room_facts.layout import WORLD
+from bake.room_rules.room_facts.layout import GRID_SIZE, WORLD
 from bake.room_rules.side_records import boundary, geometry, split_way
 
 PARAPET_LOW = 1.6
@@ -37,7 +37,7 @@ NARROW_TERRAINS = ["CAVERN", "TUNNEL"]
 STANDS = "stands"
 OWNERS = (("hand", "hand"), ("rock", "cave"), ("walled", "building"), ("says", "stated"))
 WORN = ("family", "hewn", "kit", "look", "tint", "walls", "culture", "palette", "saturation")
-LOWERED = ("low", "crest")
+LOWERED = ("low", "crest", "crest_gaps")
 
 
 def pack_has(pack, piece):
@@ -175,6 +175,19 @@ def crest_of(step, rid, side, face, placed, open_side, beside):
     return "", 0.0
 
 
+def crest_gaps(layout, rid, side, patch):
+    if not p.hand_rail(patch, side):
+        return []
+    gaps = patch["side_kinds"][SIDES[side]].get("end_gaps", {})
+    if not gaps:
+        return []
+    low, high = map(float, geometry.side_span(geometry.piece_rect(layout, rid), side))
+    if sum(gaps.values()) >= (high - low) * GRID_SIZE:
+        raise ValueError(f"room {rid}: railing end gaps fill its {SIDES[side]} side")
+    return [[low, low + width / GRID_SIZE] if end in ("west", "south") else [high - width / GRID_SIZE, high]
+            for end, width in sorted(gaps.items())]
+
+
 def builds_its_own(step, rid):
     return p.walled_building(step, rid) and not p.in_rock(step, rid) and not p.natural_city(step, rid)
 
@@ -204,7 +217,8 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
     street = street_of(step, rid, beside) if built and kind == "stone" else ""
-    wears = room_wear.of(step, rid, patch, family, street=street)
+    direction = SIDES[side] if 0 <= side < len(SIDES) else ""
+    wears = room_wear.of(step, rid, patch, family, street=street, side=direction)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}
     tint = tint_of(step.resolve(wears["from"]).get("materials"), look.read_culture(step.catalogue, step.overlay, step.people, step.sky, wears["from"]))
@@ -217,7 +231,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
                     "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id)), "across": rock if rock != family else "",
                     "places": room_wear.place_kits(step, rid),
                     "street": room_wear.street_kits(step, rid, street) if street else {}}
-    note_own(face, step, rid, patch, family, wears)
+    note_own(face, step, rid, patch, family, wears, direction)
     stands = face[STANDS]
     if family == "natural" and stands["walled"] and not (stands["rock"] or stands["says"]):
         stands["uncut"] = uncut_inside(patch, c.field(rid, "description", ""))
@@ -234,6 +248,9 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
         if crest:
             face["low"] = low
             face["crest"] = crest
+            gaps = crest_gaps(layout, rid, side, patch)
+            if gaps:
+                face["crest_gaps"] = gaps
         elif p.hand_parapet(step.resolve(rid), side) or p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
             face["low"] = PARAPET_LOW
     return face
@@ -252,10 +269,10 @@ def outdoors(step, rid):
     return bool(rid) and rid in c.rooms and str(c.field(rid, "terrain", "")) == "INDOORS" and not p.walled_building(step, rid)
 
 
-def note_own(face, step, rid, patch, family, wears):
+def note_own(face, step, rid, patch, family, wears, side=""):
     if not wall_kits.inside_kit(str(wears["kit"])):
         return
-    own = room_wear.own(step, rid, patch, family)
+    own = room_wear.own(step, rid, patch, family, side)
     materials = patch.get("materials")
     how = materials.get("how") if isinstance(materials, dict) else {}
     named = isinstance(how, dict) and str(how.get("walls", "")) in look.OWN_WORDS
@@ -481,6 +498,7 @@ def read_owner(face, owner, outside):
 
 
 def one_wall(record, a, b):
+    street_kit = ""
     a_id, b_id = str(record.get("a", "")), str(record.get("b", ""))
     pair_a = paired_kit(a) if a else None
     pair_b = paired_kit(b) if b else None
@@ -494,7 +512,10 @@ def one_wall(record, a, b):
         if by != "group" and stands.get("walled") and (stands.get("says") or stands.get("rock") or uncut):
             face["inner"] = True
         else:
-            read_owner(face, owner, by == "building")
+            kit = str(owner.get("kit", ""))
+            if by == "hand" and owner.get(STANDS, {}).get("walled") and not (stands.get("walled") or stands.get("rock")) and wall_kits.outside_kit(kit) != kit:
+                street_kit = wall_kits.outside_kit(kit)
+            read_owner(face, owner, by == "building" or bool(street_kit))
             face["of"] = a_id if side == "a" else b_id
     else:
         side, by = ("a" if a else "b"), "alone"
@@ -507,6 +528,7 @@ def one_wall(record, a, b):
     for face in (a, b):
         face.pop(STANDS, None)
     record["owned_by"] = {"room": a_id if side == "a" else b_id, "by": by}
+    return street_kit
 
 
 def of(step, rid, side, narrowed=False, walled_arch=False):
@@ -794,7 +816,7 @@ def wear(step, record, narrowing):
     a, b = record.get("kit_a", {}), record.get("kit_b", {})
     if not a and not b:
         return False
-    one_wall(record, a, b)
+    street_kit = one_wall(record, a, b)
     for face, other in ((a, b), (b, a)):
         if face:
             kit = str(face["kit"])
@@ -809,7 +831,7 @@ def wear(step, record, narrowing):
         record["outside_bare"] = wall_kits.bare_outside(str(a["kit"]))
     owner, other = owner_first(record)
     outside = str(record.get("outside_kit", "")) if wall_kits.inside_kit(str(record.get("outside_kit", ""))) else ""
-    standing = outside or pair_standing(a, b)
+    standing = street_kit or outside or pair_standing(a, b)
     if standing:
         record["side_kit"] = standing
     else:

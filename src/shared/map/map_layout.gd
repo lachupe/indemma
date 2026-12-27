@@ -100,6 +100,7 @@ func _init(map: MapCatalogue) -> void:
 	ground = GroundHeight.new(self)
 
 func read_grounds_from(rows: WorldRows) -> void:
+	neighbours = null
 	ground_rows = rows
 	grounds = {}
 	if rows != null:
@@ -107,6 +108,7 @@ func read_grounds_from(rows: WorldRows) -> void:
 		rows.seal(GROUND_TABLE)
 
 func take_grounds(made: Dictionary) -> void:
+	neighbours = null
 	grounds = made
 	ground_rows = null
 
@@ -270,6 +272,7 @@ func is_free(rect: Rect2, frame: StringName, storey: int, except: Array = [], li
 	return true
 
 func index_world_without(held: Dictionary[String, StringName]) -> void:
+	neighbours = null
 	if held.is_empty():
 		_laid_cells = {}
 		_cells_laid = false
@@ -289,6 +292,7 @@ func index_world_without(held: Dictionary[String, StringName]) -> void:
 			_laid_cells[cell] = left
 
 func own_world_cells() -> Dictionary:
+	neighbours = null
 	if not _cells_laid:
 		_world_cells = room_table.cell_index()
 	return _world_cells
@@ -299,6 +303,35 @@ func frame_transform(frame: StringName) -> Transform3D:
 
 func chain_of(frame: StringName) -> Transform3D:
 	return frames.chain.get(frame, Transform3D.IDENTITY)
+
+class Neighbours:
+	var starts: PackedInt32Array
+	var rooms: PackedInt32Array
+	var table: RoomTable
+	var revision: int
+	var layout_version: int
+	var places_version: int
+
+	func _init(layout: MapLayout, offsets: PackedInt32Array, targets: PackedInt32Array) -> void:
+		starts = offsets
+		rooms = targets
+		table = layout.room_table
+		revision = table.revision
+		layout_version = layout.version
+		places_version = layout.places.version
+
+	func beside(row: int, side: int) -> Array[String]:
+		var at: int = row * 4 + side
+		var found: Array[String] = []
+		for slot: int in range(starts[at], starts[at + 1]):
+			found.append(table.id_at(rooms[slot]))
+		return found
+
+var neighbours: Neighbours
+
+func has_neighbours() -> bool:
+	return neighbours != null and neighbours.layout_version == version and neighbours.places_version == places.version \
+		and neighbours.table == room_table and neighbours.revision == room_table.revision
 
 func beside(id: String, side: int) -> Array:
 	if not BuildClock.on:
@@ -338,6 +371,13 @@ func stands_over_reach(id: String, side: int, depth: float, except: Array, low_e
 func _beside_body(id: String, side: int) -> Array:
 	if frames.frame_of.is_empty() and places.local.is_empty() and rects.sizes.is_empty() and rects.centres.is_empty():
 		return room_table.rooms_at(room_table.coordinate(id) + Grid.OFFSETS[side])
+	if has_neighbours() and side >= 0 and side < 4:
+		var row: int = room_table.number_of(id)
+		if row >= 0:
+			return neighbours.beside(row, side)
+	return _beside_geometry(id, side)
+
+func _beside_geometry(id: String, side: int) -> Array:
 	var frame: StringName = frame_of(id)
 	if frame != WORLD:
 		var on_hill: Array = ground_record(id).get("hb", [])

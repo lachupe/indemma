@@ -15,7 +15,8 @@ NAMED = re.search(r"python3 -m (bake\.[\w.]+) judge found_flags", (ROOT / "tools
 from tests.parallel_suite import ParallelSuite
 from tests.status_support import ROOT as STATUS_ROOT
 
-REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/status_store.py",
+REAL = ("tools/land_package.sh", "tools/landing_queue.py", "tools/machine_lease.py",
+        "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/status_store.py",
         "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 REAL = tuple(dict.fromkeys((*REAL, *(str(path.relative_to(STATUS_ROOT)) for path in (STATUS_ROOT / "tools").glob("status*.py")))))
 STORE_PATHS = """import os, sys
@@ -203,6 +204,39 @@ class LandPackage(unittest.TestCase):
         done = subprocess.run(["bash", str(self.home / "tools/land_package.sh"), *args], cwd=self.home, env=self.env,
                               capture_output=True, text=True, timeout=120)
         return done, self.calls.read_text().split()
+
+    def assert_primary_protected(self, *args):
+        tip = git(self.home, "rev-parse", "HEAD")
+        self.put(self.home, "tools/place_by_hand.py", "tracked sentinel")
+        self.put(self.home, "untracked", "untracked sentinel")
+        done, calls = self.run_package(*args)
+        self.assertEqual((done.returncode, calls), (5, []), done.stdout + done.stderr)
+        self.assertIn("primary checkout", done.stderr)
+        self.assertEqual(git(self.home, "rev-parse", "HEAD"), tip)
+        self.assertEqual((self.home / "tools/place_by_hand.py").read_text(), "tracked sentinel")
+        self.assertEqual((self.home / "untracked").read_text(), "untracked sentinel")
+        self.assertFalse((self.storage / "packages/pkg").exists())
+
+    def test_plain_package_refuses_primary_and_aliases_before_cleanup(self):
+        alias = self.tmp / "alias"
+        alias.symlink_to(self.home)
+        for target in (self.home, alias, self.home / "tools", "tools/.."):
+            with self.subTest(target=target):
+                self.env["LAND_WORKTREE"] = str(target)
+                self.assert_primary_protected("pkg", "--alone", "feat/a")
+
+    def test_resume_and_continue_refuse_a_package_branch_held_in_primary(self):
+        git(self.home, "checkout", "-qb", "land/pkg")
+        for command in ("--resume", "--continue"):
+            with self.subTest(command=command):
+                self.assert_primary_protected(command, "pkg")
+
+    def test_resume_refuses_primary_alias_when_the_branch_is_free(self):
+        git(self.home, "branch", "land/pkg")
+        alias = self.tmp / "alias"
+        alias.symlink_to(self.home)
+        self.env["LAND_WORKTREE"] = str(alias)
+        self.assert_primary_protected("--resume", "pkg")
 
     def test_after_the_merge_the_merged_trees_own_tool_runs_every_step(self):
         self.moving_branch()

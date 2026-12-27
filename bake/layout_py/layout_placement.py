@@ -12,6 +12,7 @@ from bake.layout_py import town_hill, tree_trunk
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
 from bake.layout_py.overlay_schema import LAYOUT_NAMED, LAYOUT_OVER
+from bake.room_rules.room_facts.sky import OPEN
 from bake.shared import code_ran, grid
 from bake.shared.common import PROJECT
 
@@ -178,7 +179,7 @@ def legend_garden(layout, record):
         record["legend_garden"] = True
 
 
-def place_spaces(layout, space_types):
+def place_spaces(layout, space_types, sky):
     frames = layout.frames
     frames.props["order"] = placing_order(layout)
     layout.fit_answers.clear()
@@ -186,7 +187,7 @@ def place_spaces(layout, space_types):
         record = frames.spaces[id]
         site_type = (space_types or {}).get(id, "")
         describe(layout, record, site_type)
-        place(layout, record)
+        place(layout, record, sky)
         tree_trunk.stand(layout, record)
         legend_placed(record)
         legend_garden(layout, record)
@@ -287,6 +288,11 @@ def hand_footprint(stated, found):
         result["facing"] = float(stated["facing"])
     result["by_hand"] = bool(stated)
     return result
+
+
+def over_open_ground(layout, frame, cell, sky):
+    below = ml.taken_by(layout, rect_index.cell_rect(cell), frame, cell[2] - 1)
+    return any(sky.look_sky(room) == OPEN for room in below)
 
 
 def face_taken(layout, front_room, side, at, size, round_middle):
@@ -895,7 +901,7 @@ def place_in_own_cells(layout, record, front):
     return True
 
 
-def place(layout, record):
+def place(layout, record, sky):
     from bake.layout_py import rule_settings, space_doors
     settings = rule_settings.of(layout)
     entry = record["entry"]
@@ -1013,7 +1019,9 @@ def place(layout, record):
         house = gm.mul2(normal2, grid.CELL_UNITS * (0.5 + LEGEND_HOUSE * 0.5))
         house_size = gm.mul2(gm.ONE2, grid.CELL_UNITS * LEGEND_HOUSE)
         in_miniature = parent != ml.WORLD and str(layout.frames.spaces.get(parent, {}).get("display", "")) == "miniature"
-        if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) and not face_taken(layout, front_room, side, house, house_size, False):
+        if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) \
+                and not face_taken(layout, front_room, side, house, house_size, False) \
+                and not over_open_ground(layout, parent, gm.add3i(front_cell, normal), sky):
             at = house
             size = house_size
             by = "house"

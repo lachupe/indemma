@@ -962,6 +962,28 @@ class KitWalls(unittest.TestCase):
         found, known = read(0.0, 2.0)
         self.assertEqual(([row[:2] for row in found], known), ([("low", "west")], []))
 
+    def test_an_offset_upper_wall_leaves_the_lower_wall_beside_a_narrow_entry(self):
+        table, facts = house_frame(n=2)
+        rooms = table["frames"][HOUSE]["rooms"]
+        hall, path = rooms["h0r0"], rooms["h0r1"]
+        rooms["tower"] = list(hall)
+        rooms["tower"][5] = 4.6
+        hall[3] = 2.0
+        path[1] += 1.0
+        facts["tower"] = fact("INDOORS")
+        table["edges"].append(dict(closed("tower", "east"), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven"))
+
+        framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        pieces = kit_pieces(framed)
+        for key, floor in ((side_key.rest_key("h0r0", "east", 0), hall[5]), ("tower:east|", rooms["tower"][5])):
+            walls = [p for p in pieces.get(key, ()) if p.role == "kit_wall"]
+            self.assertTrue(walls, key)
+            self.assertTrue(all(p.z <= floor + 0.05 and p.z + p.h >= floor + 3.5 for p in walls), key)
+        doors = [p for p in pieces["h0r0:east|h0r1:west"] if p.role == "kit_door"]
+        self.assertEqual(len(doors), 1)
+        self.assertAlmostEqual(doors[0].y, (path[1] + path[3] / 2) * CELL, delta=0.01)
+
     def test_a_corner_post_over_the_floor_closes_nothing_under_the_higher_wall(self):
         from types import SimpleNamespace
 

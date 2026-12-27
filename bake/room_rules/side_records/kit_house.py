@@ -23,7 +23,7 @@ FACES = ("front", "back", "right", "left")
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 STATES = ("kept", "old", "ramshackle", "roofed", "cottage")
-GAP, AIRY = "_open", "airy"
+GAP, AIRY, BLIND = "_open", "airy", "blind"
 WHOLE, HOLED, HALF, GONE = ROOF_STATES = ("whole", "holed", "half", "gone")
 UNKNOWN = "unknown"
 BROKEN = {HOLED: "kit_house.ROOF_HOLED", HALF: "kit_house.ROOF_HALF", GONE: "kit_house.ROOF_GONE"}
@@ -43,6 +43,7 @@ class Design:
     cells: dict
     gaps: frozenset = field(default_factory=frozenset)
     airy: frozenset = field(default_factory=frozenset)
+    blind: frozenset = field(default_factory=frozenset)
 
     @property
     def old(self):
@@ -50,21 +51,23 @@ class Design:
 
     @property
     def name(self):
-        held = [".".join(["%d.%d" % cell, *([AIRY] if cell in self.airy else []), *(f + (GAP if (cell, f) in self.gaps else "") for f in FACES if f in faces)])
+        held = [".".join(["%d.%d" % cell, *([AIRY] if cell in self.airy else []), *([BLIND] if cell in self.blind else []),
+                          *(f + (GAP if (cell, f) in self.gaps else "") for f in FACES if f in faces)])
                 for cell, faces in sorted(self.cells.items())]
         return "-".join([self.kind, self.wall, self.state, *held])
 
     @classmethod
     def read(cls, name):
         kind, wall, state, *held = name.split("-")
-        cells, gaps, airy = {}, set(), set()
+        cells, gaps, airy, blind = {}, set(), set(), set()
         for word in held:
             x, z, *faces = word.split(".")
             cell = (int(x), int(z))
             airy |= {cell} if AIRY in faces else set()
+            blind |= {cell} if BLIND in faces else set()
             gaps |= {(cell, face.removesuffix(GAP)) for face in faces if face.endswith(GAP)}
-            cells[cell] = tuple(face.removesuffix(GAP) for face in faces if face != AIRY)
-        return cls(kind, wall, state, cells, frozenset(gaps), frozenset(airy))
+            cells[cell] = tuple(face.removesuffix(GAP) for face in faces if face not in (AIRY, BLIND))
+        return cls(kind, wall, state, cells, frozenset(gaps), frozenset(airy), frozenset(blind))
 
     def spread(self):
         return max(x for x, _ in self.cells) + 1, max(z for _, z in self.cells) + 1

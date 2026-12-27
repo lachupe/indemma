@@ -21,7 +21,48 @@ func the_homes(laid: BakedMapLoad.Loaded) -> void:
 		place.free()
 	check(not homes.is_empty() and wrong.is_empty(), "every player's home of an elven town wears its planned roof: %d of %d do not: %s" % [wrong.size(), homes.size(), wrong])
 
+func the_place_wears_its_look(laid: BakedMapLoad.Loaded, plans: Dictionary) -> void:
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
+	for room: String in plans:
+		var place := TypedRead.dict(places, TypedRead.text(TypedRead.dict(plans, room), "frame"))
+		var key := RoomKey.of(laid.catalogue, room, RoomKey.Purpose.PORTABLE)
+		var own := TypedRead.dict(place, "own")
+		for stated: String in OverlaySchema.ELVEN_ROOFS:
+			var expected := str(own.get(key, TypedRead.dict(place, "wears").get(stated, stated)))
+			check_eq(MapRoof.look_of_place(room, stated, laid.catalogue), expected, "A room's covering takes precedence over its town's")
+
+func wears_courses(roof: MapRoof, kind: String) -> bool:
+	var material := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
+	var layer := HouseScans.material_layer(kind)
+	var seen := false
+	for piece: MeshInstance3D in roof.pieces:
+		if roof.label_of(piece) != "Roof":
+			continue
+		var worn := piece.material_override as ShaderMaterial
+		if worn == null or worn.get_shader_parameter("roof_courses") != true:
+			return false
+		if TypedRead.num_of(worn.get_shader_parameter("layer")) != float(layer) or TypedRead.num_of(worn.get_shader_parameter("metres")) != TypedRead.num(material, "metres"):
+			return false
+		seen = true
+	return seen
+
+func own_lids() -> Dictionary[String, String]:
+	var found: Dictionary[String, String] = {}
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MapRoof.ELVEN_LOOKS_PATH)), "places")
+	for frame: String in places:
+		var own := TypedRead.dict(TypedRead.dict(places, frame), "own")
+		for room: String in own:
+			var kind := str(own[room])
+			found[room] = "slate" if kind.is_empty() else kind
+	return found
+
 func run() -> void:
+	var probe := MapRoof.new()
+	var glass := HouseScans.material_for("clear_glass") as BaseMaterial3D
+	check(glass != null and glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and glass.albedo_color.a < Chamber.PLAIN_FADE_OPACITY,
+		"The observatory panes are clearer than a faded roof")
+	check(probe.seen_through(glass, SightCone.NO_PLATE) == glass, "Fading the roof keeps the view through clear glass")
+	probe.free()
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
@@ -41,6 +82,9 @@ func run() -> void:
 	var drawn: Dictionary[String, bool] = {}
 	var wrong: Array[String] = []
 	var parted: Array[String] = []
+	var old_lids := 0
+	var specific := own_lids()
+	var unlike: Array[String] = []
 	for id: String in laid.catalogue.room_table.ids():
 		var key: String = index.key_of(id)
 		if key.is_empty() or seen.has(key):
@@ -64,6 +108,13 @@ func run() -> void:
 		if roof.covering != "elven" and roof.covering != "turf":
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
+		var stable := RoomKey.of(laid.catalogue, MapRoof.place_of(building, laid.catalogue), RoomKey.Purpose.PORTABLE)
+		if specific.has(stable) and not roof.covered_cells.is_empty() and not plans.has(roof.anchor_id):
+			check_eq(roof.kit, specific[stable], "An unplanned roof keeps its room's own kit at " + stable)
+		if roof.elven_look in ["weathered_shingle", "slate"] and not roof.kit.is_empty():
+			old_lids += 1
+			if not wears_courses(roof, roof.elven_look):
+				unlike.append(key)
 		var over := HouseKitRoofs.over(roof)
 		for at: int in over.size():
 			var room := roof.rooms[roof.cells.find(roof.covered_cells[at])]
@@ -80,7 +131,9 @@ func run() -> void:
 	check(wrong.is_empty(), "every lid over a building in an elven place is elven: %d are not" % wrong.size())
 	var missed: Array = plans.keys().filter(func(room: String) -> bool: return not drawn.has(room))
 	check(not plans.is_empty() and missed.is_empty(), "every room with a planned roof draws it: %d of %d do not: %s" % [missed.size(), plans.size(), missed])
+	check(old_lids > 0 and unlike.is_empty(), "an older lid wears its own slate or shingle courses: %d of %d do not: %s" % [unlike.size(), old_lids, unlike])
 	check(parted.is_empty(), "with everything known, every room of a joined house draws its share of the one roof: %s" % [parted])
 	the_homes(laid)
+	the_place_wears_its_look(laid, plans)
 	holder.queue_free()
 	end_test(1 if failed else 0)

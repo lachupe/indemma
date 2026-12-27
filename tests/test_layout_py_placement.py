@@ -7,7 +7,7 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import layout_placement, map_layout, rect_index, space_doors, space_schema, storey_rule, storeys
+from bake.layout_py import layout_placement, map_layout, rect_index, rule_settings, rule_views, space_doors, space_schema, storey_rule, storeys
 from bake.layout_py.godot_values import GodotObject, Rect2, Vector2, Vector2i, Vector3i
 
 
@@ -35,6 +35,48 @@ class GodotMathTest(unittest.TestCase):
         values = ["%d" % i for i in range(60)] + ["x%d" % i for i in range(20)]
         mixed = gm.sorted_by(values, lambda a, b: int(a) < int(b) if a.isdigit() and b.isdigit() else a < b)
         self.assertEqual(sorted(mixed), sorted(values))
+
+
+class LegendHouseTest(unittest.TestCase):
+    def place(self, terrain, x=-1.25, frame="town", patch=None):
+        cells = {"arch": (0, 0, -1), "home": (0, 0, 0), "below": (-1, 2, -2)}
+        rooms = layout_of(cells).rooms
+        rooms["below"]["fields"]["terrain"] = [terrain]
+        catalogue = GodotObject("MapCatalogue", {"rooms": rooms, "cells": {}, "server_ids": {}})
+        layout = map_layout.new(catalogue)
+        overlay = GodotObject("MapOverlay", {"data": {"rooms": {"below": patch or {}}, "areas": {}, "regions": {}, "terrain": {}}, "found": {}})
+        sky = rule_views.Reads(catalogue, overlay, layout).sky
+        layout.props["settings"] = rule_settings.new()
+        layout.places.local.update({rid: Vector3i(*cell) for rid, cell in cells.items()})
+        layout.frames.frame_of.update({"arch": "town", "below": frame, "home": "study"})
+        layout.rects.centres["below"] = Vector2(x, 2.25)
+        layout.rects.sizes["below"] = Vector2(0.5, 5.5)
+        rect_index.enter(layout.frames.cells.setdefault(frame, {}), "below", map_layout.cells_under(layout, "below"))
+        front = {"room": "arch", "dir": "west", "to": "home"}
+        layout.doors.front_ways["study"] = front
+        record = {"id": "study", "parent": "town", "front": front, "front_level": 0,
+                  "box": {"low": gm.ZERO3I, "high": gm.ZERO3I},
+                  "entry": {"display": "instance", "portals": {"front": {"look": "door"}}}}
+        layout_placement.place(layout, record, sky)
+        layout_placement.legend_placed(record)
+        self.assertEqual(space_doors.front_look(record), "door")
+        self.assertEqual(map_layout.front_way(layout, "study")["to"], "home")
+        self.assertEqual(bool(layout.claimed.cells.get("town")), space_schema.legend_house(record))
+        return record
+
+    def test_a_house_over_an_open_path_leaves_the_door_only(self):
+        record = self.place("ROAD")
+        self.assertFalse(space_schema.legend_house(record))
+        self.assertEqual(record["front_fit"]["size"], gm.ZERO2)
+
+    def test_a_roofed_city_room_holds_a_house_but_an_open_square_does_not(self):
+        self.assertTrue(space_schema.legend_house(self.place("CITY", patch={"sky": "roofed"})))
+        self.assertFalse(space_schema.legend_house(self.place("CITY", patch={"sky": "open"})))
+
+    def test_a_basement_a_touching_edge_or_a_different_frame_leaves_the_house(self):
+        self.assertTrue(space_schema.legend_house(self.place("TUNNEL")))
+        self.assertTrue(space_schema.legend_house(self.place("ROAD", x=-1.75)))
+        self.assertTrue(space_schema.legend_house(self.place("ROAD", frame="other")))
 
 
 class RectIndexTest(unittest.TestCase):

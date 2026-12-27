@@ -671,6 +671,8 @@ static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary
 	return {}
 
 static func abuts(layout: MapLayout, id: String, side: int, across: String) -> bool:
+	if layout.frame_of(id) != layout.frame_of(across):
+		return false
 	var mine: Rect2 = layout.rect_of(id)
 	var theirs: Rect2 = layout.rect_of(across)
 	var on_line: bool

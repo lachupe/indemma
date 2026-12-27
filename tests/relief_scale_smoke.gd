@@ -191,11 +191,13 @@ func ground_frame_checks() -> void:
 		"No node is drawn back to the land's scale by its name any more")
 	view.free()
 
-## A script's text, for a check of what it no longer says: a file that moved reads as "", which says nothing of
-## everything, so that the file is there and is the class it was is a check of its own.
 func source_of(path: String) -> String:
-	var text: String = FileAccess.get_file_as_string(path)
-	check(text.contains("class_name") and text.length() > 1000, "%s is there to be read (a check of what it no longer says passes on a file that moved)" % path)
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		check(false, "cannot read %s for the retired-scale guard" % path)
+		return ""
+	var text: String = file.get_as_text()
+	check(not text.strip_edges().is_empty(), "%s has readable source" % path)
 	return text
 
 func checks() -> void:

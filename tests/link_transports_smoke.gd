@@ -20,7 +20,38 @@ const Bytes = preload("res://tests/mume_session_bytes.gd")
 
 var failed: bool = false
 
+class ObservedTransport extends CoreTransport:
+	func job_ref() -> WeakRef:
+		return weakref(_sync_job)
+
 func run() -> void:
+	check(MmapperProbe.address_of("wss://[::1]:4300/ws?q=1") == ["::1", 4300]
+		and MmapperProbe.address_of("wss://host/ws") == ["host", 443]
+		and MmapperProbe.address_of("localhost:90000") == ["localhost", 4243], "probe uses endpoint authority")
+	check(LinkChoice.mmapper_url_of("::1", 4243) == "ws://[::1]:4243"
+		and LinkChoice.mmapper_url_of("wss://[::1]/ws", 4300) == "wss://[::1]:4300/ws", "secure IPv6 endpoint")
+	check(LinkChoice.of(PackedStringArray(["--mume-port=65536"]), "embedded", false).port == CoreTransport.DEFAULT_PORT,
+		"invalid overrides leave the valid port in place")
+	var worker := LinkThread.new(SessionClock.frozen_at(1.0))
+	worker.start()
+	worker.ask(LinkThread.Ask.HOLD, ["before", ""])
+	var replacement := SessionClock.frozen_at(2.0)
+	worker.ask(LinkThread.Ask.CLOCK, [replacement])
+	worker.ask(LinkThread.Ask.HOLD, ["after", ""])
+	worker.flush()
+	replacement.advance(0.5)
+	worker.ask(LinkThread.Ask.HOLD, ["advanced", ""])
+	worker.flush()
+	var held := worker.take(0, false)
+	worker.stop()
+	check(held.size() == 3 and held[0][4] == 1000000 and held[1][4] == 2000000 and held[2][4] == 2500000,
+		"clock replacements and updates take effect in link order")
+	var syncing := ObservedTransport.new()
+	syncing.use_map(made_up_catalogue({}))
+	var job: WeakRef = syncing.job_ref()
+	syncing.release()
+	syncing.release()
+	check(job.get_ref() == null and syncing.sync_state.is_empty(), "release joins an unpolled map job and breaks its self-hold")
 	choosing()
 	var before: String = OS.get_environment(CoreTransport.LIBRARY_ENV)
 	library_missing()

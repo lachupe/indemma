@@ -730,6 +730,11 @@ func street_arrival(id: String) -> bool:
 	return catalogue != null and catalogue.layout != null and catalogue.room_table.has(id) \
 			and StreetDressing.is_street(catalogue, id) and not PlayZone.has(catalogue, id)
 
+static func along_long_room(dims: Vector2, side: int) -> bool:
+	var length: float = dims.y if side % 2 == 1 else dims.x
+	var width: float = dims.x if side % 2 == 1 else dims.y
+	return length >= 2.0 and length >= 2.0 * width
+
 func spot_in_room(id: String, came_from: String) -> Vector3:
 	if RoofWalk.of(ports.map.catalogue(), id) != null:
 		return ports.map.window().center(id)
@@ -752,8 +757,14 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 	var side: int = Grid.SIDES.find(came_from)
 	if side < 0:
 		return ports.map.window().spot(id, "player")
-	var offset: Vector3i = Grid.OFFSETS[side]
-	var arrival := Vector3.ZERO if street_arrival(id) else Vector3(float(offset.x), 0.0, -float(offset.y)) * PLAYER_INSET + road_aside(id, side)
+	var catalogue: MapCatalogue = ports.map.catalogue()
+	var arrival := Vector3.ZERO
+	if along_long_room(catalogue.layout.dims_of(id), side):
+		var zone: Dictionary = PlayZone.of(catalogue, id)
+		arrival = PlayZone.stand_of(zone) if not zone.is_empty() else WayShape.point(anchor)
+	elif not street_arrival(id):
+		var offset: Vector3i = Grid.OFFSETS[side]
+		arrival = Vector3(float(offset.x), 0.0, -float(offset.y)) * PLAYER_INSET + road_aside(id, side)
 	return RoomArea.hold_in(ports.map.window().view_of(id), ports.map.window().in_room(id, RoomArea.walked_in(ports.map.catalogue().layout, ports.map.window().places(id), id,
 		arrival)))
 

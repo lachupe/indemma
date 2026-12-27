@@ -182,6 +182,24 @@ class MainResult(GateRepository, unittest.TestCase):
 
 class MainRedAlarm(GateRepository, unittest.TestCase):
     @mock.patch("status_messages.notify", return_value=True)
+    def test_parallel_reports_keep_each_alarm_once(self, notify):
+        from concurrent.futures import ThreadPoolExecutor
+        sha = self.commit("src/a.gd", "1")
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(lambda name: gate_results.main_red_alarm(sha, [name], False), ["a", "b", "b", "a"]))
+        self.assertEqual(notify.call_count, 2)
+        self.assertEqual(gate_results.main_red_alarm(sha, ["a", "b"], False), [])
+
+    def test_main_records_replace_instead_of_truncating(self):
+        sha = self.commit("src/a.gd", "1")
+        path = gate_results.put_main(sha, "x_smoke 0 1\n")
+        with path.open() as previous:
+            before = path.read_text()
+            gate_results.put_main(sha, "x_smoke 1 1\n")
+            self.assertEqual(previous.read(), before)
+            self.assertNotEqual(path.read_text(), before)
+
+    @mock.patch("status_messages.notify", return_value=True)
     def test_names_the_first_red_landing_once_until_green(self, notify):
         a = self.commit("src/a.gd", "1")
         gate_results.put_main(a, "x_smoke 0 1\n")

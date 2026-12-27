@@ -1,0 +1,288 @@
+{
+	"name": "rivendell-child-walls",
+	"who": "House kit reading, 2026-12-26, FEAT.633",
+	"rooms": [
+		{
+			"room": "map:105219",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house",
+				"side_kinds": {
+					"south": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105219 White Platform with a Pavilion, 2026-12-26): closed south border carries a rivendell_rail balustrade while west, north, and east keep their exits."}
+				}
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105220",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105221",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house",
+				"side_kinds": {
+					"south": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105221 The High Garden, 2026-12-26): closed south drop wears a flowered banister (rivendell_rail); north door 110069 and west arch 105220 stay intact."},
+					"east": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105221 The High Garden, 2026-12-26): closed east drop wears rivendell_rail; north door 110069 and west arch 105220 stay intact."}
+				}
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105222",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105223",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105224",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105225",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105227",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105228",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house",
+				"side_kinds": {
+					"west": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed west side wears carved banister (rivendell_rail); east bridge join to 105229 stays open."},
+					"north": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed north side wears carved banister (rivendell_rail); east bridge join to 105229 stays open."},
+					"south": {"kind": "railing", "make": "rivendell_rail", "evidence": "FEAT.633 (Rivendell 105228 A High, White Bridge, 2026-12-26): closed south side wears carved banister (rivendell_rail); east bridge join to 105229 stays open."}
+				}
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105229",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house",
+				"side_kinds": {
+					"east": {"kind": "hedge", "evidence": "FEAT.633 (Rivendell 105229 The Curving Bridge, 2026-12-26): dense green hedges replace banisters on closed east side; north neighbour 110148 and west join to 105228 stay untouched."},
+					"south": {"kind": "hedge", "evidence": "FEAT.633 (Rivendell 105229 The Curving Bridge, 2026-12-26): dense green hedges replace banisters on closed south side; north neighbour 110148 and west join to 105228 stay untouched."}
+				}
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:105252",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:110119",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:110148",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:111191",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:111194",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_terrace",
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_wood_rail",
+						"evidence": "FEAT.633 Summer Terrace: carved wooden balustrade, interrupted in the southwestern corner for the stated valley view; leave the east path and north door clear. North wall is rock, floor planks, retain roof treatment.",
+						"end_gaps": {
+							"west": 1.6
+						}
+					},
+					"west": {
+						"kind": "railing",
+						"make": "rivendell_wood_rail",
+						"evidence": "FEAT.633 Summer Terrace: carved wooden balustrade, interrupted in the southwestern corner for the stated valley view; leave the east path and north door clear. North wall is rock, floor planks, retain roof treatment.",
+						"end_gaps": {
+							"south": 1.6
+						}
+					}
+				},
+				"materials": {
+					"culture": "elven",
+					"floor": "planks",
+					"roof": "timber",
+					"walls": "rough_stone",
+					"how": {
+						"culture": "implied",
+						"floor": "stated",
+						"roof": "desc",
+						"walls": "stated"
+					},
+					"evidence": "North wall: a rock wall runs along the northern edge of the terrace. Wooden boards form the floor; carved wooden balustrade on the south and west. FEAT.633."
+				},
+				"boundaries": {
+					"east": "none"
+				}
+			},
+			"evidence": "FEAT.633 Summer Terrace: carved wooden balustrade, interrupted in the southwestern corner for the stated valley view; leave the east path and north door clear. North wall is rock, floor planks, retain roof treatment."
+		},
+		{
+			"room": "map:111195",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:111196",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:111198",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:113478",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:113503",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:114376",
+			"frame": "space:the-path-over-the-bruinen",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:110068",
+			"frame": "space:small-temple-for-elbereth",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:109999",
+			"frame": "space:zagabah-s-parlour",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:103306",
+			"frame": "space:fantasy-s-xanadu",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:115387",
+			"frame": "space:jaagern-s-foundry",
+			"fields": {
+				"wall_kit": "rivendell_house"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_house instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:119443",
+			"frame": "space:a-terrace",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:99000",
+			"frame": "space:earile-s-garden-of-meditation",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:8066",
+			"frame": "space:magnolia-s-house",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		},
+		{
+			"room": "map:114374",
+			"frame": "space:mangkubumi-s-garden",
+			"fields": {
+				"wall_kit": "rivendell_wall"
+			},
+			"evidence": "FEAT.633 (House kit reading, 2026-12-26, Rivendell child wall-kit pass): above-ground elven room wears rivendell_wall instead of legacy wallkits/elven*. Undo: drop this line (spec rivendell-child-walls)."
+		}
+	]
+}
