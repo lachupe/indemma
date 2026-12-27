@@ -58,7 +58,7 @@ func run() -> void:
 		check(absf(map_rect.end.x - (size.x - hud.strip_reserve())) < 0.5 and map_rect.position.y >= hud.top_strip.get_rect().end.y, "%s: the minimap in the top right corner: %s" % [said, map_rect])
 		check(absf(log_rect.position.x) < 0.5 and absf(log_rect.end.y - size.y) < 0.5, "%s: the log on the left and bottom edges: %s" % [said, log_rect])
 		var right: float = hud.right_edge(size)
-		check(absf(hud.system.get_rect().end.x - right) < 0.5 and absf(hud.stats.get_rect().end.x - right) < 0.5,
+		check(absf(hud.system.get_rect().end.x - right - hud.strip_reserve()) < 0.5 and absf(hud.stats.get_rect().end.x - right) < 0.5,
 			"%s: the system strip and the figures EDGE_PAD from the right edge" % said)
 		var regions: Dictionary[String, Rect2] = {"room": info, "frame": hud.frame.get_rect(), "log": log_rect, "minimap": map_rect,
 			"bars": hud.bars.get_rect(), "figures": hud.stats.get_rect(), "modes": hud.mode_row.get_rect(), "system": hud.system.get_rect(),

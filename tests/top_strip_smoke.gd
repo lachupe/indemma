@@ -152,7 +152,7 @@ func run() -> void:
 func clock_under_strip(hud: Hud) -> bool:
 	var time: Rect2 = hud.map_clock.get_global_rect()
 	return hud.map_clock.is_visible_in_tree() and time.position.y >= hud.top_strip.get_rect().end.y \
-		and absf(time.end.x - (hud.screen.x - Hud.EDGE_PAD)) < 0.5
+		and absf(time.end.x - (hud.right_edge(hud.screen))) < 0.5
 
 func press_at(point: Vector2) -> void:
 	for down: bool in [true, false]:

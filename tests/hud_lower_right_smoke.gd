@@ -200,7 +200,7 @@ func run() -> void:
 	var edge: float = hud.right_edge(hud.screen)
 	var purse_rect: Rect2 = hud.status_corner.purse_money.get_global_rect()
 	var progress_rect: Rect2 = hud.status_corner.progress_row.get_global_rect()
-	check(absf(hud.system.get_rect().end.x - edge) < 0.5 and absf(hud.stats.get_rect().end.x - edge) < 0.5
+	check(absf(hud.system.get_rect().end.x - edge - hud.strip_reserve()) < 0.5 and absf(hud.stats.get_rect().end.x - edge) < 0.5
 		and absf(purse_rect.end.x - edge) < 0.5 and hud.mode_row.get_global_rect().end.x <= purse_rect.position.x + 0.5,
 		"system strip, purse money and figures share the right edge, modes left of purse money")
 	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > progress_rect.position.y

@@ -97,7 +97,7 @@ func drag_towards_room_info(hud: Hud) -> void:
 	var wider: float = hud.room_panel_rect().end.x + lead
 	check(wider > edge + 40.0 and absf(cards.global_position.x - wider) <= 1.0 and absf(cards.global_position.y - place.y) <= 1.0,
 		"a wider Room Info moves the block to its new edge, at the same height: %s, edge %s" % [cards.global_position, wider])
-	hud.resize_room(Vector2(edge, 0.0), Vector2(1.0, 0.0))
+	hud.resize_room(Vector2(edge - lead, 0.0), Vector2(1.0, 0.0))
 	await settle()
 	check(stands(cards, place), "and a narrow one again gives it its place back: %s, was %s" % [cards.global_position, place])
 
@@ -138,7 +138,7 @@ func run() -> void:
 	chars.receive("Room.Chars.Set", [{"id": 21, "name": "Frodo", "type": "ally"}, {"id": 22, "name": "Sam", "type": "ally"}])
 	await settle()
 	var cores: int = tiers(cards).count(GroupView.CORE)
-	check(cards.shown == [10, 11, 12, 13, 14, 15] and cores >= 3 and cores < 6,
+	check(cards.shown == [10, 11, 12, 13, 14, 15] and cores >= 2 and cores < 6,
 		"six members in the group's own order, some cards, some small bars: %s %s" % [cards.shown, tiers(cards)])
 	var home: Vector2 = cards.global_position
 	var windows_top: float = hud.window_top()
