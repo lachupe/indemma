@@ -246,6 +246,36 @@ func check_open_corners() -> void:
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A floor over open land also reserves its ground")
 
+func soil_levels(ground: Array, at: Vector2) -> int:
+	var verts: PackedVector3Array = ground[0]
+	var norms: PackedVector3Array = ground[1]
+	var levels := {}
+	for i: int in range(verts.size()):
+		if absf(norms[i].y) > 0.5 and Vector2(verts[i].x, verts[i].z).distance_to(at) < 0.01:
+			levels[snappedf(verts[i].y, 0.01)] = true
+	return levels.size()
+
+func check_cliff_along_slope() -> void:
+	var spacing: float = Grid.SIZE / 8.0
+	var open := func(_column: int, _row: int) -> int: return FrameLand.OPEN
+	for turned: bool in [false, true]:
+		var land := FrameLandFile.new()
+		check(land.from_raw(land_of(2, 4, 8, -100.0,
+				func(column: int, row: int) -> float: return (8.0 if column < 16 else 0.0) - 1.5 * row, open, turned)), "the cliff decodes (%s)" % land.reason)
+		var ground: Array = drawn(land, [], turned)
+		var line: float = 16.0 * spacing - Grid.SIZE * 0.5
+		var toothed: int = 0
+		for row: int in range(12, 53):
+			toothed += int(soil_levels(ground, Vector2(line, row * spacing - Grid.SIZE * 0.5)) != 2)
+		check_eq(toothed, 0, "A cliff running along a slope has one unbroken top edge and one foot")
+		var face := Rect2(line - 0.5, 12.0 * spacing - Grid.SIZE * 0.5, 1.0, 40.0 * spacing)
+		check_eq(hanging(ground, face), [] as Array[Vector3], "Its face meets the ground above and below")
+		var ending := FrameLandFile.new()
+		check(ending.from_raw(land_of(2, 2, 8, -100.0,
+				func(column: int, row: int) -> float: return 0.0 if row < 16 else (1.5 if column < 16 else 3.0), open, turned)), "the end decodes (%s)" % ending.reason)
+		var middle: float = 16.0 * spacing - Grid.SIZE * 0.5
+		check_eq(soil_levels(drawn(ending, [], turned), Vector2(middle, middle)), 1, "Where a drop can be walked round, the ground is one surface")
+
 func land_of(wide: int, deep: int, per: int, base: float, height_at: Callable, kind_at: Callable, turned: bool) -> PackedByteArray:
 	var size_of := Vector2i(deep, wide) if turned else Vector2i(wide, deep)
 	var across: int = size_of.x * per
@@ -503,6 +533,7 @@ func run() -> void:
 	check_dry_profile()
 	check_socket()
 	check_open_corners()
+	check_cliff_along_slope()
 	check_ground_under_walls()
 	check_wall_foot_at_joined_soil()
 	check_ground_beside_socket()
