@@ -59,7 +59,27 @@ func link_state(state: String) -> Array[String]:
 	link.set_state(state)
 	return trace.duplicate()
 
+func fresh_order() -> void:
+	var wire := MumeLink.new()
+	var lifecycle := SessionLifecycle.new()
+	lifecycle.link = wire
+	var router := PackageRouter.of(wire)
+	var events: Array[String] = []
+	lifecycle.on_link_state(SessionLifecycle.Stage.WATCHERS, func(_s: String) -> void: events.append("watch"))
+	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, func(_s: Dictionary) -> void: events.append("control"))
+	router.on_link_state(func(_s: String) -> void: events.append("link"))
+	router.on_session_state(func(_s: Dictionary) -> void: events.append("session"))
+	router.on(Protocol.MMAPPER_SESSION_STATE, func(_p: String, _s: Variant) -> void: events.append(wire.role))
+	lifecycle.on_session_state(SessionLifecycle.Stage.LOGIN, func(_s: Dictionary) -> void: events.append("login"))
+	lifecycle.on_link_state(SessionLifecycle.Stage.REQUESTS, func(_s: String) -> void: events.append("request"))
+	wire.set_state("connected")
+	wire.dispatch(Protocol.MMAPPER_SESSION_STATE, {"role": "driving"})
+	check(events == ["request", "link", "watch", "driving", "login", "session", "control"],
+		"fresh stages run in order with current role and independent listeners in place: %s" % [events])
+	wire.free()
+
 func run() -> void:
+	fresh_order()
 	root.size = Vector2i(1600, 900)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false

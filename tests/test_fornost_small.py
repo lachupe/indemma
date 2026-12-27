@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+import json
+import math
+import struct
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from bake.sockets import socket_bed, socket_fit
+from tools.house_lab import fornost_small as f
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def geometry(path: Path) -> tuple[dict, np.ndarray, np.ndarray, np.ndarray]:
+    raw = path.read_bytes()
+    size = struct.unpack_from("<I", raw, 12)[0]
+    doc = json.loads(raw[20:20 + size])
+    blob = raw[28 + size:]
+    views = doc["bufferViews"]
+    pos, nor, _, idx = doc["accessors"]
+    verts = np.frombuffer(blob, dtype="<f4", count=pos["count"] * 3, offset=views[0]["byteOffset"]).reshape(-1, 3)
+    normals = np.frombuffer(blob, dtype="<f4", count=nor["count"] * 3, offset=views[1]["byteOffset"]).reshape(-1, 3)
+    indices = np.frombuffer(blob, dtype="<u4", count=idx["count"], offset=views[3]["byteOffset"]).reshape(-1, 3)
+    return doc, verts, normals, indices
+
+
+class FornostSmallTests(unittest.TestCase):
+    def test_planned_designs_require_the_same_plots_and_anchors(self):
+        rooms = {"10": [], "11": [], "12": []}
+        old = [{"rooms": ["10", "11"], "design": "old"}, {"rooms": ["99"], "design": "other"}]
+        new = [{"rooms": ["10", "11"], "design": "measured"}]
+        self.assertEqual(f.with_planned_designs(old, new, rooms), new)
+        self.assertEqual(old[0]["design"], "old")
+        for changed in ([], new + new, [{"rooms": ["11", "10"], "design": "moved"}],
+                        [{"rooms": ["10", "12"], "design": "different"}]):
+            with self.assertRaises(ValueError):
+                f.with_planned_designs(old, changed, rooms)
+
+    def test_assets_match_sources_and_fit_the_bed(self):
+        self.assertEqual(0, f.main(["--check"]))
+        parts = json.loads(f.PIECES.read_text())["pieces"]
+        record = parts["fornost_small"]
+        paths = [record["path"], *record["lod"]]
+        previous = float("inf")
+        for path, limit in zip(paths, f.LIMITS, strict=True):
+            doc, verts, normals, indices = geometry(ROOT / path.removeprefix("res://"))
+            self.assertEqual(len(doc["meshes"]), 1)
+            self.assertEqual(len(doc["meshes"][0]["primitives"]), 1)
+            self.assertLessEqual(len(indices), limit)
+            self.assertLess(len(indices), previous)
+            previous = len(indices)
+            self.assertAlmostEqual(0.0, float(min(verts[:, 1])), places=5)
+            self.assertLessEqual(max(abs(verts[:, 0])), record["gem"]["size"][0] / 2)
+            self.assertLessEqual(max(abs(verts[:, 2])), record["gem"]["size"][1] / 2)
+            self.assertTrue(np.all(np.isfinite(verts)))
+            points = verts[indices]
+            cross = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
+            self.assertTrue(np.all(np.einsum("ij,ij->i", cross, normals[indices].sum(axis=1)) > 0.0))
+        _, verts, _, _ = geometry(ROOT / record["path"].removeprefix("res://"))
+        np.testing.assert_allclose(np.ptp(verts, axis=0), [record["width"], record["height"], record["depth"]], atol=0.001)
+
+    def test_world_gate_is_the_existing_double_leaf_way(self):
+        gems = f.load(ROOT / "data/overlays/gems_hand.json")["gems"]
+        row = next(g for g in gems if g.get("space") == f.SPACE)
+        resolved, refused = socket_bed.resolve([row], {"mume:1685212": "3373"}, socket_bed.gem_pieces())
+        self.assertFalse(refused)
+        self.assertEqual(socket_fit.door_bearings(resolved[0]), [270.0])
+        self.assertEqual(resolved[0]["exits"][0]["direction"], "north")
+        self.assertFalse(resolved[0]["leaves"])
+        gate = f.load(f.KIT / "bree_crowns.json")["gate_models"]["3373:north|3855:south"]
+        self.assertEqual(gate["lift_frame"], row["space"])
+        halves = sorted(resolved[0]["parts"], key=lambda part: part["at"])
+        self.assertEqual([half["piece"] for half in halves], [gate["outer_pair"], gate["outer_pair"]])
+        self.assertAlmostEqual(0.0, sum(half["at"][0] for half in halves))
+        for half in halves:
+            self.assertAlmostEqual(f.SOUTH, -half["at"][1])
+            self.assertAlmostEqual(f.LEAF_WIDTH / 2, abs(half["at"][0]), places=4)
+            self.assertLess(abs(half["at"][0]) + f.LEAF_WIDTH / 2, f.GATE_WIDTH / 2)
+            self.assertLess(f.LEAF_RECORD["height"] * half["scale"], f.GATE_LINTEL)
+        self.assertAlmostEqual(f.GATE_WIDTH, resolved[0]["doors"][0]["width"], places=5)
+        self.assertFalse(row.get("curtain"))
+        self.assertEqual(row["piece"], "fornost_small")
+
+    def test_closed_and_swinging_gate_leaves_fit_the_reserved_clearance(self):
+        town = next(g for g in f.load(ROOT / "data/overlays/gems_hand.json")["gems"] if g.get("space") == f.SPACE)
+        left, inside, right, outside = f.GATE_SWEEP
+        for half in town["parts"]:
+            record = f.load(f.PIECES)["pieces"][half["piece"]]
+            width = record["width"] * half["scale"]
+            thickness = record["depth"] * half["scale"] / 2
+            x, north = half["at"]
+            sign = math.copysign(1.0, x)
+            hinge = x + sign * width / 2
+            for angle in range(81):
+                theta = math.radians(angle)
+                for distance in (0.0, width):
+                    for across in (-thickness, thickness):
+                        swept_x = hinge - sign * distance * math.cos(theta) + sign * across * math.sin(theta)
+                        swept_z = -north - distance * math.sin(theta) + across * math.cos(theta)
+                        self.assertGreater(swept_x, left)
+                        self.assertLess(swept_x, right)
+                        self.assertGreater(swept_z, inside)
+                        self.assertLess(swept_z, outside)
+        low = np.array([left, f.GROUND_LIFT, -outside]) + 0.00001
+        high = np.array([right, f.LEAF_HEIGHT, -inside]) - 0.00001
+        record = f.load(f.PIECES)["pieces"]["fornost_small"]
+        for path in [record["path"], *record["lod"]]:
+            _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
+            triangles = verts[indices]
+            overlaps = np.all(triangles.max(axis=1) > low, axis=1) & np.all(triangles.min(axis=1) < high, axis=1)
+            self.assertFalse(np.any(overlaps), path)
+
+    def test_ground_and_approach_are_lifted_above_the_bed(self):
+        record = f.load(f.PIECES)["pieces"]["fornost_small"]
+        for path in [record["path"], *record["lod"]]:
+            _, verts, normals, indices = geometry(ROOT / path.removeprefix("res://"))
+            heights = verts[indices][:, :, 1]
+            upward = np.all(normals[indices][:, :, 1] > 0.99, axis=1)
+            at_bed = np.all(np.abs(heights) < 0.00001, axis=1)
+            raised = np.all(np.abs(heights - f.GROUND_LIFT) < 0.00001, axis=1)
+            self.assertFalse(np.any(at_bed & upward), path)
+            self.assertTrue(np.any(raised & upward), path)
+
+    def test_ring_leaves_the_stated_cliff_unwalled(self):
+        course, = f.ring_course.read(str(f.LAYOUT_FILE.parent))[f.SPACE]
+        cliff, = f.ring_course.cliff_segments(course)
+        entry = (217.0, -13.5)
+        town = {"entry": entry, "courses": [course], "cuts": [("3855", entry, "stone")]}
+        builder = f.MeshBuilder()
+        f.add_ring(builder, town, 0)
+        mid = tuple((a + b) / 2 for a, b in zip(cliff["a"], cliff["b"], strict=True))
+        px, pz = f.point(town, mid)
+        vertices = np.asarray(builder.verts)
+        distance = np.hypot(vertices[:, 0] + px, vertices[:, 2] + pz)
+        self.assertGreater(distance.min(), 0.6)
+        gate = next(w for w in f.ring_course.wall_segments(course) if f.gate_spans(town, w))
+        start, end, room = f.gate_spans(town, gate)[0]
+        self.assertEqual("3855", room)
+        self.assertAlmostEqual(f.GATE_WIDTH, end - start)
+
+
+if __name__ == "__main__":
+    unittest.main()

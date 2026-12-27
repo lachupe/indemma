@@ -186,6 +186,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	marker.set_meta("signs", signs)
 	marker.set_meta("point", point)
 	view.add_child(marker)
+	InsideOnly.blind(marker, HouseDoor.mark_unseen_from(catalogue, view.id, direction), false)
 	var color: Color = mark_color(warning if warning in ["DEATH", "NOT MAPPED"] else manner)
 	var words: PackedStringArray = []
 	if warning == "DEATH":
@@ -305,7 +306,7 @@ static func way_reach(catalogue: MapCatalogue, id: String, side: int, free: floa
 	if catalogue.layout == null:
 		return free
 	var near: float = front_reach(catalogue.layout, id, side) - HOUSE_CLEAR
-	if near >= free or near < -Grid.SIZE * 0.5 or WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+	if near >= free or near < -Grid.SIZE * 0.5 or HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]), id):
 		return free
 	return near
 

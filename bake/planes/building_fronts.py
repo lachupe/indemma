@@ -615,17 +615,23 @@ def face_rise(hd, out, along, floor, width, depth):
 def before_face(hd, out, along, floor, width, depth, at, core, over=None):
     """Where a MOVED front (no seat laid anywhere, lay()) stands where its doorway faces a face: None where the land beyond the line under its
     box rises no more than FACE_KEEP over the floor (it stands on the line, as moved), else the `back` (units short of the side line, its
-    row `inside`) of the nearest spot inside its room, BACK_IN first in steps of POINT / 2, whose box the land rises least over -- the first
+    row `inside`) of the nearest spot inside its room, also where the box on the line would lie over another house, BACK_IN first in steps of POINT / 2, whose box the land rises least over -- the first
     at FACE_KEEP or under -- its box clear of the room's walkable core and of another house (`over`); None where no such spot is. Pure."""
     across = np.abs(along - at) <= width / 2.0
-    if face_rise(hd, out, along - at, floor, width, depth) <= FACE_KEEP:
+    crowded = over is not None and over({"width": width, "depth": depth, "along": at, "inside": False}) is not None
+    if not crowded and face_rise(hd, out, along - at, floor, width, depth) <= FACE_KEEP:
         return None
     reach = float(max(-out[core].max(), 0.0)) if core is not None and core.any() else -float(out.min())
+    def free(back):
+        box = (out >= -depth - back) & (out <= -back) & across
+        return (back + depth + CORE_CLEAR <= reach + 1e-9 and not (core is not None and (box & core).any())
+                and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})))
+    if crowded:
+        return next((back for back in BACKS if free(back)), None)
     best, least = None, np.inf
     back = BACK_IN
     while back + depth + CORE_CLEAR <= reach + 1e-9:
-        box = (out >= -depth - back) & (out <= -back) & across
-        if not (core is not None and (box & core).any()) and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})):
+        if free(back):
             rise = face_rise(hd, -out - back, along - at, floor, width, depth)
             if rise < least:
                 best, least = round(back, 2), rise

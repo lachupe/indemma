@@ -516,11 +516,12 @@ def main():
             reg['pieces'][piece]['entrance'] = dict(item['entrance'])
         # A model that hangs from its top (PropSlots.model_hangs(): a piece with a `hang` height hangs it there), and the
         # fire one holds (MapProps.kit_piece(), as FIRE_PIECES: kind, width, height, at).
+        # `painted_light`: whether a flame or glow is painted into the model; such a model never stands for an unlit thing.
         # `tree`: a tree, whose trunk and not its whole crown keeps the ways clear where it is scattered (NatureKit.is_kit_tree()).
         # `ground_line`: the share of its height over its lowest point where the land meets it (WayModel.ground_line()).
         # `sink`: metres a scattered piece is sunk so its thin base disc lies under the land (the maker measures it).
         # `earthen`: a doorway set in turf, sunk into the land and drawn in a mound (PortalIcon's earthen, HillDoor).
-        for key in ('lod', 'hangs', 'fire', 'tree', 'far_copy', 'ground_line', 'earthen', 'sink', 'mouth'):
+        for key in ('lod', 'hangs', 'fire', 'tree', 'far_copy', 'ground_line', 'earthen', 'sink', 'mouth', 'painted_light'):
             if key in item: reg['pieces'][piece][key] = item[key]
         if 'spec' in item:
             # A gem model made to a spec (tools/gem_spec.py spec ROW): measured and checked before any row is written. A FAIL stops the

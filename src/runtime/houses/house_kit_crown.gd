@@ -3,7 +3,8 @@ extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const ROOM_CROWNS_PATH: String = "res://data/house_kit/beorn_crowns.json"
-const STONE_PATH: String = "res://data/house_kit/stone_crowns.json"
+const SHACK_CROWNS_PATH: String = "res://data/house_kit/shack_crowns.json"
+const ROOF_CROWNS_PATH: String = "res://data/house_kit/roof_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
@@ -81,6 +82,7 @@ static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 		if not plan.is_empty():
 			plans[rooms[0]] = plan
 	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOM_CROWNS_PATH)), "crowns"), true)
+	plans.merge(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SHACK_CROWNS_PATH)), "crowns"), true)
 	return plans
 
 
@@ -540,17 +542,36 @@ static func turf_material() -> Material:
 	return MaterialLibrary.shaded_with(TURF_SHADER, maps)
 
 
-static func _crown_material(kind: String, colour: String) -> Material:
+static func crown_material(kind: String, colour: String) -> Material:
 	if kind == "turf":
 		return turf_material()
 	var mat := HouseScans.material_for(kind, colour)
-	var entry := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
-	if TypedRead.flag(entry, "courses") and mat is ShaderMaterial:
-		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
-		(mat as ShaderMaterial).set_shader_parameter("course_height", TypedRead.num(entry, "course_height"))
-	if TypedRead.flag(entry, "own_grain") and mat is ShaderMaterial:
-		(mat as ShaderMaterial).set_shader_parameter("own_grain", true)
+	if mat is ShaderMaterial:
+		var values := course_values(kind)
+		for field: String in values:
+			(mat as ShaderMaterial).set_shader_parameter(field, values[field])
 	return mat
+
+
+static func shared_crown_material(kind: String, colour: String) -> Material:
+	if kind == "turf":
+		return turf_material()
+	var values := HouseScans.scan_values(kind, colour)
+	if values.is_empty():
+		return HouseScans.plain_for(kind, colour)
+	return MaterialLibrary.shaded_with(HouseScans.RELIEF_SHADER, values.merged(course_values(kind), true))
+
+
+static func course_values(kind: String) -> Dictionary:
+	var entry := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
+	var values: Dictionary = {}
+	if TypedRead.flag(entry, "courses"):
+		values["roof_courses"] = true
+		values["scatter"] = TypedRead.num(entry, "scatter")
+		values["course_height"] = TypedRead.num(entry, "course_height")
+	if TypedRead.flag(entry, "own_grain"):
+		values["own_grain"] = true
+	return values
 
 
 static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: String, sz: Vector3, xform: Transform3D,
@@ -599,7 +620,7 @@ class Pour:
 
 	func material_of(key: String) -> Material:
 		if not materials.has(key):
-			materials[key] = HouseKitCrown._crown_material(kinds[key][0], kinds[key][1])
+			materials[key] = HouseKitCrown.crown_material(kinds[key][0], kinds[key][1])
 		return materials[key]
 
 	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools) -> SurfaceTool:
@@ -793,7 +814,7 @@ class Panes:
 		return view
 
 
-static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
+static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
 		stock: HouseKitParts.Stock = HouseKitParts.Stock.new()) -> void:
 	var placements := TypedRead.arr(src, "placements")
 	var filled := HouseKitParts.fill(src, stock)
@@ -1042,7 +1063,7 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 		return openings
 	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
 	for side: String in Grid.SIDES:
-		var face := HouseDoor.known_face(catalogue, room, side)
+		var face := HouseDoor.drawn_face(catalogue, room, side)
 		var window := TypedRead.dict(face, "window")
 		var size := Vector2(TypedRead.num(window, "width"), TypedRead.num(window, "height"))
 		if size.x > 0.0 and size.y > 0.0:
@@ -1073,10 +1094,12 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 	if crowns.has(anchor_id):
 		targets.append({"crown": TypedRead.dict(crowns, anchor_id), "shift": Vector3.ZERO})
 	else:
-		var stone := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(STONE_PATH)), "crowns"), anchor_id)
-		if not stone.is_empty() and roof.map_catalogue != null and roof.rooms.size() == 1 and roof.rooms[0] == anchor_id \
-				and roof.covered_cells.size() == 1 and HouseKitRoofs.fits(roof.map_catalogue.layout, anchor_id, stone):
-			targets.append({"crown": stone, "shift": Vector3.ZERO})
+		var roof_plan := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ROOF_CROWNS_PATH)), "crowns"), anchor_id)
+		if not roof_plan.is_empty() and roof.map_catalogue != null and roof.anchor_id == anchor_id and roof.rooms.size() == 1 and roof.rooms[0] == anchor_id \
+				and roof.cells.size() == 1 and roof.covered_cells.size() == 1 and not roof.dug_in and not roof.model_over and roof.named_model.is_empty() \
+				and TypedRead.arr(roof_plan, "rooms") == [anchor_id] and not TypedRead.arr(roof_plan, "placements").is_empty() \
+				and HouseKitRoofs.fits(roof.map_catalogue.layout, anchor_id, roof_plan):
+			targets.append({"crown": roof_plan, "shift": Vector3.ZERO})
 			return targets
 		var legacy: Dictionary = JsonFile.fixed(FORNOST_PATH)
 		var outside := TypedRead.dict(legacy, "crowns")
@@ -1238,7 +1261,7 @@ static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: 
 	var offset := TypedRead.arr(finish, "offset")
 	var pour := Pour.new(true)
 	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
-	_append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
+	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
 	for node: MeshInstance3D in pour.nodes():
 		node.name = label
 		holder.add_child(node)
@@ -1543,7 +1566,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var body := Pour.new()
 	var foot := Pour.new()
 	var panes := Panes.new(space_id, true)
-	_append_plan(src, Vector3.ZERO, body, foot, panes, icon)
+	append_plan(src, Vector3.ZERO, body, foot, panes, icon)
 	if body.kinds.is_empty():
 		return false
 	var is_old: bool = src.get("old", false) == true

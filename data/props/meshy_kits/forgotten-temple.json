@@ -87,6 +87,7 @@
 		"10": {
 			"name": "Temple_Candelabra_Double",
 			"piece": "candelabra_double",
+			"painted_light": true,
 			"what": "small stone-footed holder with two lit candles",
 			"culture": "general"
 		},
@@ -123,6 +124,7 @@
 		"16": {
 			"name": "Temple_Candelabra_Triple",
 			"piece": "candelabra_triple",
+			"painted_light": true,
 			"what": "stone three-branch candelabrum with three lit candles",
 			"culture": "general"
 		},
@@ -189,6 +191,7 @@
 		"30": {
 			"name": "Temple_Wall_Niche_Shrine",
 			"piece": "wall_niche_shrine",
+			"painted_light": false,
 			"what": "stone wall block with an arched niche holding melted candles and offerings",
 			"culture": "general"
 		},
@@ -255,6 +258,7 @@
 		"42": {
 			"name": "Temple_Stone_Altar",
 			"piece": "stone_altar",
+			"painted_light": false,
 			"what": "carved stone altar or sarcophagus with a thick patterned slab on a block base",
 			"culture": "general"
 		},

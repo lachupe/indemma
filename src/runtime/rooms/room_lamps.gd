@@ -65,7 +65,7 @@ static func from_props(hand: Variant) -> Dictionary:
 		return {}
 	var lit: Dictionary = {}
 	for line: Variant in hand:
-		if not line is Dictionary:
+		if not line is Dictionary or PropLooks.unlit(str((line as Dictionary).get("state", ""))):
 			continue
 		var prop: String = str((line as Dictionary).get("prop", ""))
 		var kind: String = str(PROP_LIGHTS.get(prop.get_slice(":", 0), ""))

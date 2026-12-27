@@ -25,10 +25,10 @@ def land_beside(rooms_all, water):
             and not marsh.is_marshy(r)}
 
 
-def bank_levels(reaches, reach_of, links, banks, floor=None, held=None):
+def bank_levels(reaches, reach_of, links, banks, floor=None, held=None, course=()):
     """The banks (BANK_UNDER, BANK_DROP_MOST), in place on the reaches: a reach is let down to BANK_UNDER under the lowest land room
-    beside its rooms (`banks` {room of water: floor}), and every reach downstream of it (joined by `links`, no higher than it was before
-    the banks) is let down to it in turn, as hand_fall_levels() lets the reaches below a fall down: the water never rises downstream
+    beside its rooms (`banks` {room of water: floor}), and every reach downstream of it (on the `course` {(from, to)} of its rooms, or,
+    with no course either way, joined by `links` and no higher than it was before the banks) is let down to it in turn, as hand_fall_levels() lets the reaches below a fall down: the water never rises downstream
     (FIX.316 WB-3: an upstream reach let down alone ended under the reach downstream of it). A reach holding a room of the hand's floors
     (`held`, its floor in `floor`) is never let down more than HELD_SHORT under that floor, by its bank or by a reach upstream: the hand's
     floors, no reach of water takes them down, as room_reaches() joins no reach under them (HS.706: Wet Grasslands 4296, a lone reach
@@ -40,6 +40,7 @@ def bank_levels(reaches, reach_of, links, banks, floor=None, held=None):
             nbrs[reach_of[a]].add(reach_of[b])
             nbrs[reach_of[b]].add(reach_of[a])
     orig = [r["level"] for r in reaches]
+    fed = {(reach_of[a], reach_of[b]) for a, b in course if a in reach_of and b in reach_of}
     lowered = []
     for k, r in enumerate(reaches):
         b = min((banks[i] for i in r["rooms"] if i in banks), default=None)
@@ -50,6 +51,7 @@ def bank_levels(reaches, reach_of, links, banks, floor=None, held=None):
     while todo:
         k = todo.pop()
         for n in sorted(nbrs[k]):
-            if orig[n] <= orig[k] and reaches[n]["level"] > reaches[k]["level"] and reaches[k]["level"] >= least[n]:
+            downstream = (k, n) in fed or ((n, k) not in fed and orig[n] <= orig[k])
+            if downstream and reaches[n]["level"] > reaches[k]["level"] and reaches[k]["level"] >= least[n]:
                 reaches[n]["level"] = reaches[k]["level"]
                 todo.append(n)

@@ -8,6 +8,13 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 var failed: bool = false
 
 func run() -> void:
+	for side: int in range(Grid.SIDES.size()):
+		var step: Vector3i = Grid.OFFSETS[side]
+		var along := Vector2(1.0, 3.0) if step.y != 0 else Vector2(3.0, 1.0)
+		check(Walker.along_long_room(along, side), "Either end of a long room shares its stand")
+		check(not Walker.along_long_room(Vector2(along.y, along.x), side), "Side entries keep their crossing")
+		check(not Walker.along_long_room(Vector2.ONE, side), "One cell keeps its own approach")
+		check(not Walker.along_long_room(Vector2(3.0, 3.0), side), "A square hall has no long axis")
 	var rim: Array = []
 	for k: int in range(PlateRim.BEARINGS):
 		rim.append(2.0)

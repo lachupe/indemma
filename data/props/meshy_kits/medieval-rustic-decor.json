@@ -35,6 +35,7 @@
 		"1": {
 			"name": "Decor_Ruined_Shrine_Mossy",
 			"piece": "shrine_mossy",
+			"painted_light": false,
 			"what": "corner of a mossy white-stone ruin with a nook full of melted candles, an overgrown shrine",
 			"culture": "general"
 		},
@@ -47,12 +48,14 @@
 		"3": {
 			"name": "Decor_Candelabra_Iron",
 			"piece": "candelabra_iron",
+			"painted_light": false,
 			"what": "dark iron three-branch candelabra with white candles",
 			"culture": "general"
 		},
 		"4": {
 			"name": "Decor_Candlestick_Brass_Tall",
 			"piece": "candlestick_brass_tall",
+			"painted_light": false,
 			"what": "tall brass candlestick, one candle",
 			"culture": "general"
 		},
