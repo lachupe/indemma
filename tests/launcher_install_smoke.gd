@@ -40,6 +40,8 @@ func run() -> void:
 	await adopts_and_locks()
 	await goes_back()
 	await refuses_older_releases()
+	await moves_from_the_old_delta_to_a_new_base()
+	moves_the_delta_address()
 	await guards_and_holds()
 	print("launcher_install_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
@@ -583,6 +585,39 @@ func undoes_a_switch_that_cannot_finish(install: String) -> void:
 	for path: String in [".update/packs/props.pck.six", ".update/packs/playdata.pck.six", "packs/blocked/held",
 			"packs/blocked"]:
 		DirAccess.remove_absolute(install.path_join(path))
+
+
+func moves_from_the_old_delta_to_a_new_base() -> void:
+	var install: String = test_path("launcher-moves")
+	var base: String = releases.path_join("m-base")
+	write_release(base, "m1", "", {"engine": "engine m", "code": "code m1", "props": "props m1"}, "", true, null, 10)
+	var delta: String = releases.path_join("m-delta")
+	write_release(delta, "m2", "m1", {"code": "code m2"}, "", true, null, 20)
+	var installer: LauncherInstaller = installer_of(install)
+	await installer.install(LauncherFolderSource.new(base), LauncherFolderSource.new(delta), PLATFORM, false)
+	check_eq(installed_text(install, "packs/code.pck"), "code m2", "a base with its delta installed")
+	var newer: String = releases.path_join("m-new-base")
+	write_release(newer, "m3", "", {"engine": "engine m", "code": "code m3", "props": "props m1"}, "", true, null, 30)
+	var moved: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(newer),
+		LauncherFolderSource.new(delta), PLATFORM, false)
+	check(moved.ok and ReleaseManifest.read(install).release == "m3",
+		"a new base installs while the old address still serves the delta of the old one: %s" % "; ".join(moved.refused))
+	check_eq(installed_text(install, "packs/code.pck"), "code m3", "with the new base's code")
+
+
+func moves_the_delta_address() -> void:
+	var base: String = "https://github.com/o/r/releases/latest/download"
+	var retired: String = "https://releases.someone.workers.dev/delta"
+	check_eq(LauncherConfig.current_delta(base, retired), "https://github.com/o/r/releases/download/delta",
+		"a launcher.cfg written before the move reads the delta on GitHub")
+	check_eq(LauncherConfig.current_delta(base, ""), "", "no delta stays none")
+	for kept: String in ["https://github.com/o/r/releases/download/delta", "http://127.0.0.1:1/delta", "offline/delta"]:
+		check_eq(LauncherConfig.current_delta(base, kept), kept, "another delta address is left as written")
+	check_eq(LauncherConfig.current_delta("http://127.0.0.1:1/base", retired), retired,
+		"and so is one beside a base that is not GitHub's")
+	var folder: String = test_path("launcher-moved-config")
+	write(folder.path_join(LauncherConfig.FILE), "[source]\nbase=\"%s\"\ndelta=\"%s\"\n" % [base, retired])
+	check_eq(LauncherConfig.read(folder).delta, "https://github.com/o/r/releases/download/delta", "read from the file")
 
 
 ## An older signed release served again is not installed; Go back keeps the newest (the 2026-12-01 review, F1).

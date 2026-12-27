@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import native_store as ns  # noqa: E402
+from delta import TAG  # noqa: E402
 import service_addresses  # noqa: E402
 
 GODOT = "4.7.2"
@@ -66,7 +67,7 @@ def engine(dest):
 
 def cfg_text():
     repository = os.environ.get("RELEASE_REPOSITORY") or service_addresses.address("releases_repository")
-    delta = os.environ.get("RELEASE_DELTA_URL") or service_addresses.address("releases") + "/delta"
+    delta = os.environ.get("RELEASE_DELTA_URL") or f"https://github.com/{repository}/releases/download/{TAG}"
     base = os.environ.get("RELEASE_BASE_URL") or f"https://github.com/{repository}/releases/latest/download"
     return f'[source]\n\nbase="{base}"\ndelta="{delta}"\n'
 
