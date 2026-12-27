@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the open side of each of the four rooms follows its words, in pictures"}
 topic_plan: "self"
 fast_check: "a red test at the rule"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2011-1227"
+worktree: "mume3d-bf-2017"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2011-1227", "started": "2026-12-27T18:49:57Z"}
 ---
 
 # FIX.2011 — Holed and half-gone roofs: the four rooms whose house model is the building keep a whole roof, and the open side does not follow the words
