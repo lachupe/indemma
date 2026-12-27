@@ -12,17 +12,14 @@ verification: {}
 # FIX.2045 — Cave 5614 looking north: large dark blades and loose rock sheets stand in the room
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: seen while closing FIX.1641. Picture: storage/topics/bugfixing-1224b/seen-close-doubt.png, top left (main 049c22b380).
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 5614 no dark blade and no loose sheet of rock is seen in any direction.
+- The cause is named and like rooms are counted over the map.
 
 ## Validation
 
