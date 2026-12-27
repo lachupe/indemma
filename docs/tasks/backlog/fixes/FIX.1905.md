@@ -10,11 +10,12 @@ verification: {"scenario": "the eight named ways stop at the house's front"}
 topic_plan: "self"
 fast_check: "house_door_point_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "3549f9cbf450 2026-12-27"
 landed_work: "8d8984495c88"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "3549f9cbf4", "verdict": "land", "check": ["house_door_point_smoke"], "remaining": "confirm that step 8t has run on main", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "3549f9cbf450 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 the eight named ways stop at the house's front"
+stage_note: "Missing to close: the rest of the work: confirm that step 8t has run on main; a review of what landed (7 commit(s) with changes after the judged 3549f9cbf4) \u00b7 planned: scenario \u00b7 the eight named ways stop at the house's front"
 ---
 
 # FIX.1905 — In rooms larger or smaller than one cell the house's inner footprint is read in the wrong unit: in eight of them figures walk into the house
@@ -65,4 +66,16 @@ FIX.935 goes out in today's release before this cure (decided by Bugfixing on th
 - check: house_door_point_smoke, test_way_window_clear.py
 - remaining: needs the bake (8t for the floor kept clear); no test guards a relief-scaled room with a way front (0 on the map)
 - source: storage/topics/bugfixing-1224b/review-independent-1896.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 3549f9cbf4 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 3549f9cbf4
+- verdict: land
+- check: house_door_point_smoke
+- remaining: confirm that step 8t has run on main
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
