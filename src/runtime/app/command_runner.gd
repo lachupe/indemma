@@ -987,7 +987,7 @@ func bindings() -> InputBindings:
 func mouse(button: InputEventMouseButton) -> bool:
 	if not button.pressed or ports.ui.pickers_open() or ports.ui.profile_open():
 		return false
-	if over_gui(ports.ui.viewport()) or input_controller.before_play():
+	if WorldPointer.covered(ports.ui.viewport()) or input_controller.before_play():
 		return false
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
 		return false
@@ -1363,17 +1363,6 @@ const OWN_REACH: float = 16.0
 func own_figure_at(point: Vector2, camera: Camera3D) -> bool:
 	var own: Node3D = ports.body.actor
 	return own != null and FigurePick.score(own, point, camera, OWN_REACH) < 1.0
-
-## Whether a control that takes the mouse is under the pointer: a click there is the window's (plain UI).
-static func over_gui(viewport: Viewport) -> bool:
-	var control: Control = viewport.gui_get_hovered_control()
-	while control != null:
-		if control.mouse_filter == Control.MOUSE_FILTER_STOP:
-			return true
-		if control.top_level:
-			return false
-		control = control.get_parent() as Control
-	return false
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 

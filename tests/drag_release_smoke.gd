@@ -107,7 +107,7 @@ func run() -> void:
 	await process_frame
 	motion(point + Vector2(36, 0), Vector2.ZERO, held_left)
 	await process_frame
-	check(OrbitRig.pointer_over_panel(root), "a window stands over the pointer")
+	check(WorldPointer.covered(root), "a window stands over the pointer")
 	button(point + Vector2(36, 0), MOUSE_BUTTON_LEFT, false, 0)
 	await process_frame
 	panel.queue_free()

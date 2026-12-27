@@ -69,7 +69,7 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	if ports.ui.pickers_open() or ports.ui.profile_open():
 		clear()
 		return
-	if DialogStack.top(viewport.get_tree()) != null or CommandRunner.over_gui(viewport):
+	if DialogStack.top(viewport.get_tree()) != null or WorldPointer.covered(viewport):
 		clear()
 		return
 	if (room_context != null and room_context.visible) or hud.menu.any_popup_open():

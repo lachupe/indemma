@@ -18987,6 +18987,43 @@
    "state": "open"
   },
   {
+   "id": "pointer.covered",
+   "sees": "whether something of the interface covers the world under the pointer: a world that is not drawn (the full screen Transcript), an open menu or dialog, or a control that stops the mouse; there no name, card, tooltip or highlight of the world shows, and a click or the wheel is not the world's; a gap in a container that passes the mouse on is the world",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/world_pointer.gd:covered",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd:mouse",
+    "src/runtime/app/world_hover.gd:update",
+    "src/runtime/hud/ground_loot.gd:blocked",
+    "src/runtime/hud/hover_card.gd:blocked",
+    "src/runtime/rooms/prop_tooltip.gd:pointer_on_world",
+    "src/runtime/world/camera_rig.gd:_unhandled_input"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "gui_get_hovered_control",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/world_pointer.gd",
+      "src/runtime/features/console_panel.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.2078"
+    }
+   ],
+   "guards": [
+    "tests/hover_behind_windows_smoke.gd",
+    "tests/wheel_panels_smoke.gd"
+   ],
+   "drawn_check": "tests/hover_behind_windows_smoke.gd (the pointer over the Transcript, full screen or not, a window or a menu hovers nothing of the world; beside them it does)",
+   "ticket": "FIX.2078",
+   "state": "settled"
+  },
+  {
    "id": "click.target",
    "sees": "what a click or the pointer picks in the view: a figure, a loot picture, nothing on the player's own figure, a container, a door, a Zone of the outside map, a room, in that order",
    "stage": "game runtime",
