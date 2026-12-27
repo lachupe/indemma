@@ -393,7 +393,9 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
 	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
 	room = id
-	_ways_out = ways_outdoors(catalogue, id) if wanted == BakedRooms.UNDERGROUND else [] as Array[Dictionary]
+	_ways_out.clear()
+	if wanted == BakedRooms.UNDERGROUND:
+		_ways_out.append_array(ways_outdoors(catalogue, id))
 	way_out = way_out_open()
 	_outside_seen_shut = sees_outside(wanted, mouth, looking_out, catalogue, id)
 	outside_seen = way_out or _outside_seen_shut
