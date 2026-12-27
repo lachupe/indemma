@@ -46,9 +46,9 @@ Whole map against base, both tickets: 82 pieces down (27 are FIX.2053), 54 up, 2
 ## Handoff / resume
 
 Updated: 2026-12-27 UTC
-Commit: 65b4bb7d90938d46793d21cba8d96692afc7bb3a
+Commit: 881bbcbff5fd7127518faeeda8b339a06a52a4c0
 Implemented: each reread answer carries what it was asked about; bake/props/reread_match.py gives it to the item its words fit best, else refuses it and the reading decides.
-Validation: tests/test_reread_match.py red on the old code, green in gate at 65b4bb7d90 (rented; only red: architecture_smoke placement_y prop_anchor.gd:76, inherited). Frame time and the drawn rooms not checked (needs the `props` bake step).
+Validation: tests/test_reread_match.py red on the old code, green in gate at 881bbcbff5 (rented; only red: architecture_smoke placement_y prop_anchor.gd:76, inherited). Frame time and the drawn rooms not checked (needs the `props` bake step).
 Next action: lead lands it with the no-bake/props package.
 Blockers / unverified: none beyond the above.
 
