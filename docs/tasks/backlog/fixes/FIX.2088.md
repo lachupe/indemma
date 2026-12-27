@@ -15,36 +15,28 @@ deep_check: "landing gate"
 # FIX.2088 — Every window and dialog: Escape closes it, the mouse moves it, its place is kept between starts
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-27): "Did someone review all dialogs escape working and movability by mouse? Memory for dialogs from start to start?"
+Outcome: one table of every window, card and dialog, each with Escape, moving, resizing and kept place shown to work, or a reason why not; the gaps are cured.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A smoke opens every registered window and every dialog made later in the run (News, Communications, Field Intel, Inventory, Skills, Trophies, Settings, Group, Keymap, documents and others) by its real route and checks: Escape closes it, its head drags it, place and size come back after a restart.
+- A window left out is named in the smoke with its reason (cards tied to a point, the first screen of a run, a pinned Communications).
+- A new window that misses one of these fails the smoke by itself.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+window_escape_smoke and window_move_resize_smoke, widened.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+FEAT.684 gave every popup moving, resizing and a kept place (one owner, WindowFrame); FEAT.431 gave Escape (DialogStack). Their smokes cover only a sample: window_escape_smoke looks at the windows taken in at the start, and that they joined, not that Escape closes them; window_move_resize_smoke drags a probe window. So Field Intel (FIX.2062) and Communications (FIX.2072) were missed and the user found both on 2026-12-27.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: worker on fix/window-audit-1227, from the joint branch integration/client-fixes-1227
+Blockers / unverified: none
