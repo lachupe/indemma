@@ -15,7 +15,7 @@ branch: "fix/1782-covers-and-panels-1226"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1782-covers-and-panels-1226", "started": "2026-12-26T23:08:15Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "968aac4e5c2c", "verdict": "hold", "check": ["room_windows_smoke"], "remaining": "outer_side() put back to its old rule (done @ 3aeaf12fd4), room_windows_smoke and murals_smoke green on main", "source": "storage/topics/bugfixing-1224b/review-independent-46.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "9de5eea06f22", "verdict": "land", "check": ["room_windows_smoke"], "remaining": "picture after the landing", "source": "storage/topics/bugfixing-1224b/review-independent-47.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1975 — Outside, shuttered square windows are drawn over a kit wall's own arched windows (1627 west)
@@ -70,4 +70,17 @@ Seen in FIX.1949's pictures (seen-1949/sheet.png, out1627). RoomWindows does not
 - remaining: outer_side() put back to its old rule (done @ 3aeaf12fd4), room_windows_smoke and murals_smoke green on main
 - source: storage/topics/bugfixing-1224b/review-independent-46.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 9de5eea06f22 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 9de5eea06f22
+- verdict: land
+- check: room_windows_smoke
+- remaining: picture after the landing
+- source: storage/topics/bugfixing-1224b/review-independent-47.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
