@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Freezes 1227"
 verification: {"measurement": "The save scope's longest main-thread time while finishing a save, before and after, on the same database"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "mobs_smoke"
 deep_check: "Long-frame log of ten minutes of play on the laptop: no save scope over 8 ms"
+implementers: ["Freezes 1227", "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab"]
+stage: "in-progress"
+branch: "perf/freezes-1227"
+worktree: "freezes-1227-01db12"
+assignment: {"session": "c74bcfb7-954e-49a8-96a9-47c1a91ce4ab", "name": "Freezes 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "freezes-1227-01db12", "branch": "perf/freezes-1227", "started": "2026-12-27T14:12:23Z"}
 ---
 
 # PERF.266 — Saving the mob database holds the game for 70 to 570 ms, some twenty times in 45 minutes of play
