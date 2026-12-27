@@ -10,6 +10,8 @@ verification: {"measurement": "Reduce repeated props.slot sampling with identica
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "props_placed_smoke with water edges and occupancy changes"
 deep_check: "Compare first and repeat costs and placements on identical room walks."
+implementers: ["Performance neighbours"]
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "f69be383046a", "verdict": "land", "check": ["props_placed_smoke"], "remaining": "The timings the acceptance asks for", "source": "<storage>/topics/performance-split-1227/review-small-four.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.290 — Reuse water samples for repeated floating props in one room build
@@ -29,3 +31,15 @@ Compare placement, RNG state and sample counts on repeated and changed footprint
 ## Progress
 
 Local branch perf/float-water-1227 at f69be38304. Static inspection only. Execution, measurements and landing await the end of the Arch hold.
+
+## Independent review 2026-12-27 · f69be383046a · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-27
+- sha: f69be383046a
+- verdict: land
+- check: props_placed_smoke
+- remaining: The timings the acceptance asks for
+- source: <storage>/topics/performance-split-1227/review-small-four.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
