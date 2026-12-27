@@ -89,3 +89,7 @@ feat/havens-bigger-1227 @ fb5de40236: Forlond on 2 x 2 cells (24.3 x 28.9), Harl
 ## Review of the bigger Havens, 2026-12-27
 
 Independent review of fb5de40236: go for a trial bake; before landing (1) Forlond's outer gate iron, as 146 says, not oak; (2) foundations at the south and west edge down to the sea floor (up to 0.75 units of air under the south-west tower); (3) the game closes grass only on the portal's cell, so grass may stand in two of Forlond's cells. To look at in the trial: cave mouth 104383 south against Harlond's quay, no path to Forlond's gate, dry strip under Harlond's lighthouse. Merge way with feat/towns-dense-1226: revert f2047fa9e4 first, then merge. Report: storage/miniatures-1226/havens-bigger/review.md. Fixes in work.
+
+## Review fixes made, 2026-12-27
+
+feat/havens-bigger-1227 @ 077471d01f: Forlond's gate iron outside and oak inside, all foundations down to the sea floor, no grass through the two Havens (new piece flag gem.bare, cover_settle.gd; other gems unchanged). Python tests green on arch except test_fact_owners, whose one entry (rivendell_halls.py) is fixed on feat/towns-dense-1226. cover_plan_smoke queued (arch job havens-cover-1227). Not baked. Tharbad could take the same flag (paved, 496 square units open): not decided.
