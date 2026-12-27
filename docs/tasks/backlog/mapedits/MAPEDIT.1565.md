@@ -6,7 +6,7 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Havens mapedits"
+owner: "unassigned"
 request_id: "5021787ae47b7c365f5951adbda931f9"
 requested_at: "2026-12-27T00:10:23Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -14,10 +14,6 @@ topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review, and the stored camera view after the bake"
 implementers: ["Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
-stage: "in-progress"
-branch: "claude/mapedit-havens-1227-118c91"
-worktree: "mapedit-havens-1227-118c91"
-assignment: {"session": "dde89bf7-a5a8-4a42-b994-209da2021bfc", "name": "Havens mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-havens-1227-118c91", "branch": "claude/mapedit-havens-1227-118c91", "started": "2026-12-27T08:24:24Z"}
 ---
 
 # MAPEDIT.1565 — This is not a city-walls tunnel, this is a natural passage for the river
