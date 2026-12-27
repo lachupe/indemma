@@ -82,10 +82,9 @@ var _leading_blank: bool = false
 var _block_has_text: bool = false
 var _asides: Dictionary[String, bool] = {}
 
-func listen(link: Object) -> void:
-	PackageRouter.of(link).on_each([Protocol.MMAPPER_COMBAT_EVENT, Protocol.MMAPPER_XML_ELEMENT], _on_line_named)
+const NAMED_BY: Array[String] = [Protocol.MMAPPER_COMBAT_EVENT, Protocol.MMAPPER_XML_ELEMENT]
 
-func _on_line_named(package: String, payload: Variant) -> void:
+func line_named(package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
 		return
 	var named: Dictionary = payload
