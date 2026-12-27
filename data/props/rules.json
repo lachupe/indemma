@@ -3085,13 +3085,13 @@
 					]
 				},
 				"smelting": {
-					"_comment": "By hand (the Blue Mountains crafts quarter (FEAT.285, data/props/meshy_kits/bm-crafts-1130.json): model bmc_smelting_pot). Its molten metal is painted on: a cold, broken or ruined one is the black iron cauldron over dead ash (orc_cauldron).",
+					"_comment": "By hand (the Blue Mountains crafts quarter (FEAT.285, data/props/meshy_kits/bm-crafts-1130.json): model bmc_smelting_pot). Its molten metal is painted on: a cold, broken or ruined one is a plain black iron cauldron on its trivet (arcane_cauldron_trivet).",
 					"pieces": [
 						{
 							"piece": "bmc_smelting_pot",
 							"any": [
 								"bmc_smelting_pot",
-								{"piece": "orc_cauldron", "state": ["ruined", "broken", "out", "empty"]}
+								{"piece": "arcane_cauldron_trivet", "state": ["ruined", "broken", "out", "empty"]}
 							],
 							"height": 1.6
 						}
