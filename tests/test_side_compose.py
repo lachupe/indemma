@@ -586,11 +586,11 @@ class RoofRooms(unittest.TestCase):
         self.assertTrue(all(rec.get("blocker") in sc.BUILT for rec in self.upper(text="You are standing in a walled garden.")))
 
     def test_a_course_dressed_with_grass_does_not_stand_on_an_upper_floor(self):
-        with mock.patch.object(sc, "PLACE_KINDS", {"field_fence": 1.0}):
+        with mock.patch.object(sc, "PLACE_KINDS", {"fence": 1.0}):
             upper = self.upper(text="You are standing in a muddy farmyard.")
             ground = self.upper(text="You are standing in a muddy farmyard.", under=False)
         self.assertEqual({rec.get("blocker") for rec in upper}, {"kit_wall"})
-        self.assertEqual({rec.get("blocker") for rec in ground}, {"field_fence"})
+        self.assertEqual({rec.get("blocker") for rec in ground}, {"fence"})
 
     def test_what_is_seen_elsewhere_is_not_this_rooms_edge(self):
         for text in ("Below you, the city lies quietly, with the ruined western part and the rebuilt eastern part.",
