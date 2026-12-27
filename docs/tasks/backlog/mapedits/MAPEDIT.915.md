@@ -5,10 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "ab88c9e31a039c4322a9876552b55618"
 requested_at: "2026-11-17T14:03:24Z"
-implementers: ["3c62fd97-50b1-44a3-9966-0f198f3d4c4e", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "Mapedit orphans", "Mapedits"]
+implementers: ["3c62fd97-50b1-44a3-9966-0f198f3d4c4e", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit orphans", "Mapedits", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/ten-1227"
+worktree: "mume3d"
+stage_note: "picture on the nb3 bake first, then the fix if it still fails"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:04Z"}
 ---
 
 # MAPEDIT.915 — city walls, at least here, do not stack together. there are gaps between them
