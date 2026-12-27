@@ -74,3 +74,7 @@ Branch `claude/feat-emote-picker`.
 - check: emote_picker_smoke
 - source: reviewer agent's final report to the builder session, 2026-12-27; non-blocking notes in the ticket
 - recorded_by: fd3ddaba-3872-4586-8267-97afea3b5bf8
+
+## Review 2026-12-27, not blocking
+
+No test covers refresh_live picturing or the wheel over the picker. Copied transcript text gains a space before each icon. Full-scrollback render time is unmeasured.
