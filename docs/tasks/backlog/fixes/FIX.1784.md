@@ -123,3 +123,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: look at 118601 and 38150 after the bake; two painted ember patches stay on the furnace
 - source: storage/topics/bugfixing-1224b/review-independent-57.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## room_lamps_smoke 103155
+
+Green on main, red on the second batch, and expected until the bake: FIX.1929 (af8832b891) writes a torch lamp for 103155 into readings_light.json (its words: 'A few torches flare in the brackets'), and the game reads the baked look, which does not hold it yet. Must be green after the bake (steps that write rooms.json.gz).
