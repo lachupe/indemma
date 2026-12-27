@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+bake/layout_py/map_elevation.py:48 across() asks bake/land/land_read.py:95 facing_in(), which falls back to there[0]: where two rooms lie across one side of a long room, the first in cell order decides rise, face and joined, not the one the exit leads to. Found by the second review of MAPEDIT.1538 (Moria corridor 37922 east, 37920 west: there the order happens to be right). No wrong place is known yet: first count the rooms where the exit's room is not the one taken. Also to add: face_opening_smoke checks only the entered room's own face, not the faces of a room crossing over the way (37921, 37922), which was the real fault of MAPEDIT.1538. Report: storage/topics/mapedits-1226/review-1538-1557-second.md
