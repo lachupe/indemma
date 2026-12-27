@@ -129,3 +129,7 @@ Filed from the 27 December reports. No runtime verification yet.
 ## Havens 2026-12-27
 
 Built in the branch (object_bridges.gd build_log_bridge; cause and evidence as in MAPEDIT.1564). Left: the check proves only modelled feet at both ends. Under-span views from 1384 are not conclusive (the client fades the bridge there), so keep this open until that view is seen after the bake.
+
+## Note 2026-12-27
+
+Havens 2026-12-27, pictures at c9760ad949 (main e741f3eda2 world, rented machine), from room 1375 so the bridge draws opaque, seen from the river below: the log span rests on the rock banks at both ends and its posts run into the right bank; no part floats. There is no mid-river pier. Gate tools/quick_gate.sh --landing and waterfront_smoke, bridge_placeholders_smoke, bridge_deck_crowd_smoke, deck_one_walk_smoke, bridge_air_rules_smoke passed on that commit. Left: the look after the next bake, seen by someone other than the author.
