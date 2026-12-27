@@ -1,7 +1,7 @@
 ---
 id: "FIX.1999"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,7 +11,8 @@ topic_plan: "self"
 fast_check: "active_area_smoke"
 deep_check: "landing gate and bake pictures of 112121, 112047"
 implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-blocked_on: "user"
+user_word: {"quote": "1 \u2014 Keep ADR 0503 as-is: keep the walking disc clear and close FIX.1999 / address MAPEDIT.1162 only around the perimeter outside the disc.", "day": "2026-12-27", "source": "chat with user in session AGY mapedits+fixes (a9a91e17-df8f-46ad-abdc-539d15cf2989), 2026-12-27", "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
+closed: "2026-12-27"
 ---
 
 # FIX.1999 — A thicket, forest or forested peak reads open where the player stands: the walking disc keeps all growth ankle-high
@@ -59,3 +60,9 @@ From the picture check of 2026-12-27: MAPEDIT.1162 (112121), MAPEDIT.1159 (11204
 ## Question for the user
 
 - ADR 0503 keeps the walking disc clear of pieces over 0.3 and thins low pieces to 35%, which leaves rooms read as impenetrable undergrowth or forested peak (MAPEDIT.1162 room 112121, MAPEDIT.1159 room 112047) looking bare in the middle. Should we (1, recommended) add an ADR 0503 exception for under=whole / stand=deep rooms allowing unthinned knee-height (~0.45 m) floor undergrowth across the walking disc while keeping the immediate player stand spot and exit lanes clear (like ADR 0447 for standing grain), or (2) keep ADR 0503 strict and leave the walking disc sparse?
+
+## Closed by the user, 2026-12-27
+
+> 1 — Keep ADR 0503 as-is: keep the walking disc clear and close FIX.1999 / address MAPEDIT.1162 only around the perimeter outside the disc.
+
+Source: chat with user in session AGY mapedits+fixes (a9a91e17-df8f-46ad-abdc-539d15cf2989), 2026-12-27. Recorded by a9a91e17-df8f-46ad-abdc-539d15cf2989.
