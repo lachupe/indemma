@@ -196,6 +196,8 @@ func run() -> void:
 	check(link.sent.is_empty() and keys.command_for(InputBindings.PLAY, InputBindings.parse_chord("Keypad 9").event()).is_empty(),
 		"#unbind of a shipped key leaves it doing nothing: %s" % [link.sent])
 
+	await login_keeps_play_keys_away()
+
 	# The dispatch regression: a slot on the keypad.
 	var sent: Array[String] = []
 	var playing: Callable = func() -> bool: return true
@@ -385,6 +387,30 @@ func run() -> void:
 ## nothing to take it -- below the last line, around the words, the description that cannot be selected -- and
 ## keep it over their rows, their scroll bar and their buttons; a wheel over a Log that can scroll scrolls it, at its
 ## end too (FIX.23).
+func login_keeps_play_keys_away() -> void:
+	typed("#bind F11=look")
+	app.hud.gate.set_in_game(false)
+	link.sent.clear()
+	var bag: Node = null
+	for feature: Node in app.features:
+		if feature.has_method("enter_give"):
+			bag = feature
+	check(bag != null, "the inventory is a feature")
+	bag.call("close")
+	await press("I")
+	await press("F11")
+	await press("Keypad 8")
+	check(not bool(bag.call("is_open")) and link.sent.is_empty(),
+		"no play key acts on the login screen: inventory %s, sent %s" % [bag.call("is_open"), link.sent])
+	app.hud.gate.set_in_game(true)
+	await press("F11")
+	check(link.sent == ["look"], "the same key acts once a character is in: %s" % [link.sent])
+	await press("I")
+	check(bool(bag.call("is_open")), "I opens the inventory in the game")
+	bag.call("close")
+	typed("#unbind F11")
+	link.sent.clear()
+
 func panels_pass_the_mouse() -> void:
 	var hud: Hud = app.hud
 	var console: ConsolePanel = app.console

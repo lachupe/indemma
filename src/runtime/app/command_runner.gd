@@ -965,7 +965,7 @@ func bindings() -> InputBindings:
 func mouse(button: InputEventMouseButton) -> bool:
 	if not button.pressed or ports.ui.pickers_open() or ports.ui.profile_open():
 		return false
-	if over_gui(ports.ui.viewport()):
+	if over_gui(ports.ui.viewport()) or input_controller.before_play():
 		return false
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
 		return false
