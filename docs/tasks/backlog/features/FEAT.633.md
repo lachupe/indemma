@@ -887,3 +887,7 @@ The eight pictures extracted from the Beorn farm models were never committed, so
 ## Note 2026-12-27
 
 After nb3 lands assign Bree rework separately. 15925aff7b withdrew 117080,117641–117646,117657. Preserve T11 one wall per side at 117641/120219,117080/117615,117643/117657. No restoration of old spec. Rivendell first.
+
+## Every building outside the towns, 27 Dec
+
+The user, 27 Dec 2026, in the laptop House kit session: "Every building out there that uses standard city walls kit should be examined and adjusted. Leave elven, orcish, trolls etc places out. Probably leave out the rohirrim and may be dunlending places out (though, we have huts for them). And dwarven places probably too ... THis actually leaves us with just men, numenor, normal villages, and possibly hobbit places, right?" And on Codex's eleven open branches: "Let codex finish them later". Count on the r050e build: 248 places, 893 rooms outside the seven towns, without 22 places on Codex's branches. Batch 1 (101 places, 275 rooms) read; branch feat/small-places-walls-1228.
