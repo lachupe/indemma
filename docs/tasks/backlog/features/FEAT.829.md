@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/keys_capture_smoke.gd: a shipped key is saved at once over the built-in command and marked built-in, the player's own key still asks, Reset brings the built-in command back"}
+topic_plan: "self"
+fast_check: "tests/keys_capture_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FEAT.829 — Keys window: your key goes on top of a built-in one at once, and built-in keys are marked
@@ -29,7 +32,7 @@ Fact and owner: src/runtime/hud/keys_dialog.gd (`owner_of`, `take`, `show_confli
 
 ## Validation
 
-- check: the keys window's smoke the worker extends, by file name
+- check: tests/keys_capture_smoke.gd (keys_capture_smoke), extended
 
 ## Decisions and evidence
 
