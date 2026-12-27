@@ -24,6 +24,7 @@ var cancel_button := Button.new()
 var _selected_style: StyleBoxFlat
 var _normal_style: StyleBoxEmpty
 var _opening: bool = false
+var _return_focus: Control
 
 func _init() -> void:
 	name = "PromptField"
@@ -101,6 +102,7 @@ func ask_search() -> void:
 	command = ""
 	handler = Callable()
 	searching = true
+	_remember_focus()
 	pick_row.visible = false
 	_hide_pick_list()
 	field.visible = false
@@ -113,6 +115,7 @@ func ask_search() -> void:
 func ask(label: String, run_command: String, initial: String = "", taker: Callable = Callable(),
 		pick_from: PackedStringArray = PackedStringArray(), picking: bool = false) -> void:
 	leave_search()
+	_remember_focus()
 	caption.text = label if label.ends_with(":") else label + ":"
 	command = run_command
 	handler = taker
@@ -264,6 +267,19 @@ func choose(option: String) -> void:
 		field.grab_focus()
 		field.edit()
 
+func _remember_focus() -> void:
+	if not is_inside_tree():
+		return
+	var owner: Control = get_viewport().gui_get_focus_owner()
+	if owner != null and owner != self and not is_ancestor_of(owner):
+		_return_focus = owner
+
+func _give_back_focus() -> void:
+	var target: Control = _return_focus
+	_return_focus = null
+	if target != null and is_instance_valid(target) and target.is_visible_in_tree() and target.focus_mode != Control.FOCUS_NONE:
+		target.grab_focus()
+
 func come_forward() -> void:
 	visible = true
 	if is_inside_tree():
@@ -282,6 +298,7 @@ func submit(text: String) -> void:
 	_hide_pick_list()
 	visible = false
 	field.release_focus()
+	_give_back_focus()
 	if handler.is_valid():
 		var taker: Callable = handler
 		handler = Callable()
@@ -299,6 +316,7 @@ func cancel() -> void:
 	field.release_focus()
 	pick.release_focus()
 	leave_search()
+	_give_back_focus()
 
 func leave_search() -> void:
 	if not searching:
