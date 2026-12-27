@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["4ffce54857a8ecd467d6eda164406590"]
+verification: {"scenario": "a house-titled player is drawn with a body of that race, the same one by name in every room and after a restart"}
+topic_plan: "self"
+fast_check: "smoke of the player body choice: house and race titles, stability by name"
+deep_check: "review of the diff and a look at a house-titled player in play"
 ---
 
 # FIX.2059 — A player is drawn as another race (Kwadir the Broadbeam, a dwarf, stands as an old man); each seen player keeps one model
