@@ -3,11 +3,15 @@ id: "FEAT.824"
 kind: "feature"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["2574cae3ea92755fb0fbfafd61635dee"]
+verification: {"scenario": "As the acceptance says, by smoke"}
+topic_plan: "self"
+fast_check: "group card smokes"
+deep_check: "landing gate"
 ---
 
 # FEAT.824 — Offer Assist as soon as a group member fights, also while riding
