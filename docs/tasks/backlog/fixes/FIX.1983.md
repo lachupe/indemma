@@ -72,3 +72,7 @@ Of 186 concealed leaf-cover faces 93 lead into rooms of no building, and 41 of t
 ## Landing
 
 The branch lands together with its bake, never the code alone.
+
+## Decisions and evidence
+
+Decided (Bugfixing, 27 Dec): 12862 north keeps its gate, its own words name the dark entrance to the hut just north and FIX.512 lets a described gate stand. The notch before hidden mouths (111814 east, 2718 west) is FIX.2069. The branch lands only together with its bake.
