@@ -197,31 +197,64 @@ func unseen_layouts_declared() -> void:
 	var census := Census.new()
 	census.root = root
 	census.warm = ShaderWarmup.new()
-	for owner_script: Script in [OpeningDark, FrameLand, WaterShaders, RoomTone]:
+	var owners: Array[Script] = [OpeningDark, FrameLand, WaterShaders, RoomTone, BarrierRocks, HouseInside, HouseScans, TreeDeck,
+		MallornCity, Palette]
+	for owner_script: Script in owners:
 		for entry: Dictionary in owner_script.call(Census.ASK):
 			census.read_entry(owner_script, entry)
 	census.put_over()
-	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3.ZERO, Vector3.BACK, 1.0, 2.0)
 	var sheet: ArrayMesh = FrameLand.mesh_of([PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]),
 		PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP]), PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])])
-	var drawn: Array[Array] = [[fan, Palette.faded(OpeningDark.fan()), "a faded opening's fan"],
-		[sheet, MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN), "a frame's water"],
-		[sheet, MaterialLibrary.shaded(WaterShaders.SURFACE_SSR), "a frame's reflecting water"]]
+	var edge := PackedVector3Array([Vector3.UP, Vector3.UP + Vector3.RIGHT, Vector3.UP + Vector3.BACK])
+	drawn_as_declared(census, OpeningDark.arch_fan(Vector3.ZERO, Vector3.BACK, 1.0, 2.0), OpeningDark.fan(), "an opening's fan")
+	drawn_as_declared(census, QuadMesh.new(), OpeningDark.flat(), "an opening's floor")
+	drawn_as_declared(census, sheet, MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN), "a frame's water")
+	drawn_as_declared(census, sheet, MaterialLibrary.shaded(WaterShaders.SURFACE_SSR), "a frame's reflecting water")
+	drawn_as_declared(census, BarrierRocks.mesh(1, true), BarrierRocks.material(), "a barrier's rock")
+	drawn_as_declared(census, HouseInside.footing_mesh(edge), BarrierRocks.material(), "the footing under a house's floor")
 	for kit: String in WallKits.kits():
 		if not WallKits.stone_of(kit).is_empty():
 			var wall: Mesh = CaveKit.mesh("wall", WallKits.base(kit), kit)
-			drawn.append([wall, RoomTone.kit_surface(wall, 0, Color.WHITE, 1.0), "a wall of the cut stone kit %s" % kit])
-	for each: Array in drawn:
-		var piece := MeshInstance3D.new()
-		piece.mesh = each[0]
-		piece.material_override = each[1]
-		var missing: PackedStringArray = []
-		for kind: Dictionary in census.warm.kinds_of(piece):
-			if not census.found.has(ShaderWarmup.kind_id(kind)):
-				missing.append(ShaderWarmup.kind_id(kind))
-		check(missing.is_empty(), "%s is drawn in a kind its owner declares: %s" % [each[2], ", ".join(missing)])
-		piece.free()
+			drawn_as_declared(census, wall, RoomTone.kit_surface(wall, 0, Color.WHITE, 1.0), "a wall of the cut stone kit %s" % kit)
+	for path: String in TreeDeck.models():
+		var mesh: Mesh = TreeDeck.mesh_of(path)
+		var worn: ShaderMaterial = HouseScans.piece_material(mesh)
+		if worn != null:
+			drawn_as_declared(census, mesh, worn, path)
+	var city := MallornCity.new()
+	root.add_child(city)
+	var under := Node3D.new()
+	city.add_child(under)
+	var models: Array[CityBatches.Batch] = MallornCity.worn_models()
+	check(not models.is_empty(), "the city stands models")
+	for one: CityBatches.Batch in models:
+		city.stand(one, under)
+	check_eq(under.get_child_count(), models.size(), "every model of the city stands")
+	for piece: Node in under.get_children():
+		all_declared(census, piece as GeometryInstance3D, "the city's %s" % piece.name)
+	city.free()
 	census.warm.free()
+
+
+func drawn_as_declared(census: Census, mesh: Mesh, material: Material, what: String) -> void:
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.material_override = material
+	all_declared(census, piece, what)
+	var shaded := material as ShaderMaterial
+	if Palette.fades(shaded) or (shaded != null and shaded.shader == OpeningDark.OpeningDarkShader):
+		piece.material_override = Palette.faded(shaded)
+		all_declared(census, piece, what + ", faded")
+	piece.free()
+
+
+func all_declared(census: Census, piece: GeometryInstance3D, what: String) -> void:
+	var kinds: Array[Dictionary] = census.warm.kinds_of(piece)
+	var missing: PackedStringArray = []
+	for kind: Dictionary in kinds:
+		if not census.found.has(ShaderWarmup.kind_id(kind)):
+			missing.append(ShaderWarmup.kind_id(kind))
+	check(not kinds.is_empty() and missing.is_empty(), "%s is drawn in a kind its owner declares: %s" % [what, ", ".join(missing)])
 
 
 func mouth_icon() -> PortalIcon:

@@ -6,7 +6,8 @@ first time it is seen in play, a stall the player feels. A script that makes a m
 HELD_ELSEWHERE or NOT_DRAWN below, with the reason.
 
 The makers it sees: StandardMaterial3D, ORMMaterial3D and ShaderMaterial made by new(), the MaterialLibrary makers
-(standard, shaded, shaded_with, unshaded, textured, of_shader, see_through), CaveLight.lost_*() and Label3D.new().
+(standard, shaded, shaded_with, unshaded, textured, of_shader, see_through), RockMass, BarrierRocks and
+HouseScans.piece_material(), CaveLight.lost_*() and Label3D.new().
 
 What this cannot see: a script that has a warm_drawn() and leaves one of its own materials out (the spider webs of
 terrain_dressing.gd did, until d1da054111); a listed script that begins to draw a new kind; a mesh format the rows do not
@@ -23,6 +24,7 @@ RUNTIME = os.path.join(ROOT, "src", "runtime")
 MAKES = re.compile(
     r"StandardMaterial3D\.new\(\)|ORMMaterial3D\.new\(\)|ShaderMaterial\.new\(\)"
     r"|MaterialLibrary\.(?:standard|shaded|shaded_with|unshaded|textured|of_shader|see_through)\("
+    r"|RockMass\.(?:shared_material|rock_material|shell_rock|shell_face)\(|BarrierRocks\.material\(|HouseScans\.piece_material\("
     r"|CaveLight\.lost_\w+\(|Label3D\.new\(\)")
 DECLARES = re.compile(r"^static func warm_drawn\(", re.M)
 
@@ -36,7 +38,7 @@ HELD_ELSEWHERE = {
     "render/cave_light.gd": "a factory: lost_toned and lost_veil are declared by RoomCeiling.warm_drawn, lost_ceiling by CaveShellDraw",
     "render/stand_in_mesh.gd": "declared by StandIns.warm_drawn",
     "rooms/barrier_opening.gd": "SurfaceTool mesh; plain format 7 rows hold it (format to be read on a run)",
-    "rooms/barrier_rocks.gd": "plain StandardMaterial3D on a mesh with uv and normals (format 23), held by the plain rows",
+    "rooms/chasm_well.gd": "rock_mass on vertex colours and normals (format 15), declared by InlayLook.warm_drawn",
     "rooms/cave_formations.gd": "declared by CaveFormationDraw.warm_drawn",
     "rooms/cave_mouth.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "rooms/chamber.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows; a ShaderMaterial wall is faded to palette_fade on the formats of Palette.fade_sources(), declared by Palette.warm_drawn() and, for house_relief, HouseScans.warm_drawn()",
@@ -46,6 +48,9 @@ HELD_ELSEWHERE = {
     "rooms/map_room_view.gd": "the shade sheet: a plain two-sided StandardMaterial3D on a ShapeLibrary plane (format 23), held by the plain rows",
     "rooms/model_windows.gd": "the window shader, declared by RoomWindows.warm_drawn",
     "rooms/prop_slots.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
+    "rooms/rock_mass.gd": "a factory; its own rock cap is on vertex colours and normals (format 15), declared by InlayLook.warm_drawn, its veil an OpeningDark",
+    "rooms/room_borders.gd": "the barrier rocks, declared by BarrierRocks.warm_drawn",
+    "rooms/room_build.gd": "hands on rock_mass, declared by BarrierRocks and InlayLook.warm_drawn",
     "rooms/soil_skirt.gd": "vertex colours on the skirt mesh (format 15), held",
     "rooms/spiral_stair_steps.gd": "the palette_both shader, declared by its owner",
     "rooms/town_kit.gd": "held by the catalogue rows of the census",
