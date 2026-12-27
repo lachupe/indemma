@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY mapedits+fixes"
 request_id: "d319c3c8cbf85d4a4156c9104a3825a1"
 requested_at: "2026-11-23T00:13:31Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "in-progress"
+branch: "fix/1999-walking-disc-growth-1227"
+worktree: "mume3d-fix-1999"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1999", "branch": "fix/1999-walking-disc-growth-1227", "started": "2026-12-27T08:39:55Z"}
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this

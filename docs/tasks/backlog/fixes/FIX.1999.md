@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY mapedits+fixes"
 verification: {"scenario": "Dense undergrowth and forested peak rooms draw real floor growth across the walking disc while keeping the player stand spot and walkable exit corridors clear"}
 topic_plan: "self"
 fast_check: "active_area_smoke"
 deep_check: "landing gate and bake pictures of 112121, 112047"
+implementers: ["AGY mapedits+fixes", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "in-progress"
+branch: "fix/1999-walking-disc-growth-1227"
+worktree: "mume3d-fix-1999"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1999", "branch": "fix/1999-walking-disc-growth-1227", "started": "2026-12-27T08:39:55Z"}
 ---
 
 # FIX.1999 — A thicket, forest or forested peak reads open where the player stands: the walking disc keeps all growth ankle-high
