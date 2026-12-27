@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Improvement"
 track: "Improvement"
 verification: {"scenario": "Same rooms, ids, cells and fingerprints from a warm start without reading the seed text; a changed or damaged file is still detected"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "map_seed_smoke, room_table_smoke, room_table_parts_smoke"
 deep_check: "bytes read, hash time, index build, peak memory and first lookup on cold and warm starts"
+implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "perf/283-packed-map-start"
+worktree: "mume3d-perf283"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf283", "branch": "perf/283-packed-map-start", "started": "2026-12-27T20:33:58Z"}
 ---
 
 # PERF.283 — Avoid redundant seed reads and index rebuilds when loading a valid packed room map
