@@ -218,6 +218,8 @@ func _notification(what: int) -> void:
 
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
 	RoomFill.end_on(catalogue)
+	if catalogue != map_data:
+		CaveWebSeats.finish_all(catalogue)
 	catalogue = map_data
 	overlay = visual_data
 	house_fronts.clear()
@@ -760,6 +762,7 @@ func _exit_tree() -> void:
 	KitLoad.history().save()
 	if not QuitExit.planned():
 		RoomFill.end_on(catalogue)
+		CaveWebSeats.finish_all(catalogue)
 		plans.queue.drain(false)
 		ladder.drain_faces()
 		QuitClock.mark("the window's plans drained")

@@ -60,6 +60,10 @@ func is_empty() -> bool:
 	return _ids.is_empty()
 
 
+func order_bytes() -> PackedByteArray:
+	return var_to_bytes(_ids)
+
+
 func ids() -> Array[String]:
 	var out: Array[String] = []
 	out.assign(_ids)

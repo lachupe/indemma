@@ -1033,13 +1033,64 @@
     "src/runtime/app/startup_watch.gd",
     "src/runtime/render/performance_switches.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "native/band_body/src/tile_preparation.h",
+     "of": "src/runtime/rooms/room_fill.gd",
+     "parity": "tests/room_tiles_smoke.gd"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/room_tiles_smoke.gd"
    ],
    "drawn_check": "tests/room_tiles_smoke.gd fill_keeps_every_tile (every tile held, every ground batch of a baked room has a ready floor made once and kept, a new store gets a new fill) and same_ground (the floor drawn from the fill stands, shows and spans like the produced one)",
    "ticket": "FEAT.664",
+   "state": "open"
+  },
+  {
+   "id": "props.preload",
+   "sees": "ordered kinds and appearances requested before play from each room, preserving duplicate requests and resolving bridge, kit and model choices live",
+   "stage": "8t and game runtime",
+   "owner": "bake/room_tiles/room_emit.gd:prop_payload",
+   "record": "data/world/room_tiles.bin",
+   "readers": [
+    "src/shared/rooms/room_tile_keys.gd:prop_demand",
+    "bake/room_tiles/packed.py:tile_bytes",
+    "bake/room_tiles/export.py:preload_of",
+    "src/shared/map/tile_store.gd:read_rooms",
+    "src/runtime/rooms/props_ahead.gd:collect_some"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd",
+    "tests/test_room_tiles.py"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd compares packed and live values, edits and fallbacks",
+   "ticket": "PERF.238",
+   "state": "open"
+  },
+  {
+   "id": "room.dressing_appearance",
+   "sees": "region, palette, saturation, ground colour and canopy inputs to each dressing look, with kit and trial wood chosen live",
+   "stage": "8t and game runtime",
+   "owner": "bake/room_tiles/room_emit.gd:dressing_family",
+   "record": "data/world/room_tiles.bin",
+   "readers": [
+    "src/shared/rooms/dressing_store.gd:appearance",
+    "bake/room_tiles/packed.py:tile_bytes",
+    "src/runtime/rooms/room_fill.gd:appearance_of",
+    "src/runtime/rooms/room_tone.gd:of_appearance"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_tiles_smoke.gd",
+    "tests/test_room_tiles.py"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd compares packed and live values, edits and fallbacks",
+   "ticket": "PERF.280",
    "state": "open"
   },
   {
@@ -6275,7 +6326,13 @@
     "src/runtime/features/notable_mobs.gd",
     "tools/found_gd/layout/room_layout.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "native/band_body/src/crowd_clearance.h",
+     "of": "src/runtime/world/figure_floor.gd",
+     "parity": "tests/crowd_smoke.gd"
+    }
+   ],
    "forbid": [
     {
      "pattern": "const (SIDE_PIECE_HEIGHT|SIDE_PIECE_RADIUS|SIDE_PIECE_WIDEST|COUNTER_GAP|WALL_MARGIN|DOOR_CLEARANCE|STAIRWELL_CLEARANCE|KEEPER_ANCHORS)\\b",

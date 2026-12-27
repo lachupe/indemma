@@ -86,7 +86,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	site.biome_density = BakedRooms.number(catalogue, room, "biome_density")
 	site.miniature = layout.realised(room)
 	site.light = kit_light
-	site.tree_raised = layout.ground.raise_of(room) > ElevationRead.SAME and str(layout.elevation_record(room).get("kind", "")) == "tree"
+	site.tree_raised = raised_tree(layout, room)
 	site.set_growth(catalogue)
 	if site.wood or site.has_stand():
 		site.mood = NatureKit.room_mood(catalogue, room)
@@ -192,10 +192,19 @@ static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit
 	site.terrain = BakedRooms.word(catalogue, room, "floor_terrain")
 	site.patch = look
 	site.light = kit_light
-	site.tree_raised = layout.ground.raise_of(room) > ElevationRead.SAME and str(layout.elevation_record(room).get("kind", "")) == "tree"
+	site.tree_raised = raised_tree(layout, room)
 	site.set_growth(catalogue)
 	site.dial = DistanceDial.numbers(catalogue)
 	return site
+
+static func raised_tree(layout: MapLayout, room: String) -> bool:
+	return layout.ground.raise_of(room) > ElevationRead.SAME and str(layout.elevation_record(room).get("kind", "")) == "tree"
+
+static func growth_of(layout: MapLayout, room: String) -> Dictionary:
+	if layout.ground.land.surface == null:
+		return {}
+	var cover: Dictionary = layout.ground.land.surface.surface_info.get("cover", {})
+	return cover.get("growth", {}).get(room, {})
 
 func set_growth(catalogue: MapCatalogue) -> void:
 	stand = ""
@@ -203,8 +212,7 @@ func set_growth(catalogue: MapCatalogue) -> void:
 	bare = false
 	var layout: MapLayout = catalogue.layout
 	if layout.ground.land.surface != null and terrain in TerrainPlacing.BORDER_TERRAINS and not tree_raised and not BakedRooms.indoor(catalogue, id):
-		var cover: Dictionary = layout.ground.land.surface.surface_info.get("cover", {})
-		var growth: Dictionary = cover.get("growth", {}).get(id, {})
+		var growth: Dictionary = growth_of(layout, id)
 		stand = str(growth.get("stand", ""))
 		under = str(growth.get("under", ""))
 		bare = bool(growth.get("bare", false))
