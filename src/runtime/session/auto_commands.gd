@@ -14,9 +14,10 @@ const SOURCE_CHARACTER_SHEET: String = "character sheet"
 const SOURCE_SKILLS: String = "skills"
 const SOURCE_LEVEL: String = "level check"
 const SOURCE_LOOT: String = "loot dialog"
+const SOURCE_TELEPORT: String = "teleport"
 const SOURCES: PackedStringArray = [SOURCE_COLLECTOR, SOURCE_INVENTORY, SOURCE_SHOP, SOURCE_GUILD, SOURCE_TROPHIES,
 	SOURCE_INN, SOURCE_LOG_OFF, SOURCE_CHARACTER_SELECT, SOURCE_CHARACTER_SHEET, SOURCE_SKILLS, SOURCE_LEVEL,
-	SOURCE_LOOT]
+	SOURCE_LOOT, SOURCE_TELEPORT]
 const COALESCE_MS: int = 60000
 const COLOR: String = ""
 const TAG: String = "auto"

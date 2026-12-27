@@ -30,7 +30,7 @@ const ANSWER_SECONDS: float = 60.0
 const ID_PREFIX: String = "indemma-"
 ## The sources whose reads wait for the gate rather than being dropped (FIX.714): each is owed once and not asked again.
 const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommands.SOURCE_LEVEL,
-	AutoCommands.SOURCE_CHARACTER_SHEET]
+	AutoCommands.SOURCE_CHARACTER_SHEET, AutoCommands.SOURCE_TELEPORT]
 ## MMapper's refusal of a quiet command while MUME is not idle.
 const NOT_IDLE: String = "not idle"
 const SETTLE_SECONDS: float = 0.5
@@ -122,6 +122,20 @@ func cancel_pending(window: Node) -> void:
 				pending.remove_at(index)
 	for request: Dictionary in cancelled:
 		end_unsent(request, "stopped", "window closed", false)
+
+func withdraw(source: String) -> void:
+	var sent: Dictionary = out.get("request", {})
+	if sent.get("source") == source:
+		sent["auto"] = false
+		sent["again"] = false
+	var withdrawn: Array[Dictionary] = []
+	for pending: Array[Dictionary] in [held, queue]:
+		for index: int in range(pending.size() - 1, -1, -1):
+			if pending[index].get("source") == source:
+				withdrawn.append(pending[index])
+				pending.remove_at(index)
+	for request: Dictionary in withdrawn:
+		end_unsent(request, "stopped", "no longer needed", false)
 
 func settled() -> bool:
 	return now() >= _settled_at
