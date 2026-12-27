@@ -10,13 +10,13 @@ verification: {"test": "https_dialer_smoke passes: a silent first address is pas
 topic_plan: "self"
 fast_check: "https_dialer_smoke, test_https_clients.py"
 deep_check: "launcher_install_smoke, launcher_http_smoke, finds_share_smoke"
-review: {"reviewer": "Opus review agent", "model": "opus", "day": "2026-12-27", "sha": "8a55f714a857", "verdict": "land", "check": ["https_dialer_smoke"], "source": "2026-12-27: test-only change since cb3af54 (sleeper wait, tiers line), land", "topic": {}, "recorded_by": "acf3796b-e228-469c-b4e6-78fcaff99d1f"}
-implementers: ["IPv4 fallback", "IPv4 fallback session", "Releases on GitHub and IPv4 fallback", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
 stage: "handed-over"
 branch: "fix/2106-ipv4-fallback@8a55f714a8"
 worktree: "mume3d-fix2106"
 stage_note: "land first; FEAT.835 is stacked on it"
 assignment: {"session": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "name": "Releases on GitHub and IPv4 fallback", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fix2106", "branch": "fix/2106-ipv4-fallback@8a55f714a8", "started": "2026-12-27T17:21:12Z"}
+implementers: ["IPv4 fallback", "IPv4 fallback session", "Releases on GitHub and IPv4 fallback", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
+review: {"reviewer": "Opus review agent", "model": "opus", "day": "2026-12-27", "sha": "0740d6421f57", "verdict": "land", "check": ["https_dialer_smoke"], "source": "2026-12-27: merge with main e741f3eda2 checked, land", "topic": {}, "recorded_by": "acf3796b-e228-469c-b4e6-78fcaff99d1f"}
 ---
 
 # FIX.2106 — Launcher and reports cannot reach Cloudflare when a player's IPv6 is broken: connect over IPv4 too
@@ -71,4 +71,15 @@ The user: "the launcher can't reach your update server from here, so it only get
 - verdict: land
 - check: https_dialer_smoke
 - source: 2026-12-27: test-only change since cb3af54 (sleeper wait, tiers line), land
+- recorded_by: acf3796b-e228-469c-b4e6-78fcaff99d1f
+
+## Independent review 2026-12-27 · 0740d6421f57 · Opus review agent
+
+- reviewer: Opus review agent
+- model: opus
+- day: 2026-12-27
+- sha: 0740d6421f57
+- verdict: land
+- check: https_dialer_smoke
+- source: 2026-12-27: merge with main e741f3eda2 checked, land
 - recorded_by: acf3796b-e228-469c-b4e6-78fcaff99d1f
