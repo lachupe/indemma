@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 verification: {"scenario": "The strip's dividers have the icons' colour and stand clear of the buttons on both sides"}
 topic_plan: "self"
 fast_check: "hud_lower_right_smoke"
 deep_check: "landing gate and a picture"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "fix/icon-separators-1228"
+worktree: "mume3d-icon-separators-1228"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-icon-separators-1228", "branch": "fix/icon-separators-1228", "started": "2026-12-27T23:50:46Z"}
 ---
 
 # FIX.2128 — The lines between the lower-right icon groups do not read as separators
