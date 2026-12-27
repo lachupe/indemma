@@ -65,7 +65,8 @@ static func warm_drawn() -> Array[Dictionary]:
 	var box := MeshInstance3D.new()
 	box.mesh = BoxMesh.new()
 	box.material_override = volume(box.mesh, Vector3.BACK)
-	return [{"piece": fanned}, {"piece": floor_quad}, {"piece": box}]
+	return [{"piece": fanned}, {"piece": floor_quad}, {"piece": box},
+		{"material": Palette.faded(fan()), "on": [OpeningDarkShader.resource_path]}]
 
 static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> ArrayMesh:
 	var along := Vector3(-out.z, 0.0, out.x)
