@@ -14,8 +14,6 @@ from bake.room_rules import model_doors
 from bake.room_rules.side_records import kit_house
 from bake.verification import place_checks
 
-FALLBACK_SURFACE = "/home/aza/mume/mume3d/data/world/surface.json"
-
 CONVERTED = (
     ("104543", "mume:12087566", "cottage-stone-old-0.0.front.json", "east", "hut"),
     ("104736", "mume:15523237", "hut-plank-kept-0.0.front.json", "east", "hut"),
@@ -45,9 +43,7 @@ def _read_json(path: str) -> dict:
 
 def _surface_path() -> str:
     local = os.path.join(ROOT, "data", "world", "surface.json")
-    if os.path.exists(local):
-        return local
-    return FALLBACK_SURFACE if os.path.exists(FALLBACK_SURFACE) else ""
+    return local if os.path.exists(local) else ""
 
 
 class OutlyingMiniHuts(unittest.TestCase):
@@ -80,6 +76,13 @@ class OutlyingMiniHuts(unittest.TestCase):
                     model_doors.standing_house(model_path),
                     {k: plan[k] for k in ("size", "faces", "doorways")},
                 )
+
+    def test_plain_models_are_declared_in_bake_folders(self) -> None:
+        folders = _read_json(os.path.join(ROOT, "bake", "folders.json"))
+        declared = set(folders["steps"]["layout_rooms"]["rows"]["layout_rooms"]["data"])
+        for _rid, _key, design, _side, _icon in CONVERTED:
+            with self.subTest(design=design):
+                self.assertIn((kit_house.FOLDER + design).removeprefix("res://"), declared)
 
     def test_standing_house_faults_and_edges_agree(self) -> None:
         edges_path = os.path.join(ROOT, "data", "world", "edges.json.gz")
