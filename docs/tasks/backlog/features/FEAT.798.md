@@ -7,7 +7,10 @@ track: "Hardening"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Call and Say open show at a door where they apply, Rescue NAME while a group member is being hit, and each goes when its cause ends"}
+topic_plan: "self"
+fast_check: "tests/door_row_smoke.gd"
+deep_check: "tests/examine_popup_smoke.gd"
 ---
 
 # FEAT.798 — Refine contextual quick actions (doors call/say open, rescue friend in fight, etc.)
