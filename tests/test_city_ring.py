@@ -594,6 +594,25 @@ class OuterFace(unittest.TestCase):
                 row = self.palisade_side(kind=kind, discovery={"secret": True})
                 self.assertEqual((row["kind"], row["gate"], "pal_gate" in row, ring.gate_model_of(row)), (ring.PALISADE, True, False, None))
 
+    def test_the_run_laid_across_a_hidden_gap_is_a_neighbouring_run(self):
+        row = self.palisade_side(discovery={"secret": True})
+        pieces = self.lay("t1:south|", row=row)
+        got = row.get("gate_cover") or {}
+        cover = got.get("cover") or {}
+        self.assertEqual(cover.get("path"), ring.sk.ROOT % ring.MODULE[ring.PALISADE][0])
+        lo, hi = ring.sk.box(ring.MODULE[ring.PALISADE][0])
+        self.assertAlmostEqual(cover["stretch"] * cover["scale"] * (hi[0] - lo[0]), cover["width"], delta=0.01)
+        self.assertAlmostEqual(cover["width"], 2.0 * pieces[0].wr, delta=0.01)
+        self.assertAlmostEqual(cover["height"], pieces[0].h, delta=0.01)
+        self.assertGreaterEqual(cover["width"], ring.GATE[ring.PALISADE] - 0.5)
+        self.assertEqual((got["off_middle"], cover["span"][1] - cover["span"][0] > 0.0), (0.0, True))
+
+    def test_a_stone_gap_takes_no_palisade_run(self):
+        row = self.palisade_side(kind=ring.STONE)
+        row["kind"] = ring.STONE
+        self.lay("t1:south|", row=row)
+        self.assertNotIn("gate_cover", row)
+
     def split_side(self, inner):
         from bake.side_pieces import side_portals
         outer = "b" if inner == "a" else "a"

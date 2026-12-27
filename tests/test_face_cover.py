@@ -277,6 +277,39 @@ class TheWallAcrossTheWay(unittest.TestCase):
 RING = {"of": "ring", "path": "wall.glb", "scale": 2.0, "width": 5.0, "height": 6.0, "foot": -0.25, "shade": 2, "turned": True, "span": [-3.0, 0.0]}
 
 
+class TheGapInTheTownRing(unittest.TestCase):
+    """FIX.1983 (18799 east): the town ring's gap at a hidden way with no gate stood open; the run that closes it is the cover of the face in the
+    ring's frame, and of no other."""
+
+    KEY = "1:north|2:south"
+    RUN = {"path": "wall.glb", "scale": 1.0, "stretch": 1.36, "width": 5.45, "height": 2.4, "foot": -0.15, "shade": 2, "span": [2.0, 2.44]}
+
+    def covers(self, secret=True, off_middle=0.0):
+        g = side_pieces.Geo(self.KEY, (0.0, 0.0), (16.0, 0.0), side_pieces.pw.SIDES["south"], -1.6, 1.6, side_pieces.sc.run_course(self.KEY, 1, 3.2))
+        row = {"key": self.KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "field_gate", "hinge": "a", "size": [2.9, 1.4]},
+               "faces": {f: {"room": "1" if f == "a" else "2", "dir": "north" if f == "a" else "south", "frame": "world", "exit": True,
+                             "covered": f == "b" and secret, "secret": f == "b" and secret,
+                             "window": {"at": [0.0, 8.0] if f == "a" else [0.0, -8.0], "width": 2.9, "height": 1.4, "depth": 0.6}}
+                         for f in "ab"}}
+        ring = {"apart": {"2:south|": "ring:town/2#0"}, "laid": [],
+                "plan": {"2:south|": {"gate": True, "kind": "palisade", "gate_cover": {"cover": dict(self.RUN), "off_middle": off_middle}}}}
+        result = {"pieces": {}, "geos": {"ring:town/2#0": g}, "sides": {}, "ring": ring}
+        answers, _, _ = side_pieces.face_walls(result, [], {self.KEY: row}, {})
+        return {f: answers[self.KEY]["faces"][f]["cover"] for f in "ab"}
+
+    def test_the_face_in_the_rings_frame_is_closed_by_the_run(self):
+        got = self.covers()
+        self.assertIsNone(got["a"])
+        self.assertEqual(got["b"], dict(self.RUN, of="ring", turned=False))
+
+    def test_an_open_way_leaves_the_gap_open(self):
+        self.assertEqual(self.covers(secret=False), {"a": None, "b": None})
+
+    def test_a_gap_off_the_ways_window_stops_the_bake(self):
+        with self.assertRaises(ValueError):
+            self.covers(off_middle=1.0)
+
+
 class SetWallsWritesTheCover(unittest.TestCase):
     def doc(self):
         row = {"key": "1:north|2:south", "drawer": "way_object", "kind": "door", "leaf": {"kind": "field_gate", "hinge": "a", "size": [2.9, 1.4]},
@@ -328,7 +361,8 @@ class SetWallsWritesTheCover(unittest.TestCase):
             self.closed_by(RING, False)
 
     def test_a_ring_cover_without_size_or_depth_is_refused(self):
-        for wrong in ({"scale": 0.0}, {"width": 0.0}, {"height": -1.0}, {"span": [0.0, -3.0]}):
+        self.assertTrue(way_records.cover_ok(dict(RING, stretch=1.36), "none"))
+        for wrong in ({"stretch": 0.0}, {"scale": 0.0}, {"width": 0.0}, {"height": -1.0}, {"span": [0.0, -3.0]}):
             with self.assertRaises(ValueError, msg=wrong):
                 self.closed_by(dict(RING, **wrong), True)
 

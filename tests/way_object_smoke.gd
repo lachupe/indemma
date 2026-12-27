@@ -140,6 +140,7 @@ func run() -> void:
 	check_kit_fronts()
 	check_ring_covers()
 	check_own_bay()
+	check_stretched_ring_cover()
 	check_cuts_of_stand_ins()
 	check_own_gate()
 	check_town_face_gate()
@@ -489,6 +490,23 @@ func check_own_bay() -> void:
 		way.draw_state(false, true)
 		check(way.find_child("OwnBay", true, false) == null or way.shown != WayObject.COVER, "face %s: once found the bay is gone" % f)
 		way.free()
+
+func check_stretched_ring_cover() -> void:
+	const PATH: String = "res://assets/props/meshy-urgent/Palisade_Run_Village.glb"
+	const STRETCH: float = 1.36
+	var mesh: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + PATH.trim_prefix("res://assets/").trim_suffix(".glb"), PATH)
+	var wide: float = mesh.get_aabb().size.x * STRETCH
+	var cover: Dictionary = {"of": "ring", "path": PATH, "scale": 1.0, "stretch": STRETCH, "width": wide, "height": 2.4, "foot": 0.0, "span": [2.0, 2.44],
+		"turned": false, "shade": 2}
+	var way := WayObject.new()
+	var node := Node3D.new()
+	way.ring_cover(node, cover)
+	var piece := node.get_node_or_null("CoverPiece") as MeshInstance3D
+	var box: AABB = piece.transform * piece.mesh.get_aabb() if piece != null else AABB()
+	check(piece != null and is_equal_approx(piece.transform.basis.get_scale().x, STRETCH), "a stretched ring cover is stretched along the wall as its neighbours are")
+	check(absf(box.size.x - wide) < 0.02 and absf(box.size.y - 2.4) < 0.02, "a stretched ring cover is as wide and as high as it says: %s" % box)
+	node.free()
+	way.free()
 
 func check_cuts_of_stand_ins() -> void:
 	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
