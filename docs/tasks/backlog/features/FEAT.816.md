@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "FEAT.816 character"
 verification: {"scenario": "One eligible read updates stale visible values and fresh answers suppress duplicates"}
 topic_plan: "self"
 fast_check: "Use a fake clock and command trace for open, reopen, gear, posture, affects and manual replies"
 deep_check: "Replay combat, paging, reconnect and shared inventory and trade traffic through the quiet queue"
+implementers: ["01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "FEAT.816 character"]
+stage: "in-progress"
+branch: "feat/816-character"
+worktree: "mume3d-816"
+assignment: {"session": "01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "name": "FEAT.816 character", "machine": "archalpha", "worktree": "mume3d-816", "branch": "feat/816-character", "started": "2026-12-27T08:13:47Z"}
 ---
 
 # FEAT.816 — Refresh stale character figures after changes without repeating fresh reads
