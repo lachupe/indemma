@@ -10,13 +10,13 @@ verification: {"test": "test_release_publish.py passes: chunks, signature and ma
 topic_plan: "self"
 fast_check: "test_release_publish.py, test_release_delta.py"
 deep_check: "launcher_install_smoke, launcher_run_smoke"
-review: {"reviewer": "Opus review agent", "model": "opus", "day": "2026-12-27", "sha": "786eeb8181ce", "verdict": "land", "check": ["test_release_publish.py"], "source": "2026-12-27: lint only since d445585b7d, land", "topic": {}, "recorded_by": "acf3796b-e228-469c-b4e6-78fcaff99d1f"}
-implementers: ["GitHub releases", "GitHub releases session", "Releases on GitHub and IPv4 fallback", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
 stage: "handed-over"
 branch: "feat/835-github-releases@786eeb8181"
 worktree: "mume3d-feat835"
 stage_note: "stacked on fix/2106; land after it"
 assignment: {"session": "acf3796b-e228-469c-b4e6-78fcaff99d1f", "name": "Releases on GitHub and IPv4 fallback", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat835", "branch": "feat/835-github-releases@786eeb8181", "started": "2026-12-27T17:25:33Z"}
+implementers: ["GitHub releases", "GitHub releases session", "Releases on GitHub and IPv4 fallback", "acf3796b-e228-469c-b4e6-78fcaff99d1f"]
+review: {"reviewer": "Opus review agent", "model": "opus", "day": "2026-12-27", "sha": "3f4ac74da42b", "verdict": "land", "check": ["test_release_publish.py"], "source": "2026-12-27: merge with main checked, land", "topic": {}, "recorded_by": "acf3796b-e228-469c-b4e6-78fcaff99d1f"}
 ---
 
 # FEAT.835 — Releases and future deltas live fully on GitHub, not on Cloudflare R2
@@ -71,4 +71,15 @@ The user: "And yes, use github fully for release and future deltas", answering w
 - verdict: land
 - check: test_release_publish.py
 - source: 2026-12-27: lint only since d445585b7d, land
+- recorded_by: acf3796b-e228-469c-b4e6-78fcaff99d1f
+
+## Independent review 2026-12-27 · 3f4ac74da42b · Opus review agent
+
+- reviewer: Opus review agent
+- model: opus
+- day: 2026-12-27
+- sha: 3f4ac74da42b
+- verdict: land
+- check: test_release_publish.py
+- source: 2026-12-27: merge with main checked, land
 - recorded_by: acf3796b-e228-469c-b4e6-78fcaff99d1f
