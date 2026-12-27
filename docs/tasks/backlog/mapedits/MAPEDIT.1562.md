@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "baad40b30e416662289809516f10deb3"
 requested_at: "2026-12-27T00:04:46Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "focused test of the changed rule"
+deep_check: "fresh review, and the stored camera view after the bake"
 ---
 
 # MAPEDIT.1562 — i am sure, all this boats do not make sense here. some should be in the water
