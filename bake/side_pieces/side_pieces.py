@@ -61,7 +61,7 @@ from bake.side_pieces import tree_heights
 from bake.side_pieces import side_census as census
 from bake.side_pieces.side_census import exempt_spans
 from bake.side_pieces import side_bodies as sb
-from bake.side_pieces import side_city as sc_city, city_ring
+from bake.side_pieces import side_city as sc_city, city_ring, inner_lining
 from bake.side_pieces import side_compose as sc
 from bake.side_plan import side_record as sr
 from bake.side_pieces.side_kits import leaf_row, leaf_way
@@ -1487,7 +1487,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
             why.setdefault(key, "gate tower")
     sb.lay_lips(sys.modules[__name__], lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); counts["crest_corners"] += sk.meet_runs(sides, geos, pieces); sk.lay_posts(sys.modules[__name__], sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(sys.modules[__name__], world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
     strewn.lay(sys.modules[__name__], world, edges, c.support, [*c.ways.values(), *bridges, *beside], pieces, geos, counts)
-    counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
+    inner_lining.lay(c, first, rows, whole); counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
     c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways, c.joined)]

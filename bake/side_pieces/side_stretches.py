@@ -191,7 +191,7 @@ def owners(rooms, by_key, pieces, together=lambda a, b: True, joined=None):
             if b - a <= LEAST:
                 continue
             laying = [k for k, spans in laid.items() if any(s0 <= a + EPS and s1 >= b - EPS for s0, s1 in spans)
-                      and any(a < along(line[0], p) < b for p in pieces[k] if p.role not in WAY_ROLES)]
+                      and any(a < along(line[0], p) < b for p in pieces[k] if p.role not in WAY_ROLES | {"kit_lining"})]
             if len(laying) < 2:
                 continue
             kept = []
@@ -258,7 +258,7 @@ def islands(axis, ps, lo, hi, furniture=False):
 def cover(axis, ps, lo, hi, furniture=False):
     """The spans [(lo, hi)] of a line (lattice units) that a key's pieces `ps` stand on (each its half length `ar` along it), its way's furniture
     left out (kept with `furniture`: bare(), a way's door is its doorway's stretch), inside the key's own stretch [lo, hi]."""
-    return merged([(max(lo, t - r), min(hi, t + r)) for p in ps if furniture or p.role not in WAY_ROLES
+    return merged([(max(lo, t - r), min(hi, t + r)) for p in ps if furniture or p.role not in WAY_ROLES | {"kit_lining"}
                    for t, r in ((along(axis, p), getattr(p, "ar", 0.0) / CELL),) if min(hi, t + r) > max(lo, t - r)])
 
 
