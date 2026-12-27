@@ -12,6 +12,7 @@ import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
 from bake.cave_shell import aprons, brows, field as fields, joins, outline, rooms, untangle
+from bake.cave_shell.distinct import distinct
 from bake.shared.noise import value_noise
 from bake.cave_shell import trunk_hollow
 
@@ -142,9 +143,11 @@ def vaulted(f, px, py, ce):
 
 
 def lofted(f, px, py, ce):
-    for (x0, y0, x1, y1), least in getattr(f, "lofts", []):
+    lofts = getattr(f, "lofts", [])
+    limit = roof_limit(f, px, py) if lofts else None
+    for (x0, y0, x1, y1), least in lofts:
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
-        ce = np.maximum(ce, np.minimum(least + LINTEL_LAP, roof_limit(f, px, py)) - past * LOFT_SLOPE)
+        ce = np.maximum(ce, np.minimum(least + LINTEL_LAP, limit) - past * LOFT_SLOPE)
     return ce
 
 
@@ -262,13 +265,22 @@ def own_cell(f, x, y):
     return np.argmin(np.maximum(np.abs(x - cx) - hx, np.abs(y - cy) - hy), axis=0)
 
 
-def roof_limit(f, px, py):
+def built_over(f):
+    """(centre x, centre y, half width, half depth, the height under it) of each built room of a storey above, a column each: a room's
+    rectangle with the half unit past it that its floor covers."""
     over = [o for o in f.place.rooms.values() if o.storey > f.storey and not o.shell and o not in f.place.voids]
-    top = np.full(np.shape(px), np.inf)
-    for o in over:
-        (cx, cy), (hx, hy) = o.centre, o.half
-        covered = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
-        top = np.where(covered, np.minimum(top, under(o, f.storey)), top)
+    rows = [(*o.centre, o.half[0] + 0.5, o.half[1] + 0.5, under(o, f.storey)) for o in over]
+    return np.asarray(rows, float).reshape(-1, 5).T
+
+
+def roof_limit(f, px, py):
+    px, py = np.asarray(px, float), np.asarray(py, float)
+    top = np.full(px.shape, np.inf)
+    if px.size:
+        cx, cy, hx, hy, _low = table = f.kept("built_over", lambda: built_over(f))
+        met = (np.abs(np.clip(cx, px.min(), px.max()) - cx) < hx) & (np.abs(np.clip(cy, py.min(), py.max()) - cy) < hy)
+        for x, y, half_x, half_y, low in table[:, met].T:
+            top[(np.abs(px - x) < half_x) & (np.abs(py - y) < half_y) & (top > low)] = low
     return np.minimum(top, under_passed(f, px, py))
 
 
@@ -400,7 +412,7 @@ def in_built(f, px, py):
     """Whether plan points lie inside a built room of the storey (its builder's kit walls and floor stay there): the shell lays no rock over one,
     no cap, rim or bed (5591 Storage Room in the Last Bridge Fortress: the cap and the rim of the tunnels beside it ran across its floor as
     room-high slabs, the user, 2026-11-25)."""
-    return f.shut(px, py) < 0.0
+    return fields.in_blocks(f.shut, px, py) < 0.0
 
 
 def off_built(f, part):
@@ -2176,14 +2188,14 @@ def loose_edges(f, parts, names=HOLLOW):
     if not vs:
         return np.zeros((0, 3)), np.zeros((0, 3))
     v, tri = np.vstack(vs), np.vstack(ts)
-    _key, first = np.unique(np.rint(v * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)
-    tri = first.reshape(-1)[tri]
+    _key, _at, first, _count = distinct(np.rint(v * pack.QUANTUM).astype(np.int64))
+    tri = first[tri]
     tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0])]
     e = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
-    uniq, count = np.unique(e, axis=0, return_counts=True)
+    uniq, _first, _which, count = distinct(e)
     loose, once = uniq[count != 2], count[count != 2] == 1
     pos = np.zeros((first.max() + 1, 3))
-    pos[first.reshape(-1)] = v
+    pos[first] = v
     mid = (pos[loose[:, 0]] + pos[loose[:, 1]]) / 2.0
     past = ~declared(f, mid[:, 0], -mid[:, 2])
     return mid[past & once], mid[past & ~once]

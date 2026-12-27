@@ -151,11 +151,28 @@ FAR = 1e9
 
 def in_blocks(read, px, py, *more):
     """`read`(x, y) at plan points of any shape, BLOCK of them at a time: `read` takes and gives rows of points, one or several, and each
-    point's numbers are its own. `more` numbers a point, shaped as the points, go to `read` after x and y."""
+    point's numbers are its own. Two-dimensional grids larger than BLOCK are read in compact squares of about sqrt(BLOCK) points and put back
+    in the grid's order. `more` numbers a point, shaped as the points, go to `read` after x and y."""
     px, py = np.asarray(px, float), np.asarray(py, float)
     each = [np.ravel(row) for row in (px, py, *more)]
-    parts = [read(*[row[lo:lo + BLOCK] for row in each]) for lo in range(0, max(px.size, 1), BLOCK)]
+    order = None
+    if px.ndim == 2 and px.size > BLOCK:
+        side = max(1, int(np.sqrt(BLOCK)))
+        r, c = np.indices(px.shape)
+        cols = (px.shape[1] + side - 1) // side
+        tile = (r // side).ravel() * cols + (c // side).ravel()
+        order = np.argsort(tile, kind="stable")
+        each = [row[order] for row in each]
+        cuts = np.flatnonzero(np.diff(tile[order])) + 1
+        bounds = [0, *cuts.tolist(), px.size]
+        parts = [read(*[row[a:b] for row in each]) for a, b in pairwise(bounds)]
+    else:
+        parts = [read(*[row[lo:lo + BLOCK] for row in each]) for lo in range(0, max(px.size, 1), BLOCK)]
     out = parts[0] if len(parts) == 1 else np.concatenate(parts, axis=-1)
+    if order is not None:
+        back = np.empty_like(out)
+        back[..., order] = out
+        out = back
     return out.reshape(out.shape[:-1] + px.shape)
 
 
@@ -202,8 +219,26 @@ def ring_rows(table, x, y):
     return np.hypot(x - cx, y - cy) - radius
 
 
+CULL_MIN = 5000
+
+
 def nearest(read, table, x, y):
-    """The least of `read`'s rows over the shapes of `table`, TABLE numbers at a time; FAR where it has none."""
+    """The least of `read`'s rows over the shapes of `table`, TABLE numbers at a time; FAR where it has none. When rows times points is at
+    least CULL_MIN, drops rows whose distance at the block's middle exceeds the least there plus twice the block's half diagonal and a margin,
+    provided both the half diagonal and the least distance are finite."""
+    n = len(table[0])
+    if n > 1 and x.size > 1 and n * x.size >= CULL_MIN:
+        x0, x1 = float(x.min()), float(x.max())
+        y0, y1 = float(y.min()), float(y.max())
+        half = 0.5 * float(np.hypot(x1 - x0, y1 - y0))
+        if np.isfinite(half):
+            d = read(table, np.array([0.5 * (x0 + x1)]), np.array([0.5 * (y0 + y1)]))[:, 0]
+            least = float(d.min())
+            if np.isfinite(least):
+                margin = 1e-6 + 1e-12 * (abs(least) + half)
+                keep = d <= least + 2.0 * half + margin
+                if int(keep.sum()) < n:
+                    table = tuple(column[keep] for column in table)
     out = np.full(x.shape, FAR)
     rows = max(1, TABLE // max(x.size, 1))
     for lo in range(0, len(table[0]), rows):
@@ -212,8 +247,11 @@ def nearest(read, table, x, y):
 
 
 def running(rows):
-    """The sum of `rows` added one after the other: their order is part of the number."""
-    return np.add.accumulate(np.concatenate([np.zeros((1, rows.shape[1])), rows]), axis=0)[-1]
+    """The sum of `rows` added one after the other: their order is part of the number. A row of one point is summed by its partial sums:
+    numpy would add such a column in pairs."""
+    if rows.shape[1] < 2:
+        return np.add.accumulate(np.concatenate([np.zeros((1, rows.shape[1])), rows]), axis=0)[-1]
+    return np.add.reduce(np.ascontiguousarray(rows), axis=0, initial=0.0)
 
 
 def melted(d, rows, melts):
@@ -1242,8 +1280,9 @@ class StoreyField:
 
     def shut(self, x, y):
         """Negative where a built room keeps the cave out at plan points (shut_by())."""
-        out = np.full(np.shape(x), FAR)
-        for row in self.beside_built:
+        alone = self.kept("shut_alone", lambda: rects([(*b.centre, *b.half, 0.01) for b, _level, passing in self.beside_built if not passing]))
+        out = nearest(rect_rows, alone, x, y)
+        for row in self.passed:
             out = np.minimum(out, shut_by(x, y, *row))
         return out
 
