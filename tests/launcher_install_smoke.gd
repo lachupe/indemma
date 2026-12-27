@@ -533,6 +533,14 @@ func refuses_what_is_not_signed() -> void:
 	check(ReleaseManifest.read(install) == null, "nothing installed")
 
 
+func sleeper() -> int:
+	var pid: int = OS.create_process("sleep", ["120"])
+	var deadline: int = Time.get_ticks_msec() + 10000
+	while not LauncherInstaller.process_named(pid, "sleep") and Time.get_ticks_msec() < deadline:
+		await process_frame
+	return pid
+
+
 func adopts_and_locks() -> void:
 	var base: String = releases.path_join("r1")
 	var install: String = test_path("launcher-adopt")
@@ -546,7 +554,7 @@ func adopts_and_locks() -> void:
 	check_eq(Array(result.fetched), ["packs/playdata.pck", "packs/props.pck"], "only the rest is fetched")
 	check(not result.plan.restart, "an engine in place restarts nothing")
 
-	var other: int = OS.create_process("sleep", ["120"])
+	var other: int = await sleeper()
 	write(install.path_join(".update/lock"), str(other))
 	var second: LauncherInstaller = installer_of(install)
 	second.launcher_name = "sleep"
@@ -704,7 +712,7 @@ func guards_and_holds() -> void:
 	check_eq(ReleaseManifest.read(install).release, "r1", "and nothing is switched")
 	installer.hold_back = false
 
-	var game: int = OS.create_process("sleep", ["120"])
+	var game: int = await sleeper()
 	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nsleep\n" % game)
 	var under_game: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(two), null, PLATFORM,
 		false)
