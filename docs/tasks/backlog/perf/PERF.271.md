@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Show texture ownership and marginal cost by tier across identical starts, without adding GPU and process totals."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Inventory unique texture resources, shared references and fallbacks without GPU readback."
 deep_check: "Compare Low and Medium characters with the same renderer, world, atlas and shader state. Record process, swap, graphics, faults and frame time separately."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/271-study-1227"
+worktree: "mume3d-study271-1227"
+stage_note: "Trace loaded texture ownership without changing character quality."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-study271-1227", "branch": "perf/271-study-1227", "started": "2026-12-27T16:13:27Z"}
 ---
 
 # PERF.271 — Attribute resident textures to unique resources and compare the same character tier under matched pressure
