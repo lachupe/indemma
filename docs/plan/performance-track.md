@@ -169,12 +169,31 @@ neighbours owns individual task timing in PERF.269. Compare admission, pool dela
 lock wait and work duration separately. Ground lock wait is part of work duration.
 The shared cap on queued jobs does not cover FanOut groups or every direct task.
 
-Trial branch `perf/269-worker-timing` at `20dd585c30` builds on `4284761f1e`.
-Independent static review passed for trials. The release freeze still blocks the native
-build and runtime checks. `INDEMMA_NATIVE_TERRAIN=1` selects the optional topology batch.
-`INDEMMA_WORKER_TRACE=1` records per-task delays. The minimap reuses exit decisions within
-each room look, keeping discovery and reverse links live. Arch probes and next steps are
-in `storage/topics/crowd-native-1227/prod/resume.md`.
+Trial branch `perf/269-worker-timing` at `967f753c62` builds on `4284761f1e`.
+The user requested native minimap preparation, a shared mutex investigation and another
+look at the loading stage remembered as room sides. This advances the native minimap
+trial ahead of the old measure-first proposal. Independent static review passed for trials.
+The release freeze still blocks the native build and runtime checks.
+
+- **Minimap preparation, PERF.235.** `INDEMMA_NATIVE_MINIMAP=1` merges reverse edges in
+  C++ from the current profile's visible directed exits. The script retains room knowledge,
+  non-unit links, signs, colour and redraw. The comparison covers both directions of run
+  order, full and filtered profiles, co-located neighbours, hidden doors and levels.
+- **Adaptive terrain, PERF.142 and PERF.269.** A cut snapshot holds a small neighbourhood
+  of terrain discontinuities. `INDEMMA_NATIVE_TERRAIN=1` builds the nearby triangle arrays
+  from that snapshot. `INDEMMA_SEPARATE_TERRAIN_LANE=1` permits one such batch to run
+  alongside the regular ground worker after warm-up. Keep the shared first-run guard, the
+  original mutex for base, mask, mipmap and level work, and uploads on the main thread.
+  `INDEMMA_WORKER_TRACE=1` records individual task delays. Trials are independent.
+- **First room fill, PERF.270.** The 26 Dec laptop start spent 216.141 s in Room floors,
+  the sole remaining stage for 158.598 s. Walls & doors took 0.675 s. SideFill runs separately.
+  The 27 Dec cold trace showed at least 24.871 s of disk wait during a 38.272 s initial
+  room fill. It cannot separate file reads from paging. With `INDEMMA_FRAME_DETAIL=1`,
+  inspect clocked rooms.* samples on long frames. Store access can hit a cache. An absent
+  scope is unobserved. The longer tail still needs props and dressing measurements.
+
+Arch evidence and reproduction details live under `storage/topics/crowd-native-1227/`
+in `terrain/lock-audit.md`, `prod/sideload.md`, `prod/review-next.md` and `prod/resume.md`.
 
 On twelve threads, normal JobQueue and TileRing admission together allow six concurrent
 jobs. Draining held work can bypass that limit. The laptop session's synthetic probe
