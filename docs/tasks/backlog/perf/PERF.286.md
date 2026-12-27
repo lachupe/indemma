@@ -20,7 +20,10 @@ ProfileKnowledge loads mutable character knowledge synchronously and normalizes 
 
 ## Acceptance
 
-Move parsing and validation off the frame or adopt a compatible binary cache. Keep profile isolation, schema checks, numeric semantics, rekeying, safe writes and cancellation. Avoid copies for unchanged observations and preserve copy-on-write for the async saver. Never bake player knowledge.
+- Move parsing and validation off the frame or adopt a compatible binary cache.
+- Keep profile isolation, schema checks, numeric semantics, rekeying, safe writes and cancellation.
+- Avoid copies for unchanged observations and preserve copy-on-write for the async saver.
+- Never bake player knowledge.
 
 ## Validation
 
