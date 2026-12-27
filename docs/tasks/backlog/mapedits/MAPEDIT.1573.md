@@ -6,19 +6,20 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Homestead mapedits"
+owner: "Homestead map edits: Ingrove, log walls, floors"
 request_id: "d2f17a0810edbf225ef72c73690fc0c1"
 requested_at: "2026-12-27T00:28:34Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
-stage: "in-progress"
-branch: "claude/mapedit-homestead-1227-52a89e"
-worktree: "mapedit-homestead-1227-52a89e"
-assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:27Z"}
-implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "34ae7a2051", "verdict": "land", "check": ["test_log_houses.py"], "remaining": "View the wall from outside 9548 in game after the bake", "source": "subagent split review at 22877bd8df; 34ae7a2051 adds only the tool-written stand-in rows", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
+implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
+stage: "handed-over"
+branch: "claude/mapedit-homestead-logs-floors-1227@34ae7a2051"
+worktree: "mapedit-homestead-1227-52a89e"
+stage_note: "ready for coordinator"
+assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead map edits: Ingrove, log walls, floors", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-logs-floors-1227@34ae7a2051", "started": "2026-12-27T21:53:06Z"}
 ---
 
 # MAPEDIT.1573 — There are too few logs, can see through them from the outside
