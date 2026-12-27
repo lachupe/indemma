@@ -170,3 +170,7 @@ Pictures:
 - remaining: SE roomless ridge 36.81-36.91 coarse / 40.2-42.1 fine vs 34.1875 floor; post-bake visual check
 - source: MAPEDIT.1159 independent review subagent c91c12d4-c5b2-4bc9-a5f8-8fbf425fd8c2 (2026-12-27)
 - recorded_by: a9a91e17-df8f-46ad-abdc-539d15cf2989
+
+## Audit against git 2026-12-27
+
+Checked against git: 755a12e1e6 (mapedit/1159-forested-peak-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with AGY mapedits+fixes, who can pick it up again for what is left. Its last stage note was: Smoke and landing gate passed; needs bake 8t
