@@ -7,8 +7,10 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 track: "Improvement"
-verification: {"measurement": "Compare baseline and candidate on the same recorded inputs, preserving room and discovery results"}
+verification: {"scenario": "Incremental approaches equal a full rebuild after reveals, repeats, removals and profile switches"}
 topic_plan: "docs/plan/performance-track.md"
+fast_check: "discovery_smoke, discovery_city_edges_smoke, far_ground_secrets_smoke"
+deep_check: "incremental against full rebuild on the real map, with duration and faces visited"
 ---
 
 # PERF.285 — Update only affected building approaches when secret exits are discovered
