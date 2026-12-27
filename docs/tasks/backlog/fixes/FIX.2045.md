@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in pictures of the named r
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2045-cave-blades-1227"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2045-cave-blades-1227", "started": "2026-12-27T10:15:55Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "1a41f7cba6", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "Next bake (8t); then one dry count over the map of bodies the last fallback still leaves inside a stair.", "source": "storage/topics/bugfixing-1224b/review-independent-90.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2045 — Cave 5614 looking north: large dark blades and loose rock sheets stand in the room
@@ -50,3 +51,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-28 · 1a41f7cba6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: 1a41f7cba6
+- verdict: land
+- check: arrival_spots_smoke
+- remaining: Next bake (8t); then one dry count over the map of bodies the last fallback still leaves inside a stair.
+- source: storage/topics/bugfixing-1224b/review-independent-90.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
