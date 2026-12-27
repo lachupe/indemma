@@ -42,10 +42,21 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 			var edge: float = clampf(minf(minf(unit.x, 1.0 - unit.x), minf(unit.y, 1.0 - unit.y)), 0.0, 0.1) / 0.1
 			edge = minf(edge, clampf(minf(unit.z, 1.0 - unit.z), 0.0, 0.1) / 0.1)
 			var edge_weight: float = edge * edge * (3.0 - 2.0 * edge)
+			if name == "Boulder_Rounded":
+				var shoulder: float = clampf(1.0 - absf(unit.y * 2.0 - 0.92), 0.0, 1.0)
+				point += Vector3(unit.x - 0.5, 0.0, unit.z - 0.5) * shoulder * min_detail * 0.035 * edge_weight
+			if name == "Rock_Angular":
+				grain = grain * 0.5 + _fracture(unit) * 0.5
 			point += Vector3(grain, _grain(point + Vector3(3.1, 0.0, 7.3), name),
 				_grain(point + Vector3(0.0, 5.7, 2.9), name)) * relief * edge_weight
+			if name == "Rock_Angular":
+				point += Vector3(_fracture(unit), _fracture(Vector3(unit.y, unit.z, unit.x)),
+					_fracture(Vector3(unit.z, unit.x, unit.y))) * min_detail * 0.075 * edge_weight
 			if flatten_slab:
 				point.y = bounds.position.y + pow(unit.y, 1.55) * extent.y
+			if name == "Rock_Flat_Slab":
+				var layer: float = _ledge(unit.y * 4.0 + unit.x * 0.18 - unit.z * 0.14)
+				point.y += layer * min_detail * 0.045 * edge_weight
 			vertices[index] = point
 			if index < normals.size():
 				normals[index] = (normal + Vector3(grain * 0.045, 0.0, -grain * 0.04)).normalized()
@@ -76,11 +87,11 @@ static func refine(source: String, mesh: Mesh, width_depth_ratio: float = 0.0) -
 static func _strength(name: String) -> float:
 	match name:
 		"Boulder_Rounded":
-			return 0.007
+			return 0.011
 		"Rock_Angular":
-			return 0.009
+			return 0.014
 		"Rock_Flat_Slab":
-			return 0.004
+			return 0.006
 		_:
 			return 0.006
 
@@ -98,3 +109,14 @@ static func _grain(point: Vector3, name: String) -> float:
 	var cross: float = sin(point.y * 14.3 - point.x * 5.9 + offset * 1.7)
 	var fine: float = sin(point.z * 23.1 + point.y * 9.7 - offset * 0.7)
 	return broad * 0.48 + cross * 0.34 + fine * 0.18
+
+static func _fracture(unit: Vector3) -> float:
+	var plane_a: float = fposmod(unit.x * 2.8 + unit.y * 1.7 - unit.z * 1.9, 1.0)
+	var plane_b: float = fposmod(unit.z * 2.1 + unit.y * 2.4 + unit.x * 1.1 + 0.37, 1.0)
+	var ridge_a: float = 1.0 - absf(plane_a * 2.0 - 1.0)
+	var ridge_b: float = 1.0 - absf(plane_b * 2.0 - 1.0)
+	return (ridge_a - 0.5) * 0.58 + (ridge_b - 0.5) * 0.42
+
+static func _ledge(value: float) -> float:
+	var phase: float = fposmod(value, 1.0)
+	return (1.0 - absf(phase * 2.0 - 1.0) - 0.5) * 2.0
