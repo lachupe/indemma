@@ -10,12 +10,13 @@ verification: {"test": "check_mask_cells never reads the terrain mask before it 
 topic_plan: "self"
 fast_check: "terrain_smoke"
 deep_check: "quick_gate.sh --landing"
-implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "in-progress"
 branch: "fix/2110-terrain-mask-wait-1227"
 worktree: "fix-2110-1227"
 stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
 assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-2110-1227", "branch": "fix/2110-terrain-mask-wait-1227", "started": "2026-12-27T22:59:10Z"}
+implementers: ["Bugfixing Ten 1227", "Sonnet worker fix-2110", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "f82c4f7597cf", "verdict": "land", "check": ["terrain_smoke"], "remaining": "repeated runs are owed", "source": "storage/bugfixing-ten-1227/review.md", "topic": {}, "recorded_by": "ded4d561-b1d6-4c56-a017-a64247ae6413"}
 ---
 
 # FIX.2110 — terrain_smoke check_mask_cells sometimes reads the terrain mask while it is still empty and fails
@@ -56,3 +57,15 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 tests/terrain_smoke.gd:1148 in check_mask_cells(): 'Out of bounds get index 0 (on base: PackedByteArray)'; terrain._mask_base was empty. Once on fix/hand-records-1227 @ fee30017eb (arch rented/results/fix-hand-records-1227-1227-190548-1388815), passed alone on the same commit and on the commit before. Likely the test does not wait for the mask; not proven. The branch changed no terrain code. Bugfixing (aa55e664) knows.
+
+## Independent review 2026-12-28 · f82c4f7597cf · Opus reviewer ae327460290f42766 (independent, read only)
+
+- reviewer: Opus reviewer ae327460290f42766 (independent, read only)
+- model: opus
+- day: 2026-12-28
+- sha: f82c4f7597cf
+- verdict: land
+- check: terrain_smoke
+- remaining: repeated runs are owed
+- source: storage/bugfixing-ten-1227/review.md
+- recorded_by: ded4d561-b1d6-4c56-a017-a64247ae6413
