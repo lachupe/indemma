@@ -10,11 +10,12 @@ verification: {"scenario": "no drawn pair leaf is narrower than its opening, cou
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 111187 and 111188 north"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1754-rest-1226"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1754-rest-1226", "started": "2026-12-26T18:23:38Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b4b213a6cc2f", "verdict": "land", "check": ["door_leaf_fit_smoke"], "remaining": "one picture of a formerly too wide arch", "source": "storage/topics/bugfixing-1224b/review-independent-44.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1921 — 111187 north: the elven door leaf is half as wide as its pointed arch, bare stone blocks show on both sides of it
@@ -61,3 +62,15 @@ Blockers / unverified: <explicit, or none>
 ## Seen in the new world
 
 111188 north has the same narrow leaf in the same arch, and a white panelled wall or pillar piece hangs in front of the upper two thirds of the door, ending in the air (storage/rented/results/tmp-bf-nobake-on-main-1226-1226-163609-247617/pics/b111188_0.png). Find out what draws it; it may be a fault of its own.
+
+## Independent review 2026-12-27 · b4b213a6cc2f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: b4b213a6cc2f
+- verdict: land
+- check: door_leaf_fit_smoke
+- remaining: one picture of a formerly too wide arch
+- source: storage/topics/bugfixing-1224b/review-independent-44.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
