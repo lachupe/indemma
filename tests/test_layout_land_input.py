@@ -149,7 +149,7 @@ class Reader(unittest.TestCase):
             land_input.of_step("6e", ok_land, people={})
         with self.assertRaises(ws.NoLand):
             land_input.of_step("6e", ok_land, front={})
-        for mode in ("8s", "8"):
+        for mode in ("6w", "8s", "8"):
             with self.assertRaisesRegex(ws.NoLand, "cave shell"):
                 land_input.of_step(mode, ok_land, people={}, front={})
         bad_surface = SimpleNamespace(loaded=True, fits=lambda _c, _l: False)

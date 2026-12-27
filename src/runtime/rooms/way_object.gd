@@ -1201,17 +1201,26 @@ func cover_node() -> Node3D:
 				return node
 			var side: int = Grid.SIDES.find(direction())
 			var leaf: Dictionary = unfinished(seated_leaf(row, face))
-			if WayLooks.cover(view, node, side, str(leaf.get("cover", ""))) or WayLooks.build(view, node, side, leaf, str(leaf.get("kind", "")),
+			if WayLooks.cover(view, node, side, TypedRead.text(cover, "word")) or WayLooks.build(view, node, side, leaf, str(leaf.get("kind", "")),
 					str(leaf.get("material", "")), leaf_size(), wall_family(view), true, _catalogue):
 				node.add_child(collider(size, Vector3(0.0, size.y * 0.5, size.z * 0.5)))
 		"kit":
 			kit_cover(node, cover, size, view)
 		"course":
 			course_cover(node, cover, size, view)
+			run_behind(node, TypedRead.dict(cover, "behind"))
 		"ring":
 			ring_cover(node, cover)
 			own_bay(node, TypedRead.dict(cover, "bay"), view)
 	return node
+
+func run_behind(node: Node3D, run: Dictionary) -> void:
+	if run.is_empty():
+		return
+	var behind := Node3D.new()
+	behind.name = "Behind"
+	node.add_child(behind)
+	ring_cover(behind, run)
 
 func own_bay(node: Node3D, bay: Dictionary, view: MapRoomView) -> void:
 	if bay.is_empty():
@@ -1287,6 +1296,9 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 	if cover is Dictionary and str((cover as Dictionary).get("of", "")) == "kit" and WallKits.available(str((cover as Dictionary).get("family", ""))):
 		var window: Dictionary = face_row.get("window", {})
 		cover_cut(row_in, f, cover, Vector3(float(window.get("width", 1.4)), float(window.get("height", 2.4)), float(window["depth"])))
+	var behind: Dictionary = TypedRead.dict(course_cover_of(row_in, f), "behind")
+	if not behind.is_empty():
+		ring_cut(behind)
 	var ring: Dictionary = ring_cover_of(row_in, f)
 	if not ring.is_empty():
 		ring_cut(ring)
@@ -1451,7 +1463,7 @@ static func ring_cut(cover: Dictionary) -> Array:
 	var mesh: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + path.trim_prefix("res://assets/").trim_suffix(".glb"), path)
 	if mesh == null or scale_to <= 0.0:
 		return []
-	var size := Vector2(TypedRead.num(cover, "width"), TypedRead.num(cover, "height")) / scale_to
+	var size := Vector2(TypedRead.num(cover, "width") / TypedRead.num(cover, "stretch", 1.0), TypedRead.num(cover, "height")) / scale_to
 	var span: Vector2 = ring_span(cover)
 	var deep: Vector2 = (Vector2(-span.y, -span.x) if TypedRead.flag(cover, "turned") else span) / scale_to
 	var layers: int = maxi(1, ceili((deep.y - deep.x) / maxf(mesh.get_aabb().size.z, 0.001) - LAYER_SLACK))
@@ -1488,7 +1500,9 @@ func ring_cover(node: Node3D, cover: Dictionary) -> void:
 	piece.mesh = cut
 	piece.material_override = ring_material(source, TypedRead.int_of(cover, "shade"))
 	piece.set_meta("opaque_material", piece.material_override)
-	piece.transform = Transform3D(Basis(Vector3.UP, PI if TypedRead.flag(cover, "turned") else 0.0).scaled(Vector3.ONE * scale_to), Vector3(0.0, foot, 0.0))
+	var facing: Basis = Basis(Vector3.UP, PI if TypedRead.flag(cover, "turned") else 0.0).scaled(Vector3(scale_to * TypedRead.num(cover, "stretch", 1.0), scale_to, scale_to))
+	var lean := Basis(Vector3(1.0, TypedRead.num(cover, "rise", 0.0) / TypedRead.num(cover, "width"), 0.0), Vector3.UP, Vector3.BACK)
+	piece.transform = Transform3D(lean * facing, Vector3(0.0, foot, 0.0))
 	node.add_child(piece)
 	var span: Vector2 = ring_span(cover)
 	var high: float = TypedRead.num(cover, "height")
