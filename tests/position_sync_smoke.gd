@@ -92,6 +92,8 @@ func kept_only_whole(map: MapCatalogue, path: String) -> void:
 	for damaged: PackedByteArray in [whole.slice(0, whole.size() - 1), whole.slice(0, 10), PackedByteArray(), newer] as Array[PackedByteArray]:
 		check(_put(path, damaged) and not SyncMap.is_whole(path), "a cut file or one of another version is not whole")
 		check(SyncMap.ensure(map, path).is_empty() and FileAccess.get_file_as_bytes(path) == SyncMap.bytes_of(map), "and is written again")
+	check(SyncMap.store(path, whole.slice(0, whole.size() - 1)) != OK and FileAccess.get_file_as_bytes(path) == SyncMap.bytes_of(map)
+		and not FileAccess.file_exists(AtomicFile.staging_path(path)), "a file that is not whole never replaces the old one and leaves nothing behind")
 	DirAccess.remove_absolute(path)
 	var unstamped: String = test_path("position_sync_%s.sync" % SyncMap.UNSTAMPED)
 	check(_put(unstamped, whole) and SyncMap.ensure(map, unstamped).is_empty()

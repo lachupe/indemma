@@ -117,12 +117,8 @@ static func write(map: MapCatalogue, path: String, maze: Callable = Callable()) 
 
 static func store(path: String, bytes: PackedByteArray) -> Error:
 	var pending: String = AtomicFile.staging_path(path)
-	var file := FileAccess.open(pending, FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	var stored: bool = file.store_buffer(bytes)
-	file.close()
-	var result: Error = OK if stored and is_whole(pending) else ERR_FILE_CANT_WRITE
+	DirAccess.remove_absolute(pending)
+	var result: Error = OK if IoQueue.write_append(pending, [bytes]) and is_whole(pending) else ERR_FILE_CANT_WRITE
 	if result == OK:
 		result = DirAccess.rename_absolute(pending, path)
 	if result != OK:
