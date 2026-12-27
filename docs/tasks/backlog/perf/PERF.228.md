@@ -62,3 +62,7 @@ VALID Mobile stamp match at f5376ce0bb. storage/topics/perf-228-1226/runs/2026-1
 - measured: First visible frame 1450 ms, next frame 16711 ms including work 7089 (tile fill 2050) and draw 9621 (blocked 9612), requests 4 surface and 1 specialization. 11 of 11 frames joined. Gate passed 4/4 with 73 trace checks and architecture green.
 - source: storage/perf/shader-resume-1227/first-view-recheck.md
 - recorded_by: 01a2b4c5-aa10-7630-bc22-aa529cc8c9ac
+
+## Note 2026-12-27
+
+Diagnostic landed in c7a5ea6b09 via 8d18ed3e0d. Package passed 21/21 including first_view_trace_smoke. No Fixes trailer on the tools branch. 11 joined frames, 16.711 s worst, 9.612 s blocked in draw. Further work needs thread attribution. Storage report storage/perf/shader-resume-1227/review.md.
