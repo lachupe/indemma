@@ -102,15 +102,13 @@ func transcript_checks(panel: ConsolePanel) -> void:
 	check(panel.transcript.get_parsed_text().count("*smile*") == 1
 		and not panel.transcript.get_parsed_text().contains("hi *smile*'"), "the appended line carries the icon: "
 		+ panel.transcript.get_parsed_text())
-	panel.show_channel("info")
-	panel.show_channel("main")
-	panel.write("more *nod*\n")
+	panel.write("more *no")
 	panel.flush_render()
-	panel.transcript.text = ""
-	panel.render_all(panel._views["main"])
-	check(panel.transcript.text.count("[img=") >= 2, "a full render draws the icons: " + panel.transcript.text)
+	panel.write("d*\n")
+	panel.flush_render()
+	check(panel.transcript.text.count("[img=") >= 2, "a mark split across chunks is drawn: " + panel.transcript.text)
 	var drawer := CommsDrawer.new()
-	var comms := CommsFeed.new()
+	var comms := CommsFeed.new(ReactionRules.shipped())
 	root.add_child(comms)
 	root.add_child(drawer)
 	drawer.bind(comms)
