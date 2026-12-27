@@ -3,6 +3,8 @@ extends NatureKit
 
 const FieldFoliage = preload("res://src/runtime/rooms/field_foliage.gd")
 const TreeFoliage = preload("res://src/runtime/rooms/tree_foliage.gd")
+const RockDetail = preload("res://src/runtime/rooms/rock_detail.gd")
+const ShrubDetail = preload("res://src/runtime/rooms/shrub_detail.gd")
 const ThornMeshes = preload("res://src/runtime/rooms/thorn_meshes.gd")
 
 static func cached(piece: String) -> bool:
@@ -117,8 +119,10 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 			var tree: Mesh = TreeFoliage.build(crown, full, source, shift, grown, lod_keys(measure, sizes.size(), sizes))
 			if tree != null:
 				return KitDarken.of(tree, entry)
+	var basename: String = str(entry.get("path", "")).get_file()
 	var levels: Array[Mesh] = _own_levels(entry, lod_scenes)
 	if not levels.is_empty():
+		levels = ShrubDetail.authored_levels(basename, full, levels)
 		return _with_own_levels(full, levels, entry, shift)
 	if starts_reduced(entry) and not lod_paths_of(entry).is_empty():
 		return null
@@ -126,6 +130,8 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 	var replaced: Mesh = field_replacement(found, entry)
 	if replaced != null:
 		return replaced
+	found = ShrubDetail.scrub(basename, found)
+	found = RockDetail.refine(str(entry.get("source_form", basename)), found, float(entry.get("source_aspect", 0.0)))
 	found = KitDarken.of(found, entry)
 	return FarTree.with_far(found) if FarTree.wanted(entry) else found
 
@@ -245,6 +251,10 @@ static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
 		own[GROWN] = _grown(piece)
 		return own
 	var entry: Dictionary = entry_of(piece)
+	if str(entry.get("path", "")).get_file() == "Light_Boulder.glb":
+		entry = entry.duplicate()
+		entry["source_form"] = path_of(piece, false).get_file()
+		entry["source_aspect"] = width_of(piece, false) / depth_of(piece, false)
 	if not _is_field_source(str(entry.get("path", "")).get_file()):
 		var selected := TreeFoliage.for_full(entry)
 		if not selected.has(TreeFoliage.PATH) or GraphicsSettings.room_build()["trees"] == "light":

@@ -5735,6 +5735,42 @@
    "state": "settled"
   },
   {
+   "id": "scenery.rock_detail",
+   "sees": "how edge rocks and stone clusters retain a distinct profile and surface relief at each quality setting",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/rock_detail.gd:refine",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/nature_meshes.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cover_plan_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_plan_smoke.gd",
+   "ticket": "FEAT.833",
+   "state": "settled"
+  },
+  {
+   "id": "plant.shrub_detail",
+   "sees": "how flowering scrub and fruiting shrubs retain their spread and grounding at distance",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/shrub_detail.gd:authored_levels",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/nature_meshes.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cover_plan_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_plan_smoke.gd",
+   "ticket": "FEAT.833",
+   "state": "settled"
+  },
+  {
    "id": "plant.bush_sprays",
    "sees": "how generated bushes and thickets keep their original twigs and leaf groups through zoom",
    "stage": "game runtime",

@@ -248,6 +248,7 @@ func run() -> void:
 	check_water_edge_reeds()
 	check_bushes()
 	check_thorn_species()
+	check_scenery()
 	check_budget()
 	check_tables_texture()
 	print("Cover plan smoke: %d checks" % checks_run)
@@ -2309,6 +2310,58 @@ func check_thicket_opacity(dense: Array[Mesh], airy: Array[Mesh], dense_box: AAB
 	var divisor: float = float(maxi(count, 1))
 	check(dense_low >= 0.95 and dense_total / divisor - airy_total / divisor >= 0.05,
 		"dense thicket is substantially more opaque than the open thicket across normal and light levels")
+
+func check_scenery() -> void:
+	for name: String in ["flowers", "fine_flowers"]:
+		var spec: Dictionary = CoverPlan.CLUMPS[name]
+		var plain: Dictionary = spec.duplicate()
+		plain["heads"] = 0
+		for variant: int in CoverPlan.VARIANTS.size():
+			var whole: Array = CoverSettle.clump_arrays(spec, Color.WHITE, variant)
+			var stems: Array = CoverSettle.clump_arrays(plain, Color.WHITE, variant)
+			var indices: PackedInt32Array = whole[Mesh.ARRAY_INDEX]
+			var petals: int = (indices.size() - (stems[Mesh.ARRAY_INDEX] as PackedInt32Array).size()) / 3
+			check(petals > 2 and petals <= (int(spec["heads"]) + 1) * 5, "%s keeps petalled flowers within the head budget" % name)
+			check(foliage_triangles_ok(whole, indices), "%s has complete flower triangles" % name)
+	if not NatureKit.available():
+		return
+	for piece: String in ["m1121_boulder", "m1121_rock_angular", "m1121_rock_slab", "m1121_stones",
+			"lcplants_gorse_bush_a", "lcplants_gorse_bush_b", "lcplants_bramble_mound_a", "lcplants_bramble_mound_b", "lcplants_bramble_mound_c",
+			"tevy_juniper_shrub", "tevy_heather_carpet", "tevy_bilberry_bush", "tevy_hazel_shrub"]:
+		var entry: Dictionary = NatureKit.entry_of(piece, false)
+		var path: String = ModelTextures.resolve(str(entry.get("path", "")))
+		check(ResourceLoader.exists(path), "%s has an installed source" % piece)
+		if not ResourceLoader.exists(path):
+			continue
+		var scene := load(path) as PackedScene
+		var mesh: Mesh = NatureMeshes.from_scene(scene, entry)
+		check(mesh != null and mesh.get_surface_count() > 0, "%s builds its full mesh" % piece)
+		if mesh == null:
+			continue
+		var box: AABB = mesh.get_aabb()
+		check(box.size.is_finite() and box.size.y > 0.0, "%s retains a finite silhouette" % piece)
+		if piece.begins_with("m1121_"):
+			var original: Mesh = NatureMeshes.geometry_of_scene(scene)
+			check(original != null and mesh.get_surface_count() == original.get_surface_count(), "%s preserves surface count" % piece)
+			if original != null:
+				check(box.size.is_equal_approx(original.get_aabb().size) or box.size.distance_to(original.get_aabb().size) < box.size.length() * 0.02,
+					"%s retains its placement footprint" % piece)
+				var finish := mesh.surface_get_material(0) as StandardMaterial3D
+				check(finish != null and finish.vertex_color_use_as_albedo, "%s shows the weathered surface" % piece)
+				var stone: Array = GpuReadback.arrays(mesh, 0)
+				check(stone[Mesh.ARRAY_COLOR] is PackedColorArray and (stone[Mesh.ARRAY_COLOR] as PackedColorArray).size() == (stone[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(),
+					"%s keeps a surface shade per vertex" % piece)
+		var levels: int = NatureMeshes.lod_paths_of(entry).size()
+		if levels > 0:
+			check(foliage_lod_table(mesh).size() == levels, "%s keeps the authored distance switches" % piece)
+		var count: int = 0
+		for surface: int in mesh.get_surface_count():
+			var arrays: Array = GpuReadback.arrays(mesh, surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = foliage_indices_of(arrays, vertices.size())
+			count += indices.size() / 3
+			check(indices.size() > 0 and indices.size() % 3 == 0, "%s has complete triangles" % piece)
+		print("Scenery ", piece, " near ", count, " bounds ", box.size, " levels ", levels)
 
 func check_thorn_species() -> void:
 	var pool: Array = PropNames.kind_row("bush")["pieces"][0]["any"]
