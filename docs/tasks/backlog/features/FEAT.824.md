@@ -6,12 +6,17 @@ priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Group card, moves, assist"
 requests: ["2574cae3ea92755fb0fbfafd61635dee"]
 verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "group card smokes"
 deep_check: "landing gate"
+implementers: ["Group card, moves, assist", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "fix/group-card-1227"
+worktree: "mume3d-group-card"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Group card, moves, assist", "machine": "archalpha", "worktree": "mume3d-group-card", "branch": "fix/group-card-1227", "started": "2026-12-27T13:18:11Z"}
 ---
 
 # FEAT.824 — Offer Assist as soon as a group member fights, also while riding
