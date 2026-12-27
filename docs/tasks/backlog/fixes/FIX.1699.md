@@ -1,7 +1,7 @@
 ---
 id: "FIX.1699"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,12 +13,11 @@ fast_check: "cover_house_floor_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
 landed: "998bd72b6a80 2026-12-25"
 landed_work: "3147217ec4eb"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "049c22b380", "verdict": "land", "check": ["cover_house_floor_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "998bd72b6a80 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FIX.1699 names FIX.1685; say whose request it is with task_index.py set FIX.1699 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 requests: []
 dropped_requests: ["FIX.1685"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "049c22b380", "verdict": "land", "check": ["cover_house_floor_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "998bd72b6a80 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-27"
 ---
 
 # FIX.1699 — Grass tufts draw through house floors (17823, 93651 west wall)
@@ -102,3 +101,14 @@ Capture rooms: 17823, 93651
 ## Request link 2026-12-27
 
 Found by the review of FIX.1685's pictures, not the user's request; the cause was the cover layer, another owner. (requests none. dropped FIX.1685, which held camera in room 93651 at 3552.48:14.99:2198.64:331:57.9)
+
+## Independent review 2026-12-27 · 049c22b380 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 049c22b380
+- verdict: land
+- check: cover_house_floor_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
