@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Measure work before and after the change with identical outputs and no stale state."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Focused regression tests comparing results and work counts."
 deep_check: "Compare the same online route and exclusive frame timings on the laptop."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/255-position-1227"
+worktree: "mume3d-perf255-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf255-1227", "branch": "perf/255-position-1227", "started": "2026-12-27T02:17:29Z"}
 ---
 
 # PERF.255 — Batch redundant roster rebuilds during a single room transition
