@@ -3,11 +3,15 @@ id: "FIX.2066"
 kind: "fix"
 status: "open"
 priority: "P1"
+track: "Hardening"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["75d0677a9447930c73b9113955fe8018"]
+verification: {"scenario": "As the acceptance says, by smoke"}
+topic_plan: "self"
+fast_check: "group card smokes"
+deep_check: "landing gate"
 ---
 
 # FIX.2066 — Moves do not update: your own bar and the group member's card
