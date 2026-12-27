@@ -471,7 +471,7 @@ func check_ring_covers() -> void:
 
 func check_run_behind_a_course() -> void:
 	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
-	var row: Dictionary = ring_row(false, 5.4, 2.4, [[-0.44, 0.0], [0.0, 0.44]], 1.0, PATH)
+	var row: Dictionary = ring_row(true, 5.4, 2.4, [[-0.44, 0.0], [0.0, 0.44]], 1.0, PATH)
 	var run: Dictionary = row["faces"]["b"]["cover"]
 	row["faces"]["b"]["cover"] = {"of": "course", "kind": "fence", "mesh": "fence", "piece": "", "colour": "", "stones": [], "behind": run}
 	var way: WayObject = WayObject.make(row, "b")

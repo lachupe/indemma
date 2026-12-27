@@ -1345,7 +1345,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
         row["cut"] = None if gate_model or fenced_inside(e) else gate_cut(row, kind, wide, k)
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
-        if kind in (PALISADE, STONE) and not gate_model and spans:
+        if (kind == PALISADE or (kind == STONE and row.get("concealed"))) and not gate_model and spans:
             hidden_gap = (at, wide, way_at)
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
