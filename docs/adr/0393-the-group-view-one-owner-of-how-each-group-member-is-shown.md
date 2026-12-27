@@ -1,5 +1,5 @@
 # 0393 — The group view: one owner of how each group member is shown
-Status: accepted
+Status: accepted, revised in part by 0569
 Date: 2026-12-16   Decided by: the user (2026-12-03, 2026-12-09, 2026-12-10); Fable for the open details (2026-12-03, 2026-12-08)
 Tags: hud, ui, settings   Tickets: FEAT.492
 
