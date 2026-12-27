@@ -67,3 +67,7 @@ Cause A of FIX.1791 (storage/topics/bugfixing-1224b/1791-findings.md), proven by
 - remaining: bake (7s and what follows); then only the 14 named keys changed, floating starts 0; pictures of 102807 102808, 18808 west, 22040 west and north, 105225 south
 - source: storage/topics/bugfixing-1224b/review-independent-1906.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Audit against git 2026-12-27
+
+Checked against git: 8d8984495c (fix/bugfixing-joint-1225k) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: Joint branch 1225k with main (nr1614) merged in, needs a bake; smokes on the merge still to run (rented machine lacks the new props pack).
