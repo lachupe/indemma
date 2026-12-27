@@ -148,3 +148,7 @@ User: “What i didn't like were cleric and mage guild being actually directly a
 ## 27 December · decision
 
 User: “Ok, my bad! Then of course follow the descriptions. Possibly look for ways to properly fit the cleric guild. Current is not really acceptable.” Keep covered edges including 8048 above the eastern court. Supersedes whole-plaza clearance. Give 8047 a viable interior, preserve the north door and leave 8006 completely free overhead.
+
+## 27 December · measured upper floor
+
+feda507c18. The central 16 m bay is split into two 16 by 8 m rooms. Real full-map layout on the project rental at this SHA shows zero overlapping rooms above 8006 on storeys -1, 0 and 1. North to 8051, south to 97487 and up to 17943 still resolve. See storage/topics/feat-633/rivendell-finish-1227/guild-solved.log, guild-review1.md and guild-review2.md. 45 focused Python tests and 7 Godot smokes passed assertions with old data warnings. Keep visual acceptance open pending the new bake, roof edge, doors and approach.views.
