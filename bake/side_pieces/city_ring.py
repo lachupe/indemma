@@ -232,6 +232,8 @@ def tower_of(row):
 
 
 def gate_model_of(row, model=("", None)):
+    if row.get("concealed"):
+        return None
     gate_model = model[1] if row["gate"] and model[0] == row["side"] else None
     if row["gate"] and gate_model is None:
         if row.get("pal_gate"):
@@ -1121,6 +1123,8 @@ def plan(world, edges):
             ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
             row = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
                    "roofed": bool((kit or {}).get("roofed")), "out": sign}
+            if row["gate"] and any(covered and (room, at) == (here, side) for room, at, covered in course_way_faces(world, e, world["rooms"])):
+                row["concealed"] = True
             if pal_gate:
                 row["pal_gate"] = True
             if arch_gate:
@@ -1330,7 +1334,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
     reach = [reach_of(row, kind, t, abs(g.dx) > abs(g.dy)) for t in ends]
     lo, hi = -reach[0] * k, g.L + reach[1] * k
     spans, pieces, hidden_gap, stood = [(lo, hi)], [], None, {}
-    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED, LOW_WALL) or gate_model):
+    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED, LOW_WALL) or gate_model or row.get("concealed")):
         own = [w for w in ways if w["key"] == e["key"]]
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
@@ -1341,7 +1345,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
         row["cut"] = None if gate_model or fenced_inside(e) else gate_cut(row, kind, wide, k)
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
-        if kind == PALISADE and not gate_model and spans:
+        if kind in (PALISADE, STONE) and not gate_model and spans:
             hidden_gap = (at, wide, way_at)
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
@@ -1378,6 +1382,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
                 continue
             if file in IN_TURN:
                 pieces.append(place(P, g, IN_TURN[file][i % len(IN_TURN[file])], "kit_wall", X, Y, facing, (each, tall * k, thick), foot - SINK * k))
+                stood[id(pieces[-1])] = (g.uv(X, Y)[0], foot - SINK * k)
                 continue
             pieces.append(place(P, g, file, "kit_wall", X, Y, facing, (each * MODULE_OVERLAP, tall * k, thick), foot - SINK * k))
             stood[id(pieces[-1])] = (g.uv(X, Y)[0], foot - SINK * k)

@@ -445,6 +445,10 @@ def cover_ok(cover, wall):
     if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover.get("stretch", 1.0) > 0.0 and isinstance(cover.get("rise", 0.0), (int, float)) and cover["span"][0] < cover["span"][1]
                                       and bay_ok(cover.get("bay"))):
         return False
+    if "behind" in cover:
+        run = cover["behind"]
+        if not (cover["of"] == "course" and isinstance(run, dict) and run.get("of") == "ring" and cover_ok(run, wall)):
+            return False
     return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)
 
 

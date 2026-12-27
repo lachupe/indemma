@@ -1180,10 +1180,19 @@ func cover_node() -> Node3D:
 			kit_cover(node, cover, size, view)
 		"course":
 			course_cover(node, cover, size, view)
+			run_behind(node, TypedRead.dict(cover, "behind"))
 		"ring":
 			ring_cover(node, cover)
 			own_bay(node, TypedRead.dict(cover, "bay"), view)
 	return node
+
+func run_behind(node: Node3D, run: Dictionary) -> void:
+	if run.is_empty():
+		return
+	var behind := Node3D.new()
+	behind.name = "Behind"
+	node.add_child(behind)
+	ring_cover(behind, run)
 
 func own_bay(node: Node3D, bay: Dictionary, view: MapRoomView) -> void:
 	if bay.is_empty():
@@ -1259,6 +1268,9 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 	if cover is Dictionary and str((cover as Dictionary).get("of", "")) == "kit" and WallKits.available(str((cover as Dictionary).get("family", ""))):
 		var window: Dictionary = face_row.get("window", {})
 		cover_cut(row_in, f, cover, Vector3(float(window.get("width", 1.4)), float(window.get("height", 2.4)), float(window["depth"])))
+	var behind: Dictionary = TypedRead.dict(course_cover_of(row_in, f), "behind")
+	if not behind.is_empty():
+		ring_cut(behind)
 	var ring: Dictionary = ring_cover_of(row_in, f)
 	if not ring.is_empty():
 		ring_cut(ring)

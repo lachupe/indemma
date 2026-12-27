@@ -2043,15 +2043,20 @@ def gap_covers(faces, answers, gaps):
     unfit = []
     for f, face in faces.items():
         info = gaps.get("%s:%s|" % (face.get("room", ""), face.get("dir", "")))
-        if not info or answers[f]["wall"] != "none":
+        own = answers[f].get("cover") or {}
+        if not info or (answers[f]["wall"] != "none" and own.get("of") != "course"):
             continue
         if concealing(faces) and abs(info["off_middle"]) > 0.05:
             unfit.append("%s:%s: the ring's gap is %.2f off the way's window" % (face.get("room"), face.get("dir"), info["off_middle"]))
             continue
-        ring_covers(faces, answers, {f: info}, {})
-        cover = answers[f].get("cover") or {}
-        if cover.get("of") == "ring" and cover.get("rise") and runs_against(face, info["geo"]):
+        run = {f: {"cover": None}}
+        ring_covers(faces, run, {f: info}, {})
+        cover = run[f]["cover"]
+        if not cover:
+            continue
+        if cover.get("rise") and runs_against(face, info["geo"]):
             cover["rise"] = -cover["rise"]
+        answers[f]["cover"] = dict(own, behind=cover) if own.get("of") == "course" else cover
     return unfit
 
 
