@@ -18,7 +18,7 @@ Request from the player on 27 December, quoted below. Related work includes FIX.
 
 ## Acceptance
 
-A closed sheet refreshes stale avatar counts through marked info at ten-second intervals or slower. No automated read in combat, after five idle minutes or on legacy cores. Failed background reads wait sixty seconds.
+- A closed sheet refreshes stale avatar counts through marked info at ten-second intervals or slower. No automated read in combat, after five idle minutes or on legacy cores. Failed background reads wait sixty seconds.
 
 ## Validation
 

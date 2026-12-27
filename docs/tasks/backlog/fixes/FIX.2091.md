@@ -18,7 +18,7 @@ Request from the player on 27 December, quoted below. Related work includes FIX.
 
 ## Acceptance
 
-Newer HP, mana and movement observations replace stale figures independently. A score protects each reported pool against late marked replies.
+- Newer HP, mana and movement observations replace stale figures independently. A score protects each reported pool against late marked replies.
 
 ## Validation
 

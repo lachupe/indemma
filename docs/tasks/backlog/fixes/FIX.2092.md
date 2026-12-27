@@ -18,7 +18,7 @@ Request from the player on 27 December, quoted below. Related work includes FIX.
 
 ## Acceptance
 
-Both group card sizes distinguish exact data from estimates after a step, a minute or a word-only report. Repeated counts restore precision for that member.
+- Both group card sizes distinguish exact data from estimates after a step, a minute or a word-only report. Repeated counts restore precision for that member.
 
 ## Validation
 

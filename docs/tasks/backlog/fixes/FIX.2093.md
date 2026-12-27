@@ -18,7 +18,7 @@ Request from the player on 27 December, quoted below. Related work includes FEAT
 
 ## Acceptance
 
-An interrupted stat preserves known effects and wounds and passes through the interrupting score. A complete stat clears effects normally.
+- An interrupted stat preserves known effects and wounds and passes through the interrupting score. A complete stat clears effects normally.
 
 ## Validation
 

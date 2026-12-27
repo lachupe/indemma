@@ -18,7 +18,7 @@ Request from the player on 27 December, quoted below. Related work includes FEAT
 
 ## Acceptance
 
-Only a stat with bonuses completes a stat wait. Tied observations follow arrival order. Unrelated scores leave wounds and bonus ages intact.
+- Only a stat with bonuses completes a stat wait. Tied observations follow arrival order. Unrelated scores leave wounds and bonus ages intact.
 
 ## Validation
 
