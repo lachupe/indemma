@@ -5735,6 +5735,24 @@
    "state": "settled"
   },
   {
+   "id": "plant.bush_sprays",
+   "sees": "how generated bushes and thickets keep their original twigs and leaf groups through zoom, including hedge pieces that start at the middle level",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/bush_sprays.gd:levels",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/field_foliage.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cover_plan_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_plan_smoke.gd (shape, leaf coverage, texture coordinates and triangle budgets through zoom)",
+   "ticket": "FEAT.818",
+   "state": "settled"
+  },
+  {
    "id": "plant.level_files",
    "sees": "what a plant's authored distance levels draw: every level's file bears the full model's material names and no picture of its own, a far card's picture stands beside the full model's on one sheet, the two sides of a card stand apart, and the last level shows the whole plant, since the game adds no level behind the authored ones (it draws all levels of a mesh with the full model's materials, NatureMeshes.with_lod_blocks())",
    "stage": "tools",
