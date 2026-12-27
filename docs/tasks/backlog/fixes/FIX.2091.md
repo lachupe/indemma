@@ -6,9 +6,12 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["own"]
 review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "2763b6a8bd5d", "verdict": "land", "check": ["unit_frame_smoke"], "source": "<storage>/readings/indemma-info/secondclient.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+verification: {"scenario": "Newer HP, mana and movement observations replace stale figures independently. A score protects each reported pool against late marked replies."}
+topic_plan: "self"
+fast_check: "unit_frame_smoke, char_sheet_smoke, xp_floor_smoke"
+deep_check: "combined client landing gate"
 ---
 
 # FIX.2091 — Reconcile avatar vitals and score after stale HP or full moves
