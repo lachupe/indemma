@@ -7510,6 +7510,16 @@
 			"what": "an old neglected vine row segment on leaning stakes, wild and tangled",
 			"sink": 0.2
 		},
+		"blackberry": {
+			"path": "res://assets/props/meshy-lcplants/Bramble_Mound_A.glb",
+			"thorn_species": "blackberry",
+			"width": 2.25,
+			"depth": 2.15,
+			"height": 1.05,
+			"plant": true,
+			"centre": true,
+			"what": "Spreading blackberry canes with clusters of ripe fruit. The file supplies fallback foliage when the leaf atlas is unavailable."
+		},
 		"lcplants_bramble_mound_a": {
 			"path": "res://assets/props/meshy-lcplants/Bramble_Mound_A.glb",
 			"width": 1.6234,
@@ -12609,6 +12619,17 @@
 			"item": 1,
 			"what": "an old broad Eriador oak about 15 m tall, crown about 14 m across, a plain square plank platform with a pole rail laid across its lower boughs near half its height, a ladder down; no house, no door, no hole in the trunk"
 		},
+		"hawthorn": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"thorn_species": "hawthorn",
+			"width": 1.8766,
+			"depth": 1.8077,
+			"height": 1.9,
+			"plant": true,
+			"centre": true,
+			"what": "A tall branching thorn bush with ivory blossom. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.9
+		},
 		"tevy_hazel_shrub": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
 			"lod": [
@@ -12624,6 +12645,17 @@
 			"item": 1,
 			"what": "multi-stemmed hazel shrub about 4.5 m tall with an open crown of round toothed leaves, catkins and nuts"
 		},
+		"blackthorn": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
+			"thorn_species": "blackthorn",
+			"width": 2.0603,
+			"depth": 2.0988,
+			"height": 1.45,
+			"plant": true,
+			"centre": true,
+			"what": "An angular thorn bush with blue sloes. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.45
+		},
 		"tevy_juniper_shrub": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
 			"lod": [
@@ -12638,6 +12670,17 @@
 			"kit": "tevy-shrubs",
 			"item": 2,
 			"what": "dense column of prickly blue-green juniper needles on peeling red-brown stems with blue-black berries"
+		},
+		"wild_rose": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
+			"thorn_species": "wild_rose",
+			"width": 2.0482,
+			"depth": 1.9807,
+			"height": 1.2,
+			"plant": true,
+			"centre": true,
+			"what": "An arching wild rose with pale pink flowers. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.2
 		},
 		"tevy_bilberry_bush": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",

@@ -224,6 +224,7 @@ func run() -> void:
 	check_wheat(noise)
 	check_water_edge_reeds()
 	check_bushes()
+	check_thorn_species()
 	check_budget()
 	check_tables_texture()
 	print("Cover plan smoke: %d checks" % checks_run)
@@ -2285,6 +2286,43 @@ func check_thicket_opacity(dense: Array[Mesh], airy: Array[Mesh], dense_box: AAB
 	var divisor: float = float(maxi(count, 1))
 	check(dense_low >= 0.95 and dense_total / divisor - airy_total / divisor >= 0.05,
 		"dense thicket is substantially more opaque than the open thicket across normal and light levels")
+
+func check_thorn_species() -> void:
+	var pool: Array = PropNames.kind_row("bush")["pieces"][0]["any"]
+	check(pool.slice(-3) == ["wild_rose", "blackthorn", "hawthorn"], "named shrubs occupy the three replacement slots")
+	check(NatureKit.entry_of("bush_flowering").get("thorn_species") == "wild_rose", "flowering bush resolves to the rose")
+	if not ResourceLoader.exists(FIELD.LEAF_ATLAS):
+		return
+	for piece: String in ["wild_rose", "blackthorn", "hawthorn", "blackberry", "bush_flowering"]:
+		check(NatureKit.is_plant(piece), "%s is living foliage" % piece)
+		for reduced: bool in [false, true]:
+			var mesh: Mesh = NatureMeshes.mesh(piece, reduced)
+			var label := "%s %s" % [piece, "reduced" if reduced else "full"]
+			check(mesh != null and mesh.get_surface_count() == 2, "%s has canes and leaf sprays" % label)
+			if mesh == null or mesh.get_surface_count() != 2:
+				continue
+			check(mesh == NatureMeshes.mesh(piece, reduced), "%s reuses its mesh" % label)
+			var box := mesh.get_aabb()
+			check(absf(box.position.y) < 0.001 and is_equal_approx(box.size.y, NatureKit.height_of(piece)), "%s keeps its height and roots" % label)
+			var leaves := mesh.surface_get_material(1) as StandardMaterial3D
+			check(leaves != null and bush_shader_ok(Palette.shade(leaves, Palette.COUNTRY), false), "%s draws cutout leaves" % label)
+			var whole: Array = mesh.get_meta(GpuReadback.WHOLE, [])
+			check(whole.size() == 2, "%s records levels for each surface" % label)
+			if whole.size() != 2:
+				continue
+			var counts: Array[int] = [0, 0, 0]
+			for surface: int in 2:
+				var lods: Dictionary = whole[surface]
+				var keys: Array = lods.keys()
+				keys.sort()
+				check(keys.size() == (1 if reduced else 2), "%s keeps the expected switches" % label)
+				var arrays: Array = GpuReadback.arrays(mesh, surface)
+				counts[1 if reduced else 0] += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				for i: int in keys.size():
+					counts[3 - keys.size() + i] += (lods[keys[i]] as PackedInt32Array).size() / 3
+			check(reduced or counts[0] > counts[1], "%s simplifies after close range" % label)
+			check(counts[1] > counts[2] and counts[1] <= 2000 and counts[2] > 0 and counts[2] <= 300, "%s fits the distance budgets %s" % [label, counts])
+			print("Shrub ", label, " ", counts, " ", box.size)
 
 func check_bushes() -> void:
 	if not NatureKit.available():

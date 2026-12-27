@@ -11,7 +11,7 @@
 			"flower_yellow": "tevy_wildflower_patch",
 			"flower_red": "tevy_wildflower_patch",
 			"flower_purple": "tevy_wildflower_patch",
-			"bush_flowering": "tevy_bilberry_bush",
+			"bush_flowering": "wild_rose",
 			"reed": "lcplants_reed_clump_c",
 			"grass": "m1121_tussock",
 			"grass_large": "rustic_grass_tuft_large",
@@ -3728,7 +3728,7 @@
 			}
 		},
 		"bush": {
-			"_comment": "Also the Meshy kit rustic-timber-stone's (seven leafy bushes) Also the Tevy free shrubs kit's (hazel, juniper, bilberry, heather) The second bilberry, juniper and hazel stand where the wild rose, the blackthorn and the hawthorn did (FIX.1544, the user, 2026-12-23), so every other place keeps its bush; good models for the three are FEAT.736",
+			"_comment": "FEAT.736 restores the three original species in their existing slots, preserving all other room selections.",
 			"on_land": true,
 			"scatter_max": 8,
 			"place": "edge",
@@ -3751,9 +3751,9 @@
 						"tevy_juniper_shrub",
 						"tevy_bilberry_bush",
 						"tevy_heather_carpet",
-						"tevy_bilberry_bush",
-						"tevy_juniper_shrub",
-						"tevy_hazel_shrub"
+						"wild_rose",
+						"blackthorn",
+						"hawthorn"
 					],
 					"widest": 1.6
 				}
