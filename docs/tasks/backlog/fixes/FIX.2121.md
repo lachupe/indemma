@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 review: {"reviewer": "fight-refusal-review", "model": "Opus 5.6", "day": "2026-12-27", "sha": "762cf4b330e9", "verdict": "land", "check": ["auto_gate_smoke", "character_sheet_smoke", "quiet_read_smoke"], "source": "<storage>/readings/fight-refusal-1227/review.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
+verification: {"test": "auto_gate_smoke, character_sheet_smoke and quiet_read_smoke pass: a read refused or stopped by a fight waits and goes later, with no Log line and no failure on the sheet"}
+topic_plan: "self"
+fast_check: "quiet_read_smoke"
+deep_check: "auto_gate_smoke, character_sheet_smoke"
 ---
 
 # FIX.2121 — A read refused because of a fight waits and goes later, and never stops the open sheet
