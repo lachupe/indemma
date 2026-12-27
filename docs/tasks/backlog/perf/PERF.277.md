@@ -6,10 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {"measurement": "Report memory, resource ownership and frame costs on matched tests"}
+verification: {"scenario": "Mobile without shadows holds no shadow meshes and draws them again without file reads"}
 topic_plan: "docs/plan/performance-track.md"
-fast_check: "Exercise setting selection and resource lifetime in a small fixture"
-deep_check: "Measure Mobile startup, travel, live changes and frame time with visible Medium characters and no new model reads"
+fast_check: "kit_load_smoke"
+deep_check: "Mobile graphics counters on the same route"
 ---
 
 # PERF.277 — Release dedicated shadow meshes on Mobile when shadows are off
