@@ -165,6 +165,47 @@ class SaidStoneStays(unittest.TestCase):
         self.assertEqual(got["4"][1:], ("timber", "1"))
 
 
+def said(walls, how="stated"):
+    return {"materials": {"walls": walls, "how": {"walls": how}}}
+
+
+class OwnWordsNameTheWalls(unittest.TestCase):
+    def test_wood_a_rooms_words_call_its_walls_is_not_outvoted_by_a_stone_building(self):
+        w = World({"1": stone(), "2": stone(), "3": said("timber", "desc")}, houses=[("1", "2", "3")],
+                  words={"3": "Floor, walls and ceiling are all made of well polished, creaking,\nwooden boards."})
+        got = worn(w)
+        self.assertEqual(got["3"], ("", "timber", "3"))
+        self.assertEqual(got["1"][:2], ("mannish", ""))
+
+    def test_earth_a_rooms_words_call_its_walls_is_not_outvoted_by_timber_neighbours(self):
+        w = World({"1": timber(), "2": timber(), "3": said("earth")}, houses=[("1", "2", "3")],
+                  words={"3": "The earthen walls are rubbed completely smooth."})
+        self.assertEqual(worn(w)["3"][1:], ("earth", "3"))
+
+    def test_rough_stone_a_rooms_words_call_its_walls_is_not_outvoted_by_timber_neighbours(self):
+        w = World({"1": timber(), "2": timber(), "3": said("rough_stone")}, houses=[("1", "2", "3")],
+                  words={"3": "Thick slabs of stone make up the walls of this chamber."})
+        self.assertEqual(worn(w)["3"][1:], ("rough", "3"))
+
+    def test_a_reading_the_words_do_not_bear_out_still_follows_its_building(self):
+        w = World({"1": stone(), "2": stone(), "3": said("timber")}, houses=[("1", "2", "3")],
+                  words={"3": "Thick wooden beams hold the ceiling."})
+        self.assertEqual(worn(w)["3"][:2], ("mannish", ""))
+
+    def test_a_peoples_kit_stays_whatever_wood_the_words_name(self):
+        elven = {"wall_kit": "elven", "materials": {"walls": "stone"}}
+        w = World({"1": elven, "2": elven, "3": said("timber")}, houses=[("1", "2", "3")],
+                  words={"3": "The walls are made of wood."})
+        self.assertEqual(wear.open_kit(worn(w)["3"][0]), "elven")
+
+    def test_a_peoples_timber_is_not_drawn_where_the_words_say_stone(self):
+        for culture, walls in (("silvan", "dressed_stone"), ("hobbit", "marble")):
+            w = World({"1": said(walls), "2": {}})
+            w.people = People(culture)
+            got = worn(w)
+            self.assertEqual((got["1"][:2], got["2"][1]), ((look.under_roof(look.INDOOR_KIT), ""), "timber"), culture)
+
+
 class OneSpaceOneWear(unittest.TestCase):
     def test_the_rooms_of_a_space_outside_its_buildings_wear_one_kit(self):
         w = World({"1": timber(), "2": {}, "3": stone(), "4": stone(), "5": timber()},

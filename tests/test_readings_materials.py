@@ -30,6 +30,25 @@ def reading(features=(), ground=('boards', 'guess'), indoors=True, sky='roofed',
                          'landform': [landform, 'stated']}}
 
 
+class WallsTheWordsName(unittest.TestCase):
+    def walls(self, desc):
+        got = rm.walls_of(room(desc=desc), reading(), collections.Counter())
+        return got and got[:2]
+
+    def test_wood_said_of_the_walls_or_of_the_building_is_read(self):
+        for desc in ('Floor, walls and ceiling are all made of well polished, creaking,\nwooden boards.',
+                     'This wooden hut must once have been clean.',
+                     'This is a small wooden building.',
+                     'The walls and the roof of this small shack are of a dark wood.',
+                     'The planks that form the walls look like mahogany.'):
+            self.assertEqual(self.walls(desc), ('timber', 'desc'), desc)
+
+    def test_wood_that_is_not_the_walls_is_not_read(self):
+        for desc in ('Thick wooden beams hold the ceiling.', 'A wooden table stands by the wall.',
+                     'The walls are lined with pegs.', 'The bare wooden floor is marked.'):
+            self.assertIsNone(self.walls(desc), desc)
+
+
 class Words(unittest.TestCase):
     def test_first_material_wins(self):
         self.assertEqual(rm.wall_kind('stone and timber', False), 'dressed_stone')
