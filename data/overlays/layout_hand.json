@@ -23290,6 +23290,17 @@
 			"portals": {"mume:1621070 south": {"look": "door"}},
 			"rooms": ["mume:14542810", "mume:16513986", "mume:5116942"]
 		},
+		"space:the-vineyard-home": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1563 (the user, 2026-12-27, at Vineyard 1695: \"This room, rooms west, room south are all legendhome\"): the Vineyard, Sihir's Winery 101438 and Musical Garden 101437 west of it with the Tree Balcony 101439 up and Limp's Serene Garden 119419 further west, and Doyok's Sanctuary 101436 south of it, a legend home entered from A Dense Grove 1694 by its west way (\"there is a gate to the west\"), the only way in, drawn only as a door there, taking no cell; the rooms deeper are legendhome too (the user, 2026-10-18). Takes the Musical Garden's stack of FIX.52 with it. Undo: drop this spec and put space:musical-garden back into grey_havens.json (the user, 2026-12-27 (MAPEDIT.1563)) (tools/place_by_hand.py, havens-vineyard-home)",
+			"family": "legend",
+			"front": "mume:10514579 west",
+			"name": "Vineyard",
+			"number": 1873,
+			"origin": "hand",
+			"portals": {"mume:10514579 west": {"look": "door"}},
+			"rooms": ["mm:1695", "mm:101438", "mm:101437", "mm:101439", "mm:119419", "mm:101436"]
+		},
 		"space:the-waiting-room": {
 			"evidence": "FIX.52: the thieves' rooms off the Inner Yard are the yard's one miniature group:map:11567 on Master Road: the rules' house of them rejected (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)",
 			"origin": "hand",
