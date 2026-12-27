@@ -12,9 +12,10 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "map_seed_smoke, room_table_smoke, room_table_parts_smoke"
 deep_check: "bytes read, hash time, index build, peak memory and first lookup on cold and warm starts"
 implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/283-packed-map-start"
 worktree: "mume3d-perf283"
+stage_note: "Partly done: warm load 190 to 115 ms; the start still reads the seed. Needs a bake (8g, 8t by code only)"
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf283", "branch": "perf/283-packed-map-start", "started": "2026-12-27T20:33:58Z"}
 ---
 
