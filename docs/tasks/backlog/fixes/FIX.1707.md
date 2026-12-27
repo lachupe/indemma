@@ -10,11 +10,12 @@ verification: {"visual": "109512 up, 109516 and 109517 west: the holes of the Wa
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "e87bfed486f7 2026-12-26"
 landed_work: "cae9b2db9549"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "92aa665e35", "verdict": "land", "check": ["test_cave_shell_ways.py"], "remaining": "views of 109512 up, 109516, 109517 west", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "e87bfed486f7 2026-12-26", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: views of 109512 up, 109516, 109517 west; a review of what landed (33 commit(s) with changes after the judged 92aa665e35)"
 ---
 
 # FIX.1707 — Troll Warrens: the hole from 109512 up to 109516 is about 6 off its climb
@@ -89,3 +90,15 @@ Capture rooms: 109512, 109516, 109517
 ## Decisions and evidence
 
 2026-12-26, Bugfixing, pictures on main d8e79d7a0e (storage/rented/results/main-1226-024332-727952/pics): 109512, 109516 and 109517 seen from above only: the stair stands in 109516, but whether the holes open cannot be judged from above. Needs eye-height views.
+
+## Independent review 2026-12-27 · 92aa665e35 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 92aa665e35
+- verdict: land
+- check: test_cave_shell_ways.py
+- remaining: views of 109512 up, 109516, 109517 west
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
