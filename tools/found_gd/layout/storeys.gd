@@ -321,13 +321,14 @@ static func place_vertical(layout: MapLayout, record: Dictionary, ways: Dictiona
 		low = low.min(Vector2i(cell.x, cell.y))
 		high = high.max(Vector2i(cell.x, cell.y))
 	var stairwell := Vector2(origin.x + at.x / Grid.SIZE, origin.y + at.y / Grid.SIZE)
-	var reach: Vector2 = entrance_reach(layout, entrance, ways.get("inside", {})) if seated else Vector2.ZERO
+	var middle: Vector2 = entrance_middle(layout, entrance)
+	var reach: Vector2 = way_spot(layout, entrance, ways.get("inside", {})) if seated else Vector2.ZERO
 	var meet: bool = seated and not (ways.get("inside", {}) as Dictionary).is_empty()
-	var best: float = storey_fit(layout, parent, stairwell, reach, low, high, entrance_cell, level)
+	var best: float = storey_fit(layout, parent, stairwell, middle + reach, low, high, entrance_cell, level)
 	if meet and best <= 0.0 and not reach.is_zero_approx():
-		var middle: float = storey_fit(layout, parent, stairwell, Vector2.ZERO, low, high, entrance_cell, level)
-		if middle > 0.0:
-			best = middle
+		var unmet: float = storey_fit(layout, parent, stairwell, middle, low, high, entrance_cell, level)
+		if unmet > 0.0:
+			best = unmet
 			reach = Vector2.ZERO
 			meet = false
 	record["seated"] = seated
@@ -349,14 +350,14 @@ static func place_vertical(layout: MapLayout, record: Dictionary, ways: Dictiona
 		if record["display"] == "miniature" and LayoutPlacement.stacked(layout, record):
 			record["display"] = "portal"
 			record["display_by"] = LayoutPlacement.STACKED
-	var over: Vector2 = stairwell - reach * scale / Grid.SIZE
+	var over: Vector2 = stairwell - (middle + reach) * scale / Grid.SIZE
 	if record["display"] == "miniature":
 		if not layout.claimed.vertical.has(parent):
 			layout.claimed.vertical[parent] = {}
 		for y: int in range(floori(over.y + (low.y - entrance_cell.y - 0.5) * scale + 0.501), ceili(over.y + (high.y - entrance_cell.y + 0.5) * scale - 0.501) + 1):
 			for x: int in range(floori(over.x + (low.x - entrance_cell.x - 0.5) * scale + 0.501), ceili(over.x + (high.x - entrance_cell.x + 0.5) * scale - 0.501) + 1):
 				(layout.claimed.vertical[parent] as Dictionary)[Vector3i(x, y, level)] = record["id"]
-	var target := Vector3(centre.x - reach.x * scale, level * Grid.LEVEL_HEIGHT, centre.z + reach.y * scale)
+	var target := Vector3(centre.x - (middle.x + reach.x) * scale, level * Grid.LEVEL_HEIGHT, centre.z + (middle.y + reach.y) * scale)
 	var basis := Basis.from_scale(Vector3.ONE * scale)
 	record["level"] = {"floor": "room" if parent == MapLayout.WORLD else "none", "land": 0.0, "on_ground": false,
 		"transform": Transform3D(basis, target - basis * RectIndex.units(entrance_cell)),
@@ -389,12 +390,9 @@ static func way_spot(layout: MapLayout, id: String, place: Dictionary) -> Vector
 	var dims: Vector2 = layout.dims_of(id)
 	return Vector2(float(at[0]) * dims.x, float(at[1]) * dims.y)
 
-static func entrance_reach(layout: MapLayout, entrance: String, place: Dictionary) -> Vector2:
+static func entrance_middle(layout: MapLayout, entrance: String) -> Vector2:
 	var cell: Vector3i = layout.cell_of(entrance)
-	var middle: Vector2 = (layout.centre_of(entrance) - Vector2(cell.x, cell.y)) * Grid.SIZE
-	if place.is_empty():
-		return middle
-	return middle + way_spot(layout, entrance, place)
+	return (layout.centre_of(entrance) - Vector2(cell.x, cell.y)) * Grid.SIZE
 
 static func vertical_ways(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, cache: Dictionary = {},
 		layout: MapLayout = null) -> Dictionary:
