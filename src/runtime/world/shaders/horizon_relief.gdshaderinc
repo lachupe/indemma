@@ -104,9 +104,6 @@ void vertex() {
 	world_normal = normalize(NORMAL);
 }
 
-#ifdef WEDGE_CLIP
-#include "res://src/runtime/world/shaders/wedge_clip.gdshaderinc"
-#endif
 void fragment() {
 #ifdef WEDGE_CLIP
 	if (outside_wedge(WEDGE_POINT)) {
