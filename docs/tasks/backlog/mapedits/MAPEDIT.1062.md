@@ -5,14 +5,10 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit orphans"
+owner: "unassigned"
 request_id: "3a0ab8967cacdaa8fdcbaabb8504b5a8"
 requested_at: "2026-11-19T00:35:45Z"
 implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits"]
-stage: "in-progress"
-branch: "claude/mapedit-orphans-1227-abd506"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:30:02Z"}
 ---
 
 # MAPEDIT.1062 — west is not covered anyhow. there is just this ancienttrees exit and the rest is open
