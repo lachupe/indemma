@@ -244,7 +244,7 @@ func set_sun_shadows(on: bool) -> void:
 		await get_tree().process_frame
 	sun.shadow_enabled = _sun_shadows_wanted
 	if KitLoad.playing():
-		ShadowMeshes.configure(RenderPath.method(), _sun_shadows_wanted)
+		KitLoad.shadow_meshes().set_enabled(_sun_shadows_wanted)
 
 func set_sun_cascades(count: int) -> void:
 	lay_cascades(sun, count)

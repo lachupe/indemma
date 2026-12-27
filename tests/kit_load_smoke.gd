@@ -957,7 +957,6 @@ func shadow_box() -> ArrayMesh:
 	return mesh
 
 func mobile_shadow_meshes() -> void:
-	var previous: String = RenderPath.method()
 	var setting: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SHADOWS_KEY]
 	var saved: Variant = ProjectSettings.get_setting(setting, null)
 	var reader: KitLoad.Reader = KitLoad.reader
@@ -965,8 +964,8 @@ func mobile_shadow_meshes() -> void:
 	KitLoad.mode = KitLoad.Mode.PLAY
 	ProjectSettings.set_setting(setting, false)
 	for method: String in ["forward_plus", "gl_compatibility", "mobile"]:
-		RenderPath._method = method
 		KitLoad.open()
+		KitLoad.shadow_meshes().configure(method, false)
 		var mesh: ArrayMesh = shadow_box()
 		var drawn := MeshInstance3D.new()
 		drawn.mesh = mesh
@@ -979,13 +978,13 @@ func mobile_shadow_meshes() -> void:
 		check((mesh.shadow_mesh == null) == (method == "mobile"), "%s only drops dedicated meshes on Mobile with shadows off" % method)
 		check_eq(mesh.get_surface_count(), 1, "the ordinary surface remains")
 		KitLoad.close()
-	RenderPath._method = "mobile"
 	ProjectSettings.set_setting(setting, true)
 	KitLoad.open()
+	KitLoad.shadow_meshes().configure("mobile", true)
 	var source: ArrayMesh = shadow_box()
 	var reference: WeakRef = weakref(source.shadow_mesh)
 	var model: String = "user://shadow-enabled.res"
-	KitLoad._arrive(model, source, Time.get_ticks_msec())
+	source.take_over_path(model)
 	check(KitLoad.keep(model), "the direct mesh enters the preload")
 	var copy := GpuReadback.copy(source) as ArrayMesh
 	check(source.shadow_mesh != null and copy.shadow_mesh == source.shadow_mesh, "Mobile keeps dedicated shadow meshes while enabled")
@@ -1006,4 +1005,3 @@ func mobile_shadow_meshes() -> void:
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = reader
 	ProjectSettings.set_setting(setting, saved)
-	RenderPath._method = previous

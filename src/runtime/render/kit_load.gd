@@ -184,6 +184,7 @@ class State:
 	extends RefCounted
 
 	var history := History.new()
+	var shadow_meshes := ShadowMeshes.new()
 	var flight: Dictionary[String, int] = {}
 	var held: Dictionary[String, Resource] = {}
 	var wanted_msec: Dictionary[String, int] = {}
@@ -223,6 +224,9 @@ static var _s: State = State.new()
 
 static var mode: Mode = Mode.OFFLINE
 static var reader: Reader = Reader.new()
+
+static func shadow_meshes() -> ShadowMeshes:
+	return _s.shadow_meshes
 
 static func history() -> History:
 	return _s.history
@@ -314,7 +318,7 @@ static func _refuse(resolved: String) -> void:
 
 static func open() -> void:
 	if playing():
-		ShadowMeshes.configure(RenderPath.method(), GraphicsSettings.live_shadows())
+		_s.shadow_meshes.configure(RenderPath.method(), GraphicsSettings.live_shadows())
 	reader.open()
 	_s.failed.clear()
 	_s.retried.clear()
@@ -492,7 +496,7 @@ static func _auto_poll() -> void:
 static func poll() -> void:
 	if mode != Mode.PLAY:
 		return
-	ShadowMeshes.poll()
+	_s.shadow_meshes.poll()
 	if _s.ready and not _s.watched.is_empty():
 		FrameBudget.begin(&"kit.poll")
 		_watch(Time.get_ticks_msec())
@@ -565,7 +569,7 @@ static func settle(deliver: bool = true) -> void:
 	_s.fitted.clear()
 
 static func close() -> bool:
-	ShadowMeshes.configure("", false)
+	_s.shadow_meshes.configure("", false)
 	var joined: bool = reader.stop()
 	_s.flight.clear()
 	_s.urgent.clear()
@@ -781,7 +785,7 @@ static func _in_memory(resolved: String) -> Resource:
 	return ResourceLoader.get_cached_ref(resolved)
 
 static func _hold(resolved: String, resource: Resource) -> void:
-	ShadowMeshes.prepare(resource)
+	_s.shadow_meshes.prepare(resource)
 	_s.held[resolved] = resource
 	if not _s.kept.has(resolved):
 		_s.releasable[resolved] = true

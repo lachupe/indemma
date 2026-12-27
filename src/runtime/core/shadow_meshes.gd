@@ -1,13 +1,13 @@
 class_name ShadowMeshes
 extends RefCounted
 
-static var _lock := Mutex.new()
-static var _mobile: bool = false
-static var _omit: bool = false
-static var _tracked: Array[WeakRef] = []
-static var _next: int = 0
+var _lock := Mutex.new()
+var _mobile: bool = false
+var _omit: bool = false
+var _tracked: Array[WeakRef] = []
+var _next: int = 0
 
-static func configure(method: String, shadows: bool) -> void:
+func configure(method: String, shadows: bool) -> void:
 	_lock.lock()
 	_mobile = method == "mobile"
 	_omit = _mobile and not shadows
@@ -15,7 +15,12 @@ static func configure(method: String, shadows: bool) -> void:
 		_tracked.clear()
 	_lock.unlock()
 
-static func prepare(resource: Resource) -> void:
+func set_enabled(shadows: bool) -> void:
+	_lock.lock()
+	_omit = _mobile and not shadows
+	_lock.unlock()
+
+func prepare(resource: Resource) -> void:
 	if not _mobile:
 		return
 	if resource is ArrayMesh:
@@ -32,7 +37,7 @@ static func prepare(resource: Resource) -> void:
 					var property_mesh: ArrayMesh = value
 					_prepare_mesh(property_mesh)
 
-static func _prepare_mesh(mesh: ArrayMesh) -> void:
+func _prepare_mesh(mesh: ArrayMesh) -> void:
 	_lock.lock()
 	if mesh.shadow_mesh != null:
 		if _omit:
@@ -41,7 +46,7 @@ static func _prepare_mesh(mesh: ArrayMesh) -> void:
 			_track(mesh)
 	_lock.unlock()
 
-static func copy_to(source: ArrayMesh, result: ArrayMesh) -> void:
+func copy_to(source: ArrayMesh, result: ArrayMesh) -> void:
 	_lock.lock()
 	if not _omit and source.shadow_mesh != null:
 		result.shadow_mesh = source.shadow_mesh
@@ -49,7 +54,7 @@ static func copy_to(source: ArrayMesh, result: ArrayMesh) -> void:
 			_track(result)
 	_lock.unlock()
 
-static func _track(mesh: ArrayMesh) -> void:
+func _track(mesh: ArrayMesh) -> void:
 	for _probe: int in mini(2, _tracked.size()):
 		_next = (_next + 1) % _tracked.size()
 		if _tracked[_next].get_ref() == null:
@@ -57,7 +62,7 @@ static func _track(mesh: ArrayMesh) -> void:
 			return
 	_tracked.append(weakref(mesh))
 
-static func poll() -> void:
+func poll() -> void:
 	if not _omit or _tracked.is_empty():
 		return
 	var allowance: int = FrameBudget.left_now(&"shadow.release")
