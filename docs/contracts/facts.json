@@ -1848,6 +1848,41 @@
    "state": "open"
   },
   {
+   "id": "kit.panel_fit",
+   "sees": "that the panels of a kit wall stand stone to stone: a panel is made as wide as its slot by where its stone reaches at every height under its broken top, not by the model's bounding box, and set so that the stone fills the slot from edge to edge; one rule for every kit, the wall and its lining each by its own model; a side holds the number of panels that stretches the stone least (stone_share), and every second panel stands SEAM_STEP off its neighbour, so no two that lap lie in one plane",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:laid_width",
+   "record": "data/world/side_pieces.bin",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_side_kits.py",
+   "ticket": "FIX.1916",
+   "state": "settled"
+  },
+  {
+   "id": "kit.doorway_foot",
+   "sees": "how high the doorway of a kit wall stands: where the walk crosses the side's line, the higher of the two rooms' floors with their relief at the middle of the side (fact floor.joined_side, read from step 6w's ground record); the wall is laid whole under it and over it up to the wall beside it, a doorway on the open land too. A side with only one of the way's rooms in the frame's storey keeps the foot of the wall beside it where that is higher; two rooms whose reliefs do not meet at the line (more than side_stand.FLOOR_AGREE apart) give no height and the doorway keeps the foot of the wall; a way with no doorway piece stays open",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/walk_line.py:crossing",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "bake/side_pieces/side_kits.py:way_through",
+    "bake/side_pieces/side_small.py:room_units_side"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_frames.py"
+   ],
+   "drawn_check": "tests/test_side_frames.py",
+   "ticket": "FIX.2034",
+   "state": "settled"
+  },
+  {
    "id": "room.stacked",
    "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (on one rectangle, the higher floor at the top of the lower room's walls at its drawn scale or over it, a top within FLOOR_AGREE being at the floor: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it); two sides on one line are one side (twins) only for rooms not apart (plan_world.apart())",
    "stage": "3 bake Python",
@@ -10025,6 +10060,29 @@
    "state": "open"
   },
   {
+   "id": "side.way",
+   "sees": "which way the face on a closed side of a room goes, up or down (a cliff rising beyond the side, or a drop): for a reading's blocked row, a hand cliff line and every cliff of the feature catalogue (its drops and clefts go down), the sense of the sides reading of the room's current text where its rows for that side there or in the next room agree on one, else the words of the quote and its sentence, where a phrase that names a drop outranks them unless the sentence says it of another side; a hand line outranks a reading and a hand line that states a way keeps it; the catalogue keeps the map's own height between a climb's two rooms over both; death steps, stated rises and terrain masses say their own",
+   "stage": "5 bake Python (the planes stage)",
+   "owner": "bake/side_plan/side_facts.py:facts_for_map",
+   "record": "data/world/heights.json side_facts",
+   "readers": [
+    "bake/planes/planes_faces_stage.py",
+    "bake/planes/room_planes.py",
+    "bake/side_plan/closed_sides.py",
+    "tools/land_features.py",
+    "tools/feature_catalogue.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_way.py",
+    "tests/test_feature_way.py"
+   ],
+   "drawn_check": "bake/shape_checks.py side_facts_final() (on the drawn final land, whether the ground past each probed side fact stands over or under the floor as its way says, not whether the way is right; it reports, it does not fail)",
+   "ticket": "FIX.1940",
+   "state": "open"
+  },
+  {
    "id": "reading.facts",
    "sees": "how the land rises between rooms where a room's reading says so (a hill to the north, a cliff below, a place named far off): the height facts the bake's first solve holds, so the drawn floors follow what MUME's text says",
    "stage": "3 bake Python (the release's reading facts step, before the people step and the bake's first solve; its one writer the piece store's export, bake/facts/transform_facts.py, ADR 0256: whole map, per-piece compare)",
@@ -16501,7 +16559,7 @@
   },
   {
    "id": "room.floor_laid",
-   "sees": "what ground a room is laid as: a built floor, the land (its natural terrain, a place's ground), or the land beside it where MUME calls it water and its words or the hand state it dry (water_dry: land, or a river's dry bed); a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space)",
+   "sees": "what ground a room is laid as: a built floor, the land (its natural terrain, a place's ground), or the land beside it where MUME calls it water and its words or the hand state it dry (water_dry: land, or a river's dry bed); a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space); a room stated natural masonry is laid on the rock floor (CAVERN) unless it is water and laid as water",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/room_facts/floor.py:natural_terrain",
    "record": "data/world/rooms.json.gz rooms.*.floor_terrain, natural_terrain, natural_ground; data/world/heights.json dry_ground (the dry rooms, for the bake's readers of the map file)",
@@ -16528,6 +16586,7 @@
     "tests/place_floor_smoke.gd",
     "tests/test_laid_floors.py",
     "tests/test_dry_ground.py",
+    "tests/test_rock_floor.py",
     "tests/dry_ground_smoke.gd"
    ],
    "drawn_check": "tests/place_floor_smoke.gd (builds the made-up instance rooms and reads the terrain type their floor is drawn as); tests/dry_ground_smoke.gd (a stated-dry room is walked as land, the river beside it is waded)",
