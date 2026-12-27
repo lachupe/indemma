@@ -74,6 +74,7 @@ var _overlay: MapOverlay = null
 var _work_overlay: MapOverlay = null
 var _to_look: Array[int] = []
 var _looks: Dictionary[String, Dictionary] = {}
+var _sequences: Dictionary[PackedByteArray, Dictionary] = {}
 var look_times: Dictionary[String, int] = {}
 var looks_made: int = 0
 var shells: TileStore = null
@@ -324,6 +325,8 @@ func step(until: int, block: bool = false) -> void:
 	if prepare_faces and not faces_begun and catalogue != null:
 		_start_faces(catalogue)
 		at = _spend(&"faces", at)
+	if not _to_look.is_empty() and catalogue != null:
+		_follow_dressing_key(dressing_key(catalogue), catalogue)
 	while not _to_look.is_empty() and catalogue != null:
 		_look(_to_look.pop_back(), catalogue)
 		if until >= 0 and Time.get_ticks_usec() >= until:
@@ -332,6 +335,7 @@ func step(until: int, block: bool = false) -> void:
 	at = _spend(&"looks", at)
 	_to_look.clear()
 	_looks.clear()
+	_sequences.clear()
 	while not _to_piece.is_empty():
 		_to_piece.pop_back().call()
 		pieces_made += 1
@@ -728,7 +732,7 @@ func dressing_ready(row: int, key: Array) -> bool:
 	_lock.unlock()
 	return held
 
-func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
+func _follow_dressing_key(key: Array, catalogue: MapCatalogue) -> void:
 	_lock.lock()
 	var changed: bool = not same_key(key)
 	_lock.unlock()
@@ -740,6 +744,9 @@ func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
 			_dressing_key = key
 			_key_stored = stored
 		_lock.unlock()
+
+func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
+	_follow_dressing_key(key, catalogue)
 	_lock.lock()
 	var held: ReadyDressing = _dressings.get(row)
 	var stored_now: bool = _key_stored
@@ -784,15 +791,27 @@ func appearance_of(row: int, catalogue: MapCatalogue, overlay: MapOverlay, id: S
 
 func _look(row: int, catalogue: MapCatalogue) -> void:
 	_lock.lock()
-	var ready: ReadyDressing = _dressings.get(row)
+	var ready: ReadyDressing = _dressings.get(row) if same_key(_fill_key) else null
 	_lock.unlock()
 	if ready == null:
 		return
 	var id: String = str(store.room_rows.decode_u32(TileStore.ROOM_ROW * row))
 	var appearance: Array = appearance_of(row, catalogue, _overlay, id)
 	var at: int = Time.get_ticks_usec()
-	var above: bool = appearance[DressingStore.Look.ABOVE]
 	var wood: String = "" if NatureKit.is_default_wood(NatureKit.trial_wood(id)) else id
+	_bind_looks(ready, id, appearance, wood, at)
+
+func _bind_looks(ready: ReadyDressing, id: String, appearance: Array, wood: String, at: int) -> void:
+	var sequence: PackedByteArray = ready.take_sequence(appearance, wood)
+	if sequence.is_empty():
+		look_times["sequence_skipped"] = look_times.get("sequence_skipped", 0) + 1
+	elif _sequences.has(sequence):
+		ready.looks = _sequences[sequence]
+		looks_made += 1
+		look_times["sequence_hits"] = look_times.get("sequence_hits", 0) + 1
+		_look_time("key_usec", at)
+		return
+	var above: bool = appearance[DressingStore.Look.ABOVE]
 	var prefix: String = appearance[DressingStore.Look.PREFIX]
 	var suffix: String = appearance[DressingStore.Look.SUFFIX]
 	var key: String = prefix + wood + suffix + str(_fill_key[0]) + "|"
@@ -803,9 +822,17 @@ func _look(row: int, catalogue: MapCatalogue) -> void:
 	at = Time.get_ticks_usec()
 	for looks: Array in made.values():
 		for look: Array in looks:
-			if ModelMeshes.is_stand_in(look[DressingLook.SHOWN]):
+			var shown: Mesh = look[DressingLook.SHOWN]
+			if ModelMeshes.is_stand_in(shown):
+				look_times["sequence_stand_ins"] = look_times.get("sequence_stand_ins", 0) + 1
 				_look_time("check_usec", at)
 				return
+		looks.make_read_only()
+	made.make_read_only()
+	if not sequence.is_empty():
+		_sequences[sequence] = made
+		look_times["sequences"] = look_times.get("sequences", 0) + 1
+		look_times["sequence_bytes"] = look_times.get("sequence_bytes", 0) + sequence.size()
 	ready.looks = made
 	looks_made += 1
 	_look_time("check_usec", at)
@@ -820,16 +847,22 @@ func _looks_of(laid: DressingPlan, id: String, appearance: Array, above: bool, k
 		_looks[key] = by_kind
 	var tone: RoomTone = null
 	for rows: DressingRows in laid.rows:
-		if not by_kind.has(rows.kind):
+		if by_kind.has(rows.kind):
+			out.append(by_kind[rows.kind])
+		else:
 			var at: int = Time.get_ticks_usec()
 			if tone == null:
 				tone = RoomTone.of_appearance(id, appearance)
 				at = _look_time("tone_usec", at)
 			var ground: Color = appearance[DressingStore.Look.GROUND]
-			by_kind[rows.kind] = DressingLook.of(tone, rows.kind, above, ground)
+			var look: Array = DressingLook.of(tone, rows.kind, above, ground)
+			look.make_read_only()
+			var shown: Mesh = look[DressingLook.SHOWN]
+			if not ModelMeshes.is_stand_in(shown):
+				by_kind[rows.kind] = look
+				look_times["unique"] = look_times.get("unique", 0) + 1
+			out.append(look)
 			_look_time("resources_usec", at)
-			look_times["unique"] = look_times.get("unique", 0) + 1
-		out.append(by_kind[rows.kind])
 	return out
 
 func note_dressing(ready: bool) -> void:
@@ -843,7 +876,7 @@ func note_dressing(ready: bool) -> void:
 func dressing_counts() -> Dictionary:
 	return {"made": dressings_made, "looks": looks_made, "shells": shells_made, "instances": dressing_instances, "used": dressings_used, "produced": dressings_produced}
 
-func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, key: Array, catalogue: MapCatalogue) -> void:
+func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, key: Array, catalogue: MapCatalogue, for_fill: bool = false) -> void:
 	if rows.is_empty() or catalogue == null:
 		return
 	var kit: String = key[0]
@@ -866,7 +899,7 @@ func _make_dressings(whole: Dictionary, placed: PackedByteArray, rows: PackedInt
 		var ready: ReadyDressing = ReadyDressing.of(TileStore.room_record(geometry, index, slot), by_room.get(index, []), kinds, kit, dial, dialled)
 		if ready != null:
 			made[row] = ready
-			instances += ready.instances()
+			instances += ready.prepare_rows(kit, DressingStore.appearance_at(geometry, index) if for_fill else [])
 	_lock.lock()
 	if same_key(key):
 		for row: int in made:
@@ -904,7 +937,7 @@ func _read_at(index: int) -> void:
 	var at: int = _order[index]
 	var whole: Dictionary = _whole_tile(at)
 	_keep_light(at, whole)
-	_make_dressings(whole, whole[PLACED], _dressed_of[at], _fill_key, _catalogue.get_ref() as MapCatalogue)
+	_make_dressings(whole, whole[PLACED], _dressed_of[at], _fill_key, _catalogue.get_ref() as MapCatalogue, true)
 	var made: Dictionary = {}
 	for row: int in _rooms_of[at]:
 		var source := RoomSink.from_tile(whole, store.room_index(row), store, "")

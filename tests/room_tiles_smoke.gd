@@ -871,7 +871,67 @@ func check_appearance(fill: RoomFill, row: int, id: String) -> void:
 	check_eq(custom[DressingStore.Look.SATURATION], 0.3719, "%s: a custom look takes precedence" % id)
 	check(DressingStore.appearance_at({}, index).is_empty(), "%s: an old tile asks for live resolution" % id)
 
+class DressingProbe:
+	extends RoomFill
+
+	func prime(above: Dictionary[String, Array], below: Dictionary[String, Array]) -> void:
+		_fill_key = ["full"]
+		_looks["base||floor|full|true"] = above
+		_looks["base||floor|full|false"] = below
+
+	func apply_sequence(ready: ReadyDressing, id: String, descriptor: Array) -> void:
+		_bind_looks(ready, id, descriptor, "", Time.get_ticks_usec())
+
+func sequence_fixture(appearance: Array, kit: String = "full", kinds: String = "abaa", split: int = 3) -> ReadyDressing:
+	var ready := ReadyDressing.new()
+	ready.own = DressingPlan.new()
+	if split >= 0:
+		ready.features = DressingPlan.new()
+	for i: int in kinds.length():
+		var plan: DressingPlan = ready.own if split < 0 or i < split else ready.features
+		var rows := DressingRows.new(kinds[i])
+		rows.count = i + 1
+		plan.rows.append(rows)
+	var count: int = ready.prepare_rows(kit, appearance)
+	check(count == 10, "preparing the ordered look key still counts every instance")
+	return ready
+
+func check_dressing_sequences() -> void:
+	var fill := DressingProbe.new()
+	var above: Dictionary[String, Array] = {"a": [ArrayMesh.new()], "b": [ArrayMesh.new()]}
+	var below: Dictionary[String, Array] = {"a": [ArrayMesh.new()]}
+	fill.prime(above, below)
+	var descriptor: Array = ["", Color.WHITE, 0.28000000000001, Color.WHITE, true, "base|", "|floor|", false, ""]
+	var first := sequence_fixture(descriptor)
+	fill.apply_sequence(first, "one", descriptor)
+	var second_descriptor: Array = descriptor.duplicate()
+	var second := sequence_fixture(second_descriptor)
+	fill.apply_sequence(second, "two", second_descriptor)
+	check(is_same(first.looks, second.looks) and first.looks.is_read_only(), "identical baked sequences share one frozen result across tiles")
+	var own: Array = first.looks[DressingStore.OWN]
+	var features: Array = first.looks[DressingStore.FEATURES]
+	check(own.is_read_only() and features.is_read_only() and own.size() == 3 and features.size() == 1
+		and is_same(own[0], above["a"]) and is_same(own[1], above["b"]) and is_same(own[2], above["a"]) and is_same(features[0], below["a"]),
+		"own order and repetitions survive and features always use the lower look")
+	var key: PackedByteArray = sequence_fixture(descriptor).take_sequence(descriptor, "")
+	check(not key.is_empty() and key != sequence_fixture(descriptor, "light").take_sequence(descriptor, ""), "different kits do not share")
+	check(key != sequence_fixture(descriptor, "full", "baaa").take_sequence(descriptor, ""), "a different row order does not share")
+	check(key != sequence_fixture(descriptor, "full", "abaa", 2).take_sequence(descriptor, ""), "the same kinds split across different plans do not share")
+	check(sequence_fixture(descriptor, "full", "abaa", 4).take_sequence(descriptor, "") != sequence_fixture(descriptor, "full", "abaa", -1).take_sequence(descriptor, ""),
+		"an empty feature plan differs from an absent plan")
+	second_descriptor[DressingStore.Look.SATURATION] = 0.28
+	check(key != sequence_fixture(second_descriptor).take_sequence(second_descriptor, ""), "the rounded resource prefix cannot merge different exact saturation values")
+	check(sequence_fixture(descriptor).take_sequence(descriptor.duplicate(), "").is_empty(), "a live descriptor bypasses sharing even if the values match")
+	check(sequence_fixture(descriptor).take_sequence(descriptor, "trial").is_empty(), "a room's trial wood bypasses sharing")
+	var blocked := sequence_fixture(second_descriptor)
+	var placeholder := ArrayMesh.new()
+	ModelMeshes.mark(placeholder, PackedStringArray(["pending"]))
+	below["a"] = [placeholder]
+	fill.apply_sequence(blocked, "three", second_descriptor)
+	check(blocked.looks.is_empty() and fill.looks_made == 2 and fill.look_times.get("sequences", 0) == 1, "one stand-in prevents publication of the whole new sequence")
+
 func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
+	check_dressing_sequences()
 	var key: Array = RoomFill.dressing_key(catalogue)
 	var dressed: int = 0
 	var rows_of: Dictionary[int, ReadyDressing] = {}
