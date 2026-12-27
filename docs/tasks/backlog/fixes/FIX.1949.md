@@ -11,13 +11,13 @@ verification: {"scenario": "a silent roofed room with a visible window has soft 
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "pictures of 10360 and 12035 by day and night"
-stage: "in-progress"
-branch: "fix/1949-daylight-1227b"
-worktree: "mume3d-bf-1787"
-stage_note: "Fixer: strength 0.6, repair the cap statement, merge of main"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "mume3d-bf-1787", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1949-daylight-1227b", "started": "2026-12-27T18:51:09Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "7bd329665f", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Landing; sunlit rooms being dimmer is a ticket of its own.", "source": "storage/topics/bugfixing-1224b/review-independent-90.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1228a@c1478e733b"
+worktree: "mume3d-bf-1787"
+stage_note: "Squashed onto main; landing gate PASSED at this commit; review 90 LAND; handed to the coordinator."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "mume3d-bf-1787", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-nobake-1228a@c1478e733b", "started": "2026-12-27T23:42:51Z"}
 ---
 
 # FIX.1949 — A roofed room with a visible window and silent words gets no daylight through it
