@@ -161,7 +161,7 @@ def built_of(culture, roofed, stated="", under=False, stone=False):
         if under:
             return [under_roof(ORC_ROCK_KIT) if roofed else ORC_ROCK_KIT, ""]
         return ["", ORC_LOOK]
-    if culture in INDOOR_LOOKS:
+    if culture in INDOOR_LOOKS and not (stone and INDOOR_LOOKS[culture] == TIMBER):
         return ["", INDOOR_LOOKS[culture]]
     return [under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]
 

@@ -32004,12 +32004,16 @@
   "mume:12813073": {
    "materials": {
     "culture": "dunlending",
-    "evidence": "reading (Y.21): built by dunlending (implied) \"A swarthy Dunlending warrior is here\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (desc) \"this is a small wooden building\"; floor planks (implied) a timber building (walls timber (desc) \"this is a small wooden building\"); built by dunlending (implied) \"A swarthy Dunlending warrior is here\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
      "culture": "implied",
-     "roof": "implied"
+     "floor": "implied",
+     "roof": "implied",
+     "walls": "desc"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "timber"
    }
   },
   "mume:12815136": {
@@ -35543,16 +35547,18 @@
   "mume:13239143": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): floor planks (stated) ground planks: \"The planks that form the\"; built by mannish (implied) \"The planks that form the\"; abandoned (stated) \"lain here for many years\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (desc) \"planks that form the walls\"; floor planks (stated) ground planks: \"The planks that form the\"; built by mannish (implied) \"The planks that form the\"; abandoned (stated) \"lain here for many years\"; roof timber (desc, its own words)",
     "floor": "planks",
     "how": {
      "culture": "implied",
      "floor": "stated",
      "roof": "desc",
-     "state": "stated"
+     "state": "stated",
+     "walls": "desc"
     },
     "roof": "timber",
-    "state": "abandoned"
+    "state": "abandoned",
+    "walls": "timber"
    }
   },
   "mume:13239173": {
@@ -36934,13 +36940,15 @@
   },
   "mume:1340670": {
    "materials": {
-    "evidence": "reading (Y.21): floor planks (stated) ground boards: \"well polished, creaking, wooden boards,\"; roof timber (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (desc) \"walls and ceiling are all made of well polished, creaking, wooden\"; floor planks (stated) ground boards: \"well polished, creaking, wooden boards,\"; roof timber (desc, its own words)",
     "floor": "planks",
     "how": {
      "floor": "stated",
-     "roof": "desc"
+     "roof": "desc",
+     "walls": "desc"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "timber"
    }
   },
   "mume:13406763": {
@@ -48454,13 +48462,15 @@
   },
   "mume:14806673": {
    "materials": {
-    "evidence": "reading (Y.21): floor rushes (stated) ground straw: \"different heaps of dry straw\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as A Simple Bedroom, 2 steps away, \"walls and ceiling are all made of well polished, creaking, wooden\"; floor rushes (stated) ground straw: \"different heaps of dry straw\"; roof timber (implied, its own words)",
     "floor": "rushes",
     "how": {
      "floor": "stated",
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "building"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "timber"
    }
   },
   "mume:14808468": {
@@ -56596,13 +56606,17 @@
   },
   "mume:15745681": {
    "materials": {
-    "evidence": "reading (Y.21): abandoned (stated) \"fallen into a state of decay.\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (desc) \"this wooden hut\"; floor planks (implied) a timber building (walls timber (desc) \"this wooden hut\"); abandoned (stated) \"fallen into a state of decay.\"; roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
+     "floor": "implied",
      "roof": "implied",
-     "state": "stated"
+     "state": "stated",
+     "walls": "desc"
     },
     "roof": "timber",
-    "state": "abandoned"
+    "state": "abandoned",
+    "walls": "timber"
    }
   },
   "mume:1574679": {
@@ -97653,11 +97667,15 @@
   },
   "mume:5703727": {
    "materials": {
-    "evidence": "reading (Y.21): roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (desc) \"walls and the roof of this small shack are of a dark wood\"; floor planks (implied) a timber building (walls timber (desc) \"walls and the roof of this small shack are of a dark wood\"); roof timber (implied, its own words)",
+    "floor": "planks",
     "how": {
-     "roof": "implied"
+     "floor": "implied",
+     "roof": "implied",
+     "walls": "desc"
     },
-    "roof": "timber"
+    "roof": "timber",
+    "walls": "timber"
    }
   },
   "mume:5705338": {
@@ -116716,15 +116734,17 @@
   },
   "mume:8033898": {
    "materials": {
-    "evidence": "reading (Y.21): floor planks (building) as A Simple Bedroom, 1 step away, ground boards: \"well polished, creaking, wooden boards,\"; neglected (stated) \"all is in utter disorder.\"; roof timber (implied, its own words)",
+    "evidence": "reading (Y.21): walls timber (building) as A Simple Bedroom, 1 step away, \"walls and ceiling are all made of well polished, creaking, wooden\"; floor planks (building) as A Simple Bedroom, 1 step away, ground boards: \"well polished, creaking, wooden boards,\"; neglected (stated) \"all is in utter disorder.\"; roof timber (implied, its own words)",
     "floor": "planks",
     "how": {
      "floor": "building",
      "roof": "implied",
-     "state": "stated"
+     "state": "stated",
+     "walls": "building"
     },
     "roof": "timber",
-    "state": "neglected"
+    "state": "neglected",
+    "walls": "timber"
    }
   },
   "mume:803656": {

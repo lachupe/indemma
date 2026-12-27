@@ -59,6 +59,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs import room_reading as rr  # noqa: E402
+from bake.room_rules.room_facts import words as word_lists  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.room_rules.side_records.house_type import in_a_tent  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
@@ -450,6 +451,11 @@ def walls_of(room, reading, count):
         return 'living_rock', cave_said[0], cave_said[1], None
     if tent:
         return 'hide', 'implied', '%s"%s"' % (TENT_EVIDENCE, room['name']), None
+    if room['terrain'] == 'INDOORS':
+        for kind, material in (('timber', 'wood'), ('earth', 'earth')):
+            m = word_lists.walls_said(material, room['desc'])
+            if m:
+                return kind, 'desc', '"%s"' % m.group(0).lower(), tone_of(m.group(0).lower())
     return None
 
 
