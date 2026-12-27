@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Improvement"
 verification: {"measurement": "Peak graphics memory and frame times per preset on the same route, against main"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "texture_stream_smoke, graphics_settings_smoke, launcher_graphics_smoke, full_textures_smoke"
 deep_check: "paired rendered run, main against the branch"
+implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "perf/278-texture-detail"
+worktree: "mume3d-perf278"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf278", "branch": "perf/278-texture-detail", "started": "2026-12-27T21:46:37Z"}
 ---
 
 # PERF.278 — Stream texture detail within a graphics memory budget and differentiate all four presets
