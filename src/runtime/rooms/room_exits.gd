@@ -144,7 +144,6 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	(label as SteadyLabel).yields = true
 	(label as SteadyLabel).liftable = true
 	(label as SteadyLabel).draw_over()
-	label.outline_render_priority = 1
 	label.outline_size = WAY_OUT_OUTLINE
 	label.visible = false
 
