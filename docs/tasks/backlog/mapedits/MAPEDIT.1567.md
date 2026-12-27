@@ -145,3 +145,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-27
 
 Visual HOLD on main e741f3eda2. See storage/rented/results/main-1227-185221-1127562/approach/01-valley.png through 05-courtyard.png. Floating western scenery on descent, exposed west horizon, black panels near river, flat bridge sightline continues straight past turn, and bare upper east wall behind fountain. Check floor visibility, distant terrain seams, bridge parapet and approach to painted arch. Height profile alone is insufficient.
+
+## Note 2026-12-27
+
+Terrain-first visual HOLD at 120618dd9b. 170 focused Python tests and two static reviews cleared. Arch preview of regenerated frame_land with main room layout saved 10/13. Upper floors and dome now visible, banks and horizon back. Rock stairs at western gorge, floating garden, black rectangles and open joints below galleries remain. Godot 4.7.2 SIGSEGV after goto 8030, before the falls shot. No landing until reproduced and corrected. See storage/topics/feat-633/rivendell-finish-1227/valley-comparison.html and land-preview/run/godot.log.
