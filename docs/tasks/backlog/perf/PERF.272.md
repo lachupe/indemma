@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "All selected trusted samples visible for two draws each"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "shader_warmup_smoke"
+deep_check: "Landing gate and measured sample visibility"
 ---
 
 # PERF.272 — Stop redrawing completed warm-up geometry during trusted shader replay
