@@ -91,3 +91,7 @@ Commit: fix/built-rooms-not-caves-1226 @ b94a929ca6fe412ee8527408053ca40cb72393e
 - check: masonry_rule_smoke, test_room_facts.py
 - source: storage/topics/six-lids-1226/combined/review.md
 - recorded_by: 32dd8989-1197-4493-b6b7-8813e331d114
+
+## Hand-over 2026-12-27
+
+Tip handed over for the second bake: fix/shell-roofs-and-built-rooms-nb2-1226 @ 7dcb7b2654 (the stage line still names the older aaecaebba4).
