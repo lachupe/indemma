@@ -6,17 +6,18 @@ priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Status icons"
+owner: "Status icons: the scroll, and a wound that stays"
 requests: ["2b5651b9ca065a59b5e5ede1add715b7"]
 verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "ticket smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Status icons"]
-stage: "in-progress"
-branch: "fix/status-icons-1227"
-worktree: "mume3d"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Status icons", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/status-icons-1227", "started": "2026-12-27T12:44:45Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
+stage: "handed-over"
+branch: "fix/status-icons-1227@c37fa6dda6"
+worktree: "dreamy-mclean-8271e7"
+stage_note: "For the joined client fixes. rented run, 11 of the 14 touched smokes green at first, 12 of 14 at c37fa6dda6; the two red (hud_palette_smoke FIX.2089, effects_strip_smoke's fight-row check FIX.2090) fail the same way on main 049c22b380"
+assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/status-icons-1227@c37fa6dda6", "started": "2026-12-27T14:12:15Z"}
 ---
 
 # FIX.2075 — The scroll icon beside the own status says nothing about what it is
