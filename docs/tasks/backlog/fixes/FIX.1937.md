@@ -31,7 +31,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 ## Acceptance
 
 - At 116587 west the kit wall is seen, with no dark bank before it and no bridge end through it.
-- Every lava or water room whose bank stands before a kit wall is counted and cured by one rule.
+- Every lava or water room whose bank stands before a kit wall is counted; it is levelled where the wall holds the drop over the whole side. A side with a gate or a part wall keeps its bank, which is the way up: 96690 north, 116587 north, 116587 south, 116597 west, 116597 east, 116602 south.
 
 ## Validation
 

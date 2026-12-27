@@ -12,17 +12,16 @@ verification: {}
 # FIX.2036 — A found secret door before a model belongs on the model's own wall
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 27 Dec: "The door just appeared out of nowhere."
+Outcome: where a model draws the far side, a found secret door sits on the model's own wall where the way meets it. 90 secret faces whose drawer is a model in another frame were left as they were by FIX.1957: 39 course cover (101718 south, 114594 north, 107235 west), 27 leaf cover on a wall (12855 east, 18798 north), 24 leaf cover without a wall (1048 east). Source and pictures: storage/topics/bugfixing-1224b/1957-findings.md, last part. Not measured: whether any of 104 ordinary faces of the same kind (101788 south, 103154 east, 110582 east) show no door at all.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every found door of these 90 faces is seated in a wall or is the model's own door, seen in pictures of one face per cover kind.
+- Unfound faces are unchanged.
+- A test holds the rule.
 
 ## Validation
 

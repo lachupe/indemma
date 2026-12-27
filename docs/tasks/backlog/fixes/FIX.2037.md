@@ -12,17 +12,14 @@ verification: {}
 # FIX.2037 — Two kit walls over lava end short of the drop (96690 north, 116587 north)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found while counting banks for FIX.1937.
+Outcome: at 96690 north the kit wall over lava reaches 4.4 of 4.6; at 116587 north the courses reach 4.15 of 4.6 (that side also has a gate without a ramp). Owner: step 7s.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The courses of 96690 north and 116587 north reach the floor above within 0.1.
 
 ## Validation
 
