@@ -71,3 +71,7 @@ No wrong record at any of the nine. Six are secret doors (96000|96001, 34374|385
 ## Note 2026-12-27
 
 Secret-door cure not built: reading hr in the bake would lift five unfound doors (0 to 4.6). Cause confirmed for all six secret doors. Options in storage/bugfix-1226/2040-findings.md
+
+## Decision of the lead 2026-12-27
+
+hr holds the secret ramp in all six rooms (8 on the map). Reading it in the bake would lift the door before it is found and give it away, so the cure moves to the client: the doorway's pieces are lifted when the way is found, by the ramp BuildingIndex.approaches() adds. Branch fix/found-door-foot-1227. No bake.
