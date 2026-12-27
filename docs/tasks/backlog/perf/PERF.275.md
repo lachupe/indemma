@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Record coverage and costs, compare all face streams with live output"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare captured rows and changed input fallback"
 deep_check: "Measure room tile size, incremental bake, startup and first walk from identical data"
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/rock-1227"
+worktree: "mume3d-rock-1227"
+stage_note: "Sharing room face generation with 8t after release."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-rock-1227", "branch": "perf/rock-1227", "started": "2026-12-27T17:04:24Z"}
 ---
 
 # PERF.275 — Bake static room rock faces and validate geometry at attachment
