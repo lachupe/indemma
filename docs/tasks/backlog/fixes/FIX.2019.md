@@ -15,7 +15,7 @@ branch: "fix/2019-log-ruin-1227"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/2019-log-ruin-1227", "started": "2026-12-27T08:13:44Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "a89b3f9525d1", "verdict": "land", "check": ["test_readings_materials.py"], "remaining": "the roofs (fix/2019-house-roof-words-1227b @ 1cf68469e0) after FIX.1956; after the bake compare the outer faces of 2175, 4646, 11229, 12077 and look at 17292, 116897, 9757", "source": "storage/topics/bugfixing-1224b/review-independent-80.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "1cf68469e06c", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "after the bake: 17292, 17933, 2705, 117346 show their gaps; 116897, 9757 walls; outer faces of 2175, 4646, 11229, 12077 unchanged at hidden ways", "source": "storage/topics/bugfixing-1224b/review-independent-81.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2019 — A ruined log house is built of stone inside with a whole plank ceiling, because its walls and roof are described only in the rooms outside (17292)
@@ -92,3 +92,15 @@ About 20 insides are drawn in another material than their outside words say (12 
 ## Decisions and evidence
 
 Walls merged into fix/bugfixing-joint-1227t @ 4107db20d0a7e13cbda424d542186c5959bfd104 (review 80). Left over: 119747 (its quote names timber and tight stonework, stays timber) and 9715 (timber read from the waterwheel, the room is stone). Roofs wait for the user's look at FIX.1956.
+
+## Independent review 2026-12-27 · 1cf68469e06c · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 1cf68469e06c
+- verdict: land
+- check: roofless_ceiling_smoke
+- remaining: after the bake: 17292, 17933, 2705, 117346 show their gaps; 116897, 9757 walls; outer faces of 2175, 4646, 11229, 12077 unchanged at hidden ways
+- source: storage/topics/bugfixing-1224b/review-independent-81.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
