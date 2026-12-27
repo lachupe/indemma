@@ -63,7 +63,12 @@ func run() -> void:
 		for piece: String in NatureMeshes.all_pieces():
 			if ThornMeshes.supports(piece):
 				var species: String = ThornMeshes.species_of(piece)
-				check(is_same(NatureMeshes.mesh(piece), NatureMeshes.mesh(species)), "%s: preload keeps the generated thorn mesh" % piece)
+				var mesh: Mesh = NatureMeshes.mesh(piece)
+				check(is_same(mesh, NatureMeshes.mesh(species)), "%s: preload keeps the generated thorn mesh" % piece)
+				check(mesh != null and mesh.get_surface_count() == 2, "%s: generated thorn mesh has canes and sprays" % piece)
+				if mesh != null and mesh.get_surface_count() == 2:
+					check(mesh.surface_get_name(0) == "canes" and mesh.surface_get_name(1) == "sprays",
+						"%s: generated thorn mesh names its cane and spray surfaces" % piece)
 	for piece: String in NatureMeshes.barrier_pieces():
 		var path: String = NatureKit.path_of(piece)
 		if path.is_empty() or not ResourceLoader.exists(path):
