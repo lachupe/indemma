@@ -23,9 +23,12 @@ But does this instantly cover the issue, that our minimum and max and mid settin
 
 ## Acceptance
 
-Mobile with shadows off must release dedicated shadow geometry on incoming and cached scenes and copies. Toggling back on must keep drawing using ordinary geometry without model file reads. Forward+ depth geometry is unchanged. Geometry sharing deferred.
-
-Fact model.shadow_mesh in ShadowMeshes.configure. Check tests/kit_load_smoke.gd with cached and copied references, live toggle and the other renderers.
+- Mobile with shadows off must release dedicated shadow geometry on incoming and cached scenes and copies.
+- Toggling back on must keep drawing using ordinary geometry without model file reads.
+- Forward+ depth geometry is unchanged.
+- Geometry sharing deferred.
+- Fact model.shadow_mesh in ShadowMeshes.configure.
+- Check tests/kit_load_smoke.gd with cached and copied references, live toggle and the other renderers.
 
 ## Validation
 

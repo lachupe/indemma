@@ -23,9 +23,14 @@ But does this instantly cover the issue, that our minimum and max and mid settin
 
 ## Acceptance
 
-Choose distinct nearby texture tiers for all four presets and start eligible models with small resident mips. Give visible characters priority at Medium. Restore detail from preloaded pictures without model reads or GPU readbacks during travel. Keep manual settings and the uncompressed override available. Stream within the frame allowance and reserve room for upload overlap. Keep preloading under ADR 0469.
-
-Fact model.texture_stream in texture_stream.gd. Check tests/texture_stream_smoke.gd, tests/graphics_settings_smoke.gd, tests/launcher_graphics_smoke.gd and tests/full_textures_smoke.gd for setting changes, mip limits, priority, pressure and re-entry.
+- Choose distinct nearby texture tiers for all four presets and start eligible models with small resident mips.
+- Give visible characters priority at Medium.
+- Restore detail from preloaded pictures without model reads or GPU readbacks during travel.
+- Keep manual settings and the uncompressed override available.
+- Stream within the frame allowance and reserve room for upload overlap.
+- Keep preloading under ADR 0469.
+- Fact model.texture_stream in texture_stream.gd.
+- Check tests/texture_stream_smoke.gd, tests/graphics_settings_smoke.gd, tests/launcher_graphics_smoke.gd and tests/full_textures_smoke.gd for setting changes, mip limits, priority, pressure and re-entry.
 
 ## Validation
 
