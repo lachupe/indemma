@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["888b47ca606bf08941eb44eba90f82b0"]
+verification: {"scenario": "A pointer over the Transcript picks nothing in the world"}
+topic_plan: "self"
+fast_check: "hover smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2078 — The mouse over the Transcript shows tooltips of things behind it
