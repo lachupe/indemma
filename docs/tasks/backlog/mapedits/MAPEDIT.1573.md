@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1573.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Homestead work 2026-12-27
+
+Cause: every log house drew logs thinner than its courses at the far (0.41 m) and middle (0.456 m) detail levels, courses 0.50 m apart and nothing behind them, so light showed through. Change (cd49b16c87): all three log parts and the course jitter in tools/house_lab fill the course at every level; assets/house_parts/vale_village/log-a, log-b, log-c regenerated. Affects every log house, not only Ingrove. Evidence: tests.test_log_houses.LogCourses failed before (0.5466 against 0.5516) and passes. Left: not seen in game; view from outside 9548.
