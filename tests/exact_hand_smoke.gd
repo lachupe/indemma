@@ -107,6 +107,9 @@ func check_schema(pieces: Array[String]) -> void:
 				continue   # without an anchor it is a legacy line, refused for its own extra fields below
 			check(not OverlaySchema.exact_hand_error(short).is_empty(), "a %s line without `%s` is refused" % [line["anchor"], key])
 	check(OverlaySchema.patch_error({"hand": [lines[0]]}).is_empty(), "a hand list of an exact line passes the schema")
+	var cold: Dictionary = lines[0].duplicate(true)
+	cold["state"] = "out"
+	check(OverlaySchema.patch_error({"hand": [cold]}).is_empty(), "an exact line may say its state as a read row does: " + OverlaySchema.exact_hand_error(cold))
 	check(OverlaySchema.patch_error({"hand": [{"prop": "chest", "at": [1.0, 2.0]}, "barrel"]}).is_empty(), "legacy hand lines stay readable")
 	var bad: Array = [
 		["n with an anchor", {"n": 2}], ["scale", {"scale": 1.2}], ["origin", {"origin": "hand"}], ["a tint name", {"tint": "red"}],
@@ -114,6 +117,7 @@ func check_schema(pieces: Array[String]) -> void:
 		["empty pieces", {"pieces": []}], ["a piece as text", {"pieces": pieces[0]}], ["no height", {"height": 0}],
 		["an unknown kind", {"prop": "no_such_kind"}], ["empty evidence", {"evidence": " "}], ["an anchor word", {"anchor": "roof"}],
 		["`at` with a height", {"at": [1.0, 4.5, 0.5]}], ["`at` outside the room", {"at": [9.0, 0.0]}], ["a wall field on the floor", {"side": "west"}],
+		["a state no read row has", {"state": "cold"}],
 	]
 	for case: Array in bad:
 		var line: Dictionary = lines[0].duplicate(true)
@@ -175,6 +179,14 @@ func check_lit_exact() -> void:
 			var anchor: Vector3 = NatureMeshes.relative_transform(fire, holder).origin
 			check(fire.has_meta(PropLights.SOURCE_POINT) and absf((lamp.position - anchor).length() - 0.12) < 0.001 and float(lamp.get_meta("energy", 0.0)) > 0.0,
 				"%s lamp follows the model's flame and carries energy" % kind)
+	var out: Dictionary = {"prop": "hearth", "pieces": ["bmc_bloomery_furnace"], "anchor": "floor", "at": [-2.4, 4.48], "facing": 0.0,
+		"height": 1.2, "tint": "none", "evidence": "test", "state": "out", "id": "cold", "origin": "hand", "authored": true}
+	var cold: Node3D = MapProps.lay_exact(group, null, null, null, out)
+	check(cold != null and cold.find_children("*", "FireView", true, false).is_empty()
+		and cold.find_children("*", "OmniLight3D", true, false).is_empty(), "a hand hearth that is out has no flame and no lamp")
+	if cold != null:
+		group.remove_child(cold)
+		cold.free()
 	view.scale = Vector3(1.0, 1.0, 0.625)
 	LocalSpaceRoot.unstretch_by(view, Vector2(1.0, 0.625))
 	for node: Node in group.get_children():
