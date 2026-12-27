@@ -53,3 +53,7 @@ Three causes. A found rock door hung from the cave side lays its recess out over
 ## Cause 1 built, not baked
 
 Branch fix/1924-cave-entrances-1226 @ edadf211ba: the row names the land's face and a leaf hung from the cave's side is turned to it; 3 ways change (112161-112162, 1124-1125, 98062-98065). Open: the hill cap over caves (feat/orc-caves-776-1226) and a mouth for the 69 ways between land and cave inside one place, which needs a design. Needs a bake, rock_door_size_smoke and pictures from both sides.
+
+## In main 2026-12-27
+
+Cause A (edadf211ba) and the hill closing over a cave's roof (3efcf59ea7) are in origin/main. Open: a mouth for the 69 level ways between land and a cave inside one place, which needs a design. Checked from git only.
