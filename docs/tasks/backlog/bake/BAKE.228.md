@@ -57,3 +57,7 @@ perf/bake-228-1227 @ 96b1e451a1 (off 7e14542b9d): triangle-inequality culling in
 ## Review 2026-12-27
 
 Hold at 96b1e451a1: numbers right, tests do not guard the bound, NaN hidden, small storeys 10-17 % slower without a size floor of 5,000 rows x points. Back with the Antigravity worker. Review: <storage>/bake-review-1221/review-228.md
+
+## Note 2026-12-27
+
+Review fixes on perf/bake-228-1227 @ 519b23528e: CULL_MIN=5000 (rows*points >= 5000), np.isfinite(least) guard, updated nearest()/in_blocks() docstrings, tight 2R diagonal bound tests for all 3 readers (verified 1R/1.5R/1.9R/x-only mutations fail, culling asserted active) + non-finite table tests. test_cave_shell_blocks/test_cave_shell/test_cave_shell_ways 162/162 OK; test_look_ahead + test_step_folders OK on arch; 216/216 task hashes match frames_227_final.txt (frames_228_final.txt); rented landing gate PASSED in 41s (34/34).
