@@ -95,3 +95,7 @@ feat/towns-dense-1226 @ 01feb326df: Vale, Havens, Rivendell, Lorien (great mallo
 ## Rivendell seen in the game, 2026-12-27
 
 Four off-screen captures of feat/towns-dense-1226 @ 01feb326df from 7492 (storage/miniatures-1226/afar/game): the new model is drawn, sits on its shelf, nothing floats in these views. In the game the roofs are olive green and darker than in the Blender pictures the user judged; the Blender script read the vertex colours as linear, so its pictures of all six models were too pale. Shown to the user, asked whether the green roofs stay.
+
+## Green round Rivendell, 2026-12-27
+
+The user: "About rivendell - it could be way greener around, right?" Words of 574 outdoor rooms round it: 344 name green growth; the river banks "a green meadow" (6967), the moors "thick vegetation" (6943, 6972), firs (7489); the high tops heather, some sparse (120218). regions.json gives the Ettenmoors (327 of the 574) region angmar: bleak_highland, vegetation 0.35; only 4 rooms are area Rivendell (elven_vale, 1.5). In 256 rooms near it cover.json draws 39 as gravel. The region as the cause of the bare look is likely, not tested. Proposed, not decided.
