@@ -13,9 +13,9 @@ deep_check: "landing gate and a picture after the change"
 review: {"reviewer": "indemma-reviewer-a07b4d51", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "2986aaab7310", "verdict": "land", "check": ["test_side_frames.py"], "remaining": "picture of 116613 north after the bake; look at 101335 south, 105227 west, 111188 east", "source": "<storage>/bugfix-1226/review-1916-2034.md", "topic": {}, "recorded_by": "de52c945-873b-42b2-9429-6602102e5a67"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227h@3535d1066ddbcd436b5b48ceb7471c118f5debaa"
+branch: "fix/bugfixing-laptop-1227k@90a8fed232fc94d0c4240d0be2559259fe042a35"
 worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227h@3535d1066ddbcd436b5b48ceb7471c118f5debaa", "started": "2026-12-27T14:16:24Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227k@90a8fed232fc94d0c4240d0be2559259fe042a35", "started": "2026-12-27T17:56:56Z"}
 ---
 
 # FIX.2034 — 116613 north: a hole in the cave rock above the door shows the ceiling of the built room beyond
