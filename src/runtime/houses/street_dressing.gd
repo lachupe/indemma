@@ -312,7 +312,7 @@ static func edge_material(surface: String, curb: bool, shader: Shader = HouseSca
 	var finish := edge_finish(surface, curb)
 	return HouseScans.material_for(finish[0], finish[1], shader)
 
-static func edge_finish(surface: String, curb: bool) -> Array[String]:
+static func edge_finish(surface: String, curb: bool) -> PackedStringArray:
 	match surface:
 		"gravel":
 			return ["stone", "d7d0bc"] if curb else ["earth", "c4bcaa"]

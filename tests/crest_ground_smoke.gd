@@ -28,6 +28,9 @@ func run() -> void:
 				var crest := face.get_node_or_null("Crest") as MeshInstance3D
 				if rock == null:
 					continue
+				if bool(view.side_steps[side].get("walled", false)):
+					check(crest == null, "%s side %d: a plain face with no crest stays rock" % [id, side])
+					continue
 				worn += 1
 				check(crest != null, "%s side %d: its crest is drawn as ground" % [id, side])
 				if crest == null:
