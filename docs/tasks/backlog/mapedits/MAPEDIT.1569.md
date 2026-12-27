@@ -145,3 +145,7 @@ FEAT.763 matched the floor elevations. Room 105227 connects the guild to 105225.
 ## Note 2026-12-27
 
 The northern link is required. 115621 describes a path between two large bushes and 105227 climbs to the house. The floors meet. The bare opening still needs the two bushes. See storage/topics/feat-633/rivendell-finish-1227/northlink.md.
+
+## Note 2026-12-27
+
+Pushed integration/rivendell-routes-1227 @ 601dc5a9ff. The two junipers flank the shared opening 4 m farther east. Fixed the doorway snap and height guess. A second hillside pair 105212 and 105219 matches the same rule. 288 Python checks passed, two reviews passed after height correction. Godot and game checks after nb3.
