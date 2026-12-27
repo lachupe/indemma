@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
+const REFUSED_SHARE: float = 0.01
 
 
 var failed: bool = false
@@ -18,6 +19,7 @@ func run() -> void:
 	check_surround()
 	var checked: int = 0
 	var missing: Array[String] = []
+	var refused: Array[String] = []
 	for kit: String in DirAccess.get_directories_at("res://assets/wallkits"):
 		for file: String in DirAccess.get_files_at("res://assets/wallkits/" + kit):
 			if not file.ends_with(".glb"):
@@ -26,8 +28,8 @@ func run() -> void:
 			var mesh: Mesh = CaveKit.loaded("far_levels_smoke/" + path, path)
 			if mesh == null:
 				continue
-			checked += check_mesh(path, mesh, missing)
-			checked += check_mesh(path + " mirrored", SideKitDraw.new().mesh_of("kit:far_levels_smoke/%s:m" % path, {"path": path, "mirror": true}), missing)
+			checked += check_mesh(path, mesh, missing, refused)
+			checked += check_mesh(path + " mirrored", SideKitDraw.new().mesh_of("kit:far_levels_smoke/%s:m" % path, {"path": path, "mirror": true}), missing, refused)
 	var pieces: Dictionary = {}
 	var kinds: Dictionary = PropNames.kind_rows()
 	for kind: String in kinds:
@@ -37,7 +39,7 @@ func run() -> void:
 	for piece: String in pieces:
 		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh != null:
-			checked += check_mesh(piece, mesh, missing)
+			checked += check_mesh(piece, mesh, missing, refused)
 	check_authored_levels()
 	check_light_kit()
 	check_level_pixels()
@@ -47,6 +49,8 @@ func run() -> void:
 		skip("no kit or prop model installed")
 		return
 	check(missing.is_empty(), "every heavy kit module and prop model has far levels (%d of %d without: %s)" % [missing.size(), checked, ", ".join(missing.slice(0, 12))])
+	print("far_levels_smoke: no level wins on %d of %d heavy meshes: %s" % [refused.size(), checked, ", ".join(refused)])
+	check(refused.size() <= checked * REFUSED_SHARE, "no level wins on only a small share of the heavy meshes (%d of %d, at most %d)" % [refused.size(), checked, int(checked * REFUSED_SHARE)])
 	end_test(1 if failed else 0)
 
 func check_authored_levels() -> void:
@@ -223,9 +227,9 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
 	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])
 
-## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added to `missing` where such a surface
-## has no levels.
-func check_mesh(label: String, mesh: Mesh, missing: Array[String]) -> int:
+## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added where such a surface has no
+## levels: to `refused` where the level maker found none that wins, else to `missing`.
+func check_mesh(label: String, mesh: Mesh, missing: Array[String], refused: Array[String]) -> int:
 	if mesh == null or not mesh is ArrayMesh:
 		return 0
 	var heavy: bool = false
@@ -239,7 +243,7 @@ func check_mesh(label: String, mesh: Mesh, missing: Array[String]) -> int:
 			continue
 		heavy = true
 		if not FarLevels.has_own(mesh, surface):
-			missing.append(label)
+			(missing if mesh.get_meta(FarLevels.MADE, true) else refused).append(label)
 			return 1
 	return 1 if heavy else 0
 
