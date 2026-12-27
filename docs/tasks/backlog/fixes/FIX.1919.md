@@ -53,3 +53,7 @@ Set by tools/task_index.py route.
 ## Note 2026-12-27
 
 Cured on fix/prop-numbers-1227 @ 7b7655312a9345427ba62573a0df951791b75d84: a counted item gets its copies for every kind, copies past a placed set take own places and stand in no way. 285 of 294 pairs stand their number (89 before), 7 lack floor, 2 hold fewer items. Seen and not cured here: reread answers matched by list position (11601 and 6 more rooms, bake/props/decide.py:745), merge_count adds two mentions of one thing, 37518 counts 24 pulled-down statues. Findings storage/bugfix-1226/1919-findings.md.
+
+## Note 2026-12-27
+
+After review HOLD at 7b7655312a: a placed set is all that stands, arranged kinds stand at most 12, the way rule covers arranged kinds only and has a wiring test. 171 pairs gain 402 pieces; 30 placed sets stay short of their number as on main (37818 columns 6 of 20), a follow-up if the set should grow.
