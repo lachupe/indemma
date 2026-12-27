@@ -313,6 +313,9 @@ BUILT_CAVE = re.compile(r'\b(?:hewn|hewed|chisel+ed(?! by water)|masonry|mortar(
                         r'(?:dwarves|dwarfs) (?:used|built|dug|delved|carved|hewed|mined|worked|made)|'
                         r'(?:carved|cut|hewn) from|(?:carved|cut|dug) (?:out )?(?:of|into|in) (?:the )?(?:solid |living )?(?:rock|stone)\b'
                         r'(?! (?:mountain )?wall))', re.I)
+WATER_SHAPED = re.compile(r'\b(?:mou?lded|worn|carved|smoothe?d|shaped|eroded|hollowed|polished|formed)\b[^.]{0,30}?\bby '
+                          r'(?:(?:the|a) )?(?:[a-z]+ )?(?:water|river|sea|stream|flow|current|waves)\b|'
+                          r'\bwater[- ](?:worn|polished|carved|smoothed|mou?lded)\b', re.I)
 CAVE_EVIDENCE = ('name "', 'place ')     # natural_cave()'s evidence: what the rule alone says
 TENT_EVIDENCE = 'a tent: '
 BUILDING_NAME = re.compile(r'\b(?:house|home|hut|cottage|cabin|barn|stables?|inn|tavern|lodge|shed|tent|halls?|towers?|castle|'
@@ -363,6 +366,11 @@ def natural_cave(room, reading=None):
         if kind in CAVE_KINDS or (kind in DUG_KINDS and built_by == 'natural'):
             return f[3], 'place %s%s' % (kind, ' "%s"' % clip(f[4]) if len(f) > 4 and f[4] else '')
     return None
+
+
+def water_shaped(room):
+    name, desc = room.get('name') or '', ' '.join((room.get('desc') or '').split())
+    return bool(WATER_SHAPED.search(desc)) and not (BUILT_CAVE.search(name) or BUILT_CAVE.search(desc))
 
 
 def rows(reading, group, field):
@@ -442,6 +450,9 @@ def walls_of(room, reading, count):
         if cave_said and kind == 'hewn_rock':
             # smooth, polished or dug walls of a natural cave whose words name no hand that cut them: its own rock (FIX.482)
             count['walls: hewn rock of a natural cave the map calls INDOORS, no word of cutting: living rock'] += 1
+            kind = 'living_rock'
+        if kind == 'hewn_rock' and water_shaped(room):
+            count['walls: hewn rock the words say water shaped: living rock'] += 1
             kind = 'living_rock'
         return kind, basis, evidence, tone
     # A natural cave the map calls INDOORS whose words name no walls of their own: the living rock (natural_cave(), FIX.482).

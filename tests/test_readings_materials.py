@@ -134,6 +134,15 @@ class Plan(unittest.TestCase):
         self.assertIsNone(rm.DESC_FLOOR.search('the rugged stone walls rise'))
         self.assertIsNotNone(rm.DESC_FLOOR.search('a rug lies here'))
 
+    def test_rock_the_water_shaped_is_the_living_rock(self):
+        smooth = reading([('built', 'walls_inside', 'smooth rock', 'stated', 'consists of smooth rock')],
+                         indoors=True, sky='under_rock', landform='tunnel_')
+        passage = room(terrain='WATER', desc='The entire passage consists of smooth rock, undoubtedly molded by\nwater.')
+        self.assertEqual(rm.walls_of(passage, smooth, collections.Counter())[0], 'living_rock')
+        for desc in ('The entire passage consists of smooth rock.',
+                     'The smooth rock, polished by the water, was hewn by the dwarves.'):
+            self.assertEqual(rm.walls_of(room(terrain='WATER', desc=desc), smooth, collections.Counter())[0], 'hewn_rock', desc)
+
     def test_not_the_walls(self):
         mm = {1: room(terrain='FIELD'), 2: room()}
         count = collections.Counter()

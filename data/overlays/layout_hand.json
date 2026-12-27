@@ -20847,19 +20847,6 @@
 			"origin": "hand",
 			"state": "rejected"
 		},
-		"space:musical-garden": {
-			"display": "miniature",
-			"evidence": "FIX.52: the Tree Balcony (MMapper: 41,-92) straight over the Musical Garden (101437, 41,-91) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn; the garden is drawn unchanged (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens) Drawn in its own cell at full size (footprint own), not shrunk into its anchor: the user saw the study shrunk onto the bridge north of it (2026-10-04).",
-			"family": "stack",
-			"frame": {"base": [41, -91, 0]},
-			"front": "mm:119419 east",
-			"name": "Musical Garden",
-			"number": 1374,
-			"origin": "hand",
-			"parent": "space:the-grey-havens",
-			"portals": {"mm:119419 east": {"own": true}},
-			"rooms": ["mm:101437", "mm:101439"]
-		},
 		"space:musty-tunnel": {
 			"display": "instance",
 			"evidence": "MAPEDIT.370 (the user, 2026-11-07: \"should be an instance\"): Musty Tunnel 121488 and its second room are one instance below the Rim of a Plateau. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)",
