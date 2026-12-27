@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Homestead mapedits"
 requests: ["200f2cfabd452897a4d94eda4211ecd9", "640ce74567a73f2df7a863bfb1918d5f"]
 verification: {"scenario": "Check both sides at 9547 and 9569 against the intended timber kit. Verify solid coverage without hiding doors or windows."}
 topic_plan: "self"
 fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
+implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
+stage: "in-progress"
+branch: "claude/mapedit-homestead-1227-52a89e"
+worktree: "mapedit-homestead-1227-52a89e"
+assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:27Z"}
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps
