@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 verification: {"measurement": "wall pieces short of their edge counted per kit over the whole map are 0 or named, 113256 north among the cured"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture after the change"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "fix/wall-gaps-1227"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/wall-gaps-1227", "started": "2026-12-27T08:14:09Z"}
 ---
 
 # FIX.1916 — The mannish wall pieces leave a thin see-through slit at their stepped joints (4641, 101109 south)
