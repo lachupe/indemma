@@ -47,3 +47,7 @@ Implemented: in progress
 Validation: pending
 Next action: integrate and review with PERF.238 prop demand
 Blockers / unverified: release has machine priority
+
+## Integrated trial on Arch, 27 December
+
+perf/prep-1227 at f360099b33 uses tile record 65535 for interned appearances. Validate rooms.var, region, stand and raised tree status before reuse. Python guards passed. Measure the two kits, retained memory and time to Play on matching inputs. See storage/topics/crowd-native-1227/prod/checkpair.md.
