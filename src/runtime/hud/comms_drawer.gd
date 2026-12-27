@@ -4,6 +4,7 @@ extends PanelContainer
 signal closed
 signal opened_changed(open: bool)
 signal channels_changed
+signal pin_changed(on: bool)
 
 const SWITCH_ITEMS: Array = [
 	["Hear tales (listen tales)", "listen tales"],
@@ -16,6 +17,7 @@ var send_command: Callable
 var run_command: Callable
 var title := HudStyle.label("Communications", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
+var pin_button := Button.new()
 var server_button := Button.new()
 var server_menu := PopupMenu.new()
 var chips_flow := HFlowContainer.new()
@@ -40,6 +42,10 @@ var _new_below: int = 0
 var _recipient: String = ""
 var _drafts: Dictionary[String, Dictionary] = {}
 var _draft_at: String = "all:"
+var pinned: bool = false
+var _whole: bool = true
+var _folding: Array[Control] = []
+var _lines_focus: Control.FocusMode = Control.FOCUS_NONE
 
 func _init() -> void:
 	name = "CommsDrawer"
@@ -58,9 +64,15 @@ func _init() -> void:
 	server_button.custom_minimum_size.x = HudStyle.HIT
 	server_button.pressed.connect(_open_server_menu)
 
+	pin_button.name = "Pin"
+	HudStyle.window_button(pin_button, "Pin")
+	pin_button.tooltip_text = "Keep this window on screen while you play, half transparent; Escape leaves it open"
+	pin_button.toggle_mode = true
+	pin_button.toggled.connect(set_pinned)
+
 	close_button.name = "Close"
 	close_button.tooltip_text = "Close window"
-	frame.add_child(HudStyle.window_head(title, close, [server_button], close_button))
+	frame.add_child(HudStyle.window_head(title, close, [server_button, pin_button], close_button))
 
 	server_menu.name = "ServerMenu"
 	server_menu.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -139,7 +151,8 @@ func _init() -> void:
 	latest_button.pressed.connect(jump_to_latest)
 	scroll_row.add_child(latest_button)
 
-	frame.add_child(HudStyle.rule())
+	var reply_rule: Control = HudStyle.rule()
+	frame.add_child(reply_rule)
 
 	var reply_row := HBoxContainer.new()
 	reply_row.name = "QuickReply"
@@ -159,8 +172,13 @@ func _init() -> void:
 	send_button.pressed.connect(send_reply)
 	reply_row.add_child(send_button)
 
+	_folding = [server_button, chips_flow, scroll_row, reply_rule, reply_row]
+	_lines_focus = log_view.focus_mode
 	repaint()
 	_sync_controls()
+
+func _ready() -> void:
+	set_process(pinned)
 
 func bind(source: CommsFeed) -> void:
 	feed = source
@@ -206,6 +224,49 @@ func open() -> void:
 		feed.set_drawer_open(true)
 	rebuild()
 	opened_changed.emit(true)
+
+func set_pinned(on: bool) -> void:
+	pin_button.set_pressed_no_signal(on)
+	if pinned == on:
+		return
+	pinned = on
+	log_view.focus_mode = Control.FOCUS_NONE if on else _lines_focus
+	reply_input.focus_mode = Control.FOCUS_CLICK if on else Control.FOCUS_ALL
+	set_process(on)
+	if not on:
+		show_whole(true)
+	pin_changed.emit(on)
+
+func is_dialog() -> bool:
+	return visible and not pinned
+
+func _process(_delta: float) -> void:
+	if visible:
+		show_whole(_in_use())
+
+func _in_use() -> bool:
+	if reply_input.has_focus() or server_menu.visible:
+		return true
+	return Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and get_global_rect().grow(DockGrip.REACH).has_point(get_global_mouse_position())
+
+func show_whole(on: bool) -> void:
+	if _whole == on:
+		return
+	_whole = on
+	var before: float = get_combined_minimum_size().y
+	for part: Control in _folding:
+		part.visible = on
+	var freed: float = maxf(before - get_combined_minimum_size().y, 0.0)
+	HudStyle.shrinkable(log_view, BODY_HEIGHT if on else BODY_HEIGHT + freed)
+	self_modulate.a = 1.0 if on else HudFade.PINNED_ALPHA
+	_outline_lines()
+
+func _outline_lines() -> void:
+	if _whole:
+		log_view.remove_theme_color_override("font_outline_color")
+		log_view.remove_theme_constant_override("outline_size")
+	else:
+		HudStyle.glance(log_view)
 
 func close() -> void:
 	if not visible:
@@ -365,3 +426,4 @@ func repaint() -> void:
 	HudStyle.tint(count_label, &"text_dim")
 	HudStyle.tint(reply_prefix, &"text_dim")
 	log_view.add_theme_color_override("default_color", HudStyle.ink(log_view, &"text"))
+	_outline_lines()

@@ -47,6 +47,8 @@ func _ready() -> void:
 		return
 
 	hud.track_pill = track_pill
+	hud.comms_pin_changed.connect(_on_comms_pin_changed)
+	hud.gate.in_game_changed.connect(_stand_pinned_comms.unbind(1))
 	hud.unread_banner = unread_banner
 	hud.mount(track_pill, Hud.Mount.OVERLAY)
 	hud.mount(unread_banner, Hud.Mount.OVERLAY, unread_banner.dismiss)
@@ -132,6 +134,8 @@ func _ready() -> void:
 	hud.menu.registry.add_check(&"game.comms", "HUD", "Communications", windows.toggle.bind("comms"), windows.is_open.bind("comms"), 24, "#window comms")
 	hud.menu.registry.add_check(&"game.intel", "HUD", "Who, where, track & scout", windows.toggle.bind("intel"), windows.is_open.bind("intel"), 25, "#window intel")
 
+	_stand_pinned_comms.call_deferred()
+
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if "--news-reader" in args:
 		call_deferred("open_news_section", "news")
@@ -182,7 +186,12 @@ func ensure_comms_drawer() -> CommsDrawer:
 	if ctx != null and ctx.ui.hud != null:
 		var hud: Hud = ctx.ui.hud
 		hud.comms_drawer = comms_drawer
-		hud.mount(comms_drawer, Hud.Mount.POPUP, comms_drawer.close)
+		hud.add_popup(comms_drawer)
+		DialogStack.join(comms_drawer, comms_drawer.close, comms_drawer.is_dialog)
+		comms_drawer.set_pinned(hud.comms_pinned)
+		comms_drawer.pin_changed.connect(func(on: bool) -> void:
+			hud.set_comms_pinned(on)
+			ctx.ui.remember_settings())
 		comms_drawer.set_meta(DialogStack.KEEPS_LOOK, true)
 	return comms_drawer
 
@@ -244,6 +253,21 @@ func open_comms() -> void:
 func close_comms() -> void:
 	comms_drawer.close()
 
+func _on_comms_pin_changed(on: bool) -> void:
+	if comms_drawer != null:
+		comms_drawer.set_pinned(on)
+	if on:
+		_stand_pinned_comms()
+
+func _stand_pinned_comms() -> void:
+	if not ctx.ui.hud.comms_pinned:
+		return
+	var in_game: bool = ctx.ui.hud.gate.in_game
+	if in_game and not is_comms_open():
+		open_comms()
+	elif not in_game and is_comms_open():
+		close_comms()
+
 func open_intel(tab: String = "") -> void:
 	ensure_skill_intel().open(tab)
 	if ctx != null and ctx.ui.hud != null:
@@ -254,7 +278,7 @@ func forget() -> void:
 		global_reader.forget()
 	if room_reader != null:
 		room_reader.forget()
-	if comms_drawer != null:
+	if comms_drawer != null and not (comms_drawer.pinned and ctx.ui.hud.gate.in_game):
 		comms_drawer.close()
 	if skill_intel != null:
 		skill_intel.close()

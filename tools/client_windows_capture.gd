@@ -50,7 +50,7 @@ func run() -> void:
 		return
 	enter_the_game()
 	var only: String = HeadlessWorld.argument("only", "")
-	for each: Callable in [place_buttons, event_rules, timers, setup_page, overridden_aliases, starter_choice, key_columns]:
+	for each: Callable in [place_buttons, event_rules, timers, setup_page, overridden_aliases, starter_choice, key_columns, pinned_comms]:
 		if only.is_empty() or only == String(each.get_method()):
 			await each.call()
 	for line: String in missing:
@@ -189,6 +189,39 @@ func key_columns() -> void:
 	need(page.is_visible_in_tree(), "Client Settings is open")
 	app.main_menu.settings.visible = false
 	root.size = before
+
+func pinned_comms() -> void:
+	var lever: String = app.catalogue.room_table.by_server(LEVER_ROOM)
+	need(not lever.is_empty(), "the room %s is on the map" % LEVER_ROOM)
+	if lever.is_empty():
+		return
+	await stand_in(lever)
+	for line: Array in [["tell", "Elrond tells you 'Are you near the bridge?'"], ["say", "Beren says 'The guard is asleep.'"],
+			["narrate", "Varda narrates 'Good evening, all.'"], ["tell", "Elrond tells you 'We wait at the gate.'"],
+			["yell", "Luthien yells 'Trolls on the road!'"]]:
+		app.readers.comms_feed.on_speech({"tag": line[0], "text": line[1]})
+	app.commands.run("#comms")
+	var drawer := app.hud.comms_drawer as CommsDrawer
+	need(drawer != null and drawer.visible, "Communications is open")
+	if drawer == null:
+		return
+	var away := InputEventMouseMotion.new()
+	away.position = Vector2(root.size) * Vector2(0.5, 0.3)
+	Input.parse_input_event(away)
+	await take("comms-unpinned")
+	drawer.set_pinned(true)
+	var size: Vector2 = drawer.size
+	WindowFrame.keep(drawer, Rect2(app.hud.screen * Vector2(0.52, 0.42), size))
+	app.hud.windows.place(drawer)
+	await take("comms-pinned")
+	need(is_equal_approx(drawer.self_modulate.a, HudFade.PINNED_ALPHA), "away from the pointer it is half transparent")
+	var over := InputEventMouseMotion.new()
+	over.position = root.get_final_transform() * drawer.get_global_rect().get_center()
+	Input.parse_input_event(over)
+	await take("comms-pinned-under-pointer")
+	need(is_equal_approx(drawer.self_modulate.a, 1.0), "under the pointer it is solid")
+	drawer.set_pinned(false)
+	drawer.close()
 
 func take(name: String, frames: int = 30) -> void:
 	for _frame: int in range(frames):
