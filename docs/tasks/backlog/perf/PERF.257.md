@@ -10,12 +10,13 @@ verification: {"measurement": "Measure work before and after the change with ide
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Focused regression tests comparing results and work counts."
 deep_check: "Compare the same online route and exclusive frame timings on the laptop."
-stage: "in-progress"
-branch: "perf/257-listing-1227"
-worktree: "mume3d-perf257-1227"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf257-1227", "branch": "perf/257-listing-1227", "started": "2026-12-27T02:28:17Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 review: {"reviewer": "review257", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "82cd15e08d16", "verdict": "land", "check": ["containers_smoke"], "measured": "Over 120 frames each, unlisted 0 refreshes, unmatched 0 and lost view 1. Previously 120 by control flow per case. Empty and fixture footprint scans 0. All 152 checks passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review257.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "handed-over"
+branch: "perf/257-listing-1227@82cd15e08d"
+worktree: "mume3d-perf257-1227"
+stage_note: "Standalone before FIX.1967 stable chest placement. Pre-nb2 per f66680a0ca8c. If both land use reviewed local perf/257-ground-1227 @407a8b1a15 for conflict resolution only, keep placing_order and fixed AHEAD, lazy footprints. Landing checks green. Laptop frame-time effect unmeasured."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf257-1227", "branch": "perf/257-listing-1227@82cd15e08d", "started": "2026-12-27T03:45:32Z"}
 ---
 
 # PERF.257 — Avoid repeated container refreshes and unused placement scans
