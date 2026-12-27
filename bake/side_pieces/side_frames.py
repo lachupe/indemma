@@ -674,7 +674,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     ground, footing = side_grounds(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0, support)
-    (footing or ground).under = piece_footing.rooms_under(dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4]))
+    rows, storey = dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4])
+    (footing or ground).under, (footing or ground).drawn = piece_footing.rooms_under(rows, storey), piece_footing.rooms_at(rows, storey)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     edge_of = {e["key"]: e for e in chosen}
     drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"], land)

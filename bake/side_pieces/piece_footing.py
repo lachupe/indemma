@@ -109,40 +109,68 @@ def rooms_under(rows, storey):
     return out
 
 
+def rooms_at(rows, storey):
+    """The lattice rectangles of the rooms of `rows` (rooms_under()) on `storey`."""
+    return [lattice_rect(row) for row in rows.values() if row[4] == storey]
+
+
 def own_floor(lows, built):
     """The floor a post stands on (side_kits.lay_posts()): the lowest built one beside it (`lows` as ground_sides(), `built` as stands_on()), the
     higher of the two where neither is built."""
     return min([low for low, on in zip(lows[:2], built, strict=True) if on] or [max(lows[:2])])
 
 
-def over_lower_room(post, foot, low, under, at):
-    """The `foot` seat() gives a `post`, held out of the rooms of `under` (rooms_under()) below it: a foot under such a room's wall top and under
-    the post's own floor (`post.floor`, else where it was laid) goes to the higher of that wall top and `low`, the ground under it, never over that
-    floor (FIX.1986). A room is below only where its floor is under the post's own, and counts only where its wall
-    tops out over the foot. The foot is never raised over this storey's ground `at` in the
-    part of its footprint that no such room lies under (open_ground())."""
+def over_lower_room(post, foot, low, ground, at):
+    """The `foot` seat() gives a `post`, held out of the rooms of `ground.under` (rooms_under()) below it: a foot under such a room's wall top and
+    under the post's own floor (`post.floor`, else where it was laid) goes to the higher of that wall top and `low`, the ground under it, never over
+    that floor (FIX.1986). A room is below only where its floor is under the post's own, and counts only where its wall tops out over the foot. The
+    foot is never raised over this storey's ground `at` in the part of its footprint that no such room lies under (open_ground(), with
+    `ground.drawn` the rooms of its storey, rooms_at())."""
     x, y, reach = post.x / grid.CELL_UNITS + 0.5, post.y / grid.CELL_UNITS + 0.5, max(post.wr, post.r) / grid.CELL_UNITS
     floor = getattr(post, "floor", None)
     floor = post.z if floor is None else floor
+    under, drawn = getattr(ground, "under", ()), getattr(ground, "drawn", ())
     rooms = [(x0, y0, x1, y1, top) for x0, y0, x1, y1, bottom, top in under
              if bottom < floor - ROUNDED and top > foot and x0 < x + reach and x - reach < x1 and y0 < y + reach and y - reach < y1]
     if not rooms or foot >= min(max(r[4] for r in rooms), floor):
         return foot
     held = min(max(low, *(r[4] for r in rooms)), floor)
-    return float(min(held, max(foot, open_ground((x - reach, y - reach, x + reach, y + reach), rooms, at))))
+    square = (x - reach, y - reach, x + reach, y + reach)
+    return float(min(held, max(foot, open_ground(square, rooms, lambda px, py: surface(px, py, drawn, under, at, ground.per)))))
 
 
-def open_ground(square, rooms, at):
-    """The lowest ground `at` (world points) in the part of `square` (x0, y0, x1, y1 on the lattice) that none of `rooms` (x0, y0, x1, y1, ...)
-    covers, inf where they cover it all."""
+def surface(x, y, drawn, under, at, per):
+    """The height of what a thing stands on at the lattice point (x, y): the floor of the room of `drawn` that holds it, read at its nearest point
+    whose grid quad is all its own; else the open land of the ground `at` (world points, `per` grid points a cell). inf on the edge between two
+    heights, which is neither: a quad of the grid outside every room of `drawn` that is not level and has a corner in such a room or inside the walls
+    of a room of `under` (rooms_under())."""
+    def read(px, py):
+        return float(at((px - 0.5) * grid.CELL_UNITS, (py - 0.5) * grid.CELL_UNITS))
+    half = 0.5 / per
+    own = [r for r in drawn if r[0] <= x <= r[2] and r[1] <= y <= r[3]]
+    if own:
+        return min(read(min(max(x, r[0] + half), r[2] - half), min(max(y, r[1] + half), r[3] - half)) for r in own)
+    west, south = ((math.floor(v * per - 0.5) + 0.5) / per for v in (x, y))
+    corners = [(cx, cy, read(cx, cy)) for cx in (west, west + 1.0 / per) for cy in (south, south + 1.0 / per)]
+    if max(c[2] for c in corners) - min(c[2] for c in corners) <= ROUNDED:
+        return read(x, y)
+    for cx, cy, z in corners:
+        if any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in drawn):
+            return math.inf
+        if any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] and r[4] - ROUNDED < z < r[5] - ROUNDED for r in under):
+            return math.inf
+    return read(x, y)
+
+
+def open_ground(square, rooms, height):
+    """The lowest `height` (surface()) in the part of `square` (x0, y0, x1, y1 on the lattice) that none of `rooms` (x0, y0, x1, y1, ...)
+    covers, inf where they cover it all or nothing there is a surface."""
     xs, ys = (sorted({square[i], square[i + 2], *(min(max(r[j], square[i]), square[i + 2]) for r in rooms for j in (i, i + 2))}) for i in (0, 1))
-    points = []
+    lowest = math.inf
     for a, b in itertools.pairwise(xs):
         for c, d in itertools.pairwise(ys):
             mx, my = (a + b) / 2.0, (c + d) / 2.0
             if b - a > SLIVER and d - c > SLIVER and not any(r[0] < mx < r[2] and r[1] < my < r[3] for r in rooms):
-                points.extend(itertools.product(np.linspace(a + SLIVER, b - SLIVER, SAMPLES), np.linspace(c + SLIVER, d - SLIVER, SAMPLES)))
-    if not points:
-        return math.inf
-    X, Y = ((np.array(v) - 0.5) * grid.CELL_UNITS for v in zip(*points, strict=True))
-    return float(np.min(at(X, Y)))
+                for x, y in itertools.product(np.linspace(a + SLIVER, b - SLIVER, SAMPLES), np.linspace(c + SLIVER, d - SLIVER, SAMPLES)):
+                    lowest = min(lowest, height(float(x), float(y)))
+    return lowest

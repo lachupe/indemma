@@ -611,7 +611,7 @@ def seat(pieces, ground):
     for p, low, own in lows:
         foot = float(low) if p.z > low and not getattr(p, "held_up", False) else p.z
         if p.role == "kit_post":
-            foot = piece_footing.over_lower_room(p, foot, float(low), getattr(ground, "under", ()), own.at)
+            foot = piece_footing.over_lower_room(p, foot, float(low), ground, own.at)
         if foot == p.z:
             continue
         raised = foot > p.z
