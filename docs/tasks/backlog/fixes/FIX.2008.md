@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+Red on main afe17b05de and 27155dae67 (2026-12-27): 37083 (Shaman's Chamber) hangs orc-frieze-crimson-runes 0.39, 3.20 and 3.93 m apart; other orc cave rooms in the first run: 38150, 37470, 37976, 37977, 7881. Came with the orc caves of FEAT.776 (nb2).
