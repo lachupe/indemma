@@ -57,3 +57,7 @@ Branch fix/1924-cave-entrances-1226 @ edadf211ba: the row names the land's face 
 ## In main 2026-12-27
 
 Cause A (edadf211ba) and the hill closing over a cave's roof (3efcf59ea7) are in origin/main. Open: a mouth for the 69 level ways between land and a cave inside one place, which needs a design. Checked from git only.
+
+## Note 2026-12-27
+
+Design reviewed 27 Dec (storage/topics/goblin-shape/round-1227-mouths/DESIGN.md): 30 true mouths inside places (20 visible, 10 hidden). Two causes in the cave shell: mouth_face() closes the hill with a flat panel; a kit doorway nobody draws still cuts a straight neck. Slices 1-2 (visible ways) in work on feat/cave-mouths-inside-1924-1227; hidden ways, world-land side, ice and earth follow.
