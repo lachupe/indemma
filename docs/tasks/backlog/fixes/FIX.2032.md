@@ -11,9 +11,10 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "Shader compilation and differential renderer preprocessing"
 deep_check: "Draw actual shaders on Compatibility via shader_compile_smoke@gl_compatibility"
 implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/near-terrain-1227"
 worktree: "mume3d-near-terrain-1227"
+stage_note: "Tree atlas Compatibility fallback following the failed draw, unchanged Mobile and Forward+ expansions. Pending review and actual draw."
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-near-terrain-1227", "branch": "perf/near-terrain-1227", "started": "2026-12-27T08:08:05Z"}
 ---
 
