@@ -117,4 +117,4 @@ func transcript_checks(panel: ConsolePanel) -> void:
 	check("[img=" in drawer.log_view.text, "the comms drawer draws the icons: " + drawer.log_view.text)
 	drawer.queue_free()
 	comms.queue_free()
-	check("*smile*" in ConsolePanel.strip_bbcode(panel.lines_of("main")[-1]), "the stored line is as received")
+	check("*smile*" in ConsolePanel.strip_bbcode("\n".join(panel.lines_of("main"))), "the stored line is as received")

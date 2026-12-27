@@ -142,8 +142,11 @@ func select(at: int) -> void:
 		return
 	buttons[at].add_theme_stylebox_override("normal", _chosen)
 	hint.text = buttons[at].tooltip_text
-	if scroll.is_inside_tree():
-		scroll.ensure_control_visible.call_deferred(buttons[at])
+	_reveal.call_deferred()
+
+func _reveal() -> void:
+	if selected >= 0 and selected < buttons.size() and scroll.is_inside_tree():
+		scroll.ensure_control_visible(buttons[selected])
 
 func pick(at: int) -> void:
 	if at < 0 or at >= values.size():
