@@ -473,7 +473,7 @@ FEAT.367 laid it out on the one bindings list: tabs Bindings, Aliases, Variables
 of what is in effect (`CommandEngine.effective_*()`) with its source (shipped, include:NAME, Core,
 Character). Bindings are grouped by context (Play, While typing in a field, In a window, Everywhere); the fields under
 the table edit the picked row, and its actions are New, Save, Unbind (an empty binding over what is under it), Press…
-(the next key or click is the input) and Reset to shipped (`CommandEngine.reset_binding()`: the Core's and the
+(the next key or click is the input) and Reset to built-in (`CommandEngine.reset_binding()`: the Core's and the
 Character's own entry for that input taken away); Actions and Gags switch a labelled one on or off. Under the Bindings
 table, `KeysFoot` explains how to change the defaults. Settings also offers reset and reload.
 With the developer options off no file name, id or internal word shows in the room details, cards, link status ("Connected",

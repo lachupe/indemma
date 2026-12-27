@@ -1134,17 +1134,8 @@ func reset_entry() -> void:
 	if engine == null or key.is_empty():
 		return
 	engine.reset_binding(key)
-	var bound: Array = engine.effective_bindings().get(key, ["", ""])
-	var now: String = str(bound[0])
-	var holder: String = str(bound[1])
 	refresh()
-	var shown_key: String = InputBindings.shown_key(key)
-	if holder == "system" and not now.is_empty():
-		note.text = "%s is built-in again: %s." % [shown_key, now]
-	elif holder.is_empty() or holder == "system":
-		note.text = "%s has no built-in command: it does nothing." % shown_key
-	else:
-		note.text = "%s %s, as %s says." % [shown_key, "does: " + now if not now.is_empty() else "does nothing", shown_source(holder)]
+	note.text = engine.reset_words(key, shown_source)
 
 func switch_entry() -> void:
 	var row: Array = picked_row()
