@@ -106,3 +106,7 @@ Waits on model: prop:wall-tapestry-woven
 ## Status 2026-12-23
 
 Looked into today; it waits on a model: a woven wall tapestry (hanging rule FEAT.29). five hand murals on the north wall (17988:north); no hanging cloth piece; guard none
+
+## Tried 2026-12-27
+
+Not landed, on purpose: mapedit/315-1227 @ 2711a938ef hung five installed cloths (town_withered_tapestry, town_blue_tapestry) in place of the five painted history scenes. They are plain and ragged cloths without a scene, so the hall would show less history than now; the review held it too. Still needed: a woven cloth that shows a scene (prop:wall-tapestry-woven). A dozen fit the 16 m north wall only when narrower than 1.2 m or in two rows. Room text: they show the history of the grandson of Radorac (Numenor's last days, the Armada, Tuna, the Caves of the Forgotten).
