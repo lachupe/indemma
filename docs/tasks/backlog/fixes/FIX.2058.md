@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"
 verification: {"test": "log_blank_lines_smoke: highlighted tell, narrate and plain line end without an empty line; MUME's own page keeps its"}
 topic_plan: "self"
 fast_check: "tests/log_blank_lines_smoke.gd"
 deep_check: "landing gate"
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+stage: "in-progress"
+branch: "fix/log-blank-lines-1227"
+worktree: "mume3d-log-blank"
+assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-log-blank", "branch": "fix/log-blank-lines-1227", "started": "2026-12-27T12:51:47Z"}
 ---
 
 # FIX.2058 — A tell leaves an empty line under it in the Log; audit the Log for extra empty lines
