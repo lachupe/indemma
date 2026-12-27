@@ -10,12 +10,13 @@ request_id: "bb884d6f1d4b2f02ad310742750d6bc7"
 requested_at: "2026-11-28T01:08:17Z"
 covered_by: "FIX.794"
 landed: "d85ed13fc05e 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
 stage: "in-progress"
 branch: "claude/mapedit-refix-check-1227-326b7a"
 worktree: "mapedit-refix-check-1227-326b7a"
 stage_note: "finishing the 1224 refix branches taken over from Tickets Verification"
 assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "mapedit refix 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-26T23:21:08Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Claude Sonnet (mapedit refix 1227)", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "land", "check": ["readable_size_smoke", "catacomb_entrance_smoke"], "source": "review subagent hand-back", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 ---
 
 # MAPEDIT.1291 — we need to learn to place exit down and the ruin over each other. There should be dark opening in th
@@ -168,3 +169,14 @@ Checked by the verification session on main 8cbc59f499. Right now: the ruin is o
 ## Note 2026-12-24
 
 Branch mapedit/refix-c-1224 @0bc5fe5862. Cause (read from code, not rendered): the down arrow and the foliage door's name stand on one screen spot as the same word kind, so crowding hid the arrow. Now the arrow ranks after the name and lifts above it. Unchecked: nothing run or rendered (machine held for a bake), including the new case in tests/readable_size_smoke.gd. A picture must show a down arrow one line above '<> foliage', over the ruin's dark hole (13189).
+
+## Independent review 2026-12-27 · 448a7147b0 · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: opus
+- day: 2026-12-27
+- sha: 448a7147b0
+- verdict: land
+- check: readable_size_smoke, catacomb_entrance_smoke
+- source: review subagent hand-back
+- recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
