@@ -244,6 +244,14 @@ class TheRingInsideAFrame(unittest.TestCase):
         self.assertEqual(rings[0]["rect"], [9.0, 4.0, 5.0, 2.0])
         self.assertEqual(rings[1]["rect"], [29.0, 8.0, 2.0, 2.0])
 
+    def test_a_cave_below_a_camp_and_a_perch_above_it_get_no_ring(self):
+        rooms = {"1": {}, "2": {"up": way(["3"])}, "3": {"down": way(["2"])}, "4": {}}
+        step = framed(rooms, ["1", "2", "3", "4"], terrain={"4": "CAVERN"})
+        for rid, storey in (("1", 0), ("2", 0), ("3", 1), ("4", -1)):
+            piece(step, rid).update(authored_storey=storey)
+        with mock.patch.object(boundary, "palisaded_space", return_value=True):
+            self.assertEqual([bool(boundary.ring_inside(step, CAVE, storey)) for storey in (-1, 0, 1)], [False, True, False])
+
     def test_a_space_that_is_not_palisaded_has_no_ring(self):
         self.assertEqual(self.ringed(palisaded=False), [])
 
@@ -263,6 +271,25 @@ class TheRingInsideAFrame(unittest.TestCase):
 
     def test_a_bronze_gate_in_the_front_rooms_words_is_the_bronze_gate(self):
         self.assertEqual(self.ringed(said={"9": "Bronze gates stand to the south."})[0]["gate_model"]["path"], "made-up/bronze")
+
+
+class WhichCampsARingClosesRound(unittest.TestCase):
+    def closed(self, said, people="orcish", terrain="FIELD"):
+        step = framed({"1": {}, "2": {}, "3": {}}, ["1", "2", "3"], said=said, terrain=terrain)
+        with mock.patch.object(step.people, "read_culture", return_value=people):
+            return door_models.palisaded(step, step.layout.spaces[CAVE])
+
+    def test_an_orc_camp_whose_words_name_a_palisade_is_ringed_like_any_other(self):
+        said = {"1": "A palisade of sharpened logs.", "2": "Inside the palisade the ground is churned."}
+        self.assertTrue(self.closed(said, people="orcish"))
+        self.assertTrue(self.closed(said, people="dunlending"))
+
+    def test_an_orc_camp_whose_words_name_no_palisade_stays_open(self):
+        self.assertFalse(self.closed({"1": "Filthy tents stand about."}))
+
+    def test_a_delving_that_names_a_palisade_has_no_open_yard_to_ring(self):
+        said = {"1": "A palisade of sharpened logs.", "2": "Inside the palisade the ground is churned."}
+        self.assertFalse(self.closed(said, terrain="TUNNEL"))
 
 
 class TheGateModelOfARing(unittest.TestCase):

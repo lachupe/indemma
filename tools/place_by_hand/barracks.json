@@ -1,0 +1,34 @@
+{
+ "name": "barracks-scale",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:7870",
+   "frame": "space:barracks",
+   "at": [
+    415.0,
+    -50.75,
+    -1
+   ],
+   "size": [
+    0.5,
+    0.5
+   ],
+   "evidence": "FEAT.776 barracks layout (Littered Room, 7870): its words: \"In fact, you would be hard pressed to call this even a room, rather it is an alcove chopped into the rock walls surrounding the dungeon.\". today x 414.5 y -51.5 1x1 storey -1; after x 414.75 y -51 0.5x0.5 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:7873",
+   "frame": "space:barracks",
+   "at": [
+    413.125,
+    -50.0,
+    -1
+   ],
+   "size": [
+    0.75,
+    0.75
+   ],
+   "evidence": "FEAT.776 barracks layout (Cramped Smithy, 7873): its words: \"There is little space here, just the bare minimum necessary for a smith to work, and nothing not immediately needed for the forge is stored here.\". today x 412.5 y -50.5 1x1 storey -1; after x 412.75 y -50.375 0.75x0.75 (low corner, cells, north larger y). Undo: drop this line"
+  }
+ ]
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 from bake.props import decide, word_rules
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
 from bake.shared import piece_runner
+from bake.shared import store as store_mod
 
 CONTEXT = "props_context"
 TOTALS = "props_totals"
@@ -78,6 +79,18 @@ def adjust(totals, contribution, rid, sign):
                 del totals[name]
 
 
+def merge_totals(totals, part, empty):
+    for name, value in part.items():
+        shape = empty.get(name) if isinstance(empty, dict) else None
+        if isinstance(shape, list):
+            totals.setdefault(name, {}).update(value)
+        elif isinstance(value, dict):
+            merge_totals(totals.setdefault(name, {}), value, shape)
+        else:
+            count, uses = totals.get(name, (0, 0))
+            totals[name] = [count + value[0], uses + value[1]]
+
+
 def counts(table):
     return {name: counts(row) if isinstance(row, dict) else row[0] for name, row in table.items()}
 
@@ -119,7 +132,8 @@ def produce(baker, contexts, totals, previous, catalogue=None, book=None, pooled
         return why
 
     def run_part(part):
-        done = []
+        finished, delayed = [], []
+        batch_totals = {}
         for key in part:
             context = contexts[key]
             rid = context["id"]
@@ -132,26 +146,40 @@ def produce(baker, contexts, totals, previous, catalogue=None, book=None, pooled
             targets = {far for side in sides for far in exits.get(decide.SIDE_EXIT[side], ()) if far != rid}
             target_keys = sorted(baker.keys[t] for t in targets if t in baker.keys)
             if target_keys:
-                done.append((key, own, target_keys, answer, entry, room, baker.take_counts(), None, None))
+                delayed.append((key, own, target_keys, answer, entry, room, baker.take_counts()))
             else:
                 contribution = {k: v for k, v in baker.report(1).items() if v}
-                done.append((key, own, target_keys, answer, entry, None, None, why_of(key, room), contribution))
-        return done
+                adjust(batch_totals, contribution, rid, 1)
+                ctx_row = dict(context, answer=answer, own=own, targets=target_keys, counts=contribution)
+                finished.append((key, own, target_keys, answer,
+                                 store_mod.Encoded(store_mod.canon(entry)),
+                                 store_mod.Encoded(store_mod.canon(why_of(key, room))),
+                                 store_mod.Encoded(store_mod.canon(ctx_row))))
+        return finished, delayed, batch_totals
 
     batches = ([made for _, made in piece_runner.parts("props", contexts, run_part)]
                if pooled and len(contexts) >= piece_runner.MIN_KEYS else [run_part(sorted(contexts))])
 
-    for batch in batches:
-        for key, own, target_keys, answer, entry, room, counts, why, contribution in batch:
+    for finished, delayed, batch_totals in batches:
+        for key, own, target_keys, answer, entry, why, ctx_row in finished:
             context = contexts[key]
             context["answer"] = answer
             context["own"] = own
             context["targets"] = target_keys
             owners[context["id"]] = own
-            if room is not None:
-                pending.append((key, entry, room, counts))
-            else:
-                finish(key, entry, why, contribution)
+            if key in previous:
+                adjust(totals, previous[key]["counts"], context["id"], -1)
+            output[ROOM, key] = entry
+            output[WHY, key] = why
+            output[CONTEXT, key] = ctx_row
+        merge_totals(totals, batch_totals, empty)
+        for key, own, target_keys, answer, entry, room, counts in delayed:
+            context = contexts[key]
+            context["answer"] = answer
+            context["own"] = own
+            context["targets"] = target_keys
+            owners[context["id"]] = own
+            pending.append((key, entry, room, counts))
 
     for key, entry, room, counts in pending:
         context = contexts[key]

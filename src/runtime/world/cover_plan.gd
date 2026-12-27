@@ -393,6 +393,7 @@ static func plan_cell(src: Source, c: Vector2i, detail: Dictionary, dial: Dictio
 	var share: float = float(detail.get("share", 1.0))
 	plan_road_stones(src, c, share, dial, clear, out)
 	if kind_of(tx[0]) == 0 and kind_of(src.region(c)[0]) == 0:
+		plan_accents(src, c, share, dial, clear, out)
 		return out
 	if SideFalloff.crop_cell(tx):
 		plan_field(src, c, tx, share, dial, clear, out)

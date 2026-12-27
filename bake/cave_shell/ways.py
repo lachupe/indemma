@@ -8,6 +8,7 @@ seated spots go back into the records (seated()). Nothing here places a way.
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 
 import numpy as np
 
@@ -122,7 +123,8 @@ def seat(fields, place):
     once (`seated`: this function's own mark, set nowhere else): clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth
     (way_records.arrow_spot(), where a foot leaves it and its arrow lies) mouth_clear() deep inside its own room; else moved to the nearest
     point where it is (nearest_clear()), then leant back to its support (lean_back()) only as far as every end's mouth stays as clear and
-    off the necks as where it was seated, so a column never leans its way down into a framed side's rock. A way whose anchor `stays` (way_records.shell_spots()) never moves:
+    off the necks as where it was seated, so a column never leans its way down into a framed side's rock. A climb whose face of rock is out of
+    reach there (a narrow tunnel over a wide hall) stands free (way_records.NO_SUPPORT, ADR 0408): no record names a face it does not lean on. A way whose anchor `stays` (way_records.shell_spots()) never moves:
     its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same plan
     point in both rooms, each reading it in its own frame (a room of another size or middle has other numbers for it): the down end's mouth is
     read in its own room's frame and storey's field, and the down end follows (follow()). Where the room
@@ -169,11 +171,39 @@ def seat(fields, place):
             return all(holds(x, y) for holds in within)
         at = nearest_clear(spot, clearance, inside)
         least = min(0.0, ends_clear(*at))
-        lean_back(depth, anchor, at, frame, lambda x, y: inside(x, y) and ends_clear(x, y) >= least)
+        leans = lean_back(depth, anchor, at, frame, lambda x, y: inside(x, y) and ends_clear(x, y) >= least)
+        if not leans and (anchor.get("support") or {}).get("kind") == "face":
+            anchor["support"] = dict(way_records.NO_SUPPORT)
         back = frame.from_plan(at)
         anchor["at"] = (round(back[0], 2), round(back[1], 2))
         for _upper, under, own in linked:
             follow(anchor, frame, under, own)
+    for (k, direction), anchor in place.way_spots.items():
+        room = place.rooms[k]
+        if anchor.get("hidden") and anchor.get("seated") and "fits" not in anchor and room.storey in fields:
+            anchor["fits"] = not anchor.get("stays") and stands_open(fields[room.storey], room, direction, anchor)
+
+
+FITS_STEP = 0.25
+
+
+def stands_open(f, room, direction, anchor):
+    """Whether a seated way's whole footprint lies in the hollow of `f` and the walk to it from the room's middle over its arrow is SEAT_CLEAR deep:
+    a hidden one of which this is so needs no rock opened for it, which would show where it is before it is found (ADR 0504)."""
+    from bake.ways import way_records
+    box = piece_box(direction, anchor, room) or hole_box(anchor, room)
+    if box is None:
+        return False
+    x0, y0, x1, y1 = box
+    px, py = np.meshgrid(np.linspace(x0, x1, int((x1 - x0) / FITS_STEP) + 2), np.linspace(y0, y1, int((y1 - y0) / FITS_STEP) + 2))
+    if not (f(px, py) < 0.0).all():
+        return False
+    walk = [room.centre, way_records.arrow_spot(anchor, room.way_frame), tuple(map(float, room.way_frame.in_plan(anchor["at"])))]
+    for (ax, ay), (bx, by) in pairwise(walk):
+        t = np.linspace(0.0, 1.0, int(np.hypot(bx - ax, by - ay) / FITS_STEP) + 2)
+        if not (f(ax + (bx - ax) * t, ay + (by - ay) * t) <= -SEAT_CLEAR).all():
+            return False
+    return True
 
 
 def follow(anchor, frame, under, own):
@@ -237,28 +267,30 @@ LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1
 
 
 def in_room(anchor, frame):
-    """Whether a plan point keeps the way's middle inside its room: within half a cell of the room's middle (in its frame, as `at` is
-    read: RoomFrame), less half the way's narrower side (its own shape, frame.shape()), so that its back stays within the room's line."""
+    """Whether a way whose middle stands on a plan point stays inside its room: its whole footprint (way_records.print_off())
+    within half a cell of the room's middle (in its frame, as `at` is read: RoomFrame), or its middle on the room's middle line where the room
+    is no wider than the way."""
     from bake.shared import grid
-    size = anchor.get("size") or (0.0, 0.0)
-    margin = frame.shape(min(float(size[0]), float(size[1])) / 2.0) if len(size) >= 2 else 0.0
-    half = grid.CELL_UNITS / 2.0
+    from bake.ways import way_records
+    x0, y0, x1, y1 = way_records.print_off(anchor, frame)
+    half = [grid.CELL_UNITS / 2.0 * d for d in frame.dims]
+    spans = [(min(-half[0] - x0, 0.0), max(half[0] - x1, 0.0)), (min(-half[1] - y0, 0.0), max(half[1] - y1, 0.0))]
 
     def inside(x, y):
         at = frame.from_plan((x, y))
-        return abs(at[0]) * frame.dims[0] <= half * frame.dims[0] - margin and abs(at[1]) * frame.dims[1] <= half * frame.dims[1] - margin
+        return all(lo <= v * d <= hi for (lo, hi), v, d in zip(spans, at, frame.dims, strict=True))
     return inside
 
 
 def lean_back(depth, anchor, at, frame, inside=None):
     """`at` (a seated way up's spot in plan units, changed in place; `depth` read in plan) moved along its support's normal so that its back
     (half its size's depth behind its middle, against the normal) has rock within LEAN_REACH behind it while its middle stays LEAN_CLEAR deep
-    in the hollow; the support's `at` set to the rock found behind it, in the room's frame. `frame` the room's RoomFrame (bake/ways/way_records.py,
+    in the hollow; the support's `at` set to the rock found behind it, in the room's frame. Whether it found any. `frame` the room's RoomFrame (bake/ways/way_records.py,
     FIX.905): the support's normal and the way's size read through it. A way with no support (or none with a normal) is left as it is."""
     support = anchor.get("support") or {}
     normal = support.get("normal") or ()
     if len(normal) != 2 or (normal[0] == 0 and normal[1] == 0):
-        return
+        return False
     nx, ny = frame.normal(normal)
     half = frame.shape(anchor["size"][1]) / 2.0
 
@@ -293,10 +325,12 @@ def lean_back(depth, anchor, at, frame, inside=None):
         support["at"] = [round(found[0], 2), round(found[1], 2)]
     support["seated"] = found is not None
     anchor["support"] = support
+    return found is not None
 
 
 OPENING_ROUND = 0.9
 OPENING_WOBBLE = 0.22
+WOBBLE_SHARE = 0.3
 HOLE_CLEAR = 0.6
 EDGE_PASSES = 3
 REACH_SAMPLES = 6
@@ -307,13 +341,13 @@ LINING_ROWS = 4
 
 def opening_field(px, py, box):
     """Units from a way's opening at plan points, negative inside: a rounded box on `box` (x0, y0, x1, y1), its edge wandering by
-    OPENING_WOBBLE."""
+    OPENING_WOBBLE, by WOBBLE_SHARE of its half width where it is so small that this is less."""
     from bake.cave_shell.field import rounded_rect
     from bake.shared.noise import value_noise
     x0, y0, x1, y1 = box
     hx, hy = (x1 - x0) / 2.0, (y1 - y0) / 2.0
     d = rounded_rect(px, py, (x0 + x1) / 2.0, (y0 + y1) / 2.0, hx, hy, min(hx, hy) * OPENING_ROUND)
-    return d + (value_noise(px / 0.9 + 3.1, py / 0.9 + 8.3) - 0.5) * 2.0 * OPENING_WOBBLE
+    return d + (value_noise(px / 0.9 + 3.1, py / 0.9 + 8.3) - 0.5) * 2.0 * min(OPENING_WOBBLE, min(hx, hy) * WOBBLE_SHARE)
 
 
 def openings_field(px, py, rects):
@@ -396,13 +430,38 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
     return out
 
 
+def without_spikes(loop, spot, closed):
+    """`loop` (indices of points in order) without the runs that go out and come back along the same points (`spot`: each point's place on the
+    file's grid): cut_shafts() draws the edge's points onto the opening's outline, and where two of them land on one spot the two edges
+    between them and the point past them lie on each other. The cut parts close that seam themselves, so a lining on it would be a fold."""
+    kept = []
+    for i in loop:
+        if kept and spot[kept[-1]] == spot[i]:
+            continue
+        if len(kept) > 1 and spot[kept[-2]] == spot[i]:
+            kept.pop()
+            continue
+        kept.append(i)
+    while closed and len(kept) > 1:
+        if spot[kept[0]] == spot[kept[-1]]:
+            kept.pop()
+        elif len(kept) > 2 and spot[kept[1]] == spot[kept[-1]]:
+            kept = kept[1:]
+        elif len(kept) > 2 and spot[kept[0]] == spot[kept[-2]]:
+            kept.pop()
+        else:
+            break
+    return kept
+
+
 def rim_loops(whole, parts, names, rects):
     """{index into `rects`: [((N, 3) points, closed)]} of each loop of the edge the cut opened (cut_shafts(): `whole` the parts before it, `parts` after)
     in the parts `names`: the edges used by one triangle after the cut and by two before it, the parts welded on the file's grid by their
     points before the cut (cut_shafts() keeps each part's points in their order), chained in their triangles' order, each loop given to the
     opening its middle lies in. The points are the cut parts' own, so a lining built on them shares them. Where an opening runs into an
     edge that was open before the cut (a declared opening: mesh.declared(), a built room's side, a void's column), its edge is no loop
-    but a chain from that edge back to it (`closed` false), first to last in the cut's order."""
+    but a chain from that edge back to it (`closed` false), first to last in the cut's order. The walls are among `names`: an opening beside
+    one takes the triangles between them, and its edge runs on along the wall's own."""
     from bake.tiles import pack
     vs, before, after, at = [], [], [], 0
     for name in names:
@@ -421,6 +480,7 @@ def rim_loops(whole, parts, names, rects):
     _key, first, inverse = np.unique(np.rint(old * pack.QUANTUM).astype(np.int64), axis=0, return_index=True, return_inverse=True)
     pos = np.vstack(vs)[first]
     inverse = inverse.reshape(-1)
+    spot = np.unique(np.rint(pos * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)
 
     def lone(tri):
         tri = inverse[tri]
@@ -444,6 +504,7 @@ def rim_loops(whole, parts, names, rects):
         closed = at_ == start
         if not closed:
             loop.append(at_)
+        loop = without_spikes(loop, spot, closed)
         if len(loop) < (3 if closed else 2):
             continue
         points = pos[np.array(loop)]
@@ -499,16 +560,16 @@ def facing(v, tri, centre, inward):
     return np.where(turn[:, None], tri[:, ::-1], tri)
 
 
-RIMMED = {"down": ("floor",), "up": ("ceiling", "dark")}
+RIMMED = {"down": ("floor", "walls"), "up": ("ceiling", "dark", "walls", "walls_high")}
 
 
-def lined(parts, whole, rects, direction):
-    """`parts` (cut from `whole` over the openings `rects`, cut_shafts()) with each opening's lining (lining()) on the edge its cut opened
-    (rim_loops() in RIMMED[direction]): a way down's added to the walls, a way up's to walls_high, as the wall above the rock's top; their far
-    ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES)."""
+def lined(parts, cut, whole, rects, direction):
+    """`parts` (`cut` from `whole` over the openings `rects`, cut_shafts(), and other ways' linings with it) with each opening's lining
+    (lining()) on the edge its cut opened (rim_loops() in RIMMED[direction]): a way down's added to the walls, a way up's to walls_high, as
+    the wall above the rock's top; their far ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES)."""
     from bake.cave_shell import mesh, packing
     out = dict(parts)
-    for i, loops in sorted(rim_loops(whole, parts, RIMMED[direction], rects).items()):
+    for i, loops in sorted(rim_loops(whole, cut, RIMMED[direction], rects).items()):
         for loop, closed in loops:
             for name, (v, tri) in lining(loop, rects[i], direction, closed).items():
                 if name == "walls":
@@ -520,6 +581,29 @@ def lined(parts, whole, rects, direction):
     return out
 
 
+def without_flaps(parts):
+    """`parts` without the triangles that lie back to back on the same three points of the file's grid: cut_shafts() draws two corners of the
+    opening's edge onto one spot at its corner, and the two triangles between them close on each other and bound nothing."""
+    from bake.tiles import pack
+    out = {}
+    for name, (v, n, tri) in parts.items():
+        tri = np.asarray(tri).reshape(-1, 3)
+        used, at = np.unique(tri, return_inverse=True)
+        spot = np.unique(np.rint(v[used] * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)[at].reshape(-1, 3)
+        whole = np.flatnonzero((spot[:, 0] != spot[:, 1]) & (spot[:, 1] != spot[:, 2]) & (spot[:, 2] != spot[:, 0]))
+        _u, first, count = np.unique(np.sort(spot[whole], axis=1), axis=0, return_inverse=True, return_counts=True)
+        first, drop = first.reshape(-1), []
+        for k in np.flatnonzero(count > 1):
+            sides = {True: [], False: []}
+            for t in whole[first == k]:
+                a, b, c = spot[t]
+                sides[bool((a < b) ^ (b < c) ^ (c < a))].append(t)
+            for pair in zip(*sides.values(), strict=False):
+                drop.extend(pair)
+        out[name] = (v, n, np.delete(tri, drop, axis=0)) if drop else parts[name]
+    return out
+
+
 def opened(whole, place, storey):
     """`whole`, mesh parts of `storey` or of a piece of it, with a way down's shaft cut through ground and lid and a way up's opening through
     the ceiling (cut_shafts(), B10b, B10c, ADR 0185: the one place the vertical ways' footprint is cut, at the spot the way records give),
@@ -527,7 +611,7 @@ def opened(whole, place, storey):
     downs = [box for _k, box in shaft_boxes(place, storey)]
     ups = [box for _k, box in up_boxes(place, storey)] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
     parts = cut_shafts(cut_shafts(whole, downs), ups, CEILING_PARTS)
-    return lined(lined(parts, whole, downs, "down"), whole, ups, "up")
+    return without_flaps(lined(lined(parts, parts, whole, downs, "down"), parts, whole, ups, "up"))
 
 
 def seated(place):
