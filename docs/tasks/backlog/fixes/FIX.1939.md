@@ -66,3 +66,7 @@ Land that is at or over the water after the surface stage ends below it in the f
 ## Note 2026-12-27
 
 2026-12-27: the read-out is ready (laptop bugfix-1226/1939-read.py and 1939-readout.md): run.json and height.npz of every probe plus that bake's world. On the current main world: 8197 S 15 low points (worst 13.88), 8196 S 18 (12.31), 8554 N 17 (0.50), 14635 W 23 (5.06), 14721 W none.
+
+## Decision
+
+2026-12-27, the user: "Yes, run it" to one test run of bake step 5 with --snapshots on the rented machine, after the second bake (nb3) has landed.
