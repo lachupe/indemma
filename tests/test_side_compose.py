@@ -602,6 +602,13 @@ class RoofRooms(unittest.TestCase):
         for side in ("north", "east", "south", "west"):
             self.assertIn("railing", sc.sentences_for(here, side, sc.words.ELSEWHERE), side)
 
+    def test_a_far_clause_leaves_the_rooms_own_railing_on_every_side(self):
+        here = {"text": "A railing surrounds the patio, and in the distance a tower stands."}
+        for side in ("north", "east", "south", "west"):
+            said = sc.sentences_for(here, side, sc.words.ELSEWHERE)
+            self.assertIn("railing", said, side)
+            self.assertNotIn("tower", said, side)
+
     def test_a_thing_seen_from_afar_is_no_course_of_this_room(self):
         for side, text in (("south", "A ruined village of some kind can be seen just to the south of here, bordering the river."),
                            ("south", "Looking south you see a ruined shack that seems to have been the home of a farmer once."),
