@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Not a defect 2026-12-27
+
+By data and picture there is one village and one gate north of 8896. The gate is the door of the one map exit (row 8896:north|113418:south, field_gate, HIDDEN); the razed village adds no mark (its portal has look none and no model); the intact village draws its houses at (491,-71) and has no door of its own on that side. This is what MAPEDIT.1018 and MAPEDIT.82 ask (one village, one entrance). b290d4af3e only gave the exit its gate back, where a bare gap in the fence stood. Not seen: a picture with Discovery on. No code changed.
