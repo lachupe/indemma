@@ -79,7 +79,7 @@ class RoofRoom(unittest.TestCase):
         self.assertFalse(bl.roof_room(self.world(deck=0), "top"))
         self.assertFalse(bl.roof_room(self.world(sky="underground"), "top"))
         self.assertFalse(bl.roof_room(self.world(built=False), "top"))
-        self.assertFalse(bl.roof_room(self.world(deathtrap=True), "top"))
+        self.assertFalse(bl.roof_room(self.world(undrawn=True), "top"))
 
     def test_a_roof_is_not_open_land(self):
         edge, record = {"a": "top", "kind": "closed"}, {"blocker": "drystone_wall"}

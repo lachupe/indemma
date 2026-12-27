@@ -324,7 +324,7 @@ def watch_platform(w, rid):
     said = text(w, rid).lower()
     if not words.names_word(said, WATCH_WORDS) or not words.names_word(said, WATCH_TIMBER) or words.names_word(said, WATCH_CLOSED):
         return False
-    return w.sky.look_sky(rid) == sky_mod.OPEN and not w.catalogue.deathtrap(rid)
+    return w.sky.look_sky(rid) == sky_mod.OPEN and not w.catalogue.undrawn(rid)
 
 
 def stands_aloft(w, rid):
@@ -338,7 +338,7 @@ def stands_aloft(w, rid):
 def roofless_building(w, rid):
     if terrain(w, rid) != "INDOORS":
         return False
-    if w.catalogue.deathtrap(rid) or is_indoor(w, rid) or stands_aloft(w, rid):
+    if w.catalogue.undrawn(rid) or is_indoor(w, rid) or stands_aloft(w, rid):
         return False
     name = words.room_words(w.catalogue, rid)["name"].lower()
     return (words.names_word(name, ROOFLESS_BUILDING_NAMES) or enclosure_name(name)) and not words.names_word(name, OPEN_PLACE_NAMES) \

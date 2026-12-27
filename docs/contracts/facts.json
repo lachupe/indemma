@@ -1402,7 +1402,7 @@
   },
   {
    "id": "bridge.deck_arms",
-   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is no deathtrap (a hidden door's once it is found), off any road but one bent by the bake's arch or one whose model has no look for arms in DeckArms.MODEL_LOOKS; an arm off a model arched by its own road is half of that model again where its mouth is at the crown (BridgeHalf), else the bent arm of its look, and falls from the road's height there to the room's level at its side (DrawnGround.arm_lift(), which draws it and carries the walk); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
+   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is not undrawn (room.undrawn) (a hidden door's once it is found), off any road but one bent by the bake's arch or one whose model has no look for arms in DeckArms.MODEL_LOOKS; an arm off a model arched by its own road is half of that model again where its mouth is at the crown (BridgeHalf), else the bent arm of its look, and falls from the road's height there to the room's level at its side (DrawnGround.arm_lift(), which draws it and carries the walk); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/deck_arms.gd:ways_of",
    "record": "RoomWalls.deck_ways, kept in WallColumns; the deck slot's `openings` rows Vector3(from, to, z): the sign of z is the deck's edge; |z| of 1 (DeckSpans.RAIL_ONLY_REACH) opens the rail only, for a way down beside the deck; |z| over 1 is an arm and its reach from the deck's middle (DeckSpans.is_arm())",
@@ -14632,6 +14632,37 @@
    "state": "settled"
   },
   {
+   "id": "room.undrawn",
+   "sees": "which deathtraps are never drawn: one with no words to draw it by (no name and no description), and one whose words say you fall, whatever waits below; every other deathtrap is drawn as any room, and nothing walks or leads into any of them",
+   "stage": "3 bake Python",
+   "owner": "bake/room_rules/room_facts/death_kind.py:undrawn",
+   "record": "data/world/rooms.json.gz (and its twin rooms.var) row `undrawn`; the game takes the fall from the layout's `fall_cell`",
+   "readers": [
+    "bake/room_rules/room_facts/catalogue.py",
+    "bake/layout_py/map_layout.py",
+    "bake/side_plan/side_facts.py",
+    "bake/side_pieces/side_compose.py",
+    "bake/coarse_plan/plan_world.py",
+    "src/shared/map/map_catalogue.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/map_layout.gd",
+     "of": "bake/room_rules/room_facts/death_kind.py:undrawn",
+     "parity": "tests/test_falls.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_falls.py",
+    "tests/fall_rule_smoke.gd",
+    "tests/death_post_smoke.gd"
+   ],
+   "drawn_check": "tests/death_post_smoke.gd (a made-up map: a deathtrap with words that are no fall is drawn and keeps its DEATH post; a fall and a wordless one are not drawn)",
+   "ticket": "FIX.2046",
+   "state": "settled"
+  },
+  {
    "id": "wall.kit_table",
    "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockSkin.STONE_MAPS), which kit stands under a roof, which kit stands in for it in a place and the spaces inside it (`places`; an empty row keeps the people's kit), the balustrade a kit has (`rail`), how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken in place of its gate and of its open arch where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the leaf made for one of its gates (`gate_leaves`, before any other leaf of the kit), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size, and the inside partner a kit names (`inside`), of the kit's own base, whose row wakes the wall when it changes and lists the same pieces, windows, halves, shares and variants as its outer kit, shown on the room face of a wall while the kit shows outside",
    "stage": "shared data",
@@ -20487,7 +20518,7 @@
    },
    {
    "id": "way.leads_outdoors",
-   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is not an undrawn deathtrap (room.undrawn) and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
    "stage": "game runtime",
    "owner": "src/shared/map/outdoor_ways.gd:leads_outdoors",
    "record": "",

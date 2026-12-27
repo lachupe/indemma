@@ -79,6 +79,8 @@ class Compile(unittest.TestCase):
         rooms = world(spec, [(1, 'e', 2)], {3: {'deathtrap': True}, 4: {'deathtrap': True},
                                             1: {'rises': [['north', '--', 'c', 'q']]}})
         rooms[1] = rooms[1]._replace(exs={**rooms[1].exs, 'n': (3,)})
+        for i in (3, 4):
+            rooms[i] = rooms[i]._replace(desc='You fall into the canyon.')
         t = body_of(land_compile.compile_world(rooms), 3)
         self.assertEqual((t['members'], t['floors'], t['rims']), ([3, 4, 5], [3, 4], [1, 2]))
         self.assertTrue(all(t['rooms'][str(i)]['depth'] >= land_trench.FALL_LEAST for i in (3, 4)))
@@ -140,7 +142,7 @@ class Compile(unittest.TestCase):
         # alone (a lone "Crevice" deathtrap), is no body: no bed, no walls, no plate; the room stepping in owns the drop (side_facts)
         rooms = world({1: ('Redhorn Pass', 'plain', 0, 0), 2: ('Rocky Drop', 'plain', 1, 0), 3: ('Below the Rocky Hill', 'plain', 2, 0)},
                       [(1, 'e', 2)], {2: {'deathtrap': True}})
-        rooms[2] = rooms[2]._replace(exs={})
+        rooms[2] = rooms[2]._replace(exs={}, desc='You fall to your death.')
         self.assertFalse(any(2 in t['members'] for t in land_compile.compile_world(rooms)['trench']))
         rooms[2] = rooms[2]._replace(name='Bottom of a Crevice')
         self.assertFalse(any(2 in t['members'] for t in land_compile.compile_world(rooms)['trench']))

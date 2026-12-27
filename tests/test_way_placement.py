@@ -454,7 +454,7 @@ class Placed(unittest.TestCase):
         cat = type("C", (), {"rooms": {"1": {"exits": exits}, "2": {"exits": {}}, "3": {"exits": {}}},
                              "exits_of": staticmethod(lambda rid: exits if rid == "1" else {}),
                              "targets": staticmethod(lambda rid, direction: exits[direction]["to"] if rid == "1" else []),
-                             "deathtrap": staticmethod(lambda rid: False), "name": staticmethod(lambda rid: rid)})()
+                             "deathtrap": staticmethod(lambda rid: False), "undrawn": staticmethod(lambda rid: False), "name": staticmethod(lambda rid: rid)})()
         world = type("W", (), {"catalogue": cat, "sky": type("S", (), {"indoor": staticmethod(lambda rid: True)})(),
                                "resolve": staticmethod(lambda rid: {})})()
         ways = placed_ways.Ways(world, FlatLand(), laid, dict.fromkeys(("1", "2", "3"), 2.6), None)
@@ -495,6 +495,9 @@ class DeathtrapWays(unittest.TestCase):
                 return list((exits.get(rid, {}).get(direction) or {}).get("to") or ())
 
             def deathtrap(self, rid):
+                return rid in deathtraps
+
+            def undrawn(self, rid):
                 return rid in deathtraps
 
             def name(self, rid):

@@ -27,7 +27,7 @@ _FILL_ROLES = _WALL_ROLES | {"kit_post"}
 def underground(world):
     """The rooms under the rock: a frame's world states them by its rows' sky (side_frames.storey_world()), the land's by each room's."""
     named = world.get("underground")
-    return {rid for rid, room in world["rooms"].items() if (room.get("sky") == "underground" if named is None else rid in named) and not room.get("deathtrap")}
+    return {rid for rid, room in world["rooms"].items() if (room.get("sky") == "underground" if named is None else rid in named) and not room.get("undrawn")}
 
 
 def _sides(rooms, under, edges):

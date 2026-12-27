@@ -577,7 +577,7 @@ func look_far(cells: int) -> void:
 	var near := Rect2(middle - reach, reach * 2.0)
 	for level: int in levels_drawn(current):
 		for candidate: String in RectIndex.near_point(layout, middle, float(cells), frame, level):
-			if layout.deathtrap(candidate):
+			if layout.undrawn(candidate):
 				continue
 			var known := catalogue.drawn(candidate)
 			if not (known or houses.has(candidate)) or not StoreyRead.drawn_with(layout, candidate, current):
@@ -1446,7 +1446,7 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
 				break
-			if candidate != around and not layout.deathtrap(candidate):
+			if candidate != around and not layout.undrawn(candidate):
 				result.append(candidate)
 	return result
 

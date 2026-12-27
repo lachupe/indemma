@@ -467,6 +467,9 @@ func deathtrap(id: String) -> bool:
 func fall_cell(id: String) -> bool:
 	return falls.has(id)
 
+func undrawn(id: String) -> bool:
+	return deathtrap(id) and (fall_cell(id) or (room_table.name_of(id) + room_table.field(id, "description")).strip_edges().is_empty())
+
 func death_words(id: String) -> String:
 	return RoomWords.normalize(room_table.name_of(id) + RoomWords.SEAM + room_table.field(id, "description"))
 

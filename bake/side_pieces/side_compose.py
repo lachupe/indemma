@@ -31,6 +31,7 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
+from bake.room_rules.room_facts import death_kind
 from bake.inputs import side_words
 from bake.shared import vocab
 from bake.ways import way_records
@@ -1406,7 +1407,8 @@ def write_sides(result, path, off=()):
 def load_plates(map_path, world):
     """The map's rooms the world's land does not hold (indoors, tunnels, caves, town buildings, rooms of local spaces): id -> x, y, z, terrain, text."""
     from bake.shared import mapxml
-    return {m.id: {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "text": m.desc, "deathtrap": "DEATHTRAP" in m.loadflags} for m in mapxml.rooms_of(map_path) if m.id not in world["rooms"]}
+    return {m.id: {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "text": m.desc, "deathtrap": "DEATHTRAP" in m.loadflags,
+                   "undrawn": death_kind.undrawn("DEATHTRAP" in m.loadflags, m.name, m.desc)} for m in mapxml.rooms_of(map_path) if m.id not in world["rooms"]}
 
 
 def land_world(map_path, ground, overlays_dir, table):

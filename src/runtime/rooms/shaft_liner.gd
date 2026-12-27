@@ -5,7 +5,7 @@ extends RefCounted
 ## dangerous chasm where each misstep leads to a fall"; wanted: "from the rim the player SEES DOWN the shaft").
 ##
 ## In a space that shows what lies below (StoreyRead.below_shown()) the storeys under the body's are drawn, each room with
-## its own face down to the floor of the fall beside it (a deathtrap's rectangle, the void: MapRoomView.build_cliff()),
+## its own face down to the floor of the fall beside it (an undrawn death trap's rectangle, the void: MapRoomView.build_cliff()),
 ## which is 9.2 under its storey at the most (OverlaySchema's reach of an elevation). The levels stand further apart
 ## than that, and the instance's rock (InstanceSurround) is the body's storey's alone: between the foot of one level's
 ## face and the head of the level under it nothing was drawn, bands 6 to 13 units high where the backdrop showed and
