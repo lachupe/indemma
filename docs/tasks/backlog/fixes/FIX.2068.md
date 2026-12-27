@@ -17,7 +17,7 @@ branch: "feat/butcher-clock-1227"
 worktree: "mume3d-butcher-clock"
 assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Campfire and butchering shown", "machine": "archalpha", "worktree": "mume3d-butcher-clock", "branch": "feat/butcher-clock-1227", "started": "2026-12-27T12:26:12Z"}
 implementers: ["Campfire and butchering shown", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "760e16cc9c", "verdict": "land", "check": ["campfire_smoke"], "remaining": "campfire made while player is present sends only text lines until next room display; needs indemma-libs/mumetext to add/remove it in Room.Contents; no visual capture", "source": "<storage>/reviews-1227/review-butcher-clock.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "indemma-libs:060414f8ed", "verdict": "land", "check": ["indemma-libs:TestRoomContents", "indemma-libs:TestMumeCore"], "remaining": "not yet built into a release binary/MMapper bump; not verified live ('flickers and diminishes into ashes' from a player story); no visual capture; LOW two-campfire removeOne() mismatch", "source": "<storage>/reviews-1227/review-campfire-libs.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2068 — A campfire a player makes is not seen in the room
@@ -63,4 +63,16 @@ Blockers / unverified: none
 - check: campfire_smoke
 - remaining: campfire made while player is present sends only text lines until next room display; needs indemma-libs/mumetext to add/remove it in Room.Contents; no visual capture
 - source: <storage>/reviews-1227/review-butcher-clock.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-27 · indemma-libs:060414f8ed · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: indemma-libs:060414f8ed
+- verdict: land
+- check: indemma-libs:TestRoomContents, indemma-libs:TestMumeCore
+- remaining: not yet built into a release binary/MMapper bump; not verified live ('flickers and diminishes into ashes' from a player story); no visual capture; LOW two-campfire removeOne() mismatch
+- source: <storage>/reviews-1227/review-campfire-libs.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
