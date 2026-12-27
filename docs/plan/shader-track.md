@@ -32,6 +32,12 @@ The laptop Mobile run at 50ca7aceb0 held 7 of 514 cases after a spirit shader ed
 - [PERF.254, narrow include dependencies](../tasks/backlog/perf/PERF.254.md) passed its gate at 5df8fd081f. Pair it with the cache release after the laptop checks. On the 475-row catalogue, a grass include edit reaches 2 rows instead of 131. Measure the held count on device.
 - Keep terrain loops dynamic. The corrected bounds fit 5,757 Intel instructions. Replacing a cubic power saved none. Investigate shorter-lived intermediates in nearby ground blending before changing the picture.
 
+The repeat laptop tests at 50ca7aceb0 passed. During play the game wrote nothing, then saved once on quit. The next start read the 585.6 MiB cache. Quitting with an unchanged cache skipped the write. Shutdown took 43.8 s with a save and 9.6 s without one. Performance owns the combined release at 574ffc95aa including the later quit hook. The timing run predates that hook.
+
+The first-view trace joined all 11 frames. The frame following the view marker lasted 16.711 s. Game work took 7.089 s, drawing and the interval just after it took 9.621 s including 9.612 s blocked. Four surface requests and one specialization request came during the draw. Identify the waiting thread's dependency before moving work. The probe completed, then the runner killed a hung shutdown. The diagnostic branch at 8d18ed3e0d passed 73 trace checks and its gate.
+
+Two offline walks found five of the eleven materials attached only on declared layouts. Three were retained without an observed attachment and three went unseen. The probe can miss short swaps. Keep the fallbacks, trace the remaining producers and verify actual renderer keys before pruning.
+
 ## Priority one on 2026-12-26 · Compiling during play
 
 The user asked to put on-the-fly shader compilation first and align with Performance. This comes before further shader cost and appearance work. Keep the floor and land measurements in their own tickets. The next check is whether a first visit can draw immediately on both a cold start and a repeat start. Keep the existing look, launcher choice and connection rules (0477, 0478, 0536, 0539).
