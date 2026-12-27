@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "119239 north reads as ice in a picture"}
 topic_plan: "self"
 fast_check: "a red test at the cause"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2042-ice-patch-1227"
+worktree: "mume3d-bf-935"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/2042-ice-patch-1227", "started": "2026-12-27T18:02:53Z"}
 ---
 
 # FIX.2042 — Ice cave 119239: an ochre patch of other stone over the north door
