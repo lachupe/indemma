@@ -89,18 +89,19 @@ def solve(rooms, levels, report=None, hold=()):
     return {i: plane[0] for i, plane in planes.items()}
 
 
-class Falls(unittest.TestCase):
-    levels = {"1": 30.0, "2": 24.0, "3": 29.0, "4": 23.0}
+LEVELS = {"1": 30.0, "2": 24.0, "3": 29.0, "4": 23.0}
 
+
+class Falls(unittest.TestCase):
     def test_a_stream_with_no_flow_exit_falls_all_the_way(self):
-        floor = solve(stream(list(self.levels.values()), "The stream flows east."), self.levels)
+        floor = solve(stream(list(LEVELS.values()), "The stream flows east."), LEVELS)
         for up, down in (("1", "2"), ("2", "3"), ("3", "4")):
             self.assertLessEqual(floor[down], floor[up] + 0.05, floor)
 
     def test_a_stretch_whose_land_climbs_with_the_water_is_left_and_listed(self):
-        rooms = stream(list(self.levels.values()), "The stream flows east.") + [room("9", 4, 7, 29.5, "FIELD")]
+        rooms = stream(list(LEVELS.values()), "The stream flows east.") + [room("9", 4, 7, 29.5, "FIELD")]
         report = {}
-        floor = solve(rooms, self.levels, report=report)
+        floor = solve(rooms, LEVELS, report=report)
         self.assertAlmostEqual(floor["3"], 29.0, delta=0.05, msg=str(floor))
         self.assertEqual(report["course_left"], [["3"]], report)
 

@@ -127,7 +127,7 @@ func check_web_room(view: MapRoomView, id: String, found: Dictionary) -> void:
 				small.append(child as Node3D)
 			if not bool(PropNames.kind_row(str(child.get_meta("kind", ""))).get("spans", false)) and not bool(child.get_meta("pinned", false)):
 				check_reach(view, id, child as Node3D, found)
-				if high < RoomObjectView.COBWEB_HEIGHT - 0.2 and pressed_fits(view, child as Node3D, field):
+				if high < RoomObjectView.COBWEB_HEIGHT - 0.2 and pressed_fits(view, child as Node3D):
 					found["pressable"][id] = true
 					print("cocoon small where a full one presses clear: room %s %.2f" % [id, high])
 			found["pinned"] += int(bool(child.get_meta("pinned", false)))
@@ -196,7 +196,7 @@ func check_reach(view: MapRoomView, id: String, piece: Node3D, found: Dictionary
 			found["outgrown"][id] = local
 			return
 
-func pressed_fits(view: MapRoomView, piece: Node3D, field: CaveRoomField) -> bool:
+func pressed_fits(view: MapRoomView, piece: Node3D) -> bool:
 	var job: CaveWebSeats = CaveWebSeats.of(view)
 	if job == null or not view.has_meta(CaveRoomField.SHELL):
 		return false

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import collections
+import itertools
 import re
 
 from bake.shared.common import WATERY
@@ -62,7 +63,7 @@ class Course:
         return False
 
     def add(self, path, why):
-        steps = list(zip(path, path[1:]))
+        steps = list(itertools.pairwise(path))
         if len(set(path)) < len(path) or any(self.known(a, b) for a, b in steps) or self.reaches(path[-1], path[0]):
             return False
         for a, b in steps:

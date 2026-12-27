@@ -13,7 +13,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.cave_shell import checks, field, mesh, outline, rooms as R, secrets  # noqa: E402
+from bake.cave_shell import checks, field, mesh, outline, secrets  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
 from bake.tools import cave_shell_census as census  # noqa: E402
 
 SHIPPED = os.path.join(ROOT, "data", "world", "cave_shell.bin")
@@ -21,7 +22,7 @@ EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 PILOT = os.path.join(ROOT, "data", "cave_shell_pilot.json")
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def place_of(frame):
     return R.load(frame, EDGES, None, PILOT)
 
@@ -32,7 +33,7 @@ def wall_parts(f):
     cy = np.arange(ys[0], ys[-1] + mesh.GRID, mesh.GRID)
     points, _tri, _cell, rings = outline.cells(cx, cy, f(*np.meshgrid(cx, cy)))
     built = mesh.walls(f, [f.soften(points[ring]) for ring in rings], [np.ones(len(ring), bool) for ring in rings], mesh.SEED)[:-2]
-    return dict(zip(("walls", "walls_high", "rim", "end", "end_high"), built))
+    return dict(zip(("walls", "walls_high", "rim", "end", "end_high"), built, strict=False))
 
 
 def built_doorways(place, storey):

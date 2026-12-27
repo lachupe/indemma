@@ -245,7 +245,7 @@ class Rows:
 
 def _entries(parts):
     """The rows of `parts` (Rows.arrays() tuples) as one list of entries: (row, column, value), the rows ascending, and each row's rhs and weight."""
-    R = np.concatenate([p[0] + off for p, off in zip(parts, np.cumsum([0] + [len(p[3]) for p in parts[:-1]]))])
+    R = np.concatenate([p[0] + off for p, off in zip(parts, np.cumsum([0] + [len(p[3]) for p in parts[:-1]]), strict=False)])
     return R, np.concatenate([p[1] for p in parts]), np.concatenate([p[2] for p in parts]), np.concatenate([p[3] for p in parts]), \
         np.concatenate([p[4] for p in parts])
 
@@ -974,7 +974,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             planes[i] = (v, 0.0, 0.0)
         return planes, stepped
     if n and banked:
-        solved = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist()))
+        solved = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist(), strict=False))
         final = {i: plane[0] for i, plane in finish(x)[0].items()}
 
         def keep(upper, lower, need, why):
@@ -1004,7 +1004,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         over, under, least = order_arrays()
         x, more = refine(x)
         rounds += more
-    after = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist()))
+    after = dict(zip(seat, np.concatenate([x[0::3], held_at]).tolist(), strict=False))
     rep["bank_yields"] = sorted((l_, w_, round(after[l_], 2), round(after[w_] + by, 2)) for l_, w_, by, _why, _most in banked
                                 if after[l_] < after[w_] + by - 0.05)
     for (hi, lo), rec in steps.items():

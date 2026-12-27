@@ -54,7 +54,7 @@ def boxes(world, edges, openings):
     secret = set()
     for e in edges:
         for room, word, face in ((e.get("a"), e.get("dir_a"), "a"), (e.get("b"), e.get("dir_b"), "b")):
-            if (e.get("door") or {}).get("secret") and portals.covered_on(e, face) or (e.get("discovery") or {}).get("secret"):
+            if ((e.get("door") or {}).get("secret") and portals.covered_on(e, face)) or (e.get("discovery") or {}).get("secret"):
                 secret.add((str(room), mouth_land.SIDES.get(word, "")))
     out = []
     for (room, letter), row in sorted(openings.items()):
