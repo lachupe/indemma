@@ -141,8 +141,10 @@ func _init(explorer_ports: Contexts) -> void:
 				engine.said.emit("#edit: %s." % ", ".join(EDITS), true)
 				return
 			ports.ui.console.edit_command(args.strip_edges()), "Text", "Edit line")
-	add("complete", "#complete: complete the word being typed in the command line", func(_a: String, _c: Dictionary) -> void:
-		if ports.ui.console.is_typing():
+	add("complete", "#complete: complete the word being typed in the command line; in a prompt's name box, take the highlighted name", func(_a: String, _c: Dictionary) -> void:
+		if prompt.visible and prompt.pick.has_focus():
+			prompt.confirm_pick()
+		elif ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
 	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
@@ -183,7 +185,7 @@ func _init(explorer_ports: Contexts) -> void:
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
 	add("prompt", "#prompt [-value=WORD] [-pick=VAR] LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was"
 		+ " typed as $0, $1 ... -value: what the field holds as it opens ($target, $tell); -pick: a box first, its options"
-		+ " the variable's list (tellers: who told you something, newest first), its word leading $0", ask, "Text", "Prompt")
+		+ " the variable's list (tellers: who to tell, those you traded tells with first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
@@ -899,6 +901,10 @@ func own_player_name() -> String:
 
 func note_candidate(named: String, tier: int) -> void:
 	tell_candidates.note(named, tier, own_player_name())
+
+func note_people(names: PackedStringArray) -> void:
+	for at: int in range(names.size() - 1, -1, -1):
+		note_candidate(LastTeller.speaker(names[at]), LastTeller.Tier.SEEN)
 
 func forget_tellers() -> void:
 	engine.vars.erase(CommandEngine.TELLER)

@@ -8387,7 +8387,7 @@
   },
   {
    "id": "comm.tellers",
-   "sees": "who told the player something, newest first, read as $tell (the last) and $tellers (all of them, comma separated), either of which the player may #var until the next private tell; a keeper's quote, a group tell and the player's own tell name nobody",
+   "sees": "who told the player something ($tell, the one session variable told_by() writes and the player may #var too) and whom the tell prompt offers ($tellers, until the player sets their own): private tells either way first, latest first, then everyone else by recency (channel speakers, the same side in the room and the group), 512 at most; a keeper, a mob, an enemy, an emote and the player's own name are never offered",
    "stage": "6 game",
    "owner": "src/runtime/app/command_runner.gd",
    "record": "",
