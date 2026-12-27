@@ -9,6 +9,12 @@ var overlay: MapOverlay
 var _marks_ready: bool = false
 var _marks_of: Dictionary[int, Array] = {}
 var _places: Array[Dictionary] = []
+## What lies near a point, so that a step asks only for its own window of the map and not for every name and mark of the world:
+## level -> square of NEAR cells -> places in the list, in the list's order (the first written keeps its spot). Made at the first ask.
+const NEAR: int = 32
+var _marks_near: Dictionary[int, Dictionary] = {}
+var _places_near: Dictionary[int, Dictionary] = {}
+var _places_filed: bool = false
 
 func _init(seed_map: MapCatalogue, visual_data: MapOverlay = null, candidates: Array[Dictionary] = []) -> void:
 	_seed = seed_map
@@ -192,3 +198,54 @@ func seed_room(view_id: String) -> String:
 ## The minimap's room for a seed room; "" where the minimap has none. The identity until slice 1.
 func view_room(seed_id: String) -> String:
 	return seed_id if has(seed_id) else ""
+
+## The marks of `level` that touch `area` (cells), in marks()' order; some just outside it may come along.
+func marks_near(level: int, area: Rect2) -> Array[Dictionary]:
+	var all: Array[Dictionary] = marks(level)
+	if not _marks_near.has(level):
+		var squares: Dictionary = {}
+		for index: int in all.size():
+			file_near(squares, index, Rect2(all[index]["at"], Vector2.ZERO).expand(all[index]["to"]))
+		_marks_near[level] = squares
+	return listed_near(all, _marks_near[level], area)
+
+## The places of `level` whose middle lies in `area` (cells), in places()' order; some just outside it may come along.
+func places_near(level: int, area: Rect2) -> Array[Dictionary]:
+	var all: Array[Dictionary] = places()
+	if not _places_filed:
+		_places_filed = true
+		for index: int in all.size():
+			var on: int = TypedRead.int_of(all[index], "level")
+			if not _places_near.has(on):
+				_places_near[on] = {}
+			file_near(_places_near[on], index, Rect2(all[index]["cell"], Vector2.ZERO))
+	return listed_near(all, _places_near.get(level, {}), area)
+
+static func squares_of(area: Rect2) -> Rect2i:
+	var low := Vector2i((area.position / NEAR).floor())
+	return Rect2i(low, Vector2i((area.end / NEAR).floor()) - low + Vector2i.ONE)
+
+static func file_near(squares: Dictionary, index: int, area: Rect2) -> void:
+	var over: Rect2i = squares_of(area)
+	for y: int in range(over.position.y, over.end.y):
+		for x: int in range(over.position.x, over.end.x):
+			var square := Vector2i(x, y)
+			if not squares.has(square):
+				squares[square] = PackedInt32Array()
+			var held: PackedInt32Array = squares[square]
+			held.append(index)
+			squares[square] = held
+
+static func listed_near(all: Array[Dictionary], squares: Dictionary, area: Rect2) -> Array[Dictionary]:
+	var found: Dictionary[int, bool] = {}
+	var over: Rect2i = squares_of(area)
+	for y: int in range(over.position.y, over.end.y):
+		for x: int in range(over.position.x, over.end.x):
+			for index: int in squares.get(Vector2i(x, y), PackedInt32Array()):
+				found[index] = true
+	var order: Array[int] = found.keys()
+	order.sort()
+	var near: Array[Dictionary] = []
+	for index: int in order:
+		near.append(all[index])
+	return near

@@ -154,6 +154,7 @@ var map_filler: WindowHook = preload("res://src/runtime/world/map_filler.gd").ne
 var ladder_tail := RoomLadder.Tail.new()
 
 func _init() -> void:
+	add_to_group(QuitExit.LEAVERS)
 	FrameMarks.place(self, FrameMarks.STREAMS)
 	ladder_tail.ladder = ladder
 	add_child(ladder_tail)
@@ -748,6 +749,10 @@ func set_theory_mobs(on: bool) -> void:
 func _enter_tree() -> void:
 	budget.watch(get_tree())
 	budget.share()
+
+func leave_at_quit() -> void:
+	KitLoad.history().save()
+	budget.flush()
 
 func _exit_tree() -> void:
 	QuitClock.mark("the window leaves the tree (its children, the cached frames' among them, have)")

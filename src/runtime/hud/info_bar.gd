@@ -895,12 +895,12 @@ func rows_shown() -> Dictionary:
 	return {"people": [people_list.rows_in_sight() if people_list.visible else 0, people_list.rows.size()],
 		"things": [things_list.rows_in_sight() if things_list.visible else 0, things_list.rows.size()]}
 
-static func person_entry(chars: RoomChars, id: int, friends: FriendRules = null, group: GroupState = null, opponent: int = -2,
+static func person_entry(chars: RoomChars, id: int, target: String, friends: FriendRules = null, group: GroupState = null, opponent: int = -2,
 		role: String = "") -> Dictionary:
 	var mob: Dictionary = chars.occupants[id]
 	var entry: Dictionary = mob.duplicate()
 	entry["id"] = id
-	entry["target"] = chars.exact_for(id)
+	entry["target"] = target
 	entry["role"] = role
 	if friends != null:
 		entry["verdict"] = friends.verdict_of(chars, group, id, opponent)
