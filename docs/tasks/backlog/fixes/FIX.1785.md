@@ -10,11 +10,12 @@ verification: {"visual": "119035 shows broken furniture"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "prop_footprint_smoke"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "494e43e9230d 2026-12-27"
 landed_work: "8d8984495c88"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "494e43e923", "verdict": "land", "check": ["props_smoke"], "remaining": "timber heaps seen on the baked main", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "494e43e9230d 2026-12-27", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: timber heaps seen on the baked main; a review of what landed (60 commit(s) with changes after the judged 494e43e923)"
 ---
 
 # FIX.1785 — Broken wooden furniture is drawn as black rock heaps: cellar 119035 has 23 of them
@@ -94,4 +95,16 @@ Blockers / unverified: <explicit, or none>
 - check: props_smoke
 - remaining: needs the bake
 - source: storage/topics/bugfixing-1224b/review-independent-1784.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 494e43e923 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 494e43e923
+- verdict: land
+- check: props_smoke
+- remaining: timber heaps seen on the baked main
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
