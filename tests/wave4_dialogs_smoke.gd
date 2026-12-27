@@ -541,14 +541,7 @@ func check_window_link() -> void:
 	link.feed([[Protocol.MMAPPER_VIEW_TEXT, {"title": "Local post", "text": "Second letter."}]])
 	check(link.sent.back() == "view 26" and not room.visible and state.room_docs.size() == 2,
 		"an external viewer response is stored without reopening a dismissed board")
-	link.sent.clear()
-	var quests: Button = app.hud.toolbox.button_of(&"toolbox.quests")
-	quests.pressed.emit()
-	check(link.sent == ["quests"] and dialogs.is_intel_on("quests"), "the Quests button asks once and opens the Quests tab")
-	link.terminal_output.emit("Quests:\n\n  Return the key.\no HP:Fine>", "mud", true)
-	check(dialogs.skill_intel.text_views["quests"].text == "Quests:\n\n  Return the key.", "the reply keeps blank lines and indentation")
-	quests.pressed.emit()
-	check(not dialogs.is_intel_open() and link.sent == ["quests"], "the second press closes without asking again")
+	check_toolbox(app, dialogs, link)
 	dialogs.open_intel("track")
 	dialogs.skill_intel.track_room_button.pressed.emit()
 	dialogs.skill_intel.close()
@@ -594,3 +587,93 @@ func check_window_link() -> void:
 		"reconnect sends once, with no text carried over")
 	app.queue_free()
 	await settle(3)
+
+func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	var toolbox: SideColumn = app.hud.toolbox
+	toolbox.refresh()
+	var journal: ImportantLog = app.readers.important_log
+	var replies: Dictionary[String, String] = {
+		"who": "Players\n-------\n      Alder the Wanderer\n\n1 ally on.",
+		"where": "Player               Distance    Direction  Room\nAlder                Very near   North      East Road",
+		"quests": "Quests:\n\n  Return the key.",
+		"achievements": "Achievements:\n\n  Walker",
+		"track": "You see some tracks of a pack horse leading west"
+	}
+	for command: String in replies:
+		var tool: Button = toolbox.button_of(StringName("toolbox." + command))
+		link.sent.clear()
+		tool.pressed.emit()
+		check(not tool.disabled and link.sent == [command] and dialogs.is_intel_on(command), "%s asks once and opens its tab" % command)
+		var reply: String = replies[command]
+		if command != "track":
+			link.terminal_output.emit("o HP:Fine>", "mud", true)
+			check(app.readers.skill_intel.awaiting_reply(), "%s waits through a prompt before its reply" % command)
+		var held: int = journal.held
+		var line: String = reply.get_slice("\n", 0)
+		link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": line, "text": line, "priority": 2, "route": "log", "tags": ["text"]}]])
+		check(journal.held == held + 1 and not line in app.console.lines_of("log"), "%s goes to its tab and stays out of the Log" % command)
+		link.terminal_output.emit(reply + "\no HP:Fine>", "mud", true)
+		if command in ["quests", "achievements"]:
+			check(dialogs.skill_intel.text_views[command].text == reply, "%s keeps blank lines and indentation" % command)
+		elif command in ["who", "where"]:
+			check(dialogs.skill_intel.people_pages[command].rows.get_child_count() == 1, "%s lists the returned player" % command)
+		tool.pressed.emit()
+		check(not dialogs.is_intel_open() and link.sent == [command], "the second %s press closes without asking again" % command)
+
+	link.feed([[Protocol.COMM_CHANNEL_TEXT, {"channel": "tells", "talker": "Alder", "text": "Alder tells you 'hello'"}]])
+	link.sent.clear()
+	var whois: Button = toolbox.button_of(&"toolbox.whois")
+	var prompt: PromptField = app.commands.prompt
+	whois.pressed.emit()
+	check(dialogs.is_intel_on("whois") and prompt.visible and prompt.pick_row.visible and "Alder" in prompt.picks and link.sent.is_empty(), "Whois offers names without sending")
+	whois.pressed.emit()
+	check(not dialogs.is_intel_open() and not prompt.visible and link.sent.is_empty(), "the second Whois press closes the prompt and window")
+	whois.pressed.emit()
+	prompt.choose("Alder")
+	prompt.submit("")
+	link.terminal_output.emit("Alder the Wanderer is an Elf.\no HP:Fine>", "mud", true)
+	check(link.sent == ["whois Alder"] and dialogs.skill_intel.text_views["whois"].text.contains("Wanderer"), "Whois sends just the chosen name and displays its reply")
+	whois.pressed.emit()
+
+	link.sent.clear()
+	var locate: Button = toolbox.button_of(&"toolbox.locate")
+	locate.pressed.emit()
+	var window: SkillIntelWindow = dialogs.skill_intel
+	check(dialogs.is_intel_on("locate") and window.locate_object_button.disabled and link.sent.is_empty(), "Locate waits for a name")
+	window.locate_name.text = "  ring  "
+	window.locate_name.text_changed.emit(window.locate_name.text)
+	check(not window.locate_object_button.disabled and link.sent.is_empty(), "typing alone never casts")
+	window.locate_object_button.pressed.emit()
+	link.terminal_output.emit("  | * |\no HP:Fine>", "mud", true)
+	check(link.sent == ["cast 'locate' ring"] and not window.open_disc_button.disabled, "a named object asks for its disc")
+	window.locate_name.text = "Alder"
+	window.locate_life_button.pressed.emit()
+	link.terminal_output.emit("Alder - East Road\no HP:Fine>", "mud", true)
+	check(link.sent == ["cast 'locate' ring", "cast 'locate life' Alder"], "Locate life also accepts a name")
+	var kept := Rect2(Vector2(510, 100), Vector2(380, 420))
+	WindowFrame.keep(window, kept)
+	locate.pressed.emit()
+	check(not dialogs.is_intel_open() and link.sent.size() == 2, "the second Locate press closes without another cast")
+
+	link.sent.clear()
+	var scout: Button = toolbox.button_of(&"toolbox.scout")
+	scout.pressed.emit()
+	var places: Dictionary = WindowFrame.from_settings(app.hud.settings()["windows"])
+	check(WindowFrame.kept(window) and places.get(WindowFrame.key_of(window)) == kept, "toolbox tabs share a saved window position")
+	window.reset_position()
+	check(dialogs.is_intel_on("scout") and link.sent.is_empty(), "Scout waits for a direction")
+	window.scout_buttons["north"].pressed.emit()
+	link.terminal_output.emit("Two riders.\no HP:Fine>", "mud", true)
+	check(link.sent == ["scout north"] and window.scout_view.text.contains("Two riders."), "a direction scouts once and shows the reply")
+	scout.pressed.emit()
+	check(not dialogs.is_intel_open() and link.sent == ["scout north"], "the second Scout press closes without scouting")
+
+	for key: String in ["comms", "news"]:
+		var opener: Button = toolbox.button_of(StringName("game." + key))
+		opener.pressed.emit()
+		check(app.hud.menu.windows.is_open(key), "%s opens its window" % key)
+		if app.readers.text_reader.awaiting_reply():
+			link.terminal_output.emit("No new messages.\no HP:Fine>", "mud", true)
+		var sent: int = link.sent.size()
+		opener.pressed.emit()
+		check(not app.hud.menu.windows.is_open(key) and link.sent.size() == sent, "%s closes without sending" % key)

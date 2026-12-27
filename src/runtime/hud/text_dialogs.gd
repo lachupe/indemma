@@ -3,7 +3,8 @@ extends Node
 
 const DIALOGS: StringName = &"one_dialog"
 const TELL_PROMPT: String = "#prompt -pick=tellers -value=%s tell: tell $0"
-const WHOIS_PROMPT: String = "#prompt -pick=tellers whois: whois $0"
+const WHOIS_COMMAND: String = "whois $0"
+const WHOIS_PROMPT: String = "#prompt -pick=tellers whois: " + WHOIS_COMMAND
 const TOOLBOX_PATH: String = "HUD/Toolbox"
 const ASKS: Array[Array] = [["Who", &"toolbox.who", "who", "who"], ["Where", &"toolbox.where", "where", "where"],
 	["Quests", &"toolbox.quests", "quests", "quests"], ["Achievements", &"toolbox.achievements", "achievements", "achievements"],
@@ -181,6 +182,9 @@ func press_intel(tab: String, command: String) -> void:
 
 func press_whois() -> void:
 	if is_intel_on("whois"):
+		var prompt := DialogStack.top(get_tree()) as PromptField
+		if prompt != null and prompt.command == WHOIS_COMMAND:
+			prompt.cancel()
 		skill_intel.close()
 		return
 	open_intel("whois")

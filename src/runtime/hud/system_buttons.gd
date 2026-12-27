@@ -151,9 +151,8 @@ func tooltip_for(words: String, entry: MenuRegistry.Entry, off: bool) -> String:
 
 static func describe(words: String, entry: MenuRegistry.Entry, off: bool, key: String) -> String:
 	if off:
-		if entry != null and not entry.off_reason.is_empty():
-			return entry.off_reason
-		return str(OFF_REASONS.get(words, OFF_REASON))
+		var reason: String = entry.off_reason if entry != null and not entry.off_reason.is_empty() else str(OFF_REASONS.get(words, OFF_REASON))
+		return "%s · %s" % [words, reason]
 	return words if key.is_empty() else "%s · %s" % [words, key]
 
 func set_badge(button_name: String, count: int) -> void:

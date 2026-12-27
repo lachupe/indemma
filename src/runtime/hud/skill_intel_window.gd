@@ -44,12 +44,15 @@ var pursue_button := Button.new()
 var locate_page := VBoxContainer.new()
 var locate_rows_box := VBoxContainer.new()
 var locate_empty := HudStyle.text("Run Locate life or Locate object to inspect targets", HudStyle.SMALL_SIZE, &"text_dim")
+var locate_name := LineEdit.new()
+var locate_object_button := Button.new()
 var locate_life_button := Button.new()
 var open_disc_button := Button.new()
 var copy_locate_button := Button.new()
 
 var scout_page := VBoxContainer.new()
 var scout_view := RichTextLabel.new()
+var scout_buttons: Dictionary[String, Button] = {}
 var scout_up := Button.new()
 var scout_down := Button.new()
 
@@ -173,15 +176,25 @@ func _build_locate_page() -> void:
 	locate_page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	body_holder.add_child(locate_page)
 
+	locate_name.placeholder_text = "Player or object name…"
+	locate_name.text_changed.connect(func(value: String) -> void: locate_object_button.disabled = value.strip_edges().is_empty())
+	locate_page.add_child(locate_name)
+
 	var tools := HFlowContainer.new()
 	tools.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
 	tools.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	locate_page.add_child(tools)
 
 	HudStyle.window_button(locate_life_button, "Locate life", &"primary")
-	locate_life_button.tooltip_text = "Cast locate life"
-	locate_life_button.pressed.connect(func() -> void: command_requested.emit("cast 'locate life'"))
+	locate_life_button.tooltip_text = "Cast locate life, optionally with a name"
+	locate_life_button.pressed.connect(_locate.bind(true))
 	tools.add_child(locate_life_button)
+
+	HudStyle.window_button(locate_object_button, "Locate object")
+	locate_object_button.tooltip_text = "Cast locate on the named object"
+	locate_object_button.disabled = true
+	locate_object_button.pressed.connect(_locate.bind(false))
+	tools.add_child(locate_object_button)
 
 	HudStyle.window_button(open_disc_button, "Open disc in Reader")
 	open_disc_button.disabled = true
@@ -210,6 +223,13 @@ func _build_locate_page() -> void:
 	locate_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	locate_rows_box.add_child(locate_empty)
 
+func _locate(life: bool) -> void:
+	var target: String = locate_name.text.strip_edges()
+	if not life and target.is_empty():
+		return
+	var cast: String = "cast 'locate life'" if life else "cast 'locate'"
+	command_requested.emit(cast if target.is_empty() else cast + " " + target)
+
 func _build_people_pages() -> void:
 	for source: String in people_pages:
 		var page: PeoplePage = people_pages[source]
@@ -235,6 +255,7 @@ func _build_scout_page() -> void:
 		btn.tooltip_text = "Scout " + dir
 		btn.custom_minimum_size.x = HudStyle.HIT
 		btn.pressed.connect(_emit_cmd.bind("scout " + dir))
+		scout_buttons[dir] = btn
 		tools.add_child(btn)
 
 	HudStyle.window_button(scout_up, "▲")

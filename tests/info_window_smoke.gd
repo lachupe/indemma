@@ -100,6 +100,11 @@ func people_listed() -> void:
 	window.tell_requested.connect(func(named: String) -> void: told.append(named))
 	DialogStack.join(window, window.close)
 	intel.note_command("who")
+	intel.feed_terminal("", true)
+	check(intel.awaiting_reply(), "an empty go-ahead before Who leaves the request open")
+	intel.dismissed = true
+	check(not intel.awaiting_reply(), "dismissing a still-empty request after a prompt releases the next command")
+	intel.note_command("who")
 	intel.feed_terminal(WHO_REPLY, false)
 	intel.feed_terminal("o HP:Fine>", true)
 	await settle(1)

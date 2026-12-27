@@ -34,6 +34,7 @@ var _rest_top: float = INF
 var _window_top: float = INF
 var _left: float = 0.0
 var _area := Rect2()
+var _system_right: float = INF
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -136,7 +137,7 @@ func refresh_purse() -> void:
 	else:
 		purse_money.set_coins(null, null, null)
 	if _area.has_area() and modes != null and figures != null and system != null and selection != null:
-		place_rows(_area)
+		place_rows(_area, _system_right)
 
 func place_selection() -> void:
 	if selection == null or not selection.visible or not _area.has_area():
@@ -146,6 +147,7 @@ func place_selection() -> void:
 
 func place_rows(area: Rect2, system_right: float = INF) -> void:
 	_area = area
+	_system_right = system_right
 	rows.size = size
 	var right: float = area.end.x
 	var width: float = clampf(area.size.x, minf(LEAST_WIDTH, area.size.x), area.size.x)

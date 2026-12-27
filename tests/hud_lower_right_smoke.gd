@@ -214,6 +214,11 @@ func run() -> void:
 	# StatusCorner (guide 13.2): one container owns the rows; the column takes the whole height to the minimap (the notices
 	# lie over its top rather than reserving rows); the corner reports where it begins, and the action block keeps clear.
 	var corner: StatusCorner = hud.status_corner
+	var sheet := parts[0] as CharSheet
+	corner.bind(parts[1] as CharVitals, sheet)
+	sheet.receive(Protocol.MMAPPER_CHAR_STAT, {"gold": 3, "silver": 4, "copper": 5})
+	check(is_equal_approx(hud.system.get_rect().end.x, hud.screen.x - Hud.EDGE_PAD) and is_equal_approx(corner.purse_money.get_rect().end.x, edge),
+		"a sheet update keeps the system buttons on the outer edge and the purse inside the toolbox")
 	check(hud.system.get_parent() == corner.rows and hud.stats.get_parent() == corner.rows and hud.effects.get_parent() == corner.rows
 		and hud.notices.get_parent() == corner.rows
 		and hud.effects.max_rows == maxi(1, int((hud.effects.size.y + EffectsStrip.ROW_GAP) / (HudStyle.HIT + EffectsStrip.ROW_GAP)))

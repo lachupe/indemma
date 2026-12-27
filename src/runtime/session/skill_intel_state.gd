@@ -40,9 +40,15 @@ var achievements_lines: PackedStringArray = []
 var custom_pattern: String = ""
 var custom_feed := TextFeed.new()
 
-var dismissed: bool = false
+var dismissed: bool = false:
+	set(value):
+		dismissed = value
+		if dismissed and _waiting_for_content and _buf.is_empty():
+			_mode = ""
+			_waiting_for_content = false
 var commands: InfoCommands = InfoCommands.shipped()
 var shown: Callable = Callable()
+var _waiting_for_content: bool = false
 var _mode: String = ""
 var _mode_arg: String = ""
 var _buf: PackedStringArray = []
@@ -53,6 +59,7 @@ func _init() -> void:
 
 func forget() -> void:
 	dismissed = false
+	_waiting_for_content = false
 	var was_hunting: bool = bool(hunting.get("active", false))
 	room_tracks.clear()
 	track_raw.clear()
@@ -95,6 +102,7 @@ func note_command(raw_command: String) -> void:
 	var trimmed: String = raw_command.strip_edges()
 	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""
 	dismissed = false
+	_waiting_for_content = false
 	_buf.clear()
 	match hit.mode:
 		"track":
@@ -159,7 +167,6 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 			}, false)
 			custom_line_added.emit(custom_entry)
 		if index == prompt_at:
-			_flush_mode()
 			continue
 		var track_hit: Dictionary = parse_track_line(trimmed)
 		if not track_hit.is_empty():
@@ -177,6 +184,11 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 		_flush_mode()
 
 func _flush_mode() -> void:
+	if not dismissed and _mode in [PlayerList.WHO, PlayerList.WHERE, "whois", QUESTS, ACHIEVEMENTS] and "".join(_buf).strip_edges().is_empty():
+		_buf.clear()
+		_waiting_for_content = true
+		return
+	_waiting_for_content = false
 	if _mode == "track_room":
 		var parsed: Array[Dictionary] = []
 		var raw_copy: PackedStringArray = _buf.duplicate()
