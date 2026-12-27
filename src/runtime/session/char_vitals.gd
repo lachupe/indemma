@@ -91,6 +91,10 @@ func now() -> float:
 	return float(clock.call()) if clock.is_valid() else Time.get_ticks_msec() / 1000.0
 
 func _process(_delta: float) -> void:
+	expire_stale_moves()
+
+
+func expire_stale_moves() -> void:
 	if _moves_heard_at < 0.0 or not count_is_stale(_moves_heard_at, now()):
 		return
 	_moves_heard_at = -1.0
