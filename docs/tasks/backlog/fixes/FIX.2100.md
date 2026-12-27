@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+From the review of FIX.1927. Things set on a host are placed before HungOnRock.hang_all moves the host off the rock (map_props.gd), so they would stay behind. Ten such items stand in cave rooms 3158, 15298, 114191, 122395 (candle stands) and 116785 (lamp on a cart); none of their hosts moves today.
