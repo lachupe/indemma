@@ -155,7 +155,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:10286269": {
-			"house_in_place": {"icon": "hut", "with": "mume:10286269"}
+			"house_in_place": {"icon": "hut", "with": "mume:10286269"},
+			"house_model": "res://data/house_kit/plain/hut-plank-old-0.0.front.json",
+			"note": "FEAT.633: outlying single-room musty lodge; thick logs sealed with moss, smoke slit in roof of sticks, broken shelves, entrance west; old plank hut kit plan"
 		},
 		"mume:10514720": {
 			"house_in_place": {"icon": "hut", "with": "mume:10514720"},
@@ -263,7 +265,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
 		},
 		"mume:11646226": {
-			"house_in_place": {"icon": "hut", "with": "mume:11646226"}
+			"house_in_place": {"icon": "hut", "with": "mume:11646226"},
+			"house_model": "res://data/house_kit/plain/cabin-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room cabin; red-stained wood walls, high timber ceiling, fireplace, entrance south; kept plank cabin kit plan"
 		},
 		"mume:1199518": {
 			"house_in_place": {"icon": "house", "with": "mume:1199518"},
@@ -292,8 +296,8 @@
 		},
 		"mume:12087566": {
 			"house_in_place": {"icon": "hut", "with": "mume:12087566"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/cottage-stone-old-0.0.front.json",
+			"note": "FEAT.633: outlying single-room cottage; rough stones forming the walls covered with moss, sturdy front door east; old stone cottage kit plan replaces Ruined_Stone_Cottage"
 		},
 		"mume:12096449": {
 			"house_in_place": {"icon": "house", "with": "mume:12096449"},
@@ -426,8 +430,8 @@
 		},
 		"mume:1354132": {
 			"house_in_place": {"icon": "hut", "with": "mume:1354132"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/hut-plank-old-0.0.front.json",
+			"note": "FEAT.633: outlying single-room abandoned hut; cracks in the walls, leaking roof, tiny window, entrance south; old plank hut kit plan"
 		},
 		"mume:13707241": {
 			"house_in_place": {"icon": "house", "with": "mume:13707241"},
@@ -450,7 +454,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:14224467": {
-			"house_in_place": {"icon": "hut", "with": "mume:14224467"}
+			"house_in_place": {"icon": "hut", "with": "mume:14224467"},
+			"house_model": "res://data/house_kit/plain/cabin-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room herder's lodge; stacked thick wooden beams, heavy wooden door north, shuttered window; kept plank cabin kit plan"
 		},
 		"mume:14232660": {
 			"house_in_place": {"icon": "house", "with": "mume:14232660"},
@@ -509,8 +515,8 @@
 		},
 		"mume:15236627": {
 			"house_in_place": {"icon": "hut", "with": "mume:15236627"},
-			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+			"house_model": "res://data/house_kit/plain/cabin-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room hunter's hut; wooden table, chairs, bed, small fireplace, entrance west; kept plank cabin kit plan"
 		},
 		"mume:15381194": {
 			"house_in_place": {"icon": "house", "with": "mume:15381194"},
@@ -524,8 +530,8 @@
 		},
 		"mume:1540837": {
 			"house_in_place": {"icon": "house", "with": "mume:1540837"},
-			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/shed-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room cow shed; sturdy wooden boards and wall openings, entrance east; kept plank shed kit plan"
 		},
 		"mume:15467805": {
 			"house_in_place": {"icon": "hut", "with": "mume:15467805"},
@@ -538,7 +544,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
 		},
 		"mume:15523237": {
-			"house_in_place": {"icon": "hut", "with": "mume:15523237"}
+			"house_in_place": {"icon": "hut", "with": "mume:15523237"},
+			"house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room lumberjack's hut; thick wooden beams, planks and bricks roof, small window next to entrance east; kept plank hut kit plan"
 		},
 		"mume:15531890": {
 			"house_in_place": {"icon": "hut", "with": "mume:15531890"}
@@ -573,8 +581,8 @@
 		},
 		"mume:16285561": {
 			"house_in_place": {"icon": "hut", "with": "mume:16285561"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/hut-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: outlying single-room abandoned hut; loose badly battered wall boards, cracks in walls and roof, crooked door east; ramshackle plank hut kit plan"
 		},
 		"mume:16533339": {
 			"house_in_place": {"icon": "house", "with": "mume:8490842"}
@@ -619,8 +627,8 @@
 		},
 		"mume:2077514": {
 			"house_in_place": {"icon": "house", "with": "mume:2077514"},
-			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/hut-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room forest shelter; small wooden shelter providing cover, entrance east; kept plank hut kit plan"
 		},
 		"mume:2146261": {
 			"house_in_place": {"icon": "house", "with": "mume:2146261"},
@@ -694,7 +702,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:312477": {
-			"house_in_place": {"icon": "hut", "with": "mume:312477"}
+			"house_in_place": {"icon": "hut", "with": "mume:312477"},
+			"house_model": "res://data/house_kit/plain/cabin-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room hunter's lodge; small one-room house, wooden door north; kept plank cabin kit plan"
 		},
 		"mume:3198959": {
 			"house_in_place": {"icon": "tower", "with": "mume:12463269"},
@@ -743,8 +753,8 @@
 		},
 		"mume:3560314": {
 			"house_in_place": {"icon": "hut", "with": "mume:3560314"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+			"house_model": "res://data/house_kit/plain/cottage-limewash-ramshackle-0.0.front.json",
+			"note": "FEAT.633: outlying single-room ruined cottage; abandoned, large holes in the roof, door north described from outside as solid though roof could collapse; limewash ramshackle cottage kit plan (no stone stated, cottage default limewash)"
 		},
 		"mume:3615748": {
 			"house_in_place": {"icon": "house", "with": "mume:3615748"},
@@ -818,8 +828,8 @@
 		},
 		"mume:4934551": {
 			"house_in_place": {"icon": "hut", "with": "mume:4934551"},
-			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/cabin-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room lumberjack's hut; sturdy tidy wooden house, fireplace, picture window, entrance south; kept plank cabin kit plan"
 		},
 		"mume:4999471": {
 			"house_in_place": {"icon": "house", "with": "mume:4999471"},
@@ -853,8 +863,8 @@
 		},
 		"mume:5353528": {
 			"house_in_place": {"icon": "hut", "with": "mume:5353528"},
-			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+			"house_model": "res://data/house_kit/plain/hut-plank-old-0.0.front.json",
+			"note": "FEAT.633: outlying single-room goatherd's hut; tiny chinks in the walls, unglazed square window opening, entrance north; old plank hut kit plan"
 		},
 		"mume:5396986": {
 			"house_in_place": {"icon": "house", "with": "mume:5396986"},
@@ -883,8 +893,8 @@
 		},
 		"mume:5815823": {
 			"house_in_place": {"icon": "hut", "with": "mume:5815823"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/cabin-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: outlying single-room dusty old cabin; rickety, shabby, soon to collapse, entrance east; ramshackle plank cabin kit plan"
 		},
 		"mume:5866226": {
 			"house_in_place": {"icon": "house", "with": "mume:5866226"},
@@ -1071,8 +1081,8 @@
 		},
 		"mume:8377938": {
 			"house_in_place": {"icon": "hut", "with": "mume:8377938"},
-			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/cabin-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room hut; dark-stained wood floor and walls, solid ceiling, stone fireplace, entrance east; kept plank cabin kit plan"
 		},
 		"mume:8384325": {
 			"house_in_place": {"icon": "house", "with": "mume:8384325"}
@@ -1136,8 +1146,8 @@
 		},
 		"mume:9249556": {
 			"house_in_place": {"icon": "house", "with": "mume:9249556"},
-			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/shed-plank-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room small enclosed shed; bare wooden floor, well-constructed walls, small window, entrance east; kept plank shed kit plan"
 		},
 		"mume:9506489": {
 			"house_in_place": {"icon": "house", "with": "mume:9506489"},
@@ -1180,7 +1190,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
 		},
 		"mume:9871123": {
-			"house_in_place": {"icon": "hut", "with": "mume:9871123"}
+			"house_in_place": {"icon": "hut", "with": "mume:9871123"},
+			"house_model": "res://data/house_kit/plain/cottage-limewash-kept-0.0.front.json",
+			"note": "FEAT.633: outlying single-room small cottage; barely large enough for one inhabitant, door south; kept limewash cottage kit plan"
 		},
 		"mume:9933464": {
 			"house_in_place": {"icon": "house", "with": "mume:9933464"},
