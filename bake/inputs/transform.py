@@ -106,19 +106,24 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
             if isinstance(produced, Delta):
                 produced, old = produced
             else:
-                old = {piece for call in calls for piece in tx.made(T.NAME, call)}
+                old = tx.made_for(T.NAME, calls)
                 if calls and T.REACH == WHOLE_MAP:
                     old.update((kind, key) for kind in getattr(T, "KINDS", ()) for key in tx.keys(kind))
             if calls:
                 old.update((kind, key) for kind in getattr(T, "RETIRED", ()) for key in tx.keys(kind))
             tracked = getattr(T, "field_outputs", ())
+            if produced:
+                tx.warm_hashes(produced)
+            made_rows = []
             for (kind, key), value in sorted(produced.items()):
                 if type(value) is Encoded:
                     tx.put_bytes(kind, key, value.data, T.NAME, fields=kind in tracked)
                 else:
                     tx.put(kind, key, value, T.NAME, fields=kind in tracked)
                 for call in T.makers(kind, key, value):
-                    tx.db.execute("INSERT OR IGNORE INTO made VALUES (?,?,?,?)", (T.NAME, call, kind, key))
+                    made_rows.append((T.NAME, call, kind, key))
+            if made_rows:
+                tx.db.executemany("INSERT OR IGNORE INTO made VALUES (?,?,?,?)", made_rows)
             for kind, key in sorted(old - set(produced)):
                 tx.remove(kind, key, T.NAME, fields=kind in tracked)
                 tx.unmake(T.NAME, kind, key)

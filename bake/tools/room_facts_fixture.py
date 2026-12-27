@@ -33,7 +33,7 @@ from bake.edges import step as edges
 from bake.edges import transform_edges
 from bake.edges import edge_pieces
 from bake.rooms import transform_rooms
-from bake.shared import exit_rule, game_file, game_rows, godot_variant
+from bake.shared import exit_rule, game_file, game_rows, godot_variant, store
 from bake.tools import fixture_edges
 from bake.edges import per_room
 from bake.layout_py import godot_values as gv
@@ -270,13 +270,18 @@ def _hydrate_layout(given, land=None):
     return catalogue, overlay, layout, emit, world
 
 
+def emitted_layout(emit, layout):
+    from bake.layout_py import map_layout as ml
+    from bake.layout_rooms import layout_emit
+    views, spaces = emit.rooms()
+    return Layout({rid: store.load(view.data) for rid, view in views.items()}, bool(layout.paths_drawn), ml.has_elevation(layout),
+                  layout_emit.godot_json(spaces))
+
+
 def layout_of(given, land=None):
     if "layout_state" in given and given["layout_state"]:
-        from bake.layout_py import map_layout as ml
-        from bake.layout_rooms import layout_emit
         _cat, _ov, layout, emit, _world = _hydrate_layout(given, land)
-        views, spaces = emit.rooms()
-        return Layout(layout_emit.godot_json(views), bool(layout.paths_drawn), ml.has_elevation(layout), layout_emit.godot_json(spaces))
+        return emitted_layout(emit, layout)
     return Layout(given.get("layout") or {}, bool(given.get("paths_drawn", True)), bool(given.get("has_elevation", False)), given.get("spaces") or {})
 
 
@@ -544,9 +549,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     bad = [rid for rid in rooms.rooms if not keys_mod.is_valid_int(rid)]
     if bad:
         raise ValueError("the edge step reads MMapper's integer room ids, not %s" % bad[:5])
-    views, spaces = made1.emit.rooms()
-    layout1 = Layout(layout_emit.godot_json(views), bool(made1.state.layout.paths_drawn),
-                     ml.has_elevation(made1.state.layout), layout_emit.godot_json(spaces))
+    layout1 = emitted_layout(made1.emit, made1.state.layout)
     step = edges.Step(rooms, overlay_mod.Overlay(made1.state.overlay.props["data"], made1.state.overlay.props["found"]),
                       People.of_doc(rooms, people), layout1)
     step.prepare()
