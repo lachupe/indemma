@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "AGY mapedits+fixes"
 request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
 review: {"reviewer": "refix-reviewer-1227", "model": "opus", "day": "2026-12-27", "sha": "a1ea3fc30b", "verdict": "hold", "check": ["test_patch_cap.py"], "remaining": "south-west: 48 loose land points still over patch level+4; lowering land in a late pass breaks bake rule 5.10, the fix belongs in the join", "source": "<storage>/verify-queue/refix-1227/review-opus-1227.md", "holders": ["verify-reviewer-1225", "refix-reviewer-1227"], "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+stage: "in-progress"
+branch: "mapedit/1152-patch-join-1227"
+worktree: "mume3d-mapedit-1152"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-mapedit-1152", "branch": "mapedit/1152-patch-join-1227", "started": "2026-12-27T08:39:51Z"}
 ---
 
 # MAPEDIT.1152 — why is this a hill?
