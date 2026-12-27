@@ -93,15 +93,68 @@ The roster comparison used the same fixture with batching disabled and enabled. 
 missing-data errors on a synthetic map. The floor timing excludes measured stage bounds, sorting and retries.
 Repeat the laptop route after integration before assigning any reduction in the 157.75 ms median to these changes.
 
-**Native option.** The most plausible C++ boundary is a batch of floor candidates. First separate geometry
-checks from sorting and retries. If geometry still dominates, pass packed candidates, circles, doors and a
-single transform through the existing extension once per pass. Include packing time and allocations in the
-comparison. Require identical ordered candidates, boundary decisions and fallback on machines without
-the extension. Keep live scene objects, dynamic door state and the final authority for placement in the game.
-A binding call per candidate would retain much of the overhead. The UI fixes eliminate calls entirely.
-
 Arch evidence and reproduction scripts are under storage/topics/runtime-review-1227
 (analyze.py, budget.py, frame.md, map.md, stream.md). Keep the original trace private.
+
+### Crowd placement and native code, 2026-12-27
+
+All six changes above are on main at 049c22b380. The next request was to measure remaining placement
+costs, try C++ and identify other native work. The separate webcockpit follow-up was dropped.
+The online performance session has the no-fit search evidence (board e73c2a37e985). Search rules stayed unchanged.
+
+Headless Arch, Godot 4.7.2, instrumented 049c22b380, Linux x86-64 GDExtension trial only.
+Medians in ms for a fresh set_viewer call, including data transfer and placement. Ten timed cycles per case,
+rotating order after warmup. Identical final candidate order, positions, overflow, levels and attempt counts.
+The second trial also checked exact combat grid order. The fixtures are synthetic. Repeat relayout on all
+ordinary cases reused the floor and took 0.21–1.18 ms on the baseline.
+
+| Fresh room | Current | C++ sort only | Early GDScript filter | Early C++ filter | C++ filter and sort |
+|---|---:|---:|---:|---:|---:|
+| Open, 8 | 1.36 | 1.33 | 1.36 | 1.29 | 1.28 |
+| Furnished, 24 | 10.83 | 10.67 | 10.01 | 8.64 | 8.52 |
+| Measured ledge, 24 | 13.39 | 13.17 | 12.58 | 10.75 | 10.48 |
+| Fully obstructed stress case, 8 | 270.11 | 270.19 | 87.10 | 19.99 | 19.99 |
+
+The furnished room tried six passes over 1,577 candidates. Its baseline scan took 7.48 ms and sorting
+0.14 ms. The ledge tried seven passes over 2,069 candidates, with 9.60 ms scanning and 0.22 ms sorting.
+Holding sorting constant, the C++ filter beat the same early GDScript filter on all ten pairs for both
+rooms. Paired median savings were 1.37 and 1.74 ms. These include packing. Rejecting points early also
+saves visibility work, so only part of the baseline gain is attributable to native code.
+
+One oversized obstacle forced 71,621 candidates in ten attempts. Even a repeat tried 71,321 candidates
+in nine attempts (266.80 ms baseline). The native fresh run still spent 17.17 ms generating positions.
+This artificial limit case cannot explain a logged walking frame without matching retry counts.
+
+| Twelve fighters | Current | Prepared grid loop | Native grid filter | Native grid and lattice filters |
+|---|---:|---:|---:|---:|
+| Measured floor | 7.62 | 6.81 | 6.56 | 6.52 |
+| Same with props | 7.09 | 6.21 | 5.29 | 5.06 |
+
+The legal grid alone took 4.66 and 4.45 ms inside fight placement. Reusing the door list and inverse
+transform in a direct loop saved about 0.8 ms before native filtering. Keep placement policy, measured
+areas, visibility, stairwells, room roles and changing state in the game. Test shared clearance boundaries,
+transforms, bridges and fallback without the library before adopting a batch filter. Avoid a second rule
+for single points. Retain script sorting unless more data warrants exact tie parity across platforms.
+
+Arch evidence in storage/topics/crowd-native-1227 includes the C++ source, review, trial patches,
+probes, logs, paired reports and reproduction instructions. The two controlled runs passed with 550
+and 220 observations respectively. No code shipped. No laptop or whole-step gain inferred.
+
+**Next native candidates in order**
+
+1. Batch obstacle and doorway checks for crowds and combat from the same packed inputs, as above.
+2. Room and side tile preparation (PERF.239 and PERF.236). NativeBands already unpacks mesh arrays.
+   Compare grouping by tile and computing distances once in script against a native pass returning
+   ranges and priority keys. The local sample had 29,864 rows, 3,095 room tiles and 6,494 side tiles.
+   Keep resource creation and upload in Godot. Measure startup and movement separately.
+3. Adaptive terrain (PERF.142). Benchmark worker mesh generation separately from uploads if readiness
+   delays visible terrain. The earlier synthetic trial reached 2.43 ms on the main thread with 128.21 ms
+   to worker readiness. The logged laptop settings skipped Adaptive.
+4. Minimap preparation. Profile packed link filtering, clipping and label candidates separately from
+   drawing, cancellation and waits. The old 28 s overlapped other loading and is no estimate of savings.
+
+Prefer precomputed static wall facts and direct neighbours to repeating that work in native code.
+Avoid moving live UI, scene ownership, packet routing or hearing policy into a second engine.
 
 ## Adaptive terrain and walking, 2026-12-27
 
