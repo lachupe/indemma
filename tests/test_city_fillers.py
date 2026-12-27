@@ -5,13 +5,13 @@ import unittest
 
 import numpy as np
 
+from bake.shared import side_key
+from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import city_fillers as fill
 from bake.side_pieces import city_ring
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_small as sm
-from bake.shared import side_key
-from bake.shared.grid import CELL_UNITS as CELL
 
 FACE = {"built": True, "cause": "building", "culture": "elven", "face_kit": "elven_house_ruined", "family": "worked", "hewn": False,
         "kit": "elven_house_ruined", "look": "", "pack": "", "palette": "b1ae9b", "plain": False, "roofed": True, "saturation": 0.2, "tint": [1.0, 1.0, 1.0]}

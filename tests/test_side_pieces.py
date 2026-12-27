@@ -23,7 +23,6 @@ from bake.side_pieces import side_frame as sf
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_water as sw
 from bake.side_pieces import side_small as sm
-from bake.side_pieces import side_stones as ss
 from bake.side_pieces import side_kits as sk
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 

@@ -393,10 +393,8 @@ def life_names(reading):
     for f in (reading or {}).get('features') or []:
         if len(f) > 2 and f[0] == 'life' and f[1] in LIFE_FIELDS:
             quote = mob_text(f[4]) if len(f) > 4 else ''
-            if isinstance(f[2], str):
-                alive = [] if REMAINS.search(mob_text(f[2])) else [f[2]]
-            else:
-                alive = [x.get('who') for x in f[2] if isinstance(x, dict)]
+            alive = (([] if REMAINS.search(mob_text(f[2])) else [f[2]]) if isinstance(f[2], str)
+                     else [x.get('who') for x in f[2] if isinstance(x, dict)])
             for who in alive:
                 if who:
                     out.setdefault(mob_text(who), set()).add(quote)
