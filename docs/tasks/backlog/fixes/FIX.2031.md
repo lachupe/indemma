@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold in the named smoke"}
 topic_plan: "self"
 fast_check: "the named smoke, red today"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2031-parts-under-roof-1227"
+worktree: "mume3d-bf-1997"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/2031-parts-under-roof-1227", "started": "2026-12-27T09:23:12Z"}
 ---
 
 # FIX.2031 — buildings_smoke is red on main: parts of rooms reach into the roof of the building they stand in (tree house 107263 and others, 38 lines)
