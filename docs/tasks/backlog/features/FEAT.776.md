@@ -149,3 +149,7 @@ nb2-1226 gate, props_smoke (shackles of 14167): fix/orc-nb2-hung-1227 @ 943dc0ab
 ## Note 2026-12-27
 
 nb2-1226 gate, exact_hand_smoke: fix/orc-nb2-hand-1227 @ c2e6800a94 to Bake maintenance, client only. Six hand-hung pieces had no rock behind them in the narrower caves: 38152's mural and 38186's three torches come down under the ceiling, 118513's two torches go to the nearest rock. 107797, 119701, 110155 are not hung and are no longer asked for rock behind. After landing look at 38152, 38186 (torches now low, about 1 over the floor), 118513, 14167.
+
+## Note 2026-12-27
+
+PLEASE LAND feat/orc-palisade-776-1227 @ dfd8146951 sent to Orga Small for the second bake: gate passed on vast-9950x. Still open: rock versions of orc-centre-burning-village (38150) and dunland-centre-crude-map (7881), import waits for a free machine; then pictures of 38186, 38152, 118513, 14167, Trail in the Camp.
