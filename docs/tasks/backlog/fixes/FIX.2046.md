@@ -12,17 +12,14 @@ verification: {}
 # FIX.2046 — House of Mirdain 13343: from inside the floor and the ceiling of the room are black
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: seen while closing FIX.1751. Picture: storage/topics/bugfixing-1224b/seen-close-doubt.png, bottom left (main 049c22b380, looking north): black below and above, the next hall is drawn behind.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 13343 shows its floor and its ceiling, or the opening its words name.
+- The cause is named and like rooms are counted over the map.
 
 ## Validation
 
