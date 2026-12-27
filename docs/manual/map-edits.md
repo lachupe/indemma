@@ -108,7 +108,7 @@ are not outdoor. Undo: delete the line from the layer. Kinds: `tools/side_kinds.
 
 ```
 python3 tools/finds.py pull                      # store finds; delete requests already filed; count what waits
-python3 tools/finds.py review                    # read-only: the requests waiting
+python3 tools/finds.py review                    # read-only: the requests waiting, with reporter and contact
 python3 tools/finds.py accept ID,ID              # preview only
 python3 tools/finds.py accept ID,ID --write      # file the tickets, then delete them on the Worker
 python3 tools/finds.py reject ID,ID --reason=... # delete them on the Worker, with why
