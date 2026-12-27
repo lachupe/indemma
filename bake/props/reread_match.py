@@ -58,6 +58,14 @@ def closeness(asked, here, own_place):
     return tier, exact, kind.split('.')[0] == here_kind.split('.')[0], run, own_place
 
 
+def still_named(answers, taken, words):
+    """[(item id, answer)]: the confirmed answers no item took whose quote the room's `words` (norm()ed) still hold."""
+    used = {id(answer) for answer in taken.values()}
+    return [(iid, answer) for iid, answer in answers.items()
+            if id(answer) not in used and not iid.startswith('x:') and answer.get('asked')
+            and answer.get('verdict') == 'right' and quote_of(answer['asked'][1]) and quote_of(answer['asked'][1]) in words]
+
+
 def answers_for(reading, answers):
     """{item id of `reading`: answer}: each answer goes to the one item it fits best and each item takes its best answer.
     Where two answers of different kinds fit an item equally well, it takes neither."""

@@ -773,6 +773,11 @@ class Baker:
                     self.one(ctx, 'exit', 'exit:' + pr.norm(e['kind'][0]), with_reread({'kind': e['kind'][0], 'what': e['kind'][0],
                              'where': side, 'e': str(e['kind'][2]) if len(e['kind']) > 2 else ''}, said.get('x:' + side), exit=True),
                              side=side)
+            for iid, answer_left in reread_match.still_named(self.rr7.get(key, {}), said, ctx['words']):
+                kind = pr.norm(str(answer_left.get('kind', ''))).replace(' ', '_').replace('-', '_')
+                if kind in self.reg:
+                    p = {'kind': kind, 'what': kind.replace('_', ' '), 'where': '', 'e': str(answer_left['asked'][1])}
+                    self.one(ctx, 'prop' if iid.startswith('p') else 'row', kind, dict(with_reread(p, answer_left), _older=True))
         self.fill_flags(ctx, reading is not None)
         self.fill_words(ctx, reading is not None)
         pc.fill(self, ctx, reading is not None, kind_of, item_name)

@@ -98,6 +98,11 @@ def merge_count(same, p, category, kind, thing, contents):
     amount = p.get('amount')
     if AMOUNT_RANK.get(amount, 0) > AMOUNT_RANK.get(same.get('amount', 'one'), 0):
         same['amount'] = amount
+    n = p.get('n')
+    if p.get('_older'):
+        if isinstance(n, int) and not same.get('amount') and not amount and n > max(1, same.get('n', 1)):
+            same['n'] = min(99, n)
+        return
     if category != 'prop' or same.get('source') != 'prop' or p.get('_same') or same.get('amount') or amount:
         return
     said = re.search(r'"([^"]*)"', str(same.get('evidence', '')))
@@ -106,7 +111,6 @@ def merge_count(same, p, category, kind, thing, contents):
         return
     if part_only(kind, thing, mine):
         return
-    n = p.get('n')
     n = int(n) if isinstance(n, (int, float)) and not isinstance(n, bool) and 1 <= n <= 99 else 1
     if theirs and part_only(kind, thing, theirs) and not same.get('_whole'):
         same['_whole'] = True

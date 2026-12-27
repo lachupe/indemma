@@ -31,9 +31,8 @@ class MatchedByWords(unittest.TestCase):
         self.assertEqual(counts(entry), {'table': 2, 'crate': 5})
 
     def test_an_answer_about_something_else_is_refused_at_its_own_place(self):
-        entry, report, _ = bake(props=[DESKS], desc=DESC, rr7_items={'p0': answer('crate', ['crate', 'five wooden crates'], 5)})
-        self.assertEqual(counts(entry), {'table': 1})
-        self.assertEqual(report['reread: items it decided, by category'], {})
+        entry, _, _ = bake(props=[DESKS], desc=DESC, rr7_items={'p0': answer('crate', ['crate', 'five wooden crates'], 5)})
+        self.assertEqual(counts(entry), {'table': 1, 'crate': 5})
 
     def test_another_thing_of_the_same_kind_is_refused(self):
         entry, _, _ = bake(props=[DESKS], desc=DESC, rr7_items={'p0': answer('table', ['table', 'a long dining board'], 4)})
@@ -64,6 +63,46 @@ class MatchedByWords(unittest.TestCase):
     def test_an_answer_that_does_not_say_what_it_was_asked_about_decides_nothing(self):
         entry, report, _ = bake(props=[DESKS], desc=DESC, rr7_items={'p0': answer('table', None, 2)})
         self.assertEqual(report['reread: items it decided, by category'], {})
+        self.assertEqual(names(entry), ['table'])
+
+
+class StillInTheWords(unittest.TestCase):
+    """A confirmed answer no item of the reading takes is a thing of its own while the room's words still hold what it was
+    asked about."""
+
+    def stands(self, *said, desc=DESC, props=(DESKS,), **room):
+        items = {'p%d' % (i + 7): one for i, one in enumerate(said)}
+        entry, _, _ = bake(props=list(props), desc=desc, rr7_items=items, **room)
+        return counts(entry)
+
+    def test_it_stands_with_its_kind_and_number(self):
+        self.assertEqual(self.stands(answer('crate', ['crate', 'five wooden crates'], 5)), {'table': 1, 'crate': 5})
+
+    def test_it_stands_from_the_line_of_an_object(self):
+        said = self.stands(answer('crate', ['crate', 'a crate of nails'], 1),
+                           room={'contents': 'A crate of nails is here.'},
+                           contents={'lines': {'A crate of nails is here.': ['item', 'crate', 'crate']}, 'kinds': {}})
+        self.assertEqual(said, {'table': 1, 'crate': 1})
+
+    def test_words_the_room_no_longer_holds_bring_nothing(self):
+        self.assertEqual(self.stands(answer('crate', ['crate', 'a stack of small crates'], 5)), {'table': 1})
+
+    def test_an_unconfirmed_answer_brings_nothing(self):
+        said = answer('crate', ['crate', 'five wooden crates'], 5, verdict='mismap')
+        self.assertEqual(self.stands(said), {'table': 1})
+
+    def test_a_thing_already_standing_is_not_doubled_and_takes_the_larger_number(self):
+        self.assertEqual(self.stands(answer('table', ['table', 'a long shelf'], 1)), {'table': 1})
+        self.assertEqual(self.stands(answer('table', ['table', 'a long shelf'], 2)), {'table': 2})
+
+    def test_words_that_deny_the_thing_bring_nothing(self):
+        said = self.stands(answer('crate', ['crate', 'the wooden crates'], 5),
+                           desc='Two solid oak desks stand here. There are no signs of the wooden crates.')
+        self.assertEqual(said, {'table': 1})
+
+    def test_an_exit_stays_as_it_was(self):
+        entry, _, _ = bake(props=[DESKS], desc=DESC + ' A door leads east.', rr7_items={
+            'x:east': answer('door', ['doorway', 'A door leads east'])})
         self.assertEqual(names(entry), ['table'])
 
 
