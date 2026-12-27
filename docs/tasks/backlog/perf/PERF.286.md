@@ -7,8 +7,10 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 track: "Improvement"
-verification: {"measurement": "Compare baseline and candidate on the same recorded inputs, preserving room and discovery results"}
+verification: {"scenario": "Same knowledge after load, visit, save, profile switch and rekey, with no parsing on the main thread and no copy for an unchanged exit"}
 topic_plan: "docs/plan/performance-track.md"
+fast_check: "the profile knowledge smokes the picker names"
+deep_check: "load and save of a large real profile, main-thread time before and after"
 ---
 
 # PERF.286 — Keep profile knowledge parsing off the main thread and avoid unchanged exit copies
