@@ -121,3 +121,7 @@ feat/orc-shape-776-1226 @ 781fa1802e: palisade round the big camp and its barrac
 ## Handed over 2026-12-26
 
 feat/orc-land-776-1226 @ 746e279b72, NEEDS BAKE. Gate red on props_smoke only (2 models awaiting the store push, 7 tree checks of main, FEAT.794). After the bake: pictures (emyn-nu-fuin-2 first), then Moria's walls, layout and scale. Follow-up: FIX.1938.
+
+## Note 2026-12-27
+
+The user, 2026-12-27, on the palisade of the orc camps: "keep it, may be make a copy and tweak the texture a bit". The log palisade stays; the orc camps get a copy of Palisade_Run_Village with a tweaked texture. No new model, no credits.
