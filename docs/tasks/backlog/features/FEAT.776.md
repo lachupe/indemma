@@ -157,3 +157,7 @@ PLEASE LAND feat/orc-palisade-776-1227 @ dfd8146951 sent to Orga Small for the s
 ## Note 2026-12-27
 
 Rock versions of the burning village (38150) and the crude map (7881) named and released: fix/orc-rock-pictures-776-1227 @ 84fa0ac7f4, gate passed, handed over for the second bake with the palisade branch.
+
+## Note 2026-12-27
+
+Hung pieces on the drawn rock: fix/orc-hung-on-drawn-rock-776-1227 @ 87722fab48, client only, gate passed, handed over. The earlier list of 13 pieces off their wall was measured against the coarse room map; against the drawn rock 9 torches were buried beside passages and 8 pieces stood in open passages with no wall behind. Open, low: cave_wall_art.gd:65 can still take a 14 unit seat with no wall for a picture.
