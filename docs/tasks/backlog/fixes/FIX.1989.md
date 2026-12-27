@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 requests: ["707fe81b88335bff73a6ae8073b5e286"]
 verification: {"scenario": "The north way of 1384 is seen and labelled, nothing over the deck"}
 topic_plan: "self"
 fast_check: "bake-side mouth tests"
 deep_check: "views before and after"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1989-mouth-under-bridge-1227"
+worktree: "mume3d-bf-935"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/1989-mouth-under-bridge-1227", "started": "2026-12-27T03:02:46Z"}
 ---
 
 # FIX.1989 — North exit missing beneath the large bridge at 1384
