@@ -10,12 +10,11 @@ verification: {"test": "red before the cure, green after"}
 topic_plan: "self"
 fast_check: "rule test of the changed decision"
 deep_check: "whole-map count before and after, and landing gate"
-stage: "in-progress"
-branch: "claude/fix-1902-1914-misread-texts-662018"
-worktree: "eloquent-montalcini-c31023"
-assignment: {"session": "5e341e68-4e1d-42c8-b985-b59ab043149b", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "eloquent-montalcini-c31023", "branch": "claude/fix-1902-1914-misread-texts-662018", "started": "2026-12-26T20:51:19Z"}
 implementers: ["5e341e68-4e1d-42c8-b985-b59ab043149b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-review: {"reviewer": "indemma-reviewer (fresh subagent)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "a5d8d52e3764", "verdict": "land", "check": ["test_denied_props.py"], "remaining": "smell of fungus and a torch's ray of light are not read as denials; no visible change, 105777's torch was never baked", "source": "bugfix-1226/review.md, round 2", "topic": {}, "recorded_by": "5e341e68-4e1d-42c8-b985-b59ab043149b"}
+stage: "in-progress"
+branch: "fix/bugfixing-laptop-1227a"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227a", "started": "2026-12-27T00:47:51Z"}
 ---
 
 # FIX.1902 — Rooms whose words deny a thing get it drawn: "No torches light it" draws torches (105777)
