@@ -41,7 +41,26 @@ Fact and owner: src/runtime/hud/keys_dialog.gd (`owner_of`, `take`, `show_confli
 
 ## Decisions and evidence
 
-- none yet
+- A moved built-in command does not stay on its old key: the move keeps today's behaviour (`#unbind` of the old key, which holds it silent over the shipped line); Reset to shipped on the old key brings it back.
+- Keys read outside the bindings (src/runtime, searched for keycode and key-action comparisons; none changed here; ADR 0483 point 4 forbids these):
+  - features/console_panel.gd:edit_shortcut - plain Left takes back the recalled history line.
+  - features/console_panel.gd:_input - Escape (without Ctrl) dismisses the foreground window or closes the split view.
+  - hud/key_presses.gd:press - Escape ends a running key cycle with nothing chosen.
+  - hud/dialog_stack.gd:keeps_letter - a letter A-Z stays with a text field in a dialog instead of reaching its binding.
+  - hud/prompt_field.gd:_on_pick_gui_input - Space chooses the highlighted pick; Up and Down move in the list.
+  - hud/prompt_field.gd:_step_keys - Up and Down step through the picks.
+  - hud/vital_bar.gd:_input - Escape lets a dragged line marker go.
+  - hud/account_screen.gd:_unhandled_key_input - Enter plays the selected character, Up and Down move the selection, Escape cancels creation or closes.
+  - hud/profile_screen.gd:_unhandled_key_input - Enter continues the selected profile or creates one.
+  - hud/offline_screen.gd:_unhandled_key_input - Enter plays the selection.
+  - hud/start_screen.gd:_unhandled_key_input - Enter presses the default button on the choose step.
+  - hud/guide/guide.gd:press_key - Enter and Right go on, Left goes back, Escape closes the guide menu.
+  - hud/inventory_window.gd:build_amount_bar - Escape cancels the amount field.
+  - hud/inventory_window.gd:select_item and hud/item_slot.gd:_get_drag_data - Shift with a click or drag asks how many of a stack.
+  - hud/thing_card.gd:may_open and _unhandled_key_input - a held Shift keeps the card shut; Escape closes it.
+  - hud/room_details_window.gd:_unhandled_key_input - Escape dismisses the window.
+  - app/input_controller.gd:_input and popup_input - the keypad Enter is left to the profile and account screens.
+  - demo/creature_gallery.gd:_unhandled_key_input - Tab, O and R (demo scene only).
 
 ## Handoff / resume
 
