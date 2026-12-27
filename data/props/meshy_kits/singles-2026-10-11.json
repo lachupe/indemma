@@ -78,6 +78,7 @@
 		"7": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
 			"name": "Single_Chandelier_Candlelit",
 			"piece": "chandelier_candlelit",
+			"painted_light": false,
 			"what": "rustic wheel chandelier of dark wood and iron, candles round its rim, hung by chains from its top ring (Meshy: \"Candlelit Rustic Chan...\"), Meshy's remesh",
 			"tris": 9000,
 			"metallic": 0,

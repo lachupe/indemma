@@ -109,7 +109,7 @@ func none_lost() -> void:
 
 const RECEIPT_FIELDS: Array[String] = [
 	"accents", "add", "baked_props", "biome", "building", "built_floor", "canopy", "ceiling_hall", "ceiling_rise", "ceiling_unseen", "climb",
-	"cobwebs", "complex", "culture", "curated", "dead_trees", "dome", "door_leaves", "door_looks", "door_sizes", "elevation", "elven_roof",
+	"cobwebs", "complex", "culture", "curated", "daylight", "dead_trees", "dome", "door_leaves", "door_looks", "door_sizes", "elevation", "elven_roof",
 	"envelope", "environment", "eyes", "filler", "gloom", "ground_color", "ground_cover", "house_group", "house_in_place", "house_inside", "house_model",
 	"lamp", "land", "landmark", "look_sky", "looks_out", "masonry", "materials", "mist", "one_sided_doors", "palette", "particles",
 	"path_course", "place", "props", "region", "relief_scale", "remove", "road_style", "saturation", "scale", "sky", "snow", "streets",

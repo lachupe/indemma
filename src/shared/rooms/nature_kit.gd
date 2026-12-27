@@ -95,7 +95,7 @@ const PIECES: Dictionary = {
 	"altar_stone": {"pack": "graveyard", "file": "altar-stone", "width": 1.04, "height": 0.49},
 	"candles": {"pack": "graveyard", "file": "candle-multiple", "width": 0.27, "height": 0.20},
 	"lamp_post": {"pack": "graveyard", "file": "lightpost-single", "width": 0.47, "height": 1.27},
-	"lamp_post_elven": {"path": "res://assets/props/meshy-elven/Elven_Street_Lamp.glb", "width": 0.60, "height": 1.90, "base": -0.95},
+	"lamp_post_elven": {"path": "res://assets/props/meshy-elven/Elven_Street_Lamp.glb", "width": 0.60, "height": 1.90, "base": -0.95, "painted_light": false},
 	"boulder_tripo": {"path": "res://assets/props/tripo/Boulder_Tripo.glb", "width": 1.33, "height": 1.10},
 	"headstone_tripo": {"path": "res://assets/props/tripo/Headstone_Tripo.glb", "width": 0.57, "height": 0.90},
 	"crate_tripo": {"path": "res://assets/props/tripo/Crate_Tripo.glb", "width": 1.22, "height": 0.70},

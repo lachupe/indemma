@@ -591,6 +591,7 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 				result[side]["blind"] = blind
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, layout.in_open_space(id))
 	RoomTrees.mark_tree_steps(result, catalogue, aloft)
+	RoomFaces.stand_on_walls(result, catalogue, id)
 	return [result, spans]
 
 static func steps_across(catalogue: MapCatalogue, id: String, miniature: bool) -> Array[Dictionary]:
@@ -1066,10 +1067,10 @@ func set_ceiling(on: bool) -> void:
 		return
 	if ceiling == null:
 		if not on: return
-		if open_over: return
-		const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 		var holder: Node = get_parent()
 		var map: MapCatalogue = holder.get("catalogue") as MapCatalogue if holder != null else null
+		if open_over or map != null and CeilingScript.roofless(map, id): return
+		const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 		var visuals: MapOverlay = holder.get("overlay") as MapOverlay if holder != null else null
 		ceiling = RoomCeiling.build(self, map, visuals)
 		if sky == BakedRooms.UNDERGROUND:
