@@ -93,7 +93,8 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unmark": "#unmark [-char] label|PATTERN",
 	"reaction": "#reaction [-char] ID [level=N] [zone=ZONE] [colour=C] [bold] [pulse|notice] [sound=ID|off]: what the client"
 		+ " does by itself on a kind of event, changed in the fields named · #reaction ID off|on: shown and sounded nowhere, or again"
-		+ " · zones: log, comms, info, toast, change, banner, line, float, card, none · #reaction lists them, #reaction GROUP one group, #unreaction ID takes yours away",
+		+ " · zones: log, comms, info, toast, change, banner, line, float, card, transcript, combat, group, system (the play log file only), none"
+		+ " · #reaction lists them, #reaction GROUP one group, #unreaction ID takes yours away",
 	"unreaction": "#unreaction [-char] label|KIND",
 	"event": "#event [-char] [>label] NAME={COMMANDS}: run COMMANDS when NAME happens, its fields read as $event.FIELD"
 		+ " · #help events: the names and fields · #event +label / -label: on, off · #event lists them",

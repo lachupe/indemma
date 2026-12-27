@@ -70,12 +70,12 @@ func moved_lines() -> void:
 	var seq: int = 100
 	log_line(seq, "Omen shipped.", "d.t.g2")
 	only_in(["log"], "Omen shipped.")
-	for zone: String in ["log", "comms", "toast", "card", "change", "banner", "line", "float", "info", "combat", "group", "transcript", "none"]:
+	for zone: String in ["log", "comms", "toast", "card", "change", "banner", "line", "float", "info", "combat", "group", "transcript", "system", "none"]:
 		seq += 1
 		rules.run_client("reaction", "t.g2 zone=" + zone)
 		log_line(seq, "Omen of %d." % seq, "d.t.g2")
 		var wanted: Array[String] = []
-		if zone not in ["transcript", "none"]:
+		if zone not in ["transcript", "system", "none"]:
 			wanted.append("toast" if zone == "card" else zone)
 		only_in(wanted, "Omen of %d." % seq)
 	rules.run_client("reaction", "t.g2 zone=toast colour=red notice")
@@ -127,13 +127,13 @@ func told_events() -> void:
 	var tell_all: Callable = func(words: String) -> void:
 		link.feed([["MMapper.Xml.Element", {"tag": "hit", "category": "combat", "text": "Blow " + words}]])
 		controller.group.event.emit("Group " + words, "group.joined")
-		controller.mob_db.noted.emit("Creature " + words, "creature.seen")
+		controller.mob_db.noted.emit("Creature " + words, "creature.model")
 		controller.scout.notice.emit("Scouting " + words, "scout.done")
 		controller.xml_stream.achievement_earned.emit({"tag": "achievement", "text": "Deed " + words})
 	tell_all.call("shipped")
 	check(seen_in("combat", "Blow shipped") == 1 and seen_in("group", "Group shipped") == 1 and seen_in("main", "Creature shipped") == 1
 		and seen_in("main", "Scouting shipped") == 1 and seen_in("info", "Deed shipped") == 1, "each owner's words stand where they did")
-	var ids: Array[String] = ["fight.line", "group.joined", "creature.seen", "scout.done", "moment.achievement"]
+	var ids: Array[String] = ["fight.line", "group.joined", "creature.model", "scout.done", "moment.achievement"]
 	for id: String in ids:
 		rules.run_client("reaction", id + " off")
 	tell_all.call("hushed")
