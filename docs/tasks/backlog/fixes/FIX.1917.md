@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a test and in pictures 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1917-terrace-edges-1227"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1917-terrace-edges-1227", "started": "2026-12-27T08:37:20Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "4eab28da5984", "verdict": "hold", "check": ["test_built_frames.py"], "remaining": "declare the import; 115519 by its name; 4033 e w; 22026 n, 22027 n e", "source": "storage/topics/bugfixing-1224b/review-independent-69.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1917 — Roof terraces, tower tops and wall walks have bare edges where the words name a railing, parapet or battlements (117647, 117951, 18807, 18813, 120177)
@@ -65,3 +66,16 @@ From FIX.1791 (storage/topics/bugfixing-1224b/1791-findings.md). Four rules are 
 ## Cause and rule
 
 Cause: lay_all() takes the built rooms from the land pass, which holds no framed room, so FIX.1791's rule for roof sides never fired in a bake (18 sides still carry rock). Rule: 66 rooms over another room, 93 sides with natural pieces; the edge their words name, else a low edge; battlements.py is the one owner. Table: storage/topics/bugfixing-1224b/1917-findings.md.
+
+## Independent review 2026-12-27 · 4eab28da5984 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 4eab28da5984
+- verdict: hold
+- check: test_built_frames.py
+- remaining: declare the import; 115519 by its name; 4033 e w; 22026 n, 22027 n e
+- source: storage/topics/bugfixing-1224b/review-independent-69.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
