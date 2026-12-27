@@ -6,7 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-verification: {"scenario": "no bank stands before a kit wall and no bridge end goes through one, counted over the map"}
+verification: {"scenario": "no bank stands before a kit wall that holds the drop, counted over the map"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "picture of 116587 west"
@@ -30,7 +30,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- At 116587 west the kit wall is seen, with no dark bank before it and no bridge end through it.
+- At 116587 west the kit wall is seen, with no dark bank before it (the bridge's end is a ticket of its own).
 - Every lava or water room whose bank stands before a kit wall is counted; it is levelled where the wall holds the drop over the whole side. A side with a gate or a part wall keeps its bank, which is the way up: 96690 north, 116587 north, 116587 south, 116597 west, 116597 east, 116602 south.
 
 ## Validation

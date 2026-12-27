@@ -12,17 +12,15 @@ verification: {}
 # FIX.2043 — The arm of a crossing bridge runs to the room's edge and sticks through a kit wall where no way leads (116587 west)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: split from FIX.1937 (116587 west: "the end of the bridge sticks through it").
+Outcome: build_bridge_cross() and DeckShape.turned() give a crossing the room's own length on both axes and ask neither walls nor ways. 27 rooms have a crossing; 20 arms end at a side with kit pieces, 6 of them where no way leads: 112622 north, east, south; 113368 west, north, south (by data only, not seen). Findings: storage/topics/bugfixing-1224b/1937-findings.md, section 2.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No arm of a bridge ends in or behind a wall where no way leads; counted over the 27 rooms.
+- An arm that carries a way still reaches it.
 
 ## Validation
 
