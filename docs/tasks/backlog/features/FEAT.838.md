@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Three eligible automatic reads in combat then hold with manual input protected"}
+topic_plan: "self"
+fast_check: "auto_gate_smoke and character_sheet_smoke"
+deep_check: "TestCommandRunner and TestCommandFlow"
 ---
 
 # FEAT.838 — Allow three automatic combat reads in a burst while protecting player input
