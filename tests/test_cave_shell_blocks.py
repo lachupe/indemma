@@ -17,7 +17,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.cave_shell import field, mesh, secrets, step, ways  # noqa: E402
+from bake.cave_shell import distinct, field, mesh, secrets, step, ways  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared import call_cache  # noqa: E402
@@ -153,6 +153,14 @@ class Blocks(unittest.TestCase):
                 covered = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
                 expected = np.where(covered, np.minimum(expected, mesh.under(o, 0)), expected)
             self.assertEqual(np.asarray(mesh.roof_limit(f, px, py)).tobytes(), np.asarray(expected).tobytes())
+        f.lofts = [((9.6 * cell, 9.6 * cell, 10.4 * cell, 10.4 * cell), 90.0), ((11.0 * cell, 11.0 * cell, 11.5 * cell, 11.5 * cell), 3.0)]
+        px, py = spans[0]
+        raised = np.full(px.shape, 1.0)
+        for (x0, y0, x1, y1), least in f.lofts:
+            past = np.maximum(field.outline_rect(px, py, x0, y0, x1, y1), 0.0)
+            raised = np.maximum(raised, np.minimum(least + mesh.LINTEL_LAP, mesh.roof_limit(f, px, py)) - past * mesh.LOFT_SLOPE)
+        self.assertEqual(mesh.lofted(f, px, py, np.full(px.shape, 1.0)).tobytes(), raised.tobytes())
+        self.assertLess(mesh.lofted(f, *(np.array([10.2 * cell]),) * 2, np.zeros(1))[0], 90.0)
 
     def test_a_built_room_keeps_the_cave_out_as_its_own_rectangle_does(self):
         f = StoreyField(self.p, 0)
@@ -167,6 +175,25 @@ class Blocks(unittest.TestCase):
             for row in kept:
                 expected = np.minimum(expected, field.shut_by(X, Y, *row))
             self.assertEqual(field.in_blocks(f.shut, X, Y).tobytes(), expected.tobytes())
+
+    def test_a_sum_adds_its_rows_one_after_the_other(self):
+        draw = np.random.default_rng(1)
+        for count, width, order in itertools.product((0, 1, 2, 9, 130, 215), (0, 1, 2, 7, 8, 129, 512), "CF"):
+            rows = np.array(draw.normal(size=(count, width)) * 10.0 ** draw.integers(-12, 12, size=(count, width)), order=order)
+            expected = np.zeros(width)
+            for row in rows:
+                expected = expected + row
+            self.assertEqual(field.running(rows).tobytes(), expected.tobytes(), (count, width, order))
+
+    def test_distinct_rows_are_numpys_own(self):
+        draw = np.random.default_rng(2)
+        wide = 2 ** 40
+        for count, width, low, high in ((1, 2, 0, 5), (400, 2, 0, 12), (400, 3, -6, 5), (400, 3, -wide, wide), (50, 1, -3, 3), (0, 2, 0, 1), (0, 3, 0, 1)):
+            rows = draw.integers(low, high, size=(count, width))
+            rows = np.concatenate([rows, rows[::3]])
+            expected = np.unique(rows, axis=0, return_index=True, return_inverse=True, return_counts=True)
+            for got, want in zip(distinct.distinct(rows), expected, strict=True):
+                self.assertEqual((got.dtype, got.tobytes()), (want.dtype, want.tobytes()), (count, width, low, high))
 
     def test_a_sum_over_the_rooms_runs_in_their_order(self):
         X, Y = points()

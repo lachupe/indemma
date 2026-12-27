@@ -12,6 +12,7 @@ import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
 from bake.cave_shell import aprons, brows, field as fields, joins, outline, rooms, untangle
+from bake.cave_shell.distinct import distinct
 from bake.shared.noise import value_noise
 
 BAND_ROWS = 7
@@ -2184,14 +2185,14 @@ def loose_edges(f, parts, names=HOLLOW):
     if not vs:
         return np.zeros((0, 3)), np.zeros((0, 3))
     v, tri = np.vstack(vs), np.vstack(ts)
-    _key, first = np.unique(np.rint(v * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)
-    tri = first.reshape(-1)[tri]
+    _key, _at, first, _count = distinct(np.rint(v * pack.QUANTUM).astype(np.int64))
+    tri = first[tri]
     tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0])]
     e = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
-    uniq, count = np.unique(e, axis=0, return_counts=True)
+    uniq, _first, _which, count = distinct(e)
     loose, once = uniq[count != 2], count[count != 2] == 1
     pos = np.zeros((first.max() + 1, 3))
-    pos[first.reshape(-1)] = v
+    pos[first] = v
     mid = (pos[loose[:, 0]] + pos[loose[:, 1]]) / 2.0
     past = ~declared(f, mid[:, 0], -mid[:, 2])
     return mid[past & once], mid[past & ~once]

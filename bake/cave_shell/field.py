@@ -211,8 +211,11 @@ def nearest(read, table, x, y):
 
 
 def running(rows):
-    """The sum of `rows` added one after the other: their order is part of the number."""
-    return np.add.accumulate(np.concatenate([np.zeros((1, rows.shape[1])), rows]), axis=0)[-1]
+    """The sum of `rows` added one after the other: their order is part of the number. A row of one point is summed by its partial sums:
+    numpy would add such a column in pairs."""
+    if rows.shape[1] < 2:
+        return np.add.accumulate(np.concatenate([np.zeros((1, rows.shape[1])), rows]), axis=0)[-1]
+    return np.add.reduce(np.ascontiguousarray(rows), axis=0, initial=0.0)
 
 
 def melted(d, rows, melts):
