@@ -5,7 +5,8 @@ var view: EntityView
 var _solid: Dictionary[int, Array] = {}
 var _ring_material: StandardMaterial3D
 var _ring_node: MeshInstance3D = null
-var selection: MeshInstance3D
+var target_ring: MeshInstance3D
+var chosen_ring: MeshInstance3D
 var bond_ring: MeshInstance3D
 var _overlay: StandardMaterial3D
 var _overlaid: Dictionary[int, Array] = {}
@@ -20,6 +21,10 @@ var _shell_shown: String = ""
 var _shell_weight: float = 0.0
 var _shelling: Tween
 
+const TARGET_COLOUR := Color(0.92, 0.16, 0.12)
+const CHOSEN_COLOUR := Color(0.25, 0.58, 1.0)
+const CHOSEN_RING := Vector2(0.77, 0.82)
+const CHOSEN_DASHES: int = 10
 const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/body_shell.gdshader")
 const SHELL_ORDER: PackedStringArray = ["sanctuary", "armour", "shield"]
 const SHELLS: Dictionary[String, Dictionary] = {
@@ -35,7 +40,7 @@ func _init(figure: EntityView) -> void:
 	view = figure
 
 func owns(child: Node) -> bool:
-	return child == selection or child == bond_ring
+	return child == target_ring or child == chosen_ring or child == bond_ring
 
 func forget_body() -> void:
 	_ring_node = null
@@ -75,16 +80,41 @@ func set_ring_shown(on: bool) -> void:
 	if _ring_node != null:
 		_ring_node.visible = on
 
-func set_selected(on: bool) -> void:
-	if on and selection == null:
-		selection = MeshInstance3D.new()
-		var disc := ShapeLibrary.make_torus(0.52, 0.58, 24)
-		selection.mesh = disc
-		selection.material_override = MaterialLibrary.standard(Color(0.98, 0.94, 0.72), 1.0, MaterialLibrary.UNSHADED)
-		selection.position.y = 0.05
-		view.add_child(selection)
-	if selection != null:
-		selection.visible = on
+func set_targeted(on: bool) -> void:
+	if on and target_ring == null:
+		target_ring = MeshInstance3D.new()
+		var disc := ShapeLibrary.make_torus(0.46, 0.62, 24)
+		target_ring.mesh = disc
+		target_ring.material_override = MaterialLibrary.standard(TARGET_COLOUR, 1.0, MaterialLibrary.UNSHADED)
+		target_ring.position.y = 0.05
+		view.add_child(target_ring)
+	if target_ring != null:
+		target_ring.visible = on
+
+func set_chosen(on: bool) -> void:
+	if on and chosen_ring == null:
+		chosen_ring = MeshInstance3D.new()
+		chosen_ring.mesh = dashed_ring()
+		chosen_ring.material_override = MaterialLibrary.standard(CHOSEN_COLOUR, 1.0, MaterialLibrary.UNSHADED)
+		chosen_ring.position.y = 0.055
+		view.add_child(chosen_ring)
+	if chosen_ring != null:
+		chosen_ring.visible = on
+
+static func dashed_ring() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	var step: float = TAU / float(CHOSEN_DASHES * 2)
+	for dash: int in range(CHOSEN_DASHES):
+		for half: int in range(2):
+			var from: float = step * (float(dash * 2) + float(half) * 0.5)
+			var near := Vector3(cos(from), 0.0, sin(from))
+			var far := Vector3(cos(from + step * 0.5), 0.0, sin(from + step * 0.5))
+			for corner: Vector3 in [near * CHOSEN_RING.x, near * CHOSEN_RING.y, far * CHOSEN_RING.y,
+					near * CHOSEN_RING.x, far * CHOSEN_RING.y, far * CHOSEN_RING.x]:
+				tool.add_vertex(corner)
+	return GpuReadback.made(tool)
 
 func refresh_equipment() -> void:
 	if view.spirit:

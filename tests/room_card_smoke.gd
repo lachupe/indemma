@@ -567,11 +567,13 @@ func in_the_game() -> void:
 	var by_row: Array = picked_state()
 	app.combat.targets.show(-1)
 	app.thing_card.close()
+	app.examine_popup.close()
 	await click_figure(14)
 	check(picked_state() == by_row and by_row[0] == 14 and clicked == [12, 12, 14, 14],
 		"a group member's row picks his figure, as a click on him does: %s against %s" % [by_row, picked_state()])
-	check(link.sent.is_empty() and not app.examine_popup.up(),
-		"selecting a figure sends nothing and does not open the examine dialog: %s" % [link.sent])
+	check(app.examine_popup.up() and not link.sent.is_empty() and link.sent.all(func(line: String) -> bool: return line.begins_with("examine ")),
+		"a left click on a figure examines it and opens its dialog, and sends nothing else: %s" % [link.sent])
+	app.examine_popup.close()
 	# Tab, by the key's own action, steps on from the group's member to the innkeeper (the user, 2026-10-03: "let tab
 	# iterate everyone, for now"). He is picked and his row marked, and that is all: a card is a click's, and nothing
 	# is asked of him.

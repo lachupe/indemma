@@ -165,7 +165,7 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.turn(args)
 		if not why.is_empty():
 			engine.said.emit("#turn: " + why, true), "Camera", "Turn")
-	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), its card up; the target stays", select, "Things", "Select")
+	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), examined, its details up; the target stays", select, "Things", "Select")
 	add("target", "#target WORD|next|prev|ally|friend|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
 	add("assist", "#assist: assist the ally picked", func(_a: String, _c: Dictionary) -> void: input_controller.assist(), "Things", "Assist")
 	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev|swap: a mode through the HUD (its word waits, faded, for MUME;"
@@ -191,6 +191,7 @@ func _init(explorer_ports: Contexts) -> void:
 		+ " typed as $0, $1 ... -value: what the field holds as it opens ($target, $tell); -pick: a box first, its options"
 		+ " the variable's list (tellers: who to tell, those you traded tells with first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
+	add("label", "#label [WORD]: gives the figure WORD names (the clicked one) a new random label", label_figure, "Things", "Label")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
 		ground_loot.take(args, context), "Things", "Take")
@@ -990,12 +991,19 @@ func input_contexts() -> Array[String]:
 func bindings() -> InputBindings:
 	return ports.ui.hud.bindings
 
+var _first_click: Dictionary[String, Variant] = {}
+
 ## A mouse press on the view: the play context's Binding for it run, true; false where none binds it (the view's own
 ## handling goes on: the camera, the room menu, the minimap) or a window is under the pointer (plain UI).
 func mouse(button: InputEventMouseButton) -> bool:
 	if not button.pressed or ports.ui.pickers_open() or ports.ui.profile_open():
 		return false
-	if WorldPointer.covered(ports.ui.viewport()) or input_controller.before_play():
+	var first: Dictionary[String, Variant] = {}
+	if button.button_index == MOUSE_BUTTON_LEFT:
+		if button.double_click:
+			first = _first_click
+		_first_click = {}
+	if (first.is_empty() and WorldPointer.covered(ports.ui.viewport())) or input_controller.before_play():
 		return false
 	if button.button_index == MOUSE_BUTTON_LEFT and input_controller.flee_held():
 		return false
@@ -1004,7 +1012,11 @@ func mouse(button: InputEventMouseButton) -> bool:
 	var looking: bool = ports.body.look.looking
 	var point: Vector2 = ports.ui.viewport().get_visible_rect().get_center() if looking else button.position
 	var context: Dictionary = {"point": point}
-	var on: String = thing_at(point, looking, context)
+	var on: String = str(first["on"]) if not first.is_empty() else thing_at(point, looking, context)
+	if not first.is_empty():
+		context = first["context"]
+	elif button.button_index == MOUSE_BUTTON_LEFT and context.has("figure"):
+		_first_click = {"on": on, "context": context}
 	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
 		land_zones.open_card(TypedRead.text(context, "zone"))
 		return true
@@ -1043,8 +1055,6 @@ func figure_of(args: String, context: Dictionary) -> int:
 		return -1
 	return ports.session.room_chars.nth_answering(str(target["word"]), TypedRead.int_of(target, "index"))
 
-## #select [WORD]: the figure becomes what the cards and dialogs show (a click's, or WORD's), its card up; a clicked thing
-## or loot picture opens its card. The target stays as it is.
 func select(args: String, context: Dictionary) -> void:
 	var id: int = figure_of(args, context)
 	if id >= 0:
@@ -1054,7 +1064,6 @@ func select(args: String, context: Dictionary) -> void:
 	else:
 		engine.said.emit("#select: no such figure here.", true)
 
-## #target WORD|next|prev|...|clear: whom fight commands hit; `$target` follows (_begin()). The card stays as it is.
 ## #cycle LIST typed or run from a button (a key's press is KeyPresses' own): the toggle, to the list's partner.
 func cycle(args: String, _context: Dictionary) -> void:
 	var cycles: KeyCycles = bindings().cycles
@@ -1117,6 +1126,19 @@ func target(args: String, context: Dictionary) -> void:
 
 const TARGET_WORDS: Array[String] = ["next", "prev", "previous", "ally", "friend", "kind", "label", "a", "b", "c", "clear"]
 
+func label_figure(args: String, context: Dictionary) -> void:
+	var id: int = figure_of(args, context)
+	if id < 0 or ports.ui.combat == null:
+		engine.said.emit("#label: no such figure here.", true)
+		return
+	var targets: TargetState = ports.ui.combat.targets
+	var line: String = targets.label_line(id, targets.fresh_word())
+	if line.is_empty():
+		engine.said.emit("#label: nothing to label it by.", true)
+		return
+	session_controller.sink.send(line)
+	targets.label_asked(line, id)
+
 ## #card [WORD]: the card of the clicked thing, or of the figure WORD names.
 func card(args: String, context: Dictionary) -> void:
 	var id: int = figure_of(args, context) if not args.strip_edges().is_empty() or context.has("figure") else -1
@@ -1144,10 +1166,6 @@ func examine(args: String, context: Dictionary) -> void:
 		return
 	session_controller.sink.send("examine " + word)
 
-## The right button let go at `point` without a drag, on a figure or a thing of the room: the play context's Binding for
-## "Right on mob", "Right on player" or "Right on item" run (shipped: #examine). Says whether one
-## ran; false where nothing is there or the player unbound it, and the room menu follows. A Binding of the player's own
-## is taken at the press (mouse()).
 func door_menu() -> PopupMenu:
 	return _way_menu
 

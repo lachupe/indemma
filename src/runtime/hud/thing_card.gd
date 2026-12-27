@@ -31,13 +31,6 @@ extends Control
 # in a dim line, while nothing may be asked (TradeState.refusal(): observing, a fight, a pass phrase being typed,
 # an MMapper that does not trade).
 #
-# When. A left click on a figure in the scene or on its row of the room card picks it (InputController.
-# select_figure()) and opens its card, unless the character is fighting: then the click only picks, since the
-# fight's verbs are in the band. A thing's row, and a left click on a container or a corpse in the scene, open
-# its card in a fight too: looting in a fight is real play. No card while the pointer is taken (looking out of
-# the character's eyes with the crosshair), with Shift or Space held (the click then pans, or escapes), or while
-# the large map is open.
-#
 # Where. Beside the subject's place on screen, on the side away from the player's figure, inside the world's part
 # of the screen (place()); placed once, at opening, and not following the camera. One card at a time. It closes
 # on a second click on the same subject, a click anywhere else, Escape, the camera moving (view_moved(), as the
@@ -409,7 +402,7 @@ func offer_of(id: int) -> Dictionary:
 ## was pressed on his card, and whether the price or the renting is being asked.
 func inn_facts(id: int) -> Dictionary:
 	sync_visit()
-	return {"priced": not offer_of(id).is_empty(), "armed": _armed and kind == FIGURE and key == id,
+	return {"priced": not offer_of(id).is_empty(), "armed": _armed and showing(id),
 		"asking": awaiting("inn.offer"), "renting": awaiting("inn.rent")}
 
 ## A direct click on an innkeeper, in the scene or on his row of the room card, asks the inn's price where none
@@ -436,7 +429,7 @@ func ask_price(id: int, shown: bool = false, arming: bool = false, auto_source: 
 	var state: TradeState = trade_state()
 	if state == null or awaiting("inn.offer"):
 		return false
-	if shown and not (kind == FIGURE and key == id):
+	if shown and not showing(id):
 		open(FIGURE, id)
 	sync_visit()
 	_asked_of = id
@@ -456,14 +449,14 @@ func ask_price(id: int, shown: bool = false, arming: bool = false, auto_source: 
 ## (arm()). From the menu the card goes up for him first; where it cannot (the pointer taken), the inn's dialog opens
 ## instead, which asks before it rents too.
 func rent_pressed(id: int) -> bool:
-	if not (kind == FIGURE and key == id) and not open(FIGURE, id):
+	if not showing(id) and not open(FIGURE, id):
 		return keepers != null and keepers.open_keeper(SubjectVerbs.INNKEEPER, {"id": id, "name": keepers.keeper_name(chars().occupants[id])})
 	return ask_price(id, false, true)
 
 ## The price a press on Rent asked has come: the same button reads "Rent now", the inn's warning one muted line under
 ## the price; the card grows upward (resize()), so that the button stays where it was pressed.
 func arm(id: int) -> bool:
-	if not (kind == FIGURE and key == id) or offer_of(id).is_empty():
+	if not showing(id) or offer_of(id).is_empty():
 		return false
 	_armed = true
 	_armed_at = float(clock.call())
@@ -476,7 +469,7 @@ func arm(id: int) -> bool:
 ## click on Rent does nothing.
 func rent_now(id: int) -> bool:
 	var state: TradeState = trade_state()
-	if state == null or not _armed or kind != FIGURE or key != id or offer_of(id).is_empty():
+	if state == null or not _armed or not showing(id) or offer_of(id).is_empty():
 		return false
 	if float(clock.call()) - _armed_at < ARM_GUARD:
 		return false
@@ -535,6 +528,9 @@ func shown_again() -> void:
 	if up() and visible:
 		_refresh = REFRESH_SECONDS
 		fill()
+	if examine_popup != null and examine_popup.up():
+		examine_popup.build_actions()
+		examine_popup.place()
 
 ## A keeper's lines, under the figure's: for an innkeeper the price, in MUME's words, and what the inn holds
 ## back; then, dim, the one thing that stands in the way: why nothing may be asked now, or for an innkeeper that
@@ -551,7 +547,7 @@ func keeper_lines(id: int) -> Array[Dictionary]:
 		if not held_back.is_empty():
 			HoverCard.add(said, "Confiscated: %s" % held_back, HudStyle.SMALL_SIZE, &"warning")
 		# While the button reads "Rent now": what renting does, one muted line under the price (FIX.241).
-		if _armed and kind == FIGURE and key == id:
+		if _armed and showing(id):
 			HoverCard.add(said, TradeWindows.InnDialogScript.RENT_WARNING, HudStyle.SMALL_SIZE, &"text_dim")
 	var why: String = keeper_refusal()
 	if not why.is_empty():
@@ -574,14 +570,19 @@ func may_open(wanted: StringName) -> bool:
 		return false
 	return wanted == THING or not ctx.session.gate.in_fight_self()
 
-## A left click on the figure `id`, in the scene or on its row: its card goes up, or moves to it; a second click
-## on the one the card is up for puts it away. Says whether its card is up now. On an innkeeper it may ask the
-## inn's price (price_on_click()).
 func click_figure(id: int) -> bool:
 	return click(FIGURE, id)
 
 func select_figure(id: int) -> void:
-	click_figure(id)
+	close()
+	examine_dialog(id)
+	price_on_click(id)
+
+func showing(id: int) -> bool:
+	return (kind == FIGURE and key == id) or (examine_popup != null and examine_popup.up() and examine_popup.figure == id)
+
+func disarm() -> void:
+	_armed = false
 
 ## A left click on the thing at `index`: on its row, or on a container in the scene.
 func click_thing(index: int) -> bool:

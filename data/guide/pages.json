@@ -197,8 +197,8 @@
       "headline": "The mouse does more than look",
       "footer": "Tab takes the next target, in MUME's order.",
       "body": [
-        "Left click picks someone or something; a double click makes it your target",
-        "Right click examines, with what they wear and wield",
+        "Left click examines someone and opens what you can do; right click makes them your target",
+        "Double click gives them a new label; no click ever attacks",
         "Loot lies on the ground to be clicked; a clicked door becomes your current door",
         "Cards and dialogs carry the actions you know: trade, practise, rent, follow"
       ],
