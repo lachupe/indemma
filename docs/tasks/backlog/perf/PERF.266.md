@@ -53,3 +53,7 @@ Implemented: nothing
 Validation: none; found by reading logs and code, no test was run
 Next action: measure or replay the case, then fix
 Blockers / unverified: what is marked as read from the code or as a guess above
+
+## Fix 2026-12-27
+
+Fixed on perf/freezes-1227 @ 751323c1e8. Cause: each entry told to the sharing outbox parsed the 2.5 MB world manifest on the main thread; the name index was the small part. Rented machine, 70 own creatures, 8 new: 344 ms before, 0.43 ms after. mobs_smoke and play_updates_smoke pass. Left: ten minutes of play on the laptop.
