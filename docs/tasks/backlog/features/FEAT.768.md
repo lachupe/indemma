@@ -71,3 +71,7 @@ Measuring built at e8e1ce5f5f (bake/people_floor.py, tests/test_people_floor.py,
 - remaining: bake with the new step 8p; after it the count against 18,468/28, the census and pictures of the worst rooms
 - source: storage/topics/crowd-review-1224/review-768.md
 - recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
+
+## Note 2026-12-27
+
+12-27: landed afe17b05de, but the game never used the record: PeopleFloor asked the built view for the map, which end_build() drops. Cure on fix/768-floor-on-the-view-1227 @ 65116e9476, game only, no bake; checked on six real rooms (bridge_deck_crowd_smoke survey_floor) and by pictures.
