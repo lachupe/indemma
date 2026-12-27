@@ -277,7 +277,7 @@ static func gather(catalogue: MapCatalogue, id: String, direction: String, into:
 			if score == 0 and other_way:
 				continue
 			var level: bool = not says_up and not says_down and RoomProps.directions_in(said).any(
-				func(side: String) -> bool: return MapPresentation.visible_exit(room["exits"].get(side, {})))
+				func(side: String) -> bool: return MapPresentation.visible_exit(catalogue.room_table.exit_of(id, side)))
 			if where == "name" and score > 0:
 				score += 1
 			for priority: int in range(_kind_rules.size()):
