@@ -6,10 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {"measurement": "Report memory, resource ownership and frame costs on matched tests"}
+verification: {"measurement": "Peak graphics memory and frame times per preset on the same route, against main"}
 topic_plan: "docs/plan/performance-track.md"
-fast_check: "Exercise setting selection and resource lifetime in a small fixture"
-deep_check: "Measure Mobile startup, travel, live changes and frame time with visible Medium characters and no new model reads"
+fast_check: "texture_stream_smoke, graphics_settings_smoke, launcher_graphics_smoke, full_textures_smoke"
+deep_check: "paired rendered run, main against the branch"
 ---
 
 # PERF.278 — Stream texture detail within a graphics memory budget and differentiate all four presets
