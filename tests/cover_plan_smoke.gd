@@ -218,6 +218,7 @@ func run() -> void:
 	check_meadow(noise)
 	check_wheat(noise)
 	check_water_edge_reeds()
+	check_bare_beds()
 	check_bushes()
 	check_budget()
 	check_tables_texture()
@@ -225,7 +226,7 @@ func run() -> void:
 	end_test(0)
 
 
-func check_water_edge_reeds() -> void:
+func dry_layout() -> MapLayout:
 	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
 	surface.west = -4
 	surface.south = -4
@@ -238,14 +239,45 @@ func check_water_edge_reeds() -> void:
 	surface.fine.fill(Color(1.0, 0.0, 0.0))
 	BakedFixture.whole_land(surface)
 	surface.loaded = true
+	var layout := MapLayout.new(MapCatalogue.new())
+	layout.ground = GroundHeight.new()
+	layout.ground.land = GroundLand.of_surface(surface)
+	return layout
+
+func check_bare_beds() -> void:
+	var layout: MapLayout = dry_layout()
+	var surface: WorldSurfaceScript = layout.ground.land.surface
+	var bare: String = "havens_forlond_small"
+	var row: Dictionary = {"id": "gem.bare", "piece": bare, "laid": true, "drawn": true, "centre": [0.25, 0.5], "half": [12.0, 6.0], "turn": 0, "rooms": {}}
+	var grassy: Dictionary = row.duplicate(true)
+	grassy["id"] = "gem.grassy"
+	grassy["piece"] = "tharbad_small"
+	var inside: Array[Vector2] = [Vector2(4.0, -8.0), Vector2(15.5, -8.0), Vector2(-7.5, -8.0), Vector2(4.0, -13.5), Vector2(4.0, -2.5)]
+	var outside: Array[Vector2] = [Vector2(16.5, -8.0), Vector2(-8.5, -8.0), Vector2(4.0, -14.5), Vector2(4.0, -1.5)]
+	for rows: Array in [[], [grassy], [row]]:
+		surface.read_sockets({"list": rows})
+		var settle := CoverSettle.new("grass", layout, {}, surface, [null, Vector2i.ZERO], Vector3i.ZERO, Vector3.ZERO, false, {}, {})
+		var named: String = "none" if rows.is_empty() else str(rows[0]["piece"])
+		var stands: Callable = func(p: Vector2) -> bool: return not is_nan(settle.ground_at(p, CoverSettle.PATH_CLEAR, 1.0))
+		check_eq(inside.map(stands).count(true), 0 if named == bare else inside.size(), "cover inside the bed of %s, over several cells" % named)
+		check_eq(outside.map(stands).count(true), outside.size(), "cover stands past the bed of %s" % named)
+	row["turn"] = 90
+	surface.read_sockets({"list": [row]})
+	var beds: Array[Rect2] = CoverSettle.bare_beds(layout)
+	check(beds.size() == 1 and beds[0].is_equal_approx(Rect2(-2.0, -20.0, 12.0, 24.0)), "a turned bed closes the ground it lies on: %s" % [beds])
+	var asked: Array = ImportedPieces.names().filter(func(name: String) -> bool: return bool((NatureKit.entry_of(name).get("gem", {}) as Dictionary).get("bare", false)))
+	asked.sort()
+	check_eq(asked, ["havens_forlond_small", "havens_harlond_small"], "only the two Havens close their beds to the cover")
+
+func check_water_edge_reeds() -> void:
+	var layout: MapLayout = dry_layout()
+	var surface: WorldSurfaceScript = layout.ground.land.surface
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
 	surface.water_levels = PackedFloat32Array([0.0, 0.0])
 	var runs := PackedInt32Array()
 	for j: int in range(surface.height * per):
 		runs.append_array([j, 0, surface.width * per, 1])
 	surface.water_chunks = {Vector2i.ZERO: runs}
-	var layout := MapLayout.new(MapCatalogue.new())
-	layout.ground = GroundHeight.new()
-	layout.ground.land = GroundLand.of_surface(surface)
 	var looks: Dictionary = CoverSettle.look_table()
 	var settle := CoverSettle.new("cover", layout, {}, surface, [null, Vector2i.ZERO], Vector3i.ZERO, Vector3.ZERO, false, looks, {})
 	var low: float = CoverPlan.height_of("reed", 0.0)

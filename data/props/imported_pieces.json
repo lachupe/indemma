@@ -15491,7 +15491,8 @@
 					15.0
 				],
 				"floor": 0.0,
-				"sink": 0.0
+				"sink": 0.0,
+				"bare": true
 			}
 		},
 		"havens_forlond_small": {
@@ -15514,7 +15515,8 @@
 					18.0
 				],
 				"floor": 0.0,
-				"sink": 0.0
+				"sink": 0.0,
+				"bare": true
 			}
 		},
 		"woodsman_deck_a": {
