@@ -41,7 +41,7 @@ class WindowedJambs(unittest.TestCase):
         xs = range(10, 17)
         p = place([room(i, x, 10) for i, x in enumerate(xs)] + [room(100 + i, x, 11, owner="built") for i, x in enumerate(xs)],
                   [(str(i), str(i + 1)) for i in range(len(xs) - 1)])
-        for i, x in enumerate(xs):
+        for i, _x in enumerate(xs):
             if i % 2:
                 p.stubs.append((str(i), (0, 1), "open", str(100 + i)))
             else:
@@ -52,7 +52,7 @@ class WindowedJambs(unittest.TestCase):
         for i in (1, 2, 5):
             cx, cy = p.rooms[str(i)].centre
             box = (cx - 6.5, cy - 1.0, cx + 6.5, cy + 9.0)
-            f = StoreyField(p, 0, window=tuple(v + s * secrets.WINDOW for v, s in zip(box, (-1, -1, 1, 1))))
+            f = StoreyField(p, 0, window=tuple(v + s * secrets.WINDOW for v, s in zip(box, (-1, -1, 1, 1), strict=True)))
             near = mesh.jambs(f)
             f.window = None
             whole = mesh.jambs(f)
