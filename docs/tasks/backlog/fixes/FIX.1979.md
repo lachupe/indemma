@@ -5,7 +5,7 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "Bugfixing Ten 1227"
 verification: {"test": "The census refuses a side whose rock face is not drawn, as the open strips of FIX.1907, and its new count is reported"}
 topic_plan: "self"
 fast_check: "test_side_closers_census.py"
@@ -14,9 +14,9 @@ review: {"reviewer": "Opus reviewer ae327460290f42766 (independent, read only)",
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "Sonnet worker fix-1979", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
 stage: "handed-over"
 branch: "fix/1979-closed-sides-census-1227@45873107f7b10e8b2bfdfad42adbf8a595479b43"
-worktree: "fix-1979-1227"
+worktree: "fix-1979-1227-634479"
 stage_note: "reviewed, gated, needs a bake: 13:00 bake of 2026-12-28"
-assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1979-1227", "branch": "fix/1979-closed-sides-census-1227@45873107f7b10e8b2bfdfad42adbf8a595479b43", "started": "2026-12-27T23:51:53Z"}
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1979-1227-634479", "branch": "fix/1979-closed-sides-census-1227@45873107f7b10e8b2bfdfad42adbf8a595479b43", "started": "2026-12-27T23:51:53Z"}
 ---
 
 # FIX.1979 — The census of closed sides counts a rock face from floor heights without checking that one is drawn
