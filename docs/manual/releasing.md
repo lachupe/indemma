@@ -239,6 +239,16 @@ Steps 2-3 in one command, ending in the upload's dry run: `tools/release/update.
 `<storage>/releases/vA.B.C` under the release name `X.Y.Z` (a signed build there already is kept), makes the delta (for
 `--platforms`) and runs `publish.py` without `--apply`. The upload stays a separate step after the user's go.
 
+**Quick fix after a GitHub base** (ADR 0572), for example 0.5.1 over 0.5.0, on the test machine after the fix landed:
+`promote.py SHA v0.5.1 [--untested] --apply`, `tools/release/update.sh v0.5.1 --base=v0.5.0 [--platforms=..]` (builds,
+makes the delta, dry run), and after the user's go `python3 tools/release/publish.py <storage>/releases/v0.5.1/delta
+--apply`. A bad update is mended by publishing a newer one; a launcher never goes back to a lower serial by itself.
+
+**If a base went out before ADR 0572's change** its launchers read their delta on R2, and switching does not need
+another base: the launcher updates itself from a delta. Publish one delta that carries the new launcher to GitHub with
+today's `publish.py`, then the same folder to R2 with the `publish.py` of a checkout from before ADR 0572. Not tried
+yet: prove it on one install first.
+
 **Quick-fix release** (the user, 2026-12-06: "Build tools for quick fixes release. Do a release without the test."):
 `promote.py SHA vX.Y.Z --untested --apply` promotes a main commit without a map-tier result; every other rule holds,
 and the tag's message says the map tier was not run. Run the map tier on that commit afterwards
