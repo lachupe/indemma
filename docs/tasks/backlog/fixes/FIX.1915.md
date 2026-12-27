@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 From the review of FIX.1893 (review-independent-1893.md, point 4). ADR 0504: only a house with ONLY hidden doors shows a painted shut door. 2477:west|2482:east and 2479:west|2480:east have the open door 2479:south|17722:north; 3175:west|3177:east has 3176:west|17823:east. The bake chooses the leaf cover without asking for another door of the house. 29 of 32 such faces are right. Needs a bake.
+
+## Finding 2026-12-27: no fault
+
+The three faces (2477 W, 2479 W, 3175 W) lead into buildings whose only doors are hidden (2482; 2480 and 2481; 3177), so the painted shut door is right by ADR 0504. The open doors named in the report belong to other buildings (17722, 17823). No code change. Closing waits for the user's word. Source: storage/topics/bugfixing-1224b/1915-findings.md.
