@@ -5,18 +5,19 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
+owner: "Performance"
 worker_size: "medium"
 topic_plan: "self"
 deep_check: "Exercise failure and recovery in local fixtures and run the combined landing gate"
 verification: {"test": "io_queue_smoke"}
 fast_check: "io_queue_smoke"
 review: {"reviewer": "Codex second_e and refresh_high", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "29505615b4e4", "verdict": "land", "check": ["io_queue_smoke"], "source": "Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3"}
-implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "AGY Stage E"]
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "AGY Stage E", "Performance", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
 stage: "handed-over"
-branch: "fix/shader-release-1226-b"
-worktree: "mume3d-nr2-1226"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-nr2-1226", "branch": "fix/shader-release-1226-b", "started": "2026-12-26T17:21:33Z"}
+branch: "fix/shader-release-1227@51c1ee8a8b"
+worktree: "mume3d"
+stage_note: "PLEASE LAND sent 2026-12-27 05:10; landing gate 9 of 9, laptop proof passed; lands together with PERF.225, 226, 254, FIX.1830"
+assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/shader-release-1227@51c1ee8a8b", "started": "2026-12-27T04:10:32Z"}
 ---
 
 # FIX.1830 — Repair only verified oversized pipeline caches
