@@ -154,7 +154,7 @@ WORD_KINDS = [
     ("stream_bed", r"streams?|brooks?|rills?"),
     ("ditch", r"ditch(?:es)?|dykes?|dikes?"),
     ("hedgerow", r"hedges?|hedgerows?"),
-    ("ruined_wall", r"ruins?|ruined|crumbl\w+|tumbled|toppled"),
+    ("ruined_wall", r"ruins?|ruined|crumbl\w+(?!\s+wood\b)|tumbled|toppled"),
     ("fence", r"fences?|fenced|palisades?|stockades?|railings?"),
     ("drystone_wall", r"stone ?walls?|dry-?stone|low walls?"),
     ("dune", r"dunes?"),
