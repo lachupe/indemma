@@ -17,3 +17,6 @@
 #quick -room mume:10723594 Pull lever=pull lever
 #quick -room mume:14774662 Pull lever=pull lever
 #quick -room mume:15697953 Pull lever=pull lever
+# Halls of Mandos / Halls of Awaiting (Valinor)
+#quick -room mume:10578781 -pri 7 Look sign=look sign
+#quick -room mume:4489332 -pri 7 Look sign=look sign
