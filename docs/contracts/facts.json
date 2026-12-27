@@ -9152,7 +9152,7 @@
   },
   {
    "id": "model.seen_through",
-   "sees": "how a model that stands for a place (a tree, a house, a tower, a hill, a cave mouth) shows while it is between the camera and the figure: one see-through layer, the surface nearest the eye, at one opacity; its depth is laid first, so its other leaves, walls and back faces never add up to a dark mass. Among the see-through things a veiled figure draws first, then the model, then names and stamps (SeeThroughOrder), so neither a sneaking figure nor a name is lost behind it",
+   "sees": "how a model that stands for a place (a tree, a house, a tower, a hill, a cave mouth) shows while it is between the camera and the figure: one see-through layer, the surface nearest the eye, at one opacity; its depth is laid first, so its other leaves, walls and back faces never add up to a dark mass, and it goes on casting its shadow. Among the see-through things a veiled figure draws first, then the model, then names and stamps (SeeThroughOrder), so neither a sneaking figure nor a name is lost behind it",
    "stage": "6 game",
    "owner": "src/runtime/render/material_library.gd:faded_model",
    "record": "",
@@ -9163,20 +9163,23 @@
     "src/runtime/bodies/body_fade.gd",
     "src/runtime/bodies/nameplate.gd",
     "src/runtime/bodies/steady_label.gd",
-    "src/runtime/bodies/social_billboard.gd"
+    "src/runtime/bodies/social_billboard.gd",
+    "src/runtime/bodies/cast_ring.gd",
+    "src/runtime/world/place_label_view.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "TRANSPARENCY_ALPHA_DEPTH_PRE_PASS",
      "allow": [
+      "src/runtime/render/material_library.gd",
       "tools/frame_cost_probe.gd"
      ],
      "known": [],
      "sample": [
       "twin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS"
      ],
-     "removed_by": "FIX.2033 (the engine's pre-pass keeps only what is nearly opaque, so a faded model wrote no depth)"
+     "removed_by": "FIX.2033 (the engine's pre-pass keeps the shadow but writes no depth at a fade's opacity: only faded_model() may use it, with a depth pass of its own)"
     }
    ],
    "guards": [

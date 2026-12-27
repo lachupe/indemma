@@ -37,7 +37,7 @@ func check_one_layer(icon: PortalIcon, what: String) -> void:
 		check(seen.render_priority < SeeThroughOrder.WORD_OUTLINE, "names are drawn over %s" % what)
 		var plain := seen as BaseMaterial3D
 		if plain != null and depth != null:
-			check(plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and plain.cull_mode == depth.cull_mode, "%s blends, its depth of the same faces" % what)
+			check(plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS and plain.cull_mode == depth.cull_mode, "%s blends and still casts its shadow, its depth of the same faces" % what)
 	icon.set_faded(false)
 	for piece: MeshInstance3D in icon.pieces:
 		check(piece.material_override == piece.get_meta("opaque_material"), "%s is solid again after" % what)

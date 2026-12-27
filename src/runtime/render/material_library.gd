@@ -212,11 +212,12 @@ static func kinds() -> Dictionary[String, BaseMaterial3D]:
 	for kind: String in made.keys():
 		if kind.begins_with("front_depth_"):
 			continue
-		var twin: BaseMaterial3D = _see_through_copy(made[kind], 1.0, 0)
-		var twin_key: String = shader_key(twin)
-		if not keys.has(twin_key):
-			keys[twin_key] = true
-			made[kind + "_all"] = twin
+		for keeps_shadow: bool in [false, true]:
+			var twin: BaseMaterial3D = _see_through_copy(made[kind], 1.0, keeps_shadow)
+			var twin_key: String = shader_key(twin)
+			if not keys.has(twin_key):
+				keys[twin_key] = true
+				made["%s_%s" % [kind, "front" if keeps_shadow else "all"]] = twin
 	return made
 
 static func kind_index() -> Dictionary:
@@ -354,7 +355,7 @@ static func see_through(material: Material, opacity: float, colour_order: int = 
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
 	if not keeping():
 		_counter(COPIES).count += 1
-		return _see_through_copy(plain, opacity, colour_order)
+		return _ordered_copy(plain, opacity, colour_order)
 	var id: String = "%d|%.3f|%d" % [plain.get_instance_id(), opacity, colour_order]
 	if _cache.get(TWIN_OF + id) == plain:
 		return _cache[TWIN + id] as Material
@@ -362,20 +363,24 @@ static func see_through(material: Material, opacity: float, colour_order: int = 
 		for key: String in _cache.keys():
 			if key.begins_with(TWIN) or key.begins_with(TWIN_OF):
 				_cache.erase(key)
-	var twin: BaseMaterial3D = _see_through_copy(plain, opacity, colour_order)
+	var twin: BaseMaterial3D = _ordered_copy(plain, opacity, colour_order)
 	_cache[TWIN + id] = twin
 	_cache[TWIN_OF + id] = plain
 	keep(twin)
 	return twin
 
-static func _see_through_copy(plain: BaseMaterial3D, opacity: float, colour_order: int) -> BaseMaterial3D:
+static func _ordered_copy(plain: BaseMaterial3D, opacity: float, colour_order: int) -> BaseMaterial3D:
+	var twin: BaseMaterial3D = _see_through_copy(plain, opacity, colour_order == SeeThroughOrder.MODEL_COLOUR)
+	if colour_order > 0:
+		_nearest_only(twin, plain.cull_mode, colour_order)
+	return twin
+
+static func _see_through_copy(plain: BaseMaterial3D, opacity: float, keeps_shadow: bool) -> BaseMaterial3D:
 	var twin := plain.duplicate() as BaseMaterial3D
-	twin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	twin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS if keeps_shadow else BaseMaterial3D.TRANSPARENCY_ALPHA
 	var colour: Color = twin.albedo_color
 	colour.a = opacity
 	twin.albedo_color = colour
-	if colour_order > 0:
-		_nearest_only(twin, plain.cull_mode, colour_order)
 	return twin
 
 static func _nearest_only(twin: Material, cull: BaseMaterial3D.CullMode, colour_order: int) -> void:
