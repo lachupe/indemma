@@ -1,21 +1,19 @@
 ---
 id: "FIX.1921"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no drawn pair leaf is narrower than its opening, counted over the map"}
 topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures of 111187 and 111188 north"
-stage: "in-progress"
-branch: "fix/1754-rest-1226"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1754-rest-1226", "started": "2026-12-26T18:23:38Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b4b213a6cc2f", "verdict": "land", "check": ["door_leaf_fit_smoke"], "remaining": "one picture of a formerly too wide arch", "source": "storage/topics/bugfixing-1224b/review-independent-44.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-27"
+superseded_by: "FIX.1925"
 ---
 
 # FIX.1921 — 111187 north: the elven door leaf is half as wide as its pointed arch, bare stone blocks show on both sides of it
@@ -78,3 +76,7 @@ Blockers / unverified: <explicit, or none>
 ## Superseded 2026-12-27
 
 The same cure is already in the running bake package (FIX.1925, edadf211ba, LocalSpaceRoot.unstretch_by turns the ways back). Ours (358d7582f9) must NOT land as well, or ways are turned back twice. Not in fix/bugfixing-joint-1227p. After that package lands look at 111187 north and 111188 north; tests/door_leaf_fit_smoke.gd on fix/1754-rest-1226 may be reused.
+
+## Superseded 2026-12-27 by FIX.1925
+
+the same cure is on main with FIX.1925 (edadf211ba); ours never lands
