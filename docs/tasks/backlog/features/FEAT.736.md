@@ -56,3 +56,11 @@ Blockers / unverified: none
 ## Note 2026-12-27
 
 2026-12-27 missing shrubs. User: “That is a serious rule. Vines, roots etc are mobs”. Retain the November exclusion of ambiguous growing plants. No static or live props from shrub contents alone. Separate independently described landscape planting from creatures. Evidence storage/trees794/all/missing.
+
+## Note 2026-12-27
+
+Scenery evidence from the 19 candidates. A Rose Garden 116170 (mume:12533864) independently describes planted rows of rose bushes, represented by flowers today. Evaluate after rose approval. Dreary Forest 6075 (mume:14140064) explicitly describes a huge western blackberry bush, currently a brambles accent. Check before adding. Dense Forest 112806 is conditional. Other contents alone do not justify static placement. See storage/trees794/all/missing/scenery.md.
+
+## Note 2026-12-27
+
+Scenery evidence. A Rose Garden 116170 (mume:12533864) independently describes planted rows of rose bushes, represented by flowers today. Evaluate after rose approval. Dreary Forest 6075 (mume:14140064) explicitly describes a huge western blackberry bush, currently a brambles accent. Check before adding. Dense Forest 112806 is conditional. Other contents alone do not justify static placement. Previews 42ec5bb443, see storage/trees794/all/species/shots. Triangles blackthorn 3987/1854/279, hawthorn 5247/1809/279, wild rose 4032/1809/297.
