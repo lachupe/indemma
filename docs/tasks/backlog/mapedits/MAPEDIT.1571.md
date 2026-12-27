@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 request_id: "2f0c6816da3f50d31f73d7c448dd3855"
 requested_at: "2026-12-27T00:24:49Z"
 verification: {"visual": "Show the entrance and main house, clear sky and both guild doors. Capture rooms: 7994 8035 8007 8006 8047 8048"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare all courtyard and upper floor rectangles and preserve all directed exits"
 deep_check: "Inspect approach, overhead cover and stair return on the combined build"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+stage: "in-progress"
+branch: "integration/rivendell-finish-1227"
+worktree: "mume3d-rivendell-finish-1227"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227", "started": "2026-12-27T02:15:57Z"}
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
