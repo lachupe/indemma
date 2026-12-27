@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+Red on main afe17b05de and 27155dae67 (rented machine, 2026-12-27), all four sides of 15333; everything else in the smoke passes. Look again after the second bake of 27 Dec (fix/bugfixing-joint-1227r) before working on it: a stale row in the baked data would be cured by it.
