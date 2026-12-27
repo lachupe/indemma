@@ -15,10 +15,10 @@ deep_check: "Focused smokes on the rented machine and the landing package's full
 review: {"reviewer": "indemma-reviewer subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "172ea4715d", "verdict": "land", "check": ["offline_world_smoke"], "source": "review subagent's second verdict at 172ea4715d, hud-keymap session", "topic": {}, "recorded_by": "914414a1-5de1-4a72-a820-940c596eb156"}
 implementers: ["914414a1-5de1-4a72-a820-940c596eb156", "HUD: night dropdown, keymap, look key, room info", "hud-keymap"]
 stage: "handed-over"
-branch: "claude/feat-hud-keymap-1540-8b0e1c@172ea4715d"
+branch: "claude/feat-hud-keymap-1540-8b0e1c@88ebff51a0"
 worktree: "feat-hud-keymap-1540-8b0e1c"
-stage_note: "ready for coordinator"
-assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "HUD: night dropdown, keymap, look key, room info", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c@172ea4715d", "started": "2026-12-26T23:09:23Z"}
+stage_note: "main merged in, replaces 172ea4715d"
+assignment: {"session": "914414a1-5de1-4a72-a820-940c596eb156", "name": "HUD: night dropdown, keymap, look key, room info", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-hud-keymap-1540-8b0e1c", "branch": "claude/feat-hud-keymap-1540-8b0e1c@88ebff51a0", "started": "2026-12-27T08:24:40Z"}
 ---
 
 # FIX.1961 — the drop down for night button appears on the left side of the screen
