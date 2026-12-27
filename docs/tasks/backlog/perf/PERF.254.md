@@ -15,7 +15,7 @@ implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "fb7a7ffe-4e21-40b9-9316-
 stage: "handed-over"
 branch: "perf/shader-includes-1227@5df8fd081f"
 worktree: "mume3d-shader-includes-1227"
-stage_note: "Includes fix atop 50ca7aceb0. Do not land before Performance releases PERF.225/226. Gate pending, leave held-time comparison open."
+stage_note: "Reviewed, gate passed 9/9. Pair with 50ca7aceb0 once Performance releases. Raw grass include consumer rows 128 to 2 on main, 131 to 2 on f0662dc94a. Leave live held-time comparison open."
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-shader-includes-1227", "branch": "perf/shader-includes-1227@5df8fd081f", "started": "2026-12-27T01:41:01Z"}
 ---
 
