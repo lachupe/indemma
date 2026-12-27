@@ -249,7 +249,6 @@ func setup_link() -> void:
 	auto_gate.reading_source = quiet.reading
 	quiet.gate = auto_gate
 	console.set_source(important_log, &"line_added", "log")
-	important_log.line_recoloured.connect(console.redraw_log_entry)
 	important_log.availability_changed.connect(console.use_log)
 	console.use_log(important_log.available())
 	important_log.line_added.connect(on_log_line)
@@ -1123,9 +1122,10 @@ func note_group_tell_sent(text: String) -> void:
 	var body: String = CommsFeed.group_tell_command_text(text)
 	if body.is_empty():
 		return
-	if readers != null and readers.comms_feed != null:
-		readers.comms_feed.on_group_tell_sent(body)
 	var line: String = "You tell the group '%s'" % body
+	if readers != null and readers.comms_feed != null:
+		var shown: String = important_log.in_group_tell_colour(line) if important_log != null else line
+		readers.comms_feed.on_group_tell_sent(body, shown)
 	if important_log != null:
 		important_log.add_local_group_tell(line)
 	elif console != null:

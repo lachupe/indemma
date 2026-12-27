@@ -2,7 +2,6 @@ class_name ImportantLog
 extends Node
 
 signal line_added(entry: Dictionary)
-signal line_recoloured(entry: Dictionary)
 signal judged(fields: Dictionary, verdict: Dictionary)
 signal incoming(verdict: Dictionary)
 signal availability_changed(on: bool)
@@ -12,9 +11,11 @@ const LIMIT: int = 1000
 const WATCH_STUB_UNTIL: String = "FEAT.525"
 const LOCAL_DEDUP_WINDOW: float = 2.0
 const INFO_ROUTE: String = "info"
+const MUME_TELL_COLOUR: String = "\u001b[32m"
 
 var version: int = 0
 var received: int = 0
+var group_tell_colour: String = MUME_TELL_COLOUR
 var fate: Callable
 var gagged: int = 0
 var _last_sequence: int = -1
@@ -62,7 +63,7 @@ func add_local_group_tell(line: String) -> void:
 		return
 	add_line({
 		"plain": clean,
-		"text": clean,
+		"text": in_group_tell_colour(clean),
 		"local": true,
 		"priority": 10,
 		"route": "log",
@@ -71,11 +72,13 @@ func add_local_group_tell(line: String) -> void:
 		"tags": ["comm", "comm.gtell"],
 	}, false)
 
-func _recent_local_group_tell(plain: String) -> Dictionary:
-	var target: String = LastTeller.comparable(plain).to_lower()
-	var found: Dictionary = {}
+func in_group_tell_colour(line: String) -> String:
+	return line if group_tell_colour.is_empty() else group_tell_colour + line + AnsiText.RESET
+
+func _is_recent_local_group_tell(plain: String) -> bool:
+	var target: String = plain.strip_edges().to_lower()
 	if target.is_empty():
-		return found
+		return false
 	var now_t: float = float(clock.call()) if clock.is_valid() else 0.0
 	var start: int = maxi(_entries.size() - 6, 0)
 	for i: int in range(start, _entries.size()):
@@ -84,18 +87,9 @@ func _recent_local_group_tell(plain: String) -> Dictionary:
 			continue
 		if now_t - float(prev.get("received", 0.0)) > LOCAL_DEDUP_WINDOW:
 			continue
-		if LastTeller.comparable(str(prev.get("plain", ""))).to_lower() != target:
-			continue
-		found = prev
-		if AnsiText.dominant(str(prev.get("text", ""))).is_empty():
-			break
-	return found
-
-func _take_colour(own: Dictionary, text: String) -> void:
-	if AnsiText.dominant(text).is_empty() or not AnsiText.dominant(str(own.get("text", ""))).is_empty():
-		return
-	own["text"] = text
-	line_recoloured.emit(own)
+		if str(prev.get("plain", "")).strip_edges().to_lower() == target:
+			return true
+	return false
 
 func add_line(fields: Dictionary, live: bool = false) -> void:
 	var verdict: Dictionary = fate.call(fields) if fate.is_valid() else {}
@@ -105,11 +99,10 @@ func add_line(fields: Dictionary, live: bool = false) -> void:
 		var sequence: int = TypedRead.int_of(fields, "seq", -1)
 		var fresh: bool = sequence < 0 or sequence > _last_sequence
 		_last_sequence = maxi(sequence, _last_sequence)
+		if "comm.gtell" in fields.get("tags", []) and _is_recent_local_group_tell(str(fields.get("plain", ""))):
+			return
 		if "comm.gtell" in fields.get("tags", []):
-			var own: Dictionary = _recent_local_group_tell(str(fields.get("plain", "")))
-			if not own.is_empty():
-				_take_colour(own, str(fields.get("text", "")))
-				return
+			group_tell_colour = AnsiText.closing_colour(str(fields.get("text", "")))
 		if fresh and not verdict.is_empty() and not TypedRead.flag(fields, "local") and "echo" not in fields.get("tags", []):
 			incoming.emit(verdict)
 	if not verdict.is_empty() and int(verdict["level"]) == 0:

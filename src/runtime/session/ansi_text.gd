@@ -12,6 +12,7 @@ extends RefCounted
 
 const ESCAPE: String = ""
 const BELL: int = 7
+const RESET: String = "\u001b[0m"
 const BACKSPACE: int = 8
 const TYPOGRAPHY: Dictionary[String, String] = {
 	"\u2013": "-", "\u2014": "-",
@@ -79,6 +80,20 @@ static func dominant(text: String) -> String:
 			return state.shade()
 		index += 1
 	return ""
+
+static func closing_colour(text: String) -> String:
+	var state := AnsiText.new()
+	var kept: String = scrub(text, true)
+	var found: String = ""
+	var index: int = 0
+	while index < kept.length():
+		if kept[index] == ESCAPE:
+			index = state.consume_escape(kept, index)
+			continue
+		if kept.unicode_at(index) > 32:
+			found = "" if state.foreground < 0 else "%s[%s%dm" % [ESCAPE, "1;" if state.bold else "", 30 + state.foreground]
+		index += 1
+	return found
 
 ## `text` without what no widget shows. With `keep_sgr` the colour sequences (CSI ... m) stay for to_bbcode();
 ## without it they go too. A bare "[<digits and ;>m" not behind an ESC is a colour code that lost its ESC.
