@@ -6,42 +6,42 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "seconds of the part when read back, and equal values"}
+topic_plan: "self"
+fast_check: "the call cache's tests, tests.test_code_ran, tests/test_bake_recipe.py"
+deep_check: "the coarse bodies twice on the kept inputs of a real bake, copied aside"
 ---
 
 # BAKE.233 — Step 5 works out the coarse land bodies for 22 seconds and throws them away: a file it read seems to change while it runs
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: the coarse bodies are kept when they were worked out from unchanged files, so a resumed or following bake reads them back. When a kept call is refused, the log names the file and what changed. Fix the cause at its root for every caller of `bake/shared/call_cache.py kept()`.
+Depends on: none.
+Constraints: a result is kept only when every file it read still reads the same: that guard stays, it is never loosened to get the time back. One path only.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none decided.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The file that changes is named with proof, and who writes it and when.
+- A second run of the same step on the same inputs reads the coarse bodies back; the values are equal to a fresh run's.
+- A test makes a file really change during the call: the result is still refused, and the line names the file.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests of bake/shared/call_cache.py, tests.test_code_ran, tests/test_bake_recipe.py. Deeper: step 5's coarse bodies twice on the kept inputs of a real bake, copied aside.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+step5.log of the bakes of 2026-12-26 23:56 and 2026-12-27 13:00: 'coarse_bodies: not kept (data changed while it ran)', 23.4 and 23.9 s for the part (land_extras, coarse_bodies); 1.6 s when read back (2026-12-27 02:48). At 01:32 the part took 14.3 s and was kept.
+Code: `kept()` in bake/shared/call_cache.py compares the sums of the recorded files with `code_ran`'s merged sums after the call.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 (Europe/Berlin)
+Commit: none; start from origin/main
+Implemented: nothing yet
+Validation: none
+Next action: the Antigravity bake worker measures first, then builds
+Blockers / unverified: none
