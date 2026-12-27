@@ -79,3 +79,7 @@ Cause (2026-12-27): not the stored reading (rr-6 says only 'blocked south cliff'
 - remaining: heights.json of the next bake: no side fact down on 8197 south; the picture after that bake; feature_catalogue.py's own up/down word lists (a ticket of its own)
 - source: bugfix-1226/1940-review.md
 - recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
+
+## Checked by the lead
+
+2026-12-27, Bugfixing laptop: diff and all 64 sides read, gate PASSED on dcee646f1d (35 passed, 0 red), review LAND, merges without conflict with main c7a5ea6b09 and with 1227b. Waits for the bake after the second one, in one branch with the wall gaps. After that bake look at 8197 S, 8085 S, 117843 N, 98748 N. Follow-up: FIX.2039.
