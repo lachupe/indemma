@@ -169,3 +169,7 @@ Follow-up 7961b4d8fd on fix/rivendell-falls-1227 incorporates ab74965ed7 plus th
 ## Note 2026-12-27
 
 User: Keep going, please. This still doesn't look like a deep valley to me. Concentrate on the terrain first, and have the workers fix the floating fields and black panels in parallel. The steps between the rooms on southers side should be bigger, higher. Valley sides - study how high they might be? Priority over architecture. No release.
+
+## Note 2026-12-27
+
+Exterior wall decision from user: “Oh, make it relative” — scale the instance rim relief to the outside valley width, preserving the softened high moor approach.
