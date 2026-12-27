@@ -73,3 +73,7 @@ Checked 2026-12-24 at main 719a9e54b3, no code change. Archway: already fixed an
 ## After the bake nb1233, 2026-12-24
 
 Not cured from outside: from 146 looking south and from 1122 looking west the game shows a dark grey toy city, not white walls with an iron gate. From inside (1752 north) the gate is right: white stone, oak doors. The rest is the far model of the Havens' towns, which goes with the town miniatures (FEAT.691). Pictures g146-eyes-gate.png, g1122-eyes-west.png, g1752-eyes-north.png in storage/topics/feat-633/review-43/claude-1221/after-bake-1224/.
+
+## The user on the miniature's place, 2026-12-27
+
+The user, on an older main: "the miniature looks a bit off. It is placed in one room, but too far from the gate. Shall it take more space? Shall the terrain be adjusted?" Checked on feat/towns-dense-1226 @ 01feb326df (storage/miniatures-1226/forlond/sheet.png): the rebuilt Forlond has the same fault, and Harlond at 1122 too: a dark square plate with its own painted water. Cause: the model is 10.7 wide in the middle of a 16-unit cell. Map rooms: none in 50..53,-76..-79. Dry fit: a bed on 50..51,-76..-77 is laid (its 15-unit size; a 30-unit model not tried); the present bed moved north is refused (R4, cell 50,-75). Proposed, not decided: about 2 x 2 cells, gate at 146's south side with the trail to it, no plate, the south side on the gulf. Needs a new model size and a bake.
