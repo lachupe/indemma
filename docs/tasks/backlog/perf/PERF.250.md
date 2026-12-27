@@ -12,10 +12,10 @@ fast_check: "Compare all aim key contexts, release, arguments, unbind and rebind
 deep_check: "Compare repeated target bar hint lookups on default bindings and verify the actual target bar on refresh."
 review: {"reviewer": "review250", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "676965594813", "verdict": "land", "check": ["fight_keys_smoke"], "measured": "60 flee key lookups on Arch, list 13917 us and indexed 24 us. All 256 checks passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review250.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/250-target-1227@6769655948"
 worktree: "mume3d-perf250-1227"
-stage_note: "InputBindings lookup for the target bar. Independent of crowd work. Landing checks green. Laptop frame-time effect unmeasured."
+stage_note: "package nr0425"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf250-1227", "branch": "perf/250-target-1227@6769655948", "started": "2026-12-27T01:18:12Z"}
 ---
 

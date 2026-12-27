@@ -12,10 +12,10 @@ fast_check: "Compare changed signals, labels, aliases, descriptions, record snap
 deep_check: "Measure repeated NPC observations and description checks on both held and changed data. Preserve saves and capture behavior."
 review: {"reviewer": "review252", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "45d2a29efedd", "verdict": "land", "check": ["mobs_smoke", "examine_marks_smoke", "mob_notes_smoke", "keeper_card_smoke"], "measured": "200 unchanged sighting comparisons on Arch, JSON 10260 us and direct 30 us. Changed sightings and model removal caused zero further database reads. Save and reload passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review252.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/252-sightings-1227@45d2a29efe"
 worktree: "mume3d-perf252-1227"
-stage_note: "MobDatabase and NotableMobs. After FIX.1942 crowd placement and before PERF.253 roster refresh batching. Passing warm_kinds_smoke logged a dummy renderer null material at warm_kinds_census.gd:240. Landing checks green. Laptop frame-time effect unmeasured."
+stage_note: "package nr0425"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf252-1227", "branch": "perf/252-sightings-1227@45d2a29efe", "started": "2026-12-27T01:31:50Z"}
 ---
 

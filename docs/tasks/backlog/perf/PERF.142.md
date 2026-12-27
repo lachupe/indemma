@@ -12,10 +12,10 @@ fast_check: "Compare tile arrays, seams and empty detection. Exercise cancellati
 deep_check: "Check Adaptive arrival and walking, unchanged terrain geometry, main-thread time, readiness and GPU upload separately."
 review: {"reviewer": "reviewruntime", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "7eb30d0d6256", "verdict": "land", "check": ["ring0_tiles_smoke"], "measured": "Arch synthetic cliff 225 tiles with 43 refined. 814 checks. Main-thread work 271.12 to 2.43 ms, total worker readiness 128.21 ms with explicit drains. Pending step 0.17 ms main and 5.54 ms to ready. Landing gate passed.", "remaining": "Adaptive in-game GPU upload and first visible forest frame unmeasured. Extra shader comparison fails identically on main under FIX.1439.", "source": "<storage>/topics/performance-laptop-1226/spatial/build/reviewruntime.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "6dcf8b93-6b54-4f01-84b5-ab0b2cac9c99", "Near terrain (Performance)", "Performance neighbours"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/142-runtime-1227@7eb30d0d62"
 worktree: "mume3d-perf142-1227"
-stage_note: "Adaptive sparse terrain runtime, 814 checks. Gate 5 Godot and 12 Python modules passed. No bake. Pending coordinator landing."
+stage_note: "package nr0425"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf142-1227", "branch": "perf/142-runtime-1227@7eb30d0d62", "started": "2026-12-27T00:16:21Z"}
 ---
 

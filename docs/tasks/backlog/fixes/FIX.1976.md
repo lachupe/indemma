@@ -12,10 +12,10 @@ fast_check: "input_layer_smoke"
 deep_check: "the user presses I on the login screen"
 review: {"reviewer": "Independent reviewer (step work and login keys)", "model": "opus", "day": "2026-12-27", "sha": "9a546e694b", "verdict": "land", "check": ["input_layer_smoke"], "remaining": "The user presses I on the login screen", "source": "subagent reports to Live session bugs, 2026-12-27: HOLD at 644f3f2228 and at b06f033647; the reviewer said the hold is met by blocking an empty command before play, with a release: check and a green gate, which 9a546e694b has", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/login-keys-1227@9a546e694b"
 worktree: "login-keys-1227"
-stage_note: "ready for coordinator, no bake"
+stage_note: "package nr0425"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "login-keys-1227", "branch": "fix/login-keys-1227@9a546e694b", "started": "2026-12-27T03:03:44Z"}
 ---
 

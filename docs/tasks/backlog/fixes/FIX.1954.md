@@ -13,10 +13,10 @@ fast_check: "tests/test_guide_keys.py"
 deep_check: "rented.sh gate --landing"
 review: {"reviewer": "indemma-reviewer (ed06b883-46cd-4b73-aff9-82e93afa3aa8)", "model": "inherit", "day": "2026-12-26", "sha": "8760c718068c", "verdict": "land", "check": ["guide_smoke"], "source": "storage/small-fixes-1225/review-guide-mascot.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/guide-old-mascot-1226@8760c71806"
 worktree: "mume3d-guide-mascot"
-stage_note: "gate PASSED (69 s, warm_kinds_smoke + 16/16 python), guide_smoke 1/1 passed, review LAND"
+stage_note: "package nr0425"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-guide-mascot", "branch": "fix/guide-old-mascot-1226@8760c71806", "started": "2026-12-26T21:45:54Z"}
 ---
 
