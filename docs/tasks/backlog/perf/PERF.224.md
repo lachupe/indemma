@@ -52,3 +52,7 @@ At 9183736409 and b39b2e307a, data/render/warm_kinds.json has 361 rows. All 12 w
 ## Note 2026-12-27
 
 Claude coverage slice reviewed at f0662dc94a (fix/terrain-loop-1227) and sent to coordinator with FIX.1996. Generator on f735e44a6e, no walk, recorded 475 rows. 9 added and 1 removed versus earlier slice, 11 material-only rows retained, zero unmatched concrete walk layouts. All spatial shader files have a layout. warm_kinds_smoke passed 237 checks. See storage/perf/shader-resume-1227/coverage-resolution.md. Appearance change to faded arches excluded, preserved separately at 795304d2ac. Offline probe shader-material-route-1227 queued. Remains open for actual uses, renderer keys, GL, start and memory.
+
+## Note 2026-12-27
+
+At fede6dc596 both offline probes reached 11 targets. storage/perf/shader-resume-1227/review.md records Bree, Fornost, Moria plus three stale names replaced with room pairs in Havens, Rivendell and Weathertop. 1/4/5/6/8 attached on known layouts only. 7/9/10 retained, 2/3/11 unseen. 870 pieces disappeared before inspection. No observed use of a guessed layout. No removal or GPU claim. Check producers of the three unseen IDs and renderer keys.
