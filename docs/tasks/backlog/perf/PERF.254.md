@@ -15,36 +15,21 @@ deep_check: "After PERF.226 compare changed and held kinds on an isolated one-in
 # PERF.254 — Limit shader update invalidation to the includes a variant uses
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+User on 2026-12-27 asked why shaders take so long every time and whether simpler structures help. The shader entries own the sources they use. Keep the existing renderer and the conservative dependency hashing on Performance's 50ca7aceb0 branch (ADR 0561). No change to cache policy, shader logic, graphics choices or visuals.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A change to tuft_sink reaches tuft alone. Held-rock code reaches only the variants that need it. Keep every active transitive dependency across renderer families. No new runtime parser or variant.
+- Move the optional dependencies to their real consumers where possible. Prove the same preprocessed shader behavior and interfaces. Keep the shared helpers in one place. Preserve instruction and texture limits.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare transitive fan-out and active includes before and after with tools/shader_inputs.py for all renderers. Report both static roots and catalogue rows. The live held-time measurement depends on PERF.226. Report any one-time invalidation cost separately.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+At 7f21d64c93 a conservative walk reaches 16 roots and 128 catalogue rows for tuft_sink. Active on one entry and two rows. rock_held reaches 27 versus 10. This affects updates, not identical starts. Evidence in storage/perf/shader-resume-1227/audit.txt and deps.txt.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-27. No edits to Performance's active cache files or the warm catalogue.
