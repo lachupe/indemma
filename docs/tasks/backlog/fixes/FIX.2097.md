@@ -17,6 +17,8 @@ stage_note: "Take over and finish. Uses revised joint history at a9914bfecd. Sho
 assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227b", "started": "2026-12-27T16:20:55Z"}
 implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 review: {"reviewer": "Codex second", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "4d50d3081fe2", "verdict": "land", "check": ["wimpy_bar_smoke"], "source": "storage/mapedits-1227/ui-review2.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4"}
+requests: []
+dropped_requests: ["2b5651b9ca065a59b5e5ede1add715b7"]
 ---
 
 # FIX.2097 — Remove the wimpy 999 heart button beside the own hit-point bar
@@ -57,3 +59,7 @@ Blockers / unverified: none
 - check: wimpy_bar_smoke
 - source: storage/mapedits-1227/ui-review2.md
 - recorded_by: 01a2b849-5b39-7700-85b4-8a0a16b65ae4
+
+## Request link 2026-12-27
+
+This picture belongs to FIX.2075 (status icon). It was cited here to identify the heart. The removal was requested separately in chat. (requests none. dropped 2b5651b9ca065a59b5e5ede1add715b7, which held camera in room 74 at 45:21.39:180.1:0:45.8)
