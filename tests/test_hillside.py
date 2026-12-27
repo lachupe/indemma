@@ -303,7 +303,10 @@ class Shipped(unittest.TestCase):
                         continue
                     upper, lower = (cls.layer["rooms"][key]["local"] for key in (room.key, other.key))
                     x, y, z = upper["at"]
-                    if upper["space"] == lower["space"] and lower["at"] == [x, y + 1, z - 1]:
+                    if upper["space"] != lower["space"] or lower["at"] != [x, y + 1, z - 1]:
+                        continue
+                    a, b = (cls.layer["rooms"][key].get("size", {}).get("cells", [1.0, 1.0]) for key in (room.key, other.key))
+                    if against_side(upper["at"], a, "north", lower["at"], b):
                         cls.climbs.update((room.key, other.key))
 
     def limit(self, hill, key):
