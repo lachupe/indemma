@@ -131,6 +131,9 @@ class RoofWords(unittest.TestCase):
             what, sentence = bl.edge_named(text, "south")
             self.assertEqual(bl.edge_facts(dict(bl.PLAIN_FACTS), what, sentence, room).get("low"), bl.PARAPET_LOW, text)
 
+    def test_windows_that_view_the_surrounding_land_are_no_wall_at_the_edge(self):
+        self.assertEqual(set(named("Large windows in the east and west walls give a view of the surrounding willows.").values()), {None})
+
     def test_no_wall_and_not_even_a_rail_is_a_denial_on_the_side_it_names(self):
         self.assertEqual(named("The flet has no wall on the western side, not even a rail.")["west"], "low")
         self.assertEqual(set(named("The platform has no walls or ceiling, only leaves.").values()), {"low"})

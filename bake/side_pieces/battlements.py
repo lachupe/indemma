@@ -42,19 +42,24 @@ EDGE_WORDS = (
     ("wood_rail", re.compile(r"\b(?:fences?|(?:(?:hand|guard)-?)?rail(?:ing)?s?)\b", re.I)),
     ("high", re.compile(r"\bwalls?\b[^.]{0,20}\brises?\s+high\s+above\s+(?:you\b|the\s+(?:landing|platform|roof)\b)", re.I)),
     ("low", re.compile(r"\blow\s+(?:stone\s+)?walls?\b|\bwalls?\b[^.]{0,60}\bfrom floor level\b", re.I)),
+    ("walled", re.compile(r"\bwalls?\b[^.]{0,40}\b(?:protect(?!ed\s+from\s+(?:the\s+)?(?:wind|weather))|(?<!the )surround|guard)\w*"
+                          r"|\b(?:protected|surrounded|enclosed|guarded)\b[^.]{0,30}\bwalls?\b", re.I)),
 )
 TOWARDS = (r"\b(?:to|on|along|at)\s+the\s+%s(?:ern)?\b(?!\s+(?:wilderness|lands?|road|horizon))|"
            r"\b%s(?:ern)?\s+(?:side|wall|edge|part|half|palisade|battlements?|parapets?|railings?|fence)\b")
 TIMBER_ON = ("tree", "ship")
 CRESTS_OF = {"palisade": "palisade", "iron": "rivendell_rail", "stone_rail": "havens_rail", "wood_rail": "wood_rail"}
 NO_EDGE = re.compile(r"\b(?:no|without|not\s+\w+\s+by)\s+(?:any\s+)?(?:walls?\s+(?:or|and|nor)\s+)?(?:(?:hand|guard)-?)?(?:rail(?:ing)?|fence|balustrade|parapet)s?\b"
-                     r"|\bno\s+(?:wall|parapet)s?\s+(?:protects?|guards?)\b", re.I)
+                     r"|\bno\s+(?:wall|parapet)s?\s+(?:protects?|guards?)\b|\b(?:has|have|with)\s+no\s+walls?\b"
+                     r"|\bnot\s+even\s+an?\s+(?:(?:hand|guard)-?)?(?:rail(?:ing)?|fence)\b", re.I)
 BUT_SIDE = re.compile(r"\b(?:all(?:\s+other)?\s+(?:sides|directions)|every\s+side)\s+(?:but|except)(?:\s+for)?(?:\s+(?:to\s+)?the)?\s+(north|south|east|west)", re.I)
 GONE = re.compile(r"\bwalls?\s+(?:is|are|has\s+been|have\s+been)\s+(?:completely\s+|entirely\s+|long\s+)?(?:gone|missing)\b", re.I)
 REMAINING = re.compile(r"\bremaining\s+walls?,?\s+((?:(?:north|south|east|west)(?:ern)?(?:\s*(?:,|and)\s*)?)+)", re.I)
 COMPASS = re.compile(r"\b(north|south|east|west)(?:ern)?\b", re.I)
 FORTIFIED = re.compile(r"\b\w*towers?\b(?!-like)|\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bgatehouses?\b|\bwall[- ]walks?\b|\bbalcon(?:y|ies)\b"
-                       r"|\b(?:(?:north|south|east|west)(?:ern)?|city|outer|inner)\s+wall\b|\bon\s+the\s+wall\b|\bwall\s+above\b", re.I)
+                       r"|\b(?:(?:north|south|east|west)(?:ern)?|city|castle|outer|inner)\s+walls?\b(?!\s+of\s+(?:a|an|the)\s+(?:\w+\s+){0,2}(?:hall|room|chamber|cavern)\b)"
+                       r"|\bon\s+the\s+wall\b|\bwall\s+above\b|\babove\s+the\s+gates?\b", re.I)
+BESIDE = re.compile(r"\b(?:before|below|beneath|under|beside|near|outside)\s+(?:the|a|an)\s+[\w ]+", re.I)
 WOODEN = re.compile(r"\b(?:planks|boards|wooden\s+(?:platform|floor|roof|part\s+of))\b", re.I)
 
 
@@ -172,7 +177,8 @@ def edge_named(text, side):
     if side in gone:
         return "low", gone[side]
     for sentence in sentences:
-        found = "low" if NO_EDGE.search(sentence) else next((what for what, rx in EDGE_WORDS if rx.search(sentence) and not words.ELSEWHERE.search(sentence)), None)
+        seen = " ".join(c for c in words.clauses_of(sentence) if not words.ELSEWHERE.search(c))
+        found = "low" if NO_EDGE.search(sentence) else next((what for what, rx in EDGE_WORDS if rx.search(seen)), None)
         if found and side in {m.group(1).lower() for m in BUT_SIDE.finditer(sentence)}:
             return "low", sentence
         if found:
@@ -208,7 +214,7 @@ def edge_facts(facts, what, sentence, room):
     if what in CRESTS_OF:
         from bake.side_pieces import side_kits as sk
         return dict(facts, crest=CRESTS_OF[what], low=sk.CRESTS[CRESTS_OF[what]][1])
-    fortified = FORTIFIED.search("%s. %s" % (room.get("name") or "", room.get("stands_on_quote") or ""))
+    fortified = FORTIFIED.search("%s. %s" % (BESIDE.sub("", room.get("name") or ""), room.get("stands_on_quote") or ""))
     return dict(facts, low=KERB_LOW if what == "low" or (what is None and not fortified) else PARAPET_LOW)
 
 
