@@ -38,7 +38,7 @@ func collect_some(until: int, fill: RoomFill = null) -> bool:
 	if catalogue == null or _overlay == null:
 		_next_room = _room_count
 		return true
-	var baked: bool = _release_looks(catalogue, fill)
+	var baked: bool = fill != null and RoomTiles.matching_looks(catalogue, _overlay, fill.store)
 	while _next_room < _room_count:
 		var id: String = catalogue.room_table.id_at(_next_room)
 		var demand: Variant = _demand_of(catalogue, id, fill, baked)
@@ -60,21 +60,19 @@ func collect_some(until: int, fill: RoomFill = null) -> bool:
 	demand_usec += Time.get_ticks_usec() - began
 	return true
 
-func _release_looks(catalogue: MapCatalogue, fill: RoomFill) -> bool:
-	if fill == null or fill.store == null or catalogue.bake_folder.is_empty() or _overlay.look_rule.is_valid() or not _overlay.looks.is_valid():
-		return false
-	return fill.store.path == MapBake.in_map(catalogue, BakeFolder.ROOM_TILES) and _overlay.looks == BakedRooms.looks(catalogue) \
-		and BakedRooms.of(catalogue).rows.path == WorldPack.twin_of(MapBake.in_map(catalogue, BakedRooms.NAME))
-
 func _demand_of(catalogue: MapCatalogue, id: String, fill: RoomFill, baked: bool) -> Variant:
 	if fill == null or fill.store == null or (catalogue.layout != null and not catalogue.layout.portals_from(id).is_empty()):
 		return null
 	var row: int = fill.store.room_row(id)
-	if row < 0 or (not baked and fill.store.room_overlay(row) != RoomTileKeys.overlay_digest(catalogue, _overlay, id)):
+	if row < 0:
 		return null
 	var geometry: Dictionary = TypedRead.dict(fill.tile_of_room(row), TileStore.GEOMETRY)
 	var slots: Array = TypedRead.arr(TypedRead.dict(geometry, &"records"), fill.store.room_index(row))
-	return slots[RoomTileKeys.DEMAND_SLOT] if slots.size() > RoomTileKeys.DEMAND_SLOT else null
+	if slots.size() <= RoomTileKeys.DEMAND_SLOT:
+		return null
+	if not baked and fill.store.room_overlay(row) != RoomTileKeys.overlay_digest(catalogue, _overlay, id):
+		return null
+	return slots[RoomTileKeys.DEMAND_SLOT]
 
 func prepare_some(until: int, fill: RoomFill = null) -> bool:
 	if _next_room < _room_count and not collect_some(until, fill):

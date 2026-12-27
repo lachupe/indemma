@@ -762,10 +762,12 @@ func _look_time(part: String, start: int) -> int:
 func appearance_of(row: int, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array:
 	var at: int = Time.get_ticks_usec()
 	var region: String = overlay.region_of(catalogue, id) if overlay != null else ""
-	if overlay != null and not overlay.look_rule.is_valid() and overlay.looks.is_valid() and overlay.looks == BakedRooms.looks(catalogue):
+	if RoomTiles.matching_looks(catalogue, overlay, store):
 		var geometry: Dictionary = _tiles[_tile_of(row)][TileStore.GEOMETRY]
 		var held: Array = DressingStore.appearance_at(geometry, store.room_index(row))
-		if not held.is_empty() and held[DressingStore.Look.REGION] == region:
+		if not held.is_empty() and held[DressingStore.Look.REGION] == region \
+				and held[DressingStore.Look.RAISED] == DressingSite.raised_tree(catalogue.layout, id) \
+				and held[DressingStore.Look.STAND] == str(DressingSite.growth_of(catalogue.layout, id).get("stand", "")):
 			look_times["baked"] = look_times.get("baked", 0) + 1
 			_look_time("lookup_usec", at)
 			return held

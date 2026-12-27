@@ -215,7 +215,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 
 The game uses `room_tiles.bin` as baked, in development builds as in exported ones: the bake's keys own its staleness (8t reruns
 when its code stamp changes). Its stamp rows (RTL1, 32 bytes each; the found layer by its view sum) name what it was made from; the
-runtime does not re-sum them. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
+runtime checks only the rooms.var input digest for preloading and leaves code validation to the bake. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
 Bake reshaping's decision for the user to confirm).
 
 In numbers: 46 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
@@ -679,7 +679,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **8t dressing appearance** uses the room palette, region, ground colour and canopy state before the kit split.
   Both kits must agree. 8tp interns equal descriptors in tile order. The reserved geometry record 65535 stores
   room-to-descriptor indexes and the descriptor array. A negative index means no dressing.
-  Old tiles, custom looks and changed regions use live inputs. The game still chooses trial wood, kit and
+  The export stores the SHA-256 of rooms.var. The client hashes the compressed bytes on read. Only a
+  matching pair and standard baked looks can skip checking prop inputs for each room. Dressing falls back
+  to live inputs for missing or different stamps, custom looks, changed regions, raised trees or stand changes. The game still chooses trial wood, kit and
   resources and keeps feature dressing below the canopy. Look timings split lookup and construction.
 - **8t floor numbers** (`room_tiles.floor_numbers`, one row per room): for each drawn room, land or water, whose floor needs a
   picture (road, border, shore or a water floor of terrain 4 to 6; a sea bottom needs none), the numbers `FloorNumbers` (`src/shared/rooms/floor_numbers.gd`) takes from

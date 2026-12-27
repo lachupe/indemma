@@ -37,7 +37,7 @@ def trees_emit(count, kit="full", saturation=0.20001):
              "yaw": [0.5] * count, "scale": [1.0] * count, "rise": [1.0] * count, "colour": [[0.5, 0.5, 0.5]] * count,
              "class": [1] * count, "rank": [k for k in range(count)], "start": [0.0] * count}]
     tint = game_file.Colour(0.125, 0.25, 0.5, 1.0)
-    appearance = game_file.encode(["region", tint, saturation, tint, False, "prefix", "suffix"], native=True)
+    appearance = game_file.encode(["region", tint, saturation, tint, False, "prefix", "suffix", False, ""], native=True)
     return game_file.encode({"record": game_file.encode({"models": {}, "marks": {}}, native=True), "rows": rows,
                              "appearance": appearance}, native=True)
 
@@ -77,6 +77,7 @@ class RoomTilesStore(unittest.TestCase):
         produce.sweep(self.store, seen)
         with self.store.tx() as tx:
             tx.put(kinds.FILE, "code", {"src/x.gd": "ab" * 32}, produce.STEP)
+            tx.put(kinds.FILE, "rooms", "ef" * 32, produce.STEP)
             tx.put(kinds.FILE, "dial", "cd" * 32, produce.STEP)
 
     def bake(self, rooms):
@@ -123,6 +124,7 @@ class RoomTilesStore(unittest.TestCase):
         self.assertTrue(written)
         self.assertEqual(sorted(r[0] for r in made.rooms), [10, 11, 12, 13])
         self.assertEqual(len(made.tiles), 4)
+        self.assertEqual(made.stamps["rooms.var"], "ef" * 32)
         self.assertEqual(made.stamps["dial"], "cd" * 32)
         for row in made.rooms:
             tile = pack.read_tile(made.tile(row[1]), variant=True)

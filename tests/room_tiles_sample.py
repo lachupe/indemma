@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import hashlib
 import os
 import sys
 
@@ -10,7 +11,7 @@ from bake.shared import code_ran, manifest  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
 
-def main(folder):
+def main(folder, rows=None):
     store = Store(os.path.join(folder, "pieces.sqlite"))
     try:
         stamp = kinds.code_stamp()
@@ -22,6 +23,9 @@ def main(folder):
         with store.tx() as tx:
             tx.put(kinds.FILE, "code", stamp, produce.STEP)
             tx.put(kinds.FILE, "dial", dial, produce.STEP)
+            if rows:
+                with open(rows, "rb") as source:
+                    tx.put(kinds.FILE, "rooms", hashlib.sha256(source.read()).hexdigest(), produce.STEP)
         packed.run(store)
         export.run(store, folder)
     finally:
@@ -30,4 +34,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(*sys.argv[1:]))

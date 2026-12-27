@@ -7,7 +7,7 @@ const FEATURES: String = "features"
 const PLANS: Array[String] = [OWN, FEATURES]
 const JOIN: String = "|"
 
-enum Look { REGION, TINT, SATURATION, GROUND, ABOVE, PREFIX, SUFFIX }
+enum Look { REGION, TINT, SATURATION, GROUND, ABOVE, PREFIX, SUFFIX, RAISED, STAND }
 
 static func appearance(site: DressingSite) -> Array:
 	var colours: Array = RoomPalette.for_room(site.patch)
@@ -15,16 +15,21 @@ static func appearance(site: DressingSite) -> Array:
 	var saturation: float = colours[1]
 	var ground := Color(str(site.patch.get("ground_color", Vocab.ground_colour(site.terrain))))
 	var above: bool = site.deep or site.canopy_tier != Canopy.NONE
-	return [site.region, tint, saturation, ground, above, "%s|%.3f|%s|" % [str(tint), saturation, site.region], "|%s|" % str(ground)]
+	return [site.region, tint, saturation, ground, above, "%s|%.3f|%s|" % [str(tint), saturation, site.region], "|%s|" % str(ground), site.tree_raised, site.stand]
 
 static func appearance_at(geometry: Dictionary, index: int) -> Array:
-	var table: Array = TypedRead.dict(geometry, "records").get(TileStore.NO_ROOM, [])
-	if table.is_empty():
+	var table: Array = TypedRead.arr(TypedRead.dict(geometry, "records"), TileStore.NO_ROOM)
+	if table.size() != 2 or not table[0] is PackedInt32Array or not table[1] is Array:
 		return []
 	var indexes: PackedInt32Array = table[0]
 	var appearances: Array = table[1]
+	if index < 0 or index >= indexes.size():
+		return []
 	var which: int = indexes[index]
-	return appearances[which] if which >= 0 else []
+	if which < 0 or which >= appearances.size() or not appearances[which] is Array:
+		return []
+	var held: Array = appearances[which]
+	return held if held.size() == Look.STAND + 1 else []
 
 static func dressed(catalogue: MapCatalogue, id: String, floor_dressed: bool) -> bool:
 	return floor_dressed and not BakedRooms.flag(catalogue, id, "cave") and not BakedRooms.indoor(catalogue, id) \

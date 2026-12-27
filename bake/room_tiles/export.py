@@ -42,6 +42,8 @@ def contents(tx):
         rooms.append((int(room), row_of[place["tile"]], place["index"], families, bytes.fromhex(place["overlay"]), asks))
     stamps = dict(tx.get(kinds.FILE, "code") or {})
     stamps["dial"] = tx.get(kinds.FILE, "dial") or "0" * 64
+    if rooms_digest := tx.get(kinds.FILE, "rooms"):
+        stamps["rooms.var"] = rooms_digest
     return stamps, tile_rows, rooms
 
 

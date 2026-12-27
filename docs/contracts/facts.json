@@ -1046,10 +1046,10 @@
    "id": "props.preload",
    "sees": "ordered kinds and appearances requested before play from each room, preserving duplicate requests and resolving bridge, kit and model choices live",
    "stage": "8t and game runtime",
-   "owner": "src/shared/rooms/room_tile_keys.gd:prop_demand",
+   "owner": "bake/room_tiles/room_emit.gd:prop_payload",
    "record": "data/world/room_tiles.bin",
    "readers": [
-    "bake/room_tiles/room_emit.gd:prop_payload",
+    "src/shared/rooms/room_tile_keys.gd:prop_demand",
     "bake/room_tiles/packed.py:tile_bytes",
     "src/runtime/rooms/props_ahead.gd:collect_some"
    ],
@@ -1067,10 +1067,10 @@
    "id": "room.dressing_appearance",
    "sees": "region, palette, saturation, ground colour and canopy inputs to each dressing look, with kit and trial wood chosen live",
    "stage": "8t and game runtime",
-   "owner": "src/shared/rooms/dressing_store.gd:appearance",
+   "owner": "bake/room_tiles/room_emit.gd:dressing_family",
    "record": "data/world/room_tiles.bin",
    "readers": [
-    "bake/room_tiles/room_emit.gd:dressing_family",
+    "src/shared/rooms/dressing_store.gd:appearance",
     "bake/room_tiles/packed.py:tile_bytes",
     "src/runtime/rooms/room_fill.gd:appearance_of",
     "src/runtime/rooms/room_tone.gd:of_appearance"

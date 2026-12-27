@@ -404,6 +404,7 @@ def run(world, map_path, shards, store, say=print):
             numbers_seen.update(feet_seen)
             gone = sweep(store, seen, scope, tx, numbers_seen)
             tx.put(kinds.FILE, "code", stamp, STEP)
+            tx.put(kinds.FILE, "rooms", files.get("rooms.var", ""), STEP)
             tx.put(kinds.FILE, "dial", dial.pop(), STEP)
             tx.remove(kinds.FILE, "parts", STEP)
             tx.put(kinds.HELD, "run", {"parts": parts_now, "state": state, "token": token}, STEP)
