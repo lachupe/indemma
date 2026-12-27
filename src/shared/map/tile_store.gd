@@ -2,6 +2,7 @@ class_name TileStore
 extends RefCounted
 
 const NAME: String = BakeFolder.CAVE_SHELL
+const SHELL_META: StringName = &"cave_shells"
 const HEADER: int = 8
 const MAGIC: String = "TIL1"
 const RECORDS_ONLY: int = -1
@@ -74,7 +75,10 @@ var faces_made_on_main: int = 0
 var _tile_order: PackedStringArray = []
 
 static func of(catalogue: Object) -> TileStore:
-	return held(catalogue, &"cave_shells", NAME)
+	return held(catalogue, SHELL_META, NAME)
+
+static func kept_on(catalogue: Object) -> TileStore:
+	return catalogue.get_meta(SHELL_META) as TileStore if catalogue != null and catalogue.has_meta(SHELL_META) else null
 
 static func held(catalogue: Object, meta: StringName, file: String) -> TileStore:
 	if catalogue == null:
