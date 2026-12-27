@@ -122,7 +122,7 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 ## Acceptance
 
 - Establish which rooms and roofs lie over each paved court. Leave the fountain open to the sky.
-- Keep both guilds clear of the fountain and the east court with working doors, a reachable stair and a connected northern wing.
+- Fit the Cleric Guild off the gallery clear of the fountain, keeping its north opening and south and upper doors. Keep the Mage Guild over the east court.
 - Identify the main house and the way into it from the valley descent, bridge and courtyard entrance.
 
 ## Processing and acceptance
