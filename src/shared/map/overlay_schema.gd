@@ -762,8 +762,11 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if value.has(height) and (value.get("partner", "across") != "wall" or not finite_number(value[height])
 					or TypedRead.num(value, height) < 1.0 or TypedRead.num(value, height) > Grid.SIZE):
 				return false
+			if value.has("basin") and (not value.has("drop") or value.has("behind") or not finite_number(value["basin"])
+					or TypedRead.num(value, "basin") < 1.0 or TypedRead.num(value, "basin") > Grid.SIZE):
+				return false
 			for part: Variant in value:
-				if part == height:
+				if part in [height, "basin"]:
 					continue
 				if part in ["width", "along"]:
 					if not finite_number(value[part]) or (part == "width" and (float(value[part]) <= 0.0 or float(value[part]) > Grid.SIZE)) \

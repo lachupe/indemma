@@ -2359,7 +2359,7 @@
 			"note": "hand entry, 2026-10-10 (the falls package): the hidden way north to Below a Waterfall (7457), a door with no name, is open: it passes behind the waterfall's curtain, no boulder hung in it (RoomSides.stated_open())"
 		},
 		"mume:15145329": {
-			"waterfall": {"drop": 9.2, "evidence": "FEAT.633. 8026 places the great cataract east of the spur and 8027 sees the spray east. Two storeys above the lower path. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 9.6}
+			"waterfall": {"basin": 10.0, "drop": 12.2, "evidence": "FEAT.633. 8026 places the great cataract east of the spur and 8027 sees the river churn down to the east. Ten metres beyond the path, from the gorge rim to the recessed pool. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 9.6}
 		},
 		"mume:8229673": {
 			"waterfall": {"behind": "opening", "drop": 6.1, "evidence": "FEAT.633. 8030 describes the last twenty-foot arc at the east end of the river, where the cliffside leads through mist to 103420 Large Smooth Cavern. Undo: remove this field.", "origin": "hand", "partner": "wall", "side": "east", "width": 8.0}
