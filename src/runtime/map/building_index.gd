@@ -195,7 +195,7 @@ func renew_approaches() -> void:
 		catalogue.layout.ground.building_approaches = approaches(resolved(catalogue, "sockets"))
 
 func keeps(row: Dictionary, room: String) -> bool:
-	return bool(kept_from.call(catalogue, row, room)) if kept_from.is_valid() else catalogue.side_concealed(row)
+	return kept_from.call(catalogue, row, room) == true if kept_from.is_valid() else catalogue.side_concealed(row)
 
 func approaches(sockets: Dictionary) -> Dictionary:
 	var layout := catalogue.layout
