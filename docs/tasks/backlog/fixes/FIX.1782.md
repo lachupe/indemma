@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "doors_smoke"
 deep_check: "model_door_passage_smoke"
 landed: "7e2b29d0da19 2026-12-26"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "7e2b29d0da", "verdict": "land", "check": ["closed_bays_smoke"], "remaining": "picture of 34334", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "7e2b29d0da19 2026-12-26", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: picture of 34334"
 ---
 
 # FIX.1782 — Hidden way 34334 south: its cover is a closed carved dwarven doorway and so gives the secret away
@@ -96,4 +97,16 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-1782.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - answers: round 2: the filled bay carries on the front bay the bake laid
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 7e2b29d0da · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 7e2b29d0da
+- verdict: land
+- check: closed_bays_smoke
+- remaining: picture of 34334
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
