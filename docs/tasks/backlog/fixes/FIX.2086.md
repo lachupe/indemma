@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Window and exit look"
 verification: {"scenario": "A tick with its own prompt between a look and its answer files nothing false, and the look's own answer is kept"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "collector_smoke"
 deep_check: "Replay the look south of 13:10:09 with the tick between the command and its answer"
+implementers: ["56caf2f3-55e4-4406-8164-a6a6b5dc681f", "Window and exit look"]
+stage: "in-progress"
+branch: "fix/window-and-exit-1227"
+worktree: "window-exit-1227-574000"
+assignment: {"session": "56caf2f3-55e4-4406-8164-a6a6b5dc681f", "name": "Window and exit look", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "window-exit-1227-574000", "branch": "fix/window-and-exit-1227", "started": "2026-12-27T14:29:10Z"}
 ---
 
 # FIX.2086 — The collector files MUME's minute lines as what an exit looks like: You are hungry. You are thirsty.
