@@ -1533,8 +1533,10 @@ static func broken_gaps(plan: Dictionary) -> Array[Rect2]:
 static func fallen_stones(plan: Dictionary) -> ArrayMesh:
 	if not broken_stone(plan):
 		return null
-	var spots: Array[Vector2] = BrokenVault.fallen_spots(str(plan["roof"]),
-		broken_gaps(plan) if str(plan["roof"]) == HALF else [] as Array[Rect2], broken_holes(plan), plan["hole"])
+	var gone: Array[Rect2] = []
+	if str(plan["roof"]) == HALF:
+		gone = broken_gaps(plan)
+	var spots: Array[Vector2] = BrokenVault.fallen_spots(str(plan["roof"]), gone, broken_holes(plan), plan["hole"])
 	if spots.is_empty():
 		return null
 	var rng := RandomNumberGenerator.new()
@@ -1565,10 +1567,11 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 	var stones: Array[Rect2] = []
 	if not mural:
 		stones = BrokenVault.band(variant, gone)
-	var opened: Array[Rect2] = gone + stones + shaft
+	var domed: bool = bool(plan.get("domed", false))
 	var half: float = Grid.SIZE / 2.0
 	var seed: int = int(plan["variant"]) * 104729 + 3
-	if bool(plan.get("domed", false)):
+	if domed:
+		var opened: Array[Rect2] = gone + stones + shaft
 		var xs: PackedFloat32Array = grid_lines(DOME_STEPS, hole.position.x, hole.end.x, hole.has_area())
 		var zs: PackedFloat32Array = grid_lines(DOME_STEPS, hole.position.y, hole.end.y, hole.has_area())
 		for i: int in range(xs.size() - 1):
@@ -1577,21 +1580,43 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 				for piece: Rect2 in pieces_of(xs[i], xs[i + 1], zs[j], zs[j + 1], across(opened, zs[j], zs[j + 1])):
 					slab(soffit, plan, piece, 0.0, Color(shade, shade, shade), uv, mural)
 	else:
+		var opened_runs: Array[Array] = BrokenVault.by_course(gone + stones)
+		var bedded: Array[Array] = BrokenVault.by_course(stones)
 		for course: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * course / COURSES
 			var z1: float = -half + Grid.SIZE * (course + 1) / COURSES
-			for piece: Rect2 in pieces_of(-half, half, z0, z1, across(opened, z0, z1)):
-				strip(soffit, piece, z0, vault_height(plan, z0), z1, vault_height(plan, z1), Color.WHITE, uv)
+			for run: Vector2 in runs_less(Vector2(-half, half), opened_runs[course]):
+				if run.y - run.x < 0.01:
+					continue
+				for piece: Rect2 in pieces_of(run.x, run.y, z0, z1, shaft):
+					strip(soffit, piece, z0, vault_height(plan, z0), z1, vault_height(plan, z1), Color.WHITE, uv)
+			for run: Vector2 in merged_runs(bedded[course]):
+				for piece: Rect2 in pieces_of(run.x, run.y, z0, z1, shaft):
+					stone_skin(soffit, plan, piece, 0.04, BED, uv)
 	for i: int in range(stones.size()):
 		var stone: Rect2 = stones[i]
 		var shade: float = 0.84 + 0.16 * (lattice(seed, i, 3) * 0.5 + 0.5)
 		var sink: float = 0.04 * (lattice(seed, i, 4) * 0.5 + 0.5)
-		for piece: Rect2 in pieces_of(stone.position.x, stone.end.x, stone.position.y, stone.end.y, shaft):
-			stone_skin(soffit, plan, piece, 0.04, Color(0.55, 0.55, 0.55), uv)
+		if domed:
+			for piece: Rect2 in pieces_of(stone.position.x, stone.end.x, stone.position.y, stone.end.y, shaft):
+				stone_skin(soffit, plan, piece, 0.04, BED, uv)
 		var face: Rect2 = stone.grow(-0.035)
 		for piece: Rect2 in pieces_of(face.position.x, face.end.x, face.position.y, face.end.y, shaft):
 			stone_skin(soffit, plan, piece, -sink, Color(shade, shade, shade), uv)
 	break_faces(faces, plan, uv, gone)
+
+const BED := Color(0.55, 0.55, 0.55)
+
+static func merged_runs(runs: Array) -> Array[Vector2]:
+	var sorted: Array = runs.duplicate()
+	sorted.sort()
+	var merged: Array[Vector2] = []
+	for run: Vector2 in sorted:
+		if not merged.is_empty() and run.x <= merged[-1].y + 0.01:
+			merged[-1] = Vector2(merged[-1].x, maxf(merged[-1].y, run.y))
+		else:
+			merged.append(run)
+	return merged
 
 static func stone_skin(surface: SurfaceTool, plan: Dictionary, piece: Rect2, lift: float, colour: Color, uv: Vector2) -> void:
 	if bool(plan.get("domed", false)):
