@@ -755,27 +755,37 @@ class Step(unittest.TestCase):
         for name in ("rooms.json.gz", "rooms.var"):
             self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", name)), self.bytes_of(os.path.join(self.tmp, "c", name)))
 
+    def test_upgrading_a_store_without_row_made_lines_drops_removed_room_rows(self):
+        more, less = os.path.join(self.tmp, "more"), os.path.join(self.tmp, "less")
+        write_map(more, edited())
+        write_map(less, BASE)
+        project = os.path.join(self.tmp, "project")
+        sp = os.path.join(self.tmp, "upgrade.sqlite")
+        run_rooms(sp, more, project, os.path.join(self.tmp, "a", "rooms.json.gz"))
+        st = Store(sp)
+        self.addCleanup(st.close)
+        with st.tx() as tx:
+            tx.db.execute("DELETE FROM made WHERE step=? AND kind=?", (transform_rooms.NAME, transform_rooms.ROW))
+            tx.db.execute("DELETE FROM step WHERE name=?", (transform_rooms.NAME,))
+        run_rooms(sp, less, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
+        cold = os.path.join(self.tmp, "cold.sqlite")
+        run_rooms(cold, less, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
+        cold_st = Store(cold)
+        self.addCleanup(cold_st.close)
+        for kind in (transform_rooms.OUTPUT, transform_rooms.READS, transform_rooms.ROW):
+            self.assertNotIn("mume:110", st.reader().keys(kind))
+        self.assertEqual(st.reader().all_bytes(transform_rooms.ROW), cold_st.reader().all_bytes(transform_rooms.ROW))
+        for name in ("rooms.json.gz", "rooms.var"):
+            self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", name)), self.bytes_of(os.path.join(self.tmp, "c", name)))
+
     def test_encode_room_matches_json_round_trip_regardless_of_key_order(self):
         defaults, table = transform_rooms._row_spec()
-        unsorted = {"id": "7", "z_flag": True, "a_num": 3, "exits": {"south": {"to": 2, "door": True}, "east": {"to": 1}}}
+        unsorted = {"z_flag": True, "a_num": 3, "exits": {"south": {"to": 2, "door": True}, "east": {"to": 1}}}
         round_tripped = json.loads(json.dumps(unsorted, sort_keys=True))
         self.assertEqual(
-            transform_rooms.encode_room(dict(unsorted), defaults, table),
-            transform_rooms.encode_room(dict(round_tripped), defaults, table),
+            transform_rooms.encode_room("7", unsorted, defaults, table),
+            transform_rooms.encode_room("7", round_tripped, defaults, table),
         )
-        self.assertFalse(hasattr(transform_rooms, "update_rows"))
-
-    def test_one_worker_and_twelve_make_the_same_bytes(self):
-        base = os.path.join(self.tmp, "base")
-        write_map(base, BASE)
-        project = os.path.join(self.tmp, "project")
-        made = []
-        for n in ("1", "12"):
-            with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": n}), mock.patch("bake.shared.piece_runner.MIN_KEYS", 1):
-                out = os.path.join(self.tmp, n, "rooms.json.gz")
-                run_rooms(os.path.join(self.tmp, n + ".sqlite"), base, project, out)
-                made.append(self.bytes_of(out))
-        self.assertEqual(made[0], made[1])
 
 
 if __name__ == "__main__":

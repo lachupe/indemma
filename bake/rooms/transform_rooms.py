@@ -161,7 +161,7 @@ def compute(calls, tx, got):
 
     def build(rid):
         record, read = one(world, rid)
-        return record, read, encode_room(dict(record, id=rid), defaults, table)
+        return record, read, encode_room(rid, record, defaults, table)
 
     made = piece_runner.compute(NAME, order, build, workers=1 if local else None)
     out = {}
@@ -193,8 +193,7 @@ def write(doc, out):
     game_rows.write(out, doc)
 
 
-def encode_room(record, defaults, table):
-    rid = record.pop("id")
+def encode_room(rid, record, defaults, table):
     raw = json.dumps(record, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
     parsed = game_file.json_parsed(json.loads(raw))
     packed = game_file.encoded_row(parsed, defaults[table["defaults"]], table["nested"], defaults, table["packed"])
