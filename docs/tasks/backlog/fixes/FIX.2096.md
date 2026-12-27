@@ -51,3 +51,7 @@ Blockers / unverified: <explicit, or none>
 - Red on main `049c22b380` and on `integration/client-fixes-1227` @ `6bd7f906d4`, two of its checks: "no tooltip repeats its control's words" (Kill, Open and others in `HudLayer/BottomBars/FightRow/SkillCells/Skills`) and "disabled controls without a reason: 11, ceiling 9" (among them the mode letters of the command row).
 - Wanted: each of those tooltips says something its button does not, or goes; each disabled control says why. The ceiling is not raised.
 - Run: `<storage>/rented/results/probe-joint-smokes-1227-1227-152036-3048799` on arch.
+
+## Validation
+
+tooltips_smoke
