@@ -1,7 +1,7 @@
 ---
 id: "BAKE.184"
 kind: "bake"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "the new stale tree test and the room tiles' Python tests"
 deep_check: "replay of the room tiles on a kept world, full and after one height change"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
 landed: "8ca388a14009 2026-12-27"
-landed_work: "8ca388a14009"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 equal bytes against a full run; seconds and memory before and after"
 ---
 
 # BAKE.184 — Room tiles: a tree's kept stamp samples the land at 5x5 points, its plants ask at their own: a small height change could keep a stale tree
@@ -68,3 +65,7 @@ Review round 2 (perf/bake-184-1227 @ 706dac66bd): fixed F1-F7 from review-184.md
 ## Note 2026-12-27
 
 Review round 3 (perf/bake-184-1227 @ 8ca388a140): implemented recorded-reach design from review-184b.md. Deleted land_reach, max_crown_radius, spot_limit, stand_tall_radius, max_foot_share; shared cell_bounds() between land_window() and land_digest(). DressingSite.of() wraps site.ground/site.heights around a plain Array[float] read_box (no RefCounted cycle) to record the actual furthest |x| or |z| read during place(). Stored as exact integer millimeters prefix ('<mm>:<digest>' or 'none:<digest>') via stamp_at()/stored_reach() to avoid float roundtrip drift. RoomEmit.dressing_family() hashes the stored reach window on warm runs, redoes on missing/unreadable reach, and places before stamping on cold/redone rows; removed redundant stamp() in DressingStore.dump(). room_tiles_smoke verifies recorded reach against spied real reads across deep_forest, light_kit, closed_wood, lone_tree, dial_extras, boulder_group (plus unreadable stamps, 45-deg turned room, smaller cuts image, land-edge clamp, SAMPLER); mutation test (reach - 0.5) fails all 6 cases and the furthest-pixel redo check. On final SHA 8ca388a140: rented landing gate PASSED in 78s (5/5 Godot, 29/29 Python, only 8t wakes); 5/5 F7 Godot smokes passed in 32s; real-map 8t (measure_bake_184_final.txt) emit_sha=64546f0c93011149e6d02f85aa34c05bbe8533049d412269c800a30c96e7bef0 (identical to main), cold 367.0s (wall 371.35s, rss 2988.8MB), warm 44.7s (wall 49.61s, 0/70901 emitted, max_stamp_len 64).
+
+## Verification 2026-12-27: failed
+
+The landing e741f3eda2f3 names it in a `Fixes:` trailer, but its rooms (106063) printed the same before and after the package (tools/room_changes.py show BAKE.184): an unchanged room cannot pass, so it is open again.
