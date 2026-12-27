@@ -5,19 +5,19 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "House kit Fornost wall"
 request_id: "12661a4a83435e01caee4e79b7986144"
 requested_at: "2026-11-29T14:57:04Z"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "Mapedits", "db435289-2b2c-4487-84a3-18a69660c81f"]
-stage: "in-progress"
-branch: "feat/house-kit-all-1223"
-worktree: "mume3d-fornost-walls-1223"
-stage_note: "Reserved by House kit (agreed with Mapedits and Stabilize, 2026-12-24); work starts after the cities package has landed"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-walls-1223", "branch": "feat/house-kit-all-1223", "started": "2026-12-23T23:56:23Z"}
 verification: {"visual": "3907 north at the reported angle and 102579 south show one wall."}
 topic_plan: "self"
 fast_check: "Compare the stored wall spans and inspect dressing."
 deep_check: "Inspect the wall and its reverse on the combined build."
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit Fornost wall", "Mapedits", "db435289-2b2c-4487-84a3-18a69660c81f"]
+stage: "in-progress"
+branch: "integration/rivendell-routes-1227"
+worktree: "mume3d-rivendell-routes-1227"
+stage_note: "Verify the one-course wall rule on nb3. Avoid duplicating existing FIX.793 work."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Fornost wall", "machine": "archalpha", "worktree": "mume3d-rivendell-routes-1227", "branch": "integration/rivendell-routes-1227", "started": "2026-12-27T11:20:15Z"}
 ---
 
 # MAPEDIT.1318 — take a look at the wall to the north. It consists of two walls. souther, this rooms ruined wall and 
