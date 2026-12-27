@@ -73,3 +73,7 @@ A player's report through the user, 2026-12-26: 200 fps but 2-3 s lag from room 
 - remaining: Live walk in the Blue Mountains halls online; the full 50-size search still runs where a floor truly cannot hold its people
 - source: <storage>/perf/online-bm-1226/review-fix-1942.md
 - recorded_by: 870c8649-0c73-5a63-b5e2-79e2cf91247b
+
+## Live check 2026-12-26
+
+By session Mume lag in Blue Mountain, laptop, the user walking the Blue Mountains halls online, 28ba318a07 plus this branch's two source files: step.people 0.5-1.8 ms over 19 logged steps (before, same evening: 1212-1629 ms); whole step frames into the peopled room 204-236 ms (before 1486-2118 ms). No freeze.
