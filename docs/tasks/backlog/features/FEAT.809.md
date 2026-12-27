@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "No-ride signs at houses"
 requests: ["8eb27987ec76f50be3adc5beb8f140d9"]
 verification: {"scenario": "No no-ride sign stands at a way into a house; signs elsewhere and the exit words stay", "visual": "Room 9548 seen from the reported camera has no no-ride sign before its house"}
 topic_plan: "self"
 fast_check: "sign_kit_smoke: no no-ride sign at a way into a house, one at a cave, the exit words keep noride"
 deep_check: "house_marks_smoke: no way with a drawn house on the whole map has the no-ride sign"
+implementers: ["8d520b56-bd93-4b5e-953f-3c31d6c8b321", "No-ride signs at houses"]
+stage: "in-progress"
+branch: "feat/no-ride-signs-1227"
+worktree: "keen-hopper-39de02"
+assignment: {"session": "8d520b56-bd93-4b5e-953f-3c31d6c8b321", "name": "No-ride signs at houses", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "keen-hopper-39de02", "branch": "feat/no-ride-signs-1227", "started": "2026-12-27T13:11:13Z"}
 ---
 
 # FEAT.809 — Remove no-ride signs from house doors
