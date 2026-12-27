@@ -1,20 +1,19 @@
 ---
 id: "FIX.1751"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "Picture run with #view NAME:13343:eyes:0 completes without timeout and fast test covers rooms_ready cause"}
 topic_plan: "self"
 fast_check: "fast test of rooms_ready cause"
 deep_check: "capture of 13343 and 13355"
 landed: "ce7d1845e04f 2026-12-26"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1751"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "ce7d1845e0", "verdict": "land", "check": ["capture_console_smoke"], "remaining": "picture run of 13343 and 13355", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "ce7d1845e04f 2026-12-26", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: picture run of 13343 and 13355 \u00b7 planned: scenario \u00b7 Picture run with #view NAME:13343:eyes:0 completes without timeout and fast test covers rooms_ready cause"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "049c22b380", "verdict": "land", "check": ["capture_console_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "ce7d1845e04f 2026-12-26", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-27"
 ---
 
 # FIX.1751 — A picture run waits forever in the House of Mirdain (13343): rooms_ready never comes though nothing is busy
@@ -87,3 +86,14 @@ Log: storage/rented/results/main-1225-221132-787345.
 ## Pictures on main 27 Dec
 
 13343 and 13355 both finish in a picture run, no wait. (main 049c22b380, storage/topics/bugfixing-1224b/seen-close-3.png; seen by the session Bugfixing.)
+
+## Independent review 2026-12-27 · 049c22b380 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 049c22b380
+- verdict: land
+- check: capture_console_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
