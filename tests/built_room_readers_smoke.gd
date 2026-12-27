@@ -79,11 +79,8 @@ func make_side_pieces(map: MapCatalogue) -> void:
 	BakedEdges.of(map).bake_pieces = pieces
 
 func make_land_inputs(map: MapCatalogue) -> void:
-	var inputs := LandInputsFile.new()
-	inputs.west = 0
-	inputs.north = 1
-	inputs.width = 2
-	inputs.height = 2
+	var folder: String = test_path("built_room_readers_land")
+	DirAccess.make_dir_recursive_absolute(folder)
 	var rock := PackedByteArray()
 	rock.resize(2 * 2 * 4)
 	for i: int in range(4):
@@ -91,7 +88,12 @@ func make_land_inputs(map: MapCatalogue) -> void:
 		rock[i * 4 + 1] = 100
 		rock[i * 4 + 2] = 80
 		rock[i * 4 + 3] = 255
-	inputs._rock = rock
+	var file := FileAccess.open_compressed(folder.path_join(LandInputsFile.FILE), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
+	file.store_var({"format": LandInputsFile.FORMAT, "version": LandInputsFile.VERSION, "box": Rect2(0, 1, 2, 2), "palette": {},
+		"plate_cuts": [], "held_rooms": {}, "country": PackedByteArray([0, 0, 0, 0]), "owned": PackedByteArray([0, 0, 0, 0]), "rock": rock})
+	file.close()
+	var inputs := LandInputsFile.new()
+	check(inputs.read_in(folder).is_empty(), "synthetic land inputs read")
 	map.land_inputs = inputs
 
 func make_formation_field(view: MapRoomView) -> void:
@@ -108,10 +110,11 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"east": "2", "up": "3", "down": "4"})
-	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "FIELD", {"west": "1", "north": "5"})
+	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "FIELD", {"west": "1", "north": "5", "up": "6"})
 	LayoutOrder.add_room(map, "3", Vector3i(0, 0, 1), "FIELD", {"down": "1"})
 	LayoutOrder.add_room(map, "4", Vector3i(0, 0, -1), "CAVERN", {"up": "1"})
 	LayoutOrder.add_room(map, "5", Vector3i(1, 1, 0), "ROAD", {"south": "2"})
+	LayoutOrder.add_room(map, "6", Vector3i(1, 0, 1), "FIELD", {"down": "2"})
 	var positions := {"5": {"local": {"space": "town", "at": [0, 0, 0], "origin": "hand"}}}
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"town": {
 		"rooms": ["5"],
@@ -126,7 +129,7 @@ func run() -> void:
 	bake_made_up(map, overlay)
 	BakedFixture.rooms(map, overlay)
 	var rows: Dictionary = {}
-	for id: String in ["1", "3"]:
+	for id: String in ["1", "2", "3", "4", "5", "6"]:
 		rows[id] = BakedRooms.of(map).rows.row(BakedRooms.TABLE, id).duplicate(true)
 	var row1: Dictionary = rows["1"]
 	row1["natural_ground"] = true
@@ -134,13 +137,21 @@ func run() -> void:
 	row1["sky"] = BakedRooms.OPEN
 	row1["look_sky"] = BakedRooms.OPEN
 	row1["wall_look"] = "timber"
+	var row2: Dictionary = rows["2"]
+	row2["sky"] = BakedRooms.OPEN
+	row2["look_sky"] = BakedRooms.OPEN
 	var row3: Dictionary = rows["3"]
 	row3["aloft"] = true
 	row3["sky"] = BakedRooms.OPEN
 	row3["look_sky"] = BakedRooms.OPEN
 	row3["tree_model"] = "oak"
 	row3["tree_platform"] = 2.0
+	var row6: Dictionary = rows["6"]
+	row6["aloft"] = false
+	row6["sky"] = BakedRooms.OPEN
+	row6["look_sky"] = BakedRooms.OPEN
 	BakedFixture.room_rows(map, rows)
+	overlay.looks = BakedRooms.looks(map)
 	map.layout.rects.sizes["1"] = Vector2(2.0, 1.0)
 	map.layout.grounds["5"] = {"f": FLOOR, "ed": slope_edge(6.0)}
 	make_side_pieces(map)
@@ -150,21 +161,25 @@ func run() -> void:
 	check(east_edge != null, "east edge record exists")
 	if east_edge != null:
 		if east_edge.a == "1":
+			east_edge.runs_a.clear()
 			east_edge.runs_a[BakedEdges.WHOLE_SIDE] = {"side": {"place": "stone_wall"}}
 		else:
+			east_edge.runs_b.clear()
 			east_edge.runs_b[BakedEdges.WHOLE_SIDE] = {"side": {"place": "stone_wall"}}
 	var down_edge: EdgeWay = BakedEdges.of(map).record("1", "down")
 	check(down_edge != null, "down edge record exists")
 	if down_edge != null:
 		down_edge.door = {"leaf": "trapdoor"}
-	var ways: WayRecords = WayRecords.of(map)
+	var old_ways: WayRecords = WayRecords.of(map)
+	var ways := WayRecords.new()
+	ways.found = old_ways.found
+	ways.side_rows = old_ways.side_rows.duplicate(true)
 	ways.side_rows["1:east|2:west"] = {
 		"states": ["open", "closed"],
 		"leaf": {"kind": "plank", "size": [2.4, 3.0], "opening": {"depth": 1.2}},
 		"faces": {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, 0.0]}}},
 	}
-	ways._faces_built = false
-	ways._faces.clear()
+	map.set_meta(WayRecords.HELD, ways)
 	map.set_meta(WayRecords.OURS, true)
 
 	var view := MapRoomView.new()
@@ -213,7 +228,7 @@ func run() -> void:
 		"land_rock.under matches during and after build: %s vs %s" % [rock_during, rock_after])
 	check(natural_during and natural_after == natural_during,
 		"natural_rock matches during and after build")
-	check(bool(stamped_up_during.get(WayMouth.OPEN_AIR, false)) and bool(stamped_up_during.get(WayMouth.INTO_TREE, false))
+	check(not bool(stamped_up_during.get(WayMouth.OPEN_AIR, true)) and bool(stamped_up_during.get(WayMouth.INTO_TREE, false))
 		and stamped_up_during.get(WayMouth.FINISH) == WayMouth.NATURAL and stamped_up_after == stamped_up_during,
 		"way_mouth.stamped(up) matches during and after build: %s vs %s" % [stamped_up_during, stamped_up_after])
 	check(stamped_down_during.get(WayMouth.FINISH) == WayMouth.FINISHED and stamped_down_after == stamped_down_during,
@@ -238,15 +253,20 @@ func run() -> void:
 	root.add_child(front_view)
 	front_view.begin_build(map, overlay, "2")
 	var space_way_during: bool = WayModel.is_way(front_view, "north")
+	var open_up_during: Dictionary = WayMouth.stamped(front_view, "up", up_anchor)
 	front_view.end_build()
 	var space_way_after: bool = WayModel.is_way(front_view, "north")
+	var open_up_after: Dictionary = WayMouth.stamped(front_view, "up", up_anchor)
 	check(space_way_during and space_way_after == space_way_during,
 		"way_model.is_way(space_head) matches during and after build")
+	check(bool(open_up_during.get(WayMouth.OPEN_AIR, false)) and open_up_after == open_up_during,
+		"way_mouth.stamped(open_air up) matches during and after build: %s vs %s" % [open_up_during, open_up_after])
 	front_view.free()
 
 	var slope_view := MapRoomView.new()
 	root.add_child(slope_view)
 	slope_view.begin_build(map, overlay, "5")
+	slope_view.ground_facts.on_slope = true
 	slope_view.ground_facts.relief = flat_relief()
 	slope_view.ground_facts.land_edge = slope_edge(6.0)
 	var sample := Vector3(0.0, -7.0 / 8.0 * 6.0, 7.0)
