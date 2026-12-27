@@ -46,7 +46,7 @@ FIELDS = {
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "daylight": "flag",
-    "house_words": "house_words", "envelope": "envelope", "path_course": "path_course", "trodden": "trodden",
+    "house_words": "house_words", "envelope": "envelope", "path_course": "path_course", "trodden": "trodden", "way_stands": "way_stands",
 }
 SPACE_FIELDS = {
     "name": "name", "family": "family", "rooms": "keys", "add": "keys", "remove": "keys", "house_join": "keys", "rule": "rule",
@@ -1017,7 +1017,20 @@ def valid_scale(value):
     return number(value) and math.isfinite(float(value)) and 0.0 <= float(value) <= 4.0
 
 
+def valid_way_stands(value):
+    return isinstance(value, dict) and all(side in BOUNDARY_SIDES and valid_way_stand(said) for side, said in value.items())
+
+
+def valid_way_stand(said):
+    if not isinstance(said, dict) or not isinstance(said.get("stands"), str):
+        return False
+    if not said["stands"]:
+        return set(said) == {"stands"}
+    return set(said) == {"stands", "quote", "opening"} and not blank_text(said["quote"]) and isinstance(said["opening"], bool)
+
+
 CHECKS = {
+    "way_stands": valid_way_stands,
     "color": lambda value: isinstance(value, str) and html_is_valid(value),
     "environment": lambda value: among(value, ENVIRONMENTS),
     "sky": lambda value: among(value, SKY_NAMES),
