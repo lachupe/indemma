@@ -10,11 +10,12 @@ verification: {"scenario": "A holed or half gone roof shows the sky inside"}
 topic_plan: "self"
 fast_check: "roofless_ceiling_smoke"
 deep_check: "views before and after"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1956-part-roofs-1227"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/1956-part-roofs-1227", "started": "2026-12-27T03:02:40Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "1d387f54c123", "verdict": "land", "check": ["roofless_ceiling_smoke"], "remaining": "the user sees the picture first; four model houses are FIX.2011", "source": "storage/topics/bugfixing-1224b/review-independent-61.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1956 — Seen from inside, a roof with holes or half gone still has a whole ceiling (23 rooms)
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-26
 
 Rest of FIX.1947 (1947-findings.md has the ids: 14 holed, 9 half). The cuts of the house roofs are outside geometry only (tools/house_lab/broken_roof.py). 106417 is FIX.1670 of another session. A new look: show the user a picture before landing.
+
+## Independent review 2026-12-27 · 1d387f54c123 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 1d387f54c123
+- verdict: land
+- check: roofless_ceiling_smoke
+- remaining: the user sees the picture first; four model houses are FIX.2011
+- source: storage/topics/bugfixing-1224b/review-independent-61.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
