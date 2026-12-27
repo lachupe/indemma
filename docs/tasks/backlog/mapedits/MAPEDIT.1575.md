@@ -13,10 +13,10 @@ topic_plan: "self"
 fast_check: "rule test"
 deep_check: "space dump"
 implementers: ["Room 69 opening down", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-stage: "in-progress"
-branch: "mapedit/1575-kizdin-down-1227"
+stage: "handed-over"
+branch: "mapedit/1575-kizdin-down-1227@d32da3defd"
 worktree: "mume3d-kizdin-1575"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Room 69 opening down", "machine": "archalpha", "worktree": "mume3d-kizdin-1575", "branch": "mapedit/1575-kizdin-down-1227", "started": "2026-12-27T12:16:07Z"}
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Room 69 opening down", "machine": "archalpha", "worktree": "mume3d-kizdin-1575", "branch": "mapedit/1575-kizdin-down-1227@d32da3defd", "started": "2026-12-27T12:36:25Z"}
 ---
 
 # MAPEDIT.1575 — What is this green carped? there should be exit d, opening
