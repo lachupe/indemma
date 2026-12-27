@@ -6,7 +6,7 @@ priority: "P1"
 area: "gameplay/tracking"
 renamed_from: []
 owner: "unassigned"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "inherit", "day": "2026-12-26", "sha": "b07c511b41c5", "verdict": "land", "check": ["track_state_smoke", "architecture_smoke", "keeper_card_smoke", "thing_card_smoke", "wave4_dialogs_smoke", "pk_switch_smoke", "scripts_compile_smoke"], "remaining": "user visual look on recaptured screenshots before PLEASE LAND; MMapper bump + protocol_vocab.json sync after indemma-libs push; live Ranger check later", "source": "storage/small-fixes-1225/review-486-client.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer (f84697ff-0f8e-4692-bebf-73d8929686c7)", "model": "inherit", "day": "2026-12-27", "sha": "ac2c163d7d", "verdict": "land", "check": ["track_state_smoke", "pk_switch_smoke", "keeper_card_smoke", "thing_card_smoke", "wave4_dialogs_smoke", "scripts_compile_smoke", "architecture_smoke"], "source": "storage/small-fixes-1225/review-486-client.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.486 — Hunting: track and pursue, the trail's direction on the map and in 3D, and a pursue key on the HUD
@@ -156,5 +156,16 @@ No track package is in session/protocol.gd, so the MMapper reader and its packag
 - verdict: land
 - check: track_state_smoke, architecture_smoke, keeper_card_smoke, thing_card_smoke, wave4_dialogs_smoke, pk_switch_smoke, scripts_compile_smoke
 - remaining: user visual look on recaptured screenshots before PLEASE LAND; MMapper bump + protocol_vocab.json sync after indemma-libs push; live Ranger check later
+- source: storage/small-fixes-1225/review-486-client.md
+- recorded_by: unregistered
+
+## Independent review 2026-12-27 · ac2c163d7d · indemma-reviewer (f84697ff-0f8e-4692-bebf-73d8929686c7)
+
+- reviewer: indemma-reviewer (f84697ff-0f8e-4692-bebf-73d8929686c7)
+- model: inherit
+- day: 2026-12-27
+- sha: ac2c163d7d
+- verdict: land
+- check: track_state_smoke, pk_switch_smoke, keeper_card_smoke, thing_card_smoke, wave4_dialogs_smoke, scripts_compile_smoke, architecture_smoke
 - source: storage/small-fixes-1225/review-486-client.md
 - recorded_by: unregistered
