@@ -22,8 +22,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A quiet read that MUME refuses because of a fight, or that a fight stops, waits and is asked again later.
+- The open character sheet does not count it as a failed read and does not stop asking.
+- The Log gets no line about it.
 
 ## Validation
 
