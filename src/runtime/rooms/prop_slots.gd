@@ -44,6 +44,16 @@ static func tucked_slot(room: MapRoomView, sides: Array[Dictionary], at: Array, 
 		return {"position": point, "yaw": facing(-point), "side": -1, "lane_ok": true}
 	return {}
 
+static func placed_footprints(holder: Node3D) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if holder.has_meta(TreeStand.FOOT):
+		result.assign(holder.get_meta(TreeStand.FOOT))
+		return result
+	var spec: Dictionary = PropNames.kind_row(str(holder.get_meta("kind", ""))).duplicate()
+	if holder.has_meta("footprint"):
+		spec["footprint"] = holder.get_meta("footprint")
+	return footprints(spec, {"position": holder.position, "yaw": holder.rotation.y})
+
 static func side_towards(room: MapRoomView, direction: Vector3) -> int:
 	for side: int in range(room.normals.size()):
 		if (room.normals[side] as Vector3).dot(direction) > 0.5:

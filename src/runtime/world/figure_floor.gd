@@ -108,11 +108,7 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 		var spec: Dictionary = PropNames.kind_row(str(placed.get_meta("kind", "")))
 		if spec.is_empty() or str(spec.get("place", "")) == "span":
 			continue
-		if placed.has_meta(TreeStand.FOOT):
-			for spot: Vector3 in placed.get_meta(TreeStand.FOOT):
-				result.append(circle(through, spot))
-			continue
-		for spot: Vector3 in PropSlots.footprints(spec, {"position": placed.position, "yaw": placed.rotation.y}):
+		for spot: Vector3 in PropSlots.placed_footprints(placed):
 			result.append(circle(through, spot))
 	return result
 
