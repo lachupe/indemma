@@ -17,7 +17,7 @@ branch: "fix/comms-window-moves-1227"
 worktree: "mume3d"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Communications window", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/comms-window-moves-1227", "started": "2026-12-27T12:44:38Z"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Communications window"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "e55237806bde", "verdict": "hold", "check": ["comms_window_move_smoke", "window_move_resize_smoke", "room_window_interaction_smoke"], "remaining": "tests/comms_window_move_smoke.gd still lacks committed .uid on integration @ f754fd6757 (tiers.txt was added in f754fd6757); joint-smokes-1227e failed room_window_interaction_smoke.gd:109 (window_frame.gd:140 bounds_of left edge clamps Details size below remembered)", "source": "<storage>/reviews-1227/review-console-merge-1227.md", "holders": ["Reviews (Antigravity)"], "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "985fd8b155c6", "verdict": "land", "check": ["comms_window_move_smoke", "window_move_resize_smoke", "room_window_interaction_smoke"], "source": "<storage>/reviews-1227/review-comms-moves-985f.md", "held_by": ["Reviews (Antigravity)"], "answers": "985fd8b155 commits tests/comms_window_move_smoke.gd.uid and tests/tiers.txt entry (both verified on integration/client-fixes-1227 too), re-keeps clamped rect in WindowFrame.moving(), and clamps resize point to bounds_of(panel).end; rented 16/16 and joint 9/9 pass incl. room_window_interaction_smoke", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2072 — The Communications window cannot be moved
@@ -71,4 +71,17 @@ Blockers / unverified: none
 - remaining: tests/comms_window_move_smoke.gd still lacks committed .uid on integration @ f754fd6757 (tiers.txt was added in f754fd6757); joint-smokes-1227e failed room_window_interaction_smoke.gd:109 (window_frame.gd:140 bounds_of left edge clamps Details size below remembered)
 - source: <storage>/reviews-1227/review-console-merge-1227.md
 - holders: Reviews (Antigravity)
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-27 · 985fd8b155c6 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 985fd8b155c6
+- verdict: land
+- check: comms_window_move_smoke, window_move_resize_smoke, room_window_interaction_smoke
+- source: <storage>/reviews-1227/review-comms-moves-985f.md
+- held_by: Reviews (Antigravity)
+- answers: 985fd8b155 commits tests/comms_window_move_smoke.gd.uid and tests/tiers.txt entry (both verified on integration/client-fixes-1227 too), re-keeps clamped rect in WindowFrame.moving(), and clamps resize point to bounds_of(panel).end; rented 16/16 and joint 9/9 pass incl. room_window_interaction_smoke
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
