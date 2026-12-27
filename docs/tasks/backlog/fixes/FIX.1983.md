@@ -13,10 +13,10 @@ deep_check: "views after the bake"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "8c66f2b6859f", "verdict": "land", "check": ["unfound_bare_ground_smoke"], "remaining": "after the bake: each hidden gap whose run does not fit explained, removed gates counted, pictures unfound and found of 105467 n, 18799 e, 13964 w, 9191 s, 13228 n", "source": "storage/topics/bugfixing-1224b/review-independent-76.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "handed-over"
-branch: "fix/bugfixing-joint-1227t@d3a20c8119f7b32872cba3b12459c69e08993a10"
+branch: "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da"
 worktree: "mume3d-bf-1770"
-stage_note: "Reviewed (76, LAND), in the third batch; needs its bake."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-joint-1227t@d3a20c8119f7b32872cba3b12459c69e08993a10", "started": "2026-12-27T13:22:56Z"}
+stage_note: "Third bake batch, handed to Bake maintenance."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-joint-1227t@d67747a9cbe6af6470b9b60647c147a63f7257da", "started": "2026-12-27T19:04:57Z"}
 ---
 
 # FIX.1983 — Hidden ways into rooms of no building are covered by planks or gates that may give them away
