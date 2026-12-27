@@ -301,11 +301,12 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
     from bake.inputs import pandora_survey
     from bake.shared import keys as room_keys
     from bake.inputs import reading_store
+    from bake.inputs import side_readings
     readings_dir = readings_dir or os.path.join(ROOT, "data", "world", "readings")
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")
     mm = pandora_survey.load_mmapper(map_path)
     readings = reading_store.load_readings(mm, readings_dir)
-    sides_readings = reading_store.load_readings(mm, os.path.join(readings_dir, "sides"))
+    sides_readings = side_readings.load_sides(mm, os.path.join(readings_dir, "sides"), map_path)
     keys = room_keys.overlay_keys(mm)
     by_key = {k: i for i, k in keys.items()}
     hand = json.load(open(hand_path)).get("rooms", {}) if os.path.exists(hand_path) else {}
@@ -336,7 +337,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             ev = str(sk.get("evidence", ""))
             quote = (re.findall(r'"([^"]+)"', ev) or [ev])[-1]
             sentence = sentence_of(mm[i].get("desc", ""), quote)
-            way = way_of(sentence, quote, None, None) or "up"
+            way = sense_of(sides_readings.get(i), side) or way_of(sentence, quote, None, None) or "up"
             h, why = height_of(sentence, 6.0)
             fact = {"way": way, "height": h, "angle": 84.0, "kind": "cliff", "source": "hand", "basis": "curated",
                     "quote": quote, "sentence": sentence[:200], "height_why": why}

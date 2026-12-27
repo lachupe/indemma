@@ -1,8 +1,10 @@
 """Which way the face of a closed side goes (FIX.1940, bake/side_plan/side_facts.py): the sides reading's sense for that side decides
-where it has one; the word rule only where it has none or two that disagree. Rules over made rooms.
+where it has one, for a reading's row and for a hand line that states no way; the word rule only where it has none or two that
+disagree. A sides reading of an older text says nothing. Rules over made rooms.
 
     python3 -m unittest tests.test_side_way
 """
+import gzip
 import json
 import os
 import sys
@@ -11,7 +13,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.inputs import pandora_survey, reading_store  # noqa: E402
+from bake.inputs import pandora_survey, reading_store, room_reading  # noqa: E402
 from bake.shared import keys as room_keys  # noqa: E402
 from bake.side_plan import side_facts as sf  # noqa: E402
 
@@ -24,13 +26,15 @@ def row(sense, where="here"):
     return {"side": "south", "kind": "cliff", "sense": sense, "where": where}
 
 
-def south(desc, quote, sides=(), hand=None):
+def south(desc, quote, sides=(), hand=None, read_of="now"):
     rooms = {1: {"name": "River", "desc": desc, "terrain": "FIELD", "exs": {}, "xf": {}}}
     readings = {1: {"features": [["blocked", "south", "cliff", "stated", quote]]}}
-    supplement = {1: {"sides": list(sides)}} if sides else {}
     with tempfile.TemporaryDirectory() as folder:
         statements = os.path.join(folder, "heights_hand.json")
         hand_path = os.path.join(folder, "readings.json")
+        os.makedirs(os.path.join(folder, "readings", "sides"))
+        with gzip.open(os.path.join(folder, "readings", "sides", "made.jsonl.gz"), "wt") as handle:
+            handle.write(json.dumps({"key": "mume:1", "text_hash": read_of, "sides": list(sides)}) + "\n")
         with open(statements, "w") as handle:
             json.dump({"statements": []}, handle)
         if hand:
@@ -38,8 +42,9 @@ def south(desc, quote, sides=(), hand=None):
                 json.dump({"rooms": {"mume:1": {"side_kinds": {"south": {"kind": "cliff", "evidence": '"%s"' % hand}}}}}, handle)
         with mock.patch.object(pandora_survey, "load_mmapper", return_value=rooms), \
                 mock.patch.object(room_keys, "overlay_keys", return_value={1: "mume:1"}), \
-                mock.patch.object(reading_store, "load_readings",
-                                  side_effect=lambda mm, path: supplement if os.path.basename(path) == "sides" else readings):
+                mock.patch.object(reading_store, "load_readings", return_value=readings), \
+                mock.patch.object(room_reading, "load", return_value=rooms), \
+                mock.patch.object(room_reading, "text_hash", return_value="now"):
             facts, _ = sf.facts_for_map("map", os.path.join(folder, "readings"), hand_path, statements)
     return facts.get("1", {}).get("s")
 
@@ -63,9 +68,14 @@ class SideWay(unittest.TestCase):
     def test_a_far_thing_says_nothing_about_this_side(self):
         self.assertEqual(south(FLUME, CUT_OFF, [row("up", "far")])["way"], "down")
 
-    def test_a_hand_line_keeps_its_side(self):
+    def test_a_hand_line_keeps_its_side_and_takes_the_way_the_reader_says(self):
         fact = south(FLUME, CUT_OFF, [row("up")], hand=CUT_OFF)
+        self.assertEqual((fact["source"], fact["way"]), ("hand", "up"))
+        fact = south(FLUME, CUT_OFF, hand=CUT_OFF)
         self.assertEqual((fact["source"], fact["way"]), ("hand", "down"))
+
+    def test_a_reading_of_an_older_text_says_nothing(self):
+        self.assertEqual(south(FLUME, CUT_OFF, [row("up")], read_of="before")["way"], "down")
 
 
 if __name__ == "__main__":
