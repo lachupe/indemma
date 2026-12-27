@@ -11,7 +11,7 @@ const FIELD = NatureMeshes.FieldFoliage
 const FOLIAGE_TONE_SPREAD: float = 0.2
 const FOLIAGE_HUED: float = 0.02
 const FOLIAGE_WOOD_SPREAD: float = 0.5
-const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense"]
+const FOLIAGE_WOODLESS: PackedStringArray = ["m1121_thicket_dense", "urgent_forest_edge_thicket_dark"]
 
 class TestRoomView extends MapRoomView:
 	var test_catalogue: MapCatalogue = null
@@ -1864,7 +1864,7 @@ func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 	if material.roughness < 0.9 or material.metallic > 0.001 or material.specular_mode != BaseMaterial3D.SPECULAR_DISABLED:
 		return false
 	var file := TypedRead.text(entry, "path").get_file()
-	var cards := (file in FIELD.BUSH_FILES or file == FIELD.THICKET_FILE or file == FIELD.THICKET_OPEN_FILE) and ResourceLoader.exists(FIELD.LEAF_ATLAS)
+	var cards := (file in FIELD.BUSH_FILES or file in FIELD.THICKET_FILES) and ResourceLoader.exists(FIELD.LEAF_ATLAS)
 	if cards:
 		if material.cull_mode != BaseMaterial3D.CULL_DISABLED or material.albedo_texture == null or material.albedo_texture.resource_path != FIELD.LEAF_ATLAS:
 			return false
@@ -1872,7 +1872,7 @@ func foliage_material_ok(mesh: Mesh, entry: Dictionary) -> bool:
 			return false
 		if not material.has_meta(Palette.CANOPY_CUTOUT) or not material.has_meta(Palette.BUSH_CARDS) or material.get_meta(Palette.BUSH_CARDS) != entry.has("albedo"):
 			return false
-		if not bush_uv_ok(GpuReadback.arrays(mesh, 0), file == FIELD.THICKET_FILE):
+		if not bush_uv_ok(GpuReadback.arrays(mesh, 0), file in FIELD.DENSE_THICKET_FILES):
 			return false
 	elif material.cull_mode != BaseMaterial3D.CULL_BACK or material.albedo_texture != null or material.has_meta(Palette.BUSH_CARDS):
 		return false
@@ -1944,7 +1944,7 @@ func check_side_foliage() -> void:
 				var key: String = family + SideDraw.VARIANT + str(i) + ending
 				var side: Mesh = SideDraw.piece_mesh(key)
 				var file := NatureKit.path_of(str(models[i])).get_file()
-				if ResourceLoader.exists(FIELD.LEAF_ATLAS) and file in [FIELD.THICKET_FILE, FIELD.THICKET_OPEN_FILE]:
+				if ResourceLoader.exists(FIELD.LEAF_ATLAS) and file in FIELD.THICKET_FILES:
 					var cards_ok := side != null and side.get_surface_count() == 1 and bush_shader_ok(side.surface_get_material(0) as ShaderMaterial, false)
 					check(cards_ok, "%s keeps its leaf cutout on the side" % key)
 				check(side != null and side.get_surface_count() == 1 \
@@ -2300,6 +2300,7 @@ func check_bushes() -> void:
 		{"piece": "grass", "family": "grass", "light": true},
 		{"piece": "grass_large", "family": "grass_large", "light": true},
 		{"piece": "m1121_thicket_dense", "family": "thicket", "light": true},
+		{"piece": "urgent_forest_edge_thicket_dark", "family": "thicket", "light": true},
 		{"piece": "m1121_thicket_open", "family": "thicket", "light": true},
 		{"piece": "bush", "family": "bush", "light": true},
 		{"piece": "bush_small", "family": "bush"},
@@ -2365,6 +2366,10 @@ func check_bushes() -> void:
 		var limits: Array = budgets[family] as Array
 		var made: Mesh = NatureMeshes.from_scene(scene, entry)
 		foliage_check(made, piece, entry, source_box, bool(entry.get("reduced", false)), limits)
+		if piece == "urgent_forest_edge_thicket_dark":
+			check(FIELD.is_field_source(path.get_file()), "the rounded dark thicket uses shared field foliage levels")
+			check(FIELD.leaf_colour(entry).get_luminance() < FIELD.LEAF_COLOUR.get_luminance(),
+				"the rounded thicket keeps its dark leaf tone")
 		if piece == "m1121_thicket_dense":
 			dense_meshes.append(made)
 			dense_box = source_box

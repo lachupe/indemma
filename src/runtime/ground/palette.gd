@@ -149,17 +149,6 @@ static func relative(tint: Color) -> Color:
 static func own_look(source: StandardMaterial3D, tint: Color = Color.WHITE, saturation: float = 1.0) -> Array:
 	return [COUNTRY, SATURATION] if PlantColours.natural(source) else [tint, saturation]
 
-static func bush_material(source: StandardMaterial3D, atlas: Texture2D, dry: bool) -> StandardMaterial3D:
-	var bush := source.duplicate() as StandardMaterial3D
-	bush.albedo_texture = atlas
-	bush.cull_mode = BaseMaterial3D.CULL_DISABLED
-	bush.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	bush.alpha_scissor_threshold = 0.42
-	bush.set_meta(PlantColours.MODEL, source.resource_name)
-	bush.set_meta(CANOPY_CUTOUT, true)
-	bush.set_meta(BUSH_CARDS, dry)
-	return bush
-
 static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, lift: float, detail: int) -> ShaderMaterial:
 	var texture: Texture2D = source.albedo_texture if source != null else null
 	if detail < 0:
@@ -528,14 +517,12 @@ static func warm_drawn() -> Array[Dictionary]:
 	cut_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	var leaves := cut_mat.duplicate() as StandardMaterial3D
 	leaves.set_meta(CANOPY_CUTOUT, true)
-	var bush: StandardMaterial3D = bush_material(cut_mat, cut_mat.albedo_texture, false)
 	var plain: ShaderMaterial = shade(null, Color.WHITE, 1.0)
 	var scanned: ShaderMaterial = plain.duplicate() as ShaderMaterial
 	_scan(scanned, SCAN_SHADER, {})
 	var on: Array[String] = [SHADER.resource_path]
 	return [{"material": scanned, "on": on}, {"material": cut(scanned, 4.5), "on": on},
 		{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": shade(leaves, Color.WHITE), "on": on},
-		{"material": shade(bush, Color.WHITE), "on": on},
 		{"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
 		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": fade_sources()},
 		{"material": shelled(plain), "on": fade_sources()}]
