@@ -106,7 +106,9 @@ def roof_state(w, room):
     if w.sky.look_sky(room) != room_sky.ROOFED:
         return WHOLE
     said = words.room_words(w.catalogue, room)
-    return roof_told(said["name"], said["description"])
+    told = roof_told(said["name"], said["description"])
+    row = w.resolve(room).get("house_words")
+    return row.get("roof", told) if told == WHOLE and row else told
 
 
 def roof_fact(w, room):

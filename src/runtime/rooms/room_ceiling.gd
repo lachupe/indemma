@@ -11,6 +11,8 @@ const SEAM_LEAST: float = 0.06
 const WALL: String = "wall"
 const OPEN: String = "open"
 const GONE: String = "gone"
+const HOLED: String = "holed"
+const HALF: String = "half"
 const MOUTH: String = "mouth"
 
 const VARIANTS: int = 5
@@ -32,6 +34,11 @@ const LOWEST_TIP: float = 2.75
 const FACE_OVER: float = 0.35
 const SIDE_SNAP: float = 2.0
 const SHAFT_RISE: float = 1.3
+const PLANKS: int = 50
+const HOLES: Array[Array] = [
+	[Vector3i(-5, 8, 5), Vector3i(1, 21, 4), Vector3i(-2, 36, 5), Vector3i(3, 41, 3)],
+	[Vector3i(2, 7, 4), Vector3i(-5, 19, 5), Vector3i(3, 30, 5), Vector3i(-3, 40, 3)],
+]
 
 const CEILINGS: String = "res://data/house_kit/ceilings.json"
 const STRONGHOLDS: StringName = &"stone_strongholds"
@@ -232,6 +239,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"dark_aprons": dark_aprons,
 		"hall": turn_rect(outline["hall"], -turn), "hall_id": hall_id,
 		"domed": bool(outline.get("domed", false)),
+		"roof": BakedRooms.roof_state(catalogue, view.id) if mapped else "",
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
 
@@ -1108,7 +1116,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		plan.get("skirts", []), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
-		+ ("|painted" if bool(plan.get("painted", false)) else "")
+		+ ("|painted" if bool(plan.get("painted", false)) else "") + "|" + str(plan.get("roof", ""))
 	if not hole.has_area() and _meshes.has(key):
 		return _meshes[key]
 	var surface := SurfaceTool.new()
@@ -1469,6 +1477,44 @@ static func outside_of(x0: float, x1: float, z0: float, z1: float, hole: Rect2) 
 		pieces.append(Rect2(hx0, z0, hx1 - hx0, hz0 - z0))
 	if hz1 < z1 - 0.001:
 		pieces.append(Rect2(hx0, hz1, hx1 - hx0, z1 - hz1))
+	return pieces
+
+static func left_out(plan: Dictionary) -> Array[Rect2]:
+	var gaps: Array[Rect2] = [plan["hole"]]
+	var half: float = Grid.SIZE / 2.0
+	var row: float = Grid.SIZE / PLANKS
+	var variant: int = int(plan["variant"]) % BUILT_VARIANTS
+	var seed: int = variant * 7001 + 29
+	match str(plan.get("roof", "")) if str(plan["kind"]) == TIMBER else "":
+		HALF:
+			for p: int in range(PLANKS):
+				var broken: float = lattice(seed, p / 4, 0) * 1.1 + lattice(seed, p, 1) * 0.5
+				var z: float = -half + p * row
+				gaps.append(Rect2(broken, z, half - broken, row) if variant == 0 else Rect2(-half, z, broken + half, row))
+		HOLED:
+			for spot: Vector3i in HOLES[variant]:
+				for p: int in range(spot.z):
+					var reach: float = 1.8 if p > 0 and p < spot.z - 1 else 1.1
+					var from: float = spot.x - reach + lattice(seed, spot.y + p, 2) * 0.5
+					var to: float = spot.x + reach + lattice(seed, spot.y + p, 3) * 0.5
+					gaps.append(Rect2(from, -half + (spot.y + p) * row, to - from, row))
+	return gaps
+
+static func across(gaps: Array[Rect2], z0: float, z1: float) -> Array[Rect2]:
+	var band := Rect2(-Grid.SIZE / 2.0, z0, Grid.SIZE, z1 - z0)
+	var near: Array[Rect2] = []
+	for gap: Rect2 in gaps:
+		if band.intersects(gap):
+			near.append(gap)
+	return near
+
+static func pieces_of(x0: float, x1: float, z0: float, z1: float, gaps: Array[Rect2]) -> Array[Rect2]:
+	var pieces: Array[Rect2] = [Rect2(x0, z0, x1 - x0, z1 - z0)]
+	for gap: Rect2 in gaps:
+		var cut: Array[Rect2] = []
+		for piece: Rect2 in pieces:
+			cut.append_array(outside_of(piece.position.x, piece.end.x, piece.position.y, piece.end.y, gap))
+		pieces = cut
 	return pieces
 
 static func rock_height(plan: Dictionary, x: float, z: float) -> float:
@@ -1843,6 +1889,7 @@ static func course_height(plan: Dictionary, across: float) -> float:
 
 static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, stone: SurfaceTool = null) -> void:
 	var hole: Rect2 = plan["hole"]
+	var gaps: Array[Rect2] = left_out(plan)
 	var half: float = Grid.SIZE / 2.0
 	var plain: bool = bool(look_row(str(plan.get("look", ""))).get("plain", false))
 	var picture: bool = not str(plan.get("picture", "")).is_empty()
@@ -1856,7 +1903,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		for course: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * course / COURSES
 			var z1: float = -half + Grid.SIZE * (course + 1) / COURSES
-			for piece: Rect2 in outside_of(-half, half, z0, z1, hole):
+			for piece: Rect2 in pieces_of(-half, half, z0, z1, across(gaps, z0, z1)):
 				strip(surface, piece, z0, vault_height(plan, z0), z1, vault_height(plan, z1), Color.WHITE, uv)
 		if stone != null:
 			surface = stone
@@ -1868,6 +1915,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		var stagger: float = block / 2.0 if course % 2 == 1 else 0.0
 		var x: float = -half - stagger
 		var index: int = 0
+		var near: Array[Rect2] = across(gaps, z0, z1)
 		while x < half:
 			var x0: float = maxf(x, -half)
 			var x1: float = minf(x + block, half)
@@ -1875,7 +1923,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 			index += 1
 			if x1 - x0 < 0.05:
 				continue
-			for piece: Rect2 in outside_of(x0, x1, z0, z1, hole):
+			for piece: Rect2 in pieces_of(x0, x1, z0, z1, near):
 				strip(surface, piece, z0, h0 + 0.05, z1, h1 + 0.05, bed, uv)
 			var shade: float = 0.84 + 0.18 * (lattice(seed, course, index) * 0.5 + 0.5)
 			var sink: float = 0.03 * (lattice(seed + 1, course, index) * 0.5 + 0.5)
@@ -1883,7 +1931,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 			var bz1: float = z1 - joint
 			var bh0: float = vault_height(plan, bz0) - sink
 			var bh1: float = vault_height(plan, bz1) - sink
-			for piece: Rect2 in outside_of(x0 + joint, x1 - joint, bz0, bz1, hole):
+			for piece: Rect2 in pieces_of(x0 + joint, x1 - joint, bz0, bz1, near):
 				strip(surface, piece, bz0, bh0, bz1, bh1, Color(shade, shade, shade), uv)
 	var end_colour := Color(0.78, 0.78, 0.78)
 	var through: Array = plan.get("through", [])
@@ -2031,16 +2079,17 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 	var seed: int = int(plan["variant"]) * 6007 + 11
 	var board_colour: Color = plan.get("board", BOARD)
 	var beam_colour: Color = plan.get("beam", BEAM)
-	var planks := 50
-	var width := float(Grid.SIZE) / planks
+	var gaps: Array[Rect2] = left_out(plan)
+	var width := float(Grid.SIZE) / PLANKS
 	var length := 8.0
 	var gap := 0.006
-	for p: int in range(planks):
+	for p: int in range(PLANKS):
 		var z0: float = -half + p * width
 		var z1: float = z0 + width
 		var stagger := 2.0 + 4.0 * posmod(p + int(plan["variant"]), 2)
 		var x: float = -half - stagger
 		var index: int = 0
+		var near: Array[Rect2] = across(gaps, z0, z1)
 		while x < half:
 			var x0: float = maxf(x, -half)
 			var x1: float = minf(x + length, half)
@@ -2048,10 +2097,10 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 			index += 1
 			if x1 - x0 < 0.05:
 				continue
-			for piece: Rect2 in outside_of(x0, x1, z0, z1, hole):
+			for piece: Rect2 in pieces_of(x0, x1, z0, z1, near):
 				strip(surface, piece, z0, edge + 0.03, z1, edge + 0.03, GAP, Vector2.ZERO)
 			var shade: float = 0.82 + 0.26 * (lattice(seed, p, index) * 0.5 + 0.5)
-			for piece: Rect2 in outside_of(x0 + gap, x1 - gap, z0 + gap, z1 - gap, hole):
+			for piece: Rect2 in pieces_of(x0 + gap, x1 - gap, z0 + gap, z1 - gap, near):
 				strip(surface, piece, z0, edge, z1, edge, board_colour * shade, Vector2.RIGHT)
 	var beam_width: float = 0.42
 	var beam_depth: float = 0.48
