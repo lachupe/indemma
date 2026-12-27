@@ -135,6 +135,15 @@ static func standard(albedo: Color, roughness: float = 1.0, flags: int = 0, meta
 	keep(made)
 	return made
 
+static func bush_cutout(source: StandardMaterial3D, atlas: Texture2D) -> StandardMaterial3D:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var bush := source.duplicate() as StandardMaterial3D
+	bush.albedo_texture = atlas
+	bush.cull_mode = BaseMaterial3D.CULL_DISABLED
+	bush.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	bush.alpha_scissor_threshold = 0.42
+	return bush
+
 static func textured(name: String, albedo: Texture2D, normal: Texture2D = null) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
 	var key: String = "textured|%s|%s" % [albedo.resource_path, normal.resource_path if normal != null else "-"]

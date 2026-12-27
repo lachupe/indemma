@@ -150,11 +150,7 @@ static func own_look(source: StandardMaterial3D, tint: Color = Color.WHITE, satu
 	return [COUNTRY, SATURATION] if PlantColours.natural(source) else [tint, saturation]
 
 static func bush_material(source: StandardMaterial3D, atlas: Texture2D, dry: bool) -> StandardMaterial3D:
-	var bush := source.duplicate() as StandardMaterial3D
-	bush.albedo_texture = atlas
-	bush.cull_mode = BaseMaterial3D.CULL_DISABLED
-	bush.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	bush.alpha_scissor_threshold = 0.42
+	var bush: StandardMaterial3D = MaterialLibrary.bush_cutout(source, atlas)
 	bush.set_meta(PlantColours.MODEL, source.resource_name)
 	bush.set_meta(CANOPY_CUTOUT, true)
 	bush.set_meta(BUSH_CARDS, dry)
