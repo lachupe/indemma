@@ -489,7 +489,13 @@ func opponent_of(id: int) -> Array:
 		var theirs: Variant = chars.occupants[other].get("fighting")
 		if other != id and (theirs is float or theirs is int) and int(theirs) == id:
 			return [RoomChars.title(chars.occupants[other]), RoomChars.is_player(chars.occupants[other])]
-	return [RoomChars.title({"name": aim}) if aim is String and not CombatFeed.is_you(aim as String) else "", false]
+	if not aim is String or CombatFeed.is_you(aim as String):
+		return ["", false]
+	var named: int = occupant_named(chars, aim as String)
+	if named >= 0:
+		return [RoomChars.title(chars.occupants[named]), RoomChars.is_player(chars.occupants[named])]
+	var member: bool = group != null and group.member_called(aim as String) != 0
+	return [RoomChars.title({"name": aim}), member or RoomChars.is_player({"name": aim})]
 
 func assist_offer() -> Dictionary:
 	if gate == null or not gate.playing() or in_fight():
