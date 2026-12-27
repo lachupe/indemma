@@ -1,7 +1,7 @@
 # 0483 — Every key is a rebindable binding; a plain letter acts, Ctrl sets, Alt is the alternative
 Status: accepted, revised in part by 0556
 Date: 2026-12-21 (merge; the decisions date from 2026-09-23 to 2026-12-21)   Decided by: the user
-Tags: ui, input, hud, client   Tickets: FEAT.365, FEAT.478, FEAT.619, FEAT.670, FEAT.370, FIX.1113, FIX.1278, FIX.1397
+Tags: ui, input, hud, client   Tickets: FEAT.365, FEAT.478, FEAT.619, FEAT.670, FEAT.370, FIX.1113, FIX.1278, FIX.1397, FIX.2081
 Replaces: 0117, 0236, 0238, 0430, 0452, and the key rules of 0148, 0164, 0338 and 0359
 
 ## Evidence
@@ -9,6 +9,7 @@ Replaces: 0117, 0236, 0238, 0430, 0452, and the key rules of 0148, 0164, 0338 an
 - 2026-12-03: "All keys have to be redefinable". "Combo looks for a combination of keys. When all are released and no key is pressed , then collected combo fires."
 - 2026-12-19: "Ctrl should set variables and control modes." "Simple letters do some actions". "Alt+letter does some alternative action". "Keep keypad as is".
 - 2026-12-21: "actually unbind default keys from slots. Only say that they ARE bindable." "Remove F11 bind, make it MINE only."
+- 2026-12-27: "Add back F11 default for bugreport".
 
 ## Decision
 **When a key runs**
@@ -30,7 +31,7 @@ Replaces: 0117, 0236, 0238, 0430, 0452, and the key rules of 0148, 0164, 0338 an
 10. A camera, view, display or interface function goes in a menu or another clickable control, never on a letter key or Tab, unless the user names the letter. Named: M (large map) and I (inventory), each also in a menu; V (first person) "for now"; the Ctrl letters of 11. If it is unclear whether a function counts as play, ask the user. (from 0117, 0430)
 11. (revised by ADR 0556) T tell, R reply, G group tell, N narrate; the ghost on Alt+W A S D Q E; stat on Alt+P beside P's sheet; Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+M mood, Ctrl+L the Log and the transcript (two modes since ADR 0554). Ctrl+T and Ctrl+D open with the current value to edit. (from 0430)
 12. Rows whose modifier picks a verb keep it: the keypad (Ctrl opens, Alt closes, Shift sets `$door` to `$map.door.DIR DIR`, Ctrl+Shift escapes) and Ctrl+F for the followers' orders. The editing keys and the developer and keys-window chords stay. (from 0430; the value of `$door` from 0164)
-13. No shipped binding presses an action bar slot; the guide and docs say slots are bindable. No shipped binding files a bug report; F11 does so in the user's own core only. Alt+1 to Alt+6 are `#quick 1` to `#quick 6`; a button keeps its number while it stands and shows its key. The class starters' F2 to F4 attacks and F1, F5 to F8 stay. (from 0452)
+13. (revised 2026-12-25, FEAT.786, and 2026-12-27, FIX.2081) F1 to F10 and F12 press the action bar slot of the same number. F11 files a bug report as shipped, so slot 11 ships with no key; the flag stays. Alt+1 to Alt+6 are `#quick 1` to `#quick 6`; a button keeps its number while it stands and shows its key. The class starters' F2 to F4 attacks and F1, F5 to F8 stay. (from 0452)
 
 **Lists, peeks and prompts**
 
