@@ -12,6 +12,7 @@ RELIEF_FADE = 0.9
 LIP_STEP = 0.3
 LIP_ROUND = 1.8
 LIP_CLEAR_HALF, LIP_CLEAR_TOP = 1.32, 2.35
+LIP_KEEP = 0.9
 LIP_LEAST = 0.4
 LIP_BACK = 1.3
 LIP_MARCH, LIP_MARCH_STEP = 2.4, 0.2
@@ -81,7 +82,7 @@ def framed_out(points, half, top, r):
     return out
 
 
-def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over, back_at=None):
+def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over, back_at=None, clear=(LIP_CLEAR_HALF, LIP_CLEAR_TOP)):
     a, b = gap
     middle, half = (a + b) / 2.0, (b - a) / 2.0
     along = np.linspace(a, b, max(3, int(np.ceil((b - a) / 0.25)) + 1))
@@ -96,8 +97,8 @@ def lip(f, line, gap, ways, foot, level, roof_at, seed, off, over, back_at=None)
     here = line.at(middle, 0.0)
     phase = seed + here[0] * 0.37 + here[1] * 0.53
     walked = np.array(ways if len(ways) else [middle]) - middle
-    most_side = np.maximum(np.abs(points[:, :1] - walked[None, :]).min(axis=1) - LIP_CLEAR_HALF, 0.05)
-    most_top = max(top - level - LIP_CLEAR_TOP, 0.05)
+    most_side = np.maximum(np.abs(points[:, :1] - walked[None, :]).min(axis=1) - clear[0], 0.05)
+    most_top = max(top - level - clear[1], 0.05)
 
     rough = 0.6 * value_noise(run / 1.3 + phase + 4.9, np.full(len(run), 4.9)) + 0.4 * value_noise(run / 0.45 - phase, np.full(len(run), 8.0))
     by = 0.1 + 1.0 * np.clip(rough * 1.4 - 0.2, 0.0, 1.0)

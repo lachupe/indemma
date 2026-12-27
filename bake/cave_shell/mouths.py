@@ -22,12 +22,13 @@ ROOF = ("walls", "walls_high", "ceiling", "dark", "end", "end_high")
 
 class Mouth(NamedTuple):
     """One side's mouth: `line` along it, deep positive into the cave; `side` (x0, y0, x1, y1); `over` the open room; `ways` where the
-    ways' walking lines cross, along the side."""
+    ways' walking lines cross, along the side; `windows` each way's own framed window (field.window_of()), None where it has none."""
 
     line: joins.Side
     side: tuple
     over: object
     ways: tuple
+    windows: tuple
 
 
 def natural(f):
@@ -49,7 +50,7 @@ def flat(f):
 
 def mouths_of(f):
     """[Mouth] of the storey, one a side: two ways across one side share its face."""
-    sides = {}
+    sides, framed = {}, fields.framed_by_side(f.place)
     for r, d, other in natural(f):
         if not hilled(f.place, other):
             continue
@@ -58,8 +59,9 @@ def mouths_of(f):
         line = joins.Side(side, (-int(d[0]), -int(d[1])))
         bx, by = R.side_point(r, d)
         ways = sides.setdefault(side, (line, over, []))[2]
-        ways.append(float((bx - line.x0) * line.ux + (by - line.y0) * line.uy))
-    return [Mouth(line, side, over, tuple(ways)) for side, (line, over, ways) in sides.items()]
+        window = fields.window_of(framed, r.id, (int(d[0]), int(d[1])), over)
+        ways.append((float((bx - line.x0) * line.ux + (by - line.y0) * line.uy), window))
+    return [Mouth(line, side, over, *zip(*ways, strict=True)) for side, (line, over, ways) in sides.items()]
 
 
 def lines(f):
@@ -102,18 +104,18 @@ def edges(tri):
 
 def cut_box(part, planes):
     """(part without the box where every one of `planes` (a function of the points, negative inside) is negative, [(plane's index, point's
-    index, point's index)] the edges of the cut). A triangle lying in the first plane goes with the box."""
-    v, rest = part
-    kept, cuts = [], []
-    for i, plane in enumerate(planes):
-        keep = rest
-        if len(rest):
-            v, keep, rest, value = split(v, rest, plane(v))
-            if i == 0:
-                lying = (value[keep] == 0.0).all(axis=1)
-                keep, rest = keep[~lying], np.concatenate([rest, keep[lying]])
-        kept.append(keep)
-    keep = np.concatenate(kept) if kept else rest
+    index, point's index)] the edges of the cut). A triangle lying in the first plane goes with the box. Every plane cuts the whole part, so
+    that no triangle beside the box keeps a long edge against two short ones."""
+    v, tri = part
+    for plane in planes:
+        v, over, under, _value = split(v, tri, plane(v))
+        tri = np.concatenate([over, under])
+    inside = np.zeros(len(tri), bool)
+    if len(tri):
+        middle = v[tri].mean(axis=1)
+        inside = np.all([plane(middle) < (1e-7 if i == 0 else 0.0) for i, plane in enumerate(planes)], axis=0)
+    keep, rest = tri[~inside], tri[inside]
+    cuts = []
     for a, b in sorted(edges(keep) & edges(rest)):
         middle = (v[a] + v[b])[None] / 2.0
         on = [i for i, plane in enumerate(planes) if abs(float(plane(middle)[0])) < 1e-6]
@@ -296,6 +298,16 @@ def stood(f, mouth, part, seed, sunk=0.0):
     return v, tri
 
 
+def kept_clear(mouth, gap, height):
+    """(half width, height) of the opening the lip leaves free in `gap`: joins.LIP_KEEP of the window of the ways crossing it, else of the
+    hollow itself (the gap, `height` over the floor)."""
+    a, b = gap
+    windows = [w for at, w in zip(mouth.ways, mouth.windows, strict=True) if w is not None and a - fields.WAY_AT <= at <= b + fields.WAY_AT]
+    width = max((float(w["width"]) for w in windows), default=b - a)
+    height = max((float(w["height"]) for w in windows), default=height)
+    return joins.LIP_KEEP * width / 2.0, joins.LIP_KEEP * height
+
+
 def shared_out(gaps, k, length):
     """The planes keeping gap `k` of `gaps` [(a, b)] to its share of the side: to the middle between it and the next."""
     lo = 0.0 if k == 0 else (gaps[k - 1][1] + gaps[k][0]) / 2.0
@@ -367,7 +379,8 @@ def opened(f, parts, seed, jamb_runs, ground_at, roof_at, hill_at, shafts):
             foot = float(min(mouth.over.floor, ground_at(x, y).min())) - joins.LIP_FOOT
             made = joins.lip(f, line, (a, b), [w for w in mouth.ways if a <= w <= b], foot, mouth.over.floor,
                              arch_over, seed, -joins.RELIEF, top,
-                             lambda x, y: np.fmax(roof_at(x, y), highest(roof_cuts, (x - line.x0) * line.ux + (y - line.y0) * line.uy)))
+                             lambda x, y: np.fmax(roof_at(x, y), highest(roof_cuts, (x - line.x0) * line.ux + (y - line.y0) * line.uy)),
+                             kept_clear(mouth, (a, b), top - mouth.over.floor))
             if made is None:
                 continue
             lo, hi = shared_out(gaps, k, line.length)
