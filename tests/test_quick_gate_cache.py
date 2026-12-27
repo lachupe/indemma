@@ -220,7 +220,7 @@ print(current.coarse("alpha_smoke"), current.fine_key("alpha_smoke", []))
     def test_room_and_water_settings_change_both_keys(self):
         before = self.settings_keys()
         for name in ("TEST_ROOM_BUDGET_GB", "INDEMMA_ROOM_BUDGET_GB", "MUME_WATER"):
-            for left, right in zip(before, self.settings_keys(**{name: "variant"})):
+            for left, right in zip(before, self.settings_keys(**{name: "variant"}), strict=True):
                 self.assertNotEqual(left, right, name)
 
     def test_parallel_settings_leave_the_parent_keys_unchanged(self):
