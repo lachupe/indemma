@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["5a2308d2f8289aeada0a67c9f28e2e80"]
+verification: {"scenario": "After a prompt closes, the control that had the focus has it again"}
+topic_plan: "self"
+fast_check: "prompt field smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2074 — After a report made in the full-screen Transcript the keys go to the world, not the command line
