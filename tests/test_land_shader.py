@@ -47,6 +47,17 @@ class Inputs(unittest.TestCase):
             self.assertEqual(got, {"rd": (14, 14), "mobile": (14, 14), "compatibility": (13, 13)}, shader)
 
 
+class Shore(unittest.TestCase):
+    def test_the_river_sheet_is_cut_along_the_triangles_the_land_draws(self):
+        shared = FOLDER + "land_triangle.gdshaderinc"
+        self.assertIn("float tri_lerp(", text_of(shared))
+        for shader in ENTRIES + (FOLDER + "water_reach.gdshader", FOLDER + "water_reach_ssr.gdshader"):
+            self.assertIn(shared, reached(shader))
+        under = re.search(r"float land_under\(.*?\n}", text_of(FOLDER + "water_reach_body.gdshaderinc"), re.S).group(0)
+        self.assertIn("tri_lerp(", under)
+        self.assertNotIn("textureLod(world_near", under)
+
+
 def near_loops(shader, family):
     defines = {}
     code = si.preprocess(os.path.join(ROOT, shader), defines, family)

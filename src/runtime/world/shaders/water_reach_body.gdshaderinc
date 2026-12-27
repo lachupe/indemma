@@ -2,6 +2,7 @@ render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
 #include "res://src/shared/world/shaders/world_surface.gdshaderinc"
 #include "res://src/shared/world/shaders/water.gdshaderinc"
+#include "res://src/runtime/world/shaders/land_triangle.gdshaderinc"
 #include "res://src/runtime/world/shaders/water_waves.gdshaderinc"
 #include "res://src/runtime/world/shaders/loose_stones.gdshaderinc"
 #include "res://src/runtime/world/shaders/atlas_tones.gdshaderinc"
@@ -68,7 +69,16 @@ float land_under(vec2 xz, float level) {
 	if (min(min(d.x, near_rect.z - d.x), min(d.y, near_rect.z - d.y)) < 2.0) {
 		return 1e6;
 	}
-	return level - textureLod(world_near, vec3(d / near_rect.z, 0.0), 0.0).r;
+	vec2 q = (xz - 1.0) / 2.0;
+	vec2 quad = floor(q);
+	ivec2 last = textureSize(world_near, 0).xy - 1;
+	ivec2 k = ivec2(floor((d - (q - quad) / 8.0) * 8.0));
+	float h00 = texelFetch(world_near, ivec3(min(k, last), 0), 0).r;
+	float h10 = texelFetch(world_near, ivec3(min(k + ivec2(1, 0), last), 0), 0).r;
+	float h01 = texelFetch(world_near, ivec3(min(k + ivec2(0, 1), last), 0), 0).r;
+	float h11 = texelFetch(world_near, ivec3(min(k + ivec2(1, 1), last), 0), 0).r;
+	bool even = ((int(quad.x) + int(quad.y)) & 1) == 0;
+	return level - tri_lerp(h00, h10, h01, h11, q - quad, even);
 }
 
 vec3 scene_behind(vec2 screen_uv, mat4 inv_projection) {

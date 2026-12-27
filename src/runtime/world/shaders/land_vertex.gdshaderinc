@@ -11,6 +11,7 @@ render_mode unshaded, cull_back, shadows_disabled;
 #include "res://src/shared/world/shaders/water_level.gdshaderinc"
 #include "res://src/shared/world/shaders/ground_cover.gdshaderinc"
 #include "res://src/shared/world/shaders/land_codecs.gdshaderinc"
+#include "res://src/runtime/world/shaders/land_triangle.gdshaderinc"
 
 uniform sampler2DArray room_fields : filter_linear, repeat_disable;
 const int ROOM_OWNED_LAYER = 3;
@@ -196,14 +197,6 @@ void face_kind_at(vec2 xz, out vec4 kinds, out vec3 more) {
 	face_texel(t + ivec2(0, 1), size, (1.0 - f.x) * f.y, kinds, ice, best, variant, abrupt);
 	face_texel(t + ivec2(1, 1), size, f.x * f.y, kinds, ice, best, variant, abrupt);
 	more = vec3(ice, variant, abrupt);
-}
-
-float tri_lerp(float h00, float h10, float h01, float h11, vec2 t, bool even) {
-	if (even) {
-		return t.x >= t.y ? h00 + t.x * (h10 - h00) + t.y * (h11 - h10) : h00 + t.y * (h01 - h00) + t.x * (h11 - h01);
-	}
-	return t.x + t.y <= 1.0 ? h00 + t.x * (h10 - h00) + t.y * (h01 - h00)
-		: h11 + (1.0 - t.x) * (h01 - h11) + (1.0 - t.y) * (h10 - h11);
 }
 
 bool same_side(vec2 f, vec2 a, vec2 b, vec2 c) {
