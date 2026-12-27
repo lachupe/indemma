@@ -611,7 +611,7 @@ its own kind, owner, tickets and marks. The outer branch is, in this order:
 `tools/status_packages.py` reads this from git. A commit is held when it is an ancestor, or when merging it changes no file
 (a squashed or picked copy). A hand-over with a newer commit that the package lacks keeps its own row. *Landing now* lists
 the packages `land_package.sh` runs, with their branches and the current step. A hand-over whose merge into main changes
-nothing leaves Waiting and the plan, and is listed under *already on main*. The answers are kept per pair of commits in the
+nothing leaves Waiting and the plan, and is listed under *already on main*. The older commits of that branch go with it. The answers are kept per pair of commits in the
 repository's Git folder (`board-contents.json`), so only new commits are compared.
 
 **Not handed over** folds the branches with commits in the last 48 hours that are in no plan, package or hand-over, with

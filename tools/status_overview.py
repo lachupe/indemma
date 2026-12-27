@@ -338,6 +338,11 @@ def ticket_work(board: dict, now) -> dict[str, dict]:
             since = now - datetime.timedelta(hours=float(item.get("hours", 0)))
             for ident in item.get("tickets", []) or []:
                 add(ident, "waiting to land", since)
+    for package in status_board.named_places(board, now)["plan"]:
+        for one in [*package["rows"], *package["members"]]:
+            since = status_store.moment((one.get("request") or package)["at"])
+            for ident in one["tickets"]:
+                add(ident, "waiting to land", since)
     for item in queued.get("job queue", []) or []:
         state = "waiting to land" if item.get("kind") == "landing" else "waiting for a slot"
         since = now - datetime.timedelta(hours=float(item.get("hours", 0)))

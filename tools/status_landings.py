@@ -179,6 +179,8 @@ def requests(entries: list[dict], routes: set[str], unlanded: Unlanded, landed) 
         for name, said, condition in handed:
             now, sha = asked.get(name), unlanded.commit(name, said) or said.lower()
             if landed(sha):
+                if now and not (unlanded.commit(name, now["sha"]) and (sha not in unlanded.graph or sha in unlanded.commits(now["sha"]))):
+                    del asked[name]
                 continue
             if now and not now["withdrawn"] and now["sha"] == sha:
                 now["entries"].append(entry)
@@ -262,7 +264,7 @@ class Packages:
         done = {event.get("package") for event in board["events"] if event["kind"] == "package"
                 and event.get("step", "").startswith("LANDED")} - set(self.active)
         self.done = [self.landing[name] for name in done if name in self.landing]
-        self.known = set(board.get("landed", ()))
+        self.known = {sha for landed in board.get("landed", ()) for sha in unlanded.commits(landed)}
 
     def landed(self, sha: str) -> bool:
         return sha in self.known or any(self.unlanded.holds(tip, sha) for tip in self.done)

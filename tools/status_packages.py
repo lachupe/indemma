@@ -43,13 +43,17 @@ def group(carriers: list[Carrier], holds, width) -> dict[str, str]:
             if over:
                 parent[child] = over
     found = {}
-    for child in parent:
-        root, seen = child, {child}
-        while root in parent and parent[root] not in seen:
-            root = parent[root]
-            seen.add(root)
-        if root is not child:
-            found[child] = root
+    for child in ranked:
+        path = [child]
+        while path[-1] in parent:
+            over = parent[path[-1]]
+            if over in path:
+                del parent[min(path[path.index(over):], key=order.__getitem__)]
+                path = [child]
+            else:
+                path.append(over)
+        if path[-1] is not child:
+            found[child] = path[-1]
     counted = [root for child, root in found.items() if child.state == "handed over"]
     return {child.name: root.name for child, root in found.items()
             if root.state != "assembling" or counted.count(root) >= JOINED_LEAST}

@@ -10,10 +10,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_board  # noqa: E402
 import status_landings  # noqa: E402
+import status_overview  # noqa: E402
 import status_packages  # noqa: E402
 import status_page  # noqa: E402
 
-from tests.test_status_landings import MID, NOW, OLD, OTHER, TIP, asked, board, event, planned  # noqa: E402
+from tests.test_status_landings import BASE, MID, NOW, OLD, OTHER, TIP, asked, board, event, planned  # noqa: E402
 
 HAND_A, HAND_B = asked(5, f"PLEASE LAND fix/a @ {OLD}"), asked(3, f"PLEASE LAND fix/b @ {MID}")
 STACK = (("fix/a", OLD), ("fix/b", MID))
@@ -107,6 +108,43 @@ class Landing(unittest.TestCase):
             self.assertEqual((rows(data), status_board.where(data, NOW)["plan"]), ({}, []))
             self.assertIn("already on main, a merge changes nothing: fix/a", status_board.render(data, NOW))
             self.assertNotIn("fix/a", [one["branch"] for one in status_board.where(data, NOW)["not handed over"]])
+
+
+    def test_a_landed_newer_commit_retires_the_older_hand_over_of_its_branch(self):
+        older, newer = asked(5, f"PLEASE LAND fix/a @ {MID}"), asked(3, f"PLEASE LAND fix/a @ {TIP}")
+        for events in ((older, newer), (newer, asked(2, f"PLEASE LAND fix/a @ {MID}")), (older, newer, planned(2, "p", ("fix/a", MID)))):
+            data = board(*events, landed=[TIP])
+            self.assertEqual((rows(data), status_board.where(data, NOW)["plan"]), ({}, []))
+        rewritten = asked(5, f"PLEASE LAND fix/a @ {'f' * 40}")
+        self.assertEqual(rows(board(rewritten, newer, landed=[TIP])), {})
+
+    def test_a_landed_older_commit_leaves_the_newer_hand_over(self):
+        newer = asked(5, f"PLEASE LAND fix/a @ {TIP}")
+        for landed in (OLD, BASE):
+            data = board(newer, asked(3, f"PLEASE LAND fix/a @ {landed}"), landed=[landed])
+            self.assertEqual(rows(data), {"fix/a": []})
+
+
+class Nesting(unittest.TestCase):
+    def test_carriers_that_hold_each_other_in_a_ring_keep_one_root(self):
+        ring = {("B", "C"), ("C", "A"), ("A", "B")}
+        carriers = [status_packages.Carrier("handed over", name, (name,)) for name in "ABC"]
+        inner = status_packages.Carrier("handed over", "E", ("E",))
+        outer = status_packages.Carrier("handed over", "D", ("D",))
+        within = status_packages.group(carriers, lambda tip, sha: (sha, tip) in ring, lambda sha: 1)
+        self.assertEqual(within, {"B": "A", "C": "A"})
+        more = ring | {("E", "B")}
+        within = status_packages.group([*carriers, inner, outer], lambda tip, sha: (sha, tip) in more, lambda sha: 1)
+        self.assertEqual(within, {"B": "A", "C": "A", "E": "A"})
+
+
+class Overview(unittest.TestCase):
+    def test_a_ticket_of_a_planned_package_or_a_hand_over_inside_it_waits_to_land(self):
+        records = [{"id": ident, "kind": "fix", "status": "open", "title": ident, "path": "", "depends": [], "mentions": []}
+                   for ident in ("FIX.1", "FIX.2")]
+        data = board(HAND_A, planned(2, "p", ("fix/b", MID)), event("gate", 6, branch="fix/a", ticket="FIX.1"),
+                     event("gate", 6, branch="fix/b", ticket="FIX.2"), branches=STACK, records=records)
+        self.assertEqual(sorted((ident, one["state"]) for ident, one in status_overview.ticket_work(data, NOW).items()), [("FIX.1", "waiting to land"), ("FIX.2", "waiting to land")])
 
 
 class Git(unittest.TestCase):
