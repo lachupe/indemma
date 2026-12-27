@@ -12,8 +12,9 @@
 		{"command": "pursue", "shortest": "pur", "mode": "pursue", "tab": "track"},
 		{"command": "locate", "shortest": "locate", "mode": "locate", "tab": "locate"},
 		{"command": "scout", "shortest": "sc", "mode": "scout", "tab": "scout"},
-		{"command": "where", "shortest": "where", "mode": "where", "tab": "scout"},
-		{"command": "who", "shortest": "who", "mode": "who", "tab": "scout"}
+		{"command": "where", "shortest": "where", "mode": "where", "tab": "where"},
+		{"command": "who", "shortest": "who", "mode": "who", "tab": "who"},
+		{"command": "whois", "shortest": "whoi", "mode": "whois", "tab": "who"}
 	],
 	"spells": [
 		{"spell": "locate life", "mode": "locate_life", "tab": "locate"},

@@ -19,9 +19,49 @@ extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const MODEL: String = "res://assets/town/meshy-elven/Elven_Lighthouse.glb"
+const TREE: String = "res://assets/props/meshy-tree-platform/Tree_Platform_Eriador.glb"
+const HOUSE: String = "res://assets/props/meshy-houses/Small_Cabin.glb"
 
 var failed: bool = false
 var scratch: Array[String] = []
+
+func check_one_layer(icon: PortalIcon, what: String) -> void:
+	check(not icon.pieces.is_empty(), "%s is drawn" % what)
+	icon.set_faded(true)
+	for piece: MeshInstance3D in icon.pieces:
+		var seen: Material = piece.material_override
+		var depth := seen.next_pass as BaseMaterial3D
+		check(depth != null and depth.depth_draw_mode == BaseMaterial3D.DEPTH_DRAW_ALWAYS and is_zero_approx(depth.albedo_color.a)
+			and depth.render_priority < seen.render_priority, "seen through, the %s of %s lays its depth unseen before its colour, so one layer shows" % [piece.name, what])
+		check(depth != null and depth.render_priority > SeeThroughOrder.FIGURE_COLOUR, "a veiled figure is drawn before the depth of %s, never lost behind it" % what)
+		check(seen.render_priority < SeeThroughOrder.WORD_OUTLINE, "names are drawn over %s" % what)
+		var plain := seen as BaseMaterial3D
+		if plain != null and depth != null:
+			check(plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS and plain.cull_mode == depth.cull_mode, "%s blends and still casts its shadow, its depth of the same faces" % what)
+	icon.set_faded(false)
+	for piece: MeshInstance3D in icon.pieces:
+		check(piece.material_override == piece.get_meta("opaque_material"), "%s is solid again after" % what)
+
+
+func check_trees_and_houses() -> void:
+	for path: String in [TREE, HOUSE]:
+		var icon := PortalIcon.new()
+		root.add_child(icon)
+		check(icon.place_model(path, 16.0, 16.0, INF, 0.0, false, "Model"), "%s draws" % path)
+		check_one_layer(icon, path.get_file())
+		icon.free()
+	for kind: String in ["tree", "hut", "door"]:
+		var icon := PortalIcon.new()
+		root.add_child(icon)
+		if kind == "tree":
+			icon.build_tree_rim(Vector2(4.0, 4.0), {})
+		elif kind == "hut":
+			icon.build_smial(16.0, 16.0, {})
+		else:
+			icon.build_door(16.0, 16.0, {})
+		check_one_layer(icon, "the built " + kind)
+		icon.free()
+
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, room_name: String) -> void:
 	map.index_room({"room_id": id, "server_id": str(7000 + int(id)), "name": room_name,
@@ -36,6 +76,7 @@ func run() -> void:
 	schema_checks()
 	layout_checks()
 	icon_checks()
+	check_trees_and_houses()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	end_test(1 if failed else 0)
@@ -111,14 +152,7 @@ func icon_checks() -> void:
 	var blocked: bool = icon.blocks(Vector3(-20.0, 10.0, 0.0), Vector3(20.0, 10.0, 0.0))
 	var clear: bool = icon.blocks(Vector3(-20.0, box.end.y + 2.0, 0.0), Vector3(20.0, box.end.y + 2.0, 0.0))
 	check(blocked and not clear, "a look through its middle is in its way, one over its top is not: %s %s" % [blocked, clear])
-	# Faded while in the way, front only: plain alpha over a whole model showed its inside and back walls through its
-	# front (the user, 2026-10-05). Solid again after.
-	icon.set_faded(true)
-	var see: BaseMaterial3D = piece.material_override as BaseMaterial3D
-	check(see != null and see.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS,
-		"faded, the model draws only its nearest surface (a depth pre-pass): %s" % [see.transparency if see != null else "none"])
-	icon.set_faded(false)
-	check(piece.material_override == piece.get_meta("opaque_material"), "and is solid again after")
+	check_one_layer(icon, "the lighthouse")
 	icon.free()
 
 	var plain := PortalIcon.new()

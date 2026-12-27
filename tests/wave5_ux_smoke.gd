@@ -283,8 +283,10 @@ func place_art_checks(app: MapExplorer) -> void:
 	await settle(2)
 	var thumb: Rect2 = info.art_thumb.get_global_rect()
 	var corner: Rect2 = app.hud.minimap.get_global_rect()
+	var clock: Rect2 = app.hud.map_clock.get_global_rect()
 	check(info.art_thumb.is_visible_in_tree() and is_equal_approx(thumb.end.x, corner.end.x)
-		and is_equal_approx(thumb.position.y, corner.end.y + Hud.MARGIN), "artwork sits directly below the right edge of the minimap")
+		and clock.position.y >= corner.end.y and is_equal_approx(thumb.position.y, clock.end.y + Hud.MARGIN),
+		"artwork stands at the right edge, under the clock, which is under the minimap: %s, %s, %s" % [thumb, clock, corner])
 	info.show_art_preview()
 	check(info.art_preview.visible, "hovering art_thumb displays floating preview card")
 	info.hide_art_preview()

@@ -25,7 +25,7 @@ func room(id: String, terrain: String, description: String = "", sundeath: Strin
 func run() -> void:
 	var catalogue := MapCatalogue.new()
 	catalogue.index_room(room("1", "FIELD", "A meadow under the sky.", "", [0, 0, 0]))
-	catalogue.index_room(room("2", "FIELD", "A low hollow under a hill.", "", [2, 0, 0]))
+	catalogue.index_room(room("2", "FIELD", "A low cave hollow under a hill.", "", [2, 0, 0]))
 	catalogue.index_room(room("3", "FIELD", "A meadow under the sky.", "", [4, 0, 0]))
 	catalogue.index_room(room("4", "FIELD", "A meadow under the sky.", "SUNDEATH", [6, 0, 0]))
 	catalogue.index_room(room("5", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [8, 0, 0]))

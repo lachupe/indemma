@@ -36,24 +36,30 @@ func bind(source: WorldClock) -> void:
 static func words(known: bool, hour: float, source: String, precision: String, phase: String) -> String:
 	if not known:
 		return UNKNOWN_TEXT
-	var whole: int = int(floor(hour)) % 24
+	var minute_of_day: int = floori(snappedf(hour * 60.0, 0.001))
+	var whole: int = posmod(floori(minute_of_day / 60.0), 24)
 	var said: String
-	var twelve: int = 12 if whole % 12 == 0 else whole % 12
-	var spoken: String = "%d%s" % [twelve, "am" if whole < 12 else "pm"]
+	var about: String = spoken(whole)
 	if source != "sun" and precision.to_lower() == "hour":
-		said = spoken
+		said = about
 	elif source == "sun" or (source != "preview" and precision.to_lower() != "minute"):
-		said = "about " + spoken
+		said = "about " + about
 	else:
-		var minutes: int = int(floor((hour - floor(hour)) * 60.0))
-		said = "%02d:%02d" % [whole, minutes]
+		said = "%02d:%02d" % [whole, minute_of_day % 60]
 	return "%s · %s" % [said, phase.capitalize()] if not phase.is_empty() else said
+
+static func spoken(at: int) -> String:
+	var whole: int = posmod(at, 24)
+	return "%d%s" % [12 if whole % 12 == 0 else whole % 12, "am" if whole < 12 else "pm"]
+
+static func words_of(told: WorldClock) -> String:
+	return words(told.known(), told.hour, told.source, told.precision, told.phase())
 
 func refresh() -> void:
 	if clock == null:
 		text = UNKNOWN_TEXT
 		return
-	var shown: String = words(clock.known(), clock.hour, clock.source, clock.precision, clock.phase())
+	var shown: String = words_of(clock)
 	if shown != text:
 		text = shown
 	KeyHints.set_hint(self, clock.describe())

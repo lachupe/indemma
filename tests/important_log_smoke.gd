@@ -21,6 +21,7 @@ func run() -> void:
 	feed.line_added.connect(func(entry: Dictionary) -> void: lines.append(entry))
 	feed.availability_changed.connect(func(on: bool) -> void: availability.append(on))
 	check_available()
+	check_own_group_tell_before_any_other()
 	check_lines()
 	check_dropped_packages()
 	link.free()
@@ -38,6 +39,15 @@ func check_available() -> void:
 	check(not feed.available(), "not available after the link went")
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "log": 1}]])
 	check(availability == [true, false, true], "availability_changed told each change: %s" % str(availability))
+
+func check_own_group_tell_before_any_other() -> void:
+	var fresh := ImportantLog.new()
+	root.add_child(fresh)
+	fresh.add_local_group_tell("You tell the group 'here'")
+	var text: String = str(fresh.entries()[0]["text"])
+	check(AnsiText.coloured(text) == AnsiText.coloured("\u001b[32mYou tell the group 'here'\u001b[0m"),
+		"the player's own group tell has MUME's tell colour before any other group tell was heard: %s" % text)
+	fresh.free()
 
 func check_lines() -> void:
 	var line: Dictionary = {"seq": 812.0, "text": "\u001b[32mKili tells the group 'heal'\u001b[0m",

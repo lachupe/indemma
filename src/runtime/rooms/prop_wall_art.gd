@@ -115,7 +115,14 @@ static func baked_stretches(room: MapRoomView, side: int) -> Array[Dictionary]:
 
 static func wall_parts(room: MapRoomView, side: int) -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
-	var catalogue: MapCatalogue = room.catalogue_of()
+	if room == null or side < 0 or side >= room.built_facts.wall_parts.size():
+		return none
+	var out: Array[Dictionary] = []
+	out.assign(room.built_facts.wall_parts[side])
+	return out
+
+static func wall_parts_for(room: MapRoomView, catalogue: MapCatalogue, side: int) -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
 	if catalogue == null or not catalogue.room_table.has(room.id):
 		return none
 	if not plan_draws(catalogue, room.id, RoomBuild.side(room, side)):

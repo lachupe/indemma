@@ -11,9 +11,12 @@ const SaddleLock = preload("res://src/runtime/bodies/saddle_lock.gd")
 var view: EntityView
 ## The figure this one rides, or null: see set_mounted().
 var mount: EntityView
+const PILLION_BACK: float = 0.2
+var seat: int = 0
 ## Those riding this figure, re-seated each time it steps or turns (EntityView._travel(), _turn()). Untyped:
 ## a rider may be freed while listed.
 var riders: Array = []
+var steed: EntityView
 ## The hold on a rider's legs (saddle_lock.gd) while it is mounted, on the library's skeleton, and
 ## its fade in or out.
 var lock: SaddleLock
@@ -82,6 +85,7 @@ func set_mounted(ridden: EntityView) -> void:
 		view.position.y = was.position.y
 		view.target_position = view.position
 	if ridden == null:
+		seat = 0
 		hold_saddle(false)
 		face_nobody()
 		view.moves.settle_throw()
@@ -99,13 +103,24 @@ func follow_mount() -> void:
 		return
 	var seat_point: Vector3 = mount.saddle.saddle_point()
 	if view.is_inside_tree() and mount.is_inside_tree():
-		view.global_position = seat_point - Vector3(0.0, seat_height(), 0.0)
+		view.global_position = seat_point - Vector3(0.0, seat_height(), 0.0) - pillion_offset(mount.global_basis)
 		view.global_rotation.y = mount.global_rotation.y
 	else:
-		view.position = seat_point - Vector3(0.0, seat_height(), 0.0)
+		view.position = seat_point - Vector3(0.0, seat_height(), 0.0) - pillion_offset(mount.basis)
 		view.rotation.y = mount.rotation.y
 	view.target_position = view.position
 	view.placed.emit()
+
+func pillion_offset(heading: Basis) -> Vector3:
+	var size: float = view.global_transform.basis.get_scale().y if view.is_inside_tree() else view.transform.basis.get_scale().y
+	return heading.z.normalized() * (seat * PILLION_BACK * view.figure_height() * size)
+
+func take_seat(at: int) -> void:
+	if at == seat:
+		return
+	seat = at
+	if mount != null and is_instance_valid(mount):
+		follow_mount()
 
 ## How far below the saddle the rider's feet hang, in the space the saddle point is given in (the world's,
 ## or the parent's outside the tree): its hips' height above them in the ride pose, which keeps the hips

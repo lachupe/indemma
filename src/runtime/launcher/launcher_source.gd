@@ -1,16 +1,8 @@
 class_name LauncherSource
 extends RefCounted
 
-# Where the launcher's files come from (FEAT.424): the base release, or the delta. A source names a file by its plain
-# name (GitHub release assets and the R2 delta are flat), not by its path in the install. Two kinds: a folder
-# (LauncherFolderSource: tests and offline installs) and HTTP (LauncherHttpSource). Callers await both methods.
-#
-# A read tells "not there" (THERE / MISSING: a 404, no such file) from "could not be read" (FAILED: no connection, a
-# server error, a body over the cap), so that a delta that does not answer is never taken for "no delta" (slice 3).
-
 enum Found { THERE, MISSING, FAILED }
 
-## A manifest (or its signature) is small: a body over this is refused (FAILED).
 const CAP: int = 1 << 20
 
 

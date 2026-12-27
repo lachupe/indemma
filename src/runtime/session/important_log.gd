@@ -11,9 +11,11 @@ const LIMIT: int = 1000
 const WATCH_STUB_UNTIL: String = "FEAT.525"
 const LOCAL_DEDUP_WINDOW: float = 2.0
 const INFO_ROUTE: String = "info"
+const MUME_TELL_COLOUR: String = "\u001b[32m"
 
 var version: int = 0
 var received: int = 0
+var group_tell_colour: String = MUME_TELL_COLOUR
 var fate: Callable
 var gagged: int = 0
 var _last_sequence: int = -1
@@ -61,7 +63,7 @@ func add_local_group_tell(line: String) -> void:
 		return
 	add_line({
 		"plain": clean,
-		"text": clean,
+		"text": in_group_tell_colour(clean),
 		"local": true,
 		"priority": 10,
 		"route": "log",
@@ -69,6 +71,9 @@ func add_local_group_tell(line: String) -> void:
 		"source": "group_tell",
 		"tags": ["comm", "comm.gtell"],
 	}, false)
+
+func in_group_tell_colour(line: String) -> String:
+	return line if group_tell_colour.is_empty() else group_tell_colour + line + AnsiText.RESET
 
 func _is_recent_local_group_tell(plain: String) -> bool:
 	var target: String = plain.strip_edges().to_lower()
@@ -96,6 +101,8 @@ func add_line(fields: Dictionary, live: bool = false) -> void:
 		_last_sequence = maxi(sequence, _last_sequence)
 		if "comm.gtell" in fields.get("tags", []) and _is_recent_local_group_tell(str(fields.get("plain", ""))):
 			return
+		if "comm.gtell" in fields.get("tags", []):
+			group_tell_colour = AnsiText.closing_colour(str(fields.get("text", "")))
 		if fresh and not verdict.is_empty() and not TypedRead.flag(fields, "local") and "echo" not in fields.get("tags", []):
 			incoming.emit(verdict)
 	if not verdict.is_empty() and int(verdict["level"]) == 0:
