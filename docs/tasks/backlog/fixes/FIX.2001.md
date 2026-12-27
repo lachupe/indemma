@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Root cause verified against commits `5639bb7864`, `dc22839cb2`, and real rooms with `look_sky: underground` on the map.
+- `tests/look_sky_smoke.gd`, `tests/ceilings_smoke.gd`, and `tests/ceiling_halls_smoke.gd` all pass without weakening the intended ceiling rule.
 
 ## Validation
 
