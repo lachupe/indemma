@@ -365,3 +365,131 @@ test("a full batch of updates asks D1 about taken updates once, not once a recor
   assert.equal(result.body.accepted.length, MAX_BATCH);
   assert.ok(queries <= MAX_BATCH + 5, `${queries} D1 queries for ${MAX_BATCH} records`);
 });
+
+test("oversized streams are cancelled as soon as the byte cap is exceeded", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  for (const [method, path, status] of [["POST", "/v1/register", 400], ["PUT", "/v1/pictures/" + "a".repeat(32), 413]]) {
+    let chunks = 0;
+    let cancelled = false;
+    const body = new ReadableStream({
+      pull(controller) {
+        if (++chunks === 6) controller.close();
+        else controller.enqueue(new Uint8Array(MAX_PICTURE / 2 + 1));
+      },
+      cancel() { cancelled = true; },
+    });
+    const headers = { authorization: "Bearer " + token, "content-length": "3" };
+    const response = await worker.fetch(new Request(BASE + path, { method, headers, body, duplex: "half" }), env);
+    assert.equal(response.status, status);
+    assert.ok(cancelled && chunks < 6);
+  }
+});
+
+test("zero limits apply before the first registration or picture, and export limits must be positive", async () => {
+  const env = freshEnv({ MAX_REGISTER_PER_DAY: "0" });
+  assert.equal((await call(env, "POST", "/v1/register", { body: {} })).status, 429);
+  env.MAX_REGISTER_PER_DAY = "1";
+  const token = await register(env);
+  const mine = request();
+  await call(env, "POST", "/v1/records", { body: { records: [mine] }, token });
+  env.MAX_PICTURES_PER_DAY = "0";
+  assert.equal((await putPicture(env, mine.id, webp(64), token)).status, 507);
+  for (const limit of ["0", "-1", "3x"]) {
+    assert.equal((await call(env, "GET", "/v1/export?limit=" + limit, { token: "admin" })).status, 400);
+  }
+});
+
+async function pictureFixture() {
+  const env = freshEnv();
+  const token = await register(env);
+  const mine = request();
+  await call(env, "POST", "/v1/records", { body: { records: [mine] }, token });
+  const done = () => call(env, "POST", "/v1/admin/done", { body: { ids: [mine.id] }, token: "admin" });
+  return { env, token, mine, done };
+}
+
+test("a late picture cannot replace the winning upload or count it twice", async () => {
+  const { env, token, mine } = await pictureFixture();
+  const store = env.PICTURES.put.bind(env.PICTURES);
+  env.PICTURES.put = async (...args) => {
+    env.PICTURES.put = store;
+    assert.equal((await putPicture(env, mine.id, webp(80), token)).status, 200);
+    return store(...args);
+  };
+  const lost = await putPicture(env, mine.id, webp(40), token);
+  assert.equal(lost.body.duplicate, true);
+  assert.equal(lost.body.bytes, 80);
+  assert.deepEqual([...env.PICTURES.objects.values()].map((value) => value.length), [80]);
+  assert.equal((await env.DB.prepare("SELECT count FROM registrations WHERE ip_hash = 'pictures'").first()).count, 1);
+});
+
+test("finishing a request mid-upload leaves no picture", async () => {
+  const { env, token, mine, done } = await pictureFixture();
+  const store = env.PICTURES.put.bind(env.PICTURES);
+  env.PICTURES.put = async (...args) => { await done(); return store(...args); };
+  assert.equal((await putPicture(env, mine.id, webp(40), token)).status, 404);
+  assert.equal(env.PICTURES.objects.size, 0);
+});
+
+test("repeating done retries a failed removal", async () => {
+  const { env, token, mine, done } = await pictureFixture();
+  await putPicture(env, mine.id, webp(40), token);
+  const remove = env.PICTURES.delete.bind(env.PICTURES);
+  env.PICTURES.delete = async () => { throw new Error("offline"); };
+  assert.equal((await done()).status, 500);
+  env.PICTURES.delete = remove;
+  assert.equal((await done()).status, 200);
+  assert.equal(env.PICTURES.objects.size, 0);
+});
+
+test("expired writes are swept without discarding attached or ongoing uploads", async () => {
+  const { env, token, mine } = await pictureFixture();
+  const key = "pictures/abandoned.webp";
+  await env.DB.prepare("INSERT INTO picture_cleanup VALUES (?, 1), ('pending', unixepoch() + 600)").bind(key).run();
+  await env.PICTURES.put(key, webp(40));
+  await env.PICTURES.put("pending", webp(40));
+  assert.equal((await putPicture(env, mine.id, webp(80), token)).status, 200);
+  assert.equal(env.PICTURES.objects.has(key), false);
+  assert.equal(env.PICTURES.objects.has("pending"), true);
+  assert.equal(env.PICTURES.objects.size, 2);
+});
+
+test("an ambiguous attachment error keeps the committed object and retry is idempotent", async () => {
+  const { env, token, mine } = await pictureFixture();
+  const prepare = env.DB.prepare.bind(env.DB);
+  env.DB.prepare = (sql) => {
+    const statement = prepare(sql);
+    if (!sql.startsWith("UPDATE records SET picture =")) return statement;
+    return { bind: (...params) => ({ async run() {
+      await statement.bind(...params).run();
+      throw new Error("reply lost");
+    } }) };
+  };
+  assert.equal((await putPicture(env, mine.id, webp(80), token)).status, 500);
+  env.DB.prepare = prepare;
+  assert.equal((await putPicture(env, mine.id, webp(40), token)).body.bytes, 80);
+  assert.equal(env.PICTURES.objects.size, 1);
+});
+
+test("administrator credentials use fixed-width comparisons for all supplied lengths", async () => {
+  const env = freshEnv();
+  const widths = [];
+  const original = Object.getOwnPropertyDescriptor(crypto.subtle, "timingSafeEqual");
+  Object.defineProperty(crypto.subtle, "timingSafeEqual", { configurable: true, value(left, right) {
+    widths.push([left.byteLength, right.byteLength]);
+    return Buffer.from(left).equals(Buffer.from(right));
+  } });
+  try {
+    for (const token of ["a", "adminmore", "Admin", "admin"]) {
+      const result = await call(env, "GET", "/v1/export", { token });
+      assert.equal(result.status, token === "admin" ? 200 : 401);
+    }
+    assert.deepEqual(widths, Array(4).fill([32, 32]));
+    env.ADMIN_TOKEN = "";
+    assert.equal((await call(env, "GET", "/v1/export")).status, 401);
+  } finally {
+    if (original) Object.defineProperty(crypto.subtle, "timingSafeEqual", original);
+    else delete crypto.subtle.timingSafeEqual;
+  }
+});

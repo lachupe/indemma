@@ -2,7 +2,8 @@ class_name LayoutSpaces
 extends RefCounted
 
 
-static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRules = null, positions: Dictionary = {}) -> void:
+static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRules = null, positions: Dictionary = {},
+		overlay: MapOverlay = null) -> void:
 	var started: int = Time.get_ticks_usec()
 	GroundChoice.of(layout)
 	mark_falls(layout)
@@ -133,7 +134,7 @@ static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRul
 	SpaceNesting.warn_shared_cells(layout, MapLayout.WORLD, layout.index_of(MapLayout.WORLD))
 	var laid_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	layout.surface_version += 1
-	LayoutPlacement.place_spaces(layout)
+	LayoutPlacement.place_spaces(layout, SkyRule.on(layout.catalogue(), overlay, layout))
 	if rules != null:
 		StoreyRule.settle(layout)
 	var total_ms: float = (Time.get_ticks_usec() - started) / 1000.0

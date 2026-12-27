@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 #   ./run.sh --headless --script tests/bake_folder_smoke.gd
 
+const Step = preload("res://bake/steps/bake_step.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
@@ -28,6 +29,7 @@ func run() -> void:
 	var root: String = ProjectSettings.globalize_path(test_path("bake_folder_smoke"))
 	var trial: String = root.path_join("trial")
 	write_bake(trial)
+	check_step_output(root)
 	var before: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
 	var story_before: String = OS.get_environment(BakeFolder.HEIGHTS_ENV)
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, "")
@@ -86,6 +88,29 @@ func run() -> void:
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, story_before)
 	print("Bake folder smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_step_output(folder: String) -> void:
+	var target: String = folder.path_join("drawn.bin")
+	var bytes: PackedByteArray = "old".to_utf8_buffer()
+	check(Step.write_output(target, bytes), "the first tile publishes")
+	check(DirAccess.make_dir_absolute(target + ".part") == OK, "block opening the pending tile")
+	var blocked := Step.StepOutput.new(target)
+	blocked.put(bytes)
+	check(blocked.publish() != OK and FileAccess.get_file_as_bytes(target) == bytes, "a failed open leaves the old tile")
+	DirAccess.remove_absolute(target + ".part")
+	var short := Step.StepOutput.new(target)
+	short.put(bytes)
+	short.file.flush()
+	check(short.file.resize(1) == OK, "truncate the pending tile")
+	check(short.publish() != OK and FileAccess.get_file_as_bytes(target) == bytes, "a short write leaves the old tile")
+	var refused := Step.StepOutput.new(folder.path_join("trial"))
+	refused.put(bytes)
+	check(refused.publish() != OK and not FileAccess.file_exists(folder.path_join("trial.part")), "failed rename drops only the part")
+	var whole := Step.StepOutput.new(target)
+	whole.put(bytes)
+	whole.put(bytes)
+	check(FileAccess.get_file_as_bytes(target) == bytes, "the reader sees the old tile until publish")
+	check(whole.publish() == OK and FileAccess.get_file_as_string(target) == "oldold", "all passes publish together")
 
 ## The land's facts the trial holds, read through WorldSurface and LandRead (the only doors the game has to them).
 func check_land_facts(surface: WorldSurfaceScript) -> void:

@@ -191,6 +191,27 @@ class Plan(unittest.TestCase):
         self.assertTrue(rl.under_open_sky(room([], terrain='CITY', sun='SUNDEATH'), reading()))
         self.assertFalse(rl.under_open_sky(room([]), reading(sky='under_rock')))
 
+    def test_daylight_of_a_covered_room(self):
+        def lit(value, basis='stated'):
+            r = reading()
+            r['verdicts']['light'] = [value, basis]
+            return r
+
+        def indoors(**more):
+            return room([], terrain='INDOORS', **more)
+
+        mm = {1: indoors(), 2: indoors(), 3: indoors(), 4: indoors(), 5: indoors(), 6: indoors(light='DARK'), 7: room([]),
+              8: room([], terrain='CAVERN')}
+        rooms, _ = self.run_plan(mm, {1: lit('daylight'), 2: lit('dim', 'implied'), 3: lit('dappled'),
+                                      4: lit('daylight', 'context'), 5: lit('firelit'), 6: lit('daylight'),
+                                      7: lit('daylight'), 8: lit('daylight')})
+        self.assertEqual({k: e['daylight'] for k, e in rooms.items() if 'daylight' in e},
+                         {'k:1': True, 'k:2': False, 'k:3': False})
+        self.assertTrue(rooms['k:1']['note'].startswith('reading (tools/readings_light.py, Y.5)'))
+        stale = lit('daylight')
+        stale['text_hash'] = 'old'
+        self.assertEqual(self.run_plan({1: indoors()}, {1: stale})[0], {})
+
     def test_a_regions_gloom_wins(self):
         mm = {1: room([2], area='mirk'), 2: room([1], area='mirk')}
         rooms, report = self.run_plan(mm, {1: reading({'quality': 'gloomy'}), 2: reading({'quality': 'gloomy'})},
@@ -210,7 +231,8 @@ class Shipped(unittest.TestCase):
                 self.assertGreaterEqual(entry['saturation'], rl.SATURATION_FLOOR, key)
                 self.assertLessEqual(entry['saturation'], rl.SATURATION_CEILING, key)
             self.assertTrue(entry['note'].startswith('reading (tools/readings_light.py, Y.5)'), key)
-            self.assertEqual(set(entry) - {'gloom', 'saturation', 'palette', 'lamp', 'note'}, set(), key)
+            self.assertEqual(set(entry) - {'gloom', 'saturation', 'palette', 'lamp', 'daylight', 'note'}, set(), key)
+            self.assertIsInstance(entry.get('daylight', False), bool, key)
             lamp = entry.get('lamp')
             if lamp is not None:
                 lamps += 1
@@ -218,6 +240,7 @@ class Shipped(unittest.TestCase):
                 self.assertEqual(set(lamp) - {'kind', 'from', 'dark', 'evidence'}, set(), key)
                 self.assertIn(lamp.get('from', 'north'), rl.SIDES, key)
         self.assertGreater(lamps, 0)
+        self.assertEqual({entry['daylight'] for entry in rooms.values() if 'daylight' in entry}, {True, False})
 
 
 if __name__ == '__main__':

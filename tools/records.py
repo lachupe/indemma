@@ -21,7 +21,6 @@ from __future__ import annotations
 import argparse
 import contextlib
 import fcntl
-import hashlib
 import os
 import re
 import shutil
@@ -29,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from contextvars import ContextVar
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,7 +42,7 @@ COPY = ".records"
 LOCK = ".records.lock"
 STAMP = ".records.fetched"
 KEPT = ".records.kept"
-NESTED = "INDEMMA_RECORDS_WRITE"
+WRITING: ContextVar[frozenset[Path]] = ContextVar("writing", default=frozenset())
 IGNORED = "TODO.md\ndocs/tasks/pipeline.md\ndocs/tasks/backlog/*/README.md\n"
 ATTEMPTS = 20
 SEEDED = "Seeded-from"
@@ -80,8 +80,24 @@ def has_ref(cwd: Path, ref: str) -> bool:
 
 
 def fetch(cwd: Path) -> bool:
-    return git(cwd, "fetch", "-q", "--no-write-fetch-head", REMOTE, f"+refs/heads/{BRANCH}:refs/remotes/{REF}",
+    return git(cwd, "fetch", "-q", "--no-write-fetch-head", REMOTE, f"refs/heads/{BRANCH}:refs/remotes/{REF}",
                check=False).returncode == 0
+
+
+def require_fetch(root: Path) -> None:
+    if not fetch(root):
+        raise RecordsError(f"could not fetch {REF}")
+
+
+def push(root: Path, commit: str, tip: str) -> subprocess.CompletedProcess:
+    done = git(root, "push", "-q", REMOTE, f"{commit}:refs/heads/{BRANCH}", check=False)
+    if done.returncode == 0:
+        ref = f"refs/remotes/{REF}"
+        if out(root, "rev-parse", "--verify", "-q", ref, check=False) == tip:
+            updated = git(root, "update-ref", ref, commit, tip, check=False)
+            if updated.returncode and out(root, "rev-parse", "--verify", "-q", ref, check=False) == tip:
+                raise RecordsError(f"could not advance {ref} to {commit}")
+    return done
 
 
 def link_target(root: Path, name: str) -> str:
@@ -94,7 +110,14 @@ def tracked(root: Path, name: str) -> bool:
 
 def ensure(root: Path = ROOT) -> Path:
     """The records copy of the checkout at `root`, made on first use, with the record paths linked to it."""
-    root = Path(root)
+    root = Path(root).resolve()
+    if root in WRITING.get():
+        return copy_of(root)
+    with locked(root):
+        return initialize(root)
+
+
+def initialize(root: Path) -> Path:
     copy = copy_of(root)
     if not (copy / ".git").exists():
         if not has_ref(root, REF) and not fetch(root):
@@ -160,6 +183,16 @@ def reset_paths(copy: Path, paths) -> None:
             git(copy, "checkout", "-q", "HEAD", "--", path)
 
 
+def apply_edits(copy: Path, edits: dict[str, bytes | None]) -> None:
+    for path, data in edits.items():
+        file = copy / path
+        if data is None:
+            file.unlink(missing_ok=True)
+        else:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
+
+
 def fast_forward(root: Path) -> None:
     """Move the copy to origin/ledger as it is now (resolved once: other checkouts share the ref and may move it). This
     checkout's unpublished edits are merged onto the new tip like a write (merge3); one that cannot merge goes to
@@ -170,7 +203,7 @@ def fast_forward(root: Path) -> None:
     target = out(copy, "rev-parse", REF)
     if before == target:
         return
-    edits = {p: ((copy / p).read_bytes() if (copy / p).is_file() else None) for p in dirty(copy)}
+    edits = dirty(copy)
     notes: list[str] = []
     merged = {}
     for path, data in edits.items():
@@ -185,13 +218,7 @@ def fast_forward(root: Path) -> None:
     done = git(copy, "merge", "-q", "--ff-only", target, check=False)
     if done.returncode != 0:
         merged = edits
-    for path, data in merged.items():
-        file = copy / path
-        if data is None:
-            file.unlink(missing_ok=True)
-        else:
-            file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_bytes(data)
+    apply_edits(copy, merged)
     shutil.rmtree(safe, ignore_errors=True)
     for note in notes:
         print(f"records: unpublished edit {note}", file=sys.stderr)
@@ -202,13 +229,16 @@ def fast_forward(root: Path) -> None:
 
 def sync(root: Path = ROOT, max_age: float = 0.0) -> Path:
     """Fetch the records branch (at most every `max_age` seconds) and bring the copy along."""
-    root = Path(root)
-    copy = ensure(root)
-    stamp = root / STAMP
-    if max_age and stamp.exists() and time.time() - stamp.stat().st_mtime < max_age:
-        return copy
+    root = Path(root).resolve()
+    if root in WRITING.get():
+        return copy_of(root)
     with locked(root):
-        fetch(root)
+        copy = initialize(root)
+        stamp = root / STAMP
+        if max_age and stamp.exists() and time.time() - stamp.stat().st_mtime < max_age:
+            return copy
+        stamp.unlink(missing_ok=True)
+        require_fetch(root)
         fast_forward(root)
         stamp.touch()
     return copy
@@ -249,14 +279,13 @@ def leftover_words(folder: Path) -> str:
             "what is missing with tools/records.py commit, then remove the folder")
 
 
-def dirty(copy: Path) -> dict[str, str | None]:
-    """path -> content hash (None when deleted) of every file the copy changed against its HEAD, untracked ones included."""
+def dirty(copy: Path) -> dict[str, bytes | None]:
     raw = git(copy, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames").stdout.decode()
-    found: dict[str, str | None] = {}
+    found: dict[str, bytes | None] = {}
     for entry in filter(None, raw.split("\0")):
         path = entry[3:]
         file = copy / path
-        found[path] = hashlib.sha1(file.read_bytes()).hexdigest() if file.is_file() else None
+        found[path] = file.read_bytes() if file.is_file() else None
     return found
 
 
@@ -299,27 +328,47 @@ def status_value(line: str | None) -> str:
 
 def merge_body(base: str, mine: str, theirs: str) -> str:
     """Line merge of two bodies; a hunk both changed keeps the records branch's lines, then this write's."""
+    prefixes = (len(m[0]) + 1 for text in (base, mine, theirs) for m in re.finditer(r"^[<|=>]+", text, re.MULTILINE))
+    marks = max(MARKS, max(prefixes, default=0))
     with tempfile.TemporaryDirectory() as scratch:
         files = []
         for name, data in (("theirs", theirs), ("base", base), ("mine", mine)):
             Path(scratch, name).write_text(data)
             files.append(str(Path(scratch, name)))
-        done = subprocess.run(["git", "merge-file", "-p", "--diff3", f"--marker-size={MARKS}", "-L", "records", "-L", "base", "-L", "this write",
+        done = subprocess.run(["git", "merge-file", "-p", "--diff3", f"--marker-size={marks}", "-L", "records", "-L", "base", "-L", "this write",
                                *files], capture_output=True, text=True)
     if done.returncode == 0:
         return done.stdout
-    lines, result, i = done.stdout.split("\n"), [], 0
-    while i < len(lines):
-        if not lines[i].startswith("<" * MARKS + " records"):
-            result.append(lines[i])
-            i += 1
-            continue
-        parent = next(j for j in range(i + 1, len(lines)) if lines[j].startswith("|" * MARKS + " base"))
-        middle = next(j for j in range(parent, len(lines)) if lines[j] == "=" * MARKS)
-        close = next(j for j in range(middle, len(lines)) if lines[j].startswith(">" * MARKS + " this write"))
-        side_a, side_b = lines[i + 1:parent], lines[middle + 1:close]
-        result += side_a if side_a == side_b else side_a + side_b
-        i = close + 1
+    if not 1 <= done.returncode <= 127:
+        raise Conflict(f"could not merge ticket body: {done.stderr.strip()}")
+    start, parent, middle, close = "<" * marks + " records", "|" * marks + " base", "=" * marks, ">" * marks + " this write"
+    lines = iter(done.stdout.split("\n"))
+    result = []
+    hunks = 0
+
+    def through(marker: str) -> list[str]:
+        block = []
+        for line in lines:
+            if line == marker:
+                return block
+            if line in (start, parent, middle, close):
+                break
+            block.append(line)
+        raise Conflict("invalid conflict markers in ticket body")
+
+    for line in lines:
+        if line == start:
+            side_a = through(parent)
+            through(middle)
+            side_b = through(close)
+            result += side_a if side_a == side_b else side_a + side_b
+            hunks += 1
+        elif line in (parent, middle, close):
+            raise Conflict("unexpected conflict marker in ticket body")
+        else:
+            result.append(line)
+    if min(hunks, 127) != done.returncode:
+        raise Conflict("incomplete merge of ticket body")
     return "\n".join(result)
 
 
@@ -448,11 +497,10 @@ def publish(root: Path, paths: list[str], message: str, *, carried: dict | None 
         else:
             body = message + ("\n\nSettled on merge:\n" + "\n".join(f"- {n}" for n in notes) if notes else "")
             commit = out(copy, "commit-tree", tree, "-p", tip, "-m", body, env=author_env(copy))
-            if git(copy, "push", "-q", REMOTE, f"{commit}:refs/heads/{BRANCH}", check=False).returncode != 0:
+            if push(copy, commit, tip).returncode != 0:
                 if not fetch(copy):
                     raise RecordsError(f"the push to {REMOTE} {BRANCH} was refused and the fetch failed; {left}")
                 continue
-            git(copy, "update-ref", f"refs/remotes/{REF}", commit)
         if carried is None:
             reset_paths(copy, wanted)
         fast_forward(root)
@@ -464,16 +512,10 @@ def publish(root: Path, paths: list[str], message: str, *, carried: dict | None 
     raise RecordsError(f"{ATTEMPTS} pushes to {REMOTE} {BRANCH} lost the race; {left}")
 
 
-def restore(copy: Path, before: dict[str, str | None], after: dict[str, str | None]) -> None:
-    for path, digest in after.items():
-        if before.get(path, "-") == digest:
-            continue
-        if path in before:
-            continue
-        if blob(copy, "HEAD", path) is None:
-            (copy / path).unlink(missing_ok=True)
-        else:
-            git(copy, "checkout", "-q", "HEAD", "--", path)
+def restore(copy: Path, before: dict[str, bytes | None]) -> None:
+    after = dirty(copy)
+    reset_paths(copy, after.keys() - before.keys())
+    apply_edits(copy, {path: data for path, data in before.items() if path not in after or after[path] != data})
 
 
 @contextlib.contextmanager
@@ -482,41 +524,40 @@ def write(message: str, root: Path = ROOT, whole: bool = False):
     The copy is synced first and held against other writers of this checkout; an exception publishes nothing and puts
     the changed records back. Nested blocks (a tool calling another) publish once, at the outer block. `whole`: all of it or
     nothing, and the copy as it was after any failure (publish())."""
-    root = Path(root)
-    copy = ensure(root)
-    if os.environ.get(NESTED) == str(copy):
-        yield copy
+    root = Path(root).resolve()
+    if root in WRITING.get():
+        yield copy_of(root)
         return
     with locked(root):
-        os.environ[NESTED] = str(copy)
+        copy = initialize(root)
+        token = WRITING.set(WRITING.get() | {root})
         try:
-            fetch(root)
+            require_fetch(root)
             fast_forward(root)
             before = dirty(copy)
             try:
                 yield copy
             except BaseException:
-                restore(copy, before, dirty(copy))
+                restore(copy, before)
                 raise
             try:
                 after = dirty(copy)
-                changed = sorted(p for p in set(before) | set(after) if before.get(p, "-") != after.get(p, "-"))
+                changed = sorted(p for p in set(before) | set(after) if p not in before or p not in after or before[p] != after[p])
                 if changed:
                     publish(root, changed, message, whole=whole)
             except BaseException:
                 if whole:
-                    restore(copy, before, dirty(copy))
+                    restore(copy, before)
                 raise
             if changed:
                 views(root)
         finally:
-            os.environ.pop(NESTED, None)
+            WRITING.reset(token)
 
 
 def commit(root: Path, paths: list[str], message: str) -> str | None:
     """Publish hand edits: `paths` as the checkout names them (docs/tasks/..., docs/adr/...)."""
     root = Path(root)
-    copy = ensure(root)
     names = []
     for path in paths:
         name = Path(path).as_posix()
@@ -524,7 +565,8 @@ def commit(root: Path, paths: list[str], message: str) -> str | None:
             raise RecordsError(f"{path} is not a record (one of {', '.join(RECORD_PATHS)})")
         names.append(name)
     with locked(root):
-        fetch(root)
+        initialize(root)
+        require_fetch(root)
         return publish(root, names, message)
 
 
@@ -550,10 +592,12 @@ def seed(root: Path, source: str) -> str:
     root = Path(root)
     sha = out(root, "rev-parse", "--verify", f"{source}^{{commit}}")
     tree = tree_of(root, sha)
-    fetch(root)
+    if not fetch(root) and has_ref(root, REF):
+        raise RecordsError(f"could not fetch {REF}")
     message = f"Records from main {sha[:12]} (FEAT.648)\n\n{SEEDED}: {sha}"
     env = author_env(root)
     if not has_ref(root, REF):
+        tip = ""
         commit_sha = out(root, "commit-tree", tree, "-m", message, env=env)
     else:
         tip = out(root, "rev-parse", REF)
@@ -570,10 +614,9 @@ def seed(root: Path, source: str) -> str:
         if lines[0] == out(root, "rev-parse", f"{tip}^{{tree}}"):
             return tip
         commit_sha = out(root, "commit-tree", lines[0], "-p", tip, "-m", message, env=env)
-    done = git(root, "push", "-q", REMOTE, f"{commit_sha}:refs/heads/{BRANCH}", check=False)
+    done = push(root, commit_sha, tip)
     if done.returncode != 0:
         raise RecordsError(f"push to {REMOTE} {BRANCH} refused: {done.stderr.decode(errors='replace').strip()}")
-    git(root, "update-ref", f"refs/remotes/{REF}", commit_sha)
     return commit_sha
 
 
@@ -593,7 +636,6 @@ def carry(root: Path, base: str, head: str = "HEAD") -> list[str]:
     The generated views are left out. A record that cannot merge is kept under the repository's records-kept folder (it
     outlives the landing's worktree), said, and the rest published. Returns the paths carried."""
     root = Path(root)
-    ensure(root)
     raw = git(root, "diff", "-z", "--no-renames", "--raw", base, head, "--", *LINKS).stdout.decode().split("\0")
     changed = [path for info, path in zip(raw[0::2], raw[1::2])
                if path and not is_view(path) and "120000" not in info.split()[:2]]
@@ -603,7 +645,8 @@ def carry(root: Path, base: str, head: str = "HEAD") -> list[str]:
     keep = Path(out(root, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "records-kept"
     subject = out(root, "log", "-1", "--format=%s", head)
     with locked(root):
-        fetch(root)
+        initialize(root)
+        require_fetch(root)
         try:
             publish(root, changed, f"Records carried from a branch made before the records left main: {subject}",
                     carried=carried, keep=keep)
@@ -689,8 +732,8 @@ def main(argv: list[str] | None = None) -> int:
             sync(root)
             print(f"records at {out(copy_of(root), 'rev-parse', '--short', 'HEAD')}")
         elif args.command == "status":
-            for path, digest in sorted(dirty(sync(root)).items()):
-                print(("deleted " if digest is None else "changed ") + path)
+            for path, data in sorted(dirty(sync(root)).items()):
+                print(("deleted " if data is None else "changed ") + path)
             for folder in leftovers(root):
                 print(leftover_words(folder))
         elif args.command == "commit":

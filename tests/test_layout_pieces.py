@@ -375,8 +375,8 @@ class Runs(unittest.TestCase):
             many[rid] = [str(200 + rid), "Meadow %d" % k, "Bree", "FIELD", (30 + k, 0, 0), {}, {}, "Open grass."]
         write_map(small.map, many)
         made = solve.lay_out(small.map, {"rooms": {}}, {}, solve.PROPS_LAYER, small.project)
-        b_fwd = map_buildings.MapBuildings(made.world, made.state.layout)
-        b_rev = map_buildings.MapBuildings(made.world, made.state.layout)
+        b_fwd = map_buildings.MapBuildings(made.world, made.state.layout, frozenset())
+        b_rev = map_buildings.MapBuildings(made.world, made.state.layout, frozenset())
         self.assertEqual(b_fwd.key_of("20"), "20")
         self.assertEqual(b_fwd.key_of("21"), "20")
         self.assertEqual(b_rev.key_of("21"), "20")

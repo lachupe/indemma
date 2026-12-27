@@ -734,7 +734,8 @@
    ],
    "said": "In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb.",
    "today": "bridge:marble@north",
-   "note": "Gracefully Arched Bridge: no rail or kerb, minimal profile"
+   "built_model": "open_marble_span",
+   "note": "Gracefully Arched Bridge: a single off-white stone arch without rail or kerb, minimal profile (FIX.1995)"
   },
   "mume:11731763": {
    "map_id": 8088,

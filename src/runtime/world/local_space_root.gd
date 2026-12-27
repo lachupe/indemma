@@ -161,7 +161,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			if lid != null:
 				roofs[lid.anchor_id] = lid
 			return
-		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
+		if str(record.get("outside", "")) == "none" and not CaveMouth.worded(map, record) or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
 			return
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)

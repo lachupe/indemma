@@ -262,6 +262,12 @@
    "plain": [
     "urgent_dry_stone_field_wall_run"
    ]
+  },
+  "palisade": {
+   "about": "the log run of a settlement's palisade ring (bake/side_pieces/city_ring.py palisade_runs()): the people most of the place's rooms belong to name their own run, one for the whole ring, of the common run's size; every other place keeps the common one (city_ring.MODULE)",
+   "people": {
+    "orc": "orc_palisade_run"
+   }
   }
  }
 }

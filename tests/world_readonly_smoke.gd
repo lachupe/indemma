@@ -59,6 +59,14 @@ func shares_and_guards() -> void:
 	expect_script_error(func() -> void: first.overlay.set_room_entry(room, {"note": "moved"}), "an edit of the held world's overlay")
 	check(first.overlay.room_entry(room) == entry, "and the entry stays as it was")
 	expect_script_error(func() -> void: first.catalogue.open_skies["0"] = true, "a write to the held catalogue's facts")
+	var hall: Dictionary = first.overlay.data["rooms"][SmallWorld.HALL]
+	var hand: Array = hall["hand"]
+	var chest: Dictionary = hand[0]
+	var point: Array = chest["at"]
+	var original: Dictionary = hall.duplicate(true)
+	expect_script_error(func() -> void: chest["prop"] = "changed", "a nested property edit")
+	expect_script_error(func() -> void: point[0] = 900, "a nested coordinate edit")
+	check(ReadonlyWorld.laid(map_path, layers).overlay.room_entry(SmallWorld.HALL) == original, "nested facts remain unchanged across loads")
 	var name_before: String = first.catalogue.room_table.name_of(room)
 	first.catalogue.room_table.set_name_of(room, "renamed")
 	check(first.catalogue.room_table.is_sealed() and first.catalogue.room_table.name_of(room) == name_before, "a write to a room of the held catalogue is refused")

@@ -56,6 +56,10 @@
   "mume:12994237": {"room": "102778", "why": "An open side the plain designs cannot show: 'the southern wall is gone, collapsed'."}
  },
  "peoples": {"": "mannish", "mannish": "mannish", "beorning": "beorning", "dunedain": "dunedain", "dunland": "dunland"},
+ "frame_peoples": {
+  "space:the-stoor-village": {"peoples": {"hobbit": "hobbit"}, "why": "The user, 2026-12-25: Stoor village is hobbit. Its museum, foyer, boat house and gate-watchers hut stand above ground."},
+  "space:a-small-mathom-house": {"peoples": {"hobbit": "hobbit"}, "why": "The same village museum when its cellar is laid in a separate space."}
+ },
  "forts": ["castle", "fort"],
  "windowless": ["windowless", "(?:no|without) windows", "no natural light"],
  "signed": ["sign(?:post|board)s?", "an? (?:[\\w-]+,? ){0,3}sign(?! of)"],
@@ -80,6 +84,13 @@
    "trade_roofs": {"shop": [["slate", 44.0, "gable"], ["shingle", 42.0, "gable"], ["tile", 46.0, "gable"]]},
    "accents": ["slate_blue", "walnut", "leaf_green", "ox_red"],
    "patterns": ["square_grid", "posts", "double_rail"]
+  },
+  "hobbit": {
+   "roofs": [["thatch", 50.0, "gable"], ["thatch", 50.0, "hip"], ["thatch", 50.0, "half"]],
+   "accents": ["leaf_green", "walnut", "ox_red"],
+   "patterns": ["posts", "kopfband", "strebe"],
+   "trade_roofs": {"smithy": [["shingle", 42.0, "gable"]]},
+   "walls": {"limewash": "whitewash"}
   },
   "dunland": {
    "roofs": [["thatch", 52.0, "gable"], ["thatch", 50.0, "hip"], ["thatch", 50.0, "half"]],

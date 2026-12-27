@@ -18,7 +18,7 @@ HEWN, STONE, NO_LEAF = "hewn", "stone", "none"
 MATERIAL_NOTES = ("evidence", "how")
 INTERIOR, OUTDOOR = "interior", "outdoor"
 CARRIED = ("lamp", "culture", "region", "biome", "ground_color", "palette", "saturation", "mist", "particles", "ground_cover", "looks_out",
-           "gloom", "eyes", "cobwebs", "curated", "ceiling_rise", "ceiling_hall", "ceiling_unseen", "dome")
+           "gloom", "eyes", "cobwebs", "curated", "ceiling_rise", "ceiling_hall", "ceiling_unseen", "dome", "daylight")
 
 
 def _ruled(look):

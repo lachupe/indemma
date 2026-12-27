@@ -826,7 +826,7 @@ def extras(map_path, edges_table, floors, overlays_dir, out_dir):
     unmark_walls_without_city(table["edges"], world["rooms"])
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "masses.json"), "w", encoding="utf-8") as handle:
-        json.dump({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, handle, separators=(",", ":"))
+        handle.write(json.dumps({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, separators=(",", ":")))
     write_marked(table, os.path.join(out_dir, "edges.json.gz"))
     return result["ridges"], report_text(result, table["edges"])
 
@@ -911,8 +911,7 @@ def main(argv=None):
             handle.write(text)
     if args.masses:
         with open(args.masses, "w", encoding="utf-8") as handle:
-            json.dump({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, handle,
-                      separators=(",", ":"))
+            handle.write(json.dumps({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, separators=(",", ":")))
     return 0
 
 
