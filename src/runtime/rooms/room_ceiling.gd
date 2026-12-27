@@ -2106,7 +2106,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		if state == OPEN and side < through.size() and bool(through[side]):
 			continue
 		var end: float = -half if side == 0 else half
-		var low: float = edge - 0.3 if state == WALL else edge
+		var low: float = edge - (NOTCH_DEEP if broken else 0.3) if state == WALL else edge
 		for s: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * s / COURSES
 			var z1: float = -half + Grid.SIZE * (s + 1) / COURSES
@@ -2120,6 +2120,8 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 					continue
 				quad(surface, Vector3(end, low, za), Vector3(end, low, zb), Vector3(end, vault_height(plan, zb) + 0.05, zb),
 					Vector3(end, vault_height(plan, za) + 0.05, za), Vector3(-signf(end), 0.0, 0.0), end_colour, uv)
+	if broken:
+		close_notches(surface, plan, uv, gone, end_colour)
 	for side: int in range(4):
 		if side_of(plan, side) != MOUTH:
 			continue
@@ -2180,6 +2182,25 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 	add_springing_ribs(surface, plan, uv, width, depth, rib_colour, gone)
 	if hole.has_area():
 		add_shaft(surface, plan, vault_feet(plan, hole), end_colour, uv)
+
+const NOTCH_DEEP: float = 1.3
+
+static func close_notches(surface: SurfaceTool, plan: Dictionary, uv: Vector2, gone: Array[Rect2], colour: Color) -> void:
+	var half: float = Grid.SIZE / 2.0
+	var edge: float = float(plan["edge"])
+	var courses: Array[Array] = BrokenVault.by_course(gone)
+	for side: int in [1, 3]:
+		if side_of(plan, side) != WALL:
+			continue
+		var at: float = (half - 0.04) * (-1.0 if side == 1 else 1.0)
+		var opened: Array = courses[0 if side == 1 else courses.size() - 1]
+		for held: Vector2 in runs_less(Vector2(-half, half), opened):
+			for span: Vector2 in side_spans(plan["hole"], side):
+				var a: float = maxf(held.x, span.x)
+				var b: float = minf(held.y, span.y)
+				if b - a > 0.01:
+					quad(surface, Vector3(a, edge - NOTCH_DEEP, at), Vector3(b, edge - NOTCH_DEEP, at), Vector3(b, edge + 0.05, at),
+						Vector3(a, edge + 0.05, at), Vector3(0.0, 0.0, -signf(at)), colour, uv)
 
 static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vector2, width: float, depth: float,
 		colour: Color, gone: Array[Rect2] = []) -> void:
