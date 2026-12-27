@@ -37,6 +37,7 @@ from bake.ways import (  # noqa: E402
     way_records,
     way_refusals,
 )
+from bake.room_rules.side_records import boundary  # noqa: E402
 
 
 class MadeLand:
@@ -554,6 +555,42 @@ class Plan(unittest.TestCase):
             self.assertEqual(ground_anchor.walked(way), list(way["profile"]))
 
 
+class BehindTheLeaf(unittest.TestCase):
+    CELLS = MappingProxyType({0: (-1, 0, 0), 1: (0, 1, 0), 2: (1, 0, 0), 3: (0, -1, 0)})
+
+    def placed(self, side, flags=("DOOR",), rise=3.0, found=None):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": self.CELLS[side]}}, held=("1", "2"), floors={"2": rise})
+        ways = ways_of(laid, {"1": {"up": ["2"]}, "2": {"down": ["1"]}})
+        for room in ways.w.catalogue.rooms.values():
+            for entry in room["exits"].values():
+                entry["flags"] += flags
+        way = ground_plan.plan(ways, "1", "2")
+        before = dict(way)
+        with mock.patch.object(boundary, "flight_door_side", return_value=side if found is None else found):
+            ground_plan.behind_leaf(ways, way, "Stairs lead up.  ")
+        return laid, before, way
+
+    def test_the_flight_climbs_from_the_shared_side_into_the_upper_room(self):
+        for side, (along, index, sign) in enumerate(((0, 0, -1.0), (2, 2, -1.0), (0, 1, 1.0), (2, 3, 1.0))):
+            laid, _before, way = self.placed(side)
+            foot, head = way["a"], way["b"]
+            plane = ground_ends.bounds(laid, "1", 0.0)[index]
+            inside = ground_ends.bounds(laid, "2", ground_ends.EDGE_KEEP)
+            self.assertEqual(way["piece"], "steps", side)
+            self.assertAlmostEqual(foot[along], plane, places=4, msg=side)
+            self.assertGreater((head[along] - plane) * sign, 0.0, side)
+            for axis, low, high in ((0, inside[0], inside[1]), (2, inside[2], inside[3])):
+                self.assertTrue(low - 0.001 <= head[axis] <= high + 0.001, (side, axis))
+            self.assertEqual((foot[1], head[1]), (0.0, 3.0), side)
+            self.assertLessEqual(3.0 / abs(head[along] - foot[along]), ground_ends.MODEL_GRADE + 0.001, side)
+            self.assertEqual((way["profile"][0][along], way["profile"][-1][along]), (foot[along], head[along]), side)
+
+    def test_the_flight_keeps_its_place_without_a_door_a_step_or_a_leaf_in_the_side(self):
+        for given in ({"flags": ()}, {"rise": 0.0}, {"found": -1}):
+            _laid, before, way = self.placed(2, **given)
+            self.assertEqual(way, before, given)
+
+
 class Passage(unittest.TestCase):
     def test_a_passage_line_is_open_until_it_meets_another_room_of_the_storey(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (4, 0, 0)}, "3": {"cell": (2, 0, 0)}})
@@ -645,7 +682,7 @@ def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None,
     w.room_props = lambda rid: ()
     w.up_a_tree = lambda rid: False
     w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: True), "look_sky": staticmethod(lambda rid: "roofed")})()
-    w.layout = None
+    w.layout = type("Layout", (), {"beside": staticmethod(lambda rid, side: [])})()
     ways = placed_ways.Ways(w, laid.land, laid, dict.fromkeys((*shell, *(more or ())), WAY_NARROW), ground_placed.Ground())
     ways.depths = lambda rid: [0.3, 0.3, 0.3, 0.3]
     return ways

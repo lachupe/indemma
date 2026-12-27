@@ -940,6 +940,18 @@ def doored_flight(w, rid, neighbours):
     return {mine: direction for mine, direction, doored, _ in ends if doored}
 
 
+def flight_door_side(w, rid, far):
+    for side in range(4):
+        if far not in w.layout.beside(rid, side) or not doored_flight(w, rid, [far]):
+            continue
+        if far in exit_entry(w, rid, side).get("outgoing", ()) or rid in exit_entry(w, far, (side + 2) % 4).get("outgoing", ()):
+            continue
+        opened = boundary(w, rid, side)
+        if opened["opening"] and opened["door"]:
+            return side
+    return -1
+
+
 def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     c, layout = w.catalogue, w.layout
     neighbours = across if across is not None else layout.beside(rid, side)

@@ -108,6 +108,13 @@ class ADooredFlightBesideItsOtherEnd(unittest.TestCase):
         self.assertEqual(row["states"], ["open", "closed"])
         self.assertTrue(door_rules.mume_door(step, {"a": "1", "dir_a": "east", "flight_a": "up"}))
 
+    def test_each_room_names_the_side_its_doored_flight_leaves_by(self):
+        step, _held, _made = self.made()
+        self.assertEqual((boundary.flight_door_side(step, "1", "2"), boundary.flight_door_side(step, "2", "1")), (2, 0))
+        for given in ({"kind": "ladder"}, {"origin": "terrain"}):
+            step, _held, _made = self.made(**given)
+            self.assertEqual(boundary.flight_door_side(step, "1", "2"), -1, given)
+
     def test_a_climbed_way_or_a_terrain_default_keeps_the_doored_wall_whole(self):
         for given in ({"kind": "ladder"}, {"origin": "terrain"}):
             _step, _held, made = self.made(**given)
