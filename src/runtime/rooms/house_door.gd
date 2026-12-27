@@ -132,6 +132,7 @@ static func adopt_leaves(catalogue: MapCatalogue, icon: Node3D, room: String, di
 	return adopted.size()
 
 static func hang(leaf: MeshInstance3D) -> void:
+	leaf.lod_bias = WayLid.LEAF_LOD_BIAS
 	var rest: Transform3D = leaf.transform
 	var reach: float = (rest.basis * leaf.mesh.get_aabb().get_center()).x
 	var axis: Vector3 = leaf.get_meta(AXIS, Vector3.UP if reach >= 0.0 else Vector3.DOWN)

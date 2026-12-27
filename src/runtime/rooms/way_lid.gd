@@ -17,6 +17,7 @@ const DOOR_SWING: float = PI * 80.0 / 180.0
 
 ## The name of the left leaf of a pair, beside "DoorLeaf", the right (hang_own_leaf()).
 const PAIR_LEAF: String = "DoorLeafPair"
+const LEAF_LOD_BIAS: float = 128.0
 ## How much larger than its hole a boulder plugging it is drawn, across and up (hang_clump_leaf()).
 const CLUMP_FILL := Vector2(1.35, 1.15)
 const ASIDE: float = PI / 2.0
@@ -244,6 +245,7 @@ static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 	var leaf := MeshInstance3D.new()
 	leaf.name = "DoorLeaf"
 	leaf.mesh = mesh
+	leaf.lod_bias = LEAF_LOD_BIAS
 	leaf.material_override = material
 	leaf.set_meta("opaque_material", material)
 	surface.add_child(leaf)
@@ -275,6 +277,7 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		var leaf := MeshInstance3D.new()
 		leaf.name = PAIR_LEAF if left else "DoorLeaf"
 		leaf.mesh = mesh
+		leaf.lod_bias = LEAF_LOD_BIAS
 		leaf.material_override = material
 		leaf.set_meta("opaque_material", material)
 		leaf.set_meta("fitted", Vector2(across, tall))
