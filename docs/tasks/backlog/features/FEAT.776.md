@@ -153,3 +153,7 @@ nb2-1226 gate, exact_hand_smoke: fix/orc-nb2-hand-1227 @ c2e6800a94 to Bake main
 ## Note 2026-12-27
 
 PLEASE LAND feat/orc-palisade-776-1227 @ dfd8146951 sent to Orga Small for the second bake: gate passed on vast-9950x. Still open: rock versions of orc-centre-burning-village (38150) and dunland-centre-crude-map (7881), import waits for a free machine; then pictures of 38186, 38152, 118513, 14167, Trail in the Camp.
+
+## Note 2026-12-27
+
+Rock versions of the burning village (38150) and the crude map (7881) named and released: fix/orc-rock-pictures-776-1227 @ 84fa0ac7f4, gate passed, handed over for the second bake with the palisade branch.
