@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-27
 
 Built on perf/step-work-1227: (1) fbbcc72d4c, FixedObjects shares one parsed items.json; inventory.gd made a new reader, and parsed 830 KB, at every room listing. (2) 619c12c832, minimap names and marks looked up by 32-cell squares near the player. HUD corners: asked Codex 01a2af9c (board 719d70b0d517), nothing changed before its answer. Not measured in the game yet.
+
+## Note 2026-12-27
+
+Tip 8df3a122b3, gate PASSED (5 of 5). Codex gave me the HUD corners too (board df30c40add2f). Measured on the rented desktop: minimap marks 1.77 to 0.09 ms a redraw (entrances were the largest part, 2.24 to 0.02); a corner ground's shading about 4 times faster, same alpha at every point (hud_corners_smoke), and only grounds that changed are shaded. Not measured on the laptop yet. Left: minimap tiles 2-3 ms when drawn anew, session work, crowd (PERF.205). Trial: probe/step-timers-1226 @ 361d1555ef, tests queued.
