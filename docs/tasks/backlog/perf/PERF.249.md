@@ -10,11 +10,12 @@ verification: {"measurement": "on the laptop, a walk with step timers: link.read
 topic_plan: "self"
 fast_check: "fixture_verbs_smoke, minimap_lines_smoke, minimap_smoke, inventory_smoke"
 deep_check: "tools/minimap_probe.gd before and after, then the laptop walk"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 stage: "in-progress"
 branch: "perf/step-work-1227"
 worktree: "step-work-1227"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "step-work-1227", "branch": "perf/step-work-1227", "started": "2026-12-26T23:46:20Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+review: {"reviewer": "Independent reviewer (step work)", "model": "opus", "day": "2026-12-27", "sha": "663001a28d", "verdict": "land", "check": ["hud_corners_smoke", "minimap_lines_smoke", "fixture_verbs_smoke"], "remaining": "The user's walk on the laptop with step timers: link.read.room_contents under 5 ms, draw.minimap_parts median under 3 ms", "source": "subagent report to Live session bugs, 2026-12-27 04:00", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # PERF.249 — A step does no work twice: room contents, minimap labels and marks, HUD corners
@@ -58,3 +59,15 @@ Built on perf/step-work-1227: (1) fbbcc72d4c, FixedObjects shares one parsed ite
 ## Note 2026-12-27
 
 Tip 8df3a122b3, gate PASSED (5 of 5). Codex gave me the HUD corners too (board df30c40add2f). Measured on the rented desktop: minimap marks 1.77 to 0.09 ms a redraw (entrances were the largest part, 2.24 to 0.02); a corner ground's shading about 4 times faster, same alpha at every point (hud_corners_smoke), and only grounds that changed are shaded. Not measured on the laptop yet. Left: minimap tiles 2-3 ms when drawn anew, session work, crowd (PERF.205). Trial: probe/step-timers-1226 @ 361d1555ef, tests queued.
+
+## Independent review 2026-12-27 · 663001a28d · Independent reviewer (step work)
+
+- reviewer: Independent reviewer (step work)
+- model: opus
+- day: 2026-12-27
+- sha: 663001a28d
+- verdict: land
+- check: hud_corners_smoke, minimap_lines_smoke, fixture_verbs_smoke
+- remaining: The user's walk on the laptop with step timers: link.read.room_contents under 5 ms, draw.minimap_parts median under 3 ms
+- source: subagent report to Live session bugs, 2026-12-27 04:00
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
