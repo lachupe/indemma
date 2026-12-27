@@ -10,6 +10,8 @@ verification: {"scenario": "The same word inside and outside speech is distingui
 topic_plan: "self"
 fast_check: "Enumerate full XML vocabulary and unknown tags through tracker and frontend"
 deep_check: "Repeated identical text, multiline chunks, Unicode, quiet replies, watch lines, truncation and reset through both transports"
+implementers: ["xml"]
+review: {"reviewer": "reviewlibs", "model": "Codex high", "day": "2026-12-27", "sha": "indemma-libs:f6dda0226d77", "verdict": "land", "check": ["indemma-libs:TestMumeCore", "indemma-libs:TestXmlElements"], "remaining": "Exact occurrence mapping for script lines and the separate MMapper GUI host remain outside embedded transport.", "source": "<storage>/readings/indemma-info/review-libs.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.820 — Verify XML coverage and carry exact tag ranges into line rules
@@ -42,3 +44,15 @@ Source comparison and refinement, 2026-12-27.
 ## Evidence from refinement, 2026-12-27
 
 Probe into the shared core based on b38058c. All 39 known names plus an unknown name passed tracker to serializer with a nested unknown child, attribute and repeated words. Feeding split bytes through MumeCore produced 39 of 40. Closing xml cleared the tree before take(). A watched object produced Terminal.Output and Log.Line only. Preserve the remote scope, including for old clients. Byte origins identify the chunk, not which repeated word was tagged.
+
+## Independent review 2026-12-27 · indemma-libs:f6dda0226d77 · reviewlibs
+
+- reviewer: reviewlibs
+- model: Codex high
+- day: 2026-12-27
+- sha: indemma-libs:f6dda0226d77
+- verdict: land
+- check: indemma-libs:TestMumeCore, indemma-libs:TestXmlElements
+- remaining: Exact occurrence mapping for script lines and the separate MMapper GUI host remain outside embedded transport.
+- source: <storage>/readings/indemma-info/review-libs.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
