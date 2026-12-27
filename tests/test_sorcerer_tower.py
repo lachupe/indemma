@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from tests.test_house_framing import drawn, hidden_spots, solid_of
 from tools import house_drawers
 from tools.house_lab import bree_crowns, bree_small
 from tools.house_lab.gate_tower import box_of
@@ -65,6 +66,24 @@ class SorcererTower(unittest.TestCase):
                 self.assertFalse(lo[2] < 0 < hi[2], p["key"])
         rails = [p for p in pieces if p["key"].startswith("gallery/rail")]
         self.assertGreater(box_of(rails)[1][1], high[1] + 1)
+
+    def test_exposed_timbers_have_all_faces_and_bear_at_both_ends(self):
+        pieces = self.plan["placements"]
+        for name, support in (("gallery/post/", ("gallery/floor/", "gallery/lintel/")),
+                              ("gallery/lintel/", ("gallery/post/",)),
+                              ("gallery/rail/", ("gallery/post/",)),
+                              ("lantern/post/", ("spire/tower_band/",))):
+            timbers = [p for p in pieces if p["key"].startswith(name)]
+            self.assertTrue(timbers, name)
+            bearings = [solid_of(p) for p in pieces if p["key"].startswith(support)]
+            for timber in timbers:
+                self.assertEqual(hidden_spots(timber), [], timber["key"])
+                turn, origin, half = drawn(timber)
+                axis = np.argmax(half)
+                for hand in (-1, 1):
+                    end = origin + hand * turn[:, axis] * half[axis]
+                    self.assertTrue(any(np.all(planes @ end <= limits + 0.001) for _, planes, limits in bearings),
+                                    (timber["key"], hand))
 
     def test_distant_forms_keep_a_peak_clear_of_the_shoulder(self):
         shape = self.plan["spire"]

@@ -72,16 +72,18 @@ def garden_arch(crown: dict) -> None:
 
 
 def gallery(site: Site, west: float, floor: float, top: float) -> None:
-    width = 13.4
+    spacing = 0.432
+    end = 15 * spacing
+    width = 2 * end
     rail = west - 1.05
-    block(site, "gallery/floor", "tower_band", (west, floor - 0.13, 0), (2.50, 0.30, width), "oak", "725038")
-    block(site, "gallery/lintel", "top_rail", (rail, top - 0.16, 0), (width, 0.32, 0.36), "timber", "563c28", 270)
+    block(site, "gallery/floor", "tower_band", (west, floor - 0.13, 0), (2.50, 0.30, width + 0.44), "oak", "725038")
+    block(site, "gallery/lintel", "rail", (rail, top - 0.16, 0), (width, 0.32, 0.36), "timber", "563c28", 270)
     for h in (0.16, 1.05):
-        block(site, "gallery/rail", "mid_rail", (rail, floor + h, 0), (width, 0.14, 0.18), "timber", "754e30", 270)
+        block(site, "gallery/rail", "rail", (rail, floor + h, 0), (width, 0.14, 0.18), "timber", "754e30", 270)
     for i in range(-15, 16):
-        z = i * 0.432
+        z = i * spacing
         if (i + 15) % 6 == 0:
-            block(site, "gallery/post", "stud", (rail, (floor + top) / 2, z), (0.26, top - floor, 0.26), "timber", "5a3f2a", 270)
+            block(site, "gallery/post", "post", (rail, (floor + top) / 2, z), (0.26, top - floor, 0.26), "timber", "5a3f2a", 270)
             site.board("gallery/knee", (west + 0.05, floor - 1.31, z), (rail, floor - 0.18, z),
                        0.21, 0.25, (0, 0, 1), "timber", "66462d")
             for sign in (-1, 1):
@@ -91,7 +93,7 @@ def gallery(site: Site, west: float, floor: float, top: float) -> None:
         else:
             block(site, "gallery/picket", "baluster", (rail, floor + 0.60, z), (0.09, 0.90, 0.09), "oak", "896342")
     for side in (-1, 1):
-        z = side * 6.48
+        z = side * end
         for y in (floor + 0.16, floor + 1.05, top - 0.16):
             block(site, "gallery/return", "rail", (west, y, z), (2.18, 0.16, 0.16), "oak", "724c30")
 
@@ -118,7 +120,7 @@ def cap(site: Site, top: float, bounds: list) -> dict:
     course(ring(3.59, 4.60), ring(3.59, 4.84), "tower_band", "oak", "68462e")
     course(ring(3.30, 4.81), ring(3.30, 7.00), "tower_core", "plaster", "dfcea8")
     for i, (x, y, z) in enumerate(ring(3.30, 4.80)):
-        block(site, "lantern/post", "stud", (x, y + 1.1, z), (0.25, 2.2, 0.25), "timber", "674628", 202.5 - i * 45)
+        block(site, "lantern/post", "post", (x, y + 1.1, z), (0.25, 2.2, 0.25), "timber", "674628", 202.5 - i * 45)
         angle = math.radians(i * 45)
         for side in (-1, 1):
             u = 3.08 * math.sin(angle) + side * 0.39 * math.cos(angle)
