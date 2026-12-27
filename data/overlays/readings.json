@@ -110,19 +110,6 @@
 				{"prop": "corpse", "pieces": ["skeleton_lying_humanoid"], "anchor": "floor", "at": [4.2, 4.6], "facing": 110.0, "height": 0.25, "tint": "none", "evidence": "FEAT.799: Collapsed Hall (37851): \"Bones and pieces of orc and troll carcasses are scattered everywhere\": part of a carcass. Undo: drop this line"}
 			]
 		},
-		"mume:620843": {
-			"hand": [
-				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "south", "along": 0.16, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.799: The Royal Way (37976): \"On the southern wall, among the foul scratches and coal marks, a relief has survived\": foul scratches beside the relief. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "south", "along": 0.84, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.799: The Royal Way (37976): \"On the southern wall, among the foul scratches and coal marks, a relief has survived\": foul scratches beside the relief. Undo: drop this line"}
-			]
-		},
-		"mume:11364407": {
-			"hand": [
-				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "north", "along": 0.16, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.799: The Royal Way (37977): \"A large carving on the northern wall seems to have attracted the \"attentions\" of the Uruks\": scratches about the carving. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "north", "along": 0.84, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.799: The Royal Way (37977): \"A large carving on the northern wall seems to have attracted the \"attentions\" of the Uruks\": scratches about the carving. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_defaced-dwarven-relief"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.25, "up": 1.1, "facing": 0.0, "height": 2.2, "tint": "none", "evidence": "FEAT.799: The Royal Way (37977): \"crude scratches which utterly ruined the former beauty of this place\": ruined Dwarven work. Undo: drop this line"}
-			]
-		},
 		"mume:2847601": {
 			"suppress": ["archway"],
 			"hand": [
@@ -193,10 +180,6 @@
 		"mume:16670455": {
 			"suppress": ["wall_painting", "bedroll"],
 			"hand": [
-				{"prop": "mural", "pieces": ["mural_orc-frieze-crimson-runes"], "anchor": "wall", "side": "east", "along": 0.25, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"walls painted black and inscribed with strange runes of flaming crimson\": crimson runes on the wall. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_orc-frieze-crimson-runes"], "anchor": "wall", "side": "east", "along": 0.75, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"walls painted black and inscribed with strange runes of flaming crimson\": crimson runes on the wall. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_orc-frieze-crimson-runes"], "anchor": "wall", "side": "south", "along": 0.6, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"walls painted black and inscribed with strange runes of flaming crimson\": crimson runes on the wall. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_orc-frieze-crimson-runes"], "anchor": "wall", "side": "north", "along": 0.15, "off": 0.25, "up": 1.2, "facing": 0.0, "height": 1.6, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"walls painted black and inscribed with strange runes of flaming crimson\": crimson runes on the wall. Undo: drop this line"},
 				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-4.3, -6.1], "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.799: Shaman's Chamber (37083): \"A straw pallet lies in the southwest corner\": the straw pallet. Undo: drop this line"}
 			]
 		},
@@ -291,8 +274,7 @@
 				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [-2.6, -7.2], "facing": 0.0, "height": 0.38, "tint": "none", "evidence": "FEAT.799: Odious Chamber (37470): \"Piles of greasy furs are apparently used for lounging\": fur piles to lounge on. Undo: drop this line"},
 				{"prop": "bedroll:orcish", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [2.6, -7.4], "facing": 0.0, "height": 0.38, "tint": "none", "evidence": "FEAT.799: Odious Chamber (37470): \"Piles of greasy furs are apparently used for lounging\": fur piles to lounge on. Undo: drop this line"},
 				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [2.6, 2.4], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Odious Chamber (37470): \"Remnants of past meals are strewn haphazardly about the floor\": meal litter. Undo: drop this line"},
-				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-2.6, -2.8], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Odious Chamber (37470): \"Remnants of past meals are strewn haphazardly about the floor\": meal litter. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_soot-scrawls"], "anchor": "wall", "side": "west", "along": 0.8, "off": 0.25, "up": 1.0, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.799: Odious Chamber (37470): \"painted on the wall in child-like scrawls are repulsive scenes\": crude scrawls on the wall. Undo: drop this line"}
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-2.6, -2.8], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.799: Odious Chamber (37470): \"Remnants of past meals are strewn haphazardly about the floor\": meal litter. Undo: drop this line"}
 			]
 		},
 		"mume:6966125": {
@@ -759,9 +741,7 @@
 			"suppress": ["campfire", "wall_painting"],
 			"hand": [
 				{"prop": "mural", "pieces": ["mural_orc-centre-burning-village"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.25, "up": 1.3, "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"crude scenes of orc-dominated slaughter\": the painted slaughter. Undo: drop this line"},
-				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-2.0, 1.6], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"wide circle of stones\": the ring of the big fire. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_red-eye-daub"], "anchor": "wall", "side": "west", "along": 0.28, "off": 0.25, "up": 1.4, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"The dark walls are festooned with paintings of blood-red eyes\": a painted eye. Undo: drop this line"},
-				{"prop": "mural", "pieces": ["mural_red-eye-daub"], "anchor": "wall", "side": "west", "along": 0.68, "off": 0.25, "up": 1.4, "facing": 0.0, "height": 1.7, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"The dark walls are festooned with paintings of blood-red eyes\": a painted eye. Undo: drop this line"}
+				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-2.0, 1.6], "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.799: Large Cavern (38150): \"wide circle of stones\": the ring of the big fire. Undo: drop this line"}
 			]
 		},
 		"mume:2918650": {
