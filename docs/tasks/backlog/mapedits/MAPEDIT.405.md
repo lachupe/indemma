@@ -5,15 +5,16 @@ status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "2ff19b5f1b4bb7ec6b297712c26298c5"
 requested_at: "2026-11-07T01:12:21Z"
 covered_by: "FIX.379"
-implementers: ["db4100ef-af00-4bec-9d3f-636144b5ce6f", "mapedit-405"]
 landed: "75eaca60e239 2026-12-25"
-landed_work: "7b89bb9e8399"
-stage: "live"
-stage_note: "Missing to close: finished work (status blocked); an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227", "db4100ef-af00-4bec-9d3f-636144b5ce6f", "mapedit-405"]
+stage: "in-progress"
+branch: "mapedit/405-1227"
+worktree: "mume3d-mapedit-405-1227"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-405-1227", "branch": "mapedit/405-1227", "started": "2026-12-27T22:25:27Z"}
 ---
 
 # MAPEDIT.405 — this and eastern rooms are somehow up / down. I guess this is a bridge and below the bridge relastio
