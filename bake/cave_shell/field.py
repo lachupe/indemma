@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from hashlib import blake2b
 from itertools import pairwise
 
 import numpy as np
@@ -174,6 +175,13 @@ def in_blocks(read, px, py, *more):
         back[..., order] = out
         out = back
     return out.reshape(out.shape[:-1] + px.shape)
+
+
+def block_of(x, y):
+    """What a field keeps the numbers of a block of points by (StoreyField.read(), finishes())."""
+    held = blake2b(x.tobytes(), digest_size=16)
+    held.update(y.tobytes())
+    return held.digest()
 
 
 def columns(rows, width):
@@ -1013,6 +1021,7 @@ class StoreyField:
         self.place, self.storey, self.seed, self.window = place, storey, seed, window
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}
+        self._read, self._finishes = {}, {}
         self.reaching = any(r.reach for r in self.members)
         self.beside_built = built_beside(place, storey)
         self.trunk = not self.beside_built and trunk_hollow.whole(self.members)
@@ -1107,7 +1116,16 @@ class StoreyField:
         return in_blocks(lambda x, y: self.finishes(x, y, names), px, py)
 
     def finishes(self, x, y, names):
-        """blends() of a block of points."""
+        """blends() of a block of points, each name's row made once a block."""
+        at = block_of(x, y)
+        missing = [name for name in names if (name, at) not in self._finishes]
+        if missing:
+            for name, row in zip(missing, self.made_finishes(x, y, missing), strict=True):
+                self._finishes[name, at] = row
+        return np.stack([self._finishes[name, at] for name in names])
+
+    def made_finishes(self, x, y, names):
+        """finishes() made."""
         weights = 1.0 / (self.apart(x, y) ** 4 + 1.0)
         total = running(weights)
         out = [running(weights * self.kept(("finish", name), lambda name=name: columns([getattr(FINISHES[r.form], name) for r in self.members], 1)[0])) / total
@@ -1115,7 +1133,7 @@ class StoreyField:
         if self.prepared:
             share = np.exp(-(nearest(segment_rows, self.shapes.prepared, x, y) / PREPARED_REACH) ** 2)
             out = [value * (1.0 - share) + share * getattr(FINISHES["finished"], name) for value, name in zip(out, names, strict=True)]
-        return np.stack(out)
+        return out
 
     def tunnelled(self, px, py):
         return in_blocks(self.tunnels, px, py)
@@ -1192,7 +1210,15 @@ class StoreyField:
         return in_blocks(self.read, px, py)
 
     def read(self, x, y):
-        """The field at a block of points. A patch's cut is eased out to the tiles' own field over CUT_BLEND in from its edges, but its far
+        """The field at a block of points, made once a block: a built storey asks for the same points again."""
+        at = block_of(x, y)
+        got = self._read.get(at)
+        if got is None:
+            got = self._read[at] = self.made_read(x, y)
+        return got.copy()
+
+    def made_read(self, x, y):
+        """read() made. A patch's cut is eased out to the tiles' own field over CUT_BLEND in from its edges, but its far
         end, the way's own."""
         base = self.common(x, y)
         own = self.cut_into(x, y, base, False)
