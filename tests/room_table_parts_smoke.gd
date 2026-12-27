@@ -47,6 +47,7 @@ func both_packers(seed_folder: String) -> void:
 	check_eq(taken.room_table.cell_index(), told.room_table.cell_index(), what + ": the cells and the order of the rooms in each")
 	check_eq(taken.markers, told.markers, what + ": the markers")
 	check_eq(taken.warnings, told.warnings, what + ": the warnings")
+	check_eq(told.warnings.count("Multiple rooms at (4, 5, 0)"), 2 if what == "shared_cell" else 0, what + ": every further room in a shared cell is warned of")
 	for id: String in told.room_table.ids():
 		for direction: String in told.room_table.exits(id):
 			check_eq(taken.room_table.leads(id, direction), told.room_table.leads(id, direction), "%s: %s %s leads" % [what, id, direction])
