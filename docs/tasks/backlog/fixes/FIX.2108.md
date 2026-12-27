@@ -10,11 +10,12 @@ verification: {"scenario": "At both sizes the sliding, resting and fading zone c
 topic_plan: "self"
 fast_check: "zones_smoke"
 deep_check: "hud_lower_right_smoke"
-implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "UX toolbox"]
 stage: "in-progress"
 branch: "fix/zone-toolbox-2108"
 worktree: "mume3d-toolbox-check-1227"
 assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-toolbox-check-1227", "branch": "fix/zone-toolbox-2108", "started": "2026-12-27T18:42:18Z"}
+implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "UX toolbox"]
+review: {"reviewer": "Codex zone_second", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "790e1de09f81", "verdict": "land", "check": ["zones_smoke"], "source": "storage/mapedits-1227/zone-review2.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4"}
 ---
 
 # FIX.2108 — Keep the New zone found card clear of the right-hand toolbox during slide and display
@@ -45,3 +46,14 @@ Work follows the reviewed toolbox branch.
 ## Note 2026-12-27
 
 User: "Do the buttons not clash with the notifications?" Code inspection of FEAT.832 at 5a67d108c1. ZoneNotice.advance uses viewport width less 16 at 68% height, overlapping the 24-wide column inset 8 by 16 logical pixels at rest. PopupLayer is above the buttons and stops mouse input. Check 1280x720 and 1920x1080 with a discovery card, from slide through fade, including repeated notifications, hidden toolbox and click access. Keep the four effect notices on their existing reserved edge. No live reproduction yet.
+
+## Independent review 2026-12-27 · 790e1de09f81 · Codex zone_second
+
+- reviewer: Codex zone_second
+- model: gpt-6.2-sol
+- day: 2026-12-27
+- sha: 790e1de09f81
+- verdict: land
+- check: zones_smoke
+- source: storage/mapedits-1227/zone-review2.md
+- recorded_by: 01a2b849-5b39-7700-85b4-8a0a16b65ae4
