@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "At 1950 from above and in third person the figure reads through the oak and the oak is no dark mass"}
+topic_plan: "self"
+fast_check: "space_model_smoke"
+deep_check: "portal_icons_smoke, warm_kinds_smoke"
 ---
 
 # FIX.2033 — A big tree between the camera and the character turns into a dark see-through blob (seen at Old East Road 1950)
