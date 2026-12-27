@@ -26,6 +26,8 @@ Review our shaders” and “When some big findings happen - don't hesitate, bui
 
 Continue the cache proof and producer coverage. In parallel check repeat work, data structures, arithmetic and simpler ways to render the same picture. Build and submit significant verified fixes as they emerge. [FIX.1996](../tasks/backlog/fixes/FIX.1996.md) covers the elevation-dependent terrain loops. Keep decisions 0539, 0553 and 0561 in force.
 
+**Landed on 2026-12-27 at c7a5ea6b09.** The combined gate passed 21/21 for the cache changes, narrower includes, producer coverage, terrain bounds and opt-in frame trace. On the final 479-row catalogue the grass dependency reaches 2 rows instead of 132. The held-time comparison is still due. The catalogue smoke passed 237 checks with a pre-existing dummy renderer error at piece.free(). Next isolate the first draw wait and complete the remaining material proof. The laptop results below precede the combined release.
+
 The laptop Mobile run at 50ca7aceb0 held 7 of 514 cases after a spirit shader edit and reached the view marker in 58.2 s from warm-up start. The no-stamp run took 262.6 s with an existing disk cache. A matching stamp still left a 20.3 s frame before replay. Prioritize first-view readiness separately from the save and restart checks. Evidence on Arch is in `storage/perf/shader-resume-1227/review.md`.
 
 - The coverage and terrain tip f0662dc94a passed its landing gate. Prove the 11 material-only observations against real assignments before removing guessed layouts.
