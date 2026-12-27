@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "No land shader requested by script load, both variants available on demand."}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "test_shader_materials.py and warm_pick_smoke"
+deep_check: "Cold Mobile cache requests and warm_kinds_smoke"
 ---
 
 # PERF.263 — Avoid asking the driver for the inactive outdoor land shader when scripts load
