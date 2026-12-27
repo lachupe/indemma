@@ -12,7 +12,7 @@ verification: {}
 # FIX.2083 — Covered secret ways: the kit's own gate piece still stands round the closed wall (8031 north, 8033 south; up to 550 covered ways)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: found by review 76 of FIX.1983 (storage/topics/bugfixing-1224b/review-independent-76.md). Lead: the role kit_door is not in FRAME_ROLES (side_frame.py, side_draw.gd), so concealed_frames holds 2 of up to 550. Not seen in a picture yet.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With discovery on and the way unfound, no gate, frame or doorway piece of the wall kit stands at a covered way; the wall looks like the wall beside it (ADR 0504). Found, the piece stands as today.
+- Pictures of 8031 north and 8033 south, unfound and found; the covered ways with a laid gate piece are counted before and after.
+- city_ring.lay_side(): a concealed low wall the ring lays gets its run, never a bare gap (none today; cure the condition, no room list).
 
 ## Validation
 
