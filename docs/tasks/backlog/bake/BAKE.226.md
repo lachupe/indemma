@@ -6,42 +6,43 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Step 7k's wall and CPU time before and after with an equal cave_shell.bin"}
+topic_plan: "self"
+fast_check: "tests/test_cave_shell_blocks.py"
+deep_check: "Every task of Moria and Goblin-town replayed old against new"
 ---
 
 # BAKE.226 — Step 7k works the cave roof's limit out again for every loft and walks every built room in Python
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "raw performance of the baking" and "Then you measure and build all the stuff" (the user, 2026-12-26).
+Step 7k (cave shells) was the longest step of the bake of 2026-12-27: 798 s, 5,015 core-seconds, 22 tasks over 30 s.
+A profile of one hidden way on Moria's largest storey: 73 % of it in `mesh.roof_limit()`, which `lofted()` asked again
+for every loft with the same points, and which walked every built room of the storeys above in Python each time.
+`StoreyField.shut()` walked every built room beside the cave a call.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: the limit is asked once, reads only the rooms over its points from a table the field keeps, and `shut()` reads
+its rooms as one table. Same bytes. Excluded: walls and rims (BAKE.212, BAKE.213, Performance), what the shell looks like.
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every task of Moria and Goblin-town gives the same result as before.
+- Step 7k takes clearly less time in the next bake that builds the cave shells.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_cave_shell_blocks.py (both rules against the plain room by room answer), tests/test_cave_shell.py,
+tests/test_cave_shell_ways.py, tests/test_cave_shell_split.py.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+CPU on a loaded machine, same results: Moria storey 0 tiles 155.7 -> 28.4 s; hidden way 1 there 79.3 -> 10.3 s.
+Replays: storage/bake-review-1221/bake-226/.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27
+Implemented: perf/bake-226-1227, on land/nb2-1226 8f82fcc5f2
+Next action: review, gate, hand over; then the stage time of the bake that carries it
+Blockers / unverified: the stage time
