@@ -10,15 +10,14 @@ verification: {"scenario": "No button stands after the own hit-point bar; the wi
 topic_plan: "self"
 fast_check: "unit_frame_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "feat/side-buttons-1227b"
-worktree: "mume3d-side-buttons"
-stage_note: "Take over and finish. Uses revised joint history at a9914bfecd. Show the toolbox before landing."
-assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227b", "started": "2026-12-27T16:20:55Z"}
-implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-review: {"reviewer": "Codex second", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "4d50d3081fe2", "verdict": "land", "check": ["wimpy_bar_smoke"], "source": "storage/mapedits-1227/ui-review2.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4"}
 requests: []
 dropped_requests: ["2b5651b9ca065a59b5e5ede1add715b7"]
+implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "feat/side-buttons-1227c"
+worktree: "mume3d-side-buttons"
+stage_note: "Updated onto 0f058cc62a including window audit. Old branch superseded."
+assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227c", "started": "2026-12-27T17:19:49Z"}
 ---
 
 # FIX.2097 — Remove the wimpy 999 heart button beside the own hit-point bar
