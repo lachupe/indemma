@@ -57,3 +57,7 @@ From the review of FIX.1893 (review-independent-1893.md, point 3): kit piece man
 ## Orcish panels have it too, 2026-12-26
 
 Found by the FIX.1909 session: at 113256 north a strip of sky shows beside the door because the stone of the orcish wall panels stops up to 0.19 short of the edge they are meant to fill. Same kind of fault as the mannish pieces of this ticket: count every wall kit, cure where the pieces are made or fitted, not per room. Not measured for other kits yet.
+
+## Scope 2026-12-27
+
+Taken by Bugfixing laptop: the wall pieces that stop short of the edge they should fill (orcish at 113256 north, up to 0.19), counted for every kit. The mannish slits are looked at again only with FIX.1922's turned models in (Bugfixing's branch fix/1922-wall-gaps-1226, not in main yet).
