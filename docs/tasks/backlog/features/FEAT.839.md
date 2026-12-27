@@ -20,12 +20,9 @@ assignment: {"session": "170d0d0e-2678-44f3-bfb9-90375a0f4328", "name": "Board p
 # FEAT.839 — The status board shows a joined package as one row with its members, and drops hand-overs already on main
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-27): "Can we actually update the board to show actual wide packages instead of single items, when they get grouped?"
+Outcome: one row per package on the board and its page. Grouping comes from git and the package records, never a hand list.
+Constraints: `landing.place` stays decided in `tools/status_landings.py:where`.
 
 ## Acceptance
 
@@ -42,16 +39,10 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+A joining branch is one named `integration/` or `prep/` with commits in the last 48 hours and at least two hand-overs inside (the implementer's choice).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Commit: d598234bad97 on fix/board-packages-1227
+Validation: 32 Python modules passed on the test machine at that commit (status, landing kind, facts owners, file sizes, ruff, hand-over check).
+Next action: independent review, landing gate, then restart the board service after the landing.
