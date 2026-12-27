@@ -6,6 +6,58 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-28 — Learning a secret in Discovery mode no longer makes the game stutter.
+
+## 2026-12-28 — A left click on your own figure opens a small card with two buttons for resting, standing, sleeping and waking, and the avatar's menu offers Sit.
+
+## 2026-12-28 — The card of a mount you lead has Abandon, and so has the card of a player who follows you.
+
+## 2026-12-28 — The two pills at the lower right read target and door, the names you type as $target and $door.
+
+## 2026-12-28 — The icons at the lower right stand in three groups with a thin line between them.
+
+## 2026-12-27 — The character list keeps its details beside it on smaller screens.
+
+## 2026-12-27 — In the character sheet the comment on your burden stands beside the weight.
+
+## 2026-12-27 — The full character sheet fits on one page again at 1280x800, and the Group button no longer pushes windows down when you have no group.
+
+## 2026-12-27 — The login window stands in the middle of the screen again.
+
+## 2026-12-27 — The game finds your place on the map sooner after the start and needs less memory for it.
+
+## 2026-12-27 — The skills and character sheet no longer go missing when a fight starts just as they are asked for.
+
+## 2026-12-27 — Bree's small form on the map runs up into Bree-hill in the hill's own green, with no brown patch.
+
+## 2026-12-27 — Your experience and travel points are two separate lines in the lower right, one over the other.
+
+## 2026-12-27 — Floating props share water checks while a room is being built.
+
+## 2026-12-27 — The map loader prepares the floor data used to place people before the first room is drawn.
+
+## 2026-12-27 — Bree's miniature ground now runs up into Bree-hill with no cut edge or raised corners.
+
+## 2026-12-27 — When you join the data collection program you can say how to reach you with questions about your reports.
+
+## 2026-12-27 — The New zone found notice slides in beside the toolbox, leaving its buttons clickable.
+
+## 2026-12-27 — Pinned Communications keeps its channel buttons, and its gear opens settings: transparent, border, title, ornaments, and the time always, while Ctrl is held, or never.
+
+## 2026-12-27 — Communications has a Pin: it stays on screen while you play, half transparent where you put it, and turns solid under the pointer.
+
+## 2026-12-27 — The toolbox stands in the bottom-right corner above the system row, and Group has its own button beside the group cards.
+
+## 2026-12-27 — The max hit-point flee button next to the own avatar is removed; the wimpy bar and the typed command remain.
+
+## 2026-12-27 — A column of icon buttons on the right edge opens Who, Where, Whois, Comms, Group, Quests, Achievements, News, Track, Locate and Scout.
+
+## 2026-12-27 — The west view from the mages’ balcony stays open above the wooden railing when you climb upstairs.
+
+## 2026-12-27 — Climbing to the covered balcony in Bree keeps the tower spire at the same height and lifts the roof on entry.
+
+## 2026-12-27 — A tall lantern spire marks the mages’ tower on Bree’s western hill. Its arched garden entry and covered west balcony share one timber-framed house.
+
 ## 2026-12-27 — The smiley button on the command line shows its smiley.
 
 ## 2026-12-27 — Updates now come from GitHub only; Cloudflare is no longer needed to get a new version.
@@ -245,55 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-27 — White ice spikes no longer close off a side just because the water there is icy or the wind is cold.
 
 ## 2026-12-27 — A way you have not found no longer shows part of itself from the other side.
-
-## 2026-12-27 — The small model of Caras Galadhon on the open map now shows its rounded turf wall and fosse, round silver mallorns with layered golden crowns, their flets, the winding stair, the white path and lamps.
-
-## 2026-12-27 — The small Rivendell shows the Last Homely House with curved shingle roofs, windows, balconies, colonnade, gardens and real trees, near and from the overlooks.
-
-## 2026-12-27 — The cliff behind Fornost no longer breaks into flights of dark steps at its ends.
-
-## 2026-12-27 — The small model of Ingrove on the open map now shows its log houses with crossed log ends, thick uneven thatch, their own doors and windows, a closed living thorn wall and proper elms.
-
-## 2026-12-27 — The small Grey Havens towns show their real halls, with curved slate roofs, windows and doors, a towered harbour wall and stepped quays.
-
-## 2026-12-27 — Walls no longer hint at what you have not yet found.
-
-## 2026-12-27 — A room whose roof is gone or holed is lit by the sky above it.
-
-## 2026-12-27 — Earth between two buildings on different floors now slopes instead of standing as a flat wedge.
-
-## 2026-12-27 — Harlond's Seagull Inn, Cirdan's home, the sanctuary and Starlight Square have furnishings of their own.
-
-## 2026-12-27 — Rock no longer overlaps the walls below some ledges.
-
-## 2026-12-27 — The beams in one foul-smelling orc corridor stand as separate posts, with none lost in the rock.
-
-## 2026-12-27 — Harlond's armour shop, inner room of the inn, spider garden and the lower deck of the ship have furnishings of their own.
-
-## 2026-12-27 — A gate at a waymark is shut when it is shut, and open when it is open.
-
-## 2026-12-27 — Ingrove's watchtower, warrior's home, traveller's hut and cottages have furnishings of their own.
-
-## 2026-12-27 — Harlond's pub, watch post, ropeworks and deeds office have furnishings of their own.
-
-## 2026-12-27 — Forlond's library, garrison, post office, fountain court and shops have furnishings of their own.
-
-## 2026-12-27 — The Fornost library, briefing room and alchemist's room have furnishings of their own.
-
-## 2026-12-27 — The fortified guard post, market fence sign, hanging pots and mannequins of Bree have furnishings of their own.
-
-## 2026-12-27 — The Rivendell shelter, the shrine of Yavanna and the pet stand have furnishings of their own.
-
-## 2026-12-27 — shallow mountain streams get banks, and land no longer piles up over rooms below a river
-
-## 2026-12-27 — A wall no longer changes because of a place you visited next door.
-
-## 2026-12-27 — river banks no longer wall in the ground below them
-
-## 2026-12-27 — mountain streams run between banks, not beside deep holes
-
-## 2026-12-27 — A cellar doorway into the caves no longer shows open sky.
-
-## 2026-12-27 — Crystal in cave walls no longer looks like a chessboard of grey and black squares.
-
-## 2026-12-27 — The land past a town's edge no longer runs out to the horizon in straight ridges.

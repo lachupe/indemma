@@ -72,6 +72,11 @@ FILES = {
 
 
 class RanKeys(unittest.TestCase):
+    asks = staticmethod(needs.asks_for_bake)
+
+    def asks_for_bake(self, name):
+        return name.startswith(self.name("")) or self.asks(name)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -100,6 +105,7 @@ class RanKeys(unittest.TestCase):
                     "MUME_CACHE": os.path.join(self.tmp, "cache")})
         patches = [mock.patch.dict(os.environ, env, clear=True),
                    mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
+                   mock.patch.object(needs, "asks_for_bake", self.asks_for_bake),
                    mock.patch.object(manifest, "PROJECT", self.project),
                    mock.patch.object(manifest, "godot_engine", return_value="engine 1"),
                    mock.patch.object(step_folders, "WORLD", os.path.join(self.project, "data", "world")),

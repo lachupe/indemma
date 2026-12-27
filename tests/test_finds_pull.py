@@ -3,6 +3,8 @@ or rejected (a request), never before its ticket exists; nothing on this machine
 
 Runs against a fake Worker (its own rules are services/requests-worker/test/), never the live one.
 """
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -89,6 +91,38 @@ class Queue(unittest.TestCase):
             self.assertNotIn("credit_name", rows[f"{seq:032x}"])
             self.assertNotIn("credit_name", (self.root / rows[f"{seq:032x}"]["path"]).read_text())
         self.assertNotIn("credit_name", rows.get(f"{1:032x}", {}))
+
+    def test_a_contact_is_kept_in_keep_and_the_public_ticket_has_only_the_reporters_tag(self):
+        self.fake.records.append(record(5, contact="frodo@shire.example"))
+        finds.accept(self.worker, finds.chosen(self.worker, f"{5:032x}", self.root), self.out, True, self.root)
+        row = next(r for r in task_index.load(self.root) if r.get("request_id") == f"{5:032x}")
+        self.assertEqual(row["reporter"], "ab" * 4)
+        text = (self.root / row["path"]).read_text()
+        self.assertNotIn("frodo@shire", text)
+        self.assertNotIn("Idwar", text)
+        kept = json.loads((self.out / "contacts.json").read_text())
+        self.assertEqual((kept["ab" * 4]["contact"], kept["ab" * 4]["character"]), ("frodo@shire.example", "Idwar"))
+
+    def test_an_older_request_handled_later_or_a_broken_file_never_loses_the_newest_contact(self):
+        newer = {**record(6, contact="new"), "received_at": "2026-11-08T10:00:00Z"}
+        finds.log(self.out, [newer], "filed")
+        (self.out / "contacts.json").write_text("{broken")
+        finds.log(self.out, [record(5, contact="old")], "rejected")
+        self.assertEqual(json.loads((self.out / "contacts.json").read_text())["ab" * 4]["contact"], "new")
+
+    def test_a_contact_the_player_took_back_is_dropped_past_a_broken_line(self):
+        finds.log(self.out, [record(5, contact="old")], "rejected")
+        self.assertIn("ab" * 4, json.loads((self.out / "contacts.json").read_text()))
+        (self.out / "records" / "2026-11-01.jsonl").write_text('{"half\n')
+        finds.log(self.out, [{**record(6), "received_at": "2026-11-08T10:00:00Z"}], "rejected")
+        self.assertEqual(json.loads((self.out / "contacts.json").read_text()), {})
+
+    def test_review_shows_the_reporter_and_the_contact(self):
+        self.fake.records.append(record(5, contact="frodo@shire.example"))
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            finds.main(["--out", str(self.out), "review"], self.worker, self.root)
+        self.assertIn("reporter Idwar (install abababab)  contact frodo@shire.example", said.getvalue())
 
     def test_pull_stores_finds_deletes_them_and_leaves_requests_waiting(self):
         summary = finds.pull(self.worker, self.out, self.root)

@@ -361,7 +361,7 @@ func run() -> void:
 		await process_frame
 		time = hud.map_clock.get_global_rect()
 		check(hud.map_clock.is_visible_in_tree() and time.position.y >= hud.top_strip.get_rect().end.y
-			and absf(time.end.x - (hud.screen.x - Hud.EDGE_PAD)) < 0.5, "%s: the clock stands under the strip at the right edge: %s" % [map_case[2], time])
+			and absf(time.end.x - (hud.right_edge(hud.screen))) < 0.5, "%s: the clock stands under the strip at the right edge: %s" % [map_case[2], time])
 	for line: String in figures:
 		print("  ", line)
 	if not exempt.is_empty():

@@ -242,9 +242,12 @@ func go(op: Dictionary) -> String:
 	var payload: Dictionary = {"id": id, "action": op["action"]}
 	payload.merge((op["args"] as Dictionary).duplicate(true))
 	var auto_source: String = str(op["source"])
+	var accepted: bool
 	if auto_source.is_empty():
-		sink.send_package(REQUEST, payload)
-	elif not sink.send_auto_by(str(op["said"]), auto_source, func() -> bool: return sink.send_package(REQUEST, payload)):
+		accepted = sink.send_package(REQUEST, payload)
+	else:
+		accepted = sink.send_auto_by(str(op["said"]), auto_source, func() -> bool: return sink.send_package(REQUEST, payload))
+	if not accepted:
 		owed.erase(id)
 		last_refusal = "Not connected to MMapper."
 		op.merge({"status": "refused", "reason": last_refusal, "local": true}, true)
@@ -306,6 +309,8 @@ func cancel(id: String) -> void:
 		return
 	if sink != null and sink.send_package(CANCEL, {"id": id}):
 		sent.append({"cancel": id})
+	elif sink != null and sink.link() != null and sink.link().is_open():
+		return
 	if str(op.get("status", "")) == "sent" or sink == null or sink.link() == null or not sink.link().is_open():
 		finish(op, "cancelled", "Cancelled before MMapper answered.")
 	else:

@@ -122,6 +122,9 @@ static func mount(target: String, driving: bool = true) -> Array[Dictionary]:
 	return [verb(&"lead", "Lead", SEND, "lead " + target, named, hint, &"lead"),
 		verb(&"ride", "Ride", SEND, "ride " + target, named, hint, &"ride")]
 
+static func abandon(driving: bool = true) -> Dictionary:
+	return verb(&"abandon", "Abandon", SEND, "abandon", driving, "the mount stops following you", &"abandon")
+
 static func track_target(target: String) -> String:
 	var word: String = target.strip_edges()
 	if word.is_empty():
@@ -149,7 +152,7 @@ static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], m
 	for offer: Dictionary in offers:
 		var kind: String = str(offer["kind"])
 		var bond := verb(StringName(kind), str(offer["label"]), SEND, str(offer["command"]), driving and not bool(offer["waiting"]), "",
-			&"follow" if kind in [FollowersState.FOLLOW, FollowersState.UNFOLLOW] else &"protect")
+			&"follow" if kind in [FollowersState.FOLLOW, FollowersState.UNFOLLOW] else (&"abandon" if kind == FollowersState.ABANDON else &"protect"))
 		bond["offer"] = offer
 		verbs.append(bond)
 	verbs.append(verb(&"group", "Group", SEND, GroupState.room_add_command(target), named, "" if not target.is_empty() else NO_WORD, &"group"))

@@ -327,6 +327,10 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		ports.ui.hud.set_panels_shown(not ports.ui.hud.panels_shown)
 		ports.ui.remember_settings(),
 		func() -> bool: return ports.ui.hud.panels_shown, 20)
+	entries.add_check(&"view.toolbox", interface, "Toolbox column", func() -> void:
+		ports.ui.hud.set_toolbox_shown(not ports.ui.hud.toolbox_hidden)
+		ports.ui.remember_settings(),
+		func() -> bool: return not ports.ui.hud.toolbox_hidden, 20)
 	entries.add_check(&"view.quick_actions", interface, "Quick actions", func() -> void:
 		ports.ui.hud.set_quick_actions_shown(not ports.ui.hud.quick_actions_shown())
 		ports.ui.remember_settings(),

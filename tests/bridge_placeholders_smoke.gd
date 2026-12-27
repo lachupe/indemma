@@ -14,6 +14,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/bridge_placeholders_smoke.gd
 
+const LandInputsFixture = preload("res://tests/land_inputs_fixture.gd")
 var failed: bool = false
 ## How high a board of a rotten deck may tilt up out of the walk: a step, not a post.
 const STEP: float = 0.25
@@ -189,12 +190,8 @@ func catalogued_key(wanted: Dictionary) -> String:
 
 func check_land_colour() -> void:
 	var folder: String = test_path("bridge_land")
-	DirAccess.make_dir_recursive_absolute(folder)
-	var file := FileAccess.open_compressed(folder.path_join(LandInputsFile.FILE), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
-	file.store_var({"format": LandInputsFile.FORMAT, "version": LandInputsFile.VERSION, "box": Rect2(0, 0, 4, 1), "palette": {}, "plate_cuts": [],
-		"held_rooms": {}, "country": PackedByteArray([0, 0, 0, 0]), "owned": PackedByteArray([0, 0, 0, 0]),
-		"rock": PackedByteArray([200, 40, 40, 255, 0, 0, 0, 0, 93, 96, 100, 255, 106, 86, 81, 255])})
-	file.close()
+	LandInputsFixture.write(folder, LandInputsFixture.made(Rect2(0, 0, 4, 1),
+		PackedByteArray([200, 40, 40, 255, 0, 0, 0, 0, 93, 96, 100, 255, 106, 86, 81, 255])))
 	var inputs := LandInputsFile.new()
 	check(inputs.read_in(folder).is_empty(), "the made-up land is read")
 	var key: String = catalogued_key({"kind": "natural_rock"})
