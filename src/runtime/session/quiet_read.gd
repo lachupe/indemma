@@ -63,7 +63,6 @@ var held: Array[Dictionary] = []
 ## How many requests went as a quiet command.
 var sent_quiet: int = 0
 var _settled_at: float = -INF
-var _serial: int = 0
 
 func _init() -> void:
 	name = "QuietRead"
@@ -104,7 +103,8 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 	if not bool(request["auto"]) and gate != null:
 		gate.player_sent(text)
 	if out.is_empty() and queue.is_empty() and settled():
-		dispatch(request)
+		if not dispatch(request, false):
+			return Way.NONE
 	elif taken or queue.size() < QUEUE_LIMIT:
 		request["again"] = true
 		queue.append(request)
@@ -183,33 +183,48 @@ func waiting_for(text: String, plain_only: bool = false) -> bool:
 			return true
 	return false
 
-## The read goes now, and a named source's one line in the Log with it.
-func dispatch(request: Dictionary) -> void:
-	_serial += 1
+func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var text: String = request["text"]
-	out = {"id": ID_PREFIX + str(_serial), "text": text, "on_reply": request["on_reply"], "at": now(), "request": request}
-	sent_quiet += 1
-	var payload: Dictionary = {"id": out["id"], "text": text}
 	var mark_sheet: Callable = request.get("mark_sheet", Callable())
-	if mark_sheet.is_valid():
-		out["id"] = "sheet-" + Crypto.new().generate_random_bytes(12).hex_encode()
-		payload["id"] = out["id"]
+	var marked: bool = mark_sheet.is_valid()
+	var id: String = ("sheet-" if marked else ID_PREFIX) + Crypto.new().generate_random_bytes(12).hex_encode()
+	var payload: Dictionary = {"id": id, "text": text}
+	out = {"id": id, "text": text, "on_reply": request["on_reply"], "at": now(), "request": request, "sending": true}
+	if marked:
 		payload["sheet"] = true
 		out["sheet"] = true
 		mark_sheet.call()
+		if out.get("id") != id:
+			return false
+	var result: Variant = send_package.call(Protocol.MMAPPER_INPUT_QUIET, payload)
+	if out.get("id") != id:
+		return false
+	if result is bool and not bool(result) and not out.has("early_reply"):
+		out = {}
+		if already_accepted:
+			_settled_at = now() + SETTLE_SECONDS
+			end_unsent(request, "refused", "not sent", true)
+		return false
+	sent_quiet += 1
 	if text in ["info", "stat", "score"]:
-		vital_request.emit(payload["id"], text, mark_sheet.is_valid(), bool(request["auto"]))
-	send_package.call(Protocol.MMAPPER_INPUT_QUIET, payload)
+		vital_request.emit(id, text, marked, bool(request["auto"]))
 	var source: String = request.get("source", "")
 	if not source.is_empty() and note.is_valid():
 		note.call(str(request["said"]), source)
+	if out.get("id") != id:
+		return false
+	out.erase("sending")
+	return true
 
 func receive(package: String, payload: Variant) -> void:
 	if package != Protocol.MMAPPER_INPUT_REPLY or not payload is Dictionary:
 		return
 	var reply: Dictionary = payload
-	# A late reply, or another client's (MMapper sends a reply to every client): not the answer to what is out.
-	if not out.is_empty() and str(reply.get("id", "")) == str(out["id"]):
+	if out.is_empty() or str(reply.get("id", "")) != str(out["id"]) or out.has("early_reply"):
+		return
+	if out.has("sending"):
+		out["early_reply"] = reply
+	else:
 		finish(reply)
 
 func finish(reply: Dictionary) -> void:
@@ -241,7 +256,7 @@ func send_next() -> void:
 			else:
 				end_unsent(next, "refused", "held back", true)
 		elif playing and quiet >= 1 and allowed() and send_package.is_valid():
-			dispatch(next)
+			dispatch(next, true)
 		else:
 			end_unsent(next, "refused", "not sent", true)
 
@@ -300,13 +315,17 @@ func process_frame_work(_delta: float) -> void:
 
 ## One frame's look: the gate's clock sampled, a held read sent once the gate opens, a lost reply given up.
 func tick() -> void:
+	if out.has("sending"):
+		return
+	if out.has("early_reply"):
+		finish(out["early_reply"])
 	# The gate's clock counts from when a fight, an unanswered command or a delayed action ended: looked at every frame.
 	if gate != null and gate.in_game:
 		gate.sample()
 	send_next()
 	if out.is_empty() and queue.is_empty() and settled() and not held.is_empty() and playing and quiet >= 1 and allowed() \
 			and send_package.is_valid() and gate_open():
-		dispatch(held.pop_front())
+		dispatch(held.pop_front(), true)
 	if not out.is_empty() and now() - float(out["at"]) >= ANSWER_SECONDS:
 		var lost: Dictionary = out
 		out = {}
