@@ -13,10 +13,8 @@ def closures(said, span, under_land=False):
     hand = {"1": {"look_sky": said}} if said else {}
     step = world({"1": {}}, terrain="INDOORS", hand=hand)
     if under_land:
-        step.layout.rooms["1"]["raised_face"] = [True, True, True, True]
         step.layout.has_elevation = True
-        step.land = boundary.NO_LAND
-    with mock.patch.object(boundary, "town_open", return_value=span):
+    with mock.patch.object(boundary, "town_open", return_value=span), mock.patch.object(step.land, "face", return_value=under_land):
         _, made = table(step)
     return {key: (edge["closure_a"]["kind"], edge["closure_a"].get("open_by", "")) for key, edge in made.items()}
 
