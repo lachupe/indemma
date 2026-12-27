@@ -127,6 +127,8 @@ Check the ticket and later decisions before reopening an old item.
 
 ## Readability, discovery and figures
 
+- Prefer compact rooms joined by roads. In a long room, arrivals from opposite ends share a safe stopping area at the crossing (0567).
+
 - Muted, earthy Tolkien art that keeps the map readable (0012). Sources: Tolkien, the Jackson films, fan art, games, never Rings of
   Power (0075).
 - New art stays close to reality, muted and worn, the player models the yardstick: not a photograph, cartoonish, high fantasy,

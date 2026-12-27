@@ -144,6 +144,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0495 — A footprint's level is decided once by the bake from the final sides, and read by the game](0495-a-footprint-s-level-is-decided-once-by-the-bake-laid-into-the-land-whe.md) · accepted · bake, land, spaces
 - [0443 — Summits follow descriptions and stand over their immediate surroundings](0443-summits-follow-descriptions-and-stand-over-their-immediate-surrounding.md) · accepted · land, hills, heights
 - [0451 — A walked path across a canyon dips a little, it does not drop to the canyon's floor](0451-a-walked-path-across-a-canyon-dips-a-little-it-does-not-drop-to-the-ca.md) · accepted · land, canyons, bake, heights
+- [0567 — Long rooms share a stopping place from opposite ends](0567-long-rooms-share-a-stopping-place-from-opposite-ends.md) · accepted · layout, movement
 
 ## Ground, cover and roads
 
@@ -380,7 +381,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **land-cover**: 0076, 0498, 0503
 - **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524, 0550
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537
-- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559
+- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567
 - **link**: 0463
 - **log**: 0125, 0213, 0433, 0481, 0554, 0565
 - **lore**: 0124
@@ -394,6 +395,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **mmapper**: 0120, 0255, 0265, 0470, 0473, 0520
 - **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496, 0540, 0560
 - **mountains**: 0499
+- **movement**: 0567
 - **naming**: 0192
 - **native**: 0361, 0470, 0474
 - **network**: 0223
