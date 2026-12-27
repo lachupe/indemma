@@ -12,36 +12,30 @@ verification: {}
 # FIX.2116 — Sync map files pile up in user://sync, and a damaged one of the right length is never rewritten
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user. Filed by the session Improvement from the independent review of PERF.282 (findings 3 to 6), 2026-12-27.
+Outcome: superseded sync files are deleted, and a file the core refuses is written once more. No change to the file's format or to position decisions.
+Depends on: PERF.282 landed in both repositories.
+Constraints: ADR 0473 (MUME's id places the body) and ADR 0255 (room keys).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the sync map file, src/runtime/session/sync_map.gd.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After the core reports "loaded", old map-v1 JSON files are deleted, and packed files older than some days other than the current one.
+- A second game instance with another map never loses its file between writing and loading it.
+- A file of the right length that the core refuses is deleted and written once more, never in a loop.
+- An unstamped map is recognised by its file name, not by the whole path.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+position_sync_smoke with a damaged file of the right length, old files and a recent file of another map.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+A packed file takes 12.8 MB per map and bake; the v1 files took 18.5 MB each. Neither was ever deleted. Review: <storage>/topics/room-data-1227/review-282.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 CET
+Next action: start after PERF.282 has landed.
+Blockers / unverified: PERF.282.
