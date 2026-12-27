@@ -44,3 +44,7 @@ Performance neighbours owns the first fill breakdown. Performance owns group pri
 ## 216 s timing audit, 27 Dec
 
 In the Dec 26 12:18 Mobile run, 1,084 making slices span 200.732 s, with 55.451 s inside measured callbacks. The surviving frame history in the sole-stage tail shows 782 frames in 143.137 s. Instrument first/last and ready/collected times of face and facts batches and separate props scanning from creation on the new implementation. The Dec 27 disk stall is a different run. See storage/topics/crowd-native-1227/prod/floor-breakdown.md and disk-review.md.
+
+## Rock face bake approved 27 December
+
+User requested “Go on with prebaking the rock faces as well, align with the bake session. What else can we move from startup to bake?” Continue the existing investigation on a separate post-release branch. No change to release or held BAKE.207.
