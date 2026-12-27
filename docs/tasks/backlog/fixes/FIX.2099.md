@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the before and after list of the fall groups"}
+topic_plan: "self"
+fast_check: "tests/test_falls.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2099 — Falls: the floor below a fall is found by a shared name word, not by height (7136 Roaring Waterfall takes 7058, which lies above it)
