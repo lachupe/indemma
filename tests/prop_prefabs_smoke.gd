@@ -14,6 +14,12 @@ func run() -> void:
 	PropPrefabs.choose(false)
 	end_test(0)
 
+class PreloadProbe:
+	extends PropsAhead
+
+	func order() -> Array:
+		return [_to_make, _to_model, _houses.keys()]
+
 func check_repeated_demand() -> void:
 	var catalogue := MapCatalogue.new()
 	catalogue.index_room({"room_id": "1", "server_id": "", "name": "Room", "attributes": {}, "map_position_enu": [0, 0, 0],
@@ -21,18 +27,16 @@ func check_repeated_demand() -> void:
 	var names: Array[String] = ["cauldron:fire@west", "house:shire", "cauldron:fire@east", "cauldron:orcish", "cauldron", "house:shire"]
 	var overlay := MapOverlay.new()
 	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, _id: String) -> Dictionary: return {"props": names}
-	var ahead := PropsAhead.new()
+	var ahead := PreloadProbe.new()
 	ahead.plan(catalogue, overlay)
 	ahead.collect_some(-1)
-	var direct := PropsAhead.new()
+	var direct := PreloadProbe.new()
 	for name: String in names:
 		var kind: String = PropNames.kind_of(name)
 		var appearances: Array[String] = [PropNames.appearance_of(name)]
 		direct.want(kind, PropNames.kind_row(kind), appearances)
 	direct.gather()
-	check_eq(ahead._to_make, direct._to_make, "expanding each appearance once keeps first-seen prefab and substitution order")
-	check_eq(ahead._to_model, direct._to_model, "expanding each appearance once keeps the active kit's model order")
-	check_eq(ahead._houses.keys(), direct._houses.keys(), "expanding each appearance once keeps house order")
+	check_eq(ahead.order(), direct.order(), "repeated demand preserves prefab, substitution, model and house order")
 	check_eq(ahead.instances, direct.instances, "each repeated appearance still counts its own procedural pieces")
 
 func check_kinds() -> void:
@@ -129,7 +133,9 @@ func check_signs_shared() -> void:
 	held = PropPrefabs.new()
 	held.enabled = 1
 	MaterialLibrary.hold(PropPrefabs.HELD, held)
-	ahead.plan(catalogue, MapOverlay.new())
+	var overlay := MapOverlay.new()
+	overlay.looks = func(_room: String) -> Dictionary: return {}
+	ahead.plan(catalogue, overlay)
 	ahead.prepare_some(-1)
 	var late: int = held.made_late
 	for kind: String in SignKit.WARNINGS:

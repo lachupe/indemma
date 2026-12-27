@@ -1,5 +1,5 @@
 class_name Palette
-extends RefCounted
+extends RoomPalette
 
 # One place that decides what colour the world is.
 #
@@ -42,9 +42,6 @@ const WALL_SHADES: Array[Color] = [
 	Color(0.9, 0.9, 0.91), Color(0.955, 0.95, 0.93), Color.WHITE,
 	Color(1.04, 1.035, 1.01), Color(1.02, 1.035, 1.07),
 ]
-
-const SATURATION: float = RoomPalette.SATURATION
-const COUNTRY: Color = RoomPalette.COUNTRY
 
 ## What colour natural things are, by the names the Nature Kit gives its flat materials.
 ##
@@ -312,9 +309,6 @@ static func toned(tone: Color, saturation: float, alpha: float = 1.0, share: flo
 	var kept: float = kept_at(saturation) * share
 	var muted: Color = Color(brightness, brightness, brightness).lerp(tone, kept)
 	return relative(Color(muted.r, muted.g, muted.b, alpha))
-
-static func for_room(patch: Dictionary) -> Array:
-	return RoomPalette.for_room(patch)
 
 ## The see-through twin of a palette material, for a wall between the camera and the room, at
 ## `opacity`: a wall's FADE_OPACITY, or less for the deck of a bridge over the character
