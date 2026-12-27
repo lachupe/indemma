@@ -381,9 +381,8 @@ class LongFronts(unittest.TestCase):
                 j = i + 1
                 while j < n and abs(line[j] - line[i]) < 1e-6:
                     j += 1
-                if j - i >= min_pts:
-                    if (i > 0 and abs(line[i] - line[i - 1]) > riser) or (j < n and abs(line[j] - line[j - 1]) > riser):
-                        return True
+                if j - i >= min_pts and ((i > 0 and abs(line[i] - line[i - 1]) > riser) or (j < n and abs(line[j] - line[j - 1]) > riser)):
+                    return True
                 i = j
         return False
 
