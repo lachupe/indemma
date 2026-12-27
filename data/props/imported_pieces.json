@@ -13081,7 +13081,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "dunlending: a crude map: hills drawn as humps, rivers as wavy lines, woods as dots, a hut and a horse here and there,",
-			"picture": "men/murals/dunland-centre-crude-map"
+			"picture": "men/murals/dunland-centre-crude-map",
+			"on_rock": "res://assets/murals/dunland-centre-crude-map_rock.png"
 		},
 		"mural_dunland-centre-hill-fort": {
 			"path": "res://assets/murals/dunland-centre-hill-fort.tscn",
@@ -13926,7 +13927,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "orcish: fingers and rags in red ochre, soot black, dried-blood brown and chalk white, savage and primitive, of a",
-			"picture": "orcish/murals/orc-centre-burning-village"
+			"picture": "orcish/murals/orc-centre-burning-village",
+			"on_rock": "res://assets/murals/orc-centre-burning-village_rock.png"
 		},
 		"mural_orc-centre-great-warg": {
 			"path": "res://assets/murals/orc-centre-great-warg.tscn",

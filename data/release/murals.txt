@@ -105,6 +105,7 @@ dunland-cave-painting.tscn
 dunland-cave-painting_rock.png
 dunland-centre-crude-map.jpg
 dunland-centre-crude-map.tscn
+dunland-centre-crude-map_rock.png
 dunland-centre-hill-fort.jpg
 dunland-centre-hill-fort.tscn
 dunland-centre-horse-raid.jpg
@@ -380,6 +381,7 @@ noldor-frieze.tscn
 noldor-frieze_rock.png
 orc-centre-burning-village.jpg
 orc-centre-burning-village.tscn
+orc-centre-burning-village_rock.png
 orc-centre-great-warg.jpg
 orc-centre-great-warg.tscn
 orc-centre-skull-carving.jpg
