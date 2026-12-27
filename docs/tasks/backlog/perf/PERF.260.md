@@ -12,10 +12,10 @@ fast_check: "Compare crowd_smoke candidates with a reference using the original 
 deep_check: "Check blocked doors, room transforms and crowded placement on the same laptop route."
 review: {"reviewer": "review260", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "5b51a213d27b", "verdict": "land", "check": ["crowd_smoke"], "measured": "1452 crowd floor candidate checks on Arch, single 6535 us and prepared 4857 us. Candidate membership, measured floors and fresh placement passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review260.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/260-stage-1227@5b51a213d2"
 worktree: "mume3d-perf260-1227"
-stage_note: "Post-nb2, includes both in_stage tests and FIX.1942 await_floor. No merge order restriction. Landing checks green. Laptop frame-time effect unmeasured."
+stage_note: "package nr0600"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf260-1227", "branch": "perf/260-stage-1227@5b51a213d2", "started": "2026-12-27T05:21:39Z"}
 ---
 
