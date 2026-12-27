@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "prclaude fixer FIX.1996"
 verification: {"scenario": "Elevation never reduces terrain material, road, weather, zone, or light loop counts on any renderer"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Compare the actual loop bounds at 0 and \u00b14.6 m and run tools/land_shader_size.py --gate"
 deep_check: "Compile both land variants across renderer paths and verify the same terrain work below the origin"
+implementers: ["cedd6936-32dd-4912-8e86-f749bd11cf5c", "prclaude fixer FIX.1996", "worker-fixer-FIX.1996-652ca32a"]
+stage: "in-progress"
+branch: "fix/terrain-loop-1227"
+worktree: "mume3d-terrain-loop-1227"
+assignment: {"session": "worker-fixer-FIX.1996-652ca32a", "name": "prclaude fixer FIX.1996", "machine": "archalpha", "worktree": "mume3d-terrain-loop-1227", "branch": "fix/terrain-loop-1227", "started": "2026-12-27T01:18:56Z"}
 ---
 
 # FIX.1996 — Keep terrain shader loop counts independent of player elevation
