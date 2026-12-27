@@ -40,7 +40,10 @@ func run() -> void:
 		real_ways(result.catalogue)
 		own_ways(result.catalogue, result.overlay)
 		undrawn_way(result.catalogue.layout)
+		var policy: DiscoveryPolicy = DiscoveryPolicy.of(result.catalogue)
+		policy.configure(result.catalogue, {}, true)
 		land_ways(result.catalogue, result.overlay)
+		policy.configure(result.catalogue, {}, false)
 		learnt_ways(result.catalogue)
 		unfound_stay_shut(result.catalogue)
 		shared_walls(result.catalogue)
@@ -404,8 +407,8 @@ func leaves_in_walls(catalogue: MapCatalogue) -> void:
 				standing += 1
 				secret += int(DiscoveryPolicy.row_conceals(row))
 				if not cut.any(func(opening: Vector3) -> bool: return absf(opening.x - centre) < 0.05 and opening.z >= high - 0.05):
-					walled.append("%s %s: %s %s, %s by %s%s" % [id, Grid.SIDES[side], owner, str(face.get("dir", "")), leaf,
-						TypedRead.text(row, "drawer"), ", hidden" if DiscoveryPolicy.row_conceals(row) else ""])
+					walled.append("%s %s (rise %.2f): %s %s (floor %.2f) to %s, %s by %s%s" % [id, Grid.SIDES[side], float(step["rise"]), owner, str(face.get("dir", "")), floor_at,
+						str(face.get("far", "")), leaf, TypedRead.text(row, "drawer"), ", hidden" if DiscoveryPolicy.row_conceals(row) else ""])
 	print("door leaves standing in a face: %d, of them on a hidden way: %d, behind a face without an opening: %d: %s" % [standing, secret, walled.size(), "; ".join(walled)])
 	check(standing > 0, "no door leaf in a face was looked at")
 	check(walled.is_empty(), "every found door leaf that stands in a face has its opening (%d of %d): %s" % [walled.size(), standing, "; ".join(walled)])
@@ -562,9 +565,10 @@ func hidden_openings(catalogue: MapCatalogue, id: String, side: int) -> Array[Ve
 	var rows: Dictionary = WayRecords.sides(catalogue)
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	for pair: Array in WayRecords.sides_of(catalogue, id):
-		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var row: Dictionary = TypedRead.dict(rows, str(pair[0]))
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
 		var window: Dictionary = TypedRead.dict(face, "window")
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width") or not TypedRead.flag(face, "secret"):
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width") or not DiscoveryPolicy.row_conceals(row):
 			continue
 		var centre: float = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, id, id, side, window)
 		found.append(Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0))))

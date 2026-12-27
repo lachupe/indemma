@@ -693,7 +693,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 			continue
 		var far: String = str(face.get("far", ""))
 		if not TypedRead.flag(face, "exit") \
-				or not (leads_elsewhere(layout, owner, facing, far) or passes_under(layout, id, far)) or HouseDoor.kept_from(catalogue, row, owner):
+				or not (WayRecords.shuts(row) or leads_elsewhere(layout, owner, facing, far) or passes_under(layout, id, far)) or HouseDoor.kept_from(catalogue, row, owner):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, owner, side, window)
 		var high: float = float(window.get("height", 0.0))
