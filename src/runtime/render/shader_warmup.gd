@@ -1162,7 +1162,10 @@ func _begin_warm() -> void:
 	var all_later: Array[Dictionary] = []
 	all_later.append_array(_queue)
 	all_later.append_array(_later)
-	_later = all_later
+	_later = WarmMaterials.replay(all_later, RenderPath.method(), RenderingServer.get_current_rendering_driver_name())
+	if _later.size() != all_later.size():
+		report_shader("replay", "selected=%d shared=%d" % [_later.size(), all_later.size() - _later.size()])
+		total = _later.size()
 	_queue = []
 	_kick = []
 	cold = false

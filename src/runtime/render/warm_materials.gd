@@ -2,6 +2,54 @@ class_name WarmMaterials
 extends RefCounted
 
 const FADED: float = 0.5
+const WORLD_SHADERS := "res://src/runtime/world/shaders/"
+const NORMAL_ONLY: Array[String] = ["hover_rim", "ice_coat", "ice_coat_held", "body_shell", "spirit"]
+const SAME_STATIC_INPUTS: Array[String] = ["palette", "palette_both", "palette_canopy", "palette_cut", "palette_cutout",
+	"palette_fade", "palette_held", "palette_leaf_cards", "palette_scan", "palette_scan_cut", "palette_shell",
+	"plain_held", "plain_held_two_sided", "stand_in_held", "way_piece"]
+const MOVED_NORMALS: Array[int] = [3079, 3095, 3127, 134220807]
+const POSITION_ONLY: Array[int] = [1, 9, 17, 25, 57]
+const NORMALS: Array[int] = [7, 15, 23, 31, 39, 63, 463, 3079]
+const COMPRESSED_NORMALS: Array[int] = [7, 15, 23, 31, 63]
+const STATIC_BASE: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT
+const STATIC_LAYOUTS: Array[int] = [STATIC_BASE, STATIC_BASE | Mesh.ARRAY_FORMAT_TEX_UV2,
+	STATIC_BASE | Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS]
+
+static func replay_layout(kind: Dictionary) -> int:
+	var path: String = kind["m"]
+	if int(kind["p"]) != Mesh.PRIMITIVE_TRIANGLES:
+		return 0
+	if not path.begins_with(WORLD_SHADERS) or not path.ends_with(".gdshader"):
+		return 0
+	var shader := path.trim_prefix(WORLD_SHADERS).trim_suffix(".gdshader")
+	var format: int = kind["f"]
+	if shader in NORMAL_ONLY:
+		if bool(kind["i"]):
+			return 2 if format in MOVED_NORMALS else 0
+		if format in POSITION_ONLY:
+			return 1
+		if format in NORMALS:
+			return 2
+		if (format ^ Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES) in COMPRESSED_NORMALS:
+			return 3
+	elif shader in SAME_STATIC_INPUTS and not bool(kind["i"]) and format in STATIC_LAYOUTS:
+		return 1
+	return 0
+
+static func replay(kinds: Array[Dictionary], renderer: String, driver: String) -> Array[Dictionary]:
+	if driver != "vulkan" or renderer not in ["mobile", "forward_plus"]:
+		return kinds
+	var seen: Dictionary[String, bool] = {}
+	var selected: Array[Dictionary] = []
+	for kind: Dictionary in kinds:
+		var layout := replay_layout(kind)
+		if layout != 0:
+			var key := "%s#%d" % [kind["m"], layout]
+			if seen.has(key):
+				continue
+			seen[key] = true
+		selected.append(kind)
+	return selected
 
 static func compile_only(piece: GeometryInstance3D, shown: bool = false) -> bool:
 	var faded: bool = piece.transparency == FADED
