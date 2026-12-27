@@ -65,3 +65,7 @@ Room 8610, first person, RTX 5070 Ti, shared machine, two runs per version. GPU 
 ## In main 2026-12-27
 
 f32cdb83cf is in origin/main (through the orc-land branch). Checked by Bugfixing laptop from git only, no picture looked at. Needs a look before it is closed.
+
+## Note 2026-12-27
+
+Looked at 27 Dec on main 049c22b380 (9225, 9362, 8610, 9397, 9317, first person): black flecks are gone, streaks are NOT: the rock is drawn out in curved streaks that follow its bends, furniture beside it is sharp. Not closed. Measured: the depth itself stretches the stone pictures hardly at all (under 6 % of the points more than twice, flat wall), so the bend of the smoothed normal is suspected; three variants of the same views are being photographed on probe/rock-smear-1923-1227. Pictures: storage/rented/results/probe-cave-mouths-today-1227-1227-125337-3811010/shots.
