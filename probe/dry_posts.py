@@ -1,6 +1,7 @@
 import copy
 import json
 import os
+import subprocess
 import sys
 
 import numpy as np
@@ -16,6 +17,14 @@ from bake.side_pieces import side_pieces as sp
 
 OUT = sys.argv[1]
 WORLD = os.path.join("data", "world")
+if not os.path.exists(os.path.join(WORLD, "sides.json")):
+    planned = os.path.join(OUT, "world")
+    os.makedirs(planned, exist_ok=True)
+    for name in os.listdir(WORLD):
+        os.symlink(os.path.abspath(os.path.join(WORLD, name)), os.path.join(planned, name))
+    subprocess.run([sys.executable, "-m", "bake.side_pieces.side_compose", "--map", "data/map", "--edges", os.path.join(WORLD, "edges.json.gz"),
+                    "--heights", os.path.join(WORLD, "heights.json"), "--out", os.path.join(planned, "sides.json")], check=True)
+    WORLD = planned
 real, rooms_under = sk.seat, piece_footing.rooms_under
 NAMES, POSTS = [], {}
 
@@ -114,3 +123,6 @@ with open(os.path.join(OUT, "posts.jsonl"), "w", encoding="utf-8") as handle:
         row["lower"] = [[r[0], r[5], r[6]] for r in row["lower"]]
         row.update(new=p.z, new_h=p.h, gone=ident not in alive, shown=shown)
         handle.write(json.dumps(row) + "\n")
+if WORLD.startswith(OUT):
+    import shutil
+    shutil.rmtree(WORLD)
