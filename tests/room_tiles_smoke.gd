@@ -111,6 +111,12 @@ func land_bump_between_samples_moves_kept_tree(edited: String, sibling: String) 
 		for px: int in range(2, per - 2):
 			if ((px + py) & 1) == 1:
 				surf.fine.set_pixel(ox + px, oy + py, Color(2.5, 0.0, 0.0, 1.0))
+	for k: int in [1, 3, 5]:
+		surf.fine.set_pixel(ox, oy + k, Color(2.5, 0.0, 0.0, 1.0))
+		surf.fine.set_pixel(ox + k, oy, Color(2.5, 0.0, 0.0, 1.0))
+	for k: int in [2, 4, 6]:
+		surf.fine.set_pixel(ox + per - 1, oy + k, Color(2.5, 0.0, 0.0, 1.0))
+		surf.fine.set_pixel(ox + k, oy + per - 1, Color(2.5, 0.0, 0.0, 1.0))
 	var moved_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, stored, {})
 	var moved_s: Dictionary = RoomEmit.entry(catalogue, overlay, sibling, knowledge, stored, {})
 	var cold_e: Dictionary = RoomEmit.entry(catalogue, overlay, edited, knowledge, {}, {})
