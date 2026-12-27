@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Check repeated sightings and description queries against original data and signal behavior. Compare work before and after without disk or rendering."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Compare changed signals, labels, aliases, descriptions, record snapshots and update notices on repeat sightings."
 deep_check: "Measure repeated NPC observations and description checks on both held and changed data. Preserve saves and capture behavior."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/252-sightings-1227"
+worktree: "mume3d-perf252-1227"
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf252-1227", "branch": "perf/252-sightings-1227", "started": "2026-12-27T00:44:11Z"}
 ---
 
 # PERF.252 — Avoid serializing sightings and rebuilding creature entries during room changes
