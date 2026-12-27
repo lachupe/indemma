@@ -130,3 +130,7 @@ Its work is on claude/mapedit-orphans-1227-abd506 at ba7ff617707a34f188d30e35756
 ## Correction 2026-12-27
 
 The north door to 107779 is built: a rock leaf with two shoulder stones (node Way_107778_north at ba7ff61770). The review's remaining line and the earlier 'no door leaf' note were wrong, read from a small picture. No code changed; it waits for the user's look.
+
+## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
+
+o107778, w107778: the north rock door stands; the west side has rocks on its northern half only, the southern half is open. claude/mapedit-orphans-1227-abd506 (side rim) is handed over and not on main: picture again after it lands. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
