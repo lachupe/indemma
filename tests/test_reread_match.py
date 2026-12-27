@@ -63,6 +63,11 @@ class Written(unittest.TestCase):
                 item = json.loads(handle.readline())['items']['p0']
         self.assertEqual(item['asked'], ['table', 'two solid oak desks'])
 
+    def test_every_shipped_answer_says_what_it_was_asked_about(self):
+        with gzip.open(rr7.OUT, 'rt', encoding='utf-8') as handle:
+            mute = [(line['key'], i) for line in map(json.loads, handle) for i, item in line['items'].items() if not item.get('asked')]
+        self.assertEqual(mute, [])
+
 
 if __name__ == '__main__':
     unittest.main()

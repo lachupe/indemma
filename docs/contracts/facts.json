@@ -7332,7 +7332,7 @@
    "guards": [
     "tests/test_reread_match.py"
    ],
-   "drawn_check": "",
+   "drawn_check": "tests/test_reread_match.py (the shipped answers say what they were asked about)",
    "ticket": "FIX.2052",
    "state": "settled"
   },
