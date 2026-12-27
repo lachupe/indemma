@@ -11,11 +11,12 @@ verification: {"measurement": "items with n over 1 that place one piece are 0 or
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "fix/prop-numbers-1227"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/prop-numbers-1227", "started": "2026-12-27T08:29:42Z"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "de7f2b8c51f0", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "30 placed sets stay short of their stated number, as on main; wrong readings (37518, rotated reread answers, double mentions) not corrected", "source": "subagent review, 2026-12-27, HOLD at 7b7655312a then LAND; storage/bugfix-1226/1919-findings.md", "topic": {}, "recorded_by": "5e341e68-4e1d-42c8-b985-b59ab043149b"}
 ---
 
 # FIX.1919 — A stated number of benches, shelves or tables draws one when the words do not set them along the walls
@@ -61,3 +62,15 @@ After review HOLD at 7b7655312a: a placed set is all that stands, arranged kinds
 ## Note 2026-12-27
 
 Judged tip de7f2b8c51f0579ac63eb19151e873b3582f1e99 (supersedes 7b7655312a): 171 pairs gain 402 pieces, 1438 to 1836; gate --landing passed. The 37818 after picture in storage is from the held version.
+
+## Independent review 2026-12-27 · de7f2b8c51f0 · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: opus
+- day: 2026-12-27
+- sha: de7f2b8c51f0
+- verdict: land
+- check: prop_amounts_smoke
+- remaining: 30 placed sets stay short of their stated number, as on main; wrong readings (37518, rotated reread answers, double mentions) not corrected
+- source: subagent review, 2026-12-27, HOLD at 7b7655312a then LAND; storage/bugfix-1226/1919-findings.md
+- recorded_by: 5e341e68-4e1d-42c8-b985-b59ab043149b
