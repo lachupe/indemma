@@ -10,11 +10,12 @@ verification: {"live": "North from An Excavation the figure stands in Home of th
 topic_plan: "self"
 fast_check: "indemma-libs:TestMumeSync"
 deep_check: "the user walks into Home of the Grey"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
 stage: "in-progress"
 branch: "fix/sync-unnumbered-room-1227"
 worktree: "mume3d"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live session bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/sync-unnumbered-room-1227", "started": "2026-12-27T12:25:04Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+review: {"reviewer": "Independent reviewer (position sync)", "model": "opus", "day": "2026-12-27", "sha": "indemma-libs:8076c9251754", "verdict": "land", "check": ["indemma-libs:TestMumeSync"], "remaining": "The user walks north from An Excavation into Home of the Grey", "source": "subagent report to Live session bugs, 2026-12-27: LAND, by reading only; a far room with the same words can be tracked after a step that fits nothing", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # FIX.2063 — The body stays behind when MUME numbers a room our map holds without a number (Home of the Grey)
@@ -47,3 +48,15 @@ Commit: indemma-libs fix/sync-unnumbered-room-1227 @ 8076c9251754
 Implemented: the search for a number the map lacks, in mumesync.
 Next action: independent review, then land on indemma-libs main and rebuild the core library.
 Blockers / unverified: not yet walked live.
+
+## Independent review 2026-12-27 · indemma-libs:8076c9251754 · Independent reviewer (position sync)
+
+- reviewer: Independent reviewer (position sync)
+- model: opus
+- day: 2026-12-27
+- sha: indemma-libs:8076c9251754
+- verdict: land
+- check: indemma-libs:TestMumeSync
+- remaining: The user walks north from An Excavation into Home of the Grey
+- source: subagent report to Live session bugs, 2026-12-27: LAND, by reading only; a far room with the same words can be tracked after a step that fits nothing
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
