@@ -10,11 +10,12 @@ verification: {"test": "tests/keys_capture_smoke.gd: a shipped key is saved at o
 topic_plan: "self"
 fast_check: "tests/keys_capture_smoke.gd"
 deep_check: "landing gate"
-implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
 stage: "in-progress"
 branch: "feat/keys-over-builtin-1227"
 worktree: "mume3d-keys-over"
 assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-keys-over", "branch": "feat/keys-over-builtin-1227", "started": "2026-12-27T13:35:10Z"}
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "42300f8cfce3", "verdict": "land", "check": ["keys_capture_smoke"], "remaining": "Tell the player the old key is silent after a move; tests for chosen profile, empty command, raw line, character line over a shipped key", "source": "<storage>/log-blank-lines-1227/review-829.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35"}
 ---
 
 # FEAT.829 — Keys window: your key goes on top of a built-in one at once, and built-in keys are marked
@@ -65,3 +66,15 @@ Fact and owner: src/runtime/hud/keys_dialog.gd (`owner_of`, `take`, `show_confli
 ## Handoff / resume
 
 Next action: Sonnet worker, own worktree, tests on the rented machine only while the gate freeze stands.
+
+## Independent review 2026-12-27 · 42300f8cfce3 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: claude-sonnet-5-5
+- day: 2026-12-27
+- sha: 42300f8cfce3
+- verdict: land
+- check: keys_capture_smoke
+- remaining: Tell the player the old key is silent after a move; tests for chosen profile, empty command, raw line, character line over a shipped key
+- source: <storage>/log-blank-lines-1227/review-829.md
+- recorded_by: 1cb99d09-4418-5005-b37b-87790bdf2f35
