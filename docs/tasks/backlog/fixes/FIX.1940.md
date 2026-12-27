@@ -10,11 +10,12 @@ verification: {"measurement": "8197 south has no side fact down"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate and a picture"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "in-progress"
 branch: "fix/river-land-1227"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/river-land-1227", "started": "2026-12-27T08:29:30Z"}
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "dcee646f1d78", "verdict": "land", "check": ["test_side_way.py"], "remaining": "heights.json of the next bake: no side fact down on 8197 south; the picture after that bake; feature_catalogue.py's own up/down word lists (a ticket of its own)", "source": "bugfix-1226/1940-review.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 ---
 
 # FIX.1940 — 8197's reading turns a wall going up (cutting off passage south) into a cliff down
@@ -66,3 +67,15 @@ Cause (2026-12-27): not the stored reading (rr-6 says only 'blocked south cliff'
 ## Note 2026-12-27
 
 2026-12-27: fix/river-land-1227 @ dcee646f1d78c952640257d61538de977ce9abf3. 64 closed sides change (laptop bugfix-1226/1940-sides.md). Tests 11 files and landing gate passed; needs a bake (5, 5h, world). Review 1 HOLD at 11fbc6cc (8374 hand line still word-guessed), review 2 LAND. Not landed; no Fixes line until a bake shows 8197 south.
+
+## Independent review 2026-12-27 · dcee646f1d78 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: claude-opus-5-6
+- day: 2026-12-27
+- sha: dcee646f1d78
+- verdict: land
+- check: test_side_way.py
+- remaining: heights.json of the next bake: no side fact down on 8197 south; the picture after that bake; feature_catalogue.py's own up/down word lists (a ticket of its own)
+- source: bugfix-1226/1940-review.md
+- recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
