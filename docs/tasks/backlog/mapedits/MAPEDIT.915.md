@@ -111,3 +111,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/solo-batch-1 gone (2026-12-01);
 ## Map-edit package 2026-12-21
 
 A fresh picture comes first; no fix is filed yet. 1667, 2026-11-17: "city walls, at least here, do not stack together. there are gaps between them". Read: `plan_ring()` in `bake/side_pieces/city_ring.py` drops the shore sides before it lays the ends, so the last wall has no return or end piece. The evidence is of 2026-11-26. If a new picture still shows the gap: every ring end at a shore closes against the next wall or has an end piece.
+
+## Picture check 2026-12-27
+
+Pictures of a4164a3b9c on the released bake (rented run 1227-011143). No ring-wall gap seen at 1667 from two views; the request has no stored camera, so this does not prove the gaps gone.
