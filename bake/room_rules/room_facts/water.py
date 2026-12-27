@@ -34,7 +34,7 @@ def blend_kind(w, rid):
         return -1
     kind = ground_type(w, rid)
     street = kind == PAVING and w.catalogue.field(rid, "terrain") == "CITY" and not p.is_indoor(w, rid)
-    if not (kind in BLENDED_TYPES or street) or w.catalogue.deathtrap(rid) or w.sky.look_sky(rid) != "open":
+    if not (kind in BLENDED_TYPES or street) or w.catalogue.undrawn(rid) or w.sky.look_sky(rid) != "open":
         return -1
     return street_kind(w, rid) if street else kind
 
