@@ -153,7 +153,7 @@ func check_the_further_pieces_of_a_room_stand_beside_its_ways() -> void:
 		"5": {"cell": Vector3i(-1, 0, 0), "terrain": "INDOORS", "exits": {"east": "1"}}})
 	var overlay := MapOverlay.new()
 	for held: Dictionary in [overlay.data, overlay.base]:
-		held["rooms"]["1"] = {"props": [{"prop": "column", "n": PropArrangement.MOST}]}
+		held["rooms"]["1"] = {"props": [{"prop": "statue", "n": PropArrangement.MOST}]}
 	overlay.forget_resolved()
 	bake_made_up(map, overlay)
 	var view := MapRoomView.new()
@@ -170,7 +170,7 @@ func check_the_further_pieces_of_a_room_stand_beside_its_ways() -> void:
 		further += 1
 		var at := Vector3(holder.position.x, 0.0, holder.position.z)
 		in_a_way += int(area.on_way(at, float(holder.get_meta("footprint", 0.5))))
-	check(further > 0 and in_a_way == 0, "The further columns of a stated number stand in no way: %d of %d do" % [in_a_way, further])
+	check(further > 0 and in_a_way == 0, "The further statues of a stated number stand in no way: %d of %d do" % [in_a_way, further])
 	view.free()
 
 func run() -> void:
