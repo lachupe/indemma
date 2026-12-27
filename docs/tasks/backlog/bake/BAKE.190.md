@@ -59,3 +59,7 @@ Blockers / unverified: not baked; the time with 5 shards on arch is not measured
 ## Note 2026-12-25
 
 Measured in nb1225 (<storage>/bake-logs/20261225-081519-world/step8t.log): 'producer, tables or global world input changed (global)', 70,810 families seen, 70,810 made, 0 stamps kept, 324 s in 3 Godot shards. It was the longest step of that bake. BAKE.149 stopped the needless repeat after a bake that kept the tiles; it did not split the global key (bake/room_tiles/produce.py, global_key over code, data and files). Outcome: a changed table row or world file makes only the families that read it. Compare the tiles byte for byte with a full run. Do BAKE.184 (a tree's stamp samples the land too coarsely) first, or a narrower key can keep a stale tree.
+
+## Note 2026-12-27
+
+Part 2 measured 2026-12-27, not built: producer code is the dominant cause of the global run. 9 of 14 release-bake pairs changed the 8t GDScript closure (all 5 since 12-24); none changed a step table without code, and a code change drops every stamp. World files alone already keep stamps. Part 1: 95 and 102 s against 327 s. Evidence: <storage>/topics/bake-190b-1227/findings.md
