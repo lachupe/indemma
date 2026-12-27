@@ -1173,6 +1173,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	PropLights.attach(holder, laid, extent, room, item_state)
+	HungOnRock.note(holder, slot)
 	RockHeld.hold(holder, room)
 	if not paths.is_empty():
 		var children: Array[int] = []
