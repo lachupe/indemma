@@ -145,6 +145,14 @@ class Carried(unittest.TestCase):
             with self.assertRaises(ValueError):
                 way_records.set_walls(doc, {row["key"]: bad})
 
+    def test_a_seat_on_a_model_row_is_the_side_stages_own_field(self):
+        faces = {"a": {"room": "1", "dir": "east", "frame": "world", "wall": "course:fence"},
+                 "b": {"room": "2", "dir": "west", "frame": "space:x", "wall": "model:space:x"}}
+        row = {"drawer": "model:space:x", "kind": "door", "faces": faces}
+        got = json.loads(json.dumps(row))
+        got["faces"]["a"]["seat"] = "line"
+        self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [])
+
     def test_the_square_candidate_is_the_row_only_where_the_shell_takes_the_edge(self):
         arch, square = {"width": 2.7, "height": 3.4, "shape": "arch", "depth": 0.6}, {"width": 1.9, "height": 3.4, "shape": "square", "depth": 0.6}
         model, was = {"file": "res://assets/a/square.glb"}, {"file": "res://assets/a/arch.glb"}
