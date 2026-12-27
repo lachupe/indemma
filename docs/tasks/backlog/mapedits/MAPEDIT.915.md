@@ -116,3 +116,7 @@ A fresh picture comes first; no fix is filed yet. 1667, 2026-11-17: "city walls,
 ## Picture check 2026-12-27
 
 Pictures of a4164a3b9c on the released bake (rented run 1227-011143). No ring-wall gap seen at 1667 from two views; the request has no stored camera, so this does not prove the gaps gone.
+
+## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
+
+o1667, x1667: the shipyard is open to the water behind a quay edge; no city wall pieces with gaps between them in either view. Looks met; waits for the user's look. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
