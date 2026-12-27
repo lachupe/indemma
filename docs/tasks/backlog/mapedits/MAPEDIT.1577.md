@@ -13,12 +13,13 @@ verification: {"visual": "A wound the game no longer has leaves the trouble colu
 topic_plan: "self"
 fast_check: "tests/effects_strip_smoke.gd"
 deep_check: "landing gate"
-implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
 stage: "handed-over"
 branch: "fix/status-icons-1227@33ab6f5002"
 worktree: "dreamy-mclean-8271e7"
 stage_note: "Holds integration/client-fixes-1227 @ 9362b6564f. 12 of 14 touched smokes pass; hud_palette_smoke (FIX.2089) and one check of effects_strip_smoke (FIX.2090) fail the same way on main 049c22b380. Needs indemma-libs fix/no-wounds-to-bind-1227 @ 7f1b952b1d"
 assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/status-icons-1227@33ab6f5002", "started": "2026-12-27T14:29:13Z"}
+implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "33ab6f500296", "verdict": "land", "check": ["effects_strip_smoke", "effect_bubbles_smoke"], "remaining": "visual acceptance / picture check; core/MMapper rebuild and pin bump with indemma-libs:7f1b952b1d; bound wounds remain until next stat", "source": "<storage>/reviews-1227/review-status-icons.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # MAPEDIT.1577 — wound is gone already but icon remains
@@ -145,3 +146,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Cause and fix
 
 Which icon: the ringed wounds icon in the trouble column at the right edge, on the reporter's own character (not bleeding). The report came from another player's client; our session log is not theirs and shows no wound, and that client's log is not here. So the line or stat that began the wound cannot be quoted. Their transcript in the report shows band answered by 'You don't have any wounds to bind.' just before it. Two causes in the code: (1) no rule in indemma-libs read that line, so MMapper kept the wounds; (2) the HUD kept its own copy of the last stat's wounds, which nothing ended, and preferred it to MMapper's list. Fix: the copy is removed, and the line now drops every unbound wound and the bleeding. Not settled: whether that wound was unbound (fixed) or bound. A log of 2019-09-27 has a stat right after this line still listing two wounds '(bound up)', so a bound wound stays until the next stat; no line for its healing is known. Needs indemma-libs branch fix/no-wounds-to-bind-1227 @ 7f1b952b1d68 in the build. Tests: effects_strip_smoke wound_icon_goes_with_the_wound; TestCombatLines woundTendedTest; TestFrontend charWoundsTest.
+
+## Independent review 2026-12-27 · 33ab6f500296 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 33ab6f500296
+- verdict: land
+- check: effects_strip_smoke, effect_bubbles_smoke
+- remaining: visual acceptance / picture check; core/MMapper rebuild and pin bump with indemma-libs:7f1b952b1d; bound wounds remain until next stat
+- source: <storage>/reviews-1227/review-status-icons.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
