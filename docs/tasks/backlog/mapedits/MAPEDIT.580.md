@@ -6,11 +6,12 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "Mapedit orphans"
-implementers: ["3c62fd97-50b1-44a3-9966-0f198f3d4c4e", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "Mapedit orphans", "Mapedits"]
 stage: "in-progress"
 branch: "claude/mapedit-orphans-1227-abd506"
 worktree: "mapedit-orphans-1227-abd506"
 assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:29:26Z"}
+implementers: ["3c62fd97-50b1-44a3-9966-0f198f3d4c4e", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "Mapedit orphans", "Mapedits"]
+review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_city_fillers.py"], "remaining": "The open question stands and no picture after the bake.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
 ---
 
 # MAPEDIT.580 — Ost-in-Edhil: filler buildings in every empty cell of the 3x3 block west of 13303 Cobblestone Street
@@ -60,3 +61,15 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.278 covers it; this place is in its note of 2026-12-21.
+
+## Independent review 2026-12-27 · 9b8c5f559c · Fresh Opus review of orphan batch
+
+- reviewer: Fresh Opus review of orphan batch
+- model: opus
+- day: 2026-12-27
+- sha: 9b8c5f559c
+- verdict: land
+- check: test_city_fillers.py
+- remaining: The open question stands and no picture after the bake.
+- source: Opus re-review at 9b8c5f559c, 2026-12-27
+- recorded_by: 5ca783d7-c4f8-40ba-9cc1-e11b40cb304e
