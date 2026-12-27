@@ -153,10 +153,12 @@ func run() -> void:
 	typed("#quick Hh=look gg")
 	check(typed("#quick 1") == ["look gg"], "another name for the same command answers at once")
 	check_eq(quick.entry_of("Hh").number, 1, "and has the number the command had")
-	quick.put("Ii", "look ii", QuickButtons.PRIORITY_USUAL, INF, {}, "Hh")
-	check(quick.entry_of("Hh") == null and quick.entry_of("Ii").number == 1 and typed("#quick 1").is_empty(),
-		"a button put instead of another has its number, and rests when its command is another")
-	for label: String in ["Cc", "Dd", "Ee", "Ff", "Ii"]:
+	typed("#unquick Hh")
+	quick.put("Ii", "look gg", QuickButtons.PRIORITY_USUAL, INF, {}, "owner")
+	quick.put("Jj", "look jj", QuickButtons.PRIORITY_MOST, INF, {}, "owner")
+	check(quick.entry_of("Ii") == null and quick.entry_of("Jj").number == 1 and typed("#quick 1") == ["look jj"],
+		"an owner's button keeps its number as its label and command change, and answers at once")
+	for label: String in ["Cc", "Dd", "Ee", "Ff", "Jj"]:
 		typed("#unquick %s" % label)
 	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
 	typed("#quick Aa=look a")
