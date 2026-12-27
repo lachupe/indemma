@@ -91,13 +91,13 @@ class LushBuild:
 		return _at(root, out, side, tall, bend, bow, t)
 
 	func blade(root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float, end_t: float,
-			half_width: float, c_foot: Color, c_tip: Color) -> void:
+			half_width: float, c_foot: Color, c_tip: Color, softened: bool = false) -> void:
 		var mid_t: float = end_t * 0.52
 		var mid_c: Vector3 = _at(root, out, side, tall, bend, bow, mid_t)
 		var tip_c: Vector3 = _at(root, out, side, tall, bend, bow, end_t)
 		var tangent: Vector3 = (tip_c - root).normalized()
 		var n: Vector3 = (side.cross(tangent) * 0.26 + Vector3.UP * 0.86).normalized()
-		var mid_w: float = half_width * 0.68
+		var mid_w: float = half_width * (0.78 if softened else 0.68)
 		var c_mid: Color = c_foot.lerp(c_tip, 0.56)
 		var c_top := Color(c_tip.r * 1.02, c_tip.g * 1.01, c_tip.b * 0.99)
 		var tag := Vector2(1.0, 0.0)
@@ -1016,7 +1016,7 @@ static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 		var streak: bool = b < seeded
 		var end_t: float = 1.0 - seed_len if streak else 1.0
 		var half_width: float = width * lerpf(0.76, 1.3, ValueHash.cell(b, tall_count + salt, 75))
-		build.blade(root, out, side, tall, bend, bow, end_t, half_width, c_foot, c_tip)
+		build.blade(root, out, side, tall, bend, bow, end_t, half_width, c_foot, c_tip, true)
 		if streak:
 			var seed_colour: Color = PlantColours.calmed(seed_colours[posmod(b + variant, seed_colours.size())] as Color) * tint
 			var ear_width: float = seed_r * lerpf(0.86, 1.1, ValueHash.cell(b, tall_count + salt, 76))

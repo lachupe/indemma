@@ -38,14 +38,14 @@ const CLUMPS: Dictionary = {
 	"short_blades": {"blades": 7, "spread": 0.6, "lean": 0.3, "foot": Color(0.28, 0.36, 0.17), "tip": Color(0.42, 0.48, 0.24)},
 	"heath": {"blades": 9, "spread": 0.8, "lean": 0.45, "foot": Color(0.24, 0.24, 0.14), "tip": Color(0.42, 0.30, 0.38), "round": true},
 	"marsh_blades": {"blades": 8, "spread": 0.3, "lean": 0.18, "foot": Color(0.26, 0.34, 0.18), "tip": Color(0.48, 0.52, 0.30)},
-	"fine_grass": {"lush": true, "blades": 48, "undergrowth": 96, "bunches": 18, "radius": 2.0, "lean": 0.82, "width": 0.0165,
-		"low": 0.34, "under_low": 0.2, "under_high": 0.56, "lean_vary": 0.5, "hue": 0.13,
-		"foot": Color(0.28, 0.36, 0.17), "tip": Color(0.42, 0.48, 0.25), "dry": 0.12, "dry_foot": Color(0.43, 0.42, 0.25),
-		"dry_tip": Color(0.72, 0.66, 0.4)},
-	"fine_tall": {"lush": true, "blades": 46, "undergrowth": 92, "bunches": 16, "radius": 1.15, "lean": 0.7, "width": 0.015,
-		"low": 0.42, "under_low": 0.22, "under_high": 0.58, "lean_vary": 0.48, "hue": 0.13,
-		"foot": Color(0.28, 0.36, 0.17), "tip": Color(0.44, 0.48, 0.25), "dry": 0.16, "dry_foot": Color(0.46, 0.42, 0.25),
-		"dry_tip": Color(0.74, 0.67, 0.41), "seed_heads": 3, "seed_r": 0.018, "seed_len": 0.28,
+	"fine_grass": {"lush": true, "blades": 48, "undergrowth": 96, "bunches": 18, "radius": 2.0, "lean": 0.68, "width": 0.018,
+		"low": 0.38, "under_low": 0.2, "under_high": 0.56, "lean_vary": 0.38, "hue": 0.08,
+		"foot": Color(0.30, 0.37, 0.20), "tip": Color(0.39, 0.45, 0.26), "dry": 0.12, "dry_foot": Color(0.40, 0.40, 0.27),
+		"dry_tip": Color(0.57, 0.55, 0.36)},
+	"fine_tall": {"lush": true, "blades": 46, "undergrowth": 92, "bunches": 16, "radius": 1.15, "lean": 0.58, "width": 0.0165,
+		"low": 0.44, "under_low": 0.22, "under_high": 0.58, "lean_vary": 0.38, "hue": 0.08,
+		"foot": Color(0.30, 0.37, 0.20), "tip": Color(0.40, 0.45, 0.26), "dry": 0.16, "dry_foot": Color(0.42, 0.40, 0.27),
+		"dry_tip": Color(0.59, 0.56, 0.37), "seed_heads": 3, "seed_r": 0.018, "seed_len": 0.28,
 		"seed_colours": [Color(0.95, 0.84, 0.46), Color(0.85, 0.73, 0.36), Color(0.97, 0.89, 0.56)]},
 	"fine_dry": {"blades": 24, "spread": 3.4, "lean": 0.42, "width": 0.09, "low": 0.35, "lean_vary": 0.2, "hue": 0.18,
 		"foot": Color(0.36, 0.38, 0.20), "tip": Color(0.62, 0.58, 0.32), "dry": 0.55, "dry_foot": Color(0.48, 0.44, 0.26),
@@ -97,8 +97,8 @@ const SWATH_ZONE_OFFSET: Vector2 = Vector2(0.19, 0.61)
 const SWATH_SPOT_SCALE: float = 41.0
 const SWATH_SPOT_OFFSET: Vector2 = Vector2(0.83, 0.27)
 const SWATH_SMOOTH: Vector2 = Vector2(0.3, 0.7)
-const MEADOW_COOL_TINT: Color = Color(0.95, 1.02, 0.98)
-const MEADOW_WARM_TINT: Color = Color(1.09, 1.02, 0.86)
+const MEADOW_COOL_TINT: Color = Color(0.98, 1.01, 0.97)
+const MEADOW_WARM_TINT: Color = Color(1.04, 1.01, 0.92)
 const DRY_KINDS: Array[String] = ["dry_grass", "dunes"]
 const WORN_KINDS: Array[String] = ["bare_earth", "loam", "clay", "chalk", "fallow"]
 const GRASS_ACCENT_MASK: float = 0.4
