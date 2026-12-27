@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "588bf9d2eb5944d4e7b38e43d4847679"
 requested_at: "2026-12-27T00:06:45Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "self"
+fast_check: "focused test of the changed rule"
+deep_check: "fresh review, and the stored camera view after the bake"
 ---
 
 # MAPEDIT.1563 — This room, rooms west, room south are all legendhome
