@@ -7,6 +7,39 @@ checked: 2026-12-26
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
+## Memory, disk and room preparation, 27 Dec
+
+The user asked what consumes memory and what takes 216 seconds. The laptop session
+confirmed that memory and disk are ours. It keeps first-frame scheduling. Compare the same
+build and graphics settings on a quieter machine before inferring a normal startup time.
+The 26 Dec 12:18 and 27 Dec cold runs differ in character textures, atlas and terrain.
+
+**The 216.141 s settling stage.** The 26 Dec Mobile run spent 14.723 s through read
+completion, 55.451 s inside measured main-thread callbacks, 145.281 s between or outside
+those callbacks after reads and 0.686 s outside the internal timer. Props and dressing
+accounted for 32.030 s of the callbacks. Creating floor meshes took 1.628 s. The wall facts
+interval spanned 104.980 s including callbacks and waits. Do not add it again. The later
+wall overlap change makes this historical sequence unsuitable for predicting the new build.
+The last 158.598 s had no other pending startup row, though rendering and other work continued.
+
+**Disk and memory.** The 27 Dec cold run had 6,102 MiB of game swap before room filling.
+At least about 24.871 s of sampled page waits overlapped its first room fill. Use PERF.270
+to isolate main-thread work and separate storage reads from paging. On the local pack the
+room and shell workers request 78.29 MiB compressed. Shared terrain, overlay and layout
+ownership is tracked in PERF.169. [PERF.271](../tasks/backlog/perf/PERF.271.md) tracks
+texture ownership. Local matched character images differ by 534 MiB of compressed texture
+payload between Medium and Low. The laptop's graphics memory shares physical RAM and its
+renderer counters must not be added to process RSS.
+
+**Adaptive terrain.** The bake stores cuts and height data. Runtime chooses the triangles
+around cuts and joins fine and coarse patches. The earlier PERF.142 experiment reproduced
+all 6,068 tile cases with baked topology at about 55 MB compressed. The sparse worker trial
+had lower main-thread cost and no new pack. Neither cited laptop run enabled Adaptive.
+Retain the worker approach pending measured time to visible terrain.
+
+Evidence on Arch under `storage/topics/crowd-native-1227/prod/` includes floor-breakdown.md,
+memory-review.md, disk-review.md, room-bytes.txt and texture-census.txt.
+
 ## Online room entry review, 2026-12-27
 
 The user asked “So what else is eating those 158 ms per step?” and “Send found problems to other agents, fix some most critical parts yourself.”

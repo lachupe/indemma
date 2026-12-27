@@ -15,36 +15,41 @@ deep_check: "Compare Low and Medium characters with the same renderer, world, at
 # PERF.271 — Attribute resident textures to unique resources and compare the same character tier under matched pressure
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked on 27 Dec “What is eating all that memory?” and pointed out the
+browser and Claude workload and integrated graphics sharing main RAM. Attribute
+texture allocations separately from the pre-view world in PERF.169 and the
+first fill in PERF.270. Preserve the preload contract in ADR 0469 and existing
+quality settings. This is a measurement ticket. PERF.156 remains closed.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Map the largest graphics allocations to unique live texture resources and asset families.
+  Separate shared references, arrays, render targets, non-model images and unidentified bytes.
+  Compare against the renderer monitor at warm-up, view open, first visible and settlement.
+- Report character tier, model tier, atlas, renderer, shader cache state, world revision,
+  background pressure and current system swap activity. Keep process RSS, swapped pages,
+  proportional memory and graphics counters separate. Do not sum them as exclusive owners.
+- Isolate the tier comparison on the same machine and settings. Report startup, frames,
+  allocation peak and retained bytes. Do not change any default based on a file inventory.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Check shared textures and missing tier fallback with a small resource fixture before a full run.
+Avoid forcing texture readbacks in the measured start. Compare the same camera and build on
+Arch first, then coordinate a controlled laptop measurement with Performance. Check that the
+number of new model reads after Play remains zero.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The 26 Dec 12:18 laptop run used Low characters, atlas on and terrain 1. The 27 Dec
+cold warm_base used Medium characters, atlas off and terrain 2. Both used Low models.
+An Arch import metadata census of 267 matched character models found 712 MiB for
+Medium versus 178 MiB for Low. The 534 MiB delta is S3TC file payload, not a measured
+runtime saving. At first view the 27 Dec renderer reported 3,587 MiB of textures.
+See storage/topics/crowd-native-1227/prod/texture-census.py and texture-census.txt,
+memory-review.md and disk-review.md on Arch.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Performance neighbours owns memory and disk investigation. Performance owns laptop scheduling.
+The machine was busy before launch. Await controlled measurements before proposing a quality change.
