@@ -30,6 +30,7 @@ import re
 from bake.side_plan import side_hand
 from bake.inputs import hand_layers
 from bake.shared import hand_layer_files
+from bake.room_rules.room_facts import death_kind
 from bake.shared import words  # noqa: E402  (the hand's layers, BAKE.8)
 
 from bake.shared import paths as store_paths  # noqa: E402
@@ -182,15 +183,19 @@ def way_at(sides_reading, side, sentence, quote, kind_way=None, rise_row=None):
     return sense_of(sides_reading, side) or way_of(sentence, quote, kind_way, rise_row, side)
 
 
+def _undrawn(room):
+    return death_kind.undrawn("DEATHTRAP" in (room.get("load") or ()), room.get("name"), room.get("desc"))
+
+
 def side_kinds_of(room, mm=None):
-    """{compass letter: bake/water/falls.py walk_kind()} of a room's exits: "walk", "climb" or "death" (into a deathtrap, MMapper's flag in
-    `mm`: never a walk, the fall's lip owns that side, a canyon body's, bake/planes/canyon_planes.py)."""
+    """{compass letter: bake/water/falls.py walk_kind()} of a room's exits: "walk", "climb" or "death" (into an undrawn deathtrap of
+    `mm`, death_kind.undrawn(): never a walk, the fall's lip owns that side, a canyon body's, bake/planes/canyon_planes.py)."""
     from bake.shared.exit_rule import walk_kind
     out = {}
     exs, xf = room.get("exs") or {}, room.get("xf") or {}
     if isinstance(exs, str):
         exs, xf = eval(exs), eval(xf or "{}")                      # pandora_match keeps them as Python reprs
-    deathtrap = (lambda t: "DEATHTRAP" in (mm.get(int(t)) or {}).get("load", ())) if mm is not None else (lambda t: False)
+    deathtrap = (lambda t: _undrawn(mm.get(int(t)) or {})) if mm is not None else (lambda t: False)
     for letter, targets in exs.items():
         kind = walk_kind(xf.get(letter, ()) or (), targets, deathtrap) if letter in "nesw" else None
         if kind:
@@ -204,24 +209,24 @@ def walked_sides(room, mm=None):
 
 
 def death_sides(room, mm):
-    """The compass letters a step into a deathtrap leaves by: no word's face nor order there, the side is the death step's drop
+    """The compass letters a step into an undrawn deathtrap leaves by: no word's face nor order there, the side is the death step's drop
     (death_facts())."""
     return {letter for letter, kind in side_kinds_of(room, mm).items() if kind == "death"}
 
 
 def death_facts(room, mm):
-    """{letter: fact} of a room's steps into a deathtrap (FIX.493, the user, 2026-11-13, at Upon the Peak of Zirakzigil 38005: "The
+    """{letter: fact} of a room's steps into an undrawn deathtrap (FIX.493, the user, 2026-11-13, at Upon the Peak of Zirakzigil 38005: "The
     death trap is just an EXIT, no need to draw stuff as a whole room behind it. If there is a DROP in height right after room edge in
     that direction - this is enough!"): the land beyond the side falls away sheer, as deep as the deathtrap's words' class
     (bake/water/falls.py drop_kind(): a crevice, a cliff, else a drop; the lexicon's fall_depths). The strongest fact of its side (source
-    "death": the exit says it, no word overrides it). The deathtrap itself is no body and draws nothing (tools/land_trench.py)."""
+    "death": the exit says it, no word overrides it). Such a deathtrap is no body and draws nothing (tools/land_trench.py)."""
     from bake.shared import lexicon
     out = {}
     exs = room.get("exs") or {}
     if isinstance(exs, str):
         exs = eval(exs)                                             # pandora_match keeps them as Python reprs
     for letter in sorted(death_sides(room, mm)):
-        traps = [mm[int(t)] for t in exs.get(letter, ()) if int(t) in mm and "DEATHTRAP" in (mm[int(t)].get("load") or ())]
+        traps = [mm[int(t)] for t in exs.get(letter, ()) if int(t) in mm and _undrawn(mm[int(t)])]
         if not traps:
             continue
         text = " ".join("%s. %s" % (t.get("name") or "", t.get("desc") or "") for t in traps)

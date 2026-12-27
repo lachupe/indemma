@@ -122,7 +122,7 @@ class Floors:
                 continue
             if not (own == "INDOORS" or (own in DUG and c.field(rid, "sundeath") == "SUNDEATH")):
                 continue
-            if c.deathtrap(rid):
+            if c.undrawn(rid):
                 continue
             natural = self.place_terrain(room["name"], room["exits"], built)
             if natural:

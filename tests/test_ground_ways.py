@@ -629,6 +629,9 @@ class CaveCatalogue(Catalogue):
     def deathtrap(self, rid):
         return False
 
+    def undrawn(self, rid):
+        return False
+
 
 def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None, shell=("1", "2"), hand=""):
     """Cave room "1", its way down to "2" beside it on the east, `step` lower within its storey, on `storeys`; `flags` on both exits; `more` rooms' cells."""

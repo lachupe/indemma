@@ -1849,6 +1849,8 @@ def report_text(result):
             len(result["unseated"]), "  e.g. " + ", ".join("%s %s" % kv for kv in result["unseated"][:6]) if result["unseated"] else "",
             len(result.get("seat_unlaid") or ()), "  " + ", ".join(k for k, _ in result["seat_unlaid"]) if result.get("seat_unlaid") else ""))
     lines.append("rock doors the planes laid no face for, left a rock leaf in the side's stone course (FIX.1522): %d%s" % (len(result.get("rock_unlaid") or ()), "  " + ", ".join(result["rock_unlaid"]) if result.get("rock_unlaid") else ""))
+    unfit = result.get("unfit_covers") or []
+    lines.append("hidden gaps whose run does not fit the way's window, left with the old cover: %d%s" % (len(unfit), "".join("\n  " + line for line in unfit)))
     lines.append("towns' dikes not dug as stated: %d%s" % (len(result.get("dikes") or ()), "".join("\n  " + line for line in result.get("dikes") or ())))
     for t in FAILURES:
         lines.append("%s failures: %d%s" % (t, len(f.get(t, ())), "  e.g. " + ", ".join(str(x) for x in f[t][:6]) if f.get(t) else ""))
@@ -1963,7 +1965,7 @@ def lower_beside(g, tallest, direction):
     return tallest[i], 0 if len(stood) == 2 else along * (1 if i else -1)
 
 
-def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0.0, 0.0), beside=None, span=None):
+def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0.0, 0.0), beside=None, span=None, leaf=None):
     if not face.get("covered"):
         return None
     if str(face.get("room", "")) in shell_rooms:
@@ -1978,7 +1980,15 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
         width = float(hi) - float(lo)
         return {"of": "course", "kind": kind, "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6],
                 "stones": course_stones(kind, width, top, key or str(face.get("room", "")), f, beside, span)}
-    return {"of": "leaf"}
+    made = wall == "land" and (leaf or {}).get("kind") in way_records.MADE_LEAVES
+    return {"of": "leaf", "word": str((leaf or {}).get("cover") or ("rocks" if made else ""))}
+
+
+def face_leaf(row, f, hinge):
+    leaf = dict(row.get("leaf") or {})
+    per_face = leaf.pop("per_face", None) or {}
+    leaf.update(per_face.get(f if f in per_face else hinge or leaf.get("hinge")) or {})
+    return leaf
 
 
 def kit_cover(f, family, rec, reach):
@@ -2009,6 +2019,11 @@ def looks_in(face, geo):
     return side[0] * geo.nx + side[1] * geo.ny < 0
 
 
+def runs_against(face, geo):
+    ox, oy = pw.SIDES[face["dir"]]
+    return geo.dx * -oy + geo.dy * ox < 0
+
+
 def ring_covers(faces, answers, gates, bays):
     if not concealing(faces):
         return
@@ -2022,6 +2037,27 @@ def ring_covers(faces, answers, gates, bays):
         answers[f]["cover"] = dict(cover, of="ring", turned=turned, span=span)
         if f in bays and not (span[0] <= -bays[f]["reach"][0] and span[1] >= 0.0):
             answers[f]["cover"]["bay"] = bays[f]
+
+
+def gap_covers(faces, answers, gaps):
+    unfit = []
+    for f, face in faces.items():
+        info = gaps.get("%s:%s|" % (face.get("room", ""), face.get("dir", "")))
+        own = answers[f].get("cover") or {}
+        if not info or (answers[f]["wall"] != "none" and own.get("of") != "course"):
+            continue
+        if concealing(faces) and abs(info["off_middle"]) > 0.05:
+            unfit.append("%s:%s: the ring's gap is %.2f off the way's window" % (face.get("room"), face.get("dir"), info["off_middle"]))
+            continue
+        run = {f: {"cover": None}}
+        ring_covers(faces, run, {f: info}, {})
+        cover = run[f]["cover"]
+        if not cover:
+            continue
+        if cover.get("rise") and runs_against(face, info["geo"]):
+            cover["rise"] = -cover["rise"]
+        answers[f]["cover"] = dict(own, behind=cover) if own.get("of") == "course" else cover
+    return unfit
 
 
 def ring_gate(faces, gates):
@@ -2166,6 +2202,12 @@ def shell_take(shell_rooms, told):
     return take
 
 
+def room_mark(fact):
+    said = (fact.get("look") or {}).get("stands_on") or {}
+    mark = (("built", bool(fact.get("built"))), ("stands_on", said.get("on")), ("stands_on_quote", said.get("evidence")))
+    return {key: value for key, value in mark if value}
+
+
 def room_facts_in(store_path):
     """{room: its baked facts} of the piece store (room_fact, release step 3r)."""
     from bake.shared.store import Store
@@ -2197,7 +2239,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     shown = sm.shown_in(passes)
     city_laid, screened = aloft_tree.laid_rooms(), aloft_tree.screened_flets()
     tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
-    course_face, ring_recs, ring_depth, ring_info, frame_ways = {}, {}, {}, {}, {}
+    course_face, ring_recs, ring_depth, ring_info, frame_ways, gaps = {}, {}, {}, {}, {}, {}
     for r in passes:
         over.update(r.get("over_wall") or {})
         over.update(r.get("ceded_to") or {})
@@ -2219,6 +2261,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         city.update(r.get("interface") or ())
         ring = r.get("ring") or {}
         apart, plan = ring.get("apart") or {}, ring.get("plan") or {}
+        for k, crow in sorted(plan.items()):
+            if crow.get("gate_cover") and (k in apart or k in ring.get("laid", ())):
+                gaps[k] = {"row": {"cover_wall": crow["gate_cover"]["cover"]}, "off_middle": crow["gate_cover"]["off_middle"], "geo": r["geos"][apart.get(k, k)]}
         for k, ring_key in sorted(apart.items()):
             crow = plan.get(k) or {}
             if not crow.get("course") or not crow.get("gate"):
@@ -2337,7 +2382,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         kit_stands = any(p.role in stretches.KIT_ROLES for p in pieces.get(key, ()))
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": stands[f]["depth"], **({"near": stands[f]["near"]} if "near" in stands[f] else {}),
                                       "cover": cover_of(faces[f], f, walls[f], fams[f], ring_recs.get(own[f] or "") or recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
-                                                        max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f))} for f in faces},
+                                                        max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f), face_leaf(row, f, hinge))} for f in faces},
                         "hinge": hinge, "shell": take(key, kit_stands, key in entrances) == TAKEN_SHELL}
         if ring_faces:
             view_frame = str(faces[ring_faces[0]].get("frame") or "")
@@ -2347,6 +2392,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if ring_faces and str(((row.get("frame") or {}).get("kind")) or "") == "gate_towers":
             answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
         ring_covers(faces, answers[key]["faces"], gates, own_bays(key, faces, pieces, recs, home, entrances) if gates else {})
+        result.setdefault("unfit_covers", []).extend(gap_covers(faces, answers[key]["faces"], gaps))
         hung_on = ring_course.hung_faces(row, {f: bool(info["row"].get("hung")) for f, info in own_gates.items() if info})
         hung = ring_gate(faces, {f: gates[f] for f in hung_on}) if hung_on else None
         if hung:
@@ -2432,7 +2478,8 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], world_io.surface_of(folder))
     world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
-    side_open.mark_built(world["rooms"], {rid for rid, r in (facts or {}).items() if r.get("built")})
+    world["room_marks"] = {rid: mark for rid, r in (facts or {}).items() if (mark := room_mark(r))}
+    side_open.mark_rooms(world["rooms"], world["room_marks"])
     world["plates"], world["slabs"] = sc.load_plates(map_path, world), sk.slab_floors(world_io.surface_of(folder))
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)

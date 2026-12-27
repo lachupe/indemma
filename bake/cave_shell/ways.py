@@ -70,18 +70,21 @@ def up_boxes(place, storey):
 
 
 SEAT_CLEAR, SEAT_MOST, SEAT_STEP, SEAT_RAYS = 1.4, 4.0, 0.5, 16
+SEAT_FINE, SEAT_FREE_MOST = 0.2, 3.0
 
-def nearest_clear(spot, clearance, inside):
-    """`spot` where `clearance` holds there, else the nearest point inside the room (`inside`) where it does, on rings SEAT_STEP apart out to
-    SEAT_MOST (the clearest on the first ring that has one); with none, the clearest point seen."""
+def nearest_clear(spot, clearance, inside, most=SEAT_MOST, step=SEAT_STEP, apart=None):
+    """`spot` where `clearance` holds there, else the nearest point inside the room (`inside`) where it does, on rings `step` apart out to
+    `most` (the clearest on the first ring that has one), SEAT_RAYS points to a ring, or as many as keep them `apart` from each other where that
+    is more; with none, the clearest point seen."""
     best = (clearance(spot[0], spot[1]), list(spot))
     if best[0] >= 0.0:
         return list(spot)
-    radius = SEAT_STEP
-    while radius <= SEAT_MOST + 1e-9:
+    radius = step
+    while radius <= most + 1e-9:
         found = None
-        for i in range(SEAT_RAYS):
-            angle = 2.0 * np.pi * i / SEAT_RAYS
+        rays = SEAT_RAYS if apart is None else max(SEAT_RAYS, math.ceil(2.0 * np.pi * radius / apart))
+        for i in range(rays):
+            angle = 2.0 * np.pi * i / rays
             x, y = spot[0] + np.cos(angle) * radius, spot[1] + np.sin(angle) * radius
             if not inside(x, y):
                 continue
@@ -92,7 +95,7 @@ def nearest_clear(spot, clearance, inside):
                 found = (c, [x, y])
         if found is not None:
             return found[1]
-        radius += SEAT_STEP
+        radius += step
     return best[1]
 
 
@@ -124,8 +127,12 @@ def seat(fields, place):
     once (`seated`: this function's own mark, set nowhere else): clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth
     (way_records.arrow_spot(), where a foot leaves it and its arrow lies) mouth_clear() deep inside its own room; else moved to the nearest
     point where it is (nearest_clear()), then leant back to its support (lean_back()) only as far as every end's mouth stays as clear and
-    off the necks as where it was seated, so a column never leans its way down into a framed side's rock. A climb whose face of rock is out of
-    reach there (a narrow tunnel over a wide hall) stands free (way_records.NO_SUPPORT, ADR 0408): no record names a face it does not lean on. A way whose anchor `stays` (way_records.shell_spots()) never moves:
+    off the necks as where it was seated, so a column never leans its way down into a framed side's rock. A seat the rock or the lean moved
+    onto a place people stand (stands_free(), the rules' own) is moved to the nearest one clear of rock and people, no farther than
+    SEAT_FREE_MOST from the point out of the rock, whose lean stays off people, keeps the wall face the seat leant on, and leaves a hidden
+    end that stood open (stands_open()) open: rock opened for it would show it. With no such seat it stays.
+    A climb whose face of rock is out of reach there (a narrow tunnel over a wide hall) stands free (way_records.NO_SUPPORT, ADR 0408):
+    no record names a face it does not lean on. A way whose anchor `stays` (way_records.shell_spots()) never moves:
     its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same plan
     point in both rooms, each reading it in its own frame (a room of another size or middle has other numbers for it): the down end's mouth is
     read in its own room's frame and storey's field, and the down end follows (follow()). Where the room
@@ -170,9 +177,40 @@ def seat(fields, place):
 
         def inside(x, y, within=within):
             return all(holds(x, y) for holds in within)
+        stands = [(room, direction, anchor, frame), *((upper, "down", under, own) for upper, under, own in linked)]
+
+        def opens(x, y, end, frame=frame):
+            room, direction, anchor, own = end
+            put = [round(v, 2) for v in frame.from_plan((x, y))]
+            if own is not frame:
+                put = [round(v, 2) for v in own.from_plan(frame.in_plan(put))]
+            return stands_open(fields[room.storey], room, direction, dict(anchor, at=tuple(put)))
+
+        def holds(x, y, stands=stands, frame=frame):
+            return stands_free(stands, frame, (x, y))
+
+        def leant(start, keep=None, anchor=anchor, frame=frame, depth=depth, ends_clear=ends_clear, inside=inside):
+            put, end = list(start), dict(anchor)
+            least = min(0.0, ends_clear(*put))
+            leans = lean_back(depth, end, put, frame, lambda x, y: inside(x, y) and ends_clear(x, y) >= least and (keep is None or keep(x, y)))
+            return put, leans, end
         at = nearest_clear(spot, clearance, inside)
-        least = min(0.0, ends_clear(*at))
-        leans = lean_back(depth, anchor, at, frame, lambda x, y: inside(x, y) and ends_clear(x, y) >= least)
+        seat_at, leans, end = leant(at)
+        if not holds(*seat_at) and (at != list(spot) or holds(*spot)):
+            faced = leans and end["support"].get("kind") == "face"
+            shown = [stood for stood in stands if stood[2].get("hidden") and stood[0].storey in fields and opens(*seat_at, stood)]
+
+            def moved(x, y, at=at, faced=faced, shown=shown, clearance=clearance, holds=holds, opens=opens, leant=leant):
+                if clearance(x, y) < 0.0 or not holds(x, y):
+                    return None
+                got = leant((x, y), holds)
+                kept = holds(*got[0]) and math.dist(got[0], at) <= SEAT_FREE_MOST and (got[1] or not faced)
+                return got if kept and all(opens(*got[0], stood) for stood in shown) else None
+            free = nearest_clear(at, lambda x, y: clearance(x, y) if moved(x, y) else -math.inf, inside, SEAT_FREE_MOST, SEAT_FINE, SEAT_FINE)
+            seat_at, leans, end = moved(*free) or (seat_at, leans, end)
+        at = seat_at
+        if "support" in end:
+            anchor["support"] = end["support"]
         if not leans and (anchor.get("support") or {}).get("kind") == "face":
             anchor["support"] = dict(way_records.NO_SUPPORT)
         back = frame.from_plan(at)
@@ -183,6 +221,20 @@ def seat(fields, place):
         room = place.rooms[k]
         if anchor.get("hidden") and anchor.get("seated") and "fits" not in anchor and room.storey in fields:
             anchor["fits"] = not anchor.get("stays") and stands_open(fields[room.storey], room, direction, anchor)
+
+
+def stands_free(stands, frame, at):
+    """Whether a way seated on the plan point `at`, as seat() records it in `frame`'s numbers, keeps off every place people stand in each
+    room of `stands` [(room, direction, anchor, frame its numbers are in)] (the rules' own room_slots.clear_of_people())."""
+    from bake.shared import way_shape
+    from bake.ways import room_slots
+    put = [round(v, 2) for v in frame.from_plan(at)]
+    for room, direction, anchor, own in stands:
+        numbers = put if own is frame else [round(v, 2) for v in own.from_plan(frame.in_plan(put))]
+        rect = way_shape.stairwell_rect(direction, dict(anchor, at=numbers), frame=room.way_frame)
+        if not room_slots.clear_of_people(rect, room.way_frame):
+            return False
+    return True
 
 
 FITS_STEP = 0.25

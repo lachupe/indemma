@@ -124,6 +124,7 @@ const FIELDS: Dictionary = {
 	"mist": "mist",
 	"lamp": "lamp",
 	"waterfront": "waterfront",
+	"stands_on": "stands_on",
 	"particles": "reading_kind",
 	"ground_cover": "reading_kind",
 	"materials": "materials",
@@ -139,6 +140,7 @@ const FIELDS: Dictionary = {
 	"dome": "flag",
 	"roof_state": "roof_state",
 	"daylight": "flag",
+	"house_words": "house_words",
 	"envelope": "envelope",
 	"path_course": "path_course", "trodden": "trodden",
 }
@@ -549,6 +551,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			return true
 		"flag": return value is bool
+		"house_words":
+			return valid_house_words(value)
 		"filler":
 			return valid_filler(value)
 		"land":
@@ -713,6 +717,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			for part: Variant in value:
 				if not part in ["kind", "deck", "water_sides", "ruined", "evidence", "hull"]:
+					return false
+			return value.get("evidence", "") is String
+		"stands_on":
+			if not value is Dictionary or not value.get("on") in ["building", "tree", "ship"]:
+				return false
+			for part: Variant in value:
+				if not part in ["on", "evidence"]:
 					return false
 			return value.get("evidence", "") is String
 		"reading_kind":
@@ -1030,6 +1041,23 @@ static func valid_land(value: Variant) -> bool:
 			_:
 				return false
 	return true
+
+static func valid_house_words(value: Variant) -> bool:
+	const SAID: Dictionary = {"walls": ["timber", "dressed_stone", "brick"], "roof": ["half", "holed"]}
+	if not value is Dictionary or str((value as Dictionary).get("from", "")).strip_edges().is_empty():
+		return false
+	var row: Dictionary = value
+	for key: Variant in row:
+		if key != "from" and not str(key).trim_suffix("_quote") in SAID:
+			return false
+	var parts: int = 0
+	for part: String in SAID:
+		if not row.has(part) and not row.has(part + "_quote"):
+			continue
+		if not row.get(part, "") in SAID[part] or str(row.get(part + "_quote", "")).strip_edges().is_empty():
+			return false
+		parts += 1
+	return parts > 0
 
 static func valid_filler(value: Variant) -> bool:
 	if not value is Dictionary:

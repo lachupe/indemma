@@ -128,6 +128,8 @@ CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
           "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
           "rivendell_dark_rail": ("../house_parts/rivendell/balustrade-dark", 1.0, 1.0),
           "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0),
+          "palisade": ("../house_parts/bree_line/palisade-a", 2.4, 1.0),
+          "wood_rail": ("../house_parts/woodsman/rail", 0.99, 1.0),
           "havens_barricade": ("../house_parts/havens_harbour/archer-barricade", 1.0, 1.0),
           "rivendell_wood_rail": ("../house_parts/rivendell/wooden-balustrade-run", 1.0, 1.0),
           "lorien_rail": ("../house_parts/lorien/guard-rail", 1.0, 1.0),
@@ -705,7 +707,10 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     fault, never a hole in the wall: the wall stands whole and `over`, a dict, gets under "over" {the side's key: those ways' keys}
     (side_pieces' `over_ways`: T3 does not count the wall's pieces in those ways; the header lists them for the layout), and under "twin"
     the sides with no exit opened for a twin's way (the header's `twin_ways`). `apart`, a predicate of a way: a way on another storey
-    (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing. `yielded`
+    (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing.
+    One exception to "the wall stands whole", made after this layout (way_mouths.cut(), FIX.2030): where an exit in sight passes under the
+    wall's room, a storey or a floor down, the wall starts at that room's floor across the mouth and the foot below it (the skirt) is cut; such a
+    way leaves `over_ways` and is listed under `under_ways`. A hidden way never cuts. `yielded`
     [(lo, hi)]: the stretches of the line another key owns (side_stretches.plan()): the modules tile up to each, as round a gap, so none stands
     half over the owner's course (FIX.793 C2: a module kept by its centre outside the span reached 1.4 into 120171's wall in Bree)."""
     if rec.get("row"):

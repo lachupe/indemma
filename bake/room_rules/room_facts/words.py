@@ -44,6 +44,10 @@ def rx(key):
     return found
 
 
+def walls_said(material, desc):
+    return rx("material_rule.WALLS_SAID_%s" % material.upper()).search(" ".join(desc.split()))
+
+
 @code_ran.memo()
 def compiled(text):
     try:

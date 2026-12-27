@@ -12,6 +12,7 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 
+from bake.room_rules.room_facts import death_kind
 from bake.shared import vocab
 from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
@@ -765,7 +766,9 @@ def place_voids(frame, rooms, names, shown=None):
     a fall stays closed rock (752's pit, FIX.639's check)."""
     if not (frame in open_shafts() if shown is None else shown):
         return []
-    return [r for k, r in rooms.items() if not r.shell and "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))]
+    said = {k: names.get(k) or {} for k in rooms}
+    return [r for k, r in rooms.items() if not r.shell
+            and death_kind.undrawn("DEATHTRAP" in str(said[k].get("loadflags", "")), said[k].get("name", ""), said[k].get("desc", ""))]
 
 
 def floor_rows(names):
