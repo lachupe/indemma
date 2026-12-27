@@ -110,10 +110,10 @@ static func banks_look(catalogue: MapCatalogue, id: String) -> String:
 				return said if said in ["stone", "marble", "rope", "log", "iron"] else ""
 	return ""
 
-## The look a kind of the catalogue is drawn with where no model fits it yet (ObjectBridges.PLACEHOLDERS): its stand-in.
 const CATALOGUE_LOOKS: Dictionary = {"fallen_trunk": "trunk", "web": "web", "stone_bare": "stone_bare", "cavern_walkway": "stone_bare",
 	"stone_arch": "stone_arch", "stone_multi_arch": "stone_piers", "viaduct": "viaduct", "ruined_stone": "stone_ruined",
-	"elven_ornate": "elven"}
+	"elven_ornate": "elven",
+	"natural_rock": "natural"}
 ## The looks the words or a reading give that say only what a bridge is made of, which the catalogue's kind says better: a
 ## look that is a build of its own (covered, silver, iron, natural, a waterfront's) stays.
 const PLAIN_LOOKS: Array[String] = ["", "stone", "marble", "log", "fallen", "trunk", "rope"]
@@ -134,7 +134,7 @@ static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: 
 			var bed := land.bed_at(space, layout.rect_of(id).get_center())
 			if is_finite(bed):
 				fit["bed_drop"] = SpaceRead.floor_in_frame(layout, id, space) - bed
-	if natural_bridge(catalogue, id):
+	if look == "natural" or natural_bridge(catalogue, id):
 		look = "natural_turf" if BakedRooms.word(catalogue, id, "text").containsn("grass") else "natural"
 	return look
 
@@ -215,6 +215,11 @@ static func culture_appearance(spec: Dictionary, said: String, culture: String) 
 		return culture
 	return said
 
+static func material_look(spec: Dictionary, said: String, material: String) -> String:
+	if said.is_empty() and bool(spec.get("by_material", false)) and (spec.get("appearances", {}) as Dictionary).has(material):
+		return material
+	return said
+
 static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> String:
 	var text: String = ""
 	var state: String = ""
@@ -278,6 +283,16 @@ static func faceted(facets: Dictionary, appearances: Dictionary, key: String, te
 		return who + "_" + state
 	return who if appearances.has(who) else ""
 
+const BARE := "empty"
+
+static func bare(item_state: String) -> bool:
+	return item_state == BARE
+
+static func bare_spec() -> Dictionary:
+	var torch: Dictionary = PropNames.kind_row("torch")
+	return {"place": torch["place"], "footprint": torch["footprint"], "max": torch["max"], "arranged": torch["arranged"],
+		"pieces": [{"hang": (torch["pieces"] as Array)[0]["hang"]}]}
+
 static func unlit(item_state: String) -> bool:
 	return not item_state.is_empty() and item_state in PropNames.unlit_states()
 
@@ -298,7 +313,7 @@ static func banned_styles(space: StringName) -> Array:
 
 ## `slot` with what `item` says of whose it is and what shape it is in, for choosing among a piece's tagged `any` models
 ## (MapProps.place(), matching_models()): `item_culture` is the item's own culture where it names one, else its room's things'
-## people (MapRoomView.things_culture); `item_state` the baked item's `state` (whole, worn, ruined, broken), "" where whole.
+## people (MapRoomView.things_culture); `item_state` the baked item's `state` (whole, worn, ruined, broken, out, empty), "" where whole.
 static func tagged_slot(slot: Dictionary, item: Dictionary, room: MapRoomView) -> Dictionary:
 	slot["item_culture"] = str(item.get("culture", room.things_culture if room != null else ""))
 	slot["item_state"] = str(item.get("state", ""))

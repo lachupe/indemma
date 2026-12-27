@@ -44,6 +44,7 @@ ASKED = {
     "palisaded": lambda step, rid: door_models.palisaded_round(step, rid),
     kit_face.UNDER_MODEL: lambda step, rid: step.facts.of(kit_face.UNDER_MODEL, rid, lambda: houses.under_model(step, rid)),
     wear.WALL_VOTE: lambda step, rid, group: wear.voted(step, rid, group.partition(".")[0], group.endswith(".1")),
+    wear.STONE_PLACE: lambda step, rid: wear.stone_place(step, rid),
     portals.ENTERED: lambda step, rid, at: portals.Portals(step).of_entered(rid, int(at)),
 }
 

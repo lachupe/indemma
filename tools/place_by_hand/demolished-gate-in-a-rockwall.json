@@ -1,0 +1,34 @@
+{
+ "name": "demolished-gate-in-a-rockwall",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:118597",
+   "frame": "space:demolished-gate-in-a-rockwall",
+   "at": [
+    428.0,
+    -67.5,
+    0
+   ],
+   "size": [
+    1.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"form a very massive tunnel here\". today x 427.5 y -68.5 1x1 storey 0. Undo: drop this line"
+  },
+  {
+   "room": "map:118598",
+   "frame": "space:demolished-gate-in-a-rockwall",
+   "at": [
+    428.8125,
+    -68.1875,
+    0
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"is small and confined\". today x 428.5 y -68.5 1x1 storey 0. Undo: drop this line"
+  }
+ ]
+}
