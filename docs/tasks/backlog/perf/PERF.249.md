@@ -73,3 +73,7 @@ Tip 8df3a122b3, gate PASSED (5 of 5). Codex gave me the HUD corners too (board d
 - remaining: The user's walk on the laptop with step timers: link.read.room_contents under 5 ms, draw.minimap_parts median under 3 ms
 - source: subagent report to Live session bugs, 2026-12-27 04:00
 - recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
+
+## Audit against git 2026-12-27
+
+Checked against git: 663001a28d (perf/step-work-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Live session bugs, who can pick it up again for what is left. Its last stage note was: ready for coordinator, no bake
