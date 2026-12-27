@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "https_dialer_smoke passes: a silent first address is passed over and TLS holds by address"}
+topic_plan: "self"
+fast_check: "https_dialer_smoke, test_https_clients.py"
+deep_check: "launcher_install_smoke, launcher_http_smoke, finds_share_smoke"
 ---
 
 # FIX.2106 — Launcher and reports cannot reach Cloudflare when a player's IPv6 is broken: connect over IPv4 too
