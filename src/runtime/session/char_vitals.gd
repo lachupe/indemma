@@ -81,14 +81,15 @@ var _named: bool = false
 var _room_id: float = -1.0
 var _moves_counted_at: String = ""
 var _moves_heard_at: float = -1.0
-var clock: Callable = Callable()
+var default_clock := SessionClock.new()
+var clock: Callable = default_clock.seconds
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.CHAR_VITALS, Protocol.CHAR_STATUS_VARS,
 		Protocol.MMAPPER_CHAR_LEVEL, Protocol.CHAR_NAME, Protocol.MMAPPER_CHAR_SCORE, Protocol.ROOM_INFO], receive)
 
 func now() -> float:
-	return float(clock.call()) if clock.is_valid() else Time.get_ticks_msec() / 1000.0
+	return float(clock.call())
 
 func _process(_delta: float) -> void:
 	expire_stale_moves()
