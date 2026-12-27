@@ -46,7 +46,7 @@ FIELDS = {
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "daylight": "flag",
-    "envelope": "envelope", "path_course": "path_course", "trodden": "trodden",
+    "house_words": "house_words", "envelope": "envelope", "path_course": "path_course", "trodden": "trodden",
 }
 SPACE_FIELDS = {
     "name": "name", "family": "family", "rooms": "keys", "add": "keys", "remove": "keys", "house_join": "keys", "rule": "rule",
@@ -999,6 +999,14 @@ def valid_span(value):
     return float(value[0]) <= float(value[1])
 
 
+def valid_house_words(value):
+    said = {"walls": ("timber", "dressed_stone"), "roof": ("half", "holed")}
+    if not isinstance(value, dict) or blank_text(value.get("from")) or not set(value) <= {"from", *said, *(part + "_quote" for part in said)}:
+        return False
+    parts = [part for part in said if part in value or part + "_quote" in value]
+    return bool(parts) and all(among(value.get(part), said[part]) and not blank_text(value.get(part + "_quote")) for part in parts)
+
+
 def valid_scale(value):
     return number(value) and math.isfinite(float(value)) and 0.0 <= float(value) <= 4.0
 
@@ -1020,6 +1028,7 @@ CHECKS = {
     "text": lambda value: isinstance(value, str),
     "rise": lambda value: number(value) and 0.0 <= float(value) <= 20.0,
     "scale": valid_scale,
+    "house_words": valid_house_words,
     "variant": lambda value: whole_in(value, 0, 63),
     "span": valid_span,
     "names": lambda value: isinstance(value, list) and all(isinstance(entry, str) for entry in value),

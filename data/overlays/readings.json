@@ -3,6 +3,15 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:8099637": {"house_words": {"from": "mume:3283267", "walls": "timber", "walls_quote": "The walls, made up of fat logs", "roof": "half", "roof_quote": "most of it caved in long ago"}},
+		"mume:15745681": {"house_words": {"from": "mume:15525023", "roof": "holed", "roof_quote": "Whole pieces of roof are missing"}},
+		"mume:15551599": {"house_words": {"from": "mume:14847900", "walls": "timber", "walls_quote": "A small wooden building"}},
+		"mume:1960965": {"house_words": {"from": "mume:4786276", "walls": "timber", "walls_quote": "walls made of huge, already decaying logs"}},
+		"mume:15236627": {"house_words": {"from": "mume:15407682", "walls": "timber", "walls_quote": "There is a wooden hut"}},
+		"mume:9249556": {"house_words": {"from": "mume:8128703", "walls": "timber", "walls_quote": "A small wooden shed"}},
+		"mume:10432460": {"house_words": {"from": "mume:15565022", "walls": "timber", "walls_quote": "a farmhouse built of logs cut from local trees"}},
+		"mume:4473689": {"house_words": {"from": "mume:15565022", "walls": "timber", "walls_quote": "a farmhouse built of logs cut from local trees"}},
+		"mume:8958341": {"house_words": {"from": "mume:3725128", "roof": "holed", "roof_quote": "a few dozen shingles are missing from the roof"}},
 		"mume:15896248": {
 			"curated": true,
 			"suppress": ["column", "hearth", "torch", "bed", "timber_outlook", "roof_timbers"],
