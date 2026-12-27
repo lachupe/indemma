@@ -143,7 +143,7 @@ func consumer_checks() -> void:
 	check(ticks[0] == 1, "a new wimpy is a vitals change")
 	link.receive(SCORE_FRAME)
 	check(is_equal_approx(vitals.wimpy(), 111.0), "a score without wimpy leaves it")
-	check(ticks[0] == 1, "and changes nothing")
+	check(ticks[0] == 2 and is_equal_approx(CharVitals.number(vitals.vitals.get("hp"), -1.0), 523.0), "and its figures are one vitals change")
 	link.receive(INFO_FRAME)
 	check(is_equal_approx(vitals.wimpy(), 315.0), "info's flee threshold replaces it")
 
