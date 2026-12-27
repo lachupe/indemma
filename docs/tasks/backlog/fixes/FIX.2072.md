@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["c9edef4f58e217ce11c712b5841fb491"]
+verification: {"scenario": "As the acceptance says, by smoke"}
+topic_plan: "self"
+fast_check: "ticket smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2072 — The Communications window cannot be moved
