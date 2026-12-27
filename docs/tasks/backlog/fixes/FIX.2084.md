@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold in pictures of 2482"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2084-dragon-gap-1227"
+worktree: "mume3d-bf-2035"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2084-dragon-gap-1227", "started": "2026-12-27T13:39:59Z"}
 ---
 
 # FIX.2084 — Green Dragon 2482: the unfound hidden way east shows as a gap with open sky, and sky shows in a slit all along under the ceiling
