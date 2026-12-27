@@ -556,16 +556,6 @@ static func name_of(member: Dictionary) -> String:
 	var given: String = RoomChars.bare_name(member)
 	return given if not given.is_empty() else "someone"
 
-static func pool_fraction(member: Dictionary, pool: String) -> float:
-	var current: float = CharVitals.number(member.get(pool), -INF)
-	var maximum: float = CharVitals.number(member.get("max" + pool), -1.0)
-	if current > -INF and maximum > 0.0:
-		return clampf(current / maximum, 0.0, 1.0)
-	var said: String = str(member.get(pool + "-string", "")).to_lower()
-	if said.is_empty():
-		return -1.0
-	return CharVitals.share_of_word(pool, said, maximum)
-
 static func pool_figures(member: Dictionary, pool: String) -> String:
 	if pool == "mp" and member.has(CharVitals.MOVES_OLD):
 		return ""
@@ -576,11 +566,10 @@ static func pool_figures(member: Dictionary, pool: String) -> String:
 	return "%d/%d" % [roundi(current), roundi(maximum)]
 
 static func show_pools(bars: Array, member: Dictionary, first: bool) -> void:
-	var pools: PackedStringArray = ["hp", "mana", "mp"]
 	for index: int in range(bars.size()):
 		var bar: VitalBar = bars[index]
-		var pool: String = pools[index]
-		var fraction: float = pool_fraction(member, pool)
+		var pool: String = CharVitals.POOLS[index]
+		var fraction: float = CharVitals.pool_fraction(member, pool)
 		var figures: String = pool_figures(member, pool)
 		bar.set_state(fraction, GroupState.pool_word(member, pool).capitalize(), figures, figures.is_empty() and fraction >= 0.0, "")
 		if first:
@@ -588,7 +577,12 @@ static func show_pools(bars: Array, member: Dictionary, first: bool) -> void:
 
 static func health_hint(who: String, member: Dictionary) -> String:
 	var said: String = GroupState.pool_word(member, "hp").to_lower()
-	return "" if said.is_empty() else "%s · %s" % [who, said]
+	var hint: String = "" if said.is_empty() else "%s · %s" % [who, said]
+	if member.has(CharVitals.MOVES_OLD):
+		var moves: String = GroupState.pool_word(member, "mp")
+		var last: String = "moves unknown" if moves.is_empty() else "last moves report: " + moves
+		return "%s · %s" % [who if hint.is_empty() else hint, last]
+	return hint
 
 static func draw_name_line(on: Control, row: Rect2, who: String, state_word: String = "") -> void:
 	var font: Font = on.get_theme_default_font()
@@ -658,7 +652,7 @@ static func follower_fraction(member: Dictionary) -> float:
 	var maximum: float = CharVitals.number(member.get("maxhp"), -1.0)
 	if current > -INF and maximum <= 0.0 and current >= 0.0 and current <= 100.0:
 		return current / 100.0
-	return pool_fraction(member, "hp")
+	return CharVitals.pool_fraction(member, "hp")
 
 func figures() -> Dictionary[int, Dictionary]:
 	if state == null or targets == null or targets.chars == null:

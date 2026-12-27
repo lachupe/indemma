@@ -79,6 +79,21 @@ func six_fit_the_least_window(hud: Hud, group: GroupState) -> void:
 	check(clear, "six members' cards fit at 1280x720, clear of the player's frame, the minimap and each other: %d left out, %s" % [column.left_out, taken])
 	root.size = Vector2i(1920, 1080)
 
+func partial_pool_updates(group: GroupState, card: GroupFrames.CoreCard) -> void:
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mp": 100, "mp-string": "unwearied"})
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mapid": 101})
+	check(card.moves.estimated and card.moves.figures.is_empty() and "last moves report" in KeyHints.hint_of(card), "walking ages even a full count and labels the last report")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "hp-string": "bad", "mp-string": "tired", "mana-string": "cold"})
+	check(card.moves.estimated and card.moves.target < 0.5 and card.moves.word == "Tired" and card.moves.figures.is_empty(), "a tired report supersedes the last full count")
+	check(card.hp.estimated and card.hp.target < 0.2 and card.hp.danger and card.mana.estimated and card.mana.target < 0.3, "new health and mana words replace older figures")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "hp": 90, "mp": 70, "mana": 40, "mapid": 100})
+	check(card.hp.figures == "90/100" and not card.hp.danger and card.hp.word == "Fine" and card.mana.figures == "40/80" and card.mana.word == "Hot", "new counts replace old words")
+	check(card.moves.figures == "70/100" and not card.moves.estimated and near(card.moves.target, 0.7) and card.moves.word == "Steadfast", "counts sent with movement stay exact")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mapid": 101})
+	check(card.moves.estimated and card.moves.word == "Steadfast" and near(card.moves.target, 0.85), "the estimate comes from the condition, not the old exact quantity")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10, "mp": 70, "mapid": 100})
+	check(not card.moves.estimated and card.moves.figures == "70/100" and KeyHints.hint_of(card) == "Frodo · fine", "the same count again clears the stale flag and hint")
+
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	var hud := Hud.new()
@@ -130,6 +145,7 @@ func run() -> void:
 	for item: Control in [first, worded, first.hp, first.mana, first.moves]:
 		tips = tips or not item.tooltip_text.is_empty()
 	check(not tips, "no tooltips on the cards")
+	partial_pool_updates(group, first)
 
 	group.receive("Group.Update", {"id": 10, "hp": 30, "hp-string": "wounded"})
 	check(column.item_of(10) == first and first.hp.level > first.hp.target + 0.3 and first.hp.is_processing(),
@@ -150,6 +166,10 @@ func run() -> void:
 	check(small.hp.visible and small.mana.visible and small.moves.visible and small.hp.size.y == GroupFrames.SMALL_LINE
 		and small.mana.position.y > small.hp.position.y and small.moves.position.y > small.mana.position.y,
 		"a small one: the name and three thin lines, hp, mana and moves")
+	group.receive(Protocol.GROUP_UPDATE, {"id": 10 + cores, "mp-string": "slow"})
+	check(small.moves.estimated and small.moves.word == "Slow" and near(small.moves.target, 0.225), "the small card also follows the new condition")
+	var unaffected: GroupFrames.CoreCard = column.item_of(10)
+	check(not unaffected.moves.estimated and unaffected.moves.figures == "70/100", "another member keeps its own count")
 	check(near(column.item_of(13).modulate.a, GroupFrames.AWAY_ALPHA) and near(column.item_of(10).modulate.a, 1.0),
 		"Pippin, in room 200 while the player is in 100, is dimmed; Frodo is not")
 	check(column.item_of(14).modulate.r < 0.7 and near(column.item_of(14).modulate.a, 1.0), "the dead one is greyed")

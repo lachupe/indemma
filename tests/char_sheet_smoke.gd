@@ -105,6 +105,14 @@ func sheet_checks() -> void:
 		"without dropping what info said")
 	check(int(sheet.received["score"]) == 2, "both Scores are counted")
 
+	var tied := CharSheet.new()
+	tied.clock = func() -> float: return 7.0
+	tied.receive(Protocol.MMAPPER_CHAR_STAT, {"ob": 1})
+	tied.receive(Protocol.MMAPPER_CHAR_SCORE, {"ob": 2, "db": 3})
+	tied.receive(Protocol.MMAPPER_CHAR_STAT, {"ob": 4})
+	tied.receive(Protocol.MMAPPER_CHAR_SCORE, {"hp": 5})
+	check(tied.value("ob") == 4 and tied.value("db") == 3, "arrival order wins per field within a millisecond")
+	tied.free()
 	link.receive(BURDEN_FRAME)
 	check(int(sheet.section("burden")["pounds"]) == 114, "the burden")
 	check(str(sheet.value("word")) == "Heavy, but we will manage...", "and MUME's word for it")
@@ -143,7 +151,8 @@ func consumer_checks() -> void:
 	check(ticks[0] == 1, "a new wimpy is a vitals change")
 	link.receive(SCORE_FRAME)
 	check(is_equal_approx(vitals.wimpy(), 111.0), "a score without wimpy leaves it")
-	check(ticks[0] == 2 and is_equal_approx(CharVitals.number(vitals.vitals.get("hp"), -1.0), 523.0), "and its figures are one vitals change")
+	check(ticks[0] == 2 and vitals.figures("hp") == "523/523" and vitals.figures("mana") == "53/53"
+		and vitals.figures("mp") == "155/155", "score updates the three avatar pools in one signal")
 	link.receive(INFO_FRAME)
 	check(is_equal_approx(vitals.wimpy(), 315.0), "info's flee threshold replaces it")
 

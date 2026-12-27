@@ -422,11 +422,9 @@ func dispatch(command: String) -> bool:
 	var went: Variant = send.call(command)
 	return went == null or bool(went)
 
-## How many answers `key` has had: the replies that state the figures for the three of them (`stat`, and
-## `info` and `score`, which state them too), else the Char.Vitals that carried the key.
 func serial(key: String) -> int:
 	if key == STAT:
-		return int(sheet.received.get("stat", 0)) + int(sheet.received.get("score", 0)) if sheet != null else 0
+		return sheet.stat_answers if sheet != null else 0
 	return modes.serial(key) if modes != null else 0
 
 func expect(key: String) -> void:
@@ -556,16 +554,7 @@ func own_cycles(cycles: KeyCycles) -> void:
 
 ## Seconds since the figure's newest report, or -1 while none has stated it.
 func figure_age(figure: String) -> float:
-	if sheet == null:
-		return -1.0
-	var best: float = -1.0
-	for part: String in sheet.sections:
-		if not (sheet.sections[part] as Dictionary).has(figure):
-			continue
-		var age: float = sheet.age(part)
-		if age >= 0.0 and (best < 0.0 or age < best):
-			best = age
-	return best
+	return sheet.key_age(figure) if sheet != null else -1.0
 
 ## How strongly a figure of `age` seconds is drawn: the only sign of how fresh it is. One in doubt is drawn as
 ## the oldest at once.
