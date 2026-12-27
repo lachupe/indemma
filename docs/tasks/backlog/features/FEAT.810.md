@@ -15,9 +15,10 @@ deep_check: "One independent review; no picture stored in the request"
 review: {"reviewer": "indemma-reviewer-agent", "model": "claude", "day": "2026-12-27", "sha": "be896f288a95", "verdict": "land", "check": ["emote_picker_smoke"], "source": "reviewer agent's final report to the builder session, 2026-12-27", "topic": {}, "recorded_by": "fd3ddaba-3872-4586-8267-97afea3b5bf8"}
 implementers: ["Compact smiley picker for the command prompt", "Emote picker", "fd3ddaba-3872-4586-8267-97afea3b5bf8"]
 stage: "handed-over"
-branch: "claude/feat-emote-picker@be896f288a"
+branch: "claude/feat-emote-picker@c1fac3edb0"
 worktree: "stoic-burnell-cec3d8"
-assignment: {"session": "fd3ddaba-3872-4586-8267-97afea3b5bf8", "name": "Compact smiley picker for the command prompt", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "stoic-burnell-cec3d8", "branch": "claude/feat-emote-picker@be896f288a", "started": "2026-12-27T01:15:11Z"}
+stage_note: "merge asked of Live session bugs for integration/client-fixes-1227; 16/16 smokes on the rented machine"
+assignment: {"session": "fd3ddaba-3872-4586-8267-97afea3b5bf8", "name": "Compact smiley picker for the command prompt", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "stoic-burnell-cec3d8", "branch": "claude/feat-emote-picker@c1fac3edb0", "started": "2026-12-27T14:24:20Z"}
 ---
 
 # FEAT.810 — Emote and smiley picker on the command line; received emotes shown as icons
