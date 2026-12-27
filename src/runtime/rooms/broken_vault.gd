@@ -9,6 +9,7 @@ const BOW: float = 3.2
 const WANDER: float = 0.7
 const TEETH: Array[int] = [-1, -1, 0, 1, 1]
 const SPRINGING: int = 3
+const STEP_MOST: float = 1.5
 const RISE: float = 0.7
 const RAGGED: float = 0.35
 const BACK_MOST: float = 2.5
@@ -56,6 +57,7 @@ static func gaps(roof: String, variant: int, holes: Array[Vector3]) -> Array[Rec
 	var half: float = Grid.SIZE / 2.0
 	var width: float = Grid.SIZE / COURSES
 	var result: Array[Rect2] = []
+	var last: float = 0.0
 	for course: int in range(COURSES):
 		var line: PackedFloat32Array = courses[course]
 		var z: float = course_from(course) + width / 2.0
@@ -65,6 +67,9 @@ static func gaps(roof: String, variant: int, holes: Array[Vector3]) -> Array[Rec
 			at += RISE * maxi(0, SPRINGING - mini(course, COURSES - 1 - course))
 			var tooth: int = TEETH[rng.randi_range(0, TEETH.size() - 1)]
 			var joint: int = clampi(nearest_joint(line, at if variant == 0 else -at) + tooth, 0, line.size() - 1)
+			if course > 0:
+				joint = nearest_joint(line, clampf(line[joint], last - STEP_MOST, last + STEP_MOST))
+			last = line[joint]
 			var end: int = line.size() - 1
 			gone.append(Vector2i(joint, end) if variant == 0 else Vector2i(0, joint))
 		else:
