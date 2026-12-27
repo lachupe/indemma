@@ -1830,6 +1830,22 @@
    "state": "open"
   },
   {
+   "id": "kit.panel_fit",
+   "sees": "that the panels of a kit wall stand stone to stone: a panel is made as wide as its slot by where its stone reaches at every height under its broken top, not by the model's bounding box, and set so that the stone fills the slot from edge to edge; one rule for every kit, the wall and its lining each by its own model",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:laid_width",
+   "record": "data/world/side_pieces.bin",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_side_kits.py",
+   "ticket": "FIX.1916",
+   "state": "settled"
+  },
+  {
    "id": "room.stacked",
    "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (on one rectangle, the higher floor at the top of the lower room's walls at its drawn scale or over it, a top within FLOOR_AGREE being at the floor: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it); two sides on one line are one side (twins) only for rooms not apart (plan_world.apart())",
    "stage": "3 bake Python",

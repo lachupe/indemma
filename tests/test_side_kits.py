@@ -5,6 +5,7 @@ rules any correct map satisfies. The open world keeps none but a building model'
 """
 import json
 import inspect
+import itertools
 import math
 import os
 import struct
@@ -16,6 +17,7 @@ import numpy as np
 
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.coarse_plan import plan_world as pw
+from bake.shared import glb
 from bake.shared import surface_rank
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
@@ -53,6 +55,7 @@ def closed(a, side, b="", dir_b="", **more):
 
 
 # A wall kit table as the edge bake writes it (KitFace.table()): the files are the installed ones.
+JOINT_ROWS = 5
 KIT_TABLE = {
     "dwarven": {"base": "worked", "files": {"wall": "dwarven/wall", "wall_detail": "dwarven/wall", "corner": "dwarven/corner"},
                 "variants": {"wall_detail": ["dwarven/wall-half-column", "dwarven/wall-niche", "dwarven/wall-band"]}, "share": 0.2 / 0.35,
@@ -73,6 +76,42 @@ def stone(cause="stone", kit="", look="", built=None, roofed=False):
         face["walls"] = "dungeon"
         face["pack"] = sk.wall_kits.packs()["worked"]      # KitFace.face_pack(): a stated dungeon's
     return face
+
+
+def stone_rows(file, heights):
+    path = os.path.join(HERE, "assets", file + ".glb")
+    with open(path, "rb") as handle:
+        doc = glb.container_json(handle, os.path.getsize(path))
+        handle.seek(0)
+        triangles = glb.corners(doc, glb.binary_chunk(handle.read()), sk._first_mesh(doc))
+    a = triangles.reshape(-1, 3)
+    b = triangles[:, [1, 2, 0]].reshape(-1, 3)
+    rows = []
+    for y in heights:
+        cut = (a[:, 1] - y) * (b[:, 1] - y) < 0.0
+        x = a[cut, 0] + (b[cut, 0] - a[cut, 0]) * (y - a[cut, 1]) / (b[cut, 1] - a[cut, 1])
+        rows.append((x.min(), x.max()) if len(x) else (np.nan, np.nan))
+    return np.array(rows)
+
+
+def open_joint(panels, g, heights):
+    dx, dy = np.subtract(g.xy(1.0, 0.0), g.xy(0.0, 0.0))
+    spans = []
+    for p in sorted(panels, key=lambda p: p.u):
+        file, _, copy = p.mesh[4:].partition(":")
+        width = sk.bounds(file)[0]
+        rows = stone_rows(file, heights)
+        broken = np.nonzero(rows[:, 1] - rows[:, 0] < sk.BODY_SPAN * width)[0]
+        rows[broken[0] if len(broken) else len(rows):] = np.nan
+        rows = rows * (2.0 * p.wr / width)
+        rows = rows if copy != "m" else -rows[:, ::-1]
+        ahead = math.cos(p.yaw) * dx + math.sin(p.yaw) * dy > 0.0
+        spans.append(p.u + (rows if ahead else -rows[:, ::-1]))
+    widest = 0.0
+    for one, other in itertools.pairwise(spans):
+        strip = np.lib.stride_tricks.sliding_window_view(np.nan_to_num(other[:, 0] - one[:, 1], nan=0.0), JOINT_ROWS)
+        widest = max(widest, float(strip.min(axis=1).max()))
+    return widest
 
 
 def house_map(kit="dwarven", look=""):
@@ -405,6 +444,28 @@ class Buildings(unittest.TestCase):
         self.assertEqual((row["depth"], row[sk.FLAT]), (1.0, round(sk.LINING_DEPTH / sk.depth_of(field[0].mesh[4:].split(":")[0]), 4)))
         for rule in ("T0", "T1", "T3", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
+
+    def test_the_stone_of_a_kits_neighbouring_panels_meets(self):
+        with open(os.path.join(HERE, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
+            kits = json.load(handle)["kits"]
+        heights = np.arange(0.105, 3.4, 0.0125)
+        looked = set()
+        for kit in sorted(kits):
+            files = kits[kit].get("files") or {}
+            if not str(files.get("wall", "")).startswith(kits[kit].get("dir", "?") + "/"):
+                continue
+            pieces = {"wall": files["wall"], "wall_detail": files.get("wall_detail", files["wall"]), **{k: files[k] for k in ("corner", "wall_half") if k in files}}
+            variants = {k: v for k, v in (kits[kit].get("variants") or {}).items() if k in pieces}
+            sk.use({"edges": [], "kit_table": {kit: {"base": "worked", "files": pieces, "variants": variants, "share": 1.0, "own": [1.0, 1.0, 1.0]}}})
+            _, result = self.flat(house_map(kit))
+            for key, ps in result["pieces"].items():
+                for role in (sk.KIT, sk.LINING):
+                    panels = [p for p in ps if p.role == role and p.mesh.startswith("kit:wallkits/")]
+                    if len(panels) > 1:
+                        looked.add(kit)
+                        with self.subTest(kit=kit, side=key, role=role):
+                            self.assertLess(open_joint(panels, result["geos"][key], heights), 0.005)
+        self.assertLessEqual({"dwarven", "orcish", "numenorean", "mannish", "elven_house_ruined"}, looked)
 
     def test_a_whole_wall_stands_once_a_slot(self):
         # FIX.793 S1 (T1): a kit whose wall is a WHOLE model (WallKitRule.whole_file(): the desolation runs) lays it once a slot, at its full depth,

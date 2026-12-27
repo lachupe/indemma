@@ -886,6 +886,7 @@ def lay_storeys(base, common, jobs, memo=None):
     for result, looks, props, models, kits in packed:
         sk.PROPS.update(props)
         sk._BOXES.update(models.get("boxes") or {})
+        sk._SHORT.update(models.get("short") or {})
         building_size.BOUNDS.update(models.get("sizes") or {})
         results.append(renumber_looks(result, looks, kits))
     return [{"frame": fid, "storey": storey, "deck": deck, "result": result} for (fid, storey, deck, _), result in zip(jobs, results) if result is not None]

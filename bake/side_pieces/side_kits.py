@@ -97,6 +97,8 @@ FACE_DEPTH = 0.5
 DETAIL_SHARE = 0.35
 SHADES = 5
 STRETCH_MOST = 1.5
+SHORT_BAND = 0.05
+BODY_SPAN = 0.85
 PARAPET_SINK = 0.05
 TIER_SINK = 0.35
 SEAM_SINK = 0.1
@@ -110,6 +112,7 @@ ALONG = (-0.45, -0.2, 0.0, 0.2, 0.45)
 LOOKS: list = []
 TABLE: dict = {}
 _BOXES: dict = {}
+_SHORT: dict = {}
 READ = None
 PROPS: dict = {}
 ELVEN_LOW = "elven_low"
@@ -149,19 +152,62 @@ def box(file):
     return glb.measure(os.path.join(HERE, "assets", file + ".glb"), file, _BOXES, _first_mesh_box)
 
 
-def _first_mesh_box(doc):
+def _first_mesh(doc):
     nodes, order = doc["nodes"], []
     stack = list(reversed(doc["scenes"][doc.get("scene", 0)]["nodes"]))
     while stack:
         i = stack.pop()
         order.append(i)
         stack.extend(reversed(nodes[i].get("children", [])))
-    mesh = doc["meshes"][next(nodes[i]["mesh"] for i in order if "mesh" in nodes[i])]
+    return doc["meshes"][next(nodes[i]["mesh"] for i in order if "mesh" in nodes[i])]
+
+
+def _first_mesh_box(doc):
+    mesh = _first_mesh(doc)
     lo, hi = [1e9] * 3, [-1e9] * 3
     for prim in mesh["primitives"]:
         acc = doc["accessors"][prim["attributes"]["POSITION"]]
         lo, hi = [min(a, b) for a, b in zip(lo, acc["min"])], [max(a, b) for a, b in zip(hi, acc["max"])]
     return lo, hi
+
+
+def stone_short(file):
+    if file.startswith(LOOK):
+        return 0.0, 0.0
+    if READ is not None:
+        READ.add(("short", file))
+    return glb.measure_corners(os.path.join(HERE, "assets", file + ".glb"), file, _SHORT, _first_mesh, short_of_box)
+
+
+def short_of_box(triangles):
+    points = triangles.reshape(-1, 3)
+    lo, hi = points.min(axis=0), points.max(axis=0)
+    wide, tall = hi[0] - lo[0], hi[1] - lo[1]
+    starts = np.concatenate([triangles[:, i] for i in range(3)])
+    ends = np.concatenate([triangles[:, (i + 1) % 3] for i in range(3)])
+    rise = ends[:, 1] - starts[:, 1]
+    level = np.abs(rise) < 1e-9
+    count = max(1, int(tall / SHORT_BAND))
+    left, right = 0.0, 0.0
+    for low, high in ((lo[1] + tall * i / count, lo[1] + tall * (i + 1) / count) for i in range(count)):
+        inside = (np.minimum(starts[:, 1], ends[:, 1]) <= high) & (np.maximum(starts[:, 1], ends[:, 1]) >= low)
+        if not inside.any():
+            continue
+        a, b, flat = starts[inside], ends[inside], level[inside]
+        climb = np.where(flat, 1.0, rise[inside])
+        at = [a[:, 0] + (b[:, 0] - a[:, 0]) * np.where(flat, end, np.clip((edge - a[:, 1]) / climb, 0.0, 1.0)) for end, edge in ((0.0, low), (1.0, high))]
+        first, last = float(np.min(at)), float(np.max(at))
+        if last - first >= BODY_SPAN * wide:
+            left, right = max(left, first - float(lo[0])), max(right, float(hi[0]) - last)
+    return round(left, 3), round(right, 3)
+
+
+def laid_width(file, along, mirror=False):
+    width = bounds(file)[0]
+    left, right = stone_short(file)
+    scale = along / (width - left - right)
+    shift = (right - left) / 2.0 * scale
+    return width * scale, -shift if mirror else shift
 
 
 def mesh_name(file, mirror=False):
@@ -892,6 +938,9 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     under_rock = [bool(faces.get(k, {}).get("under_rock")) for k in ("a", "b")]
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
     face_yaw = math.atan2(g.nx, -g.ny)
+    (x0, y0), (x1, y1) = g.xy(0.0, 0.0), g.xy(1.0, 0.0)
+    ahead = math.copysign(1.0, math.cos(face_yaw) * (x1 - x0) + math.sin(face_yaw) * (y1 - y0))
+    runs = (ahead, -ahead)
     out, tiered = [], False
     way = rec.get("doorway")
     low = float(rec.get("low") or 0.0)
@@ -928,8 +977,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         natural, plain = rock[face] and not hewn, pack_height(faces[face]["family"])
         tiered = tiered or len(tiers(lows, plain, built, two_rooms, slab, under_rock)) != 1 or tiers(lows, 4.0, built, two_rooms, slab)[0][2]
         lining = lined(chosen, own, faces)
-        width, height = bounds(file)[:2]
-        fit = along / (SEGMENT if slot == WALL else GAP_STEP)
+        height = bounds(file)[1]
         stretch = rng.uniform(1.03, 1.07) if natural else 1.02
         mirror = rng.random() < 0.5 and not whole_file(file)
         rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0
@@ -941,10 +989,12 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             footed = slab and lifted and len(parts) > 1
             v = lifted_in(lows) if lifted and not footed else 0.0
             laid_from = len(out)
-            out.append(piece(P, g, mesh_name(file, mirror), KIT, u, v, width * stretch * fit, tall, face_yaw + k * math.pi + lean, looks[k], shade,
+            wide, shift = laid_width(file, along * stretch, mirror)
+            out.append(piece(P, g, mesh_name(file, mirror), KIT, u + shift * runs[k], v, wide, tall, face_yaw + k * math.pi + lean, looks[k], shade,
                              foot, lifted, module_depth(file)))
             for lk, lface, lrng, _, lfile in lining:
-                out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
+                wide, shift = laid_width(lfile, along * stretch)
+                out.append(piece(P, g, lining_name(lfile), LINING, u + shift * runs[lk], v, wide, tall, face_yaw + lk * math.pi + lean, looks[lk],
                                  lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted, 1.0))
             for p in out[laid_from:]:
                 p.held_up = footed
