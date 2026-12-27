@@ -6,6 +6,7 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 
 const CAVE: StringName = &"inst:cave"
 const WAY_DOWN: Dictionary = {"way": "stairs", "at": [2.4, 4.2], "facing": 270.0, "size": [1.8, 3.4], "shell_cut": true}
+const HALL_WAY_DOWN: Dictionary = {"way": "stairs", "at": [2.4, 4.2], "facing": 270.0, "size": [1.8, 3.4]}
 
 var failed: bool = false
 
@@ -108,6 +109,7 @@ func run() -> void:
 	hidden.queue_free()
 	check_shell_well()
 	check_shell_wiring()
+	check_floor_rule()
 	end_test(1 if failed else 0)
 
 func cave_land() -> FrameLandFile:
@@ -190,10 +192,10 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary) 
 	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
 		"fields": {"terrain": ["TUNNEL"], "description": [""]}, "exits": built})
 
-func cave_map() -> MapCatalogue:
+func cave_map(extra: Dictionary = {}, grounds: Dictionary = {}) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), {"east": "d1"})
-	var at: Dictionary = {"d": 2, "u": 6, "s": 10, "w": 14}
+	var at: Dictionary = {"d": 2, "u": 6, "s": 10, "w": 14, "b": -1}
 	var rooms: Array[String] = []
 	var positions: Dictionary = {}
 	var held: Dictionary = {}
@@ -206,7 +208,7 @@ func cave_map() -> MapCatalogue:
 		for id: String in [up, down]:
 			rooms.append(id)
 			positions[id] = {"local": {"space": str(CAVE), "at": [x, 0, 1 if id == up else 0], "origin": "hand"}}
-		held[up] = {"down": WayRecords.encode("down", WAY_DOWN).merged({"room_name": "Room " + up})}
+		held[up] = {"down": WayRecords.encode("down", HALL_WAY_DOWN if letter == "b" else WAY_DOWN).merged({"room_name": "Room " + up})}
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({str(CAVE): {"rooms": rooms, "front": "1 east", "origin": "hand",
 		"display": "instance", "name": "cave"}}), null, positions)
 	map.set_meta(WayRecords.LAID_MAP, true)
@@ -215,8 +217,13 @@ func cave_map() -> MapCatalogue:
 	records.side_rows = {"row": {"faces": {"a": {"room": "s1", "dir": "down", "secret": true}}}}
 	map.set_meta(WayRecords.HELD, records)
 	var secret := {"secret": true, "seamless": false, "delayed": false, "label": ""}
-	BakedFixture.room_rows(map, {})
+	var rows: Dictionary = {}
+	for letter: String in at:
+		rows[letter + "1"] = {"exits": {"down": {"visible": true, "target": letter + "0"}}}
+		rows[letter + "1"].merge(extra.get(letter + "1", {}))
+	BakedFixture.room_rows(map, rows)
 	BakedFixture.edge_rows(map, {"exit_doors": {"s1:down": secret}})
+	map.layout.take_grounds(grounds)
 	records.found = true
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	policy.enabled = true
@@ -280,7 +287,7 @@ func check_shell_wiring() -> void:
 	var map: MapCatalogue = cave_map()
 	var layout: MapLayout = map.layout
 	var opening: Dictionary = {}
-	for id: String in ["d1", "u1", "s1", "w1"]:
+	for id: String in ["d1", "u1", "s1", "w1", "b1"]:
 		opening[id] = LandHoles.shell_well(WAY_DOWN, GroundTable.pose_of(layout.rect_of(id), 1, Vector3i.ZERO))
 	var water_at: Vector2 = layout.rect_of("w1").get_center()
 	cave_frame(map, water_at)
@@ -289,7 +296,9 @@ func check_shell_wiring() -> void:
 	var cut: Dictionary = wired_land(map, true)
 	var whole: Dictionary = wired_land(map, false)
 	var wells: Array[Rect2] = cut["state"]["wells"]
-	check(wells.size() == 1 and wells[0].is_equal_approx(opening["d1"]), "the rooms gathered give one well, the drawn room's opening: %s" % [wells])
+	check(wells.size() == 2 and wells.any(func(well: Rect2) -> bool: return well.is_equal_approx(opening["d1"])) \
+			and wells.any(func(well: Rect2) -> bool: return well.is_equal_approx(opening["b1"])),
+		"the rooms gathered give a well for each drawn room's opening, a shell room's and a hall room's alike: %s" % [wells])
 	var made: Dictionary = (cut["made"] as Dictionary).get("meshes", {})
 	var plain: Dictionary = (whole["made"] as Dictionary).get("meshes", {})
 	check(not made.is_empty() and not plain.is_empty(), "the surround is made with its land, cut and whole")
@@ -297,12 +306,37 @@ func check_shell_wiring() -> void:
 		return
 	var ground: Array = [made["land"]["ground"]]
 	var uncut: Array = [plain["land"]["ground"]]
-	for id: String in ["d1", "u1", "s1"]:
+	for id: String in ["d1", "u1", "s1", "b1"]:
 		check(mesh_over(uncut, opening[id]) > 0, "%s: with no wells the land covers its opening (%d of 25)" % [id, mesh_over(uncut, opening[id])])
 	check(mesh_over(ground, opening["d1"]) == 0, "a drawn room's way down: the land is cut at its opening, the lining and top steps show (%d of 25 covered)" % mesh_over(ground, opening["d1"]))
+	check(mesh_over(ground, opening["b1"]) == 0, "a hall room's way down, whose own floor is cut there: the land is cut at its opening too (%d of 25 covered)" % mesh_over(ground, opening["b1"]))
 	check(mesh_over(ground, opening["u1"]) == mesh_over(uncut, opening["u1"]), "a room not yet found keeps its land whole, no hole into nothing (%d of 25)" % mesh_over(ground, opening["u1"]))
 	check(mesh_over(ground, opening["s1"]) == mesh_over(uncut, opening["s1"]), "a secret way down not yet found keeps its land whole (%d of 25)" % mesh_over(ground, opening["s1"]))
 	var sheets: Array = (made["land"]["water"] as Dictionary).values()
 	var sheets_whole: Array = (plain["land"]["water"] as Dictionary).values()
 	check(mesh_over(sheets_whole, opening["w1"]) > 0 and mesh_over(sheets, opening["w1"]) == mesh_over(sheets_whole, opening["w1"]),
 		"a room in a water body keeps its sheet whole (%d of 25, without wells %d)" % [mesh_over(sheets, opening["w1"]), mesh_over(sheets_whole, opening["w1"])])
+
+func cut_of(map: MapCatalogue, id: String, patch: Dictionary = {}) -> bool:
+	cave_frame(map, Vector2(-100.0, -100.0))
+	var asked: bool = RoomFloor.cuts_down(map, id, patch)
+	var wells: Array[Rect2] = LandHoles.room_well(map, id, 1, Vector3i.ZERO, patch)
+	check(asked == not wells.is_empty(), "%s: the land's cut and the floor's cut agree (floor %s, land wells %d)" % [id, asked, wells.size()])
+	return asked
+
+func check_floor_rule() -> void:
+	check(cut_of(cave_map(), "b1"), "a hall room's visible way down cuts the floor, and so the land")
+	var head: Dictionary = {"way_models": {"down": "ruined_catacomb_entrance"}}
+	check(ImportedPieces.way_head("ruined_catacomb_entrance") and not cut_of(cave_map(), "b1", head), "a way head model cuts neither floor nor land")
+	var stairwell: MapCatalogue = cave_map()
+	stairwell.layout.space(CAVE)["stairwell_model"] = "res://assets/props/stairwell.glb"
+	stairwell.layout.doors.set_front_way(CAVE, {"room": "b1", "dir": "down"})
+	check(not cut_of(stairwell, "b1"), "a stairwell head of the space cuts neither floor nor land")
+	var bridge: MapCatalogue = cave_map({"b1": {"bridge": true}})
+	check(not cut_of(bridge, "b1"), "a bridge cuts no hole in the ground, so the land keeps its patch")
+	var surfaced: MapCatalogue = cave_map({}, {"b1": {"f": 0.0, "S": true}})
+	check(surfaced.layout.ground_record("b1").get("S", false) == true, "the fixture holds a surfaced record for b1")
+	surfaced.layout.ground = GroundHeight.new(surfaced.layout)
+	check(surfaced.layout.ground.surfaced("b1"), "the ground reads the b1 record as surfaced")
+	check(LandHoles.room_well(surfaced, "b1", 1, Vector3i.ZERO, {}).is_empty(),
+		"a surfaced room is cut by the world terrain's own pass, not by a frame's well")

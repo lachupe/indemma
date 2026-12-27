@@ -61,26 +61,29 @@ func read() -> void:
 	down_round = not down_anchor.is_empty() and WayShape.round_hole(down_anchor)
 
 func down_hole_anchor(patch: Dictionary) -> Dictionary:
-	if not BakedRooms.visible(catalogue, id, "down"):
+	if not cuts_down(catalogue, id, patch):
 		return {}
 	var downs: Array[String] = ["down"]
 	var anchor: Dictionary = (RoomAnchors.resolve(catalogue, overlay, id, downs) as Dictionary).get("exit:down", {})
 	if anchor.is_empty() or not WayShape.has_down_opening(anchor):
 		return {}
-	if ImportedPieces.way_head(str((patch.get("way_models", {}) as Dictionary).get("down", ""))) or space_head("down"):
-		return {}
 	return anchor
+
+static func cuts_down(map: MapCatalogue, room: String, patch: Dictionary) -> bool:
+	if not BakedRooms.visible(map, room, "down") or BakedRooms.flag(map, room, "bridge"):
+		return false
+	return not (ImportedPieces.way_head(str((patch.get("way_models", {}) as Dictionary).get("down", ""))) or space_head(map, room, "down"))
 
 func stair_hole(patch: Dictionary) -> Rect2:
 	var anchor: Dictionary = down_hole_anchor(patch)
 	return Rect2() if anchor.is_empty() else RoomSpots.hole_rect(anchor)
 
-func space_head(direction: String) -> bool:
-	var layout: MapLayout = catalogue.layout
-	for target: Variant in catalogue.known_outgoing(id, direction):
+static func space_head(map: MapCatalogue, room: String, direction: String) -> bool:
+	var layout: MapLayout = map.layout
+	for target: Variant in map.known_outgoing(room, direction):
 		var space: StringName = layout.space_of(str(target))
 		var front: Dictionary = layout.front_way(space)
-		if not str(layout.space(space).get("stairwell_model", "")).is_empty() and str(front.get("room", "")) == id \
+		if not str(layout.space(space).get("stairwell_model", "")).is_empty() and str(front.get("room", "")) == room \
 				and str(front.get("dir", "")) == direction:
 			return true
 	return false
