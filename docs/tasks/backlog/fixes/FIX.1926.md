@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause (study of 2026-12-26)
 
 The ice look is chosen but takes the brown rock of its frame (STONE_OWN 0 for ice in cave_shell_top.gdshader), its blue is capped (tone.py TINT_MOST) and ochre streaks lie over it (surface.py). 12 of 27 ice rooms wear another rock's tint. Study: storage/topics/goblin-shape/round-1226/41-picture-faults-REPORT.md (arch), pictures shots/nb1226.
+
+## Cure (2026-12-27): the shader gives the ice layer the ice colour
+
+src/runtime/world/shaders/cave_shell_top.gdshader: where a point's layer is ice (ICE_LAYER 1) its base colour is ICE_BODY = vec3(0.624, 0.694, 0.722), the bake's tone.ICE_ROCK 9fb1b8, whatever the frame's rock; the ice picture gives only its grain (STONE_GRAIN 0.37). tests/test_cave_ice_colour.py holds the two together. Do NOT give ice a STONE_OWN share (drawing the ice picture in its own colour): tried at 0.85, it read as veined green marble under the lantern and darkened the ice-frame caves that already looked right, because the picture averages (123,136,135) with strong dark cells. No bake. 27 of 27 ice rooms are on the ice layer. The vertex shades (ochre, creases) no longer reach ice pixels.
