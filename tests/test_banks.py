@@ -3,6 +3,7 @@ the sheet, never lowers, leaves the water, the held points and a ledge alone. No
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -93,6 +94,46 @@ class Banks(unittest.TestCase):
         banks.settle(land, labels, sheet, held)
         self.assertTrue((land[19:22, 25:30] == 4.0).all(), "the room's floor does not move")
         self.assertGreater(float(land[18, 27]), 4.0)
+
+    def test_a_raise_that_runs_past_the_columns_beside_the_water_is_the_whole_widths(self):
+        away = np.abs(np.arange(400) - 200)
+        land = np.tile((5.2 - V.BEND_SLOPE * V.POINT_UNITS * away).astype(np.float16), (20, 1))
+        labels = np.zeros(land.shape, np.int32)
+        labels[:, 200] = 1
+        labels[:, 330] = 2
+        sheet = np.where(labels == 1, np.float32(5.0), np.where(labels == 2, np.float32(land[0, 330] + 0.5), np.float32(np.nan)))
+        before = land.copy()
+        self.settled_as_the_whole_width(land, labels, sheet)
+        self.assertTrue((land[:, 200 + 2 * banks.SPREAD] > before[:, 200 + 2 * banks.SPREAD]).all())
+
+    def test_a_raise_that_leaves_its_run_on_one_side_only_is_the_whole_widths(self):
+        for side in (1, -1):
+            fall = (np.arange(400) - 200) * side
+            other = 200 - side * 130
+            land = np.tile(np.where(fall >= 0, 5.2 - V.BEND_SLOPE * V.POINT_UNITS * fall, 5.0).astype(np.float16), (20, 1))
+            land[:, other + 1] = 4.0
+            labels = np.zeros(land.shape, np.int32)
+            labels[:, 200], labels[:, other] = 1, 2
+            with self.subTest(side=side):
+                self.settled_as_the_whole_width(land, labels, np.where(labels > 0, np.float32(5.0), np.float32(np.nan)))
+
+    def test_two_rivers_of_one_band_are_reported_in_the_order_of_the_points(self):
+        labels = np.zeros((40, 200), np.int32)
+        labels[:, 40], labels[:, 150] = 1, 2
+        land = np.full(labels.shape, 4.0, np.float16)
+        land[:, 100:] = 3.0
+        self.settled_as_the_whole_width(land, labels, np.where(labels > 0, np.float32(5.0), np.float32(np.nan)))
+
+    def settled_as_the_whole_width(self, land, labels, sheet):
+        held = np.zeros(land.shape, bool)
+        whole = land.copy()
+        report = banks.settle(land, labels, sheet, held)
+        with mock.patch.object(banks, "SPREAD", land.shape[1]):
+            asked = banks.settle(whole, labels, sheet, held)
+        self.assertGreater(report["raised"], 0)
+        np.testing.assert_array_equal(land, whole)
+        self.assertEqual(report, asked)
+        self.assertEqual(list(report["cells"]), list(asked["cells"]))
 
 
 if __name__ == "__main__":
