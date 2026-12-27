@@ -530,8 +530,8 @@
 		},
 		"mume:1540837": {
 			"house_in_place": {"icon": "house", "with": "mume:1540837"},
-			"house_model": "res://data/house_kit/plain/shed-plank-kept-0.0.front.json",
-			"note": "FEAT.633: outlying single-room cow shed; sturdy wooden boards and wall openings, entrance east; kept plank shed kit plan"
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:15467805": {
 			"house_in_place": {"icon": "hut", "with": "mume:15467805"},

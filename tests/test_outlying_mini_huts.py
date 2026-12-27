@@ -26,7 +26,6 @@ CONVERTED = (
     ("117162", "mume:16285561", "hut-plank-ramshackle-0.0.front.json", "east", "hut"),
     ("117248", "mume:2077514", "hut-plank-kept-0.0.front.json", "east", "house"),
     ("118007", "mume:4934551", "cabin-plank-kept-0.0.front.json", "south", "hut"),
-    ("118154", "mume:1540837", "shed-plank-kept-0.0.front.json", "east", "house"),
     ("118627", "mume:5815823", "cabin-plank-ramshackle-0.0.front.json", "east", "hut"),
     ("17199", "mume:8377938", "cabin-plank-kept-0.0.front.json", "east", "hut"),
     ("2227", "mume:3560314", "cottage-limewash-ramshackle-0.0.front.json", "north", "hut"),
