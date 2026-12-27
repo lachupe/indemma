@@ -42,6 +42,8 @@ func run() -> void:
 		undrawn_way(result.catalogue.layout)
 		var policy: DiscoveryPolicy = DiscoveryPolicy.of(result.catalogue)
 		policy.configure(result.catalogue, {}, true)
+		for id: String in result.catalogue.layout.room_table.ids():
+			policy.visit(id)
 		land_ways(result.catalogue, result.overlay)
 		policy.configure(result.catalogue, {}, false)
 		learnt_ways(result.catalogue)
@@ -201,7 +203,9 @@ func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictiona
 			var side: int = doorway[0]
 			var opening: Vector3 = doorway[1]
 			if view == null or not dark_behind(window, view, side, opening):
-				empty.append("%s %s" % [id, Grid.SIDES[side]])
+				var step: Dictionary = view.side_steps[side]
+				empty.append("%s %s opening %s face %s rise %s wall holds %s" % [id, Grid.SIDES[side], opening, step.get("face", false), step.get("rise", 0.0),
+					RoomFaces.wall_holds_drop(RoomBuild.side(view, side), float(step.get("rise", 0.0)))])
 		window.free()
 	check(empty.is_empty() and not doorways.is_empty(), "the built room draws the dark behind each such doorway: %s" % ", ".join(empty))
 
@@ -568,7 +572,7 @@ func hidden_openings(catalogue: MapCatalogue, id: String, side: int) -> Array[Ve
 		var row: Dictionary = TypedRead.dict(rows, str(pair[0]))
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
 		var window: Dictionary = TypedRead.dict(face, "window")
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width") or not DiscoveryPolicy.row_conceals(row):
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width") or not HouseDoor.kept_from(catalogue, row, id):
 			continue
 		var centre: float = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, id, id, side, window)
 		found.append(Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0))))
