@@ -10,11 +10,12 @@ verification: {"scenario": "cliff_face_smoke passes on the landed tree"}
 topic_plan: "self"
 fast_check: "tests/cliff_face_smoke.gd"
 deep_check: "tests/cliff_face_smoke.gd"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2009-shared-cliff-1227"
 worktree: "mume3d-bf-1782"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1782", "branch": "fix/2009-shared-cliff-1227", "started": "2026-12-27T05:26:49Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "93fff61f1315", "verdict": "land", "check": ["cliff_face_smoke"], "remaining": "the four real faces are FIX.2030", "source": "storage/topics/bugfixing-1224b/review-independent-61.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2009 — cliff_face_smoke red on main: two rooms build different cliffs for one shared face
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 Red on main afe17b05de and 27155dae67 (2026-12-27): 'Both rooms build the same cliff, point for point and shade for shade: 2367 and 2229 points' and '123.31 of steep edges unmet'. The log also says the edge table holds 30057 rooms, the made-up map 34.
+
+## Independent review 2026-12-27 · 93fff61f1315 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 93fff61f1315
+- verdict: land
+- check: cliff_face_smoke
+- remaining: the four real faces are FIX.2030
+- source: storage/topics/bugfixing-1224b/review-independent-61.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
