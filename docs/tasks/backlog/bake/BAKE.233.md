@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "af654083-97a6-5dbc-ba28-41be259894a9"
 verification: {"measurement": "seconds of the part when read back, and equal values"}
 topic_plan: "self"
 fast_check: "the call cache's tests, tests.test_code_ran, tests/test_bake_recipe.py"
 deep_check: "the coarse bodies twice on the kept inputs of a real bake, copied aside"
+implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
+stage: "handed-over"
+branch: "perf/bake-233-1227@049326c9dd"
+worktree: "mume3d-bake-230"
+stage_note: "Ready, needs a bake; wakes all of 7k (about 13-15 min) once, so only into a bake that redoes 7k anyway: nb3 if it stops before 7k ends, else the next cave change. Fresh review LAND (storage/bake-review-1221/review-233.md); landing gate PASSED."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "af654083-97a6-5dbc-ba28-41be259894a9", "machine": "archalpha", "worktree": "mume3d-bake-230", "branch": "perf/bake-233-1227@049326c9dd", "started": "2026-12-27T12:51:57Z"}
 ---
 
 # BAKE.233 — Step 5 works out the coarse land bodies for 22 seconds and throws them away: a file it read seems to change while it runs
