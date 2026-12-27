@@ -474,7 +474,10 @@ static func sapling_fill(groups: Dictionary[String, Array], site: DressingSite, 
 				z * SAPLING_STEP - FLOOR_REACH + rng.randf_range(-0.4, 0.4) * SAPLING_STEP)
 			if KeptClear.in_wells(site.wells, point, 0.3):
 				continue
+			var before: int = (groups.get(SAPLING, []) as Array).size()
 			plant(groups, site, SAPLING, point, rng.randf_range(SAPLING_TALL.x, SAPLING_TALL.y), rng.randf_range(0.0, TAU))
+			if (groups.get(SAPLING, []) as Array).size() > before:
+				site.counted.append(groups[SAPLING].back())
 
 static func plant(groups: Dictionary[String, Array], site: DressingSite, piece: String, point: Vector3,
 		height: float, yaw: float) -> void:

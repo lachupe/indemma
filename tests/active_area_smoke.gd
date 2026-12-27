@@ -272,6 +272,9 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 	var young: Array = (site.place()["own"] as DressingPlan).settled.get(TerrainPlacing.SAPLING, [])
 	check(not young.is_empty() and young.all(func(pose: Transform3D) -> bool: return not site.area.on_area(pose.origin)),
 		"a room asked for saplings has young trees in its gaps, none where the player stands")
+	check(young.all(func(pose: Transform3D) -> bool: return site.counted.any(func(held: Transform3D) -> bool:
+			return Vector2(held.origin.x, held.origin.z).is_equal_approx(Vector2(pose.origin.x, pose.origin.z)))),
+		"a sapling is a counted piece, so the far trees are drawn from the full ones alone")
 	map.layout.frames.frame_of[view.id] = &"space:camp"
 	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "scattered"}}}}
 	site.set_growth(map)
