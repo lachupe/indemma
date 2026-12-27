@@ -42,6 +42,8 @@ func run() -> void:
 	for i: int in range(1, shares.size()):
 		check(shares[i] > shares[i - 1], "the bar moves on with each step: %s" % [shares])
 	check(is_equal_approx(shares[-1], 1.0), "the bar is full at the last step")
+	check(panel.card.get_global_rect().get_center().distance_to(panel.get_global_rect().get_center()) <= 1.0 and panel.card.size.x >= ClosingPanel.WIDTH,
+		"the card stands in the middle of the screen: %s in %s" % [panel.card.get_global_rect(), panel.get_global_rect()])
 	panel.free()
 	print("closing_panel_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

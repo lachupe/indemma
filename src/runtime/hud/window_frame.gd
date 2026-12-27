@@ -180,15 +180,10 @@ static func watch_dialog(window: Window, board: Hud, key: String, placed_at: Vec
 	if window.has_meta(DIALOG_WATCHED):
 		return
 	window.set_meta(DIALOG_WATCHED, true)
-	window.visibility_changed.connect(func() -> void: keep_dialog(window, board, key))
+	window.visibility_changed.connect(board.keep_dialog.bind(window, key))
 
-static func keep_dialog(window: Window, board: Hud, key: String) -> void:
-	if window.visible or not is_instance_valid(board):
-		return
-	if window.position == Vector2i(window.get_meta(DIALOG_AT, window.position)):
-		return
-	board.window_rects[key] = Rect2(Vector2(window.position), Vector2(window.size))
-	board.windows_resized.emit()
+static func dialog_moved(window: Window) -> bool:
+	return not window.visible and window.position != Vector2i(window.get_meta(DIALOG_AT, window.position))
 
 static func to_settings(all: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
