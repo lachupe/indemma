@@ -95,6 +95,43 @@ class TimberEdge(unittest.TestCase):
         self.assertIsNone(self.edge("ship", "A low stone wall runs round the deck.").get("crest"))
 
 
+def named(text):
+    return {side: bl.edge_named(text, side)[0] for side in ("north", "east", "south", "west")}
+
+
+class RoofWords(unittest.TestCase):
+
+    def test_handrails_guardrails_and_rails_are_rails_and_an_excepted_side_has_none(self):
+        text = "The tower consists of a flat wooden top, with waist-high handrails on all sides but the west, where a rope ladder dangles down."
+        self.assertEqual(named(text), {"north": "wood_rail", "east": "wood_rail", "south": "wood_rail", "west": "low"})
+        for text in ("A semi-circular stone platform is lined with a cast iron guardrail.", "Two doors open out to a balcony with guardrails of cast iron."):
+            self.assertEqual(set(named(text).values()), {"iron"}, text)
+        for text in ("Along the platform and the bridges are rails of soft wood.", "The wooden rail along the platform disappears."):
+            self.assertEqual(set(named(text).values()), {"wood_rail"}, text)
+
+    def test_words_that_deny_a_wall_or_a_rail_give_the_kerb(self):
+        for text in ("This light platform was built on a junction of two branches and has no walls or railing.",
+                     "No wall protects the unwary as this is a working platform."):
+            self.assertEqual(set(named(text).values()), {"low"}, text)
+
+    def test_a_side_whose_wall_is_gone_takes_no_parapet(self):
+        self.assertEqual(named("The southern wall is gone entirely giving a view. The eastern wall stands entirely intact."),
+                         {"north": None, "east": None, "south": "low", "west": None})
+        self.assertEqual(named("Two of this chamber's walls are completely gone as well. The remaining walls, south and west, are piles of granite."),
+                         {"north": "low", "east": "low", "south": None, "west": None})
+
+    def test_only_a_fortification_takes_the_parapet_where_the_words_name_no_edge(self):
+        for name, quote, low in (("The Top of the Cairn", "flat top of the structure", bl.KERB_LOW),
+                                 ("Top of Kiln", "on top of the tower-like structure", bl.KERB_LOW),
+                                 ("Top of a Tower", "", bl.PARAPET_LOW),
+                                 ("An Abandoned Watchtower", "", bl.PARAPET_LOW),
+                                 ("Vaulted Belfry", "this vaulted tower once held a bell", bl.PARAPET_LOW),
+                                 ("Northern Battlements", "", bl.PARAPET_LOW),
+                                 ("Ornate Balcony", "", bl.PARAPET_LOW)):
+            room = {"name": name, "text": "", "stands_on": "building", "stands_on_quote": quote}
+            self.assertEqual(bl.edge_facts(dict(bl.PLAIN_FACTS), None, "", room).get("low"), low, name)
+
+
 class RoofRoom(unittest.TestCase):
 
     def world(self, sky="open", deck=1, **more):
