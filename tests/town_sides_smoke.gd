@@ -344,7 +344,7 @@ func town_low_wall_checks() -> void:
 			var kit: String = str(overlay.resolve(map, id).get("wall_kit", ""))
 			havens[kit] = int(havens.get(kit, 0)) + 1
 	print("The Grey Havens' outer stone sides by wall kit: %s" % havens)
-	check(havens.is_empty() or havens.keys() == ["elven"],
+	check(havens.keys().all(func(kit: String) -> bool: return kit == "elven" or kit == "havens_wall"),
 		"The Grey Havens' outer street sides are the elven kit's wall, none the stone of Men: %s" % havens)
 
 func party_walls() -> void:

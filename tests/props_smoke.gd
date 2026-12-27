@@ -1768,6 +1768,7 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				if (record["position"] as Vector3).dot(view.normals[side]) < Grid.SIZE * 0.5 - 2.5:
 					continue
 				mounted += 1
+				side = side_near(-Vector3.BACK.rotated(Vector3.UP, float(record["yaw"])))
 				if not RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side])):
 					faults.append("%s (%s): %s on its %s side, a side built as '%s', its foot %.2f off the floor" % [id, catalogue.room_table.name_of(id),
 						child.get_meta("kind", ""), Grid.SIDES[side], view.boundary_styles[side], (holder.get_meta("extent") as AABB).position.y])
