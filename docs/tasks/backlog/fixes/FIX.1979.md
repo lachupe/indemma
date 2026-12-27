@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"test": "The census refuses a side whose rock face is not drawn, as the open strips of FIX.1907, and its new count is reported"}
 topic_plan: "self"
 fast_check: "test_side_closers_census.py"
 deep_check: "quick_gate.sh --landing"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/1979-closed-sides-census-1227"
+worktree: "fix-1979-1227"
+stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1979-1227", "branch": "fix/1979-closed-sides-census-1227", "started": "2026-12-27T22:57:37Z"}
 ---
 
 # FIX.1979 — The census of closed sides counts a rock face from floor heights without checking that one is drawn
