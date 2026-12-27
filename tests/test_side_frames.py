@@ -530,6 +530,9 @@ class WayAcrossALine(unittest.TestCase):
                 for p in cover:
                     self.assertTrue(p.z + p.h <= door.z + 1e-3 or p.z >= door.z + door.h - sk.TIER_SINK - 1e-3, (p.z, p.h))
 
+    def test_the_wall_is_whole_round_a_doorway_no_relief_is_known_for(self):
+        self.assertEqual(self.open_beside(self.pieces({"h0r1": -self.LOW}, None)), [])
+
     def test_an_open_way_stays_open(self):
         ps = self.pieces({"h0r1": -self.LOW}, {"h0r0": level_relief(), "h0r1": level_relief(west=self.LOW)}, door=False)
         self.assertTrue(ps)

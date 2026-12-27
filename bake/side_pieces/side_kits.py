@@ -1103,7 +1103,7 @@ def with_crossing(rec, lows):
 
 def closing_slot(rec, g, gaps):
     lo, hi = g.L / 2.0 - WAY_GAP / 2.0, g.L / 2.0 + WAY_GAP / 2.0
-    if not rec.get("walk") or not door_mesh(rec, g.key) or any(c - h < hi and c + h > lo for c, h in gaps):
+    if not door_mesh(rec, g.key) or any(c - h < hi and c + h > lo for c, h in gaps):
         return []
     return [(g.L / 2.0, WALL, WAY_GAP)]
 

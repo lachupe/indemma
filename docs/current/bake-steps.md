@@ -546,7 +546,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
   (Tharbad's south gate), by the way's edge key; that way gets no kit gate piece and no lintel wall.
   A doorway between two rooms of one frame stands at the height the walk crosses its line, read from the relief in 6w's `land.baked_ground`
-  (`walk_line.crossing()`), and the wall is laid whole under and over it (`side_kits.closed_round()`). A way with no doorway piece stays open.
+  (`walk_line.crossing()`); on the open land it stands on the lowest ground of its side. The wall is laid whole under and over every doorway
+  (`side_kits.closed_round()`). A way with no doorway piece stays open.
 - **7k cave shell** (`bake/cave_shell/step.py --zones`): the caves' meshes per space in forked processes, as a tile store
   (appendix), then the play zones.
 - **Hard part**: these ran in one process with the land; split, each reads only what it declares, and a stop keeps its
