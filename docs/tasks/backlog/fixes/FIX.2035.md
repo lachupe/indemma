@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+Seen in a picture of FIX.1983: storage/topics/bugfixing-1224b/seen-2227/l-2227n.png. The face's wall is the model Ruined_Stone_Cottage.glb with a plank leaf, not rock; likely the model seen from inside (faces without a back), not proven.
