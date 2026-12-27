@@ -165,3 +165,7 @@ Hung pieces on the drawn rock: fix/orc-hung-on-drawn-rock-776-1227 @ 87722fab48,
 ## Note 2026-12-27
 
 Landed on main at 049c22b380: hung pieces on the drawn rock (87722fab48).
+
+## Note 2026-12-27
+
+Slave pit (9427) and chasm (by 9459) handed over 27 Dec: feat/orc-pit-chasm-776-1227 @ d1fb713daa, for the bake after nb3. Review: storage/topics/goblin-shape/round-1227-mouths/PIT-REVIEW.md. Look at 9427, 9456, 9458, 9459 after it.
