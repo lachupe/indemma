@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Room 69 opening down"
 request_id: "1f2f2c6fcdaaf024f154f3bd1de5b145"
 requested_at: "2026-12-27T12:06:35Z"
 verification: {"visual": "Room 69 has an open way down inside the rim, no green ground"}
 topic_plan: "self"
 fast_check: "rule test"
 deep_check: "space dump"
+implementers: ["Room 69 opening down", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+stage: "in-progress"
+branch: "mapedit/1575-kizdin-down-1227"
+worktree: "mume3d-kizdin-1575"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Room 69 opening down", "machine": "archalpha", "worktree": "mume3d-kizdin-1575", "branch": "mapedit/1575-kizdin-down-1227", "started": "2026-12-27T12:16:07Z"}
 ---
 
 # MAPEDIT.1575 — What is this green carped? there should be exit d, opening
