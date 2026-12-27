@@ -169,6 +169,19 @@ neighbours owns individual task timing in PERF.269. Compare admission, pool dela
 lock wait and work duration separately. Ground lock wait is part of work duration.
 The shared cap on queued jobs does not cover FanOut groups or every direct task.
 
+Trial branch `perf/269-worker-timing` at `20dd585c30` builds on `4284761f1e`.
+Independent static review passed for trials. The release freeze still blocks the native
+build and runtime checks. `INDEMMA_NATIVE_TERRAIN=1` selects the optional topology batch.
+`INDEMMA_WORKER_TRACE=1` records per-task delays. The minimap reuses exit decisions within
+each room look, keeping discovery and reverse links live. Arch probes and next steps are
+in `storage/topics/crowd-native-1227/prod/resume.md`.
+
+On twelve threads, normal JobQueue and TileRing admission together allow six concurrent
+jobs. Draining held work can bypass that limit. The laptop session's synthetic probe
+measured a 1,951 ms draw-like wait behind a 2,001 ms urgent group and zero milliseconds
+behind a low-priority group. Verify the effect on actual frames before changing defaults.
+See `storage/topics/perf-228-1226/cause.md`.
+
 ### Production candidate for crowds and tiles, 2026-12-27
 
 The user asked to prepare crowd clearance for production and implement tile preparation as
