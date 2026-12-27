@@ -54,3 +54,7 @@ LogSettingsDialog.fill_log currently inserts rules before fill_transcript. The g
 - check: log_settings_smoke
 - source: storage/gear831/review.md and storage/gear831/second.md
 - recorded_by: 01a2b7b3-4165-71c2-9886-4cd176c2f60a
+
+## Gate and handover 2026-12-27
+
+feat/log-gear-831 @ ae0487e7c8cc pushed and reviewed twice. Remote quick_gate --landing PASSED in 92 s, all eight Godot checks passed including log_settings_smoke and hud_track2_smoke. quiet_looks_smoke printed five missing bake data errors. Evidence in storage/rented/results/feat-log-gear-831-1227-144159-2226431/gate. Local handover_check found missing store packs. Claims released. Restore the checkout assets after the freeze before local handover verification.
