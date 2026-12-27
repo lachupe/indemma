@@ -47,7 +47,9 @@ var race_filter := OptionButton.new()
 var class_filter := OptionButton.new()
 var sort_filter := OptionButton.new()
 var filter_row := VBoxContainer.new()
-var chip_row := HBoxContainer.new()
+var chip_row := BoxContainer.new()
+var side_row := HBoxContainer.new()
+var pick_row := HBoxContainer.new()
 var pin_button := Button.new()
 var manage_button := Button.new()
 var create_note := HudStyle.text(CREATE_NOTE, HudStyle.TINY_SIZE, &"text_dim")
@@ -243,7 +245,13 @@ func build_filters() -> void:
 	filter_row.name = "Filters"
 	filter_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	chip_row.name = "Chips"
-	chip_row.add_theme_constant_override("separation", HudStyle.GAP)
+	side_row.name = "Sides"
+	pick_row.name = "Picks"
+	pick_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for row: BoxContainer in [chip_row, side_row, pick_row]:
+		row.add_theme_constant_override("separation", HudStyle.GAP)
+	chip_row.add_child(side_row)
+	chip_row.add_child(pick_row)
 	search.name = "Search"
 	search.placeholder_text = "Search name, race, place"
 	search.clear_button_enabled = true
@@ -266,7 +274,7 @@ func build_filters() -> void:
 			build_rows(), HudStyle.TINY_SIZE)
 		button.set_pressed_no_signal(side_id == &"")
 		side_chips[side_id] = button
-		chip_row.add_child(button)
+		side_row.add_child(button)
 	for pair: Array in [[race_filter, "RaceFilter", "Race"], [class_filter, "ClassFilter", "Class or role"], [sort_filter, "SortFilter", "Sort"]]:
 		var dropdown: OptionButton = pair[0]
 		dropdown.name = pair[1]
@@ -275,7 +283,7 @@ func build_filters() -> void:
 		dropdown.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(dropdown)
 		dropdown.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chip_row.add_child(dropdown)
+		pick_row.add_child(dropdown)
 	for sort_id: StringName in RosterView.SORTS:
 		sort_filter.add_item(RosterView.SORT_NAMES[sort_id])
 	race_filter.item_selected.connect(func(index: int) -> void:
@@ -484,7 +492,12 @@ func fit_room(room: Vector2) -> void:
 	custom_minimum_size.x = width
 	var folded: bool = width < maxf(float(workspace["least"]), side_by_side_width())
 	fold(folded)
-	if not folded and room.x > 0.0 and get_combined_minimum_size().x > room.x:
+	chip_row.vertical = false
+	if folded or room.x <= 0.0 or get_combined_minimum_size().x <= room.x:
+		return
+	chip_row.vertical = true
+	if get_combined_minimum_size().x > room.x:
+		chip_row.vertical = false
 		fold(true)
 
 func side_by_side_width() -> float:
