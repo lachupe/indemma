@@ -53,6 +53,8 @@ var prompt_light := Label.new()
 var prompt_weather: WeatherState
 var prompt_mark := Label.new()
 var gear := GearButton.new()
+var emote_button := Button.new()
+var emotes := EmotePicker.new()
 var live: RichTextLabel = PassingText.new()
 var divider := ColorRect.new()
 var split: bool = false
@@ -258,6 +260,18 @@ func _ready() -> void:
 	input_row.add_child(flags_slot)
 	input_row.add_child(prompt_mark)
 	input_row.add_child(input)
+	emote_button.name = "EmoteButton"
+	emote_button.tooltip_text = "Emotes and smileys"
+	emote_button.flat = true
+	emote_button.icon = load(EmoteMarks.art_of("smile")) as Texture2D
+	emote_button.expand_icon = true
+	emote_button.custom_minimum_size = Vector2(22, 20)
+	HudStyle.keep_keys_away(emote_button)
+	emote_button.pressed.connect(toggle_emotes)
+	input_row.add_child(emote_button)
+	add_child(emotes)
+	emotes.picked.connect(insert_pick)
+	emotes.closed.connect(_back_to_input)
 	input_row.add_child(gear)
 	column.add_child(input_row)
 
@@ -339,6 +353,39 @@ func is_typing() -> bool:
 func focus_input() -> void:
 	summoned.emit()
 	input.edit()
+
+func toggle_emotes() -> void:
+	if emotes.visible:
+		emotes.close()
+		return
+	emotes.recent_path = "" if history_path.is_empty() else history_path.get_base_dir().path_join("emote-recents.json")
+	emotes.open(input_row.get_global_rect())
+
+func insert_pick(value: String, emote: bool) -> void:
+	var text: String = input.text
+	var start: int = input.caret_column
+	var end: int = start
+	if input.has_selection():
+		start = input.get_selection_from_column()
+		end = input.get_selection_to_column()
+	var head: String = text.left(start)
+	var tail: String = text.substr(end)
+	var word: String = value
+	if emote and not (head + tail).strip_edges().is_empty():
+		word = "*%s*" % value
+	if not head.is_empty() and not head[-1] in [" ", "'", "\""]:
+		word = " " + word
+	input.deselect()
+	input.text = head + word + tail
+	_back_to_input()
+	input.caret_column = start + word.length()
+
+func _back_to_input() -> void:
+	var at: int = input.caret_column
+	if input.is_inside_tree():
+		input.grab_focus()
+		input.edit()
+		input.caret_column = at
 
 func propose(text: String) -> void:
 	input.text = text
@@ -952,6 +999,10 @@ static func _linkify_segment(seg: String, board_context: bool) -> String:
 						break
 				if ok:
 					var speaker: String = seg.substr(i + 1, end_star - i - 1)
+					if EmoteMarks.is_emote(speaker):
+						out += "*%s*" % speaker
+						i = end_star + 1
+						continue
 					out += "[url=tell:%s]*%s*[/url]" % [speaker, speaker]
 					i = end_star + 1
 					continue
@@ -1107,7 +1158,7 @@ func render_all(view: TabView) -> void:
 		body += ("\n" if not body.is_empty() else "") + pending
 	if view.edited:
 		view.label.text = ""
-	view.label.text = body
+	view.label.text = pictured(body)
 	view.edited = false
 	view.last_replaced = false
 	view.written = true
@@ -1121,6 +1172,9 @@ func render_all(view: TabView) -> void:
 		view.total += view.paragraphs[-1]
 	refresh_live()
 	gutter.redraw()
+
+func pictured(bbcode: String) -> String:
+	return EmoteMarks.pictured(bbcode, line_height())
 
 func render_new(view: TabView) -> bool:
 	var label: RichTextLabel = view.label
@@ -1171,7 +1225,7 @@ func render_new(view: TabView) -> bool:
 	if not pending.is_empty():
 		text += pending.substr(view.pending.length()) if open else "\n" + pending
 	if not text.is_empty():
-		label.append_text(text)
+		label.append_text(pictured(text))
 		view.edited = true
 	if drop > 0 and not keep:
 		label.deselect()
@@ -1414,7 +1468,7 @@ func refresh_live() -> void:
 	var pending: String = shown_pending()
 	if not pending.is_empty():
 		shown.append(pending)
-	live.text = "\n".join(shown)
+	live.text = pictured("\n".join(shown))
 	live.scroll_following = true
 	gutter.redraw()
 
