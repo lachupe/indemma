@@ -39729,12 +39729,7 @@
     }
    },
    "race": "dwarf",
-   "side": "free",
-   "model": {
-    "archetype": "dwarf",
-    "at": "2026-12-26",
-    "by": "hand"
-   }
+   "side": "free"
   },
   "visored helmet zone": {
    "names": [
