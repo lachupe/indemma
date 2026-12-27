@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "walk through a house with a hidden street door from its other side, leave, look at the street: unchanged"}
+topic_plan: "self"
+fast_check: "tests/hidden_house_side_smoke.gd"
+deep_check: "tests/hidden_way_other_room_smoke.gd"
 ---
 
 # FIX.2004 — A street rises to a hidden house door its side still covers, once the house was visited
