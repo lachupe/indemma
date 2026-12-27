@@ -2032,6 +2032,16 @@ def ring_covers(faces, answers, gates, bays):
             answers[f]["cover"]["bay"] = bays[f]
 
 
+def gap_covers(faces, answers, gaps):
+    for f, face in faces.items():
+        info = gaps.get("%s:%s|" % (face.get("room", ""), face.get("dir", "")))
+        if not info:
+            continue
+        if concealing(faces) and abs(info["off_middle"]) > 0.05:
+            raise ValueError("%s:%s: the ring's gap is %.2f off the way's window: no one run can close it" % (face.get("room"), face.get("dir"), info["off_middle"]))
+        ring_covers(faces, answers, {f: info}, {})
+
+
 def ring_gate(faces, gates):
     if not gates:
         return None
@@ -2192,7 +2202,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     shown = sm.shown_in(passes)
     city_laid, screened = aloft_tree.laid_rooms(), aloft_tree.screened_flets()
     tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
-    course_face, ring_recs, ring_depth, ring_info, frame_ways = {}, {}, {}, {}, {}
+    course_face, ring_recs, ring_depth, ring_info, frame_ways, gaps = {}, {}, {}, {}, {}, {}
     for r in passes:
         over.update(r.get("over_wall") or {})
         over.update(r.get("ceded_to") or {})
@@ -2214,6 +2224,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         city.update(r.get("interface") or ())
         ring = r.get("ring") or {}
         apart, plan = ring.get("apart") or {}, ring.get("plan") or {}
+        for k, crow in sorted(plan.items()):
+            if crow.get("gate_cover") and (k in apart or k in ring.get("laid", ())):
+                gaps[k] = {"row": {"cover_wall": crow["gate_cover"]["cover"]}, "off_middle": crow["gate_cover"]["off_middle"], "geo": r["geos"][apart.get(k, k)]}
         for k, ring_key in sorted(apart.items()):
             crow = plan.get(k) or {}
             if not crow.get("course") or not crow.get("gate"):
@@ -2342,6 +2355,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if ring_faces and str(((row.get("frame") or {}).get("kind")) or "") == "gate_towers":
             answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
         ring_covers(faces, answers[key]["faces"], gates, own_bays(key, faces, pieces, recs, home, entrances) if gates else {})
+        gap_covers(faces, answers[key]["faces"], gaps)
         hung_on = ring_course.hung_faces(row, {f: bool(info["row"].get("hung")) for f, info in own_gates.items() if info})
         hung = ring_gate(faces, {f: gates[f] for f in hung_on}) if hung_on else None
         if hung:

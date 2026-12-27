@@ -442,7 +442,7 @@ def cover_ok(cover, wall):
     reach = cover.get("reach", [0.0, 0.0])
     if not (isinstance(reach, list) and len(reach) == 2 and all(isinstance(x, (int, float)) and x >= 0.0 for x in reach)):
         return False
-    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover["span"][0] < cover["span"][1]
+    if cover["of"] == "ring" and not (all(cover[field] > 0.0 for field in ("scale", "width", "height")) and cover.get("stretch", 1.0) > 0.0 and cover["span"][0] < cover["span"][1]
                                       and bay_ok(cover.get("bay"))):
         return False
     return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)

@@ -1423,7 +1423,7 @@ static func ring_cut(cover: Dictionary) -> Array:
 	var mesh: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + path.trim_prefix("res://assets/").trim_suffix(".glb"), path)
 	if mesh == null or scale_to <= 0.0:
 		return []
-	var size := Vector2(TypedRead.num(cover, "width"), TypedRead.num(cover, "height")) / scale_to
+	var size := Vector2(TypedRead.num(cover, "width") / TypedRead.num(cover, "stretch", 1.0), TypedRead.num(cover, "height")) / scale_to
 	var span: Vector2 = ring_span(cover)
 	var deep: Vector2 = (Vector2(-span.y, -span.x) if TypedRead.flag(cover, "turned") else span) / scale_to
 	var layers: int = maxi(1, ceili((deep.y - deep.x) / maxf(mesh.get_aabb().size.z, 0.001) - LAYER_SLACK))
@@ -1460,7 +1460,7 @@ func ring_cover(node: Node3D, cover: Dictionary) -> void:
 	piece.mesh = cut
 	piece.material_override = ring_material(source, TypedRead.int_of(cover, "shade"))
 	piece.set_meta("opaque_material", piece.material_override)
-	piece.transform = Transform3D(Basis(Vector3.UP, PI if TypedRead.flag(cover, "turned") else 0.0).scaled(Vector3.ONE * scale_to), Vector3(0.0, foot, 0.0))
+	piece.transform = Transform3D(Basis(Vector3.UP, PI if TypedRead.flag(cover, "turned") else 0.0).scaled(Vector3(scale_to * TypedRead.num(cover, "stretch", 1.0), scale_to, scale_to)), Vector3(0.0, foot, 0.0))
 	node.add_child(piece)
 	var span: Vector2 = ring_span(cover)
 	var high: float = TypedRead.num(cover, "height")

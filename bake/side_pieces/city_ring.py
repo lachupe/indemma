@@ -620,6 +620,20 @@ def course_cover(file, tall, thick, wide, high, deep, foot=-SINK):
             "foot": round(foot, 3), "shade": SHADE, "span": [round(thick - deep, 3), round(thick, 3)]}
 
 
+def module_step(length, k):
+    return length / max(1, int(math.floor(length / (SLOT * k) + 0.5)))
+
+
+def gap_run(row, kind, k, beside, wide, off):
+    file, _, tall, thick = module_of(row, module_key(kind))
+    cover = course_cover(file, tall * k, thick, wide, tall * k, thick, -SINK * k)
+    lo, hi = sk.box(file)
+    native = (hi[0] - lo[0]) * cover["scale"]
+    tiles = max(1, round(cover["width"] / (module_step(beside, k) * module_overlap(file, kind))))
+    stretch = math.ceil(cover["width"] / (tiles * native) * 1.001 * 1e4) / 1e4
+    return dict(cover, stretch=stretch, span=[round(off - thick / 2.0, 3), round(off + thick / 2.0, 3)])
+
+
 def course_tower(spec):
     if spec:
         outer_wall = curtain_wall(spec)
@@ -1311,9 +1325,12 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         if not gate_model and (kind in (STONE, RUINED, LOW_WALL) or P.leaf_way(world, e)):
             way = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             wide = min(wide, way + 2.0 * (SLOT * k * (module_overlap(module_of(row, module_key(kind))[0], kind) - 1.0) / 2.0 + GATE_EDGE * k))
+        way_at = at
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
         row["cut"] = None if gate_model or fenced_inside(e) else gate_cut(row, kind, wide, k)
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
+        if kind == PALISADE and not gate_model and spans:
+            row["gate_cover"] = {"cover": gap_run(row, kind, k, spans[0][1] - spans[0][0], wide, off), "off_middle": round(at - way_at, 3)}
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
             walked = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)], strict=True))))
@@ -1330,8 +1347,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         if length < 0.05:
             return
         at = lambda s: (p0[0] + (p1[0] - p0[0]) * s / length, p0[1] + (p1[1] - p0[1]) * s / length)
-        n = max(1, int(math.floor(length / (SLOT * k) + 0.5)))
-        each = length / n
+        each = module_step(length, k)
+        n = round(length / each)
         for i in range(n):
             u = each * (i + 0.5)
             pts = [at(u + t * each) for t in (-0.45, -0.2, 0.0, 0.2, 0.45)]

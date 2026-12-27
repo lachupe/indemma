@@ -601,10 +601,16 @@ class OuterFace(unittest.TestCase):
         cover = got.get("cover") or {}
         self.assertEqual(cover.get("path"), ring.sk.ROOT % ring.MODULE[ring.PALISADE][0])
         lo, hi = ring.sk.box(ring.MODULE[ring.PALISADE][0])
-        self.assertAlmostEqual(cover["stretch"] * cover["scale"] * (hi[0] - lo[0]), cover["width"], delta=0.01)
-        self.assertAlmostEqual(cover["width"], 2.0 * pieces[0].wr, delta=0.01)
+        left = max(p.x + p.wr for p in pieces if p.x < 8.0)
+        right = min(p.x - p.wr for p in pieces if p.x > 8.0)
+        self.assertGreaterEqual(cover["width"], right - left - 0.01)
+        self.assertLessEqual(cover["width"], right - left + (ring.MODULE_OVERLAP - 1.0) * 2.0 * pieces[0].wr)
+        mesh = (hi[0] - lo[0]) * cover["scale"]
+        tiles = cover["width"] / (cover["stretch"] * mesh)
+        self.assertAlmostEqual(tiles, round(tiles), delta=0.002)
+        self.assertLessEqual(tiles, round(tiles))
+        self.assertAlmostEqual(cover["stretch"] / (2.0 * pieces[0].wr / mesh), 1.0, delta=0.15)
         self.assertAlmostEqual(cover["height"], pieces[0].h, delta=0.01)
-        self.assertGreaterEqual(cover["width"], ring.GATE[ring.PALISADE] - 0.5)
         self.assertEqual((got["off_middle"], cover["span"][1] - cover["span"][0] > 0.0), (0.0, True))
 
     def test_a_stone_gap_takes_no_palisade_run(self):
