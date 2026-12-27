@@ -1,7 +1,7 @@
 ---
 id: "FIX.935"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,10 +9,10 @@ owner: "unassigned"
 requests: []
 dropped_requests: ["FIX.922"]
 landed: "bea34b191fd3 2026-12-26"
-stage: "shots"
-stage_note: "test-only: python3 tools/verify_tickets.py prove FIX.935 \u00b7 Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 prove_by: "test_way_window_clear.py"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-935"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "9ecbe25439", "verdict": "land", "check": ["house_door_point_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "bea34b191fd3 2026-12-26", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-27"
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
@@ -246,4 +246,15 @@ Where a house or portal model stands in the host's cell before the way's window 
 - check: house_door_point_smoke, model_door_passage_smoke
 - remaining: nothing
 - source: storage/topics/bugfixing-1224b/review-independent-935.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 9ecbe25439 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 9ecbe25439
+- verdict: land
+- check: house_door_point_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
