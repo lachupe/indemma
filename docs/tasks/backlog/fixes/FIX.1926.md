@@ -15,7 +15,7 @@ branch: "fix/ice-and-sky-1227"
 worktree: "mume3d"
 assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/ice-and-sky-1227", "started": "2026-12-27T08:28:49Z"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
-review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "32c27648c3", "verdict": "land", "check": ["test_cave_ice_colour.py"], "source": "Claude subagent review, pictures 8608 60219 119239 and the 8607 seam seen by the builder", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
+review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "ec95ec1356", "verdict": "land", "check": ["test_cave_ice_colour.py"], "source": "Claude subagent review; pictures 8608 60219 119239 and the 8607 seam seen by the builder and the lead", "topic": {}, "recorded_by": "f84ba557-bd72-40c9-9e92-6ef8eaad1623"}
 ---
 
 # FIX.1926 — Ice caves are drawn as brown rock (8608 Icy Cave)
@@ -78,3 +78,14 @@ fix/ice-1227 ec95ec1356: cave_shell_top.gdshader ICE_BODY = vec3(0.44, 0.62, 0.8
 ## The test (2026-12-27)
 
 tests/test_cave_ice_colour.py no longer compares the shader with tone.py (the earlier Cure note says it does): it runs the shader's colour lines and asserts ice over a brown frame is a muted cool colour and other rock keeps the frame's.
+
+## Independent review 2026-12-27 · ec95ec1356 · fresh Opus subagent
+
+- reviewer: fresh Opus subagent
+- model: opus
+- day: 2026-12-27
+- sha: ec95ec1356
+- verdict: land
+- check: test_cave_ice_colour.py
+- source: Claude subagent review; pictures 8608 60219 119239 and the 8607 seam seen by the builder and the lead
+- recorded_by: f84ba557-bd72-40c9-9e92-6ef8eaad1623
