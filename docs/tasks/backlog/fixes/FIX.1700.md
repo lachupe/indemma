@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "the side piece tests"
 deep_check: "landing gate and the picture or count named in the verification"
 landed: "3c7cd19f0b66 2026-12-25"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1700-wall-over-bridge-1227"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1700-wall-over-bridge-1227", "started": "2026-12-27T10:15:48Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "2798a852e4a3", "verdict": "land", "check": ["test_open_span_sides.py"], "remaining": "after the third batch's bake: pictures of 105228, 105229 and 117068", "source": "storage/topics/bugfixing-1224b/review-independent-74.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1700 — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge
@@ -112,4 +113,16 @@ NOT CURED: from 105228 looking west a full wall still hangs over the bridge with
 - check: test_open_span_sides.py
 - remaining: the wall west of 105228 still hangs over the bridge on main 049c22b380: find its owner
 - source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 2798a852e4a3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 2798a852e4a3
+- verdict: land
+- check: test_open_span_sides.py
+- remaining: after the third batch's bake: pictures of 105228, 105229 and 117068
+- source: storage/topics/bugfixing-1224b/review-independent-74.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
