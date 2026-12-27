@@ -9,6 +9,7 @@ from collections import Counter
 
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
+from bake.edges.kit_face import PARAPET_LOW
 from bake.inputs import side_words
 from bake.water import fall_cliff as fc
 from bake.side_pieces import side_compose as sc
@@ -565,9 +566,9 @@ class RoofRooms(unittest.TestCase):
         _, result = run(rooms, edges)
         return [result["sides"][e["key"]] for e in edges]
 
-    def test_a_built_room_over_another_gets_no_course(self):
+    def test_a_built_room_over_another_gets_the_buildings_low_edge(self):
         for rec in self.upper():
-            self.assertEqual(rec, {"reason": sc.UNSTATED, "open_by": "deck"})
+            self.assertEqual((rec["blocker"], rec["low"], rec["secondary"]), ("kit_wall", PARAPET_LOW, []))
 
     def test_a_natural_room_over_another_keeps_its_banks(self):
         self.assertTrue(all("blocker" in rec for rec in self.upper(built=False, terrain="UNDERWATER")))
@@ -578,7 +579,7 @@ class RoofRooms(unittest.TestCase):
     def test_what_the_words_name_still_stands_on_a_roof(self):
         recs = self.upper(text="A neat hedge grows to the north.")
         self.assertEqual(recs[0].get("blocker"), "hedgerow")
-        self.assertTrue(all("blocker" not in rec for rec in recs[1:]))
+        self.assertEqual([rec.get("blocker") for rec in recs[1:]], ["kit_wall"] * 3)
 
     def test_a_built_place_keeps_its_course_on_a_roof(self):
         self.assertTrue(all(rec.get("blocker") in sc.BUILT for rec in self.upper(text="You are standing in a walled garden.")))
