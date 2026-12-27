@@ -52,3 +52,7 @@ Updated: 2026-12-27
 Implemented: perf/bake-226-1227, on land/nb2-1226 8f82fcc5f2
 Next action: review, gate, hand over; then the stage time of the bake that carries it
 Blockers / unverified: the stage time
+
+## Measured in the bake 2026-12-27
+
+Measured in real bakes on arch, 2026-12-27, nb2 (02:48) against nb3 (15:06), both a full step: 7k 894 s to 358 s, processor time 5,698 s to 2,335 s (user and system). BAKE.226, 227 and 228 together; the map and other cave changes differ between the two bakes, so the output is not compared byte for byte here (that was shown on 216 tasks before).
