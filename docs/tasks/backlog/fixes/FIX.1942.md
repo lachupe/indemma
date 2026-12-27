@@ -78,3 +78,7 @@ A player's report through the user, 2026-12-26: 200 fps but 2-3 s lag from room 
 ## Live check 2026-12-26
 
 By session Mume lag in Blue Mountain, laptop, the user walking the Blue Mountains halls online, 28ba318a07 plus this branch's two source files: step.people 0.5-1.8 ms over 19 logged steps (before, same evening: 1212-1629 ms); whole step frames into the peopled room 204-236 ms (before 1486-2118 ms). No freeze.
+
+## Audit against git 2026-12-27
+
+Checked against git: 3871dfdc1d (fix/step-crowd-layout-1226) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Online game performance, who can pick it up again for what is left. Its last stage note was: Reviewed (land), landing gate passed on the tip, no bake; live walk in the halls still due
