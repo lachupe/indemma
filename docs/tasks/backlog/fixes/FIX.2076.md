@@ -5,17 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "a8358f32-4336-57b9-99e6-a54794557bfe"
+owner: "Transcript"
 requests: ["044574c4e01c73f95d9e72c790b62563"]
 verification: {"scenario": "A sent tell stands once in the Transcript"}
 topic_plan: "self"
 fast_check: "tell echo smoke"
 deep_check: "landing gate"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Sent tells once", "a8358f32-4336-57b9-99e6-a54794557bfe"]
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Sent tells once", "Transcript", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 stage: "in-progress"
 branch: "fix/transcript-1227"
-worktree: "mume3d-transcript"
-assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "a8358f32-4336-57b9-99e6-a54794557bfe", "machine": "archalpha", "worktree": "mume3d-transcript", "branch": "fix/transcript-1227", "started": "2026-12-27T12:45:53Z"}
+worktree: "mume3d"
+assignment: {"session": "a8358f32-4336-57b9-99e6-a54794557bfe", "name": "Transcript", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/transcript-1227", "started": "2026-12-27T12:45:53Z"}
 ---
 
 # FIX.2076 — A tell you send stands twice: the typed line and `You tell ...`
