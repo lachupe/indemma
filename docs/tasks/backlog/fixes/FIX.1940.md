@@ -31,12 +31,13 @@ Fact and owner: the stored room reading (data/world/readings).
 
 - 8197's south side fact is way up, or gone, with the room's words quoted.
 - heights.json of the next bake has no side fact down on 8197 south.
+- Wider scope (the lead, 2026-12-27): a closed side's way follows the sides reading's up or down where it has one; words decide
+  only where it has none or two that disagree; a hand line keeps its rank.
+- Every side that changes is judged from the room's words; a wrong reading is corrected at its source.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_side_way.py (red at f96f4a5163, green with the cure); landing gate; the judged table of the 63 changed sides.
 
 ## Decisions and evidence
 
