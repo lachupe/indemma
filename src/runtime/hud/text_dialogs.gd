@@ -181,9 +181,8 @@ func ensure_comms_drawer() -> CommsDrawer:
 	if ctx != null and ctx.ui.hud != null:
 		var hud: Hud = ctx.ui.hud
 		hud.comms_drawer = comms_drawer
-		hud.mount(comms_drawer, Hud.Mount.OVERLAY, comms_drawer.close)
+		hud.mount(comms_drawer, Hud.Mount.POPUP, comms_drawer.close)
 		comms_drawer.set_meta(DialogStack.KEEPS_LOOK, true)
-		comms_drawer.visibility_changed.connect(hud.queue_layout)
 	return comms_drawer
 
 func ensure_skill_intel() -> SkillIntelWindow:
@@ -236,12 +235,9 @@ func open_reader() -> void:
 
 func open_comms() -> void:
 	ensure_comms_drawer().open()
-	if ctx != null and ctx.ui.hud != null:
-		ctx.ui.hud.queue_layout()
 
 func close_comms() -> void:
 	comms_drawer.close()
-	ctx.ui.hud.queue_layout()
 
 func open_intel(tab: String = "") -> void:
 	ensure_skill_intel().open(tab)

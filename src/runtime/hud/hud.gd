@@ -42,6 +42,7 @@ const ORDER_GAP: float = 4.0
 const STRIP_GAP: float = 6.0
 const SELECTED_GAP: float = 10.0
 const CORNER_SHARE: float = 0.22
+const CORNER_WINDOW_TALL: float = 440.0
 const SELECTED_LINE: float = 30.0
 const GAME_TIME_HEIGHT: float = 20.0
 const GAP_BELOW_MENU: float = 4.0
@@ -915,7 +916,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	place_resize_grips(room_grips, info.get_rect(), false, info.visible)
 	place_resize_grips(log_grips, console.get_rect() if console != null else Rect2(), true, grip.visible)
 
-	var corner_width: float = clampf(size.x * CORNER_SHARE, 240.0, 420.0)
+	var corner_width: float = stats_width()
 	status_corner.size = size
 	status_corner.place_rows(Rect2(size.x - EDGE_PAD - corner_width, 0.0, corner_width, size.y - BOTTOM_INSET))
 	var menu_bottom: float = menu_back.get_rect().end.y + GAP_BELOW_MENU
@@ -1002,12 +1003,21 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		map_corner.position.y + minf(map_corner.size.y, default_map_side))
 	var free_bottom: float = action_rest_top()
 	free_rect = Rect2(left_edge, top_band, size.x - margin - left_edge, maxf(free_bottom - margin - top_band, 40.0))
-	place_text_overlays(log_right, corner_width, corner_left, bars_top, awareness_right)
+	place_text_overlays(log_right, corner_left, bars_top, awareness_right)
 	grounds.refresh()
 	place_door_actions()
 	windows.place_all()
 	laid_out.emit()
 	FrameBudget.end(&"hud.layout")
+
+func stats_width() -> float:
+	return clampf(screen.x * CORNER_SHARE, 240.0, 420.0)
+
+func corner_region(least: Vector2) -> Rect2:
+	var area: Rect2 = window_area()
+	var ceiling: float = maxf(under_map() + MARGIN, area.position.y)
+	var extent := Vector2(maxf(stats_width(), least.x), clampf(area.end.y - ceiling, least.y, CORNER_WINDOW_TALL))
+	return Rect2(area.end - extent, extent)
 
 func place_clock() -> void:
 	map_clock.size = map_clock.get_combined_minimum_size()
@@ -1038,21 +1048,9 @@ func place_top_strip(size: Vector2) -> void:
 	menu_back.size = backing.size
 	menu_back.add_theme_stylebox_override("panel", _menu_panel_empty if top_strip.status.visible else _menu_panel_pregame)
 
-func place_text_overlays(log_right: float, corner_width: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
+func place_text_overlays(log_right: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
 	var top_bar_end: float = top_strip.get_rect().end.y + EDGE_PAD
 	var pill_bottom: float = strip.position.y - MARGIN if strip.visible else bars_top - MARGIN
-	if is_instance_valid(comms_drawer) and comms_drawer.visible:
-		var drawer_w: float = clampf(corner_width, 320.0, 420.0)
-		var right_edge: float = screen.x - EDGE_PAD
-		var bottom_edge: float = status_corner.rest_top() - MARGIN
-		var top_floor: float = maxf(under_map() + MARGIN, top_bar_end)
-		var drawer_h: float = clampf(bottom_edge - top_floor, 180.0, 440.0)
-		WindowPlace.apply_class(comms_drawer, Vector2(drawer_w, drawer_h))
-		var fitted_comms: Vector2 = WindowPlace.fit_content(comms_drawer, drawer_h)
-		drawer_w = minf(drawer_w, maxf(fitted_comms.x, 320.0))
-		drawer_h = minf(drawer_h, maxf(fitted_comms.y, 180.0))
-		comms_drawer.position = Vector2(roundf(right_edge - drawer_w), roundf(bottom_edge - drawer_h))
-		comms_drawer.size = Vector2(roundf(drawer_w), roundf(drawer_h))
 	if is_instance_valid(track_pill) and track_pill.visible:
 		var pill_cap: float = minf(maxf(corner_left - log_right - 2.0 * MARGIN, 320.0), 620.0)
 		if track_pill.has_method("fit_width"):

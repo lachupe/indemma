@@ -115,6 +115,13 @@ func run() -> void:
 	check(not WindowFrame.kept(panel) and panel.get_global_rect().is_equal_approx(home),
 		"double-clicking the window puts it back at its own place and size")
 
+	var card: Rect2 = hud.room_panel_rect()
+	check(card.has_area(), "Room Info is shown")
+	grab = panel.global_position + Vector2(HudStyle.WINDOW_MARGIN + 20.0, HudStyle.WINDOW_MARGIN + 8.0)
+	await drag(grab, card.get_center())
+	check(WindowFrame.kept(panel) and panel.global_position.x < home.position.x and not panel.get_global_rect().intersects(card),
+		"a window dragged at Room Info stops beside it: %s, Room Info %s" % [panel.get_global_rect(), card])
+
 	hud.queue_free()
 	await settle()
 	end_test(1 if failed else 0)

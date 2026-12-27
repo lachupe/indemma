@@ -46,6 +46,7 @@ func _init() -> void:
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	WindowPlace.fit(self, &"compact", true)
+	WindowPlace.set_corner(self)
 	HudStyle.on_theme(self, repaint)
 
 	var frame := VBoxContainer.new()

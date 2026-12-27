@@ -17,6 +17,8 @@ const BOTTOM_BAND: StringName = &"hud_bottom_band"
 const TOP_BAND: StringName = &"hud_top_band"
 const FILL: StringName = &"hud_window_fill"
 const FULL_HEIGHT: StringName = &"hud_window_full_height"
+const CORNER: StringName = &"hud_window_corner"
+const CORNER_LEAST := Vector2(320.0, 180.0)
 const BASE_MIN_SIZE: StringName = &"hud_popup_base_min_size"
 const BASE_LABEL_MIN_X: StringName = &"hud_popup_base_label_min_x"
 const BASE_WRAP_CONTROLS: StringName = &"hud_popup_base_wrap_controls"
@@ -244,6 +246,8 @@ func place(panel: Control) -> void:
 		fill(panel)
 	elif panel.has_meta(FULL_HEIGHT):
 		fill_height(panel)
+	elif panel.has_meta(CORNER):
+		place_in_corner(panel)
 	else:
 		place_default(panel)
 	WindowFrame.adopt(panel, place.bind(panel))
@@ -290,6 +294,19 @@ static func set_fill(panel: Control) -> void:
 
 static func set_full_height(panel: Control, margin: float = Hud.MARGIN) -> void:
 	panel.set_meta(FULL_HEIGHT, maxf(margin, 0.0))
+
+static func set_corner(panel: Control) -> void:
+	panel.set_meta(CORNER, true)
+
+func place_in_corner(panel: Control) -> void:
+	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
+		hud.layout()
+	HudStyle.window_type(panel)
+	var area: Rect2 = hud.corner_region(CORNER_LEAST)
+	apply_class(panel, area.size)
+	var height: float = clampf(fit_content(panel, area.size.y).y, CORNER_LEAST.y, area.size.y)
+	panel.size = Vector2(area.size.x, height).round()
+	panel.position = (area.end - panel.size).round()
 
 func fill_height(panel: Control) -> void:
 	if not is_instance_valid(panel):
