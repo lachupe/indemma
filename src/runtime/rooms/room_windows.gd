@@ -85,7 +85,7 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 	var use: WindowLight.Use = WindowLight.use_of(catalogue, [room.id])
 	var half: float = Grid.SIZE * 0.5
 	for side: int in range(4):
-		if not open_outside(catalogue, room.id, side):
+		if not open_outside(catalogue, room.id, side) or PropWallArt.kit_glazed(catalogue, room.id, side):
 			continue
 		var facts: Dictionary = RoomBuild.side(room, side)
 		var normal: Vector3 = room.normals[side]

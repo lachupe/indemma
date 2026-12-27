@@ -140,6 +140,9 @@ static func piece_parts(catalogue: MapCatalogue, id: String, side: int) -> Array
 	var pieces: SidePieces = pieces_of(catalogue)
 	return pieces.wall_parts(BakedEdges.of(catalogue), catalogue.layout, id, side) if pieces != null else none
 
+static func kit_glazed(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	return piece_parts(catalogue, id, side).any(func(part: Dictionary) -> bool: return str(part["kind"]) == "window")
+
 static func outer_side(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var pieces: SidePieces = pieces_of(catalogue)
 	if pieces == null:
