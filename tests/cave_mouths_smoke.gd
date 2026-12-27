@@ -18,6 +18,7 @@ func run() -> void:
 	abutment_opening_rule()
 	bridge_leaves_the_way_open()
 	opening_stands_on_its_bridge()
+	a_way_in_without_a_model_is_drawn_as_its_word_says()
 	stair_border_on_slope()
 	if argument("map").is_empty():
 		print("Cave mouths: made-up checks done; no --map, so the real map's are skipped")
@@ -279,6 +280,34 @@ func opening_stands_on_its_bridge() -> void:
 		"The bridge a storey over the river is found from under it, and nowhere beside: '%s', '%s'" % [BridgeFace.deck_room_over(map, "4"), BridgeFace.deck_room_over(map, "5")])
 	check(absf(BridgeFace.over(map, "4", CaveMouth.ABUT_OPENING) - 2.0) < 0.05, "The high span's pier stands 2 units in from its bank: %.2f" % BridgeFace.over(map, "4", CaveMouth.ABUT_OPENING))
 	check(is_equal_approx(BridgeFace.over(map, "5", CaveMouth.ABUT_OPENING), BridgeAbutment.DEPTH), "Under no bridge the opening keeps the abutment's depth")
+
+func a_way_in_without_a_model_is_drawn_as_its_word_says() -> void:
+	for word: String in ["abutment_opening", "none"]:
+		var map := MapCatalogue.new()
+		room(map, "1", Vector3i.ZERO, "FIELD", {"north": "10"})
+		room(map, "10", Vector3i(0, 1, 0), "CAVE", {"south": "1"})
+		LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave:bare": {"rooms": ["10"], "front": "1 north", "origin": "hand",
+			"display": "instance", "portals": {"1 north": {"look": "none"}}}}))
+		var overlay := MapOverlay.new()
+		bake_made_up(map, overlay)
+		var seats_path: String = map.bake_folder.path_join(BakeFolder.MOUTH_SEATS)
+		var seats_file := FileAccess.open(seats_path, FileAccess.WRITE)
+		seats_file.store_string(JSON.stringify({"drawn": {"1:north": {"drawn": word}}}))
+		seats_file.close()
+		BakedFixture.twin(seats_path)
+		WorldPack.forget()
+		check(str(map.layout.space(&"cave:bare").get("outside", "")) == "none", "The test's way has no entrance model")
+		var holder := Node3D.new()
+		root.add_child(holder)
+		var way_in := LocalSpaceRoot.new()
+		holder.add_child(way_in)
+		way_in.configure(map, overlay, &"cave:bare", null, Vector3i.ZERO)
+		if word == "none":
+			check(way_in.icon == null, "A way in that is worded none draws nothing outside")
+		else:
+			check(way_in.icon != null and labelled(way_in.icon, "Opening").size() == 1,
+				"A way in without a model is drawn as its word says: %s" % word)
+		holder.free()
 
 func hill_is_hump() -> void:
 	var seats: Dictionary = {"hill": ["1:north"]}
