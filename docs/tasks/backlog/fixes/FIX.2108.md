@@ -47,3 +47,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+User: "Do the buttons not clash with the notifications?" Code inspection of FEAT.832 at 5a67d108c1. ZoneNotice.advance uses viewport width less 16 at 68% height, overlapping the 24-wide column inset 8 by 16 logical pixels at rest. PopupLayer is above the buttons and stops mouse input. Check 1280x720 and 1920x1080 with a discovery card, from slide through fade, including repeated notifications, hidden toolbox and click access. Keep the four effect notices on their existing reserved edge. No live reproduction yet.
