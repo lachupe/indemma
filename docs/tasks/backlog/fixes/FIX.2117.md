@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
 verification: {"test": "cover_plan_smoke passes the swing and sheaf checks with a built room"}
 topic_plan: "self"
 fast_check: "cover_plan_smoke"
 deep_check: "Verify clearance before and after the room view is built"
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+stage: "in-progress"
+branch: "fix/cover-view-1227"
+worktree: "mume3d-coverview1227"
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-coverview1227", "branch": "fix/cover-view-1227", "started": "2026-12-27T20:42:49Z"}
 ---
 
 # FIX.2117 — Build the cover clearance test room with its stored door swing facts
