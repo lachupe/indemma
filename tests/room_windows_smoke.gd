@@ -50,6 +50,7 @@ func run() -> void:
 		windowed += 1 if not slots.is_empty() else 0
 		windows += slots.size()
 		check_lit(map, overlay, id, slots)
+		check_own_glazing(map, id, slots)
 		var floor: float = SpaceRead.floor_in_frame(map.layout, id, map.layout.frame_of(id))
 		for slot: Dictionary in slots:
 			var side: int = TypedRead.int_of(slot, "side")
@@ -85,6 +86,13 @@ func check_lit(map: MapCatalogue, overlay: MapOverlay, id: String, slots: Array[
 		return
 	check(not RoomGlazing.seen(map, overlay, id), "%s: a window drawn on the outer face alone lights nothing inside" % id)
 
+func check_own_glazing(map: MapCatalogue, id: String, slots: Array[Dictionary]) -> void:
+	for side: int in range(4):
+		if not slots.any(func(slot: Dictionary) -> bool: return TypedRead.int_of(slot, "side") == side):
+			continue
+		check(not PropWallArt.piece_parts(map, id, side).any(func(part: Dictionary) -> bool: return str(part["kind"]) == "window"),
+			"%s %s: a shuttered window over the kit wall's own window" % [id, Grid.SIDES[side]])
+
 func check_house_windows(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(map.room_table.has(HAVENS_GROCERY), "the map has the room %s with a kit wall's bay window" % HAVENS_GROCERY)
 	if not map.room_table.has(HAVENS_GROCERY):
@@ -93,6 +101,7 @@ func check_house_windows(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var west: int = Grid.SIDES.find("west")
 	check(RoomGlazing.in_house_wall(map, HAVENS_GROCERY, west, walls[west]),
 		"%s: a kit wall's bay window from the house parts counts as its wall's window" % HAVENS_GROCERY)
+	check_eq(windows_on(map, overlay, HAVENS_GROCERY, west), 0, "%s: its arched bay windows stand alone, no shutters over them" % HAVENS_GROCERY)
 
 func check_hidden_ways(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var policy := DiscoveryPolicy.of(map)
