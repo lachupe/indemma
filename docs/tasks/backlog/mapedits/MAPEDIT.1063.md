@@ -8,12 +8,11 @@ renamed_from: []
 owner: "Mapedit orphans"
 request_id: "85c7504fd6add3495bfcf90753131fbe"
 requested_at: "2026-11-19T00:38:04Z"
-stage: "in-progress"
-branch: "claude/mapedit-orphans-1227-abd506"
-worktree: "mapedit-orphans-1227-abd506"
-assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:30:02Z"}
 implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits"]
-review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_side_rim.py"], "remaining": "The north door leaf to 107779 is missing.", "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
+stage: "in-progress"
+branch: "claude/mapedit-defects-1227"
+worktree: "mapedit-orphans-1227-abd506"
+assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-defects-1227", "started": "2026-12-27T02:03:36Z"}
 ---
 
 # MAPEDIT.1063 — totally missing the door and blocked exit here. rocks are not representing enough
