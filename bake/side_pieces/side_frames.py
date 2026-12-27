@@ -48,12 +48,14 @@ from bake.room_rules import aloft_tree
 from bake.room_rules.side_records import split_way
 from bake.side_pieces import side_city
 from bake.side_pieces import side_open
+from bake.side_pieces import side_pieces_file
 from bake.room_rules.side_records.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
 from bake.side_plan import side_hand
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_small
+from bake.side_pieces import wall_cover
 from bake.planes import building_size
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import side_bodies as sb
@@ -639,7 +641,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]
     world["storey_edges"] = own
-    for e in own + rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city):
+    laid = own + rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city)
+    for e in laid:
         if e["key"] in seen or edge_deck(here, e) != deck:
             continue
         seen.add(e["key"])
@@ -744,6 +747,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         else:
             result["failures"]["T0"].append((key, "no piece"))
     result["composed"] = doc["sides"]
+    storey = int(frame_rooms[rids[0]][4])
+    result["wall_faces"] = wall_cover.faces_of(here, laid, storey * grid.LEVEL_HEIGHT)
     return result
 
 
@@ -1439,6 +1444,7 @@ def encode(result, framed=(), memo=None):
     kits = sk.table(kit_names)
     sizes = [kit_batches.kit_size(kits["meshes"][name]) for name in kit_names]
     buffers = kit_batches.encode(tiles, rec, c["deep"][order] if n else np.zeros(0), names, len(sp.MESHES), sizes, sp.TILE, memo)
+    faces = {face: row for _, _, r in parts for face, row in (r.get("wall_faces") or {}).items()}
     head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces/side_pieces.py, bake/side_pieces/side_frames.py)", "tile": sp.TILE,
                        "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + kit_names, "kits": kits, "roles": sp.ROLES, "frames": names,
                        "edges": edges, "side_index": index, "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},
@@ -1451,7 +1457,7 @@ def encode(result, framed=(), memo=None):
                        "twin_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("twin_ways") or {}).items()))),
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,
-                       "inside_only": inside, "concealed_frames": result.get("concealed_frames") or {}, "frame_ways": result.get("frame_ways") or {}, "tiles": tiles,
+                       "inside_only": inside, side_pieces_file.WALL_COVER: wall_cover.table(faces, edges, index, inside), "concealed_frames": result.get("concealed_frames") or {}, "frame_ways": result.get("frame_ways") or {}, "tiles": tiles,
                        "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if side_key.is_rest(k)},
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),
