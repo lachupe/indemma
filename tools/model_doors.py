@@ -20,6 +20,8 @@ together as modelled (a leaf is cut from its wall, so its outline is the hole; w
 `sill` over the model's foot, `shape` "arch" where a leaf's outline closes in near its top as tools/doorway_openings.py leaf() measures it,
 else "square", `depth` the leaves' thickness), all in the model's file units (the drawn scale is the model's place's). A face with no leaf
 is not listed: the model carries no door of its own there (a painted or open doorway stays WayObject's leaf). `size` the model's bounds.
+`open` (FIX.2036, FIX.2055): per face that offers a way in ("front", and the recorded ones) and carries no leaf, the doorway its mesh shows
+there (open_doorway()), where a way's leaf is seated; a face it does not list shows none.
 
 `doorways` (fact house.model): every face of the model that offers a way through, the faces a house's exits may meet: the faces that carry
 a leaf, the walls its piece rows' measured doors stand in (data/props/imported_pieces.json `gem.doors`, by bearing: tools/house_models.py
@@ -37,6 +39,7 @@ import os
 import sys
 
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [HERE]
@@ -51,6 +54,10 @@ BEARING = {"front": 90.0, "back": 270.0, "left": 0.0, "right": 180.0}
 LEAF_PREFIX = "leaf_"           # HouseDoor's and GemLeaves.NODE_PREFIX's leaf nodes
 MODEL_PATTERNS = ("props/meshy-*/*.glb", "town/meshy-*/*.glb", "nature/fantasytown/*.glb")
 FACES = ("front", "back", "right", "left")
+COLUMNS = 160
+JAMB_SPANS = (0.15, 0.25, 0.4, 0.6)
+JAMB_DEPTHS = (0.006, 0.012, 0.03)
+STEP_JOIN = 0.012
 
 
 def nodes_tris(path):
@@ -106,6 +113,131 @@ def record_faces(root=HERE):
     return out
 
 
+def depth_map(every, face):
+    lo, hi = every.reshape(-1, 3).min(0), every.reshape(-1, 3).max(0)
+    across = 0 if face in ("front", "back") else 2
+    through = 2 - across
+    sign = 1 if face in ("front", "right") else -1
+    plane = hi[through] if sign > 0 else lo[through]
+    points = np.stack([every[:, :, across], every[:, :, 1] - lo[1], sign * (plane - every[:, :, through])], axis=2)
+    cell = float(max(hi - lo)) / COLUMNS
+    xs = np.arange(lo[across] + cell / 2, hi[across], cell)
+    ys = np.arange(cell / 2, hi[1] - lo[1], cell)
+    out = np.full((len(ys), len(xs)), np.inf)
+    for a, b, c in points:
+        area = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(area) < 1e-12:
+            continue
+        i0, i1 = np.searchsorted(xs, min(a[0], b[0], c[0])), np.searchsorted(xs, max(a[0], b[0], c[0]), "right")
+        j0, j1 = np.searchsorted(ys, min(a[1], b[1], c[1])), np.searchsorted(ys, max(a[1], b[1], c[1]), "right")
+        if i0 >= i1 or j0 >= j1:
+            continue
+        px, py = xs[i0:i1][None, :], ys[j0:j1][:, None]
+        u = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / area
+        v = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / area
+        w = 1 - u - v
+        inside = (u >= -1e-9) & (v >= -1e-9) & (w >= -1e-9)
+        here = out[j0:j1, i0:i1]
+        here[inside] = np.minimum(here[inside], (u * a[2] + v * b[2] + w * c[2])[inside])
+    return out, xs, cell
+
+
+def cell_groups(mask, joined):
+    rows, columns = mask.shape
+    seen = ~mask
+    for start in zip(*np.nonzero(mask)):
+        if seen[start]:
+            continue
+        seen[start] = True
+        stack, group = [start], []
+        while stack:
+            at = stack.pop()
+            group.append(at)
+            j, i = at
+            for near in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+                if 0 <= near[0] < rows and 0 <= near[1] < columns and not seen[near] and joined(at, near):
+                    seen[near] = True
+                    stack.append(near)
+        yield np.array(group)
+
+
+def jamb_plane(depth, span):
+    pad = ((0, 0), (span // 2, span // 2))
+    low = sliding_window_view(np.pad(depth, pad, mode="edge"), span, axis=1).min(-1)
+    return sliding_window_view(np.pad(low, pad, mode="edge"), span, axis=1).max(-1)
+
+
+def doorway_of(group, depth, wall, top, depth_size):
+    j, i = group[:, 0], group[:, 1]
+    j0, j1, i0, i1 = j.min(), j.max(), i.min(), i.max()
+    height, width = j1 - j0 + 1, i1 - i0 + 1
+    rows, columns = depth.shape
+    if not (0.075 * top <= height <= 0.75 * top and 0.04 * columns <= width <= 0.6 * columns and i0 > 0 and i1 < columns - 1):
+        return None
+    if not (0.9 <= height / width <= 4 and j0 <= 0.2 * top and j1 + 1 < rows and len(group) >= 0.6 * height * width):
+        return None
+    lintel = depth.max() * 0.006
+    over = [depth[j[i == c].max() + 1, c] < depth[j[i == c].max(), c] - lintel for c in np.unique(i) if j[i == c].max() + 1 < rows]
+    if np.mean(over) < 0.7:
+        return None
+    inset = float(np.median(wall[group[:, 0], group[:, 1]]))
+    middle = (i0 + i1) // 2
+    if inset > 0.6 * depth_size or (j0 > 0.03 * top and depth[:j0, middle].min() > inset - 0.02 * depth.max()):
+        return None
+    spans = [i[j == r].max() - i[j == r].min() + 1 for r in range(j0, j1 + 1) if (j == r).any()]
+    low = float(np.median(spans[:max(1, len(spans) // 2)]))
+    return {"box": (int(i0), int(j0), int(i1), int(j1)), "low": low, "inset": inset,
+            "arch": spans[min(len(spans) - 1, int(0.9 * len(spans)))] < doorway_openings.ARCH_SHARE * low,
+            "deep": float(np.median(depth[j, i] - wall[j, i])),
+            "score": len(group) * (1 - abs(int(i0 + i1) - columns) / columns) * (1 - j0 / top)}
+
+
+def box_share(a, b):
+    both = max(0, min(a[2], b[2]) - max(a[0], b[0]) + 1) * max(0, min(a[3], b[3]) - max(a[1], b[1]) + 1)
+    size = [(c[2] - c[0] + 1) * (c[3] - c[1] + 1) for c in (a, b)]
+    return both / (size[0] + size[1] - both)
+
+
+def open_doorway(every, face):
+    found_map, xs, cell = depth_map(every, face)
+    hit = np.isfinite(found_map)
+    if not hit.any():
+        return None
+    size = max(found_map.shape) * cell
+    depth = np.where(hit, found_map, size)
+    top = np.nonzero(hit.any(1))[0].max() + 1
+    spread = every.reshape(-1, 3).max(0) - every.reshape(-1, 3).min(0)
+    depth_size = float(spread[2 if face in ("front", "back") else 0])
+    readings = []
+    smooth = cell_groups(np.ones_like(hit), lambda a, b: abs(depth[a] - depth[b]) <= STEP_JOIN * size)
+    walls = []
+    for group in smooth:
+        if len(group) < 40:
+            continue
+        j, i = group[:, 0], group[:, 1]
+        sides = [depth[r, c] for r in np.unique(j) for c in (i[j == r].min() - 1, i[j == r].max() + 1) if 0 <= c < depth.shape[1]
+                 and depth[r, c] < depth[r, min(max(c, i[j == r].min()), i[j == r].max())] - 0.015 * size]
+        if len(sides) >= 0.7 * 2 * len(np.unique(j)):
+            wall = np.full(depth.shape, float(np.median(sides)))
+            walls.append((group, wall))
+    for group, wall in walls:
+        readings.append(doorway_of(group, depth, wall, top, depth_size))
+    for share in JAMB_SPANS:
+        wall = jamb_plane(depth, int(share * depth.shape[1]) | 1)
+        for part in JAMB_DEPTHS:
+            behind = depth - wall > part * size
+            readings += [doorway_of(group, depth, wall, top, depth_size) for group in cell_groups(behind, lambda a, b: True)]
+    readings = [r for r in readings if r]
+    if not readings:
+        return None
+    votes = [sum(box_share(r["box"], s["box"]) > 0.7 for s in readings) for r in readings]
+    best = readings[max(range(len(readings)), key=lambda n: (votes[n], readings[n]["score"], n))]
+    i0, j0, i1, j1 = best["box"]
+    return {"width": round(best["low"] * cell, 2), "height": round(float((j1 - j0 + 1) * cell), 2), "sill": round(float(j0 * cell), 2),
+            "shape": "arch" if best["arch"] else "square", "depth": round(best["deep"], 2),
+            "at": round(float(xs[i0] + xs[i1]) / 2, 2), "inset": round(best["inset"], 2)}
+
+
 def measure(path, recorded=()):
     """{size, faces: {face: {leaves, opening}}, doorways} of the model at `path` (see the module's words); faces {} where it carries no leaf;
     `recorded` the faces its piece rows record a way in on (record_faces())."""
@@ -128,6 +260,9 @@ def measure(path, recorded=()):
             "width": round(float(b[across] - a[across]), 2), "height": round(float(b[1] - a[1]), 2), "sill": round(float(a[1] - lo[1]), 2),
             "shape": "arch" if "arch" in shapes else "square", "depth": round(float(b[through] - a[through]), 2)}}
     out["doorways"] = sorted(set(out["faces"]) | set(recorded))
+    bare = {face: open_doorway(every, face) for face in FACES if (face == "front" or face in recorded) and face not in out["faces"]}
+    if any(bare.values()):
+        out["open"] = {face: found for face, found in bare.items() if found}
     return out
 
 
