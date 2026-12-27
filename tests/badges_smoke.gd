@@ -92,6 +92,11 @@ func click(control: Control, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	Input.parse_input_event(up)
 	await settle(2)
 
+static func let_go() -> InputEventMouseButton:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	return event
+
 static func press(button: MouseButton, double: bool = false) -> InputEventMouseButton:
 	var event := InputEventMouseButton.new()
 	event.button_index = button
@@ -638,6 +643,7 @@ func the_frames() -> void:
 	check(sam != null and merry != null and director.targets.selected == -1, "the members stand in the column, nobody picked")
 	var mark: int = sent.size()
 	sam.gui_input.emit(press(MOUSE_BUTTON_LEFT))
+	sam.gui_input.emit(let_go())
 	bar.refresh()
 	check(director.targets.selected == 22 and since(mark).is_empty() and assist_words(bar) == "Assist Sam" and bar.visible,
 		"a click on a frame picks the member's figure in the room, and the fight line names it: %d" % director.targets.selected)
@@ -650,6 +656,7 @@ func the_frames() -> void:
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Sam"})
 	mark = sent.size()
 	merry.gui_input.emit(press(MOUSE_BUTTON_LEFT))
+	merry.gui_input.emit(let_go())
 	merry.gui_input.emit(press(MOUSE_BUTTON_LEFT, true))
 	check(director.targets.selected == 22 and since(mark).is_empty(), "a member out of the room: a click and a double click do nothing")
 	frames.item_of(2).gui_input.emit(press(MOUSE_BUTTON_LEFT, true))

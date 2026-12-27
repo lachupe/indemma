@@ -102,6 +102,11 @@ func update(delta: float, state: Dictionary) -> void:
 	var stale: bool = inputs_changed(state)
 	if stale:
 		work_out_sky(state)
+	if sun_direction != _lit_sun:
+		var sun: Vector3 = sun_direction.normalized()
+		var across := Vector3(-sun.z + 0.00001, 0.0, sun.x).normalized()
+		put("air_horizon", air_sample(0.0, across.dot(sun), sun.y))
+		put("air_zenith", air_sample(1.0, sun.y, sun.y))
 	if stale or sun_direction != _lit_sun or moon_direction != _lit_moon or fullness != _lit_fullness:
 		_lit_sun = sun_direction
 		_lit_moon = moon_direction
@@ -112,6 +117,21 @@ func update(delta: float, state: Dictionary) -> void:
 	put("darkness_offset", darkness_offset)
 	put("distant_flash", distant_flash * clampf(float(state.get("closeness", 1.0)), 0.0, 1.0))
 	put("distant_bearing", distant_bearing)
+
+static func air_sample(height: float, mu: float, sun_height: float) -> Vector3:
+	var ray: float = 3.0 / (8.0 * PI) * (1.0 + mu * mu)
+	var mie: float = 4.0 * PI * 0.36 * pow(maxf(1.64 - 1.6 * mu, 0.0001), -1.5)
+	var depth: float = 1.0 / (height + 0.03)
+	var low: float = lerpf(0.35, 1.0, clampf(1.0 - sun_height, 0.0, 1.0))
+	var rg: float = air_channel(0.000007, ray, mie, depth, low)
+	return Vector3(rg, rg, air_channel(0.000021, ray, mie, depth, low))
+
+static func air_channel(beta: float, ray: float, mie: float, depth: float, low: float) -> float:
+	const MIE: float = 0.00000003038
+	var extinction: float = exp(-(beta * 8400.0 + MIE * 1250.0) * depth)
+	var through: float = (1.0 - extinction) * lerpf(1.0, extinction, low)
+	var phase: float = (beta * ray + MIE * mie) / (beta + MIE)
+	return phase * through * (1.0 - 0.5 * extinction) + 0.00001
 
 func turn_sun_and_moon(delta: float, state: Dictionary) -> void:
 	var sun_wanted: Vector3 = (state.get("sun", Vector3(0.35, 0.8, 0.5)) as Vector3).normalized()

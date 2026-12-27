@@ -43,10 +43,12 @@ class Act:
 
 var dir: CombatDirector
 var door_way: Callable = Callable()
+var corpse_way: Callable = Callable()
 var _acts: Dictionary[int, Act] = {}
 var _falls: Dictionary[int, float] = {}
 var _sneaks: Dictionary[int, float] = {}
 var _returning: Act = null
+var _afoot: Dictionary[int, PackedInt32Array] = {}
 
 func _init(director: CombatDirector) -> void:
 	dir = director
@@ -130,7 +132,8 @@ func _begin(view: EntityView, skill: String) -> Act:
 
 func _set_end(act: Act) -> void:
 	var seconds: float = TypedRead.num(row_of(act.skill), "seconds", BRIEF_SECONDS)
-	act.until = _now() + (seconds * OWN_PATIENCE + APPROACH_MOST if act.view == dir.actor else seconds + LATE_SECONDS)
+	var patience: float = seconds * OWN_PATIENCE + APPROACH_MOST if act.view == dir.actor else seconds + LATE_SECONDS
+	act.until = _now() + TypedRead.num(row_of(act.skill), "most", patience)
 
 func _now() -> float:
 	return CombatBlows.now_seconds(dir)
@@ -185,6 +188,9 @@ static func scale_of(view: EntityView) -> float:
 	return maxf(0.01, view.global_transform.basis.get_scale().y)
 
 func _go_to_work(act: Act, object: String) -> void:
+	if bool(row_of(act.skill).get("afoot", false)):
+		_dismount(act.view)
+	act.away = act.away or _afoot.has(act.view.get_instance_id())
 	var place: Vector3 = _workplace(str(row_of(act.skill).get("at", "")), object, act.view)
 	if place == Vector3.INF:
 		return
@@ -209,11 +215,63 @@ func _workplace(kind: String, object: String, view: EntityView) -> Vector3:
 		if dir.occupants.doors.has(direction):
 			found = dir.occupants.to_global(dir.occupants.inside(dir.occupants.way_point(direction)))
 	elif kind == "corpse":
+		var named: Dictionary = dir.occupants.corpse_of(object, [])
+		if not named.is_empty():
+			return Vector3(named["place"])
+		var listed: Vector3 = corpse_way.call(object) if corpse_way.is_valid() else Vector3.INF
+		if listed != Vector3.INF:
+			return listed
 		for point: Vector3 in dir.occupants.corpse_points():
 			var at: Vector3 = dir.occupants.to_global(point)
 			if found == Vector3.INF or RoomOccupants.flat_distance(at, view.global_position) < RoomOccupants.flat_distance(found, view.global_position):
 				found = at
 	return found
+
+func _dismount(view: EntityView) -> void:
+	var mount: EntityView = view.saddle.mount
+	if mount == null or not is_instance_valid(mount) or not view.saddle.riders.is_empty() or view.first_person or view.is_down() \
+			or view.dead or not view.is_inside_tree() or dir.occupants == null or not dir.occupants.is_inside_tree():
+		return
+	var held := PackedInt32Array([dir.occupants.id_of(view), dir.occupants.id_of(mount)])
+	for id: int in held:
+		if id >= 0:
+			dir.occupants.keep_still(id)
+	_afoot[view.get_instance_id()] = held
+	view.saddle.steed = mount
+	view.saddle.set_mounted(null)
+
+func _return_to_steed(view: EntityView) -> void:
+	var steed: EntityView = view.saddle.steed if is_instance_valid(view.saddle.steed) else null
+	if steed == null or not can_travel(view):
+		_remount(view)
+		return
+	var facing: Vector3 = FxShow.forward_of(steed)
+	travel(view, PackedVector3Array([steed.global_position]), APPROACH_SECONDS, func() -> Vector3: return facing, false)
+	CombatBlows.later(dir, _now() + APPROACH_SECONDS, [view, steed], _back_at_steed.bind(weakref(view)))
+
+func _back_at_steed(view_ref: WeakRef) -> void:
+	var view: EntityView = view_ref.get_ref()
+	if view != null and act_of(view) == null:
+		_remount(view)
+
+func _remount(view: EntityView) -> void:
+	var key: int = view.get_instance_id()
+	if not _afoot.has(key):
+		return
+	var held: PackedInt32Array = _afoot[key]
+	_afoot.erase(key)
+	if is_instance_valid(view.saddle.steed):
+		view.rotation.y = view.saddle.steed.rotation.y
+	view.saddle.steed = null
+	if dir.occupants == null:
+		return
+	dir.occupants.sync_pairs()
+	_let_go_of(held)
+
+func _let_go_of(held: PackedInt32Array) -> void:
+	for id: int in held:
+		if id >= 0 and dir.occupants != null:
+			dir.occupants.let_go(id)
 
 func victim_named(typed: String) -> EntityView:
 	if dir.occupants == null or dir.chars == null:
@@ -273,14 +331,20 @@ func stabbed_by(attacker: EntityView, target_name: String, found: EntityView) ->
 		return found
 	return act.victim if act.victim_name == RoomOccupants.match_name(target_name) else found
 
+func hold_victim(attacker: EntityView, victim: EntityView) -> Act:
+	if attacker == null or victim == null or attacker == victim:
+		return null
+	var act: Act = act_of(attacker)
+	if act == null or act.skill != BACKSTAB:
+		act = _begin(attacker, BACKSTAB)
+	act.victim = victim
+	_keep(act, victim)
+	return act
+
 func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, unhurt: String = "") -> void:
 	var wait: float = 0.0
-	var act: Act = null
-	if attacker != null and victim != null and attacker != victim:
-		act = act_of(attacker)
-		if act == null or act.skill != BACKSTAB:
-			act = _begin(attacker, BACKSTAB)
-		act.victim = victim
+	var act: Act = hold_victim(attacker, victim)
+	if act != null:
 		if can_travel(attacker):
 			var path: PackedVector3Array = behind(attacker, victim)
 			if RoomOccupants.flat_distance(attacker.global_position, path[-1]) > CLOSE * scale_of(attacker):
@@ -290,7 +354,6 @@ func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, unhurt:
 				wait = RUSH_SECONDS
 		act.thrusting = true
 		act.until = _now() + wait + LATE_SECONDS + STAY_SECONDS
-		_keep(act, victim)
 	elif attacker != null and skill_of(attacker) == BACKSTAB:
 		act = act_of(attacker)
 		act.until = _now() + LATE_SECONDS + STAY_SECONDS
@@ -432,6 +495,10 @@ func step(now: float) -> void:
 			_draw_fx(act)
 		if now >= act.until:
 			_release(act)
+	for key: int in _afoot.keys():
+		if instance_from_id(key) == null:
+			_let_go_of(_afoot[key])
+			_afoot.erase(key)
 	for key: int in _falls.keys():
 		if now > _falls[key] + LATE_SECONDS:
 			_falls.erase(key)
@@ -453,7 +520,9 @@ func _release(act: Act) -> void:
 		view.set_held_pose("")
 		return
 	_erase(act)
-	if act.away and view.is_inside_tree() and not view.dead and dir.occupants != null and dir.occupants.is_inside_tree():
+	if _afoot.has(view.get_instance_id()):
+		_return_to_steed(view)
+	elif act.away and view.is_inside_tree() and not view.dead and dir.occupants != null and dir.occupants.is_inside_tree():
 		if view == dir.actor:
 			_returning = act
 			var facing: Vector3 = act.facing
@@ -477,6 +546,8 @@ func end(view: EntityView) -> void:
 	var act: Act = act_of(view)
 	if act != null:
 		_drop(act)
+	if view != null and is_instance_valid(view):
+		_remount(view)
 
 func give_way(view: EntityView) -> void:
 	var act: Act = act_of(view)
@@ -493,6 +564,11 @@ func forget() -> void:
 		if is_instance_valid(act.view):
 			act.view.set_stalking(false)
 			act.view.set_held_pose("")
+	for key: int in _afoot.keys():
+		var rider: EntityView = instance_from_id(key) as EntityView
+		if rider != null:
+			_remount(rider)
+	_afoot.clear()
 	_returning = null
 	_acts.clear()
 	_falls.clear()

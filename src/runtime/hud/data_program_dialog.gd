@@ -54,7 +54,7 @@ func open(joined: bool) -> void:
 	ok_button_text = OPT_OUT_WORD if joined else "Join"
 	_not_now.text = "Stay in" if joined else "Not now"
 	if is_inside_tree():
-		WindowPlace.popup(self, Vector2i(620, 0))
+		WindowPlace.popup(self, Vector2i(620, 0), "DataProgramDialog")
 
 func close() -> void:
 	hide()

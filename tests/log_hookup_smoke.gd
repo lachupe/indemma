@@ -25,6 +25,25 @@ func _initialize() -> void:
 func line(seq: int, plain: String, priority: int, route: String, tags: Array) -> Dictionary:
 	return {"seq": seq, "text": plain, "plain": plain, "priority": priority, "route": route, "tags": tags, "about": "", "rule": "d.test"}
 
+func markup_tell(text: String, named: String) -> Array:
+	return [Protocol.MMAPPER_XML_ELEMENT, {"tag": "tell", "category": "communication", "text": text,
+		"children": [{"category": "entity", "tag": "character", "text": named,
+			"children": [{"category": "entity", "tag": "player", "text": named}]}]}]
+
+func others_tell(colour: String, named: String, verb: String, words: String) -> Array:
+	var coloured: String = "\u001b[%s;1m%s\u001b[0;%sm %s '%s'\u001b[0m" % [colour, named, colour, verb, words]
+	var plain: String = "%s %s '%s'" % [named, verb, words]
+	var group: bool = verb == "tells the group"
+	var log_fields: Dictionary = line(-1, plain, 10, "screen" if group else "log", ["comm", "comm.gtell" if group else "comm.tell"])
+	log_fields["text"] = coloured + "\r\n"
+	var frames: Array = [["Comm.Channel.Text", {"channel": "tells", "talker": named, "talker-type": "player",
+		"text": "\u001b[1m%s\u001b[0m %s '%s'" % [named, verb, words]}],
+		markup_tell(coloured, "\u001b[%s;1m%s\u001b[0;%sm" % [colour, named, colour])]
+	if group:
+		frames.append(ProtocolFrames.comm_group("\u001b[%s;1m%s\u001b[0;%sm" % [colour, named, colour], words))
+	frames.append(["MMapper.Log.Line", log_fields])
+	return frames
+
 func seen_in(place: String, words: String) -> int:
 	var hud: Hud = app.hud
 	var found: Array[String] = []
@@ -70,12 +89,12 @@ func moved_lines() -> void:
 	var seq: int = 100
 	log_line(seq, "Omen shipped.", "d.t.g2")
 	only_in(["log"], "Omen shipped.")
-	for zone: String in ["log", "comms", "toast", "card", "change", "banner", "line", "float", "info", "combat", "group", "transcript", "none"]:
+	for zone: String in ["log", "comms", "toast", "card", "change", "banner", "line", "float", "info", "combat", "group", "transcript", "system", "none"]:
 		seq += 1
 		rules.run_client("reaction", "t.g2 zone=" + zone)
 		log_line(seq, "Omen of %d." % seq, "d.t.g2")
 		var wanted: Array[String] = []
-		if zone not in ["transcript", "none"]:
+		if zone not in ["transcript", "system", "none"]:
 			wanted.append("toast" if zone == "card" else zone)
 		only_in(wanted, "Omen of %d." % seq)
 	rules.run_client("reaction", "t.g2 zone=toast colour=red notice")
@@ -127,13 +146,13 @@ func told_events() -> void:
 	var tell_all: Callable = func(words: String) -> void:
 		link.feed([["MMapper.Xml.Element", {"tag": "hit", "category": "combat", "text": "Blow " + words}]])
 		controller.group.event.emit("Group " + words, "group.joined")
-		controller.mob_db.noted.emit("Creature " + words, "creature.seen")
+		controller.mob_db.noted.emit("Creature " + words, "creature.model")
 		controller.scout.notice.emit("Scouting " + words, "scout.done")
 		controller.xml_stream.achievement_earned.emit({"tag": "achievement", "text": "Deed " + words})
 	tell_all.call("shipped")
 	check(seen_in("combat", "Blow shipped") == 1 and seen_in("group", "Group shipped") == 1 and seen_in("main", "Creature shipped") == 1
 		and seen_in("main", "Scouting shipped") == 1 and seen_in("info", "Deed shipped") == 1, "each owner's words stand where they did")
-	var ids: Array[String] = ["fight.line", "group.joined", "creature.seen", "scout.done", "moment.achievement"]
+	var ids: Array[String] = ["fight.line", "group.joined", "creature.model", "scout.done", "moment.achievement"]
 	for id: String in ids:
 		rules.run_client("reaction", id + " off")
 	tell_all.call("hushed")
@@ -240,31 +259,48 @@ func run() -> void:
 		"and sends MMapper nothing about Log rules")
 	dialog.close()
 
-	app.session_controller.sink.send("tell group on my way")
+	link.feed(others_tell("32", "Kwar\u00edn", "tells the group", "test"))
+	app.session_controller.sink.send("tell group G - group tell")
+	link.feed([["Comm.Channel.Text", {"channel": "tells", "destination": "group", "talker": "you", "text": "G - group tell"}]])
+	link.feed([["MMapper.Log.Line", line(7, "The ground shakes.", 10, "screen", ["room"])]])
 	await settle(1)
-	var after_send_log: String = "\n".join(console.lines_of("log"))
-	check(after_send_log.contains("You tell the group 'on my way'"),
-		"own group tell shows up in the Log even when MUME only replies Ok.: %s" % after_send_log)
-	link.feed([["MMapper.Log.Line", line(4, "You tell the group 'on my way'", 10, "screen", ["comm", "comm.gtell"])]])
-	link.feed([[Protocol.MMAPPER_XML_ELEMENT, {"tag": "tell", "category": "communication",
-		"text": "Thorin tells the group 'works'", "children": [{"tag": "player", "text": "Thorin"}]}]])
-	link.feed([ProtocolFrames.comm_group("\u001b[32;1mThorin\u001b[0;32m", "works")])
-	link.feed([["MMapper.Log.Line", line(5, "Thorin tells the group 'works'", 10, "screen", ["comm", "comm.gtell"])]])
-	link.feed([["MMapper.Log.Line", line(6, "The ground shakes.", 10, "screen", ["room"])]])
-	await settle(1)
+	var own_line: String = "You tell the group 'G - group tell'"
+	var green_own: String = "\u001b[32m" + own_line + "\u001b[0m"
+	check(seen_in("log", own_line) == 1 and "\n".join(console.lines_of("log")).contains(console.sorted_line(green_own))
+		and console.sorted_line(green_own).contains("[color="),
+		"own group tell, answered only Ok., stands once in the Log in the colour of another's group tell: %s" % "\n".join(console.lines_of("log")))
 	var floated: PackedStringArray = app.hud.messages.lines()
-	check(floated.count("Thorin tells the group 'works'") == 1, "a group tell that comes as markup, package and Log line floats once: %s" % [floated])
+	check(floated.count("Kwar\u00edn tells the group 'test'") == 1, "a group tell that comes as channel, markup, package and Log line floats once: %s" % [floated])
 	check(floated.count("The ground shakes.") == 1, "another line routed to the screen floats over the world: %s" % [floated])
 	check(not "\n".join(floated).contains("You tell the group"), "the player's own group tell does not float: %s" % [floated])
-	var log_matches: int = 0
-	for log_line: String in console.lines_of("log"):
-		if log_line.contains("You tell the group 'on my way'"):
-			log_matches += 1
-	check(log_matches == 1, "server echo of own group tell does not duplicate in the Log: %d" % log_matches)
 	var group_msgs: Array[Dictionary] = app.readers.comms_feed.messages_for("group")
-	var tell_msgs: Array[Dictionary] = app.readers.comms_feed.messages_for("tell")
-	check(group_msgs.size() == 2 and tell_msgs.is_empty(),
-		"both outgoing and incoming group tells land in Communications Group tab, not Tells: group=%d tell=%d" % [group_msgs.size(), tell_msgs.size()])
+	check(group_msgs.size() == 2 and app.readers.comms_feed.messages_for("tell").is_empty(),
+		"both outgoing and incoming group tells land in Communications Group tab, once each, not in Tells: %s" % [group_msgs])
+	var shown_green: String = AnsiText.coloured(green_own)
+	var kwarins: String = AnsiText.coloured("\u001b[32;1mKwar\u00edn\u001b[0;32m tells the group 'test'\u001b[0m")
+	check(group_msgs.size() == 2 and group_msgs[0]["bbcode"] == kwarins and group_msgs[1]["bbcode"] == shown_green,
+		"Communications keeps both group tells in MUME's colour, though the colourless channel copy came first: %s" % [group_msgs])
+	link.feed(others_tell("36", "Kwar\u00edn", "tells the group", "move"))
+	app.session_controller.sink.send("tell group ok")
+	await settle(1)
+	check("\n".join(console.lines_of("log")).contains(console.sorted_line("\u001b[36mYou tell the group 'ok'\u001b[0m")),
+		"own group tell follows the colour MUME gives group tells: %s" % "\n".join(console.lines_of("log")))
+
+	app.session_controller.sink.send("tell kwarin hi")
+	app.session_controller.sink.send("tell kwarin hi")
+	var sent: Array = ["Comm.Channel.Text", {"channel": "tells", "destination": "Kwar\u00edn", "talker": "you", "text": "hi"}]
+	var sent_markup: Array = markup_tell("\u001b[32mYou tell \u001b[1mKwar\u00edn\u001b[0;32m 'hi'\u001b[0m", "\u001b[1mKwar\u00edn\u001b[0;32m")
+	link.feed([sent, sent, sent_markup, sent_markup])
+	link.feed(others_tell("32", "Kwar\u00edn", "tells you", "hi"))
+	link.feed(others_tell("32", "Kwar\u00edn", "tells you", "hi"))
+	await settle(1)
+	var told: Array[String] = []
+	for message: Dictionary in app.readers.comms_feed.messages_for("tell"):
+		told.append(str(message["bbcode"]))
+	var sent_green: String = AnsiText.coloured("\u001b[32mYou tell \u001b[1mKwar\u00edn\u001b[0;32m 'hi'\u001b[0m")
+	var got_green: String = AnsiText.coloured("\u001b[32;1mKwar\u00edn\u001b[0;32m tells you 'hi'\u001b[0m")
+	check(told == [sent_green, sent_green, got_green, got_green],
+		"sent and received private tells keep MUME's colour, two alike in a row both show: %s" % [told])
 	app.commands.run("#comms")
 	await settle(1)
 	var drawer: CommsDrawer = app.hud.comms_drawer as CommsDrawer
@@ -272,12 +308,28 @@ func run() -> void:
 	await settle(1)
 	check(app.readers.comms_feed.shown == PackedStringArray(["group"]) and app.readers.comms_feed.shown_settings() == {"comms_channels": ["group"]},
 		"#comms only group, run as a binding runs it, leaves the Group chip alone on and is what the profile keeps")
-	check(drawer.log_view.text.contains("You tell the group 'on my way'") and drawer.log_view.text.contains("Thorin")
-		and drawer.log_view.text.contains("tells the group 'works'"),
-		"CommsDrawer Group tab renders both own and incoming group tells: %s" % drawer.log_view.text)
+	var speaker_link: String = "[url=speaker:Kwar\u00edn][b]Kwar\u00edn[/b][/url]"
+	var kwarins_shown: String = kwarins.replace("]Kwar\u00edn[", "]%s[" % speaker_link)
+	check(drawer.log_view.text.contains(shown_green) and drawer.log_view.text.contains(kwarins_shown),
+		"the Communications window shows own and incoming group tells in colour: %s" % drawer.log_view.text)
+	app.readers.comms_feed.on_channel_text({"channel": "tales", "talker": "Kwar\u00edn", "text": "\u001b[1mKwar\u00edn\u001b[0m narrates 'bold'"})
+	app.readers.comms_feed.on_watch_line("Kwar\u00edn", {"text": "A hush falls."})
+	app.commands.run("#comms all")
+	await settle(1)
+	var seen: String = drawer.log_view.get_parsed_text()
+	check(seen.count("Kwar\u00edn tells the group 'test'") == 1 and seen.count("Kwar\u00edn narrates 'bold'") == 1
+		and not seen.contains("Kwar\u00edn: Kwar\u00edn") and drawer.log_view.text.contains("[b]%s[/b] narrates" % speaker_link),
+		"a line that names its speaker has the name once, still the speaker link, inside colour or bold (FIX.2080): %s" % seen)
+	check(seen.contains("Kwar\u00edn: A hush falls."), "a line that does not name its speaker keeps the name before it: %s" % seen)
+	app.commands.run("#comms only group")
+	await settle(1)
+	drawer.close()
+	app.commands.run("#comms")
+	await settle(1)
+	check(drawer.log_view.text.contains(shown_green), "and still does closed and opened again")
 	(drawer.chip_buttons["tell"] as Button).pressed.emit()
 	await settle(1)
-	check(app.readers.comms_feed.shown == PackedStringArray(["tell", "group"]) and drawer.log_view.text.contains("tells the group 'works'"),
+	check(app.readers.comms_feed.shown == PackedStringArray(["tell", "group"]) and drawer.log_view.text.contains("tells the group"),
 		"a chip click runs #comms tell: Tells joins Group and the group lines stay")
 	(drawer.chip_buttons["all"] as Button).pressed.emit()
 	check(app.readers.comms_feed.all_shown(), "the All chip shows every channel again")

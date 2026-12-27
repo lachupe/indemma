@@ -870,22 +870,6 @@ func begin_drag(role: MouseButton, at: Vector2, alt: bool = false) -> void:
 	_drag_motion = Vector2.ZERO
 	_drag_path = 0.0
 
-## Whether the pointer stands over a panel or a window of the interface: the control under it stops the mouse, or
-## stands inside one that does. Godot hands the wheel on through such a control unless it is taken
-## (mouse_force_pass_scroll_events, true on every control), so a list at its end -- or one too short to scroll --
-## let the notch through to the camera behind it, which zoomed (FIX.23). Asked here, once, rather than of every
-## ScrollContainer, RichTextLabel and drawn list, the windows still to come included. A gap in a container that
-## passes the mouse on is not a panel: a click there reaches the world, and so does the wheel.
-static func pointer_over_panel(viewport: Viewport) -> bool:
-	var control: Control = viewport.gui_get_hovered_control()
-	while control != null:
-		if control.mouse_filter == Control.MOUSE_FILTER_STOP:
-			return true
-		if control.top_level:
-			return false
-		control = control.get_parent() as Control
-	return false
-
 func handle_event(event: InputEvent) -> void:
 	_unhandled_input(event)
 
@@ -894,7 +878,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		event = pointer.mapped(event, false)
 	if event is InputEventPanGesture:
 		var gesture := event as InputEventPanGesture
-		if touchpad_gestures and (look == null or not look.looking) and not (is_inside_tree() and pointer_over_panel(get_viewport())):
+		if touchpad_gestures and (look == null or not look.looking) and not (is_inside_tree() and WorldPointer.covered(get_viewport())):
 			pan(-gesture.delta * 28.0 * touchpad_pan_speed)
 			update_camera()
 			if is_inside_tree():
@@ -902,7 +886,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMagnifyGesture:
 		var magnify := event as InputEventMagnifyGesture
-		if touchpad_gestures and not (is_inside_tree() and pointer_over_panel(get_viewport())):
+		if touchpad_gestures and not (is_inside_tree() and WorldPointer.covered(get_viewport())):
 			scale_zoom(magnify.factor)
 			update_camera()
 			if is_inside_tree():
@@ -997,7 +981,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					room_context_requested.emit(button.position)
 			return
 		if (button.button_index == MOUSE_BUTTON_WHEEL_UP or button.button_index == MOUSE_BUTTON_WHEEL_DOWN) \
-				and is_inside_tree() and pointer_over_panel(get_viewport()):
+				and is_inside_tree() and WorldPointer.covered(get_viewport()):
 			get_viewport().set_input_as_handled()
 			return
 		if button.pressed and (button.button_index == MOUSE_BUTTON_WHEEL_UP or button.button_index == MOUSE_BUTTON_WHEEL_DOWN):

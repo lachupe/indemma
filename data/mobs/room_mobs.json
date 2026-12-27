@@ -7,24 +7,24 @@
    "bear": 311,
    "beast": 24,
    "bigcat": 36,
-   "bird": 395,
+   "bird": 399,
    "boar": 329,
    "brigand": 234,
    "cat": 35,
-   "cattle": 286,
+   "cattle": 287,
    "child": 84,
-   "civilian": 197,
+   "civilian": 198,
    "construct": 22,
    "crawler": 415,
    "crow": 309,
    "deer": 380,
    "demon": 1,
-   "dog": 101,
+   "dog": 103,
    "dragon": 4,
    "dunlending": 110,
-   "dwarf": 155,
+   "dwarf": 120,
    "easterling": 4,
-   "elf": 531,
+   "elf": 496,
    "falcon": 48,
    "fish": 1005,
    "fowl": 134,
@@ -32,15 +32,14 @@
    "frog": 57,
    "giant": 43,
    "goblin": 98,
-   "half-elf": 9,
-   "hobbit": 340,
-   "horse": 504,
+   "hobbit": 335,
+   "horse": 505,
    "insect": 1127,
-   "lizard": 150,
-   "man": 685,
+   "lizard": 151,
+   "man": 672,
    "mouse": 99,
-   "numenorean": 10,
-   "orc": 1076,
+   "numenorean": 2,
+   "orc": 1067,
    "pig": 25,
    "plant": 632,
    "pony": 263,
@@ -49,17 +48,18 @@
    "sheep": 372,
    "skeleton": 37,
    "smallbeast": 1256,
-   "snake": 874,
-   "soldier": 327,
+   "snake": 876,
+   "soldier": 331,
    "songbird": 542,
    "spider": 617,
    "stag": 262,
-   "townsfolk": 5,
-   "troll": 885,
+   "townsfolk": 4,
+   "troll": 858,
    "undead": 72,
+   "unseen_beast": 1,
    "uruk": 185,
    "vapour": 7,
-   "warg": 309,
+   "warg": 310,
    "waterfowl": 98,
    "wizard": 11,
    "wolf": 805,
@@ -88,7 +88,7 @@
    "Beechbone_Elder_Tripo.glb": 1,
    "Beetle_Tripo.glb": 22,
    "Bill_Ferny_Tripo.glb": 1,
-   "Bison_Sire_Tripo.glb": 74,
+   "Bison_Sire_Tripo.glb": 75,
    "Black_Alder_Walker_Tripo.glb": 14,
    "Black_Cricket_Tripo.glb": 21,
    "Black_Fruiting_Tripo.glb": 138,
@@ -96,8 +96,7 @@
    "Black_Iron_Captain_Tripo.glb": 13,
    "Black_Numenorean_Caster_Female_Tripo.glb": 1,
    "Black_Numenorean_Caster_Male_Tripo.glb": 2,
-   "Black_Numenorean_Soldier_Male_Meshy.glb": 18,
-   "Black_Numenorean_Sorcerer_Male_Meshy.glb": 2,
+   "Black_Numenorean_Soldier_Male_Meshy.glb": 12,
    "Black_Ursus_Tripo.glb": 62,
    "Blacksmith_Armored_Male_Meshy.glb": 4,
    "Blacksmith_Medieval_Male_Meshy.glb": 4,
@@ -111,7 +110,7 @@
    "Brigand_Cutthroat_Male_Meshy.glb": 3,
    "Broghha_Tripo.glb": 2,
    "Broomrape_Spike_Tripo.glb": 17,
-   "Brownhide_Ork_Tripo.glb": 72,
+   "Brownhide_Ork_Tripo.glb": 70,
    "Brushman_Tripo.glb": 2,
    "Bullfrog_Tripo.glb": 42,
    "Bumble_Bee_Tripo.glb": 238,
@@ -124,7 +123,7 @@
    "Centipede_Bug_Tripo.glb": 68,
    "Cervus_Canadensis_Tripo.glb": 104,
    "Cervus_Red_Tripo.glb": 178,
-   "Chestnut_Riding_Steed_Tripo.glb": 174,
+   "Chestnut_Riding_Steed_Tripo.glb": 175,
    "Cockroach_Bug_Tripo.glb": 124,
    "Coiled_Fang_Green_Tripo.glb": 54,
    "Coiled_Fang_Tripo.glb": 192,
@@ -147,20 +146,20 @@
    "Dunland_Stalker_Tripo.glb": 7,
    "Dunlending_Farmer_Male_Meshy.glb": 30,
    "Dunlending_Sage_Male_Meshy.glb": 4,
-   "Dunlending_Soldier_Male_Meshy.glb": 15,
-   "Dunlending_Woman_Female_Meshy.glb": 7,
+   "Dunlending_Soldier_Male_Meshy.glb": 18,
+   "Dunlending_Woman_Female_Meshy.glb": 5,
    "Dusky_Darter_Tripo.glb": 14,
    "Dusky_Moth_Tripo.glb": 142,
-   "Dwarf_Miner_Male_Meshy.glb": 9,
-   "Dwarf_Noble_Male_Meshy.glb": 35,
-   "Dwarf_Smith_Male_Meshy.glb": 17,
+   "Dwarf_Miner_Male_Meshy.glb": 4,
+   "Dwarf_Noble_Male_Meshy.glb": 16,
+   "Dwarf_Smith_Male_Meshy.glb": 6,
    "Dwarf_Warrior_Caster_Female_Tripo.glb": 1,
    "Dwarf_Warrior_Male_Meshy.glb": 1,
    "Dwarf_Warrior_Male_Tripo.glb": 1,
    "Dwarven_Craftsman_Moss_Tripo.glb": 2,
    "Dwarven_Craftsman_Russet_Tripo.glb": 2,
    "Dwarven_Craftsman_Tripo.glb": 3,
-   "Eagle_Great_Tripo.glb": 131,
+   "Eagle_Great_Tripo.glb": 135,
    "Earth_Delver_Hulk_Tripo.glb": 126,
    "Easterling_Warrior_Male_Meshy.glb": 4,
    "Easterling_Woman_Female_Meshy.glb": 9,
@@ -174,20 +173,20 @@
    "Eldar_Smith_Tripo.glb": 3,
    "Elf_Caster_Male_Tripo.glb": 8,
    "Elf_Farmer_Female_Meshy.glb": 1,
-   "Elf_Farmer_Male_Meshy.glb": 36,
+   "Elf_Farmer_Male_Meshy.glb": 33,
    "Elf_Noble_Female_Meshy.glb": 2,
-   "Elf_Noble_Male_Meshy.glb": 33,
-   "Elf_Ranger_Male_Meshy.glb": 15,
+   "Elf_Noble_Male_Meshy.glb": 17,
+   "Elf_Ranger_Male_Meshy.glb": 8,
    "Elf_Sage_Female_Meshy.glb": 1,
-   "Elf_Sage_Male_Meshy.glb": 32,
-   "Elf_Soldier_Guard_Male_Meshy.glb": 10,
+   "Elf_Sage_Male_Meshy.glb": 16,
+   "Elf_Soldier_Guard_Male_Meshy.glb": 8,
    "Elf_Warrior_Defender_Female_Tripo.glb": 1,
    "Elf_Warrior_Male_Tripo.glb": 4,
    "Ent_Bark_Meshy.glb": 14,
    "Falcon_Tripo.glb": 36,
    "Fell_Beast_Tripo.glb": 1,
    "Fell_Drake_Tripo.glb": 1,
-   "Feral_Canid_Tripo.glb": 60,
+   "Feral_Canid_Tripo.glb": 62,
    "Ferocious_Wolfkin_Tripo.glb": 106,
    "Fish_Tripo.glb": 974,
    "Flame_Of_Udun_Tripo.glb": 1,
@@ -228,9 +227,9 @@
    "Hillfolk_Raider_Tripo.glb": 54,
    "Hired_Sword_Tripo.glb": 30,
    "Hoary_Delver_Tripo.glb": 1,
-   "Hobbit_Meshy.glb": 2,
-   "Hobbit_Noble_Male_Meshy.glb": 12,
-   "Hobbit_Old_Male_Meshy.glb": 23,
+   "Hobbit_Meshy.glb": 1,
+   "Hobbit_Noble_Male_Meshy.glb": 10,
+   "Hobbit_Old_Male_Meshy.glb": 21,
    "Hobwill_Tripo.glb": 10,
    "Hooded_Delver_Tripo.glb": 11,
    "Hornbeam_Shepherd_Copper_Tripo.glb": 1,
@@ -238,7 +237,7 @@
    "Horned_Strix_Tripo.glb": 12,
    "Huge_Black_Lupus_Tripo.glb": 381,
    "Huge_Millipede_Tripo.glb": 7,
-   "Huge_Wolfkin_Tripo.glb": 73,
+   "Huge_Wolfkin_Tripo.glb": 74,
    "Humble_Keeper_Tripo.glb": 194,
    "Hunched_Vulture_Tripo.glb": 47,
    "Huor_Tripo.glb": 1,
@@ -250,19 +249,19 @@
    "Linden_Spirit_Tripo.glb": 5,
    "Linen_Haunt_Tripo.glb": 9,
    "Lion_Tripo.glb": 36,
-   "Lizard_Tripo.glb": 94,
+   "Lizard_Tripo.glb": 95,
    "Lupine_Whelp_Tripo.glb": 93,
    "Lynx_Tripo.glb": 35,
    "Man_Caster_Female_Tripo.glb": 1,
    "Man_Caster_Male_Tripo.glb": 5,
    "Man_Child_Meshy.glb": 48,
-   "Man_Farmer_Male_Meshy.glb": 53,
+   "Man_Farmer_Male_Meshy.glb": 50,
    "Man_Noble_Male_Meshy.glb": 7,
-   "Man_Ranger_Male_Meshy.glb": 15,
+   "Man_Ranger_Male_Meshy.glb": 11,
    "Man_Scout_Male_Tripo.glb": 30,
-   "Man_Soldier_Guard_Male_Meshy.glb": 79,
+   "Man_Soldier_Guard_Male_Meshy.glb": 78,
    "Man_Warrior_Caster_Male_Tripo.glb": 2,
-   "Man_Wizard_Male_Meshy.glb": 4,
+   "Man_Wizard_Male_Meshy.glb": 3,
    "Mark_Gold_Rider_Tripo.glb": 4,
    "Mark_Spearman_Tripo.glb": 24,
    "Masked_Procyon_Tripo.glb": 60,
@@ -276,7 +275,7 @@
    "Mottled_Crawler_Tripo.glb": 29,
    "Mound_Captain_Tripo.glb": 21,
    "Mountain_Mule_Tripo.glb": 140,
-   "Mountain_Troll_Hulk_Tripo.glb": 129,
+   "Mountain_Troll_Hulk_Tripo.glb": 102,
    "Mouse_Tripo.glb": 99,
    "Muranog_Tripo.glb": 1,
    "Mustela_Ermine_Tripo.glb": 4,
@@ -293,19 +292,19 @@
    "Oozing_Tendrils_Tripo.glb": 36,
    "Orc_Caster_Female_Tripo.glb": 18,
    "Orc_Defensive_Warrior_Male_Tripo.glb": 41,
-   "Orc_Scout_Male_Tripo.glb": 142,
+   "Orc_Scout_Male_Tripo.glb": 147,
    "Orc_Shaman_Female_Tripo.glb": 9,
    "Orc_Thief_Male_Tripo.glb": 26,
    "Orc_Warrior_Caster_Female_Tripo.glb": 6,
    "Orc_Warrior_Caster_Male_Tripo.glb": 1,
    "Orc_Warrior_Defender_Male_Tripo.glb": 155,
    "Orc_Warrior_Shaman_Male_Tripo.glb": 10,
-   "Ork_Bodyguard_Tripo.glb": 38,
-   "Ork_Cave_Guard_Tripo.glb": 120,
-   "Ork_Hooded_Scout_Tripo.glb": 40,
-   "Ork_Sentry_Tripo.glb": 112,
+   "Ork_Bodyguard_Tripo.glb": 36,
+   "Ork_Cave_Guard_Tripo.glb": 116,
+   "Ork_Hooded_Scout_Tripo.glb": 39,
+   "Ork_Sentry_Tripo.glb": 109,
    "Ork_Slavemaster_Tripo.glb": 6,
-   "Ork_Warleader_Tripo.glb": 63,
+   "Ork_Warleader_Tripo.glb": 61,
    "Pale_Axolotl_Tripo.glb": 55,
    "Pale_Birch_Tripo.glb": 25,
    "Pallid_Grub_Tripo.glb": 7,
@@ -355,7 +354,7 @@
    "Silvan_Youngling_Tripo.glb": 20,
    "Skeleton_Warrior_Meshy.glb": 11,
    "Small_Wood_Sprite_Tripo.glb": 1,
-   "Snake_Tripo.glb": 628,
+   "Snake_Tripo.glb": 630,
    "Songbird_Tripo.glb": 575,
    "Spelaean_Ursus_Tripo.glb": 90,
    "Spined_Bramble_Tripo.glb": 2,
@@ -378,12 +377,12 @@
    "Town_Blacksmith_Tripo.glb": 1,
    "Town_Clerk_Tripo.glb": 10,
    "Town_Watch_Tripo.glb": 168,
-   "Townsfolk_Blacksmith_Male_Meshy.glb": 20,
+   "Townsfolk_Blacksmith_Male_Meshy.glb": 19,
    "Townsfolk_Innkeeper_Male_Meshy.glb": 46,
    "Townsfolk_Labourer_Male_Meshy.glb": 8,
-   "Townsfolk_Merchant_Male_Meshy.glb": 11,
+   "Townsfolk_Merchant_Male_Meshy.glb": 12,
    "Townsfolk_Old_Man_Male_Meshy.glb": 29,
-   "Townsfolk_Old_Woman_Female_Meshy.glb": 8,
+   "Townsfolk_Old_Woman_Female_Meshy.glb": 7,
    "Treebeard_Tripo.glb": 1,
    "Troll_Warrior_Female_2_Tripo.glb": 12,
    "Troll_Warrior_Female_Tripo.glb": 50,
@@ -394,7 +393,7 @@
    "Uruk_Warrior_Male_Tripo.glb": 16,
    "Vulpes_Brown_Tripo.glb": 302,
    "Wandering_Recluse_Tripo.glb": 8,
-   "Warg_Tripo.glb": 129,
+   "Warg_Tripo.glb": 130,
    "Warted_Hopper_Tripo.glb": 15,
    "Watchful_Guard_Tripo.glb": 31,
    "Weary_Thrall_Tripo.glb": 28,
@@ -418,35 +417,35 @@
    "silhouette:mound": 13
   },
   "by_role": {
-   "animal": 12222,
-   "guard": 622,
+   "animal": 12234,
+   "guard": 626,
    "keeper": 244,
-   "mount": 770,
-   "person": 4449
+   "mount": 771,
+   "person": 4308
   },
   "by_source": {
-   "contents": 14645,
-   "flag": 32,
-   "line": 2224,
+   "contents": 14646,
+   "flag": 33,
+   "line": 2088,
    "loadflag": 20,
    "mark": 48,
-   "name": 220,
-   "people": 133,
-   "reading": 672,
+   "name": 222,
+   "people": 138,
+   "reading": 675,
    "seen": 313
   },
-  "dropped_in_water": 461,
-  "entries": 14608,
+  "dropped_in_water": 460,
+  "entries": 14478,
   "flags_guessed": {
-   "area": 23,
-   "reading": 130,
-   "used_by": 111
+   "area": 25,
+   "reading": 131,
+   "used_by": 114
   },
   "flags_unanswered": {
-   "AGGRESSIVE_MOB": 408,
-   "ELITE_MOB": 41,
-   "PASSIVE_MOB": 36,
-   "QUEST_MOB": 20,
+   "AGGRESSIVE_MOB": 410,
+   "ELITE_MOB": 42,
+   "PASSIVE_MOB": 37,
+   "QUEST_MOB": 21,
    "SUPER_MOB": 9
   },
   "kind_from": {
@@ -454,10 +453,9 @@
   },
   "lines_matched": 15697,
   "lines_read": 30459,
-  "lines_read_as_kind": 2326,
+  "lines_read_as_kind": 2178,
   "map": "map",
-  "map_sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
-  "mobs": 18307,
+  "mobs": 18183,
   "mobs_file": "data/mobs/mobs.json",
   "models_wanted": [
    {
@@ -504,31 +502,31 @@
     "rooms": 2
    }
   ],
-  "on": "2026-12-23",
+  "on": "2026-12-27",
   "rooms": 30057,
   "rooms_by_kind": {
    "bat": 194,
    "bear": 196,
    "beast": 22,
    "bigcat": 20,
-   "bird": 317,
+   "bird": 319,
    "boar": 239,
    "brigand": 130,
    "cat": 34,
-   "cattle": 197,
+   "cattle": 198,
    "child": 74,
-   "civilian": 178,
+   "civilian": 179,
    "construct": 11,
    "crawler": 303,
    "crow": 237,
    "deer": 330,
    "demon": 1,
-   "dog": 69,
+   "dog": 70,
    "dragon": 4,
    "dunlending": 65,
-   "dwarf": 103,
+   "dwarf": 77,
    "easterling": 2,
-   "elf": 397,
+   "elf": 368,
    "falcon": 43,
    "fish": 592,
    "fowl": 103,
@@ -536,15 +534,14 @@
    "frog": 50,
    "giant": 38,
    "goblin": 54,
-   "half-elf": 9,
-   "hobbit": 270,
-   "horse": 393,
+   "hobbit": 265,
+   "horse": 394,
    "insect": 870,
-   "lizard": 114,
-   "man": 555,
+   "lizard": 115,
+   "man": 545,
    "mouse": 89,
-   "numenorean": 10,
-   "orc": 505,
+   "numenorean": 2,
+   "orc": 499,
    "pig": 13,
    "plant": 401,
    "pony": 201,
@@ -553,17 +550,18 @@
    "sheep": 200,
    "skeleton": 21,
    "smallbeast": 1099,
-   "snake": 634,
-   "soldier": 187,
+   "snake": 635,
+   "soldier": 189,
    "songbird": 508,
    "spider": 365,
    "stag": 237,
-   "townsfolk": 5,
-   "troll": 480,
+   "townsfolk": 4,
+   "troll": 463,
    "undead": 62,
+   "unseen_beast": 1,
    "uruk": 83,
    "vapour": 7,
-   "warg": 208,
+   "warg": 209,
    "waterfowl": 75,
    "wizard": 10,
    "wolf": 505,
@@ -571,17 +569,17 @@
   },
   "rooms_by_source": {
    "contents": 8793,
-   "flag": 32,
-   "line": 1435,
+   "flag": 33,
+   "line": 1359,
    "loadflag": 20,
    "mark": 48,
-   "name": 176,
-   "people": 133,
-   "reading": 478,
+   "name": 177,
+   "people": 138,
+   "reading": 479,
    "seen": 91
   },
-  "rooms_with_mobs": 10646,
-  "trimmed": 204
+  "rooms_with_mobs": 10606,
+  "trimmed": 192
  },
  "rooms": {
   "mm:101435": [
@@ -750,40 +748,6 @@
     "source": "name"
    }
   ],
-  "mm:102852": [
-   {
-    "kind": "dwarf",
-    "line": "Kibgil the Dwarf, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Kibgil the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "man",
-    "line": "Antar the Man, wielding an engraved warhammer, is standing here frowning.",
-    "n": 1,
-    "name": "Antar the Man",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Kessler the Dwarf, wielding a blackened dwarven axe, is standing here.",
-    "n": 1,
-    "name": "Kessler the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "man",
-    "line": "Eorberl the Man, wielding a steel claymore, is standing here.",
-    "n": 1,
-    "name": "Eorberl the Man",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mm:103030": [
    {
     "kind": "hobbit",
@@ -842,16 +806,6 @@
     "name": "a humble man",
     "role": "person",
     "source": "contents"
-   }
-  ],
-  "mm:103424": [
-   {
-    "kind": "elf",
-    "line": "Ralangil the Elf is standing here.",
-    "n": 1,
-    "name": "Ralangil the Elf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mm:103425": [
@@ -3378,14 +3332,6 @@
   ],
   "mm:16256": [
    {
-    "kind": "elf",
-    "line": "Calarion the Elf, wielding a broadsword, is standing here.",
-    "n": 1,
-    "name": "Calarion the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "horse",
     "line": "A large warhorse is standing here, clad in mail.",
     "n": 1,
@@ -3414,14 +3360,6 @@
   ],
   "mm:16258": [
    {
-    "kind": "half-elf",
-    "line": "Dan the Half-Elf, wielding a bejewelled oak staff, is standing here.",
-    "n": 1,
-    "name": "Dan the Half-Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "horse",
     "line": "A sturdy pack horse is standing here.",
     "n": 1,
@@ -3431,14 +3369,6 @@
    }
   ],
   "mm:16259": [
-   {
-    "kind": "half-elf",
-    "line": "Dan the Half-Elf, wielding a bejewelled oak staff, is standing here.",
-    "n": 1,
-    "name": "Dan the Half-Elf",
-    "role": "person",
-    "source": "line"
-   },
    {
     "kind": "horse",
     "line": "A sturdy pack horse is standing here.",
@@ -4074,16 +4004,6 @@
     "source": "people"
    }
   ],
-  "mm:20794": [
-   {
-    "kind": "elf",
-    "line": "Elemmire the Elf, wielding a double edged eket, is standing here.",
-    "n": 1,
-    "name": "Elemmire the Elf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mm:2087": [
    {
     "evidence": "the map's MOB mark \"Nagrorh\"",
@@ -4256,28 +4176,12 @@
   ],
   "mm:3212": [
    {
-    "kind": "elf",
-    "line": "Aramarth the Sinda, wielding a sharp thorn, is here, riding a pack horse.",
-    "n": 1,
-    "name": "Aramarth the Sinda",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Dagul the Dwarf, wielding a battle axe, is here, riding a mountain mule.",
-    "n": 1,
-    "name": "Dagul the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "man",
-    "line": "Galthran the Man, wielding a broadsword, is here, riding a mountain mule.",
-    "n": 1,
-    "name": "Galthran the Man",
-    "role": "person",
-    "source": "line"
+    "evidence": "the room's reading (life.mobs_seen, animal): \"Lebull the Dwarf, wielding a mighty\"",
+    "kind": "bird",
+    "n": 2,
+    "name": "a mother eagle",
+    "role": "animal",
+    "source": "reading"
    }
   ],
   "mm:3221": [
@@ -4288,14 +4192,6 @@
     "name": "a menacing looking tree",
     "role": "animal",
     "source": "contents"
-   },
-   {
-    "kind": "hobbit",
-    "line": "Halp the Hobbit is here, riding a pack horse.",
-    "n": 1,
-    "name": "Halp the Hobbit",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mm:3244": [
@@ -4646,24 +4542,6 @@
     "source": "contents"
    }
   ],
-  "mm:60233": [
-   {
-    "kind": "dwarf",
-    "line": "Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.",
-    "n": 1,
-    "name": "Khelak the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Ambaal the Dwarf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mm:60814": [
    {
     "evidence": "the room's reading (life.mobs_seen, monster): \"Frozen trolls, orcs,\"",
@@ -4676,20 +4554,12 @@
   ],
   "mm:60820": [
    {
-    "kind": "dwarf",
-    "line": "Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Ambaal the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.",
-    "n": 1,
-    "name": "Khelak the Dwarf",
-    "role": "person",
-    "source": "line"
+    "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, monster): \"A black snake is here\"",
+    "kind": "snake",
+    "n": 2,
+    "name": "a black snake",
+    "role": "animal",
+    "source": "reading"
    }
   ],
   "mm:60822": [
@@ -4730,40 +4600,6 @@
     "name": "a giant slug",
     "role": "animal",
     "source": "contents"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.",
-    "n": 1,
-    "name": "Khelak the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Ambaal the Dwarf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
-  "mm:60832": [
-   {
-    "kind": "dwarf",
-    "line": "Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.",
-    "n": 1,
-    "name": "Khelak the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Ambaal the Dwarf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mm:7261": [
@@ -8424,14 +8260,6 @@
     "source": "contents"
    },
    {
-    "kind": "elf",
-    "line": "Araniz the Elf, wielding a double edged eket, is standing here.",
-    "n": 1,
-    "name": "Araniz the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "horse",
     "line": "A large warhorse is standing here, clad in mail.",
     "n": 1,
@@ -9973,10 +9801,10 @@
   "mume:10465586": [
    {
     "evidence": "seen here by this client (mobs.json, sources.seen)",
-    "kind": "",
+    "kind": "unseen_beast",
     "n": 1,
     "name": "Something",
-    "role": "person",
+    "role": "animal",
     "source": "seen"
    }
   ],
@@ -10608,16 +10436,6 @@
     "name": "a black wolf",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:10540861": [
-   {
-    "evidence": "the room's reading (life.mobs_seen, monster): \"Cromdreath the Mountain Troll\"",
-    "kind": "troll",
-    "n": 1,
-    "name": "Cromdreath the Mountain Troll",
-    "role": "person",
-    "source": "reading"
    }
   ],
   "mume:10541189": [
@@ -11998,14 +11816,6 @@
     "source": "contents"
    },
    {
-    "kind": "dwarf",
-    "line": "Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Ambaal the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "pony",
     "line": "A stocky mountain mule is here, waiting to serve.",
     "n": 1,
@@ -12554,12 +12364,12 @@
   ],
   "mume:10755525": [
    {
-    "kind": "elf",
-    "line": "Tanide the Elf, wielding a great warsword, is standing here.",
+    "evidence": "the room's reading (life.mobs_seen, guard): \"An Angmarian patrol-guard, wielding a warhammer\"",
+    "kind": "soldier",
     "n": 1,
-    "name": "Tanide the Elf",
-    "role": "person",
-    "source": "line"
+    "name": "Angmarian patrol-guard",
+    "role": "guard",
+    "source": "reading"
    }
   ],
   "mume:10755794": [
@@ -12726,14 +12536,6 @@
     "name": "a stone-grey troll advances toward you",
     "role": "person",
     "source": "contents"
-   },
-   {
-    "kind": "elf",
-    "line": "Rhulo the Elf, wielding a double edged eket, is sitting here.",
-    "n": 1,
-    "name": "Rhulo the Elf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:10774604": [
@@ -13714,14 +13516,6 @@
     "name": "a slavering warg",
     "role": "animal",
     "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Smiles the Troll is standing here.",
-    "n": 1,
-    "name": "Smiles the Troll",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:10913207": [
@@ -13876,16 +13670,6 @@
     "name": "a brown fox",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:10924512": [
-   {
-    "evidence": "the room's reading (life.mobs_seen, monster): \"Volta the Black Numenorean\"",
-    "kind": "numenorean",
-    "n": 1,
-    "name": "Volta the Black Numenorean",
-    "role": "person",
-    "source": "reading"
    }
   ],
   "mume:10925601": [
@@ -15043,14 +14827,6 @@
    }
   ],
   "mume:11054798": [
-   {
-    "kind": "half-elf",
-    "line": "Alexia the Half-Elf, wielding a double edged eket, is standing here trying to concentrate.",
-    "n": 1,
-    "name": "Alexia the Half-Elf",
-    "role": "person",
-    "source": "line"
-   },
    {
     "kind": "bird",
     "line": "A mother eagle flies high above looking for prey.",
@@ -16974,14 +16750,6 @@
   ],
   "mume:11288230": [
    {
-    "kind": "orc",
-    "line": "Zud the Tarkhnarb Orc, wielding a barbed thorny spear, is standing here.",
-    "n": 1,
-    "name": "Zud the Tarkhnarb Orc",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "warg",
     "line": "A hungry warg stands here, sniffing around for flesh.",
     "n": 1,
@@ -18114,14 +17882,6 @@
   ],
   "mume:11425064": [
    {
-    "kind": "half-elf",
-    "line": "Alexia the Half-Elf, wielding a double edged eket, is standing here.",
-    "n": 1,
-    "name": "Alexia the Half-Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "bird",
     "line": "A mother eagle is sleeping here.",
     "n": 1,
@@ -18825,28 +18585,12 @@
   ],
   "mume:11493774": [
    {
-    "kind": "elf",
-    "line": "Sudo the Noldo, wielding the slender Elven sword, is standing here trying to concentrate.",
-    "n": 1,
-    "name": "Sudo the Noldo",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "bird",
     "line": "A mother eagle flies high above, looking for prey.",
     "n": 1,
     "name": "a mother eagle",
     "role": "animal",
     "source": "contents"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Upstart the Dwarf, wielding the Axe of Durin, is standing here.",
-    "n": 1,
-    "name": "Upstart the Dwarf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:11494165": [
@@ -19077,16 +18821,6 @@
     "name": "a trout",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:11529683": [
-   {
-    "kind": "elf",
-    "line": "Elerin the Elf, wielding a double edged eket, is here, riding a pack horse.",
-    "n": 1,
-    "name": "Elerin the Elf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:1152980": [
@@ -19677,12 +19411,12 @@
   ],
   "mume:11584571": [
    {
-    "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, monster): \"Cromdreath the Mountain Troll\"",
-    "kind": "troll",
+    "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
+    "kind": "orc",
     "n": 1,
-    "name": "Cromdreath the Mountain Troll",
+    "name": "an orc",
     "role": "person",
-    "source": "reading"
+    "source": "people"
    }
   ],
   "mume:11585243": [
@@ -20807,16 +20541,6 @@
     "source": "contents"
    }
   ],
-  "mume:11716632": [
-   {
-    "kind": "elf",
-    "line": "Elerin the Elf, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Elerin the Elf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:11718414": [
    {
     "kind": "insect",
@@ -20835,16 +20559,6 @@
     "name": "a small rabbit",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:11722640": [
-   {
-    "kind": "elf",
-    "line": "Celirion the Elf, wielding a black runed dagger, is standing here.",
-    "n": 1,
-    "name": "Celirion the Elf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:11726697": [
@@ -23389,12 +23103,12 @@
   ],
   "mume:12026642": [
    {
-    "kind": "orc",
-    "line": "Nightbird the Morruhk Orc, wielding an engraved warhammer, is standing here.",
-    "n": 1,
-    "name": "Nightbird the Morruhk Orc",
-    "role": "person",
-    "source": "line"
+    "evidence": "the room's name \"The Kennels\"",
+    "kind": "dog",
+    "n": 2,
+    "name": "a hound",
+    "role": "animal",
+    "source": "name"
    }
   ],
   "mume:12027290": [
@@ -24563,16 +24277,6 @@
     "source": "contents"
    }
   ],
-  "mume:12150175": [
-   {
-    "kind": "dwarf",
-    "line": "Staub the Dwarf, wielding the Axe of Durin, is standing here.",
-    "n": 1,
-    "name": "Staub the Dwarf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:12150707": [
    {
     "kind": "wolf",
@@ -24989,28 +24693,12 @@
   ],
   "mume:12206087": [
    {
-    "kind": "orc",
-    "line": "Zee the Tarkhnarb Orc, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Zee the Tarkhnarb Orc",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "warg",
     "line": "A hungry warg stands here, sniffing around for flesh.",
     "n": 1,
     "name": "a hungry warg",
     "role": "animal",
     "source": "contents"
-   },
-   {
-    "kind": "numenorean",
-    "line": "Witchkin the Black Numenorean, wielding an ashen blade, is standing here.",
-    "n": 1,
-    "name": "Witchkin the Black Numenorean",
-    "role": "person",
-    "source": "line"
    },
    {
     "kind": "horse",
@@ -28240,48 +27928,6 @@
     "source": "reading"
    }
   ],
-  "mume:12552802": [
-   {
-    "kind": "troll",
-    "line": "Tsunami the Mountain Troll is standing here.",
-    "n": 1,
-    "name": "Tsunami the Mountain Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Malibu the Cave Troll, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Malibu the Cave Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Bunk the Cave Troll is standing here.",
-    "n": 1,
-    "name": "Bunk the Cave Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "numenorean",
-    "line": "Olrome the Black Numenorean, wielding a steel claymore, is standing here.",
-    "n": 1,
-    "name": "Olrome the Black Numenorean",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Bos the Cave Troll is standing here.",
-    "n": 1,
-    "name": "Bos the Cave Troll",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:12554521": [
    {
     "kind": "dragon",
@@ -30234,28 +29880,12 @@
   ],
   "mume:12823013": [
    {
-    "kind": "orc",
-    "line": "Zee the Tarkhnarb Orc, wielding an ornate, steel-shafted warhammer, is standing here searching for",
-    "n": 1,
-    "name": "Zee the Tarkhnarb Orc",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "warg",
     "line": "A hungry warg stands here, sniffing around for flesh.",
     "n": 1,
     "name": "a hungry warg",
     "role": "animal",
     "source": "contents"
-   },
-   {
-    "kind": "numenorean",
-    "line": "Witchkin the Black Numenorean, wielding an ashen blade, is standing here.",
-    "n": 1,
-    "name": "Witchkin the Black Numenorean",
-    "role": "person",
-    "source": "line"
    },
    {
     "kind": "horse",
@@ -31192,16 +30822,6 @@
     "source": "contents"
    }
   ],
-  "mume:12919162": [
-   {
-    "kind": "dwarf",
-    "line": "Floi the Dwarf, wielding a sharp thorn, is standing here.",
-    "n": 1,
-    "name": "Floi the Dwarf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:12921889": [
    {
     "kind": "insect",
@@ -31497,14 +31117,6 @@
    }
   ],
   "mume:12963371": [
-   {
-    "kind": "troll",
-    "line": "Put the Mountain Troll is standing here watching Nan Curunir.",
-    "n": 1,
-    "name": "Put the Mountain Troll",
-    "role": "person",
-    "source": "line"
-   },
    {
     "evidence": "the map's MOB mark \"Yerik the Sage\"",
     "kind": "man",
@@ -31934,14 +31546,6 @@
     "name": "a Dunadan gateguard",
     "role": "person",
     "source": "contents"
-   },
-   {
-    "kind": "hobbit",
-    "line": "Torbik the Hobbit is standing here.",
-    "n": 1,
-    "name": "Torbik the Hobbit",
-    "role": "person",
-    "source": "line"
    },
    {
     "evidence": "seen here by this client (mobs.json, sources.seen)",
@@ -33648,16 +33252,6 @@
     "name": "a squirrel",
     "role": "animal",
     "source": "seen"
-   }
-  ],
-  "mume:13213027": [
-   {
-    "kind": "elf",
-    "line": "Peapend the Noldo, wielding a black runed dagger, is standing here.",
-    "n": 1,
-    "name": "Peapend the Noldo",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:13213698": [
@@ -36094,24 +35688,6 @@
     "source": "contents"
    }
   ],
-  "mume:13456548": [
-   {
-    "kind": "troll",
-    "line": "Kut the Mountain Troll is standing here.",
-    "n": 1,
-    "name": "Kut the Mountain Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Gorthauk the Mountain Troll is standing here.",
-    "n": 1,
-    "name": "Gorthauk the Mountain Troll",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:13459164": [
    {
     "kind": "stag",
@@ -37292,14 +36868,6 @@
     "source": "contents"
    },
    {
-    "kind": "hobbit",
-    "line": "Dreux the Hobbit, wielding a nasty orkish fang, is standing here.",
-    "n": 1,
-    "name": "Dreux the Hobbit",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "pony",
     "line": "A stocky mountain mule is here, waiting to serve.",
     "n": 1,
@@ -38020,12 +37588,20 @@
   ],
   "mume:1365184": [
    {
-    "kind": "orc",
-    "line": "Zud the Orc, wielding a narrow runed awlpike, is standing here.",
+    "evidence": "the room's reading (life.mobs_seen, resident): \"Zud the Orc, wielding a\"",
+    "kind": "man",
     "n": 1,
-    "name": "Zud the Orc",
+    "name": "a sour-looking man in a cloak",
     "role": "person",
-    "source": "line"
+    "source": "reading"
+   },
+   {
+    "evidence": "the room's reading (life.mobs_seen, monster): \"Zud the Orc, wielding a\"",
+    "kind": "warg",
+    "n": 1,
+    "name": "a hungry warg",
+    "role": "animal",
+    "source": "reading"
    }
   ],
   "mume:13656109": [
@@ -40906,14 +40482,6 @@
   ],
   "mume:13975028": [
    {
-    "kind": "elf",
-    "line": "Elemmire the Elf, wielding a double edged eket, is standing here.",
-    "n": 1,
-    "name": "Elemmire the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "pony",
     "line": "A stocky mountain mule is here, waiting to serve.",
     "n": 1,
@@ -41798,16 +41366,6 @@
     "name": "a bandit bodyguard",
     "role": "person",
     "source": "contents"
-   }
-  ],
-  "mume:14085757": [
-   {
-    "kind": "dwarf",
-    "line": "Jeru the Dwarf, wielding an ornate, steel-shafted warhammer, is resting here.",
-    "n": 1,
-    "name": "Jeru the Dwarf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:1408584": [
@@ -47962,14 +47520,6 @@
     "name": "an elven lady",
     "role": "person",
     "source": "contents"
-   },
-   {
-    "kind": "elf",
-    "line": "Taurion the Elf is standing here.",
-    "n": 1,
-    "name": "Taurion the Elf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:14794742": [
@@ -48034,60 +47584,12 @@
     "source": "line"
    },
    {
-    "kind": "troll",
-    "line": "Monster the Cave Troll is standing here on a pony.",
-    "n": 1,
-    "name": "Monster the Cave Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Vurgh the Cave Troll is resting here smiling.",
-    "n": 1,
-    "name": "Vurgh the Cave Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "numenorean",
-    "line": "Vesor the Black Numenorean, wielding an engraved broadsword, is resting here.",
-    "n": 1,
-    "name": "Vesor the Black Numenorean",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "horse",
     "line": "A beautiful and docile horse is standing here.",
     "n": 1,
     "name": "a docile horse",
     "role": "mount",
     "source": "contents"
-   },
-   {
-    "kind": "orc",
-    "line": "Swinomar the Tarkhnarb Orc, wielding a heavy morningstar, is standing here.",
-    "n": 1,
-    "name": "Swinomar the Tarkhnarb Orc",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Fart the Cave Troll is standing here.",
-    "n": 1,
-    "name": "Fart the Cave Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Takk the Cave Troll is standing here.",
-    "n": 1,
-    "name": "Takk the Cave Troll",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:14797931": [
@@ -48116,24 +47618,6 @@
     "name": "a worm",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:14804696": [
-   {
-    "kind": "dwarf",
-    "line": "Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.",
-    "n": 1,
-    "name": "Khelak the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Ambaal the Dwarf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:14804711": [
@@ -48583,30 +48067,6 @@
    }
   ],
   "mume:14857956": [
-   {
-    "kind": "dwarf",
-    "line": "Kibgil the Dwarf, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Kibgil the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Kessler the Dwarf, wielding a battle axe, is standing here.",
-    "n": 1,
-    "name": "Kessler the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "man",
-    "line": "Eorberl the Man, wielding a steel claymore, is standing here.",
-    "n": 1,
-    "name": "Eorberl the Man",
-    "role": "person",
-    "source": "line"
-   },
    {
     "kind": "wraith",
     "line": "The wraith form of an Angmarian patrol-leader is looking for enemies here.",
@@ -50232,16 +49692,6 @@
     "name": "a giant fungus",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:15032714": [
-   {
-    "kind": "troll",
-    "line": "Guano the Cave Troll is resting here.",
-    "n": 1,
-    "name": "Guano the Cave Troll",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:15033643": [
@@ -52022,16 +51472,6 @@
     "name": "a brown fox",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:15258736": [
-   {
-    "kind": "dwarf",
-    "line": "Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is resting here.",
-    "n": 1,
-    "name": "Ambaal the Dwarf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:15259163": [
@@ -54502,16 +53942,6 @@
     "name": "a great rat",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:15543589": [
-   {
-    "evidence": "the room's reading (life.mobs_seen, monster): \"Wazgubul the Morruhk Orc\"",
-    "kind": "orc",
-    "n": 1,
-    "name": "Wazgubul the Morruhk Orc",
-    "role": "person",
-    "source": "reading"
    }
   ],
   "mume:15546646": [
@@ -57272,16 +56702,6 @@
     "source": "contents"
    }
   ],
-  "mume:15846737": [
-   {
-    "evidence": "the room's reading (life.mobs_seen, monster): \"Cromdreath the Mountain Troll\"",
-    "kind": "troll",
-    "n": 1,
-    "name": "Cromdreath the Mountain Troll",
-    "role": "person",
-    "source": "reading"
-   }
-  ],
   "mume:15847393": [
    {
     "kind": "brigand",
@@ -57988,16 +57408,6 @@
     "name": "a giant, mean looking earth beetle",
     "role": "animal",
     "source": "line"
-   }
-  ],
-  "mume:15931880": [
-   {
-    "evidence": "the room's reading (life.mobs_seen, monster): \"Cromdreath the Mountain Troll\"",
-    "kind": "troll",
-    "n": 1,
-    "name": "Cromdreath the Mountain Troll",
-    "role": "person",
-    "source": "reading"
    }
   ],
   "mume:15933025": [
@@ -58856,16 +58266,6 @@
     "source": "contents"
    }
   ],
-  "mume:16022895": [
-   {
-    "kind": "troll",
-    "line": "Smiles the Troll is standing here.",
-    "n": 1,
-    "name": "Smiles the Troll",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:16025636": [
    {
     "kind": "spider",
@@ -59086,40 +58486,6 @@
     "name": "an elven guard",
     "role": "guard",
     "source": "contents"
-   }
-  ],
-  "mume:16055809": [
-   {
-    "kind": "dwarf",
-    "line": "Kibgil the Dwarf, wielding an engraved broadsword, is standing here scouting.",
-    "n": 1,
-    "name": "Kibgil the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "man",
-    "line": "Antar the Man, wielding an engraved warhammer, is standing here.",
-    "n": 1,
-    "name": "Antar the Man",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Kessler the Dwarf, wielding a blackened dwarven axe, is standing here.",
-    "n": 1,
-    "name": "Kessler the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "man",
-    "line": "Eorberl the Man, wielding a steel claymore, is standing here.",
-    "n": 1,
-    "name": "Eorberl the Man",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:16056418": [
@@ -59850,16 +59216,6 @@
     "source": "contents"
    }
   ],
-  "mume:16115890": [
-   {
-    "kind": "elf",
-    "line": "Tjemara the Elf, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Tjemara the Elf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:16116450": [
    {
     "kind": "orc",
@@ -59944,14 +59300,6 @@
     "line": "An orkish patrol-leader is here, keeping an eye on the mine.",
     "n": 1,
     "name": "an orkish patrol-leader",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Bofut the Dwarf, wielding a mighty dwarven axe, is standing here.",
-    "n": 1,
-    "name": "Bofut the Dwarf",
     "role": "person",
     "source": "line"
    },
@@ -64556,14 +63904,6 @@
     "source": "contents"
    },
    {
-    "kind": "elf",
-    "line": "Elemmire the Elf, wielding a double edged eket, is standing here.",
-    "n": 1,
-    "name": "Elemmire the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "pony",
     "line": "A stocky mountain mule is here, waiting to serve.",
     "n": 1,
@@ -64758,16 +64098,6 @@
     "n": 1,
     "name": "a grey spider",
     "role": "animal",
-    "source": "line"
-   }
-  ],
-  "mume:16700264": [
-   {
-    "kind": "troll",
-    "line": "Smiles the Troll is standing here.",
-    "n": 1,
-    "name": "Smiles the Troll",
-    "role": "person",
     "source": "line"
    }
   ],
@@ -65743,16 +65073,6 @@
     "source": "contents"
    }
   ],
-  "mume:1686655": [
-   {
-    "kind": "man",
-    "line": "Catualda the Man is here searching for something, riding a trained horse.",
-    "n": 1,
-    "name": "Catualda the Man",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:1687303": [
    {
     "kind": "orc",
@@ -66394,14 +65714,6 @@
    }
   ],
   "mume:1768924": [
-   {
-    "evidence": "the room's reading (life.mobs_seen, monster): \"Murkling the Orc\"",
-    "kind": "orc",
-    "n": 1,
-    "name": "Murkling the Orc",
-    "role": "person",
-    "source": "reading"
-   },
    {
     "evidence": "the room's reading (life.mobs_seen, monster): \"Murkling the Orc\"",
     "kind": "orc",
@@ -67555,12 +66867,12 @@
   ],
   "mume:1918893": [
    {
-    "kind": "elf",
-    "line": "Iarion the Elf, wielding a steel-tipped spear, is standing here scouting.",
+    "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the people of Moria",
+    "kind": "orc",
     "n": 1,
-    "name": "Iarion the Elf",
+    "name": "an orc",
     "role": "person",
-    "source": "line"
+    "source": "people"
    }
   ],
   "mume:1919247": [
@@ -68778,32 +68090,6 @@
     "name": "an eagle",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:2077422": [
-   {
-    "kind": "elf",
-    "line": "Crone the Elf is standing here.",
-    "n": 1,
-    "name": "Crone the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "man",
-    "line": "Kalisto the Woman, wielding a blackened spear, is standing here.",
-    "n": 1,
-    "name": "Kalisto the Woman",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Oguga the Dwarf, wielding a bejewelled oak staff, is standing here trying to concentrate.",
-    "n": 1,
-    "name": "Oguga the Dwarf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:2077514": [
@@ -74162,16 +73448,6 @@
     "source": "line"
    }
   ],
-  "mume:2685810": [
-   {
-    "kind": "hobbit",
-    "line": "Movin the Hobbit, wielding a black runed dagger, is standing here.",
-    "n": 1,
-    "name": "Movin the Hobbit",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:2687597": [
    {
     "kind": "bear",
@@ -77790,16 +77066,6 @@
     "source": "contents"
    }
   ],
-  "mume:3108464": [
-   {
-    "kind": "elf",
-    "line": "Ithildir the Noldo, wielding a scimitar, is resting here.",
-    "n": 1,
-    "name": "Ithildir the Noldo",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:3113358": [
    {
     "kind": "bird",
@@ -80560,32 +79826,6 @@
     "source": "contents"
    }
   ],
-  "mume:3410657": [
-   {
-    "kind": "man",
-    "line": "Ljon the Man, wielding a double edged eket, is standing here.",
-    "n": 1,
-    "name": "Ljon the Man",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Cormax the Dwarf is standing here.",
-    "n": 1,
-    "name": "Cormax the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "man",
-    "line": "Dyrnhild the Woman, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Dyrnhild the Woman",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:3412929": [
    {
     "kind": "bear",
@@ -82770,14 +82010,6 @@
     "name": "a seagull",
     "role": "animal",
     "source": "contents"
-   },
-   {
-    "kind": "man",
-    "line": "Artos the Man, wielding a longsword, is here, riding a pack horse.",
-    "n": 1,
-    "name": "Artos the Man",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:3651574": [
@@ -83640,14 +82872,6 @@
     "name": "a mountain mule",
     "role": "mount",
     "source": "contents"
-   },
-   {
-    "kind": "man",
-    "line": "Chanis the Man, wielding an engraved warhammer, is standing here.",
-    "n": 1,
-    "name": "Chanis the Man",
-    "role": "person",
-    "source": "line"
    },
    {
     "kind": "horse",
@@ -84942,14 +84166,6 @@
     "source": "contents"
    },
    {
-    "kind": "elf",
-    "line": "Eregalen the Elf, wielding a nasty orkish fang, is resting here.",
-    "n": 1,
-    "name": "Eregalen the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "horse",
     "line": "A sturdy trained horse is standing here.",
     "n": 1,
@@ -85284,14 +84500,6 @@
     "line": "A tall Noldorin Elf, sad but proud, stands here.",
     "n": 1,
     "name": "a tall Noldorin Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "half-elf",
-    "line": "Dan the Half-Elf, wielding a bejewelled oak staff, is standing here.",
-    "n": 1,
-    "name": "Dan the Half-Elf",
     "role": "person",
     "source": "line"
    },
@@ -87846,14 +87054,6 @@
   ],
   "mume:4213041": [
    {
-    "kind": "dwarf",
-    "line": "Uge the Dwarf is standing here.",
-    "n": 1,
-    "name": "Uge the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "pony",
     "line": "A stocky mountain mule is here, waiting to serve.",
     "n": 1,
@@ -88788,16 +87988,6 @@
     "source": "line"
    }
   ],
-  "mume:4312881": [
-   {
-    "kind": "dwarf",
-    "line": "Ebrum the Dwarf is standing here.",
-    "n": 1,
-    "name": "Ebrum the Dwarf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:4314240": [
    {
     "kind": "crawler",
@@ -89030,20 +88220,12 @@
   ],
   "mume:4341169": [
    {
-    "kind": "troll",
-    "line": "Skynd the Hill Troll is standing here.",
+    "evidence": "the room's reading (life.mobs_seen, animal): \"Skynd the Hill Troll\"",
+    "kind": "lizard",
     "n": 1,
-    "name": "Skynd the Hill Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "numenorean",
-    "line": "Gravy the Black Numenorean is standing here.",
-    "n": 1,
-    "name": "Gravy the Black Numenorean",
-    "role": "person",
-    "source": "line"
+    "name": "a subterranean lizard",
+    "role": "animal",
+    "source": "reading"
    }
   ],
   "mume:4341260": [
@@ -90306,14 +89488,6 @@
     "name": "a mother eagle",
     "role": "animal",
     "source": "line"
-   },
-   {
-    "kind": "half-elf",
-    "line": "Alexia the Half-Elf, wielding a double edged eket, is standing here.",
-    "n": 1,
-    "name": "Alexia the Half-Elf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:4514368": [
@@ -91142,20 +90316,12 @@
   ],
   "mume:4598738": [
    {
-    "kind": "elf",
-    "line": "Iarion the Elf, wielding a steel-tipped spear, is standing here.",
+    "evidence": "a guess for MMapper's flag SUPER_MOB: the people of Moria",
+    "kind": "orc",
     "n": 1,
-    "name": "Iarion the Elf",
+    "name": "an orc",
     "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "half-elf",
-    "line": "Feera the Half-Elf, wielding an engraved broadsword, is standing here trying to concentrate.",
-    "n": 1,
-    "name": "Feera the Half-Elf",
-    "role": "person",
-    "source": "line"
+    "source": "people"
    }
   ],
   "mume:459928": [
@@ -98356,16 +97522,6 @@
     "source": "contents"
    }
   ],
-  "mume:541274": [
-   {
-    "kind": "elf",
-    "line": "Alcion the Elf, wielding a Dunadan blade, is standing here trying to concentrate.",
-    "n": 1,
-    "name": "Alcion the Elf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:5416012": [
    {
     "kind": "mouse",
@@ -99194,12 +98350,12 @@
   ],
   "mume:5497629": [
    {
-    "kind": "troll",
-    "line": "Sludge the Mountain Troll is standing here.",
+    "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, animal): \"Mountain Troll is here\"",
+    "kind": "cattle",
     "n": 1,
-    "name": "Sludge the Mountain Troll",
-    "role": "person",
-    "source": "line"
+    "name": "an old bull",
+    "role": "animal",
+    "source": "reading"
    }
   ],
   "mume:5501412": [
@@ -99826,12 +98982,12 @@
   ],
   "mume:5555961": [
    {
-    "kind": "troll",
-    "line": "Umbe the Cave Troll is standing here.",
-    "n": 1,
-    "name": "Umbe the Cave Troll",
-    "role": "person",
-    "source": "line"
+    "evidence": "the room's reading (life.mobs_seen, guard): \"Umbe the Cave Troll\"",
+    "kind": "soldier",
+    "n": 3,
+    "name": "Urughash soldier",
+    "role": "guard",
+    "source": "reading"
    }
   ],
   "mume:5556485": [
@@ -102822,14 +101978,6 @@
     "name": "a horse of the Rohirrim",
     "role": "mount",
     "source": "contents"
-   },
-   {
-    "kind": "man",
-    "line": "Armscor the Woman, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Armscor the Woman",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:5929766": [
@@ -104237,14 +103385,6 @@
    }
   ],
   "mume:6085443": [
-   {
-    "kind": "orc",
-    "line": "Kaniivel the Tarkhnarb Orc, wielding a steel claymore, is standing here.",
-    "n": 1,
-    "name": "Kaniivel the Tarkhnarb Orc",
-    "role": "person",
-    "source": "line"
-   },
    {
     "kind": "warg",
     "line": "A hungry warg stands here, sniffing around for flesh.",
@@ -106316,16 +105456,6 @@
     "source": "contents"
    }
   ],
-  "mume:6309342": [
-   {
-    "kind": "elf",
-    "line": "Elerin the Elf, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Elerin the Elf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:6311388": [
    {
     "kind": "elf",
@@ -106656,14 +105786,6 @@
     "kind": "giant",
     "n": 1,
     "name": "a forest giant",
-    "role": "person",
-    "source": "reading"
-   },
-   {
-    "evidence": "a guess for MMapper's flag PASSIVE_MOB: the room's reading (life.mobs_seen, monster): \"Cromdreath the Mountain Troll\"",
-    "kind": "troll",
-    "n": 1,
-    "name": "Cromdreath the Mountain Troll",
     "role": "person",
     "source": "reading"
    }
@@ -107415,14 +106537,6 @@
     "n": 1,
     "name": "a mountain lion",
     "role": "animal",
-    "source": "reading"
-   },
-   {
-    "evidence": "the room's reading (life.mobs_seen, monster): \"Sumac the Tarkhnarb Orc\"",
-    "kind": "orc",
-    "n": 1,
-    "name": "Sumac the Tarkhnarb Orc",
-    "role": "person",
     "source": "reading"
    },
    {
@@ -110282,14 +109396,6 @@
     "source": "contents"
    },
    {
-    "kind": "dwarf",
-    "line": "Baelish the Dwarf, wielding a black metal staff, is standing here.",
-    "n": 1,
-    "name": "Baelish the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "pony",
     "line": "A stocky mountain mule is here, waiting to serve.",
     "n": 1,
@@ -111880,14 +110986,6 @@
     "name": "a doorwarden",
     "role": "person",
     "source": "contents"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Staub the Dwarf, wielding the Axe of Durin, is standing here.",
-    "n": 1,
-    "name": "Staub the Dwarf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:6903274": [
@@ -112234,14 +111332,6 @@
   ],
   "mume:6947396": [
    {
-    "kind": "elf",
-    "line": "Elemmire the Elf, wielding a double edged eket, is standing here.",
-    "n": 1,
-    "name": "Elemmire the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "pony",
     "line": "A stocky mountain mule is here, waiting to serve.",
     "n": 1,
@@ -112314,14 +111404,6 @@
     "line": "A heavily scarred orc is standing here.",
     "n": 1,
     "name": "a heavily scarred orc",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "orc",
-    "line": "Nightbird the Morruhk Orc, wielding an engraved warhammer, is standing here.",
-    "n": 1,
-    "name": "Nightbird the Morruhk Orc",
     "role": "person",
     "source": "line"
    }
@@ -113954,24 +113036,6 @@
     "source": "contents"
    }
   ],
-  "mume:7157070": [
-   {
-    "kind": "half-elf",
-    "line": "Feera the Half-Elf, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Feera the Half-Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "elf",
-    "line": "Iarion the Elf, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Iarion the Elf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:7158947": [
    {
     "kind": "sheep",
@@ -114836,12 +113900,12 @@
   ],
   "mume:7262178": [
    {
-    "kind": "half-elf",
-    "line": "Dan the Half-Elf, wielding a Dunadan blade, is standing here.",
+    "evidence": "MMapper's mob flag SHOP",
+    "kind": "civilian",
     "n": 1,
-    "name": "Dan the Half-Elf",
+    "name": "a shopkeeper",
     "role": "keeper",
-    "source": "line"
+    "source": "flag"
    }
   ],
   "mume:7265231": [
@@ -114958,14 +114022,6 @@
     "name": "a hungry warg",
     "role": "animal",
     "source": "contents"
-   },
-   {
-    "kind": "numenorean",
-    "line": "Jesta the Black Numenorean, wielding an engraved broadsword, is standing here.",
-    "n": 1,
-    "name": "Jesta the Black Numenorean",
-    "role": "person",
-    "source": "line"
    },
    {
     "kind": "horse",
@@ -118491,14 +117547,6 @@
   ],
   "mume:7681100": [
    {
-    "kind": "elf",
-    "line": "Elemmire the Elf, wielding a double edged eket, is standing here.",
-    "n": 1,
-    "name": "Elemmire the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "pony",
     "line": "A stocky mountain mule is here, waiting to serve.",
     "n": 1,
@@ -120183,12 +119231,12 @@
   ],
   "mume:7867603": [
    {
-    "kind": "elf",
-    "line": "Elemmire the Elf, wielding a double edged eket, is standing here trying to concentrate.",
+    "evidence": "a guess for MMapper's flag ELITE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
+    "kind": "orc",
     "n": 1,
-    "name": "Elemmire the Elf",
+    "name": "an orc",
     "role": "person",
-    "source": "line"
+    "source": "people"
    }
   ],
   "mume:786854": [
@@ -120642,16 +119690,6 @@
     "n": 2,
     "name": "a partridge",
     "role": "animal",
-    "source": "reading"
-   }
-  ],
-  "mume:7914179": [
-   {
-    "evidence": "the room's reading (life.mobs_seen, monster): \"Valgumihkel the Black Numenorean\"",
-    "kind": "numenorean",
-    "n": 1,
-    "name": "Valgumihkel the Black Numenorean",
-    "role": "person",
     "source": "reading"
    }
   ],
@@ -124527,16 +123565,6 @@
     "source": "contents"
    }
   ],
-  "mume:8368279": [
-   {
-    "kind": "dwarf",
-    "line": "Rabb the Dwarf, wielding a great warsword, is resting here.",
-    "n": 1,
-    "name": "Rabb the Dwarf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:8368827": [
    {
     "kind": "boar",
@@ -124885,32 +123913,6 @@
     "name": "a hawk",
     "role": "animal",
     "source": "contents"
-   }
-  ],
-  "mume:840746": [
-   {
-    "kind": "elf",
-    "line": "Ezio the Elf, wielding a slender dagger, is standing here.",
-    "n": 1,
-    "name": "Ezio the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "elf",
-    "line": "Lor the Elf, wielding an engraved warhammer, is standing here.",
-    "n": 1,
-    "name": "Lor the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "elf",
-    "line": "Elrem the Elf is standing here.",
-    "n": 1,
-    "name": "Elrem the Elf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:8410371": [
@@ -126134,28 +125136,12 @@
   ],
   "mume:8546000": [
    {
-    "kind": "elf",
-    "line": "Calarion the Elf, wielding a broadsword, is standing here.",
+    "evidence": "a guess for MMapper's flag ELITE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
+    "kind": "orc",
     "n": 1,
-    "name": "Calarion the Elf",
+    "name": "an orc",
     "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "elf",
-    "line": "Jabez the Elf, wielding an iron-shod mace, is standing here.",
-    "n": 1,
-    "name": "Jabez the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Nimur the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Nimur the Dwarf",
-    "role": "person",
-    "source": "line"
+    "source": "people"
    }
   ],
   "mume:8546433": [
@@ -126632,32 +125618,6 @@
     "source": "contents"
    }
   ],
-  "mume:860891": [
-   {
-    "kind": "elf",
-    "line": "Calarion the Elf, wielding a broadsword, is standing here.",
-    "n": 1,
-    "name": "Calarion the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "elf",
-    "line": "Jabez the Elf, wielding an iron-shod mace, is standing here.",
-    "n": 1,
-    "name": "Jabez the Elf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Nimur the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.",
-    "n": 1,
-    "name": "Nimur the Dwarf",
-    "role": "person",
-    "source": "line"
-   }
-  ],
   "mume:8610073": [
    {
     "kind": "wraith",
@@ -126680,28 +125640,12 @@
   ],
   "mume:8616851": [
    {
-    "kind": "dwarf",
-    "line": "Lebull the Dwarf, wielding a mighty dwarven axe, is here, riding a mountain mule.",
-    "n": 1,
-    "name": "Lebull the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "dwarf",
-    "line": "Dagul the Dwarf, wielding a battle axe, is here, riding a mountain mule.",
-    "n": 1,
-    "name": "Dagul the Dwarf",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "man",
-    "line": "Galthran the Man, wielding a broadsword, is here, riding a mountain mule.",
-    "n": 1,
-    "name": "Galthran the Man",
-    "role": "person",
-    "source": "line"
+    "evidence": "the room's reading (life.mobs_seen, animal): \"Lebull the Dwarf, wielding a mighty\"",
+    "kind": "bird",
+    "n": 2,
+    "name": "a mother eagle",
+    "role": "animal",
+    "source": "reading"
    }
   ],
   "mume:8617549": [
@@ -131110,14 +130054,6 @@
   ],
   "mume:9140871": [
    {
-    "evidence": "the room's reading (life.mobs_seen, monster): \"Oni the Orc\"",
-    "kind": "orc",
-    "n": 1,
-    "name": "Oni the Orc",
-    "role": "person",
-    "source": "reading"
-   },
-   {
     "evidence": "the room's reading (life.mobs_seen, mount): \"Oni the Orc\"",
     "kind": "warg",
     "n": 1,
@@ -135461,14 +134397,6 @@
     "name": "an Angmarian Gatekeeper",
     "role": "guard",
     "source": "line"
-   },
-   {
-    "kind": "elf",
-    "line": "Tanide the Elf, wielding a great warsword, is standing here.",
-    "n": 1,
-    "name": "Tanide the Elf",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:9628620": [
@@ -135917,22 +134845,6 @@
     "source": "line"
    },
    {
-    "kind": "orc",
-    "line": "Swinomar the Tarkhnarb Orc, wielding a heavy morningstar, is standing here.",
-    "n": 1,
-    "name": "Swinomar the Tarkhnarb Orc",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "orc",
-    "line": "Scorpion the Tarkhnarb Orc, wielding a black metal staff, is standing here.",
-    "n": 1,
-    "name": "Scorpion the Tarkhnarb Orc",
-    "role": "person",
-    "source": "line"
-   },
-   {
     "kind": "warg",
     "line": "A hungry warg stands here, sniffing around for flesh.",
     "n": 1,
@@ -135941,36 +134853,12 @@
     "source": "contents"
    },
    {
-    "kind": "troll",
-    "line": "Fart the Cave Troll is standing here.",
+    "kind": "horse",
+    "line": "A beautiful and docile horse is standing here.",
     "n": 1,
-    "name": "Fart the Cave Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Teddybbeer the Cave Troll is standing here.",
-    "n": 1,
-    "name": "Teddybbeer the Cave Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Manga the Cave Troll is standing here.",
-    "n": 1,
-    "name": "Manga the Cave Troll",
-    "role": "person",
-    "source": "line"
-   },
-   {
-    "kind": "troll",
-    "line": "Ashnazg the Cave Troll is standing here.",
-    "n": 1,
-    "name": "Ashnazg the Cave Troll",
-    "role": "person",
-    "source": "line"
+    "name": "a docile horse",
+    "role": "mount",
+    "source": "contents"
    }
   ],
   "mume:9694782": [
@@ -138069,16 +136957,6 @@
     "name": "a trained horse",
     "role": "mount",
     "source": "contents"
-   }
-  ],
-  "mume:9933951": [
-   {
-    "kind": "hobbit",
-    "line": "Pilea the Hobbit is resting here.",
-    "n": 1,
-    "name": "Pilea the Hobbit",
-    "role": "person",
-    "source": "line"
    }
   ],
   "mume:9934948": [

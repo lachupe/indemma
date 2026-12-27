@@ -37,13 +37,13 @@ func check_dialogs_and_layouts() -> void:
 		comms_drawer.bind(comms_feed)
 		skill_intel.bind(intel_state)
 
-		for w: Control in [global_reader, room_reader]:
+		for w: Control in [global_reader, room_reader, comms_drawer]:
 			hud.add_popup(w)
 		hud.comms_drawer = comms_drawer
 		hud.skill_intel = skill_intel
 		hud.track_pill = track_pill
 		hud.unread_banner = unread_banner
-		for overlay: Control in [comms_drawer, track_pill, unread_banner]:
+		for overlay: Control in [track_pill, unread_banner]:
 			hud.mount(overlay, Hud.Mount.OVERLAY)
 		hud.mount(skill_intel, Hud.Mount.BACKGROUND)
 		intel_state.shown = func() -> bool: return skill_intel.visible

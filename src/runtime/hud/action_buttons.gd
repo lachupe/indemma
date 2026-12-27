@@ -307,7 +307,6 @@ func make_cell(button: Button, entry: Dictionary) -> void:
 	button.custom_minimum_size = Vector2(cell_side, cell_side)
 	button.clip_text = true
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.tooltip_text = button.text if button.tooltip_text.is_empty() else button.tooltip_text
 	cell_style(button, false)
 
 func place_empties() -> void:
