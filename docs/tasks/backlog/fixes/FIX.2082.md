@@ -14,9 +14,9 @@ deep_check: "landing gate and a picture after the bake"
 review: {"reviewer": "fresh Opus subagent", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "4c0443b1483d", "verdict": "land", "check": ["test_rock_floor.py"], "remaining": "the water on the listed rooms after the next bake, with a picture", "source": "bugfix-1226/2082-review.md", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "handed-over"
-branch: "fix/cave-water-1227@4c0443b1483d840d50830ec89d26d3c625b1ca05"
+branch: "fix/bugfixing-laptop-1227h@3535d1066ddbcd436b5b48ceb7471c118f5debaa"
 worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/cave-water-1227@4c0443b1483d840d50830ec89d26d3c625b1ca05", "started": "2026-12-27T13:53:08Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227h@3535d1066ddbcd436b5b48ceb7471c118f5debaa", "started": "2026-12-27T14:16:32Z"}
 ---
 
 # FIX.2082 — Water rooms with natural rock walls are drawn with a dry cave floor, so underground lakes and rivers have no water
