@@ -30,7 +30,6 @@ var rules: CommandEngine
 var record := InspectorRecord.new()
 var followed: PackedStringArray = []
 var by_hand: bool = false
-var session_attached: bool = false
 var recording: bool = false
 var words: Dictionary[String, Callable] = {}
 var _wanted_by: Dictionary[StringName, bool] = {}
@@ -53,7 +52,7 @@ var _rest_at: int = 0
 var _held_frame: Dictionary = {}
 var _held_usec: int = 0
 var _held_since_msec: int = 0
-var _left_out: int = 0
+var _held_lengths: Array[float] = []
 
 func _init(contexts: Contexts) -> void:
 	ports = contexts
@@ -315,25 +314,25 @@ func note_slow_frame() -> void:
 func keep_slow_frame(usec: int, frame: Dictionary, now_msec: int) -> void:
 	if _held_frame.is_empty():
 		_held_since_msec = now_msec
-	else:
-		_left_out += 1
+	_held_lengths.append(snappedf(usec / 1000.0, 0.1))
 	if usec > _held_usec:
 		_held_usec = usec
 		_held_frame = frame
 
 func tell_slow_frame(now_msec: int) -> void:
-	if _held_frame.is_empty() or not (session_attached or now_msec - _held_since_msec >= SLOW_NOTED_EVERY_MSEC):
+	if _held_frame.is_empty() or now_msec - _held_since_msec < SLOW_NOTED_EVERY_MSEC:
 		return
 	var told: Dictionary = {"ms": snappedf(_held_usec / 1000.0, 0.1), "frame": plain(_held_frame, 3)}
-	if _left_out > 0:
-		told["left_out"] = _left_out
+	if _held_lengths.size() > 1:
+		told["left_out"] = _held_lengths.size() - 1
+		told["all_ms"] = _held_lengths.duplicate()
 	forget_slow_frame()
 	tell("frame", told)
 
 func forget_slow_frame() -> void:
 	_held_frame = {}
 	_held_usec = 0
-	_left_out = 0
+	_held_lengths.clear()
 
 func tell(who: String, what: Dictionary) -> void:
 	var clean: Dictionary = masked(what)
