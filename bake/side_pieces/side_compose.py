@@ -295,7 +295,7 @@ def built_enclosing(text):
 
 def is_place(room):
     text = side_words.without_clauses(room.get("text"), words.ELSEWHERE)
-    return bool(BUILT_PLACE.search(text) or built_enclosing(text))
+    return bool(BUILT_PLACE.search(text) or (built_enclosing(text) and built_enclosing((room.get("text") or "").lower())))
 
 
 def place_courses(rooms):

@@ -145,10 +145,11 @@ def roof_room(world, rid):
 def edge_named(text, side):
     said = []
     for sentence in re.split(r"(?<=[.!?])\s+", " ".join((text or "").split())):
-        found = next((what for what, rx in EDGE_WORDS if rx.search(sentence) and not words.ELSEWHERE.search(sentence)), None)
+        here = " ".join(c for c in words.clauses_of(sentence) if not words.ELSEWHERE.search(c))
+        found = next((what for what, rx in EDGE_WORDS if rx.search(here)), None)
         if found:
-            towards = {d for d in SIDES if re.search(TOWARDS % (d, d), sentence, re.I)}
-            said.append((found, towards, sentence))
+            towards = {d for d in SIDES if re.search(TOWARDS % (d, d), here, re.I)}
+            said.append((found, towards, here))
     mine = [s for s in said if side in s[1]] or [s for s in said if not s[1]]
     order = [what for what, _ in EDGE_WORDS]
     return min(((order.index(what), what, sentence) for what, _, sentence in mine), default=(None, None, ""))[1:]
