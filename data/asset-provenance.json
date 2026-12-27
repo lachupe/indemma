@@ -34135,7 +34135,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin, edges.json.gz and elven_roofs.json. Each hall is the small form of its own kit roof and of the havens_house walls under it (tools/house_lab/havens_halls.py). Remake: python3 -m tools.house_lab.havens_small --out assets/house_parts/small_towns"
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, edges.json.gz and elven_roofs.json; no ground plate and no water. Each hall is the small form of its own kit roof and of the havens_house walls under it (tools/house_lab/havens_halls.py). Remake: python3 -m tools.house_lab.havens_small --out assets/house_parts/small_towns"
 			]
 		},
 		{

@@ -5,6 +5,8 @@ import unittest
 
 import numpy as np
 
+from bake.shared import world_io
+from tools import gem_fit
 from tools.blender import glb_share_picture
 from tools.house_lab import havens_halls as halls
 from tools.house_lab import havens_small as small
@@ -12,6 +14,37 @@ from tools.house_lab import rivendell_landmarks
 
 WORLD = small.ROOT / "data/world"
 OUT = small.ROOT / "assets/house_parts/small_towns"
+
+
+CELL = small.CELL
+GATE_ROOMS = {"forlond": ("146", (50, -75), "S"), "harlond": ("1122", (62, -76), "W")}
+FACING = {"N": (0.0, 1.0), "S": (0.0, -1.0), "E": (1.0, 0.0), "W": (-1.0, 0.0)}
+
+
+def gem_row(half):
+    layer = json.loads((small.ROOT / "data/overlays/gems_hand.json").read_text())
+    return next(row for held in layer.values() if isinstance(held, list) for row in held if row["id"] == f"gem.grey-havens-{half}")
+
+
+def bed_centre(row):
+    offset = row.get("offset", (0.0, 0.0))
+    return np.array([sum(cell[k] for cell in row["cells"]) / len(row["cells"]) + offset[k] / CELL for k in (0, 1)])
+
+
+def world_places(half, points):
+    return bed_centre(gem_row(half)) + np.asarray(points)[:, [0, 2]] * np.array([-1.0, 1.0]) / CELL
+
+
+def mapped_rooms():
+    if not gem_fit.world_ready():
+        raise unittest.SkipTest("no baked world")
+    return gem_fit.load_rooms()[0]
+
+
+def rooms_under(rooms, low, high):
+    return sorted({i for i, room in rooms.items()
+                   if np.any((np.minimum(high[:, 0], room["rect"][0] + room["rect"][2]) - np.maximum(low[:, 0], room["rect"][0]) > 1e-6)
+                             & (np.minimum(high[:, 1], room["rect"][1] + room["rect"][3]) - np.maximum(low[:, 1], room["rect"][1]) > 1e-6))})
 
 
 def overlaps(a, b):
@@ -61,6 +94,7 @@ class HavensMiniatureHalls(unittest.TestCase):
         cls.towns = {half: small.load_havens_data(WORLD, half) for half in small.HALVES}
         cls.kit = json.loads((small.ROOT / "data/house_kit/elven_roofs.json").read_text())
         cls.edges = json.loads(gzip.decompress((WORLD / "edges.json.gz").read_bytes()))
+        cls.rooms = mapped_rooms()
 
     def drawn(self, town, hall, lod=0):
         mesh = small.MeshBuilder()
@@ -121,13 +155,14 @@ class HavensMiniatureHalls(unittest.TestCase):
                         own, other = ("a", "b") if edge["a"] in rooms else ("b", "a")
                         self.assertFalse([door for storey in hall["storeys"] for door in storey["doors"] if storey["room"] == edge[own] and door["to"] == edge[other]], edge["key"])
 
-    def test_the_lighthouse_is_the_tallest_and_everything_stays_on_the_socket(self):
+    def test_the_lighthouse_is_the_tallest_and_the_town_keeps_to_its_free_ground(self):
         for half, town in self.towns.items():
             for lod in range(3):
                 mesh = small.build_lod(town, lod)
                 points = np.asarray(mesh.verts)
-                self.assertLessEqual(np.abs(points[:, [0, 2]]).max(), small.BED_HALF + 1e-6)
-                self.assertGreaterEqual(points[:, 1].min(), -1e-6)
+                world = world_places(half, points).reshape(-1, 3, 2)
+                self.assertEqual(rooms_under(self.rooms, world.min(1), world.max(1)), [], (half, lod, "the town stands on a mapped room"))
+                self.assertGreaterEqual(points[:, 1].min(), town["spec"]["sea_bed"] - 1e-6)
                 _, _, _, base, height = small.lighthouse_geometry(town)
                 self.assertAlmostEqual(points[:, 1].max(), base + height, places=5, msg=(half, lod))
 
@@ -146,7 +181,7 @@ class HavensMiniatureHalls(unittest.TestCase):
                 less, _ = self.drawn(town, hall, 1)
                 for axis in range(3):
                     a, b = np.asarray(whole.verts)[:, axis], np.asarray(less.verts)[:, axis]
-                    self.assertLess(max(abs(a.max() - b.max()), abs(a.min() - b.min())), 0.1, (half, hall["id"], axis))
+                    self.assertLess(max(abs(a.max() - b.max()), abs(a.min() - b.min())), 0.12 * town["spec"]["unit"], (half, hall["id"], axis))
             self.assertLess(middle.tri_count(), near.tri_count())
 
 
@@ -162,16 +197,28 @@ class HavensMiniatureSurfaces(unittest.TestCase):
                 self.assertGreater((turned[:, None, :] * normals).sum(2).min(), 0.0, (half, suffix))
                 dice = np.random.default_rng(7)
                 seen = backs = 0
-                for _ in range(500):
+                low, high = corners.reshape(-1, 3).min(0), corners.reshape(-1, 3).max(0)
+                for _ in range(900):
                     round_way, down = dice.uniform(0.0, 2.0 * np.pi), np.radians(dice.uniform(8.0, 75.0))
                     way = -np.array([np.cos(round_way) * np.cos(down), np.sin(down), np.sin(round_way) * np.cos(down)])
-                    target = np.array([dice.uniform(-4.6, 4.6), dice.uniform(0.0, 0.9), dice.uniform(-4.6, 4.6)])
-                    hit = first_seen(corners, target - way * 20.0, way)
+                    target = np.array([dice.uniform(low[0], high[0]), dice.uniform(0.3, 1.5), dice.uniform(low[2], high[2])])
+                    hit = first_seen(corners, target - way * 60.0, way)
                     if hit >= 0:
                         seen += 1
                         backs += turned[hit] @ way > 1e-6
                 self.assertGreater(seen, 250)
                 self.assertLessEqual(backs, seen * 0.01, (half, suffix, "a wall or roof shows its back"))
+                seen = backs = 0
+                for _ in range(900):
+                    round_way, down = dice.uniform(0.0, 2.0 * np.pi), np.radians(dice.uniform(0.0, 20.0))
+                    way = -np.array([np.cos(round_way) * np.cos(down), np.sin(down), np.sin(round_way) * np.cos(down)])
+                    target = np.array([dice.uniform(low[0], high[0]), dice.uniform(small.HALVES[half]["sea_bed"] * 0.6, 0.3), dice.uniform(low[2], high[2])])
+                    hit = first_seen(corners, target - way * 60.0, way)
+                    if hit >= 0:
+                        seen += 1
+                        backs += turned[hit] @ way > 1e-6
+                self.assertGreater(seen, 250)
+                self.assertLessEqual(backs, seen * 0.01, (half, suffix, "a wall foot or quay wall is open"))
 
 
 class HavensMiniatureLandmarks(unittest.TestCase):
@@ -223,7 +270,7 @@ class HavensMiniatureLandmarks(unittest.TestCase):
         for half in small.LIGHTHOUSE_SPACES:
             data = small.load_havens_data(WORLD, half)
             cx, cz, radius, _, height = small.lighthouse_geometry(data)
-            heights[half] = height
+            heights[half] = height / data["spec"]["unit"]
             tower = (cx - radius, cz - radius, cx + radius, cz + radius)
             tx0, tz0, tx1, tz1 = data["lighthouse"]["rect"]
             a, b = small.town_to_bed(data, tx0, tz0)
@@ -246,7 +293,8 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                 self.assertFalse(overlaps(tower, (x0, z0, x1, z1)), (half, q["id"]))
         self.assertGreater(heights["harlond"], heights["forlond"])
 
-    def test_harbour_vessels_sit_clear_of_lighthouses_buildings_and_stay_inside_bed(self):
+    def test_harbour_vessels_sit_clear_of_lighthouses_buildings_and_quays_on_free_water(self):
+        rooms = mapped_rooms()
         if not (WORLD / "frame_land.bin").is_file():
             self.skipTest("no baked frame land")
         for half in small.LIGHTHOUSE_SPACES:
@@ -263,10 +311,8 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                 hx = v["half_beam"] if v["axis"] == "z" else v["half_len"]
                 hz = v["half_len"] if v["axis"] == "z" else v["half_beam"]
                 box = (v["cx"] - hx, v["cz"] - hz, v["cx"] + hx, v["cz"] + hz)
-                self.assertGreaterEqual(box[0], -small.BED_HALF, (half, v["name"]))
-                self.assertLessEqual(box[2], small.BED_HALF, (half, v["name"]))
-                self.assertGreaterEqual(box[1], -small.BED_HALF, (half, v["name"]))
-                self.assertLessEqual(box[3], small.BED_HALF, (half, v["name"]))
+                corners = bed_centre(gem_row(half)) + np.array([[box[0], -box[3]], [box[2], -box[1]]]) / CELL
+                self.assertEqual(rooms_under(rooms, corners[:1], corners[1:]), [], (half, v["name"]))
                 self.assertFalse(overlaps(tower, box), (half, v["name"]))
                 for x in np.linspace(box[0], box[2], 5):
                     for z in np.linspace(box[1], box[3], 5):
@@ -287,7 +333,7 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                     (half, v["name"], box, qbox),
                 )
             if half == "forlond":
-                qy29 = small._quay_top(data, "1729")
+                qy29, grow = data["spec"]["quay_top"], data["grow"]
                 r29 = specs["quay"][1]
                 for lod, offsets in ((0, (-0.22, -0.11, 0.0, 0.11, 0.22)), (1, (-0.20, 0.0, 0.20))):
                     mesh = small.build_lod(data, lod)
@@ -296,16 +342,172 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                     bed_y = verts[:, 1]
                     bed_z = -verts[:, 2]
                     for dx in offsets:
-                        rx = r29["cx"] + dx
+                        rx = r29["cx"] + dx * grow
                         for sz in (-1.0, 1.0):
                             hit = np.any(
-                                (np.abs(bed_x - rx) <= 0.02)
-                                & (bed_y >= qy29 + 0.039)
-                                & (bed_y <= qy29 + 0.076)
-                                & (sz * (bed_z - r29["cz"]) >= 0.035)
-                                & (sz * (bed_z - r29["cz"]) <= 0.105)
+                                (np.abs(bed_x - rx) <= 0.02 * grow)
+                                & (bed_y >= qy29 + 0.039 * grow)
+                                & (bed_y <= qy29 + 0.076 * grow)
+                                & (sz * (bed_z - r29["cz"]) >= 0.035 * grow)
+                                & (sz * (bed_z - r29["cz"]) <= 0.105 * grow)
                             )
                             self.assertTrue(hit, f"1729 LOD{lod} missing crosspiece dx={dx} sz={sz}")
+
+
+class HavensMiniatureSites(unittest.TestCase):
+    def test_the_bed_the_piece_and_the_row_agree(self):
+        pieces = json.loads((small.ROOT / "data/props/imported_pieces.json").read_text())["pieces"]
+        for half, spec in small.HALVES.items():
+            row, piece = gem_row(half), pieces[f"havens_{half}_small"]
+            self.assertEqual(row["size"], list(spec["bed"]))
+            self.assertEqual(piece["gem"]["size"], list(spec["bed"]))
+            corners, _ = glb_triangles(OUT / f"havens_{half}.glb")
+            size = np.ptp(corners.reshape(-1, 3), axis=0)
+            for name, value in zip(("width", "height", "depth"), size, strict=True):
+                self.assertAlmostEqual(piece[name], value, places=2, msg=(half, name))
+
+    def test_the_gate_faces_its_room_and_stands_at_the_shared_side(self):
+        for half, (room, cell, way_in) in GATE_ROOMS.items():
+            row, spec = gem_row(half), small.HALVES[half]
+            entry, = row["exits"]
+            self.assertEqual(entry["key"].split()[0], room)
+            side = {"S": "N", "W": "E"}[way_in]
+            self.assertEqual(entry["side"], side)
+            out = np.array(FACING[side])
+            line = float(np.dot(np.array(cell) - out / 2, out))
+            along = np.array([out[1], out[0]])
+            for suffix in ("", "_LOD1", "_LOD2"):
+                corners, normals = glb_triangles(OUT / f"havens_{half}{suffix}.glb")
+                doc, binary = glb_share_picture.read((OUT / f"havens_{half}{suffix}.glb").read_bytes())
+                order = np.frombuffer(binary, "<u4", count=doc["accessors"][3]["count"], offset=doc["bufferViews"][3]["byteOffset"])
+                shades = glb_colours(doc, binary)[order].reshape(-1, 3, 3)[:, 0]
+                facing = normals[:, 0][:, [0, 2]] * np.array([-1.0, 1.0]) @ out
+
+                def plates(tone, seen, corners=corners, shades=shades):
+                    return corners[np.all(np.isclose(shades, tone, atol=1e-5), axis=1) & seen].reshape(-1, 3)
+
+                leaf = plates(spec["gate"]["outer"], facing > 0.99)
+                within = plates(spec["gate"]["leaf"], facing < -0.99)
+                lines = plates(spec["gate"]["line"], facing > 0.99)
+                self.assertGreater(len(leaf), 0, (half, suffix))
+                self.assertGreater(len(within), 0, (half, suffix, "the inner face is wood"))
+                self.assertGreater(len(lines), 0, (half, suffix, "silver on the outer face"))
+                self.assertLess((world_places(half, within) @ out).max(), (world_places(half, leaf) @ out).max(), (half, suffix))
+                self.assertLess((world_places(half, leaf) @ out).max(), (world_places(half, lines) @ out).max(), (half, suffix))
+                if half == "forlond":
+                    front = leaf.min(0), leaf.max(0)
+                    inward = np.array([out[0], 0.0, -out[1]])
+                    for across in np.linspace(front[0][0] + 0.3, front[1][0] - 0.3, 12):
+                        for y in np.linspace(0.3, front[1][1] * 0.5, 6):
+                            hit = first_seen(corners, np.array([across, y, front[1][2]]) - inward * 5.0, inward)
+                            self.assertTrue(any(np.allclose(shades[hit], spec["gate"][part], atol=1e-5) for part in ("outer", "band", "line", "post")),
+                                            (suffix, across, y, shades[hit], "146 sees a huge, iron gate"))
+                    self.assertLess(np.ptp(spec["gate"]["outer"]), 0.05)
+                    self.assertLess(spec["gate"]["outer"].max(), 0.3)
+                places = world_places(half, leaf)
+                gap = (line - places @ out) * CELL
+                self.assertTrue(np.all((gap >= 0.0) & (gap <= 1.5)), (half, suffix, gap.min(), gap.max()))
+                aside = (places - np.array(cell)) @ along * CELL
+                self.assertLess(np.abs(aside).max(), CELL / 2, (half, suffix))
+                middle = (world_places(half, leaf) - bed_centre(row)) @ along * CELL
+                self.assertAlmostEqual((middle.min() + middle.max()) / 2, entry["at"], places=2, msg=(half, suffix))
+
+    def test_no_ground_plate_and_no_painted_water_come_with_the_town(self):
+        if not (WORLD / "frame_land.bin").is_file():
+            self.skipTest("no baked frame land")
+        for half in small.HALVES:
+            town = small.load_havens_data(WORLD, half)
+            top = town["spec"]["quay_top"]
+            held = [row["rect"] for row in town["paved"]]
+            streets = [small.rect_to_bed(town, row["rect"]) for row in town["grounds"] if not row["housed"] and not row["wet"]]
+            gardens = []
+            if town["spec"]["gardens"]:
+                west, south, east, north = (v * CELL for v in town["spec"]["gardens"])
+                gardens = [small.rect_to_bed(town, (west, -north, east, -south))]
+            gx, gz = town["spec"]["gate_bed"]
+            opening = town["spec"]["gate"]["half"] + town["spec"]["gate"]["tower"]
+
+            def enclosed(x, z, held=held):
+                return all(any(b < z < d and (a > x if way > 0 else c < x) for a, b, c, d in held) for way in (-1, 1)) and all(
+                    any(a < x < c and (b > z if way > 0 else d < z) for a, b, c, d in held) for way in (-1, 1))
+
+            for lod in (0, 1):
+                for name, draw in small.lod_parts(town, lod):
+                    mesh = small.MeshBuilder()
+                    draw(mesh)
+                    if not mesh.verts:
+                        continue
+                    points = (np.asarray(mesh.verts) * np.array([-1.0, 1.0, -1.0])).reshape(-1, 3, 3)
+                    shades = np.asarray(mesh.cols)[:, :3].reshape(-1, 3, 3)[:, 0]
+                    turned = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
+                    size = np.linalg.norm(turned, axis=1)
+                    flat = (turned[:, 1] / size > 0.9) & (points[:, :, 1].max(1) <= top + 0.02)
+                    blue = flat & (shades[:, 2] > shades[:, 0] + 0.05)
+                    basins = len([room for room in small.FOUNTAINS if room in town["rooms"]]) * (0.3 * town["spec"]["unit"]) ** 2
+                    self.assertLessEqual(size[blue].sum() / 2, basins + 1e-6, (half, lod, name, "water painted beyond a fountain's basin"))
+                    if name not in ("paving", "streets", "green", "quays"):
+                        continue
+                    for x, _, z in points[flat].mean(1):
+                        on_quay = any(a - 0.4 < x < c + 0.4 and b - 0.4 < z < d + 0.4 for a, b, c, d in held)
+                        on_street = any(a <= x <= c and b <= z <= d for a, b, c, d in streets)
+                        in_garden = any(a < x < c and b < z < d for a, b, c, d in gardens) or (gardens and enclosed(x, z))
+                        across = abs((z - gz) if town["gate_side"] == "east" else (x - gx))
+                        self.assertTrue(on_quay or on_street or in_garden or across < opening, (half, lod, name, x, z))
+
+    def test_every_foot_reaches_the_land_or_the_sea_floor(self):
+        if not (WORLD / "frame_land.bin").is_file():
+            self.skipTest("no baked frame land")
+        rooms = mapped_rooms()
+        meta = json.loads((WORLD / "world.json").read_text())
+        fine, box = world_io.read_fine_grid(WORLD, meta).astype(np.float64), meta["box"]
+        per = fine.shape[1] // meta["surface"]["mask"]["width"]
+        open_feet = []
+        for half, (room, _, _) in GATE_ROOMS.items():
+            town, row = small.load_havens_data(WORLD, half), gem_row(half)
+            half_bed = np.array(row["size"]) / 2
+            for lod in range(3):
+                whole, footed = small.build_lod(town, lod), small.MeshBuilder()
+                for name, draw in small.lod_parts(town, lod):
+                    if name not in ("vessels", "lamps", "green"):
+                        draw(footed)
+                corners, points = (np.asarray(mesh.verts).reshape(-1, 3, 3) for mesh in (whole, footed))
+                turned = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
+                turned /= np.linalg.norm(turned, axis=1)[:, None]
+                low = points[:, :, 1].min(1)
+                standing = (np.abs(turned[:, 1]) < 0.3) & (low <= small.STREET_TOP) & ((np.abs(points[:, :, [0, 2]]) - half_bed).max(2).max(1) > -0.2)
+                looked = 0
+                for corner, facing, foot in zip(points[standing], turned[standing], low[standing], strict=True):
+                    ends = corner[corner[:, 1] <= foot + 1e-6]
+                    for spot in (ends * 0.98 + ends.mean(0) * 0.02 if len(ends) > 1 else ends):
+                        if np.all(np.abs(spot[[0, 2]]) < half_bed):
+                            continue
+                        place = world_places(half, spot[None])[0]
+                        u, v = (place[0] - box["west"] + 0.5) * per - 0.5, (box["north"] + 0.5 - place[1]) * per - 0.5
+                        i, j = int(np.floor(u)), int(np.floor(v))
+                        a, b = u - i, v - j
+                        land = (fine[j, i] * (1 - a) + fine[j, i + 1] * a) * (1 - b) + (fine[j + 1, i] * (1 - a) + fine[j + 1, i + 1] * a) * b - rooms[room]["f"]
+                        looked += 1
+                        if foot <= land + 0.01:
+                            continue
+                        way = -np.array([facing[0], 0.0, facing[2]]) / np.hypot(facing[0], facing[2])
+                        start = np.array([spot[0], land + 0.01, spot[2]]) - way * 1.5
+                        hit = first_seen(corners, start, way)
+                        far = np.inf if hit < 0 else (corners[hit][0] - start) @ np.cross(corners[hit][1] - corners[hit][0], corners[hit][2] - corners[hit][0]) / (
+                            way @ np.cross(corners[hit][1] - corners[hit][0], corners[hit][2] - corners[hit][0]))
+                        if far >= 1.5 + 0.2:
+                            open_feet.append((round(float(foot - land), 2), half, lod, *place.round(2).tolist()))
+                self.assertGreater(looked, 20, (half, lod))
+        self.assertEqual(len(open_feet), 0, f"feet with air below, widest first (gap, town, level, cell x, cell y): {sorted(open_feet, reverse=True)[:12]}")
+
+    def test_the_harbour_reaches_down_into_the_sea(self):
+        for half, spec in small.HALVES.items():
+            self.assertLess(spec["sea_bed"], spec["sea"] - 1.0)
+            self.assertLess(spec["sea"], spec["quay_top"])
+            corners, _ = glb_triangles(OUT / f"havens_{half}.glb")
+            self.assertAlmostEqual(corners[:, :, 1].min(), spec["sea_bed"], places=4)
+            rows = gem_row(half)["size"]
+            beyond = np.abs(corners.reshape(-1, 3)[:, [0, 2]]) - np.array(rows) / 2
+            self.assertGreater(beyond.max(), 2.0, (half, "quays stand past the bed over the sea"))
 
 
 if __name__ == "__main__":
