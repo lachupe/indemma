@@ -6,16 +6,17 @@ priority: "P1"
 track: "Hardening"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "mume3d-bf-1787"
 verification: {"scenario": "a silent roofed room with a visible window has soft daylight by day, none by night, the same with and without its hidden ways found"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "pictures of 10360 and 12035 by day and night"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume3d-bf-1787"]
 stage: "in-progress"
 branch: "fix/1949-daylight-1227b"
 worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1949-daylight-1227b", "started": "2026-12-27T18:51:09Z"}
+stage_note: "Fixer: strength 0.6, repair the cap statement, merge of main"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "mume3d-bf-1787", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1949-daylight-1227b", "started": "2026-12-27T18:51:09Z"}
 ---
 
 # FIX.1949 — A roofed room with a visible window and silent words gets no daylight through it
