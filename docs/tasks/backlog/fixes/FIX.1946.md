@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Work 2026-12-26
 
 The user, 2026-12-26: "Improve sync lib. Do not use terrain, when there is enough proof. I mean, do not rely on terrain, to knock out the only of one of the few potential placements. Only apply terrain, if otherwise no data is available. [...] Resync on every possible piece of data?" Branch in indemma-libs: fix/sync-evidence-1226 @ f54951cb7275f2721a983c7463c756f8290d2b32 (no game change, no bake). Acceptance: a followed room stays placed when its terrain differs or MUME's id for it is not on the map; a dim room is placed by its exits' ids. Replay of 625 recorded positions: dim 6 lost before, 0 after; dark 112 lost before, 6 after. Halls and Old Mine with an id the map lacks: all lost before, all tracked after, 0 wrong. ctest 39 of 39. Evidence: <storage>/perf/online-bm-1226/ (bench/, sync-review.md). The protocol spec 12.5 should say a guess may also be one followed room with a contradiction. Still due: independent review, a live walk.
+
+## State 2026-12-27
+
+Not free: built by the session Online game performance; review HOLD on f54951cb72 answered with 6ef3b1c852 (same branch in indemma-libs), not reviewed again, not handed over. Evidence: <storage>/perf/online-bm-1226/review-fix-1946.md. Next: second review, then hand-over.
