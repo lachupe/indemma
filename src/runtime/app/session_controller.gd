@@ -136,6 +136,7 @@ func setup_link() -> void:
 	install_sink()
 	setup_verbs()
 	ports.ui.add_node(ports.session.link_now())
+	PackageRouter.of(ports.session.link_now()).on_delivery(ports.ui.hold_present, ports.ui.release_present)
 	lifecycle.link = ports.session.link_now()
 	lifecycle.bind_forget(readers, forget_features)
 	ports.ui.add_node(room_chars)
@@ -588,6 +589,7 @@ func setup_actions(gate: SessionGate) -> void:
 	combat_feed.blow.connect(func(event: Dictionary) -> void:
 		if str(event.get("target", "")).to_lower() == "you" and str(event.get("outcome", "")) == "hit" \
 				and str(event.get("phase", "")) != "attempt" and hud != null:
+			ports.ui.settle_present()
 			hud.info.note_hit(str(event.get("actor", ""))))
 	group.following.reply.connect(on_order_reply)
 	PackageRouter.of(ports.session.link_now()).on_position(func(_payload: Dictionary) -> void: queue_facts())
@@ -1378,9 +1380,9 @@ func say_corpse() -> void:
 		ports.ui.flash("Your corpse: %s, %d step%s: %s" % [place, steps.size(), "" if steps.size() == 1 else "s",
 			KnownRoute.short(steps)])
 func apply_remote_position() -> bool:
-	ports.ui.begin_position()
+	ports.ui.hold_present()
 	var placed: bool = place_remote_position()
-	ports.ui.end_position()
+	ports.ui.release_present()
 	return placed
 
 func place_remote_position() -> bool:

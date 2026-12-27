@@ -367,9 +367,8 @@ func _ready() -> void:
 	add_child(occupants)
 	occupants.visible = false
 	occupants.database = mob_db
-	mob_db.changed.connect(func(_key: String) -> void:
-		occupants.mark_all()
-		contexts.ui.refresh_present())
+	contexts.ui.host_refresh_marks = occupants.mark_all
+	mob_db.changed.connect(func(_key: String) -> void: contexts.ui.refresh_sightings())
 	occupants.rigs.spread = true
 	occupants.zones.open(occupants, persist_settings, func() -> String: return body_view.body_room, func() -> MapCatalogue: return catalogue, func() -> MapWindow: return window)
 	add_child(objects_view)
