@@ -303,7 +303,7 @@ class Corners(unittest.TestCase):
 
 class OneOwner(unittest.TestCase):
     """The contract: the ring's models and its rules live in bake/side_pieces/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
-    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|tharbad/(?:city-wall|corner-tower|gate-tower)|Palisade_Run_Village|Palisade_Ring_Corner")
+    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|tharbad/(?:city-wall|corner-tower|gate-tower)|Palisade_Run_(?:Village|Orc)|Palisade_Ring_Corner")
     OLD = re.compile(r"\bring_pieces\(|\bWALL_EDGES\b|\bbuild_wall_tower\(|\bRING_INSET\b")
 
     def files(self, folder, ends):
@@ -707,6 +707,10 @@ class PalisadeOfAPeople(unittest.TestCase):
     def test_one_ring_is_of_one_run_the_most_of_its_rooms_choose(self):
         self.assertEqual(set().union(*self.runs({"t1": "orc", "t2": "mannish", "t3": "mannish"}).values()), {self.COMMON})
         self.assertEqual(set().union(*self.runs({"t1": "mannish", "t2": "orc", "t3": "orc"}).values()), {self.ORC})
+
+    def test_rooms_of_no_stated_people_do_not_vote_and_a_draw_goes_to_the_first_by_name(self):
+        self.assertEqual(set().union(*self.runs({"t2": "orc"}).values()), {self.ORC})
+        self.assertEqual(set().union(*self.runs({"t1": "orc", "t2": "mannish"}).values()), {self.COMMON})
 
     def test_a_stone_ring_of_orcs_is_no_palisade_but_its_palisade_gates_side_is(self):
         orcs = {"t1": "orc", "t2": "orc", "t3": "orc"}
