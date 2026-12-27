@@ -415,12 +415,6 @@ func resolve(candidates: Dictionary) -> Dictionary:
 				var upper_lining := TypedRead.dict(TypedRead.dict(plan, "linings"), upper)
 				var upper_finish := TypedRead.dict(plan, "finish").merged(upper_lining, true)
 				upper_finish["upper"] = true
-				if TypedRead.arr(plan, "upper_rooms").has(upper) and members == [anchor] and TypedRead.arr(cluster, "rooms").size() == 2:
-					var below: Vector3i = part["cells"][0]
-					var above: Vector3i = upper_part["cells"][0]
-					if above == below + Vector3i(0, 0, 1) and catalogue.room_table.leads(upper, "down").has(anchor):
-						var lid := part.merged({"cutaway_rooms": [upper]})
-						planned_clusters[key_held(anchor)] = cluster.merged({"shared_lid": lid})
 				finishes[upper] = upper_finish
 				sockets[upper] = Vector2(SpaceRead.floor_in_frame(catalogue.layout, upper, frame), height)
 	var fronts := {}
@@ -782,8 +776,6 @@ static func under_rooms(cluster: Dictionary) -> bool:
 	return not capped.is_empty() and not capped.has(false)
 
 static func on_level(cluster: Dictionary, level: int, top: int = level, layout: MapLayout = null, seen: Seen = null) -> Dictionary:
-	if cluster.has("shared_lid") and TypedRead.arr(cluster, "cells").any(func(cell: Vector3i) -> bool: return cell.z == level):
-		return TypedRead.dict(cluster, "shared_lid")
 	var part: Dictionary = level_part(cluster, level, top, covers(cluster, layout, seen))
 	return part if layout == null or part.is_empty() else main_footprint(part, layout)
 
