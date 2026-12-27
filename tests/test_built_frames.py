@@ -120,6 +120,21 @@ class RoofWords(unittest.TestCase):
         self.assertEqual(named("Two of this chamber's walls are completely gone as well. The remaining walls, south and west, are piles of granite."),
                          {"north": "low", "east": "low", "south": None, "west": None})
 
+    def test_a_far_view_drops_its_clause_not_the_rail_beside_it(self):
+        text = "A railing of polished steel surrounds the patio, and below you can see the courtyard."
+        self.assertEqual(set(named(text).values()), {"iron"})
+
+    def test_a_wall_that_protects_or_surrounds_the_floor_takes_the_parapet(self):
+        room = {"name": "The Coastal Path", "text": "", "stands_on": "building"}
+        for text in ("The path follows the cliff, its edge protected from a white wall.", "A white wall provides some protection from the wind.",
+                     "Towering walls surround you on all sides."):
+            what, sentence = bl.edge_named(text, "south")
+            self.assertEqual(bl.edge_facts(dict(bl.PLAIN_FACTS), what, sentence, room).get("low"), bl.PARAPET_LOW, text)
+
+    def test_no_wall_and_not_even_a_rail_is_a_denial_on_the_side_it_names(self):
+        self.assertEqual(named("The flet has no wall on the western side, not even a rail.")["west"], "low")
+        self.assertEqual(set(named("The platform has no walls or ceiling, only leaves.").values()), {"low"})
+
     def test_only_a_fortification_takes_the_parapet_where_the_words_name_no_edge(self):
         for name, quote, low in (("The Top of the Cairn", "flat top of the structure", bl.KERB_LOW),
                                  ("Top of Kiln", "on top of the tower-like structure", bl.KERB_LOW),
@@ -129,7 +144,11 @@ class RoofWords(unittest.TestCase):
                                  ("Northern Battlements", "", bl.PARAPET_LOW),
                                  ("Ornate Balcony", "", bl.PARAPET_LOW),
                                  ("Western Wall", "", bl.PARAPET_LOW),
-                                 ("Wall above the Gates", "", bl.PARAPET_LOW)):
+                                 ("Wall above the Gates", "", bl.PARAPET_LOW),
+                                 ("On the Castle Walls", "", bl.PARAPET_LOW),
+                                 ("Above the Gate", "", bl.PARAPET_LOW),
+                                 ("Before the Watchtower", "", bl.KERB_LOW),
+                                 ("Landing on the Western Wall of a Column Hall", "", bl.KERB_LOW)):
             room = {"name": name, "text": "", "stands_on": "building", "stands_on_quote": quote}
             self.assertEqual(bl.edge_facts(dict(bl.PLAIN_FACTS), None, "", room).get("low"), low, name)
 
