@@ -80,6 +80,7 @@ SOURCE_RANK = {"death": 4, "hand": 3, "reading": 2, "rises": 1, "terrain": 0}
 # laid the one open side as rock): whole_sides().
 WHOLE_SIDES = re.compile(r"\b(?:(?:its|the) (?:steep |sheer )?sides\b|sides of (?:the|this|its) [a-z]+|on (?:all|every) sides?|every side|"
                          r"all (?:around|round)|surrounded)\b", re.I)
+SENSE_THERE = ("here", "next")
 SIDES_EXCEPT = re.compile(r"\b(?:except|save|but)\b", re.I)
 COMPASS_WORD = re.compile(r"\b(north|south|east|west)(?:ern|ward|wards)?\b", re.I)
 WHOLE_FACE = re.compile(r"\b(steep\w*|cliffs?|vertical|precipi\w+|falls? away|drops? away)\b", re.I)
@@ -150,6 +151,12 @@ def way_of(sentence, quote, kind_way, rise_row):
     if rise_row:
         return "up" if rise_row.startswith("+") else "down" if rise_row.startswith("-") else None
     return None
+
+
+def sense_of(sides_reading, side):
+    senses = {row.get("sense") for row in (sides_reading or {}).get("sides") or []
+              if row.get("side") == side and row.get("where") in SENSE_THERE} & {"up", "down"}
+    return senses.pop() if len(senses) == 1 else None
 
 
 def side_kinds_of(room, mm=None):
@@ -294,10 +301,12 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
     from bake.inputs import pandora_survey
     from bake.shared import keys as room_keys
     from bake.inputs import reading_store
+    from bake.inputs import side_readings
     readings_dir = readings_dir or os.path.join(ROOT, "data", "world", "readings")
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")
     mm = pandora_survey.load_mmapper(map_path)
     readings = reading_store.load_readings(mm, readings_dir)
+    sides_readings = side_readings.load_sides(mm, os.path.join(readings_dir, "sides"), map_path)
     keys = room_keys.overlay_keys(mm)
     by_key = {k: i for i, k in keys.items()}
     hand = json.load(open(hand_path)).get("rooms", {}) if os.path.exists(hand_path) else {}
@@ -328,7 +337,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             ev = str(sk.get("evidence", ""))
             quote = (re.findall(r'"([^"]+)"', ev) or [ev])[-1]
             sentence = sentence_of(mm[i].get("desc", ""), quote)
-            way = way_of(sentence, quote, None, None) or "up"
+            way = sense_of(sides_readings.get(i), side) or way_of(sentence, quote, None, None) or "up"
             h, why = height_of(sentence, 6.0)
             fact = {"way": way, "height": h, "angle": 84.0, "kind": "cliff", "source": "hand", "basis": "curated",
                     "quote": quote, "sentence": sentence[:200], "height_why": why}
@@ -396,7 +405,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
                 counts["blocked wall, not natural rock (not used)"] += 1
                 continue
             kind_way, angle, default = KINDS[kind]
-            way = way_of(sentence, quote, kind_way, rises.get(side))
+            way = sense_of(sides_readings.get(i), side) or way_of(sentence, quote, kind_way, rises.get(side))
             if way is None:
                 counts["blocked %s with no way said (not used)" % kind] += 1
                 continue
