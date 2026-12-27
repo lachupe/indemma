@@ -142,3 +142,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Related evidence · 27 December 2026
 
 Carries the exterior view from MAPEDIT.1367. Preserve its valley and bridge checks alongside the High Moors and seek behaviour. FIX.1995 tracks the full-size Bruinen crossing.
+
+## Note 2026-12-27
+
+The seed map diverts 7491 north, 7492 north and 7488 west to the valley. The 7492 north link is also its instance anchor. Separate conditional seek entry from compass movement and verify allowed destinations before changing the seed. See storage/topics/feat-633/rivendell-finish-1227/moors.md.
