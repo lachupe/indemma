@@ -443,7 +443,7 @@ static func rooms_around(catalogue: MapCatalogue, id: String) -> Array[AABB]:
 	for storey: int in range(layout.storey_of(id) - 1, layout.storey_of(id) + 2):
 		for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id).grow(AROUND_CELLS), storey):
 			for other: String in index.get(cell, []):
-				if seen.has(other) or not catalogue.drawn(other):
+				if seen.has(other) or not catalogue.drawn(other) or BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
 					continue
 				seen[other] = true
 				var place: Transform3D = RectIndex.room_transform(layout, other, frame)
