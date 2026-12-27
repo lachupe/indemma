@@ -580,7 +580,7 @@ def _spec_multi(piece_id: str, filename: str, shape: str, batch: str, builder) -
 
 
 SPECS = (
-    _spec_single("ingrove_watchtower_leaf_blind", "watchtower-leaf-blind.glb", "bush", "I3", build_watchtower_leaf_blind),
+    _spec_single("ingrove_watchtower_leaf_blind", "watchtower-bough-blind.glb", "bush", "I3", build_watchtower_leaf_blind),
     _spec_single("ingrove_watch_post_bench", "watch-post-bench.glb", "block", "I3", build_watch_post_bench),
     _spec_single("ingrove_warrior_mantle", "warrior-mantle.glb", "block", "I3", build_warrior_mantle),
     _spec_single("ingrove_crossed_swords_shields", "crossed-swords-shields.glb", "panel", "I3", build_crossed_swords_shields),

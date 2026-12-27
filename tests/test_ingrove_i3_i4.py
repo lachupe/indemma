@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets" / "house_parts" / "ingrove_i3_i4"
 
 PARTS = (
-    ("ingrove_watchtower_leaf_blind", "watchtower-leaf-blind.glb", "bush", "I3"),
+    ("ingrove_watchtower_leaf_blind", "watchtower-bough-blind.glb", "bush", "I3"),
     ("ingrove_watch_post_bench", "watch-post-bench.glb", "block", "I3"),
     ("ingrove_warrior_mantle", "warrior-mantle.glb", "block", "I3"),
     ("ingrove_crossed_swords_shields", "crossed-swords-shields.glb", "panel", "I3"),

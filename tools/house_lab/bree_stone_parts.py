@@ -15,7 +15,7 @@ PLATE, SILL, POST = 0.22, 0.2, 0.2
 HEAD = HIGH - PLATE
 FOOTING = 1.52
 ROWS = (0.46, 0.4, 0.36, 0.42, 0.34, 0.38, 0.36, 0.32, 0.34, 0.3, 0.25)
-STONE, PROUD, BEVEL = 0.66, 0.05, 0.026
+STONE, STONE_PROUD, BEVEL = 0.66, 0.05, 0.026
 WINDOW = (-0.42, 0.42, 2.5, 3.2)
 CLEAR_HALF, CLEAR_TOP, GATE_HALF, GATE_DEEP, LINTEL = 1.0, 2.7, 2.1, 0.64, 0.24
 PIER = 0.64
@@ -65,7 +65,7 @@ class Build:
             y1 = min(self.top, HEAD) if min(self.top, HEAD) - y1 < 0.14 else y1
             for a, b in pairwise(R.seams(self.made.rng, low, high, i, STONE, 0.3)):
                 for x0, x1, v0, v1 in O.cut_round((a, b, y0, y1), hole):
-                    self.stone(put, x0, x1, v0, v1, R.BASE, PROUD - self.made.rng.uniform(0.0, 0.018))
+                    self.stone(put, x0, x1, v0, v1, R.BASE, STONE_PROUD - self.made.rng.uniform(0.0, 0.018))
             y0 = y1
 
     def stone(self, put, x0, x1, y0, y1, slot, proud) -> None:

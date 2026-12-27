@@ -6,10 +6,14 @@ import hashlib
 import json
 import math
 import struct
+import sys
 from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.inputs import ring_course
 from bake.shared.grid import CELL_UNITS
