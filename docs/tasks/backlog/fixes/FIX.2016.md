@@ -79,3 +79,7 @@ Accepted by Bugfixing, in independent review (63).
 - remaining: none
 - source: storage/topics/bugfixing-1224b/review-independent-63.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Open measurement
+
+Review 63: the build time of a wood room where crowns miss was read, not measured (at worst 5 to 10 missing crowns in one main-thread piece). Measure dress.close in a deep ancient-giant room.
