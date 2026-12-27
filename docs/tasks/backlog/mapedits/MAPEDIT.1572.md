@@ -159,6 +159,14 @@ Evidence: the request camera on the rented machine, before at af5d8bb0da and aft
 
 Left: the houses stay in the middle, so there is now an empty yard between them and the wall. Nothing baked, nothing seen in the game.
 
+## Ingrove fix after House kit's new model 2026-12-27
+
+Main brought House kit's newer Ingrove (FEAT.633: log houses, a living thorn hedge), still built 10.7 wide with no gate. The merge e90dc8398a carries the same fit over: bed and hedge take the whole 15-wide frame; the hedge keeps its bush count and each bush is longer. cd01d76e09 holds the new stand-in rows. This replaces the palisade text above where they differ.
+
+Evidence: the request camera on the rented machine at e90dc8398a's files (probe with main's packs list). The hedge's outer edge is 0.5 past 9545's south edge by model geometry, was 3.35.
+
+Left: the houses stay small in the middle of a bare yard (the user looks at the picture before the hand-over); House kit's hedge has no gate; not seen from ground level.
+
 ## Independent review 2026-12-27 · d14466ddfd · indemma-reviewer subagent
 
 - reviewer: indemma-reviewer subagent
