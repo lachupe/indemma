@@ -1,7 +1,7 @@
 # 0473 — MUME's server id places the body; without one the core's sync guesses and marks it uncertain
 Status: accepted
 Date: 2026-12-21   Decided by: the user (source decisions 2026-11-29)
-Tags: mmapper, protocol, architecture   Tickets: FEAT.414
+Tags: mmapper, protocol, architecture   Tickets: FEAT.414, FIX.1946, FIX.2063
 
 Note: Accepted (merges two accepted decisions; no new rule).
 
@@ -15,7 +15,7 @@ Note: Accepted (merges two accepted decisions; no new rule).
    (`MapMatch.resolve_room()`). The sync never overrides it. (from 0169, 0176)
    A `serverId` the map does not hold is looked for by the sync among the map's rooms without a number, and only where
    both have a description that agrees (FIX.2063; the user, 2026-12-27: "sync lin is there exactly for that - to sync when
-   ID is missing").
+   ID is missing"). A neighbour that agrees by name only is not enough: the sync keeps searching.
 2. The client reads none of `externalId`, `fingerprint`, `layout`, the session `id` or MMapper's map identity, from either
    backend; `architecture_smoke` "mmapper_map_identity" forbids the names in `src/` and `tools/` (ratchet 0). (from 0169)
 3. What the client needs of a room (riding, for the room and the rooms behind its exits, included) comes from its own map by
@@ -30,15 +30,28 @@ Note: Accepted (merges two accepted decisions; no new rule).
    - A move advances every candidate through its exit that way; a random exit, and every exit of a maze's room, to any of
      its targets.
    - An empty set starts a new round from an index of approximate names and descriptions.
-   - Terrain must agree. An empty name or description is not compared. Exits are compared allowing hidden exits and doors.
+   - Terrain ranks rooms and never takes one of a few out; it filters only when more than 50 are left (FIX.1946; the user,
+     2026-12-26: "Only apply terrain, if otherwise no data is available"). This replaces "Terrain must agree".
+   - An empty name or description is not compared. Exits are compared allowing hidden exits and doors; MUME's ids of the rooms
+     behind them place a room too (FIX.1946).
+   - A followed room with one contradiction is kept, in doubt, when no single room fits better and its name, its
+     description or the id behind an exit agrees.
+     A room found for a `serverId` the map lacks, away from where the step led, is in doubt too. The doubt ends when MUME names
+     the room, or when a step shows evidence that tells every room left from every room before; a look ends only the doubt
+     of a contradiction (FIX.1946).
    - The queue of steps sent ahead drops its head when MUME refuses a move.
    - A move in an unknown direction (teleport, recall, summon, portal) may land anywhere: in the dark it is `searching`
      until a lit room or an id.
 7. **What the body does** with `MMapper.Map.Position.sync {how, room, candidates, count, steps}` (`MapMatch.place()`). (from 0176)
-   - `confirmed` (MUME named the room) and `tracked` (one room fits since): placed, drawn solid.
-   - `guess` (2 to 50 rooms fit): the body jumps to `room`, the candidate that matched the most evidence, drawn as a spirit
+   - `confirmed` (MUME named the room) and `tracked` (one room fits since, not in doubt): placed, drawn solid.
+   - `guess` (2 to 50 rooms fit, or a single room in doubt): the body jumps to `room`, the candidate that matched the most evidence, drawn as a spirit
      until a later position confirms or tracks it.
+   - After a login or a teleport, one room that fits a `serverId` the map lacks is `tracked`: no step speaks against it.
    - `searching` (none fits, or more than 50): the body stays where it stood, drawn as a spirit.
+   - **The builder's reading, not the user's word (FIX.1946, 2026-12-27):** that a contradiction or a room away from the step
+     makes a single room a `guess`, what ends that doubt, and that one room after a login or teleport is `tracked`. The user
+     decided that terrain does not knock rooms out and that the sync looks when the id is missing; the user has not been asked
+     about these three.
 8. **Lasting records take only confirmed rooms.** Visits and Discovery, the profile, the corpse's room and route, doors and
    exits learnt read `BodyView.body_confirmed`, true only for `confirmed`. Tracked and guessed rooms place and show the
    body and nothing else. (from 0176)
