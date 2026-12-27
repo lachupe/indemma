@@ -12,17 +12,14 @@ verification: {}
 # FIX.2048 — Rocks and bushes at the edge of six platforms: a tower top, three tree platforms and two ship decks
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: split from FIX.1917. 13663, 111024, 111030, 17201, 1840, 1843 stand on something built, but no reading or hand row says what a room stands on, so the rule for rooms over another room does not reach them. Their words are in storage/topics/bugfixing-1224b/1917-findings.md.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A record says what these rooms stand on, each with the words that prove it, and the one rule of FIX.1917 reads it.
+- No rock or bush stands at the edge of the six platforms.
 
 ## Validation
 
