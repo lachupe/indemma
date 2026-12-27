@@ -212,7 +212,6 @@ def named_walls(materials, name, terrain):
 
 
 def log_built(materials, people):
-    """Beorning walls no words name are logs; the materials that say so, else `materials` as they were."""
     said = materials if isinstance(materials, dict) else {}
     if people != "beorning" or str(said.get("walls", "")):
         return materials
@@ -560,7 +559,7 @@ def resolve(catalogue, overlay, people, floors, sky, rid):
         kit = hewn_kit(str(result.get("culture", "")))
     if kit and not hand_kit(room_patch):
         logs = log_built(said, own_or_house(people.of, catalogue, overlay, sky, rid))
-        if wall_look(logs):
+        if logs is not said and wall_look(logs):
             result["materials"] = logs
             kit = ""
     kit = hand_kit(room_patch) or kit
