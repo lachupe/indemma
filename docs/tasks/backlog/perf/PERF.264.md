@@ -41,3 +41,7 @@ Measure online laptop frames separately before making any claim about walking.
 ## Decisions and evidence
 
 The Arch prototype is recorded in docs/plan/performance-track.md. Native sorting had small returns and stays out.
+
+## Decisions and evidence
+
+Opt-in proof of concept complete on local trial/crowd-native-1227 @653685a1ba. Independent review264 passed trial. 264 linked samples matched, 8171 crowd checks passed in each native and missing-library run. Fresh furnished placement 10.58 to 8.53 ms, ledge 13.41 to 10.78 ms. Arch storage/topics/crowd-native-1227/poc/ holds review.md, check.sh, results and verified incremental bundle. No production landing requested. Real laptop verification outstanding.
