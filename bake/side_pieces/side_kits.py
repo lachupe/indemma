@@ -571,8 +571,8 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False), 
     """[(foot, height, lifted)] of a segment whose ground is `lows` (a's side, b's, the line's), by B5's one rule (bake/side_plan/side_stand.py): a drop of
     FACE_STEP or more between the floors is the higher room's wall on its floor (the lower room's side is the face between); a smaller step is one
     wall stretched from the lowest ground, at most STRETCH_MOST (it reaches both floors), else a course of each room's own on its floor. Floors that
-    agree (FLOOR_AGREE): one wall stretched over the drop from the lowest ground, or past STRETCH_MOST one on each built floor (the lower drawn down
-    to the drop where both stand), on the higher floor where neither is built; `built` is stands_on()'s. `shared`: a wall of two rooms across the line (not a way's, nor a
+    agree (FLOOR_AGREE): one wall stretched over the drop from the lowest ground, or past STRETCH_MOST one on each built floor (the lower one
+    stacked() up to the drop where both stand), on the higher floor where neither is built; `built` is stands_on()'s. `shared`: a wall of two rooms across the line (not a way's, nor a
     room's alone beside land), where that rule reads both floors. A lower course under a lifted one ends at the higher floor (FIX.793 C2: it
     rose a full height beside the lifted course, two slabs in one slot). `slab`: the higher floor is a slab (on_slab()), so past STRETCH_MOST a
     course under it always carries the wall down to the land. `fronted`: the bank beside (a's, b's) room is no face to show it -- it lies under the
@@ -592,7 +592,7 @@ def tiers(lows, height, built, shared=True, slab=False, fronted=(False, False), 
     high = 0 if lows[0] >= lows[1] else 1
     out = []
     if built[1 - high]:
-        out.append((lo, min(height, hi - lo) if built[high] else height, False))
+        out += stacked(lo, hi, height) if built[high] else [(lo, height, False)]
     if built[high] or not any(built):
         out.append((hi - TIER_SINK, height + TIER_SINK, True))
     return out
