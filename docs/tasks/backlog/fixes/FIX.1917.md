@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No boulders or bushes stand on the planks of a roof terrace (117647, 117951, 18807, 120177).
+- Bare edges carry the parapet, railing or battlements their words name, else a low edge; exits stay open. Counted over the map.
 
 ## Validation
 
