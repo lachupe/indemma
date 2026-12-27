@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Communications window"
 requests: ["c9edef4f58e217ce11c712b5841fb491"]
 verification: {"scenario": "As the acceptance says, by smoke"}
 topic_plan: "self"
 fast_check: "ticket smoke"
 deep_check: "landing gate"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Communications window"]
+stage: "in-progress"
+branch: "fix/comms-window-moves-1227"
+worktree: "mume3d"
+assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Communications window", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/comms-window-moves-1227", "started": "2026-12-27T12:44:38Z"}
 ---
 
 # FIX.2072 — The Communications window cannot be moved
