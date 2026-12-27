@@ -1,17 +1,30 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 import numpy as np
 
 from bake.room_tiles import kinds
-from bake.shared import game_file
+from bake.shared import game_file, piece_runner
 from bake.shared.dirty import ALL, Dirty
+from bake.shared.pool_size import workers_for
 from bake.shared.store import Store, load, store_path
 from bake.tiles import pack
 
 STEP = "room_tiles_packed"
+CHUNK = 16
+_READER = {}
+
+
+def _reader(path):
+    key = (os.getpid(), path)
+    got = _READER.get(key)
+    if got is None:
+        got = Store(path, create=False).reader()
+        _READER[key] = got
+    return got
 
 
 def floats(data, width):
@@ -127,14 +140,27 @@ def run(store, say=print):
         for room, row in rows.items():
             if row["tile"] in todo:
                 tiles[row["tile"]].append(room)
+        work = []
         for tile, members in sorted(tiles.items()):
             if not members:
                 d.remove(kinds.TILE, tile)
                 continue
             members.sort(key=int)
-            d.put(kinds.TILE, tile, tile_bytes([(room, rows[room]["families"]) for room in members], d.get_bytes))
+            work.append((tile, [(room, rows[room]["families"]) for room in members]))
             for index, room in enumerate(members):
                 rows[room] = dict(rows[room], index=index)
+        if work:
+            parent = os.getpid()
+            path = store.path
+
+            def _pack(item):
+                tile, spec = item
+                read = d.get_bytes if os.getpid() == parent else _reader(path).get_bytes
+                return tile, tile_bytes(spec, read)
+
+            workers = workers_for(STEP, len(work)) if len(work) >= piece_runner.MIN_KEYS else 1
+            for tile, blob in piece_runner.imap(_pack, work, workers, step=STEP, chunk=CHUNK):
+                d.put(kinds.TILE, tile, blob)
         for room, row in rows.items():
             if previous[room] != row:
                 d.put(kinds.TILE_OF, room, row)
