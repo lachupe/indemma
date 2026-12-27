@@ -1,11 +1,11 @@
 ---
 id: "FIX.1963"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: ["MAPEDIT.1539"]
-owner: "doors session"
+owner: "unassigned"
 request_id: "d3331b1733bb8c80f9ee55ac0e29e5c3"
 requested_at: "2026-12-26T11:34:59Z"
 verification: {"scenario": "The reported north door is drawn right in the room"}
@@ -13,10 +13,8 @@ topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
 implementers: ["740882d6-588e-4702-9566-9050322204ac", "doors session"]
-stage: "in-progress"
-branch: "claude/fix-doors-1539-1542-1549-eb6911"
-worktree: "modest-hermann-129dbc"
-assignment: {"session": "740882d6-588e-4702-9566-9050322204ac", "name": "doors session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "modest-hermann-129dbc", "branch": "claude/fix-doors-1539-1542-1549-eb6911", "started": "2026-12-26T22:55:00Z"}
+closed: "2026-12-27"
+superseded_by: "FIX.1925"
 ---
 
 # FIX.1963 — The door to the north, it is still sticking out of the doorway
@@ -134,3 +132,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1539.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-27 by FIX.1925
+
+same cause: the room's stretch doubles the way leaf's depth; FIX.1925 (edadf211ba, not yet landed) cures it, checked by render
