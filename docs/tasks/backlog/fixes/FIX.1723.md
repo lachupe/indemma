@@ -1,7 +1,7 @@
 ---
 id: "FIX.1723"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,9 @@ fast_check: "the tests of the gate's lists"
 deep_check: "landing gate and the picture or count named in the verification"
 landed: "4335a89f5da6 2026-12-25"
 landed_work: "3147217ec4eb"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A branch that changes a shader runs shader_compile_smoke and the facts check at landing"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "4335a89f5d", "verdict": "land", "check": ["test_gate_lists.py"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "4335a89f5da6 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-27"
 ---
 
 # FIX.1723 — The landing gate lets a forbidden shader form through: shader_compile_smoke is not in the landing set for a changed .gdshader, and tools/facts.py never scans shader files
@@ -66,4 +66,15 @@ Found by the review of FIX.1678: fix/1678b-1225 @ d7bbd20e8c declares an instanc
 - verdict: land
 - check: test_fact_owners.py
 - source: storage/topics/bugfixing-1224b/review-independent-1723.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 4335a89f5d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 4335a89f5d
+- verdict: land
+- check: test_gate_lists.py
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
