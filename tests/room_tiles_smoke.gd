@@ -45,6 +45,7 @@ func run() -> void:
 	local_dressing_keeps_its_stamp_between_storeys("7")
 	land_bump_between_samples_moves_kept_tree("7", "8")
 	land_reach_and_edge_cases("7", "8")
+	appearance_edit("7")
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -678,6 +679,54 @@ func columns_hold_changed_rooms() -> void:
 	columns.forget_all()
 	check(not columns.has("4"), "new knowledge leaves no room's facts")
 
+func appearance_edit(id: String) -> void:
+	var before: Dictionary = stamps_of([id])
+	var rule: Callable = overlay.look_rule
+	overlay.look_rule = func(own: MapOverlay, map: MapCatalogue, room: String) -> Dictionary:
+		var patch: Dictionary = rule.call(own, map, room)
+		patch["palette"] = "308499"
+		patch["ground_color"] = "239697"
+		patch["saturation"] = 0.28000000000001
+		patch["canopy"] = 1.0
+		return patch
+	var warm: Dictionary = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), before, {})
+	var cold: Dictionary = RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), {}, {})
+	overlay.look_rule = rule
+	for kit: String in DressingStore.TREE_KITS:
+		var family: String = RoomEmit.TREES + kit
+		var emitted: PackedByteArray = warm["families"][family].get("emit", PackedByteArray())
+		check(emitted == cold["families"][family]["emit"], "%s: a look edit emits the cold dressing" % kit)
+		if emitted.is_empty():
+			continue
+		var record: Dictionary = bytes_to_var(emitted)
+		var appearance: Array = bytes_to_var(record["appearance"])
+		check_eq(appearance[DressingStore.Look.GROUND], Color("239697"), "%s: the edited ground colour reaches the dressing" % kit)
+		check_eq(appearance[DressingStore.Look.TINT], Color("308499"), "%s: the edited palette reaches the dressing" % kit)
+		check_eq(appearance[DressingStore.Look.SATURATION], 0.28000000000001, "%s: saturation keeps its full precision" % kit)
+		check_eq(appearance[DressingStore.Look.ABOVE], true, "%s: a deep forest is seen from above" % kit)
+
+func check_appearance(fill: RoomFill, row: int, id: String) -> void:
+	var tile: Dictionary = fill.tile_of_room(row)
+	var geometry: Dictionary = tile[TileStore.GEOMETRY]
+	var index: int = fill.store.room_index(row)
+	var stored: Array = DressingStore.appearance_at(geometry, index)
+	var live: Array = fill.appearance_of(row, catalogue, overlay, id)
+	check_eq(var_to_bytes(stored), var_to_bytes(live), "%s: the packed appearance equals the live one" % id)
+	var baked := MapOverlay.new()
+	baked.data = overlay.data.duplicate(true)
+	baked.looks = BakedRooms.looks(catalogue)
+	var count: int = fill.look_times.get("baked", 0)
+	check(is_same(fill.appearance_of(row, catalogue, baked, id), stored), "%s: the baked reader uses the shared descriptor" % id)
+	check_eq(fill.look_times.get("baked", 0), count + 1, "%s: the baked reader skipped live resolution" % id)
+	baked.data["rooms"][id] = {"region": "changed"}
+	var changed: Array = fill.appearance_of(row, catalogue, baked, id)
+	check_eq(changed[DressingStore.Look.REGION], "changed", "%s: a live region takes precedence" % id)
+	baked.data = overlay.data
+	baked.looks = func(_room: String) -> Dictionary: return {"saturation": 0.3719}
+	var custom: Array = fill.appearance_of(row, catalogue, baked, id)
+	check_eq(custom[DressingStore.Look.SATURATION], 0.3719, "%s: a custom look takes precedence" % id)
+	check(DressingStore.appearance_at({}, index).is_empty(), "%s: an old tile asks for live resolution" % id)
+
 func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	var key: Array = RoomFill.dressing_key(catalogue)
 	var dressed: int = 0
@@ -687,6 +736,7 @@ func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: Disco
 		if row < 0:
 			continue
 		dressed += 1
+		check_appearance(fill, row, id)
 		check(fill.dressing_ready(row, key), "%s: the fill made the room's dressing while it read the tiles" % id)
 		var ready: ReadyDressing = fill.dressing(row, key, catalogue)
 		check(ready != null and ready == fill.dressing(row, key, catalogue), "%s: the dressing is made once and kept" % id)

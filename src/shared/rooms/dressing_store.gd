@@ -7,6 +7,25 @@ const FEATURES: String = "features"
 const PLANS: Array[String] = [OWN, FEATURES]
 const JOIN: String = "|"
 
+enum Look { REGION, TINT, SATURATION, GROUND, ABOVE, PREFIX, SUFFIX }
+
+static func appearance(site: DressingSite) -> Array:
+	var colours: Array = RoomPalette.for_room(site.patch)
+	var tint: Color = colours[0]
+	var saturation: float = colours[1]
+	var ground := Color(str(site.patch.get("ground_color", Vocab.ground_colour(site.terrain))))
+	var above: bool = site.deep or site.canopy_tier != Canopy.NONE
+	return [site.region, tint, saturation, ground, above, "%s|%.3f|%s|" % [str(tint), saturation, site.region], "|%s|" % str(ground)]
+
+static func appearance_at(geometry: Dictionary, index: int) -> Array:
+	var table: Array = TypedRead.dict(geometry, "records").get(TileStore.NO_ROOM, [])
+	if table.is_empty():
+		return []
+	var indexes: PackedInt32Array = table[0]
+	var appearances: Array = table[1]
+	var which: int = indexes[index]
+	return appearances[which] if which >= 0 else []
+
 static func dressed(catalogue: MapCatalogue, id: String, floor_dressed: bool) -> bool:
 	return floor_dressed and not BakedRooms.flag(catalogue, id, "cave") and not BakedRooms.indoor(catalogue, id) \
 		and not BakedRooms.flag(catalogue, id, "aloft")

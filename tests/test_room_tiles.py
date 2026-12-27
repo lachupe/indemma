@@ -32,11 +32,14 @@ def ground_emit(cell, key, points, frame="world", storey=0):
     return game_file.encode({"frame": frame, "storey": storey, "cell": list(cell), "batches": [row], "record": record}, native=True)
 
 
-def trees_emit(count):
-    rows = [{"kind": "full|own|tree_oak", "own": count, "extra": 0, "position": [[float(k), 0.0, 1.0] for k in range(count)],
+def trees_emit(count, kit="full", saturation=0.20001):
+    rows = [{"kind": kit + "|own|tree_oak", "own": count, "extra": 0, "position": [[float(k), 0.0, 1.0] for k in range(count)],
              "yaw": [0.5] * count, "scale": [1.0] * count, "rise": [1.0] * count, "colour": [[0.5, 0.5, 0.5]] * count,
              "class": [1] * count, "rank": [k for k in range(count)], "start": [0.0] * count}]
-    return game_file.encode({"record": game_file.encode({"models": {}, "marks": {}}, native=True), "rows": rows}, native=True)
+    tint = game_file.Colour(0.125, 0.25, 0.5, 1.0)
+    appearance = game_file.encode(["region", tint, saturation, tint, False, "prefix", "suffix"], native=True)
+    return game_file.encode({"record": game_file.encode({"models": {}, "marks": {}}, native=True), "rows": rows,
+                             "appearance": appearance}, native=True)
 
 
 def room(id_, cell, points, stamp, key="ground|land", storey=0, trees=0, asks=()):
@@ -81,6 +84,39 @@ class RoomTilesStore(unittest.TestCase):
         redone = packed.run(self.store, say=self.said.append)
         written = export.run(self.store, self.folder, say=self.said.append)
         return redone, written, pack.read_rooms_file(os.path.join(self.folder, kinds.OUT))
+
+    def test_dressing_table_shares_exact_inputs_and_a_light_only_edit_matches_cold(self):
+        def table(result):
+            tile = result.tile(result.room(10)[1])
+            records, _ = pack.read_tile(tile, variant=True)[pack.GEOMETRY]
+            return game_file.decode(records[pack.NO_ROOM])
+
+        self.rooms[1]["cell"] = [1, 0]
+        self.rooms[1]["families"] = {"trees.light": {"stamp": "light", "emit": trees_emit(1, "light")}}
+        self.rooms[2]["cell"] = [2, 0]
+        _, _, original = self.bake(self.rooms)
+        indexes, looks = table(original)
+        self.assertEqual(list(indexes), [0, 0, -1])
+        self.assertEqual(len(looks), 1)
+        self.assertIsInstance(looks[0][1], game_file.Colour)
+        self.rooms[1]["families"]["trees.light"] = {"stamp": "changed", "emit": trees_emit(1, "light", 0.20002)}
+        redone, written, edited = self.bake(self.rooms)
+        self.assertEqual(redone, 1)
+        self.assertTrue(written)
+        indexes, looks = table(edited)
+        self.assertEqual(list(indexes), [0, 1, -1])
+        self.assertEqual([look[2] for look in looks], [0.20001, 0.20002])
+        warm = (Path(self.folder) / kinds.OUT).read_bytes()
+        cold = Store(os.path.join(self.folder, "cold.sqlite"))
+        self.addCleanup(cold.close)
+        with patch.object(self, "store", cold):
+            self.bake(self.rooms[::-1])
+        self.assertEqual((Path(self.folder) / kinds.OUT).read_bytes(), warm)
+
+    def test_both_dressing_kits_must_agree(self):
+        self.rooms[0]["families"]["trees.light"] = {"stamp": "light", "emit": trees_emit(1, "light", 0.7)}
+        with self.assertRaisesRegex(ValueError, "room 10"):
+            self.bake(self.rooms)
 
     def test_pieces_to_tiles_to_file_read_back(self):
         _, written, made = self.bake(self.rooms)

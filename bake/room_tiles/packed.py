@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import array
 import os
 import sys
 
@@ -49,6 +50,8 @@ def placement_groups(rows, index, names):
 
 def tile_bytes(rooms, read):
     materials, names, batches, records, groups = [], [], [], {}, []
+    appearances = {}
+    indexes = array.array("i", [-1]) * len(rooms)
     for index, (room, families) in enumerate(rooms):
         if index >= pack.NO_ROOM:
             raise ValueError("a tile with more rooms than 16 bits hold")
@@ -63,11 +66,18 @@ def tile_bytes(rooms, read):
         for k, kit in enumerate(kinds.KITS):
             if "trees." + kit in families:
                 trees = game_file.decode(read(kinds.TREES, "%s|%s" % (room, kit)))
+                appearance = bytes(trees["appearance"])
+                which = appearances.setdefault(appearance, len(appearances))
+                if indexes[index] not in (-1, which):
+                    raise ValueError(f"room {room}: dressing kits disagree on appearance")
+                indexes[index] = which
                 slots[1 + k] = bytes(trees["record"])
                 groups += placement_groups(trees["rows"], index, names)
         if "props" in families:
             slots[kinds.FAMILIES.index("props")] = read(kinds.PROPS, room)
         records[index] = game_file.encode(slots, native=True)
+    if appearances:
+        records[pack.NO_ROOM] = game_file.encode([indexes, [game_file.decode(item) for item in appearances]], native=True)
     sections = {pack.KEYS: pack.pack_keys(materials, names), pack.GEOMETRY: pack.pack_geometry(batches, records)}
     if groups:
         sections[pack.PLACEMENTS] = pack.pack_placements(groups)
