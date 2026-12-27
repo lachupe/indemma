@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Map edits: rock overhang 111518, Animal Pen 8343"
 verification: {"scenario": "Pictures of 111518 from the south edge and from the valley 111657 show a rugged slab jutting over a clear drop"}
 topic_plan: "self"
 fast_check: "tests/exact_hand_smoke.gd, tests/test_overlay_check.py"
 deep_check: "pictures of 111518 and 111657 after the next bake"
+implementers: ["6403b04e-c62a-49a2-ae8c-4093629084d1", "Map edits: rock overhang 111518, Animal Pen 8343"]
+stage: "in-progress"
+branch: "claude/mapedit-rock-1227-6ebb1b"
+worktree: "dreamy-mclean-8271e7"
+assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:43:10Z"}
 ---
 
 # FEAT.813 — An overhanging rock slab form, for a ledge that juts over a drop
