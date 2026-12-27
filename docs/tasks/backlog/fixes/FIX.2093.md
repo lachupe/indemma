@@ -5,13 +5,18 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["statcore"]
+owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
 review: {"reviewer": "reviewstat", "model": "Codex", "day": "2026-12-27", "sha": "indemma-libs:997bf1ec22c5", "verdict": "land", "check": ["indemma-libs:TestCharLines", "indemma-libs:TestPager"], "source": "<storage>/readings/indemma-info/reviewstat.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 verification: {"scenario": "An interrupted stat preserves known effects and wounds and passes through the interrupting score. A complete stat clears effects normally."}
 topic_plan: "self"
 fast_check: "indemma-libs:TestCharLines, indemma-libs:TestPager"
 deep_check: "C++ simulated session"
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "statcore"]
+stage: "handed-over"
+branch: "fix/2093-stat@526ff3af5f3999fed2b8e8aac7dba7e2888c481d"
+worktree: "mume3d-2091"
+stage_note: "indemma-libs branch on dc37f2b. Rented CTest passed 7/7, see storage/readings/indemma-info/ctest-526ff3af.log, Qt6.4 compiler preinclude proxy.h. Pushed, pending native rebuild and pin."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-2091", "branch": "fix/2093-stat@526ff3af5f3999fed2b8e8aac7dba7e2888c481d", "started": "2026-12-27T16:12:52Z"}
 ---
 
 # FIX.2093 — Keep interrupted stat from erasing effects

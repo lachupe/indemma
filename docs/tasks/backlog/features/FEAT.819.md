@@ -6,13 +6,18 @@ priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
 verification: {"scenario": "Only matching complete fields update character state, other traffic survives"}
 topic_plan: "self"
 fast_check: "C++ fixtures for split markers, ANSI, spoofed speech, unknown values and interrupted answers"
 deep_check: "Exercise embedded core and frontend with a mixed pulse, disconnect and late reply"
-implementers: ["marked"]
 review: {"reviewer": "reviewlibs", "model": "Codex high", "day": "2026-12-27", "sha": "indemma-libs:23db448eaef5", "verdict": "land", "check": ["indemma-libs:TestCommandRunner", "indemma-libs:TestMumeCore"], "source": "<storage>/readings/indemma-info/review-libs.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "marked"]
+stage: "handed-over"
+branch: "fix/2093-stat@526ff3af5f3999fed2b8e8aac7dba7e2888c481d"
+worktree: "mume3d-2091"
+stage_note: "indemma-libs branch on dc37f2b. Rented CTest passed 7/7, see storage/readings/indemma-info/ctest-526ff3af.log, Qt6.4 compiler preinclude proxy.h. Pushed, pending native rebuild and pin."
+assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-2091", "branch": "fix/2093-stat@526ff3af5f3999fed2b8e8aac7dba7e2888c481d", "started": "2026-12-27T16:12:53Z"}
 ---
 
 # FEAT.819 — Correlate formatted info replies with unique markers in the shared core
