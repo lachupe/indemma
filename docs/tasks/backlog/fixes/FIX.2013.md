@@ -13,28 +13,30 @@ review: {"reviewer": "Opus reviewer a7591bb8ecd19a129 (independent, read only)",
 # FIX.2013 — Building rooms: a value turns empty between check and use on a worker thread (town_sides_smoke fails now and then)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found by the landing gates of 2026-12-27, not a user request: town_sides_smoke fails now and then with a value that is
+empty between check and use while rooms are built, and with "Parameter m is null" in the headless renderer.
+Outcome: asking the map with every way known never changes the live map; headless runs make surround meshes on the main thread.
+Exclusions: no change to what the player sees and none to the bake.
+Constraints: ADR 0212 (one fact, one writer); the door rules keep their bake twins (`Mirror-checked:` lines in the last commit).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- LandAsk.edge_look never swaps the discovery policy of the live catalogue; a policy that hides everything is asked 0 times.
+- The 4318 door sides of the map give the same looks as before, at the same speed.
+- The edge face, architecture and instance surround tests pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+edge_faces_discovery_smoke, architecture_smoke and instance_surround_smoke hold the fix. The whole-map comparison
+(4318 sides, same answers, 2566 ms against 2607 ms) was a bench outside the repository, so a later caller that drops the
+argument in words_look, hidden_look, palisade_gate or door_entry would not be caught by a test (review, open point b).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Cause 1: SecretsHidden.known set `catalogue.discovery = null` on the live catalogue while workers read it. Now an argument.
+- Cause 2: SurroundMesh.make_all makes meshes off the main thread, which the headless renderer cannot do.
+- Rejected: a second catalogue. It put a stale sky rule in the shared cache and was 23 times slower.
+- Findings and review: <storage>/topics/performance-check-1226/fix-2013.md and review-2013.md.
 
 ## Handoff / resume
 
