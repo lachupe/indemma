@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"
 verification: {"measurement": "No land shader requested by script load, both variants available on demand."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "test_shader_materials.py and warm_pick_smoke"
 deep_check: "Cold Mobile cache requests and warm_kinds_smoke"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "in-progress"
+branch: "perf/sky-reuse-1227"
+worktree: "mume3d-sky-reuse-1227"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-sky-reuse-1227", "branch": "perf/sky-reuse-1227", "started": "2026-12-27T10:38:51Z"}
 ---
 
 # PERF.263 — Avoid asking the driver for the inactive outdoor land shader when scripts load
