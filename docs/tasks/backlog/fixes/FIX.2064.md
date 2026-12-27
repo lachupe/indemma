@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold in a picture of 105229"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2064-bridge-hedge-1227"
+worktree: "mume3d-bf-2035"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2035", "branch": "fix/2064-bridge-hedge-1227", "started": "2026-12-27T18:03:11Z"}
 ---
 
 # FIX.2064 — Bridge 105229: its words name dense green hedges along both sides of the path in place of banisters; the bridge shows none
