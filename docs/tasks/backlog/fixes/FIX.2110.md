@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "check_mask_cells never reads the terrain mask before it is filled; the cause is named"}
+topic_plan: "self"
+fast_check: "terrain_smoke"
+deep_check: "quick_gate.sh --landing"
 ---
 
 # FIX.2110 — terrain_smoke check_mask_cells sometimes reads the terrain mask while it is still empty and fails
