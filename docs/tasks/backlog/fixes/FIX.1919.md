@@ -14,9 +14,9 @@ deep_check: "landing gate and a picture"
 review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "31537ff5a1b5", "verdict": "land", "check": ["prop_amounts_smoke"], "remaining": "placed sets stay short of their stated number, as on main (FIX.2054); wrong readings not corrected (FIX.2052, FIX.2053)", "source": "subagent re-review 2026-12-27 after the lead's HOLD at de7f2b8c51; storage/bugfix-1226/1919-findings.md", "topic": {}, "recorded_by": "5e341e68-4e1d-42c8-b985-b59ab043149b"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "handed-over"
-branch: "fix/prop-numbers-1227@31537ff5a1b5eccd2246d9af941f8a3dd6c8dc5d"
+branch: "fix/bugfixing-laptop-1227f@10ffdaaec331de824f806c549963c6fa13a90c7c"
 worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/prop-numbers-1227@31537ff5a1b5eccd2246d9af941f8a3dd6c8dc5d", "started": "2026-12-27T12:46:04Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227f@10ffdaaec331de824f806c549963c6fa13a90c7c", "started": "2026-12-27T14:15:47Z"}
 ---
 
 # FIX.1919 — A stated number of benches, shelves or tables draws one when the words do not set them along the walls
