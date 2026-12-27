@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Status icons"
+owner: "Status icons: the scroll, and a wound that stays"
 verification: {"scenario": "Hints with the shipped slot keys read as decided, by skill_slots_smoke"}
 topic_plan: "self"
 fast_check: "skill_slots_smoke"
 deep_check: "landing gate"
-implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons"]
-stage: "in-progress"
-branch: "fix/slot-hints-1227"
+implementers: ["796d62fe-de2e-46c6-b48e-f342f1865d82", "Status icons", "Status icons: the scroll, and a wound that stays"]
+stage: "handed-over"
+branch: "fix/slot-hints-1227@8375167d8e"
 worktree: "dreamy-mclean-8271e7"
-assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/slot-hints-1227", "started": "2026-12-27T15:34:18Z"}
+stage_note: "skill_slots, tooltips, bottom_bars, keymap_overlay and architecture smokes pass on the rented machine; tests only"
+assignment: {"session": "796d62fe-de2e-46c6-b48e-f342f1865d82", "name": "Status icons: the scroll, and a wound that stays", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "fix/slot-hints-1227@8375167d8e", "started": "2026-12-27T15:34:39Z"}
 ---
 
 # FIX.2098 — skill_slots_smoke is red: its hints expect no slot key, F1-F12 are bound
