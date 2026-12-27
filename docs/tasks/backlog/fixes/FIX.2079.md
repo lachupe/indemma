@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "the LineTagger C++ test: rows of a wrapped message join without an empty line"}
+topic_plan: "self"
+fast_check: "the LineTagger C++ test"
+deep_check: "the library's whole test suite"
 ---
 
 # FIX.2079 — A tell or other speech MUME wraps shows an empty line between its rows
