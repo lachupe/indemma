@@ -595,14 +595,14 @@ func moves_from_the_old_delta_to_a_new_base() -> void:
 	write_release(delta, "m2", "m1", {"code": "code m2"}, "", true, null, 20)
 	var installer: LauncherInstaller = installer_of(install)
 	await installer.install(LauncherFolderSource.new(base), LauncherFolderSource.new(delta), PLATFORM, false)
-	check_eq(installed_text(install, "packs/code.pck"), "code m2", "a base with its delta installed")
+	check_eq(installed_text(install, "indemma.pck"), "code m2", "a base with its delta installed")
 	var newer: String = releases.path_join("m-new-base")
 	write_release(newer, "m3", "", {"engine": "engine m", "code": "code m3", "props": "props m1"}, "", true, null, 30)
 	var moved: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(newer),
 		LauncherFolderSource.new(delta), PLATFORM, false)
 	check(moved.ok and ReleaseManifest.read(install).release == "m3",
 		"a new base installs while the old address still serves the delta of the old one: %s" % "; ".join(moved.refused))
-	check_eq(installed_text(install, "packs/code.pck"), "code m3", "with the new base's code")
+	check_eq(installed_text(install, "indemma.pck"), "code m3", "with the new base's code")
 
 
 func moves_the_delta_address() -> void:

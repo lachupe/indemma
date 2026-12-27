@@ -38,6 +38,10 @@ elif args[:3] == ["release", "create", "delta"]:
 elif args[:3] == ["release", "upload", "delta"]:
     assert "--clobber" in args and os.path.isdir(root), args
     shutil.copyfile(args[3], os.path.join(root, os.path.basename(args[3])))
+elif args[:3] == ["api", "--method", "PATCH"]:
+    old, name = args[3].rsplit("/", 1)[1], args[5].split("=", 1)[1]
+    assert args[4] == "-f" and not os.path.exists(os.path.join(root, name)), args
+    os.rename(os.path.join(root, old), os.path.join(root, name))
 elif args[:3] == ["api", "--method", "DELETE"]:
     os.unlink(os.path.join(root, args[3].rsplit("/", 1)[1]))
 else:
@@ -120,6 +124,27 @@ class PublishTest(ReleaseStandIn, fake.FakeReleases, unittest.TestCase):
         self.assertEqual(deletes, ["orphan.zst.0"])
         self.assertNotIn("orphan.zst.0", self.objects())
 
+    def test_a_failed_manifest_upload_leaves_the_published_pair_and_the_next_run_finishes(self):
+        out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        self.publish(out)
+        names = names_of(["linux.x86_64"])
+        live = {n: self.served(self.release.url(n)) for n in names}
+        out3, made3 = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)
+        put = self.release.put
+
+        def breaks_on_the_manifest(local):
+            if local.endswith(".json" + publish.NEXT):
+                raise publish.Refused("the connection broke")
+            put(local)
+
+        self.release.put = breaks_on_the_manifest
+        with self.assertRaises(publish.Refused):
+            self.publish(out3)
+        self.assertEqual({n: self.served(self.release.url(n)) for n in names}, live)
+        self.release.put = put
+        self.publish(out3)
+        self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made3["packs"])})
+
     def test_a_bad_signature_is_refused_before_anything_is_sent(self):
         out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         with open(os.path.join(out, "manifest-linux.x86_64.json"), "a") as handle:
@@ -163,7 +188,8 @@ class PlatformPublishTest(ReleaseStandIn, fake.ThreePlatforms, unittest.TestCase
         self.publish(out)
         first = next(i for i, n in enumerate(order) if n.startswith("manifest-"))
         self.assertTrue(all(n.startswith("manifest-") for n in order[first:]))
-        self.assertEqual(self.objects(), names_of(fake.PLATFORMS) | set(order))
+        self.assertEqual(self.objects(), {n.removesuffix(publish.NEXT) for n in order})
+        self.assertTrue(names_of(fake.PLATFORMS) <= self.objects())
 
     def test_a_partial_publish_leaves_the_other_platforms_and_their_chunks(self):
         out2, made2 = self.released("r2", 200, {"props": ("props-2", b"P" * 500), "world": ("world-2", b"W" * 3000)})

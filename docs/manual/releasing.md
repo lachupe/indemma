@@ -215,7 +215,8 @@ release's), so it is built in, never a separate download.
    changed entries of each pack) with a signed delta manifest. It refuses a build not made against this base or a
    dropped pack.
 4. `publish.py DELTA --apply`: the `delta` pre-release made when there is none; chunks first (an upload that broke goes
-   on where it stopped), then each signature and manifest, then the old delta's chunks deleted; read back.
+   on where it stopped), then each signature and manifest (uploaded under `.next` names, then renamed), then the old
+   delta's chunks deleted; read back.
 5. Every launcher sees the new delta at its next start and fetches only what it lacks.
 
 ### A release for some platforms (ADR 0537)
@@ -228,7 +229,9 @@ platform's manifest, and the chunks it names, as they are.
 The next release is a base for every platform (case 6), not a delta: launchers from before it read their delta on the
 releases Worker, ignore it because it is for the old base, and install the new base with a launcher that reads the
 `delta` release. A player whose launcher cannot reach Cloudflare downloads the new launcher from the release once; the
-release notes say so. The releases Worker and the R2 bucket stay until the user says to take them down.
+release notes say so. They also say not to use "Go back" on that base: the restored launcher would stay on the old
+release until a newer base. The releases Worker and the R2 bucket stay until the user says to take them down, and the
+address keeps answering (a 404 is enough): old launchers stop updating when it cannot be read.
 
 Steps 2-3 in one command, ending in the upload's dry run: `tools/release/update.sh vX.Y.Z --base=vA.B.C
 [--from=<checkout at the tag>] [--platforms=..]`. It builds into `<storage>/releases/vX.Y.Z` against

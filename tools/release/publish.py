@@ -3,8 +3,9 @@
 
     python3 tools/release/publish.py DELTA_DIR [--apply] [--repo OWNER/NAME]
 
-Dry run by default. With --apply: chunks first, then each platform's signature and manifest, then the chunks no
-published manifest names are deleted, and every written manifest is read back as a launcher reads it.
+Dry run by default. With --apply: chunks first, then each platform's signature and manifest (uploaded beside the old
+pair under other names, then renamed into place), then the chunks no published manifest names are deleted, and every
+written manifest is read back as a launcher reads it.
 """
 import argparse
 import fcntl
@@ -12,6 +13,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,6 +33,7 @@ TITLE = "Updates (the launcher reads this)"
 NOTES = "What changed since the latest base release. The Indemma launcher downloads it; nothing here is for players."
 MANIFEST_NAME = re.compile(r"manifest-[A-Za-z0-9._]+\.json")
 ASSET_NAME = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*")
+NEXT = ".next"
 
 
 class Refused(SystemExit):
@@ -93,6 +96,22 @@ class Release:
     def put(self, local):
         self.checked(f"the upload of {os.path.basename(local)}", "release", "upload", delta_tool.TAG, local,
                      "--repo", self.repo, "--clobber")
+
+    def rename(self, asset, name):
+        self.checked(f"renaming {asset['name']} to {name}", "api", "--method", "PATCH",
+                     f"repos/{self.repo}/releases/assets/{asset['id']}", "-f", f"name={name}")
+
+    def switch(self, folder, names):
+        with tempfile.TemporaryDirectory() as beside:
+            for name in names:
+                waiting = os.path.join(beside, name + NEXT)
+                shutil.copyfile(os.path.join(folder, name), waiting)
+                self.put(waiting)
+        assets = self.assets()
+        for name in names:
+            if name in assets:
+                self.delete(assets[name])
+            self.rename(assets[name + NEXT], name)
 
     def delete(self, asset):
         self.checked(f"deleting {asset['name']}", "api", "--method", "DELETE",
@@ -177,8 +196,9 @@ def plan(local, published, assets, local_bytes=None, published_bytes=None):
     if lost:
         problems.append(f"a published manifest names chunks the release no longer holds: {', '.join(lost[:3])}")
     manifest_files = {n for name in after if after[name] for n in (name, name + sign.SUFFIX)}
-    deletes = sorted(set(assets) - set(kept) - manifest_files)
-    total = len(set(assets) | set(uploads) | manifest_files)
+    waiting = {n + NEXT for name in writes for n in (name, name + sign.SUFFIX)}
+    deletes = sorted(set(assets) - set(kept) - manifest_files - waiting)
+    total = len(set(assets) | set(uploads) | manifest_files | waiting)
     if total > publish_base.ASSET_LIMIT:
         problems.append(f"{total} assets while publishing, over GitHub's {publish_base.ASSET_LIMIT}")
     if problems:
@@ -235,8 +255,7 @@ def publish(folder, release, apply=False, pem=None, state=None, say=print):
             release.put(os.path.join(folder, name))
             say(f"  uploaded {name}")
         for name in writes:
-            release.put(os.path.join(folder, name + sign.SUFFIX))
-            release.put(os.path.join(folder, name))
+            release.switch(folder, [name + sign.SUFFIX, name])
             say(f"  switched: {name} names {describe(local[name])}")
         for name in deletes:
             release.delete(assets[name])
