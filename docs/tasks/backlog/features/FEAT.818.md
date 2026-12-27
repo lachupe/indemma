@@ -10,11 +10,12 @@ verification: {"scenario": "Fine leaves and stable levels across all Rustic bush
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "foliage_level_smoke"
 deep_check: "cover_plan_smoke, shader_compile_smoke and a Shire view"
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
 stage: "in-progress"
 branch: "feat/bushes-1227"
 worktree: "mume3d-bushes794"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-bushes794", "branch": "feat/bushes-1227", "started": "2026-12-27T07:52:55Z"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+review: {"reviewer": "verdicttip", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "6b32dab78d5b", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/all/verdict.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.818 — Fine leaves and shared distance levels for all eight Rustic bushes and both side thickets
@@ -42,3 +43,14 @@ The trial at aa8d88af0b measured the automatic levels at 910, 480 and 126 triang
 ## Handoff / resume
 
 Updated 2026-12-27. Implementation in progress. Verify the integrated material and geometry before handover.
+
+## Independent review 2026-12-27 · 6b32dab78d5b · verdicttip
+
+- reviewer: verdicttip
+- model: gpt-6-luna
+- day: 2026-12-27
+- sha: 6b32dab78d5b
+- verdict: land
+- check: cover_plan_smoke, foliage_level_smoke
+- source: <storage>/trees794/all/verdict.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
