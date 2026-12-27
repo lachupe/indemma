@@ -124,6 +124,29 @@ func escape_closes(surface: Surface, panel: Control) -> void:
 		panel.hide()
 		await settle()
 
+func shown_windows() -> Array[Window]:
+	var out: Array[Window] = []
+	for found: Node in app.find_children("*", "Window", true, false):
+		var window := found as Window
+		if window != null and window.visible:
+			out.append(window)
+	return out
+
+func native_closes(surface: Surface) -> void:
+	var open: Array[Window] = shown_windows()
+	check(not open.is_empty(), "%s: opened by its route a window is shown" % surface.name)
+	if open.is_empty():
+		return
+	var window: Window = open.back()
+	var home: Vector2i = window.position
+	await key(KEY_ESCAPE)
+	var closed: bool = not window.visible
+	check(closed, "%s: Escape closes the native window %s" % [surface.name, window.name])
+	print("NATIVE %s: %s embedded %s at %s size %s, place after reopening is not kept by design of Window popup" % [surface.name, window.name, window.is_embedded(), home, window.size])
+	if not closed:
+		window.hide()
+	await settle()
+
 func run() -> void:
 	root.size = Vector2i(1600, 900)
 	app = await start_app()
@@ -138,7 +161,7 @@ func run() -> void:
 		var opened: Object = await opened_by(surface)
 		var panel := opened as Control
 		if panel == null:
-			print("PROBE %s: no control (%s)" % [surface.name, opened])
+			await native_closes(surface)
 			continue
 		var kept := Seen.new()
 		kept.name = surface.name
@@ -165,7 +188,8 @@ func run() -> void:
 			if panel == null:
 				check(false, "%s: opens again in the next start" % kept.name)
 				continue
-			check(panel.get_global_rect().is_equal_approx(kept.rect),
+			var back: Vector2 = WindowFrame.inside(panel, kept.rect.position, kept.rect.size)
+			check(panel.get_global_rect().is_equal_approx(Rect2(back, kept.rect.size)),
 				"%s: the place and size come back in a new start: %s vs %s" % [kept.name, panel.get_global_rect(), kept.rect])
 			var grab: Vector2 = head_of(panel)
 			await pointer(grab)
