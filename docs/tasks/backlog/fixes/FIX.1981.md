@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Open mapedit tickets"
 requests: ["MAPEDIT.1018"]
 verification: {"visual": "North of 8896 only the intact village's entrance shows; the rock door east of 15279 stands"}
 topic_plan: "self"
 fast_check: "tests/test_edges_portals.py"
 deep_check: "after the bake, pictures of 8896 and 15279"
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Open mapedit tickets"]
+stage: "in-progress"
+branch: "fix/1981-hidden-entrance-1227"
+worktree: "mume3d-hidden-gate-1227"
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Open mapedit tickets", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-hidden-gate-1227", "branch": "fix/1981-hidden-entrance-1227", "started": "2026-12-27T01:35:51Z"}
 ---
 
 # FIX.1981 — The razed village's entrance north of 8896 is drawn as a gate again, though the user asked to hide it
