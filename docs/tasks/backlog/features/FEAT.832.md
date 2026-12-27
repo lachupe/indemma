@@ -122,3 +122,7 @@ Blockers / unverified: none
 - check: wave4_dialogs_smoke
 - source: storage/mapedits-1227/ui-review2.md
 - recorded_by: 01a2b849-5b39-7700-85b4-8a0a16b65ae4
+
+## Note 2026-12-27
+
+User 2026-12-27: "Ok, keep them separate for right now" and "Land the changes, id sayz". Keep Communications and Field Intel separate. User has seen the corrected preview and requests landing.
