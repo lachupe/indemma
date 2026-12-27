@@ -65,7 +65,7 @@ func _nothing(way: WayObject, why: String) -> void:
 	check(not WayObject.seats_face(way.row, "b"), why)
 	_free(way)
 
-func _on_model(way: WayObject, icon: PortalIcon, key: String, behind: float, why: String) -> void:
+func _on_model(way: WayObject, icon: PortalIcon, key: String, _behind: float, why: String) -> void:
 	if way == null:
 		return
 	check(WayObject.seats_face(way.row, "b"), why + ": a leaf hangs")
