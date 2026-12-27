@@ -72,7 +72,7 @@ func run() -> void:
 		check(cut.is_empty(), "%s: no region crosses a window edge: %s" % [said, ", ".join(cut)])
 		var overlaps: PackedStringArray = []
 		for pair: Array in [["room", "frame"], ["room", "log"], ["log", "bars"], ["bars", "figures"], ["bars", "system"], ["bars", "modes"],
-				["frame", "minimap"], ["room", "minimap"], ["link", "minimap"], ["strip", "minimap"], ["strip", "frame"]]:
+				["frame", "minimap"], ["room", "minimap"], ["link", "minimap"], ["strip", "minimap"], ["clock", "minimap"], ["clock", "figures"], ["strip", "frame"]]:
 			if (regions[pair[0]] as Rect2).grow(-0.5).intersects(regions[pair[1]] as Rect2):
 				overlaps.append("%s over %s" % pair)
 		var group: Rect2 = Rect2(hud.group.position, hud.group.size)

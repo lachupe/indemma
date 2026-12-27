@@ -325,8 +325,10 @@ func house_shut(map: MapCatalogue, rooms: Array) -> bool:
 	return outer > 0
 
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
-	if not enabled or map == null or not map.room_table.has(id):
+	if not enabled:
 		return false
+	if map == null or not map.room_table.has(id):
+		return true
 	return KnownWays.secret_of(map, id, direction) and not secret_known(map, id, direction)
 
 static func secret_either(map: MapCatalogue, id: String, side: int, beside: Array) -> bool:

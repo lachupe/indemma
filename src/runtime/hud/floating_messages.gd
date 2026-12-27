@@ -66,19 +66,17 @@ func add_marked(markup: String, colour: Color = HudStyle.CLEAR, hold: float = HO
 	while get_child_count() > MAX_LINES:
 		drop(get_child(0) as RichTextLabel)
 
-## A MUME XML element: shown when it is a tell the player received, in the colours it has in the terminal
-## (AnsiText.coloured(): the same palette, bold picking the bright colour) and never with the codes themselves.
 func speech(element: Dictionary) -> void:
 	if XmlStream.tag(element) != "tell":
 		return
-	var text: String = AnsiText.plain(XmlStream.text(element)).strip_edges()
+	var text: String = AnsiText.plain(AnsiText.one_line(XmlStream.text(element))).strip_edges()
 	if text.is_empty() or text.begins_with("You "):
 		return
 	var answer: Reactions.Answer = reactions.answer(Reactions.GROUP_TELL_FLOATING if LastTeller.is_group_tell(text) else Reactions.TELL_FLOATING)
 	if answer.zone != Reactions.FLOAT:
 		return
 	if answer.colour.is_empty():
-		add_marked(AnsiText.coloured(AnsiText.trim(XmlStream.text(element).replace("\r", ""))))
+		add_marked(AnsiText.coloured(AnsiText.one_line(XmlStream.text(element))))
 	else:
 		add(text, HudStyle.told(answer.colour, HudStyle.CLEAR))
 

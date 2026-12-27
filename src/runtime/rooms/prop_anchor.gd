@@ -89,9 +89,12 @@ static func meet_the_rock(holder: Node3D, anchor: String, room: MapRoomView, gro
 		"floor":
 			var from: Vector3 = holder.position
 			var clear: Vector3 = field.room_for(Vector3(from.x, 0.0, from.z), feet_of(holder))
-			var ground: Callable = Placement.under_ground(room, group)
-			var rise: float = ground.call(clear) - ground.call(from)
-			holder.position = Vector3(clear.x, from.y + rise, clear.z)
+			move_over_ground(holder, clear, Placement.under_ground(room, group))
+
+static func move_over_ground(holder: Node3D, to: Vector3, ground: Callable) -> void:
+	var from: Vector3 = holder.position
+	var rise: float = ground.call(to) - ground.call(from)
+	holder.position = Vector3(to.x, from.y + rise, to.z)
 
 static func hang_on_rock(holder: Node3D, field: CaveRoomField, facing: float) -> void:
 	var toward: Vector3 = Basis(Vector3.UP, holder.rotation.y + deg_to_rad(facing)).z

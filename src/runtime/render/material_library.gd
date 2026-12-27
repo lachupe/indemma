@@ -77,11 +77,9 @@ const SCALE_KEPT_OF: String = "scaled_of|"
 const RESKINNED: String = "reskinned|"
 const RESKINNED_OF: String = "reskinned_of|"
 const KEPT: String = "keep|"
-## A `nearest` model's depth pass, by cull mode (front_depth()).
 const FRONT_DEPTH: String = "front_depth|"
-## Where a `nearest` fade draws among the see-through things: its depth, then its colour, after everything at the default 0.
-const FRONT_DEPTH_PRIORITY: int = 1
-const FRONT_COLOUR_PRIORITY: int = 2
+const FADED_MODEL: String = "faded_model|"
+const FADED_FROM: StringName = &"faded_from"
 const PINNED: String = "scene|"
 const TEXTURE: String = "texture|"
 ## The procedural props' shared meshes (shapes()): one ShapeLibrary, held here so that it needs no static var of its own.
@@ -221,12 +219,12 @@ static func kinds() -> Dictionary[String, BaseMaterial3D]:
 	for kind: String in made.keys():
 		if kind.begins_with("front_depth_"):
 			continue
-		for front_only: bool in [false, true]:
-			var twin: BaseMaterial3D = _see_through_copy(made[kind], 1.0, front_only, false)
+		for keeps_shadow: bool in [false, true]:
+			var twin: BaseMaterial3D = _see_through_copy(made[kind], 1.0, keeps_shadow)
 			var twin_key: String = shader_key(twin)
 			if not keys.has(twin_key):
 				keys[twin_key] = true
-				made["%s_%s" % [kind, "front" if front_only else "all"]] = twin
+				made["%s_%s" % [kind, "front" if keeps_shadow else "all"]] = twin
 	return made
 
 static func kind_index() -> Dictionary:
@@ -273,7 +271,6 @@ static func _front_depth_features(cull: BaseMaterial3D.CullMode) -> StandardMate
 	depth.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
 	depth.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
 	depth.cull_mode = cull
-	depth.render_priority = FRONT_DEPTH_PRIORITY
 	return depth
 
 ## The shared material of a shader whose whole look is its code, its uniforms' defaults and the vertex colours of what
@@ -358,54 +355,65 @@ static func of_shader(shader: Shader, params: Dictionary) -> Material:
 		made.set_shader_parameter(StringName(str(name)), params[name])
 	return made
 
-## The see-through twin of a plain material at `opacity`: a copy blended by its alpha, one per material and opacity,
-## kept and shared (see the header). Keyed by the base material's identity and the opacity; the base is never changed,
-## only copied, so it is safe for a base shared by many pieces (MaterialLibrary.standard()'s, or any other): every
-## piece faded from the same base at the same opacity is drawn in the same twin. Callers must not change what this
-## returns, nor the base after asking for its twin (the twin is a copy made at the first asking: a later change to the
-## base's colour or switches is not followed). A material that is no BaseMaterial3D is given back as it is.
-## `front_only`: drawn with a depth pre-pass, meant to show only the nearest surface of a whole model of many surfaces (PortalIcon.build_model(),
-## a lighthouse; the user, 2026-10-05). Off for walls and pieces, which are one layer. The engine's pre-pass keeps only what is over 0.99 opaque,
-## so at a fade's opacity it writes no depth and the layers still add up. `nearest` is the rule that holds: a pass of its own writes the depth
-## first (front_depth()), so a house model's roof and walls do not show through each other (FEAT.271).
-static func see_through(material: Material, opacity: float, front_only: bool = false, nearest: bool = false) -> Material:
+static func see_through(material: Material, opacity: float, colour_order: int = 0) -> Material:
 	var plain := material as BaseMaterial3D
 	if plain == null:
 		return material
 	assert(Threads.main(), "MaterialLibrary is main-thread only")
 	if not keeping():
 		_counter(COPIES).count += 1
-		return _see_through_copy(plain, opacity, front_only, nearest)
-	var id: String = "%d|%.3f|%s" % [plain.get_instance_id(), opacity, "nearest" if nearest else "front" if front_only else "all"]
-	# The material it is of is held beside it: an instance id comes back for another object once this one is freed.
+		return _ordered_copy(plain, opacity, colour_order)
+	var id: String = "%d|%.3f|%d" % [plain.get_instance_id(), opacity, colour_order]
 	if _cache.get(TWIN_OF + id) == plain:
 		return _cache[TWIN + id] as Material
 	if twins() >= TWINS_MOST:
 		for key: String in _cache.keys():
 			if key.begins_with(TWIN) or key.begins_with(TWIN_OF):
 				_cache.erase(key)
-	var twin: BaseMaterial3D = _see_through_copy(plain, opacity, front_only, nearest)
+	var twin: BaseMaterial3D = _ordered_copy(plain, opacity, colour_order)
 	_cache[TWIN + id] = twin
 	_cache[TWIN_OF + id] = plain
 	keep(twin)
 	return twin
 
-static func _see_through_copy(plain: BaseMaterial3D, opacity: float, front_only: bool, nearest: bool) -> BaseMaterial3D:
+static func _ordered_copy(plain: BaseMaterial3D, opacity: float, colour_order: int) -> BaseMaterial3D:
+	var twin: BaseMaterial3D = _see_through_copy(plain, opacity, colour_order == SeeThroughOrder.MODEL_COLOUR)
+	if colour_order > 0:
+		_nearest_only(twin, plain.cull_mode, colour_order)
+	return twin
+
+static func _see_through_copy(plain: BaseMaterial3D, opacity: float, keeps_shadow: bool) -> BaseMaterial3D:
 	var twin := plain.duplicate() as BaseMaterial3D
-	twin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS if front_only and not nearest else BaseMaterial3D.TRANSPARENCY_ALPHA
+	twin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS if keeps_shadow else BaseMaterial3D.TRANSPARENCY_ALPHA
 	var colour: Color = twin.albedo_color
 	colour.a = opacity
 	twin.albedo_color = colour
-	if nearest:
-		twin.render_priority = FRONT_COLOUR_PRIORITY
-		twin.next_pass = front_depth(plain.cull_mode)
 	return twin
 
-static func front_depth(cull: BaseMaterial3D.CullMode) -> StandardMaterial3D:
-	var key: String = FRONT_DEPTH + str(cull)
+static func _nearest_only(twin: Material, cull: BaseMaterial3D.CullMode, colour_order: int) -> void:
+	twin.render_priority = colour_order
+	twin.next_pass = front_depth(cull, colour_order - 1)
+
+static func faded_model(material: Material, opacity: float) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded == null:
+		return see_through(material, opacity, SeeThroughOrder.MODEL_COLOUR)
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var layered: ShaderMaterial = Palette.faded(shaded, opacity)
+	var key: String = FADED_MODEL + str(layered.get_instance_id())
+	if not _cache.has(key):
+		var twin := layered.duplicate() as ShaderMaterial
+		twin.set_meta(FADED_FROM, layered)
+		_nearest_only(twin, BaseMaterial3D.CULL_BACK, SeeThroughOrder.MODEL_COLOUR)
+		_cache[key] = twin
+	return _cache[key] as ShaderMaterial
+
+static func front_depth(cull: BaseMaterial3D.CullMode, order: int) -> StandardMaterial3D:
+	var key: String = "%s%d|%d" % [FRONT_DEPTH, cull, order]
 	if _cache.has(key):
 		return _cache[key] as StandardMaterial3D
 	var depth := _from_kind(front_depth_kind(cull)) as StandardMaterial3D
+	depth.render_priority = order
 	_cache[key] = depth
 	return depth
 

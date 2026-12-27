@@ -64,6 +64,8 @@ func run() -> void:
 		% [repeats.size(), unnamed.size(), unexplained.size()])
 	for line: String in repeats:
 		print("  REPEAT " + line)
+	for line: String in unexplained:
+		print("  UNEXPLAINED " + line)
 	check(repeats.is_empty(), "no tooltip repeats its control's words (guide 7.3): %s" % [repeats])
 	check(explaining.is_empty(), "no tooltip but a game-information one (HudStyle.game_info()) explains (guide 7.3): %s"
 		% [explaining])

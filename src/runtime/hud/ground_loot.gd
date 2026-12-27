@@ -232,7 +232,7 @@ func icon_under(viewport: Viewport, at: Vector2) -> Node3D:
 func blocked(viewport: Viewport, at: Vector2) -> bool:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Input.get_mouse_button_mask() != 0:
 		return true
-	if not viewport.get_visible_rect().has_point(at) or viewport.gui_get_hovered_control() != null:
+	if not viewport.get_visible_rect().has_point(at) or WorldPointer.covered(viewport):
 		return true
 	return DialogStack.top(viewport.get_tree()) != null
 

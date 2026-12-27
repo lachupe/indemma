@@ -516,7 +516,7 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 		facts_from_ms = Time.get_ticks_msec()
 	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.make(0)
-	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts", false)
+	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
 	return batch
 
 func _facts_left() -> int:

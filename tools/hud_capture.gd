@@ -205,6 +205,8 @@ func bottom_bars() -> void:
 		"mood": "prudent", "spell-effort": "normal", "sneak": "S", "swim": false, "climb": "c"})])
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 30, "mood": "prudent",
 		"affects": [], "condition": ["thirsty"], "wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]})])
+	link.feed([ProtocolFrames.char_affects([{"name": "wound", "source": "stat", "severity": "light", "location": "head", "state": "clean"},
+		{"name": "wound", "source": "stat", "severity": "deep", "location": "leg", "state": "clean"}])])
 	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you", "hungry": true}])])
 	await take_band("bottom-bars-stats")
 	link.feed([ProtocolFrames.xml_element("tell", "communication", "Gandalf tells you 'Fly, you fools!'")])

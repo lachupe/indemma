@@ -93,6 +93,7 @@ var _automatic_run: bool = false
 var checking: bool = false
 var marker_path: String = UncleanExit.PATH
 var unclean: Dictionary = {}
+var pipeline_cache_dir: String = QuitExit.PIPELINE_CACHE_DIR
 
 
 func _init(install_root: String, run_platform: String = this_platform(), on_windows: bool = OS.has_feature("windows")) -> void:
@@ -342,10 +343,23 @@ func play() -> bool:
 	var command: PackedStringArray = game_command()
 	if profile_gpu and not command.is_empty():
 		command.append_array(["--gpu-profile", "--", "--gpu-telemetry"])
+	if not command.is_empty():
+		_wait_for_pipeline_caches()
 	if not _start(command, Step.STARTING, "the game"):
 		return false
 	quit.call()
 	return true
+
+
+func _wait_for_pipeline_caches() -> void:
+	var writing: PackedStringArray = QuitExit.caches_being_written(pipeline_cache_dir)
+	if writing.is_empty():
+		return
+	print("launcher: waiting for pipeline cache (%s)" % ", ".join(writing))
+	var left: PackedStringArray = QuitExit.wait_for_pipeline_caches(
+		writing, QuitExit.CACHE_WAIT_MOST_MS, QuitExit.CACHE_STILL_MS)
+	if not left.is_empty():
+		print("launcher: pipeline cache still not whole (%s)" % ", ".join(left))
 
 
 func start_from_app(arguments: PackedStringArray) -> bool:

@@ -32,7 +32,7 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 | `src/runtime/rooms/portal_icon.gd` | `PortalIcon`: the model a space is drawn as from outside |
 | `tools/found_gd/layout/room_layout.gd` | `RoomLayout`: the places in a room that are not props: stairwells, people's spots, prop slots |
 | `src/runtime/world/exit_lines.gd`, `src/runtime/features/far_ways.gd` | Lines for exits that jump across the map; stairs and doorways instead of lines inside places |
-| `src/runtime/world/chimney_shaft.gd`, `src/runtime/map/chimney_levels.gd`, `tools/found_gd/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code |
+| `src/runtime/world/chimney_shaft.gd`, `src/runtime/map/chimney_levels.gd`, `tools/found_gd/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code; `holes_for()` cuts the surround over them and over an open shaft (`StoreyRead.shaft_cells()`) |
 | `tools/found_gd/layout/rule_settings.gd`, `data/world/rule_settings.json` | The tunable numbers: `miniature_floor`, `max_stretch`, `inside_rooms`, `house_max_rooms` ... |
 | `data/overlays/regions.json` | Shipped: 21 regions and the 43 areas assigned to them |
 | `data/overlays/layout_hand.json` | Shipped: hand spaces and corrections of the rules' spaces; hand `way_models` |

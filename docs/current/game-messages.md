@@ -49,6 +49,7 @@ draws it.
 | Conditions (poison, blindness, sleep, paralysis, webs) | a line as it strikes, a line as it ends; webs have no end line | all five | the community's dreaming and blindfolded (both on one quest); the poison line `A hot flush overwhelms your brain and makes you dizzy.` (a player's highlight, not checked) |
 | Wounds got | none known: no source of six has a line that makes a wound | from `stat` and `info` only | the line itself: census (b), only from a real capture |
 | Wounds going on, tended | `Your wound is now poorly bound.` and the other bind and clean lines | yes, they change the wound `stat` listed | - |
+| Wounds over | `You don't have any wounds to bind.` (the answer to `bandage`): no unbound wound is left | yes, the unbound ones and the bleeding go | a bound wound that heals: no line says so; the next `stat` drops it |
 | Wounds partly cured (cure critic takes some away) | the heal lines (`You can feel the broken bones within you heal...`) | read as `heal`, then ignored | which wound went: no line says; a `stat` after it settles it |
 | Bleeding | `You bleed from open wounds.` and two more, repeating | yes; it ends a minute and a half after the last | MUME never says it stopped |
 | Hunger and thirst | `You begin to feel hungry.`, then `You are hungry.` repeating | up and repeat | the end: the community table has `You do not feel hungry anymore.`, `You are not thirsty anymore.`, `You feel less thirsty.`; `You are full.` is said for both, so it is no end of either alone |

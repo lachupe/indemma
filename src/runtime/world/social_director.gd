@@ -304,15 +304,11 @@ func set_mode(wanted: String) -> void:
 
 # -- Races ----------------------------------------------------------------------------------
 
-## The race whose icons a character uses, or "" for the _default ones. A player is read by race
-## words only, as CreatureCatalogue.resolve_player() does: a player called Pike is not a fish.
 func race_of(mob: Dictionary) -> String:
-	var catalogue: CreatureCatalogue = occupants.catalogue if occupants != null else null
-	if catalogue == null:
+	if occupants == null or occupants.catalogue == null:
 		return ""
-	var name: String = str(mob.get("name", ""))
-	var archetype: String = catalogue.match_in(name, catalogue.player_races, false) if RoomChars.is_player(mob) \
-		else catalogue.match_archetype(name)
+	var archetype: String = occupants.races.race_of(mob) if RoomChars.is_player(mob) \
+		else occupants.catalogue.match_archetype(str(mob.get("name", "")))
 	return ARCHETYPE_RACE.get(archetype, "")
 
 ## The player's race, from Char.StatusVars.

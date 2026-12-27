@@ -53,6 +53,7 @@ const ASKED_MOST: int = 24
 const PACE: int = 6
 
 var failed: bool = false
+var _writes: Array[int] = []
 var app: MapExplorer
 var project_chunk: Variant = null
 
@@ -89,6 +90,7 @@ func run() -> void:
 	pieces()
 	shader_text()
 	await pass_spreads()
+	finish_writes()
 	record()
 	if drawn:
 		await in_the_game(map_path)
@@ -98,44 +100,60 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func shader_text() -> void:
-	var shipped: String = ShaderCatalogue.text_hash()
-	check(shipped.length() == 64 and shipped == ShaderCatalogue.text_hash(), "the shipped shaders' text has one hash, the same twice")
+	var shipped: String = ShaderCatalogue.scan().digest
+	check(shipped.length() == 64 and shipped == ShaderCatalogue.scan().digest, "the shipped shaders' text has one hash, the same twice")
 	var folder: String = "user://shader_text_smoke-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder + "/inner")
-	check(ShaderCatalogue.text_hash(folder).is_empty(), "a folder without shaders has none")
+	check(ShaderCatalogue.scan(folder).digest.is_empty(), "a folder without shaders has none")
 	var write := func(name: String, text: String) -> void:
 		var file := FileAccess.open(folder.path_join(name), FileAccess.WRITE)
 		file.store_string(text)
 		file.close()
 	write.call("one.gdshader", "shader_type spatial;")
 	write.call("inner/shared.gdshaderinc", "float a;")
-	var before: String = ShaderCatalogue.text_hash(folder)
+	var before: String = ShaderCatalogue.scan(folder).digest
 	write.call("inner/shared.gdshaderinc", "float b;")
-	var changed: String = ShaderCatalogue.text_hash(folder)
+	var changed: String = ShaderCatalogue.scan(folder).digest
 	check(not before.is_empty() and before != changed, "a changed include changes it")
 	write.call("inner/notes.txt", "no shader")
-	check(ShaderCatalogue.text_hash(folder) == changed, "a file that is no shader does not")
+	check(ShaderCatalogue.scan(folder).digest == changed, "a file that is no shader does not")
 	write.call("inner/shared.gdshaderinc", "float a;")
-	check(ShaderCatalogue.text_hash(folder) == before, "and the old text has the old hash")
+	check(ShaderCatalogue.scan(folder).digest == before, "and the old text has the old hash")
 	write.call("inner/shared.gdshaderinc", "")
-	check(ShaderCatalogue.text_hash(folder).is_empty(), "a text that cannot be read gives none")
+	check(ShaderCatalogue.scan(folder).digest.is_empty(), "a text that cannot be read gives none")
 	write.call("inner/shared.gdshaderinc", "float a;")
 	write.call("one.gdshader", "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"")
 	write.call("two.gdshader", "shader_type spatial;")
 	var one: String = folder.path_join("one.gdshader")
 	var two: String = folder.path_join("two.gdshader")
-	var first_each: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	var first_each: Dictionary = ShaderCatalogue.scan(folder).kinds
 	write.call("inner/shared.gdshaderinc", "float b;")
-	var second_each: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	var second_each: Dictionary = ShaderCatalogue.scan(folder).kinds
 	check(first_each[one] != second_each[one] and first_each[two] == second_each[two] and first_each[""] == second_each[""],
 		"a changed include changes the kinds of the shaders that include it, and no other's")
 	write.call("inner/deep.gdshaderinc", "float c;")
 	write.call("inner/shared.gdshaderinc", "#include \"deep.gdshaderinc\"")
-	var third_each: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	var third_each: Dictionary = ShaderCatalogue.scan(folder).kinds
 	write.call("inner/deep.gdshaderinc", "float d;")
-	check(third_each[one] != ShaderCatalogue.kind_hashes(folder)[one], "an include of an include changes them too")
+	check(third_each[one] != ShaderCatalogue.scan(folder).kinds[one], "an include of an include changes them too")
+	write.call("two.gdshader", "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"")
+	var reads: Array[String] = []
+	var read_once := func(path: String) -> PackedByteArray:
+		reads.append(path)
+		return FileAccess.get_file_as_bytes(path)
+	var both: ShaderCatalogue = ShaderCatalogue.scan(folder, read_once)
+	var settings: String = "\n".join(ShaderCatalogue.code_settings())
+	var expanded: String = "shader_type spatial;\n#include \"inner/shared.gdshaderinc\"\n#include \"deep.gdshaderinc\"\nfloat d;"
+	var key: String = (settings + "\n" + expanded).sha256_text()
+	var saved: String = "/inner/deep.gdshaderinc|8\nfloat d;/inner/shared.gdshaderinc|27\n#include \"deep.gdshaderinc\""
+	saved += "/one.gdshader|56\nshader_type spatial;\n#include \"inner/shared.gdshaderinc\""
+	saved += "/two.gdshader|56\nshader_type spatial;\n#include \"inner/shared.gdshaderinc\""
+	check(both.digest == (saved + settings).sha256_text(), "the whole catalogue still matches the saved stamp")
+	check(reads.size() == 4 and both.kinds[one] == key and both.kinds[two] == key,
+		"shared nested includes read once, still expanded for each shader using the saved key format")
+	write.call("two.gdshader", "shader_type spatial;")
 	DirAccess.remove_absolute(folder.path_join("inner/deep.gdshaderinc"))
-	var lacking: Dictionary = ShaderCatalogue.kind_hashes(folder)
+	var lacking: Dictionary = ShaderCatalogue.scan(folder).kinds
 	check(not lacking.has(one) and lacking.has(two), "a shader with an include that cannot be read has no hash, so it is never counted as compiled")
 	DirAccess.remove_absolute(two)
 	for name: String in ["one.gdshader", "inner/shared.gdshaderinc", "inner/notes.txt", "inner"]:
@@ -392,8 +410,11 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.seal.settle_ms = 0
 		made.seal.drain_ms = 0
 		made.cache_files = func() -> int: return files[0]
-		made.shader_text = func() -> String: return text[0]
-		made.shader_hashes = func() -> Dictionary: return hashes_of(list, text[0], edited)
+		made.shader_scan = func() -> ShaderCatalogue:
+			var catalogue := ShaderCatalogue.new()
+			catalogue.digest = text[0]
+			catalogue.kinds = hashes_of(list, text[0], edited)
+			return catalogue
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
@@ -430,10 +451,26 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	check(not warm.holding_view(), "and the view is not held")
 	check(not warm.done() and not warm.holds_play(), "a warm start's pass, still running, keeps Play shut no longer (ADR 0242 item 9)")
 	files[0] = 51
+	var draws_seen: Array[int] = [0]
+	warm.draw_count = func() -> int: return draws_seen[0]
+	warm.draw_hidden = func() -> bool: return false
+	var draw_paused := false
+	var shown_frames: Dictionary[Node, int] = {}
+	var fade_wrong: Array[String] = []
+	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
 	frames = 0
 	while warm.progress()["active"] and frames < 4000:
+		if not draw_paused and warm.shown > 0:
+			draw_paused = true
+		else:
+			draws_seen[0] += 1
+			fade_wrong.append_array(fade_steps(warm.get_node_or_null("WarmStage"), shown_frames, faded))
 		await process_frame
 		frames += 1
+	var twice: int = shown_frames.values().count(2)
+	check(draw_paused and warm.skipped == 1 and warm.shown == wanted - 1 and twice == warm.shown
+		and shown_frames.size() == warm.shown and fade_wrong.is_empty(),
+		"trusted replay shows each sample for two draws even across an undrawn frame: %d of %d, fade errors %s" % [twice, wanted - 1, fade_wrong])
 	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device") and not warm.seal.running(),
 		"a warm start whose tail grew the shader cache takes the untrue stamp away, and saves nothing in play")
 	frames = 0
@@ -819,10 +856,17 @@ func warm_up_off() -> void:
 	ProjectSettings.set_setting(PipelineCacheSeal.CHUNK_SETTING, chunk)
 
 func queued_write(cache: String, bytes: int, delay_ms: int) -> int:
-	return Workers.start(func() -> void:
+	var task: int = Workers.start(func() -> void:
 		OS.delay_msec(delay_ms)
 		if bytes > 0:
 			whole_cache(cache, bytes), null, true, "a fake engine save")
+	_writes.append(task)
+	return task
+
+func finish_writes() -> void:
+	for task: int in _writes:
+		Workers.wait(task)
+	_writes.clear()
 
 func slow_save_in_pass(make: Callable, stamp: String, cache: String) -> void:
 	ShaderWarmup.remove_stamp(stamp, "test|device")
@@ -891,24 +935,23 @@ func seal_facts(cache: String) -> void:
 	check(numbered, "the engine numbers worker tasks one after the other, which the seal reads a queued save from")
 	var chunk: Variant = ProjectSettings.get_setting(PipelineCacheSeal.CHUNK_SETTING)
 	var asks: Array[int] = [0]
-	var tasks: Array[int] = []
 	var cases: Dictionary[String, Callable] = {
 		"skipped": func() -> void:
 			asks[0] += 1
 			if asks[0] == 2:
-				tasks.append(queued_write(cache, 33, 10)),
+				queued_write(cache, 33, 10),
 		"longer": func() -> void: asks[0] += 1,
 		"damaged": func() -> void: asks[0] += 1,
 		"nothing": func() -> void: asks[0] += 1,
-		"late": func() -> void: tasks.append(queued_write(cache, 30, 300)),
-		"failed": func() -> void: tasks.append(queued_write(cache, 0, 10)),
+		"late": func() -> void: queued_write(cache, 30, 300),
+		"failed": func() -> void: queued_write(cache, 0, 10),
 		"within": func() -> void:
 			asks[0] += 1
 			var task: int = queued_write(cache, 31, 0)
 			Workers.wait(task),
 		"two": func() -> void:
-			tasks.append(queued_write(cache, 0, 10))
-			tasks.append(queued_write(cache, 0, 10)),
+			queued_write(cache, 0, 10)
+			queued_write(cache, 0, 10),
 		"invalid": func() -> bool: return false,
 		"running": func() -> void: pass}
 	for name: String in cases:
@@ -929,7 +972,7 @@ func seal_facts(cache: String) -> void:
 		seal.proves = true
 		seal.begin(cache)
 		if name == "skipped":
-			tasks.append(queued_write(cache, 32, 200))
+			queued_write(cache, 32, 200)
 		var frames: int = 0
 		while not seal.tick() and frames < 3:
 			await process_frame
@@ -956,8 +999,7 @@ func seal_facts(cache: String) -> void:
 				check(seal.sealed() and seal.bytes == size + 31 and asks[0] == 1, "a save written before the ask returns is asked for once")
 			"two", "invalid", "running":
 				check(not at_once, "%s: the task numbers say nothing, so the file is waited on" % name)
-	for task: int in tasks:
-		WorkerThreadPool.wait_for_task_completion(task)
+	finish_writes()
 	var long_one := PackedByteArray(FileAccess.get_file_as_bytes(cache))
 	long_one.append(0)
 	bytes_to(cache, long_one)

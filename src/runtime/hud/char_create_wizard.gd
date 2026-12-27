@@ -221,8 +221,7 @@ func begin() -> void:
 	options_box.visible = false
 	name_box.visible = false
 	_check_name()
-	back_step_button.disabled = true
-	help_button.disabled = true
+	_offer(false, false)
 	stop_button.text = "Stop creating"
 	HudStyle.set_role(stop_button, &"")
 
@@ -297,12 +296,16 @@ func _submit_raw(text: String) -> void:
 	if _send(text):
 		raw_input.text = ""
 
+func _offer(can_back: bool, can_help: bool) -> void:
+	HudStyle.block(back_step_button, "" if can_back else "MUME offers no step back here")
+	HudStyle.block(help_button, "" if can_help else "MUME offers no help here", "Help")
+
 func _check_name() -> String:
 	var typed: String = name_input.text.strip_edges()
 	var problem: String = "" if typed.is_empty() else ProfileStoreScript.spelling_problem(typed)
 	name_problem.text = problem
 	name_problem.visible = not problem.is_empty()
-	name_send.disabled = typed.is_empty() or not problem.is_empty()
+	HudStyle.block(name_send, "Type a name first" if typed.is_empty() else problem)
 	return problem
 
 func _submit_name() -> void:
@@ -338,8 +341,7 @@ func _apply_step(step: Dictionary) -> void:
 	name_box.visible = kind == &"name"
 	if name_box.visible:
 		_check_name()
-	back_step_button.disabled = not bool(step.get("can_back", false))
-	help_button.disabled = not bool(step.get("can_help", false))
+	_offer(bool(step.get("can_back", false)), bool(step.get("can_help", false)))
 	var stop_pending: bool = bool(step.get("stop_pending", false))
 	stop_button.text = "Confirm stop" if stop_pending else "Stop creating"
 	HudStyle.set_role(stop_button, &"danger" if stop_pending else &"")

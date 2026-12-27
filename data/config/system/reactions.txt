@@ -5,7 +5,7 @@
 # id says otherwise in the same file or in a later one.
 # Zones: toast (beside your frame), change (the fading lines at the lower right), banner and line (large and small, over the
 # fight), float (on the left over the world), card (the event's own small card), comms, info, combat, group
-# (the tabs of the reader), transcript (a notice line in it), log, none.
+# (the tabs of the reader), transcript (a notice line in it), log, system (the client's own log file, logs/play.log), none.
 
 # What people say: the Comms list, the sound of a tell, and the tell, private or of the group, that floats over the world.
 #reaction comm.tell zone=comms sound=note.tell
@@ -53,11 +53,11 @@
 #reaction group.left zone=group
 #reaction group.changed zone=group
 
-# The creatures this client records, and scouting a zone.
-#reaction creature.seen zone=transcript
-#reaction creature.updated zone=transcript
-#reaction creature.saved zone=transcript
-#reaction creature.examined zone=transcript
+# The creatures this client records by itself (the system log), the body you choose for one, and scouting a zone.
+#reaction creature.seen zone=system
+#reaction creature.updated zone=system
+#reaction creature.saved zone=system
+#reaction creature.examined zone=system
 #reaction creature.model zone=transcript
 #reaction scout.done zone=transcript colour=#7f956a
 #reaction scout.left zone=transcript colour=#7f956a

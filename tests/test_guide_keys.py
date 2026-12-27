@@ -32,7 +32,7 @@ class TestGuideKeys(unittest.TestCase):
         by_key, by_cmd = load_shipped_keys()
         required_keys = [
             "W", "A", "S", "D", "E", "Q",
-            "V", "M", "I", "F", "L", "C", "Z", "H", "J",
+            "V", "M", "I", "F", "C", "Z", "H", "J",
             "G", "R", "T", "Y", "X",
             "Tab", "Enter", "Escape", "Keypad Enter", "Physical QuoteLeft",
             "Ctrl+L", "Ctrl+W", "Ctrl+Keypad 6", "Alt+Keypad 6",
@@ -43,6 +43,9 @@ class TestGuideKeys(unittest.TestCase):
         for key in required_keys:
             self.assertIn(key, by_key, f"guide names {key} but keys.txt does not bind it")
         self.assertIn("flee", by_cmd)
+        self.assertEqual(by_key["F"], "look")
+        self.assertNotIn("L", by_key)
+        self.assertEqual(by_key["Space"], "#aim flee")
         self.assertIn("#cycle view", by_cmd)
         self.assertIn("#peek stat", by_cmd)
 
