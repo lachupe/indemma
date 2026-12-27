@@ -671,18 +671,6 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 	else:
 		write_highlighted(tab, text, style)
 
-func log_line_of(entry: Dictionary) -> String:
-	var text: String = str(entry.get("text", entry.get("plain", "")))
-	var style: Dictionary = entry.get("highlight", {})
-	return highlighted_line(text, style) if not style.is_empty() else sorted_line(text)
-
-func redraw_log_entry(entry: Dictionary) -> void:
-	for kept: Dictionary in _log_all:
-		if is_same(kept["entry"], entry):
-			kept["line"] = ConsoleHints.linkify(linkify_bbcode(log_line_of(entry)), entry)
-			refilter_log()
-			return
-
 func write_auto(text: String, color: String, entry: Dictionary) -> void:
 	_ended_at_ga = false
 	if not _pending.is_empty():
