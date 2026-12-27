@@ -10,12 +10,13 @@ verification: {"scenario": "the test refuses an untagged burning model"}
 topic_plan: "self"
 fast_check: "props_unlit_drawn_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1754-rest-1226"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1754-rest-1226", "started": "2026-12-26T18:23:42Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b4b213a6cc2f", "verdict": "land", "check": ["props_unlit_drawn_smoke"], "remaining": "a cold cauldron without the orcish sign, none on the map today", "source": "storage/topics/bugfixing-1224b/review-independent-44.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
+worktree: "mume3d-bf-1784"
+stage_note: "joint branch, needs bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:51Z"}
 ---
 
 # FIX.1897 — A new burning model can still stand for an unlit lamp: the lit kinds accept untagged models, and the dwarven stone bowl lamp is untagged
