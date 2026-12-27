@@ -85,3 +85,7 @@ Pictures of a4164a3b9c on the released bake (rented run 1227-011143). 12855 sout
 ## Cause 2026-12-27
 
 Baked data (side_pieces.bin): at 12855 south the ring row is laid (ring:town/12855#1, 2.2 units outside the line, bare gap) and the side also lays its own low fence, which hangs the gate (ced5f99aee, city_ring fenced_inside: no gatehouse where the inner fence hangs it). Same on 5 of 33 ring gate sides: 115477 south, 118851 north, 12855 south, 13964 west, 13966 east. Asked House kit whether the side should lay no fence and the ring's gate carry the leaf. No code changed.
+
+## Note 2026-12-27
+
+Stopped before any code (needs a design decision). Removing the side's fence is not enough: (1) boundary.py decides the fence before the edge table, city_ring.plan() decides the ring after it, so 'the ring carries this gate' is unknown where the fence is laid; (2) a default town ring stands 2.2 units outside the side line, and only course-ring gates have a hung leaf off that line (hung) and a ring cover for hidden ways (cover_wall); wall_kits ring_gates models name no leaf; (3) 12855 south, 13964 west, 13966 east are hidden: a plan() ring stands no gate for them. 118851 north (no map door) lays a fence in data/world for a reason not yet found.
