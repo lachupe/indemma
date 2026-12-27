@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+from itertools import pairwise
 
 import numpy as np
 
@@ -20,6 +21,8 @@ PLINTH = 0.34
 CORNICE = 3.81
 PIER = 1.15
 ROOF_STEPS = (8, 4)
+LARGE = 0.12
+PILASTER = {"half": 0.2, "proud": 0.16}
 TRIM = np.array([0.80, 0.79, 0.75], dtype=np.float64)
 PANE = np.array([0.32, 0.39, 0.44], dtype=np.float64)
 LEAF = np.array([0.46, 0.45, 0.42], dtype=np.float64)
@@ -125,7 +128,7 @@ def thinned(strips: list[dict], steps: int) -> list[dict]:
         return strips
     ends = sorted({round(len(strips) * i / steps) for i in range(steps + 1)})
     return [{"u": (strips[a]["u"][0], strips[b - 1]["u"][1]), "y": (strips[a]["y"][0], strips[b - 1]["y"][1]), "v": strips[a]["v"]}
-            for a, b in zip(ends, ends[1:], strict=False)]
+            for a, b in pairwise(ends)]
 
 
 def shut_ways(rooms: set[str], edges: dict) -> set[tuple[str, str]]:
@@ -224,6 +227,7 @@ class HallPlace:
         self.half = {"east": (x1 - x0) / 2 / hall["scale"], "south": (z1 - z0) / 2 / hall["scale"]}
         self.half["west"], self.half["north"] = self.half["east"], self.half["south"]
         self.ground, self.foot = hall["ground"], hall["foot"]
+        self.large = town["scale"] > LARGE
         self.wall = max(LEAST_WALL * hall["scale"], WALL_TOP * hall["scale"] * self.tall)
         tone = share_of(hall["block"])
         self.shade = 0.95 + 0.08 * tone
@@ -314,6 +318,14 @@ def add_window(builder, place: HallPlace, side: str, along: float, floor: float,
          outward(side), TRIM * place.shade)
     for lean in (-1, 1):
         face(builder, pointed(place, side, out + 0.32, along + lean * (half / 2 + 0.05), half / 2 - 0.05, low, high - 0.45, high, floor), outward(side), PANE * place.shade)
+    if place.large:
+        middle = (low + high) / 2
+        face(builder, [place.on(side, out + 0.36, along + a, y, floor) for a, y in ((-half, middle - 0.05), (half, middle - 0.05), (half, middle + 0.05), (-half, middle + 0.05))], outward(side), TRIM * place.shade)
+        add_ledge(builder, place, side, (along - half - 0.36, along + half + 0.36), low - 0.42, low - 0.22, 0.42, TRIM * place.shade * 1.03, floor, True)
+        for lean in (-1, 1):
+            tip = along + lean * (half + 0.36)
+            ends = [place.on(side, u, tip, y, floor) for u, y in ((out, low - 0.42), (out + 0.42, low - 0.42), (out + 0.42, low - 0.22), (out, low - 0.22))]
+            face(builder, ends, ends[0] - place.on(side, out, along, low - 0.42, floor), TRIM * place.shade)
 
 
 def add_door(builder, place: HallPlace, side: str, along: float, floor: float, lod: int) -> None:
@@ -354,6 +366,15 @@ def add_pier(builder, place: HallPlace, one: str, other: str, floor: float, low:
             face(builder, points, facing, place.wall_colour * 1.04)
 
 
+def add_pilaster(builder, place: HallPlace, side: str, along: float, floor: float) -> None:
+    out, half = place.half[side], PILASTER["half"]
+    front = [place.on(side, out + PILASTER["proud"], along + a, y, floor) for a, y in ((-half, PLINTH), (half, PLINTH), (half, CORNICE), (-half, CORNICE))]
+    back = [place.on(side, out, along + a, y, floor) for a, y in ((-half, PLINTH), (half, PLINTH), (half, CORNICE), (-half, CORNICE))]
+    face(builder, front, outward(side), place.wall_colour * 1.05)
+    for i, j in ((0, 3), (1, 2)):
+        face(builder, [back[i], front[i], front[j], back[j]], front[i] - front[1 - i], place.wall_colour * 0.97)
+
+
 def add_walls(builder, place: HallPlace, lod: int) -> None:
     storeys = place.hall["storeys"]
     open_bays = [{side: place.bays(side, index) for side in SIDES} for index in range(len(storeys))]
@@ -389,6 +410,10 @@ def add_walls(builder, place: HallPlace, lod: int) -> None:
                 at = (a + b) / 2
                 if b - a > 2 * WINDOW["half"] + 0.6 and all(abs(at - door) >= GATE_WIDTH / 2 + WINDOW["half"] for door in doors):
                     add_window(builder, place, side, at, floor, lod)
+            if lod == 0 and place.large:
+                for (_, seam), (start, _) in pairwise(bays):
+                    if abs(seam - start) < 1e-6 and all(abs(seam - door) >= 1.6 for door in doors):
+                        add_pilaster(builder, place, side, seam, floor)
             for at in doors:
                 add_door(builder, place, side, at, floor, lod)
         if lod == 0:
@@ -424,7 +449,7 @@ def add_slope(builder, place: HallPlace, side: str, lod: int) -> None:
         drop = place.height(strip["y"][0]) - place.height(strip["y"][1])
         size = math.hypot(run, drop)
         tilts.append(np.array([ox * drop / size, run / size, oz * drop / size]))
-    joints = [tilts[0], *[(a + b) / np.linalg.norm(a + b) for a, b in zip(tilts, tilts[1:], strict=False)], tilts[-1]]
+    joints = [tilts[0], *[(a + b) / np.linalg.norm(a + b) for a, b in pairwise(tilts)], tilts[-1]]
     verged = [end for end in roof["gables"] if (end, side) in roof["verges"]]
     for i, strip in enumerate(strips):
         (u0, u1), (y0, y1), (v0, v1) = strip["u"], strip["y"], strip["v"]
@@ -497,7 +522,7 @@ def add_gable(builder, place: HallPlace, end: str, lod: int) -> None:
     wide = place.wide(end)
     outline = [(-wide, foot), *chain, (wide, foot)]
     base = place.on(end, out, 0.0, foot)
-    for one, other in zip(outline, outline[1:], strict=False):
+    for one, other in pairwise(outline):
         face(builder, [base, place.on(end, out, *one), place.on(end, out, *other)], outward(end), place.wall_colour)
     for light in roof["lights"]:
         if light["side"] != end or (lod and light["head"] - light["foot"] < 3.0):
@@ -538,7 +563,7 @@ def add_ridge(builder, place: HallPlace, lod: int) -> None:
     for x, _, z in roof["spires"]:
         rings = ((ridge["y"] - 0.1, 0.30), (ridge["y"] + 0.75, 0.46), (ridge["y"] + 2.5, 0.0)) if lod == 0 else ((ridge["y"] - 0.1, 0.42), (ridge["y"] + 2.5, 0.0))
         sides = 5 if lod == 0 else 3
-        for (y0, r0), (y1, r1) in zip(rings, rings[1:], strict=False):
+        for (y0, r0), (y1, r1) in pairwise(rings):
             for i in range(sides):
                 a, b = math.tau * i / sides, math.tau * (i + 1) / sides
                 corners = [place.at(x + math.cos(t) * r, y, z + math.sin(t) * r) for t, r, y in ((a, r0, y0), (b, r0, y0), (b, r1, y1), (a, r1, y1))]
