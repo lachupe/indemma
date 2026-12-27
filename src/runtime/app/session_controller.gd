@@ -249,6 +249,7 @@ func setup_link() -> void:
 	auto_gate.reading_source = quiet.reading
 	quiet.gate = auto_gate
 	console.set_source(important_log, &"line_added", "log")
+	important_log.line_recoloured.connect(console.redraw_log_entry)
 	important_log.availability_changed.connect(console.use_log)
 	console.use_log(important_log.available())
 	important_log.line_added.connect(on_log_line)

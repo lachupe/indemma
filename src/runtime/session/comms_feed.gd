@@ -2,6 +2,7 @@ class_name CommsFeed
 extends Node
 
 signal message_added(entry: Dictionary)
+signal message_recoloured(entry: Dictionary)
 signal unread_changed(total: int, by_channel: Dictionary)
 signal cleared
 signal shown_changed(channels: PackedStringArray)
@@ -130,6 +131,7 @@ func on_speech(element: Dictionary) -> void:
 	heard.emote = tag_name in EMOTE_TAGS
 	heard.words = plain if heard.emote else spoken_words(plain)
 	if _is_other_copy(heard):
+		_take_colour(heard, raw_text)
 		return
 	heard.enemy = not XmlStream.find_tag(element, Protocol.XML_TAG_ENEMY).is_empty() \
 		or tag_name == Protocol.XML_TAG_ENEMY
@@ -180,6 +182,9 @@ func on_channel_text(payload: Dictionary) -> void:
 	var whole_line: bool = heard.emote or _is_told_line(text, talker)
 	heard.words = spoken_words(text) if whole_line and not heard.emote else text
 	if _is_other_copy(heard):
+		if whole_line:
+			heard.plain = text
+			_take_colour(heard, raw_text)
 		return
 	var lead: String = "" if whole_line else "%s (%s): " % [talker if not talker.is_empty() else "Someone", raw_chan]
 	heard.plain = lead + text
@@ -339,6 +344,19 @@ func _push(heard: Heard) -> void:
 		unread_by_channel[heard.channel] = int(unread_by_channel.get(heard.channel, 0)) + 1
 		unread_changed.emit(feed.unread, unread_by_channel.duplicate())
 	message_added.emit(entry)
+
+func _take_colour(copy: Heard, raw_text: String) -> void:
+	if AnsiText.dominant(raw_text).is_empty():
+		return
+	var said: String = LastTeller.comparable(copy.plain)
+	for index: int in range(feed.entries.size() - 1, -1, -1):
+		var kept: Dictionary = feed.entries[index]
+		var plain: String = str(kept["plain"])
+		if str(kept["bbcode"]) != AnsiText.escape(plain) or LastTeller.comparable(plain) != said:
+			continue
+		kept["bbcode"] = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
+		message_recoloured.emit(kept)
+		return
 
 func _is_other_copy(heard: Heard) -> bool:
 	var now_t: float = float(clock.call()) if clock.is_valid() else 0.0

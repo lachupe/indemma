@@ -1,44 +1,26 @@
 class_name GroupAsks
 extends Node
 
-const GTELL_WORDS: String = "gtell"
-const GTELL_COMMAND: String = "#prompt gtell: tell group $0"
 const GROUP_WORDS: String = "group"
-## How long a raised hand keeps its button, in seconds.
 const HAND_SECONDS: float = 90.0
-## Above the figure's head, in metres, and how far right of its middle, in pixels.
 const HEAD_LIFT: float = 0.15
 const BESIDE: float = 18.0
-const GAP: float = 4.0
 
 var ctx: Contexts = null
-var gtell := Button.new()
-## Raised hands by keyword, lower case: {"keyword", "name", "at" (ticks seconds), "button"}.
 var hands: Dictionary[String, Dictionary] = {}
 var followers_seen: PackedStringArray = []
-## The seconds clock, replaced by a test.
 var now: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
-## Where the head of the room's figure called `keyword` is on screen, or null while none is to be seen:
-## (keyword: String) -> Variant. The room's figures through the camera unless a test sets another.
 var spot_of: Callable = default_spot
 
 func _init() -> void:
-	HeldNodes.own(self)
 	name = "GroupAsks"
 
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts
 
 func _ready() -> void:
-	HudStyle.bare_button(gtell, GTELL_WORDS, HudStyle.TINY_SIZE)
-	gtell.name = "GroupTell"
-	gtell.visible = false
-	gtell.focus_mode = Control.FOCUS_NONE
-	gtell.pressed.connect(ask_gtell)
 	if ctx == null:
 		return
-	if ctx.ui.hud != null:
-		ctx.ui.hud.mount(gtell, Hud.Mount.ROOT)
 	if ctx.session.link != null:
 		ctx.session.router().on(Protocol.MMAPPER_ROOM_HAND_RAISED, on_package)
 	if ctx.session.group != null:
@@ -48,11 +30,6 @@ func _ready() -> void:
 func on_package(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_ROOM_HAND_RAISED and payload is Dictionary:
 		hand_raised(payload)
-
-## The gtell button's press: the Prompted field for a group tell.
-func ask_gtell() -> void:
-	if ctx != null:
-		ctx.commands.run(GTELL_COMMAND)
 
 func hand_raised(payload: Dictionary) -> void:
 	if ctx == null or ctx.session.group == null:
@@ -107,20 +84,9 @@ func drop(key: String) -> void:
 		(hands[key]["button"] as Button).queue_free()
 		hands.erase(key)
 
-## Whether the one called `keyword` is a member of the group already.
 func grouped(keyword: String) -> bool:
 	return ctx != null and ctx.session.group != null and ctx.session.group.member_called(keyword) != 0
 
-## Whether the player has a group: a member besides the player and the creatures.
-func has_group() -> bool:
-	if ctx == null or ctx.session.group == null:
-		return false
-	for member: Dictionary in ctx.session.group.members.values():
-		if not GroupState.is_you(member) and str(member.get("type", "")).to_lower() != "npc":
-			return true
-	return false
-
-## The room's figure of the one whose name begins with `keyword`, or null.
 func figure_of(keyword: String) -> EntityView:
 	var occupants: RoomOccupants = ctx.session.occupants if ctx != null else null
 	if occupants == null or occupants.chars == null:
@@ -146,7 +112,6 @@ func default_spot(keyword: String) -> Variant:
 		return null
 	return camera.unproject_position(head)
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"hud.group_asks")
 	process_frame_work(_delta)
@@ -155,14 +120,7 @@ func _process(_delta: float) -> void:
 func process_frame_work(_delta: float) -> void:
 	place()
 
-## Lays both out for this frame.
 func place() -> void:
-	var frames: GroupFrames = ctx.ui.hud.group if ctx != null and ctx.ui.hud != null else null
-	gtell.visible = frames != null and frames.is_visible_in_tree() and has_group()
-	if gtell.visible:
-		var rect: Rect2 = frames.get_global_rect()
-		gtell.reset_size()
-		gtell.global_position = Vector2(rect.position.x, rect.end.y + GAP)
 	var at: float = float(now.call())
 	for key: String in hands.keys():
 		var hand: Dictionary = hands[key]
@@ -175,8 +133,3 @@ func place() -> void:
 		if button.visible:
 			button.reset_size()
 			button.global_position = (spot as Vector2) + Vector2(BESIDE, -button.size.y * 0.5)
-
-func _exit_tree() -> void:
-	# Without a HUD (a test) the gtell button was never put anywhere.
-	if gtell.get_parent() == null:
-		gtell.free()

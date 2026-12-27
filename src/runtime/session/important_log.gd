@@ -2,6 +2,7 @@ class_name ImportantLog
 extends Node
 
 signal line_added(entry: Dictionary)
+signal line_recoloured(entry: Dictionary)
 signal judged(fields: Dictionary, verdict: Dictionary)
 signal incoming(verdict: Dictionary)
 signal availability_changed(on: bool)
@@ -70,10 +71,11 @@ func add_local_group_tell(line: String) -> void:
 		"tags": ["comm", "comm.gtell"],
 	}, false)
 
-func _is_recent_local_group_tell(plain: String) -> bool:
-	var target: String = plain.strip_edges().to_lower()
+func _recent_local_group_tell(plain: String) -> Dictionary:
+	var target: String = LastTeller.comparable(plain).to_lower()
+	var found: Dictionary = {}
 	if target.is_empty():
-		return false
+		return found
 	var now_t: float = float(clock.call()) if clock.is_valid() else 0.0
 	var start: int = maxi(_entries.size() - 6, 0)
 	for i: int in range(start, _entries.size()):
@@ -82,9 +84,18 @@ func _is_recent_local_group_tell(plain: String) -> bool:
 			continue
 		if now_t - float(prev.get("received", 0.0)) > LOCAL_DEDUP_WINDOW:
 			continue
-		if str(prev.get("plain", "")).strip_edges().to_lower() == target:
-			return true
-	return false
+		if LastTeller.comparable(str(prev.get("plain", ""))).to_lower() != target:
+			continue
+		found = prev
+		if AnsiText.dominant(str(prev.get("text", ""))).is_empty():
+			break
+	return found
+
+func _take_colour(own: Dictionary, text: String) -> void:
+	if AnsiText.dominant(text).is_empty() or not AnsiText.dominant(str(own.get("text", ""))).is_empty():
+		return
+	own["text"] = text
+	line_recoloured.emit(own)
 
 func add_line(fields: Dictionary, live: bool = false) -> void:
 	var verdict: Dictionary = fate.call(fields) if fate.is_valid() else {}
@@ -94,8 +105,11 @@ func add_line(fields: Dictionary, live: bool = false) -> void:
 		var sequence: int = TypedRead.int_of(fields, "seq", -1)
 		var fresh: bool = sequence < 0 or sequence > _last_sequence
 		_last_sequence = maxi(sequence, _last_sequence)
-		if "comm.gtell" in fields.get("tags", []) and _is_recent_local_group_tell(str(fields.get("plain", ""))):
-			return
+		if "comm.gtell" in fields.get("tags", []):
+			var own: Dictionary = _recent_local_group_tell(str(fields.get("plain", "")))
+			if not own.is_empty():
+				_take_colour(own, str(fields.get("text", "")))
+				return
 		if fresh and not verdict.is_empty() and not TypedRead.flag(fields, "local") and "echo" not in fields.get("tags", []):
 			incoming.emit(verdict)
 	if not verdict.is_empty() and int(verdict["level"]) == 0:
