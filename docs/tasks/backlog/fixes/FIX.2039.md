@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found while doing FIX.1940
+
+2026-12-27, session water-course. tools/feature_catalogue.py (SAYS_DOWN, SAYS_UP, STRONG_DOWN, way_in()) decides up or down for cliffs and walls by words, as bake/side_plan/side_facts.py did until FIX.1940 (fix/river-land-1227 @ dcee646f1d, side_facts.sense_of()). At least 39 of its walls go the other way from the stored sides reading; look first at 118277 east and 16413 south. Its results are read by bake/planes/land_features.py and bake/inputs/room_reading.py. Wanted: the sides reading decides, words only where it says nothing, from the same function as FIX.1940; every changed side judged from the room's words. Start after FIX.1940 has landed.
