@@ -19,6 +19,7 @@ import os
 import sys
 
 from bake.shared import game_file, game_rows, godot_variant
+from bake.shared.store import Encoded
 from bake.room_rules.room_facts.layout import SPACE, WORLD
 from bake.inputs import input_view, layout_members
 from bake.inputs.transform import Step, PER_CALL, PART
@@ -144,6 +145,11 @@ def one(world, rid):
     return record, sorted(keys.get(t, t) for t in found if t in keys or t.startswith(("cell:", room_token(SPACE, ""))) or parted(t))
 
 
+def _row_spec():
+    _, defaults, templates = game_rows.rooms_rows({"rooms": {}})
+    return game_file.json_parsed(defaults), templates[game_rows.ROOMS]
+
+
 def compute(calls, tx, got):
     from bake.shared import piece_runner, pool_size
     catalogue = got.notes.get(NAME)
@@ -151,13 +157,21 @@ def compute(calls, tx, got):
     world = world_of(tx, got, local=local)
     ids = world.catalogue.ids
     order = sorted((ids[k] for k in calls if k in ids), key=int)
-    made = piece_runner.compute(NAME, order, lambda rid: one(world, rid), workers=1 if local else None)
+    defaults, table = _row_spec()
+
+    def build(rid):
+        record, read = one(world, rid)
+        return record, read, encode_room(dict(record, id=rid), defaults, table)
+
+    made = piece_runner.compute(NAME, order, build, workers=1 if local else None)
     out = {}
     for rid in order:
-        record, read = made[rid]
+        record, read, row = made.pop(rid)
         key = world.catalogue.keys[rid]
-        out[(OUTPUT, key)] = dict(record, id=rid)
+        record["id"] = rid
+        out[(OUTPUT, key)] = record
         out[(READS, key)] = read
+        out[(ROW, key)] = Encoded(row)
     return out
 
 
@@ -182,31 +196,21 @@ def write(doc, out):
 def encode_room(record, defaults, table):
     rid = record.pop("id")
     raw = json.dumps(record, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
-    packed = game_file.encoded_row(game_file.json_parsed(record), defaults[table["defaults"]], table["nested"], defaults, table["packed"])
+    parsed = game_file.json_parsed(json.loads(raw))
+    packed = game_file.encoded_row(parsed, defaults[table["defaults"]], table["nested"], defaults, table["packed"])
     return b"\0".join((rid.encode(), raw, packed))
-
-
-def update_rows(tx, rebuild, defaults, table):
-    if rebuild:
-        keys = set(tx.keys(OUTPUT)) | set(tx.keys(ROW))
-    else:
-        keys = tx.moved(OUTPUT, tx.step(NAME)["seen"], tx.seq)
-    for key in keys:
-        record = tx.get(OUTPUT, key)
-        if record is None:
-            tx.remove(ROW, key, NAME)
-        else:
-            tx.put_bytes(ROW, key, encode_room(record, defaults, table), NAME)
-    return len(keys)
 
 
 def export(tx, got, say=print):
     out = RUN["out"]
     if not out:
         raise ValueError("rooms: RUN['out'] is not set")
-    _, defaults, templates = game_rows.rooms_rows({"rooms": {}})
-    defaults = game_file.json_parsed(defaults)
-    changed = update_rows(tx, got.rebuild, defaults, templates[game_rows.ROOMS])
+    defaults, _ = _row_spec()
+    if got.rebuild:
+        live = set(tx.keys(OUTPUT))
+        for key in set(tx.keys(ROW)) - live:
+            tx.remove(ROW, key, NAME)
+    changed = len(tx.moved(ROW, tx.step(NAME)["seen"], tx.seq))
     rows = {}
     for value in tx.all_bytes(ROW).values():
         rid, raw, packed = value.split(b"\0", 2)

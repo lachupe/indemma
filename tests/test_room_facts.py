@@ -567,7 +567,7 @@ class Step(unittest.TestCase):
         with open(path, "rb") as handle:
             return handle.read()
 
-    def test_only_changed_room_rows_encode_and_assembly_matches_the_full_writer(self):
+    def test_only_woken_room_rows_encode_and_assembly_matches_the_full_writer(self):
         base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")
         write_map(base, BASE)
         write_map(edit, edited())
@@ -579,9 +579,11 @@ class Step(unittest.TestCase):
         self.addCleanup(store.close)
         seen = store.reader().seq_now()
         with mock.patch.object(transform_rooms, "encode_room", wraps=transform_rooms.encode_room) as encode:
-            run_rooms(path, edit, project, out)
-            changed = store.reader().changed([transform_rooms.OUTPUT], seen)
-            self.assertEqual(encode.call_count, len(changed))
+            counts = run_rooms(path, edit, project, out)
+            changed_facts = store.reader().changed([transform_rooms.OUTPUT], seen)
+            changed_rows = store.reader().changed([transform_rooms.ROW], seen)
+            self.assertEqual(encode.call_count, counts["woken"])
+            self.assertEqual(len(changed_rows), len(changed_facts))
             self.assertLess(encode.call_count, len(BASE))
             encode.reset_mock()
             run_rooms(path, edit, project, out)
@@ -711,6 +713,57 @@ class Step(unittest.TestCase):
                     self.assertNotIn("mume:110", held.reader().keys(kind))
                 for name in ("rooms.json.gz", "rooms.var"):
                     self.assertEqual(self.bytes_of(os.path.join(self.tmp, cause, "b", name)), self.bytes_of(os.path.join(self.tmp, cause, "c", name)))
+
+    def test_one_worker_and_four_make_the_same_bytes_full_and_incremental(self):
+        base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")
+        write_map(base, BASE)
+        write_map(edit, edited())
+        project = os.path.join(self.tmp, "project")
+        full_out, full_rows, inc_out, inc_rows = [], [], [], []
+        for n in ("1", "4"):
+            with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": n}), mock.patch("bake.shared.piece_runner.MIN_KEYS", 1):
+                sp = os.path.join(self.tmp, n + ".sqlite")
+                out_a = os.path.join(self.tmp, n + "_a", "rooms.json.gz")
+                run_rooms(sp, base, project, out_a)
+                st = Store(sp)
+                self.addCleanup(st.close)
+                full_out.append((self.bytes_of(out_a), self.bytes_of(os.path.join(self.tmp, n + "_a", "rooms.var"))))
+                full_rows.append(st.reader().all_bytes(transform_rooms.ROW))
+                out_b = os.path.join(self.tmp, n + "_b", "rooms.json.gz")
+                run_rooms(sp, edit, project, out_b)
+                inc_out.append((self.bytes_of(out_b), self.bytes_of(os.path.join(self.tmp, n + "_b", "rooms.var"))))
+                inc_rows.append(st.reader().all_bytes(transform_rooms.ROW))
+        self.assertEqual(full_out[0], full_out[1])
+        self.assertEqual(full_rows[0], full_rows[1])
+        self.assertEqual(inc_out[0], inc_out[1])
+        self.assertEqual(inc_rows[0], inc_rows[1])
+
+    def test_removing_a_room_on_an_incremental_edit_removes_its_encoded_row(self):
+        more, less = os.path.join(self.tmp, "more"), os.path.join(self.tmp, "less")
+        write_map(more, edited())
+        write_map(less, BASE)
+        project = os.path.join(self.tmp, "project")
+        sp = os.path.join(self.tmp, "rem.sqlite")
+        run_rooms(sp, more, project, os.path.join(self.tmp, "a", "rooms.json.gz"))
+        counts = run_rooms(sp, less, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
+        self.assertLess(counts["woken"], len(BASE))
+        run_rooms(os.path.join(self.tmp, "cold.sqlite"), less, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
+        st = Store(sp)
+        self.addCleanup(st.close)
+        for kind in (transform_rooms.OUTPUT, transform_rooms.READS, transform_rooms.ROW):
+            self.assertNotIn("mume:110", st.reader().keys(kind))
+        for name in ("rooms.json.gz", "rooms.var"):
+            self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", name)), self.bytes_of(os.path.join(self.tmp, "c", name)))
+
+    def test_encode_room_matches_json_round_trip_regardless_of_key_order(self):
+        defaults, table = transform_rooms._row_spec()
+        unsorted = {"id": "7", "z_flag": True, "a_num": 3, "exits": {"south": {"to": 2, "door": True}, "east": {"to": 1}}}
+        round_tripped = json.loads(json.dumps(unsorted, sort_keys=True))
+        self.assertEqual(
+            transform_rooms.encode_room(dict(unsorted), defaults, table),
+            transform_rooms.encode_room(dict(round_tripped), defaults, table),
+        )
+        self.assertFalse(hasattr(transform_rooms, "update_rows"))
 
     def test_one_worker_and_twelve_make_the_same_bytes(self):
         base = os.path.join(self.tmp, "base")

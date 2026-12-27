@@ -87,6 +87,13 @@ def _string_keys(value):
             todo.extend(v)
 
 
+class Encoded:
+    __slots__ = ("data",)
+
+    def __init__(self, data: bytes):
+        self.data = data
+
+
 def canon(value):
     """A piece's canonical bytes: JSON, keys sorted, no spaces (the same value is the same bytes); a set as its sorted members."""
     _string_keys(value)
