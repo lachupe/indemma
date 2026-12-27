@@ -20,12 +20,12 @@ assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map
 # FIX.2128 — The lines between the lower-right icon groups do not read as separators
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "group them with a separator" (the user, 2026-12-27, FIX.2123). The first picture of the landed lines showed them hardly visible.
+Outcome: each line takes the icons' ink and has a gap on both sides; order and grouping of the icons stay.
+Depends on: none (follows FIX.2123)
+Constraints: colours and gaps come from HudStyle and follow a theme change
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none; the look of the strip, src/runtime/hud/system_buttons.gd:group_divider
 
 ## Acceptance
 
@@ -34,22 +34,18 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `hud_lower_right_smoke`: the line's colour and the gap on both sides.
+- A picture of the lower-right corner at 1920x1080.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Independent review at fdd730b83f: LAND, low findings only; the row is 256 px wide (238 before).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-28
+Commit: fdd730b83f87fd808557017a48ff3b68248a644c
+Implemented: the two lines in the icons' ink, 2 px wide, with a gap either side
+Validation: landing gate and picture running
+Next action: read both, then hand over
+Blockers / unverified: the picture
