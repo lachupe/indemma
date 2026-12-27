@@ -83,3 +83,7 @@ The whole spec applied clean on the rented machine (run mapedit-1538-1557-1226-1
 ## Review 2026-12-27
 
 Fix first (<storage>/topics/mapedits-1226/review-1538-1557.md, on dee9649239): the raised corridor's own side would stand in 37927 north / 37926 south. Cure: both rooms reach up to the corridor (1 x 1.5), as 37905 does. The two other ways compute open. Suspected, for the picture: the road edge may cut the top 0.3 m of 37905's door; stairs 37198/37193 at both ends, not lined up.
+
+## Applied and merged 2026-12-27
+
+The final layout (66d3b085a6) applied with exit 0 and is on mapedit/1538-1557-1226 @ 95b023287f, merged with main after nb2. None of the hand layer's separated exits is one of these rooms. 37927 and 37926 left lost_places_known.json (fresh hand places); hand_edits_hold_smoke still to prove it. Second review and landing gate running.
