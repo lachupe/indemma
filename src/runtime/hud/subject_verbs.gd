@@ -122,6 +122,15 @@ static func mount(target: String, driving: bool = true) -> Array[Dictionary]:
 	return [verb(&"lead", "Lead", SEND, "lead " + target, named, hint, &"lead"),
 		verb(&"ride", "Ride", SEND, "ride " + target, named, hint, &"ride")]
 
+static func track_target(target: String) -> String:
+	var word: String = target.strip_edges()
+	if word.is_empty():
+		return ""
+	var dot: int = word.find(".")
+	if dot > 0 and word.left(dot).is_valid_int():
+		return word.substr(dot + 1)
+	return word
+
 static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], marked: String, ruled: String,
 		driving: bool = true, first: Array[Dictionary] = []) -> Array[Dictionary]:
 	var verbs: Array[Dictionary] = first.duplicate()
@@ -141,6 +150,8 @@ static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], m
 		bond["offer"] = offer
 		verbs.append(bond)
 	verbs.append(verb(&"group", "Group", SEND, GroupState.room_add_command(target), named, "" if not target.is_empty() else NO_WORD, &"group"))
+	var track_word: String = track_target(target)
+	verbs.append(verb(&"track", "Track", SEND, "track " + track_word, named and not track_word.is_empty(), "" if not track_word.is_empty() else NO_WORD, &"track"))
 	var marks: Array = [[&"mark.friend", "Mark as friend", FriendRules.FRIEND, marked != FriendRules.FRIEND],
 		[&"mark.anger", "Do not anger", FriendRules.ANGER, marked != FriendRules.ANGER],
 		[&"mark.clear", "Clear mark" if not marked.is_empty() or ruled.is_empty() else "Not a friend", CLEAR,

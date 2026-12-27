@@ -356,20 +356,21 @@ func read_room_info(payload: Variant) -> void:
 			var printed: Variant = printed_open(str((ahead[direction] as Dictionary).get("state", "")))
 			if printed is bool:
 				open[direction] = printed
+		var arrivals: Array[Array] = []
 		var keep: Dictionary[String, bool] = {}
 		for direction: String in open:
 			listed[direction] = true
 			shown[direction] = open[direction]
 			if open[direction]:
 				for pair: Array in leaves_of(direction):
+					arrivals.append(pair)
 					keep["%d:%s" % [(pair[0] as MapRoomView).get_instance_id(), str(pair[1])]] = true
 		for pair: Array in old_leaves:
 			var tag: String = "%d:%s" % [(pair[0] as MapRoomView).get_instance_id(), str(pair[1])]
 			if not keep.has(tag):
 				WayLid.set_door_open(pair[0] as MapRoomView, str(pair[1]), false, false, bool(pair[2]))
-		for direction: String in open:
-			if open[direction]:
-				draw(direction, true, false)
+		for pair: Array in arrivals:
+			WayLid.set_door_open(pair[0] as MapRoomView, str(pair[1]), true, false, bool(pair[2]))
 		if not left.is_empty():
 			refresh_ways(left)
 		refresh_ways(room)
@@ -515,18 +516,21 @@ func leaves_of(direction: String) -> Array[Array]:
 	var local: String = local_of(catalogue, room)
 	if local.is_empty() or not catalogue.room_table.has(local):
 		return found
-	if built(local) != null:
-		found.append([built(local), direction, true])
+	var local_view: MapRoomView = built(local)
+	if local_view != null:
+		found.append([local_view, direction, true])
 	var side: int = Grid.SIDES.find(direction)
 	if side >= 0:
 		for candidate: String in catalogue.layout.beside(local, side):
-			if built(candidate) != null:
-				found.append([built(candidate), OPPOSITE[direction], false])
+			var beside: MapRoomView = built(candidate)
+			if beside != null:
+				found.append([beside, OPPOSITE[direction], false])
 				break
 	elif OPPOSITE.has(direction):
 		for target: String in catalogue.room_table.leads(local, direction):
-			if built(target) != null and target != local:
-				found.append([built(target), OPPOSITE[direction], false])
+			var other: MapRoomView = built(target)
+			if other != null and target != local:
+				found.append([other, OPPOSITE[direction], false])
 	return found
 
 ## A room's built view: in the frame the window draws, or one it keeps built and hidden -- in a frame put away, shown

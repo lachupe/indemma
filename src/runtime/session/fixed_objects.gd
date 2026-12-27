@@ -19,20 +19,22 @@ var _kinds: Array = []
 ## The names of the items players have carried (data/items/items.json): a thing MMapper names so is an item, whatever its line reads like.
 var _known: Dictionary = {}
 
+## The parsed files are JsonFile.fixed()'s, shared by every reader and never written into: items.json is 830 KB, and parsing it again
+## for each reader made held a step for 35 to 54 ms wherever something lay on the ground.
 func _load() -> void:
 	if _read:
 		return
 	_read = true
-	var data: Variant = JsonFile.read_if_exists(PATH)
+	var data: Variant = JsonFile.fixed(PATH)
 	if data is Dictionary and (data as Dictionary).get("lines") is Dictionary:
 		_lines = (data as Dictionary)["lines"]
 	# Signs come and go: they are fixed (no loot, readable) wherever the live room contents show one, but are no part of the bake's static list.
 	if data is Dictionary and (data as Dictionary).get("live_lines") is Dictionary:
 		_lines = _lines.merged((data as Dictionary)["live_lines"])
-	var items: Variant = JsonFile.read_if_exists(ITEMS_PATH)
+	var items: Variant = JsonFile.fixed(ITEMS_PATH)
 	if items is Dictionary and (items as Dictionary).get("items") is Dictionary:
 		_known = (items as Dictionary)["items"]
-	var kinds: Variant = JsonFile.read_if_exists(KINDS_PATH)
+	var kinds: Variant = JsonFile.fixed(KINDS_PATH)
 	if kinds is Dictionary and (kinds as Dictionary).get("kinds") is Array:
 		_kinds = (kinds as Dictionary)["kinds"]
 

@@ -42,6 +42,7 @@ var _terminal_tail: String = ""
 var text_reader: TextReaderState = null
 var comms_feed: CommsFeed = null
 var skill_intel: SkillIntelState = null
+var track: TrackState = null
 var stat_request: CharStatRequest = null
 var teleport_look: TeleportLook = null
 var actions: ActionModel = null
@@ -110,6 +111,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.text_reader = TextReaderState.new()
 	readers.comms_feed = CommsFeed.new(reactions)
 	readers.skill_intel = SkillIntelState.new()
+	readers.track = TrackState.new()
 	readers.stat_request = CharStatRequest.new()
 	readers.teleport_look = TeleportLook.new()
 	readers.actions = ActionModel.new()
@@ -126,7 +128,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
 func members() -> Array[Object]:
-	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, text_reader, comms_feed, skill_intel, stat_request, teleport_look, actions, char_items, room_contents]
+	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, text_reader, comms_feed, skill_intel, track, stat_request, teleport_look, actions, char_items, room_contents]
 
 ## Whether `reader` is one of these.
 func owns(reader: Object) -> bool:
@@ -143,6 +145,8 @@ func forget(reason: String) -> void:
 	if avatar_state != null:
 		avatar_state.forget()
 	if reason == IN_VOID:
+		if track != null:
+			track.forget(reason)
 		room_contents.forget()
 		return
 	_terminal_tail = ""
@@ -154,6 +158,8 @@ func forget(reason: String) -> void:
 		comms_feed.forget()
 	if skill_intel != null:
 		skill_intel.forget()
+	if track != null:
+		track.forget(reason)
 	if vitals != null:
 		vitals.clear()
 	if char_sheet != null:
@@ -234,5 +240,7 @@ func use_clock(shared: SessionClock = null) -> void:
 		comms_feed.clock = clock.wall
 	if skill_intel != null:
 		skill_intel.clock = clock.wall
+	if track != null:
+		track.clock = clock.seconds
 	if actions != null:
 		actions.clock = clock.seconds

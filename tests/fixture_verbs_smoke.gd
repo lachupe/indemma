@@ -49,6 +49,8 @@ func check_verbs() -> void:
 ## What stays is no entry of the room card, the ground list or the loot rows (FIX.349).
 func check_without() -> void:
 	var fixed := FixedObjects.new()
+	var other := FixedObjects.new()
+	check(is_same(fixed.kind_named("a bulletin board"), other.kind_named("a bulletin board")), "two readers share the parsed data files: they are not read again for each")
 	var here: Array[Dictionary] = [{"line": "A large bulletin board, entitled \"Board of the Free Peoples\", is mounted here.", "name": "a large bulletin board"},
 		{"line": "A short sword lies here.", "name": "a short sword"}, {"line": "There is some snow on the ground.", "name": null}]
 	var kept: Array[Dictionary] = fixed.without(here)

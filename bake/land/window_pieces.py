@@ -90,16 +90,54 @@ def window_sums(problem):
                                           "kernel": _sum(kernel_running())})
 
 
-def recorded_solve(problem):
-    """(solve()'s result as bytes, {code file: sum} of what ran inside it, the fingerprint of the files it used). A solve that asks the store stops:
-    no recording of files names a piece."""
-    with surface_resume.making("height window", callers=False) as (made, record), store.recording() as asked:
-        solved = window_solve.solve(problem)
-        code = record.code()
+class Initial(NamedTuple):
+    sums: dict
+    code: dict
+    files: list
+    state: bytes
+
+
+class Solved(NamedTuple):
+    result: bytes
+    code: dict
+    files: list
+    initial: Initial | None
+    initial_reused: bool
+
+
+def recorded_solve(problem, sums, initial=None, capture=False):
+    names = dict(reads.step_names(), **{PROJECT: CHECKOUT})
+    fresh = first = None
+    if initial is not None or capture:
+        key = {name: value for name, value in sums.items() if name != "shifts"}
+        if initial is not None and not (initial.sums == key and initial.code and initial.files is not None
+                                        and code_ran.unchanged(initial.code) and reads.unchanged(initial.files, PATHS)):
+            initial = None
+    with store.recording() as asked:
+        if initial is not None:
+            first = pickle.loads(initial.state)
+        elif capture:
+            with surface_resume.making("initial heights", callers=False) as (made, record):
+                first = window_solve.initial(problem)
+                code = record.code()
+            fresh = Initial(key, code, made.fingerprint(names), pickle.dumps(first, protocol=pickle.HIGHEST_PROTOCOL))
+        with surface_resume.making("height window", callers=False) as (made, record):
+            used = initial or fresh
+            if used is not None:
+                code_ran.saw_set(used.code)
+                reads.hand_on(used.files, PATHS)
+                solved = window_solve.solve(problem, first)
+            else:
+                solved = window_solve.solve(problem)
+            code = record.code()
+        if used is not None:
+            for name, digest in used.code.items():
+                if code.get(name) != digest:
+                    code[name] = code_ran.CHANGED
     kinds = sorted(asked.read | asked.written | asked.steps)
     if kinds:
         raise RuntimeError("a height window's solve asked the store for %s: what it takes stands in its problem" % ", ".join(kinds))
-    return surface_resume.unshared(solved), code, made.fingerprint(dict(reads.step_names(), **{PROJECT: CHECKOUT}))
+    return Solved(surface_resume.unshared(solved), code, made.fingerprint(names), fresh, initial is not None)
 
 
 class Kept(NamedTuple):
@@ -135,9 +173,11 @@ class Window(NamedTuple):
     code: dict | None
     why: str
     seconds: dict
+    initial: Initial | None
+    initial_reused: bool
 
 
-def window(prepare, completed, ctx, block, was):
+def window(prepare, completed, ctx, block, was, initial=None, capture=False):
     """The Window of `block`: prepared, compared with the Kept `was`, solved where they differ, and completed with the map beside it."""
     marks = [time.monotonic()]
     problem, beside = prepare(ctx, block)
@@ -145,16 +185,17 @@ def window(prepare, completed, ctx, block, was):
     sums = window_sums(problem)
     marks.append(time.monotonic())
     moved = sorted(name for name in sums.keys() | was.sums.keys() if sums.get(name) != was.sums.get(name))
-    piece = code = None
+    piece = code = fresh = None
+    reused = False
     solved, why = was.solved, ""
     if was.why or moved:
-        solved, code, seen = recorded_solve(problem)
+        solved, code, seen, fresh, reused = recorded_solve(problem, sums, initial, capture)
         piece = {"sums": sums, "solved": solved, "reads": seen}
         why = ", ".join(([was.why] if was.why else []) + (moved if was.sums else []))
     marks.append(time.monotonic())
     payload = completed(pickle.loads(solved), beside)
     seconds = {"prepared": marks[1] - marks[0], "compared": marks[2] - marks[1], "solved": marks[3] - marks[2]}
-    return Window(payload, piece, code, why, seconds)
+    return Window(payload, piece, code, why, seconds, fresh, reused)
 
 
 def piece_bytes(piece, code_set):

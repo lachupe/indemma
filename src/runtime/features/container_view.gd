@@ -195,23 +195,27 @@ func _still_standing() -> bool:
 		return true
 	if _shown_view != null and not is_instance_valid(_shown_view):
 		return false
-	var view: Node3D = _room_view(shown_room)
-	if view != _shown_view:
+	if _listing_view() != _shown_view:
 		return false
 	for record: Dictionary in shown:
 		if not is_instance_valid(record["node"]):
 			return false
 	return true
 
+func _listing_view() -> Node3D:
+	if contents.objects.is_empty() or not _belongs_to(shown_room):
+		return null
+	return _room_view(shown_room)
+
 func belongs() -> bool:
-	if ctx == null or contents.contents_received == 0:
-		return false
-	var room: String = ctx.body.room()
-	if room.is_empty():
+	return ctx != null and _belongs_to(ctx.body.room())
+
+func _belongs_to(room: String) -> bool:
+	if room.is_empty() or contents.contents_received == 0:
 		return false
 	var server: int = -1
 	var catalogue: MapCatalogue = ctx.map.catalogue()
-	if catalogue != null and catalogue.room_table.has(room):
+	if catalogue != null:
 		var said: String = catalogue.room_table.server_of(room)
 		server = int(said) if said.is_valid_int() else -1
 	return contents.is_for_room(server)
@@ -220,7 +224,7 @@ func refresh() -> void:
 	clear_shown()
 	_dirty = false
 	shown_room = ctx.body.room()
-	_shown_view = null
+	_shown_view = _listing_view()
 	var here: String = shown_room + "|"
 	var stale: Array = []
 	for key: String in _corpse_at.keys():
@@ -228,23 +232,15 @@ func refresh() -> void:
 			stale.append(key)
 	for key: Variant in stale:
 		_corpse_at.erase(key)
-	if shown_room.is_empty() or not belongs():
-		return
-	var view: Node3D = _room_view(shown_room)
+	var view: Node3D = _shown_view
 	if view == null:
-		_dirty = true
 		return
-	_shown_view = view
 	var props: Array[Node3D] = []
 	if view.has_node("Props"):
 		for child: Node in view.get_node("Props").get_children():
 			if child is Node3D:
 				props.append(child)
 	var taken: Array[Vector3] = []
-	if view is MapRoomView:
-		taken = PropSlots.occupied(view as MapRoomView)
-	for prop: Node3D in props:
-		taken.append(Vector3(prop.position.x, prop.position.z, float(prop.get_meta("footprint", 0.5))))
 	var used: Array[Node3D] = []
 	var used_places: Array[Vector3] = []
 	var spawned: int = 0
@@ -267,7 +263,7 @@ func refresh() -> void:
 			var spot: Vector3
 			var yaw: float = 0.0
 			if corpse.is_empty():
-				var slot: Dictionary = loot_slot(view, taken, spawned)
+				var slot: Dictionary = loot_slot(view, taken, spawned, props)
 				spawned += 1
 				spot = slot["position"]
 				yaw = float(slot["yaw"])
@@ -378,7 +374,13 @@ func clear_shown() -> void:
 	_ground = null
 	_ground_version = -1
 
-func loot_slot(view: Node3D, taken: Array[Vector3], order: int) -> Dictionary:
+func _take_footprints(view: Node3D, props: Array[Node3D], taken: Array[Vector3]) -> void:
+	if view is MapRoomView:
+		taken.append_array(PropSlots.occupied(view as MapRoomView))
+	for prop: Node3D in props:
+		taken.append(Vector3(prop.position.x, prop.position.z, float(prop.get_meta("footprint", 0.5))))
+
+func loot_slot(view: Node3D, taken: Array[Vector3], order: int, props: Array[Node3D]) -> Dictionary:
 	var anchors: Dictionary = view.get("anchors") if "anchors" in view else {}
 	var loot: Dictionary = anchors.get("spot:loot", {})
 	if bool(loot.get("by_hand", false)):
@@ -386,6 +388,8 @@ func loot_slot(view: Node3D, taken: Array[Vector3], order: int) -> Dictionary:
 		var aside: Vector3 = Basis(Vector3.UP, yaw) * Vector3.RIGHT
 		var step: float = LOOT_SPACING * floorf((order + 1) / 2.0) * (1.0 if order % 2 == 1 else -1.0)
 		return {"position": WayShape.point(loot) + aside * step, "yaw": yaw}
+	if order == 0:
+		_take_footprints(view, props, taken)
 	var viewer: Vector3 = Vector3.ZERO
 	var candidates: Array[Dictionary] = []
 	var half: float = Grid.SIZE / 2.0
@@ -551,6 +555,8 @@ func padlock_for(node: Node3D, pickproof: bool) -> MeshInstance3D:
 	return padlock
 
 func fade() -> void:
+	if shown.is_empty():
+		return
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	if camera == null and ctx != null and ctx.body.rig != null:
 		camera = ctx.body.rig.camera

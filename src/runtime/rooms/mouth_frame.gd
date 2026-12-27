@@ -206,13 +206,21 @@ static func bare(icon: PortalIcon, frame: Dictionary, tone: Color) -> bool:
 ## A piece whose rock may reach under the door's floor (a frame model set to its sill, build()): ModelFooting.bounds() reads it from the floor up.
 const FLOOR_CLIP: StringName = &"floor_clip"
 
-## The dark in an inset's opening (PortalIcon.build_inset()): one flat panel the opening's shape (straight sides to `spring`, a round crown of
-## half width `half`), `margin` times larger and DARK_UNDER under the floor, at `z` behind the inset's front, drawn as an opening's dark (OpeningDark.arch())
-## (a narrow cool haze at the rim over the face's `tone`, black toward the middle with a little noise and a slow shimmer; unshaded). Its
-## haze is laid on the opening's clear width (`clear_half`, `half` where not given): a model's rough opening is narrower than its span.
-## `crown`: the crown's height over `spring` (an opening wider than tall keeps its arch under its top), `half` where not given.
 static func dark(icon: PortalIcon, half: float, spring: float, z: float, tone: Color, margin: float, clear_half: float = -1.0,
 		crown: float = -1.0) -> void:
+	var material: ShaderMaterial = OpeningDark.arch(clear_half if clear_half > 0.0 else half, spring, tone)
+	icon.add_piece(dark_panel(half, spring, z, margin, crown), Transform3D.IDENTITY, material, "Mouth")
+
+static func warm_drawn() -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	for faded: bool in [false, true]:
+		var icon := PortalIcon.new()
+		dark(icon, 1.0, 1.0, 0.0, OpeningDark.ROCK, 1.0)
+		icon.set_faded(faded)
+		entries.append({"piece": icon})
+	return entries
+
+static func dark_panel(half: float, spring: float, z: float, margin: float, crown: float = -1.0) -> ArrayMesh:
 	var outline := PackedVector2Array()
 	var big: float = half * margin
 	var rise: float = minf(crown * margin, big) if crown > 0.0 else big
@@ -237,5 +245,4 @@ static func dark(icon: PortalIcon, half: float, spring: float, z: float, tone: C
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	var panel := ArrayMesh.new()
 	GpuReadback.add_held(panel, Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var material: ShaderMaterial = OpeningDark.arch(clear_half if clear_half > 0.0 else half, spring, tone)
-	icon.add_piece(panel, Transform3D.IDENTITY, material, "Mouth")
+	return panel
