@@ -10,12 +10,13 @@ verification: {"measurement": "Read each file once per pass without changing val
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Count reads and compare saved hashes"
 deep_check: "shader_warmup_smoke with partial reuse and missing files"
-stage: "in-progress"
-branch: "perf/sky-reuse-1227"
-worktree: "mume3d-sky-reuse-1227"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-sky-reuse-1227", "branch": "perf/sky-reuse-1227", "started": "2026-12-27T10:33:15Z"}
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
 review: {"reviewer": "Claude Opus 5.6 f21a9b06 and 13095996 (test delta)", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "73460477fd", "verdict": "land", "check": ["shader_warmup_smoke", "test_shader_materials.py"], "measured": "564 to 137 reads, 17.224 to 12.385 ms median, all 76 entries and aggregate unchanged.", "source": "storage/perf/sky-reuse-1227/review-exit.md carries 25ec32cbba to this tip. storage/perf/sky-reuse-1227/delta.md lifts previous hold. storage/perf/sky-reuse-1227/scan.log and tests/", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "handed-over"
+branch: "perf/sky-reuse-1227@73460477fd"
+worktree: "mume3d-sky-reuse-1227"
+stage_note: "Official PLEASE LAND request 6bebfc013c36 from Shaders, 7/7 gate, 23 Python modules, all three drawn renderer checks, simulated save shutdown clean isolated and shared. No holds. See storage/perf/sky-reuse-1227/results.md."
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-sky-reuse-1227", "branch": "perf/sky-reuse-1227@73460477fd", "started": "2026-12-27T14:18:08Z"}
 ---
 
 # PERF.262 — Read each shader and include once when proving restart cache reuse

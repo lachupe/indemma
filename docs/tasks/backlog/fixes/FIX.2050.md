@@ -11,12 +11,13 @@ verification: {"test": "Every fake save joined before warm-up test teardown."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke with clean process exit"
 deep_check: "Shared runner with log checked beyond the last result"
-stage: "in-progress"
-branch: "perf/sky-reuse-1227"
-worktree: "mume3d-sky-reuse-1227"
-assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-sky-reuse-1227", "branch": "perf/sky-reuse-1227", "started": "2026-12-27T10:57:41Z"}
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
 review: {"reviewer": "Claude Opus 5.6 13095996", "model": "Claude Opus 5.6 high", "day": "2026-12-27", "sha": "73460477fd", "verdict": "land", "check": ["shader_warmup_smoke"], "source": "storage/perf/sky-reuse-1227/review-exit.md, storage/perf/sky-reuse-1227/solo.log and storage/perf/sky-reuse-1227/group.log", "topic": {}, "recorded_by": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac"]
+stage: "handed-over"
+branch: "perf/sky-reuse-1227@73460477fd"
+worktree: "mume3d-sky-reuse-1227"
+stage_note: "Official PLEASE LAND request 6bebfc013c36 from Shaders, 7/7 gate, 23 Python modules, all three drawn renderer checks, simulated save shutdown clean isolated and shared. No holds. See storage/perf/sky-reuse-1227/results.md."
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-sky-reuse-1227", "branch": "perf/sky-reuse-1227@73460477fd", "started": "2026-12-27T14:18:10Z"}
 ---
 
 # FIX.2050 — Finish simulated pipeline saves before the shader warm-up smoke exits
