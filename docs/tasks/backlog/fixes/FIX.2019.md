@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The inside of 17292 has log walls and a caved-in roof, as the words outside say.
+- Insides that disagree with their outside room's words are counted over the map.
 
 ## Validation
 
