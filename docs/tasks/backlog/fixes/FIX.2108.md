@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "UX toolbox"
 verification: {"scenario": "At both sizes the sliding, resting and fading zone card never covers or takes input from toolbox buttons, including after toggles and queued cards."}
 topic_plan: "self"
 fast_check: "zones_smoke"
 deep_check: "hud_lower_right_smoke"
+implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "UX toolbox"]
+stage: "in-progress"
+branch: "fix/zone-toolbox-2108"
+worktree: "mume3d-toolbox-check-1227"
+assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-toolbox-check-1227", "branch": "fix/zone-toolbox-2108", "started": "2026-12-27T18:42:18Z"}
 ---
 
 # FIX.2108 — Keep the New zone found card clear of the right-hand toolbox during slide and display
