@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and evidence 2026-12-27
+
+Found while joining the client fixes of 2026-12-27; nobody had a ticket for it. Seen: skill_acts_smoke fails three checks of fought_checks() (tests/skill_acts_smoke.gd:288 on): after a backstab MUME says the orc fights the player; the orc should keep its place with its back still turned, and face the player once the player is home. It moves at once, its back is not turned, and it does not face the player afterwards (1.00). Same three checks fail on plain main: <storage>/rented/results/main-1227-094025-3715830 on arch, and on every branch run today (feat/butcher-clock-1227, integration/client-fixes-1227 @ d4bf8d6f61). Cause not looked for. Last commits to src/runtime/world/room_occupants_fight.gd on main are of 2026-12-25 and 26 (battle lines, 0ca403c336 'People stand on the measured floor'). Acceptance: the three checks pass because the orc stands as described, with the checks unchanged; combat_smoke stays green. ## Validation - skill_acts_smoke, combat_smoke
