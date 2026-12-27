@@ -106,3 +106,7 @@ Landed as FIX.1569 (694ad32b46); FIX.1601 superseded by it. Waits for a picture 
 ## Picture check 2026-12-27
 
 No picture taken: room dressing is baked, so a branch picture shows the last bake. Picture after the next bake.
+
+## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
+
+o5765, n5765: a few standing patches of wheat, faded furrows, weeds and ruins. Looks met; waits for the user's look. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
