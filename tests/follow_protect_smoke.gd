@@ -204,8 +204,9 @@ func unknown() -> void:
 	check(of(boromir, "command") == ["follow boromir", "follow self"], "a player who is not of the group: no Protect: %s" % [of(boromir, "label")])
 	check(of(frames.figure_offers(GANDALF), "command") == ["follow gandalf", "follow self", "protect gandalf"],
 		"a member's figure offers what their frame does")
-	check(frames.figure_offers(ORC).is_empty() and frames.figure_offers(EAGLE).is_empty() and frames.figure_offers(999).is_empty(),
-		"nothing for a creature, a follower or nobody")
+	check(of(frames.figure_offers(ORC), "command") == ["follow orc"] and of(frames.figure_offers(ORC), "label") == ["Follow Orc"],
+		"a creature: Follow by its target word: %s" % [frames.figure_offers(ORC)])
+	check(frames.figure_offers(EAGLE).is_empty() and frames.figure_offers(999).is_empty(), "nothing for the player's own follower or nobody")
 	check(frames.member_offers(M_EAGLE).is_empty() and frames.member_offers(YOU).is_empty() and frames.member_offers(77).is_empty(),
 		"nothing on a follower's line, for the player, or for no member")
 	# The old package: followers alone.
@@ -420,6 +421,12 @@ func fighting() -> void:
 	say("Room.Chars.Update", {"id": SAM, "fighting": "an orc"})
 	check(not frames.figure_offers(BOROMIR).is_empty() and not frames.member_offers(M_SAM).is_empty(), "one fighting somebody else is offered as ever")
 	say("Room.Chars.Update", {"id": SAM, "fighting": null})
+	say("Room.Chars.Update", {"id": ORC, "fighting": "you"})
+	check(frames.figure_offers(ORC).is_empty(), "nor on a creature that is fighting the player")
+	say("Room.Chars.Update", {"id": ORC, "fighting": null})
+	package({"following": "an orc"})
+	check(of(frames.figure_offers(ORC), "label") == ["Stop following"], "a followed creature: Stop following: %s" % [frames.figure_offers(ORC)])
+	package({"following": null})
 
 # -- Nothing by itself ----------------------------------------------------------------------------
 

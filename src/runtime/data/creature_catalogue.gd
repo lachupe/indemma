@@ -32,6 +32,7 @@ const FALLBACK_TINT: Color = Color(0.55, 0.53, 0.48)
 const LOOK_KEYS: Array[String] = ["body_tint", "clips", "rise", "turn", "girth", "finish"]
 const SILHOUETTE_PREFIX: String = "silhouette:"
 const NOT_NAMES: PackedStringArray = ["a", "an", "the", "he", "she", "it", "this", "that", "there", "you", "someone"]
+const PLAIN_RACES: PackedStringArray = ["man", "numenorean"]
 
 var archetypes: Dictionary[String, Dictionary] = {}
 ## Every model found under CREATURE_ROOT.
@@ -196,8 +197,10 @@ static func find_model_paths(root: String) -> PackedStringArray:
 ## stands and what colour marks it, and, where the archetype says so, `body_tint` and
 ## `clips`. `archetype` is empty when nothing matched; the creature is then drawn as one of
 ## the neutral townsfolk.
-func resolve(mob_name: String) -> Dictionary:
+func resolve(mob_name: String, race: String = "") -> Dictionary:
 	var archetype: String = match_archetype(mob_name)
+	if race in player_races and not race in PLAIN_RACES and not names_race(mob_name):
+		archetype = race
 	if archetype.is_empty():
 		var bare: String = mob_name.strip_edges().to_lower()
 		if not bare.is_empty():
@@ -399,6 +402,10 @@ func match_archetype(mob_name: String) -> String:
 
 func whole_match(mob_name: String) -> String:
 	return _whole_names.get(mob_name.strip_edges().to_lower(), "")
+
+func names_race(mob_name: String) -> bool:
+	return not whole_match(mob_name).is_empty() \
+		or not last_match(_keywords, hyphen_parts(split_words(mob_name))).is_empty()
 
 func is_unseen(mob_name: String) -> bool:
 	return not whole_match(mob_name).is_empty()

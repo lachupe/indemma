@@ -452,19 +452,28 @@ func watch_room() -> void:
 	var chars: RoomChars = targets.chars if targets != null else null
 	if chars == _chars:
 		return
-	if _chars != null and is_instance_valid(_chars) and _chars.occupants_reset.is_connected(refresh):
-		_chars.occupants_reset.disconnect(refresh)
+	if _chars != null and is_instance_valid(_chars) and _chars.occupants_reset.is_connected(on_room_reset):
+		_chars.occupants_reset.disconnect(on_room_reset)
 		_chars.occupant_added.disconnect(on_room_changed)
 		_chars.occupant_removed.disconnect(on_room_changed)
 		_chars.occupant_updated.disconnect(on_room_updated)
 	_chars = chars
 	if _chars != null:
-		_chars.occupants_reset.connect(refresh)
+		_chars.occupants_reset.connect(on_room_reset)
 		_chars.occupant_added.connect(on_room_changed)
 		_chars.occupant_removed.connect(on_room_changed)
 		_chars.occupant_updated.connect(on_room_updated)
 
+func on_room_reset() -> void:
+	forget_beckon()
+	refresh()
+
+func forget_beckon() -> void:
+	if followers != null and _chars != null:
+		followers.forget_beckon(_chars)
+
 func on_room_changed(_id: int, _mob: Dictionary) -> void:
+	forget_beckon()
 	if followers_block.visible or has_followers():
 		refresh()
 
@@ -1272,11 +1281,19 @@ func figure_offers(occupant: int) -> Array[Dictionary]:
 	if followers == null or targets == null or targets.chars == null or not targets.chars.occupants.has(occupant):
 		return none
 	var mob: Dictionary = targets.chars.occupants[occupant]
-	if not RoomChars.is_player(mob):
-		return none
 	var named: String = str(mob.get("name", ""))
+	if not RoomChars.is_player(mob):
+		return creature_offers(occupant, named)
 	var member: bool = state != null and state.member_called(RoomChars.bare_name(mob)) != 0
 	return followers.bond_offers(named, member, fought(occupant))
+
+func creature_offers(occupant: int, named: String) -> Array[Dictionary]:
+	var none: Array[Dictionary] = []
+	var word: String = targets.chars.exact_for(occupant)
+	var own: bool = targets.chars.is_own_mount(occupant) or (state != null and state.own_figures(targets.chars).has(occupant))
+	if word.is_empty() or own:
+		return none
+	return followers.creature_offers(named, word, fought(occupant))
 
 func do_offer(offer: Dictionary) -> bool:
 	if offer.is_empty() or not send.is_valid():

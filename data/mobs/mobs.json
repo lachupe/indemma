@@ -38467,6 +38467,27 @@
     "height": 1.83
    }
   },
+  "thurn": {
+   "names": [
+    "Thurn"
+   ],
+   "room": [
+    "Thurn, guide to Dwarvenhome, is standing here."
+   ],
+   "sources": {
+    "sides": {
+     "side": "hand",
+     "race": "hand"
+    }
+   },
+   "race": "dwarf",
+   "side": "free",
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-26",
+    "by": "hand"
+   }
+  },
   "tiny barn mouse": {
    "names": [
     "a tiny barn mouse"
@@ -39692,6 +39713,27 @@
      "race": "name",
      "side": "name"
     }
+   }
+  },
+  "vig": {
+   "names": [
+    "Vig"
+   ],
+   "room": [
+    "Vig the Dwarven smelter stands here, overseeing his store."
+   ],
+   "sources": {
+    "sides": {
+     "side": "hand",
+     "race": "hand"
+    }
+   },
+   "race": "dwarf",
+   "side": "free",
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-26",
+    "by": "hand"
    }
   },
   "visored helmet zone": {

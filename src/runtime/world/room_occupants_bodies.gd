@@ -187,15 +187,20 @@ static func own_appearance(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
 				return looks
 		if RoomChars.is_player(mob):
 			return occ.catalogue.resolve_player(str(mob.get("name", "")), occ.races.race_of(mob))
-		return occ.catalogue.resolve(identity)
+		return occ.catalogue.resolve(identity, race_of(occ, mob))
 	var archetype: String = str(choice.get("archetype", ""))
 	var appearance: Dictionary = occ.catalogue.appearance_of(archetype, identity) if not archetype.is_empty() \
-		else occ.catalogue.resolve(identity)
+		else occ.catalogue.resolve(identity, race_of(occ, mob))
 	appearance = CreatureCatalogue.with_choice(appearance, choice)
 	appearance["by_hand"] = MobDatabase.chosen_by_hand(choice)
 	if choice.has("made_for"):
 		appearance["made_for"] = str(choice["made_for"])
 	return appearance
+
+static func race_of(occ: RoomOccupants, mob: Dictionary) -> String:
+	if occ.database == null or RoomChars.is_player(mob):
+		return ""
+	return occ.database.race_of(MobDatabase.key_of(str(mob.get("name", ""))))
 
 ## Draws again everyone filed under `key`, after a hand changed which body it gets. Only the body
 ## is swapped: the figure keeps its place, its facing, the target ring, and whatever it was doing --

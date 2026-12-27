@@ -115,6 +115,8 @@ func build() -> void:
 	model.report_path = test_path("smart_panel_reports.log")
 	model.load_rules()
 	hud.bind_actions(model, SessionGate.playing_when(func() -> bool: return playing))
+	hud.group.watch(group)
+	hud.group.send = record
 	notice = hud.notice()
 	notice.clock = now
 
@@ -128,6 +130,7 @@ func run() -> void:
 	await settle(2)
 	the_switch()
 	the_flat_state()
+	the_beckon()
 	await the_chain()
 	the_fight_action()
 	the_rescue()
@@ -246,6 +249,32 @@ func the_ranking() -> void:
 			rows.append(str(offer["row"]))
 	check("stand" in rows and not "assist" in rows, "an action a checked rule blocks now is not offered: %s" % [rows])
 
+func the_beckon() -> void:
+	say("Group.Set", [TESTER])
+	say("Room.Chars.Set", [{"id": 31, "name": "Gandalf", "type": "npc", "position": "standing"}])
+	clock_now += 2.0
+	sent.clear()
+	group.following.beckon("Gandalf")
+	look()
+	check(not panel.shown_large.is_empty() and str(panel.shown_large["words"]) == "Follow Gandalf",
+		"a beckon offers Follow large: %s" % [panel.shown_large])
+	check(panel.press_large() and sent == ["follow gandalf"], "and a press sends `follow gandalf`: %s" % [sent])
+	say("MMapper.Char.Followers", {"followers": [], "following": "Gandalf"})
+	clock_now += 8.0
+	look()
+	check(panel.offers.all(func(offer: Dictionary) -> bool: return str(offer["do"]) != "follow"), "once followed, no Follow: %s" % [panel.offers])
+	say("MMapper.Char.Followers", {"followers": [], "following": null})
+	clock_now += 2.0
+	look()
+	check(panel.offers.all(func(offer: Dictionary) -> bool: return str(offer["do"]) != "follow"), "and stopping does not bring the old beckon back: %s" % [panel.offers])
+	group.following.beckon("Gandalf")
+	say("Room.Chars.Set", [])
+	say("Room.Chars.Set", [{"id": 31, "name": "Gandalf", "type": "npc", "position": "standing"}])
+	clock_now += 2.0
+	look()
+	check(panel.offers.all(func(offer: Dictionary) -> bool: return str(offer["do"]) != "follow"), "an ignored beckon is over once the beckoner has left: %s" % [panel.offers])
+	say("Room.Chars.Set", [])
+
 func the_switch() -> void:
 	check(hud.quick_actions_shown() and panel.wanted and strip.visible and not panel.offers.is_empty(), "the quick actions switched on: ranked, and shown in the strip")
 	say("Group.Set", [GANDALF, TESTER])
@@ -293,6 +322,7 @@ func the_flat_state() -> void:
 	check(strip.visible, "and back with the character")
 
 func the_chain() -> void:
+	var sent_before: int = panel.sends
 	say("Group.Set", [GANDALF, TESTER])
 	say("Room.Chars.Set", [
 		{"id": 21, "name": "*Gandalf*", "type": "ally", "fighting": 8},
@@ -312,7 +342,7 @@ func the_chain() -> void:
 	for press: int in range(5):
 		clock_now += 0.1
 		mashed.append_array(click(strip.cells[0]))
-	check(mashed.is_empty() and panel.sends == 1, "clicks while it waits do nothing: %s" % [mashed])
+	check(mashed.is_empty() and panel.sends == sent_before + 1, "clicks while it waits do nothing: %s" % [mashed])
 	say("Char.Vitals", {"position": "sitting"})
 	check(panel.pending.is_empty() and large_text() == "Stand", "MUME answers (sitting): the ranking is taken afresh: '%s'" % large_text())
 	check(click(strip.cells[0]) == ["stand"] and waiting_cell(), "the next click sends `stand`")
@@ -323,7 +353,7 @@ func the_chain() -> void:
 		"the next click sends `assist gandalf`, through the fight line's own wait")
 	check(click(strip.cells[0]).is_empty() and act(bar.press_assist).is_empty(), "one wait: neither the panel nor the Assist button sends again")
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
-	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == 3, "MUME answers (an opponent): three clicks, three commands")
+	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == sent_before + 3, "MUME answers (an opponent): three clicks, three commands")
 
 func the_assist_offer() -> void:
 	var member: Dictionary = {"id": 3, "name": "Kwarin", "type": "ally", "mapid": 100, "hp": 90, "maxhp": 100}
