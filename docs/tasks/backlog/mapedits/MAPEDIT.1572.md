@@ -125,7 +125,7 @@ _Read at intake on 2026-12-27 from the player's picture of the view (claude-haik
 ## Acceptance
 
 - Ingrove stands directly next to room 9545 on its south side: its outer wall on or right behind 9545's south edge, with no strip of grass between (the user's answer of 2026-12-27). The miniature stays within its cell (499,-75) and is not scaled up.
-- The way in from 104493 on the east keeps working with its gate in place, and the rooms touching the village are checked.
+- The way in east from 104493 keeps working with its gate in place, and the rooms touching the village are checked.
 - One picture from the request camera on the rebuilt model, before and after, with the measured gap.
 
 ## Processing and acceptance
@@ -147,3 +147,13 @@ Nothing built for this ticket yet. 9545 is at cell (499,-74); the Ingrove miniat
 ## The user's answer 2026-12-27
 
 Relayed by the session "Mapedit tickets from Cloudflare": "Something is off there with position of ingrove icon. Check the screenshot. I stand in a room and ingove is south of me, must be in direct vicinity, but on the screen it was like 1 full room away". Ingrove does not move to another cell; it must begin at 9545's south edge.
+
+## Ingrove fix 2026-12-27
+
+Cause: gem.vale-ingrove is told to fill 15 x 15 of the 16-wide cell at scale 1, but `tools/house_lab/vale_small.py` built the bed and palisade for a width of 10.7. The wall stood 3.35 beyond 9545's south edge, and 9545's own wall on that side is left out because the gem replaces the sides of its neighbours. The model is centred; no sideways offset was found.
+
+Change (d14466ddfd): the bed and palisade take the whole frame. Houses, lanes and the west gate keep their size and place. `tests/test_vale_small_landmarks.py` now requires the wall to reach the frame the gem takes.
+
+Evidence: the request camera on the rented machine, before at af5d8bb0da and after at 3ea040bed0 (same files as d14466ddfd). The wall's distance beyond 9545's south edge went from 3.35 to 0.62 (model geometry; the pictures agree within about half a unit). The west gate is open and the village is centred on the player's column. The sister miniatures of Bree, Fornost, Lórien, Harlond and Forlond have the same fit fault; they were not changed (House kit, message a16004c1088f: other owners).
+
+Left: the houses stay in the middle, so there is now an empty yard between them and the wall. Nothing baked, nothing seen in the game.
