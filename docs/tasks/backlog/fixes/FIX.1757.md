@@ -96,3 +96,7 @@ Follow-up 14946d5e74 on fix/bugfixing-laptop-1226d: the centring ran only for au
 - remaining: after the bake: pictures of 14094, 117802 and 115027 east; found.json refreshed by the landing's found step
 - source: independent review 2026-12-26 of the follow-up on fix/bugfixing-laptop-1226d
 - recorded_by: 9a7686a1-03f3-4834-8fb2-e72fd2753a33
+
+## Seen after nb2 (2026-12-27)
+
+Pictures of main afe17b05de in <storage>/bugfix-1226/landed-nb2, looked at by Bugfixing laptop. From above: 14094's village has its gate on the way, 117802's camp opens to the west onto its room, 115027 E looks between the two houses. Good.
