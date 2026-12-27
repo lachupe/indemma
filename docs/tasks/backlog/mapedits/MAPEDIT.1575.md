@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1f2f2c6fcdaaf024f154f3bd1de5b145"
 requested_at: "2026-12-27T12:06:35Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Room 69 has an open way down inside the rim, no green ground"}
+topic_plan: "self"
+fast_check: "rule test"
+deep_check: "space dump"
 ---
 
 # MAPEDIT.1575 — What is this green carped? there should be exit d, opening
