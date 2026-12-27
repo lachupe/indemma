@@ -61,3 +61,7 @@ Cause A (edadf211ba) and the hill closing over a cave's roof (3efcf59ea7) are in
 ## Note 2026-12-27
 
 Design reviewed 27 Dec (storage/topics/goblin-shape/round-1227-mouths/DESIGN.md): 30 true mouths inside places (20 visible, 10 hidden). Two causes in the cave shell: mouth_face() closes the hill with a flat panel; a kit doorway nobody draws still cuts a straight neck. Slices 1-2 (visible ways) in work on feat/cave-mouths-inside-1924-1227; hidden ways, world-land side, ice and earth follow.
+
+## Note 2026-12-27
+
+Paused by the user, moved to the laptop. feat/cave-mouths-inside-1924-1227 @ 4d1081be7b, unfinished: one red sight-line test in test_cave_hill, the face still a slab, openings lower than today's. Handover on arch: mume/storage/topics/goblin-shape/HANDOVER-LAPTOP-2026-12-27.md
