@@ -11,11 +11,12 @@ verification: {"scenario": "The same word inside and outside speech is distingui
 topic_plan: "self"
 fast_check: "Enumerate full XML vocabulary and unknown tags through tracker and frontend"
 deep_check: "Repeated identical text, multiline chunks, Unicode, quiet replies, watch lines, truncation and reset through both transports"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs", "xml"]
 stage: "in-progress"
 branch: "feat/xml-ranges-820-1227"
 worktree: "libs-xml-ranges-820"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live-session-bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "libs-xml-ranges-820", "branch": "feat/xml-ranges-820-1227", "started": "2026-12-27T22:39:43Z"}
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs", "xml"]
+review: {"reviewer": "hardening-review", "model": "claude-opus-5-6", "day": "2026-12-28", "sha": "indemma-libs:6934a497da3f", "verdict": "land", "check": ["indemma-libs:TestXmlElements", "indemma-libs:TestMumeCore", "indemma-libs:TestLineEngine"], "remaining": "no rule or script uses the ranges yet; MMapper GUI sends none", "source": "<storage>/readings/hardening-five-1227/review-820.md", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 ---
 
 # FEAT.820 — Verify XML coverage and carry exact tag ranges into line rules
@@ -68,3 +69,15 @@ Combined local core feat/819-820-protocol @ 5bc51487dc1a1dc4370412424b51f66657c2
 ## Note 2026-12-27
 
 Embedded work sent to coordinator with FIX.2093 on indemma-libs fix/2093-stat @ 526ff3af5f3999fed2b8e8aac7dba7e2888c481d, CTest 7/7. Exact script occurrence ranges and separate GUI parser remain open.
+
+## Independent review 2026-12-28 · indemma-libs:6934a497da3f · hardening-review
+
+- reviewer: hardening-review
+- model: claude-opus-5-6
+- day: 2026-12-28
+- sha: indemma-libs:6934a497da3f
+- verdict: land
+- check: indemma-libs:TestXmlElements, indemma-libs:TestMumeCore, indemma-libs:TestLineEngine
+- remaining: no rule or script uses the ranges yet; MMapper GUI sends none
+- source: <storage>/readings/hardening-five-1227/review-820.md
+- recorded_by: 1d3cc1f5-008d-4257-be83-b46dd4ebb562
