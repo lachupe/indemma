@@ -6652,6 +6652,16 @@
 			"item": 14,
 			"what": "a 2 m run of weathered timber post-and-rail fence, 1.1 m tall, tiles end to end"
 		},
+		"overhang_rock_ledge": {
+			"path": "res://assets/emaceart/models/EA03_Environment_Rock_Flat_04c.fbx",
+			"width": 19.63,
+			"depth": 11.51,
+			"height": 6.31,
+			"centre": true,
+			"rock": true,
+			"kit": "emaceart",
+			"what": "a rugged layered rock ledge (the town pack's flat rock, NatureKit rock_ledge): its long thin lip juts at the back over an undercut belly, for a slab that overhangs a drop"
+		},
 		"next_rock_outcrop_rounded_flank": {
 			"path": "res://assets/props/meshy-next/Rock_Outcrop_Rounded_Flank.glb",
 			"width": 4.2043,

@@ -125,10 +125,13 @@ func check_schema(pieces: Array[String]) -> void:
 		line.merge(case[1], true)
 		check(not OverlaySchema.exact_hand_error(line).is_empty(), "an exact line with %s is refused" % case[0])
 		check(not OverlaySchema.patch_error({"hand": [line]}).is_empty(), "a hand list holding an exact line with %s is refused" % case[0])
-	for case: Array in [["along 1.2", {"along": 1.2}], ["a side word", {"side": "up"}], ["negative off", {"off": -0.1}], ["no up", {"up": -1}]]:
+	for case: Array in [["along 1.2", {"along": 1.2}], ["a side word", {"side": "up"}], ["negative off", {"off": -0.1}], ["its top under the floor", {"up": -1}]]:
 		var wall: Dictionary = lines[1].duplicate(true)
 		wall.merge(case[1], true)
 		check(not OverlaySchema.exact_hand_error(wall).is_empty(), "a wall line with %s is refused" % case[0])
+	var sunk: Dictionary = lines[1].duplicate(true)
+	sunk["up"] = -0.6
+	check(OverlaySchema.exact_hand_error(sunk).is_empty(), "a wall line may stand its item in the ground, its top over the floor: " + OverlaySchema.exact_hand_error(sunk))
 	var ceiling: Dictionary = lines[3].duplicate(true)
 	ceiling["drop"] = -0.5
 	check(not OverlaySchema.exact_hand_error(ceiling).is_empty(), "a ceiling line with a negative drop is refused")
@@ -148,6 +151,8 @@ func check_resolver() -> void:
 		"an east wall item at along 1 is at its south end; facing 90 turns it from west to north: %s" % [east])
 	var south: Dictionary = PropAnchor.resolve({"anchor": "wall", "side": "south", "along": 0.5, "off": 2.0, "up": 0.0, "facing": 0})
 	check(near.call(south["position"], Vector3(0.0, 0.0, half - 2.0)), "a south wall item at along 0.5 is at the wall's middle, off into the room")
+	var ledge: Dictionary = PropAnchor.resolve({"anchor": "wall", "side": "south", "along": 0.5, "off": 0.0, "up": -2.0, "facing": 0})
+	check(near.call(ledge["position"], Vector3(0.0, -2.0, half)) and bool(ledge["hung"]), "a south wall item under the floor stands on the side line, held off the ground beyond it")
 	var floor: Dictionary = PropAnchor.resolve({"anchor": "floor", "at": [1.5, 4.5], "facing": 270})
 	check(near.call(floor["position"], PropSlots.pinned_slot([1.5, 4.5])["position"]) and is_equal_approx(float(floor["yaw"]), Compass.yaw_of(270.0))
 		and not bool(floor["hung"]), "a floor item's `at` is a pinned `at`, its facing a compass bearing")

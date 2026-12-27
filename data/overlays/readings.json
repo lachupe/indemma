@@ -913,6 +913,24 @@
 				{"prop": "trophy_rack", "pieces": ["orc_trophy_rack"], "anchor": "floor", "at": [4.4, 6.0], "facing": 180.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111721): \"Skulls, giant skeletons, and other trophies hang from crude nails embedded in the arch\"; the user, 2026-12-26: no arch, \"stand the trophies\" along the cliff: trophies at the north cliff. Undo: drop this line"}
 			]
 		},
+		"mume:6742471": {
+			"hand": [
+				{"prop": "boulder", "pieces": ["overhang_rock_ledge"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.0, "up": -2.95, "facing": 0.0, "height": 4.4, "tint": "none", "evidence": "MAPEDIT.1342 (the user: \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"): the slab the player stands on, \"A rugged slab of rock juts from a mountainside to the north and hangs above a charred valley far below. It slants gently downward as it separates from the mountainside\": its lip juts 4 m over the Burned Valley 111657 to the south, its back let into the floor. Undo: drop this line"}
+			]
+		},
+		"mume:9588948": {
+			"hand": [
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [-5.6, 2.6], "facing": 40.0, "height": 4.5, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111657), under the slab: \"The western side is scorched and blanketed in grey ash, and charred trees stretch down the valley in that direction\": a charred trunk. Undo: drop this line"},
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [-4.2, -3.6], "facing": 200.0, "height": 3.9, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111657), under the slab: \"The western side is scorched and blanketed in grey ash, and charred trees stretch down the valley in that direction\": a charred trunk. Undo: drop this line"},
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [-7.0, -2.4], "facing": 120.0, "height": 4.2, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111657), under the slab: \"The western side is scorched and blanketed in grey ash, and charred trees stretch down the valley in that direction\": a charred trunk. Undo: drop this line"}
+			]
+		},
+		"mume:10610681": {
+			"hand": [
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [4.6, 2.8], "facing": 310.0, "height": 4.4, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111659), under the slab: \"Blackened trunks lie strewn across the valley\": a charred trunk. Undo: drop this line"},
+				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [-2.8, 2.6], "facing": 75.0, "height": 4.0, "tint": "none", "evidence": "MAPEDIT.1342: Burned Valley (111659), under the slab: \"Blackened trunks lie strewn across the valley\": a charred trunk. Undo: drop this line"}
+			]
+		},
 		"mume:12135575": {
 			"hand": [
 				{"prop": "tree", "pieces": ["desolation_models_tree_burned_trunk"], "anchor": "floor", "at": [5.8, -1.8], "facing": 0.0, "height": 4.5, "tint": "none", "evidence": "FEAT.776: Blackened Outpost (111720): \"A few charred trunks rest against the cliffs\": a charred trunk by the cliff. Undo: drop this line"},
@@ -2258,6 +2276,15 @@
 		"mume:2297987": {
 			"boundaries": {"east": "rock", "north": "hedge", "south": "rock", "west": "rock"},
 			"curated": true,
+			"hand": [
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "east", "along": 0.4, "off": 3.5, "up": -0.9, "facing": 20.0, "height": 2.5, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"if possible, as description suggests \"enclosed ingranite\"\"): the pen's words \"in every other direction natural granite forms the sides\": granite on the east brink. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "east", "along": 0.58, "off": 3.7, "up": -0.9, "facing": 200.0, "height": 2.3, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"if possible, as description suggests \"enclosed ingranite\"\"): the pen's words \"in every other direction natural granite forms the sides\": granite on the east brink, the southeast corner. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "south", "along": 0.62, "off": 4.6, "up": -0.9, "facing": 110.0, "height": 1.9, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"if possible, as description suggests \"enclosed ingranite\"\"): the pen's words \"in every other direction natural granite forms the sides\": low granite on the south brink, so the figure stays in sight (MAPEDIT.792). Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["single_boulder_granite_cracked"], "anchor": "wall", "side": "south", "along": 0.48, "off": 4.5, "up": -0.3, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"if possible, as description suggests \"enclosed ingranite\"\"): the pen's words \"in every other direction natural granite forms the sides\": a cracked granite block on the south brink, low. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "south", "along": 0.35, "off": 4.6, "up": -0.9, "facing": 290.0, "height": 1.9, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"if possible, as description suggests \"enclosed ingranite\"\"): the pen's words \"in every other direction natural granite forms the sides\": low granite on the south brink. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "west", "along": 0.58, "off": 3.5, "up": -0.9, "facing": 160.0, "height": 2.3, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"if possible, as description suggests \"enclosed ingranite\"\"): the pen's words \"in every other direction natural granite forms the sides\": granite on the west, the southwest corner. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["next_rock_outcrop_rounded_flank"], "anchor": "wall", "side": "west", "along": 0.4, "off": 3.4, "up": -0.9, "facing": 330.0, "height": 2.5, "tint": "none", "evidence": "MAPEDIT.941 (the user, 2026-11-17: \"if possible, as description suggests \"enclosed ingranite\"\"): the pen's words \"in every other direction natural granite forms the sides\": granite on the west. Undo: drop this line"}
+			],
 			"note": "hand, 2026-10-16 (MAPEDIT.45 item 10; the user: \"two houses in the rock\"): the Animal Pen (8343) a fenced yard under the sky, not a roofed building. MAPEDIT.91 (the user, 2026-10-24: \"we need can try making it an instance\"): its words \"The only fencing is along the northern edge of the pen - in every other direction natural granite forms the sides\": granite on the east, south and west, the fence (with the gate to End of the Path) north; its INDOORS terrain drew stone walls all round once it stood in its own space. Undo: drop `boundaries` and `side_kinds` (and the space:animal-pen entry of layout_hand.json).",
 			"side_kinds": {
 				"east": {"kind": "cliff", "evidence": "MAPEDIT.91 \"natural granite forms the sides\""},

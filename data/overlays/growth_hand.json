@@ -35,6 +35,11 @@
 			"bare": true,
 			"reason": "The user: \"a rugged slab of rock juts to the north and hangs above a charred valley\". The room's words: a rugged slab of rock, littered with debris, boulders at the edges.",
 			"request": "MAPEDIT.1342"
+		},
+		"mume:9588948": {
+			"trees": "none",
+			"reason": "111657 Burned Valley: \"The western side is scorched and blanketed in grey ash, and charred trees stretch down the valley in that direction.\" The slab above hangs over a charred valley, so no living trees stand here; the burned trunks stay. Undo: drop this row.",
+			"request": "MAPEDIT.1342"
 		}
 	}
 }

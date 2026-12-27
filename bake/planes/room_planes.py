@@ -400,8 +400,8 @@ def wall_freed(ineq, uppers):
     return [q for q in ineq if not (q[3] == "walk cap" and (q[0] in uppers or q[1] in uppers))]
 
 
-def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None, bounds=()):
-    """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260)."""
+def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), result=None, bounds=(), level_floor=()):
+    """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260). `level_floor`: the rooms the hand holds level (land_hand.json)."""
     t0 = time.time()
     from bake.shared.common import Clock
     clock = Clock()                 # setup and solve as durations (FEAT.223 J0): build_constraints, setup, solve, levels, re-solve, verdicts
@@ -892,7 +892,10 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     doors = [(col[i], i, sorted(normals)) for i, normals in sorted(door_normals.items())]
 
     def steepest(i):
-        """The most a free room's plane tilts: a ledge not at all, a miniature's room at its scale (FEAT.118), its built floor not at all."""
+        """The most a free room's plane tilts: a ledge not at all, a miniature's room at its scale (FEAT.118), its built floor not at all, nor a
+        floor the hand holds level."""
+        if i in level_floor:
+            return 0.0
         most = 0.0 if words[i][2] == "ledge" else (pf.TILT_CULTIVATED if klass[i] == "cultivated" else pf.TILT_BOUND[rooms[i]["cls"]])
         if rooms[i].get("land_room"):
             return 0.0 if klass[i] == "built" else most * rooms[i]["scale"]

@@ -743,7 +743,7 @@
    ],
    "origin": "hand",
    "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these five sides stand the model in place of the field wall. No exit or door is on any of them. 11574 east left the line on 2026-12-26: its words name the massive city wall there, which the town's ring stands (FEAT.633)."
-   },
+  },
   "fix1660-wall-98679-south": {
    "kind": "wall",
    "sides": [
@@ -815,6 +815,24 @@
    "origin": "hand",
    "evidence": "FEAT.776 Blackened Outpost, study-outposts section 6 step 5 (the user, 2026-12-26: no arch at 111721, the trophies stand along the cliffs): 111710 \"Steep rock walls close in to either side, making this a natural bottleneck\"; 111711 \"A cascade of water falls from the southern slope of a charred valley\"; 111720 \"Sheer, exposed rock lines the valley walls\"; 111721 \"sheer cliff walls\". Rock, not a built wall. Undo: drop this line",
    "way": "up"
+  },
+  "mapedit1342-overhang-111518-south": {
+   "kind": "cliff",
+   "sides": [
+    "111518 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518: \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"): the room's words \"hangs above a charred valley far below\": the Burned Valley 111657 lies 7 under it to the south (heights_hand.json HS.1086), but the land went down as a slope one could walk; no way leads south, so it is a sheer drop. The slab over it is a hand prop of the room (readings.json). Undo: drop this line",
+   "way": "down",
+   "by_at_least": 7.0
+  },
+  "mapedit941-animal-pen-fence": {
+   "kind": "fence",
+   "sides": [
+    "8343 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.941 and MAPEDIT.91 (Animal Pen 8343): \"The only fencing is along the northern edge of the pen - in every other direction natural granite forms the sides\": a fence with its gate on the north side, where the bake laid 13 thickets and the two gate posts. Undo: drop this line"
   }
  }
 }

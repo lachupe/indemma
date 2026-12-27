@@ -1143,8 +1143,8 @@ static func exact_hand_error(line: Dictionary) -> String:
 				return "`along` is 0..1"
 			if not finite_number(line["off"]) or float(line["off"]) < 0.0 or float(line["off"]) > ROOM_HALF * 2.0:
 				return "`off` is metres into the room, 0..%.0f" % (ROOM_HALF * 2.0)
-			if not finite_number(line["up"]) or float(line["up"]) < 0.0 or float(line["up"]) > EXACT_HAND_TALLEST:
-				return "`up` is metres over the floor"
+			if not finite_number(line["up"]) or float(line["up"]) < -float(line["height"]) or float(line["up"]) > EXACT_HAND_TALLEST:
+				return "`up` is metres over the floor, or under it by the item's height at the most"
 		_:
 			var at: Variant = line["at"]
 			if not at is Array or (at as Array).size() != 2:
