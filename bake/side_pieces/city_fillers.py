@@ -4,9 +4,9 @@ import json
 import os
 
 from bake.coarse_plan import plan_world as pw
+from bake.shared.grid import FINE
 from bake.side_pieces import city_ring
 from bake.side_pieces import side_kits as sk
-from bake.shared.grid import FINE
 
 FILE = "fillers_hand.json"
 INSET = 1.5
