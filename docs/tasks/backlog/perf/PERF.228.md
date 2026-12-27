@@ -15,8 +15,8 @@ branch: "perf/first-view-1226@8d18ed3e0d"
 worktree: "mume3d-first-view-1226"
 stage_note: "Reviewed b03281b719 plus clean main merge, no change to diagnostic or tests. Gate 4/4 passed incl 73 trace checks, 11 Python modules, handover check passed after store pull. 11 joined frames. The root cause of the 9.6 s wait remains open."
 assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "machine": "archalpha", "worktree": "mume3d-first-view-1226", "branch": "perf/first-view-1226@8d18ed3e0d", "started": "2026-12-27T04:48:32Z"}
-implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "661c8757-02fd-5bae-ba6c-b85cffa4a597", "Shader Performance Implementation"]
-review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "d8fe168568a7", "verdict": "land", "check": ["fan_out_smoke", "fill_facts_wait_smoke", "workers_smoke"], "remaining": "Gate + fan_out_smoke/fill_facts_wait_smoke/workers_smoke not yet run (arch frozen); architecture.md:196 contradicts :197; follow-ups: CaveWebSeats 1-item task off low-prio, CompileWait._marker_low overlap risk, 0.7+0.5>1.0 with queued_most(), strengthen fan_out_smoke with urgent group task and low_priority_threads() barrier, measure total tile arrival time and second freeze", "source": "<storage>/reviews-1227/review-perf-228.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "661c8757-02fd-5bae-ba6c-b85cffa4a597", "Shader Performance Implementation", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
+review: {"reviewer": "Independent Claude reviewer, fresh context", "model": "Claude Opus", "day": "2026-12-27", "sha": "d8fe168568a7", "verdict": "land", "check": ["fan_out_smoke"], "measured": "Warm laptop start, Mobile: worst first-view frame 16711 to 6417 ms, draw blocked in it 9612 to 6 ms (one run each)", "remaining": "Total tile arrival time not measured; no cold run with the change; remaining 6.4 s is main-thread work (PERF.236, PERF.239)", "source": "<storage>/topics/perf-228-1226/review-2.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 ---
 
 # PERF.228 — Attribute the first visible frame freeze before changing shader or tile scheduling
@@ -86,3 +86,16 @@ Laptop trial 2026-12-27 16:54, warm Mobile @ f5376ce0bb, VALID: background group
 - remaining: Gate + fan_out_smoke/fill_facts_wait_smoke/workers_smoke not yet run (arch frozen); architecture.md:196 contradicts :197; follow-ups: CaveWebSeats 1-item task off low-prio, CompileWait._marker_low overlap risk, 0.7+0.5>1.0 with queued_most(), strengthen fan_out_smoke with urgent group task and low_priority_threads() barrier, measure total tile arrival time and second freeze
 - source: <storage>/reviews-1227/review-perf-228.md
 - recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
+
+## Independent review 2026-12-27 · d8fe168568a7 · Independent Claude reviewer, fresh context
+
+- reviewer: Independent Claude reviewer, fresh context
+- model: Claude Opus
+- day: 2026-12-27
+- sha: d8fe168568a7
+- verdict: land
+- check: fan_out_smoke
+- measured: Warm laptop start, Mobile: worst first-view frame 16711 to 6417 ms, draw blocked in it 9612 to 6 ms (one run each)
+- remaining: Total tile arrival time not measured; no cold run with the change; remaining 6.4 s is main-thread work (PERF.236, PERF.239)
+- source: <storage>/topics/perf-228-1226/review-2.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
