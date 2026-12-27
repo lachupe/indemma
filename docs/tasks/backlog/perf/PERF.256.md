@@ -10,13 +10,13 @@ verification: {"measurement": "Measure work before and after the change with ide
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Focused regression tests comparing results and work counts."
 deep_check: "Compare the same online route and exclusive frame timings on the laptop."
-stage: "baking"
-branch: "perf/256-audio-1227@a5c539a9d7"
-worktree: "mume3d-perf256-1227"
-stage_note: "package nr0425"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf256-1227", "branch": "perf/256-audio-1227@a5c539a9d7", "started": "2026-12-27T03:17:21Z"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 review: {"reviewer": "review256", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "7c17fecf460f", "verdict": "land", "check": ["player_sounds_smoke", "profiles_smoke", "input_layer_smoke", "minimap_lines_smoke"], "measured": "Closed reader regression fixed in test fixture. Shared run on Arch passed, 32 selections and reads had 64 probes cached, 0 kept and 64 after close.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review256.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "handed-over"
+branch: "perf/256-audio-1227@7c17fecf46"
+worktree: "mume3d-perf256-1227"
+stage_note: "Supersedes a5c539a9d7. Confirmed closed reader in package log. Test now opens its session and restores prior state. Shared run after profiles, input and minimap passed. Independent, pre-nb2 per f66680a0ca8c. Landing checks green. Laptop frame-time effect unmeasured."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf256-1227", "branch": "perf/256-audio-1227@7c17fecf46", "started": "2026-12-27T04:48:28Z"}
 ---
 
 # PERF.256 — Reuse held audio resources before probing recordings during play
