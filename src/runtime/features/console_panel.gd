@@ -265,7 +265,7 @@ func _ready() -> void:
 	emote_button.flat = true
 	emote_button.icon = SocialBillboard.load_art(EmoteMarks.art_of("smile"))
 	emote_button.expand_icon = true
-	emote_button.custom_minimum_size = Vector2(22, 20)
+	emote_button.custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
 	HudStyle.keep_keys_away(emote_button)
 	emote_button.pressed.connect(toggle_emotes)
 	input_row.add_child(emote_button)
