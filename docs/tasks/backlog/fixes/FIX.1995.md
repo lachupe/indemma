@@ -6,9 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+requests: ["FEAT.633"]
 verification: {"scenario": "From 7998 and 8036 see one curved off-white span with bare edges. Walk it both ways and check both landings and clearance above water."}
 topic_plan: "self"
-requests: ["FEAT.633"]
+fast_check: "tests/bridge_arch_smoke.gd and tests/bridge_placeholders_smoke.gd"
+deep_check: "tests/bridge_deck_crowd_smoke.gd, tests/cave_mouths_smoke.gd and bank and river walks at 7998, 8035, 8036 and 7988"
 ---
 
 # FIX.1995 — Rivendell’s Bruinen crossing 8035 loses its pale stone and single arch
