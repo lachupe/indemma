@@ -369,8 +369,12 @@ class LoneWallBesideHigherLand(unittest.TestCase):
         for rise in (0.0, 1.0, 3.0, 8.0):
             for name, way in (("closed", {}), ("doorway", {"kind": "opening", "doorway": {"piece": "gate", "file": "dungeonkit/gate"}, "door": {}})):
                 with self.subTest(rise=rise, side=name):
-                    feet = {}
-                    for p in self.lay(rise, **way):
+                    feet, ps = {}, self.lay(rise, **way)
+                    crowns = [p.z + p.h - sk.TIER_SINK - 1e-3 for p in ps if p.mesh == "kit:dungeonkit/gate"]
+                    self.assertEqual(len(crowns), len(way) and 1)
+                    for p in ps:
+                        if p.role == "kit_door" and p.z >= crowns[0]:
+                            continue
                         at = (p.role, round(p.u, 1), round(p.x, 1), round(p.y, 1))
                         feet[at] = min(p.z, feet.get(at, p.z))
                     self.assertIn("kit_wall", {at[0] for at in feet})
