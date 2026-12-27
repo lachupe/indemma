@@ -11,6 +11,9 @@ static func leads_outdoors(catalogue: MapCatalogue, id: String, direction: Strin
 			return true
 	return false
 
+static func shows_outside(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return leads_outdoors(catalogue, id, direction) and not sky_would_show_behind(catalogue, id)
+
 static func sky_would_show_behind(catalogue: MapCatalogue, id: String) -> bool:
 	for direction: String in ["west", "north", "east", "south", "up", "down"]:
 		if WayRecords.side_concealed(catalogue, id, direction) or leads_outdoors(catalogue, id, direction):

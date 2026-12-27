@@ -70,6 +70,10 @@ func check_hollow() -> void:
 		var hollow: bool = bool(case["hollow"])
 		check(CaveRule.hollow(terrain, sky, up_a_tree) == hollow, "Hollow or built, as the bake answers it: %s" % [case])
 		check((CaveRule.default_family(terrain, sky, up_a_tree) == "natural") == hollow, "A hollow is natural unless said: %s" % [case])
+	var built: RegEx = WordLists.rx("cave_rule.BUILT_WATER")
+	for said: String in ["An old cistern of the city.", "A flight of stairs under water.", "The hull of a sunken ship.", "Bones lie against the marble walls."]:
+		check(built.search(said) != null, "Water its words call built keeps its masonry: %s" % said)
+	check(built.search("A Dark Pool. Black water fills the darkness.") == null, "Water no words call built is a hollow")
 
 func check_drawer() -> void:
 	check(drawn("", "INDOORS", "Prancing Pony Inn") == "built", "A kitless indoor room is not rock by itself (the Prancing Pony)")
@@ -192,5 +196,13 @@ func check_halls_and_ways() -> void:
 		MasonryRule.in_rock("TUNNEL", true, "Sloping Passage"))
 	check(not unread["hewn"], "A passage its readings do not say cut keeps its place's walls (%s)" % unread)
 	check(MasonryRule.chamber("Great Hall", "INDOORS") and MasonryRule.chamber("Dark Road", "CAVERN"), "A chamber by its name or a cavern")
-	check(not MasonryRule.chamber("A Traversing Passage", "CAVERN") and not MasonryRule.chamber("Kitchen", "INDOORS"),
+	check(not MasonryRule.chamber("A Traversing Passage", "CAVERN") and not MasonryRule.chamber("Muddy Ramp", "INDOORS"),
 		"A passage by its name is no chamber, even a cavern; an indoor room no name calls a chamber is none")
+	for place: String in ["Kitchen", "Sombre Infirmary", "The Old Crematory", "Bat Kennels", "Quarters of the Guard", "Damp Cell", "In the Cold Cellar", "Hidden Tomb",
+			"Still Lake", "Pool of Tar", "Cook's Chambers", "Crypt beneath the Hill"]:
+		for terrain: String in ["INDOORS", "TUNNEL", "WATER"]:
+			check(MasonryRule.chamber(place, terrain), "%s is a chamber in %s" % [place, terrain])
+	for passage: String in ["Corridor to the Kennels", "Tunnel by the Lake", "Quarters Passageway", "Mine below the Cellars", "Above the Vault", "Threshold of the Crypt",
+			"Entrance to the Barracks", "Buried River", "Muddy Ramp"]:
+		for terrain: String in ["INDOORS", "TUNNEL", "WATER"]:
+			check(not MasonryRule.chamber(passage, terrain), "%s is no chamber in %s" % [passage, terrain])

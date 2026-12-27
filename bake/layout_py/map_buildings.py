@@ -201,7 +201,29 @@ class MapBuildings:
     def __init__(self, w, layout):
         self.w, self.layout = w, layout
         self.keys, self.buildings, self.rock = {}, {}, {}
+        self._links = None
         w.sky.forget()
+
+    def prepare_links(self):
+        if self._links is not None:
+            return self._links
+        links = {}
+        seen = {}
+        for room in sorted(self.layout.rooms, key=by_id):
+            for target in self.joined(room):
+                if target not in self.layout.rooms:
+                    continue
+                if target not in seen.setdefault(room, set()):
+                    seen[room].add(target)
+                    links.setdefault(room, []).append(target)
+                if room not in seen.setdefault(target, set()):
+                    seen[target].add(room)
+                    links.setdefault(target, []).append(room)
+        self._links = links
+        return links
+
+    def _adjacent(self, room):
+        return self.prepare_links().get(room, ())
 
     def encloses(self, rid):
         return self.w.encloses(rid)
@@ -232,12 +254,13 @@ class MapBuildings:
         while queue:
             room = queue.pop(0)
             found.append(room)
-            for target in self.joined(room):
+            for target in self._adjacent(room):
                 if not w.catalogue.drawn(target) or target in seen:
                     continue
                 seen[target] = True
                 if self.housed(target) and not self.lidless(target) and ml.space_of(layout, target) == frame and not self.aloft(target):
                     queue.append(target)
+        found.sort(key=by_id)
         if self.streets(found) and not self.sunk(found) and not self.under_rock(found):
             for room in found:
                 self.keys[room] = ""
@@ -332,7 +355,7 @@ class MapBuildings:
                 index = queue.pop(0)
                 piece.extend(footprints[index])
                 for room in footprints[index]:
-                    for target in self.joined(room):
+                    for target in self._adjacent(room):
                         if target not in footprint_of or footprint_of[target] in taken or ml.storey_of(layout, target) in storeys:
                             continue
                         taken[footprint_of[target]] = True

@@ -616,6 +616,8 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
     dry_rects = [tuple(r["rect"]) for rid, r in rooms_all.items() if rid not in water] + [tuple(r["rect"]) for r in traps.values()] \
         + [tuple(r["rect"]) for r in bridges.values()]
     banked, dry_arr = set(), np.array([r[:4] for r in dry_rects], np.float64).reshape(-1, 4)
+    stand_arr, middle_arr, line_arr = (np.array(rows_, np.float64).reshape(-1, n) for rows_, n in ((list(stands), 4), (list(centre.values()), 2), (segments, 4)))
+    line_low, line_high = np.minimum(line_arr[:, :2], line_arr[:, 2:]), np.maximum(line_arr[:, :2], line_arr[:, 2:])
     for z in zones:
         i0, j0, i1, j1 = z["bbox"]
         i0, j0, i1, j1 = max(i0 - 2, 0), max(j0 - 2, 0), min(i1 + 3, columns), min(j1 + 3, rows)
@@ -634,18 +636,17 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         weight = w_out * w_out * (3.0 - 2.0 * w_out) * taper
         inset_noise = (0.5 * mountain_noise(I / 3.4 + 5.7, J / 3.4 + 29.3) + 0.5 * mountain_noise(I / 1.7 + 71.1, J / 1.7 + 13.9)).astype(np.float32)
         inset = (CLOSED_INSET_LEAST + CLOSED_INSET_NOISE * inset_noise) * ends(lambda d, joined: 1.0 + d / CLOSED_ROUND if joined else d / CLOSED_CUT_TAPER)
-        near_mid = [c for c in centre.values() if i0 - 4 <= c[0] < i1 + 4 and j0 - 4 <= c[1] < j1 + 4]
+        near_mid = middle_arr[np.all((middle_arr >= (i0 - 4, j0 - 4)) & (middle_arr < (i1 + 4, j1 + 4)), axis=1)]
         hold = np.zeros(I.shape, bool) if held is None else held[j0:j1, i0:i1].copy()
         for ci, cj in near_mid:
             hold |= np.hypot(I - ci, J - cj) * UNIT <= CLOSED_HOLD_DISC
-        near_seg = [sg for sg in segments if min(sg[0], sg[2]) - 4 <= i1 and max(sg[0], sg[2]) + 4 >= i0 and min(sg[1], sg[3]) - 4 <= j1 and max(sg[1], sg[3]) + 4 >= j0]
+        near_seg = line_arr[np.all((line_low - 4 <= (i1, j1)) & (line_high + 4 >= (i0, j0)), axis=1)]
         hold |= _near_segments(I, J, near_seg, water_verdict.CHANNEL_HALF / UNIT)
         rect_taken = OS.in_rects(I, J, [dry_rects[k] for k in OS.over_extent(I, J, dry_arr, box, FINE)
                                         if not faces_across(z["rect"], z["side"], dry_rects[k], WATER_GAP)], box, FINE)
         kept = np.zeros(I.shape, bool)
-        for a, b, c_, d_ in stands:
-            if a <= i1 and b >= i0 and c_ <= j1 and d_ >= j0:
-                kept |= (I >= a - 1) & (I <= b + 1) & (J >= c_ - 1) & (J <= d_ + 1)
+        for a, b, c_, d_ in stand_arr[np.all((stand_arr[:, (0, 2)] <= (i1, j1)) & (stand_arr[:, (1, 3)] >= (i0, j0)), axis=1)]:
+            kept |= (I >= a - 1) & (I <= b + 1) & (J >= c_ - 1) & (J <= d_ + 1)
         for rect, side, sea in opens:
             kept |= OS.apron(I, J, rect, side, box, FINE, sea)
         taken = rect_taken | kept

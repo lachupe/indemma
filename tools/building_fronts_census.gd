@@ -138,7 +138,7 @@ static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, 
 	var line: Vector3 = placed_room.origin + normal * reach
 	var placed: Transform3D = made.global_transform * icon.transform if made.is_inside_tree() else made.transform * icon.transform
 	var box: AABB = ModelFooting.bounds(icon)
-	var way: Array[Vector3] = BuildingFront.door_of(icon, box)
+	var way: Array[Vector3] = PortalIcon.front_door(icon, box)
 	var front: Vector3 = placed * way[0]
 	var door: Vector3 = placed.basis * way[1]
 	door.y = 0.0
