@@ -11,11 +11,11 @@ topic_plan: "docs/plan/bree-art.md"
 fast_check: "Check both rooms have one matching crown and clear openings"
 deep_check: "Inspect from garden, road and balcony and check neighbour and cutaways"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
-stage: "in-progress"
-branch: "feat/bree-sorcerer-1227"
+stage: "handed-over"
+branch: "feat/bree-sorcerer-1227@d4baa6c25d"
 worktree: "mume3d-bree-sorcerer-1227"
-stage_note: "Western mage tower only."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-bree-sorcerer-1227", "branch": "feat/bree-sorcerer-1227", "started": "2026-12-27T14:55:53Z"}
+stage_note: "Both reviews cleared. Three miniature distances regenerated at unchanged bounds. Gate HOLD pending matching rented packs or release gate. Check garden, road and balcony."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-bree-sorcerer-1227", "branch": "feat/bree-sorcerer-1227@d4baa6c25d", "started": "2026-12-27T17:48:51Z"}
 ---
 
 # FEAT.834 — Bree western hill — give the Sorcerer’s Stone Tower and its covered balcony a landmark silhouette
