@@ -13,7 +13,9 @@ sill; leave out for a square hole), "leaf": "from_wall" (the wall's
 own faces inside the opening: a painted door, a secret stone) | "from_wall_double" (the same, split at the middle) |
 "planks" (a plank leaf in the painted door's wood), "thickness", "recess" (the leaf's front behind the wall face;
 negative sits it on the face), "grow" (a leaf bigger than the hole by so much each side, to cover the frame), "back":
-true for a dark closed reveal behind (a hollow building; "reveal" its depth), "face" (the wall's depth on the inward axis, where the model's doorway is an open hole and rays would find the far wall), "swing" (degrees, outward), "slide" and
+true for a dark closed reveal behind (a hollow building; "reveal" its depth), "open": true for a ruin, seen from
+inside: no dark back whatever else is said, no face on the darkest texel, the lining in the wall's own skin and no deeper than the measured wall (a
+wall of one sheet, with nothing within 0.6 behind it: no deeper than the leaf), "face" (the wall's depth on the inward axis, where the model's doorway is an open hole and rays would find the far wall), "swing" (degrees, outward), "slide" and
 "aside" (a stone block pulled out and moved along the wall)}]}
 
 Each opening is cut out within the wall's own depth (rays find its front and back face), lined in the texture's
@@ -166,6 +168,26 @@ def crown_in_air(o, d0):
     return True
 
 
+def wall_skin(o, tree, a, z, d0):
+    """Four UVs from the largest front face of the wall round the point (a, z) beside an opening."""
+    point = from_local(o, a, z, d0)
+    out = frame_of(o)[0]
+    uvs = me.uv_layers.active.data
+    faces = [me.polygons[i] for _co, _normal, i, _far in tree.find_nearest_range(point, 0.3) if me.polygons[i].normal.dot(out) > 0.3]
+    face = max(faces, key=lambda p: p.area) if faces else me.polygons[tree.find_nearest(point)[2]]
+    corners = [tuple(uvs[i].uv) for i in face.loop_indices][:3]
+    return corners + [tuple(sum(c[k] for c in corners) / 3 for k in range(2))]
+
+
+def lining_uvs(o, tree, a, z, d0):
+    """The UVs of a lining or floor quad at the outline point (a, z): the wall's skin just beyond it in a ruin, else the darkest texel."""
+    if not o.get("open"):
+        return [DARK] * 4
+    da, dz = a, z - (sill_of(o) + o["height"] / 2)
+    step = 0.15 / max(1e-6, math.hypot(da, dz))
+    return wall_skin(o, tree, a + da * step, z + dz * step, d0)
+
+
 def near(bm, o, d0, d1):
     """The geometry round the opening, all a cutting plane may touch: an infinite plane through the whole model multiplied its triangles
     (13,885 to 65,643 on the castle) and scored every wall it crossed."""
@@ -197,12 +219,15 @@ for o in spec["openings"]:
     d0, d1 = wall_depths(o)
     in_air = crown_in_air(o, d0)
     thick = d1 - d0
-    hollow = o.get("back", False) or thick > 1.6
-    if hollow:
+    hollow = not o.get("open") and (o.get("back", False) or thick > 1.6)
+    if o.get("open"):
+        d1 = d1 if d1 - d0 <= 0.6 else d0 + o.get("recess", 0.15) + o.get("thickness", 0.1)
+    elif hollow:
         d1 = d0 + o.get("reveal", 0.7)
     pts = outline_points(o)
     sill = sill_of(o)
     out, along, inn = frame_of(o)
+    tree = bvh()
     bm = bmesh.new()
     bm.from_mesh(me)
     uvl = bm.loops.layers.uv.verify()
@@ -235,7 +260,9 @@ for o in spec["openings"]:
     if o["leaf"].startswith("from_wall") and front:
         leaf_geo = [(tuple(tuple(v.co) for v in f.verts), tuple(tuple(l[uvl].uv) for l in f.loops)) for f in front]
     bmesh.ops.delete(bm, geom=gone, context="FACES")
-    # Lining: a quad an outline edge from the front to the back face, dark.
+    skins = [lining_uvs(o, tree, (pts[i][0] + pts[(i + 1) % n][0]) / 2, (max(pts[i][1], sill) + max(pts[(i + 1) % n][1], sill)) / 2, d0)
+             for i in range(n)]
+    floor_skin = lining_uvs(o, tree, -o["width"] / 2, sill + 0.3, d0)
     for i in range(n):
         (a0, z0), (a1, z1) = pts[i], pts[(i + 1) % n]
         if max(z0, z1) <= sill:
@@ -251,9 +278,8 @@ for o in spec["openings"]:
         mid = from_local(o, 0, sill + o["height"] / 2, (d0 + d1) / 2)
         if f.normal.dot(mid - c) < 0:
             f.normal_flip()
-        for l in f.loops:
-            l[uvl].uv = DARK
-    # Floor of the passage and, for a hollow tower, a dark back.
+        for l, uv in zip(f.loops, skins[i]):
+            l[uvl].uv = uv
     hw = o["width"] / 2
     lip = d0 + 0.04 if o.get("slide") else d0 - 0.05
     fl = bm.faces.new([bm.verts.new(from_local(o, -hw, sill + 0.02, lip)), bm.verts.new(from_local(o, hw, sill + 0.02, lip)),
@@ -261,8 +287,8 @@ for o in spec["openings"]:
     fl.normal_update()
     if fl.normal.z < 0:
         fl.normal_flip()
-    for l in fl.loops:
-        l[uvl].uv = DARK
+    for l, uv in zip(fl.loops, floor_skin):
+        l[uvl].uv = uv
     if hollow:
         back = [bm.verts.new(from_local(o, a, max(z, sill), d1)) for a, z in pts]
         bf = bm.faces.new(back)

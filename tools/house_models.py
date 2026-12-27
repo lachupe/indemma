@@ -155,13 +155,24 @@ def extract_texture(path, name):
     os.unlink(handle.name)
 
 
+def piece_row(name):
+    """The piece's row in data/props/imported_pieces.json, {} where the model has none yet."""
+    with open(PIECES, encoding="utf-8") as handle:
+        return json.load(handle)["pieces"].get("houses_" + name.lower(), {})
+
+
+def ruin(name):
+    """Whether the model stands for a ruined house (its row's `entrance.looks`): its inside is seen, so door_leaves cuts it "open"."""
+    return "ruined_house" in piece_row(name).get("entrance", {}).get("looks", [])
+
+
 def build(name, row, scratch):
     stood = os.path.join(scratch, name + "_stood.glb")
     args = ["--input", os.path.join(KEEP, row["source"]), "--output", stood, "--turn", str(row["turn"]), "--long", str(row["long"])]
     blender("house_normalise.py", *(args + (["--clean", row["clean"]] if row.get("clean") else []) + (["--depth", str(row["depth"])] if row.get("depth") else [])
                                          + (["--fill", ",".join(str(v) for v in row["fill"])] if row.get("fill") else [])))
     door = row["door"]
-    opening = {"name": gem_spec.leaf_name(row["way"]), "wall": "S", **door, **LOOK[door["leaf"]]}
+    opening = {"name": gem_spec.leaf_name(row["way"]), "wall": "S", **door, **LOOK[door["leaf"]], **({"open": True} if ruin(name) else {})}
     spec = os.path.join(scratch, name + ".json")
     with open(spec, "w", encoding="utf-8") as handle:
         json.dump({"openings": [opening]}, handle)
@@ -187,6 +198,8 @@ def register(name, row, got):
                       "openings": {WAY_IN: {"kind": door["leaf"], "nodes": got["nodes"]}}}}
     entry = {"path": "res://assets/props/meshy-houses/%s.glb" % name, "width": measured["size"][0], "depth": measured["size"][1], "height": measured["height"],
              "gem": gem, "centre": True, "kit": "houses-1123", "item": list(MODELS).index(name) + 1, "what": WHAT[name]}
+    if "entrance" in piece_row(name):
+        entry["entrance"] = piece_row(name)["entrance"]
     with open(PIECES, encoding="utf-8") as handle:
         lines = handle.read().split("\n")
     key = '\t\t"houses_%s": ' % name.lower()
