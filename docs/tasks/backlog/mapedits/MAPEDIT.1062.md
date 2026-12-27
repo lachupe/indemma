@@ -10,10 +10,9 @@ request_id: "3a0ab8967cacdaa8fdcbaabb8504b5a8"
 requested_at: "2026-11-19T00:35:45Z"
 implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Ten map edits 1227"]
 stage: "in-progress"
-branch: "mapedit/ten-1227"
-worktree: "mume3d"
-stage_note: "picture on the nb3 bake first, then the fix if it still fails"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:09Z"}
+branch: "mapedit/1062-west-side-1227"
+worktree: "mume3d-mapedit-1062-west-side-1227"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1062-west-side-1227", "branch": "mapedit/1062-west-side-1227", "started": "2026-12-27T18:34:08Z"}
 ---
 
 # MAPEDIT.1062 — west is not covered anyhow. there is just this ancienttrees exit and the rest is open
