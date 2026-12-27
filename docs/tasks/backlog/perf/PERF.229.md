@@ -58,3 +58,7 @@ Deep check · Compare matched cold and changed-include starts, count each barrie
 - remaining: Paired cold and warm laptop measurement and the ADR before the default changes; low findings being closed
 - source: <storage>/topics/perf-229-1227/review.md
 - recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
+
+## Note 2026-12-27
+
+Trial built, off by default (INDEMMA_COLD_ROUNDS=1): perf/cold-waits-229 @ 7b0d3c1448f2517a361e2b696a26847f29e31e0f. Independent review LAND at e4aae068eb; since then only tests and one guide line. Rented: shader_warmup_smoke 256 checks and architecture_smoke 76 ok at the tip; the other six ok at b8900c0c10, game code unchanged since. Not in the release of 2026-12-27. Next: paired cold laptop start on the user's word (gain, peak memory, Mobile errors, hang), then the ADR.
