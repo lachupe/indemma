@@ -58,8 +58,8 @@ var relief := PackedFloat32Array()
 var edge := PackedFloat32Array()
 var relief_scale: float = 1.0
 var land: bool = false
-var _land_frozen: GroundHeight = null
-var _land_placed: Transform3D = Transform3D.IDENTITY
+var land_frozen: GroundHeight = null
+var land_placed: Transform3D = Transform3D.IDENTITY
 var ground: Callable = Callable()
 var heights: Callable = Callable()
 var light: bool = false
@@ -131,8 +131,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		var frozen: GroundHeight = layout.ground.frozen()
 		site.ground = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
 		site.heights = LandPoints.land_heights(frozen, Vector3i.ZERO, placed)
-		site._land_frozen = frozen
-		site._land_placed = placed
+		site.land_frozen = frozen
+		site.land_placed = placed
 	else:
 		var relief_now: PackedFloat32Array = site.relief
 		var edge_now: PackedFloat32Array = site.edge
@@ -383,8 +383,8 @@ func stamp() -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	context.update(var_to_bytes(input))
-	if land and _land_frozen != null:
-		context.update(land_digest(_land_frozen, _land_placed, land_reach()))
+	if land and land_frozen != null:
+		context.update(land_digest(land_frozen, land_placed, land_reach()))
 	return context.finish().hex_encode().substr(0, STAMP_LENGTH)
 
 func relight(kit_light: bool) -> void:
