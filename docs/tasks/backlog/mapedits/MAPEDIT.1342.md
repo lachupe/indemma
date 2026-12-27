@@ -208,3 +208,7 @@ Pictures:
 - remaining: Pictures after the next bake
 - source: review-941-pen-land.md
 - recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
+
+## After the bake
+
+Built at 98fd3333d6. Only the bake shows the slab, the cliff and the cleared valley. Look at: `#view slabS:111518:eyes:180`, `#view slab0:111518:orbit:0:0.6:35`, `#view slab180:111518:orbit:180:0.6:35`, `#view valleyN:111657:eyes:0`, `#view valley0:111657:orbit:0:0.6:35`, `#view valley659:111659:orbit:0:0.6:35`. Check: a rugged slab juts over a clear drop, seen from its south edge and from the valley below, with burned trunks and no trees in the valley.
