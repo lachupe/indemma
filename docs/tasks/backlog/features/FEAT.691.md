@@ -119,3 +119,7 @@ Landing gate on 7fe1d3abf7 (arch job miniatures-gate-1227): red. Our four findin
 ## Merged with House kit's finished Rivendell base, 2026-12-27
 
 feat/towns-dense-1226 @ 87256ed7a0 = integration/rivendell-finish-1227 @ f088a0c377 plus Vale, Rivendell, Lorien; no conflicts. Town, gem, data and provenance tests green on arch. Red and known to House kit: test_house_drawers_ratchet (5432, 5438, 5440, 110116). Landing gate: arch job towns-gate-1227. Next: read it, handover_check, hand over to Bake maintenance after House kit's base (address asked in a6d27abacf8d). Needs a bake. Havens and the green valley are not in it.
+
+## Gate held for House kit's green base, 2026-12-27
+
+feat/towns-dense-1226 @ 2236e99f95 has integration/rivendell-finish-1227 @ 8dae99b9b6. Town, gem, data and provenance tests green on arch. Arch job towns-gate-1227 was stopped in the queue, never ran: House kit's base is still red (its message 891e157521d0) and will change. The red GLB modules there are float noise around zero on the rental. Next: House kit sends the green SHA, merge, one quick_gate --landing on arch, handover_check, then PLEASE LAND to Bake maintenance (29a42101-26b3-5da6-908d-7615aaec9d97), dependent on House kit's branch, needs a bake.
