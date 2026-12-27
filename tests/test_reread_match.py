@@ -67,6 +67,17 @@ class MatchedByWords(unittest.TestCase):
         self.assertEqual(names(entry), ['table'])
 
 
+class Unstamped(unittest.TestCase):
+    def test_an_answer_for_an_item_the_reading_lacks_is_left_out_and_a_mute_one_is_reported(self):
+        good = ['table', 'timber', 'built', 'normal', 'whole', 2, 'unknown', 'fixed', 'right', '']
+        self.assertEqual(rr7.items_of('mume:1', {'p7': good}, {'mume:1': {'props': [DESKS]}}), {})
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'layer.jsonl.gz')
+            with gzip.open(path, 'wt', encoding='utf-8') as handle:
+                handle.write(json.dumps({'key': 'mume:1', 'items': {'p0': rr7.item_dict(good)}}) + '\n')
+            self.assertEqual(rr7.check(path), [('mume:1', 'p0', 'no asked')])
+
+
 class Written(unittest.TestCase):
     def test_the_merge_writes_what_each_answer_was_asked_about(self):
         good = ['table', 'timber', 'built', 'normal', 'whole', 2, 'unknown', 'fixed', 'right', '']

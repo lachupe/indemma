@@ -25,6 +25,10 @@ class CountedOnce(unittest.TestCase):
         desc = 'A statue of stone stands here. On the wall a huge dragonhead protrudes.'
         self.assertEqual(two('statue', 'A statue of stone stands', 'a huge dragonhead protrudes', desc), 1)
 
+    def test_heads_named_before_the_statue_give_it_no_number(self):
+        desc = 'Two heads lie on the floor beneath a statue of stone.'
+        self.assertEqual(two('statue', 'Two heads lie', 'a statue of stone', desc, n=2), 1)
+
     def test_two_statues_stay_two(self):
         desc = 'A statue of a bear stands here. A statue of a ranger with a carved head of an elk stands there.'
         self.assertEqual(two('statue', 'A statue of a bear', 'A statue of a ranger with a carved head of an elk', desc), 2)
@@ -53,6 +57,11 @@ class PulledDown(unittest.TestCase):
         entry, _, _ = bake(props=[prop('bush', 'Some delicious wild strawberries grow', what='wild strawberries')],
                            desc='Some delicious wild strawberries grow here. No bushes offer a handhold.')
         self.assertIn('bush', numbers(entry))
+
+    def test_a_partial_removal_takes_nothing_away(self):
+        entry, _, _ = bake(props=[prop('rubble', 'Rubble lies here', what='rubble')],
+                           desc='Rubble lies here, though some of the rubble has been removed.')
+        self.assertIn('rubble', numbers(entry))
 
     def test_a_statue_still_standing_beside_the_fallen_ones_stays(self):
         entry, _, _ = bake(props=[prop('statue', 'A single statue stands', n=1)],
