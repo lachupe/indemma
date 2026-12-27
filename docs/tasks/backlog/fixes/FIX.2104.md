@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "117690 shows its house in a picture; small_town_smoke green"}
+topic_plan: "self"
+fast_check: "tests/small_town_smoke.gd"
+deep_check: "landing gate"
 ---
 
 # FIX.2104 — Bree: A Small House 117690 draws no house, the cave shell takes it (masonry drawer "shell" after the found refresh)
