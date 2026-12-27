@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Ten unfound pictures (storage/topics/bugfixing-1224b/seen-2083-sheet.png): only 3895 south clearly shows a frame (two free pillars); 8031 north and 8033 south show a whole wall. 550 counts rows, not faults; the rule is to be limited to the kinds that really stand.
+
+## Decisions and evidence
+
+Clear case from the laptop session (27 Dec, pictures there: /home/db/mume/storage/bugfix-1226/2040-pics/before/a34061e-unfound.png, a34061e-found.png): 34061 west, unfound, an open dark doorway with its full dwarven frame stands at the lower floor, and the upper room's door hangs free 4.6 up in the vault, found and unfound alike. secret_a and covered_a true, secret_b false. Found is right below. 96001 east unfound is a plain wall.
