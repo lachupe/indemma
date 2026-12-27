@@ -196,3 +196,7 @@ Seen on main 7f21d64c93, rented run main-1226-235323-2308803, pictures <storage>
 - source: <storage>/topics/mapedits-1226/review-landed-1227.md
 - holders: landed-reviewer-1227
 - recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
+
+## Leaves 2026-12-27
+
+mapedit/1536-leaves-1227 @ 04e9d0018d: the trunk piece keeps wood only (oak 4419 to 4105 triangles, mallorn 4083 to 4065); 7 smokes green, in review. Then a picture of 118067, 22494, 22498 (views ready: arch storage/tmp-mapedit-shots1536.sh). To look at: whether the bare twigs left read as the antennas the user disliked.
