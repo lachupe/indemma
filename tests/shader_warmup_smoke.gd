@@ -86,6 +86,7 @@ func run() -> void:
 	if drawn and map_path.is_empty():
 		return
 	shipped_list()
+	replay_layouts()
 	pieces()
 	shader_text()
 	await pass_spreads()
@@ -186,6 +187,31 @@ func shipped_list() -> void:
 			unmade.size(), kinds.size(), meshes.size(), unmade])
 	else:
 		print("  ok: every shipped kind can be made again: its material and a mesh of its %d vertex formats" % meshes.size())
+
+func replay_layouts() -> void:
+	var all: Array[Dictionary] = []
+	var expected: Array[Dictionary] = []
+	for shader: String in ["hover_rim", "ice_coat", "ice_coat_held", "palette_scan", "future"]:
+		for format: int in [1, 9, 7, 23, 39, 3079, 536870919, 536870935, 3095, 8199]:
+			var kind := {"m": WarmMaterials.WORLD_SHADERS + shader + ".gdshader", "f": format,
+				"p": Mesh.PRIMITIVE_TRIANGLES, "i": format == 3095}
+			all.append(kind)
+			if shader == "future" or (shader == "palette_scan" and format not in [39, 3079]):
+				expected.append(kind)
+			elif shader != "palette_scan" and format in [1, 7, 536870919, 8199]:
+				expected.append(kind)
+	var line := all[1].duplicate()
+	line["p"] = Mesh.PRIMITIVE_LINES
+	all.append(line)
+	expected.append(line)
+	var before := all.duplicate(true)
+	for method: String in ["mobile", "forward_plus"]:
+		check(WarmMaterials.replay(all, method, "vulkan") == expected, method + " retains a draw per tested shader input layout")
+	check(all == before, "the full proof list survives replay")
+	check(WarmMaterials.replay(all, "gl_compatibility", "opengl3") == before, "Compatibility keeps all kinds")
+	check(WarmMaterials.replay(all, "mobile", "metal") == before, "other drivers keep all kinds")
+	var subset: Array[Dictionary] = [all[3], all[2]]
+	check(WarmMaterials.replay(subset, "mobile", "vulkan") == [all[3]], "the first available kind represents its layout")
 
 func pieces() -> void:
 	var base: StandardMaterial3D = MaterialLibrary.standard(Color(0.4, 0.5, 0.6), 0.8)
