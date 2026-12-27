@@ -6,23 +6,24 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "wall pieces short of their edge counted per kit over the whole map are 0 or named, 113256 north among the cured"}
+topic_plan: "self"
+fast_check: "rule test of the cure"
+deep_check: "landing gate and a picture after the change"
 ---
 
 # FIX.1916 — The mannish wall pieces leave a thin see-through slit at their stepped joints (4641, 101109 south)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: wall pieces of a kit fill the side they stand on, up to its edge.
+Found in the reviews of FIX.1893 and FIX.1909, not reported by the user.
+Constraints: cured at the cause for every place it affects; no room list; no model changed without House Kit's word.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 113256 north: no strip of sky or black shows between the door and the orcish wall panel.
+- Every wall kit is counted over the whole map: pieces that stop short of the edge they should fill are 0, or named with the reason.
+- 4641 and 101109 south (mannish slits) are looked at again once FIX.1922's turned models are in main; until then they are named as waiting for it.
 
 ## Validation
 
