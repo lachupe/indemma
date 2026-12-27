@@ -81,7 +81,7 @@ func run() -> void:
 	check(console.store_of("log").size() == log_lines, "the Log keeps its own lines")
 
 	console.render()
-	var label: RichTextLabel = console._views["main"].label
+	var label: RichTextLabel = console.transcript
 	var expected: PackedStringArray = lines_of(console)
 	check(label.get_parsed_text().split("\n") == expected, "the drawn Transcript follows a replaced earlier line")
 	if failed:
