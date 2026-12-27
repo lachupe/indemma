@@ -75,3 +75,7 @@ Split from FIX.1669 (37927 north, upper half of the doorway blocked). The two do
 ## Second apply 2026-12-27
 
 The first spec (529bada8b8) applied clean. The one with the longer stairway 37905 (638b496344) was refused: separated 37904 37905 west. Cause: tools/hand_exits_meet.py knows only sizes of the hand layer and took 37904 for a full cell. The spec now states 37904's present place and size; offline check: nothing separated. Applying again.
+
+## Applied 2026-12-27
+
+The whole spec applied clean on the rented machine (run mapedit-1538-1557-1226-1227-021614-3755265): exits that do not meet 15 before, 13 after, none new. Mazarbul keeps the normal size of MAPEDIT.1468. In review. Whether the openings are clear is shown only by pictures after a bake.
