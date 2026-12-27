@@ -540,7 +540,7 @@ func setup_log_settings() -> void:
 			log_settings.place())
 	hud.menu.windows.add("logsettings", LogSettingsDialog.TITLE, log_settings.open, log_settings.close,
 		func() -> bool: return log_settings.visible)
-	console.settings_requested.connect(hud.menu.windows.toggle.bind("logsettings"))
+	log_settings.bind_gear()
 
 func setup_group_window() -> void:
 	group_window.bind(hud.group.view)

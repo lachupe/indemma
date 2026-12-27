@@ -67,8 +67,19 @@ func gear_and_dialog() -> void:
 	check(app.main_menu.settings == null or not app.main_menu.settings.visible, "the Settings window is shut at the start")
 	console.gear.pressed.emit()
 	await settle(3)
-	check(dialog.is_visible_in_tree() and (app.main_menu.settings == null or not app.main_menu.settings.visible),
-		"the gear opens only the Log & Transcript dialog")
+	check(dialog.settings_popup.visible and not dialog.visible and (app.main_menu.settings == null or not app.main_menu.settings.visible),
+		"the gear opens only the quick options")
+	for wanted: String in ["transcript_full", "descriptions", "show_boards", "always_times", "echo_in_log", "auto"]:
+		check(dialog.quick_controls.has(wanted), "quick access to %s" % wanted)
+	check(not dialog.controls.has("rules_table"), "the gear leaves the line rules unbuilt")
+	dialog.quick_controls["always_times"].button_pressed = true
+	check(console.always_times and app.settings.saved()["log_view"]["always_times"], "quick timestamps apply and persist")
+	dialog.more_button.pressed.emit()
+	await settle(3)
+	check(dialog.is_visible_in_tree() and not dialog.settings_popup.visible, "More settings opens the full dialog and dismisses quick options")
+	var times := dialog.controls["always_times"] as CheckBox
+	check(times.button_pressed, "the full dialog reads the quick change")
+	times.button_pressed = false
 	var hp: Rect2 = app.hud.frame.get_global_rect()
 	check(not app.hud.frame.visible or not dialog.get_global_rect().intersects(hp),
 		"it stands clear of the player's frame (ADR 0344): %s vs %s" % [dialog.get_global_rect(), hp])
@@ -86,6 +97,8 @@ func gear_and_dialog() -> void:
 			gags_heading = heading
 	check(not gags_heading.is_empty() and gags_heading.contains("GAGS") and gags_heading.contains("MARKS"),
 		"Gags, levels and marks stand in one section, its heading with their counts: %s" % [headings])
+	check(not headings.is_empty() and headings[0] == "QUICK OPTIONS" and headings[-1] == gags_heading,
+		"quick options first and line rules last: %s" % [headings])
 	var reload: Control = dialog.controls.get("reload")
 	var reload_heading := reload.get_parent().get_parent().get_node_or_null(^"GroupHeading/Words") as Label if reload != null else null
 	check(reload_heading != null and reload_heading.text == gags_heading, "the rules files' buttons stand in it")
@@ -145,10 +158,16 @@ func gear_and_dialog() -> void:
 		"the dialog's check covers the screen at once, and the registry's entry is ticked")
 	check(registry.run(&"view.transcript_full") and not app.hud.full_transcript and not app.hud.transcript_covers_screen(),
 		"and the registry's entry puts it back")
-	app.hud.set_view_mode("log", false)
+	dialog.close()
 	console.gear.pressed.emit()
-	await settle(1)
-	check(not dialog.visible and (app.main_menu.settings == null or not app.main_menu.settings.visible), "the gear again closes Log & Transcript")
+	await settle(2)
+	check(dialog.settings_popup.visible and not dialog.visible and not dialog.quick_controls["always_times"].button_pressed
+		and not dialog.quick_controls["transcript_full"].button_pressed, "the transcript gear reflects changes in the dialog and menu")
+	dialog.quick_controls["transcript_full"].button_pressed = true
+	check(app.hud.transcript_covers_screen(), "the transcript gear applies full screen immediately")
+	dialog.quick_controls["transcript_full"].button_pressed = false
+	dialog.settings_popup.hide()
+	app.hud.set_view_mode("log", false)
 
 func full_size() -> void:
 	var dialog: SettingsWindow = app.main_menu.ensure_settings()
@@ -284,7 +303,7 @@ func split_scrollback() -> void:
 		check(console.split, "%s: open again" % tab)
 		if tab == "main":
 			app.get_viewport().gui_release_focus()
-			console.gear.pressed.emit()
+			app.session_controller.log_settings.open()
 			await settle(2)
 			check(app.session_controller.log_settings.visible, "the dialog open over a split")
 			await key(KEY_ESCAPE)
@@ -294,7 +313,7 @@ func split_scrollback() -> void:
 			await settle(1)
 			check(not console.split, "(the split closed)")
 			app.get_viewport().gui_release_focus()
-			console.gear.pressed.emit()
+			app.session_controller.log_settings.open()
 			await settle(2)
 			check(app.session_controller.log_settings.visible, "a dialog open before reading back")
 			console.close_split()
