@@ -444,9 +444,21 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   The gate never holds offline play, but the start window opens its Play buttons only once loading and compiling are done.
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins for that run, then the launcher's
   Shader warm-up row (on by default). Nothing else turns it off (ADR 0536).
-- An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
-  adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
+- An Intel adapter defaults to `--warm-hold=hidden`, other adapters to the `blind` hold. Other flags: `--warm-pass`,
   `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.
+- The engine writes the whole pipeline cache file each time the cache has grown by
+  `rendering_device/pipeline_cache/save_chunk_size_mb`, several hundred MB on one write (PERF.225). On every adapter the
+  chunk is 64 MB while the world is held (`PipelineCacheSeal.HOLD_MB`; `--pipeline-cache-chunk` overrides it), never reached once
+  the world has been shown (the flag has no effect in play), and small only for the one call with which `PipelineCacheSeal` asks for a save: after a held
+  pass, before the world is shown, and at the quit when pipelines were asked for since the last confirmed save. A pass that
+  showed nothing made no pipeline, so no save is asked for before the world is shown. LET ME IN
+  before that save has begun leaves it to the quit. With no pass or hold the chunk goes out of reach as the view opens.
+- Whether a save was queued is read from `WorkerThreadPool`'s task numbers, an internal of Godot 4.7.2: the seal takes a
+  number before and after its ask. Consecutive numbers: the engine queued no save, so the file already holds everything and
+  the wait ends at once. One between: that task is the save, done when the task is, whole or failed. Anything else, or a
+  save that may already be running (the chunk in reach, or an earlier save not done): the file is watched for up to 10 s of
+  quiet. A crash or a kill in play loses the pipelines made since the world was shown, and a stamp a tail or a warm start
+  still owes.
 - The twins (see-through and faded copies that play swaps onto standing pieces, and kept materials on guessed
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
@@ -463,9 +475,18 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   (`CompileStall.draw_hidden()`, never measured by `UnseenWindow`). A kind counts as shown, for the progress, the note and
   the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A wait given up logs "gave up" and the kinds waited for,
   and no stamp is written. From 10 s on the loading line says what is waited for, or that nothing moves.
-- A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
-  the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
-  at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.
+- A quit (`keeps_compiled()`): the save is asked for as soon as the window is minimised, so it runs beside the other
+  closing work, and is waited for at most `LEAVE_WAIT_MS` = 10 s in all; only a save under way then is let finish, at most
+  `LEAVE_MOST_MS` = 30 s. In the pass the pass stops, no stamp is written, and the next start goes on from the caches. A pipeline still compiling
+  at that moment is lost. A crash or a kill keeps only what the engine saved by itself, every 64 MB, which a small cache never reaches.
+- The stamp also names, for every kind, what it was compiled from (`proven`: the kind and a hash of its shader's text with
+  includes and the code settings; a standard material or a node has the settings' hash alone). A start whose stamp does not
+  match only for another game version, warm list or shader text sends the kinds with an unchanged hash to the tail, as a
+  note's sealed kinds go, and holds for the changed and new ones (PERF.226). Another engine, device or view setting, a
+  lighting group switched since, another `ShaderWarmup.RECIPE` (raise it by hand when the pass, target, instancing or the way
+  a kind is drawn changes), a missing or shrunk pipeline cache or a shrunk shader cache hold for every kind. A shader
+  compiled after the view on such a start is logged and leaves no stamp. A matching stamp without the list gets it once the
+  kinds are drawn.
 - A start cut short leaves a note (`WarmNote`, `user://warm_up_stamp_note.json`, written on the IO thread by a rename):
   after each batch whose wait went through, its kinds, under the fields of the stamp. A batch given up is not noted.
   A noted kind is `waiting` until its pipelines are proven to be in the engine's saved cache (two saves seen after the

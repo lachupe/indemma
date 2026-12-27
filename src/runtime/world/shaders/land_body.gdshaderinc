@@ -2,7 +2,7 @@
 #include "res://src/runtime/world/shaders/land_vertex.gdshaderinc"
 #include "res://src/shared/world/shaders/cover_codecs.gdshaderinc"
 const vec3 COVER_LUMA = vec3(0.2126, 0.7152, 0.0722);
-#define KEEP_LOOP int(min(cover_level, 0.0))
+#define KEEP_LOOP int(min(cover_strength, 0.0))
 #include "res://src/runtime/world/shaders/atlas_tones.gdshaderinc"
 #include "res://src/runtime/world/shaders/land_light.gdshaderinc"
 #include "res://src/runtime/world/shaders/land_shell.gdshaderinc"

@@ -87,6 +87,8 @@ func backed_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var steps: Array = MapRoomView.steps_of(catalogue, overlay, id, layout.realised(id), BakedRooms.flag(catalogue, id, "aloft"))[0]
 		for side: int in range(4):
 			var step: Dictionary = steps[side]
+			if OutdoorWays.shows_outside(catalogue, id, Grid.SIDES[side]) and not ChimneyLevels.drop_shown(catalogue, id):
+				continue
 			if not bool(step.get("face", false)):
 				if leads_away(catalogue, id, side):
 					level.append("%s %s" % [id, Grid.SIDES[side]])

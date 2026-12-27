@@ -293,6 +293,11 @@ static func keep(path: String) -> bool:
 	_s.counts["asked"] += 1
 	return true
 
+static func kept_ready(resolved: String) -> Resource:
+	if not playing() or not _s.kept.has(resolved) or _s.arrived.has(resolved):
+		return null
+	return _s.held.get(resolved)
+
 static func kept_in() -> Vector2i:
 	var held: int = 0
 	for resolved: String in _s.kept:

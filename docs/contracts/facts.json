@@ -6237,6 +6237,7 @@
    ],
    "guards": [
     "tests/crowd_smoke.gd",
+    "tests/bridge_deck_crowd_smoke.gd",
     "tests/test_people_floor.py"
    ],
    "drawn_check": "tests/crowd_smoke.gd measured_floors() (standing and fighting, nobody off a measured ledge; few on a flat measured floor stand as without it; many use it before anyone is drawn smaller; a record that misses the stand point is not used; a half-size indoor room keeps people inside)",
@@ -10841,7 +10842,7 @@
    "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/room_rules/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/ways/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's file and turn are the house record's (fact house.front, edges.json.gz#houses)",
    "readers": [
     "bake/room_rules/model_doors.py",
-        "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/portal_icon.gd",
     "bake/side_pieces/side_pieces.py",
     "bake/ways/way_records.py",
     "tools/door_fit.py",
@@ -18220,6 +18221,40 @@
    "state": "settled"
   },
   {
+   "id": "render.pipeline_cache_saved",
+   "sees": "when the engine writes the whole pipeline cache file: every 64 MB of growth while the world is held, never once it is shown, once after a held pass before the world shows, once at the quit when pipelines were asked for since the last confirmed save; a queued save is read from the worker pool's task numbers (PERF.225)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/pipeline_cache_seal.gd:PipelineCacheSeal",
+   "record": "user://vulkan/pipelines.*.cache",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "guards": [
+    "tests/warmup_default_smoke.gd",
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_warmup_smoke.gd (a quit after pipelines were made asks for one save, with none made for none)",
+   "ticket": "PERF.225",
+   "state": "settled"
+  },
+  {
+   "id": "render.shaders_proven",
+   "sees": "which kinds a start may leave to after the view as compiled here before: all of them where the stamp matches, else those whose shader text with includes and code settings the stamp names unchanged, on the same engine, device and view with the pipeline cache kept (PERF.226), and a cut-short start's sealed ones; a switched lighting group or another recipe number holds everything, and a shader compiled after the view on such a start leaves no stamp",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/shader_warmup.gd:_proven_by_stamp",
+   "record": "user://warm_up_stamp.json",
+   "readers": [
+    "src/runtime/render/shader_catalogue.gd"
+   ],
+   "guards": [
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_warmup_smoke.gd (an update that edited one shader holds for its kinds alone)",
+   "ticket": "PERF.226",
+   "state": "settled"
+  },
+  {
    "id": "render.warm_features",
    "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere, terrain lighting, its word the effective one lighting_for resolves) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
    "stage": "game runtime",
@@ -20193,27 +20228,27 @@
    "drawn_check": "tests/ground_entry_smoke.gd",
    "ticket": "FIX.1727",
    "state": "settled"
-   },
-   {
-    "id": "props.web_seat",
-    "sees": "where a cobweb or cocoon hangs in a cave shell room: only where both upper ends of the drawn sheet reach the shell's own drawn wall or top triangles, seen from the room's walked floor; a room with no such face draws none",
-    "stage": "game runtime",
-    "owner": "src/runtime/rooms/cave_web_seats.gd:CaveWebSeats",
-    "record": "",
-    "readers": [
-      "src/runtime/rooms/map_props.gd",
-      "src/runtime/rooms/room_build.gd",
-      "src/runtime/world/room_ladder.gd",
-      "tools/lib/capture_looks.gd"
-    ],
-    "mirrors": [],
-    "forbid": [],
-    "guards": [
-      "tests/cobweb_holds_smoke.gd"
-    ],
-    "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
-    "ticket": "FIX.1708",
-    "state": "settled"
+  },
+  {
+   "id": "props.web_seat",
+   "sees": "where a cobweb or cocoon hangs in a cave shell room: only where both upper ends of the drawn sheet reach the shell's own drawn wall or top triangles, seen from the room's walked floor; a room with no such face draws none",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/cave_web_seats.gd:CaveWebSeats",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/world/room_ladder.gd",
+    "tools/lib/capture_looks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cobweb_holds_smoke.gd"
+   ],
+   "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
+   "ticket": "FIX.1708",
+   "state": "settled"
   },
   {
    "id": "props.held_cut",
@@ -20234,6 +20269,27 @@
    ],
    "drawn_check": "tests/rock_held_cut_smoke.gd ceiling_stays() and arrived() (drawn pixels of held props in and beyond the cut)",
    "ticket": "FIX.1708",
+   "state": "settled"
+  },
+  {
+   "id": "track.trail",
+   "sees": "active hunting trail, room track listings, followed rooms history, and end reason shown on the minimap, large map, 3D floor footprints, track pill, and track window",
+   "stage": "client",
+   "owner": "src/runtime/session/track_state.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/minimap.gd:draw_track_marks",
+    "src/runtime/world/track_marks.gd:refresh",
+    "src/runtime/hud/text_dialogs.gd:_sync_track_pill",
+    "src/runtime/hud/skill_intel_window.gd:_rebuild_tracks"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/track_state_smoke.gd"
+   ],
+   "drawn_check": "tests/track_state_smoke.gd (decodes all 5 MMapper.Char.Track kinds through ProtocolDecoder into TrackState, checks Minimap.track_marks_for active/followed/room/vertical marks, checks 3D TrackMarks solid/hollow/bloody/vertical spawns, checks TrackPill text and manual-only sends with PK suppression)",
+   "ticket": "FEAT.486",
    "state": "settled"
   },
   {
@@ -20343,6 +20399,26 @@
    ],
    "drawn_check": "tests/hung_rock_smoke.gd check_room() (every hung piece of the shell rooms against the drawn rock triangles: none covered, none floating, unless a way holds it)",
    "ticket": "FIX.1790",
+   "state": "settled"
+  },
+  {
+   "id": "way.leads_outdoors",
+   "sees": "whether a way out of a room under rock leads outdoors into something the view does not draw: a room behind it stands in another frame and is drawn open, is no deathtrap and is not under water, and the way is not down and not an unfound hidden one; a room whose one sky would also show behind another way into something not drawn keeps its own sky; so does a room over a drop the view shows; at such a way the sky above the horizon is the sky outside unmixed and below it follows the light outside, and a door on it shows that only while MUME says it is open",
+   "stage": "game runtime",
+   "owner": "src/shared/map/outdoor_ways.gd:leads_outdoors",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd:ways_outdoors",
+    "src/runtime/rooms/map_room_view.gd:dark_behind"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/outdoor_ways_smoke.gd",
+    "tests/outdoor_ways_rule_smoke.gd"
+   ],
+   "drawn_check": "tests/outdoor_ways_smoke.gd (a made-up map: the sky the room is lit with at an open way, a shut and an opened door, a deathtrap)",
+   "ticket": "FIX.1909",
    "state": "settled"
   }
  ],
