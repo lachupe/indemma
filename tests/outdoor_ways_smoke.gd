@@ -2,6 +2,8 @@
 # world: readonly
 extends "res://tests/test_support.gd"
 
+const SpaceFixture = preload("res://tests/space_fixture.gd")
+
 var failed: bool = false
 
 func room(id: String, terrain: String, position: Array, ways: Dictionary, door: String = "", flags: Array = []) -> Dictionary:
@@ -28,9 +30,11 @@ func run() -> void:
 	catalogue.index_room(room("11", "TUNNEL", [-50, 0, 0], {"east": "12"}))
 	catalogue.index_room(room("12", "FIELD", [-49, 0, 0], {"west": "11"}))
 	var overlay := MapOverlay.new()
-	for at: Array in [["2", "1 west"], ["9", "10 west"], ["7", "8 west"], ["3", "4 west"]]:
-		overlay.set_space_entry("inst:%s" % at[0], {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"})
 	bake_made_up(catalogue, overlay)
+	var spaces: Dictionary = {}
+	for at: Array in [["2", "1 west"], ["9", "10 west"], ["7", "8 west"], ["3", "4 west"]]:
+		spaces["space:%s" % at[0]] = {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"}
+	LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
 		"room 2 stands in a space of its own, room 11 beside its field")
 	var lighting := MapLighting.new()
