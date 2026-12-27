@@ -2005,7 +2005,7 @@ static func build_dome(surface: SurfaceTool, plan: Dictionary, uv: Vector2, ston
 		uvs.append(row_u)
 	var broken: bool = broken_stone(plan)
 	if broken:
-		build_broken(surface, stone if painted else surface, plan, uv, painted)
+		build_broken(surface, stone if painted else surface, plan, uv, painted, broken_gaps(plan))
 	for i: int in range(0 if broken else xs.size() - 1):
 		for j: int in range(zs.size() - 1):
 			if cut and hole.has_point(Vector2((xs[i] + xs[i + 1]) / 2.0, (zs[j] + zs[j + 1]) / 2.0)):
