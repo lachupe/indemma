@@ -6,7 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Log hint links and tutorial/Mandos quick actions pass tutorial_offers_smoke, quick_places_smoke, console_lines_smoke"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "tutorial_offers_smoke"
+deep_check: "rented.sh gate"
 ---
 
 # FEAT.811 — First-login, Gandalf tutorial and Halls of Mandos support in Log view and quick actions
