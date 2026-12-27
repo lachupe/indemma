@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance lines hold in the named smoke"}
+topic_plan: "self"
+fast_check: "the named smoke, red today"
+deep_check: "landing gate"
 ---
 
 # FIX.2025 — map_smoke is red on main: three places entered by a way up or down have no stair head or shaft (Durbuk-hai refuge, escape-passage-2, nether-route)
