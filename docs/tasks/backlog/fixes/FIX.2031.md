@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding
 
 The same 38 lines on main (storage/rented/results/main-1226-142426-2457745) and on a774a1a1a7. First: which are real (trunk 7.21, door leaf 3.01, a signpost of 107264 inside the lid of 107263) and which only mean that a tree house's trunk goes through its roof by design. Then the rule.
+
+## First reading
+
+Part of the 38 lines is the test's: it surveys the raw map, not the baked one the game draws. On the baked map 190 lines come, mostly props in houses with a small baked size; not known yet whether the player sees them.
