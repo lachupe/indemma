@@ -105,11 +105,22 @@ Remove no-ride signs from house doors.
 
 ## Acceptance
 
-Remove the house door markers now. Keep movement rules intact. Record the larger rideable opening as a follow-up design, separate from the immediate removal. Reconcile FEAT.11.
+- No no-ride sign stands at a way into a house, anywhere on the map and in every direction: a house is a room that stands
+  in a building, or a place whose way in is drawn as a house, hut, tower, dark tower, chapel or legend's home.
+- A no-ride sign at any other way (a forest, a river, a cave, a tunnel) stands as before, and so do a house way's other
+  signs (climb, fall, damage, no flee, sundeath, no portal).
+- The exit list and the tooltip still say `noride` for a way into a house, and riding there is still warned of.
+- Not in this ticket: bigger doors for rideable houses. The user named it as the later step.
+
+This changes answer 4 of FEAT.11 (2026-10-17: a no-ride sign at every such exit) for houses only.
 
 ## Validation
 
-Replay the captured view and the return approach on the candidate build. Record the build and matched views.
+- `sign_kit_smoke` (fast, a made-up map): a ridable room with a way into a house, one into a building's room and one into
+  a cave, all no-ride: only the cave's has the sign, all three say `noride` in the exit words. Red without the change.
+- `house_marks_smoke` (whole map): no way at which a house is drawn (a plot house, a house model, a front of the bake)
+  has the no-ride sign, and ways elsewhere still have it. Red without the change.
+- `death_post_smoke`, `exit_marks_smoke`: the other signs are unchanged.
 
 ## Handoff / resume
 
