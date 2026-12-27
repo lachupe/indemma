@@ -95,3 +95,7 @@ User asked “And add all the missing ones your've found?” Extend placement to
 - check: barrier_preload_smoke, cover_plan_smoke, exact_hand_smoke
 - source: <storage>/trees794/live/preload2.md
 - recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
+
+## Note 2026-12-27
+
+In-game evidence at 08613ed34e. Eight offline Forward+ captures on Arch using the changed readings over the existing world in <storage>/trees794/live/index.html. Confirmed actual scene mesh counts with visible.json after discovering BarrierPreload adopted old source meshes depending on visit order. 10 roses at 4032 triangles, 2 blackberries at 4707, 2 blackthorn at 3987, 2 hawthorn at 5247. All four requested High Grass shrubs shown. placements.csv checks 48 changed rooms, 143 requested instances incl two replacements, no unrelated props removed. Earlier user approval stands. FIX.2051 tracks shared grain cover in Rose Garden independently.
