@@ -333,6 +333,8 @@ func off_ways(p: Vector2, reach: float, trail: String) -> Vector2:
 	return Vector2(NAN, NAN)
 
 func spot_open(p: Vector2, reach: float, trail: String) -> bool:
+	if beds.any(func(bed: Rect2) -> bool: return bed.grow(reach).has_point(p)):
+		return false
 	return clear_of_ways(p, reach) and dry_round(p, reach) \
 		and not is_nan(ground_at(p, PATH_CLEAR, path_distance(p, west, north, paint, paint_origin, trail), true))
 

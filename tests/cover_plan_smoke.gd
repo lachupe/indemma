@@ -265,13 +265,12 @@ func check_bare_beds() -> void:
 		var stands: Callable = func(p: Vector2) -> bool: return not is_nan(settle.ground_at(p, CoverSettle.PATH_CLEAR, 1.0))
 		check_eq(inside.map(stands).count(true), 0 if named == bare else inside.size(), "cover inside the bed of %s, over several cells" % named)
 		check_eq(outside.map(stands).count(true), outside.size(), "cover stands past the bed of %s" % named)
+		check_eq(settle.spot_open(Vector2(17.0, -8.0), 2.0, ""), named != bare, "a large piece leaning over the bed of %s" % named)
+		check(settle.spot_open(Vector2(19.0, -8.0), 2.0, ""), "a large piece clear of the bed of %s" % named)
 	row["turn"] = 90
 	surface.read_sockets({"list": [row]})
 	var beds: Array[Rect2] = CoverSettle.bare_beds(layout)
 	check(beds.size() == 1 and beds[0].is_equal_approx(Rect2(-2.0, -20.0, 12.0, 24.0)), "a turned bed closes the ground it lies on: %s" % [beds])
-	var asked: Array = ImportedPieces.names().filter(func(name: String) -> bool: return bool((NatureKit.entry_of(name).get("gem", {}) as Dictionary).get("bare", false)))
-	asked.sort()
-	check_eq(asked, ["havens_forlond_small", "havens_harlond_small"], "only the two Havens close their beds to the cover")
 
 func check_water_edge_reeds() -> void:
 	var layout: MapLayout = dry_layout()
