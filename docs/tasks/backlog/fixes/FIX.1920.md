@@ -10,12 +10,13 @@ verification: {"scenario": "house, leaf and ground of a front meet, counted over
 topic_plan: "self"
 fast_check: "test that goes red on a front above its leaf"
 deep_check: "picture of 105226 north after the bake"
-stage: "in-progress"
-branch: "fix/1922-wall-gaps-1226"
-worktree: "mume3d-bf-1787"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1922-wall-gaps-1226", "started": "2026-12-26T15:57:48Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "0ed13f4a91d9", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "on the merge with fix/1754-rest-1226: recount the changed sides, rerun test_side_kits and test_side_frames", "source": "storage/topics/bugfixing-1224b/review-independent-28.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
+worktree: "mume3d-bf-1787"
+stage_note: "joint branch, needs bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:08Z"}
 ---
 
 # FIX.1920 — 105226 north (Rivendell): the house hangs in the air above its own door leaf, with sky and far land under its walls
