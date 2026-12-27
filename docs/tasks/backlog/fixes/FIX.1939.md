@@ -62,3 +62,7 @@ Land that is at or over the water after the surface stage ends below it in the f
 ## Note 2026-12-27
 
 2026-12-27: no kept run holds the land between the planes passes (20261226-154743 and 20261227-033354 keep step outputs only). Asked Bake maintenance for a --snapshots bake (board 0b0cc3bec7a5).
+
+## Note 2026-12-27
+
+2026-12-27: the read-out is ready (laptop bugfix-1226/1939-read.py and 1939-readout.md): run.json and height.npz of every probe plus that bake's world. On the current main world: 8197 S 15 low points (worst 13.88), 8196 S 18 (12.31), 8554 N 17 (0.50), 14635 W 23 (5.06), 14721 W none.
