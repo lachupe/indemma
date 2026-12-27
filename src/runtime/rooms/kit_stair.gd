@@ -89,22 +89,36 @@ static func solid_under(m: RoomWaysBuilder.Mesher, up: bool, size: Vector2) -> v
 			m.box(Vector3(0.0, top - rise * 0.9 - high / 2.0, start_of(size, up) + (i + 0.5) * tread), Vector3(wide, high, tread + 0.01), "stone")
 	m.steps += count
 
-static func closed_sides(size: Vector2, up: bool) -> bool:
-	return up and size.x - 2.0 * number("cheek", "wide") >= number("in_rooms", "least_clear")
+static func ledge_kit(catalogue: MapCatalogue, id: String, direction: String, kit: String, size: Vector2) -> String:
+	var rule := TypedRead.dict(table(), "ledge")
+	if catalogue == null or catalogue.layout == null or not TypedRead.arr(rule, "kits").has(kit) or not room_for_sides(size):
+		return ""
+	var low := id if direction == "up" else KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
+	if low.is_empty() or BakedRooms.look_sky(catalogue, low) != BakedRooms.OPEN or StoreyRead.standing_hill(catalogue.layout, low).is_empty():
+		return ""
+	return TypedRead.text(rule, "parts")
 
-static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: bool = true) -> ArrayMesh:
+static func closed_sides(size: Vector2, up: bool) -> bool:
+	return up and room_for_sides(size)
+
+static func room_for_sides(size: Vector2) -> bool:
+	return size.x - 2.0 * number("cheek", "wide") >= number("in_rooms", "least_clear")
+
+static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: bool = true, ledge: bool = false) -> ArrayMesh:
 	var parts := parts_of(kit)
 	if parts.size() != PARTS.size():
 		return null
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	lay_steps(tool, parts[0], up, reach, size)
-	if closed_sides(size, up):
+	if ledge:
+		lay_ledge(tool, kit, parts[1], up, reach, size)
+	elif closed_sides(size, up):
 		lay_cheeks(tool, parts[1], reach, size)
 		lay_piers(tool, parts[0], parts[1], reach, size)
 		lay_newels(tool, parts[2], size)
 	if up and with_core:
-		lay_core(tool, kit, reach, size)
+		lay_faces(tool, core_faces(kit, reach, size))
 	return GpuReadback.made(tool)
 
 static func core_width(size: Vector2) -> float:
@@ -201,23 +215,49 @@ static func core_faces(kit: String, reach: float, size: Vector2) -> Dictionary:
 				corners.append(Vector3(at.y, 0.0, start) + lean * at.x)
 				coords.append(Vector2((at.x - u0) / cell.x, (at.y - w0) / cell.y))
 			put_face(held, patch, corners, coords, lift, column + strip * 2)
-	for column: int in ceili(half * 2.0 / cell.x - 0.001):
-		var x0 := -half + column * cell.x
-		var x1 := minf(x0 + cell.x, half)
+	wall_face(held, patch, Vector3(-half, 0.0, start + deep), Vector3.RIGHT, half * 2.0, top, Vector3.BACK)
+	held["joints_from"] = (held["order"] as PackedInt32Array).size()
+	var joint: Dictionary = patch["joint"]
+	if not joint.is_empty():
+		lay_joints(held, joint, cell, half, start, deep, slope)
+	return held
+
+static func wall_face(held: Dictionary, patch: Dictionary, origin: Vector3, across: Vector3, length: float, top: float, normal: Vector3) -> void:
+	var cell: Vector2 = patch["size"]
+	for column: int in ceili(length / cell.x - 0.001):
+		var x0 := column * cell.x
+		var x1 := minf(x0 + cell.x, length)
 		for course: int in ceili(top / cell.y - 0.001):
 			var y0 := course * cell.y
 			var y1 := minf(y0 + cell.y, top)
 			var corners: Array[Vector3] = []
 			var coords: Array[Vector2] = []
 			for at: Vector2 in [Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)]:
-				corners.append(Vector3(at.x, at.y, start + deep))
+				corners.append(origin + across * at.x + Vector3.UP * at.y)
 				coords.append(Vector2((at.x - x0) / cell.x, (at.y - y0) / cell.y))
-			put_face(held, patch, corners, coords, Vector3.BACK, column + course)
-	held["joints_from"] = (held["order"] as PackedInt32Array).size()
-	var joint: Dictionary = patch["joint"]
-	if not joint.is_empty():
-		lay_joints(held, joint, cell, half, start, deep, slope)
-	return held
+			put_face(held, patch, corners, coords, normal, column + course)
+
+static func lay_ledge(tool: SurfaceTool, kit: String, cheek: Mesh, up: bool, reach: float, size: Vector2) -> void:
+	var patch := core_patch(kit)
+	var held := {"points": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array(), "order": PackedInt32Array()}
+	var base := 0.0 if up else -reach
+	var cap := base + reach + number("ledge", "balustrade") - cheek.get_aabb().end.y
+	var height := cap + cheek.get_aabb().position.y - base
+	var start := start_of(size, up) + 0.01
+	var run := run_of(size, up) - 0.02
+	var wide := number("ledge", "body")
+	var count := ceili(run / number("cheek", "unit"))
+	var turned := Basis(Vector3.BACK * (run / count), Vector3.UP, Vector3.LEFT)
+	for side: float in [-1.0, 1.0]:
+		var x := side * (size.x - number("cheek", "wide")) / 2.0
+		for i: int in count:
+			GpuReadback.append(tool, cheek, 0, Transform3D(turned, Vector3(x, cap, start + run * (i + 0.5) / count)))
+		var foot := Vector3(x - wide / 2.0, base, start)
+		wall_face(held, patch, foot, Vector3.BACK, run, height, Vector3.LEFT)
+		wall_face(held, patch, foot + Vector3.RIGHT * wide, Vector3.BACK, run, height, Vector3.RIGHT)
+		wall_face(held, patch, foot, Vector3.RIGHT, wide, height, Vector3.FORWARD)
+		wall_face(held, patch, foot + Vector3.BACK * run, Vector3.RIGHT, wide, height, Vector3.BACK)
+	lay_faces(tool, held)
 
 static func lay_joints(held: Dictionary, joint: Dictionary, cell: Vector2, half: float, start: float, deep: float, slope: float) -> void:
 	var wide: float = joint["wide"]
@@ -268,8 +308,7 @@ static func put_face(held: Dictionary, patch: Dictionary, corners: Array[Vector3
 	held["uvs"] = uvs
 	held["order"] = order
 
-static func lay_core(tool: SurfaceTool, kit: String, reach: float, size: Vector2) -> void:
-	var held := core_faces(kit, reach, size)
+static func lay_faces(tool: SurfaceTool, held: Dictionary) -> void:
 	var points: PackedVector3Array = held["points"]
 	var normals: PackedVector3Array = held["normals"]
 	var uvs: PackedVector2Array = held["uvs"]
