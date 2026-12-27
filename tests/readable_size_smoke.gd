@@ -222,8 +222,8 @@ func crowding_rule() -> void:
 		arrow.steady()
 		door_name.steady()
 		LabelKinds.declutter(camera, 0.05)
-	var arrow_box: Rect2 = arrow.word_box(camera)
-	var named_box: Rect2 = door_name.word_box(camera)
+	var arrow_box: Rect2 = LabelKinds.screen_box(camera, arrow)
+	var named_box: Rect2 = LabelKinds.screen_box(camera, door_name)
 	check(arrow.no_depth_test and LabelKinds.room(arrow) == 1.0 and LabelKinds.room(door_name) == 1.0
 		and named_box.end.y <= arrow_box.position.y + 0.5,
 		"a way's arrow and its door's name both stay, the name above, the arrow over the lid: %s, %s" % [arrow_box, named_box])
