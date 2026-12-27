@@ -817,7 +817,6 @@ const LOG_ARM: String = "log_arm"
 const LOG_ARM_BACK: String = "log_arm_back"
 const LOG_STRINGER_RADIUS: float = 0.35
 const LOG_PILE_RADIUS: float = 0.3
-const LOG_PILE_DEPTH: float = 18.0
 const LOG_TRESTLES: Array[float] = [-7.4, -6.0, 6.0, 7.4]
 const LOG_RAIL_POSTS: Array[float] = [-7.7, -4.0, 0.0, 4.0, 7.7]
 
@@ -840,7 +839,7 @@ static func build_log_bridge(view: RoomObjectView, length: float, width: float, 
 		var cap: MeshInstance3D = view.cylinder(Vector3(x, head - LOG_PILE_RADIUS, 0), LOG_PILE_RADIUS, width, peeled)
 		cap.rotation.x = PI / 2
 		for z: float in [-line, 0.0, line]:
-			view.cylinder(Vector3(x, head - LOG_PILE_DEPTH / 2, z), LOG_PILE_RADIUS, LOG_PILE_DEPTH, bark)
+			view.cylinder(Vector3(x, head - SUPPORT_DEPTH / 2, z), LOG_PILE_RADIUS, SUPPORT_DEPTH, bark)
 		for lean: float in [-1.0, 1.0]:
 			var brace: MeshInstance3D = view.cylinder(Vector3(x + 0.34, head - 1.6, 0), 0.14, Vector2(line * 2, 2.4).length(), peeled)
 			brace.rotation.x = lean * atan2(line * 2, 2.4)
