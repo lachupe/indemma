@@ -29,7 +29,7 @@ Fact and owner: the joined text of a line: `LineTagger::finish` (indemma-libs)
 ## Acceptance
 
 - A tell of two and of three rows has no empty line between its rows; every row's words and colours stay.
-- An empty line MUME itself sends inside a message stays.
+- The Log keeps leaving out empty rows, inside a message too: the parser gives the tagger no blank row, as before. (Corrected 2026-12-27 by the session: the first wording asked to keep them, against the request.)
 - `plain` (rows joined by a blank) is unchanged.
 
 ## Validation
