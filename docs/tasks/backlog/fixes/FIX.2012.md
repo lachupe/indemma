@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The toothed corners of cliff edges beside rooms, water and shells (176: 150, 20, 6) are counted by a tool anyone can run again, and fall to 0 or each rest is named with its reason.
+- The edge of a cliff meets a room, water or a shell in one clean line; no floor of a room and no bank of water moves.
+- Pictures of three of the worst places before and after.
 
 ## Validation
 
