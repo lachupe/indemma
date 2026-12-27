@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The live board shows one row per joined package with its hand-overs inside, and no hand-over whose work is on main"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_status_packages tests.test_status_landings"
+deep_check: "tools/py_tests.sh on all tests/test_status*.py"
 ---
 
 # FEAT.839 — The status board shows a joined package as one row with its members, and drops hand-overs already on main
