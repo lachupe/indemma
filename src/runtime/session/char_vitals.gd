@@ -78,7 +78,9 @@ func now() -> float:
 	return float(clock.call())
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.char_vitals")
 	expire_stale_moves()
+	FrameBudget.end(&"session.char_vitals")
 
 
 func expire_stale_moves() -> void:

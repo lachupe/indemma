@@ -72,7 +72,9 @@ func _hear_moves(id: int, fields: Dictionary) -> void:
 		_moves_heard_at[id] = following.now()
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.group_state")
 	expire_stale_moves()
+	FrameBudget.end(&"session.group_state")
 
 
 func expire_stale_moves() -> void:

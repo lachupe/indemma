@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/occupant_bodies_smoke.gd"
 
-const STORE: String = "user://play/players_smoke.json"
+var STORE: String = "user://play/players_smoke_%d.json" % OS.get_process_id()
 
 const PROMPT: String = "o HP:Fine>"
 
