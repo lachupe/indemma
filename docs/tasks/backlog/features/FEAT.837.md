@@ -13,10 +13,10 @@ deep_check: "Matched game close-ups before and after"
 review: {"reviewer": "stonefinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "a92346e14f3c", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/stone/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
 stage: "handed-over"
-branch: "feat/stone-meadow-1227"
+branch: "feat/scenery-ready-1227"
 worktree: "mume3d-stone1227"
-stage_note: "Six matched game pairs at storage/trees794/stone/index.html on 91dd035bc8. Four fully settled rock pairs, grass still loading in 3 frames. Same measured rock sizes and counts. Clean release merge. Stacked on FEAT.833 for next package bake."
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-stone1227", "branch": "feat/stone-meadow-1227", "started": "2026-12-27T18:17:19Z"}
+stage_note: "Combines approved scenery on current release with FIX.2117 built room fixture correction. Six matched pairs at storage/trees794/stone/index.html. Rock geometry and grass unchanged since images."
+assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-stone1227", "branch": "feat/scenery-ready-1227", "started": "2026-12-27T20:54:12Z"}
 ---
 
 # FEAT.837 — Distinguish rock silhouettes close up and soften meadow grass
