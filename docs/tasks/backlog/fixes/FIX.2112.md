@@ -15,7 +15,7 @@ branch: "fix/ticket-reporter-id-1227"
 worktree: "mume3d-reporter-id-1227"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-reporter-id-1227", "branch": "fix/ticket-reporter-id-1227", "started": "2026-12-27T18:54:46Z"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-review: {"reviewer": "independent Sonnet review, second pass", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "3d7eb1ac6c", "verdict": "land", "check": ["test_finds_pull.py"], "remaining": "game smokes, picture of the form, landing gate", "source": "<storage>/mapedits-1227/ten/review-215-2112b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+review: {"reviewer": "independent Sonnet review, third pass", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "6ed158f504", "verdict": "land", "check": ["test_finds_pull.py", "finds_share_smoke", "window_place_popup_smoke"], "source": "<storage>/mapedits-1227/ten/review-215-2112b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # FIX.2112 — A pulled ticket does not say who reported it, and a player cannot leave a contact for questions
@@ -69,5 +69,16 @@ The user: "Fix the skill pulling tickets, always pull the ID or char name of the
 - verdict: land
 - check: test_finds_pull.py
 - remaining: game smokes, picture of the form, landing gate
+- source: <storage>/mapedits-1227/ten/review-215-2112b.md
+- recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Independent review 2026-12-27 · 6ed158f504 · independent Sonnet review, third pass
+
+- reviewer: independent Sonnet review, third pass
+- model: claude-sonnet-5-5
+- day: 2026-12-27
+- sha: 6ed158f504
+- verdict: land
+- check: test_finds_pull.py, finds_share_smoke, window_place_popup_smoke
 - source: <storage>/mapedits-1227/ten/review-215-2112b.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
