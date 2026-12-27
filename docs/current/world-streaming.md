@@ -385,7 +385,9 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   can differ from the bind index because batches overlap and missing pieces are skipped.
   A `wait_end` records a wait returning. Its `proof` says what ended the wait: `one_round`, `two_rounds` (every worker
   thread broke off once since a marker, `rounds` times) or `still` (no long run for 1.5 s). `worker_cpu_ms` is what all
-  worker threads ran since the wait was asked for, `-1` where their clocks cannot be read. Pipeline counters cover the whole renderer. Neither
+  worker threads ran since the wait was asked for, `-1` where their clocks cannot be read (Windows, macOS). There
+  `still` does not prove that the threads were still: a wait between batches ends on its two markers alone, the others
+  on the markers and a timed settle. Pipeline counters cover the whole renderer. Neither
   a counter change nor a final submitted kind proves which driver task failed.
 - Memory is sampled at each logged step with shader activity. Values are in MiB, with `-1` for
   missing readings. Compare resident memory (`rss_mb`), its peak, swap and available system RAM.

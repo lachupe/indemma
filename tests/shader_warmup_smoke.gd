@@ -82,9 +82,14 @@ class RoundClock extends PlantedClock:
 	var still: bool = true
 	var broke: bool = true
 	var refused: int = 0
+	var hung: bool = false
+	var ran_a_frame: int = -1
 
 	func working() -> bool:
-		return not still or not broke
+		return not hung and (not still or not broke)
+
+	func ran_usec() -> int:
+		return -1 if ran_a_frame < 0 else Engine.get_process_frames() * ran_a_frame
 
 	func compiled() -> bool:
 		refused += int(not still)
@@ -543,6 +548,9 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	await cold_rounds_held(make, stamp)
 	await cold_rounds_last(make, stamp)
 	await cold_rounds_noted(make, stamp, folder)
+	await cold_rounds_given_up(make, stamp, folder)
+	await cold_tail_still(make, stamp)
+	await worker_time(make, stamp)
 	await heavy_held(make, stamp, folder)
 	await pass_undrawn(make, stamp, wanted)
 	await pass_hidden(make, stamp, wanted)
@@ -1386,6 +1394,79 @@ func cold_rounds_noted(make: Callable, stamp: String, folder: String) -> void:
 	check_eq(TypedRead.strings(WarmNote.read(note), "waiting").size(), shown_before, "every kind shown before it")
 	whole.queue_free()
 	await process_frame
+
+func cold_rounds_given_up(make: Callable, stamp: String, folder: String) -> void:
+	var clock := RoundClock.new()
+	var skew: Array[int] = [0]
+	var hung: ShaderWarmup = await at_still_wait(make, stamp, heavy_list(folder), clock)
+	hung.clock_ms = func() -> int: return Time.get_ticks_msec() + skew[0]
+	clock.hung = true
+	await frames_until(hung, func() -> bool:
+		skew[0] += 1000
+		return hung.capped)
+	check(hung.capped and not hung.holding_load(), "a wait for still workers that hangs is given up")
+	clock.hung = false
+	clock.still = true
+	hung.view_opening(root)
+	hung.view_built(true)
+	check(hung.holding_view(), "the first view is held after it")
+	var frames: int = 0
+	while hung.holding_view() and frames < 2000:
+		await process_frame
+		frames += 1
+	IoQueue.settle(WarmNote.path_of(stamp))
+	check(not hung.holding_view() and WarmNote.read(WarmNote.path_of(stamp)).is_empty(),
+		"and the still wait before the world opens notes nothing the rounds left before the hang")
+	hung.queue_free()
+	root.disable_3d = false
+	await process_frame
+
+func cold_tail_still(make: Callable, stamp: String) -> void:
+	var journal := ShaderLines.new()
+	OS.add_logger(journal)
+	var pressed: ShaderWarmup = cold_start(make, stamp, "", RoundClock.new())
+	pressed.cold_rounds = true
+	await first_batch_bound(pressed)
+	var before: int = journal.of("wait_end").size()
+	pressed.let_in()
+	pressed.view_opening(root)
+	check(not pressed.holding_load() and not pressed.holding_view(), "LET ME IN opens the world on a cold start")
+	var frames: int = 0
+	while not pressed.done() and frames < 6000:
+		await process_frame
+		frames += 1
+	OS.remove_logger(journal)
+	check(pressed.tail_done and not pressed.capped, "its kinds are compiled in the tail")
+	check_eq(proofs_in(journal.of("wait_end").slice(before)), "between still, bind still, last still",
+		"and with the world open no wait is of rounds, the cold trial on")
+	pressed.queue_free()
+	root.disable_3d = false
+	await process_frame
+
+func number_in(line: String, field: String) -> int:
+	return line.get_slice(" %s=" % field, 1).get_slice(" ", 0).to_int()
+
+func worker_time(make: Callable, stamp: String) -> void:
+	for readable: bool in [true, false]:
+		var journal := ShaderLines.new()
+		OS.add_logger(journal)
+		var clock := RoundClock.new()
+		clock.ran_a_frame = 30000 if readable else -1
+		var timed: ShaderWarmup = cold_start(make, stamp, "", clock)
+		timed.cold_rounds = true
+		timed.clock_ms = func() -> int: return Engine.get_process_frames() * 10
+		await frames_until(timed, func() -> bool: return timed.set_done)
+		OS.remove_logger(journal)
+		var waits: PackedStringArray = journal.of("wait_end")
+		var wrong: PackedStringArray = []
+		for line: String in waits:
+			var span: int = number_in(line, "marker_ms") + number_in(line, "quiet_ms")
+			if span <= 0 or number_in(line, "worker_cpu_ms") != (span * 3 if readable else -1):
+				wrong.append(line)
+		check(timed.set_done and not waits.is_empty() and wrong.is_empty(),
+			"%s: %s" % ["three workers' time over the whole wait is three times its length" if readable else "a worker's time that cannot be read is -1", "; ".join(wrong)])
+		timed.queue_free()
+		await process_frame
 
 func heavy_held(make: Callable, stamp: String, folder: String) -> void:
 	var journal := ShaderLines.new()
