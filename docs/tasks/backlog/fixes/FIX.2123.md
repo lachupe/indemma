@@ -10,12 +10,12 @@ verification: {"scenario": "The icon row in three groups, Abandon on a led mount
 topic_plan: "self"
 fast_check: "tests/hud_lower_right_smoke.gd"
 deep_check: "tests/status_line_smoke.gd"
-stage: "in-progress"
-branch: "fix/corner-release-1227"
-worktree: "mume3d-corner-release-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-corner-release-1227", "branch": "fix/corner-release-1227", "started": "2026-12-27T21:48:58Z"}
-implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 review: {"reviewer": "Review FIX.2123 release buttons", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "d7b81cf71aa2", "verdict": "land", "check": ["thing_card_smoke"], "source": "<storage>/mapedits-1227/ten/review-2123.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "handed-over"
+branch: "fix/corner-release-1227@eec5e0cdc3"
+worktree: "mume3d-corner-release-1227"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-corner-release-1227", "branch": "fix/corner-release-1227@eec5e0cdc3", "started": "2026-12-27T23:07:36Z"}
 ---
 
 # FIX.2123 — Lower right for the release: grouped icons, Abandon on a follower's card, and the variables under their own names
