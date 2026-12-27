@@ -164,3 +164,7 @@ Blocked on user decision on FIX.1999 (ADR 0503 walking-disc cap 0.3 / 35% vs imp
 ## Decision 2026-12-27
 
 User chose option 1 in chat (2026-12-27): keep ADR 0503 as-is (walking disc stays clear; FIX.1999 closed). Supersedes the 2026-12-24/2026-12-27 rework notes asking to fill the middle of the walking disc; any remaining work on MAPEDIT.1162 is perimeter-only outside the walking disc.
+
+## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
+
+o112121, s112121: dense growth on the north and west edges; the middle stays clear by the decision of 2026-12-27. Looks met as decided; waits for the user's look. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
