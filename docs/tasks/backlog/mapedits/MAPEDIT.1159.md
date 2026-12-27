@@ -10,13 +10,13 @@ request_id: "d319c3c8cbf85d4a4156c9104a3825a1"
 requested_at: "2026-11-23T00:13:31Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-stage: "in-progress"
-branch: "mapedit/1159-forested-peak-1227"
-worktree: "mume3d-fix-1999"
-stage_note: "ADR 0503-compliant fixes: MOUNTAINS stand=deep forest dressing + SE roomless rock diagnosis/fix"
-assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1999", "branch": "mapedit/1159-forested-peak-1227", "started": "2026-12-27T08:44:26Z"}
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
 review: {"reviewer": "c91c12d4-c5b2-4bc9-a5f8-8fbf425fd8c2", "model": "inherit", "day": "2026-12-27", "sha": "755a12e1e6", "verdict": "land", "check": ["active_area_smoke"], "remaining": "SE roomless ridge 36.81-36.91 coarse / 40.2-42.1 fine vs 34.1875 floor; post-bake visual check", "source": "MAPEDIT.1159 independent review subagent c91c12d4-c5b2-4bc9-a5f8-8fbf425fd8c2 (2026-12-27)", "topic": {}, "recorded_by": "a9a91e17-df8f-46ad-abdc-539d15cf2989"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
+stage: "handed-over"
+branch: "mapedit/1159-forested-peak-1227@755a12e1e6"
+worktree: "mume3d-fix-1999"
+stage_note: "Smoke and landing gate passed; needs bake 8t"
+assignment: {"session": "a9a91e17-df8f-46ad-abdc-539d15cf2989", "name": "AGY mapedits+fixes", "machine": "archalpha", "worktree": "mume3d-fix-1999", "branch": "mapedit/1159-forested-peak-1227@755a12e1e6", "started": "2026-12-27T09:54:51Z"}
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this
