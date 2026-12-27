@@ -11,12 +11,12 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "test_quick_gate_cache.py"
 deep_check: "Exercise failure and recovery in local fixtures and run the combined landing gate"
-implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
 landed: "29505615b4e4 2026-12-27"
 landed_work: "93b9ca529a5b"
-review: {"reviewer": "Codex second_e and refresh_high", "model": "gpt-6.3-astra high", "day": "2026-12-26", "sha": "29505615b4e4", "verdict": "land", "check": ["test_quick_gate_cache.py"], "source": "Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.", "topic": {}, "recorded_by": "01a2af9d-7834-72a1-b37a-bdfb61c122b3", "landed": "29505615b4e4 2026-12-27"}
+implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "28fbc1e6511b", "verdict": "land", "check": ["test_quick_gate_cache.py"], "source": "<storage>/topics/perf-229-1227/review-landing.md", "landed": "29505615b4e4 2026-12-27", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
 stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 29505615b4e4)"
+stage_note: "Missing to close: a review of what landed (it judged 28fbc1e6511b, the work is 93b9ca529a5b)"
 ---
 
 # FIX.1866 — Account for room budget and water mode in Godot result reuse
@@ -52,3 +52,14 @@ AGY remaining audit checked against 1806083aea. See storage/agy-stage-e/ops.md f
 - check: test_quick_gate_cache.py
 - source: Stage E review and subsequent corrections in <storage>/agy-stage-e/second-e.md following <storage>/agy-stage-e/review-e.md. See ticket-specific regression checks and the combined landing gate.
 - recorded_by: 01a2af9d-7834-72a1-b37a-bdfb61c122b3
+
+## Independent review 2026-12-27 · 28fbc1e6511b · fresh Opus reviewer
+
+- reviewer: fresh Opus reviewer
+- model: opus
+- day: 2026-12-27
+- sha: 28fbc1e6511b
+- verdict: land
+- check: test_quick_gate_cache.py
+- source: <storage>/topics/perf-229-1227/review-landing.md
+- recorded_by: ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8
