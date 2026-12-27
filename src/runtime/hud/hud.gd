@@ -40,6 +40,7 @@ const STATUS_HEIGHT: float = StatusCorner.ROW
 const STATUS_GUTTER: float = StatusCorner.ROW_GAP
 const ORDER_GAP: float = 4.0
 const STRIP_GAP: float = 6.0
+const MESSAGE_LIFT: float = 0.075
 const SELECTED_GAP: float = 10.0
 const CORNER_SHARE: float = 0.22
 const SELECTED_LINE: float = 30.0
@@ -995,7 +996,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		message_left = log_right + margin
 		message_width = maxf(message_right - message_left, 160.0)
 	messages.position = Vector2(message_left, message_top)
-	messages.size = Vector2(message_width, maxf(strip_top - margin - message_top, 40.0))
+	messages.size = Vector2(message_width, maxf(strip_top - margin - size.y * MESSAGE_LIFT - message_top, 40.0))
 
 	crosshair.centre_on(size * 0.5)
 	var top_band: float = maxf(frame.get_rect().end.y if frame.visible else EDGE_PAD,

@@ -208,7 +208,7 @@
 #bind Right on door=#way menu $dir
 #bind Double Left on room=#travel $room
 # Prompted bindings: a field opens and Enter runs the command with what was typed as $0. -value= fills the field as it
-# opens; -pick= puts a box first whose options are a variable's list ($tellers: who told you something, newest first),
+# opens; -pick= puts a box first whose options are a variable's list ($tellers: who to tell, those you traded tells with first),
 # Up and Down stepping through them.
 #bind T=#prompt -pick=tellers tell: tell $0
 #bind R=#prompt -pick=tellers -value=$tell tell: tell $0
