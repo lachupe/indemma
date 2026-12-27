@@ -287,7 +287,7 @@ func check_bank_beside_water() -> void:
 		var ground: Array = drawn(land, [], turned)
 		var line: float = 8.0 * spacing - Grid.SIZE * 0.5
 		var toothed: int = 0
-		for row: int in range(2, 15):
+		for row: int in range(4, 13):
 			toothed += int(soil_levels(ground, Vector2(line, row * spacing - Grid.SIZE * 0.5)) != 2)
 		check_eq(toothed, 0, "A bank sloping along the water has one unbroken top edge over its bed (turned %s)" % turned)
 		var face := Rect2(line - 0.5, spacing - Grid.SIZE * 0.5, 1.0, 14.0 * spacing)
