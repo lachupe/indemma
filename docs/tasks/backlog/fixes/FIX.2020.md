@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the acceptance lines hold in a test and in pictures of the named rooms"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2020 — rules_build_smoke is red: two portal models float with no foot (Circle under the Black Trees 8.5, Tree Village 4.2) and one stands on water (Guardroom by the Covered Bridge)
