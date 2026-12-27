@@ -18,7 +18,7 @@ branch: "claude/mapedit-homestead-1227-52a89e"
 worktree: "mapedit-homestead-1227-52a89e"
 assignment: {"session": "d0b81525-ae09-41a5-8f2f-9af3ea661568", "name": "Homestead mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-homestead-1227-52a89e", "branch": "claude/mapedit-homestead-1227-52a89e", "started": "2026-12-27T08:23:26Z"}
 implementers: ["Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
-review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "d14466ddfd", "verdict": "land", "check": ["test_vale_small_landmarks.py"], "remaining": "View Ingrove and the rooms around it in game after the bake; the yard between houses and wall is empty", "source": "subagent review report of 79b03fa24b..d14466ddfd, 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
+review: {"reviewer": "indemma-reviewer subagent", "model": "claude-sonnet-5-6", "day": "2026-12-27", "sha": "cd01d76e09", "verdict": "land", "check": ["test_vale_small_landmarks.py"], "remaining": "View Ingrove and the rooms around it in game after the bake, also from the ground; the user's look at the small houses in a bare yard; House kit's hedge model has no gate, the acceptance says gate in place", "source": "subagent review report of MAPEDIT.1572 at cd01d76e09, 2026-12-27", "topic": {}, "recorded_by": "d0b81525-ae09-41a5-8f2f-9af3ea661568"}
 ---
 
 # MAPEDIT.1572 — ingrove is actually 1s of me
@@ -177,4 +177,16 @@ Left: the houses stay small in the middle of a bare yard (the user looks at the 
 - check: test_vale_small_landmarks.py
 - remaining: View Ingrove and the rooms around it in game after the bake; the yard between houses and wall is empty
 - source: subagent review report of 79b03fa24b..d14466ddfd, 2026-12-27
+- recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
+
+## Independent review 2026-12-27 · cd01d76e09 · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: claude-sonnet-5-6
+- day: 2026-12-27
+- sha: cd01d76e09
+- verdict: land
+- check: test_vale_small_landmarks.py
+- remaining: View Ingrove and the rooms around it in game after the bake, also from the ground; the user's look at the small houses in a bare yard; House kit's hedge model has no gate, the acceptance says gate in place
+- source: subagent review report of MAPEDIT.1572 at cd01d76e09, 2026-12-27
 - recorded_by: d0b81525-ae09-41a5-8f2f-9af3ea661568
