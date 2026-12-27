@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "21229, 5862, 98802 looking north: whole trees, no smooth green shape"}
+topic_plan: "self"
+fast_check: "tests/far_levels_smoke.gd"
+deep_check: "tests/far_levels_smoke.gd"
 ---
 
 # FIX.2016 — Smooth green blobs float among the trees where a tree's model should be (21229, 5862, 98802)
