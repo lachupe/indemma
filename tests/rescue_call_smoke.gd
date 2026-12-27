@@ -118,6 +118,7 @@ func run() -> void:
 	await build()
 	await asking()
 	await hurting()
+	await searching()
 	hud.queue_free()
 	await settle(2)
 	print("rescue call smoke " + ("FAILED" if failed else "OK"))
@@ -197,3 +198,20 @@ func hurting() -> void:
 	say("Room.Chars.Update", {"id": ORC, "fighting": null})
 	await settle(2)
 	check(labels().is_empty(), "nobody fights him: no button: %s" % [labels()])
+
+func searching() -> void:
+	say("Room.Chars.Update", {"id": ORC, "fighting": SAM})
+	await settle(2)
+	var before: int = bar.fought_searches
+	for count: int in range(5):
+		bar.refresh()
+	check(bar.fought_searches == before, "nothing changed, nothing searched: %d after %d" % [bar.fought_searches, before])
+	say("Room.Chars.Update", {"id": ORC, "fighting": null})
+	check(bar.fought_searches == before + 1 and bar.spared_now.is_empty(),
+		"a changed `fighting` shows on the next refresh: %d searches, %s" % [bar.fought_searches - before, bar.spared_now])
+	say("Room.Chars.Update", {"id": ORC, "fighting": SAM})
+	check(bar.spared_now.size() == 1 and bar.saving.is_empty(), "fought and not low: %s, %s" % [bar.spared_now, bar.saving])
+	before = bar.fought_searches
+	say("Group.Update", {"id": M_SAM, "hp-string": "bad"})
+	check(bar.fought_searches == before + 1 and int(bar.saving.get("id", -1)) == M_SAM and bar.spared_now.is_empty(),
+		"a changed `hp-string` shows on the next refresh, in one search: %d, %s" % [bar.fought_searches - before, bar.saving])

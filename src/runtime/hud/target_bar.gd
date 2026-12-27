@@ -41,6 +41,11 @@ var assist := Button.new()
 var saving: Dictionary = {}
 var spared_now: Array[Dictionary] = []
 var _saving_since: float = 0.0
+var fought_searches: int = 0
+var _fought: Array[Dictionary] = []
+var _fought_buffer: String = ""
+var _fought_stale: bool = true
+var _fought_inputs: Array[Signal] = []
 var _hud: Hud
 var buffer := Button.new()
 var pending: Dictionary = {}
@@ -327,7 +332,9 @@ func save_candidate() -> Dictionary:
 	if pk_active() or group == null or targets == null or targets.chars == null:
 		saving = {}
 		return saving
-	var all: Array[Dictionary] = group.endangered(targets.chars, buffer_name())
+	var all: Array[Dictionary] = []
+	if group.anyone_in_danger():
+		all.assign(fought_now().filter(func(one: Dictionary) -> bool: return int(one["rank"]) > 0))
 	if all.is_empty():
 		saving = {}
 		return saving
@@ -346,10 +353,36 @@ func spared_candidates() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if pk_active() or group == null or targets == null or targets.chars == null or group.members.size() < 2:
 		return found
-	for one: Dictionary in group.fought(targets.chars, buffer_name()):
+	for one: Dictionary in fought_now():
 		if int(one["rank"]) == 0 and group.members.has(int(one["id"])):
 			found.append(one)
 	return found
+
+func fought_now() -> Array[Dictionary]:
+	_watch_fought()
+	var buffer: String = buffer_name()
+	if _fought_stale or buffer != _fought_buffer:
+		_fought_stale = false
+		_fought_buffer = buffer
+		_fought = group.fought(targets.chars, buffer)
+		fought_searches += 1
+	return _fought
+
+func _watch_fought() -> void:
+	var wanted: Array[Signal] = [targets.chars.people_changed, group.member_joined, group.member_updated,
+		group.member_left, group.group_reset, group.following.changed]
+	if wanted == _fought_inputs:
+		return
+	for source: Signal in _fought_inputs:
+		if is_instance_valid(source.get_object()) and source.is_connected(_forget_fought):
+			source.disconnect(_forget_fought)
+	_fought_inputs = wanted
+	for source: Signal in _fought_inputs:
+		source.connect(_forget_fought)
+	_fought_stale = true
+
+func _forget_fought(_first: Variant = null, _second: Variant = null, _third: Variant = null) -> void:
+	_fought_stale = true
 
 func press_save() -> void:
 	var playing: bool = gate != null and gate.playing()
