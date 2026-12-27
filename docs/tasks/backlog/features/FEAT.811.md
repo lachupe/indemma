@@ -11,12 +11,13 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tutorial_offers_smoke"
 deep_check: "rented.sh gate"
-implementers: ["Small fixes"]
 stage: "in-progress"
 branch: "feat/tutorial-log-quick-1227"
 worktree: "mume3d-tutorial-log-quick"
 stage_note: "Log hint links and tutorial/Mandos quick actions"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-tutorial-log-quick", "branch": "feat/tutorial-log-quick-1227", "started": "2026-12-27T00:51:55Z"}
+implementers: ["Small fixes"]
+review: {"reviewer": "indemma-reviewer-medium (46257966-5005-44c1-a47d-792562131986)", "model": "inherit", "day": "2026-12-27", "sha": "10137902bd", "verdict": "land", "check": ["tutorial_offers_smoke", "quick_buttons_smoke", "quick_places_smoke", "console_lines_smoke"], "source": "storage/small-fixes-1225/review-tutorial-final.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.811 — First-login, Gandalf tutorial and Halls of Mandos support in Log view and quick actions
@@ -54,3 +55,14 @@ Implemented: pending
 Validation: pending
 Next action: implement `ConsoleHints`, `TutorialOffers`, `places.txt`, `session_controller.gd`, smoke and capture script
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · 10137902bd · indemma-reviewer-medium (46257966-5005-44c1-a47d-792562131986)
+
+- reviewer: indemma-reviewer-medium (46257966-5005-44c1-a47d-792562131986)
+- model: inherit
+- day: 2026-12-27
+- sha: 10137902bd
+- verdict: land
+- check: tutorial_offers_smoke, quick_buttons_smoke, quick_places_smoke, console_lines_smoke
+- source: storage/small-fixes-1225/review-tutorial-final.md
+- recorded_by: unregistered
