@@ -11,6 +11,7 @@ verification: {"scenario": "A tell, group tell or say names its speaker once in 
 topic_plan: "self"
 fast_check: "log_hookup_smoke"
 deep_check: "landing gate"
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "b8e0dd219b3d", "verdict": "land", "check": ["log_hookup_smoke"], "source": "<storage>/reviews-1227/review-group-comms.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2080 — Communications says a speaker's name twice: Kwadir: Kwadir tells you
@@ -41,3 +42,14 @@ Implemented: nothing
 Validation: none
 Next action: the worker of fix/group-comms-1227 (same code as FIX.2061)
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · b8e0dd219b3d · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: b8e0dd219b3d
+- verdict: land
+- check: log_hookup_smoke
+- source: <storage>/reviews-1227/review-group-comms.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
