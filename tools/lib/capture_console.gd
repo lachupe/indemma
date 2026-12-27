@@ -118,6 +118,7 @@ func _run_one(line: String) -> Dictionary:
 	var error: String = ""
 	match verb:
 		"goto": error = await _goto(args)
+		"leaf": _leaf(args)
 		"cam": error = _cam(args)
 		"hour": error = _hour(args)
 		"season": error = _season(args)
@@ -853,3 +854,14 @@ static func near_black(picture: Image) -> bool:
 		for x: int in range(32):
 			sum += small.get_pixel(x, y).get_luminance()
 	return sum / (32.0 * 18.0) < 0.06
+
+func _leaf(args: PackedStringArray) -> void:
+	var viewport: RID = app.get_viewport().get_viewport_rid()
+	for node: Node in app.find_children("DoorLeaf", "MeshInstance3D", true, false):
+		var leaf := node as MeshInstance3D
+		if leaf.global_position.distance_to(Vector3(1230.6, 0.0, 200.4)) < 3.0:
+			var before: int = RenderingServer.viewport_get_render_info(viewport, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+			print("LEAF %s was_bias=%s primitives=%d threshold=%s scale=%s size=%s method=%s triangles=%d" % [args[1], leaf.lod_bias, before,
+				app.get_tree().root.mesh_lod_threshold, app.get_viewport().scaling_3d_scale, app.get_tree().root.size,
+				RenderingServer.get_current_rendering_method(), leaf.mesh.get_faces().size() / 3])
+			leaf.lod_bias = args[0].to_float()

@@ -55,6 +55,7 @@ func run() -> void:
 		print("Capture console: fixed step %.4f s (--fixed-fps): shots on a pinned clock" % steps[8])
 	else:
 		push_warning("Capture console: no --fixed-fps; pictures differ from run to run (FEAT.381)")
+	if not HeadlessWorld.apply_preset(root, HeadlessWorld.argument("preset", "")): quit(1); return
 	app = HeadlessWorld.open_world(self, "capture_console")
 	if app == null:
 		return

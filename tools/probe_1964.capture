@@ -1,0 +1,17 @@
+#view warmup:123232:orbit:0:1.1:60
+#hour 3
+#view first:123232:pose:1232:15.79:222.65:0:45.8
+#shot again
+#leaf 1000 again
+#shot whole
+#leaf 0.001 whole
+#shot forced
+#leaf 1 forced
+#size 1280x720
+#view low:123232:pose:1232:15.79:222.65:0:45.8
+#shot low_again
+#leaf 1000 low_again
+#shot low_whole
+#leaf 0.001 low_whole
+#shot low_forced
+#leaf 1 low_forced
