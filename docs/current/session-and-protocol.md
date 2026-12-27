@@ -161,14 +161,17 @@ unticked, writes one line in Info a connection (`stat: stays in the transcript (
 an MMapper without `hidden` is below the minimum (see "The minimum MMapper").
 
 **The information window (FEAT.526).** The reply to a command of `data/ui/info_commands.json` (track, pursue, scout,
-where, who, a cast of locate or locate life; the table is read by `InfoCommands` alone) goes to the Track, locate & scout
-window (`SkillIntelWindow`, `#window intel`), not the Log. `SkillIntelState.note_command()` starts the reply and opens the
+where, who, whois, a cast of locate or locate life; the table is read by `InfoCommands` alone) goes to the Who, where,
+track & scout window (`SkillIntelWindow`, `#window intel`), not the Log. `SkillIntelState.note_command()` starts the reply and opens the
 window on its tab (not in a fight; hunting one quarry keeps to the track pill); the prompt ends it. While the window is
 shown, a Log line of the reply that MMapper claimed for nothing else (tag `text` alone) is routed `info` by
 `ImportantLog.add_line()` (`SkillIntelState.holds()`): kept among the Log's entries, never drawn in the Log; a tell or any
 other claimed line still reaches it. The Transcript keeps the whole reply. With the window closed the reply stays in the
-Log. The window is a background window: in the Log's canvas layer, under every pop-up (tells, the group tell, tickets),
-no dialog of Escape's and never taking the keyboard; it stands between the Log and the stat corner, 3/4 of the Log's
+Log. The replies to who and where are read into people by `PlayerList` alone and listed one a row (`PeoplePage`): Tell opens
+the tell prompt on that name, Whois asks for it and its answer stands under the list (FEAT.801).
+The window is a background window: in the Log's canvas layer, under every pop-up (tells, the group tell, tickets),
+closed by Escape like the other windows (the user, 2026-12-27; before that it was none of Escape's) and never taking the
+keyboard; it stands between the Log and the stat corner, 3/4 of the Log's
 width and height, its foot on the Log's line above the bars, and hides while the Transcript covers the screen. Watching
 from a watch tower has no row: no capture shows its reply.
 
