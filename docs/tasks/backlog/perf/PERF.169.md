@@ -5,18 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance"
+owner: "Performance neighbours"
 verification: {"measurement": "A table naming the loaded world's heap within 10 percent"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "Equality tests of each packed part"
 deep_check: "Start memory before and after"
-review: {"reviewer": "Independent review 115-169", "model": "claude-opus-5-6", "day": "2026-12-26", "sha": "89c75cbe811d", "verdict": "land", "measured": "Loaded world 1,357,242,247 bytes, unnamed 0.40 %, unrecovered 0.06 %, two runs; incomplete world exits 1", "remaining": "acceptance 2 and 3: packing", "source": "<storage>/topics/performance-check-1226/review-115-169.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance", "Performance memory", "Performance tour and memory", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
-stage: "handed-over"
-branch: "perf/169-world-accounting-1226@89c75cbe81"
-worktree: "mume3d"
-stage_note: "Gate and independent review passed; no bake. Measuring part only; packing stays open."
-assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "perf/169-world-accounting-1226@89c75cbe81", "started": "2026-12-26T21:11:32Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "826ccb57-9ae1-437a-8bb9-1a08b90892bd", "Performance", "Performance memory", "Performance neighbours", "Performance tour and memory", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
+stage: "in-progress"
+branch: "perf/169-study-1227"
+worktree: "mume3d-study169-1227"
+stage_note: "Trial reducing overlay and feature memory. Arch comparisons after the freeze."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-study169-1227", "branch": "perf/169-study-1227", "started": "2026-12-27T16:13:30Z"}
 ---
 
 # PERF.169 — Name what the loaded world holds beyond its dictionaries, then pack overlay, plates and heights by size (ADR world store, step 3)
