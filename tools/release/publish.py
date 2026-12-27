@@ -108,6 +108,9 @@ class Release:
                 shutil.copyfile(os.path.join(folder, name), waiting)
                 self.put(waiting)
         assets = self.assets()
+        unlisted = [name + NEXT for name in names if name + NEXT not in assets]
+        if unlisted:
+            raise Refused(f"publish.py: {self.repo} does not list {', '.join(unlisted)} yet; run the same publish again")
         for name in names:
             if name in assets:
                 self.delete(assets[name])

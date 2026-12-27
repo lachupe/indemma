@@ -145,6 +145,34 @@ class PublishTest(ReleaseStandIn, fake.FakeReleases, unittest.TestCase):
         self.publish(out3)
         self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made3["packs"])})
 
+    def test_a_failed_rename_is_finished_by_the_next_run(self):
+        out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        self.publish(out)
+        out3, made3 = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)
+        rename = self.release.rename
+
+        def breaks_on_the_manifest(asset, name):
+            if name.endswith(".json"):
+                raise publish.Refused("the connection broke")
+            rename(asset, name)
+
+        self.release.rename = breaks_on_the_manifest
+        with self.assertRaises(publish.Refused):
+            self.publish(out3)
+        self.release.rename = rename
+        self.publish(out3)
+        self.assertEqual(self.objects(), names_of(["linux.x86_64"]) | {c["file"] for c in delta.chunks_of(made3["packs"])})
+
+    def test_nothing_live_is_deleted_while_the_new_pair_is_not_listed(self):
+        out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        self.publish(out)
+        out3, _ = self.delta_of("r3", {"world": ("world-3", b"V" * 3000)}, 300)
+        listed = self.release.assets
+        self.release.assets = lambda: {n: a for n, a in listed().items() if not n.endswith(".json" + publish.NEXT)}
+        with self.assertRaisesRegex(publish.Refused, "does not list"):
+            self.publish(out3)
+        self.assertTrue(names_of(["linux.x86_64"]) <= self.objects())
+
     def test_a_bad_signature_is_refused_before_anything_is_sent(self):
         out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         with open(os.path.join(out, "manifest-linux.x86_64.json"), "a") as handle:

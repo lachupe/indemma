@@ -216,7 +216,8 @@ release's), so it is built in, never a separate download.
    dropped pack.
 4. `publish.py DELTA --apply`: the `delta` pre-release made when there is none; chunks first (an upload that broke goes
    on where it stopped), then each signature and manifest (uploaded under `.next` names, then renamed), then the old
-   delta's chunks deleted; read back.
+   delta's chunks deleted; read back. When it stops half way, run it again with the SAME delta folder before anything
+   else: until then a platform may have no manifest or no signature.
 5. Every launcher sees the new delta at its next start and fetches only what it lacks.
 
 ### A release for some platforms (ADR 0537)
