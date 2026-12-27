@@ -12,36 +12,26 @@ verification: {}
 # FIX.2079 — A tell or other speech MUME wraps shows an empty line between its rows
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-27: "Tells in log lead to a newline. FIx this and check output in log in general, for this extra newlines" (second kind found by the audit of FIX.2058)
+Cause: indemma-libs, mumetext/src/mumetext/LineTags.cpp, `LineTagger::finish` joins the rows of one message with `\n` though the held text already ends with its own line end, so the text reads `first row\r\n\nsecond row`.
+Outcome: the rows of a wrapped message follow each other without an empty line, in the Log and wherever `MMapper.Log.Line` text is shown.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the joined text of a line: `LineTagger::finish` (indemma-libs)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A tell of two and of three rows has no empty line between its rows; every row's words and colours stay.
+- An empty line MUME itself sends inside a message stays.
+- `plain` (rows joined by a blank) is unchanged.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A C++ test of LineTagger, red before the cure; log_blank_lines_smoke for the client side after the library is taken in.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Audit: <storage>/log-blank-lines-1227/AUDIT.md, row 2.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: Sonnet worker on indemma-libs, then the client's pin.
