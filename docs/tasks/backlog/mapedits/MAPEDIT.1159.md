@@ -148,3 +148,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 
 Pictures:
 - <storage>/verify-queue/refix-1227/MAPEDIT.1159/112047-overview.png
+
+## Note 2026-12-27
+
+2026-12-27, not re-fixed: the bare middle is FIX.1999. Roomless rock south-east of 112047 also reaches 36.9 against the peak's 34.19 (data/world/height.bin), so the summit does not stand out. Ask for eye-height views before judging again.
