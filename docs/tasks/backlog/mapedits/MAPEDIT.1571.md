@@ -158,3 +158,7 @@ feda507c18. The central 16 m bay is split into two 16 by 8 m rooms. Real full-ma
 ## Note 2026-12-27
 
 The 7y snapshot confirmed the new room sizes. Rebuilt 8 elven roofs and 7 home rows incl retirement of five unsupported home plans. 51/51 tests pass. Lead picked b30bbc7dff as 62499d5349 for nb3. The centre of 8006 is open. Eaves reach 1.33 m south from 8047 and 1.88 m west from 8048. Verify with a ground-level view and final-world ratchet.
+
+## Note 2026-12-27
+
+27 Dec, user on the revised arrival and upstairs plan: “This looks like a great design now”. Keep the north cleric bay, east mage bay and open fountain. Ground-level verification still due. Knowledge 7758ef0.
