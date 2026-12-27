@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Branch
+
+fix/2004-street-rise-1227b @ 92a735787703ba7609be981952411b91d4e9c4a0: one commit, the same files as 52b7becb4d (gate PASSED there), without its changelog line. fix/2004-street-rise-1227 never merges.
