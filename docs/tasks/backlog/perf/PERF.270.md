@@ -15,36 +15,22 @@ deep_check: "Compare laptop startup first room fill with swap, disk reads, frame
 # PERF.270 — Explain disk waits during the first room fill and split setup from worker dispatch
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked on 27 Dec “Possibly also study again the room sides preparation step during loading. It take like a few minutes”
+The long stage on the laptop is Room floors. Trace the first fill, keeping all models and rooms ready before Play under ADR 0469. Keep scheduling with PERF.228 and admission timing with PERF.269.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Identify first access to the room store, grouping, dispatch, shell and piece setup and wall facts scheduling separately. Record elapsed, thread time and disk reads when available.
+- Preserve the frame budget, ordering and non-diagnostic path. Keep time blocked distinct from disk bytes. Do not assign paging from an elapsed timer.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run frame_budget_smoke and room_tiles_smoke. Compare INDEMMA_FRAME_DETAIL=1 on the laptop with the historical stall, including swap and first frame through settlement.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Arch storage/topics/crowd-native-1227/prod/sideload.md. At least 24.871 s of disk wait overlapped the 38.272 s first room fill on 27 Dec. On 26 Dec, Room floors was the last stage for 158.598 s. Compare props and dressing after identifying the initial wait.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Performance neighbours owns the first fill breakdown. Performance owns group priority and laptop scheduling.
