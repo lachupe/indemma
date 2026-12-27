@@ -10,11 +10,12 @@ verification: {"measurement": "after a changed swing in the map or by hand neith
 topic_plan: "self"
 fast_check: "tests/test_land_ways.py"
 deep_check: "rehearsal bake with a changed swing"
-implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake"]
 stage: "in-progress"
 branch: "perf/160-door-layout-1227"
 worktree: "mume3d-bake160"
 assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake160", "branch": "perf/160-door-layout-1227", "started": "2026-12-27T22:38:43Z"}
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake"]
+review: {"reviewer": "fresh reviewer", "model": "Claude Sonnet", "day": "2026-12-28", "sha": "0e199f3b2a0f", "verdict": "land", "check": ["test_land_ways.py"], "remaining": "map door edits and door_looks edits still lay out; saving not measured in a bake", "source": "<storage>/topics/bake-160-1227/review.md", "topic": {}, "recorded_by": "29a42101-26b3-5da6-908d-7615aaec9d97"}
 ---
 
 # BAKE.160 — A door changed in the map or by hand lays the whole map out twice, though only its swing or name changed
@@ -64,3 +65,15 @@ Blockers / unverified: that swing and name are not read is by reading only
 ## Note 2026-12-27
 
 Performance, 2026-12-27, checked by Bake in step6w.log and step8s.log of 20261226-151032-world: 6w and 8s laid the whole map out (59.7 and 43.0 s of CPU) to decide 5 of 30,057 rooms; the way ends are per room (BAKE.183), the layout before them is not. First prove which land and exit fields the layout reads, then skip it when none changed. Gains only on small edits: the other recent runs decided every room for changed code.
+
+## Independent review 2026-12-28 · 0e199f3b2a0f · fresh reviewer
+
+- reviewer: fresh reviewer
+- model: Claude Sonnet
+- day: 2026-12-28
+- sha: 0e199f3b2a0f
+- verdict: land
+- check: test_land_ways.py
+- remaining: map door edits and door_looks edits still lay out; saving not measured in a bake
+- source: <storage>/topics/bake-160-1227/review.md
+- recorded_by: 29a42101-26b3-5da6-908d-7615aaec9d97
