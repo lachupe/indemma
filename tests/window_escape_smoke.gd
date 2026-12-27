@@ -184,7 +184,7 @@ func native_places(made: Array[Surface], targets: Dictionary[String, Vector2i]) 
 		if window == null:
 			continue
 		var centred: Vector2i = window.position
-		var target: Vector2i = centred + Vector2i(50, 40)
+		var target: Vector2i = centred + Vector2i(-40, 40)
 		window.position = target
 		window.hide()
 		await settle(2)
@@ -293,6 +293,9 @@ func run() -> void:
 		seen.append(kept)
 		check(panel.visible and DialogStack.open_now(panel) and DialogStack.top(app.get_tree()) == panel,
 			"%s: opened by its route it is the top dialog" % surface.name)
+		if resized < 2 and panel.size.x < app.hud.screen.x - 1.0:
+			if await grip_resizes(surface, panel):
+				resized += 1
 		await drag_head(surface, panel, kept)
 		shown[String(panel.name)] = true
 		await escape_closes(surface, panel)
