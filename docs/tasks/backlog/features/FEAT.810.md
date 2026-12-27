@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Emote picker"
 verification: {"test": "tests/emote_picker_smoke.gd: pick inserts at the caret, search and Space select, received *smile* shows as an icon"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/emote_picker_smoke.gd"
 deep_check: "One independent review; no picture stored in the request"
+implementers: ["Emote picker", "fd3ddaba-3872-4586-8267-97afea3b5bf8"]
+stage: "in-progress"
+branch: "claude/feat-emote-picker"
+worktree: "stoic-burnell-cec3d8"
+assignment: {"session": "fd3ddaba-3872-4586-8267-97afea3b5bf8", "name": "Emote picker", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "stoic-burnell-cec3d8", "branch": "claude/feat-emote-picker", "started": "2026-12-27T00:47:49Z"}
 ---
 
 # FEAT.810 — Emote and smiley picker on the command line; received emotes shown as icons
