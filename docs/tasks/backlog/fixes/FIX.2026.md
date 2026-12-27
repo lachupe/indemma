@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Prove that the bridge deck at 8035 clears 7988 and both levels remain reachable. Check the combined plans and the generated world.
+- Keep the overlap check strict for genuinely intersecting rooms. No room-specific exceptions.
 
 ## Validation
 

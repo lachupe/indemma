@@ -51,6 +51,9 @@ Reading of 5 and 6 together (House kit lead): the map has open ways at 11846 wes
 
 ### First visit to Rivendell, 27 December 2026
 
+The user prioritised Rivendell, then Fornost, Tharbad and the Vale. Use our own workers on the towns.
+Other pickup workers handle the small huts outside. This order supersedes the wider town audit.
+
 Within the outside cities, finish the route the user wants to see first. A newcomer should recognise the main
 house on the approach from the valley, cross the Bruinen and know which way to go at the courtyard.
 Follow the room descriptions. The upper floor covers the perimeter and leaves Fountain Square open to the sky.
