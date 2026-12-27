@@ -53,3 +53,7 @@ Evidence (2026-12-27, arch, logs in <storage>/topics/performance-check-1226/town
 ## Note 2026-12-27
 
 Fix on fix/2013-value-empty-1227 @ b92713c919 found both causes (SecretsHidden swapped the live discovery field; InstanceSurround made meshes on workers when headless). Independent review 2026-12-27: REWORK, in <storage>/topics/performance-check-1226/review-2013.md; rework runs. Still unexplained: town_sides_smoke once failed on main with '3902 Gate in the Palisade (door) west is built' (town_sides_smoke.gd:76), no script error.
+
+## Note 2026-12-27
+
+Reworked @ a4b0941020: door questions pass all_known and read the room table, no swap and no copy of the catalogue; GDScript SecretsHidden deleted; the rule also scans tools/found_gd and tests. Second review and landing gate run. The third failure of town_sides_smoke is FIX.2028.
