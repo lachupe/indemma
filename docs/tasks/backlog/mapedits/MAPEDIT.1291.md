@@ -180,3 +180,7 @@ Branch mapedit/refix-c-1224 @0bc5fe5862. Cause (read from code, not rendered): t
 - check: readable_size_smoke, catacomb_entrance_smoke
 - source: review subagent hand-back
 - recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
+
+## Accepted by the user 2026-12-27
+
+> That foliage leading down - accepten on the spot, looks great Said before the landing. Once claude/mapedit-refix-check-1227-326b7a is on main, close with tools/task_index.py close MAPEDIT.1291 and this quote.
