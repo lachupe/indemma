@@ -12,9 +12,10 @@ fast_check: "side_fill_smoke and side_dial_smoke with permuted and missing frame
 deep_check: "full queue order comparison over stationary waves, moves, dial changes, jumps and negative coordinates."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
-branch: "perf/236-native-1227"
-worktree: "mume3d-native236-1227"
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native236-1227", "branch": "perf/236-native-1227", "started": "2026-12-27T11:13:24Z"}
+branch: "perf/native-room-1227@4284761f1e"
+worktree: "mume3d-native-prod-1227"
+stage_note: "Combined native room branch. Linked parity passed. Combined gate follows second bake per coordinator 4637637075f6."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-native-prod-1227", "branch": "perf/native-room-1227@4284761f1e", "started": "2026-12-27T11:23:42Z"}
 ---
 
 # PERF.236 — Reuse frame lookups and unchanged priorities in the side tile queue
