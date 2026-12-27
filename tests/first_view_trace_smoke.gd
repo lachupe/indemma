@@ -178,20 +178,35 @@ func check_never_drawn() -> void:
 	check(trace.lines("x")[0].contains("world_never_drawn"), "and says so")
 
 
-func connected(trace: FirstViewTrace) -> bool:
-	return process_frame.is_connected(trace._on_process_frame) or RenderingServer.frame_pre_draw.is_connected(trace._on_pre_draw) \
-		or RenderingServer.frame_post_draw.is_connected(trace._on_post_draw)
+func heard_signals() -> Array[Signal]:
+	return [process_frame, RenderingServer.frame_pre_draw, RenderingServer.frame_post_draw]
+
+
+func hears(trace: FirstViewTrace, heard: Signal) -> bool:
+	for connection: Dictionary in heard.get_connections():
+		var listener: Callable = connection["callable"]
+		if listener.get_object() == trace:
+			return true
+	return false
+
+
+func hears_all(trace: FirstViewTrace) -> bool:
+	return heard_signals().all(func(heard: Signal) -> bool: return hears(trace, heard))
+
+
+func hears_none(trace: FirstViewTrace) -> bool:
+	return not heard_signals().any(func(heard: Signal) -> bool: return hears(trace, heard))
 
 
 func check_connections() -> void:
 	var trace := FirstViewTrace.new()
 	await process_frame
-	check(not connected(trace) and trace.rows.is_empty(), "a trace not begun listens to nothing")
+	check(hears_none(trace) and trace.rows.is_empty(), "a trace not begun listens to nothing")
 	trace.begin(self)
-	check(connected(trace), "a begun trace listens")
+	check(hears_all(trace), "a begun trace listens to every signal")
 	trace.end()
 	trace.end()
-	check(not connected(trace), "an ended trace listens to nothing")
+	check(hears_none(trace), "an ended trace listens to nothing")
 
 
 func sees_world() -> bool:
@@ -246,9 +261,9 @@ func check_live_window() -> void:
 	check_eq(trace.first_drawn, first, "the first drawn frame is the engine's own frame")
 	for after: int in range(FirstViewTrace.FRAMES_AFTER):
 		await live_frame(trace, budget)
-	check(not trace.closed and connected(trace), "the window stays open through its last frame")
+	check(not trace.closed and hears_all(trace), "the window stays open through its last frame")
 	await live_frame(trace, budget)
-	check(trace.closed and not connected(trace), "the draw after the last frame closes the window and lets the signals go")
+	check(trace.closed and hears_none(trace), "the draw after the last frame closes the window and lets the signals go")
 	check_eq(told, 0, "nothing is told inside the draw")
 	await process_frame
 	check_eq(told, 1, "the end is told once, after the draw")
