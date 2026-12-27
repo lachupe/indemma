@@ -9498,7 +9498,7 @@
    "sees": "whether a start holds the world back for the shader warm-up (a start proven warm by its stamp does not; ADR 0242)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:warm_by",
-   "record": "user://warm_up_stamp.json (stamp_now(), by device key; with one hash of every shipped shader's text and the settings that enter generated code, ShaderCatalogue.text_hash(), and the features compiled; written only after PipelineCacheSeal saw the pipeline cache saved after a pass that compiled, with its size, FIX.1009, PERF.18); user://warm_up_stamp_note.json (WarmNote: the kinds a start that was cut short had compiled, under the same fields; only those whose pipelines are proven to be in the saved pipeline cache are not held for again)",
+   "record": "user://warm_up_stamp.json (stamp_now(), by device key; with one hash of every shipped shader's text and the settings that enter generated code, ShaderCatalogue.scan().digest, and the features compiled; written only after PipelineCacheSeal saw the pipeline cache saved after a pass that compiled, with its size, FIX.1009, PERF.18); user://warm_up_stamp_note.json (WarmNote: the kinds a start that was cut short had compiled, under the same fields; only those whose pipelines are proven to be in the saved pipeline cache are not held for again)",
    "readers": [
     "src/runtime/app/startup_watch.gd",
     "src/runtime/core/startup_monitor.gd",
@@ -9614,6 +9614,30 @@
    ],
    "drawn_check": "tests/warm_pick_smoke.gd (an off feature's kinds never picked; underground holds no land, sea or horizon kind; no heavy kind held on an unproven adapter; every shipped kind with its feature on compiled once, in the hold or the tail)",
    "ticket": "PERF.18; FIX.996 S10; FIX.1415",
+   "state": "settled"
+  },
+  {
+   "id": "render.sky_scatter",
+   "sees": "how sunlit air shapes the sky, relative to the scattering at the horizon and zenith for the current sun",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/shaders/sky_dome.gdshaderinc:scatter",
+   "record": "",
+   "readers": [
+    "src/runtime/render/sky_dome.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/render/sky_dome.gd:air_sample",
+     "of": "src/runtime/world/shaders/sky_dome.gdshaderinc:scatter",
+     "parity": "tests/weather_smoke.gd"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/weather_smoke.gd"
+   ],
+   "drawn_check": "tests/weather_smoke.gd compares the two uniforms to reference scattering for overhead and setting suns. Repeat the sky pixel comparison when changing the model.",
+   "ticket": "PERF.187",
    "state": "settled"
   },
   {
