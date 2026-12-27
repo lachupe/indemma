@@ -38,7 +38,7 @@ Fact and owner: none new.
 
 ## Decisions and evidence
 
-`<storage>/bake-review-1221/checks/morning/ROOMTILES-149.md`.
+The notes the 2026-12-23 note names are gone from the storage. The stamp comes from bake/room_tiles/produce.py (kept_stamps) and produce.gd, room_emit.gd.
 
 ## Handoff / resume
 
