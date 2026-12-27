@@ -13,7 +13,6 @@ fast_check: "lighting_smoke"
 deep_check: "pictures of 10360 and 12035 by day and night"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b6f18dffd385", "verdict": "land", "check": ["room_windows_smoke"], "remaining": "The user chooses the strength by pictures; recount at the head; tests of faces_room and the plan branch.", "source": "storage/topics/bugfixing-1224b/review-independent-39.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-blocked_on: "user"
 ---
 
 # FIX.1949 — A roofed room with a visible window and silent words gets no daylight through it
