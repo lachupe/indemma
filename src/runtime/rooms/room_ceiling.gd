@@ -1519,18 +1519,20 @@ static func broken_stone(plan: Dictionary) -> bool:
 	return (str(plan["kind"]) == VAULT or str(plan["kind"]) == HEWN) and str(plan.get("roof", "")) in [HALF, HOLED] \
 			and not bool(plan.get("unseen", false))
 
-static func broken_stones(plan: Dictionary) -> Array[Dictionary]:
-	var variant: int = int(plan["variant"]) % BUILT_VARIANTS
+static func broken_holes(plan: Dictionary) -> Array[Vector3]:
 	var row: float = Grid.SIZE / PLANKS
 	var holes: Array[Vector3] = []
-	for spot: Vector3i in HOLES[variant]:
+	for spot: Vector3i in HOLES[int(plan["variant"]) % BUILT_VARIANTS]:
 		holes.append(Vector3(spot.x, -Grid.SIZE / 2.0 + (spot.y + spot.z / 2.0) * row, 0.9 + 0.2 * spot.z))
-	return BrokenVault.stones(str(plan["roof"]), variant, holes)
+	return holes
+
+static func broken_gaps(plan: Dictionary) -> Array[Rect2]:
+	return BrokenVault.gaps(str(plan["roof"]), int(plan["variant"]) % BUILT_VARIANTS, broken_holes(plan))
 
 static func fallen_stones(plan: Dictionary) -> ArrayMesh:
 	if not broken_stone(plan):
 		return null
-	var spots: Array[Vector2] = BrokenVault.fallen_spots(broken_stones(plan), plan["hole"])
+	var spots: Array[Vector2] = BrokenVault.fallen_spots(str(plan["roof"]), broken_gaps(plan), broken_holes(plan), plan["hole"])
 	if spots.is_empty():
 		return null
 	var rng := RandomNumberGenerator.new()
@@ -1538,59 +1540,121 @@ static func fallen_stones(plan: Dictionary) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for spot: Vector2 in spots:
+		for k: int in range(HEAP_STONES):
+			var size := Vector3(rng.randf_range(BrokenVault.STONE.x, BrokenVault.STONE.y), rng.randf_range(0.3, 0.45), rng.randf_range(0.32, 0.48))
+			var upper: bool = k >= HEAP_STONES - HEAP_UPPER
+			var spread: float = 0.35 if upper else 0.9
+			var at := Vector3(spot.x + rng.randf_range(-spread, spread), (0.45 if upper else 0.12) + size.y / 2.0,
+				spot.y + rng.randf_range(-spread, spread))
+			var lean := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis(Vector3.RIGHT, rng.randf_range(-0.3, 0.3))
+			Smial.add_part(surface, ShapeLibrary.make_box(size), Transform3D(lean, at), Color.WHITE * rng.randf_range(0.8, 0.98))
 		TownModel.rubble(surface, Vector3(spot.x, 0.0, spot.y), 2.2, rng)
 	return GpuReadback.made(surface)
 
+const HEAP_STONES: int = 9
+const HEAP_UPPER: int = 3
+
 static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictionary, uv: Vector2, mural: bool) -> void:
-	var cut: Array[Dictionary] = broken_stones(plan)
+	var gone: Array[Rect2] = broken_gaps(plan)
+	var variant: int = int(plan["variant"]) % BUILT_VARIANTS
+	var hole: Rect2 = plan["hole"]
+	var shaft: Array[Rect2] = []
+	if hole.has_area():
+		shaft.append(hole)
+	var stones: Array[Rect2] = []
+	if not mural:
+		stones = BrokenVault.band(variant, gone)
+	var opened: Array[Rect2] = gone + stones + shaft
 	var half: float = Grid.SIZE / 2.0
-	var domed: bool = bool(plan.get("domed", false))
 	var seed: int = int(plan["variant"]) * 104729 + 3
-	for i: int in range(cut.size()):
-		if bool(cut[i]["gone"]):
+	if bool(plan.get("domed", false)):
+		var xs: PackedFloat32Array = grid_lines(DOME_STEPS, hole.position.x, hole.end.x, hole.has_area())
+		var zs: PackedFloat32Array = grid_lines(DOME_STEPS, hole.position.y, hole.end.y, hole.has_area())
+		for i: int in range(xs.size() - 1):
+			for j: int in range(zs.size() - 1):
+				var shade: float = 1.0 if mural else 0.88 + 0.10 * (lattice(int(plan["variant"]) * 104729 + 7, i, j) * 0.5 + 0.5)
+				for piece: Rect2 in pieces_of(xs[i], xs[i + 1], zs[j], zs[j + 1], across(opened, zs[j], zs[j + 1])):
+					slab(soffit, plan, piece, 0.0, Color(shade, shade, shade), uv, mural)
+	else:
+		for course: int in range(COURSES):
+			var z0: float = -half + Grid.SIZE * course / COURSES
+			var z1: float = -half + Grid.SIZE * (course + 1) / COURSES
+			for piece: Rect2 in pieces_of(-half, half, z0, z1, across(opened, z0, z1)):
+				strip(soffit, piece, z0, vault_height(plan, z0), z1, vault_height(plan, z1), Color.WHITE, uv)
+	for i: int in range(stones.size()):
+		var stone: Rect2 = stones[i]
+		var shade: float = 0.84 + 0.16 * (lattice(seed, i, 3) * 0.5 + 0.5)
+		var sink: float = 0.04 * (lattice(seed, i, 4) * 0.5 + 0.5)
+		for piece: Rect2 in pieces_of(stone.position.x, stone.end.x, stone.position.y, stone.end.y, shaft):
+			slab(soffit, plan, piece, 0.04, Color(0.55, 0.55, 0.55), uv, false)
+		var face: Rect2 = stone.grow(-0.035)
+		for piece: Rect2 in pieces_of(face.position.x, face.end.x, face.position.y, face.end.y, shaft):
+			slab(soffit, plan, piece, -sink, Color(shade, shade, shade), uv, false)
+	break_faces(faces, plan, uv, gone)
+
+static func slab(surface: SurfaceTool, plan: Dictionary, piece: Rect2, lift: float, colour: Color, uv: Vector2, mural: bool) -> void:
+	var points: Array[Vector3] = []
+	var uvs: Array[Vector2] = []
+	for at: Vector2 in [piece.position, Vector2(piece.end.x, piece.position.y), piece.end, Vector2(piece.position.x, piece.end.y)]:
+		points.append(Vector3(at.x, vault_at(plan, at) + lift, at.y))
+		uvs.append(dome_uv(plan, at.x, at.y) if mural else uv)
+	dome_quad(surface, points[0], points[1], points[2], points[3], uvs[0], uvs[1], uvs[2], uvs[3], colour)
+
+static func break_faces(surface: SurfaceTool, plan: Dictionary, uv: Vector2, gone: Array[Rect2]) -> void:
+	var courses: Array[Array] = BrokenVault.by_course(gone)
+	var joints: Array[PackedFloat32Array] = BrokenVault.joints(int(plan["variant"]) % BUILT_VARIANTS)
+	var hole: Rect2 = plan["hole"]
+	var half: float = Grid.SIZE / 2.0
+	var seed: int = int(plan["variant"]) * 104729 + 11
+	var colour := Color(0.66, 0.66, 0.66)
+	for course: int in range(courses.size()):
+		var z0: float = BrokenVault.course_from(course)
+		var z1: float = BrokenVault.course_from(course + 1)
+		for run: Vector2 in courses[course]:
+			for side: int in range(2):
+				var x: float = run[side]
+				if absf(x) > half - 0.01 or (hole.has_area() and hole.has_point(Vector2(x, (z0 + z1) / 2.0))):
+					continue
+				var thick: float = stone_thick(seed, course, x)
+				var h0: float = vault_at(plan, Vector2(x, z0)) - 0.02
+				var h1: float = vault_at(plan, Vector2(x, z1)) - 0.02
+				quad(surface, Vector3(x, h0, z0), Vector3(x, h1, z1), Vector3(x, h1 + thick, z1), Vector3(x, h0 + thick, z0),
+					Vector3(1.0 if side == 0 else -1.0, 0.0, 0.0), colour, uv)
+		if course + 1 == courses.size():
 			continue
-		var shape: PackedVector2Array = cut[i]["shape"]
-		var next: PackedInt32Array = cut[i]["next"]
-		var at: Vector2 = cut[i]["at"]
-		var sink: float = 0.0 if mural else 0.07 * (lattice(seed, i, 4) * 0.5 + 0.5)
-		if mural:
-			fan_under(soffit, plan, BrokenVault.pieces(shape, plan["hole"]), 0.0, Color.WHITE, uv, domed)
-		else:
-			var shade: float = 0.82 + 0.20 * (lattice(seed, i, 3) * 0.5 + 0.5)
-			var centre := Vector2.ZERO
-			for point: Vector2 in shape:
-				centre += point / shape.size()
-			var inner: PackedVector2Array = []
-			for point: Vector2 in shape:
-				inner.append(point.move_toward(centre, 0.05))
-			fan_under(soffit, plan, BrokenVault.pieces(shape, plan["hole"]), 0.05, Color(0.55, 0.55, 0.55), uv, false)
-			fan_under(soffit, plan, BrokenVault.pieces(inner, plan["hole"]), -sink, Color(shade, shade, shade), uv, false)
-		for k: int in range(shape.size()):
-			var j: int = next[k]
-			if j < 0 or not bool(cut[j]["gone"]):
-				continue
-			var a: Vector2 = shape[k]
-			var b: Vector2 = shape[(k + 1) % shape.size()]
-			var thick: float = 0.5 + 0.25 * (lattice(seed, i, j) * 0.5 + 0.5)
-			var beyond: Vector2 = (cut[j]["at"] as Vector2) - at
-			var ha: float = vault_at(plan, a) - sink
-			var hb: float = vault_at(plan, b) - sink
-			quad(faces, Vector3(a.x, ha, a.y), Vector3(b.x, hb, b.y), Vector3(b.x, hb + thick, b.y),
-				Vector3(a.x, ha + thick, a.y), Vector3(beyond.x, 0.0, beyond.y), Color(0.66, 0.66, 0.66), uv)
+		for stands: int in [course, course + 1]:
+			var falls: int = course * 2 + 1 - stands
+			var line: PackedFloat32Array = joints[stands]
+			for run: Vector2 in courses[falls]:
+				for part: Vector2 in runs_less(run, courses[stands]):
+					for k: int in range(line.size() - 1):
+						var a: float = maxf(part.x, line[k])
+						var b: float = minf(part.y, line[k + 1])
+						if b - a < 0.01 or (hole.has_area() and hole.has_point(Vector2((a + b) / 2.0, z1))):
+							continue
+						var thick: float = stone_thick(seed, stands, line[k])
+						var ha: float = vault_at(plan, Vector2(a, z1)) - 0.02
+						var hb: float = vault_at(plan, Vector2(b, z1)) - 0.02
+						quad(surface, Vector3(a, ha, z1), Vector3(b, hb, z1), Vector3(b, hb + thick, z1), Vector3(a, ha + thick, z1),
+							Vector3(0.0, 0.0, 1.0 if falls > stands else -1.0), colour, uv)
+
+static func stone_thick(seed: int, course: int, x: float) -> float:
+	return 0.5 + 0.25 * (lattice(seed, course, roundi(x * 8.0)) * 0.5 + 0.5)
+
+static func runs_less(run: Vector2, others: Array) -> Array[Vector2]:
+	var left: Array[Vector2] = [run]
+	for other: Vector2 in others:
+		var parted: Array[Vector2] = []
+		for part: Vector2 in left:
+			if part.x < other.x:
+				parted.append(Vector2(part.x, minf(part.y, other.x)))
+			if part.y > other.y:
+				parted.append(Vector2(maxf(part.x, other.y), part.y))
+		left = parted
+	return left
 
 static func vault_at(plan: Dictionary, at: Vector2) -> float:
 	return dome_height(plan, at.x, at.y) if bool(plan.get("domed", false)) else course_height(plan, at.y)
-
-static func fan_under(surface: SurfaceTool, plan: Dictionary, pieces: Array[PackedVector2Array], lift: float,
-		colour: Color, uv: Vector2, painted: bool) -> void:
-	for piece: PackedVector2Array in pieces:
-		var points: Array[Vector3] = []
-		var uvs: Array[Vector2] = []
-		for at: Vector2 in piece:
-			points.append(Vector3(at.x, vault_at(plan, at) + lift, at.y))
-			uvs.append(dome_uv(plan, at.x, at.y) if painted else uv)
-		for k: int in range(1, points.size() - 1):
-			dome_triangle(surface, points[0], points[k], points[k + 1], uvs[0], uvs[k], uvs[k + 1], colour)
 
 static func across(gaps: Array[Rect2], z0: float, z1: float) -> Array[Rect2]:
 	var band := Rect2(-Grid.SIZE / 2.0, z0, Grid.SIZE, z1 - z0)
@@ -1995,9 +2059,9 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 	var edge: float = float(plan["edge"])
 	var crown: float = maxf(vault_height(plan, 0.0), maxf(vault_height(plan, -half), vault_height(plan, half)))
 	var broken: bool = broken_stone(plan)
-	var stones: Array[Dictionary] = []
+	var gone: Array[Rect2] = []
 	if broken:
-		stones = broken_stones(plan)
+		gone = broken_gaps(plan)
 		build_broken(surface, stone if stone != null else surface, plan, uv, stone != null)
 		if stone != null:
 			surface = stone
@@ -2052,10 +2116,10 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 			for m: int in range(marks.size() - 1):
 				var za: float = marks[m]
 				var zb: float = marks[m + 1]
-				var ha: float = end_top(plan, stones, end, za, seed)
-				var hb: float = end_top(plan, stones, end, zb, seed)
-				quad(surface, Vector3(end, low, za), Vector3(end, low, zb), Vector3(end, hb, zb), Vector3(end, ha, za),
-					Vector3(-signf(end), 0.0, 0.0), end_colour, uv)
+				if broken and not BrokenVault.standing(gone, Vector2(end * 0.999, (za + zb) / 2.0)):
+					continue
+				quad(surface, Vector3(end, low, za), Vector3(end, low, zb), Vector3(end, vault_height(plan, zb) + 0.05, zb),
+					Vector3(end, vault_height(plan, za) + 0.05, za), Vector3(-signf(end), 0.0, 0.0), end_colour, uv)
 	for side: int in range(4):
 		if side_of(plan, side) != MOUTH:
 			continue
@@ -2082,7 +2146,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		var spans: Array[Vector2] = [Vector2(-half, half)]
 		if broken:
 			spans.clear()
-			for held: Vector2 in BrokenVault.held_runs(stones, Vector2(rib_x, -half), Vector2(rib_x, half), Vector2(width / 2.0, 0.0)):
+			for held: Vector2 in BrokenVault.held_runs(gone, Vector2(rib_x, -half), Vector2(rib_x, half), Vector2(width / 2.0, 0.0)):
 				spans.append(held - Vector2(half, half))
 		if hole.has_area() and r > hole.position.x and l < hole.end.x:
 			var parted: Array[Vector2] = []
@@ -2113,12 +2177,12 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 						var h: float = vault_height(plan, at) - 0.02
 						quad(surface, Vector3(l, h, at), Vector3(r, h, at), Vector3(r, h - depth, at),
 							Vector3(l, h - depth, at), Vector3.BACK if end == 1 else Vector3.FORWARD, rib_colour * 0.85, uv)
-	add_springing_ribs(surface, plan, uv, width, depth, rib_colour, stones)
+	add_springing_ribs(surface, plan, uv, width, depth, rib_colour, gone)
 	if hole.has_area():
 		add_shaft(surface, plan, vault_feet(plan, hole), end_colour, uv)
 
 static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vector2, width: float, depth: float,
-		colour: Color, stones: Array[Dictionary] = []) -> void:
+		colour: Color, gone: Array[Rect2] = []) -> void:
 	var half: float = Grid.SIZE / 2.0
 	var hole: Rect2 = plan["hole"]
 	var edge: float = float(plan["edge"])
@@ -2134,9 +2198,9 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 		var top: float = vault_height(plan, far) + 0.02
 		var inward := Vector3(0.0, 0.0, -signf(outer))
 		var spans: Array[Vector2] = side_spans(hole, side)
-		if not stones.is_empty():
+		if not gone.is_empty():
 			var held: Array[Vector2] = []
-			for run: Vector2 in BrokenVault.held_runs(stones, Vector2(-half, outer * 0.9), Vector2(half, outer * 0.9), Vector2.ZERO):
+			for run: Vector2 in BrokenVault.held_runs(gone, Vector2(-half, outer * 0.9), Vector2(half, outer * 0.9), Vector2.ZERO):
 				for span: Vector2 in spans:
 					var shared := Vector2(maxf(span.x, run.x - half), minf(span.y, run.y - half))
 					if shared.y - shared.x > 0.01:
@@ -2155,13 +2219,6 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 				var toward := Vector3(signf(end - (a + b) / 2.0), 0.0, 0.0)
 				quad(surface, Vector3(end, low, outer), Vector3(end, low, inner), Vector3(end, top, far),
 					Vector3(end, edge, outer), toward, colour * 0.85, uv)
-
-static func end_top(plan: Dictionary, stones: Array[Dictionary], end: float, z: float, seed: int) -> float:
-	var full: float = vault_height(plan, z)
-	if stones.is_empty() or BrokenVault.standing(stones, Vector2(end * 0.97, z)):
-		return full + 0.05
-	var share: float = clampf(0.55 + 0.35 * lattice(seed, roundi(z * 3.0), roundi(end)), 0.15, 0.9)
-	return lerpf(float(plan["edge"]), full, share)
 
 static func spans_hold(spans: Array[Vector2], at: float) -> bool:
 	for span: Vector2 in spans:

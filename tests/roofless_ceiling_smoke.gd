@@ -59,8 +59,8 @@ func check_parts_left_out(window: MapWindow) -> void:
 			var form: Dictionary = plan.duplicate()
 			form["domed"] = domed
 			var faces: PackedVector3Array = RoomCeiling.mesh_for(form).get_faces()
-			var breaks: int = ragged_faces(faces)
-			check(breaks >= 20, "Room %s, domed %s: the break shows the thickness of the stone along a ragged line: %d" % [id, domed, breaks])
+			var breaks: int = break_places(faces)
+			check(breaks > RoomCeiling.COURSES, "Room %s, domed %s: the break shows the thickness of the stone at more places than rows of the vault have ends: %d" % [id, domed, breaks])
 			var hung: int = hung_points(faces, form)
 			check(hung == 0, "Room %s, domed %s: nothing hangs under the open sky: %d" % [id, domed, hung])
 	var heap: MeshInstance3D = window.views["14"].ceiling.get_node_or_null("FallenStones")
@@ -68,20 +68,21 @@ func check_parts_left_out(window: MapWindow) -> void:
 	if heap != null:
 		var near: int = 0
 		for point: Vector3 in heap.mesh.get_faces():
-			near += int(absf(point.x) < 4.0 or absf(point.z) < 4.0)
-		check(near == 0, "The fallen stones lie in the corners, away from where people stand: %d" % near)
+			near += int(maxf(absf(point.x), absf(point.z)) < 2.0)
+		check(near == 0, "The fallen stones lie away from where people stand: %d" % near)
+		check(heap.mesh.get_aabb().end.y > 0.4, "The fallen stones are heaped high enough to be seen: %.2f" % heap.mesh.get_aabb().end.y)
 	for id: String in ["11", "12", "13"]:
 		check(window.views[id].ceiling.get_node_or_null("FallenStones") == null, "Room %s, timber, has no fallen stones" % id)
 
-func ragged_faces(faces: PackedVector3Array) -> int:
-	var count: int = 0
+func break_places(faces: PackedVector3Array) -> int:
+	var places: Dictionary[int, bool] = {}
 	for t: int in range(0, faces.size(), 3):
 		var normal: Vector3 = (faces[t + 1] - faces[t]).cross(faces[t + 2] - faces[t]).normalized()
 		var centre: Vector3 = (faces[t] + faces[t + 1] + faces[t + 2]) / 3.0
 		var tall: float = maxf(faces[t].y, maxf(faces[t + 1].y, faces[t + 2].y)) - minf(faces[t].y, minf(faces[t + 1].y, faces[t + 2].y))
-		count += int(absf(normal.y) < 0.1 and absf(normal.x) > 0.25 and absf(normal.z) > 0.25 and tall > 0.4
-			and absf(centre.x) < 7.5 and absf(centre.z) < 7.5)
-	return count
+		if absf(normal.x) > 0.9 and tall > 0.4 and absf(centre.x) < 7.5 and absf(centre.z) < 7.5:
+			places[roundi(centre.x * 10.0)] = true
+	return places.size()
 
 func hung_points(faces: PackedVector3Array, plan: Dictionary) -> int:
 	var count: int = 0
