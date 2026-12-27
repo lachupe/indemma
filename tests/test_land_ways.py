@@ -69,7 +69,7 @@ def before_the_layout(store, *, answered=True):
     from bake.people import people_pieces
     with store.tx() as tx:
         for kind, key, value, by in (("room", "mm:1", {"map_id": 1}, "ingest"), ("props_room", "mm:1", {"baked_props": []}, PROPS_STEP), (people_pieces.KIND, "mm:1", {"id": 1, "people": "dwarf", "by": "words"}, PEOPLE_STEP),
-                                     (layout_kinds.STAIR, "mm:1", {"up": end()}, ROOMS_STEP), ("shell_room", "mm:1", {"frame": "cave"}, SHELL_STEP),
+                                     (layout_kinds.STAIR, "mm:1", {"up": end()}, ROOMS_STEP), ("shell_room", "mm:1", {"frame": "cave", "way": 2.6}, SHELL_STEP),
                                      ("shell_frame", "cave", {"order": 0}, SHELL_STEP), ("edge", "mm:1:east|", {"key": "1:east|"}, EDGES_STEP),
                                      ("side_row", "mm:1:east|", {"key": "1:east|"}, EDGES_STEP)):
             tx.put(kind, key, value, by)
@@ -109,7 +109,7 @@ class LaidOut(unittest.TestCase):
         from bake.shared.store import recording
         store, folder = store_of(self)
         before_the_layout(store)
-        for stage, mode, shell in ((baked_layout.LAND, "6w", None), (baked_layout.SEAT, "8s", ["mm:1"])):
+        for stage, mode, shell in ((baked_layout.LAND, "6w", None), (baked_layout.SEAT, "8s", {"mm:1": 2.6})):
             with self.subTest(mode=mode):
                 with recording() as opened:
                     handed = laid(store, folder, stage, mode)
@@ -187,7 +187,7 @@ class Wakes(unittest.TestCase):
             for kind in self.named(tag):
                 with self.subTest(tag=tag, kind=kind):
                     laid = len(self.laid)
-                    self.change(store, kind, "9", {"up": end(far="1")})
+                    self.change(store, kind, "9", {"frame": "cave", "way": 2.3} if kind == "shell_room" else {"up": end(far="1")})
                     step()
                     self.assertEqual(len(self.laid), laid + 1)
 

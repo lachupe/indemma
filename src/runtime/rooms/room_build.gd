@@ -33,7 +33,7 @@ func shell_door(id: String, side: int) -> String:
 
 ## The cave's own rock for a rock door in room `id`, so that the boulder is a piece of its wall.
 func shell_rock(id: String) -> Material:
-	return RockMass.shared_material(Color.html(TileStore.of(catalogue).rock_of[id]))
+	return RockSkin.shared(Color.html(TileStore.of(catalogue).rock_of[id]))
 
 ## The opening a rock door fills in room `id`'s shell: half its width, its top, half its depth.
 func shell_door_clear(id: String, side: int) -> Vector3:
@@ -86,7 +86,6 @@ static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			var storey: int = catalogue.layout.cell_of(view.id).z
 			field.rock = CaveDrawnRock.hit.bind(weakref(file), str(file.frame_of[view.id]), storey)
 			field.to_rock = RectIndex.room_transform(catalogue.layout, view.id, catalogue.layout.frame_of(view.id), Vector3i(0, 0, storey))
-		CaveWebSeats.start(view, field, catalogue, view.id)
 	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.room_table.has(view.id) else ([] as Array[Dictionary])
 	return made
 

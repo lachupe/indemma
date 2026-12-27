@@ -6,6 +6,7 @@ import colorsys
 import math
 import random
 import statistics
+import types
 import unittest
 from itertools import pairwise
 from unittest import mock
@@ -14,6 +15,7 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import mouth_opening
 from bake.side_pieces import piece_footing
 from bake.side_pieces import gap_rule
 from bake.side_pieces import way_clear
@@ -140,6 +142,56 @@ class MouthTrim(unittest.TestCase):
             self.assertTrue(sp.coursed(c.sides[key]), (key, c.sides[key]))
         for key in sorted(c.geos):
             sp.candidates(c, key)
+
+
+class MouthOpening(unittest.TestCase):
+    """FIX.1770: the back of a cave mouth's line. Only what stands in the mouth's opening goes, the barrier beside it stays; an unfound
+    (secret) mouth's side is left as it is (ADR 0504)."""
+
+    HALF = 2.0
+
+    def lay(self, secret=False, openings=True):
+        world = pw.make_world({"a": room(0, 0), "b": room(1, 0)})
+        world["plates"] = {}
+        back = closed("a", "east")
+        edges = [dict(back, beside="b")]
+        if secret:
+            edges.append(dict(closed("b", "west"), discovery={"secret": True}))
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        ground = flat_ground()
+        world["mouth_laid"] = {("b", "w"): MouthTrim.part_footprint(world, back, ground, 9.0 / 16.0, 1.0)}
+        if openings:
+            world["mouth_openings"] = {("b", "w"): {"at": 0.0, "half": self.HALF, "floor": 10.0, "top": 3.0}}
+        result = sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
+        return result, [p for p in result["pieces"].get(back["key"], ()) if p.role not in sp.NONBLOCK_ROLES and p.lift <= 0]
+
+    def test_the_opening_is_clear_and_the_barrier_stands_either_side_of_it(self):
+        result, ps = self.lay()
+        self.assertEqual([(round(p.y, 2), round(p.ar, 2)) for p in ps if p.y + p.ar > -self.HALF + 0.01 and p.y - p.ar < self.HALF - 0.01], [])
+        below, above = [p for p in ps if p.y < -self.HALF], [p for p in ps if p.y > self.HALF]
+        self.assertTrue(below and above, [round(p.y, 2) for p in ps])
+        self.assertGreaterEqual(max(p.y + p.ar for p in below), -self.HALF - gap_rule.GAP_MOST)
+        self.assertLessEqual(min(p.y - p.ar for p in above), self.HALF + gap_rule.GAP_MOST)
+        self.assertEqual(result["failures"]["T0"], [])
+
+    def test_an_unfound_mouths_side_stays_as_it_is(self):
+        def row(ps):
+            return [(p.mesh, round(p.x, 3), round(p.y, 3), round(p.h, 3)) for p in ps]
+        as_today = row(self.lay(secret=True, openings=False)[1])
+        self.assertTrue(as_today)
+        self.assertEqual(row(self.lay(secret=True)[1]), as_today)
+
+
+class MouthShiftWater(unittest.TestCase):
+    def test_a_piece_moved_off_an_opening_does_not_move_into_water(self):
+        g = types.SimpleNamespace(dx=0.0, dy=1.0)
+        for kept, x_y_u in ((1, (2.0, 7.0, 6.0)), (0, (2.0, 3.0, 2.0))):
+            p = types.SimpleNamespace(u=2.0, x=2.0, y=3.0, z=0.0, r=0.4, h=1.0)
+            water = types.SimpleNamespace(out_of_water=lambda ps, _ground, kept=kept: (ps[:kept], len(ps) - kept))
+            laid = types.SimpleNamespace(stand=lambda _ground, ps, side: (ps, 0), sw=water)
+            self.assertEqual(mouth_opening.shift(laid, g, p, 6.0, None), bool(kept))
+            self.assertEqual((p.x, p.y, p.u), x_y_u)
 
 
 class Lip(unittest.TestCase):

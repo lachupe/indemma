@@ -1,6 +1,7 @@
 class_name TreeDeck
 extends RefCounted
 
+const MODELS: String = "house_parts/"
 const TOP: float = 0.13
 const RAIL_AT: float = 7.73
 const RAIL_TURN: float = 4.97
@@ -45,6 +46,32 @@ static func piece(file: String, mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	if worn != null:
 		node.set_meta(&"opaque_material", worn)
 	return node
+
+
+static func models(folder: String = MODELS) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for file: String in DirAccess.get_files_at("res://assets/" + folder):
+		if file.get_extension() == "glb":
+			found.append(folder + file.get_basename())
+	for under: String in DirAccess.get_directories_at("res://assets/" + folder):
+		found.append_array(models(folder + under + "/"))
+	return found
+
+
+static func warm_drawn() -> Array[Dictionary]:
+	var holder := Node3D.new()
+	var hole: Array[PackedVector3Array] = [box(Rect2(-1.0, -1.0, 2.0, 2.0))]
+	var cut_decks: PackedStringArray = [MallornFlet.FOLDER + MallornFlet.DECK]
+	for outline: String in WoodsmanDeck.OUTLINES:
+		cut_decks.append_array([WoodsmanDeck.FOLDER + outline, WoodsmanDeck.FOLDER + outline + WoodsmanDeck.FAR])
+	for path: String in models():
+		var whole := mesh_of(path)
+		if HouseScans.piece_finish(whole).is_empty():
+			continue
+		holder.add_child(piece(path, whole, Vector3.ZERO))
+		if path in cut_decks:
+			holder.add_child(piece(path, cut(whole, hole), Vector3.ZERO))
+	return [{"piece": holder, "bare": true}]
 
 
 static func open_sides(view: MapRoomView) -> Array[bool]:

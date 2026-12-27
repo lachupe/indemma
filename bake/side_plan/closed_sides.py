@@ -142,10 +142,11 @@ def side_kinds(keys):
     curated_keys = set()
     for name in LAYERS:
         path = os.path.join(OVERLAYS, name)
-        if not os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as handle:
+                rooms = json.load(handle).get("rooms") or {}
+        except FileNotFoundError:
             continue
-        with open(path, encoding="utf-8") as handle:
-            rooms = json.load(handle).get("rooms") or {}
         for key, patch in rooms.items():
             if not isinstance(patch, dict):
                 continue

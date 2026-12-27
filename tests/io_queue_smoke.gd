@@ -51,8 +51,9 @@ func write_cache(path: String, size: int, written: int) -> void:
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	file.store_32(869)
 	file.store_32(size)
+	file.store_64(0x53e1df28)
 	var rest := PackedByteArray()
-	rest.resize(QuitExit.CACHE_HEADER_BYTES - 8 + written)
+	rest.resize(QuitExit.CACHE_HEADER_BYTES - 16 + written)
 	file.store_buffer(rest)
 
 func text_of(file: String) -> String:
@@ -320,7 +321,25 @@ func run() -> void:
 	check(left.is_empty() and Time.get_ticks_msec() - began < 100, "a long file is not waited for: %s" % [left])
 	var whole_before: PackedByteArray = FileAccess.get_file_as_bytes(whole_cache)
 	var long_before: PackedByteArray = FileAccess.get_file_as_bytes(long_cache)
+	var preserved: Dictionary[String, PackedByteArray] = {}
+	for name: String in ["foreign.cache", "pipelines.invalid.cache", "pipelines.empty.cache", "pipelines.hash.cache",
+			"pipelines.excess.cache", "pipelines.partial.cache", "pipelines.changed.cache"]:
+		var path: String = caches.path_join(name)
+		var data: PackedByteArray = long_before.duplicate()
+		match name:
+			"pipelines.invalid.cache": data.encode_u32(0, 0)
+			"pipelines.empty.cache": data.encode_u32(4, 0)
+			"pipelines.hash.cache": data.encode_u32(12, 1)
+			"pipelines.changed.cache": data[QuitExit.CACHE_HEADER_BYTES] = 1
+			"pipelines.excess.cache": data.encode_u32(4, 0xffffffff)
+			"pipelines.partial.cache": data.resize(12)
+		var output := FileAccess.open(path, FileAccess.WRITE)
+		output.store_buffer(data)
+		output.close()
+		preserved[path] = data
 	var mended: PackedStringArray = QuitExit.mend_pipeline_caches(caches)
+	for path: String in preserved:
+		check(FileAccess.get_file_as_bytes(path) == preserved[path], "repair leaves %s unchanged" % path.get_file())
 	check(mended == PackedStringArray([long_cache]), "only the long file is mended: %s" % [mended])
 	check(QuitExit.cache_whole(long_cache) and FileAccess.get_file_as_bytes(long_cache) == long_before.slice(0, QuitExit.CACHE_HEADER_BYTES + 64),
 		"the long file is cut to its header's size, its start kept: %d bytes" % FileAccess.get_file_as_bytes(long_cache).size())

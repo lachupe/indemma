@@ -88,6 +88,7 @@
     "bake.shared.tile_pieces",
     "bake.shared.touched",
     "bake.shared.vocab",
+    "bake.shared.wading",
     "bake.shared.vec32",
     "bake.shared.volatile",
     "bake.shared.walk_opening",
@@ -783,7 +784,7 @@
     "bake.coarse_plan.ridge_raise"
    ],
    "imports": {
-    "bake.land.landform_field": "the land step's interface: the hill rooms and the stated-dry rooms of its compiled objects (hill_and_dry) and the land files the plan's kept key holds (land_files)",
+    "bake.land.landform_field": "the land step's interface: the hill rooms and the stated-dry rooms of its compiled objects (hill_and_dry)",
     "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a one-faced side a drawn room touches is joined to it",
     "bake.surface.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule",
     "bake.water.marsh": "the one marsh rule (marsh_rooms): reeds and pools close their sides, not rock"
@@ -844,7 +845,8 @@
     "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
     "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
     "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it",
-    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout"
+    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout",
+    "bake.props.pieces": "the required props pieces reader: the cover lays no second fallen trunk where a room's props already draw one"
    },
    "rows": {
     "cover_field": {
@@ -936,6 +938,7 @@
     "bake.planes.face_kinds",
     "bake.planes.face_parts",
     "bake.planes.footprint_levels",
+    "bake.planes.front_rules",
     "bake.planes.house_faults",
     "bake.planes.house_footprint",
     "bake.planes.instance_rules",
@@ -1206,10 +1209,21 @@
     }
    }
   },
+  "people_floor": {
+   "modules": [
+    "bake.people_floor"
+   ],
+   "imports": {
+    "bake.layout.baked_layout": "the layout step's interface: the people's floor reads where each room is drawn and its relief scale",
+    "bake.layout.drawn_rooms": "the layout's one answer to the rectangle a room is drawn on (Laid), read by the people's floor",
+    "bake.play_zones": "the zone outline geometry, the reading of the hand's records and FIGURE_ROOM, shared with the play zones"
+   }
+  },
   "cave_shell": {
    "modules": [
     "bake.cave_shell",
     "bake.cave_shell.aprons",
+    "bake.cave_shell.brows",
     "bake.cave_shell.checks",
     "bake.cave_shell.field",
     "bake.cave_shell.formations",
@@ -1228,6 +1242,7 @@
     "bake.cave_shell.space",
     "bake.cave_shell.step",
     "bake.cave_shell.surface",
+    "bake.cave_shell.tight_ways",
     "bake.cave_shell.tone",
     "bake.cave_shell.untangle",
     "bake.cave_shell.ways",
@@ -1267,6 +1282,7 @@
     "bake.side_pieces.closer_band",
     "bake.side_pieces.crown_cells",
     "bake.side_pieces.entrance_stretch",
+    "bake.side_pieces.foot_course",
     "bake.side_pieces.frame_coast",
     "bake.side_pieces.frame_earthworks",
     "bake.side_pieces.frame_hill",
@@ -1277,6 +1293,7 @@
     "bake.side_pieces.kit_batches",
     "bake.side_pieces.leaf_frame",
     "bake.side_pieces.model_floor",
+    "bake.side_pieces.mouth_opening",
     "bake.side_pieces.piece_footing",
     "bake.side_pieces.ruined_kits",
     "bake.side_pieces.shell_rock",
@@ -1330,9 +1347,10 @@
     "bake.land.side_ground": "the rooms' ground the side plan stands on (ground_of): the floors, the landforms, the hill rooms and the stated-dry rooms as the land step hands them over",
     "bake.land.pits": "the pits' held mask (held_mask): the side land keeps the notches off the plates' middles by the land's pit rule",
     "bake.people.people_pieces": "the people of each room (ids_of, stored_ids; place.people): the fence variants are chosen by the people the room's people step decided",
-    "bake.planes.building_fronts": "the building front's rule (beyond, size_of): what lies past a house's front and how big its model stands, as the planes lay the front",
     "bake.planes.building_size": "the model fit rule (WALL_OUT, HOUSE_TALLEST) and the model size reader with its cache (model_size, BOUNDS, READ): a drawn footprint and the kept model sizes are the building front's rule",
     "bake.planes.face_kinds": "the planes' face families (KINDS, Room, edge_kind, the drops): a frame's land marks its faces by the same families",
+    "bake.planes.front_rules": "the same front selection, requested dimensions and rock doors as the planes use before fitting the land",
+    "bake.planes.mouth_frames": "the frames' table and the bare opening's height: how wide and high a mouth's drawn opening is, as the planes seat it",
     "bake.planes.mouth_choice": "which drawn model a cave mouth stands (DRAWN_KEY): the one rule of the mouths' choice, owned by the planes",
     "bake.planes.mouth_land": "the mouths' land (SEATS, SIDES, laid_of): a side the mouth's own land stands on is held to it",
     "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a side two drawn rooms share is one side",
@@ -1359,6 +1377,7 @@
       "data/props/gate_assembly.json",
       "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
       "data/house_kit/mallorn_frames.json",
@@ -1374,6 +1393,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
       "data/house_kit/mallorn_frames.json"
@@ -1388,6 +1408,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
       "data/house_kit/mallorn_frames.json"
@@ -1402,6 +1423,7 @@
      ],
      "data": [
       "data/props/way_shapes.json",
+      "data/props/mouth_frames.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
       "data/house_kit/mallorn_frames.json"
@@ -1749,6 +1771,7 @@
   "layout": {
    "modules": [
     "bake.layout.baked_layout",
+    "bake.layout.drawn_rooms",
     "bake.layout.land_layout",
     "bake.layout.layout_rows",
     "bake.layout.room_rows",
@@ -1981,6 +2004,7 @@
   "bake.tools.materials_census",
   "bake.tools.open_sides_census",
   "bake.tools.pandora_survey",
+  "bake.tools.people_floor_census",
   "bake.tools.part_wakes_proof",
   "bake.tools.pieces_proof",
   "bake.tools.place_walls_census",

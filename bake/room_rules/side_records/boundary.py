@@ -293,15 +293,23 @@ def merged(bounds, rect):
     return (x, y, max(ex, ox) - x, max(ey, oy) - y)
 
 
+def stands_on_ground(w, rid):
+    if w.catalogue.field(rid, "terrain") in ("TUNNEL", "CAVERN"):
+        return False
+    ways = [way for way in geometry.HORIZONTAL + ("up", "down") if w.catalogue.targets(rid, way)]
+    return not ways or any(way in geometry.HORIZONTAL for way in ways)
+
+
 def ring_inside(w, space, storey):
     layout = w.layout
     record = layout.space(space)
     if str(record.get("display", "")) == FOOTPRINT_DISPLAY or not ring_on_footprint(record) or not palisaded_space(w, record):
         return {}
+    held = [rid for rid in record.get("members") or [] if layout.authored_storey(rid) == storey]
+    if not any(stands_on_ground(w, rid) for rid in held):
+        return {}
     bounds, anchor = None, ""
-    for rid in record.get("members") or []:
-        if layout.authored_storey(rid) != storey:
-            continue
+    for rid in held:
         anchor = anchor or rid
         bounds = merged(bounds, geometry.piece_rect(layout, rid))
     if bounds is None:

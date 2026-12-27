@@ -1,0 +1,62 @@
+{
+ "name": "well-in-the-cavern",
+ "who": "the user, 2026-12-26",
+ "rooms": [
+  {
+   "room": "map:118522",
+   "frame": "space:well-in-the-cavern",
+   "at": [
+    426.0,
+    -79.5,
+    1
+   ],
+   "size": [
+    1.0,
+    2.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"the great stone walls turn outward to create a truly enormous tunnel\". today x 425.5 y -80.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:118524",
+   "frame": "space:well-in-the-cavern",
+   "at": [
+    426.8125,
+    -80.1875,
+    1
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"the sidewalls of the narrow tunnel\". today x 426.5 y -80.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:118517",
+   "frame": "space:well-in-the-cavern",
+   "at": [
+    423.5,
+    -83.0,
+    1
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This is a significant cavern's westernmost segment\". today x 423.5 y -83.5 1x1 storey 1. Undo: drop this line"
+  },
+  {
+   "room": "map:123215",
+   "frame": "space:well-in-the-cavern",
+   "at": [
+    429.8125,
+    -84.0,
+    1
+   ],
+   "size": [
+    0.625,
+    0.625
+   ],
+   "evidence": "FEAT.776 room scale: its words: \"This small, cramped space\". today x 429.5 y -84.5 1x1 storey 1. Undo: drop this line"
+  }
+ ]
+}

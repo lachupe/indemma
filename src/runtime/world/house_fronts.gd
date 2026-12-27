@@ -106,6 +106,7 @@ func stand(room: String, ways: PackedStringArray, waited: Dictionary[String, boo
 
 func fill(front: MapRoomView, room: String, ways: PackedStringArray) -> void:
 	front.build_front(attached.catalogue, attached.overlay, room, attached.buildings, ways)
+	LocalSpaceRoot.unstretch_by(front, attached.catalogue.layout.dims_of(room), attached.drawn_scale(room))
 
 func _arrived(room: String, id: int, waited: Dictionary[String, bool]) -> void:
 	var front: MapRoomView = fronts.get(room)
