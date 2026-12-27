@@ -99,6 +99,8 @@ const FADE_FAR: float = Nameplate.FADE_FAR
 const WALL_INSET: float = 1.1
 const WALL_OFFSETS: Array[float] = [0.0, -3.6, 3.6, -5.6, 5.6]
 const STAND_RADIUS: float = 0.55
+const FAR_SHARES: Array[float] = [1.0, 0.75, 0.5]
+const FAR_STEPS: Array[int] = [0, 1, -1, 2, -2, 3, -3, 4, -4]
 const BEHIND_DEGREES: float = 100.0
 const AT_FEET: float = 1.0
 const LOOT_SPACING: float = 1.2
@@ -390,7 +392,7 @@ func _take_footprints(view: Node3D, props: Array[Node3D], taken: Array[Vector3])
 	if view is MapRoomView:
 		taken.append_array(PropSlots.occupied(view as MapRoomView))
 	for prop: Node3D in props:
-		taken.append(Vector3(prop.position.x, prop.position.z, float(prop.get_meta("footprint", 0.5))))
+		taken.append_array(FigureFloor.placed_footprints(prop))
 
 func loot_slot(view: Node3D, taken: Array[Vector3], order: int, props: Array[Node3D]) -> Dictionary:
 	var anchors: Dictionary = view.get("anchors") if "anchors" in view else {}
@@ -432,8 +434,27 @@ func loot_slot(view: Node3D, taken: Array[Vector3], order: int, props: Array[Nod
 		return candidate
 	var far: Vector3 = RoomSpots.far_spot(viewer, ahead, Rect2(-half, -half, Grid.SIZE, Grid.SIZE),
 		LOOT_SPACING * float(order))
+	far = _open_spot(view, viewer, ahead, Vector3(far.x, 0.0, far.z), taken, props)
 	var back: Vector3 = viewer - far
-	return {"position": Vector3(far.x, 0.0, far.z), "yaw": PropSlots.facing(back) if back.length() > 0.01 else 0.0}
+	return {"position": far, "yaw": PropSlots.facing(back) if back.length() > 0.01 else 0.0}
+
+func _open_spot(view: Node3D, viewer: Vector3, ahead: Vector3, far: Vector3, taken: Array[Vector3],
+		props: Array[Node3D]) -> Vector3:
+	var standing: Array[Vector3] = []
+	for prop: Node3D in props:
+		standing.append_array(FigureFloor.placed_footprints(prop))
+	var aside := Vector3(-ahead.z, 0.0, ahead.x) * LOOT_SPACING
+	var edge: float = Grid.SIZE / 2.0 - WALL_INSET
+	for blockers: Array[Vector3] in [taken, standing]:
+		for share: float in FAR_SHARES:
+			for step: int in FAR_STEPS:
+				var point: Vector3 = viewer.lerp(far, share) + aside * step
+				point = point.clamp(Vector3(-edge, 0.0, -edge), Vector3(edge, 0.0, edge))
+				if view is MapRoomView and RoomExits.in_stairwell(view as MapRoomView, point, STAND_RADIUS):
+					continue
+				if PropSlots.unoccupied(point, STAND_RADIUS, blockers):
+					return point
+	return far
 
 static func behind(viewer: Vector3, ahead: Vector3, point: Vector3) -> bool:
 	var towards := Vector3(point.x - viewer.x, 0.0, point.z - viewer.z)

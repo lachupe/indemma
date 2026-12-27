@@ -409,6 +409,7 @@
 		"fake_link": {},
 		"reader_receive": {},
 		"tests_from_tools": {},
+		"discovery_swap": {},
 		"bake_read": {},
 		"map_bake_read": {},
 		"map_bake_baking": {},

@@ -22,7 +22,7 @@ FARM_SPACE = "space:beorns-farmstead"
 COURTYARD = "mume:714704"
 HALL_GROUND = (508.25, 509.75, -66.0, -64.5)
 CLEAR = 3.0
-CAPS = {"barn": (10000, 2200, 900), "byre": (6600, 1400, 650), "shed": (3600, 950, 600)}
+CAPS = {"barn": (10000, 2200, 300), "byre": (6600, 1400, 300), "shed": (3600, 950, 300)}
 SQUARE = {"barn": (2.7, 2.6), "byre": (1.4, 2.35), "shed": (1.3, 2.0)}
 
 
@@ -211,6 +211,34 @@ class BeornFarmParts(unittest.TestCase):
             for count, cap in zip(counts, CAPS[name], strict=True):
                 self.assertLessEqual(count, cap, name)
             self.assertLessEqual(counts[1], counts[0] * 0.3, name)
+
+    def test_far_shell_preserves_bounds_and_openings(self):
+        for name in farm.NAMES:
+            near, far = (farm.build(name, level, doors=False) for level in (farm.NEAR, farm.FAR))
+            near_low, near_high = near.bounds()
+            far_low, far_high = far.bounds()
+            span = near_high - near_low
+            self.assertTrue(np.all(np.abs(near_low - far_low) < span * 0.1), name)
+            self.assertTrue(np.all(np.abs(near_high - far_high) < span * 0.1), name)
+            opening, = far.openings
+            c, w, h = opening["centre"], opening["width"], opening["height"]
+            inside = [(c + sx * (w / 2 - 0.06), y) for sx in (-1, 0, 1) for y in (0.2, h / 2, h - 0.06)]
+            self.assertFalse(any(covered(far, opening["along"], opening["plane"], inside)), name)
+            frame = [(c + sx * (w / 2 + 0.08), y) for sx in (-1, 1) for y in (0.3, h / 2, h - 0.1)]
+            frame += [(c + x, h + 0.1) for x in np.linspace(-w / 2, w / 2, 9)]
+            self.assertTrue(all(covered(far, opening["along"], opening["plane"], frame)), name)
+
+    def test_far_gables_reach_both_roof_slopes(self):
+        for name in farm.NAMES:
+            far = self.built[name, farm.FAR]
+            spec = far.spec
+            top = far.course_y(spec.courses - 1, farm.STEP / 2) + 0.3
+            slope = math.tan(math.radians(spec.pitch))
+            edge = spec.width / 2 + 0.3
+            samples = [(sign * x, top + (edge - x) * slope - 0.04)
+                       for sign in (-1, 1) for x in np.linspace(0.0, edge - 0.1, 20)]
+            for side in (-1, 1):
+                self.assertTrue(all(covered(far, "z" if spec.turn else "x", side * spec.depth / 2, samples)), name)
 
     def test_openings_are_square_with_straight_lintels(self):
         for name, (width, height) in SQUARE.items():
