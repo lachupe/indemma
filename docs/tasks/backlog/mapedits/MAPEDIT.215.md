@@ -113,3 +113,7 @@ Pictures of a4164a3b9c on the released bake (rented run 1227-011143). No slope p
 ## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
 
 o900, o901: NOT met: banks still run in straight lines with square steps, dark triangular notches at the bank corners of 901. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
+
+## Cause of the notches, 2026-12-27
+
+Proven from the picture of 901 and the baked heights: no pit in the ground. The river's shader cut the water where a smoothly blended ground height rose over it, while the ground is drawn as triangles that dip lower at a bank's corner, so a dry dark notch showed. Fix without a bake: mapedit/215-banks-1227 @ 975054c489 (pictures and review pending). The straight runs of the bank are FIX.295's intended hold near a bridge; not changed here.
