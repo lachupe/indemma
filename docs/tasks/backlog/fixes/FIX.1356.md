@@ -86,3 +86,7 @@ Baked data (side_pieces.bin): at 12855 south the ring row is laid (ring:town/128
 ## Note 2026-12-27
 
 Stopped before any code (needs a design decision). Removing the side's fence is not enough: (1) boundary.py decides the fence before the edge table, city_ring.plan() decides the ring after it, so 'the ring carries this gate' is unknown where the fence is laid; (2) a default town ring stands 2.2 units outside the side line, and only course-ring gates have a hung leaf off that line (hung) and a ring cover for hidden ways (cover_wall); wall_kits ring_gates models name no leaf; (3) 12855 south, 13964 west, 13966 east are hidden: a plan() ring stands no gate for them. 118851 north (no map door) lays a fence in data/world for a reason not yet found.
+
+## Decision 2026-12-27: House kit
+
+The user, 2026-12-27, asked who reworks the camp fence gates (doubled palisade at 12855 south): "House kit / Put it on the House kit track with the findings; nothing changes tonight". No code changed; no work starts tonight. Findings: FIX.1356, Cause and Note 2026-12-27.
