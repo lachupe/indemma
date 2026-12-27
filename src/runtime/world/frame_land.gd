@@ -920,6 +920,15 @@ static func mark_masonry(masonry: Dictionary[int, Vector2], verts: PackedVector3
 		masonry[index] = Vector2(2.0 if body == DRY_RETAINING else 1.0, verts[index].y - level)
 		cols[index] = Color(0.48, 0.47, 0.43)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var points := PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK])
+	var ups := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP])
+	var tones := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = mesh_of([points, ups, tones])
+	sheet.material_override = MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN)
+	return [{"piece": sheet, "needs": {"feature": FeatureGroups.WATER_PLAIN}}]
+
 static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
 	if (arrays[0] as PackedVector3Array).is_empty():
 		return null
