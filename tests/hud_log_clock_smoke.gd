@@ -13,6 +13,10 @@ func run() -> void:
 	# -- The clock's words --
 	check(GameClockLabel.words(false, 14.5, "none", "", "day") == "Time unknown", "unknown is said as unknown")
 	check(GameClockLabel.words(true, 14.5833, "time", "minute", "day") == "14:34 · Day", "to the minute: 14:34 · Day")
+	for whole: int in 24:
+		for minute: int in 60:
+			var said: String = GameClockLabel.words(true, float(whole) + float(minute) / 60.0, "clock", "minute", "")
+			check(said == "%02d:%02d" % [whole, minute], "each minute MMapper sends is shown as sent: %02d:%02d is %s" % [whole, minute, said])
 	check(GameClockLabel.words(true, 15.2, "time", "hour", "day") == "3pm · Day", "to the hour: 3pm")
 	check(GameClockLabel.words(true, 6.5, "sun", "", "dawn") == "about 6am · Dawn", "from the sun alone: about 6am")
 	check(GameClockLabel.words(true, 22.0, "time", "day", "night") == "about 10pm · Night", "a clock good to the day: about")
@@ -43,18 +47,21 @@ func run() -> void:
 	hud.layout()
 	await process_frame
 	var clock_rect: Rect2 = hud.map_clock.get_global_rect()
-	check(hud.map_corner.encloses(clock_rect) and (hud.map_corner.end - clock_rect.end).is_equal_approx(Vector2.ONE * HudStyle.GAP_ROW),
-		"the clock in the minimap's lower right corner: %s in %s" % [clock_rect, hud.map_corner])
+	check(under_the_map(hud), "the clock under the minimap, clear of the map: %s, %s" % [clock_rect, hud.map_corner])
 	hud.set_map_large(true)
 	await process_frame
 	check(hud.map_clock.is_visible_in_tree() and hud.map_clock.get_global_rect().position.y >= hud.top_strip.get_rect().end.y,
 		"with the large map the clock stands under the top strip")
 	hud.set_map_large(false)
 	await process_frame
-	check(hud.map_corner.encloses(hud.map_clock.get_global_rect()), "back in the minimap's corner")
+	check(under_the_map(hud), "back under the minimap")
 	hud.queue_free()
 
 	await process_frame
 	if not failed:
-		print("PASS: the command row with the prompt's flags and no tabs; the game time in the minimap's lower right corner, to its precision")
+		print("PASS: the command row with the prompt's flags and no tabs; the game time under the minimap, to its precision")
 	end_test(1 if failed else 0)
+
+func under_the_map(hud: Hud) -> bool:
+	var time: Rect2 = hud.map_clock.get_global_rect()
+	return not hud.map_corner.intersects(time) and absf(time.position.y - hud.map_corner.end.y - HudStyle.GAP_ROW) < 0.5

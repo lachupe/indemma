@@ -5,7 +5,7 @@ here="$(dirname "${BASH_SOURCE[0]}")"
 python3 "$here/store_check.py" "$@"; code=$?
 # After a push: each world push writes the world's files as loose objects (about 1 GB), and the release two pushes back then
 # has no ref. Git's auto gc counts objects, not bytes, so 9 GB of them piled up in arch's store clone (2026-11-16).
-if (( code == 0 )) && [[ "${1:-}" == push ]]; then
+if (( code == 0 )) && [[ "${1:-}" == push ]] && [[ " $* " != *" --stage-only "* ]]; then
   store="$(python3 "$here/store_paths.py" repo)"
   if [[ -d "$store/.git" ]]; then
     git -C "$store" reflog expire --expire-unreachable=now --all 2>/dev/null

@@ -52,7 +52,6 @@ const FIRE_WINDOW_S: float = 2.0
 const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map", EventNames.ROOT]
 const TELLER: String = "tell"
 const TELLERS: String = "tellers"
-const READ_ONLY_NAMES: PackedStringArray = [TELLER, TELLERS]
 const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias", "unbind", "gag", "ungag", "button", "unbutton", "slot",
 	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction", "event", "unevent", "gd", "in", "at"]
 const TIMERS: Array[String] = ["in", "at"]
@@ -94,7 +93,8 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unmark": "#unmark [-char] label|PATTERN",
 	"reaction": "#reaction [-char] ID [level=N] [zone=ZONE] [colour=C] [bold] [pulse|notice] [sound=ID|off]: what the client"
 		+ " does by itself on a kind of event, changed in the fields named · #reaction ID off|on: shown and sounded nowhere, or again"
-		+ " · zones: log, comms, info, toast, change, banner, line, float, card, none · #reaction lists them, #reaction GROUP one group, #unreaction ID takes yours away",
+		+ " · zones: log, comms, info, toast, change, banner, line, float, card, transcript, combat, group, system (the play log file only), none"
+		+ " · #reaction lists them, #reaction GROUP one group, #unreaction ID takes yours away",
 	"unreaction": "#unreaction [-char] label|KIND",
 	"event": "#event [-char] [>label] NAME={COMMANDS}: run COMMANDS when NAME happens, its fields read as $event.FIELD"
 		+ " · #help events: the names and fields · #event +label / -label: on, off · #event lists them",
@@ -847,10 +847,7 @@ static func _word_end(text: String, from: int) -> int:
 		end += 1
 	return end
 
-## Whether `name` is read-only game data ($gmcp.…, $map.…, $tell, $tellers): never set by #var, empty with a notice where unknown.
 static func read_only(name: String) -> bool:
-	if name in READ_ONLY_NAMES:
-		return true
 	for root: String in READ_ONLY_ROOTS:
 		if name == root or name.begins_with(root + "."):
 			return true

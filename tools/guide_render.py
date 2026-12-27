@@ -20,10 +20,10 @@ def shot_path(shots_dir, name):
 
 def keys_in_the_world(_shots_dir, by_cmd):
     s = g.blank(81)
-    k_flee = g.key_for_command(by_cmd, lambda c: c == "flee", "F")
+    k_flee = g.key_for_command(by_cmd, lambda c: c == "#aim flee", "Space")
     k_tab = g.key_for_command(by_cmd, lambda c: c == "#target next", "Tab")
     k_inv = g.key_for_command(by_cmd, lambda c: c == "#window inventory", "I")
-    k_look = g.key_for_command(by_cmd, lambda c: c == "look", "L")
+    k_look = g.key_for_command(by_cmd, lambda c: c == "look", "F")
     k_score = g.key_for_command(by_cmd, lambda c: c == "score", "C")
     k_exits = g.key_for_command(by_cmd, lambda c: c == "#peek exits", "Z")
     k_mood = g.key_for_command(by_cmd, lambda c: c == "#change mood swap", "H")

@@ -40,7 +40,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary, 
 ## The rooms of one made-up cave, by a prefix, as cells of its own frame: a top storey of two rooms and a fall, a
 ## middle one of two rooms and a fall, a bottom one of four rooms, the third with nothing over it (rock), the fourth
 ## under the two falls (the floor of the shaft).
-const CELLS: Dictionary = {"T1": [0, 0, 0], "T2": [1, 0, 0], "TD": [0, 1, 0], "M1": [0, 0, -1], "M2": [1, 0, -1], "MD": [0, 1, -1],
+const CELLS: Dictionary = {"T1": [0, 0, 0], "T2": [1, 0, 0], "TD": [0, 1, 0], "TE": [1, 1, 0], "TF": [4, 4, 0], "M1": [0, 0, -1], "M2": [1, 0, -1], "MD": [0, 1, -1],
 	"B1": [0, 0, -2], "B2": [1, 0, -2], "B3": [2, 0, -2],
 	"B4": [0, 1, -2]}
 
@@ -57,14 +57,16 @@ func made_up_map() -> MapCatalogue:
 		var base := Vector3i(10, 0 if space == "shaft" else 20, 0)
 		var road: String = "1" if space == "shaft" else "2"
 		var ways: Dictionary = {
-			"T1": {"west": road, "east": p + "T2", "north": p + "TD"}, "T2": {"west": p + "T1", "down": p + "M2"}, "TD": {},
+			"T1": {"west": road, "east": p + "T2", "north": p + "TD"}, "T2": {"west": p + "T1", "down": p + "M2"}, "TD": {}, "TE": {}, "TF": {},
 			"M1": {"east": p + "M2", "down": p + "B1", "north": p + "MD"}, "M2": {"west": p + "M1", "up": p + "T2"}, "MD": {},
 			"B1": {"up": p + "M1", "east": p + "B2", "north": p + "B4"}, "B2": {"west": p + "B1", "east": p + "B3"}, "B3": {"west": p + "B2"},
 			"B4": {"south": p + "B1"}}
 		var rooms: Array[String] = []
 		for name: String in CELLS:
 			var at: Array = CELLS[name]
-			var fields: Dictionary = {"loadflag": ["DEATHTRAP"]} if name.ends_with("D") else {}
+			var fields: Dictionary = {"loadflag": ["DEATHTRAP"]} if name in ["TD", "MD", "TE", "TF"] else {}
+			if name == "TF":
+				fields["terrain"] = ["MOUNTAINS"]
 			add_room(map, p + name, base + Vector3i(at[0], at[1], at[2]), ways[name], "%s %s" % [space, name], fields)
 			positions[p + name] = {"local": {"space": space, "at": at, "origin": "hand"}}
 			rooms.append(p + name)
@@ -105,6 +107,36 @@ func names(prefix: String, rooms: Array) -> Array[String]:
 	found.sort()
 	return found
 
+func cell_at(row: Array) -> Vector3i:
+	return Vector3i(int(row[0]), int(row[1]), int(row[2]))
+
+func check_shaft_rows() -> void:
+	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/parity/shaft_cells.json"))
+	check(not (rows["cases"] as Array).is_empty(), "The shaft rows are read")
+	for case: Dictionary in rows["cases"]:
+		var falls: Array = (case["falls"] as Array).map(func(cells: Array) -> Array: return cells.map(cell_at))
+		var floors: Dictionary[Vector3i, bool] = {}
+		for row: Array in case["floors"]:
+			floors[cell_at(row)] = true
+		for storey: String in case["open"]:
+			var got: Array[Vector2i] = StoreyRead.open_columns(falls, floors, int(storey))
+			var wanted: Array = (case["open"][storey] as Array).map(func(c: Array) -> Vector2i: return Vector2i(int(c[0]), int(c[1])))
+			check(got.size() == wanted.size() and wanted.all(func(c: Vector2i) -> bool: return got.has(c)),
+				"%s, storey %s: %s" % [case["name"], storey, got])
+
+func rock_over(frame: StringName, storey: int, over: Rect2) -> int:
+	var state: Dictionary = InstanceSurround.gather_begin(app.catalogue, app.overlay, app.window, frame, storey, "shaft check")
+	InstanceSurround.gather_some(state, -1)
+	var known: Dictionary = InstanceSurround.gather_end(state)
+	var made: Dictionary = SurroundMesh.make(known["holes"], known["look"], int(known["seed"]))
+	var inside: Rect2 = SurroundMesh.window_rect(over, state["origin"]).grow(-1.0)
+	var points: int = 0
+	for arrays: Array in [made["rock_arrays"], made["ground_arrays"]]:
+		if not arrays.is_empty():
+			for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+				points += 1 if inside.has_point(Vector2(vertex.x, vertex.z)) else 0
+	return points
+
 func run() -> void:
 	check(OverlaySchema.space_error({"below": "shown"}).is_empty() and OverlaySchema.space_error({"below": "hidden"}).is_empty(),
 		"A space's entry may say below: shown, or hidden")
@@ -135,6 +167,23 @@ func run() -> void:
 	app.catalogue = map
 	app.overlay = overlay
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_shaft_rows()
+	var fall: Vector3i = layout.cell_of("s-TD")
+	var well: Vector3i = layout.cell_of("s-TE")
+	var on_top: Array[Vector2i] = StoreyRead.shaft_cells(layout, &"shaft", top)
+	check(on_top.size() == 2 and on_top.has(Vector2i(fall.x, fall.y)) and on_top.has(Vector2i(well.x, well.y)),
+		"The falls' cells stand open on their own storey")
+	check(StoreyRead.shaft_cells(layout, &"shaft", top - 1).has(Vector2i(well.x, well.y)),
+		"and on the storey under a fall where no room stands")
+	check(not StoreyRead.shaft_cells(layout, &"shaft", bottom).has(Vector2i(fall.x, fall.y)),
+		"but not on the storey of the room one falls onto")
+	var cliff: Vector3i = layout.cell_of("s-TF")
+	check(BakedRooms.look_sky(map, "s-TF") == BakedRooms.OPEN and not on_top.has(Vector2i(cliff.x, cliff.y)),
+		"A fall under the open sky is no shaft: the land there stays whole")
+	check(StoreyRead.shaft_cells(layout, &"cave", top).is_empty(), "A cave that does not show what lies below keeps its rock over a fall")
+	var cut: Array[Dictionary] = ChimneyLevels.holes_for(map, &"shaft", top, Vector3i.ZERO)
+	check(cut.size() == 2 and cut.all(func(hole: Dictionary) -> bool: return bool(hole.get("void", false))),
+		"The rock round the shaft is cut open over each fall: %d" % cut.size())
 	map.set_meta(BakedEdges.HELD, BakedEdges.new())
 	map.set_meta(&"way_records", WayRecords.new())
 	app.window.configure(map, overlay, "s-T1")
@@ -150,6 +199,10 @@ func run() -> void:
 		and window.key_storey("c-M1") == layout.storey_of("c-M1"), "A storey of the cave is kept and drawn alone")
 	check(window.surround_storey("s-T1") == top and window.surround_storey("s-M1") == top - 1 and window.surround_storey("c-M1") == layout.storey_of("c-M1"),
 		"The surround is the body's storey's in both")
+
+	check(rock_over(&"shaft", top, layout.rect_of("s-TD")) == 0 and rock_over(&"shaft", top - 1, layout.rect_of("s-TE")) == 0,
+		"No rock is made over the shaft's falls, nor under one on the storey below")
+	check(rock_over(&"cave", layout.storey_of("c-T1"), layout.rect_of("c-TD")) > 0, "while a cave that shows nothing below keeps rock over its fall")
 
 	var all: Array[String] = names("s-", ["T1", "T2", "M1", "M2", "B1", "B2", "B3", "B4"])
 	check(window.active_frame == &"shaft" and drawn() == all, "On the shaft's top the window draws the three storeys, and no fall: %s" % [drawn()])

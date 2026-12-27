@@ -350,10 +350,10 @@ func run() -> void:
 	hud.layout(Vector2(1280, 800))
 	await process_frame
 	var time: Rect2 = hud.map_clock.get_global_rect()
-	check(hud.map_clock.is_visible_in_tree() and hud.map_corner.encloses(time)
-		and (hud.map_corner.end - time.end).is_equal_approx(Vector2.ONE * HudStyle.GAP_ROW),
-		"the clock sits in the minimap's lower right corner: %s in %s" % [time, hud.map_corner])
-	check(hud.map_clock.mouse_filter == Control.MOUSE_FILTER_IGNORE, "clicks on the map pass through the clock")
+	check(hud.map_clock.is_visible_in_tree() and not hud.map_corner.intersects(time)
+		and absf(time.position.y - hud.map_corner.end.y - HudStyle.GAP_ROW) < 0.5,
+		"the clock stands right under the minimap, clear of the map: %s, %s" % [time, hud.map_corner])
+	check(hud.map_clock.mouse_filter == Control.MOUSE_FILTER_STOP, "the clock takes its own clicks")
 	for map_case: Array in [[false, false, "minimap disabled"], [true, true, "large map"]]:
 		hud.minimap.visible = bool(map_case[0])
 		hud.map_large = bool(map_case[1])

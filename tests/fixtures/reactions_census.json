@@ -354,6 +354,12 @@
    "partly_cured": "none",
    "lost": "none"
   },
+  "unable to quit": {
+   "got": "none",
+   "refreshed": "none",
+   "partly_cured": "none",
+   "lost": "none"
+  },
   "nosneak": {
    "got": "none",
    "refreshed": "none",

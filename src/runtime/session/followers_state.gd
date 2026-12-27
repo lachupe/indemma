@@ -126,6 +126,7 @@ var players: PackedStringArray = []
 ## until a line of the session stated it).
 var protecting: PackedStringArray = []
 var protect_known: bool = false
+var beckoned_by: String = ""
 ## What was asked and is not answered yet: "follow" or "protect:<name, lower case>" -> {"at", "was", "kind", "name"}.
 var _asked: Dictionary[String, Dictionary] = {}
 ## Whether the package has arrived: until then (and after clear()) the group is all there is.
@@ -435,6 +436,7 @@ func clear() -> void:
 	players = PackedStringArray()
 	protecting = PackedStringArray()
 	protect_known = false
+	beckoned_by = ""
 	_asked.clear()
 	changed.emit()
 
@@ -482,6 +484,8 @@ func take_bonds(payload: Dictionary) -> bool:
 	if payload.get("protect") is Dictionary:
 		protect_known = true
 		protecting = _names((payload["protect"] as Dictionary).get("protecting"))
+	if follows(beckoned_by):
+		beckoned_by = ""
 	var differ: bool = was != [bonds_known, followed, leader, group_leader, players, protecting, protect_known]
 	for key: String in _asked.keys():
 		if _asked[key]["was"] != _stands(key):
@@ -545,6 +549,29 @@ func bond_offers(name: String, member: bool, fought: bool = false) -> Array[Dict
 				command = PROTECT_COMMAND % word
 		offers.append({"kind": kind, "label": label, "command": command, "name": name, "waiting": waiting(kind, name)})
 	return offers
+
+func creature_offers(name: String, target: String, fought: bool = false) -> Array[Dictionary]:
+	var offers: Array[Dictionary] = []
+	var shown: String = RoomChars.title({"name": name})
+	if shown.is_empty() or target.is_empty() or fought:
+		return offers
+	var kind: String = UNFOLLOW if follows(name) else FOLLOW
+	offers.append({"kind": kind, "label": "Stop following" if kind == UNFOLLOW else "Follow %s" % shown,
+		"command": UNFOLLOW_COMMAND if kind == UNFOLLOW else FOLLOW_COMMAND % target, "name": name,
+		"waiting": waiting(kind, name)})
+	return offers
+
+func beckon(name: String) -> void:
+	if name.is_empty():
+		return
+	beckoned_by = name
+	changed.emit()
+
+func forget_beckon(chars: RoomChars) -> void:
+	for id: int in chars.occupants:
+		if plain(str(chars.occupants[id].get("name", ""))) == plain(beckoned_by):
+			return
+	beckoned_by = ""
 
 ## A command of an offer went to MUME: it waits for the field to change, a refusal or BOND_SECONDS.
 func asked(kind: String, name: String) -> void:
