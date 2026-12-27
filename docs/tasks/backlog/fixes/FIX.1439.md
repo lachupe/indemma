@@ -92,3 +92,7 @@ Review 2026-12-25 of e2bfc04ef3, left out of the bake: HOLD. The parity test and
 - source: storage/topics/bugfixing-1224b/review-independent-1439.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Arch shader parity on main, 2026-12-27
+
+Arch 2026-12-27. The extra GPU check ring0_snap_parity_smoke failed equally on unmodified main 7f21d64c93 and PERF.142 ddf66ee943. All nine step summaries agree between branches. Split cuts at 0.5, 1 and 2 have 9, 2 and 3 differing vertices with worst x/z of one ULP, worst height delta 0.00000023841858. The test compares GroundHeight directly with the shader, independent of the tile builder. No tolerance changed. Main log storage/topics/performance-laptop-1226/spatial/build/baseline-snap/ring0_snap_parity_smoke.log.
