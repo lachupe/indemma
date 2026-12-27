@@ -15,23 +15,19 @@ deep_check: "landing gate"
 # FIX.2089 — The armour name keeps the old palette's colour after a palette switch
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the landing gate's smokes on 2026-12-27, no request in game
+Outcome: The armour name in the status corner takes the new palette's colour as soon as the palette is changed.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The armour name in the status corner takes the new palette's colour as soon as the palette is changed.
+- No control in the HUD shows the palette before after a switch.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/hud_palette_smoke.gd`
 
 ## Decisions and evidence
 
@@ -53,6 +49,3 @@ Blockers / unverified: <explicit, or none>
 
 hud_palette_smoke is red on main 049c22b380 and on the joined client fixes: stats_bar.gd, StatsBar/ARMOUR font_color shows westmarch's text_dim after the switch to imladris. Read in the code, not tried: StatsBar.use_compact() writes the names' colours once and nothing writes them again after a switch; the armour name with text_dim came with 9f0c9c5729. Found beside FIX.2075, whose change does not cause it.
 
-## Validation
-
-hud_palette_smoke
