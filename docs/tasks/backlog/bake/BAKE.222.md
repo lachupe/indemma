@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "Report actual candidate counts, index cost, peak memory and step 7k time. Keep only a measured speedup with identical bytes."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "test_cave_shell_ways.py and test_cave_shell_closed.py with overlapping boundaries, multiple storeys and owner changes."
 deep_check: "compare complete opening sets and packed cave bytes in small and large frames including Moria for clean, resumed and edited inputs."
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake"]
+stage: "in-progress"
+branch: "perf/222-cave-shell-1227"
+worktree: "mume3d-bake222"
+stage_note: "profile 7k first, fix the measured top cost"
+assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake222", "branch": "perf/222-cave-shell-1227", "started": "2026-12-27T19:00:37Z"}
 ---
 
 # BAKE.222 — Profile cave centre and ruined-wall membership scans in step 7k
