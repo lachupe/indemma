@@ -165,3 +165,7 @@ Follow-up 7961b4d8fd on fix/rivendell-falls-1227 incorporates ab74965ed7 plus th
 ## Note 2026-12-27
 
 505e12c000 pushed. Gate passed in 268s (15 parts), needs bake. Two static reviews clear. 9/9 captures in knowledge readings/seven-towns-2026-12-27/rivendell/valley-505e12c000. Local terrain and two trial waterfall rows, old remaining layout. Both falls visible and stairs clear, ledges support rocks but leave tunnel-like paths. Keep open for west floating field, black pavilion rectangles, eastern cliff seams and too broad footprint over lower paths, stronger valley and entrance hierarchy. Wider buildings test still needs baked verification. Do not land or release yet.
+
+## Note 2026-12-27
+
+User: Keep going, please. This still doesn't look like a deep valley to me. Concentrate on the terrain first, and have the workers fix the floating fields and black panels in parallel. The steps between the rooms on southers side should be bigger, higher. Valley sides - study how high they might be? Priority over architecture. No release.
