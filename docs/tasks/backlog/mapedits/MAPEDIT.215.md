@@ -8,12 +8,13 @@ renamed_from: []
 owner: "Ten map edits 1227"
 request_id: "acf54fb71dda4a529f4ab0d1299ff2eb"
 requested_at: "2026-10-31T13:40:46Z"
-implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "64285565-0a26-4adc-8e18-fb16884710d4", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Ten map edits 1227", "mapedit-215"]
 stage: "in-progress"
 branch: "mapedit/ten-1227"
 worktree: "mume3d"
 stage_note: "picture on the nb3 bake first, then the fix if it still fails"
 assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:21:57Z"}
+implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "64285565-0a26-4adc-8e18-fb16884710d4", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Ten map edits 1227", "mapedit-215"]
+review: {"reviewer": "independent Sonnet review, fresh context", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "975054c489", "verdict": "land", "check": ["test_land_shader.py"], "remaining": "pictures of 900 and 901; the straight banks near the bridges are FIX.295's rule", "source": "<storage>/mapedits-1227/ten/review-215-2112b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 ---
 
 # MAPEDIT.215 — A Bend in the Tributary #900 (exits south, west; heavy iron bridge over a small delta to the west). 
@@ -117,3 +118,15 @@ o900, o901: NOT met: banks still run in straight lines with square steps, dark t
 ## Cause of the notches, 2026-12-27
 
 Proven from the picture of 901 and the baked heights: no pit in the ground. The river's shader cut the water where a smoothly blended ground height rose over it, while the ground is drawn as triangles that dip lower at a bank's corner, so a dry dark notch showed. Fix without a bake: mapedit/215-banks-1227 @ 975054c489 (pictures and review pending). The straight runs of the bank are FIX.295's intended hold near a bridge; not changed here.
+
+## Independent review 2026-12-27 · 975054c489 · independent Sonnet review, fresh context
+
+- reviewer: independent Sonnet review, fresh context
+- model: claude-sonnet-5-5
+- day: 2026-12-27
+- sha: 975054c489
+- verdict: land
+- check: test_land_shader.py
+- remaining: pictures of 900 and 901; the straight banks near the bridges are FIX.295's rule
+- source: <storage>/mapedits-1227/ten/review-215-2112b.md
+- recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
