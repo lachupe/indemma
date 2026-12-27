@@ -11,12 +11,12 @@ verification: {"test": "the LineTagger C++ test: rows of a wrapped message join 
 topic_plan: "self"
 fast_check: "the LineTagger C++ test"
 deep_check: "the library's whole test suite"
-stage: "in-progress"
-branch: "fix/wrapped-speech-1227"
-worktree: "indemma-libs-wrapped"
-assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "indemma-libs-wrapped", "branch": "fix/wrapped-speech-1227", "started": "2026-12-27T12:52:26Z"}
-implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
 review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "ab89ac541ebf", "verdict": "land", "check": ["indemma-libs:TestLogRules", "indemma-libs:TestSpeech", "log_blank_lines_smoke"], "remaining": "Communications still shows two rows (follow-up ticket). Lands only after the native library holds indemma-libs b80974a; libs tests branch 88dc843 judged too", "source": "storage/log-blank-lines-1227/review-2079b.md", "topic": {}, "recorded_by": "1cb99d09-4418-5005-b37b-87790bdf2f35"}
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+stage: "handed-over"
+branch: "test/wrapped-log-line-1227"
+worktree: "indemma-libs-wrapped"
+assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "indemma-libs-wrapped", "branch": "test/wrapped-log-line-1227", "started": "2026-12-27T15:42:50Z"}
 ---
 
 # FIX.2079 — A tell or other speech MUME wraps shows an empty line between its rows
