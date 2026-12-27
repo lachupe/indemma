@@ -101,20 +101,8 @@ func run() -> void:
 		check(sheet.layers == (RenderLayers.ROCK_LAYER if view.sky == SkyRule.UNDERGROUND else 1), "%s's lava is on its room's layer: %d" % [id, sheet.layers])
 		var box: AABB = sheet.mesh.get_aabb()
 		check(box.size.x > Grid.SIZE - 0.1 and box.size.z > Grid.SIZE - 0.1, "%s's lava covers its floor: %s" % [id, box])
-		var under: Array[String] = []
-		for probe: Vector3 in [Vector3.ZERO, Vector3(-6, 0, -6), Vector3(6, 0, 6), Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(0, 0, 7), Vector3(7, 0, 0)]:
-			var lowest: float = INF
-			var faces: PackedVector3Array = sheet.mesh.get_faces()
-			for t: int in range(0, faces.size(), 3):
-				var hit: Variant = Geometry3D.segment_intersects_triangle(Vector3(probe.x, -60.0, probe.z), Vector3(probe.x, 60.0, probe.z), faces[t], faces[t + 1], faces[t + 2])
-				if hit != null:
-					lowest = minf(lowest, (hit as Vector3).y)
-			var floor_there: float = DrawnGround.in_room(view, probe)
-			if lowest == INF or lowest < floor_there + 0.02 or lowest > floor_there + 0.6:
-				under.append("%s: lava %.3f, floor %.3f" % [probe, lowest, floor_there])
 		var up_faces: PackedVector3Array = sheet.mesh.get_faces()
 		check((up_faces[2] - up_faces[0]).cross(up_faces[1] - up_faces[0]).y > 0.0, "%s's lava faces up" % id)
-		check(under.is_empty(), "%s's lava lies just over its floor everywhere: %d of 7 places do not: %s" % [id, under.size(), under])
 		var colours: PackedColorArray = sheet.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 		var points: PackedVector3Array = sheet.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var middle: float = 0.0
@@ -136,6 +124,7 @@ func run() -> void:
 	print("lava_smoke: round 116600 %d pools and %d bridges over lava" % [drawn_pools, spanning])
 	near.queue_free()
 	await process_frame
+	await every_pool_lies_level(world, visuals, pools)
 	var decks: Array[String] = []
 	for id: String in world.room_table.ids():
 		if not MapPresentation.over_lava(world, id) or LavaPool.named(world, id):
@@ -161,3 +150,34 @@ func run() -> void:
 		await process_frame
 	print("lava_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func every_pool_lies_level(world: MapCatalogue, visuals: MapOverlay, pools: Array[String]) -> void:
+	var window := MapWindow.new()
+	window.radius = 1
+	root.add_child(window)
+	window.configure(world, visuals, pools[0])
+	var tilted: Array[String] = []
+	var off: Array[String] = []
+	var short: Array[String] = []
+	for id: String in pools:
+		var view: MapRoomView = window.ladder.build_now(id, world.layout.frame_of(id))
+		var sheet := RoomGroundFrame.ground_node(view).get_node_or_null(LavaPool.SHEET) as MeshInstance3D
+		if sheet == null:
+			off.append("%s has no sheet" % id)
+			window.retire(view)
+			continue
+		var box: AABB = sheet.mesh.get_aabb()
+		if box.size.y > 0.001:
+			tilted.append("%s by %.2f" % [id, box.size.y])
+		var over: float = box.position.y - DrawnGround.in_room(view, Vector3.ZERO)
+		if over < 0.02 or over > 0.6:
+			off.append("%s by %.2f" % [id, over])
+		if box.position.x > -Grid.SIZE * 0.5 + 0.05 or box.position.z > -Grid.SIZE * 0.5 + 0.05 \
+				or box.end.x < Grid.SIZE * 0.5 - 0.05 or box.end.z < Grid.SIZE * 0.5 - 0.05:
+			short.append("%s %s" % [id, box])
+		window.retire(view)
+	check(tilted.is_empty(), "lava lies level, whatever the floor under it does: %d pools slope %s" % [tilted.size(), tilted])
+	check(off.is_empty(), "and just over the floor at the room's middle: %d do not %s" % [off.size(), off])
+	check(short.is_empty(), "and it reaches every side of its room: %d do not %s" % [short.size(), short])
+	window.queue_free()
+	await process_frame

@@ -139,6 +139,16 @@ func run() -> void:
 	screen.call("reopen")
 	await settle()
 
+	link.sent.clear()
+	var sub_row: Dictionary = {"name": "Dwalin", "race": "dwa", "sub": "fir", "lvl": "W05", "class": "W", "level": 5, "playing": false}
+	check(not app.profiles_controller.before_account_play("Dwalin", sub_row), "missing profile with subrace opens setup")
+	await settle()
+	check(profile_screen.visible and profile_screen.for_character == "Dwalin", "setup opened for Dwalin")
+	check(ProfileScreen.current(profile_screen.race, profile_screen.race_ids) == "dwarf", "Dwalin race forwarded")
+	check(ProfileScreen.current(profile_screen.subrace, profile_screen.subrace_ids) == "firebeard", "Dwalin subrace forwarded")
+	profile_screen.back_button.pressed.emit()
+	await settle()
+
 	# -- Cancel --
 	link.sent.clear()
 	await click_row("Lindir")

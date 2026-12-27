@@ -11,6 +11,7 @@ const LABEL_LETTERS: int = 16
 const MAX_BUTTON_SLOT: int = 24
 const ROOT: String = "user://"
 const ADDED_HEADING: String = "# Added in the editor"
+const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 
 var name: String = "core"
 var character: String = ""
@@ -43,7 +44,7 @@ func _init(of_character: String = "") -> void:
 static func slug(text: String) -> String:
 	var out: String = ""
 	for c: String in text.to_lower():
-		out += c if (c >= "a" and c <= "z") or (c >= "0" and c <= "9") or c == "-" or c == "_" else "_"
+		out += c if ProfileStoreScript.is_letter(c.unicode_at(0)) or (c >= "0" and c <= "9") or c == "-" or c == "_" else "_"
 	return out
 
 func is_empty() -> bool:
