@@ -178,7 +178,7 @@ func gate_open(text: String = "") -> bool:
 	var instant: bool = instant_read(text)
 	if not gate.read_wait(instant).is_empty():
 		return false
-	if not instant or not gate.fight_in_room() or _recent_reads.size() < BURST_LIMIT:
+	if not instant or _recent_reads.size() < BURST_LIMIT:
 		return true
 	return now() - _recent_reads[0] >= BURST_SECONDS
 

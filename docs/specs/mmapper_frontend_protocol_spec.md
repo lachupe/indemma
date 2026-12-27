@@ -4648,7 +4648,7 @@ Only apply a vital together with its maximum when neither has been updated by GM
 the request went out. Ordinary `info` remains the source of the full sheet and works on version 1.
 With `quiet >= 3`, an automatic read (`auto: true`) may run during combat for an exact
 `info`, the marked sheet, `stat` or the existing level query `info MMXP %l %x %X %t %T`.
-The core allows at most three such reads in any five seconds during combat, one at a time.
+The core allows at most three such reads in any five seconds, one at a time.
 Player input, delayed actions, paging and trades still take priority. Older clients keep
 their existing gate. The character sheet gets HP, mana, movement and bonuses from one
 marked reply. No automatic `score` or alias dump is needed for these figures.

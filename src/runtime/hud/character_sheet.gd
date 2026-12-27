@@ -349,7 +349,7 @@ func ask(command: String, by_player: bool = true) -> void:
 	sent.append(command)
 	window.waiting(command)
 	if way == QuietRead.Way.HELD:
-		window.say("`%s` is asked once the fight is over and the room is quiet." % QUIET_SAID[command])
+		window.say("`%s` is waiting for a safe moment." % QUIET_SAID[command])
 		return
 	window.say("Asked MUME for `%s`; the sheet follows its reply." % QUIET_SAID[command])
 
