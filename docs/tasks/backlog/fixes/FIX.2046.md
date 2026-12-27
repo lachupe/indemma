@@ -15,7 +15,7 @@ branch: "fix/2046-death-traps-drawn-1227"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2046-death-traps-drawn-1227", "started": "2026-12-27T15:15:30Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "69372faabcd8", "verdict": "hold", "check": ["death_post_smoke"], "remaining": "the found run's GDScript twins, RULES_CODE with rules_hash_smoke, ground-and-ways.md:264; after the bake test_open_land_cave_kits green and pictures of 13343, 109137, 112322", "source": "storage/topics/bugfixing-1224b/review-independent-82.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "50ced57ad742", "verdict": "land", "check": ["rules_hash_smoke"], "remaining": "bake; pictures 13343, 109137, 112322; whether the found result changes (then RULES_VERSION up)", "source": "storage/topics/bugfixing-1224b/review-independent-83.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2046 — House of Mirdain 13343: from inside the floor and the ceiling of the room are black
@@ -71,4 +71,17 @@ Decided within ADR 0492 (Bugfixing, 27 Dec): 70 death traps, 43 falls today. Fal
 - remaining: the found run's GDScript twins, RULES_CODE with rules_hash_smoke, ground-and-ways.md:264; after the bake test_open_land_cave_kits green and pictures of 13343, 109137, 112322
 - source: storage/topics/bugfixing-1224b/review-independent-82.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-27 · 50ced57ad742 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 50ced57ad742
+- verdict: land
+- check: rules_hash_smoke
+- remaining: bake; pictures 13343, 109137, 112322; whether the found result changes (then RULES_VERSION up)
+- source: storage/topics/bugfixing-1224b/review-independent-83.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
