@@ -13,6 +13,14 @@ Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0
 
 Where things stand and what comes next: [handover of 2026-12-22](shader-handover-1222.md).
 
+## Near terrain on 2026-12-27
+
+[PERF.261](../tasks/backlog/perf/PERF.261.md) comes before further catalogue work at the user's request. The shader lead implements near terrain simplification directly. Performance was asked to isolate the first draw wait in parallel.
+
+## Topic acceptance
+- Preserve the approved land appearance across renderers, including roads, wet areas and rock faces.
+- Measure equivalent inputs, preserve the 6000 instruction ceiling and keep startup rules unchanged.
+
 ## Review on 2026-12-27
 
 User: “Go ahead. Have Claude finish the shader coverage gaps while you coordinate with Performance on the laptop tests.

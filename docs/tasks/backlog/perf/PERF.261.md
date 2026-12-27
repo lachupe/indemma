@@ -12,36 +12,23 @@ verification: {}
 # PERF.261 — Simplify near terrain material and road work while preserving the approved land
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+User on 2026-12-27 · “Go ahead. Coordinate with Performance on the freeze. 
+Work yourself on simplifying nearby terrain calculations without changing how it looks. Or at least not too much changing
+Build, test, land.”
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Reduce repeated samples or arithmetic on near terrain with a measured compiler comparison. Keep the approved picture and the 6000 instruction gate.
+- Preserve layer order, gradient filtering, road joins, slopes, negative elevations and all renderer paths. No bake or startup pacing change.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare Mesa Intel variants, test_land_shader.py and shader_compile_smoke. Compare original and candidate pixels across material blends, rocks and ways.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ADR 0553. Reference c7a5ea6b09. Performance owns the freeze investigation on board request 1164d16c6a9a.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Measure alternatives on the same compiler.
