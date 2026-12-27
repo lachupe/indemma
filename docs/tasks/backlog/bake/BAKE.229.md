@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_people_floor.py"
 deep_check: "The step on the real store at 1, 4 and 8 workers"
 implementers: ["Bake improvements", "af654083-97a6-5dbc-ba28-41be259894a9"]
-stage: "in-progress"
-branch: "perf/bake-229-1227"
+stage: "handed-over"
+branch: "perf/bake-229-1227@6d45924cbf"
 worktree: "mume3d-bake-229"
-assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake improvements", "machine": "archalpha", "worktree": "mume3d-bake-229", "branch": "perf/bake-229-1227", "started": "2026-12-27T02:30:48Z"}
+stage_note: "Reviewed: land. Step 8p 58 to 16 s with 8 workers, files equal to the bake's. Open: its time in a bake."
+assignment: {"session": "af654083-97a6-5dbc-ba28-41be259894a9", "name": "Bake improvements", "machine": "archalpha", "worktree": "mume3d-bake-229", "branch": "perf/bake-229-1227@6d45924cbf", "started": "2026-12-27T02:57:17Z"}
 ---
 
 # BAKE.229 — Step 8p measures the floors of 18,468 rooms one after the other in one process
