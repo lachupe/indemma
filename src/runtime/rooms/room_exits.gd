@@ -97,6 +97,7 @@ static func door_name_label(text: String, point: Vector3, color: Color, parent: 
 		label.yields = true
 		label.liftable = true
 		arrow.draw_over()
+		DrawReach.camera_end(arrow, 65.0)
 	return label
 
 const WAY_MARKER_COLOR: Color = Color("d0c9ae")

@@ -741,6 +741,11 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 		return
 	var arrow: Label3D = way_arrow(direction)
 	arrow.position = WayBuilder.build(self, well, stairs, direction, anchor)
+	var head: MeshInstance3D = WayModel.head_of(self, direction)
+	var mouth: Dictionary = WayModel.mouth(self, head) if head != null else {}
+	if not mouth.is_empty():
+		var into: Transform3D = ground.transform * well.transform * stairs.transform
+		arrow.position = into.affine_inverse() * ((mouth["frame"] as Transform3D).origin + Vector3.UP * WayModel.ARROW_OVER_MOUTH)
 	stairs.add_child(arrow)
 
 func laid_out(other: String) -> bool:
