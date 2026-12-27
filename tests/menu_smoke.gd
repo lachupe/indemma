@@ -703,6 +703,14 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(runs(registry, &"game.characters", func() -> void: (hud.system.get_node("Account") as Button).pressed.emit()), "Account is Characters…")
 	check(runs(registry, &"character.skills", func() -> void: (hud.system.get_node("Skills") as Button).pressed.emit()),
 		"Skills and spells has its system button")
+	for group: Array in SideColumn.GROUPS:
+		for pair: Array in group:
+			check(registry.find(pair[1]) != null and hud.toolbox.get_node_or_null(str(pair[0])) is Button,
+				"Toolbox %s has its button and its menu entry" % pair[0])
+	hud.set_toolbox_shown(false)
+	check(not hud.toolbox.visible and hud.strip_reserve() == 0.0 and not bool(hud.settings().get("toolbox", true)), "the toolbox hides and that is kept")
+	hud.set_toolbox_shown(true)
+	check(hud.toolbox.visible and hud.strip_reserve() > 0.0, "and shows again")
 	var reached: Array[StringName] = []
 	for pair: Array in SystemButtons.ENTRIES:
 		reached.append(pair[1])

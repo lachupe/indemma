@@ -67,9 +67,9 @@ func check_dialogs_and_layouts() -> void:
 			unread_banner.show_unread(summary, primary)
 			hud.queue_layout())
 		text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
-			hud.system.set_badge("News", text_reader.total_global_unread()))
+			hud.toolbox.set_badge("News", text_reader.total_global_unread()))
 		comms_feed.unread_changed.connect(func(total: int, _by: Dictionary) -> void:
-			hud.system.set_badge("Comms", total))
+			hud.toolbox.set_badge("Comms", total))
 		intel_state.reply_started.connect(func(tab: String) -> void:
 			skill_intel.open(tab)
 			hud.queue_layout())
@@ -79,8 +79,8 @@ func check_dialogs_and_layouts() -> void:
 
 		await settle(2)
 
-		check(hud.system.get_node_or_null("News") != null and hud.system.get_node_or_null("Comms") != null,
-			"SystemButtons includes News and Comms glyphs at %s" % screen)
+		check(hud.toolbox.get_node_or_null("News") != null and hud.toolbox.get_node_or_null("Comms") != null,
+			"the toolbox holds News and Comms glyphs at %s" % screen)
 
 		text_reader.feed_terminal("Unread messages:\n  News of Arda (2)\n  Justice (1)\n", true)
 		await settle(2)
@@ -303,13 +303,13 @@ func check_dialogs_and_layouts() -> void:
 		comms_feed.on_speech({"tag": "tell", "category": "communication", "text": "*Elrond* tells you 'Ready!'",
 			"children": [{"tag": "player", "text": "*Elrond*"}]})
 		await settle(1)
-		var news_badge: Node = hud.system.get_node("Comms").get_node("Badge")
-		check(int(news_badge.get("count")) == 1, "Comms badge increments on unread tell")
+		var comms_badge: Node = hud.toolbox.find_child("Comms", true, false).find_child("Badge", true, false)
+		check(int(comms_badge.get("count")) == 1, "Comms badge increments on unread tell")
 		comms_drawer.open()
 		await settle(2)
 		hud.layout(Vector2(screen))
 		await settle(1)
-		check(int(news_badge.get("count")) == 0 and comms_drawer.visible, "opening CommsDrawer clears unread badge")
+		check(int(comms_badge.get("count")) == 0 and comms_drawer.visible, "opening CommsDrawer clears unread badge")
 		var drawer_rect: Rect2 = comms_drawer.get_global_rect()
 		check(drawer_rect.end.y <= hud.status_corner.rest_top() + 0.5
 			and Rect2(Vector2.ZERO, Vector2(screen)).encloses(drawer_rect),

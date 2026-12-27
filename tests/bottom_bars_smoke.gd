@@ -70,7 +70,7 @@ func run() -> void:
 		"the stats block, the mode letters and the skill and spell buttons show once the character is in the game")
 	check(not target.visible, "and the fight line does not, with no fight and no target")
 	var console: ConsolePanel = app.console
-	var right_edge: float = hud.screen.x - Hud.EDGE_PAD
+	var right_edge: float = hud.right_edge(hud.screen)
 	check(absf(hud.bars.get_rect().end.y - (hud.screen.y - Hud.BOTTOM_INSET)) < 0.5 and hud.bars.position.x >= console.get_rect().end.x
 		and hud.bars.get_rect().end.x <= stats.get_global_rect().position.x and not hud.bars.get_rect().intersects(console.get_rect()),
 		"the bars stand on the bottom inset, between the log and the lower right: %s by %s" % [hud.bars.get_rect(), console.get_rect()])

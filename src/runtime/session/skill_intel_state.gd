@@ -7,13 +7,17 @@ signal locate_updated(rows: Array[Dictionary], disc_text: String)
 signal scout_updated(direction: String, lines: PackedStringArray)
 signal people_read(list: PlayerList, source: String)
 signal whois_read(lines: PackedStringArray)
+signal quests_read(lines: PackedStringArray)
+signal achievements_read(lines: PackedStringArray)
 signal custom_line_added(entry: Dictionary)
 signal cleared
 signal reply_started(tab: String)
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const UNCLAIMED_TAG: String = "text"
-const RAW_MODES: PackedStringArray = ["locate_obj", PlayerList.WHO, PlayerList.WHERE]
+const QUESTS: String = "quests"
+const ACHIEVEMENTS: String = "achievements"
+const RAW_MODES: PackedStringArray = ["locate_obj", PlayerList.WHO, PlayerList.WHERE, QUESTS, ACHIEVEMENTS]
 const SHORT_DIRS: Dictionary = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
 
 var default_clock := SessionClock.new()
@@ -31,6 +35,8 @@ var scout_direction: String = ""
 var scout_lines: PackedStringArray = []
 var people: Dictionary[String, PlayerList] = {}
 var whois_lines: PackedStringArray = []
+var quests_lines: PackedStringArray = []
+var achievements_lines: PackedStringArray = []
 var custom_pattern: String = ""
 var custom_feed := TextFeed.new()
 
@@ -57,6 +63,8 @@ func forget() -> void:
 	scout_lines.clear()
 	people.clear()
 	whois_lines.clear()
+	quests_lines.clear()
+	achievements_lines.clear()
 	_mode = ""
 	_mode_arg = ""
 	_buf.clear()
@@ -206,6 +214,14 @@ func _flush_mode() -> void:
 		if not _buf.is_empty():
 			whois_lines = _buf.duplicate()
 			whois_read.emit(whois_lines)
+	elif _mode == QUESTS:
+		if not _buf.is_empty():
+			quests_lines = _buf.duplicate()
+			quests_read.emit(quests_lines)
+	elif _mode == ACHIEVEMENTS:
+		if not _buf.is_empty():
+			achievements_lines = _buf.duplicate()
+			achievements_read.emit(achievements_lines)
 	elif _mode == "scout":
 		if not _buf.is_empty():
 			scout_direction = _mode_arg

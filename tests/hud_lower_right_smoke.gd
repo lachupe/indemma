@@ -197,7 +197,7 @@ func run() -> void:
 		await process_frame
 	hud.layout()
 	await process_frame
-	var edge: float = hud.screen.x - Hud.EDGE_PAD
+	var edge: float = hud.right_edge(hud.screen)
 	var purse_rect: Rect2 = hud.status_corner.purse_money.get_global_rect()
 	var progress_rect: Rect2 = hud.status_corner.progress_row.get_global_rect()
 	check(absf(hud.system.get_rect().end.x - edge) < 0.5 and absf(hud.stats.get_rect().end.x - edge) < 0.5

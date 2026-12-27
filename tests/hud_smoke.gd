@@ -181,11 +181,11 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 	check(hud.bars.position.x >= console.get_rect().end.x and near(hud.bars.get_rect().end.y, screen.y - Hud.BOTTOM_INSET, 0.5)
 		and not hud.bars.get_rect().intersects(console.get_rect()) and hud.stats.visible and hud.skill_buttons.visible and not hud.target.visible,
 		"with the bottom bars' place right of the transcript on the bottom inset; the cells and the figures stand before MUME names a character, as in the game (HUD v1, second round), no target")
-	check(near(hud.stats.get_rect().end.x, screen.x - Hud.EDGE_PAD, 0.5) and hud.stats.get_rect().end.y <= hud.system.position.y + 0.5
+	check(near(hud.stats.get_rect().end.x, hud.right_edge(screen), 0.5) and hud.stats.get_rect().end.y <= hud.system.position.y + 0.5
 		and (not hud.mode_row.visible or hud.stats.get_rect().end.y <= hud.mode_row.position.y + 0.5)
 		and hud.bars.get_rect().end.x <= hud.stats.position.x,
 		"the figures' place right-aligned in the lower right corner, over the system buttons and the modes, right of the bars: %s" % hud.stats.get_rect())
-	check(near(hud.minimap.get_rect().end.x, screen.x, 0.5)
+	check(near(hud.minimap.get_rect().end.x, screen.x - hud.strip_reserve(), 0.5)
 		and near(hud.minimap.position.y, hud.menu_back.get_rect().end.y + Hud.GAP_BELOW_MENU, 0.5)
 		and hud.minimap.position.x > screen.x * 0.5, "the minimap anchors to the right edge below the Menu block")
 	check(hud.minimap.get_parent() == hud.top and hud.top.layer > hud.base.layer and hud.top.layer > hud.menu_layer.layer,

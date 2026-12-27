@@ -118,6 +118,22 @@ func people_listed() -> void:
 	intel.feed_terminal("o HP:Fine>", true)
 	check(window.active_tab == "where" and window.people_pages[PlayerList.WHERE].whois_view.visible and window.people_pages[PlayerList.WHERE].whois_view.text.contains("is a Dwarf"),
 		"a whois is answered under the list it was asked from")
+	intel.note_command("quests")
+	intel.feed_terminal("Quests of Arda:\n  [ ] Find the ring\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(window.active_tab == "quests" and window.text_views["quests"].text.contains("Find the ring") and window.text_views["quests"].text.contains("\n"),
+		"quests has its own tab and stands as MUME wrote it")
+	intel.note_command("achievements")
+	intel.feed_terminal("Achievements:\n  Walker\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(window.active_tab == "achievements" and window.text_views["achievements"].text.contains("Walker"), "achievements has its own tab")
+	var grouped: PackedStringArray = []
+	for group: PackedStringArray in SkillIntelWindow.TAB_GROUPS:
+		grouped.append_array(group)
+	grouped.sort()
+	var every: PackedStringArray = PackedStringArray(SkillIntelWindow.TABS)
+	every.sort()
+	check(grouped == every and window.tabs_row.find_child("TabDivider*", false, false) != null, "the tabs stand in groups with a divider between them")
 	check(DialogStack.close_top(root.get_tree()) and not window.is_open(), "Close dialog closes the window")
 	intel.forget()
 	check(rows.get_child_count() == 0 and not window.people_pages[PlayerList.WHO].note.text.contains("6 allies"), "a new session starts with no players and no count")

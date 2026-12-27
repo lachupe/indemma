@@ -5,15 +5,30 @@ signal closed
 signal command_requested(command: String)
 signal tell_requested(named: String)
 signal open_disc_requested(title: String, disc_text: String)
+signal whois_requested
 
-const TABS: PackedStringArray = ["track", "locate", "who", "where", "scout", "custom"]
+const TAB_GROUPS: Array[PackedStringArray] = [
+	["who", "where", "whois"],
+	["quests", "achievements"],
+	["track", "locate", "scout"],
+	["custom"],
+]
+const TABS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "track", "locate", "scout", "custom"]
 const TAB_LABELS: Dictionary = {
 	"track": "Track",
 	"locate": "Locate",
 	"who": "Who",
 	"where": "Where",
+	"whois": "Whois",
+	"quests": "Quests",
+	"achievements": "Achievements",
 	"scout": "Scout",
 	"custom": "Custom",
+}
+const TEXT_PAGES: Dictionary[String, Dictionary] = {
+	"whois": {"button": "Whois…", "tip": "Ask MUME about a player", "empty": "Press Whois… and pick a name"},
+	"quests": {"button": "Quests", "tip": "Ask MUME for your quests", "empty": "Press Quests to read your quest log", "command": "quests"},
+	"achievements": {"button": "Achievements", "tip": "Ask MUME for your achievements", "empty": "Press Achievements to read what you have achieved", "command": "achievements"},
 }
 const BODY_HEIGHT: float = 170.0
 const LOG_SHARE: float = 0.75
@@ -47,6 +62,9 @@ var people_pages: Dictionary[String, PeoplePage] = {
 	PlayerList.WHO: PeoplePage.new(PlayerList.WHO, "Who", "List the players online"),
 	PlayerList.WHERE: PeoplePage.new(PlayerList.WHERE, "Where", "List the players in your zone or group"),
 }
+
+var text_pages: Dictionary[String, VBoxContainer] = {}
+var text_views: Dictionary[String, RichTextLabel] = {}
 
 var custom_page := VBoxContainer.new()
 var custom_input := LineEdit.new()
@@ -89,14 +107,19 @@ func _init() -> void:
 	tabs_row.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
 	tabs_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	frame.add_child(tabs_row)
-	for tab: String in TABS:
-		var btn := Button.new()
-		HudStyle.window_button(btn, str(TAB_LABELS[tab]))
-		btn.name = "Tab_" + tab.capitalize()
-		btn.toggle_mode = true
-		btn.pressed.connect(select_tab.bind(tab))
-		tabs_row.add_child(btn)
-		tab_buttons[tab] = btn
+	for group: PackedStringArray in TAB_GROUPS:
+		if tabs_row.get_child_count() > 0:
+			var divider := VSeparator.new()
+			divider.name = "TabDivider%d" % tabs_row.get_child_count()
+			tabs_row.add_child(divider)
+		for tab: String in group:
+			var btn := Button.new()
+			HudStyle.window_button(btn, str(TAB_LABELS[tab]))
+			btn.name = "Tab_" + tab.capitalize()
+			btn.toggle_mode = true
+			btn.pressed.connect(select_tab.bind(tab))
+			tabs_row.add_child(btn)
+			tab_buttons[tab] = btn
 
 	body_holder.name = "TabBody"
 	body_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -108,6 +131,7 @@ func _init() -> void:
 	_build_locate_page()
 	_build_people_pages()
 	_build_scout_page()
+	_build_text_pages()
 	_build_custom_page()
 
 	repaint()
@@ -233,6 +257,34 @@ func _build_scout_page() -> void:
 	_setup_rich_view(scout_view, "ScoutOutput")
 	scout_page.add_child(scout_view)
 
+func _build_text_pages() -> void:
+	for tab: String in TEXT_PAGES:
+		var spec := TEXT_PAGES[tab]
+		var page := VBoxContainer.new()
+		page.name = tab.capitalize() + "Page"
+		page.visible = false
+		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+		body_holder.add_child(page)
+		var tools := HBoxContainer.new()
+		tools.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+		page.add_child(tools)
+		var ask := Button.new()
+		HudStyle.window_button(ask, str(spec["button"]), &"primary")
+		ask.name = "Ask"
+		ask.tooltip_text = str(spec["tip"])
+		if spec.has("command"):
+			ask.pressed.connect(_emit_cmd.bind(str(spec["command"])))
+		else:
+			ask.pressed.connect(whois_requested.emit)
+		tools.add_child(ask)
+		var view := RichTextLabel.new()
+		_setup_rich_view(view, tab.capitalize() + "Output")
+		page.add_child(view)
+		text_pages[tab] = page
+		text_views[tab] = view
+		view.text = str(spec["empty"])
+
 func _build_custom_page() -> void:
 	custom_page.name = "CustomPage"
 	custom_page.visible = false
@@ -302,6 +354,10 @@ func bind(source: SkillIntelState) -> void:
 	state.people_read.connect(func(list: PlayerList, source: String) -> void:
 		people_pages[source].show_people(list))
 	state.whois_read.connect(_show_whois)
+	state.quests_read.connect(func(_lines: PackedStringArray) -> void:
+		_rebuild_text("quests"))
+	state.achievements_read.connect(func(_lines: PackedStringArray) -> void:
+		_rebuild_text("achievements"))
 	state.custom_line_added.connect(func(_entry: Dictionary) -> void:
 		_rebuild_custom())
 	state.cleared.connect(refresh_all)
@@ -352,6 +408,8 @@ func show_tab(tab: String) -> void:
 	for source: String in people_pages:
 		people_pages[source].visible = tab == source
 	scout_page.visible = tab == "scout"
+	for key: String in text_pages:
+		text_pages[key].visible = tab == key
 	custom_page.visible = tab == "custom"
 
 func refresh_all() -> void:
@@ -360,6 +418,8 @@ func refresh_all() -> void:
 	_rebuild_locate()
 	_rebuild_people()
 	_rebuild_scout()
+	_rebuild_text("quests")
+	_rebuild_text("achievements")
 	_rebuild_custom()
 
 static func default_rect(log_rect: Rect2, log_right: float, right_limit: float, floor_y: float, margin: float) -> Rect2:
@@ -537,6 +597,22 @@ func _rebuild_people() -> void:
 func _show_whois(lines: PackedStringArray) -> void:
 	for source: String in people_pages:
 		people_pages[source].show_whois(lines)
+	_rebuild_text("whois")
+
+func _lines_of(tab: String) -> PackedStringArray:
+	if state == null:
+		return PackedStringArray()
+	match tab:
+		"whois":
+			return state.whois_lines
+		"quests":
+			return state.quests_lines
+		_:
+			return state.achievements_lines
+
+func _rebuild_text(tab: String) -> void:
+	var lines: PackedStringArray = _lines_of(tab)
+	text_views[tab].text = str(TEXT_PAGES[tab]["empty"]) if lines.is_empty() else AnsiText.escape("\n".join(lines))
 
 func _rebuild_scout() -> void:
 	if state == null or state.scout_lines.is_empty():
@@ -585,3 +661,5 @@ func repaint() -> void:
 		people_pages[source].repaint()
 	scout_view.add_theme_color_override("default_color", HudStyle.ink(scout_view, &"text"))
 	custom_view.add_theme_color_override("default_color", HudStyle.ink(custom_view, &"text"))
+	for key: String in text_views:
+		text_views[key].add_theme_color_override("default_color", HudStyle.ink(text_views[key], &"text"))

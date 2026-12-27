@@ -529,7 +529,7 @@ func run() -> void:
 	var console: ConsolePanel = app.console
 	var modes: ModeLetters = hud.modes
 	var at: Rect2 = effects.get_global_rect()
-	var right_edge: float = hud.screen.x - Hud.EDGE_PAD
+	var right_edge: float = hud.right_edge(hud.screen)
 	var column_top: float = at.end.y - effects.column_height()
 	check(effects.get_parent() == hud.status_corner.rows and is_equal_approx(at.end.x, right_edge)
 		and is_equal_approx(at.end.y, hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)

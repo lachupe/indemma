@@ -207,7 +207,7 @@ func run() -> void:
 	var xp_at: Rect2 = hud.status_corner.xp_bar.get_global_rect()
 	var tp_at: Rect2 = hud.status_corner.tp_bar.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
-	var right_edge: float = screen.x - Hud.EDGE_PAD
+	var right_edge: float = hud.right_edge(screen)
 	check(hud.system.visible and absf(system_at.end.x - right_edge) < 0.01 and absf(system_at.end.y - (screen.y - Hud.EDGE_PAD * 0.5)) < 0.01
 		and absf(purse_at.end.x - right_edge) < 0.01 and settings_at.end.x <= purse_at.position.x + 0.01
 		and badges.alertness.get_index() < badges.mood.get_index() and badges.mood.get_index() < stats.effort.get_index()
@@ -542,8 +542,8 @@ func run() -> void:
 		var purse: Rect2 = hud.status_corner.purse_money.get_rect()
 		var figures: Rect2 = stats.get_rect()
 		check(not badges.labelled and badges.mood.text == "aggressive" and stats.effort.text == "normal"
-			and is_equal_approx(purse.end.x, width - Hud.EDGE_PAD) and rect.end.x <= purse.position.x + 0.01
-			and is_equal_approx(figures.end.x, width - Hud.EDGE_PAD)
+			and is_equal_approx(purse.end.x, hud.right_edge(Vector2(width, 800.0))) and rect.end.x <= purse.position.x + 0.01
+			and is_equal_approx(figures.end.x, hud.right_edge(Vector2(width, 800.0)))
 			and rect.position.x >= console.get_rect().end.x and figures.position.x >= console.get_rect().end.x,
 			"at %d wide the settings and purse money are right-aligned, clear of the log: %s, %s; %s, %s" % [int(width),
 				badges.mood.text, stats.effort.text, rect, figures])
