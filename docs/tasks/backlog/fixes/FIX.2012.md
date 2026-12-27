@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence
+
+Left over from FIX.1953 (e79073ca00), whose join_cliffs() covers corners with four open, dry points: 176 toothed corners outside that set, 150 beside rooms, 20 beside water, 6 beside shells, 0 at Fornost. Source: storage/topics/bugfixing-1224b/1953-findings.md
