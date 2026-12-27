@@ -25,10 +25,11 @@ Outcome: one narrow column of icon buttons on the right edge opens the small win
 
 ## Acceptance
 
-- Three groups with thin dividers. People: Who, Where, Whois, Comms, Group. World: Quests, Achievements, News & Help. Finding: Track, Locate, Scout. Each has an icon and a name on hover.
+- Three groups with thin dividers. People: Who, Where, Whois, Comms. World: Quests, Achievements, News & Help. Finding: Track, Locate, Scout. Each has an icon and a name on hover.
 - Who, Where, Quests, Achievements and Track ask MUME on the click and show the answer in the information window (its tab), not in the Log. Scout and Locate open their tab, which asks for the direction or name.
 - Whois opens a small prompt with name suggestions, as the tell prompt has; the answer stands in the information window.
 - Quests and Achievements are new tabs; the reply stands as MUME wrote it.
+- Group has its own button at the avatars at the top, not in the toolbox: also without a group, and it moves with the cards.
 - The column can be hidden, and that is kept between starts. Comms and News leave the row at the bottom right; Comms keeps its unread badge.
 - Minimap, clock, stats and room card stay clear of it at 1280x720 and 1920x1080 (ADR 0491).
 - Every window it opens has a close cross, closes on Escape, is dragged by its head and keeps its place; a second press on the button closes it.
@@ -52,6 +53,7 @@ ooooo
 ```
 
   Read as an L in the bottom-right corner: the present row along the bottom, the toolbox rising from its right end up the screen edge; stats and minimap inside the L.
+- The user, 2026-12-27: "Group likely deserves its own button somewhere up there near the avatars"
 - The exact groups are the session's choice.
 - No reply of `quests` or `achievements` was found in the logs, so they are shown unread.
 
