@@ -1315,6 +1315,8 @@ func zone_at(point: Vector2, looking: bool) -> String:
 func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
+	if figure >= 0 and not looking and own_figure_nearer(figure, point, camera):
+		return OWN_FIGURE
 	if figure >= 0:
 		var who: Dictionary = ports.session.room_chars.occupants.get(figure, {})
 		var kind: String = "player" if RoomChars.is_player(who) else "mob"
@@ -1375,6 +1377,11 @@ const OWN_REACH: float = 16.0
 func own_figure_at(point: Vector2, camera: Camera3D) -> bool:
 	var own: Node3D = ports.body.actor
 	return own != null and FigurePick.score(own, point, camera, OWN_REACH) < 1.0
+
+func own_figure_nearer(other: int, point: Vector2, camera: Camera3D) -> bool:
+	if ports.session.gate.in_fight_self() or not own_figure_at(point, camera):
+		return false
+	return FigurePick.score(ports.body.actor, point, camera) < FigurePick.score(ports.session.occupants.view_of(other), point, camera)
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 
