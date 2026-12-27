@@ -10,6 +10,8 @@ verification: {"live": "Paired sessions with Khadir compare marked info, info, s
 topic_plan: "self"
 fast_check: "paired synthetic logs"
 deep_check: "two real synchronized sessions"
+implementers: ["Codex"]
+review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "e00f9851a799", "verdict": "land", "check": ["live_capture_smoke", "quiet_read_smoke"], "remaining": "Paired test with Khadir and timestamp alignment still required.", "source": "<storage>/readings/indemma-info/second836.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.836 — Paired session evidence for Khadir’s info, score and stat against Group.Update movement
@@ -37,3 +39,15 @@ The 12:51:05 recording from 27 December included 108 Group.Update packets with m
 ## Handoff / resume
 
 Open. Add and verify outgoing instrumentation, then collect paired evidence during the next session. No private logs in Git.
+
+## Independent review 2026-12-27 · e00f9851a799 · secondclient
+
+- reviewer: secondclient
+- model: Codex high
+- day: 2026-12-27
+- sha: e00f9851a799
+- verdict: land
+- check: live_capture_smoke, quiet_read_smoke
+- remaining: Paired test with Khadir and timestamp alignment still required.
+- source: <storage>/readings/indemma-info/second836.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
