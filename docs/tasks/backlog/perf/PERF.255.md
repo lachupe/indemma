@@ -15,28 +15,23 @@ deep_check: "Compare the same online route and exclusive frame timings on the la
 # PERF.255 — Batch redundant roster rebuilds during a single room transition
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-27, after the runtime review, “Oh, continue with all of that. looks like you found some of the problems.
+Keep the C++ option in mind.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Navigator and MapExplorer owns this work. Coalesce roster rebuilds within one synchronous position transition. Keep final rows, visibility, standalone refreshes and immediate reads correct. Coordinate with PERF.253 for creature notifications.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compare outputs before and after the change, including invalidation cases.
+- Demonstrate a reduction in repeated work. Consider native code for remaining measured computation.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+room_card_smoke and transition counts including peek and same-room paths. Check whole-frame timing on a subsequent laptop walk.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The ordinary movement path requests at least four refreshes. See the online room entry section of docs/plan/performance-track.md.
 
 ## Handoff / resume
 

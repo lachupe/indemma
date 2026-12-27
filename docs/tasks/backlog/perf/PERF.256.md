@@ -15,28 +15,23 @@ deep_check: "Compare the same online route and exclusive frame timings on the la
 # PERF.256 — Reuse held audio resources before probing recordings during play
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-27, after the runtime review, “Oh, continue with all of that. looks like you found some of the problems.
+Keep the C++ option in mind.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+SoundEngine and KitLoad owns this work. Reuse held recordings before repeating availability checks. Preserve external file checks, missing sound fallback and playback. Keep hearing and graph semantics intact.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compare outputs before and after the change, including invalidation cases.
+- Demonstrate a reduction in repeated work. Consider native code for remaining measured computation.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Audio smoke tests and a count of availability checks on held recordings. Check whole-frame timing on a subsequent laptop walk.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Audio beds or points reached 4 ms on 10 of 33 step frames. See the online room entry section of docs/plan/performance-track.md.
 
 ## Handoff / resume
 

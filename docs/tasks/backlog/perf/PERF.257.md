@@ -15,28 +15,23 @@ deep_check: "Compare the same online route and exclusive frame timings on the la
 # PERF.257 — Avoid repeated container refreshes and unused placement scans
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-27, after the runtime review, “Oh, continue with all of that. looks like you found some of the problems.
+Keep the C++ option in mind.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+ContainerView owns this work. Skip refresh and unused footprint scans for unchanged views. Preserve late mapping, view replacement, fixture ties and placement under ADR 0566.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Compare outputs before and after the change, including invalidation cases.
+- Demonstrate a reduction in repeated work. Consider native code for remaining measured computation.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+containers_smoke with repeated empty frames and changes to contents and room. Check whole-frame timing on a subsequent laptop walk.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ContainerView took 0.99 ms median. A valid view and mismatched contents can refresh every frame. See the online room entry section of docs/plan/performance-track.md.
 
 ## Handoff / resume
 
