@@ -17,9 +17,9 @@ from bake.side_pieces import frame_land
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
-from bake.side_plan import side_hand
 from bake.side_pieces import side_open
 from bake.side_pieces import side_rise
+from bake.side_plan import side_hand
 from tests.test_side_kits import closed
 
 
