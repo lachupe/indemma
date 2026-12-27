@@ -92,3 +92,7 @@ Part, no Fixes line: claude/fix-1909-1913-cave-exits-0e0db1 @ 6f09bbd756 (cure a
 ## Outdoors view: go, 2026-12-26
 
 The lead accepted the proposal on the user's words ("Cave exits that leave outdoor should show outdoor. Current, day time and current weather"): one derived rule from the far room's sky, view anchored at the far room, rain and snow outside the opening included, ways with a door counted first, slit at 113256 north explained before the sky gets brighter. Branch fix/1909-outdoor-view-1226 from 6f09bbd756.
+
+## The user's choice for the outdoors view, 2026-12-27
+
+After the trial pictures at 545 north (portal by day and in rain) and its price, the user chose: "Simple view. Keep today's sky and flat plain at the exits, only with the right light and weather." No portal, no near rooms. The portal trial works and is written up (laptop storage/bugfix-1226/1909-portal3, 1909-portal-545.png) should it be wanted later.
