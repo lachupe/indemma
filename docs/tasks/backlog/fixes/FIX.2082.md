@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing laptop"
 requests: ["MAPEDIT.1565"]
 verification: {"measurement": "the listed water rooms are laid as water or are named with a reason"}
 topic_plan: "self"
 fast_check: "rule test of the floor terrain"
 deep_check: "landing gate and a picture after the bake"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "fix/cave-water-1227"
+worktree: "mume3d"
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/cave-water-1227", "started": "2026-12-27T13:25:43Z"}
 ---
 
 # FIX.2082 — Water rooms with natural rock walls are drawn with a dry cave floor, so underground lakes and rivers have no water
