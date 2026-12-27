@@ -12,7 +12,7 @@ verification: {}
 # FIX.2101 — Houses the words name are missing until their hidden way is found: 133 building fronts without a reading (1048 s, 2023 s, 3023 n, 4662 w, 9062 n, 9191 w, 9723 n, 10359 n)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: found with FIX.2036 (storage/topics/bugfixing-1224b/2036-findings.md); a reading job on top of its rows and its rule, after that branch has landed.
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each of the 133 building-like fronts behind a hidden way has a way_stands row: what the room's words say stands that way, with the exact quote, or "nothing named".
+- A house the words name stands from the first visit with its door shut (ADR 0504); one they do not name stays away until found; nothing tells where an unnamed way is.
+- Pictures of the eight named rooms, unfound.
 
 ## Validation
 
