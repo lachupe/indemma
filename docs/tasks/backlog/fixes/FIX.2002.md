@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "8466 north and 3157 north: the mouth stands where the way leaves"}
+topic_plan: "self"
+fast_check: "tests/cave_mouths_smoke.gd"
+deep_check: "tests/cave_mouths_smoke.gd"
 ---
 
 # FIX.2002 — Cave mouths beside water are moved off the side their way leaves by (8466 north by 6, 3157 north by 1)
