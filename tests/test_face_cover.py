@@ -315,7 +315,7 @@ class TheGapInTheTownRing(unittest.TestCase):
         self.assertEqual(answers["b"]["cover"], {"of": "course", "kind": "fence"})
 
     def test_a_run_that_does_not_fit_the_window_keeps_the_old_cover_and_is_listed(self):
-        self.assertEqual(self.covers(off_middle=1.0)["b"], {"of": "leaf"})
+        self.assertEqual(self.covers(off_middle=1.0)["b"], {"of": "leaf", "word": ""})
         self.assertEqual(self.unfit, ["2:south: the ring's gap is 1.00 off the way's window"])
 
     def test_a_leaning_runs_rise_is_turned_to_the_faces_own_hand(self):
