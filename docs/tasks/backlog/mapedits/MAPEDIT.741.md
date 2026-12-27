@@ -144,3 +144,7 @@ East secret stair 5400/5424, branch claude/mapedit-741-stairs @ 028ac61783: side
 ## Note 2026-12-27
 
 Layer 3 done on claude/mapedit-741-stairs @ 6adc26c9b2 (not landed): the doored flight's stair runs from the shared side into the upper room, behind its leaf (ground_plan.behind_leaf). 11 covering Python modules pass on the rented machine (361 tests); no bake, nothing seen in the client. bake.needs wakes, for the whole branch: 3, 3l, 3r, 5, 5h, 6e, 6w, 7, 7c, 7s, 8, 8f, 8g, 8s, 8t, world (part of these come from main's merge). Layer 4 not done: both pairs are hidden, so the rock stays uncut (ADR 0506) and after finding the stair would lie inside the upper room's solid floor. It needs a new found-secret patch with a ramped trench: bake/cave_shell/rooms.py collects the hidden flight, secrets.py cuts it from the flight's run (not a side) without flattening the ramp, the client keys it by room:down (CaveSecretDraw, CaveSecretFaces); verifiable only with a bake. Take the change out by reverting 6adc26c9b2, c83b135af1, 028ac61783, c09addba1a, 775f1e6e79.
+
+## Floor opening 2026-12-27
+
+The floor opening above the stair is MAPEDIT.1578. West (5424|5425): 2f210c9942, in the batch on claude/mapedit-orphans-1227-abd506, opens that wall once baked. 741 stays open until pictures after the bake show the door in 5424. Other doored stairs the rule changes: 109557/109560 only (census of the predicate over the map seed).
