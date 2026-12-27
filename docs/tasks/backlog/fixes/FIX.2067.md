@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"
 verification: {"test": "bottom_bars_smoke: the lowest floating line ends 7.5 % of the height higher and five lines clear the prompt field"}
 topic_plan: "self"
 fast_check: "tests/bottom_bars_smoke.gd"
 deep_check: "landing gate"
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+stage: "in-progress"
+branch: "feat/tell-names-1227"
+worktree: "mume3d-tell-names"
+assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-tell-names", "branch": "feat/tell-names-1227", "started": "2026-12-27T12:58:11Z"}
 ---
 
 # FIX.2067 — Floating tells sit a bit higher above the action bar
