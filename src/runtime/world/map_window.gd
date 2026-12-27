@@ -1523,6 +1523,10 @@ func surround_storey(id: String) -> int:
 	var own := catalogue.layout.storey_of(id)
 	if base == own:
 		return shown_storey(id)
+	var entry := TypedRead.dict(catalogue.layout.space(frame), "entry")
+	var surface := TypedRead.int_of(TypedRead.dict(entry, "hillside"), "storey", base)
+	if base < surface and surface <= own:
+		return surface
 	while base < own and not StoreyRead.bank_rooms(catalogue.layout, frame, base).is_empty():
 		base += 1
 	return base
