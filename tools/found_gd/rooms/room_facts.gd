@@ -11,7 +11,7 @@ static func stands_aloft(catalogue: MapCatalogue, overlay: MapOverlay, room_id: 
 	return result
 
 static func _stands_aloft_body(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, layout: MapLayout = null) -> bool:
-	if MapPresentation.is_indoor(catalogue, overlay, room_id, layout):
+	if MapPresentation.is_indoor(catalogue, overlay, room_id, layout) and SkyRule.on(catalogue, overlay, layout).look_sky(room_id) != SkyRule.OPEN:
 		return false
 	for prop: String in overlay.room_props(catalogue, room_id):
 		if MapOverlay.is_span(PropNames.kind_of(prop)):

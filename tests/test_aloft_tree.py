@@ -164,13 +164,13 @@ class CanopyOfATreeRoom(unittest.TestCase):
 
 
 class OneCrownWriter(unittest.TestCase):
-    def test_the_game_draws_no_crown_of_its_own_round_a_room_up_a_tree(self):
+    def test_the_game_builds_no_leaves_in_code_round_a_room_up_a_tree(self):
         found = []
         for path in sorted((ROOT / "src").rglob("*.gd")):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 if re.search(r"\bbuild_tree_crown\b|\"TreeCrown\"|\"TreeLeaves\"", line):
                     found.append("%s:%d" % (path.relative_to(ROOT), number))
-        self.assertEqual(found, [], "a room up a tree has one crown writer: the bake's side canopy, or its tree model")
+        self.assertEqual(found, [], "the leaves round a room up a tree are the bake's side canopy, and its roof a whole tree model")
 
 
 if __name__ == "__main__":

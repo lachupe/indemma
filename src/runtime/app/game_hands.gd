@@ -55,6 +55,7 @@ func _init(contexts: Contexts, reader: Inspector, way_in: ClientPort) -> void:
 		"state": func(_rest: String) -> Dictionary: return inspector.state(),
 		"read": func(rest: String) -> Dictionary: return {"windows": inspector.open_windows(rest)},
 		"reads": reads,
+		"lacks": lacks,
 		"engine": func(_rest: String) -> Dictionary: return inspector.engine(),
 		"follow": follow,
 		"unfollow": unfollow,
@@ -355,6 +356,40 @@ func reads(rest: String) -> Dictionary:
 	if await until(func() -> bool: return JSON.stringify(inspector.open_windows(window)).containsn(wanted), seconds):
 		return {}
 	return failed("no open window '%s' says '%s'; open: %s" % [window, wanted, JSON.stringify(inspector.open_windows(window)).left(600)])
+
+func lacks(rest: String) -> Dictionary:
+	var seconds: float = 0.0
+	var first: String = rest.get_slice(" ", 0)
+	var wait_word: String = first.trim_suffix("s")
+	if first.ends_with("s") and wait_word.is_valid_int() and wait_word.to_int() >= 0:
+		seconds = clampf(wait_word.to_float(), 0.0, 120.0)
+		rest = after_space(rest)
+	var window: String = rest.get_slice(" ", 0)
+	var forbidden: String = after_space(rest)
+	var phrases: PackedStringArray = []
+	for part: String in forbidden.split("|", false):
+		var phrase: String = part.strip_edges()
+		if not phrase.is_empty():
+			phrases.append(phrase)
+	if window.is_empty() or phrases.is_empty():
+		return failed("lacks [SECONDSs] WINDOW WORDS[|WORDS...]")
+	var all_windows: bool = window == "*"
+	var target: String = "" if all_windows else window
+	var last_hit: Array[Dictionary] = [{}]
+	var absent: bool = await until(func() -> bool:
+		last_hit[0] = first_window_match(inspector.open_windows(target, all_windows), phrases)
+		return last_hit[0].is_empty(), seconds)
+	if absent:
+		return {}
+	return failed("open window '%s' still says '%s'" % [str(last_hit[0].get("window", window)), str(last_hit[0].get("phrase", forbidden))])
+
+static func first_window_match(shown: Dictionary, phrases: PackedStringArray) -> Dictionary:
+	for win: Variant in shown:
+		var text: String = "%s %s" % [str(win), JSON.stringify(shown[win])]
+		for phrase: String in phrases:
+			if text.containsn(phrase):
+				return {"window": str(win), "phrase": phrase}
+	return {}
 
 func holds(rest: String, relation: String, met: Callable) -> Dictionary:
 	var first: String = rest.get_slice(" ", 0)

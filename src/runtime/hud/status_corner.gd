@@ -16,6 +16,7 @@ var system: SystemButtons
 var modes: ModeBadges
 var figures: StatsBar
 var selection: VariablesLine
+var gauges: GaugesRow = null
 var troubles: EffectsStrip
 var letters: Control
 var notices: EffectNotices
@@ -69,15 +70,18 @@ func _init() -> void:
 	stat.minimum_size_changed.connect(place_stat)
 
 func hold(system_row: SystemButtons, mode_words: ModeBadges, figure_row: StatsBar, picked: VariablesLine, trouble_column: EffectsStrip,
-		mode_letters: Control, change_notices: EffectNotices) -> void:
+		mode_letters: Control, change_notices: EffectNotices, gauges_row: GaugesRow = null) -> void:
 	system = system_row
 	modes = mode_words
 	figures = figure_row
 	selection = picked
+	gauges = gauges_row
 	troubles = trouble_column
 	letters = mode_letters
 	notices = change_notices
-	for row: Control in [troubles, letters, selection, figures, progress_row, modes, purse_dot, purse_money, notices, system]:
+	for row: Control in [troubles, letters, gauges, selection, figures, progress_row, modes, purse_dot, purse_money, notices, system]:
+		if row == null:
+			continue
 		if row == letters and row.get_parent() != null:
 			continue
 		if row.get_parent() != null:
@@ -189,8 +193,12 @@ func place_rows(area: Rect2) -> void:
 	if selection.visible:
 		var selection_width: float = selection.wanted_width(width)
 		set_row(selection, right, foot - selection_height, selection_width, selection_height)
+	if gauges != null and gauges.visible:
+		var gauges_foot: float = selection.position.y - ROW_GAP if selection.visible else foot
+		var gauges_size: Vector2 = gauges.fit_size(width)
+		set_row(gauges, right, gauges_foot - gauges_size.y, gauges_size.x, gauges_size.y)
 	_rest_top = INF
-	for row: Control in [system, modes, purse_dot, purse_money, progress_row, figures, selection]:
+	for row: Control in [system, modes, purse_dot, purse_money, progress_row, figures, selection, gauges]:
 		if row != null and row.visible:
 			_rest_top = minf(_rest_top, row.position.y)
 	_window_top = _rest_top if selection.held_back or is_inf(_rest_top) else roundf(foot - selection_height)

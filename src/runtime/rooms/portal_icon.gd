@@ -54,7 +54,6 @@ const MOUTH_WIDTH := Vector2(2.4, 3.4)
 const MOUTH_HEIGHT: float = 3.1
 const MOUTH_ROCK_TALLEST: float = 6.0
 const MOUTH_FLANK: float = 2.0
-const MARGIN: float = 0.3
 const FADE_OPACITY: float = 0.5
 
 var kind: String = ""
@@ -72,6 +71,7 @@ var model_seat := Transform3D.IDENTITY
 const ENTRANCE_PIECE: String = "entrance_piece"
 const ENTRANCE_TALL: String = "entrance_tall"
 const ENTRANCE_META: StringName = &"entrance"
+const DOOR_LEAF_MIDDLE: StringName = &"door_leaf_middle"
 
 static func named_model(record: Dictionary) -> String:
 	var path: String = str(record.get("model", ""))
@@ -276,7 +276,21 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		set_meta("model", path)
 		model_path = path
 		model_seat = seat
+		mark_door_leaf(path, found, seat)
 	return true
+
+func mark_door_leaf(path: String, found: Array[Array], seat: Transform3D) -> void:
+	var designs: Dictionary = OverlaySchema.plain_designs()
+	var key: String = path.trim_prefix("res://assets/").get_basename()
+	var front: Array = TypedRead.arr(TypedRead.dict(TypedRead.dict(TypedRead.dict(designs, key), "faces"), "front"), "leaves")
+	var box := AABB()
+	for each: Array in found:
+		var leaf: String = each[3]
+		if not leaf.is_empty() and (leaf in front or not designs.has(key)):
+			var part: AABB = (each[1] as Transform3D) * (each[0] as Mesh).get_aabb()
+			box = part if box.size == Vector3.ZERO else box.merge(part)
+	if box.size != Vector3.ZERO:
+		set_meta(DOOR_LEAF_MIDDLE, (seat * box.get_center()).x)
 
 func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 	var plan: Dictionary = JsonFile.fixed(path)
@@ -1316,9 +1330,4 @@ func show_glows() -> void:
 		glow.visible = not faded
 
 func blocks(from: Vector3, to: Vector3) -> bool:
-	if pieces.is_empty():
-		return false
-	var inverse: Transform3D = global_transform.affine_inverse()
-	var margin: float = MARGIN / maxf(global_transform.basis.get_scale().x, 0.001)
-	var box := AABB(extent.position - Vector3(margin, 0.0, margin), extent.size + Vector3(margin * 2.0, 0.0, margin * 2.0))
-	return box.has_point(inverse * from) or (box.intersects_segment(inverse * from, inverse * ModelSight.middle(to)) != null and ModelSight.covers(pieces, from, to))
+	return not pieces.is_empty() and SightCone.Model.blocks(pieces, extent, global_transform, from, to)

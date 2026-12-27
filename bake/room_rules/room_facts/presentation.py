@@ -328,7 +328,7 @@ def watch_platform(w, rid):
 
 
 def stands_aloft(w, rid):
-    if is_indoor(w, rid):
+    if is_indoor(w, rid) and w.sky.look_sky(rid) != sky_mod.OPEN:
         return False
     if any(is_span(kind_of(prop)) for prop in w.room_props(rid)):
         return False

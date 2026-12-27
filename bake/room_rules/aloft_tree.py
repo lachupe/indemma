@@ -44,6 +44,12 @@ def screened_flets(path=FRAMES):
         return frozenset(rid for rid, row in json.load(handle)["flets"].items() if row.get("rail") == "screen")
 
 
+@code_ran.memo()
+def screen_opening(path=FRAMES):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)["screen_opening"]
+
+
 def found_aloft(path=None):
     from bake.shared import found_layer
     return _found_at(path or found_layer.PATH)
