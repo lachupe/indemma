@@ -10,6 +10,8 @@ verification: {"scenario": "Three eligible automatic reads in combat then hold w
 topic_plan: "self"
 fast_check: "auto_gate_smoke and character_sheet_smoke"
 deep_check: "TestCommandRunner and TestCommandFlow"
+implementers: ["checkpoint"]
+review: {"reviewer": "high838", "model": "Codex high", "day": "2026-12-27", "sha": "b79678f3207f", "verdict": "land", "check": ["auto_gate_smoke", "character_sheet_smoke", "indemma-libs:TestCommandRunner"], "source": "storage/readings/indemma-info/high838.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.838 — Allow three automatic combat reads in a burst while protecting player input
@@ -42,3 +44,14 @@ Supersedes FIX.714 only for approved reads. MUME news 2693 lists info, stat and 
 ## Handoff / resume
 
 Client and shared core under review.
+
+## Independent review 2026-12-27 · b79678f3207f · high838
+
+- reviewer: high838
+- model: Codex high
+- day: 2026-12-27
+- sha: b79678f3207f
+- verdict: land
+- check: auto_gate_smoke, character_sheet_smoke, indemma-libs:TestCommandRunner
+- source: storage/readings/indemma-info/high838.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
