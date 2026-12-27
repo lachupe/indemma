@@ -219,7 +219,9 @@ func run() -> void:
 	check(window.visible, "I opens the window")
 	check(link.sent.slice(sent_before) == ["equipment", "inventory"],
 		"opening asks for the equipment and the inventory: %s" % str(link.sent.slice(sent_before)))
-	check(app.console.all_lines().size() == lines_before, "quietly: the requests are not echoed into the transcript")
+	var noted: PackedStringArray = app.console.all_lines().slice(lines_before)
+	check(noted.size() == 2 and "· equipment (auto: " in noted[0] and "· inventory (auto: " in noted[1] and not "> " in "".join(noted),
+		"the transcript notes each request once as automatic and echoes none as typed: %s" % [noted])
 	check(doll.figure_model == inventory.body_model(inventory.ctx.session.profile()), "the doll's figure is the player's own body")
 	check(window.carried_note.text == "Not known yet" and window.equipment_note.text == "Equipment not known yet",
 		"before any listing, the window says it does not know yet")

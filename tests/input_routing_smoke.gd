@@ -834,6 +834,15 @@ func session_checks(link: OfflineLink) -> void:
 	check(app.body_view.current == "1", "and letting go changes nothing")
 
 ## How many MMapper.Input.Quiet packages asked for the level so far.
+func level_notes() -> int:
+	var count: int = 0
+	for line: String in app.console.all_lines():
+		if "MMXP" in line:
+			if not "(auto: " in line or "> " in line:
+				return -1
+			count += 1
+	return count
+
 func level_asks(link: OfflineLink) -> int:
 	return link.packages.filter(func(one: Array) -> bool: return one[0] == Protocol.MMAPPER_INPUT_QUIET and (one[1] as Dictionary).get("text") == LevelRequest.REQUEST).size()
 
@@ -862,7 +871,7 @@ func away_checks(link: OfflineLink) -> void:
 	check(not app.room_chars.occupants.is_empty() and not app.vitals.vitals.is_empty(), "with a wolf beside it and its pools known")
 	# FIX.14: coming into the game asks MUME quietly for the level, experience and travel points.
 	check(level_asks(link) == 1, "entering the game sends the level request once, as a quiet command: %s" % str(link.packages))
-	check(not "MMXP" in str(app.console.all_lines()), "and it is not echoed in the transcript")
+	check(level_notes() == 1, "and the transcript notes it once as automatic, never as typed: %d" % level_notes())
 	link.feed([["MMapper.Session.State", state.merged({"game": "playing"})]])
 	check(level_asks(link) == 1 and not link.sent.has(LevelRequest.REQUEST), "a second session state while playing asks nothing more, and nothing is typed")
 
@@ -908,7 +917,7 @@ func away_checks(link: OfflineLink) -> void:
 	await settle()
 	skipped[0] += 10.0
 	await settle()
-	check(level_asks(link) == 2 and not "MMXP" in str(app.console.all_lines()),
+	check(level_asks(link) == 2 and level_notes() >= 1,
 		"back in the game after the quit it asks again, quietly: %s" % str(link.packages))
 
 	# MUME going away under MMapper clears the same things; its coming back undoes it.
