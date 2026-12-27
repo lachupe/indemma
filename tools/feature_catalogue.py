@@ -165,6 +165,13 @@ AT_BOTTOM = re.compile(r"(?<!down )\b(?:at|along|on|near) the (?:very )?(?:botto
                        r"\bpile at the bottom of the cliff|\b(?:valley|canyon|ravine|gorge|gully|crevice) floor\b", re.I)
 
 
+ALL_BUT = re.compile(r"\b(?:all|every) (?:other )?(?:directions?|sides?) (?:save|but|except|apart from)\b", re.I)
+
+
+def speaks_of(sentence, side):
+    return bool(re.search(r"\b%s" % side, sentence, re.I) or ALL_BUT.search(sentence))
+
+
 def sentences(text):
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", text or "")) if s.strip()]
 
@@ -477,7 +484,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                     way = cat.way(key, side, sentence_of(r["desc"], rquote) if rquote else "", rquote)
                 if way is None and side in step:
                     way = next((w for w in (side_facts.way_of(t, "", None, None, side) for t in sentences(r["desc"])
-                                            if re.search(r"\b%s" % side, t, re.I)) if w), None)
+                                            if speaks_of(t, side)) if w), None)
                 cat.offer(key, "cliff", side if side in step else "here", "exit", "flag", 0.85, rquote or "exit flag CLIMB " + side,
                           sentence_of(r["desc"], rquote) if rquote else "", way=way, climb=side, size={"h": 4.0},
                           size_why="a climbed face: about a storey")
@@ -539,7 +546,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
     for i, sr in sides_read.items():
         key = keys[i]
         for row in sr.get("sides") or []:
-            kind = SIDES_KIND.get(row.get("kind"))
+            kind = "cliff" if row.get("kind") == "steep_slope" and row.get("way") == "blocked" else SIDES_KIND.get(row.get("kind"))
             if kind is None or row.get("where") != "here":
                 c["sides row not a feature here (%s, %s)" % (row.get("kind"), row.get("where"))] += 1
                 continue
