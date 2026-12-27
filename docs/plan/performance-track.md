@@ -21,9 +21,34 @@ while the window lacked focus took 19.3 ±0.3 s. Up to 96 s remain unclassified.
 The wall facts span overlaps these figures. Worker CPU and possible savings cannot
 be inferred from that span.
 
+**Closer reading of the 96 s remainder.** Combining 43 logged long frames with
+19 history intervals leaves about 71 s unclassified if frame sampling was continuous
+and timestamps align. At least about 52 s of the original gap were before drawing
+outside the seven callbacks, and about 22 s in drawing and after. The intervals cover
+1,048 frames, 857 at least 100 ms. The worst recorded frame across the entire room
+stage was 4.904 s. There is no 17 s frame here. See residual.md for the assumptions
+and sensitivity to missing data. These figures replace the earlier bounds under
+those assumptions. Do not sum the two estimates.
+
 Four Dec 27 warm tours also had a late 17.25–18.83 s draw stall hundreds of frames
 after the first. The separate scheduling trial improved the worst early draw wait
 from 9.612 s to 0.006 s, but stopped before the late stall. Compare through settlement.
+In all four late frames, room fill took 1.325–4.804 s and static memory rose by
+69–72 MB. The main thread was blocked for 97.9–99.9% of draw and after. The
+single launch of rock faces for all rooms after floors, shells and model loading
+fits the evidence. No historical timestamp proves it. See late-stall.md.
+The laptop team owns the priority-only run through settlement. On Arch measure
+with faces enabled and disabled on the same scheduling policy, recording dispatch,
+first work, final result and collection against the stalled frame. If supported,
+test smaller submissions while retaining background priority and identical faces.
+
+**Adaptive geometry.** On the existing forest sample, 41–51 visible tiles need
+refinement. The worker polls before submitting at most two batches of eight each
+frame. Even instantaneous computation needs at least three to four frame intervals
+before all visible results can be collected from a cold tile cache. This is a reason
+to favour the prebaked trial. Check the first and full frames separately and include
+decode, index, GPU submission and file size. The earlier 5.6 ms baked and 1.0 ms
+worker figures are main-thread costs on a dummy renderer.
 
 | Trial | What decides it |
 | --- | --- |
@@ -34,7 +59,7 @@ from 9.612 s to 0.006 s, but stopped before the late stall. Compare through sett
 | [PERF.142 Adaptive geometry](../tasks/backlog/perf/PERF.142.md) | Compare first and fully refined rendered frames, verify pixels and ordered geometry at four alignments, and count archive plus index bytes. |
 
 Arch evidence and run recipes in `storage/topics/crowd-native-1227/prod/` include
-gaps.md, waves.md, pack169.md, tex271.md and visible.md. All five are experiments
+gaps.md, residual.md, late-stall.md, waves.md, pack169.md, tex271.md and visible.md. All five are experiments
 pending measurements. No change of defaults or release bake is implied.
 
 ## Memory, disk and room preparation, 27 Dec
