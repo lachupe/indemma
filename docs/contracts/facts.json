@@ -20643,6 +20643,24 @@
    "drawn_check": "tests/face_opening_smoke.gd (in the real rooms: no land stands in a doorway the faces open, the land at a hidden way is as it was, and the built room draws the dark behind each doorway)",
    "state": "settled",
    "ticket": "FIX.2030"
+  },
+  {
+   "id": "falls.floor_below",
+   "sees": "which room is the floor under a chasm, so the rooms stepping into it stand over it",
+   "stage": "land solve",
+   "owner": "bake/water/falls.py:fall_groups",
+   "record": "",
+   "readers": [
+    "bake/land/story.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_falls.py"
+   ],
+   "drawn_check": "tests/test_falls.py (the story's fall floor on a made-up map with hand heights)",
+   "ticket": "FIX.2099",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
