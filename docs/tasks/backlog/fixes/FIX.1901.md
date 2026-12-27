@@ -13,9 +13,9 @@ deep_check: "landing gate"
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-27", "sha": "fee30017ebe9", "verdict": "land", "check": ["test_overlay_check.py"], "remaining": "bare room numbers under other field names are not compared", "source": "subagent review of fix/hand-records-1227, 2026-12-27: HOLD at 9e6d58161d, LAND at f05d01afb5 and fee30017eb", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop", "Sonnet 5.6 session"]
 stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227m@af2a636d891c92bc09446cead9d1c3e6e34c032b"
+branch: "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2"
 worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@af2a636d891c92bc09446cead9d1c3e6e34c032b", "started": "2026-12-27T21:43:32Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@70cbfd784cc6d0427b7925e8f9a3d0db739f6be2", "started": "2026-12-27T22:47:58Z"}
 ---
 
 # FIX.1901 — A hand row under a misspelled room key is dropped in silence: no test or check says the room does not exist
