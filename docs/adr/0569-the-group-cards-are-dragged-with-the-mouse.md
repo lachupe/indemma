@@ -18,6 +18,8 @@ Dragging cards was left open there.
 - A click acts when the button is let go, so a drag picks nobody. The double click (assist) is as it was.
 - The block's place is one more entry of `WindowFrame`'s kept places (`hud.windows`, ADR 0435), for all characters,
   brought inside a smaller screen. There is no place per card.
+- Like every window `WindowFrame` keeps, the block never covers Room Info: it stops at the panel's edge, and a place kept
+  under a hidden or narrower panel is only moved aside while the panel is in the way.
 - The order is `group_view.order`, names in the order of places, kept per character by `GroupView`. It ranks members
   only; it is no choice of core, small or hidden. A card dropped among the other kind changes kind, by a hand choice
   only where the order alone would not do it.
