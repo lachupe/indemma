@@ -121,7 +121,6 @@ func _ready() -> void:
 	var monospace: Font = HudStyle.monospace()
 	ground_style()
 
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 3)
@@ -274,6 +273,7 @@ func _ready() -> void:
 	column.add_child(tabs)
 
 func ground_style() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP if expanded else Control.MOUSE_FILTER_IGNORE
 	if expanded:
 		add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, false, reader_alpha))
 	else:
@@ -1293,7 +1293,7 @@ func wheel(press: InputEventMouseButton) -> void:
 	if lines == null or not lines.get_global_rect().has_point(point):
 		return
 	var over: Control = get_viewport().gui_get_hovered_control()
-	if over != null and not is_ancestor_of(over):
+	if over != null and over != self and not is_ancestor_of(over):
 		return
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
 	if bar.max_value - bar.min_value <= bar.page + 0.5 and not split:

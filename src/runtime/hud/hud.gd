@@ -436,7 +436,7 @@ func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 	console.expand_toggled.connect(console_toggled)
 	console.input.focus_exited.connect(func() -> void: keep_keyboard.call_deferred())
 	transcript_ground.name = "TranscriptGround"
-	transcript_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	transcript_ground.mouse_filter = Control.MOUSE_FILTER_STOP
 	transcript_ground.visible = false
 	log_layer.add_child(transcript_ground)
 	log_layer.move_child(transcript_ground, 0)

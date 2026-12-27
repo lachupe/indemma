@@ -129,8 +129,9 @@ cells, figures and system strip. The palette (`HudPalette`; Westmarch, Imladris 
 Settings › Interface and in the guide, [ADR 0489](../adr/0489-three-palettes-with-westmarch-the-default-thin-side-aware-window-ornam.md)) is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
 The command row begins with MUME's room light glyph from `WeatherState` and the clickable `ModeLetters`. The gear at the far right opens Log & Transcript settings. Ctrl+L switches between two modes (`Hud.VIEWS`), the compact Log and the
 transcript. The transcript is the opened-up reader over the world, or covers the screen with **Full screen transcript**
-on in those settings (`Hud.transcript_covers_screen`; the terminal login opens it not full and keeps nothing). The
-Log's channel tabs
+on in those settings (`Hud.transcript_covers_screen`; the terminal login opens it not full and keeps nothing).
+What covers the world under the pointer is asked in one place, `WorldPointer.covered()`: over the transcript, a window
+or a menu nothing of the world is named, lit or clicked (FIX.2078). The Log's channel tabs
 exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)). While the
 transcript is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
 tab), "Live" or "N lines behind", and Return to live (as Escape: the split closes at the newest line); the compact
