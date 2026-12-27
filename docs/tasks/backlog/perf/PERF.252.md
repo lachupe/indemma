@@ -15,23 +15,18 @@ deep_check: "Measure repeated NPC observations and description checks on both he
 # PERF.252 — Avoid serializing sightings and rebuilding creature entries during room changes
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The user asked for a review of data structures and repeated runtime work on 2026-12-27.
+MobDatabase owns saved sightings and knows when a creature already has a description.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Avoid repeated JSON conversion in record_seen and record_update while preserving history and change notifications.
+- Preserve the existing description answer for local, imported, aliased and unknown records.
+- Verify unchanged and changed sightings and retain copy isolation during background saves.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare synthetic observations before and after with mobs_smoke. Preserve the file format and every user-facing result.
 
 ## Decisions and evidence
 
