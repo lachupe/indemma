@@ -481,7 +481,7 @@ func loot_slot(view: Node3D, taken: Array[Vector3], order: int, props: Array[Nod
 		return candidate
 	var far: Vector3 = RoomSpots.far_spot(viewer, AHEAD, Rect2(-half, -half, Grid.SIZE, Grid.SIZE),
 		LOOT_SPACING * float(order))
-	far = _open_spot(view, viewer, ahead, Vector3(far.x, 0.0, far.z), taken, props)
+	far = _open_spot(view, viewer, AHEAD, Vector3(far.x, 0.0, far.z), taken, props)
 	var back: Vector3 = viewer - far
 	return {"position": far, "yaw": PropSlots.facing(back) if back.length() > 0.01 else 0.0}
 
