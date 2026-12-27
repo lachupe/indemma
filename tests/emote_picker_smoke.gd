@@ -19,6 +19,7 @@ func run() -> void:
 	await process_frame
 	insert_checks(panel)
 	await picker_checks(panel)
+	await selection_checks(panel)
 	await transcript_checks(panel)
 	panel.queue_free()
 	if failures == 0:
@@ -82,9 +83,40 @@ func picker_checks(panel: ConsolePanel) -> void:
 	check(panel.emotes.selected == -1 and panel.input.text == "say hi *smile*", "nothing matches, nothing inserted")
 	panel.emotes.close()
 
+func selection_checks(panel: ConsolePanel) -> void:
+	panel.input.text = "say abc"
+	panel.input.edit()
+	panel.input.select(4, 7)
+	panel.emote_button.pressed.emit()
+	await process_frame
+	panel.emotes.search.text = "smile"
+	panel.emotes.search.text_changed.emit("smile")
+	press(panel, KEY_SPACE)
+	check(panel.input.text == "say *smile*", "a pick from the picker replaces the selection: " + panel.input.text)
+
 func transcript_checks(panel: ConsolePanel) -> void:
 	panel.write("Bob says 'hi *smile*'\n")
 	panel.flush_render()
 	await process_frame
 	check(panel.transcript.get_parsed_text().contains("*smile*"), "copying the transcript keeps the sent text")
+	check(panel.transcript.get_parsed_text().count("*smile*") == 1
+		and not panel.transcript.get_parsed_text().contains("hi *smile*'"), "the appended line carries the icon: "
+		+ panel.transcript.get_parsed_text())
+	panel.show_channel("info")
+	panel.show_channel("main")
+	panel.write("more *nod*\n")
+	panel.flush_render()
+	panel.transcript.text = ""
+	panel.render_all(panel._views["main"])
+	check(panel.transcript.text.count("[img=") >= 2, "a full render draws the icons: " + panel.transcript.text)
+	var drawer := CommsDrawer.new()
+	var comms := CommsFeed.new()
+	root.add_child(comms)
+	root.add_child(drawer)
+	drawer.bind(comms)
+	comms.on_channel_text({"channel": "say", "text": "Bob says 'hi *smile*'", "speaker": "Bob"})
+	drawer.rebuild()
+	check("[img=" in drawer.log_view.text, "the comms drawer draws the icons: " + drawer.log_view.text)
+	drawer.queue_free()
+	comms.queue_free()
 	check("*smile*" in ConsolePanel.strip_bbcode(panel.lines_of("main")[-1]), "the stored line is as received")

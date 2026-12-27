@@ -359,6 +359,7 @@ func toggle_emotes() -> void:
 		emotes.close()
 		return
 	emotes.recent_path = "" if history_path.is_empty() else history_path.get_base_dir().path_join("emote-recents.json")
+	input.deselect_on_focus_loss_enabled = false
 	emotes.open(input_row.get_global_rect())
 
 func insert_pick(value: String, emote: bool) -> void:
@@ -386,6 +387,7 @@ func _back_to_input() -> void:
 		input.grab_focus()
 		input.edit()
 		input.caret_column = at
+	input.deselect_on_focus_loss_enabled = true
 
 func propose(text: String) -> void:
 	input.text = text
@@ -1158,7 +1160,7 @@ func render_all(view: TabView) -> void:
 		body += ("\n" if not body.is_empty() else "") + pending
 	if view.edited:
 		view.label.text = ""
-	view.label.text = pictured(body)
+	view.label.text = EmoteMarks.pictured(body, line_height())
 	view.edited = false
 	view.last_replaced = false
 	view.written = true
@@ -1172,9 +1174,6 @@ func render_all(view: TabView) -> void:
 		view.total += view.paragraphs[-1]
 	refresh_live()
 	gutter.redraw()
-
-func pictured(bbcode: String) -> String:
-	return EmoteMarks.pictured(bbcode, line_height())
 
 func render_new(view: TabView) -> bool:
 	var label: RichTextLabel = view.label
@@ -1199,7 +1198,8 @@ func render_new(view: TabView) -> bool:
 		return false
 	if open:
 		var continued: String = store.line_at(view.to - first) if add > 0 else pending
-		if not continued.begins_with(view.pending):
+		if not continued.begins_with(view.pending) or (continued != view.pending
+				and EmoteMarks.pictured(continued, line_height()) != continued):
 			return false
 	if view.last_replaced:
 		if open or shown - drop <= 1 or keep:
@@ -1225,7 +1225,7 @@ func render_new(view: TabView) -> bool:
 	if not pending.is_empty():
 		text += pending.substr(view.pending.length()) if open else "\n" + pending
 	if not text.is_empty():
-		label.append_text(pictured(text))
+		label.append_text(EmoteMarks.pictured(text, line_height()))
 		view.edited = true
 	if drop > 0 and not keep:
 		label.deselect()
@@ -1343,7 +1343,7 @@ func wheel(press: InputEventMouseButton) -> void:
 	if lines == null or not lines.get_global_rect().has_point(point):
 		return
 	var over: Control = get_viewport().gui_get_hovered_control()
-	if over != null and not is_ancestor_of(over):
+	if over != null and (not is_ancestor_of(over) or over == emotes or emotes.is_ancestor_of(over)):
 		return
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
 	if bar.max_value - bar.min_value <= bar.page + 0.5 and not split:
@@ -1468,7 +1468,7 @@ func refresh_live() -> void:
 	var pending: String = shown_pending()
 	if not pending.is_empty():
 		shown.append(pending)
-	live.text = pictured("\n".join(shown))
+	live.text = EmoteMarks.pictured("\n".join(shown), line_height())
 	live.scroll_following = true
 	gutter.redraw()
 

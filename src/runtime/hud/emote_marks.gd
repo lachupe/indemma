@@ -29,7 +29,17 @@ static func art_of(name: String) -> String:
 	var path: String = ART % name
 	return path if ResourceLoader.exists(path) else ""
 
+static func may_hold_a_mark(text: String) -> bool:
+	if "*" in text:
+		return true
+	for mark: String in SMILEYS:
+		if mark in text:
+			return true
+	return false
+
 static func pictured(bbcode: String, pixels: int) -> String:
+	if not may_hold_a_mark(bbcode):
+		return bbcode
 	var out: String = ""
 	var at: int = 0
 	while at < bbcode.length():
@@ -47,6 +57,8 @@ static func pictured(bbcode: String, pixels: int) -> String:
 	return out
 
 static func _pictured_text(text: String, pixels: int) -> String:
+	if not may_hold_a_mark(text):
+		return text
 	var out: String = ""
 	var from: int = 0
 	var at: int = 0
