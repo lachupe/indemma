@@ -6,14 +6,19 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "5021787ae47b7c365f5951adbda931f9"
 requested_at: "2026-12-27T00:10:23Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review, and the stored camera view after the bake"
-implementers: ["Havens mapedits", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Havens mapedits", "Ten map edits 1227", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
+stage: "in-progress"
+branch: "mapedit/ten-1227"
+worktree: "mume3d"
+stage_note: "picture on the nb3 bake first, then the fix if it still fails"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:27Z"}
 ---
 
 # MAPEDIT.1565 — This is not a city-walls tunnel, this is a natural passage for the river
