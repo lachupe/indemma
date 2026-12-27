@@ -5,15 +5,11 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"test": "face_opening_smoke"}
 topic_plan: "self"
 fast_check: "face_opening_smoke"
 deep_check: "face_opening_smoke"
-stage: "in-progress"
-branch: "claude/fix-1756-1802-under-doorways-50fdd9"
-worktree: "fix-1756-1802-under-doorways-50fdd9"
-assignment: {"session": "64b7a994-05e7-4325-9ca1-d27dbb25f694", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1756-1802-under-doorways-50fdd9", "branch": "claude/fix-1756-1802-under-doorways-50fdd9", "started": "2026-12-26T08:46:50Z"}
 implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "ebab3a0c3d5f", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "11719 E to deathtrap 11720 open on a level side; 7 deathtrap sides unnamed; 83 cave shell open mouths (797 N) unchecked; test does not guard level sides", "source": "<storage>/bugfix-1226/review-1756-ebab3a0c3d.md", "holders": ["indemma-reviewer", "fresh Opus subagent"], "topic": {}, "recorded_by": "64b7a994-05e7-4325-9ca1-d27dbb25f694"}
 ---
