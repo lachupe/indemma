@@ -10,11 +10,12 @@ verification: {"scenario": "21229, 5862, 98802 looking north: whole trees, no sm
 topic_plan: "self"
 fast_check: "tests/far_levels_smoke.gd"
 deep_check: "tests/far_levels_smoke.gd"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2016-green-blobs-1227"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/2016-green-blobs-1227", "started": "2026-12-27T06:51:46Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "3830c87361fe", "verdict": "land", "check": ["wood_crowns_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-63.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2016 — Smooth green blobs float among the trees where a tree's model should be (21229, 5862, 98802)
@@ -65,3 +66,15 @@ Proven by node probe (storage/topics/bugfixing-1224b/2016-findings.md): neither 
 ## Judged 2026-12-27
 
 Accepted by Bugfixing, in independent review (63).
+
+## Independent review 2026-12-27 · 3830c87361fe · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 3830c87361fe
+- verdict: land
+- check: wood_crowns_smoke
+- remaining: none
+- source: storage/topics/bugfixing-1224b/review-independent-63.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
