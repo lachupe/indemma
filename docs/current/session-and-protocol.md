@@ -308,7 +308,7 @@ MUME gave them.
 door and plays a rite's stages from `data/skills/acts.json`; a new skill is a parser line and a row there. `backstab` and
 `backstab_setup` go there too: the way round the victim, the thrust from behind, the turn after it. `Char.Vitals`' sneak and
 hidden set `EntityView.sneaking` and `hiding`; `RoomEventFeed.stealth` does it for others. Both set `EntityView.veiled`: `BodyFade.veil()` draws the figure 30 %
-see-through with `MaterialLibrary.see_through()` twins of its materials (`nearest`, so no far part shows through; a cut-out card without), beside
+see-through with `MaterialLibrary.see_through()` twins of its materials (at `SeeThroughOrder.FIGURE_COLOUR`, its depth laid first, so no far part shows through; a cut-out card without), beside
 the fade at a door, its nameplate whole. Not the meshes' `transparency`: only Forward+ draws that. A veiled
 figure casts no shadow, and a tint, shell or rim on it shows weaker; silhouette creatures (a shader material) and the capsule stay solid. MUME marks others standing in hiding only in the room's text ("(hidden)"), which is not read. Sounds: `skill.use.<name>` and, where
 `data/config/system/reactions.txt` has a row, `skill.use.<name>.<stage>` (`SkillSounds.told_event()`).

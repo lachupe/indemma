@@ -187,7 +187,7 @@ func missing_layout_rejected() -> void:
 	(declared[1]["piece"] as Node).free()
 	check(undeclared(census, icon).is_empty(), "the solid panel's declaration covers the solid panel")
 	icon.set_faded(true)
-	check(undeclared(census, icon).size() == 1, "the solid panel's declaration does not cover the faded panel")
+	check(undeclared(census, icon).size() == 2, "the solid panel's declaration covers neither the faded panel's colour nor its depth")
 	check(census.walk_only().is_empty(), "no walk took part in the rejection")
 	icon.free()
 	census.warm.free()
