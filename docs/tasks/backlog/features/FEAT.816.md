@@ -15,7 +15,7 @@ branch: "feat/816-character"
 worktree: "mume3d-816"
 assignment: {"session": "01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "name": "FEAT.816 character", "machine": "archalpha", "worktree": "mume3d-816", "branch": "feat/816-character", "started": "2026-12-27T08:13:47Z"}
 implementers: ["01a2b68f-5985-7bd2-b65d-68b7d1a08be9", "FEAT.816 character"]
-review: {"reviewer": "second816", "model": "Codex high", "day": "2026-12-27", "sha": "4c98ac1e535c", "verdict": "land", "check": ["character_sheet_smoke", "test_auto_gate_contract.py"], "source": "<storage>/review816/second.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+review: {"reviewer": "second816", "model": "Codex high", "day": "2026-12-27", "sha": "cdbb56c7fe61", "verdict": "land", "check": ["character_sheet_smoke", "char_sheet_info_smoke", "test_auto_gate_contract.py"], "source": "<storage>/review816/second.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.816 — Refresh stale character figures after changes without repeating fresh reads
@@ -60,5 +60,16 @@ User 2026-12-27 “Use info trick witk markers for us!” “And how they refres
 - sha: 4c98ac1e535c
 - verdict: land
 - check: character_sheet_smoke, test_auto_gate_contract.py
+- source: <storage>/review816/second.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
+
+## Independent review 2026-12-27 · cdbb56c7fe61 · second816
+
+- reviewer: second816
+- model: Codex high
+- day: 2026-12-27
+- sha: cdbb56c7fe61
+- verdict: land
+- check: character_sheet_smoke, char_sheet_info_smoke, test_auto_gate_contract.py
 - source: <storage>/review816/second.md
 - recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
