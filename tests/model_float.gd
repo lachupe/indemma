@@ -44,7 +44,31 @@ static func air(root: LocalSpaceRoot, origin: Vector3i) -> float:
 		var water: float = ModelFooting.door_floor(root, origin)
 		if not is_nan(water):
 			return lowest - water
+	if int((icon.get_meta(Placement.META, {}) as Dictionary).get("footing", -1)) == Placement.Footing.HANG:
+		var climb: AABB = climb_of(root, origin)
+		var under: AABB = placed * ModelFooting.bounds(icon)
+		if climb.size.y > 0.0 and climb.position.y <= ModelFooting.door_floor(root, origin) + Placement.FOOT_LEAST \
+				and Rect2(climb.position.x, climb.position.z, climb.size.x, climb.size.z).intersects(Rect2(under.position.x, under.position.z, under.size.x, under.size.z)):
+			return lowest - climb.end.y
 	return lowest - ModelFooting.standing_ground(root, origin).x
+
+static func climb_of(root: LocalSpaceRoot, origin: Vector3i) -> AABB:
+	var holder := root.get_parent() as Node3D
+	var view := MapRoomView.new()
+	holder.add_child(view)
+	view.transform = RectIndex.room_transform(root.catalogue.layout, root.outside_room(), MapLayout.WORLD, origin)
+	view.build_map_room(root.catalogue, root.overlay, root.outside_room())
+	var climbs := AABB()
+	var well: Node = view.get_node_or_null("Ground/Ascent")
+	if well != null:
+		for mesh: MeshInstance3D in well.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null:
+				continue
+			var span: AABB = holder.global_transform.affine_inverse() * mesh.global_transform * mesh.mesh.get_aabb()
+			climbs = span if climbs.size == Vector3.ZERO else climbs.merge(span)
+	holder.remove_child(view)
+	view.free()
+	return climbs
 
 ## Whether `over` units of air under the model of the space `space` is a residual the ratchet names (a stood front's back corner after the
 ## bake's levelling; Fable, 2026-11-12: may only fall, fixed in the bake).
