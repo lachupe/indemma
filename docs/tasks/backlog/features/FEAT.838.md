@@ -1,22 +1,21 @@
 ---
 id: "FEAT.838"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
+owner: "unassigned"
 verification: {"scenario": "Three eligible automatic reads in combat then hold with manual input protected"}
 topic_plan: "self"
 fast_check: "auto_gate_smoke and character_sheet_smoke"
 deep_check: "TestCommandRunner and TestCommandFlow"
-review: {"reviewer": "high838", "model": "Codex high", "day": "2026-12-27", "sha": "b79678f3207f", "verdict": "land", "check": ["auto_gate_smoke", "character_sheet_smoke", "indemma-libs:TestCommandRunner"], "source": "storage/readings/indemma-info/high838.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "checkpoint"]
-stage: "handed-over"
-branch: "fix/client-reads-joint-1227@6a6e05e598a9a7f305363ae7a9480e555a30fbdb"
-worktree: "mume3d-reads-joint"
-stage_note: "On r050e. Gate PASSED in 67 s, 15/15, plus 45 Python modules. Requires indemma-libs feat/combat-reads @ ffb844cb82ce73e71324a413346bca436e14b894 for quiet v3 and marker evidence, 5/5 CTests. Marker timing live follow-up remains."
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-reads-joint", "branch": "fix/client-reads-joint-1227@6a6e05e598a9a7f305363ae7a9480e555a30fbdb", "started": "2026-12-27T20:52:37Z"}
+landed: "6a6e05e598a9 2026-12-27"
+landed_work: "6a6e05e598a9"
+review: {"reviewer": "high838", "model": "Codex high", "day": "2026-12-27", "sha": "b79678f3207f", "verdict": "land", "check": ["auto_gate_smoke", "character_sheet_smoke", "indemma-libs:TestCommandRunner"], "source": "storage/readings/indemma-info/high838.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "6a6e05e598a9 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged b79678f3207f, the work is 6a6e05e598a9) \u00b7 planned: scenario \u00b7 Three eligible automatic reads in combat then hold with manual input protected"
 ---
 
 # FEAT.838 — Allow three automatic combat reads in a burst while protecting player input

@@ -7,10 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
-landed: "c0db4a2b9e35 2026-12-27"
-review: {"reviewer": "indemma-reviewer afada5921e99b2b09", "model": "opus", "day": "2026-12-27", "sha": "7cc508573843", "verdict": "land", "check": ["chasm_smoke", "storeys_below_smoke"], "remaining": "from the rim 60190 the lower turns and the lit floor are not seen; the drop there is the separate pit 60840, off to one side", "source": "<storage>/topics/chasm-639/review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "landed": "c0db4a2b9e35 2026-12-27"}
+landed: "a3a89605d117 2026-12-27"
 stage: "live"
-stage_note: "Missing to close: the answer to its open question; the rest of the work: from the rim 60190 the lower turns and the lit floor are not seen; the drop there is the separate pit 60840, off to one side"
+stage_note: "Missing to close: the answer to its open question; an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)

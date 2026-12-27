@@ -1,21 +1,22 @@
 ---
 id: "FIX.2117"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "01a2af97-804c-7922-99be-aa7a1a71ddcc"
+owner: "unassigned"
 verification: {"test": "cover_plan_smoke passes the swing and sheaf checks with a built room"}
 topic_plan: "self"
 fast_check: "cover_plan_smoke"
 deep_check: "Verify clearance before and after the room view is built"
-review: {"reviewer": "cvfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "e4af176a757b", "verdict": "land", "check": ["cover_plan_smoke"], "source": "<storage>/trees794/stone/cv2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
-stage: "handed-over"
-branch: "fix/cover-view-1227"
-worktree: "mume3d-coverview1227"
-assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-coverview1227", "branch": "fix/cover-view-1227", "started": "2026-12-27T20:42:49Z"}
+landed: "e4af176a757b 2026-12-27"
+landed_work: "e4af176a757b"
+review: {"reviewer": "cvfinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "e4af176a757b", "verdict": "land", "check": ["cover_plan_smoke"], "source": "<storage>/trees794/stone/cv2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "landed": "e4af176a757b 2026-12-27"}
+proven: "f2af430fc5cf 2026-12-27 cover_plan_smoke"
+proof_landing: "e4af176a757b 2026-12-27"
+closed: "2026-12-27"
 ---
 
 # FIX.2117 — Build the cover clearance test room with its stored door swing facts

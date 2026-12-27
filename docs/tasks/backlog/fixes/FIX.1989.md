@@ -1,7 +1,7 @@
 ---
 id: "FIX.1989"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,11 @@ verification: {"scenario": "The north way of 1384 is seen and labelled, nothing 
 topic_plan: "self"
 fast_check: "bake-side mouth tests"
 deep_check: "views before and after"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "37b2f799f8c5", "verdict": "land", "check": ["test_edges_portals.py"], "remaining": "after the bake: 1384:north in mouth_seats.json and a picture", "source": "storage/topics/bugfixing-1224b/review-independent-48.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+landed: "15de84ab5b57 2026-12-27"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "37b2f799f8c5", "verdict": "land", "check": ["test_edges_portals.py"], "remaining": "after the bake: 1384:north in mouth_seats.json and a picture", "source": "storage/topics/bugfixing-1224b/review-independent-48.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "15de84ab5b57 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: after the bake: 1384:north in mouth_seats.json and a picture; a review of what landed (100 commit(s) with changes after the judged 37b2f799f8c5); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The north way of 1384 is seen and labelled, nothing over the deck"
 ---
 
 # FIX.1989 — North exit missing beneath the large bridge at 1384

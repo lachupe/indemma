@@ -1,22 +1,21 @@
 ---
 id: "PERF.229"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance"
+owner: "unassigned"
 verification: {"measurement": "Reduce quiet and total held time against the same cold input with zero new misses, premature releases, invalid stamps or renderer errors. Report peak memory and first-frame cost."}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "shader_warmup_smoke, no_early_open_smoke, worker clock fixtures with unrelated long jobs and late compiler jobs"
 deep_check: "Compare matched cold and changed-include starts, count each barrier and the first visible and playable waits. Include PERF.159 Mobile error checks."
-stage: "in-progress"
-branch: "perf/cold-waits-229"
-worktree: "mume3d-perf-229"
-stage_note: "Plan in <storage>/topics/perf-229-1227/plan.md. Shader lead agreed to a trial, off by default until the paired laptop proof and the ADR (board 89cfc02585b8)."
-assignment: {"session": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-perf-229", "branch": "perf/cold-waits-229", "started": "2026-12-27T16:47:32Z"}
 implementers: ["Performance", "Performance worker, ed1e9ec8", "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"]
-review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "8186c5ea6ae4", "verdict": "land", "check": ["shader_warmup_smoke", "no_early_open_smoke"], "remaining": "The laptop measurement with INDEMMA_COLD_ROUNDS=1 (night of 2026-12-27); a test that hangs in the second round, before the default changes", "source": "<storage>/topics/perf-229-1227/review-landing.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+landed: "8186c5ea6ae4 2026-12-27"
+landed_work: "8186c5ea6ae4"
+review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "8186c5ea6ae4", "verdict": "land", "check": ["shader_warmup_smoke", "no_early_open_smoke"], "remaining": "The laptop measurement with INDEMMA_COLD_ROUNDS=1 (night of 2026-12-27); a test that hangs in the second round, before the default changes", "source": "<storage>/topics/perf-229-1227/review-landing.md", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8", "landed": "8186c5ea6ae4 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The laptop measurement with INDEMMA_COLD_ROUNDS=1 (night of 2026-12-27); a test that hangs in the second round, before the default changes; the measured number \u00b7 planned: measurement \u00b7 Reduce quiet and total held time against the same cold input with zero new misses, premature releases, invalid stamps or renderer errors. Report peak memory and first-frame cost."
 ---
 
 # PERF.229 — Reduce repeated quiet waits on cold and changed shader batches without early release

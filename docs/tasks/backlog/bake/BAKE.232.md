@@ -11,8 +11,7 @@ topic_plan: "self"
 fast_check: "the Python tests of tools/store_check.py"
 deep_check: "a push of a full world into a local bare repository"
 implementers: ["af654083-97a6-5dbc-ba28-41be259894a9"]
-landed: "6d4350a67e1f 2026-12-27"
-landed_work: "6d4350a67e1f"
+landed: "6ebd4f548593 2026-12-27"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 seconds of each part of the push; same tree, manifest and record if code changes"
 ---

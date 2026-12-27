@@ -1,23 +1,22 @@
 ---
 id: "FEAT.828"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "Communications window can be moved"
+owner: "unassigned"
 verification: {"scenario": "Pinned Communications stays through Escape and a restart, half transparent at its place"}
 topic_plan: "self"
 fast_check: "comms_window_move_smoke"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "feat/comms-see-through-1227b@a293b43d11e63caafdd8ed1d1763863abe4ba4c2"
-worktree: "comms-1227b"
-stage_note: "In feat/comms-see-through-1227b, gate 92 of 92 at a293b43d11."
-assignment: {"session": "92ee9db9-4e55-42f1-beaa-d2be05120150", "name": "Communications window can be moved", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "comms-1227b", "branch": "feat/comms-see-through-1227b@a293b43d11e63caafdd8ed1d1763863abe4ba4c2", "started": "2026-12-27T19:18:08Z"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "92ee9db9-4e55-42f1-beaa-d2be05120150", "Communications window", "Communications window can be moved"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "a293b43d11e6", "verdict": "land", "check": ["comms_pin_smoke", "comms_look_smoke", "comms_window_move_smoke"], "source": "side-session-notes/review-feat-828-a293b43d11.md", "topic": {}, "recorded_by": "92ee9db9-4e55-42f1-beaa-d2be05120150"}
+landed: "9cd71a745277 2026-12-27"
+landed_work: "5f599df9d1ac"
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "claude-opus-5-6", "day": "2026-12-27", "sha": "a293b43d11e6", "verdict": "land", "check": ["comms_pin_smoke", "comms_look_smoke", "comms_window_move_smoke"], "source": "side-session-notes/review-feat-828-a293b43d11.md", "topic": {}, "recorded_by": "92ee9db9-4e55-42f1-beaa-d2be05120150", "landed": "9cd71a745277 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged a293b43d11e6) \u00b7 planned: scenario \u00b7 Pinned Communications stays through Escape and a restart, half transparent at its place"
 ---
 
 # FEAT.828 — Communications can stay on screen, half transparent, where the player puts it

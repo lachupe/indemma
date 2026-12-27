@@ -1,12 +1,15 @@
 ---
 id: "BAKE.234"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "8821f6e77cff 2026-12-27"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 name the builder with ticket_review.py attribute BAKE.234 --session=ID"
 ---
 
 # BAKE.234 — bake/needs marks 8f/8g/8t stale for edits that cannot change bake output (run.sh, project.godot, fan_out.gd are hashed whole)

@@ -11,12 +11,12 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "test_quick_gate_cache.py"
 deep_check: "Exercise failure and recovery in local fixtures and run the combined landing gate"
-landed: "29505615b4e4 2026-12-27"
-landed_work: "93b9ca529a5b"
 implementers: ["01a2af9d-7834-72a1-b37a-bdfb61c122b3", "AGY Stage E"]
-review: {"reviewer": "fresh Opus reviewer", "model": "opus", "day": "2026-12-27", "sha": "cd7d4c47d666", "verdict": "land", "check": ["test_quick_gate_cache.py"], "source": "<storage>/topics/perf-229-1227/review-landing.md", "landed": "29505615b4e4 2026-12-27", "topic": {}, "recorded_by": "ed1e9ec8-f2bc-44b0-bf56-9871be2bb1d8"}
+landed: "28fbc1e6511b 2026-12-27"
+proven: "f2af430fc5cf 2026-12-27 test_quick_gate_cache.py"
+proof_landing: "28fbc1e6511b 2026-12-27"
 stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged cd7d4c47d666, the work is 93b9ca529a5b)"
+stage_note: "Missing to close: an independent review"
 ---
 
 # FIX.1866 — Account for room budget and water mode in Godot result reuse

@@ -1,22 +1,21 @@
 ---
 id: "FIX.2107"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"
+owner: "unassigned"
 verification: {"scenario": "Unsent reads end immediately and another client cannot satisfy a read"}
 topic_plan: "self"
 fast_check: "quiet_read_smoke and shared_input_smoke"
 deep_check: "combined client landing gate"
-review: {"reviewer": "nethigh", "model": "Codex high", "day": "2026-12-27", "sha": "9b11d053831a", "verdict": "land", "check": ["shared_input_smoke", "quiet_read_smoke", "weather_smoke"], "source": "storage/readings/indemma-info/nethigh.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 implementers: ["01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "dispatch"]
-stage: "handed-over"
-branch: "fix/client-reads-joint-1227@6a6e05e598a9a7f305363ae7a9480e555a30fbdb"
-worktree: "mume3d-link-ack"
-stage_note: "On r050e. Gate PASSED in 67 s, 15/15, plus 45 Python modules. Requires indemma-libs feat/combat-reads @ ffb844cb82ce73e71324a413346bca436e14b894 for quiet v3 and marker evidence, 5/5 CTests. Marker timing live follow-up remains."
-assignment: {"session": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "name": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "machine": "archalpha", "worktree": "mume3d-link-ack", "branch": "fix/client-reads-joint-1227@6a6e05e598a9a7f305363ae7a9480e555a30fbdb", "started": "2026-12-27T20:52:28Z"}
+landed: "6a6e05e598a9 2026-12-27"
+landed_work: "6a6e05e598a9"
+review: {"reviewer": "nethigh", "model": "Codex high", "day": "2026-12-27", "sha": "9b11d053831a", "verdict": "land", "check": ["shared_input_smoke", "quiet_read_smoke", "weather_smoke"], "source": "storage/readings/indemma-info/nethigh.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0", "landed": "6a6e05e598a9 2026-12-27"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 9b11d053831a, the work is 6a6e05e598a9) \u00b7 planned: scenario \u00b7 Unsent reads end immediately and another client cannot satisfy a read"
 ---
 
 # FIX.2107 — End unsent quiet reads immediately and distinguish requests across clients

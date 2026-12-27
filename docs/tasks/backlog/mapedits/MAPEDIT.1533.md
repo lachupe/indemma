@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1533"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "566b1970ce34d629fbebe7853d9d3b7c"
 requested_at: "2026-12-25T00:12:29Z"
 follows: "MAPEDIT.1477, MAPEDIT.345"
@@ -14,12 +14,12 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "self"
 fast_check: "affected geometry tests"
 deep_check: "bake and view of the miniature"
-review: {"reviewer": "independent Sonnet review, second pass", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "ac86521215", "verdict": "land", "check": ["test_bree_small.py"], "source": "<storage>/mapedits-1227/ten/review-3.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Ten map edits 1227"]
-stage: "handed-over"
-branch: "mapedit/1533-bree-north-1227"
-worktree: "mume3d-mapedit-1533-bree-north-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1533-bree-north-1227", "branch": "mapedit/1533-bree-north-1227", "started": "2026-12-27T19:41:17Z"}
+landed: "ac86521215fd 2026-12-27"
+landed_work: "ac86521215fd"
+review: {"reviewer": "independent Sonnet review, second pass", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "ac86521215", "verdict": "land", "check": ["test_bree_small.py"], "source": "<storage>/mapedits-1227/ten/review-3.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "ac86521215fd 2026-12-27"}
+stage: "shots"
+stage_note: "landed 2026-12-27; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1533 — We can keep it this way, but the dike is HUGE on this miniature and the north side, i.e. the hill is

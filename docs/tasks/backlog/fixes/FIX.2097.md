@@ -1,24 +1,22 @@
 ---
 id: "FIX.2097"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "UX toolbox"
+owner: "unassigned"
 verification: {"scenario": "No button stands after the own hit-point bar; the wimpy line still drags and the key still works"}
 topic_plan: "self"
 fast_check: "unit_frame_smoke"
 deep_check: "landing gate"
 requests: []
 dropped_requests: ["2b5651b9ca065a59b5e5ede1add715b7"]
-review: {"reviewer": "Codex second", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "5a67d108c166", "verdict": "land", "check": ["wimpy_bar_smoke"], "source": "storage/mapedits-1227/ui-review2.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4"}
 implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "01a2b84a-c9a0-7783-93b5-f394b0197c22", "Side buttons", "Toolbox", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
-stage: "handed-over"
-branch: "feat/side-buttons-1227c@5a67d108c166dc5d837f1dd643de228bfc9430fc"
-worktree: "mume3d-side-buttons"
-stage_note: "90/90 landing checks passed, handover_check clean at identical SHA in mume3d-toolbox-check-1227. Eight views reviewed, corrected Who preview shown. User requests landing. Communications stays separate."
-assignment: {"session": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "name": "UX toolbox", "machine": "archalpha", "worktree": "mume3d-side-buttons", "branch": "feat/side-buttons-1227c@5a67d108c166dc5d837f1dd643de228bfc9430fc", "started": "2026-12-27T18:34:15Z"}
+landed: "863367143650 2026-12-27"
+landed_work: "5a67d108c166"
+review: {"reviewer": "Codex second", "model": "gpt-6.2-sol", "day": "2026-12-27", "sha": "5a67d108c166", "verdict": "land", "check": ["wimpy_bar_smoke"], "source": "storage/mapedits-1227/ui-review2.md", "topic": {}, "recorded_by": "01a2b849-5b39-7700-85b4-8a0a16b65ae4", "landed": "863367143650 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.2097 — Remove the wimpy 999 heart button beside the own hit-point bar

@@ -1,21 +1,19 @@
 ---
 id: "FEAT.834"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
+owner: "unassigned"
 verification: {"visual": "The western tower and its covered balcony are distinct from nearby houses", "scenario": "Climb and descend the tower without blocking the entrance"}
 topic_plan: "docs/plan/bree-art.md"
 fast_check: "Check both rooms have one matching crown and clear openings"
 deep_check: "Inspect from garden, road and balcony and check neighbour and cutaways"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
-stage: "handed-over"
-branch: "feat/bree-sorcerer-1227@d4baa6c25d"
-worktree: "mume3d-bree-sorcerer-1227"
-stage_note: "Both reviews cleared. Three miniature distances regenerated at unchanged bounds. Gate HOLD pending matching rented packs or release gate. Check garden, road and balcony."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-bree-sorcerer-1227", "branch": "feat/bree-sorcerer-1227@d4baa6c25d", "started": "2026-12-27T17:48:51Z"}
+landed: "b85ad7b0e010 2026-12-27"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FEAT.834 names FEAT.633; say whose request it is with task_index.py set FEAT.834 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Climb and descend the tower without blocking the entrance"
 ---
 
 # FEAT.834 — Bree western hill — give the Sorcerer’s Stone Tower and its covered balcony a landmark silhouette

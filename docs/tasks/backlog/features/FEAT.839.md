@@ -1,20 +1,20 @@
 ---
 id: "FEAT.839"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Board packages"
+owner: "unassigned"
 verification: {"scenario": "The live board shows one row per joined package with its hand-overs inside, and no hand-over whose work is on main"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_packages tests.test_status_landings"
 deep_check: "tools/py_tests.sh on all tests/test_status*.py"
 implementers: ["170d0d0e-2678-44f3-bfb9-90375a0f4328", "Board packages"]
-stage: "in-progress"
-branch: "fix/board-packages-1227"
-worktree: "agent-a6846144731904a55"
-assignment: {"session": "170d0d0e-2678-44f3-bfb9-90375a0f4328", "name": "Board packages", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "agent-a6846144731904a55", "branch": "fix/board-packages-1227", "started": "2026-12-27T21:58:05Z"}
+landed: "d42aa15683c5 2026-12-27"
+landed_work: "d42aa15683c5"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The live board shows one row per joined package with its hand-overs inside, and no hand-over whose work is on main"
 ---
 
 # FEAT.839 — The status board shows a joined package as one row with its members, and drops hand-overs already on main

@@ -1,21 +1,20 @@
 ---
 id: "FIX.2112"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 verification: {"scenario": "The form keeps and sends an optional contact; a filed ticket has the reporter tag and never the contact"}
 topic_plan: "self"
 fast_check: "finds_share_smoke, tests/test_finds_pull.py"
 deep_check: "quick_gate landing on the tip"
-review: {"reviewer": "independent Sonnet review, third pass", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "6ed158f504", "verdict": "land", "check": ["test_finds_pull.py", "finds_share_smoke", "window_place_popup_smoke"], "source": "<storage>/mapedits-1227/ten/review-215-2112b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "handed-over"
-branch: "fix/ticket-reporter-id-1227"
-worktree: "mume3d-reporter-id-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-reporter-id-1227", "branch": "fix/ticket-reporter-id-1227", "started": "2026-12-27T18:54:46Z"}
+landed: "6ed158f50496 2026-12-27"
+landed_work: "bc5d92d8d446"
+review: {"reviewer": "independent Sonnet review, third pass", "model": "claude-sonnet-5-5", "day": "2026-12-27", "sha": "6ed158f504", "verdict": "land", "check": ["test_finds_pull.py", "finds_share_smoke", "window_place_popup_smoke"], "source": "<storage>/mapedits-1227/ten/review-215-2112b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "6ed158f50496 2026-12-27"}
+closed: "2026-12-27"
 ---
 
 # FIX.2112 — A pulled ticket does not say who reported it, and a player cannot leave a contact for questions
