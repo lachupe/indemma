@@ -11,14 +11,14 @@ topic_plan: "self"
 fast_check: "check_long_parts red before the cure"
 deep_check: "landing gate"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "0ddd342fa154", "verdict": "land", "check": ["far_levels_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-73.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1227h@a6550ae3f106aac907f9aac8187e6bd873f91df2"
-worktree: "mume3d-bf-1784"
-stage_note: "Reviewed (73, LAND); no bake; waits for the gate of the no-bake branch."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1227h@a6550ae3f106aac907f9aac8187e6bd873f91df2", "started": "2026-12-27T12:07:56Z"}
 requests: []
 dropped_requests: ["FIX.1964"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1227h@6d73d7253d"
+worktree: "mume3d-bf-1784"
+stage_note: "Joint no-bake branch, landing gate PASSED at this commit on the rented machine; handed to the coordinator for 0.5.0."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1227h@6d73d7253d", "started": "2026-12-27T19:36:07Z"}
 ---
 
 # FIX.2038 — Far models lose their long thin parts: door braces, edge strips, door width
