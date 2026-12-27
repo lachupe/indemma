@@ -137,7 +137,6 @@ void vertex() {
 	vec3 anchor = MODEL_MATRIX[3].xyz;
 	detail_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - anchor
 		+ mod(anchor, vec3(16.0, 4.6, 16.0)) * 3.17;
-	// Bay-local height keeps the courses level across mirrored and half-width pieces.
 	if (detail_kind == 9) {
 		detail_point = VERTEX;
 	}
@@ -330,8 +329,6 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		return albedo * mix(1.0, shade, near);
 	}
 	if (detail_kind == 9) {
-		// rivendell_parts.masonry: five courses between plinth and frieze. Mask by depth
-		// so the recessed oak, leaded lights and projecting window mouldings stay intact.
 		float field = 1.0 - smoothstep(0.001, 0.006, min(abs(p.z + 0.55), abs(p.z)));
 		float near = field * (1.0 - smoothstep(0.08, 0.24, pixel));
 		if (near <= 0.0 || p.y <= 0.34 || p.y >= 3.79) {

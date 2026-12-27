@@ -202,7 +202,6 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation, 0.0, _bay_detail(path)))
 	return made
 
-## Only the field of a stone bay takes joints. The carved piers, doors and lined interiors keep their own finish.
 static func _bay_detail(path: String) -> int:
 	if path.get_base_dir() == "res://assets/house_parts/rivendell":
 		match path.get_file():
