@@ -113,3 +113,7 @@ Not met, needs code (FIX.379). No bridge: 11252 is the cell east of the dam. Bak
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.379 (the dam on the Greyflood).
+
+## Pictures 2026-12-28
+
+Seen on main da3e28cd31: the pool 11250 and the dam 11251 stand at one height, the river east of the dam (11252) lies a step lower, with the drop between them. As the user asked. From below, the falling water reads as a clear blue sheet over reeds, not as a dam of its own. Pictures: <storage>/rented/results/main-1227-232832-3419598/pics/dam.png, dam-side.png, dam-below.png.
