@@ -135,6 +135,60 @@ class Banks(unittest.TestCase):
         self.assertEqual(report, asked)
         self.assertEqual(list(report["cells"]), list(asked["cells"]))
 
+    def test_near_water_runs_match_whole_grid_dilation(self):
+        def whole_near(wet, reach=None):
+            near = np.asarray(wet, bool).copy()
+            for _ in range(int(np.floor((V.BANK_REACH if reach is None else reach) / V.POINT_UNITS + 1e-6))):
+                grown = near.copy()
+                grown[1:] |= near[:-1]
+                grown[:-1] |= near[1:]
+                grown[:, 1:] |= near[:, :-1]
+                grown[:, :-1] |= near[:, 1:]
+                near = grown
+            return near
+
+        cases = [np.zeros((40, 80), bool)]
+        sparse = np.zeros((120, 200), bool)
+        sparse[0, 0] = True
+        sparse[119, 199] = True
+        sparse[40:44, 20:23] = True
+        sparse[43:46, 25:28] = True
+        sparse[90, 150] = True
+        cases.append(sparse)
+        for wet in cases:
+            for reach in (None, 0.0, V.POINT_UNITS, V.BANK_REACH * 2.0):
+                np.testing.assert_array_equal(banks.near_water(wet, reach), whole_near(wet, reach))
+
+    def test_dock_bank_heights_matches_whole_band_values_at_every_dock(self):
+        from bake.water import dock_root
+        box = {"west": 0, "north": 30}
+        shape = (240, 320)
+        final = np.zeros(shape, np.int32)
+        final[12:24, 18:36] = 1
+        final[180:200, 240:260] = 2
+        doc = {"reaches": [{"id": 1, "level": 3.5}, {"id": 2, "level": -1.2}],
+               "steps": [],
+               "docks": [{"room": "d1"}, {"room": "d2"}, {"room": "dry"}]}
+        plates = {
+            "d1": {"c": [3.0, 28.0], "rect": [2.0, 27.5, 4.0, 28.5]},
+            "d2": {"c": [31.0, 6.0], "rect": [30.0, 5.5, 32.0, 6.5]},
+            "dry": {"c": [15.0, 15.0], "rect": [14.5, 14.5, 15.5, 15.5]},
+        }
+        got = dock_root.bank_heights(final, doc, plates, box)
+        sheet = V.sheet_grid(final, doc)
+        want = banks.wanted(sheet)[0]
+        want[final > 0] = np.nan
+        reach = dock_root.reach_points()
+        checked = 0
+        for d in doc["docks"]:
+            j0, j1, i0, i1 = V._points_of(V._rect(plates[d["room"]]), box, shape)
+            r0, r1 = max(j0 - reach, 0), min(j1 + reach, shape[0])
+            c0, c1 = max(i0 - reach, 0), min(i1 + reach, shape[1])
+            np.testing.assert_array_equal(got[r0:r1, c0:c1], want[r0:r1, c0:c1])
+            checked += int(np.isfinite(got[r0:r1, c0:c1]).sum())
+        self.assertGreater(checked, 0)
+        self.assertTrue(np.isnan(got[100:130, 100:130]).all())
+
 
 if __name__ == "__main__":
     unittest.main()
