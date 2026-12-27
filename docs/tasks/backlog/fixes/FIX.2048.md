@@ -78,3 +78,7 @@ fix/hand-records-1227 f05d01afb5: the record (stands_on, from the reading's quot
 - check: test_built_frames.py
 - source: <storage>/bugfix-1226/2048-findings.md
 - recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
+
+## Note 2026-12-27
+
+Second round at 7b676cd0cf on fix/hand-records-1227: the edge follows the words; re-review LAND. Findings in storage/bugfix-1226/2048-findings.md.
