@@ -12,17 +12,14 @@ verification: {}
 # FIX.2049 — Doors whose foot is far from the ground before them: sort a list of 150 (117802 east, 120663 south, 120878 west, 11993 north)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the count for FIX.2017.
+Outcome: of 763 fronts and side doors 150 have ground more than 0.25 off the door's foot, 40 more than 1.0. An upper bound, unsorted: shafts, caves and stairs are in it. Tool tools/door_foot_probe.gd on probe/2017-ground-at-door-1227 @ 5206ba5907; list in storage/topics/bugfixing-1224b/2017-findings.md.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every place over 0.5 is named as wanted (shaft, cave, stair) or as a fault with its cause; the faults are cured by rule.
 
 ## Validation
 
