@@ -17,6 +17,9 @@ STRUCTURE_HOLD = 4
 STILL_EASE = 4
 STILL_DROP = 0.3
 SPECK = 6
+CORNER_CUT = 4.0
+CORNER_STEPS = 8
+CORNER_STRAIGHT = -0.98
 
 
 def bend_share(shape, segs, fixed, decks, j0, i0):
@@ -33,6 +36,60 @@ def bend_share(shape, segs, fixed, decks, j0, i0):
                 built[j, i] = True
     share = _eased(built, STRUCTURE_HOLD)
     return share if fixed is None else np.minimum(share, _eased(fixed, STILL_HOLD))
+
+
+def channel_paths(segs, rooms, straight=()):
+    """The centre line of each segment as an array of (i, j) points from its start to its end: straight, except where exactly two
+    room-to-room channels that fall by less than STILL_DROP meet at a room and turn there. They then run through a quadratic curve
+    that leaves each leg CORNER_CUT points (at most half the leg) before the room's centre, so the tube's outline turns round the
+    bend instead of at a right angle. Deck links, the tags in `straight` (the hand falls), hand courses, canyons and junctions of
+    more than two segments stay as they are."""
+    paths = [np.array([sg[0], sg[1]], float) for sg in segs]
+    ends = {}
+    for n, sg in enumerate(segs):
+        for at in (0, 1):
+            ends.setdefault((round(sg[at][0], 1), round(sg[at][1], 1)), []).append((n, at))
+    for _, joined in ends.items():
+        if len(joined) != 2:
+            continue
+        (n, at_n), (m, at_m) = joined
+        if n == m or not all(_cornerable(segs[k], rooms) and segs[k][7] not in straight for k in (n, m)):
+            continue
+        b = np.array(segs[n][at_n], float)
+        legs = [np.array(segs[k][1 - at], float) - b for k, at in ((n, at_n), (m, at_m))]
+        lengths = [float(np.hypot(*q)) for q in legs]
+        if min(lengths) < 1e-6:
+            continue
+        u1, u2 = legs[0] / lengths[0], legs[1] / lengths[1]
+        if float(u1 @ u2) <= CORNER_STRAIGHT:
+            continue
+        cut = min(CORNER_CUT, lengths[0] / 2.0, lengths[1] / 2.0)
+        c1, c2 = b + u1 * cut, b + u2 * cut
+        t = np.linspace(0.0, 1.0, CORNER_STEPS + 1)[:, None]
+        curve = (1 - t) ** 2 * c1 + 2 * t * (1 - t) * b + t ** 2 * c2
+        half = CORNER_STEPS // 2
+        for k, at, arc in ((n, at_n, curve[:half + 1]), (m, at_m, curve[half:][::-1])):
+            paths[k] = _with_arc(paths[k], at, arc)
+    return paths
+
+
+def _with_arc(path, at, arc):
+    """`path` with its end `at` (1: last point, 0: first) replaced by `arc`, the curve's half from the leg's point to the middle."""
+    return np.vstack([path[:-1], arc]) if at == 1 else np.vstack([arc[::-1], path[1:]])
+
+
+def _cornerable(seg, rooms):
+    return _bent(seg, rooms) and seg[7][0] != seg[7][1] and seg[2] - seg[3] < STILL_DROP
+
+
+def path_distance(X, Y, path):
+    """The distance in points of the points (X, Y) to the polyline `path` (points (i, j), in the same frame as X and Y)."""
+    best = np.full(X.shape, np.inf)
+    for a, b in zip(path[:-1], path[1:], strict=True):
+        ab = b - a
+        s = np.clip(((X - a[0]) * ab[0] + (Y - a[1]) * ab[1]) / max(float(ab @ ab), 1e-9), 0.0, 1.0)
+        best = np.minimum(best, np.hypot(X - (a[0] + s * ab[0]), Y - (a[1] + s * ab[1])))
+    return best
 
 
 def _eased(near, hold):

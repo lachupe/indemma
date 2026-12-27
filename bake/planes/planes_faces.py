@@ -36,7 +36,7 @@ import time
 import numpy as np
 
 from bake.planes import abrupt_face, canyon_planes
-from bake.planes.channel_meander import bend_share, closing_pairs, meander_points, shore_level, specks
+from bake.planes.channel_meander import bend_share, channel_paths, closing_pairs, meander_points, path_distance, shore_level, specks
 from bake.sockets import waterway
 from bake.surface import surface_window
 from bake.surface import surface_plates
@@ -832,6 +832,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         for k in range(len(pts) - 1):
             segs.append(((pts[k][0], pts[k][1]), (pts[k + 1][0], pts[k + 1][1]), vals[k], vals[k + 1], 0.0, 0.0, ch, (rv["id"], k)))
     share = bend_share((H, W), segs, keep_off[0], is_bridge, j0, i0)
+    paths = channel_paths(segs, lvl, fall_keys)
     best_d = np.full((H, W), np.inf)
     lev = np.full((H, W), np.nan)
     half = np.zeros((H, W))
@@ -851,7 +852,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         ab = b - a
         L2 = float((ab ** 2).sum())
         s = np.clip(((X - a[0]) * ab[0] + (Y - a[1]) * ab[1]) / max(L2, 1e-9), 0, 1)
-        dd = np.hypot(X - (a[0] + s * ab[0]), Y - (a[1] + s * ab[1])) * UNIT
+        dd = path_distance(X, Y, paths[n_seg] - np.array([i0, j0])) * UNIT
         L = math.sqrt(L2)
         sa = 0.5 if _ in fall_keys else min(f0 / max(L, 1e-9), 0.5)
         sb_ = 0.5 if _ in fall_keys else max(1.0 - f1 / max(L, 1e-9), 0.5)
