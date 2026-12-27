@@ -13,7 +13,7 @@ branch: "claude/mapedit-rock-1227-6ebb1b"
 worktree: "dreamy-mclean-8271e7"
 assignment: {"session": "6403b04e-c62a-49a2-ae8c-4093629084d1", "name": "Map edits: rock overhang 111518, Animal Pen 8343", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "dreamy-mclean-8271e7", "branch": "claude/mapedit-rock-1227-6ebb1b", "started": "2026-12-27T19:24:31Z"}
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "6403b04e-c62a-49a2-ae8c-4093629084d1", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Map edits: rock overhang 111518, Animal Pen 8343", "Mapedit orphans", "Mapedits"]
-review: {"reviewer": "indemma-reviewer-a3ae2d44", "model": "opus", "day": "2026-12-27", "sha": "2d566aa76cb0", "verdict": "land", "check": ["test_height_grid.py"], "remaining": "after the bake: level floor, fence with gate on the north, pictures", "source": "side-session notes: review-1342-941-813.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
+review: {"reviewer": "indemma-reviewer-ac171a76", "model": "opus", "day": "2026-12-28", "sha": "98fd3333d699", "verdict": "land", "check": ["test_front_stair_plates.py", "test_height_grid.py"], "remaining": "Pictures after the next bake: level yard, fence and granite, trough and hay on the ground", "source": "review-941-pen-land.md", "topic": {}, "recorded_by": "6403b04e-c62a-49a2-ae8c-4093629084d1"}
 ---
 
 # MAPEDIT.941 — make this rooms floor more even and if possible, as description suggests "enclosed ingranite"
@@ -112,3 +112,15 @@ Released: waits on FIX.1372 (a reading's side kind does not reach the pieces; to
 ## The user's words 2026-12-27
 
 The user, 2026-12-27, in the map edit session, about 8343 Animal Pen: "That place - animal pen, nextto slag pit, S all E, all S, near the hut. Fix this place PLEASE. Let it have a proper piece of land? or at least let it have some proper FLAT piece of land? LEt its properties stand where they belong, not hand half falling into the abyss. Add some proper fences, they keep their animals here"
+
+## Independent review 2026-12-28 · 98fd3333d699 · indemma-reviewer-ac171a76
+
+- reviewer: indemma-reviewer-ac171a76
+- model: opus
+- day: 2026-12-28
+- sha: 98fd3333d699
+- verdict: land
+- check: test_front_stair_plates.py, test_height_grid.py
+- remaining: Pictures after the next bake: level yard, fence and granite, trough and hay on the ground
+- source: review-941-pen-land.md
+- recorded_by: 6403b04e-c62a-49a2-ae8c-4093629084d1
