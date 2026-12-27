@@ -112,3 +112,7 @@ perf/115-tour-evidence-1226 @ 8af3d2595d (review of fe08014d4f: review-115-169.m
 ## Note 2026-12-27
 
 Landed on main in 27155dae67 (2026-12-27 05:14), no bake. The commits carry no Fixes trailer because the ticket stays open for the rest of its work, so the stage still reads handed-over.
+
+## Audit against git 2026-12-27
+
+Checked against git: d77f374b80 (perf/115-tour-evidence-1226) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Performance, who can pick it up again for what is left. Its last stage note was: Ruff fixed; gate and review passed; no bake.
