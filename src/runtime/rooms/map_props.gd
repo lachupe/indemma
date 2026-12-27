@@ -635,13 +635,18 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var radius: float = float(spec.get("footprint", 0.5))
 	var stretch: Vector2 = catalogue.layout.dims_of(room.id)
 	var standing: Array[Dictionary] = standing_at(room, spots, spec, radius, taken, stretch, false)
+	var held_as: Dictionary = spec
 	var wanted: int = 0 if piled else int(plan["stated"])
 	if wanted > 1 and standing.size() < wanted:
 		plan["round"] = WordLists.rx("prop_arrangement.ROUND_ROOM").search(text) != null
+		var narrow: float = minf(radius, PropArrangement.ARRANGED_WIDEST * 0.5)
+		var slender: Dictionary = spec.merged({"footprint": narrow}, true)
 		var more: Array[Dictionary] = PropArrangement.fullest(PropArrangement.fuller(plan, room.normals, walled, open, wide, stretch), wanted,
-			func(layout: Array) -> Array[Dictionary]: return standing_at(room, layout, spec, radius, taken, stretch, true))
+			func(layout: Array) -> Array[Dictionary]: return standing_at(room, layout, slender, narrow, taken, stretch, true))
 		if more.size() > standing.size():
 			standing = more
+			radius = narrow
+			held_as = slender
 	var stood: int = 0
 	for slot: Dictionary in standing:
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
@@ -663,8 +668,8 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 		holder.set_meta("scenery", false)
 		holder.set_meta("movable", false)
 		holder.set_meta("arranged", str(plan["kind"]))
-		taken.append_array(PropSlots.footprints(spec, slot))
-		firm.append_array(PropSlots.footprints(spec, slot))
+		taken.append_array(PropSlots.footprints(held_as, slot))
+		firm.append_array(PropSlots.footprints(held_as, slot))
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"], "place": "arranged",
 			"index": index, "item": item["id"], "origin": item["origin"], "pinned": false})
 		stood += 1
