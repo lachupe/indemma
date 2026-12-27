@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid, relief_height
+from bake.side_plan import side_stand
 
 SIDES = ("west", "north", "east", "south")
 
@@ -25,4 +26,6 @@ def crossing(world, e):
     (px, py), (qx, qy) = stretch
     middle = ((px + qx) / 2.0, (py + qy) / 2.0)
     met = [height_at(rooms[e[f]], reliefs.get(e[f]) or (), e["dir_" + f], middle) for f in ("a", "b") if e.get(f) in rooms and e.get("dir_" + f) in SIDES]
-    return {"height": max(met), "joined": len(met) == 2} if met else None
+    if not met or max(met) - min(met) > side_stand.FLOOR_AGREE + 1e-3:
+        return None
+    return {"height": max(met), "joined": len(met) == 2}

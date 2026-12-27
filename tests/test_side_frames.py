@@ -533,6 +533,12 @@ class WayAcrossALine(unittest.TestCase):
     def test_the_wall_is_whole_round_a_doorway_no_relief_is_known_for(self):
         self.assertEqual(self.open_beside(self.pieces({"h0r1": -self.LOW}, None)), [])
 
+    def test_two_reliefs_that_do_not_meet_give_no_height(self):
+        floors = {"h0r1": -self.LOW}
+        apart = self.pieces(floors, {"h0r0": level_relief(), "h0r1": level_relief()})
+        self.assertEqual(self.door_and_cover(apart)[0].z, self.door_and_cover(self.pieces(floors, None))[0].z)
+        self.assertEqual(self.open_beside(apart), [])
+
     def test_an_open_way_stays_open(self):
         ps = self.pieces({"h0r1": -self.LOW}, {"h0r0": level_relief(), "h0r1": level_relief(west=self.LOW)}, door=False)
         self.assertTrue(ps)
