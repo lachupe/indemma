@@ -57,6 +57,9 @@ def readers(name):
     return steps
 
 
+OUTSIDE = ("src/", "native/", "tests/", "project.godot", "run.sh")
+
+
 def asks_for_bake(name):
     """Whether a moved code file alone asks for a bake: the bake's own (bake/) and the engine. A file elsewhere (the game's src/,
     native/, project.godot, run.sh) does not (the user, 2026-12-27, BAKE.234). The steps' own records still hold it, so the next
@@ -64,12 +67,21 @@ def asks_for_bake(name):
     return name.startswith("bake/") or name == "godot engine"
 
 
+def path_asks_for_bake(path):
+    """The same for a changed path of the tree, before any bake: not the game's code, the tests or the two launch files."""
+    return not path.startswith(OUTSIDE)
+
+
 def why_asked(tag, held):
-    """"" when nothing that asks for a bake moved in step `tag` since `held`, else why (bake/step_folders.py moved_parts())."""
+    """"" when nothing that asks for a bake moved in step `tag` since `held`, else why (bake/step_folders.py moved_parts()). Data and
+    read files ask, but no test's file and no script outside bake/ recorded among them."""
     from bake import step_folders
     for what, names in step_folders.moved_parts(tag, held, machine=False):
         if what == "its code changed":
             names = [name for name in names if asks_for_bake(name)]
+        else:
+            names = [name for name in names if name.startswith("bake/") or
+                     not (name.startswith("tests/") or name.endswith((".gd", ".py")))]
         if names:
             more = " and %d more" % (len(names) - 4) if len(names) > 4 else ""
             return "%s: %s%s" % (what, ", ".join(names[:4]), more)

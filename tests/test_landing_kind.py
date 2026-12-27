@@ -43,20 +43,16 @@ class Decide(unittest.TestCase):
         self.assertEqual((found["kind"], found["label"], found["bake"], found["alone"]),
                          (landing_kind.RUNTIME, "runtime code only", False, False))
 
-    def test_a_bake_input_the_godot_reach_code_under_bake_or_the_gate_says_needs_bake(self):
-        for changed, needs in ((rows("data/world/rooms.json"), ""), (rows("src/shared/map/reach.gd"), ""),
+    def test_a_bake_input_code_under_bake_or_the_gate_says_needs_bake(self):
+        for changed, needs in ((rows("data/world/rooms.json"), ""),
                                (rows("bake/ways/kinds.py"), ""), (rows("tools/x.py"), "data/world")):
             found = self.kind(changed, needs)
             self.assertEqual((found["kind"], found["label"], found["bake"]), (landing_kind.BAKE, "needs bake", True), changed)
 
-    def test_a_shader_that_a_bake_step_draws_with_needs_a_bake(self):
-        from bake import bake_inputs
-        from bake.shared import manifest
-        kind = bake_inputs.kind_of_path
-        includes = sorted(rel for row in manifest.STEP_CODE.values() for rel in row.godot if rel.endswith(".gdshaderinc"))
-        self.assertTrue(includes)
-        for rel in includes:
-            self.assertEqual(landing_kind.decide(rows(rel), "", kind)["label"], "needs bake", rel)
+    def test_the_games_code_asks_for_no_bake_even_where_a_bake_step_runs_it(self):
+        for path in ("src/shared/map/reach.gd", "project.godot", "run.sh", "native/band_body.gdextension"):
+            found = self.kind(rows(path))
+            self.assertEqual((found["label"], found["bake"]), ("runtime code only", False), path)
 
     def test_the_pipeline_and_found_rules_are_full_bake_and_ride_with_others(self):
         for changed, rule_files in ((rows("bake/recipe.py"), frozenset()),

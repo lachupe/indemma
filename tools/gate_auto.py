@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from bake.shared import manifest  # noqa: E402
-from bake import bake_inputs  # noqa: E402
+from bake import bake_inputs, needs  # noqa: E402
 
 TEXT_SUFFIXES = (".md", ".txt", ".png", ".jpg", ".jpeg", ".svg", ".uid", ".import", ".rst")
 TOOL_SUFFIXES = (".py", ".sh")
@@ -46,9 +46,10 @@ def kind_of(path: str) -> str:
     if _TRIGGERS is None:
         _TRIGGERS = bake_inputs.trigger_paths()
         _REACH = manifest.godot_reach()
-    if bake_inputs.is_bake(path, _TRIGGERS):
+    asks = needs.path_asks_for_bake(path)
+    if asks and bake_inputs.is_bake(path, _TRIGGERS):
         return "bake"
-    if bake_inputs.is_godot(path, _REACH):
+    if asks and bake_inputs.is_godot(path, _REACH):
         return "godot"
     if path.endswith(TEXT_SUFFIXES) or path.startswith("docs/"):
         return "docs"
