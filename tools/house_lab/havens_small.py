@@ -43,6 +43,7 @@ SHIP_PATCH = np.array([0.36, 0.26, 0.17], dtype=np.float64)
 OAK = np.array([0.50, 0.38, 0.25], dtype=np.float64)
 FINE_WOOD = np.array([0.56, 0.42, 0.29], dtype=np.float64)
 IRON = np.array([0.30, 0.31, 0.33], dtype=np.float64)
+DARK_IRON = np.array([0.20, 0.21, 0.23], dtype=np.float64)
 SILVER = np.array([0.82, 0.85, 0.87], dtype=np.float64)
 GARDEN = np.array([0.42, 0.47, 0.29], dtype=np.float64)
 FLOWERS = np.array([0.74, 0.66, 0.70], dtype=np.float64)
@@ -57,7 +58,7 @@ ROCK = np.array([0.55, 0.55, 0.52], dtype=np.float64)
 LAMP_LIGHT = np.array([0.98, 0.93, 0.76], dtype=np.float64)
 STREET_WIDE = 0.40
 STREET_TOP = 0.06
-UNDERGROUND = -0.30
+ROOTED = -0.15
 FRONT_GAP = 0.05
 STAIR_RISE = 0.055
 STAIR_TREAD = 0.032
@@ -75,7 +76,8 @@ HALVES = {
         "vessel_unit": 0.7, "vessel_middle": (41.0, -86.0),
         "quay_top": 0.30, "sea": -0.10, "sea_bed": -1.5,
         "wall": {"height": 0.95, "thick": 0.30, "lines": (("east", 7.6, -6.4, 7.75), ("south", 7.75, -5.9, 7.6), ("north", -6.4, 4.95, 7.6))},
-        "gate": {"half": 0.75, "height": 1.50, "tower": 0.50, "leaf": FINE_WOOD, "band": SILVER, "line": SILVER},
+        "gate": {"half": 0.75, "height": 1.50, "tower": 0.50, "leaf": FINE_WOOD, "outer": FINE_WOOD, "band": SILVER, "line": SILVER, "post": SILVER,
+                 "bands": 0.085, "lines": 0.045},
         "lighthouse": 5.0,
         "far_quays": ((36.5, -89.5, 43.5, -81.5), (43.5, -90.5, 47.5, -80.5), (34.5, -89.5, 36.5, -87.5)),
         "more_quays": ("1662",), "natural": (), "paved": "town", "gardens": (37.5, -91.5, 47.5, -89.5),
@@ -86,7 +88,8 @@ HALVES = {
         "vessel_unit": 9.1 / 11.0, "vessel_middle": (26.0, -78.5),
         "quay_top": 0.20, "sea": -0.35, "sea_bed": -2.2,
         "wall": {"height": 1.35, "thick": 0.42, "lines": (("north", -9.2, -11.15, 11.0), ("west", -11.15, -9.2, 8.9), ("east", 11.0, -9.2, -1.5))},
-        "gate": {"half": 1.15, "height": 2.30, "tower": 0.80, "leaf": OAK, "band": IRON, "line": SILVER},
+        "gate": {"half": 1.15, "height": 2.30, "tower": 0.80, "leaf": OAK, "outer": DARK_IRON, "band": IRON, "line": SILVER, "post": IRON,
+                 "bands": 0.055, "lines": 0.02},
         "lighthouse": 5.9,
         "far_quays": ((23.5, -82.5, 26.5, -79.5), (26.5, -81.5, 28.5, -79.5), (22.5, -84.5, 23.5, -81.5)),
         "more_quays": ("1723", "1727", "1731", "1732"), "natural": ("1714", "1764", "1770"),
@@ -125,7 +128,7 @@ def anchor_val(key: str) -> float:
 
 def input_fingerprint(half: str) -> str:
     h = hashlib.sha256()
-    h.update(f"havens-small-v4|half={half}\n".encode())
+    h.update(f"havens-small-v5|half={half}\n".encode())
     for rel in (
         "data/house_kit/elven_roofs.json",
         "data/house_kit/elven_looks.json",
@@ -438,7 +441,7 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
         raised = any(on_paving(data, *middle_of(hall_parts(b, data))) for b in group)
         for b in group:
             head = b["wall_head"].get("colour")
-            b["ground"], b["foot"] = spec["quay_top"] if raised else STREET_TOP, UNDERGROUND
+            b["ground"], b["foot"] = spec["quay_top"] if raised else STREET_TOP, spec["sea_bed"]
             b["wall_colour"] = srgb_hex(head) if head else WALL_WHITE
     return data
 
@@ -586,7 +589,7 @@ def add_streets(builder: MeshBuilder, data: dict) -> None:
     drawn = {row["id"] for row in data["paved"]}
 
     def strip(x0: float, z0: float, x1: float, z1: float) -> None:
-        builder.add_box(x0, UNDERGROUND, z0, x1, STREET_TOP, z1, PAVED_STONE * 0.86, PAVED_STONE)
+        builder.add_box(x0, data["spec"]["sea_bed"], z0, x1, STREET_TOP, z1, PAVED_STONE * 0.86, PAVED_STONE)
 
     for row in data["grounds"]:
         if row["housed"] or row["wet"] or row["id"] in drawn:
@@ -608,15 +611,15 @@ def add_streets(builder: MeshBuilder, data: dict) -> None:
     wide = data["spec"]["gate"]["half"]
     top = data["spec"]["quay_top"] if data["spec"]["paved"] == "town" else STREET_TOP
     if data["gate_side"] == "east":
-        builder.add_box(gx - 0.1, UNDERGROUND, gz - wide, front, top * 0.5, gz + wide, PAVED_STONE * 0.86, PAVED_STONE)
+        builder.add_box(gx - 0.1, data["spec"]["sea_bed"], gz - wide, front, top * 0.5, gz + wide, PAVED_STONE * 0.86, PAVED_STONE)
     else:
-        builder.add_box(gx - wide, UNDERGROUND, -front, gx + wide, top, gz + 2.0 * data["spec"]["gate"]["tower"], PAVED_STONE * 0.86, PAVED_STONE)
+        builder.add_box(gx - wide, data["spec"]["sea_bed"], -front, gx + wide, top, gz + 2.0 * data["spec"]["gate"]["tower"], PAVED_STONE * 0.86, PAVED_STONE)
 
 
 def ground_at(data: dict, room: str) -> float:
     if any(row["id"] == room for row in data["paved"]):
         return data["spec"]["quay_top"]
-    return UNDERGROUND / 2 if room in data["spec"]["natural"] else 0.0
+    return ROOTED if room in data["spec"]["natural"] else 0.0
 
 
 def room_rect(data: dict, room: str) -> tuple | None:
@@ -753,7 +756,7 @@ def add_quays(builder: MeshBuilder, data: dict, lod: int) -> None:
     top, sea, grow = data["spec"]["quay_top"], data["spec"]["sea"], data["grow"] * 0.8
     for q, rect in zip(data["quays"], rects, strict=True):
         if q["id"] == JETTY:
-            add_jetty_rocks(builder, rect, top, sea, lod)
+            add_jetty_rocks(builder, rect, top, sea, data["spec"]["sea_bed"], lod)
             continue
         x0, z0, x1, z1 = rect
         wood = q["id"] == PIER
@@ -799,7 +802,7 @@ def add_quay_goods(builder: MeshBuilder, data: dict, room: str, rect: tuple, top
         builder.add_box(x + dx * size - wide, low, z + dz * size - wide, x + dx * size + wide, low + size * 0.95, z + dz * size + wide, BOAT_WOOD, BOAT_DECK)
 
 
-def add_jetty_rocks(builder: MeshBuilder, rect: tuple, top: float, sea: float, lod: int) -> None:
+def add_jetty_rocks(builder: MeshBuilder, rect: tuple, top: float, sea: float, low: float, lod: int) -> None:
     x0, z0, x1, z1 = rect
     count = 5 if lod == 0 else 3
     for line, sign in ((x0, -1.0), (x1, 1.0)):
@@ -808,11 +811,11 @@ def add_jetty_rocks(builder: MeshBuilder, rect: tuple, top: float, sea: float, l
             share = anchor_val(f"rock:{sign}:{i}")
             r = (z1 - z0) / count * (0.50 + 0.12 * share)
             peak = np.array([line + sign * r * 0.15, top + 0.10 - 0.25 * share, z])
-            ring = [np.array([line + sign * r * 0.1 + math.cos(math.tau * k / 6 + share) * r, sea - 0.9, z + math.sin(math.tau * k / 6 + share) * r]) for k in range(6)]
+            ring = [np.array([line + sign * r * 0.1 + math.cos(math.tau * k / 6 + share) * r, low, z + math.sin(math.tau * k / 6 + share) * r]) for k in range(6)]
             shoulder = [np.array([p[0] + (peak[0] - p[0]) * 0.35, sea + 0.18 + 0.1 * ((k + i) % 2), p[2] + (z - p[2]) * 0.35]) for k, p in enumerate(ring)]
             for k in range(6):
                 n = (k + 1) % 6
-                out = ring[k] + ring[n] - 2 * np.array([line + sign * r * 0.1, sea - 0.9, z])
+                out = ring[k] + ring[n] - 2 * np.array([line + sign * r * 0.1, low, z])
                 havens_halls.face(builder, [ring[k], ring[n], shoulder[n]], out, ROCK * 0.80)
                 havens_halls.face(builder, [ring[k], shoulder[n], shoulder[k]], out, ROCK * 0.84)
                 havens_halls.face(builder, [shoulder[k], shoulder[n], peak], out + havens_halls.UP * 0.5, ROCK * (0.95 + 0.1 * (k % 2)))
@@ -1051,13 +1054,13 @@ def add_harbour_vessels(builder: MeshBuilder, data: dict, lod: int) -> None:
         add_mast_sail(builder, spec["cx"], spec["cz"], 0.10, mh, 0.013, mh - 0.08, 0.095, 0.18, 0.026, hull_c, sail_c, axis="x")
 
 
-def add_tower(builder: MeshBuilder, cx: float, cz: float, radius: float, top: float, lod: int) -> None:
+def add_tower(builder: MeshBuilder, cx: float, cz: float, radius: float, low: float, top: float, lod: int) -> None:
     grow = radius / 0.15
     sides = (8, 6, 4)[lod]
     turn = 0.5 if lod != 1 else 0.0
     rays = [(math.cos(math.tau * (i + turn) / sides), math.sin(math.tau * (i + turn) / sides)) for i in range(sides)]
     shaft = radius * 0.86
-    rings = [(UNDERGROUND, radius), (0.10 * grow, radius), (0.13 * grow, shaft), (top - 0.05 * grow, shaft), (top - 0.03 * grow, radius), (top, radius)] if lod == 0 else [(UNDERGROUND, shaft), (top, shaft)]
+    rings = [(low, radius), (0.10 * grow, radius), (0.13 * grow, shaft), (top - 0.05 * grow, shaft), (top - 0.03 * grow, radius), (top, radius)] if lod == 0 else [(low, shaft), (top, shaft)]
     roof = [(top, radius * 1.12), (top + 0.10 * grow, radius * 0.62), (top + 0.38 * grow, 0.0)] if lod < 2 else [(top, radius * 1.12), (top + 0.38 * grow, 0.0)]
     if lod == 0:
         roof.insert(0, (top - 0.012 * grow, radius * 0.9))
@@ -1099,13 +1102,13 @@ def add_town_wall(builder: MeshBuilder, data: dict, lod: int) -> None:
         for end in (low, far):
             spots[tuple(round(v, 1) for v in ((inner, end) if ox else (end, inner)))] = (side, inner, end)
         for a, b in runs:
-            wall_box(builder, side, line, a, b, thick, 0.0, UNDERGROUND, high, WALL_WHITE * 0.94, WALL_WHITE)
+            wall_box(builder, side, line, a, b, thick, 0.0, data["spec"]["sea_bed"], high, WALL_WHITE * 0.94, WALL_WHITE)
             if lod == 2:
                 continue
             wall_box(builder, side, line, a, b, thick + 0.03 * grow * 0.5, 0.02 * grow, high - 0.10 * grow, high - 0.055 * grow, WALL_WHITE * 1.03, WALL_WHITE * 1.06)
             if lod:
                 continue
-            wall_box(builder, side, line, a, b, thick + 0.02, 0.018 * grow, UNDERGROUND, 0.10 * grow, WALL_WHITE * 0.86, WALL_WHITE * 0.92)
+            wall_box(builder, side, line, a, b, thick + 0.02, 0.018 * grow, data["spec"]["sea_bed"], 0.10 * grow, WALL_WHITE * 0.86, WALL_WHITE * 0.92)
             count = max(1, round((b - a) / (0.17 * grow)))
             for i in range(count):
                 at = a + (b - a) * (i + 0.5) / count
@@ -1123,7 +1126,7 @@ def add_town_wall(builder: MeshBuilder, data: dict, lod: int) -> None:
         if any(abs(at[0] - x) + abs(at[1] - z) < 2 * thick for x, z in drawn):
             continue
         drawn.append(at)
-        add_tower(builder, *at, thick * 0.92, high * 1.30, lod)
+        add_tower(builder, *at, thick * 0.92, data["spec"]["sea_bed"], high * 1.30, lod)
 
 
 def corner_of(lines: tuple, side: str, inner: float, end: float, thick: float) -> tuple[float, float]:
@@ -1153,33 +1156,40 @@ class GateFrame:
 GATE_LEAF = -0.30
 
 
+def panel(builder: MeshBuilder, frame: GateFrame, across: tuple, out: float, tall: tuple, way: float, colour: np.ndarray) -> None:
+    havens_halls.face(builder, [frame.at(a, out, y) for a, y in ((across[0], tall[0]), (across[1], tall[0]), (across[1], tall[1]), (across[0], tall[1]))], frame.facing(way), colour)
+
+
 def add_gatehouse(builder: MeshBuilder, data: dict, lod: int) -> None:
     gate, frame = data["spec"]["gate"], GateFrame(data)
-    wide, high, radius = gate["half"], gate["height"], gate["tower"]
+    wide, high, radius, low = gate["half"], gate["height"], gate["tower"], data["spec"]["sea_bed"]
     deep = -2.0 * radius + 0.25
     crown = high * 1.42
     if lod == 2:
-        frame.box(builder, -wide - radius, wide + radius, deep, 0.0, UNDERGROUND, crown, WALL_WHITE, ROOF_SLATES[0])
-        frame.box(builder, -wide, wide, -0.05, 0.03, 0.0, high, gate["leaf"])
+        frame.box(builder, -wide - radius, wide + radius, deep, 0.0, low, crown, WALL_WHITE, ROOF_SLATES[0])
+        for out, way, plate in ((0.03, 1.0, gate["outer"]), (deep - 0.03, -1.0, gate["leaf"])):
+            panel(builder, frame, (-wide, wide), out, (0.0, high), way, plate)
+        for share in (-0.5, 0.5):
+            panel(builder, frame, ((share - 0.05) * wide, (share + 0.05) * wide), 0.06, (high * 0.10, high * 0.86), 1.0, gate["line"])
         return
     for sign in (-1.0, 1.0):
         spot = frame.at(sign * (wide + radius * 0.80), 0.25 - radius, 0.0)
-        add_tower(builder, spot[0], spot[2], radius, high * 1.48, lod)
-        frame.box(builder, *sorted((sign * wide, sign * (wide + radius * 0.6))), deep, -0.05, UNDERGROUND, high, WALL_WHITE * 0.96)
+        add_tower(builder, spot[0], spot[2], radius, low, high * 1.48, lod)
+        frame.box(builder, *sorted((sign * wide, sign * (wide + radius * 0.6))), deep, -0.05, low, high, WALL_WHITE * 0.96)
         for face_at, way in ((-0.05, 1.0), (deep, -1.0)):
             arch = [frame.at(sign * across * wide, face_at - way * 0.03, y * high) for across, y in ((1.0, 0.58), (0.86, 0.76), (0.55, 0.91), (0.0, 1.0), (0.0, 1.02), (1.0, 1.02))]
             for i in range(3):
                 havens_halls.face(builder, [arch[i], arch[i + 1], arch[5]], frame.facing(way), havens_halls.TRIM)
             havens_halls.face(builder, [arch[3], arch[4], arch[5]], frame.facing(way), havens_halls.TRIM)
         leaf = sorted((0.0, sign * wide))
-        frame.box(builder, *leaf, GATE_LEAF - 0.12, GATE_LEAF, STREET_TOP, high, gate["leaf"])
+        frame.box(builder, *leaf, GATE_LEAF - 0.12, GATE_LEAF - 0.06, STREET_TOP, high, gate["leaf"])
+        frame.box(builder, *leaf, GATE_LEAF - 0.06, GATE_LEAF, STREET_TOP, high, gate["outer"])
         rows = (0.14, 0.34, 0.54, 0.74) if lod == 0 else (0.2, 0.62)
         for y in rows:
-            frame.box(builder, *leaf, GATE_LEAF - 0.15, GATE_LEAF + 0.03, high * y, high * (y + 0.055), gate["band"])
-        if lod == 0:
-            for share in (0.30, 0.72):
-                at = sign * wide * share
-                frame.box(builder, at - 0.02 * wide, at + 0.02 * wide, GATE_LEAF - 0.14, GATE_LEAF + 0.045, high * 0.10, high * 0.86, gate["line"])
+            frame.box(builder, *leaf, GATE_LEAF - 0.15, GATE_LEAF + 0.03, high * y, high * (y + gate["bands"]), gate["band"])
+        for share in (0.30, 0.72) if lod == 0 else (0.5,):
+            at, thin = sign * wide * share, gate["lines"] * (wide if lod == 0 else 1.6 * wide)
+            frame.box(builder, at - thin, at + thin, GATE_LEAF - 0.14, GATE_LEAF + 0.045, high * 0.10, high * 0.86, gate["line"])
     frame.box(builder, -wide - radius * 0.6, wide + radius * 0.6, deep, -0.05, high, crown, WALL_WHITE, WALL_WHITE)
     frame.box(builder, -wide - radius * 0.3, wide + radius * 0.3, deep - 0.05, 0.02, crown - 0.10 * high, crown - 0.04 * high, WALL_WHITE * 1.03, WALL_WHITE * 1.06)
     under = [frame.at(a, n, high) for a, n in ((-wide, deep), (wide, deep), (wide, -0.05), (-wide, -0.05))]
@@ -1196,7 +1206,7 @@ def add_gatehouse(builder: MeshBuilder, data: dict, lod: int) -> None:
     ):
         havens_halls.face(builder, corners, facing, ROOF_SLATES[1])
     if lod == 0:
-        frame.box(builder, -0.018 * wide, 0.018 * wide, GATE_LEAF - 0.16, GATE_LEAF + 0.05, STREET_TOP, high * 0.97, SHIP_PATCH)
+        frame.box(builder, -0.018 * wide, 0.018 * wide, GATE_LEAF - 0.16, GATE_LEAF + 0.05, STREET_TOP, high * 0.97, gate["post"])
         for face_at, way in ((-0.05, 1.0), (deep, -1.0)):
             for across in (-0.5, 0.0, 0.5):
                 pane = [frame.at(across * wide + a * wide, face_at + way * 0.02, high * y) for a, y in ((-0.09, 1.10), (0.09, 1.10), (0.09, 1.22), (0.0, 1.29), (-0.09, 1.22))]
