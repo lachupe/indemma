@@ -6,42 +6,40 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "equal state; 6w and 8s seconds in the next bake"}
+topic_plan: "self"
+fast_check: "test_layout_ground_records.py, test_layout_layers.py"
+deep_check: "replay of 6w's layout on a real store, 1, 4 and 8 workers"
 ---
 
 # BAKE.225 — Ways steps 6w and 8s make every room's ground record on one core
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Steps 6w and 8s each lay the whole map out and make the ground record of all 30,057 rooms on one core (`ground_records.way_records()`, 7 to 9 s of
+a layout of about 20 s). The sister function `records()` of step 8 went to the pool with BAKE.202.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: `way_records()` runs on the pool; the stored layout stays the same bytes at any worker count.
+Depends on: BAKE.202 (in package nb2-1226).
+Constraints: `docs/contracts/bake-rules.md`; one path only.
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The layout the ways steps store is equal to the old one at 1, 4 and 8 workers on the real map.
+- The seconds of the ground records and of the layout, before and after, are named here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`test_layout_ground_records.py`, `test_layout_layers.py`, `test_land_ways.py`, `test_way_seat.py`; the replay `<storage>/bake-review-1221/bake-160/layout6w.py`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Replay of 6w's layout on the store of nb2-1226, load 8 to 10: ground records 6.9 s on one core, 2.8 s at 4 workers, 1.8 to 2.0 s at 8; the state equal
+  field by field to the old code's at 1, 4 and 8 workers. A worker takes about 220 MB.
+- The nesting of the spaces was filled by the records as a side effect and is stored with the layout, so it is filled before the fork.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Commit: perf/bake-225-1227 @ 162cd7f2fe
+Next action: independent review, rented gate, then the bake after nb2-1226.
