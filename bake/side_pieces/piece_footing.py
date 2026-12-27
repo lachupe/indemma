@@ -142,5 +142,5 @@ def open_ground(square, rooms, at):
                 points.extend((px, py) for px in (a + SLIVER, mx, b - SLIVER) for py in (c + SLIVER, my, d - SLIVER))
     if not points:
         return math.inf
-    X, Y = ((np.array(v) - 0.5) * grid.CELL_UNITS for v in zip(*points))
+    X, Y = ((np.array(v) - 0.5) * grid.CELL_UNITS for v in zip(*points, strict=True))
     return float(np.min(at(X, Y)))
