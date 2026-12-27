@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 ## Found while curing FIX.1907
 
 map_elevation.across() subtracts raise_of() (bake/layout_py/ground_choice.py:312, 0 for a room with a fine floor) from the street's lift, so the rise comes out negative: rented probe 117725 east -2.4 against a ground gap of 2.9, 117726 east -1.9 against 3.4. No face is drawn there. FIX.1907 closes these sides with a wall; the wrong number remains for other readers. raise_of() has about 25 callers: count who reads it before changing it. Source: storage/topics/bugfixing-1224b/review-independent-40.md and 1907-findings.md.
+
+## Decisions and evidence
+
+2026-12-27: the cause named above is wrong, no fine floor is involved. raise_of() is a floor's height over the room's OWN ground: a realised house holds floor minus drawn ground (0.3), a street its land elevation over 0 (2.7); across() subtracts the two. 108 of 17771 records differ from the floor gap, 62 of them with a lifted house (the fault, 33 pairs, 42 rooms), 46 between unlifted rooms (meant). Cure approved by Bugfixing: in across() only, the floor difference where either room is lifted. raise_of() and its about 40 readers stay.
