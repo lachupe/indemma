@@ -1325,8 +1325,9 @@ static func triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, t
 	surface.set_normal(-normal.normalized())
 	surface.set_color(colour)
 	surface.set_uv(uv)
-	for point: Vector3 in [a, b, c]:
-		surface.add_vertex(point)
+	surface.add_vertex(a)
+	surface.add_vertex(b)
+	surface.add_vertex(c)
 
 static func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 		toward: Vector3, colour: Color, uv: Vector2) -> void:
@@ -1554,8 +1555,7 @@ static func fallen_stones(plan: Dictionary) -> ArrayMesh:
 const HEAP_STONES: int = 9
 const HEAP_UPPER: int = 3
 
-static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictionary, uv: Vector2, mural: bool) -> void:
-	var gone: Array[Rect2] = broken_gaps(plan)
+static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictionary, uv: Vector2, mural: bool, gone: Array[Rect2]) -> void:
 	var variant: int = int(plan["variant"]) % BUILT_VARIANTS
 	var hole: Rect2 = plan["hole"]
 	var shaft: Array[Rect2] = []
@@ -1586,11 +1586,18 @@ static func build_broken(soffit: SurfaceTool, faces: SurfaceTool, plan: Dictiona
 		var shade: float = 0.84 + 0.16 * (lattice(seed, i, 3) * 0.5 + 0.5)
 		var sink: float = 0.04 * (lattice(seed, i, 4) * 0.5 + 0.5)
 		for piece: Rect2 in pieces_of(stone.position.x, stone.end.x, stone.position.y, stone.end.y, shaft):
-			slab(soffit, plan, piece, 0.04, Color(0.55, 0.55, 0.55), uv, false)
+			stone_skin(soffit, plan, piece, 0.04, Color(0.55, 0.55, 0.55), uv)
 		var face: Rect2 = stone.grow(-0.035)
 		for piece: Rect2 in pieces_of(face.position.x, face.end.x, face.position.y, face.end.y, shaft):
-			slab(soffit, plan, piece, -sink, Color(shade, shade, shade), uv, false)
+			stone_skin(soffit, plan, piece, -sink, Color(shade, shade, shade), uv)
 	break_faces(faces, plan, uv, gone)
+
+static func stone_skin(surface: SurfaceTool, plan: Dictionary, piece: Rect2, lift: float, colour: Color, uv: Vector2) -> void:
+	if bool(plan.get("domed", false)):
+		slab(surface, plan, piece, lift, colour, uv, false)
+		return
+	strip(surface, piece, piece.position.y, course_height(plan, piece.position.y) + lift,
+		piece.end.y, course_height(plan, piece.end.y) + lift, colour, uv)
 
 static func slab(surface: SurfaceTool, plan: Dictionary, piece: Rect2, lift: float, colour: Color, uv: Vector2, mural: bool) -> void:
 	var points: Array[Vector3] = []
@@ -2062,7 +2069,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 	var gone: Array[Rect2] = []
 	if broken:
 		gone = broken_gaps(plan)
-		build_broken(surface, stone if stone != null else surface, plan, uv, stone != null)
+		build_broken(surface, stone if stone != null else surface, plan, uv, stone != null, gone)
 		if stone != null:
 			surface = stone
 	elif stone != null or picture:
