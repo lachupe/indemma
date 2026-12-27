@@ -267,6 +267,11 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "deep"}}}}
 	site.set_growth(map)
 	check(plants_on_area(site.place()["own"], site) > 0, "a thick closed wood has low growth where the player stands")
+	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "deep", "saplings": true}}}}
+	site.set_growth(map)
+	var young: Array = (site.place()["own"] as DressingPlan).settled.get(TerrainPlacing.SAPLING, [])
+	check(not young.is_empty() and young.all(func(pose: Transform3D) -> bool: return not site.area.on_area(pose.origin)),
+		"a room asked for saplings has young trees in its gaps, none where the player stands")
 	map.layout.frames.frame_of[view.id] = &"space:camp"
 	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "scattered"}}}}
 	site.set_growth(map)

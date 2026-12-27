@@ -2,6 +2,7 @@
 	"schema": 1,
 	"rooms": {
 		"mume:5503141": {"trees": "impenetrable", "under": "whole", "reason": "MAPEDIT.1159 (the user: \"room name say this is a peak, forested. I see none of this\"): towering trees over the whole floor and the small shrubs of its words. Undo: delete this row.", "request": "MAPEDIT.1159"},
+		"mume:10689569": {"saplings": true, "reason": "The user, 2026-12-27: \"Add saplings. Keep 11-17 full trees and fill the gaps with saplings and undergrowth.\"", "request": "MAPEDIT.1275"},
 		"mume:10255052": {
 			"under": "whole",
 			"ground": "tall_grass",
