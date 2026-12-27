@@ -11,6 +11,7 @@ extends RefCounted
 ## open room now stands on a slab of the building's stone from the top of the walls below up to under its floor, so the
 ## building is closed and the open room is its flat roof. Built with the open room, whichever storey the window or the
 ## miniature draws.
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const TERRACE_TOP: float = -0.02
 
 static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String] = []) -> float:
@@ -113,6 +114,7 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	var under: Array[String] = []
 	var gap: float = terrace_gap(catalogue, view.id, under)
 	if gap <= 0.0:
+		build_shelf(view, catalogue)
 		return
 	var slab: MeshInstance3D
 	if under[0] == view.id and BakedRooms.flag(catalogue, view.id, "earth_wall_top"):
@@ -129,6 +131,118 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	if "down" in view.vertical_exits:
 		open_over(slab, RoomExits.stair_hole(view))
 	RoomGroundFrame.ground_node(view).add_child(slab)
+
+static func shelf_path(view: MapRoomView, catalogue: MapCatalogue) -> String:
+	if view.terrain != "ROAD" or view.sky != BakedRooms.OPEN or view.aloft or view.bridge or "down" not in view.vertical_exits:
+		return ""
+	var down := TypedRead.dict(view.anchors, "exit:down")
+	if TypedRead.text(down, "way") not in ["winding", "stairs"] or TypedRead.text(down, "way_material") != "stone" or not WayShape.drawn_room_end(down):
+		return ""
+	var lower := TypedRead.text(down, "column")
+	var layout := catalogue.layout
+	var frame := layout.frame_of(view.id)
+	if frame == MapLayout.WORLD or not TypedRead.dict(layout.space(frame), "entry").has("hillside"):
+		return ""
+	if not catalogue.drawn(lower) or layout.frame_of(lower) != frame or layout.storey_of(view.id) != layout.storey_of(lower) + 1:
+		return ""
+	if BakedRooms.sky(catalogue, lower) != BakedRooms.OPEN or BakedRooms.word(catalogue, lower, "floor_terrain") != "ROAD":
+		return ""
+	if BakedRooms.flag(catalogue, lower, "bridge") or not layout.rect_of(lower).encloses(layout.rect_of(view.id)):
+		return ""
+	return lower
+
+static func build_shelf(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var lower := shelf_path(view, catalogue)
+	if lower.is_empty():
+		return
+	var layout := catalogue.layout
+	var frame := layout.frame_of(view.id)
+	var low := SpaceRead.floor_in_frame(layout, lower, frame)
+	var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - low
+	var hole := RoomExits.stair_hole(view)
+	if rise < LedgeShelf.HEAD_ROOM + 1.0 or not hole.has_area():
+		return
+	var bank := shelf_bank(catalogue, view.id, lower, low)
+	if bank == Vector2.ZERO:
+		return
+	var shelf := MeshInstance3D.new()
+	shelf.name = "RockShelf"
+	shelf.mesh = shelf_mesh(hole, bank, rise)
+	shelf.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.ROCK)
+	RoomGroundFrame.ground_node(view).add_child(shelf)
+
+static func shelf_bank(catalogue: MapCatalogue, upper: String, lower: String, low: float) -> Vector2:
+	var frame := catalogue.layout.frame_of(upper)
+	var rect := catalogue.layout.rect_of(upper)
+	var land := FrameLandFile.of(catalogue)
+	var highest := low + LedgeShelf.THIN
+	var bank := Vector2.ZERO
+	for side: int in Grid.SIDES.size():
+		if not catalogue.known_targets(lower, Grid.SIDES[side]).is_empty():
+			continue
+		var step := Grid.OFFSETS[side]
+		var out := Vector2(step.x, step.y)
+		var sample := rect.get_center() + out * (rect.size * 0.5 + Vector2.ONE * (3.0 / Grid.SIZE))
+		var height := land.bed_at(frame, sample)
+		if height > highest:
+			highest = height
+			bank = Vector2(out.x, -out.y)
+	return bank
+
+static func shelf_axis(low: float, high: float) -> Array[float]:
+	var half := Grid.SIZE * 0.5
+	var cuts: Array[float] = [-half, half]
+	for edge: float in [low, high]:
+		if edge > -half and edge < half:
+			cuts.append(edge)
+	for i: int in range(1, 10):
+		var at := Grid.SIZE * i / 10.0 - half
+		if absf(at - low) > 0.35 and absf(at - high) > 0.35:
+			cuts.append(at)
+	cuts.sort()
+	return cuts
+
+static func shelf_mesh(hole: Rect2, bank: Vector2, rise: float) -> ArrayMesh:
+	var half := Grid.SIZE * 0.5
+	var xs := shelf_axis(hole.position.x, hole.end.x)
+	var zs := shelf_axis(hole.position.y, hole.end.y)
+	var tops := PackedVector3Array()
+	var feet := PackedVector3Array()
+	for z: float in zs:
+		for x: float in xs:
+			var spot := Vector2(x, z)
+			var noise := GroundWayBuilder.hashed(x, z)
+			var reach := half - bank.dot(spot)
+			var depth := 0.24 + 0.36 * noise + 0.26 * GroundWayBuilder.smooth(x + z, 32.0)
+			var root := 1.0 - smoothstep(0.0, 2.4 + noise * 0.5, reach)
+			var from_stair := (spot - hole.get_center()).abs() - hole.size * 0.5
+			root *= smoothstep(1.0, 3.0, maxf(from_stair.x, from_stair.y))
+			var edge := Vector2(x if absf(x) == half else 0.0, z if absf(z) == half else 0.0) / half
+			if not hole.grow(0.01).has_point(spot):
+				spot += edge * (0.08 + noise * 0.34)
+			tops.append(Vector3(spot.x, TERRACE_TOP, spot.y))
+			feet.append(Vector3(spot.x, -lerpf(depth, rise + 0.25, root), spot.y))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var stride := xs.size()
+	for j: int in zs.size() - 1:
+		for i: int in stride - 1:
+			var centre := Vector2(xs[i] + xs[i + 1], zs[j] + zs[j + 1]) * 0.5
+			if hole.has_point(centre):
+				continue
+			var a := j * stride + i
+			var ring: Array[int] = [a, a + 1, a + stride + 1, a + stride]
+			var shade := WayPalette.STONE.darkened(0.18 * GroundWayBuilder.hashed(i, j))
+			RoomCeiling.quad(tool, tops[a], tops[a + 1], tops[a + stride + 1], tops[a + stride], Vector3.UP, shade, Vector2.ZERO)
+			RoomCeiling.quad(tool, feet[a], feet[a + 1], feet[a + stride + 1], feet[a + stride], Vector3.DOWN, shade, Vector2.ZERO)
+			for k: int in ring.size():
+				var p := ring[k]
+				var q := ring[(k + 1) % ring.size()]
+				var mid := Vector2(xs[p % stride] + xs[q % stride], zs[p / stride] + zs[q / stride]) * 0.5
+				if absf(mid.x) == half or absf(mid.y) == half or hole.grow(0.001).has_point(mid):
+					var normal := (tops[q] - tops[p]).cross(Vector3.UP)
+					RoomCeiling.quad(tool, tops[p], tops[q], feet[q], feet[p], -normal, shade, Vector2.ZERO)
+	return GpuReadback.commit(tool)
 
 static func build_gallery(view: MapRoomView, catalogue: MapCatalogue, court: String, kit: String, gap: float) -> void:
 	var layout := catalogue.layout

@@ -10549,6 +10549,7 @@
     "bake/side_pieces/frame_land.py:make",
     "bake/side_pieces/side_frames.py:on_slope",
     "src/runtime/rooms/map_room_view.gd:steps_of",
+    "src/runtime/rooms/room_plinths.gd:shelf_path",
     "src/runtime/rooms/shaped_rooms.gd:beside_floor",
     "src/runtime/world/frame_land.gd:join_slope",
     "src/runtime/world/frame_land.gd:join_soil",

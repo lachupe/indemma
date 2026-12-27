@@ -8,6 +8,14 @@ const FLOOR: float = 5.0
 const HIGH: String = "t-high"
 const LOW: String = "t-low"
 
+class CliffLand extends FrameLandFile:
+	var centre := Vector2.ZERO
+
+	func bed_at(_frame: StringName, middle: Vector2) -> float:
+		if middle.y < centre.y:
+			return 6.0
+		return 3.0 if middle.y > centre.y else 0.0
+
 class HillRoom extends Node3D:
 	var id: String = HIGH
 	var ground_facts := RoomGroundFacts.new()
@@ -27,6 +35,7 @@ func run() -> void:
 	check_land_between_two_floors()
 	var map := made_up_map()
 	check_cross_storey_floors(made_up_map())
+	check_shelf(made_up_map())
 	check_shown_storey(map)
 	check_walked_floor(map)
 	check_rooms_beside(map)
@@ -179,6 +188,64 @@ func check_cross_storey_floors(map: MapCatalogue) -> void:
 	check_eq(InstanceSurround.job_floors(state, holes).size(), 2, "A named slope joins the surface too")
 	entry.erase("hillside")
 	check_eq(InstanceSurround.job_floors(state, holes).size(), 1, "Other towns keep one storey")
+
+func check_shelf(map: MapCatalogue) -> void:
+	var lower := {"floor_terrain": "ROAD", "sky": BakedRooms.OPEN, "bridge": false}
+	BakedFixture.room_rows(map, {HIGH: lower})
+	var view := MapRoomView.new()
+	view.id = "t-loft"
+	view.terrain = "ROAD"
+	view.vertical_exits.append("down")
+	var down := {"column": HIGH, "way": "winding", "way_material": "stone"}
+	view.anchors["exit:down"] = down
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A level town has no gorge shelf")
+	var entry := TypedRead.dict(map.layout.space(&"town"), "entry")
+	entry["hillside"] = {"storey": 0}
+	check_eq(RoomPlinths.shelf_path(view, map), HIGH, "A winding stone stair over an open road seats the upper path in rock")
+	var land := CliffLand.new()
+	land.centre = map.layout.rect_of(view.id).get_center()
+	map.set_meta(FrameLandFile.HELD, land)
+	check_eq(RoomPlinths.shelf_bank(map, view.id, HIGH, 0.0), Vector2.UP, "The north bank supports the ledge, keeping the taller southern exit clear")
+	check_eq(RoomPlinths.shelf_bank(map, view.id, HIGH, 3.0), Vector2.ZERO, "No rock buttress where the only high bank has an exit")
+	down["way"] = "stairs"
+	check_eq(RoomPlinths.shelf_path(view, map), HIGH, "A straight stone stair also cuts a shelf")
+	down["way_material"] = "wood"
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A timber stair does not make a rock ledge")
+	down["way_material"] = "stone"
+	view.bridge = true
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A bridge keeps its own underside")
+	view.bridge = false
+	view.terrain = "CITY"
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A gallery keeps its own supports")
+	view.terrain = "ROAD"
+	DiscoveryPolicy.of(map).enabled = true
+	check(RoomPlinths.shelf_path(view, map).is_empty(), "A hidden room below gives no ledge away")
+	view.free()
+	for hole: Rect2 in [Rect2(4, -8, 4, 4), Rect2(-0.75, -3.5, 3.5, 1.5)]:
+		var mesh := RoomPlinths.shelf_mesh(hole, Vector2.UP, Grid.LEVEL_HEIGHT)
+		var bounds := mesh.get_aabb()
+		check(bounds.position.y < -Grid.LEVEL_HEIGHT, "The buttress enters the rock at the lower path")
+		check(is_equal_approx(bounds.end.y, RoomPlinths.TERRACE_TOP), "The shelf meets the upper floor from below")
+		var points := GpuReadback.faces(mesh)
+		var cut := hole.grow(-0.001)
+		var stair_clear := true
+		var seated := false
+		var floor_clear := true
+		for i: int in range(0, points.size(), 3):
+			var a := points[i]
+			var b := points[i + 1]
+			var c := points[i + 2]
+			var mid := (a + b + c) / 3.0
+			if cut.has_point(Vector2(mid.x, mid.z)):
+				stair_clear = false
+			if (b - a).cross(c - a).y > 0.0 and absf(mid.x) < 2.0 and absf(mid.z) < 2.0:
+				seated = true
+			for corner: Vector3 in [a, b, c]:
+				if (corner.z > -5.0 or hole.grow(0.9).has_point(Vector2(corner.x, corner.z))) and Grid.LEVEL_HEIGHT + corner.y < LedgeShelf.HEAD_ROOM:
+					floor_clear = false
+		check(stair_clear, "No rock crosses the stair opening")
+		check(seated, "The walk below sees the underside of the outcrop")
+		check(floor_clear, "The buttress leaves the path and its sightline clear")
 
 func check_shown_storey(map: MapCatalogue) -> void:
 	var window := MapWindow.new()
