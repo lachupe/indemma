@@ -198,6 +198,7 @@ func run() -> void:
 				continue
 			var panel := (await opened_by(surface)) as Control
 			if kept.fills:
+				await key(KEY_ESCAPE)
 				continue
 			if panel == null:
 				check(false, "%s: opens again in the next start" % kept.name)
