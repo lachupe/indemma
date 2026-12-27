@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Time and list count of the same entry and updates before and after on Arch"}
+topic_plan: "self"
+fast_check: "room_card_smoke"
+deep_check: "hud, keeper_card, thing_card, mobs, crowd and link smokes"
 ---
 
 # PERF.253 — A creature sighting refreshes the room's figures and list once a frame, not once per sighting
