@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in the named smoke"}
 topic_plan: "self"
 fast_check: "the named smoke, red today"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2025-shaft-at-entry-1227"
 worktree: "mume3d-bf-1997"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1997", "branch": "fix/2025-shaft-at-entry-1227", "started": "2026-12-27T09:23:06Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "17d5734e884a", "verdict": "land", "check": ["vertical_entrance_smoke"], "remaining": "after the bake: map_smoke; look at 7642-7880, 111823-111830, 112145-112146", "source": "storage/topics/bugfixing-1224b/review-independent-79.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2025 — map_smoke is red on main: three places entered by a way up or down have no stair head or shaft (Durbuk-hai refuge, escape-passage-2, nether-route)
@@ -61,3 +62,15 @@ Measured on main c7a5ea6b09 on 2026-12-27: storage/rented/results/probe-main-174
 ## Cause and rule
 
 place_vertical (bake/layout_py/storeys.py and its GDScript twin) drops an entrance room's offset from the middle of its cell when the way is not seated, so the stairwell misses its room: 3 of 395 spaces. Rule: the stairwell meets the entrance room's own middle; the way's spot is added only when seated. Needs a bake.
+
+## Independent review 2026-12-27 · 17d5734e884a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 17d5734e884a
+- verdict: land
+- check: vertical_entrance_smoke
+- remaining: after the bake: map_smoke; look at 7642-7880, 111823-111830, 112145-112146
+- source: storage/topics/bugfixing-1224b/review-independent-79.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
