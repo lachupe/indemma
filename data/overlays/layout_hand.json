@@ -6159,6 +6159,8 @@
 		},
 		"mume:15866573": {
 			"local": {"at": [391.25, -26.0, -2.0], "evidence": "114373 The Courtyard: 391, -27.5, 0.5x1 -> 391, -27.5, 0.5x3 (cells x, y south-west corner, width x depth). The Court becomes the covered way from the courtyard to the temple under the Dining Hall and the Kitchen (\"the upper floors are built on top of this plaza\"). \"the upper floors are built on top of this plaza\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -27.0, -2.0]},
+			"note": "FIX.1990, 27 December 2026. Keep the covered approach to the temple. Stand on the east-west crossing one cell south of the middle, level with 8039 and 114372. The room scales local north by three.",
+			"place": {"spot:player": {"at": [0.0, -5.333333333333333]}},
 			"size": {"cells": [0.5, 3.0], "evidence": "114373 The Courtyard; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
 		"mume:15871453": {
@@ -11702,6 +11704,8 @@
 		},
 		"mume:7546612": {
 			"local": {"at": [389.0, -29.5, -2.0], "evidence": "8036 Meeting of the Trails: 388.5, -28.5, 1x1 -> 388.5, -31.5, 1x4 (cells x, y south-west corner, width x depth). The path up the bank north of the bridge, four cells: the agreed plan, \"The bank north of the bridge becomes three cells of path\" (the cell of the Meeting of the Trails and three of path). The user said on 2026-11-14 (MAPEDIT.785, at this room): \"make this room normal size\", which made it one cell; the user said on 2026-12-24 of the plan: \"Override if needed.\", and the plan keeps the bank as one path, so the plan stands over the older word. \"To the east a large house sits atop the steep bank\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)) (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "origin": "hand", "space": "space:rivendell-2", "was": [387.0, -28.0, -2.0]},
+			"note": "FIX.1990, 27 December 2026. Stand at the fork to the painted arch east and the pine trail west, level with 8037 and 8002. A cell and a half north of the middle on a four-cell path.",
+			"place": {"spot:player": {"at": [0.0, 6.0]}},
 			"size": {"cells": [1.0, 4.0], "evidence": "8036 Meeting of the Trails; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-6-bridge-over-its-water)", "in": "local", "origin": "hand"}
 		},
 		"mume:7547451": {
