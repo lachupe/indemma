@@ -38,25 +38,20 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_counted_once.py
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Losses: 37518 statue 24 -> 0, 795 2 -> 1, 34339 3 -> 2, 116656 bench 2 -> 1. No gains. Every other merged number unchanged.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-27 UTC
+Commit: 65b4bb7d90938d46793d21cba8d96692afc7bb3a
+Implemented: a part (a head) and a bare repeat of the room line add no number; a total removal denies (bake/props/amounts.py merge_count, words.py).
+Validation: tests/test_counted_once.py red on the old code, green in gate at 65b4bb7d90 (rented; only red: architecture_smoke placement_y prop_anchor.gd:76, inherited). Frame time and the drawn rooms not checked (needs the `props` bake step).
+Next action: lead lands it with the no-bake/props package.
+Blockers / unverified: none beyond the above.
 
 ## Finding
 
