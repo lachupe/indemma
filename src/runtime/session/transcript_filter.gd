@@ -100,8 +100,11 @@ func send_filter() -> void:
 	if not send_package.is_valid():
 		return
 	asked = true
+	var accepted: Variant = send_package.call(Protocol.MMAPPER_TERMINAL_FILTER, filter_payload())
+	if accepted is bool and not accepted:
+		asked = false
+		return
 	sent += 1
-	send_package.call(Protocol.MMAPPER_TERMINAL_FILTER, filter_payload())
 
 func on_link_state(state: String) -> void:
 	attached = state == "connected"

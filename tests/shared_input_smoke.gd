@@ -75,6 +75,15 @@ func check_roles_and_sending() -> void:
 	check(not sink.send("look") and not sink.send_login("example", true), "an open link can still reject a write")
 	check(not sink.send_package(Protocol.MMAPPER_INPUT_QUIET, {"id": "test", "text": "stat"}), "quiet write refusal reaches the caller")
 	check(recorded.is_empty() and transport.sent.size() == 2, "rejected writes cause no echoes or capture events")
+	var trade := TradeState.new()
+	trade.sink = sink
+	check(trade.go(trade.next_op("shop.buy", {}, "", "")).is_empty() and not trade.busy() and trade.sent.is_empty(), "rejected purchase leaves no busy operation")
+	trade.free()
+	var filters := TranscriptFilter.new()
+	filters.send_package = sink.send_package
+	filters.send_filter()
+	check(not filters.asked and filters.sent == 0, "rejected filter remains available on next session update")
+	filters.free()
 	transport.accepting = true
 	check(sink.send("score") and recorded == ["> score", "score", "score"], "only the next accepted command is recorded")
 	var status := LinkStatus.new()
