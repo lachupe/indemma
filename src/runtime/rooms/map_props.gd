@@ -686,6 +686,11 @@ static func standing_at(room: MapRoomView, spots: Array, spec: Dictionary, radiu
 		apart: bool) -> Array[Dictionary]:
 	var held: Array[Vector3] = taken.duplicate()
 	var area: ActiveArea = RoomArea.dressing_of(room)
+	var ramps: Array[Rect2] = []
+	if apart:
+		for flight: BedStair.Flight in BedStair.flights(room.ground_facts.relief):
+			var space: AABB = flight.space()
+			ramps.append(Rect2(space.position.x, space.position.z, space.size.x, space.size.z))
 	var found: Array[Dictionary] = []
 	for spot: Dictionary in spots:
 		var slot: Dictionary = spot.duplicate()
@@ -695,7 +700,7 @@ static func standing_at(room: MapRoomView, spots: Array, spec: Dictionary, radiu
 		slot["position"] = clear
 		if PropSlots.in_stairwell(room, clear, radius):
 			continue
-		if apart and (area.on_way(clear, radius) or found.any(func(other: Dictionary) -> bool:
+		if apart and (area.on_way(clear, radius) or KeptClear.in_wells(ramps, clear, radius) or found.any(func(other: Dictionary) -> bool:
 				var theirs: Vector3 = other["position"]
 				var from: Vector3 = theirs - clear
 				return Vector2(from.x * stretch.x, from.z * stretch.y).length() < PropArrangement.APART)):
