@@ -665,7 +665,7 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 	var text: String = str(entry.get("text", entry.get("plain", "")))
 	var style: Dictionary = entry.get("highlight", {})
 	if tab == "log":
-		write_log(log_line_of(entry), entry)
+		write_log(highlighted_line(text, style) if not style.is_empty() else sorted_line(text), entry)
 	elif style.is_empty():
 		write_to(tab, text)
 	else:

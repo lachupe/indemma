@@ -138,15 +138,15 @@ func on_speech(element: Dictionary) -> void:
 	heard.bbcode = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
 	_record_entry(heard)
 
-func on_group_tell_sent(text: String) -> void:
-	_hear_group_tell(LastTeller.Source.SENT, "you", text)
+func on_group_tell_sent(text: String, shown: String = "") -> void:
+	_hear_group_tell(LastTeller.Source.SENT, "you", text, shown)
 
 func on_group_tell(payload: Dictionary) -> void:
 	var speaker: String = TypedRead.text(payload, "speaker").strip_edges()
 	var text: String = TypedRead.text(payload, "text").replace("\r", "").strip_edges()
 	_hear_group_tell(LastTeller.Source.GROUP, speaker, text)
 
-func _hear_group_tell(source: LastTeller.Source, speaker: String, text: String) -> void:
+func _hear_group_tell(source: LastTeller.Source, speaker: String, text: String, shown: String = "") -> void:
 	if text.is_empty():
 		return
 	var heard := Heard.new(source, "group", "group")
@@ -159,7 +159,7 @@ func _hear_group_tell(source: LastTeller.Source, speaker: String, text: String) 
 		heard.plain = "%s tells the group '%s'" % [speaker if not speaker.is_empty() else "Someone", text]
 	if _is_other_copy(heard):
 		return
-	heard.bbcode = AnsiText.escape(heard.plain)
+	heard.bbcode = AnsiText.coloured(heard.plain if shown.is_empty() else shown)
 	_record_entry(heard)
 
 func on_channel_text(payload: Dictionary) -> void:
@@ -182,9 +182,6 @@ func on_channel_text(payload: Dictionary) -> void:
 	var whole_line: bool = heard.emote or _is_told_line(text, talker)
 	heard.words = spoken_words(text) if whole_line and not heard.emote else text
 	if _is_other_copy(heard):
-		if whole_line:
-			heard.plain = text
-			_take_colour(heard, raw_text)
 		return
 	var lead: String = "" if whole_line else "%s (%s): " % [talker if not talker.is_empty() else "Someone", raw_chan]
 	heard.plain = lead + text
@@ -337,6 +334,7 @@ func _push(heard: Heard) -> void:
 		"emote": heard.emote,
 		"self": heard.self_spoken,
 		"to": to,
+		"words": LastTeller.comparable(heard.words),
 		"received": stamp,
 		"hhmm": format_hhmm(stamp),
 	}, count_unread)
@@ -348,15 +346,23 @@ func _push(heard: Heard) -> void:
 func _take_colour(copy: Heard, raw_text: String) -> void:
 	if AnsiText.dominant(raw_text).is_empty():
 		return
-	var said: String = LastTeller.comparable(copy.plain)
-	for index: int in range(feed.entries.size() - 1, -1, -1):
-		var kept: Dictionary = feed.entries[index]
-		var plain: String = str(kept["plain"])
-		if str(kept["bbcode"]) != AnsiText.escape(plain) or LastTeller.comparable(plain) != said:
+	var now_t: float = float(clock.call()) if clock.is_valid() else 0.0
+	for kept: Dictionary in feed.entries:
+		if str(kept["bbcode"]).contains("[color=") or now_t - float(kept["received"]) > LastTeller.COPY_WINDOW \
+				or not _is_copy_of(kept, copy):
 			continue
+		kept["plain"] = copy.plain
 		kept["bbcode"] = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
 		message_recoloured.emit(kept)
 		return
+
+static func _is_copy_of(kept: Dictionary, copy: Heard) -> bool:
+	if str(kept["channel"]) != copy.channel or bool(kept["self"]) != copy.self_spoken \
+			or str(kept["words"]) != LastTeller.comparable(copy.words):
+		return false
+	if not copy.self_spoken:
+		return LastTeller.same_speaker(str(kept["speaker"]), _first_word_cleaned(copy.speaker))
+	return copy.channel == "group" or str(kept["to"]).nocasecmp_to(addressee_of(copy.plain)) == 0
 
 func _is_other_copy(heard: Heard) -> bool:
 	var now_t: float = float(clock.call()) if clock.is_valid() else 0.0
