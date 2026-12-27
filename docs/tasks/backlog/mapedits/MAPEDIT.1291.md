@@ -5,18 +5,17 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit refix 1227"
+owner: "12 map-edit re-fixes: check and finish"
 request_id: "bb884d6f1d4b2f02ad310742750d6bc7"
 requested_at: "2026-11-28T01:08:17Z"
 covered_by: "FIX.794"
 landed: "d85ed13fc05e 2026-12-21"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "land", "check": ["readable_size_smoke", "catacomb_entrance_smoke"], "source": "review subagent hand-back", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
+implementers: ["12 map-edit re-fixes: check and finish", "98eadd96-ad25-5797-8023-ee0843e66119", "Claude Sonnet (mapedit refix 1227)", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+stage: "handed-over"
 branch: "claude/mapedit-refix-check-1227-326b7a"
 worktree: "mapedit-refix-check-1227-326b7a"
-stage_note: "finishing the 1224 refix branches taken over from Tickets Verification"
-assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "mapedit refix 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-26T23:21:08Z"}
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Claude Sonnet (mapedit refix 1227)", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
-review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "448a7147b0", "verdict": "land", "check": ["readable_size_smoke", "catacomb_entrance_smoke"], "source": "review subagent hand-back", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
+assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "12 map-edit re-fixes: check and finish", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-refix-check-1227-326b7a", "started": "2026-12-26T23:21:08Z"}
 ---
 
 # MAPEDIT.1291 — we need to learn to place exit down and the ruin over each other. There should be dark opening in th
