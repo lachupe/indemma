@@ -142,3 +142,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 
 Pictures:
 - <storage>/verify-queue/refix-1227/MAPEDIT.198/108350-overview.png
+
+## Note 2026-12-27
+
+Re-fix 2026-12-27 (448a7147b0): a smaller heap of bones in place of 24 small kit bits; shows after a bake, not pictured. The real gap is the animal skeleton model, prop:skeleton-animal-lying in docs/model-requests.md (requested, P3); this ticket stays with it.
