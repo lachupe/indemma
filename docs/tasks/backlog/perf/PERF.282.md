@@ -45,3 +45,7 @@ Exact normalized buckets have median 1, p95 5, maximum 184. Across 15,883 synthe
 ## Laptop trace prerequisites
 
 Laptop performance confirms the current LinkThread._load_sync reports only success or failure. Add elapsed time around load_sync_map and count fuzzy queries inside the actually linked native core before relying on the next online trace. Laptop performance can read both. PERF.247 does not overlap the new room tile records.
+
+## Improvement topic
+
+Arch handover requested by the user on 27 December. Start with PERF.282 sync JSON and fuzzy lookup counts. The related work covers PERF.283 packed map startup, PERF.284 keyed room features, PERF.285 secret approaches, PERF.286 profile knowledge and PERF.287 row cache contention. Pick up each ticket through the board. Laptop Performance can read new trace counters. Performance neighbours retains PERF.238 prop demand and PERF.280 dressing.
