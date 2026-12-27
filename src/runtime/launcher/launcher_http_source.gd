@@ -1,34 +1,16 @@
 class_name LauncherHttpSource
 extends LauncherSource
 
-# A release on the web (FEAT.424): the base on the game's GitHub Releases, the delta on R2, each file at
-# `<base_url>/<name>`. A fetch resumes a broken download: it asks for the rest with a Range request and adds it to the
-# part; a server that sends the whole file again (200) starts the part over, and one that says the range is past the end
-# (416) leaves the part to the caller's check. Redirects (GitHub sends release assets elsewhere) are followed, never
-# from https to http. Only https is spoken (`allow_plain` lets a test talk to a server on this machine). A body is
-# whole only when every byte the server named came (an early close is a broken download, the part kept for the next
-# run). HTTPClient rather than HTTPRequest: HTTPRequest's download_file starts its file over, and a pack does not fit in
-# memory. tests/launcher_http_smoke.gd runs it against a server in the test's own process.
-#
-# Two limits: a manifest or signature read (the update check) gives up when the host has not been resolved, connected
-# and begun to answer within ANSWER_MS, so that a launcher with no update server starts the installed game within a
-# few seconds (the user, 2026-12-01: "the launcher should start without updates server being available!"); a download
-# in progress is broken only when nothing came for `idle_ms`.
-
 const REDIRECTS: int = 5
 const AGENT: String = "User-Agent: indemma-launcher"
 
-## The update check's limit (ms): resolve, connect and the first byte of the answer of a manifest or signature read.
 const ANSWER_MS: int = 5000
 
-## A connection that sends nothing this long is broken (ms): a download's connect, answer and body, a read's body.
 var idle_ms: int = 30000
-## A read's connect and first byte (ms); tests shorten it.
 var answer_ms: int = ANSWER_MS
-## Plain http is spoken too (tests against 127.0.0.1 only; launcher.cfg refuses http).
 var allow_plain: bool = false
 var base_url: String = ""
-## Why the last request failed, for the log.
+var dialer := HttpsDialer.new()
 var last_why: String = ""
 var _body := PackedByteArray()
 var _cap: int = CAP
@@ -57,35 +39,15 @@ func describe() -> String:
 	return base_url
 
 
-## [scheme, host, port, path and query] of an http(s) URL; empty when it is none.
-static func split_url(url: String) -> PackedStringArray:
-	var scheme: String = url.get_slice("://", 0)
-	if not "://" in url or scheme not in ["http", "https"]:
-		return PackedStringArray()
-	var rest: String = url.substr(scheme.length() + 3)
-	var slash: int = rest.find("/")
-	var host: String = rest if slash < 0 else rest.substr(0, slash)
-	var path: String = "/" if slash < 0 else rest.substr(slash)
-	var port: String = "443" if scheme == "https" else "80"
-	if ":" in host:
-		port = host.get_slice(":", 1)
-		host = host.get_slice(":", 0)
-	if host.is_empty() or not port.is_valid_int():
-		return PackedStringArray()
-	return PackedStringArray([scheme, host, port, path])
-
-
-## Where a redirect points: its Location, made whole when it is a path on the same host.
 static func redirect_target(location: String, from: String) -> String:
 	if location.begins_with("http://") or location.begins_with("https://"):
 		return location
-	var parts: PackedStringArray = split_url(from)
+	var parts: PackedStringArray = HttpsDialer.split_url(from)
 	if parts.is_empty() or not location.begins_with("/"):
 		return ""
 	return "%s://%s:%s%s" % [parts[0], parts[1], parts[2], location]
 
 
-## A redirect never goes from https down to http.
 static func redirect_allowed(from: String, to: String) -> bool:
 	return not (from.begins_with("https://") and to.begins_with("http://"))
 
@@ -99,8 +61,6 @@ func _fail(into: FileAccess, result: Error, why: String) -> Error:
 	return _close(into, result)
 
 
-## GETs `url` into the part (or into _body when `part` is ""), giving the host `answer_within` ms to resolve, connect
-## and begin its answer.
 func _request(url: String, part: String, answer_within: int) -> Error:
 	last_why = ""
 	var into: FileAccess = null
@@ -111,24 +71,22 @@ func _request(url: String, part: String, answer_within: int) -> Error:
 			return _fail(null, ERR_FILE_CANT_WRITE, "the part %s cannot be written" % part)
 		offset = into.get_position()
 	var current: String = url
-	# One deadline for the whole read, every redirect hop and, for a manifest (no part), its body too (the 2026-12-01
-	# review, F11); a download's body keeps its idle limit instead.
 	var deadline: int = Time.get_ticks_msec() + answer_within
 	for _hop: int in REDIRECTS + 1:
-		var parts: PackedStringArray = split_url(current)
+		var parts: PackedStringArray = HttpsDialer.split_url(current)
 		if parts.is_empty():
 			return _fail(into, ERR_INVALID_PARAMETER, "not an http(s) address: " + current)
 		if parts[0] == "http" and not allow_plain:
 			return _fail(into, ERR_UNAUTHORIZED, "plain http refused: " + current)
 		var client := HTTPClient.new()
-		var err: Error = client.connect_to_host(parts[1], parts[2].to_int(),
-			TLSOptions.client() if parts[0] == "https" else null)
+		var route: HttpsDialer.Route = await dialer.dial(parts[0], parts[1], parts[2].to_int(), deadline)
+		var err: Error = client.connect_to_host(route.address, route.port, route.tls)
 		if err != OK:
 			return _fail(into, err, "cannot connect to " + parts[1])
 		if not await _wait(client, [HTTPClient.STATUS_RESOLVING, HTTPClient.STATUS_CONNECTING], deadline) \
 				or client.get_status() != HTTPClient.STATUS_CONNECTED:
 			return _fail(into, ERR_CANT_CONNECT, "%s cannot be reached" % parts[1])
-		var headers := PackedStringArray([AGENT, "Accept: */*"])
+		var headers := PackedStringArray([AGENT, "Accept: */*", route.host_header()])
 		if offset > 0:
 			headers.append("Range: bytes=%d-" % offset)
 		err = client.request(HTTPClient.METHOD_GET, parts[3], headers)
@@ -163,8 +121,6 @@ func _request(url: String, part: String, answer_within: int) -> Error:
 	return _fail(into, ERR_LINK_FAILED, "too many redirects")
 
 
-## Reads the body into the part (or _body). OK only when it came whole: every byte the server named, or a chunked
-## body to its end; an early close is ERR_CONNECTION_ERROR (the part kept), a write that fails ERR_FILE_CANT_WRITE.
 func _read_body(client: HTTPClient, into: FileAccess, deadline: int = 0) -> Error:
 	var named: int = client.get_response_body_length()
 	if into == null and named > _cap:
@@ -209,7 +165,6 @@ func _read_body(client: HTTPClient, into: FileAccess, deadline: int = 0) -> Erro
 	return OK if whole else ERR_CONNECTION_ERROR
 
 
-## Polls while the client is in one of `while_in`; false when the deadline (ticks in ms) passes first.
 func _wait(client: HTTPClient, while_in: Array, deadline: int) -> bool:
 	client.poll()
 	while client.get_status() in while_in:

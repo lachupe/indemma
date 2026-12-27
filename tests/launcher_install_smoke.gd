@@ -249,11 +249,11 @@ func serials(all_there: Callable) -> void:
 
 
 func reads_urls() -> void:
-	check_eq(LauncherHttpSource.split_url("https://github.com/o/r/releases/download/v1/props.pck"),
+	check_eq(HttpsDialer.split_url("https://github.com/o/r/releases/download/v1/props.pck"),
 		PackedStringArray(["https", "github.com", "443", "/o/r/releases/download/v1/props.pck"]), "an https URL splits")
-	check_eq(LauncherHttpSource.split_url("http://localhost:8080"), PackedStringArray(["http", "localhost", "8080", "/"]),
+	check_eq(HttpsDialer.split_url("http://localhost:8080"), PackedStringArray(["http", "localhost", "8080", "/"]),
 		"a port and no path")
-	check(LauncherHttpSource.split_url("ftp://x/y").is_empty(), "another scheme is none")
+	check(HttpsDialer.split_url("ftp://x/y").is_empty(), "another scheme is none")
 	check_eq(LauncherHttpSource.redirect_target("/b/c", "https://h.example/a"), "https://h.example:443/b/c",
 		"a redirect to a path stays on the host")
 	check(not LauncherHttpSource.redirect_allowed("https://a.example/x", "http://b.example/x"),

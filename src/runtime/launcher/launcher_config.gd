@@ -70,7 +70,7 @@ func source_of(value: String) -> LauncherSource:
 ## (10/8, 172.16/12, 192.168/16): a test release served from the test machine (FEAT.424 slice 3's local check, the
 ## 2026-12-04 test install on the testers' machines). Never by default, never a public host: players' sources are https.
 static func plain_http_allowed(value: String) -> bool:
-	var parts: PackedStringArray = LauncherHttpSource.split_url(value)
+	var parts: PackedStringArray = HttpsDialer.split_url(value)
 	if OS.get_environment(TEST_HTTP_ENV) != "1" or parts.size() != 4 or parts[0] != "http":
 		return false
 	return parts[1] in ["127.0.0.1", "localhost"] or private_ipv4(parts[1])
