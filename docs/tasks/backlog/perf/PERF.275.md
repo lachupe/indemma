@@ -47,3 +47,7 @@ Implemented: in progress
 Validation: pending
 Next action: integrate and review
 Blockers / unverified: Arch frozen for release
+
+## Integration and independent review, 27 December
+
+Local perf/rock-1227 at 5fe88a5b1d. Step 8t existing ground payload and compressed validated FaceRows. 8t, 8tp, 8te and downstream verification/export wake. Check 8u stamps, unchanged floor pictures, props, trees, ground batches and asks. Eligible ground records and room tiles change. Historical nb1225 8t took 327 s. Added time and size unknown. Compare kept versus cold including neighbour, height and secret changes. Independent static review held 2078be1e88, see storage/topics/crowd-native-1227/prod/reviewrock.md. Follow-up fixes address cleared test sink, actual drawn hit comparisons, unreachable rows, secret vertical joins, layer and forwarding rules. Static diff passes. Arch freeze prevents compile, tests, bake or comparison. Include architecture, folder split, scripts compile, way kit and both tile generations. Await Bake response on integration before release handover.
