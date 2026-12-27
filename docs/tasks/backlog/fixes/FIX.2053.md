@@ -12,9 +12,9 @@ fast_check: "rule test of the matching or counting"
 deep_check: "landing gate"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 stage: "handed-over"
-branch: "fix/bugfixing-laptop-1227k@90a8fed232fc94d0c4240d0be2559259fe042a35"
+branch: "fix/bugfixing-laptop-1227m@af2a636d891c92bc09446cead9d1c3e6e34c032b"
 worktree: "mume3d"
-assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227k@90a8fed232fc94d0c4240d0be2559259fe042a35", "started": "2026-12-27T17:57:26Z"}
+assignment: {"session": "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/bugfixing-laptop-1227m@af2a636d891c92bc09446cead9d1c3e6e34c032b", "started": "2026-12-27T21:43:18Z"}
 ---
 
 # FIX.2053 — Counts add up two mentions of one thing, and count things the words say are gone
