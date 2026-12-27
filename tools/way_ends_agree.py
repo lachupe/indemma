@@ -14,7 +14,7 @@ when it was written); two dumps of one source, or a dump with none, are refused 
 A records dump also says under `bake`, which is never compared, what seated both ends (`seated_by`, `far_seated_by`), the floor rise the
 shell gave the pair's way up (`shell_rise`) and the spot before the seat (`unseated_at`).
 
-Each end that differs is counted under a cause, derived from the dumps alone, in this order. An open deathtrap (the bake draws the end as
+Each end that differs is counted under a cause, derived from the dumps alone, in this order. An open undrawn deathtrap (the bake draws the end as
 an arrow, its record says `no_opening`, FIX.1249), whatever the rules draw. The cave shell's, which the rules do not have, only where it
 accounts for every field that differs: seat() moved the spot (the rules give the spot before the seat) and floor_rises() changed the reach
 (by exactly `shell_rise`). Then a deck ladder or a free climb, a fault; a plate fit over a channel (the dump says
@@ -35,7 +35,7 @@ TOLERANCE = 0.011
 BAKE = "bake"
 SHELL = "shell"
 
-DEATHTRAP = "open deathtrap end (FIX.1249, not in the rules)"
+DEATHTRAP = "open undrawn deathtrap end (FIX.1249, not in the rules)"
 SEAT = "shell seat() moved the spot (not in the rules)"
 RISE = "shell floor_rises() changed the reach (not in the rules)"
 PLATE = "channel plate fit (not in the rules)"
