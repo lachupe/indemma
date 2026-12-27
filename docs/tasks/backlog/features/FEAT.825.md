@@ -6,8 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["2cd72c1a9c84a39a32df521836ecfcd8"]
+verification: {"scenario": "A butcher is shown at work from start to finish or interruption"}
+topic_plan: "self"
+fast_check: "butcher smoke"
+deep_check: "quick gate landing"
 ---
 
 # FEAT.825 — Butchering is shown: the one who butchers works on the corpse
