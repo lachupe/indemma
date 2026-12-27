@@ -341,7 +341,7 @@ func step(until: int, block: bool = false) -> void:
 	if props_ahead != null and props_ahead.planning() and not block and KitLoad.models_awaited():
 		kit_waits += 1
 		return
-	if props_ahead != null and not props_ahead.prepare_some(until):
+	if props_ahead != null and not props_ahead.prepare_some(until, self):
 		_spend(&"props", at)
 		return
 	at = _spend(&"props", at)
