@@ -59,6 +59,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs import room_reading as rr  # noqa: E402
+from bake.room_rules.room_facts import words as word_lists  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.room_rules.side_records.house_type import in_a_tent  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
@@ -77,6 +78,7 @@ FLOORS = ('flagstones', 'cobbles', 'tiles', 'marble', 'planks', 'earth', 'rushes
           'broken')
 STONE_WALLS = {'dressed_stone': 'worked', 'rough_stone': 'worked', 'hewn_rock': 'worked', 'living_rock': 'natural',
                'marble': 'worked', 'brick': 'worked'}
+MATERIAL_OF_WALLS = {'timber': 'wood', 'earth': 'earth', **{kind: 'stone' for kind in STONE_WALLS if kind != 'brick'}}
 CULTURES = ('dwarven', 'numenorean', 'elven', 'silvan', 'mannish', 'dunlending', 'hobbit', 'orcish', 'trollish')
 STATES = ('ruined', 'forgotten', 'abandoned', 'neglected', 'worn', 'defiled')
 QUOTED = ('stated', 'implied')
@@ -187,6 +189,8 @@ def _rx(pattern, plural=False):
 
 
 MATERIAL_RX = [(k, _rx(p)) for k, p in MATERIAL_WORDS]
+FAMILY_OF_WORD = {**{kind: kind for kind, _ in MATERIAL_WORDS}, 'marble': 'stone', 'brick': 'stone', 'rock': 'stone', 'timber': 'wood', 'living_wood': 'wood'}
+HOUSE_RX = re.compile(r'\b(?:building|house|structure|tower|cottage|hut|cabin|keep)s?\b')
 FLOOR_RX = [(k, _rx(p)) for k, p in FLOOR_WORDS]
 GRAVEL_RX = dict(FLOOR_RX)['gravel']
 TONE_RX = [(k, _rx(p)) for k, p in TONES]
@@ -213,6 +217,15 @@ def first_named(text, table):
         if m and (best is None or m.start() < best[0]):
             best = (m.start(), kind)
     return best[1] if best else None
+
+
+def house_quoted(text, quote):
+    """The quote in the value's stead where it names a house and one material, which the value lists after another."""
+    said = {FAMILY_OF_WORD[kind] for kind, rx in MATERIAL_RX if rx.search(quote)}
+    first = first_named(text, MATERIAL_RX)
+    if len(said) != 1 or first is None or not HOUSE_RX.search(quote) or FAMILY_OF_WORD[first] in said:
+        return text
+    return quote if said <= {FAMILY_OF_WORD[kind] for kind, rx in MATERIAL_RX if rx.search(text)} else text
 
 
 def tone_of(text):
@@ -391,6 +404,15 @@ def names_a_floor(context):
     return bool(FLOORISH_RX.search(context)) and not re.search(r'\bwalls?\b', context)
 
 
+def walls_named(room):
+    """(kind material, match) where an indoor room's words name its walls as one of timber, earth or stone, else None."""
+    if room['terrain'] != 'INDOORS':
+        return None
+    hits = [(material, word_lists.walls_said(material, room['desc'])) for material in ('wood', 'earth', 'stone')]
+    named = [(material, m) for material, m in hits if m]
+    return named[0] if len(named) == 1 else None
+
+
 def walls_of(room, reading, count):
     """(kind, basis, evidence, tone) of the room's walls from its reading and words, or None."""
     walled, cave = has_walls(room, reading), in_cave(room, reading)
@@ -398,12 +420,12 @@ def walls_of(room, reading, count):
     under = isinstance(sky, list) and bool(sky) and sky[0] == 'under_rock'
     found = []
     for value, basis, quote in rows(reading, 'built', 'walls_inside'):
-        kind = wall_kind(text_of(value), cave, quote.lower(), under)
+        kind = wall_kind(house_quoted(text_of(value), quote.lower()), cave, quote.lower(), under)
         if kind:
             found.append((kind, basis, said(value, quote), tone_of(text_of(value) + ' ' + quote.lower())))
     for value, basis, quote in rows(reading, 'built', 'material'):
-        text = text_of(value)
         context = quote.lower()
+        text = house_quoted(text_of(value), context)
         if names_a_floor(context):
             count['walls: a material of the floor (taken for the floor)'] += 1
             continue
@@ -427,6 +449,7 @@ def walls_of(room, reading, count):
                 found.append((kind, 'desc', '"%s"' % phrase.strip(), tone_of(phrase)))
                 break
     found.sort(key=lambda f: ORDER.get(f[1], 6))
+    named = walls_named(room)
     cave_said = natural_cave(room, reading)
     tent = walled and not cave and in_a_tent([(room['name'], room['desc'])])
     for kind, basis, evidence, tone in found:
@@ -443,6 +466,11 @@ def walls_of(room, reading, count):
             # smooth, polished or dug walls of a natural cave whose words name no hand that cut them: its own rock (FIX.482)
             count['walls: hewn rock of a natural cave the map calls INDOORS, no word of cutting: living rock'] += 1
             kind = 'living_rock'
+        quote = evidence.partition('"')[2].lower()
+        if named and MATERIAL_OF_WALLS.get(kind, named[0]) != named[0] and not re.search(r'\bwalls?\b', quote):
+            phrase = named[1].group(0).lower()
+            count['walls: the words name the walls another material than the reading'] += 1
+            return ('timber' if named[0] == 'wood' else wall_kind(phrase, cave, '', under)), 'desc', '"%s"' % phrase, tone_of(phrase)
         return kind, basis, evidence, tone
     # A natural cave the map calls INDOORS whose words name no walls of their own: the living rock (natural_cave(), FIX.482).
     if cave_said:
@@ -450,6 +478,11 @@ def walls_of(room, reading, count):
         return 'living_rock', cave_said[0], cave_said[1], None
     if tent:
         return 'hide', 'implied', '%s"%s"' % (TENT_EVIDENCE, room['name']), None
+    if room['terrain'] == 'INDOORS':
+        for kind, material in (('timber', 'wood'), ('earth', 'earth')):
+            m = word_lists.walls_said(material, room['desc'])
+            if m:
+                return kind, 'desc', '"%s"' % m.group(0).lower(), tone_of(m.group(0).lower())
     return None
 
 

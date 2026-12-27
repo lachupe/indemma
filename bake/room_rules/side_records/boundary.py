@@ -921,7 +921,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     doorless = ""
     sea_across = False
     for n in neighbours:
-        if not c.drawn(n) or (c.deathtrap(n) and not c.deathtrap(rid)):
+        if not c.drawn(n):
             continue
         if small_building_across(w, rid, n):
             continue
@@ -979,7 +979,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     unstated = result["kind"] == "none" and bool(result.get("unstated", False))
     result.pop("unstated", None)
     if (result["kind"] == "hedge" or unstated) and not result["opening"] and land.has_elevation(w) and not result.get("town_edge", False) \
-            and SIDES[side] not in boundaries(w, rid):
+            and SIDES[side] not in boundaries(w, rid) and not open_span(w, rid):
         if land.face(w, rid, side):
             result["kind"], by = "rock", rid
     if result.get("sea", False) or sea_across:

@@ -44,6 +44,7 @@ from bake.inputs import room_reading as rr
 from bake.inputs import sky as room_sky
 from bake.props import flag_sets as pfs
 from bake.props.amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: F401
+from bake.props import reread_match
 from bake.props.amounts import REREAD_TALLIES, plant_of, reread_decision, with_reread
 from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields, put_out  # noqa: F401
 from bake.props import registry as pr
@@ -579,12 +580,16 @@ def named(kind, near, aliases=None):
     return re.search(r'\b(?:%s)' % names_kind(kind, aliases), near) is not None
 
 
-def quote_denies(text, quote, kind, aliases=None):
-    """Whether the room's words `text` deny every mention of `kind` inside the reading's `quote`."""
+def quote_denies(text, quote, kind, aliases=None, what=''):
+    """Whether the room's words `text` deny every mention of `kind` inside the reading's `quote`, or, where the quote
+    names it not at all while the reading's own name for the thing (`what`) does, every mention of it in the words."""
     quote = word_lists.normalize(quote)
     at = text.find(quote)
     text, at = (text, at) if at >= 0 else (quote, 0)
-    said = [m for m in re.finditer(r'\b(?:%s)[\w-]*' % names_kind(kind, aliases), text) if at <= m.start() < at + len(quote)]
+    thing = r'\b(?:%s)[\w-]*' % names_kind(kind, aliases)
+    said = [m for m in re.finditer(thing, text) if at <= m.start() < at + len(quote)]
+    if not said and re.search(thing, norm(what)):
+        said = list(re.finditer(thing, text))
     return bool(said) and all(word_lists.denied(text, m.start(), m.end()) for m in said)
 
 
@@ -753,7 +758,8 @@ class Baker:
                'said': word_lists.normalize(' '.join([room.get('desc', ''), *contents_lines])),
                'word_sides': {w['kind']: w['side'] for w in answer.get('words', ()) if w.get('side')}}
         if reading:
-            said = self.rr7.get(key, {})
+            refused = set()
+            said = reread_match.answers_for(reading, self.rr7.get(key, {}), refused)
             for n, p in enumerate(reading.get('props') or []):
                 if isinstance(p, dict):
                     self.one(ctx, 'prop', pr.norm(p.get('kind', '')), with_reread(p, said.get('p%d' % n)))
@@ -768,6 +774,11 @@ class Baker:
                     self.one(ctx, 'exit', 'exit:' + pr.norm(e['kind'][0]), with_reread({'kind': e['kind'][0], 'what': e['kind'][0],
                              'where': side, 'e': str(e['kind'][2]) if len(e['kind']) > 2 else ''}, said.get('x:' + side), exit=True),
                              side=side)
+            for iid, answer_left in reread_match.still_named(self.rr7.get(key, {}), said, ctx['words'], refused):
+                kind = pr.norm(str(answer_left.get('kind', ''))).replace(' ', '_').replace('-', '_')
+                if kind in self.reg:
+                    p = {'kind': kind, 'what': kind.replace('_', ' '), 'where': '', 'e': str(answer_left['asked'][1])}
+                    self.one(ctx, 'prop' if iid.startswith('p') else 'row', kind, dict(with_reread(p, answer_left), _older=True))
         self.fill_flags(ctx, reading is not None)
         self.fill_words(ctx, reading is not None)
         pc.fill(self, ctx, reading is not None, kind_of, item_name)
@@ -862,7 +873,7 @@ class Baker:
             self.skipped_guard[kind] += 1
             decide('unverified')
             return
-        if quote_denies(ctx['said'], quote, kind, self.aliases):
+        if quote_denies(ctx['said'], quote, kind, self.aliases, p.get('what', '')):
             decide('none')
             return
         hut = {}
@@ -921,7 +932,7 @@ class Baker:
         if same is not None and not (hut and hut.get('several') and not same.get('_second')):
             decide('merged')
             same.setdefault('also', []).append('%s %s "%s"' % (category, regkey, quote))
-            merge_count(same, p, category)
+            merge_count(same, p, category, kind, names_kind(kind, self.aliases), [norm(line) for line in ctx['contents_lines']])
             apply_wall_art(same, kind, p, room.get('desc', ''))
             return
         what = str(p.get('what', '')).strip()

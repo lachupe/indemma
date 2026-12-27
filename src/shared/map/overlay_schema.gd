@@ -124,6 +124,7 @@ const FIELDS: Dictionary = {
 	"mist": "mist",
 	"lamp": "lamp",
 	"waterfront": "waterfront",
+	"stands_on": "stands_on",
 	"particles": "reading_kind",
 	"ground_cover": "reading_kind",
 	"materials": "materials",
@@ -139,8 +140,9 @@ const FIELDS: Dictionary = {
 	"dome": "flag",
 	"roof_state": "roof_state",
 	"daylight": "flag",
+	"house_words": "house_words",
 	"envelope": "envelope",
-	"path_course": "path_course", "trodden": "trodden",
+	"path_course": "path_course", "trodden": "trodden", "way_stands": "way_stands",
 }
 
 const MASONRY: Array[String] = ["natural", "worked", "hewn"]
@@ -484,8 +486,18 @@ static func per_side(value: Variant, ok: Callable) -> bool:
 	return value is Dictionary and (value as Dictionary).keys().all(func(side: Variant) -> bool: return side is String \
 			and side in BOUNDARY_SIDES and ok.call(value[side]))
 
+static func valid_way_stand(said: Variant) -> bool:
+	if not said is Dictionary or not (said as Dictionary).get("stands") is String:
+		return false
+	var row: Dictionary = said
+	if str(row["stands"]).is_empty():
+		return row.size() == 1
+	return row.size() == 3 and row.get("quote") is String and not str(row["quote"]).is_empty() and row.get("opening") is bool
+
 static func valid_value(kind: String, value: Variant) -> bool:
 	match kind:
+		"way_stands":
+			return value is Dictionary and (value as Dictionary).keys().all(func(side: Variant) -> bool: return side in BOUNDARY_SIDES and valid_way_stand(value[side]))
 		"color":
 			return value is String and Color.html_is_valid(value)
 		"environment":
@@ -549,6 +561,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			return true
 		"flag": return value is bool
+		"house_words":
+			return valid_house_words(value)
 		"filler":
 			return valid_filler(value)
 		"land":
@@ -713,6 +727,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			for part: Variant in value:
 				if not part in ["kind", "deck", "water_sides", "ruined", "evidence", "hull"]:
+					return false
+			return value.get("evidence", "") is String
+		"stands_on":
+			if not value is Dictionary or not value.get("on") in ["building", "tree", "ship"]:
+				return false
+			for part: Variant in value:
+				if not part in ["on", "evidence"]:
 					return false
 			return value.get("evidence", "") is String
 		"reading_kind":
@@ -1030,6 +1051,23 @@ static func valid_land(value: Variant) -> bool:
 			_:
 				return false
 	return true
+
+static func valid_house_words(value: Variant) -> bool:
+	const SAID: Dictionary = {"walls": ["timber", "dressed_stone", "brick"], "roof": ["half", "holed"]}
+	if not value is Dictionary or str((value as Dictionary).get("from", "")).strip_edges().is_empty():
+		return false
+	var row: Dictionary = value
+	for key: Variant in row:
+		if key != "from" and not str(key).trim_suffix("_quote") in SAID:
+			return false
+	var parts: int = 0
+	for part: String in SAID:
+		if not row.has(part) and not row.has(part + "_quote"):
+			continue
+		if not row.get(part, "") in SAID[part] or str(row.get(part + "_quote", "")).strip_edges().is_empty():
+			return false
+		parts += 1
+	return parts > 0
 
 static func valid_filler(value: Variant) -> bool:
 	if not value is Dictionary:

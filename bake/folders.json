@@ -397,6 +397,7 @@
     "bake.props.kinds",
     "bake.props.prop_queue",
     "bake.props.prop_receipts",
+    "bake.props.reread_match",
     "bake.props.looks",
     "bake.props.pieces",
     "bake.props.registry",
@@ -1266,6 +1267,7 @@
     "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
     "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box), and the width of rock the mesh draws round a room (MASSIF_GROW, EDGE_OUT)",
     "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
+    "bake.ways.room_slots": "where people stand in a room (clear_of_people): a way the shell seats keeps off the same spots as one the ways step seats, one rule",
     "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
     "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)",
     "bake.edge_land.answered_edges": "the edge_land step's answered edge table (load_answered): step 6c reads the answered table from store pieces, without the producer's code"
@@ -1343,12 +1345,15 @@
     "bake.side_pieces.tile_pieces",
     "bake.side_pieces.town_houses",
     "bake.side_pieces.tree_heights",
+    "bake.side_pieces.walk_line",
     "bake.side_pieces.walk_step",
     "bake.side_pieces.way_clear",
+    "bake.side_pieces.way_mouths",
     "bake.side_pieces.yard_kinds"
    ],
    "imports": {
     "bake.coarse_plan.plan_world": "the coarse plan's world: the side pieces stand on its cell grid, its stretches and corners, its decks and the words that say what a side is (one rule with the plan)",
+    "bake.edges.kit_face": "the parapet's height (PARAPET_LOW): a roof's plain edge is as low as the edge bake's parapet",
     "bake.edges.doorway_openings": "the table of what the doorway models measure (document): a model that brings its own floor is seated by that floor's measured heights",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA): the side pieces' small rooms read the edge table's pieces",
@@ -1373,7 +1378,8 @@
     "bake.water.water_verdict": "the water's verdict files and rules (is_deck_room, closed sides, reach levels, the bank constants): the side land and the frames read the water's result as the water bake writes it",
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of): the side pieces read the ways' records",
     "bake.ways.wall_pieces": "the ways step's pieces: the side stage puts its face walls as its own kind (one writer a kind)",
-    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces"
+    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of, read): the frames' land lays the shell's frames by release step 6c's pieces",
+    "bake.layout.baked_layout": "the layout step's interface: the ground record of step 6w, whose relief says at what height the walk crosses a side's line (fact floor.joined_side)"
    },
    "rows": {
     "side_view": {

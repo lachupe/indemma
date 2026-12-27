@@ -136,7 +136,7 @@ const MADE_UP_DECKS: Array[Array] = [
 	["a shallow to the west", {"west_terrain": "SHALLOW"}, [2]],
 	["rapids to the west", {"west_terrain": "RAPIDS"}, [2]],
 	["deep water to the west", {"west_terrain": "UNDERWATER"}, [2]],
-	["a deathtrap to the west", {"west_facts": {"deathtrap": true}}, [2]],
+	["a fall to the west", {"west_fall": true}, [2]],
 	["a way west back into the room itself", {"west_room": "1"}, [2]],
 	["no known way west", {"west_room": ""}, [2]],
 	["a road that arches", {"arch": 2.0}, []],
@@ -157,6 +157,9 @@ func armed_sides(given: Dictionary) -> Array:
 		"3": {"cell": Vector3i(0, 1, 0)}, "4": {"cell": Vector3i(1, 0, 0)}, "5": {"cell": Vector3i(0, -1, 0)}})
 	map.layout = MapLayout.new(map)
 	map.layout.take_grounds({"1": {"s": 1.0}})
+	if given.has("west_fall"):
+		map.room_table.set_field("2", "loadflag", ["DEATHTRAP"])
+		map.layout.falls["2"] = true
 	if given.has("catalogued"):
 		var key: String = catalogued_key(given["catalogued"])
 		check(not key.is_empty(), "the bridge catalogue has a room with %s" % [given["catalogued"]])
