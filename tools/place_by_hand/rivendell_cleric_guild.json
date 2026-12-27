@@ -1,0 +1,64 @@
+{
+	"name": "rivendell-cleric-guild",
+	"who": "MAPEDIT.1571, the user, 2026-12-27: \"Then of course follow the descriptions. Possibly look for ways to properly fit the cleric guild. Current is not really acceptable.\"",
+	"note": "8007 describes covered court edges. 8006 is open to the sky. Divide the central upper bay along the east-west line through its centre. Undo by restoring mapedit854-rivendell-shift for 8051 without a size, rivendell-plan-1-fountain-open for 8047 and the original rivendell portal with own=true and no scale.",
+	"rooms": [
+		{
+			"room": "map:8051",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.0,
+				-26.75,
+				-1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "8051 Grand Hallway: centre 392,-27 to 392,-26.75. Keep the north edge beside the Hall of Fire, leaving 8 m shared with each adjacent gallery."
+		},
+		{
+			"room": "map:8047",
+			"frame": "space:cleric-guild",
+			"at": [
+				396.0,
+				-13.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "8047 Cleric Guild: local centre 396,-13.625 to 396,-13.75. Increase depth from 4 to 8 m. The projected south edge moves from -27.75 to -27.5, clear of the Fountain Square."
+		}
+	],
+	"spaces": {
+		"space:cleric-guild": {
+			"scale": 1.0,
+			"portals": {
+				"map:8051 south": {
+					"at": [
+						392.0,
+						-27.25
+					],
+					"size": [
+						1.0,
+						0.5
+					]
+				}
+			},
+			"evidence": "Fit 8047 south of 8051 in the same bay. Replace the full-cell claim with the southern half at full height. Keep the south and upper doors. To undo restore own=true and remove scale."
+		}
+	},
+	"watch": [
+		8006,
+		8007,
+		8046,
+		8048,
+		8052,
+		8056,
+		111247,
+		17943,
+		97487
+	]
+}

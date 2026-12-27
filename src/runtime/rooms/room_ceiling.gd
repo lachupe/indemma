@@ -56,6 +56,10 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 	var scale: float = float(plan["scale"])
 	var node := MeshInstance3D.new()
 	node.name = "Ceiling"
+	if catalogue != null and HouseKitRoofs.clear_ceiling(catalogue, view.id):
+		node.set_meta("ceiling_kind", plan["kind"])
+		node.set_meta("ceiling_plan", plan)
+		return node
 	node.mesh = lifted(mesh_for(plan), view.ground_facts.relief, int(plan["turn"]), scale)
 	node.material_override = material_for(view, plan)
 	var art: Material = ceiling_art(view, catalogue, plan)

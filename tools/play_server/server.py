@@ -60,6 +60,7 @@ class PlayServer:
         self.traced = []
         self.process, self.driver, self.waiting, self.number = None, None, {}, 0
         self.ready, self.stopped = asyncio.Event(), asyncio.Event()
+        self.stop_lock = asyncio.Lock()
         self.ready_at = None
         self.problem = ""
         self.reactions = Reactions(live=world != "stand-in")
@@ -516,28 +517,35 @@ class PlayServer:
             await asyncio.sleep(0.05)
 
     async def stop(self):
-        if self.stopped.is_set():
-            return
-        if self.in_the_game():
-            self.record.add("server", {"left": "the character stays in the game without a link"})
-        if self.driver is not None:
-            self.driver.ask(0, "stop")
-        if self.process is not None and self.process.returncode is None:
-            try:
-                await asyncio.wait_for(self.process.wait(), 40)
-            except TimeoutError:
-                os.killpg(self.process.pid, signal.SIGTERM)
-                await asyncio.sleep(5)
-                if self.process.returncode is None:
-                    os.killpg(self.process.pid, signal.SIGKILL)
-        await self.upstream.close()
-        for server in (self.game, self.control):
-            server.close()
+        async with self.stop_lock:
+            if self.stopped.is_set():
+                return
+            async with contextlib.AsyncExitStack() as cleanup:
+                cleanup.callback(self.stopped.set)
+                cleanup.callback(self.in_game.close)
+                cleanup.callback(self.record.close)
+                cleanup.callback(self.remove_socket)
+                for server in (self.game, self.control):
+                    cleanup.callback(server.close)
+                cleanup.push_async_callback(self.upstream.close)
+                if self.in_the_game():
+                    self.record.add("server", {"left": "the character stays in the game without a link"})
+                if self.driver is not None:
+                    self.driver.ask(0, "stop")
+                if self.process is not None and self.process.returncode is None:
+                    for delay, number in ((40, signal.SIGTERM), (5, signal.SIGKILL)):
+                        try:
+                            await asyncio.wait_for(self.process.wait(), delay)
+                            return
+                        except TimeoutError:
+                            if self.process.returncode is None:
+                                with contextlib.suppress(ProcessLookupError):
+                                    os.killpg(self.process.pid, number)
+                    await self.process.wait()
+
+    def remove_socket(self):
         with contextlib.suppress(FileNotFoundError):
             os.remove(socket_path(self.name))
-        self.record.close()
-        self.in_game.close()
-        self.stopped.set()
 
 
 async def serve(server):

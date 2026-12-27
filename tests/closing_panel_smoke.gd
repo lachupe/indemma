@@ -39,6 +39,10 @@ func run() -> void:
 		await panel.drawn(step)
 		shares.append(panel.bar.share())
 		check(panel.visible and panel.line.text == step, "the line names the step: %s" % step)
+	check(panel.card.get_rect().get_center().distance_to(panel.size * 0.5) <= 1.0, "with no region of its own the card stands mid-screen")
+	panel.region = func(_wanted: Vector2) -> Rect2: return Rect2(100.0, 50.0, 800.0, 400.0)
+	panel.show_step(ClosingPanel.ENDING)
+	check(panel.card.get_rect().get_center().distance_to(Vector2(500.0, 250.0)) <= 1.0, "the card stands in the region the HUD gives")
 	for i: int in range(1, shares.size()):
 		check(shares[i] > shares[i - 1], "the bar moves on with each step: %s" % [shares])
 	check(is_equal_approx(shares[-1], 1.0), "the bar is full at the last step")

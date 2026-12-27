@@ -3,6 +3,7 @@ import os
 import re
 import unittest
 
+from bake.layout_py import overlay_check
 from bake.props.fields import STATES, item_fields
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +44,19 @@ class UnlitTest(unittest.TestCase):
         states = self.rules['unlit_states']
         self.assertTrue(states)
         self.assertTrue(set(states) <= set(STATES), states)
+
+    def test_a_hand_row_says_a_cold_fire_as_a_read_row_does(self):
+        self.assertEqual(overlay_check.EXACT_HAND_STATES, STATES)
+        with open(os.path.join(ROOT, 'src', 'shared', 'map', 'overlay_schema.gd')) as handle:
+            twin = re.search(r'const EXACT_HAND_STATES: Array\[String\] = (\[.*\])', handle.read())
+        self.assertEqual(tuple(json.loads(twin.group(1))), STATES)
+        with open(os.path.join(ROOT, 'data', 'overlays', 'readings.json')) as handle:
+            rooms = json.load(handle)['rooms']
+        for room, prop in (('mume:14415534', 'hearth'), ('mume:1594003', 'campfire')):
+            row, = [line for line in rooms[room]['hand'] if line['prop'] == prop]
+            self.assertIn(row.get('state'), self.rules['unlit_states'], room)
+            self.assertEqual(overlay_check.exact_hand_error(row), '', room)
+        self.assertNotEqual(overlay_check.exact_hand_error(dict(row, state='cold')), '')
 
     def test_what_the_words_call_out_burns_nothing(self):
         said = (('torch', 'burnt-out torches in brackets', 'worn'), ('torch', 'unlit torch bracket', 'whole'),

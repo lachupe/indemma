@@ -17,7 +17,8 @@ class Route:
 
 	func host_header() -> String:
 		var usual: bool = port == (443 if scheme == "https" else 80)
-		return "Host: " + (host if usual else "%s:%d" % [host, port])
+		var named: String = "[%s]" % host if ":" in host else host
+		return "Host: " + (named if usual else "%s:%d" % [named, port])
 
 	func url(path: String) -> String:
 		var authority: String = "[%s]" % address if ":" in address else address
@@ -44,21 +45,45 @@ class Attempt:
 		_peer.disconnect_from_host()
 
 
+static func decimal(text: String) -> int:
+	if text.is_empty() or not text.is_valid_int() or text[0] in ["+", "-"]:
+		return -1
+	var digits: String = text.lstrip("0")
+	if digits.length() > 19 or (digits.length() == 19 and digits > "9223372036854775807"):
+		return -1
+	return 0 if digits.is_empty() else digits.to_int()
+
+
 static func split_url(url: String) -> PackedStringArray:
 	var scheme: String = url.get_slice("://", 0)
 	if not "://" in url or scheme not in ["http", "https"]:
 		return PackedStringArray()
-	var rest: String = url.substr(scheme.length() + 3)
-	var slash: int = rest.find("/")
-	var host: String = rest if slash < 0 else rest.substr(0, slash)
-	var path: String = "/" if slash < 0 else rest.substr(slash)
+	var rest: String = url.substr(scheme.length() + 3).get_slice("#", 0)
+	var authority: String = rest.get_slice("/", 0).get_slice("?", 0)
+	var path: String = rest.substr(authority.length())
+	if not path.begins_with("/"):
+		path = "/" + path
 	var port: String = "443" if scheme == "https" else "80"
-	if ":" in host:
-		port = host.get_slice(":", 1)
-		host = host.get_slice(":", 0)
-	if host.is_empty() or not port.is_valid_int():
+	var host: String = authority
+	if authority.begins_with("["):
+		var close: int = authority.find("]")
+		if close < 0:
+			return PackedStringArray()
+		host = authority.substr(1, close - 1)
+		if not ":" in host or not host.is_valid_ip_address():
+			return PackedStringArray()
+		var suffix: String = authority.substr(close + 1)
+		if not suffix.is_empty():
+			if not suffix.begins_with(":"):
+				return PackedStringArray()
+			port = suffix.substr(1)
+	elif ":" in authority:
+		host = authority.get_slice(":", 0)
+		port = authority.substr(host.length() + 1)
+	var number: int = decimal(port)
+	if host.is_empty() or "@" in host or " " in host or "[" in host or "]" in host or number < 1 or number > 65535:
 		return PackedStringArray()
-	return PackedStringArray([scheme, host, port, path])
+	return PackedStringArray([scheme, host, str(number), path])
 
 
 static func candidates(found: PackedStringArray) -> PackedStringArray:

@@ -345,6 +345,99 @@ func check_cocoons(map: MapCatalogue, overlay: MapOverlay) -> void:
 	overlay.forget_resolved()
 	map.remove_meta(&"cave_shells")
 
+func hand_line(prop: String, at: Vector2, height: float) -> Dictionary:
+	return {"prop": prop, "pieces": ["br1219_cobweb_sheet_thick"], "anchor": "floor", "at": [at.x, -at.y], "facing": 0, "height": height,
+		"tint": "none", "evidence": "test: a hand floor item"}
+
+func laid_by_hand(map: MapCatalogue, overlay: MapOverlay, lines: Array) -> MapRoomView:
+	overlay.base["rooms"]["5"] = {}
+	overlay.data["rooms"]["5"] = {"hand": lines}
+	overlay.forget_resolved()
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "5")
+	for side: int in range(view.bake_sides.size()):
+		view.bake_sides[side] = view.bake_sides[side].merged({"drawn": true, "walled": true}, true)
+	if not view.has_node("Props"):
+		MapProps.build(view, map, overlay)
+	return view
+
+func holders_of(view: MapRoomView, kind: String) -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	if view.has_node("Props"):
+		for child: Node3D in view.get_node("Props").get_children():
+			if str(child.get_meta("kind", "")) == kind:
+				found.append(child)
+	return found
+
+func nearest_seat(view: MapRoomView, at: Vector2) -> Dictionary:
+	var found: Dictionary = {}
+	var least: float = INF
+	CaveWebSeats.of(view).wait_done()
+	for seat: Dictionary in CaveWebSeats.of(view).seats:
+		var position: Vector3 = seat["position"]
+		var away: float = at.distance_to(Vector2(position.x, position.z))
+		if not bool(seat["raised"]) and float(seat["height"]) >= CaveWebSeats.SEEN_LEAST and away < least:
+			found = seat
+			least = away
+	return found
+
+func check_hand_web(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var was: Array[Dictionary] = [overlay.base["rooms"]["5"], overlay.data["rooms"]["5"]]
+	var taken_places: Array[Vector3] = []
+	var seats_taken: Array[Vector2] = []
+	for case: Array in [[Vector2(4.5, -4.5), 3.5], [Vector2(-4.5, 4.5), 3.5], [Vector2(4.5, 4.5), 0.8]]:
+		shell_map(map, 8.0, 6.5, RIM, 6.5)
+		var at: Vector2 = case[0]
+		var authored: float = case[1]
+		var view: MapRoomView = laid_by_hand(map, overlay, [hand_line("cobweb", at, authored)])
+		var webs: Array[Node3D] = holders_of(view, "cobweb")
+		check(webs.size() == 1, "A floor web laid by hand in a cave shell is drawn: %d" % webs.size())
+		if webs.size() == 1:
+			var seat: Dictionary = nearest_seat(view, at)
+			var box: AABB = extent(webs[0], AABB(), true)[0]
+			var where := Vector2(webs[0].position.x, webs[0].position.z)
+			var said: Array = (view.get_meta(PropFates.MOVED, {}) as Dictionary).values()
+			var lower: bool = box.size.y < authored - 0.01
+			print("hand floor web at %s, %.1f m: drawn at %s, %.2f to %.2f m; nearest seat %s holds %.2f; told %s" % [
+				at, authored, where, box.position.y, box.end.y, seat["position"], seat["height"], said])
+			check(where.distance_to(Vector2(seat["position"].x, seat["position"].z)) < 0.01, "It takes the clear seat nearest where it was laid: %s" % where)
+			check(box.size.y <= float(seat["height"]) + 0.01 and box.end.y <= float(seat["top"]) + 0.01,
+				"It is no higher than its seat allows: %.2f m up to %.2f m" % [box.size.y, box.end.y])
+			check(lower == (authored > float(seat["height"])), "It keeps its authored height where the seat allows it: %.2f of %.2f" % [box.size.y, authored])
+			check(said.any(func(why: String) -> bool: return "authored" in why) == lower, "A web drawn lower than authored is told so, and only then: %s" % [said])
+			seats_taken.append(where)
+			for held: Dictionary in CaveWebSeats.of(view).seats:
+				taken_places.append(held["position"])
+		view.free()
+	check(seats_taken.size() > 1 and seats_taken[0] != seats_taken[1], "Webs laid in opposite corners take different seats: %s" % [seats_taken])
+	var chests: Array = []
+	for place: Vector3 in taken_places:
+		chests.append(hand_line("chest", Vector2(place.x, place.z), 0.5))
+	for case: Array in [["no wall in reach", 14.0, [], "no drawn rock holds a web here"],
+			["every seat taken", 6.5, chests, "every seat the drawn rock holds here is taken"]]:
+		shell_map(map, 8.0, case[1], RIM, 6.5)
+		var view: MapRoomView = laid_by_hand(map, overlay, (case[2] as Array) + [hand_line("cobweb", Vector2(4.5, -4.5), 2.0)])
+		var unplaced: Array = view.get_node("Props").get_meta("unplaced", [])
+		var said: Array = (view.get_meta(PropFates.META, {}) as Dictionary).values()
+		print("hand floor web with %s: webs %d, unplaced %s, told %s" % [case[0], holders_of(view, "cobweb").size(), unplaced, said])
+		check(holders_of(view, "cobweb").is_empty() and "cobweb" in unplaced, "A hand floor web with %s is reported unplaced and not drawn: %s" % [case[0], unplaced])
+		check(case[3] in said, "A hand floor web with %s is told why: %s" % [case[0], said])
+		view.free()
+	shell_map(map, 8.0, 6.5, RIM, 6.5)
+	var lying: MapRoomView = laid_by_hand(map, overlay, [hand_line("cocoon:ground", Vector2(2.0, 2.0), 1.0)])
+	var cocoons: Array[Node3D] = holders_of(lying, "cocoon")
+	check(cocoons.size() == 1, "A lying cocoon laid by hand is drawn: %d" % cocoons.size())
+	for cocoon: Node3D in cocoons:
+		var box: AABB = extent(cocoon, AABB(), true)[0]
+		check(Vector2(cocoon.position.x, cocoon.position.z).distance_to(Vector2(2.0, 2.0)) < 0.01 and absf(box.position.y) < 0.05,
+			"A lying cocoon stays on the floor where it was laid: %s, %.2f m up" % [cocoon.position, box.position.y])
+	lying.free()
+	overlay.base["rooms"]["5"] = was[0]
+	overlay.data["rooms"]["5"] = was[1]
+	overlay.forget_resolved()
+	map.remove_meta(&"cave_shells")
+
 func wall_of(faces: Array) -> CaveWebSeats:
 	var triangles: Array[Vector3] = []
 	for face: Array in faces:
@@ -555,6 +648,7 @@ func run() -> void:
 	check_hidden_way(map, overlay)
 	check_cocoons(map, overlay)
 	check_unread_rock(map, overlay)
+	check_hand_web(map, overlay)
 	check_hangs_free()
 	await check_rebuild(map, overlay)
 	end_test(1 if failed else 0)

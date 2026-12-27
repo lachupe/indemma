@@ -715,6 +715,15 @@ class TheOneDrawer(MadeUpSides):
         for piece in ("cut", "inset"):
             self.assertEqual(self.row(portal={"model": "m.glb", "piece": piece, "space": "space:inn"})["drawer"], "way_object", piece)
 
+    def test_a_door_at_a_marker_is_way_objects_on_both_faces(self):
+        self.step.catalogue.exits_of("1")["east"]["flags"].append("DOOR")
+        self.step.layout.frame_of = lambda rid: "space:home" if rid == "2" else ""
+        self.piece("2").update(space="space:home", own_space=self.HOME)
+        for piece, model in (("waymark", ""), ("thicket", ""), ("thicket", "arch.glb")):
+            portal = {"model": model, "piece": piece, "space": "space:home"}
+            self.assertEqual(self.row(way_kind="door", door=door(), portal=portal)["drawer"], "way_object", (piece, model))
+        self.assertEqual(self.row(way_kind="door", door=door(), portal={"piece": "house", "space": "space:home"})["drawer"], "model:space:home")
+
     def test_a_house_drawn_as_a_model_hangs_its_own_leaves_from_either_face(self):
         for rid in ("1", "2"):
             step = world_of(self.rooms)

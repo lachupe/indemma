@@ -25,6 +25,7 @@ DOWN_INTO = r"\b(?:crawl|crawls|crawling|climb|climbs|climbing|squeeze|squeezes|
 
 PIECE_CUT = "cut"
 PIECE_INSET = "inset"
+MARKER_PIECES = ("waymark", "thicket")
 PIECE_COURSE = "course"
 PIECE_SIDE = "side"
 COURSE_GATE_LEAVES = ("field_gate", "palisade_gate")
@@ -209,7 +210,7 @@ def portal_of(facts):
     look["piece"] = piece_of(dict(facts, entrance_model=look["entrance_model"]))
     if look["piece"] == "none":
         look["entrance_model"] = ""
-    if look["piece"] in ("waymark", "thicket"):
+    if look["piece"] in MARKER_PIECES:
         look["inside"] = bool(facts.get("inside", False))
     side_cut = look["piece"] == PIECE_CUT and not facts.get("front_way", False) and bool(facts.get("outside_open", False))
     look["mouth"] = mouth_of(dict(facts, ramp=look["ramp"], side_cut=side_cut, inset=look["piece"] == PIECE_INSET))
