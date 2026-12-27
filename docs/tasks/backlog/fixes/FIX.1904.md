@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Starting through run.sh or the launcher while pipelines.*.cache is newer than 60 s and shorter than its header waits up to 30 s until complete before starting Godot"}
+topic_plan: "self"
+fast_check: "pipeline cache startup wait unit test"
+deep_check: "landing gate"
 ---
 
 # FIX.1904 — A second start while the old game still writes the pipeline cache can begin with an empty cache
