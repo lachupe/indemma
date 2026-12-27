@@ -5,7 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Caves check"
+implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
+stage: "in-progress"
+branch: "fix/639-open-shaft-1227"
+worktree: "mume3d-fix-639"
+stage_note: "Ledges are open since MAPEDIT.1470. What still hides the chasm: the surround's rock lies over the void cells (seen in pictures of main 7f21d64c93); fixing in the game, no bake."
+assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "Caves check", "machine": "archalpha", "worktree": "mume3d-fix-639", "branch": "fix/639-open-shaft-1227", "started": "2026-12-27T00:47:23Z"}
 ---
 
 # FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)
