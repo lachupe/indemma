@@ -65,7 +65,16 @@
    "fields": {
     "elevation": 0.25
    },
-   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Exhausted Mines 37904 lowered from 1.0 with 37905: \"descending to the north and ascending to the west\" (37902 at 0, 37905 at 0.5) Undo: drop this line"
+   "evidence": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): Exhausted Mines 37904 lowered from 1.0 with 37905: \"descending to the north and ascending to the west\" (37902 at 0, 37905 at 0.5). Its place and size are stated as they were drawn before, so the longer stairway west of it still meets it. Undo: drop this line",
+   "at": [
+    114.875,
+    -209.625,
+    -6
+   ],
+   "size": [
+    1.25,
+    0.75
+   ]
   },
   {
    "room": "map:37201",
