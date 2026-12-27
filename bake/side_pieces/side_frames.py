@@ -687,6 +687,9 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     ground, footing = side_grounds(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0, support)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
+    split_spans = [e["key"] for e in chosen if e.get("across") and e.get("stretch")]
+    if split_spans:
+        result["split_spans"] = split_spans
     edge_of = {e["key"]: e for e in chosen}
     drops = drop_keys(course, doc["sides"], edge_of, here, set(result["interface"]), result["held"], land)
     near = drops & (side_city.near_keys(world, chosen) - side_city.city_keys(world, chosen))
@@ -1445,6 +1448,7 @@ def encode(result, framed=(), memo=None):
     edges = keys + interface + land + list(held)
     entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
     line_spans = {k: v for _, _, r in parts for k, v in (r.get("line_spans") or {}).items() if k in drawn}
+    split_spans = {k: line_spans[k][:2] for _, _, r in parts for k in r.get("split_spans", ()) if k in line_spans}
     index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, result.get("shell_take") or sp.shell_take(frozenset(), {}), names, memo, line_spans)
     kit_names = sk.names(ps)
     kits = sk.table(kit_names)
@@ -1463,6 +1467,7 @@ def encode(result, framed=(), memo=None):
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,
                        "inside_only": inside, "concealed_frames": result.get("concealed_frames") or {}, "frame_ways": result.get("frame_ways") or {}, "tiles": tiles,
+                       **({"split_spans": split_spans} if split_spans else {}),
                        "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if side_key.is_rest(k)},
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),

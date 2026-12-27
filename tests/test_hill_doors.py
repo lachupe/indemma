@@ -7,7 +7,7 @@ from bake.edges import portals, way_sides
 from bake.layout_rooms import layout_emit
 from bake.side_pieces import side_frames, side_portals
 from tests.test_door_local_parity import world_of
-from tests.test_side_frames import fact
+from tests.test_side_frames import decoded, fact, land_result
 from tests.test_side_kits import stone
 
 
@@ -43,6 +43,37 @@ class HillDoors(unittest.TestCase):
         for rid, direction in (("1", "north"), ("2", "south"), ("3", "south"), ("4", "north")):
             self.step.catalogue.exits_of(rid)[direction]["flags"].append("DOOR")
             self.step.layout.of(rid)["frame"] = "space:town" if rid in ("1", "2") else "space:home" + rid
+
+    def test_only_meeting_floors_share_the_opening_across_storeys(self):
+        for meet in (True, False):
+            with self.subTest(meet=meet):
+                step = world_of({"1": {"cell": [0, 0, 0], "exits": {"north": "2"}},
+                                 "2": {"cell": [0, 1, 1], "centre": [0.25, 1], "size": [0.5, 1], "exits": {"south": "1"}}})
+                step.layout.of("1").update(frame="space:town", beside=[[], ["2"] if meet else [], [], []])
+                step.layout.of("2").update(frame="space:town", beside=[[], [], [], ["1"] if meet else []])
+                closure = {"kind": "none", "door": False, "opening": True, "mouth": False}
+                edge = {"key": "1:north|2:south", "a": "1", "b": "2", "exit_a": True, "exit_b": True,
+                        "dir_a": "north", "dir_b": "south", "kind": "drawn", "way_kind": "portal", "passage": "into-space",
+                        "portal": {"piece": "door", "face": "a", "look": "door", "by": "plain"},
+                        "class_pair": "city>indoors/into-space", "closure_a": closure, "closure_b": closure}
+                row = way_sides.row(step, edge)
+                self.assertEqual(row["faces"]["a"]["window"]["at"], [4 if meet else 0, 8])
+                self.assertEqual(row["faces"]["b"]["window"]["at"], [0, -8])
+                rooms = {"1": [-0.5, -0.5, 1, 1, 0, 0, 1, "k-kk", "roofed", "CITY"],
+                         "2": [0, 0.5, 0.5, 1, 1, 0, 1, "k-k-", "open", "INDOORS"]}
+                table = {"frames": {"space:town": {"rooms": rooms, "kind": "portal"}}, "edges": [edge], "sides": {"rows": {edge["key"]: row}}}
+                world = plan_world.make_world({"1": fact("CITY"), "2": fact("INDOORS")})
+                world["way_sides"] = table["sides"]["rows"]
+                frames = side_frames.lay_frames(world, table, edges=side_portals.split(world, table))
+                drawn = {k: v["entrance"]["at"] for f in frames for k, v in f["result"]["composed"].items() if v.get("entrance")}
+                self.assertEqual(drawn["1:north|"][0], 12 if meet else 8)
+                self.assertEqual(drawn["2:south|"][0], 12)
+                header, _ = decoded(side_frames.encode(land_result(), frames))
+                if meet:
+                    self.assertEqual(header["split_spans"], {"1:north|": [0, 0.5], "2:south|": [0, 0.5]})
+                    self.assertEqual(header["rests"]["rest:north/1#0"], [-0.5, 0])
+                else:
+                    self.assertNotIn("split_spans", header)
 
     def test_only_a_door_on_the_side_crossed_on_foot_moves(self):
         for far, slope, footprint in (("3", True, "none"), ("2", False, "none"), ("2", True, "house")):
@@ -82,6 +113,8 @@ class HillDoors(unittest.TestCase):
         table = {"frames": {"space:town": {"rooms": rooms, "kind": "portal"}}, "edges": edges}
         frame, = side_frames.lay_frames(world, table)
         result = frame["result"]
+        header, _ = decoded(side_frames.encode(land_result(), [frame]))
+        self.assertEqual(header["split_spans"], {"1:north|": [-0.5, -0.125], "2:south|": [0.125, 0.5]})
         self.assertFalse(any(result["failures"].values()), result["failures"])
         for edge in edges:
             gates = [p for p in result["pieces"][edge["key"]] if p.role == "kit_door"]

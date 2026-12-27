@@ -112,13 +112,26 @@ def reaches_over(rect, other, side):
     return float(past) > TOUCHING
 
 
+def hill_neighbours(layout, faces):
+    if len(faces) != 2 or faces["a"]["frame"] == "world" or faces["a"]["frame"] != faces["b"]["frame"]:
+        return False
+    a, b = faces["a"]["room"], faces["b"]["room"]
+    if layout.storey_of(a) == layout.storey_of(b):
+        return False
+    side = SIDES.index(faces["a"]["dir"])
+    back = (side + 2) % 4
+    return faces["b"]["dir"] == SIDES[back] and b in layout.beside(a, side) and a in layout.beside(b, back)
+
+
 def shared_stretch(step, faces):
     if len(faces) != 2 or faces["a"]["frame"] != faces["b"]["frame"]:
         return None
     layout = step.layout
     side = SIDES.index(faces["a"]["dir"])
     rooms = [faces[f]["room"] for f in FACES]
-    if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
+    if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms):
+        return None
+    if layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]) and not faces["a"].get("hill_join"):
         return None
     rects = [geometry.piece_rect(layout, r) for r in rooms]
     if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)) or not reaches_over(*rects, side):
@@ -494,6 +507,8 @@ def row(step, e):
             faces[f] = face_of(step, e, f, rid, door, size, scale)
     shuts = bool(door) and doors.mume_door(step, e)
     placed = hand_placed(e, faces, shuts)
+    if not placed and hill_neighbours(step.layout, faces):
+        faces["a"]["hill_join"] = True
     shared = centre_windows(step, e, faces, placed)
     by["window"] = window_by(e, door, kind, opening, shared, placed)
     if any(face.get("falls") for face in faces.values()):
