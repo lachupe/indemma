@@ -77,7 +77,7 @@ class FeatureWay(unittest.TestCase):
 
     def test_a_drop_said_of_another_side_says_nothing_about_this_one(self):
         self.assertEqual(walls(TWO_SIDES, quote="the hills become sharp and impassable")[("cliff", "reading")], "up")
-        self.assertEqual(walls(MOORS, quote="the cliff that marks the western edge")[("cliff", "reading")], "up")
+        self.assertEqual(walls(MOORS, quote="the cliff that marks")[("cliff", "reading")], "up")
 
 
 if __name__ == "__main__":
