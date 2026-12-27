@@ -54,18 +54,19 @@ static func _stand_off(holder: Node3D, room: MapRoomView) -> void:
 	if field == null or not holder.has_meta(AGAINST):
 		return
 	var ground: Callable = Placement.under_ground(room, holder.get_parent() as Node3D)
+	var planned: Transform3D = holder.transform
 	if not _off_rock(holder, field, ground):
 		return
 	var held: HungSeat = HungSeat.of(holder)
 	if held == null:
 		return
-	var area: ActiveArea = RoomArea.dressing_of(room)
-	var clear := func() -> bool:
-		return held.free_at(room, holder.position) and area.clears_swing(holder.position, held.radius)
-	if clear.call() or not _along(holder, held, room, ground, func() -> bool:
-			_off_rock(holder, field, ground)
-			return clear.call()):
+	if held.stands(room, holder):
 		held.moved(holder)
+		return
+	holder.transform = planned
+	_along(holder, held, room, ground, func() -> bool:
+		_off_rock(holder, field, ground)
+		return held.stands_beside(room, holder))
 
 static func _off_rock(holder: Node3D, field: CaveRoomField, ground: Callable) -> bool:
 	var from: Vector3 = holder.position

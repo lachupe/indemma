@@ -7,7 +7,11 @@ const BULGE_LOW: float = 0.9
 const BULGE_HIGH: float = 2.2
 const TOLERANCE: float = 0.05
 
+const RADIUS: float = 0.4
+const LAID: Dictionary = {"footprint": RADIUS}
+
 var failed: bool = false
+var bulge_half: float = INF
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -16,12 +20,16 @@ func run() -> void:
 	check_stands_off_the_bulge()
 	check_stays_on_the_ground()
 	check_takes_its_place_with_it()
+	check_keeps_off_the_way_out()
+	check_stays_where_it_was_laid()
+	check_slides_at_its_planned_depth()
+	check_books_its_whole_length()
 	check_leaves_the_rest_alone()
 	check_notes_only_wall_seats()
 	end_test(1 if failed else 0)
 
 func rock_hit(_from: Vector3, back: Vector3) -> Variant:
-	var wall: float = WALL_Z + (BULGE if back.y > BULGE_LOW and back.y < BULGE_HIGH else 0.0)
+	var wall: float = WALL_Z + (BULGE if absf(back.x) < bulge_half and back.y > BULGE_LOW and back.y < BULGE_HIGH else 0.0)
 	return Vector3(back.x, back.y, wall) if wall > back.z else null
 
 func made_up_room() -> MapRoomView:
@@ -84,13 +92,71 @@ func check_stays_on_the_ground() -> void:
 	check(is_equal_approx(holder.position.y, float(ground.call(holder.position))), "It stands on the ground where it now is")
 	room.free()
 
+func laid_at(holder: Node3D) -> Dictionary:
+	return {"position": holder.position, "yaw": 0.0, "side": -1, "lane_ok": true, "off_wall": 0.0}
+
+func closed_sides() -> Array[Dictionary]:
+	return [{"opening": false}, {"opening": false}, {"opening": false}, {"opening": false}]
+
+func hung_among(room: MapRoomView, at: Vector3, spec: Dictionary, sides: Array[Dictionary], neighbours: Array[Vector3]) -> HungSeat:
+	var holder: Node3D = made_up_piece(room)
+	holder.position = at
+	var taken: Array[Vector3] = PropSlots.footprints(spec, laid_at(holder))
+	taken.append_array(neighbours)
+	HungSeat.keep(holder, {"name": "chest", "pinned": false, "position": at, "yaw": 0.0}, spec, laid_at(holder), sides, taken)
+	HungOnRock.note(holder, laid_at(holder))
+	HungOnRock.hang(holder, room, null)
+	return HungSeat.of(holder)
+
+func check_keeps_off_the_way_out() -> void:
+	var room: MapRoomView = made_up_room()
+	var sides: Array[Dictionary] = closed_sides()
+	sides[Grid.SIDES.find("north")]["opening"] = true
+	var before: Array[Vector3] = [Vector3(3.0, WALL_Z + BULGE + 0.5, RADIUS), Vector3(5.0, WALL_Z + BULGE, 1.5)]
+	var seat: HungSeat = hung_among(room, Vector3(3.0, 0.0, WALL_Z), LAID, sides, before)
+	var at: Vector3 = seat.record["position"]
+	check(not at.is_equal_approx(Vector3(3.0, 0.0, WALL_Z)), "A free seat past the way out is found")
+	check(absf(at.x) - RADIUS >= PropPlan.OPENING_HALF - TOLERANCE, "The way out of the side stays free: the piece stands %.2f from its middle" % absf(at.x))
+	room.free()
+
+func check_stays_where_it_was_laid() -> void:
+	var room: MapRoomView = made_up_room()
+	var from := Vector3(0.0, 0.0, WALL_Z)
+	var seat: HungSeat = hung_among(room, from, LAID, closed_sides(), [Vector3(0.0, WALL_Z, 30.0)] as Array[Vector3])
+	check((seat.record["position"] as Vector3).is_equal_approx(from), "With no free seat it stays where it was laid: %s" % seat.record["position"])
+	check((room.get_child(room.get_child_count() - 1) as Node3D).position.is_equal_approx(from), "And it is drawn there")
+	check(seat.taken.has(Vector3(from.x, from.z, RADIUS)), "It holds the floor it was given")
+	room.free()
+
+func check_slides_at_its_planned_depth() -> void:
+	var room: MapRoomView = made_up_room()
+	bulge_half = 1.0
+	var from := Vector3(0.0, 0.0, WALL_Z + 0.5)
+	var seat: HungSeat = hung_among(room, from, LAID, closed_sides(), [Vector3(0.0, WALL_Z + BULGE + 0.5, RADIUS * 2.0)] as Array[Vector3])
+	var at: Vector3 = seat.record["position"]
+	check(absf(at.x) > bulge_half, "It goes past the bulge: %.2f" % at.x)
+	check(absf(at.z - from.z) < TOLERANCE, "Beside the bulge it stands as near the wall as it was laid: %.2f, laid %.2f" % [at.z, from.z])
+	bulge_half = INF
+	room.free()
+
+func check_books_its_whole_length() -> void:
+	var room: MapRoomView = made_up_room()
+	var spec: Dictionary = {"footprint": 1.2, "place": "wall"}
+	var from := Vector3(0.0, 0.0, WALL_Z)
+	var seat: HungSeat = hung_among(room, from, spec, closed_sides(), [] as Array[Vector3])
+	var at: Vector3 = seat.record["position"]
+	var whole: Array[Vector3] = PropSlots.footprints(spec, laid_at(room.get_child(room.get_child_count() - 1) as Node3D))
+	check(at.z > from.z + TOLERANCE and whole.size() > 1, "The long piece moves out")
+	check(seat.taken == whole, "All of its floor moves with it: %s for %s" % [seat.taken, whole])
+	room.free()
+
 func check_takes_its_place_with_it() -> void:
 	var room: MapRoomView = made_up_room()
 	var holder: Node3D = made_up_piece(room)
 	var own := Vector3(0.0, WALL_Z, 0.4)
 	var taken: Array[Vector3] = [own]
 	var record: Dictionary = {"name": "chest", "pinned": false, "position": holder.position, "yaw": 0.0}
-	HungSeat.keep(holder, record, own.z, [own] as Array[Vector3], taken)
+	HungSeat.keep(holder, record, LAID, laid_at(holder), closed_sides(), taken)
 	HungOnRock.note(holder, {"off_wall": 0.0})
 	HungOnRock.hang(holder, room, null)
 	check(record["position"] == holder.position, "Its record follows it")
@@ -100,7 +166,7 @@ func check_takes_its_place_with_it() -> void:
 	holder = made_up_piece(room)
 	var neighbour := Vector3(0.0, WALL_Z + BULGE + 0.5, 0.4)
 	taken = [own, neighbour]
-	HungSeat.keep(holder, record, own.z, [own] as Array[Vector3], taken)
+	HungSeat.keep(holder, record, LAID, laid_at(holder), closed_sides(), taken)
 	HungOnRock.note(holder, {"off_wall": 0.0})
 	HungOnRock.hang(holder, room, null)
 	var apart: float = Vector2(holder.position.x - neighbour.x, holder.position.z - neighbour.y).length()
