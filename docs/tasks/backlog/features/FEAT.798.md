@@ -6,16 +6,16 @@ priority: "P1"
 track: "Hardening"
 area: "feature"
 renamed_from: []
-owner: "Live-session-bugs"
-implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
-stage: "in-progress"
-branch: "feat/quick-actions-798-1227"
-worktree: "quick-actions-798"
-assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live-session-bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "quick-actions-798", "branch": "feat/quick-actions-798-1227", "started": "2026-12-27T22:40:38Z"}
+owner: "Hardening tickets"
 verification: {"scenario": "A shut gate offers Open with Call or Say open on the quick bar, a group member being fought offers Rescue, and each leaves with its cause"}
 topic_plan: "self"
 fast_check: "door_row_smoke, rescue_call_smoke, quick_buttons_smoke"
 deep_check: "landing gate"
+implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "4226e0d4-e9a4-5923-8a10-2806cc46daec", "Hardening tickets", "Live-session-bugs"]
+stage: "in-progress"
+branch: "feat/798-quick-context-1227"
+worktree: "mume3d-798"
+assignment: {"session": "4226e0d4-e9a4-5923-8a10-2806cc46daec", "name": "Hardening tickets", "machine": "archalpha", "worktree": "mume3d-798", "branch": "feat/798-quick-context-1227", "started": "2026-12-27T22:51:28Z"}
 ---
 
 # FEAT.798 — Refine contextual quick actions (doors call/say open, rescue friend in fight, etc.)
