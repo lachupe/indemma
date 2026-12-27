@@ -12,6 +12,8 @@ fast_check: "paired synthetic logs"
 deep_check: "two real synchronized sessions"
 implementers: ["Codex"]
 review: {"reviewer": "secondclient", "model": "Codex high", "day": "2026-12-27", "sha": "e00f9851a799", "verdict": "land", "check": ["live_capture_smoke", "quiet_read_smoke"], "remaining": "Paired test with Khadir and timestamp alignment still required.", "source": "<storage>/readings/indemma-info/second836.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
+requests: []
+dropped_requests: ["FIX.2066"]
 ---
 
 # FEAT.836 — Paired session evidence for Khadir’s info, score and stat against Group.Update movement
@@ -55,3 +57,7 @@ Open. Add and verify outgoing instrumentation, then collect paired evidence duri
 ## Note 2026-12-27
 
 Instrumentation in fix/vitals-joint-1227 @ e00f9851a7991ba353559db9fd1289f25e414e2f. Local capture only. Check both players have Capture everything MUME sends enabled. New all-log header gives timezone offset. A # vital-request JSON line gives id, verb, marked and auto immediately before dispatch. Correlate with MMapper.Input.Reply by ID and exclude refusals and missing completions. No assumption of exact ten-second cadence. Session time alignment and the live experiment remain open.
+
+## Request link 2026-12-27
+
+The earlier moves ticket is evidence only. This chat asks for a separate experiment on propagation between players. (requests none. dropped FIX.2066, which held camera in room 532 at 115:45.92:270.65:0:45.8)
