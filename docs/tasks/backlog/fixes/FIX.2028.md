@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing Ten 1227"
 verification: {"test": "Gate room 3902 is found built on every repeated run, by a condition or by curing the cause"}
 topic_plan: "self"
 fast_check: "town_sides_smoke"
 deep_check: "quick_gate.sh --landing"
+implementers: ["Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
+stage: "in-progress"
+branch: "fix/2028-town-gate-built-1227"
+worktree: "fix-2028-1227"
+stage_note: "Sonnet worker, led by session Bugfixing Ten 1227"
+assignment: {"session": "ded4d561-b1d6-4c56-a017-a64247ae6413", "name": "Bugfixing Ten 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-2028-1227", "branch": "fix/2028-town-gate-built-1227", "started": "2026-12-27T22:59:32Z"}
 ---
 
 # FIX.2028 — town_sides_smoke now and then finds the gate room 3902 not built
