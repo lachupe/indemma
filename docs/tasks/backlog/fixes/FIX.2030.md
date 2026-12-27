@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding
+
+From FIX.2009 (storage/topics/bugfixing-1224b/2009-findings.md): of 217 faces built by both rooms 4 differ in their openings. Openings compared, not meshes; no picture seen. Three of the four stand beside a lifted house: look again after FIX.1978 is baked.
