@@ -22,7 +22,8 @@ Outcome: the player drags the group cards where they want them and changes their
 
 ## Validation
 
-A smoke that drags, reorders and restarts.
+`tests/group_cards_drag_smoke.gd` (`group_cards_drag_smoke`): real mouse events drag the block, drop a card on another card's place, read both
+back as the next start does, reset them, and a plain click and a double click still pick and assist.
 
 ## Decisions and evidence
 
