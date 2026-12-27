@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Reduce demand collection time without missing prefabs. Report collection, construction, total loading, pack size, memory and post-Play reads."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "props_smoke and props_secret_exits_smoke with house, bridge, removal and replacement cases."
 deep_check: "full requirement parity by room with overlay and kit changes, then cold and warm starts and first visits."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/demand-1227"
+worktree: "mume3d-demand-1227"
+stage_note: "User approved prop demand and dressing preparation in parallel, plus read-only indexed feature and room sync review."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-demand-1227", "branch": "perf/demand-1227", "started": "2026-12-27T18:46:42Z"}
 ---
 
 # PERF.238 — Resolve prop preload requirements by room before loading
