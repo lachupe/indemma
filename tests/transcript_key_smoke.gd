@@ -37,6 +37,9 @@ func ctrl_held(keycode: Key, taps: int) -> void:
 	Input.parse_input_event(key_event(KEY_CTRL, false, false))
 	await settle(3)
 
+func get_root_focus() -> Control:
+	return root.gui_get_focus_owner()
+
 func typed(line: String) -> void:
 	app.console.submit(line)
 
@@ -153,6 +156,36 @@ func run() -> void:
 	check(hud.view_mode == "transcript", "and Ctrl+L switches the view: %s" % hud.view_mode)
 	await ctrl_tap(KEY_L)
 	check(hud.view_mode == "log", "and back: %s" % hud.view_mode)
+	hud.set_full_transcript(true)
+	hud.set_view_mode("transcript")
+	await settle()
+	app.console.input.grab_focus()
+	var answers: Array[String] = []
+	for closing: String in ["submit", "cancel", "handler", "pick", "search"]:
+		app.console.input.grab_focus()
+		match closing:
+			"handler":
+				prompt.ask("report", "", "", func(text: String) -> void: answers.append(text))
+			"pick":
+				prompt.ask("tell", "tell $0", "", Callable(), PackedStringArray(["gandalf"]), true)
+			"search":
+				prompt.ask_search()
+			_:
+				prompt.ask("report", "")
+		await settle()
+		check(prompt.visible and get_root_focus() != app.console.input, "%s: the prompt has the focus while open" % closing)
+		if closing == "cancel" or closing == "search":
+			prompt.cancel()
+		elif closing == "pick":
+			prompt.pick.text = "gandalf"
+			prompt.submit("hello")
+		else:
+			prompt.submit("text")
+		await settle()
+		check(not prompt.visible and get_root_focus() == app.console.input, "%s: the command line has the focus again in the full transcript" % closing)
+	hud.set_full_transcript(false)
+	hud.set_view_mode("log")
+	await settle()
 	if failed:
 		print("transcript key smoke FAILED")
 		end_test(1)

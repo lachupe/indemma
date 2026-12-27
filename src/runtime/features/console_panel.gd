@@ -625,6 +625,8 @@ func echo(text: String, color: String = "") -> void:
 		commit_line()
 	var line: String = "[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)]
 	_main.add(line, now(), "echo")
+	_echoed = text
+	_echoed_at = _main.dropped + _main.size() - 1
 	_main.trim(scrollback_lines)
 	if channel == "main":
 		queue_render()
@@ -689,6 +691,8 @@ func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bo
 
 signal auto_filter_changed
 var _log_all: Array[Dictionary] = []
+var _echoed: String = ""
+var _echoed_at: int = -1
 var auto_hidden: bool = false
 var auto_hidden_sources: Dictionary[String, bool] = {}
 var _last_log_plain: String = ""
@@ -1021,7 +1025,14 @@ func append_to(tab: String, line: String, time: float = -1.0, kind: String = "mu
 		mark_unread(tab, true)
 
 func commit_line() -> void:
-	_main.add(linkify_bbcode(_pending), _pending_time if _pending_time > 0.0 else now(), "mud")
+	var linked: String = linkify_bbcode(_pending)
+	var time: float = _pending_time if _pending_time > 0.0 else now()
+	if _echoed_at == _main.dropped + _main.size() - 1 and TellEcho.answers(_echoed, strip_bbcode(_pending)):
+		_main.set_last(linked, time, "mud")
+		_views["main"].last_replaced = true
+	else:
+		_main.add(linked, time, "mud")
+	_echoed_at = -1
 	_pending = ""
 	_pending_time = 0.0
 
