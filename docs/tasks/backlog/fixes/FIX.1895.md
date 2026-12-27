@@ -95,3 +95,7 @@ The review held e35ffc3ac7: a hand-kept room below a lowered one got a new rise;
 - remaining: Part only, no Fixes line. Left: 23 uphill stretches (180 rooms) by the replay; water_levels.py calls room_reaches() without the course; step_rivers() still takes the higher room as upstream (rule 5.10); steps of unknown direction can grow (13); course_left and course_refused have no reader outside tests; a dropped looping flag is not listed. Whole-map counts are a replay, not a solve.
 - source: Three HOLDs (e35ffc3ac7: a hand-kept room got a new rise, the cut knew only some holds, a flag loop could hang; 8efe1fa9c6: up/down steps with both ends held were not held; 4f6540551d: two wrong tests), then LAND as a part at b2c037ded2 on a green run: 7 test files passed; landing gate red only on the two known from 1226d (props_smoke 7 trees_1119, test_look_ahead 9).
 - recorded_by: a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0
+
+## Counted after nb3 (main e741f3eda2, 2026-12-27)
+
+Pairs with a FLOW fact that rise: 0. Stretches that must climb: 54 (61 before), 15 of them by more than 1. The acceptance asks for a cause beside each one left; that is not done. Open part, nobody on it. Log arch storage/rented/after-nb3-uphill_water.log.
