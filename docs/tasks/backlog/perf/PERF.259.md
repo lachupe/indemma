@@ -10,11 +10,12 @@ verification: {"measurement": "Count leaf lookups and verify same rendered doors
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "door_state_smoke with changed rooms and shared openings."
 deep_check: "Compare exclusive door reader time on the same laptop route."
-implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
 stage: "in-progress"
 branch: "perf/259-doors-1227"
 worktree: "mume3d-perf259-1227"
 assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-perf259-1227", "branch": "perf/259-doors-1227", "started": "2026-12-27T02:19:49Z"}
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+review: {"reviewer": "review259", "model": "gpt-6.3-astra", "day": "2026-12-27", "sha": "4ffc75f05471", "verdict": "land", "check": ["door_state_smoke", "doors_smoke"], "measured": "3 open directions on first entry took 3 leaf lookups, formerly 6 by control flow. Arrival and door tests passed.", "remaining": "Online laptop effect unmeasured.", "source": "<storage>/topics/runtime-review-1227/review259.md", "topic": {}, "recorded_by": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d"}
 ---
 
 # PERF.259 — Resolve open door views once per Room.Info transition
@@ -48,3 +49,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-27 · 4ffc75f05471 · review259
+
+- reviewer: review259
+- model: gpt-6.3-astra
+- day: 2026-12-27
+- sha: 4ffc75f05471
+- verdict: land
+- check: door_state_smoke, doors_smoke
+- measured: 3 open directions on first entry took 3 leaf lookups, formerly 6 by control flow. Arrival and door tests passed.
+- remaining: Online laptop effect unmeasured.
+- source: <storage>/topics/runtime-review-1227/review259.md
+- recorded_by: 01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d
