@@ -136,3 +136,7 @@ With the lid at the stair's top, 5424 shows no door at all (seen from inside and
 ## Note 2026-12-27
 
 2026-12-27: picked up again on claude/mapedit-741-stairs from 6867564262. West (5424|5425): already pierced by 2f210c9942 (flight_beside), which is in the handed-over batch and not on main; it shows only after a bake. East (5424|5400, secret stair): the rule skips doored stairs. It changes two doored stairs on the 2026-12-27 19:01 built edges: 5400:down|5424:up (stairs) and 109557:down|109560:up (slope). A leaf there needs: the side edge carrying the up exit's hidden door; the client reading that leaf's state and discovery by exit up, not east; the flight laid behind the door; a passage in 5400's cave shell. Not the whole of FEAT.272. Nothing changed in code yet; after pictures need a trial bake.
+
+## Note 2026-12-27
+
+East secret stair 5400/5424, branch claude/mapedit-741-stairs @ 028ac61783: side edge opening with the exit door (bake) and leaf read by up/down exit (client) done and tested. Not done: move the flight's lower end to the shared side plane and cut the passage in 5400's cave shell. Do not land before those two: the leaf would stand in the middle of the stair run. Needs a bake to verify.
