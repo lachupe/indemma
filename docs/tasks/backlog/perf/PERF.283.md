@@ -20,7 +20,10 @@ MapCatalogue.load_map still reads and hashes source seeds on packed hits. RoomTa
 
 ## Acceptance
 
-Avoid redundant seed reads and full row passes for an unchanged verified package. Keep ID, server, cell and unnumbered-room fingerprint lookups correct. Preserve edits, stale input detection, damaged-file rejection and development fallback. Do not rely on equal paths or timestamps alone.
+- Avoid redundant seed reads and full row passes for an unchanged verified package.
+- Keep ID, server, cell and unnumbered-room fingerprint lookups correct.
+- Preserve edits, stale input detection, damaged-file rejection and development fallback.
+- Do not rely on equal paths or timestamps alone.
 
 ## Validation
 
