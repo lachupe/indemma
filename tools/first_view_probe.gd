@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	label = HeadlessWorld.argument("label", "first-view")
+	label = HeadlessWorld.argument("label", label)
 	_limit = float(HeadlessWorld.argument("limit", "600"))
 	arm_limit()
 	if not HeadlessWorld.apply_preset(root, HeadlessWorld.argument("preset", ""), TOUR_CASCADES):

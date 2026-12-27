@@ -49,10 +49,6 @@ func end() -> void:
 	_tree = null
 
 
-func watching() -> bool:
-	return _tree != null
-
-
 func _on_process_frame() -> void:
 	note_start(Engine.get_process_frames(), Time.get_ticks_usec(), FrameBudget.pipelines())
 

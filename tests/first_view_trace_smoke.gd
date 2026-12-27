@@ -5,6 +5,9 @@ const FirstViewTrace = preload("res://tools/lib/first_view_trace.gd")
 const FRAME_USEC: int = 10000
 
 var failed: bool = false
+var world_seen: bool = false
+var asked: int = 0
+var told: int = 0
 
 
 func run() -> void:
@@ -18,6 +21,9 @@ func run() -> void:
 	check_ambiguous_post_draw()
 	check_never_drawn()
 	await check_connections()
+	await check_live_window()
+	await check_live_cut_short()
+	await check_live_without_budget()
 	end_test(1 if failed else 0)
 
 
@@ -180,9 +186,105 @@ func connected(trace: FirstViewTrace) -> bool:
 func check_connections() -> void:
 	var trace := FirstViewTrace.new()
 	await process_frame
-	check(not trace.watching() and not connected(trace) and trace.rows.is_empty(), "a trace not begun listens to nothing")
+	check(not connected(trace) and trace.rows.is_empty(), "a trace not begun listens to nothing")
 	trace.begin(self)
 	check(connected(trace), "a begun trace listens")
 	trace.end()
 	trace.end()
-	check(not trace.watching() and not connected(trace), "an ended trace listens to nothing")
+	check(not connected(trace), "an ended trace listens to nothing")
+
+
+func sees_world() -> bool:
+	asked += 1
+	return world_seen
+
+
+func hear_end() -> void:
+	told += 1
+
+
+func live_trace(drawn_already: bool) -> FirstViewTrace:
+	world_seen = drawn_already
+	asked = 0
+	told = 0
+	var trace := FirstViewTrace.new()
+	trace.world_drawn = sees_world
+	trace.ended = hear_end
+	trace.begin(self)
+	return trace
+
+
+func swap_shared(budget: FrameBudget) -> FrameBudget:
+	var before: FrameBudget = FrameBudget.shared()
+	if before != null:
+		before.unshare()
+	if budget != null:
+		budget.share()
+	return before
+
+
+func live_frame(trace: FirstViewTrace, budget: FrameBudget) -> int:
+	await process_frame
+	var frame: int = Engine.get_process_frames()
+	if budget != null:
+		budget.last_frame = budget_of(frame - 1)
+	RenderingServer.frame_pre_draw.emit()
+	if not trace.closed:
+		RenderingServer.frame_post_draw.emit()
+	return frame
+
+
+func check_live_window() -> void:
+	var budget := FrameBudget.new()
+	var before: FrameBudget = swap_shared(budget)
+	var trace: FirstViewTrace = live_trace(false)
+	for lead: int in range(FirstViewTrace.LEAD_FRAMES + 2):
+		await live_frame(trace, budget)
+	check(asked > 0 and trace.first_drawn < 0, "the draw signal asks whether the world is drawn")
+	world_seen = true
+	var first: int = await live_frame(trace, budget)
+	check_eq(trace.first_drawn, first, "the first drawn frame is the engine's own frame")
+	for after: int in range(FirstViewTrace.FRAMES_AFTER):
+		await live_frame(trace, budget)
+	check(not trace.closed and connected(trace), "the window stays open through its last frame")
+	await live_frame(trace, budget)
+	check(trace.closed and not connected(trace), "the draw after the last frame closes the window and lets the signals go")
+	check_eq(told, 0, "nothing is told inside the draw")
+	await process_frame
+	check_eq(told, 1, "the end is told once, after the draw")
+	var frames: Array[Dictionary] = trace.report()
+	check_eq(frames.size(), FirstViewTrace.LEAD_FRAMES + 1 + FirstViewTrace.FRAMES_AFTER, "the signals fill the whole window")
+	check(frames.all(func(row: Dictionary) -> bool: return row["budget"] == "joined" and row["post_draw"] == "matched"),
+		"every frame the signals made is joined, the last one too")
+	for key: String in ["wall_by_signals_ms", "draw_call_ms", "after_draw_ms", "requests_work", "requests_draw", "requests_after", "requests_frame"]:
+		check(frames.all(func(row: Dictionary) -> bool: return row[key] != null), "the signals give every frame its %s" % key)
+	var said: PackedStringArray = trace.lines("x")
+	check(said[said.size() - 1].contains("state=complete"), "a closed window says it is complete")
+	swap_shared(before)
+
+
+func check_live_cut_short() -> void:
+	var budget := FrameBudget.new()
+	var before: FrameBudget = swap_shared(budget)
+	var trace: FirstViewTrace = live_trace(true)
+	await live_frame(trace, budget)
+	await live_frame(trace, budget)
+	trace.end()
+	var kept: int = trace.rows.size()
+	await live_frame(trace, budget)
+	check(trace.rows.size() == kept and told == 0, "an ended trace takes no more frames")
+	var said: PackedStringArray = trace.lines("x")
+	check(said[said.size() - 1].contains("state=cut_short"), "a window ended early says it was cut short")
+	swap_shared(before)
+
+
+func check_live_without_budget() -> void:
+	var before: FrameBudget = swap_shared(null)
+	var trace: FirstViewTrace = live_trace(true)
+	var first: int = await live_frame(trace, null)
+	await live_frame(trace, null)
+	trace.end()
+	var row: Dictionary = row_of(trace, first)
+	check(row["budget"] == "missing" and row["wall_ms"] == null and row["fill_ms"] == null, "no shared budget leaves its timings unknown")
+	check(row["post_draw"] == "matched" and row["wall_by_signals_ms"] != null, "and the signals still time the frame")
+	swap_shared(before)
