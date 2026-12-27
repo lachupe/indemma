@@ -5,15 +5,11 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing laptop"
+owner: "unassigned"
 verification: {"test": "test_water_bake.py"}
 topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of low banks before and after"
-stage: "in-progress"
-branch: "claude/fix-1845-1842-river-banks-fed486"
-worktree: "fix-1845-1842-river-banks-fed486"
-assignment: {"session": "a7ee910a-777f-44de-a4ca-93f747924e99", "name": "Bugfixing laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1845-1842-river-banks-fed486", "branch": "claude/fix-1845-1842-river-banks-fed486", "started": "2026-12-26T11:11:18Z"}
 implementers: ["Bugfixing laptop", "FIX.1845/1842 session", "a7ee910a-777f-44de-a4ca-93f747924e99"]
 review: {"reviewer": "fresh Opus reviewer subagent", "model": "opus", "day": "2026-12-26", "sha": "30a827fde658", "verdict": "land", "check": ["test_bank_kept.py"], "remaining": "Lands as a part, the ticket stays open. 78 rooms of the kept bake still under water by more than 0.3; the 5h passes and the stream at 118771/118814 (FIX.1845, after 1225k); empty-cell banks (FIX.1890); 11 rooms given up to uphill water (FIX.1895); 30 yield rows in 27 rooms; two new water-fin points at the ford 14004/13998. The re-solve differs from the bake's own in 235 rooms by over 0.05, not proven why: count again after the next bake. No test for the hand-overs at fine_stage.py, world_bake.py (silent) and planes_faces_stage.py (bounds).", "source": "reviewer's report to the building session, 2026-12-26; <storage>/bugfix-1226/1842-findings.md", "topic": {}, "recorded_by": "a7ee910a-777f-44de-a4ca-93f747924e99"}
 ---
