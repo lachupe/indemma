@@ -155,10 +155,7 @@ func _spawn_print(hollow: bool, bloody: bool, alpha: float, scale_val: float, at
 	var node := MeshInstance3D.new()
 	var key: String = "track_print|%d|%d" % [1 if hollow else 0, 1 if bloody else 0]
 	node.mesh = MaterialLibrary.shapes().built(key, func() -> Mesh: return _make_print_mesh(hollow, bloody))
-	var flags: int = MaterialLibrary.UNSHADED | MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF
-	if alpha < 0.99:
-		flags |= MaterialLibrary.ALPHA
-	node.material_override = MaterialLibrary.standard(Color(1.0, 1.0, 1.0, alpha), 1.0, flags)
+	node.material_override = _mark_material(alpha, false)
 	DrawReach.none(node)
 	node.position = at
 	node.scale = Vector3.ONE * scale_val
@@ -173,10 +170,7 @@ func _spawn_chevron(bloody: bool, alpha: float, scale_val: float, at: Vector3, f
 	var node := MeshInstance3D.new()
 	var key: String = "track_chevron|%d" % [1 if bloody else 0]
 	node.mesh = MaterialLibrary.shapes().built(key, func() -> Mesh: return _make_chevron_mesh(bloody))
-	var flags: int = MaterialLibrary.UNSHADED | MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF
-	if alpha < 0.99:
-		flags |= MaterialLibrary.ALPHA
-	node.material_override = MaterialLibrary.standard(Color(1.0, 1.0, 1.0, alpha), 1.0, flags)
+	node.material_override = _mark_material(alpha, false)
 	DrawReach.none(node)
 	node.position = at
 	node.scale = Vector3.ONE * scale_val
@@ -192,10 +186,7 @@ func _spawn_vertical(dir: String, hollow: bool, bloody: bool, alpha: float, scal
 	var up: bool = dir == "up"
 	var key: String = "track_vert|%d|%d|%d" % [1 if up else 0, 1 if hollow else 0, 1 if bloody else 0]
 	node.mesh = MaterialLibrary.shapes().built(key, func() -> Mesh: return _make_vertical_mesh(up, hollow, bloody))
-	var flags: int = MaterialLibrary.UNSHADED | MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF | MaterialLibrary.BILLBOARD_Y
-	if alpha < 0.99:
-		flags |= MaterialLibrary.ALPHA
-	node.material_override = MaterialLibrary.standard(Color(1.0, 1.0, 1.0, alpha), 1.0, flags)
+	node.material_override = _mark_material(alpha, true)
 	DrawReach.none(node)
 	node.position = at
 	node.scale = Vector3.ONE * scale_val
@@ -236,6 +227,25 @@ func _clear_nodes() -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
+
+static func _mark_material(alpha: float, billboard: bool) -> Material:
+	var flags: int = MaterialLibrary.UNSHADED | MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF
+	if billboard:
+		flags |= MaterialLibrary.BILLBOARD_Y
+	if alpha < 0.99:
+		flags |= MaterialLibrary.ALPHA
+	return MaterialLibrary.standard(Color(1.0, 1.0, 1.0, alpha), 1.0, flags)
+
+# The flat and the standing mark, solid and faded: every kind of material the marks draw, for the shader warm-up.
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for alpha: float in [1.0, 0.5]:
+		for billboard: bool in [false, true]:
+			var piece := MeshInstance3D.new()
+			piece.mesh = _make_vertical_mesh(true, false, false) if billboard else _make_print_mesh(false, false)
+			piece.material_override = _mark_material(alpha, billboard)
+			drawn.append({"piece": piece})
+	return drawn
 
 static func _make_print_mesh(hollow: bool, bloody: bool) -> ArrayMesh:
 	var surface := SurfaceTool.new()
