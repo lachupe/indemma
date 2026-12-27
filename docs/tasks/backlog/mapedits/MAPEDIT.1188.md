@@ -1,19 +1,16 @@
 ---
 id: "MAPEDIT.1188"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "cf892626ef6271b9850c19bc6bca6d0e"
 requested_at: "2026-11-25T22:36:33Z"
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Ten map edits 1227", "e9966fd5-5c66-404e-ac2e-473a8f1d8e77"]
-stage: "in-progress"
-branch: "mapedit/ten-1227"
-worktree: "mume3d"
-stage_note: "picture on the nb3 bake first, then the fix if it still fails"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:18Z"}
+user_word: {"quote": "1 close", "day": "2026-12-27", "source": "chat, answering: Can I close 1062, 915, 1188, 1244 and 1162? They look fixed in look-1227.jpg", "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+closed: "2026-12-27"
 ---
 
 # MAPEDIT.1188 — i guess we need terrain type "used to be a wheat field" this one is desolated. a bit of wheat, but m
@@ -110,3 +107,9 @@ No picture taken: room dressing is baked, so a branch picture shows the last bak
 ## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
 
 o5765, n5765: a few standing patches of wheat, faded furrows, weeds and ruins. Looks met; waits for the user's look. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
+
+## Closed by the user, 2026-12-27
+
+> 1 close
+
+Source: chat, answering: Can I close 1062, 915, 1188, 1244 and 1162? They look fixed in look-1227.jpg. Recorded by 7c9c9544-631c-59f0-8b4a-404938212f80.

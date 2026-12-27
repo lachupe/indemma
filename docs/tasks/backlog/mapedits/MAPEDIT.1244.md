@@ -1,20 +1,17 @@
 ---
 id: "MAPEDIT.1244"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "15615ef2c8f13a56de7bacc267fae317"
 requested_at: "2026-11-26T22:01:38Z"
 landed: "0b5f16233bb8 2026-12-19"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "98eadd96-ad25-5797-8023-ee0843e66119", "Ten map edits 1227", "Tickets Verification"]
-stage: "in-progress"
-branch: "mapedit/ten-1227"
-worktree: "mume3d"
-stage_note: "picture on the nb3 bake first, then the fix if it still fails"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:21Z"}
+user_word: {"quote": "1 close", "day": "2026-12-27", "source": "chat, answering: Can I close 1062, 915, 1188, 1244 and 1162? They look fixed in look-1227.jpg", "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+closed: "2026-12-27"
 ---
 
 # MAPEDIT.1244 — the door of the southern model stands like 1m in front of the house
@@ -136,3 +133,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 ## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
 
 s17235, o17235: no plank door stands in front of the southern house; the door is in its wall. Looks met; waits for the user's look. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
+
+## Closed by the user, 2026-12-27
+
+> 1 close
+
+Source: chat, answering: Can I close 1062, 915, 1188, 1244 and 1162? They look fixed in look-1227.jpg. Recorded by 7c9c9544-631c-59f0-8b4a-404938212f80.

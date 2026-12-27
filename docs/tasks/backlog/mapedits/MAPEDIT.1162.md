@@ -1,21 +1,18 @@
 ---
 id: "MAPEDIT.1162"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "f999f62de9310dfe4872a2748c7ce7f7"
 requested_at: "2026-11-23T00:16:07Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Ten map edits 1227", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-stage: "in-progress"
-branch: "mapedit/ten-1227"
-worktree: "mume3d"
-stage_note: "picture on the nb3 bake first, then the fix if it still fails"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d", "branch": "mapedit/ten-1227", "started": "2026-12-27T18:22:15Z"}
+user_word: {"quote": "1 close", "day": "2026-12-27", "source": "chat, answering: Can I close 1062, 915, 1188, 1244 and 1162? They look fixed in look-1227.jpg", "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+closed: "2026-12-27"
 ---
 
 # MAPEDIT.1162 — dense and nearly impassable undergrown. I see none
@@ -168,3 +165,9 @@ User chose option 1 in chat (2026-12-27): keep ADR 0503 as-is (walking disc stay
 ## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
 
 o112121, s112121: dense growth on the north and west edges; the middle stays clear by the decision of 2026-12-27. Looks met as decided; waits for the user's look. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
+
+## Closed by the user, 2026-12-27
+
+> 1 close
+
+Source: chat, answering: Can I close 1062, 915, 1188, 1244 and 1162? They look fixed in look-1227.jpg. Recorded by 7c9c9544-631c-59f0-8b4a-404938212f80.

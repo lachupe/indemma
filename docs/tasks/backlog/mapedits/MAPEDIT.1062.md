@@ -1,18 +1,16 @@
 ---
 id: "MAPEDIT.1062"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "3a0ab8967cacdaa8fdcbaabb8504b5a8"
 requested_at: "2026-11-19T00:35:45Z"
 implementers: ["13927d6c-bc79-4fc5-b259-a0a893c88531", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit orphans", "Mapedits", "Ten map edits 1227"]
-stage: "in-progress"
-branch: "mapedit/1062-west-side-1227"
-worktree: "mume3d-mapedit-1062-west-side-1227"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1062-west-side-1227", "branch": "mapedit/1062-west-side-1227", "started": "2026-12-27T18:34:08Z"}
+user_word: {"quote": "1 close", "day": "2026-12-27", "source": "chat, answering: Can I close 1062, 915, 1188, 1244 and 1162? They look fixed in look-1227.jpg", "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+closed: "2026-12-27"
 ---
 
 # MAPEDIT.1062 — west is not covered anyhow. there is just this ancienttrees exit and the rest is open
@@ -109,3 +107,9 @@ Pictures of a4164a3b9c on the released bake (rented run 1227-011143). West of 10
 ## Picture check 2026-12-27, main e741f3eda2 (nb3 bake)
 
 w106078, o106078: thicket, trees and a log barrier close the west beside the ancienttrees way. Measured 94.5% covered at the room's eye height (1.2 over the floor, room scale 0.7071); the only gap is the 0.88 doorway. The earlier 25% was measured at 1.7. Looks met; waits for the user's look. Pictures: <storage>/rented/results/main-1227-192236-1599902/.
+
+## Closed by the user, 2026-12-27
+
+> 1 close
+
+Source: chat, answering: Can I close 1062, 915, 1188, 1244 and 1162? They look fixed in look-1227.jpg. Recorded by 7c9c9544-631c-59f0-8b4a-404938212f80.
