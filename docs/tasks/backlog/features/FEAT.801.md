@@ -7,15 +7,15 @@ track: "Hardening"
 area: "ui"
 renamed_from: []
 owner: "Live-session-bugs"
-verification: {"scenario": "A whois reply shows as a card with its parts named and stays out of the Log; the maps and the weather open from the reader"}
-topic_plan: "self"
-fast_check: "tests/scripts_compile_smoke.gd"
-deep_check: "tests/architecture_smoke.gd"
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live-session-bugs"]
 stage: "in-progress"
 branch: "feat/whois-801-1227"
 worktree: "whois-801"
 assignment: {"session": "1d3cc1f5-008d-4257-be83-b46dd4ebb562", "name": "Live-session-bugs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "whois-801", "branch": "feat/whois-801-1227", "started": "2026-12-27T22:40:53Z"}
+verification: {"scenario": "Maps and Weather in the toolbox column open their view with MUME's reply; whois shown in a structured card"}
+topic_plan: "self"
+fast_check: "wave4_dialogs_smoke, menu_smoke"
+deep_check: "landing gate"
 ---
 
 # FEAT.801 — World / Intel dialog (HUD button: Who/Whois, Where, global & darkness maps, Weather, Quests & Achievements, Field Intel)
