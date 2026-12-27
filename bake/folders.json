@@ -1335,6 +1335,7 @@
     "bake.side_pieces.tree_heights",
     "bake.side_pieces.walk_step",
     "bake.side_pieces.way_clear",
+    "bake.side_pieces.way_mouths",
     "bake.side_pieces.yard_kinds"
    ],
    "imports": {
