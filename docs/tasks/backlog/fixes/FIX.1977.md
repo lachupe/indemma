@@ -10,12 +10,13 @@ verification: {"scenario": "No lower course on a shared side ends below the foot
 topic_plan: "self"
 fast_check: "test_side_kits.py"
 deep_check: "test_side_frames.py and test_side_stretches_census.py on the rented machine; views after the side bake"
-stage: "in-progress"
-branch: "fix/1907-walls-and-doors-1226"
-worktree: "mume3d-bf-1770"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/1907-walls-and-doors-1226", "started": "2026-12-26T23:59:08Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "b8b3e6bdfae9", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "after the bake: 60192 beside its arch, 37210 north's corner", "source": "storage/topics/bugfixing-1224b/review-independent-45.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601"
+worktree: "mume3d-bf-1770"
+stage_note: "joint branch, needs bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-joint-1227p@81368e9a0b322b86dfcb18dac594feb23973d601", "started": "2026-12-27T01:37:47Z"}
 ---
 
 # FIX.1977 — A lower wall under a higher floor stops at one module height and leaves a gap on taller drops
