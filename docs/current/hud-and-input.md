@@ -682,8 +682,13 @@ the good ones (spells, boons, states of being) stand in the row under the portra
 a good spell again), the troubles in a column up the right edge above the Stats header (`EffectsStrip`): one a row, its
 icon at the edge and, for the important ones (the table's `word`, `MessagePlaces`), its word left of it; a new trouble
 comes in bright at the column's foot and the rows over it move up; past the room under the minimap the oldest fold
-into a "+N" at the top. The minimap's resize limit leaves space for at least one row. The icons are the generated pictures,
-or a lettered mark where none exists yet; spells that
+into a "+N" at the top. The minimap's resize limit leaves space for at least one row. The icons are the generated
+pictures, an item's picture (`HudIcons.effect_picture()`), or a lettered mark where none exists yet, in the row and the
+column alike; every icon's hover gives its name and a line of what it is (`data/ui/affects.json`, its `default` for a
+name not listed). `EffectBubbles` says which live flag is on: for hunger and thirst MUME's own lines first, then the
+player's own group member where it changed later; for the rest the group member, then `Char.Vitals`; last a `stat`
+younger than `StatsBar.STALE`. The wounds are MMapper's list alone (`CharAffects`), never the last `stat`'s copy, so an
+icon goes when that list drops the wound. Spells that
 last are kept in place, struck through when faded; the troubles are ringed, in warm. A ring drains round an icon where a length is known (ADR 0184): this character's own measured lengths as a solid ring, else the community table's cited one dimmed and dashed ("~ community-observed"), none where the sources disagree or only `stat` listed it; MUME's renew line starts it again, and past its time a "!" stands until the line comes. A click on a trouble opens its card (name, what it does, how long on); a click on a good
 spell in the portrait row casts it, asked of the action model first. `EffectNotices` is the change stream, over the
 troubles' column (lying over its top rows where the column is full: the column never gives up rows for it), and a

@@ -11,9 +11,9 @@
 		"What a click on a good word sends is not said here: it is the spell's command in data/ui/skills.json (cast '<name>' by default), asked of the slot buttons' own table (ActionButtons). A good effect that file does not know as a spell, and the character's prac table does not list, takes no click.",
 		"A name not listed here is neutral: it stands after the good ones while it is on, its word made from its name.",
 		"about: one line of what the effect does, the effect's tooltip (round 4; the user: \"There should be tooltip on effect notifications.\"). Written from MUME's help as a summary, not checked line by line.",
-		"bleeding and wound (round 4): MMapper.Char.Affects gives a wound's detail where it has it -- severity, location, state, dirty, bandaged -- one entry per wound (CharAffects keeps them; AffectWords.wound_label())."
+		"bleeding and wound (round 4): MMapper.Char.Affects gives a wound's detail where it has it -- severity, location, state, dirty, bandaged -- one entry per wound (CharAffects keeps them; CharAffects.wound_label())."
 	],
-	"default": {"colour": "#9aa3a8"},
+	"default": {"about": "The game lists this among what is on you now.", "colour": "#9aa3a8"},
 	"affects": {
 		"armour": { "about": "A magical armour: blows land less often.","short": "Armour", "colour": "#9a9da6"},
 		"shield": { "about": "A shield of force: harder to hit, missiles turned.","short": "Shield", "colour": "#7f97b3"},
@@ -53,6 +53,7 @@
 
 		"noquit": { "about": "No quit: fought recently; cannot quit or rent yet.","short": "No quit", "colour": "#c9a05a"},
 		"novoid": { "about": "No void: fought recently; cannot leave the game into the void yet.","short": "No quit", "colour": "#b89a66"},
+		"unable to quit": { "about": "No quit: fought recently; cannot quit or rent yet.","short": "No quit", "colour": "#c9a05a"},
 		"nosneak": { "about": "Cannot sneak just now.","strip": false, "colour": "#a89878"},
 		"panic": { "about": "Panic: fleeing without control.","short": "Panic", "colour": "#d08a4e"},
 

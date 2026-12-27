@@ -269,7 +269,9 @@ func run() -> void:
 	check(hud.effects.trouble_words().is_empty(), "no trouble on the status line while nothing troubles the character")
 	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": -5, "pb": 55, "condition": ["thirsty"], "affects": [],
-		"wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]})])
+		"wounds": ["a light wound at the head (clean)", "a deep wound at the leg (clean)"]}),
+		ProtocolFrames.char_affects([{"name": "wound", "source": "stat", "severity": "light", "location": "head", "state": "clean"},
+			{"name": "wound", "source": "stat", "severity": "deep", "location": "leg", "state": "clean"}])])
 	hud.effects.refresh()
 	await settle(2)
 	var troubles: PackedStringArray = hud.effects.trouble_words()
@@ -277,8 +279,8 @@ func run() -> void:
 	check(hud.effects.visible and "Hungry" in troubles and str(sources.get("hungry", "")).contains("group"), "hungry from the player's own group member")
 	check("Thirsty" in troubles and str(sources.get("thirsty", "")).contains("stat"), "thirsty from the last stat")
 	check(not "Blind" in troubles and not sources.has("blind"), "a false affect has no word")
-	check("Wounds 2" in troubles and str(sources.get("wounds", "")).contains("deep wound at the leg"), "the wounds counted, each listed by the source")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
+	check("Wounds 2" in troubles and wounds_cell.tooltip_text.contains("Deep wound, leg"), "the wounds counted, each named on hover: %s" % wounds_cell.tooltip_text)
 	check(hud.effects.get_parent() == hud.status_corner.rows
 		and absf(hud.effects.get_global_rect().end.y - (hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)) < 0.5
 		and absf(hud.effects.get_global_rect().end.x - right_edge) < 0.5
