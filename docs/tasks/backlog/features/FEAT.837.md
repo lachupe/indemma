@@ -10,11 +10,12 @@ verification: {"visual": "Recognizable rock shapes and softer varied meadow gras
 topic_plan: "self"
 fast_check: "cover_plan_smoke and foliage_level_smoke"
 deep_check: "Matched game close-ups before and after"
-implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
 stage: "in-progress"
 branch: "feat/stone-meadow-1227"
 worktree: "mume3d-stone1227"
 assignment: {"session": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "name": "01a2af97-804c-7922-99be-aa7a1a71ddcc", "machine": "archalpha", "worktree": "mume3d-stone1227", "branch": "feat/stone-meadow-1227", "started": "2026-12-27T18:17:19Z"}
+implementers: ["01a2af97-804c-7922-99be-aa7a1a71ddcc"]
+review: {"reviewer": "stonefinal", "model": "gpt-6-luna", "day": "2026-12-27", "sha": "a92346e14f3c", "verdict": "land", "check": ["cover_plan_smoke", "foliage_level_smoke"], "source": "<storage>/trees794/stone/review2.md", "topic": {}, "recorded_by": "01a2af97-804c-7922-99be-aa7a1a71ddcc"}
 ---
 
 # FEAT.837 — Distinguish rock silhouettes close up and soften meadow grass
@@ -40,3 +41,14 @@ Run cover_plan_smoke and foliage_level_smoke and compare matched game views.
 ## Decisions and evidence
 
 The first pass retained the original silhouettes too closely. Keep the existing shared mesh path.
+
+## Independent review 2026-12-27 · a92346e14f3c · stonefinal
+
+- reviewer: stonefinal
+- model: gpt-6-luna
+- day: 2026-12-27
+- sha: a92346e14f3c
+- verdict: land
+- check: cover_plan_smoke, foliage_level_smoke
+- source: <storage>/trees794/stone/review2.md
+- recorded_by: 01a2af97-804c-7922-99be-aa7a1a71ddcc
