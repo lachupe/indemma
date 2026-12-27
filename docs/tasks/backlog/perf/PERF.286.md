@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Improvement"
 track: "Improvement"
 verification: {"scenario": "Same knowledge after load, visit, save, profile switch and rekey, with no parsing on the main thread and no copy for an unchanged exit"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "the profile knowledge smokes the picker names"
 deep_check: "load and save of a large real profile, main-thread time before and after"
+implementers: ["Improvement", "f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+stage: "in-progress"
+branch: "perf/286-profile-knowledge"
+worktree: "mume3d-perf286"
+assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "Improvement", "machine": "archalpha", "worktree": "mume3d-perf286", "branch": "perf/286-profile-knowledge", "started": "2026-12-27T22:27:12Z"}
 ---
 
 # PERF.286 — Keep profile knowledge parsing off the main thread and avoid unchanged exit copies
