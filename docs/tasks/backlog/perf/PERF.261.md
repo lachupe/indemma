@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Reduce terrain work on like inputs, keep Mobile below 6000 instructions and preserve near land appearance."}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "Mesa Intel land variants and test_land_shader.py"
+deep_check: "Compare original and candidate colours and slopes, mixed terrain and road edges, and compile all renderers."
 ---
 
 # PERF.261 — Simplify near terrain material and road work while preserving the approved land
