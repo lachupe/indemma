@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"
 verification: {"test": "tests/keys_capture_smoke.gd: a shipped key is saved at once over the built-in command and marked built-in, the player's own key still asks, Reset brings the built-in command back"}
 topic_plan: "self"
 fast_check: "tests/keys_capture_smoke.gd"
 deep_check: "landing gate"
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+stage: "in-progress"
+branch: "feat/keys-over-builtin-1227"
+worktree: "mume3d-keys-over"
+assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-keys-over", "branch": "feat/keys-over-builtin-1227", "started": "2026-12-27T13:35:10Z"}
 ---
 
 # FEAT.829 — Keys window: your key goes on top of a built-in one at once, and built-in keys are marked
