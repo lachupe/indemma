@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "1cb99d09-4418-5005-b37b-87790bdf2f35"
 verification: {"test": "last_teller_smoke: who, where and channel names offered, tells first then recency, Tab picks"}
 topic_plan: "self"
 fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/window_front_smoke.gd"
+implementers: ["1cb99d09-4418-5005-b37b-87790bdf2f35"]
+stage: "in-progress"
+branch: "feat/tell-names-1227"
+worktree: "mume3d-tell-names"
+assignment: {"session": "1cb99d09-4418-5005-b37b-87790bdf2f35", "name": "1cb99d09-4418-5005-b37b-87790bdf2f35", "machine": "archalpha", "worktree": "mume3d-tell-names", "branch": "feat/tell-names-1227", "started": "2026-12-27T12:06:47Z"}
 ---
 
 # FEAT.822 — Tell prompt: names from who, where and everywhere heard; Tab picks too
