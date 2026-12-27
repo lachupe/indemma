@@ -11,12 +11,13 @@ verification: {"scenario": "No no-ride sign stands at a way into a house; signs 
 topic_plan: "self"
 fast_check: "sign_kit_smoke: no no-ride sign at a way into a house, one at a cave, the exit words keep noride"
 deep_check: "house_marks_smoke: no way with a drawn house on the whole map has the no-ride sign"
-implementers: ["8d520b56-bd93-4b5e-953f-3c31d6c8b321", "No-ride signs at houses", "Remove no-ride signs from house doors"]
 stage: "handed-over"
 branch: "feat/no-ride-signs-1227@454e68162d"
 worktree: "keen-hopper-39de02"
 stage_note: "Ready for Live session bugs to join into integration/client-fixes-1227; no bake. Red without the change: sign_kit_smoke and house_marks_smoke (40 drawn-house ways had the sign, 9548 north among them). Green with it: sign_kit_smoke, house_marks_smoke, death_post_smoke, exit_marks_smoke, architecture_smoke. Not run: test_fact_owners, test_folder_split, test_tools_conventions (arch frozen for nb3; facts.py check is clean), and no picture of 9548 yet."
 assignment: {"session": "8d520b56-bd93-4b5e-953f-3c31d6c8b321", "name": "Remove no-ride signs from house doors", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "keen-hopper-39de02", "branch": "feat/no-ride-signs-1227@454e68162d", "started": "2026-12-27T13:51:39Z"}
+implementers: ["8d520b56-bd93-4b5e-953f-3c31d6c8b321", "No-ride signs at houses", "Remove no-ride signs from house doors"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "454e68162d0e", "verdict": "land", "check": ["sign_kit_smoke", "house_marks_smoke"], "remaining": "Picture check of room 9548 from the reported camera; test_fact_owners, test_folder_split, test_tools_conventions deferred while arch is frozen", "source": "<storage>/reviews-1227/review-no-ride-809.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FEAT.809 — Remove no-ride signs from house doors
@@ -133,3 +134,15 @@ This changes answer 4 of FEAT.11 (2026-10-17: a no-ride sign at every such exit)
 ## Handoff / resume
 
 Filed from the 27 December reports. No runtime verification yet.
+
+## Independent review 2026-12-27 · 454e68162d0e · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: 454e68162d0e
+- verdict: land
+- check: sign_kit_smoke, house_marks_smoke
+- remaining: Picture check of room 9548 from the reported camera; test_fact_owners, test_folder_split, test_tools_conventions deferred while arch is frozen
+- source: <storage>/reviews-1227/review-no-ride-809.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
