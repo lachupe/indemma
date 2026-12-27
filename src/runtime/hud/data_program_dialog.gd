@@ -86,6 +86,7 @@ func open(joined: bool, known_contact: String = "") -> void:
 	_not_now.text = "Save and stay in" if joined else "Not now"
 	for label: Label in _wrapped:
 		label.reset_size()
+		label.update_minimum_size()
 	if is_inside_tree():
 		WindowPlace.popup(self, Vector2i(620, 0))
 
