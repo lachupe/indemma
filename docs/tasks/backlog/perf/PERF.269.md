@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Show separate admission, pool wait and execution durations without changing scheduling or result order."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "workers_smoke and job_queue_smoke check separate times, held work, cancellation and reset"
 deep_check: "Compare laptop startup and walking under pool pressure with PERF.228 and inspect Adaptive ground waits"
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/269-worker-timing"
+worktree: "mume3d-worker269-1227"
+stage_note: "Own individual worker delays alongside PERF.228 background group scheduling."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-worker269-1227", "branch": "perf/269-worker-timing", "started": "2026-12-27T14:04:38Z"}
 ---
 
 # PERF.269 — Separate worker admission delay, pool queue time and execution before redistributing work
