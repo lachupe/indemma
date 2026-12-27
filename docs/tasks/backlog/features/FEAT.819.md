@@ -10,6 +10,8 @@ verification: {"scenario": "Only matching complete fields update character state
 topic_plan: "self"
 fast_check: "C++ fixtures for split markers, ANSI, spoofed speech, unknown values and interrupted answers"
 deep_check: "Exercise embedded core and frontend with a mixed pulse, disconnect and late reply"
+implementers: ["marked"]
+review: {"reviewer": "reviewlibs", "model": "Codex high", "day": "2026-12-27", "sha": "indemma-libs:23db448eaef5", "verdict": "land", "check": ["indemma-libs:TestCommandRunner", "indemma-libs:TestMumeCore"], "source": "<storage>/readings/indemma-info/review-libs.md", "topic": {}, "recorded_by": "01a2b54e-b36a-7660-93ef-dec2dde4b5f0"}
 ---
 
 # FEAT.819 — Correlate formatted info replies with unique markers in the shared core
@@ -43,3 +45,14 @@ Source comparison and refinement, 2026-12-27.
 ## Evidence from refinement, 2026-12-27
 
 [MUME width help](https://mume.org/help/change_width) distinguishes fixed width, terminal and a ceiling. One column is reserved. The documented syntax gives no numeric maximum. No width setting is changed. [MUME info format](https://mume.org/help/info_format) confirms %c is a citizen list, %K war fame and %P hours played. These are separate from welcome prose and session duration.
+
+## Independent review 2026-12-27 · indemma-libs:23db448eaef5 · reviewlibs
+
+- reviewer: reviewlibs
+- model: Codex high
+- day: 2026-12-27
+- sha: indemma-libs:23db448eaef5
+- verdict: land
+- check: indemma-libs:TestCommandRunner, indemma-libs:TestMumeCore
+- source: <storage>/readings/indemma-info/review-libs.md
+- recorded_by: 01a2b54e-b36a-7660-93ef-dec2dde4b5f0
