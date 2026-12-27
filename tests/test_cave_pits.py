@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import formations, mesh, pits, rooms, space, step  # noqa: E402
+from bake.cave_shell import formations, mesh, pits, rooms, space, step, zones  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 
@@ -46,6 +46,18 @@ class Pits(unittest.TestCase):
         for line in f.lines:
             x, y = np.linspace(line[0], line[2], 40), np.linspace(line[1], line[3], 40)
             np.testing.assert_allclose(ground(f, x, y), ground(before, x, y), atol=0.1)
+
+    def test_nobody_stands_over_a_pit_or_on_its_rim(self):
+        p, plain = dug(), dug({})
+        f, pit, r = StoreyField(p, 0), p.pits[0], p.rooms["1"]
+        rows, stand = zones.floor_mask(f, r)
+        cells = [(r.centre[0] - r.half[0] + i + 0.5, r.centre[1] + r.half[1] - j - 0.5)
+                 for j, row in enumerate(rows) for i, cell in enumerate(row) if cell == "1"]
+        self.assertGreater(len(cells), zones.LEAST)
+        self.assertGreaterEqual(min(float(pit.off(x, y)) for x, y in cells), zones.CLEAR)
+        self.assertGreaterEqual(float(pit.off(r.centre[0] + stand[0], r.centre[1] - stand[1])), zones.CLEAR)
+        before, _stand = zones.floor_mask(StoreyField(plain, 0), r)
+        self.assertGreater("".join(before).count("1"), "".join(rows).count("1"))
 
     def test_the_rim_is_broken(self):
         p = dug()

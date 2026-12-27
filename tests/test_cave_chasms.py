@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import chasms, mesh, rooms, space, step  # noqa: E402
+from bake.cave_shell import chasms, mesh, rooms, space, step, zones  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 
@@ -39,6 +39,13 @@ class Chasms(unittest.TestCase):
             self.assertGreater(float(ground(self.field, x, np.full(60, y)).min()), -0.4)
         deep = ground(self.field, x, np.full(60, self.lip + 8.0))
         self.assertLess(float(np.abs(deep + DEPTH).max()), self.chasm.rough)
+
+    def test_nobody_stands_at_the_lip(self):
+        r = self.place.rooms["1"]
+        rows, stand = zones.floor_mask(self.field, r)
+        north = [r.centre[1] + r.half[1] - j - 0.5 for j, row in enumerate(rows) if "1" in row]
+        self.assertLessEqual(max(north), self.lip - zones.CLEAR)
+        self.assertLessEqual(r.centre[1] - stand[1], self.lip - zones.CLEAR)
 
     def test_the_lip_is_broken(self):
         x = np.linspace(self.place.rooms["1"].centre[0] - 3.0, self.place.rooms["2"].centre[0] + 3.0, 60)
