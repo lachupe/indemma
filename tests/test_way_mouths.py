@@ -49,6 +49,16 @@ class UnderAWay(unittest.TestCase):
         _, piece = self.wall(key, room, side)
         self.assertEqual([(p.z, p.h, p.ar) for p in self.cut(key, piece)], [(self.FOOT, 6.0, piece.ar)])
 
+    def test_the_cut_reports_every_side_it_opened_and_the_way_under_it(self):
+        _, piece = self.wall("over:south|", "over", "south")
+        done = way_mouths.cut({"over:south|": [piece]}, self.world, self.base, self.rows, {"low": [self.way], "far": [self.way]})
+        self.assertEqual(done, {"over:south|": [self.way["key"]]})
+
+    def test_a_side_opened_for_a_way_no_longer_says_it_stands_across_it(self):
+        listed = {"over:south|": ["other:east|", self.way["key"]], "low:north|": [self.way["key"]]}
+        self.assertEqual(way_mouths.still_across(listed, {"over:south|": [self.way["key"]]}), {"over:south|": ["other:east|"], "low:north|": [self.way["key"]]})
+        self.assertEqual(way_mouths.still_across({"over:south|": [self.way["key"]]}, {"over:south|": [self.way["key"]]}), {})
+
     def test_a_wall_with_no_exit_below_it_stands_whole(self):
         del self.way["exit_b"]
         self.way["kind"] = "closed"
