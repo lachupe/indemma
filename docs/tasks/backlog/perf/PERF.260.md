@@ -15,28 +15,23 @@ deep_check: "Check blocked doors, room transforms and crowded placement on the s
 # PERF.260 — Prepare crowd floor checks once per candidate pass
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-27, after the room entry review, “Oh, continue with all of that. looks like you found some of the problems.
+Keep the C++ option in mind.”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+RoomOccupantsFloor rebuilds input arrays and inverts the room transform for each candidate. Prepare those values once per pass in the same room.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Keep FigureFloor as the authority for legal placement. Preserve candidate order and shared door clearance.
+- Keep nothing between passes. The online team retains size search and layout invalidation.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare identical floor points with and without preparation. Check scale, obstacle, door and view changes. Remeasure crowded frames on the same laptop route.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Frame 16434 recorded 102 ms in crowd work. The probe does not isolate candidate preparation. Consider native code only for measured computation left after eliminating repeated work.
 
 ## Handoff / resume
 
