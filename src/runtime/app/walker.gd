@@ -306,7 +306,8 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	if back == "up" or back == "down":
 		size_at_door(figure, to, 0.0)
 		return come_out_of_way(figure, to, back, goal, duration)
-	if back != BakedRooms.opposite(way) or FarWays.leaves_storey(ports.map.catalogue().layout, from, to) or FarWays.apart(ports.map.catalogue().layout, from, way, to):
+	var layout: MapLayout = ports.map.catalogue().layout
+	if back != BakedRooms.opposite(way) or FarWays.leaves_storey(layout, from, way, to) or FarWays.apart(layout, from, way, to):
 		var arrive: String = back if back != BakedRooms.opposite(way) else FarWays.arrival(ports.map.catalogue(), from, way, to)
 		goal = player_spot(to, arrive)
 		var door: Vector3 = doors_of(to).get(arrive, goal)
