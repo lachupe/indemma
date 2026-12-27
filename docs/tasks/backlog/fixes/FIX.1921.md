@@ -74,3 +74,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: one picture of a formerly too wide arch
 - source: storage/topics/bugfixing-1224b/review-independent-44.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Superseded 2026-12-27
+
+The same cure is already in the running bake package (FIX.1925, edadf211ba, LocalSpaceRoot.unstretch_by turns the ways back). Ours (358d7582f9) must NOT land as well, or ways are turned back twice. Not in fix/bugfixing-joint-1227p. After that package lands look at 111187 north and 111188 north; tests/door_leaf_fit_smoke.gd on fix/1754-rest-1226 may be reused.
