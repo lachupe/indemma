@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance neighbours"
 verification: {"measurement": "Reduce preparation CPU with equal output. Report pack bytes, retained memory and time to Play separately from the concurrent 28.4\u201328.9 s phase."}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "minimap_source_smoke and minimap_smoke with a hidden reverse door, co-located rooms, reveal, one-way and non-unit links."
 deep_check: "full output comparison on profile switch and level change, then cold and warm starts with overlapping workers."
+implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance neighbours"]
+stage: "in-progress"
+branch: "perf/235-links-1227"
+worktree: "mume3d-links235-1227"
+stage_note: "User requested remaining native transition and threading. Measure minimap candidate filtering and preserve live visibility."
+assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance neighbours", "machine": "archalpha", "worktree": "mume3d-links235-1227", "branch": "perf/235-links-1227", "started": "2026-12-27T14:02:28Z"}
 ---
 
 # PERF.235 — Prepare seed-side masks and reverse dependencies for the minimap
