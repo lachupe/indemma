@@ -53,3 +53,7 @@ Blockers / unverified: none
 ## Note 2026-12-27
 
 perf/bake-228-1227 @ 96b1e451a1 (off 7e14542b9d): triangle-inequality culling in field.nearest() (all callers: segment_rows, rect_rows, ring_rows) and 2D square tiling (side = int(sqrt(BLOCK))) in field.in_blocks(). All 216/216 Goblin-town + Moria task hashes match frames_227_final.txt (frames_228.txt). Side-by-side Goblin-town tiles 0 CPU (sbs_228.txt): pair 1 122.99s -> 95.12s (-22.7%), pair 2 118.66s -> 94.04s (-20.7%). Rented landing gate on vast-9950x exit 0 (34/34 Godot, 118/118 Python, 0 failed).
+
+## Review 2026-12-27
+
+Hold at 96b1e451a1: numbers right, tests do not guard the bound, NaN hidden, small storeys 10-17 % slower without a size floor of 5,000 rows x points. Back with the Antigravity worker. Review: <storage>/bake-review-1221/review-228.md
