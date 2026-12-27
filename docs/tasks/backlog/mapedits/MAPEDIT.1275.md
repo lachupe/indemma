@@ -10,12 +10,12 @@ request_id: "5f8278ca026032bf04c00ac508f6e411"
 requested_at: "2026-11-28T00:48:14Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ee8f748283", "verdict": "hold", "check": ["test_cover_stage.py"], "remaining": "tree count not raised", "source": "<storage>/verify-queue/review-mapedit-1225.md", "holders": ["verify-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
 stage: "in-progress"
 branch: "claude/mapedit-1275-saplings-1227"
 worktree: "mapedit-refix-check-1227-326b7a"
 assignment: {"session": "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "name": "mapedit refix 1227", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-refix-check-1227-326b7a", "branch": "claude/mapedit-1275-saplings-1227", "started": "2026-12-27T02:28:01Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Claude Sonnet (mapedit refix 1227)", "Tickets Verification", "e01a0d35-53a7-47bd-8a75-b9555a131ccf", "mapedit refix 1227"]
+review: {"reviewer": "indemma-reviewer subagent", "model": "opus", "day": "2026-12-27", "sha": "da5880ab03", "verdict": "land", "check": ["active_area_smoke"], "remaining": "7c and 8t bake, then pictures of 14630 close and zoomed out", "source": "review subagent hand-back", "held_by": ["verify-reviewer-1225"], "answers": "The hold on e728fad3f4 (saplings in the far trees' pool) is met: planted as counted pieces", "topic": {}, "recorded_by": "e01a0d35-53a7-47bd-8a75-b9555a131ccf"}
 ---
 
 # MAPEDIT.1275 — too few trees for the forest
@@ -196,3 +196,17 @@ Pictures:
 ## User answer 2026-12-27
 
 The user, 2026-12-27, asked whether 14630 may go above 17 trees or get saplings: "Add saplings. Keep 11-17 full trees and fill the gaps with saplings and undergrowth." Saplings and undergrowth do not count toward the 11-17. Relayed by the session that started this work. Bake needed: yes (room dressing is baked), picture after the bake.
+
+## Independent review 2026-12-27 · da5880ab03 · indemma-reviewer subagent
+
+- reviewer: indemma-reviewer subagent
+- model: opus
+- day: 2026-12-27
+- sha: da5880ab03
+- verdict: land
+- check: active_area_smoke
+- remaining: 7c and 8t bake, then pictures of 14630 close and zoomed out
+- source: review subagent hand-back
+- held_by: verify-reviewer-1225
+- answers: The hold on e728fad3f4 (saplings in the far trees' pool) is met: planted as counted pieces
+- recorded_by: e01a0d35-53a7-47bd-8a75-b9555a131ccf
