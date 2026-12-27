@@ -198,6 +198,14 @@ class Land(unittest.TestCase):
     def test_the_slope_is_land_of_its_own_storey_however_high(self):
         self.assertEqual({int(storey) for storey in np.unique(self.land.storey[self.land.slope])}, {0})
 
+    def test_the_drawn_land_knows_exactly_which_samples_belong_to_a_hillside(self):
+        bare = made(self.rows, hill=False)
+        head, lands = fl.decode(fl.encode({"hill": self.land, "plain": bare}))
+        np.testing.assert_array_equal(lands["hill"].slope, self.land.slope)
+        self.assertIsNone(lands["plain"].slope)
+        self.assertNotIn("slope_offset", head["frames"]["plain"])
+        self.assertEqual(fl.encode({"plain": bare}), fl.encode({"plain": lands["plain"]}))
+
     def test_a_room_of_no_slope_keeps_its_land(self):
         plain = made(self.rows, hill=False)
         here, _px, _py = points(self.land, self.rows["square"])
