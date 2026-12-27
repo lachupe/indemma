@@ -12,11 +12,12 @@ verification: {"test": "group_cards_drag_smoke"}
 topic_plan: "self"
 fast_check: "group_cards_drag_smoke"
 deep_check: "group_view, group_frames, group_window, window_move_resize, hud_track2, badges and follower_frames smokes: the callers of the cards, the order and the kept places"
-implementers: ["Group cards moved and arranged with the mouse", "da6c685c-74be-4dab-a251-9e3d99c6e29e"]
 stage: "in-progress"
 branch: "feat/group-cards-drag-1227"
 worktree: "intelligent-stonebraker-6319f5"
 assignment: {"session": "da6c685c-74be-4dab-a251-9e3d99c6e29e", "name": "Group cards moved and arranged with the mouse", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "intelligent-stonebraker-6319f5", "branch": "feat/group-cards-drag-1227", "started": "2026-12-27T12:52:02Z"}
+implementers: ["Group cards moved and arranged with the mouse", "da6c685c-74be-4dab-a251-9e3d99c6e29e"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-27", "sha": "ce390af71de1", "verdict": "land", "check": ["group_cards_drag_smoke", "badges_smoke", "group_frames_smoke", "architecture_smoke"], "source": "<storage>/reviews-1227/review-feat827-and-joint.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FEAT.827 — Group member cards are moved and arranged with the mouse
@@ -46,3 +47,14 @@ Implemented: nothing
 Validation: none
 Next action: fix
 Blockers / unverified: none
+
+## Independent review 2026-12-27 · ce390af71de1 · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-27
+- sha: ce390af71de1
+- verdict: land
+- check: group_cards_drag_smoke, badges_smoke, group_frames_smoke, architecture_smoke
+- source: <storage>/reviews-1227/review-feat827-and-joint.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
