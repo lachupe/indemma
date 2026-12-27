@@ -150,6 +150,8 @@ static func _cane(piece: String, index: int, levels: Array[PlantLevel], rng: Ran
 	var radius := sqrt((float(index) + 0.2) / float(CANES))
 	var stretch := rng.randf_range(0.91, 1.10)
 	var root := out * (radius * 0.12)
+	if piece == "wild_rose":
+		root = side * sin(angle * 2.5) * 0.16 - out * 0.07
 	var bark := BARK[piece].lightened(rng.randf_range(0.0, 0.13))
 	var thick := 0.022 if piece == "hawthorn" else 0.015
 	var last := root
@@ -168,17 +170,23 @@ static func _cane(piece: String, index: int, levels: Array[PlantLevel], rng: Ran
 				p += out * radius * (0.73 * t + 0.12 * sin(t * PI)) + side * sway
 				p.y = (1.66 - 0.56 * radius * radius) * t * stretch
 			"wild_rose":
-				p += out * (1.10 * radius * t * t) + side * (sway + t * sin(angle) * 0.15)
-				p.y = sin(t * (1.54 + radius * 1.21)) * (1.14 - 0.34 * radius) * stretch
+				var rise := 1.18 - radius * 0.87
+				var lean := 0.28 + radius * 0.78
+				var arch := 1.75 + 0.66 * radius + sin(angle * 1.7) * 0.31
+				var sweep := sin(t * 3.65) * cos(angle * 1.8) * 0.22 + t * sin(angle * 2.3) * 0.11
+				p += out * (lean * t) + side * sweep
+				p.y = sin(t * arch) * rise * stretch + t * 0.10
 		var width := thick * (1.15 - t)
 		for level: PlantLevel in [levels[NEAR], levels[MIDDLE]]:
 			level.stem(last, p, width + thick / float(STEPS), width, bark)
-		if step % 2 == 0:
+		if step % 2 == 0 or (piece == "wild_rose" and step == STEPS - 1):
 			levels[FAR].stem(far_base, p, width + thick * 0.42, width, bark)
 			far_base = p
 		if step > 1:
 			var branch := (p - last).normalized()
 			var reach := out * rng.randf_range(0.14, 0.65) + side * sign_ + Vector3.UP * rng.randf_range(0.15, 0.83)
+			if piece == "wild_rose":
+				reach.y *= 0.65 if step % 2 == 0 else -0.27
 			var tip := p + reach.normalized() * rng.randf_range(0.13, 0.28)
 			var axis := (tip - p).normalized()
 			for level: PlantLevel in [levels[NEAR], levels[MIDDLE]]:
@@ -211,10 +219,12 @@ static func _fan(piece: String, collar: Vector3, tip: Vector3, out: Vector3, lev
 		if i < 6:
 			levels[MIDDLE].spray(root - growth * length * 0.09, growth * length * 1.19, right * width * 1.45, normal, shade, tile)
 		if i < 2:
-			var center := collar.lerp(tip, 0.56) + out * size * 0.11
-			var axis := (growth + Vector3.UP * 0.66).normalized() * size * 1.91
-			var across := axis.cross(Vector3.UP).normalized().rotated(axis.normalized(), 0.45 if i == 0 else -0.45)
-			levels[FAR].spray(center - axis * 0.42, axis, across * size * 1.71, normal, tint.darkened(1.0 - light * 0.91), tile)
+			var along_shoot := (tip - collar).normalized()
+			var center := collar.lerp(tip, 0.43)
+			var direction := along_shoot if i == 0 else (growth + Vector3.UP * 0.74).normalized()
+			var axis := direction * size * 1.90
+			var across := direction.cross(Vector3.UP).normalized().rotated(direction, 0.57 if i == 0 else -0.57)
+			levels[FAR].spray(center - axis * 0.48, axis, across * size * 1.70, normal, tint.darkened(1.0 - light * 0.91), tile)
 
 static func _flower_or_fruit(piece: String, tip: Vector3, normal: Vector3, levels: Array[PlantLevel], rng: RandomNumberGenerator) -> void:
 	var right := normal.cross(Vector3.UP).normalized().rotated(normal, rng.randf_range(0.0, TAU))
@@ -248,5 +258,5 @@ static func _flower_or_fruit(piece: String, tip: Vector3, normal: Vector3, level
 		levels[MIDDLE].disk(tip + normal * radius * 0.10, normal, right * radius * 0.27, Color("f6b748"), 5)
 	var first := levels[FAR].solid.points.size()
 	for i: int in 3:
-		levels[FAR].solid.solid(tip + right.rotated(normal, float(i) * TAU / 3.0) * (radius * 1.37), normal, far_tint)
+		levels[FAR].solid.solid(tip + right.rotated(normal, float(i) * TAU / 3.0) * (radius * 1.14), normal, far_tint)
 	levels[FAR].triangle(first, first + 2, first + 1)
