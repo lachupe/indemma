@@ -5,17 +5,17 @@ status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "105228 west and 105229: the curving bridge has no wall foot in the air"}
 topic_plan: "self"
 fast_check: "the side piece tests"
 deep_check: "landing gate and the picture or count named in the verification"
 landed: "3c7cd19f0b66 2026-12-25"
-landed_work: "4df96ab8612d"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "3c7cd19f0b", "verdict": "land", "check": ["test_open_span_sides.py"], "remaining": "the wall west of 105228 still hangs over the bridge on main 049c22b380: find its owner", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "3c7cd19f0b66 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the wall west of 105228 still hangs over the bridge on main 049c22b380: find its owner"
+stage: "in-progress"
+branch: "fix/1700-wall-over-bridge-1227"
+worktree: "mume3d-bf-1787"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/1700-wall-over-bridge-1227", "started": "2026-12-27T10:15:48Z"}
 ---
 
 # FIX.1700 — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge
