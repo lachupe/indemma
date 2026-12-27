@@ -252,9 +252,9 @@ func each_far_room_draws_its_own(policy: DiscoveryPolicy) -> void:
 			unseen.append(one["said"])
 		elif not one["built"] and not one["seated_anyway"] and leaf:
 			free.append(one["said"])
-	print("hidden_way_other_room_smoke: %d hidden faces whose far room is not beside, %d in a built wall, of them %d show no leaf once found; %d in no built wall stand free; by kind %s" % [cases.size(), built, unseen.size(), free.size(), tally])
+	print("hidden_way_other_room_smoke: %d hidden faces whose far room is not beside, %d drawn by us in a built wall, of them %d show no leaf once found; %d of the others stand free; by kind %s" % [cases.size(), built, unseen.size(), free.size(), tally])
 	check_eq(unseen.size(), 0, "a found hidden way whose far room is not beside shows its leaf in this room's built wall, first: %s" % str(unseen.slice(0, 12)))
-	check_eq(free.size(), 0, "no leaf stands where this room's edge has no built wall to hold it, first: %s" % str(free.slice(0, 12)))
+	check_eq(free.size(), 0, "no leaf is added where no built wall of ours holds it: a bare edge, or a way whose door a model draws, first: %s" % str(free.slice(0, 12)))
 	check_eq(told_early.size(), 0, "an unfound way shows nothing where only the far room drew it, first: %s" % str(told_early.slice(0, 8)))
 
 func faces_whose_far_room_is_not_beside() -> Array:
@@ -286,7 +286,7 @@ func faces_whose_far_room_is_not_beside() -> Array:
 				TypedRead.text(face, "wall").get_slice(":", 0)]
 			cases.append({"room": room, "dir": TypedRead.text(face, "dir"), "said": "%s %s" % [room, TypedRead.text(face, "dir")],
 				"undrawn_before": model_outside and TypedRead.text(TypedRead.dict(face, "cover"), "of") == "leaf", "kind": kind,
-				"built": wall == "kit" or wall.begins_with("course:"), "seated_anyway": WayObject.seats(row).has(f)})
+				"built": drawer == "way_object" and (wall == "kit" or wall.begins_with("course:")), "seated_anyway": WayObject.seats(row).has(f)})
 	return cases
 
 func drawn_by(one: Dictionary) -> Array[String]:
