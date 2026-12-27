@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-27
+
+Control run 3 of 4 on plain main 27155dae67 (arch, 2026-12-27, job control-town-main-1227) failed the check '3902 Gate in the Palisade (door) west is built' (tests/town_sides_smoke.gd:76) with no script error. Not investigated. Guess, not proven: the room is not built within the frames the test waits. Split from FIX.2013, whose two causes are others. Outcome: the test waits for the room to be built, or the cause that it is not built is found; not a longer fixed wait.
