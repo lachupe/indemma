@@ -6,7 +6,10 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Step 7k wall time and the tiles task's seconds before and after, equal results"}
+topic_plan: "self"
+fast_check: "tests/test_cave_shell_blocks.py"
+deep_check: "replay of the largest spaces old against new, then the next bake"
 ---
 
 # BAKE.236 — Step 7k: the Goblin-town tiles task takes 112 s and sets the step's length; split or speed it
