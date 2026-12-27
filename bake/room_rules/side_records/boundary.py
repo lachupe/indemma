@@ -914,8 +914,7 @@ def open_way_out(w, rid, side, neighbours, result):
 FLIGHTS = ("stairs", "winding", "slope")
 
 
-def flight_beside(w, rid, neighbours):
-    found = False
+def flight_ends(w, rid, neighbours):
     for other in neighbours:
         if not w.catalogue.drawn(other) or not (p.is_indoor(w, rid) and p.is_indoor(w, other)):
             continue
@@ -924,11 +923,33 @@ def flight_beside(w, rid, neighbours):
                 entry = w.catalogue.exits_of(mine).get(direction, {})
                 if theirs not in entry.get("outgoing", ()) or not p.visible_exit(entry):
                     continue
-                if "DOOR" in entry.get("flags", ()):
-                    return False
                 said = (w.layout.of(mine).get("ways") or {}).get(direction) or {}
-                found = found or (said.get("kind") in FLIGHTS and said.get("origin") != "terrain")
-    return found
+                walked = said.get("kind") in FLIGHTS and said.get("origin") != "terrain"
+                yield mine, direction, "DOOR" in entry.get("flags", ()), walked
+
+
+def flight_beside(w, rid, neighbours):
+    ends = list(flight_ends(w, rid, neighbours))
+    return not any(doored for _, _, doored, _ in ends) and any(walked for _, _, _, walked in ends)
+
+
+def doored_flight(w, rid, neighbours):
+    ends = list(flight_ends(w, rid, neighbours))
+    if not any(walked for _, _, _, walked in ends):
+        return {}
+    return {mine: direction for mine, direction, doored, _ in ends if doored}
+
+
+def flight_door_side(w, rid, far):
+    for side in range(4):
+        if far not in w.layout.beside(rid, side) or not doored_flight(w, rid, [far]):
+            continue
+        if far in exit_entry(w, rid, side).get("outgoing", ()) or rid in exit_entry(w, far, (side + 2) % 4).get("outgoing", ()):
+            continue
+        opened = boundary(w, rid, side)
+        if opened["opening"] and opened["door"]:
+            return side
+    return -1
 
 
 def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
@@ -971,6 +992,8 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
         sea_across = sea_across or bool(other.get("sea", False))
     if not result["door"] and result["kind"] != "none" and flight_beside(w, rid, neighbours):
         result["opening"] = True
+    if not result["opening"] and not result["door"] and result["kind"] != "none" and doored_flight(w, rid, neighbours):
+        result.update({"opening": True, "door": True})
     closed = not result["opening"] and not result["door"]
     if closed and hand_none(w, rid, side, neighbours):
         result.update({"kind": "none", "unstated": False, "open_by": "hand"})

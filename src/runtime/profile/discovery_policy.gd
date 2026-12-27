@@ -128,7 +128,7 @@ static func faces(map: MapCatalogue, id: String, direction: String) -> Array[Arr
 	for f: String in rows:
 		var face: Dictionary = TypedRead.dict_of(rows[f])
 		var room: String = str(face.get("room", ""))
-		var dir: String = str(face.get("dir", ""))
+		var dir: String = WayRecords.exit_of(face)
 		if not room.is_empty() and not dir.is_empty():
 			out.append([room, dir])
 	if not out.any(func(face: Array) -> bool: return face[0] == id and face[1] == direction):
@@ -348,7 +348,7 @@ func row_found(row: Dictionary) -> bool:
 	var faces: Dictionary = TypedRead.dict(row, "faces")
 	for f: String in faces:
 		var face: Dictionary = TypedRead.dict_of(faces[f])
-		if _found(str(face.get("room", "")), str(face.get("dir", ""))):
+		if _found(str(face.get("room", "")), WayRecords.exit_of(face)):
 			return true
 	return false
 
