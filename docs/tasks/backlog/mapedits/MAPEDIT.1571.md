@@ -6,14 +6,19 @@ priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedit tickets from Cloudflare"
 request_id: "2f0c6816da3f50d31f73d7c448dd3855"
 requested_at: "2026-12-27T00:24:49Z"
 verification: {"visual": "Show the entrance and main house, clear sky and both guild doors. Capture rooms: 7994 8035 8007 8006 8047 8048"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare all courtyard and upper floor rectangles and preserve all directed exits"
 deep_check: "Inspect approach, overhead cover and stair return on the combined build"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Mapedit tickets from Cloudflare", "d6fe6351-f916-4e1f-be8e-329aebfdbd7a"]
+stage: "in-progress"
+branch: "main"
+worktree: "mume3d"
+stage_note: "Taken over on Orga Small's word (board 3c7edf8eba28): only the ground-level pictures on main are left."
+assignment: {"session": "d6fe6351-f916-4e1f-be8e-329aebfdbd7a", "name": "Mapedit tickets from Cloudflare", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "main", "started": "2026-12-27T22:38:19Z"}
 ---
 
 # MAPEDIT.1571 — Are we sure that mage and cleric guild are ABOVE the courtyard?
