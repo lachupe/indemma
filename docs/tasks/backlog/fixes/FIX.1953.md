@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-26
 
 Left over from FIX.1943 (review-independent-35.md point 4); pictures storage/topics/bugfixing-1224b/seen-1943/all.png. Colour and light of the face not looked into.
+
+## Decisions and evidence
+
+Nearly black is only shade: the face is rock with the right ground average; the same pixel reads (23,22,21) at 13h and (129,117,101) at 9h when the sun reaches it. Nothing changed for it. The dark zigzag patches at the foot (fornost-erain j 64-84, i 34-51) are ordinary slopes turned from the sun, no cast shadow.
