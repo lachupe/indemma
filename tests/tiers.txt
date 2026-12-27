@@ -936,3 +936,4 @@ outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
 cave_floor_holes_smoke fast
 wall_piece_rock_smoke fast
+zz_places_smoke map
