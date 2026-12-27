@@ -278,7 +278,7 @@ for o in spec["openings"]:
         mid = from_local(o, 0, sill + o["height"] / 2, (d0 + d1) / 2)
         if f.normal.dot(mid - c) < 0:
             f.normal_flip()
-        for l, uv in zip(f.loops, skins[i]):
+        for l, uv in zip(f.loops, skins[i], strict=True):
             l[uvl].uv = uv
     hw = o["width"] / 2
     lip = d0 + 0.04 if o.get("slide") else d0 - 0.05
@@ -287,7 +287,7 @@ for o in spec["openings"]:
     fl.normal_update()
     if fl.normal.z < 0:
         fl.normal_flip()
-    for l, uv in zip(fl.loops, floor_skin):
+    for l, uv in zip(fl.loops, floor_skin, strict=True):
         l[uvl].uv = uv
     if hollow:
         back = [bm.verts.new(from_local(o, a, max(z, sill), d1)) for a, z in pts]
