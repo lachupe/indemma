@@ -5,7 +5,7 @@ const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const ALOFT: JSON = preload("res://data/props/aloft_tree.json")
 const SHEET: float = 0.3
 const STEP: float = 0.0002
-const SHEETS_LEFT: float = 0.02
+const SHEETS_LEFT: float = 0.01
 const FOOT: float = 0.1
 
 func run() -> void:
