@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause 2026-12-27
+
+tools/model_stand_ins.gd _pieces() keys a piece's row by its `path` only, so a file named in the row's `lod` list gets no `stand_in` and falls to the folder and name words. vale_beorn_byre is declared house; beorn-byre_LOD1.glb and _LOD2.glb are written as block (main da3e28cd31 still holds house in data/render/model_stand_ins.json, so the next run of the tool changes them). claude/mapedit-homestead-1227-52a89e @ 6aa60fe660 carries the tool's block values. Fix: give the lod files their piece's row in _pieces(), run the tool, and hold it with a test that every level of a piece reads the same shape.
