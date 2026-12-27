@@ -10,11 +10,12 @@ verification: {"scenario": "117690 shows its house in a picture; small_town_smok
 topic_plan: "self"
 fast_check: "tests/small_town_smoke.gd"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2104-small-house-1227"
 worktree: "mume3d-bf-2017"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2104-small-house-1227", "started": "2026-12-27T18:03:02Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "f1e428f85dc0", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "After the found refresh and bake: mume:12574319 gone from facts.masonry, small_town_smoke green, a picture of 117690.", "source": "storage/topics/bugfixing-1224b/review-independent-85.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2104 — Bree: A Small House 117690 draws no house, the cave shell takes it (masonry drawer "shell" after the found refresh)
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Cause, found in the nb3-1227 gate
 
 found.json refresh 132cb7c1f0 gives mume:12574319 (room 117690, A Small House, Bree, wall_kit finish_green_board) a masonry drawer "shell". The cave shell then draws the room and FIX.1887 gives it no house record, so no house stands there. tests/small_town_smoke.gd answers "refused 117690"; it is parked (user 2026-12-27: "GO without it, we need bake to land asap"). Fix in the next bake: the found/masonry reading must say built (wakes layout and cave shell); then set the smoke back to tier map and drop the parked comment.
+
+## Independent review 2026-12-27 · f1e428f85dc0 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: f1e428f85dc0
+- verdict: land
+- check: masonry_rule_smoke
+- remaining: After the found refresh and bake: mume:12574319 gone from facts.masonry, small_town_smoke green, a picture of 117690.
+- source: storage/topics/bugfixing-1224b/review-independent-85.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
