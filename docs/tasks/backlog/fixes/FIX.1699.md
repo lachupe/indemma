@@ -14,9 +14,9 @@ deep_check: "landing gate and the picture or count named in the verification"
 landed: "998bd72b6a80 2026-12-25"
 landed_work: "3147217ec4eb"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "998bd72b6a", "verdict": "land", "check": ["cover_house_floor_smoke"], "remaining": "pictures of 17823 and 93651", "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "998bd72b6a80 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "049c22b380", "verdict": "land", "check": ["cover_house_floor_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-66.md", "landed": "998bd72b6a80 2026-12-25", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures of 17823 and 93651; camera unclear: the text of FIX.1699 names FIX.1685; say whose request it is with task_index.py set FIX.1699 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+stage_note: "Missing to close: camera unclear: the text of FIX.1699 names FIX.1685; say whose request it is with task_index.py set FIX.1699 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.1699 — Grass tufts draw through house floors (17823, 93651 west wall)
@@ -85,3 +85,14 @@ Capture rooms: 17823, 93651
 ## Pictures on main 27 Dec
 
 17823 and 93651 west: no grass comes through the floors. (main 049c22b380, storage/topics/bugfixing-1224b/seen-close-1.png; seen by the session Bugfixing.)
+
+## Independent review 2026-12-27 · 049c22b380 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-27
+- sha: 049c22b380
+- verdict: land
+- check: cover_house_floor_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-66.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
