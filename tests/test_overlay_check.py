@@ -30,6 +30,7 @@ PATCH_VALUES = {
     "sky": ("open", "dark"),
     "looks_out": ({"side": "all", "sees": ["sea"]}, {"side": "all", "sees": []}),
     "masonry": ("hewn", "carved"),
+    "way_stands": ({"east": {"stands": "the hut", "quote": "a hut", "opening": False}}, {"east": {"stands": "the hut"}}),
     "town_edge": ("town_wall", "moat"),
     "elven_roof": ("white_tile", "slate"),
     "roof_state": ("holed", "leaking"),

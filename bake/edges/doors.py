@@ -8,6 +8,7 @@ from bake.shared.common import PROJECT
 from bake.edges import hand_entrances
 from bake.sockets import gem_layout
 from bake.inputs import hand_layers, ring_course
+from bake.room_rules import model_doors
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts import reads, words
 from bake.room_rules.room_facts.catalogue import OPPOSITE, SIDES
@@ -652,7 +653,31 @@ class Doors:
         entry = self.entry_of(rid, SIDES.index(direction))
         if entry:
             door["entry"] = entry
+        word = self.unfound_word(rid, direction, door)
+        if word:
+            door["unfound"] = word
         return door
+
+    def unfound_word(self, rid, direction, door):
+        if not door.get("secret", False) or door.get("described", False):
+            return ""
+        row = (self.step.resolve(rid).get("way_stands") or {}).get(direction)
+        if row:
+            if not row["stands"]:
+                return "unnamed"
+            return "open" if row["opening"] else "closed"
+        return "unnamed" if self.leafless_front(rid, direction) else ""
+
+    def leafless_front(self, rid, direction):
+        step = self.step
+        far = p.far_end(step, rid, direction)
+        if far not in step.catalogue.rooms or not step.layout.house_model(far):
+            return False
+        front = step.layout.front_way(far)
+        if (str(front.get("room", "")), str(front.get("dir", ""))) != (rid, direction):
+            return False
+        model = standing_model(step, far) or str(step.resolve(far).get("house_model", ""))
+        return bool(model) and not model_doors.own_leaf(model, "front")
 
     def covers(self, edge):
         if edge["dir_a"] not in SIDES or not edge["discovery"].get("secret", False):

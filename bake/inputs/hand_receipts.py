@@ -54,6 +54,7 @@ FRAME_RECEIPTS = "bake/ways/frame_receipts.py"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
+    "way_stands": ("held", "tests/test_way_stands.py"),
     "note": ("words", "a note for people: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
     "fingerprints": ("words", "names the room: applies nothing"),

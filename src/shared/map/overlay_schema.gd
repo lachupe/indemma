@@ -139,7 +139,7 @@ const FIELDS: Dictionary = {
 	"roof_state": "roof_state",
 	"daylight": "flag",
 	"envelope": "envelope",
-	"path_course": "path_course", "trodden": "trodden",
+	"path_course": "path_course", "trodden": "trodden", "way_stands": "way_stands",
 }
 
 const MASONRY: Array[String] = ["natural", "worked", "hewn"]
@@ -483,8 +483,18 @@ static func per_side(value: Variant, ok: Callable) -> bool:
 	return value is Dictionary and (value as Dictionary).keys().all(func(side: Variant) -> bool: return side is String \
 			and side in BOUNDARY_SIDES and ok.call(value[side]))
 
+static func valid_way_stand(said: Variant) -> bool:
+	if not said is Dictionary or not (said as Dictionary).get("stands") is String:
+		return false
+	var row: Dictionary = said
+	if str(row["stands"]).is_empty():
+		return row.size() == 1
+	return row.size() == 3 and row.get("quote") is String and not str(row["quote"]).is_empty() and row.get("opening") is bool
+
 static func valid_value(kind: String, value: Variant) -> bool:
 	match kind:
+		"way_stands":
+			return value is Dictionary and (value as Dictionary).keys().all(func(side: Variant) -> bool: return side in BOUNDARY_SIDES and valid_way_stand(value[side]))
 		"color":
 			return value is String and Color.html_is_valid(value)
 		"environment":

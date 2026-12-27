@@ -62,6 +62,7 @@ var origin: String = ""
 var pieces: Array[MeshInstance3D] = []
 var glows: Array[GeometryInstance3D] = []
 var faded: bool = false
+var unlit: bool = false
 var shell_panes: MultiMeshInstance3D = null
 var extent := AABB()
 var earthen: bool = false
@@ -1328,7 +1329,7 @@ func set_faded(value: bool) -> void:
 
 func show_glows() -> void:
 	for glow: GeometryInstance3D in glows:
-		glow.visible = not faded
+		glow.visible = not faded and not unlit
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	return not pieces.is_empty() and SightCone.Model.blocks(pieces, extent, global_transform, from, to)

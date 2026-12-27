@@ -13,6 +13,7 @@ from bake.inputs import pandora_survey  # noqa: E402
 from bake.layout_py import overlay_check  # noqa: E402
 from bake.shared import keys, mapxml  # noqa: E402
 from tests.test_edges_doors import PAIR, door, piece, table, world  # noqa: E402
+from tools import model_doors  # noqa: E402
 
 LEAFLESS = "res://assets/props/meshy-ks2/Tower_Small_Elven.glb"
 LEAFED = "res://assets/props/meshy-houses/Treehouse.glb"
@@ -36,7 +37,7 @@ def behind_a_hidden_door(row=None, fronted=False, model=LEAFLESS, flags=("HIDDEN
     if fronted:
         piece(step, "2")["own_space"] = {"house_model": True}
         piece(step, "2")["front_way"] = {"room": "1", "dir": "east", "to": "2"}
-    with mock.patch.object(doors.house_models, "standing_model", lambda w, rid: model):
+    with mock.patch.object(doors.house_models, "standing_model", return_value=model):
         piece(step, "2")["house"] = ["2"]
         made, _ = table(step)
         return made.doors.door_of("1", "east")
@@ -86,6 +87,16 @@ class TheRows(unittest.TestCase):
         self.assertFalse(check({"east": {"stands": "the tower", "opening": True}}))
         self.assertFalse(check({"up": TOWER}))
         self.assertFalse(check({"east": {"stands": "", "opening": True}}))
+
+
+class TheCovers(unittest.TestCase):
+    def test_every_model_of_covers_carries_how_it_is_shut(self):
+        with open(os.path.join(ROOT, "data", "model_doors.json"), encoding="utf-8") as handle:
+            models = json.load(handle)["models"]
+        bare = {key: row["bare"]["cover"] for key, row in models.items() if "bare" in row}
+        self.assertEqual(bare, model_doors.COVERS)
+        for key in bare:
+            self.assertEqual(models[key]["faces"], {}, key)
 
 
 class TheShippedWords(unittest.TestCase):
